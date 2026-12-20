@@ -1,0 +1,5 @@
+{
+  "description": "L'iPhone collegato apre una sessione dati (chat, progetti) col suo token: niente audio, niente formato.",
+  "message": {"v": 2, "type": "session", "deviceId": "7f3a9c1e", "token": "IZK1BGDq6AO1t0V_DNlFk9j-a65SjZrdrbbF5Ovvhwo"},
+  "expect": {"decision": "session", "deviceId": "7f3a9c1e"}
+}

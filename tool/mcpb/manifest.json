@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "brainiacplus",
+  "display_name": "BrainiacPlus",
+  "version": "1.5.0",
+  "description": "Quello che BrainiacPlus sa di questa macchina: progetti, conversazioni, memoria, esecuzioni degli agenti.",
+  "long_description": "Collega Claude all'assistente locale BrainiacPlus.\n\n**Legge**: i progetti del workspace col loro linguaggio, le conversazioni salvate, la memoria durevole, le esecuzioni degli agenti con esito e durata, le regole di un progetto, quale AI locale risponde adesso. Legge anche la struttura del codice dei progetti: file, import, chi dipende da chi. Non legge il contenuto dei file.\n\n**Scrive**, in due modi soltanto: `remember` salva un fatto durevole, e `enqueue_agent` chiede all'agente di BrainiacPlus di indagare qualcosa. Quella richiesta gira sempre in **plan mode**: indaga e propone, non esegue comandi né modifica file.\n\n**Guida l'app aperta** (solo con BrainiacPlus acceso, attraverso il gateway): `app_state` e `app_screenshot` la guardano, `app_open_page`, `app_open_project` e `app_back` la spostano, `app_actions` e `app_run_action` usano i comandi della pagina (gli stessi della voce), `chat_send` e `chat_stop` scrivono nella chat e la fermano. Le azioni distruttive e ogni lavoro dell'agente aspettano il clic della persona sul PC.\n\nOgni percorso viene accettato solo se è uno dei progetti che `list_projects` mostra. Gira solo su Linux, dove gira BrainiacPlus.",
+  "author": { "name": "cm999club" },
+  "icon": "icon.png",
+  "license": "UNLICENSED",
+  "keywords": ["brainiacplus", "assistente", "locale", "memoria", "agenti"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/brainiac-gateway",
+    "mcp_config": {
+      "command": "${__dirname}/server/brainiac-gateway",
+      "args": ["bridge", "--fallback", "${__dirname}/server/brainiac-mcp"],
+      "env": {
+        "HOME": "${HOME}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "list_projects", "description": "I progetti del workspace, col linguaggio rilevato." },
+    { "name": "list_chats", "description": "Le conversazioni salvate, globali o di un progetto." },
+    { "name": "read_chat", "description": "I messaggi di una conversazione." },
+    { "name": "read_memory", "description": "I fatti durevoli salvati da BrainiacPlus." },
+    { "name": "remember", "description": "Salva un fatto durevole nella memoria." },
+    { "name": "agent_runs", "description": "Le esecuzioni degli agenti: esito, durata, passi falliti." },
+    { "name": "project_context", "description": "Descrizione, identità, regole, memoria e skill di un progetto, composte." },
+    { "name": "enqueue_agent", "description": "Chiede all'agente di indagare. Sempre in plan mode: non esegue." },
+    { "name": "code_map", "description": "La mappa del codice di un progetto: cartelle, import, dipendenti, file scritti dagli agenti. Mai il contenuto dei file." },
+    { "name": "code_dependents", "description": "Chi importa un file, entro 1–3 import, dal più vicino." },
+    { "name": "backend_status", "description": "Quale AI locale risponde adesso." },
+    { "name": "app_state", "description": "Cosa mostra l'app aperta: pagina, progetto, chat, coda." },
+    { "name": "app_screenshot", "description": "Una fotografia dell'app aperta." },
+    { "name": "app_open_page", "description": "Apre una pagina dell'app, come dal menu." },
+    { "name": "app_open_project", "description": "Apre la pagina di un progetto." },
+    { "name": "app_back", "description": "Chiude la pagina in cima, come la freccia indietro." },
+    { "name": "app_actions", "description": "I comandi che la pagina aperta offre adesso." },
+    { "name": "app_run_action", "description": "Esegue un comando; i distruttivi aspettano il clic della persona." },
+    { "name": "chat_send", "description": "Scrive nella chat; in Piano o Agente parte solo col clic della persona." },
+    { "name": "chat_stop", "description": "Ferma la risposta o il compito della chat." }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": ["linux"]
+  }
+}

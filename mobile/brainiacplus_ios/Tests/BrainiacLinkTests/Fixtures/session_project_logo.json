@@ -1,0 +1,10 @@
+{
+  "description": "La risposta del computer a project.logo: il logo PNG in base64 con larghezza e altezza (per la proporzione). Solo PNG, con tetto di 128 KiB: più grande, logo null e tooLarge true. Nessun percorso.",
+  "message": {"id": 9, "ok": true, "result": {"logo": {
+    "contentType": "image/png",
+    "width": 1,
+    "height": 1,
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+  }}},
+  "expect": {"contentType": "image/png", "width": 1, "height": 1, "byteCount": 68}
+}

@@ -1,0 +1,449 @@
+{
+  "_comment": "Invented, never a copy of a real memory: the shapes of F6 spec §1.1 (verdicts, stop codes, bases, a team with subtasks, Plan, legacy, Markdown and Templater in texts, an exception with an HTTP body and fake keys). Every key is fake.",
+  "nodes": [
+    {
+      "id": "task:1791735173214",
+      "type": "task",
+      "label": "Sistema #griglia [[acqua]] a|b <%* tR %> `$= dv` obsidian://open?vault=x",
+      "props": {
+        "outcome": "failed",
+        "iterations": "12",
+        "steps": "25",
+        "failedSteps": "3",
+        "source": "inline",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-11T16:12:53.000Z",
+        "durationMs": "1091000",
+        "promptTokens": "846990",
+        "completionTokens": "9120",
+        "summary": "ClientException: HTTP 401, Authorization: Bearer sk-FAKEfake0123456789FAKEfake, uri=http://127.0.0.1:8081/v1/chat/completions\n<html><body>{\"error\":\"upstream failed\",\"api_key\":\"sk-FAKEbody0123456789FAKEbody\"}</body></html>",
+        "verdict": "failed",
+        "stopCode": "transportError",
+        "rationale": "ClientException: HTTP 401, Authorization: Bearer sk-FAKEfake0123456789FAKEfake, uri=http://127.0.0.1:8081/v1/chat/completions\n<html><body>{\"error\":\"upstream failed\",\"api_key\":\"sk-FAKEbody0123456789FAKEbody\"}</body></html>",
+        "energyWh": "88.90"
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/lib/game/water_grid.dart",
+      "type": "file",
+      "label": "water_grid.dart",
+      "props": {
+        "path": "lib/game/water_grid.dart"
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/lib/main.dart",
+      "type": "file",
+      "label": "main.dart",
+      "props": {
+        "path": "lib/main.dart"
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/README.md",
+      "type": "file",
+      "label": "README.md",
+      "props": {
+        "path": "README.md"
+      }
+    },
+    {
+      "id": "command:cat > lib/game/water_grid.dart <<'EOF'\nclass WaterGrid {}\nconst apiKey = 'sk-FAKEheredoc0123456789FAKE';\nEOF",
+      "type": "command",
+      "label": "cat > lib/game/water_grid.dart <<'EOF'\nclass WaterGrid {}\nc…",
+      "props": {}
+    },
+    {
+      "id": "task:1791819010000",
+      "type": "task",
+      "label": "Fai scorrere l'acqua nella griglia",
+      "props": {
+        "outcome": "completed",
+        "iterations": "4",
+        "steps": "9",
+        "failedSteps": "0",
+        "source": "inline",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-12T07:30:10.000Z",
+        "durationMs": "590000",
+        "promptTokens": "120000",
+        "completionTokens": "3400",
+        "summary": "Ho aggiunto `WaterGrid.flow()` con #test e [[link]]: la chiave sk-FAKEsumm0123456789FAKEsumm non serve. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi. La griglia ora scorre da sinistra a destra e i test coprono i bordi.",
+        "verdict": "passed",
+        "stopCode": "done",
+        "rationale": "Ha fatto quello che le era stato chiesto.",
+        "energyWh": "12.50"
+      }
+    },
+    {
+      "id": "command:flutter test",
+      "type": "command",
+      "label": "flutter test",
+      "props": {}
+    },
+    {
+      "id": "command:cd /home/utente/agent_workspace/rete7 && flutter analyze",
+      "type": "command",
+      "label": "cd /home/utente/agent_workspace/rete7 && flutter analyze",
+      "props": {}
+    },
+    {
+      "id": "task:1791904860000",
+      "type": "task",
+      "label": "Aggiungi il livello due",
+      "props": {
+        "outcome": "stopped",
+        "iterations": "12",
+        "steps": "12",
+        "failedSteps": "0",
+        "source": "inline",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-13T09:01:00.000Z",
+        "durationMs": "60000",
+        "summary": "Parziale: <b>html</b> & `$= dv.x` {{data}} %%nota%%",
+        "verdict": "passedWithConditions",
+        "stopCode": "iterationLimit",
+        "rationale": "Ha esaurito i 12 passi disponibili senza dichiararsi finita: quello che ha prodotto potrebbe essere incompleto."
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/lib/level2.dart",
+      "type": "file",
+      "label": "level2.dart",
+      "props": {
+        "path": "lib/level2.dart"
+      }
+    },
+    {
+      "id": "task:1791905400000",
+      "type": "task",
+      "label": "Rifai tutto da capo",
+      "props": {
+        "outcome": "cancelled",
+        "iterations": "1",
+        "steps": "1",
+        "failedSteps": "0",
+        "source": "inline",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-13T09:10:00.000Z",
+        "durationMs": "5000",
+        "verdict": "blocked",
+        "stopCode": "cancelled",
+        "rationale": "Fermata da te prima della fine."
+      }
+    },
+    {
+      "id": "task:1791000000000",
+      "type": "task",
+      "label": "vecchia richiesta",
+      "props": {}
+    },
+    {
+      "id": "file:lib/old.dart",
+      "type": "file",
+      "label": "old.dart",
+      "props": {
+        "path": "lib/old.dart"
+      }
+    },
+    {
+      "id": "bgtask:1791990000000000",
+      "type": "task",
+      "label": "Rifai la plancia e i suoi test",
+      "props": {
+        "outcome": "completed",
+        "iterations": "9",
+        "steps": "14",
+        "failedSteps": "0",
+        "source": "background",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-14T08:00:00.000Z",
+        "durationMs": "600000",
+        "promptTokens": "90000",
+        "completionTokens": "5000",
+        "summary": "Squadra: due parti, una fermata dal motore.",
+        "verdict": "passed",
+        "stopCode": "done",
+        "rationale": "Ha fatto quello che le era stato chiesto.",
+        "subtasks": "2"
+      }
+    },
+    {
+      "id": "bgtask:1791990000000000/sub-0",
+      "type": "task",
+      "label": "Rifai la plancia",
+      "props": {
+        "outcome": "completed",
+        "iterations": "4",
+        "steps": "6",
+        "failedSteps": "0",
+        "source": "background",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-14T08:00:05.000Z",
+        "durationMs": "200000",
+        "promptTokens": "40000",
+        "completionTokens": "2000",
+        "summary": "Plancia rifatta.",
+        "verdict": "passed",
+        "stopCode": "done",
+        "rationale": "Ha fatto quello che le era stato chiesto.",
+        "agent": "dashboard",
+        "energyWh": "20.00"
+      }
+    },
+    {
+      "id": "bgtask:1791990000000000/sub-1",
+      "type": "task",
+      "label": "Scrivi i test della plancia",
+      "props": {
+        "outcome": "failed",
+        "iterations": "5",
+        "steps": "8",
+        "failedSteps": "2",
+        "source": "background",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-14T08:03:30.000Z",
+        "durationMs": "300000",
+        "promptTokens": "50000",
+        "completionTokens": "3000",
+        "summary": "SocketException: Connection reset by peer",
+        "verdict": "failed",
+        "stopCode": "transportError",
+        "rationale": "SocketException: Connection reset by peer",
+        "agent": "test",
+        "energyWh": "30.00"
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/lib/ui/hud.dart",
+      "type": "file",
+      "label": "hud.dart",
+      "props": {
+        "path": "lib/ui/hud.dart"
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/test/hud_test.dart",
+      "type": "file",
+      "label": "hud_test.dart",
+      "props": {
+        "path": "test/hud_test.dart"
+      }
+    },
+    {
+      "id": "task:1792000000000",
+      "type": "task",
+      "label": "Come divideresti main.dart?",
+      "props": {
+        "outcome": "completed",
+        "iterations": "3",
+        "steps": "5",
+        "failedSteps": "0",
+        "source": "inline",
+        "planMode": "true",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-15T10:00:00.000Z",
+        "durationMs": "45000",
+        "summary": "Propongo due file.",
+        "verdict": "passed",
+        "stopCode": "done",
+        "rationale": "Ha fatto quello che le era stato chiesto."
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/lib/plan.dart",
+      "type": "file",
+      "label": "plan.dart",
+      "props": {
+        "path": "lib/plan.dart"
+      }
+    },
+    {
+      "id": "file:/home/utente/agent_workspace/rete7/lib/plan_old.dart",
+      "type": "file",
+      "label": "plan_old.dart",
+      "props": {
+        "path": "lib/plan_old.dart"
+      }
+    },
+    {
+      "id": "task:1792100000000",
+      "type": "task",
+      "label": "Prova veloce nella sandbox",
+      "props": {
+        "outcome": "failed",
+        "iterations": "1",
+        "steps": "1",
+        "failedSteps": "0",
+        "source": "inline",
+        "planMode": "false",
+        "root": "/home/utente/agent_workspace",
+        "startedAt": "2026-10-16T12:00:00.000Z",
+        "durationMs": "120000",
+        "verdict": "failed",
+        "stopCode": "backendUnavailable",
+        "rationale": "Il motore AI non ha risposto per tutta la finestra di attesa."
+      }
+    },
+    {
+      "id": "task:1792200000000",
+      "type": "task",
+      "label": "Collega il database",
+      "props": {
+        "outcome": "failed",
+        "iterations": "2",
+        "steps": "3",
+        "failedSteps": "1",
+        "source": "inline",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-17T14:00:00.000Z",
+        "durationMs": "30000",
+        "summary": "StateError: bad state, password=hunter2\n#0      main (file:///home/utente/x.dart:3:1)",
+        "verdict": "failed",
+        "stopCode": "unknown",
+        "rationale": "StateError: bad state, password=hunter2\n#0      main (file:///home/utente/x.dart:3:1)"
+      }
+    },
+    {
+      "id": "command:DATABASE_URL=postgres://app:pw@localhost npm run migrate",
+      "type": "command",
+      "label": "DATABASE_URL=postgres://app:pw@localhost npm run migrate",
+      "props": {}
+    },
+    {
+      "id": "command:sudo env A=1 /usr/bin/make db",
+      "type": "command",
+      "label": "sudo env A=1 /usr/bin/make db",
+      "props": {}
+    },
+    {
+      "id": "task:1792300000000",
+      "type": "task",
+      "label": "Riscrivi main",
+      "props": {
+        "outcome": "interrupted",
+        "iterations": "2",
+        "steps": "2",
+        "failedSteps": "0",
+        "source": "inline",
+        "planMode": "false",
+        "project": "/home/utente/agent_workspace/rete7",
+        "root": "/home/utente/agent_workspace/rete7",
+        "startedAt": "2026-10-17T15:00:00.000Z",
+        "durationMs": "90000",
+        "verdict": "failed",
+        "stopCode": "interrupted",
+        "rationale": "L'app si è chiusa mentre girava: una run uccisa non si riprende."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "task:1791735173214",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/game/water_grid.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "task:1791735173214",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/main.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "task:1791735173214",
+      "to": "file:/home/utente/agent_workspace/rete7/README.md",
+      "relation": "wrote"
+    },
+    {
+      "from": "task:1791735173214",
+      "to": "command:cat > lib/game/water_grid.dart <<'EOF'\nclass WaterGrid {}\nconst apiKey = 'sk-FAKEheredoc0123456789FAKE';\nEOF",
+      "relation": "ran"
+    },
+    {
+      "from": "task:1791819010000",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/main.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "task:1791819010000",
+      "to": "command:flutter test",
+      "relation": "ran"
+    },
+    {
+      "from": "task:1791819010000",
+      "to": "command:cd /home/utente/agent_workspace/rete7 && flutter analyze",
+      "relation": "ran"
+    },
+    {
+      "from": "task:1791904860000",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/level2.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "task:1791000000000",
+      "to": "file:lib/old.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "bgtask:1791990000000000/sub-0",
+      "to": "bgtask:1791990000000000",
+      "relation": "partOf"
+    },
+    {
+      "from": "bgtask:1791990000000000/sub-1",
+      "to": "bgtask:1791990000000000",
+      "relation": "partOf"
+    },
+    {
+      "from": "bgtask:1791990000000000/sub-0",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/ui/hud.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "bgtask:1791990000000000/sub-1",
+      "to": "file:/home/utente/agent_workspace/rete7/test/hud_test.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "task:1792000000000",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/plan.dart",
+      "relation": "proposed"
+    },
+    {
+      "from": "task:1792000000000",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/plan_old.dart",
+      "relation": "wrote"
+    },
+    {
+      "from": "task:1792200000000",
+      "to": "command:DATABASE_URL=postgres://app:pw@localhost npm run migrate",
+      "relation": "ran"
+    },
+    {
+      "from": "task:1792200000000",
+      "to": "command:sudo env A=1 /usr/bin/make db",
+      "relation": "ran"
+    },
+    {
+      "from": "task:1792300000000",
+      "to": "file:/home/utente/agent_workspace/rete7/lib/main.dart",
+      "relation": "wrote"
+    }
+  ]
+}

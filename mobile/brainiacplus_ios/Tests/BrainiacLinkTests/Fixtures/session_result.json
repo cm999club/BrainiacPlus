@@ -1,0 +1,4 @@
+{
+  "description": "La risposta riuscita del computer, con lo stesso id della richiesta.",
+  "message": {"id": 7, "ok": true, "result": {"accepted": true}}
+}

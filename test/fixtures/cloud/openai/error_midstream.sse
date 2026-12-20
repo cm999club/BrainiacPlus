@@ -1,0 +1,4 @@
+data: {"id":"gen-3","object":"chat.completion.chunk","created":1795227585,"model":"qwen/qwen4-max","choices":[{"index":0,"delta":{"content":"Inizio"},"finish_reason":null}]}
+
+data: {"id":"gen-3","object":"chat.completion.chunk","created":1795227585,"model":"qwen/qwen4-max","error":{"code":502,"message":"Provider returned error"},"choices":[{"index":0,"delta":{"content":""},"finish_reason":"error"}]}
+

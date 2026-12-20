@@ -1,0 +1,4 @@
+{
+  "description": "La risposta del desktop a un appaiamento riuscito; poi il socket si chiude con 1000.",
+  "message": {"ok": true, "type": "paired", "deviceId": "7f3a9c1e", "token": "IZK1BGDq6AO1t0V_DNlFk9j-a65SjZrdrbbF5Ovvhwo", "desktop": "workstation"}
+}

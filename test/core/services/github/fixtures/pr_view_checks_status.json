@@ -1,0 +1,1 @@
+{"statusCheckRollup":[{"__typename":"StatusContext","context":"ci/x","state":"SUCCESS"},{"__typename":"StatusContext","context":"ci/y","state":"PENDING"}]}

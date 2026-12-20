@@ -1,0 +1,14 @@
+{
+  "description": "Il QR di oggi: invito monouso, impronta del certificato (TLS), indirizzo tailnet e uno di casa.",
+  "link": "brainiacplus://pair?v=2&host=100.101.102.103&port=9465&invite=ABCD2345&fp=Wh7DzJQs1HB5ZK_YjSlwpMtWQoiUSMJry1Ehw58Vu-g&alt=192.168.1.20%3A9465",
+  "expect": {
+    "host": "100.101.102.103",
+    "port": 9465,
+    "invite": "ABCD2345",
+    "code": null,
+    "alternates": [
+      "192.168.1.20:9465"
+    ],
+    "fingerprint": "Wh7DzJQs1HB5ZK_YjSlwpMtWQoiUSMJry1Ehw58Vu-g"
+  }
+}

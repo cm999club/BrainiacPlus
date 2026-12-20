@@ -1,0 +1,43 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// The macOS runner, written on Linux and never built (no Mac here): what
+/// the Dart bar counts on, read from the source. Flutter draws under a
+/// transparent title bar, the traffic lights stay, and
+/// `brainiac/window_chrome` answers what the Linux runner answers.
+void main() {
+  const runner = 'macos/Runner/MainFlutterWindow.swift';
+
+  String code() => File(runner)
+      .readAsStringSync()
+      .replaceAll(RegExp(r'//[^\n]*'), '')
+      .replaceAll(RegExp(r'\s+'), '');
+
+  test('Flutter draws under a transparent bar, the lights stay', () {
+    final source = code();
+    expect(source.contains('self.titlebarAppearsTransparent=true'), isTrue);
+    expect(source.contains('self.titleVisibility=.hidden'), isTrue);
+    expect(
+      source.contains('self.styleMask.insert(.fullSizeContentView)'),
+      isTrue,
+    );
+    // Borderless would take the traffic lights away.
+    expect(source.contains('.borderless'), isFalse);
+  });
+
+  test('the channel answers what the bar asks', () {
+    final source = code();
+    expect(source.contains('name:"brainiac/window_chrome"'), isTrue);
+    for (final method in [
+      'state',
+      'startDrag',
+      'minimize',
+      'toggleMaximize',
+      'close',
+    ]) {
+      expect(source.contains('case"$method":'), isTrue, reason: method);
+    }
+    expect(source.contains('"maximizedChanged"'), isTrue);
+  });
+}

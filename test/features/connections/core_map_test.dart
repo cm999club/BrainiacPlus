@@ -1,0 +1,50 @@
+import 'package:brainiac_plus/core/services/service_logo.dart';
+import 'package:brainiac_plus/features/connections/connections_screen.dart';
+import 'package:brainiac_plus/features/connections/core_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  test('the map names every service the user listed, each with its logo', () {
+    final labels = {for (final n in coreMapNodes) n.label};
+    for (final name in [
+      'OpenWA',
+      'Docker',
+      'ArtCraft',
+      'GitHub',
+      'Claude',
+      'ChatGPT',
+      'Google Chrome',
+      'DwarfStar',
+      'Ollama',
+      'ComfyUI',
+    ]) {
+      expect(labels, contains(name));
+    }
+    expect(coreMapLogos, contains(ServiceLogo.docker));
+  });
+
+  testWidgets('a node Connessioni manages pops with its part', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    CoreMapTarget? got;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => got = await CoreMapPage.open(context),
+            child: const Text('apri'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('apri'));
+    await tester.pumpAndSettle();
+    expect(find.text('MAPPA DEL CORE'), findsOne);
+
+    await tester.tap(find.byKey(const ValueKey('coreMap.GitHub')));
+    await tester.pumpAndSettle();
+    expect(got?.section, ConnectionsSection.github);
+  });
+}

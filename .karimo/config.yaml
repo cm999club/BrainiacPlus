@@ -1,0 +1,95 @@
+# KARIMO — configurazione di BrainiacPlus
+#
+# Scritta a mano invece che da scansione: i comandi qui sotto sono quelli
+# realmente eseguiti su questo repository, non dedotti dai file di progetto.
+version: 1
+
+project:
+  name: BrainiacPlus
+  description: >
+    Assistente AI locale multi-piattaforma. Flutter desktop (Linux primario,
+    Android secondario) con backend Go su loopback e modelli LLM locali
+    (Ollama / DeepSeek DS4). Voce completamente locale: whisper.cpp per la
+    trascrizione, piper per la sintesi.
+  runtime: dart
+  runtime_version: "3.12"
+  framework: flutter
+  secondary_runtime: go
+  package_manager: pub
+  primary_platform: linux
+  secondary_platforms: [android]
+
+commands:
+  # Verificati: eseguiti decine di volte in questa sessione.
+  format: dart format lib test
+  lint: flutter analyze
+  test: flutter test
+  build: flutter build linux --debug
+  # Il backend Go è un componente separato con il suo ciclo.
+  backend_test: cd go_backend && go test ./...
+  backend_build: cd go_backend && go build ./...
+
+quality_gates:
+  # L'ordine conta: formattare dopo aver analizzato sposta le righe e
+  # invalida i numeri di riga dei messaggi appena letti.
+  order:
+    - format
+    - lint
+    - test
+  # Nessun gate è passato senza aver letto l'output: "All tests passed!" è
+  # il solo segnale accettabile per `test`.
+  require_green_before_commit: true
+
+boundaries:
+  never_touch:
+    # Segreti. Le credenziali Facebook furono committate una volta e sono
+    # ancora nella storia git: vanno ruotate, non riscritte qui.
+    - "go_backend/.env"
+    - ".env*"
+    - "secrets/**"
+    - "**/*.key"
+    - "**/*.pem"
+    - "key.properties"
+    # Artefatti: non sono sorgenti.
+    - "build/**"
+    - ".dart_tool/**"
+    - "node_modules/**"
+    # Il grafo è rigenerato dagli hook git a ogni commit.
+    - "graphify-out/**"
+  require_review:
+    # File bloccati dal CLAUDE.md del progetto: modificabili solo su
+    # richiesta esplicita dell'utente.
+    - "pubspec.yaml"
+    - "lib/main.dart"
+    - "android/app/build.gradle.kts"
+    - ".claude/CLAUDE.md"
+
+conventions:
+  commit_style: conventional
+  commit_language: english_prefix_italian_body
+  branch_per_concern: true
+  # L'utente ha autorizzato push autonomi in automode.
+  push_after_merge: true
+  comments_language: english
+  ui_language: italian
+
+architecture:
+  state_management: riverpod
+  design_system: glassmorphism + HUD (lib/core/theme/, lib/features/dashboard/widgets/hud/)
+  knowledge_graph: graphify-out/ — interrogare con `graphify query` prima di grep
+  observability:
+    metrics: Prometheus in-app su :9464 (loopback + docker bridge)
+    traces: OTLP/HTTP verso openlit :4318
+    errors: ~/.local/share/brainiac_plus/errors.log
+  voice_stack:
+    capture: pw-record (PipeWire, PCM raw 16 kHz mono s16)
+    stt: whisper.cpp (~/ai/whisper.cpp, modello ggml-small, lingua forzata)
+    tts: piper (~/ai/piper, voce it_IT-paola-medium)
+    vad: lib/core/services/ambient_listening.dart (puro, testato)
+
+testing:
+  framework: flutter_test
+  # Le prove devono fallire senza la correzione: un test verde che non
+  # riproduce il difetto è peggio di nessun test.
+  regression_must_fail_first: true
+  count_at_config_time: 1209

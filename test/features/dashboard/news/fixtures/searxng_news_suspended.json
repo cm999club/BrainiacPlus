@@ -1,0 +1,43 @@
+{
+  "query": "Flutter",
+  "number_of_results": 0,
+  "results": [
+    {
+      "url": "https://it.wikinews.org/wiki/Esempio_dicembre",
+      "title": "Un'app per la scuola scritta in Flutter",
+      "content": "Una notizia del dicembre 2024.",
+      "thumbnail": "",
+      "engine": "wikinews",
+      "template": "default.html",
+      "parsed_url": ["https", "it.wikinews.org", "/wiki/Esempio_dicembre", "", "", ""],
+      "img_src": "",
+      "priority": "",
+      "engines": ["wikinews"],
+      "positions": [1],
+      "score": 1.0,
+      "category": "news",
+      "publishedDate": "2024-12-11T15:30:00"
+    },
+    {
+      "url": "https://it.wikinews.org/wiki/Esempio_novembre",
+      "title": "Il comune pubblica i dati aperti in un'app",
+      "content": "Una notizia di fine 2024.",
+      "thumbnail": "",
+      "engine": "wikinews",
+      "template": "default.html",
+      "parsed_url": ["https", "it.wikinews.org", "/wiki/Esempio_novembre", "", "", ""],
+      "img_src": "",
+      "priority": "",
+      "engines": ["wikinews"],
+      "positions": [2],
+      "score": 0.5,
+      "category": "news",
+      "publishedDate": "2024-12-03T10:00:00"
+    }
+  ],
+  "answers": [],
+  "corrections": [],
+  "infoboxes": [],
+  "suggestions": [],
+  "unresponsive_engines": [["duckduckgo news", "Suspended: CAPTCHA"]]
+}

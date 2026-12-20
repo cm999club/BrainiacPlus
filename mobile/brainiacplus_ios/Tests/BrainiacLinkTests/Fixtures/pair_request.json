@@ -1,0 +1,5 @@
+{
+  "description": "Un telefono nuovo presenta l'invito del QR.",
+  "message": {"v": 2, "type": "pair", "invite": "ABCD2345", "device": "Pixel 8", "platform": "android"},
+  "expect": {"decision": "pair", "name": "Pixel 8", "platform": "android", "reuseDeviceId": null}
+}

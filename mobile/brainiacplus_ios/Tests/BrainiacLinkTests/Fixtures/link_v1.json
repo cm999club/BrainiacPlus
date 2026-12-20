@@ -1,0 +1,12 @@
+{
+  "description": "Il QR di prima: il codice era invito e password insieme.",
+  "link": "brainiacplus://pair?host=192.168.1.20&port=9465&code=WXYZ6789",
+  "expect": {
+    "host": "192.168.1.20",
+    "port": 9465,
+    "invite": null,
+    "code": "WXYZ6789",
+    "alternates": [],
+    "fingerprint": null
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "_id": "66aaa908fc35e079a941470d",
+  "id": "black-forest-labs/FLUX.1-dev",
+  "private": false,
+  "pipeline_tag": "text-to-image",
+  "library_name": "diffusers",
+  "tags": [
+    "diffusers",
+    "safetensors",
+    "text-to-image",
+    "image-generation",
+    "flux",
+    "en",
+    "license:other",
+    "endpoints_compatible",
+    "diffusers:FluxPipeline",
+    "region:us"
+  ],
+  "downloads": 395939,
+  "likes": 16323,
+  "modelId": "black-forest-labs/FLUX.1-dev",
+  "author": "black-forest-labs",
+  "sha": "45d95c497444bbaebe766e1528792fc9158c0c3a",
+  "lastModified": "2026-11-19T14:41:01.000Z",
+  "gated": "auto",
+  "disabled": false,
+  "cardData": {
+    "license": "other",
+    "license_name": "flux-1-dev-non-commercial-license"
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes"
+    },
+    {
+      "rfilename": "README.md"
+    },
+    {
+      "rfilename": "ae.safetensors"
+    },
+    {
+      "rfilename": "flux1-dev.safetensors"
+    }
+  ],
+  "spaces": [
+    "Lakonik/pi-H3",
+    "fastgpu/vram-and-gpu-cost-calculator"
+  ],
+  "createdAt": "2024-07-31T21:13:44.000Z",
+  "usedStorage": 69492027725
+}

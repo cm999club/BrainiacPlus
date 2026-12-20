@@ -1,0 +1,40 @@
+filters:
+  and:
+    - file.inFolder("riepiloghi")
+    - tipo == "riepilogo"
+properties:
+  file.name:
+    displayName: Giorno
+  note.esecuzioni:
+    displayName: Esecuzioni
+  note.da_guardare:
+    displayName: Da guardare
+  note.fallite:
+    displayName: Fallite
+  note.fermate_da_fuori:
+    displayName: Fermate da fuori
+  note.token_out:
+    displayName: Token in uscita
+  note.energia_gpu_wh:
+    displayName: Energia GPU (Wh, massimo)
+views:
+  - type: table
+    name: Giorni
+    order:
+      - file.name
+      - esecuzioni
+      - da_guardare
+      - fallite
+      - fermate_da_fuori
+      - token_out
+      - energia_gpu_wh
+    sort:
+      - property: giorno
+        direction: DESC
+    summaries:
+      esecuzioni: Sum
+      da_guardare: Sum
+      fallite: Sum
+      fermate_da_fuori: Sum
+      token_out: Sum
+      energia_gpu_wh: Sum

@@ -1,0 +1,11 @@
+{
+  "description": "La risposta del computer a chats.list con l'anteprima (la prima riga non vuota dell'ultimo messaggio, 120 caratteri al massimo) e running (vero solo per la chat che il PC mostra mentre risponde). Una chat senza messaggi non ha preview.",
+  "message": {"id": 11, "ok": true, "result": {"activeId": "a", "sessions": [
+    {"id": "a", "title": "Piano", "createdAt": "2026-11-10T09:00:00.000Z", "updatedAt": "2026-11-16T09:00:00.000Z", "preview": "Ecco il piano.", "running": true},
+    {"id": "b", "title": "Vecchia", "createdAt": "2026-11-01T09:00:00.000Z", "updatedAt": "2026-11-02T09:00:00.000Z", "running": false}
+  ]}},
+  "expect": [
+    {"id": "a", "preview": "Ecco il piano.", "running": true},
+    {"id": "b", "preview": null, "running": false}
+  ]
+}

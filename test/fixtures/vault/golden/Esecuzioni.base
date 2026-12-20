@@ -1,0 +1,115 @@
+filters:
+  and:
+    - file.inFolder("esecuzioni")
+    - tipo == "esecuzione"
+formulas:
+  stato: if(tono == "passata", "passata", if(tono == "attenzione", "da guardare", if(tono == "fallita", "fallita", if(tono == "esterno", "fermata da fuori", "prima dei verdetti"))))
+  minuti: (durata_s / 60).round(1)
+  giorno: inizio.format("YYYY-MM-DD")
+properties:
+  file.name:
+    displayName: Esecuzione
+  note.progetto:
+    displayName: Progetto
+  note.inizio:
+    displayName: Inizio
+  note.esito:
+    displayName: Esito
+  note.motivo:
+    displayName: Motivo
+  note.file_scritti:
+    displayName: File scritti
+  note.token_out:
+    displayName: Token in uscita
+  note.energia_gpu_wh:
+    displayName: Energia GPU (Wh, massimo)
+  formula.stato:
+    displayName: Stato
+  formula.minuti:
+    displayName: Minuti
+  formula.giorno:
+    displayName: Giorno
+views:
+  - type: table
+    name: Tutte
+    order:
+      - file.name
+      - progetto
+      - inizio
+      - esito
+      - motivo
+      - formula.minuti
+      - file_scritti
+      - token_out
+      - energia_gpu_wh
+    sort:
+      - property: inizio
+        direction: DESC
+    summaries:
+      token_out: Sum
+      energia_gpu_wh: Sum
+  - type: kanban
+    name: Per stato
+    groupBy:
+      property: formula.stato
+      direction: ASC
+    groupOrder:
+      - passata
+      - da guardare
+      - fallita
+      - fermata da fuori
+      - prima dei verdetti
+    order:
+      - file.name
+      - progetto
+      - motivo
+  - type: table
+    name: Da guardare
+    filters:
+      or:
+        - tono == "fallita"
+        - tono == "attenzione"
+        - tono == "esterno" && file_scritti > 0
+    order:
+      - file.name
+      - progetto
+      - esito
+      - motivo
+    sort:
+      - property: fine
+        direction: DESC
+  - type: table
+    name: Fermate da fuori
+    filters:
+      and:
+        - tono == "esterno"
+    groupBy:
+      property: formula.giorno
+      direction: DESC
+    order:
+      - file.name
+      - progetto
+      - motivo
+      - file_scritti
+  - type: table
+    name: Ultimi 7 giorni
+    filters:
+      and:
+        - inizio >= today() - "7d"
+    order:
+      - file.name
+      - progetto
+      - esito
+      - motivo
+    sort:
+      - property: inizio
+        direction: DESC
+  - type: table
+    name: Per progetto
+    groupBy:
+      property: progetto
+      direction: ASC
+    order:
+      - file.name
+      - inizio
+      - esito

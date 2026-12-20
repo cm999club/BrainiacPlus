@@ -1,0 +1,220 @@
+{
+  "c7e2b9a0-1d3f-4e5a-9b6c-8d7e0f1a2b3c": {
+    "prompt": [
+      4,
+      "c7e2b9a0-1d3f-4e5a-9b6c-8d7e0f1a2b3c",
+      {
+        "37": {
+          "inputs": {
+            "unet_name": "wan22/wan2.2_ti2v_5B_fp16.safetensors",
+            "weight_dtype": "default"
+          },
+          "class_type": "UNETLoader",
+          "_meta": {
+            "title": "Load Diffusion Model"
+          }
+        },
+        "38": {
+          "inputs": {
+            "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+            "type": "wan",
+            "device": "default"
+          },
+          "class_type": "CLIPLoader",
+          "_meta": {
+            "title": "Load CLIP"
+          }
+        },
+        "39": {
+          "inputs": {
+            "vae_name": "wan2.2_vae.safetensors"
+          },
+          "class_type": "VAELoader",
+          "_meta": {
+            "title": "Load VAE"
+          }
+        },
+        "6": {
+          "inputs": {
+            "text": "a red apple on a wooden table, soft morning light",
+            "clip": [
+              "38",
+              0
+            ]
+          },
+          "class_type": "CLIPTextEncode",
+          "_meta": {
+            "title": "CLIP Text Encode (Positive Prompt)"
+          }
+        },
+        "7": {
+          "inputs": {
+            "text": "",
+            "clip": [
+              "38",
+              0
+            ]
+          },
+          "class_type": "CLIPTextEncode",
+          "_meta": {
+            "title": "CLIP Text Encode (Negative Prompt)"
+          }
+        },
+        "55": {
+          "inputs": {
+            "width": 640,
+            "height": 352,
+            "length": 25,
+            "batch_size": 1,
+            "vae": [
+              "39",
+              0
+            ]
+          },
+          "class_type": "Wan22ImageToVideoLatent",
+          "_meta": {
+            "title": "Wan22ImageToVideoLatent"
+          }
+        },
+        "48": {
+          "inputs": {
+            "shift": 8.0,
+            "model": [
+              "37",
+              0
+            ]
+          },
+          "class_type": "ModelSamplingSD3",
+          "_meta": {
+            "title": "ModelSamplingSD3"
+          }
+        },
+        "3": {
+          "inputs": {
+            "seed": 42,
+            "steps": 20,
+            "cfg": 5.0,
+            "sampler_name": "uni_pc",
+            "scheduler": "simple",
+            "denoise": 1.0,
+            "model": [
+              "48",
+              0
+            ],
+            "positive": [
+              "6",
+              0
+            ],
+            "negative": [
+              "7",
+              0
+            ],
+            "latent_image": [
+              "55",
+              0
+            ]
+          },
+          "class_type": "KSampler",
+          "_meta": {
+            "title": "KSampler"
+          }
+        },
+        "8": {
+          "inputs": {
+            "samples": [
+              "3",
+              0
+            ],
+            "vae": [
+              "39",
+              0
+            ]
+          },
+          "class_type": "VAEDecode",
+          "_meta": {
+            "title": "VAE Decode"
+          }
+        },
+        "58": {
+          "inputs": {
+            "filename_prefix": "brainiac/prova_wan22-ti2v-5b",
+            "fps": 16.0,
+            "lossless": false,
+            "quality": 85,
+            "method": "default",
+            "images": [
+              "8",
+              0
+            ]
+          },
+          "class_type": "SaveAnimatedWEBP",
+          "_meta": {
+            "title": "Save Animated WEBP"
+          }
+        }
+      },
+      {
+        "client_id": "brainiacplus-3e8f1a2b",
+        "create_time": 1795461184988
+      },
+      [
+        "58"
+      ]
+    ],
+    "outputs": {
+      "58": {
+        "images": [
+          {
+            "filename": "prova_wan22-ti2v-5b_00001_.webp",
+            "subfolder": "brainiac",
+            "type": "output",
+            "metadata": {
+              "kind": "image",
+              "width": 640,
+              "height": 352
+            }
+          }
+        ],
+        "animated": [
+          true
+        ]
+      }
+    },
+    "status": {
+      "status_str": "success",
+      "completed": true,
+      "messages": [
+        [
+          "execution_start",
+          {
+            "prompt_id": "c7e2b9a0-1d3f-4e5a-9b6c-8d7e0f1a2b3c",
+            "timestamp": 1795461185000
+          }
+        ],
+        [
+          "execution_cached",
+          {
+            "nodes": [],
+            "prompt_id": "c7e2b9a0-1d3f-4e5a-9b6c-8d7e0f1a2b3c",
+            "timestamp": 1795461185003
+          }
+        ],
+        [
+          "execution_success",
+          {
+            "prompt_id": "c7e2b9a0-1d3f-4e5a-9b6c-8d7e0f1a2b3c",
+            "timestamp": 1795461333722
+          }
+        ]
+      ]
+    },
+    "meta": {
+      "58": {
+        "node_id": "58",
+        "display_node": "58",
+        "parent_node": null,
+        "real_node_id": "58"
+      }
+    }
+  }
+}

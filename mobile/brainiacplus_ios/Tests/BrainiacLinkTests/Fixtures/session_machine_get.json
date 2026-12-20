@@ -1,0 +1,100 @@
+{
+  "description": "La risposta del computer a machine.get (sola lettura): una parte della macchina, le sue sezioni di righe come le legge il pannello, e le figure per i grafici (barre, dati in riga, serie).",
+  "message": {
+    "id": 5,
+    "ok": true,
+    "result": {
+      "part": "cpu",
+      "title": "Processore",
+      "takenAt": "2026-11-15T18:00:00.000Z",
+      "sections": [
+        {
+          "title": "Adesso",
+          "lines": [
+            "Carico 12 %",
+            "Temperatura 58 °C"
+          ]
+        },
+        {
+          "title": "Processi più pesanti",
+          "lines": []
+        }
+      ],
+      "figures": {
+        "gauges": [
+          {
+            "label": "Carico",
+            "percent": 12.3,
+            "text": "12.3 %"
+          }
+        ],
+        "facts": [
+          {
+            "label": "Thread",
+            "value": "16"
+          },
+          {
+            "label": "Temperatura",
+            "value": "58 °C"
+          }
+        ],
+        "series": [
+          {
+            "label": "Carico",
+            "unit": "%",
+            "values": [
+              10.0,
+              12.3
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "part": "cpu",
+    "title": "Processore",
+    "sections": [
+      {
+        "title": "Adesso",
+        "lines": [
+          "Carico 12 %",
+          "Temperatura 58 °C"
+        ]
+      },
+      {
+        "title": "Processi più pesanti",
+        "lines": []
+      }
+    ],
+    "figures": {
+      "gauges": [
+        {
+          "label": "Carico",
+          "percent": 12.3,
+          "text": "12.3 %"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Thread",
+          "value": "16"
+        },
+        {
+          "label": "Temperatura",
+          "value": "58 °C"
+        }
+      ],
+      "series": [
+        {
+          "label": "Carico",
+          "unit": "%",
+          "values": [
+            10.0,
+            12.3
+          ]
+        }
+      ]
+    }
+  }
+}

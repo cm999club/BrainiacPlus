@@ -1,0 +1,47 @@
+{
+  "State": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 37751,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-23T18:49:38.985696545Z",
+    "FinishedAt": "2026-11-23T18:49:36.05922875Z"
+  },
+  "Config": {
+    "Labels": {
+      "com.docker.compose.config-hash": "4852bb77ebe2678903fa1815957e29b206e74961c987aa3cae23af2e50561866",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.depends_on": "",
+      "com.docker.compose.image": "sha256:550722eb37d7c226d131f5041c8b9a05a407586cb20e9ff0d2e01549f9548c69",
+      "com.docker.compose.oneoff": "False",
+      "com.docker.compose.project": "compose",
+      "com.docker.compose.project.config_files": "/home/tester/ai/compose/comfy.yml",
+      "com.docker.compose.project.working_dir": "/home/tester/ai/compose",
+      "com.docker.compose.replace": "comfyui",
+      "com.docker.compose.service": "comfyui",
+      "com.docker.compose.version": "5.7.1",
+      "org.opencontainers.image.ref.name": "rocm/pytorch:rocm7.2.2_ubuntu24.04_py3.12_pytorch_release_2.10.0",
+      "org.opencontainers.image.version": "24.04"
+    },
+    "Image": "rocm/pytorch:rocm7.2.2_ubuntu24.04_py3.12_pytorch_release_2.10.0",
+    "Cmd": [
+      "bash",
+      "/opt/scripts/comfyui_entrypoint.sh"
+    ]
+  },
+  "NetworkSettings": {
+    "Ports": {
+      "8188/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "8188"
+        }
+      ]
+    }
+  }
+}

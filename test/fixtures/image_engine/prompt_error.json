@@ -1,0 +1,28 @@
+{
+  "error": {
+    "type": "prompt_outputs_failed_validation",
+    "message": "Prompt outputs failed validation",
+    "details": "",
+    "extra_info": {}
+  },
+  "node_errors": {
+    "3": {
+      "errors": [
+        {
+          "type": "value_not_in_list",
+          "message": "Value not in list",
+          "details": "sampler_name: 'euler_fast' not in (list of length 45)",
+          "extra_info": {
+            "input_name": "sampler_name",
+            "input_config": null,
+            "received_value": "euler_fast"
+          }
+        }
+      ],
+      "dependent_outputs": [
+        "9"
+      ],
+      "class_type": "KSampler"
+    }
+  }
+}

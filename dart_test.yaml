@@ -1,0 +1,31 @@
+# Test tags. `eval` drives a LIVE local model through the real agent loop
+# (test/eval/): minutes per task and a GPU, so it never runs in the gate.
+#   flutter test test/eval -t eval --run-skipped
+tags:
+  eval:
+    skip: "agent eval needs a live model — flutter test test/eval -t eval --run-skipped"
+    timeout: 30m
+  # Wall-clock budgets (§9 of a spec): on a machine shared with other
+  # sessions or a bench they measure the load, not the code, so they stay
+  # out of the gate. Run them on an idle machine (the `perf` preset below):
+  #   flutter test -P perf
+  perf:
+    skip: "wall-clock budget — on an idle machine: flutter test -P perf"
+  # The Kit's live check: real flutter create / create-next-app in a scratch
+  # folder, so minutes and the network. The test skips itself unless
+  # KIT_LIVE=1 (see its header), so this tag only raises the timeout:
+  #   KIT_LIVE=1 flutter test test/live/kit_live_check_test.dart
+  live:
+    timeout: 30m
+
+# Presets, `flutter test -P <name>` (Flutter 3.50). Only for tags that are
+# safe to start with one short word. `perf` is `-t perf --run-skipped`.
+# There is NO preset for `eval` or `live`, on purpose: they drive a live
+# model, and a shorter command would make a run by mistake easier than it
+# is today. `eval` keeps its long command above; the live checks keep their
+# variables (KIT_LIVE, MODEL_PARAMS_LIVE…), which are the real protection.
+# Guard: test/tool/dart_test_presets_guard_test.dart.
+presets:
+  perf:
+    include_tags: perf
+    run_skipped: true

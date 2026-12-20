@@ -1,0 +1,17 @@
+github.com
+  X Failed to log in to github.com account old-account (keyring)
+  - Active account: false
+  - The token in keyring is invalid.
+  - To re-authenticate, run: gh auth login -h github.com
+  - To forget about this account, run: gh auth logout -h github.com -u old-account
+
+  ✓ Logged in to github.com account cm999club (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_****
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account GiuseppeGenna999 (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_****

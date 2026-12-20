@@ -1,0 +1,6 @@
+name: rete7
+description: Calcetto 7 contro 7, progetto d'esempio di BrainiacPlus.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.6.0

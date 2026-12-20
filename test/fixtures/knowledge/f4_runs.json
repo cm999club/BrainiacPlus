@@ -1,0 +1,461 @@
+{
+ "nodes": [
+  {
+   "id": "task:1001",
+   "type": "task",
+   "label": "una richiesta di luglio",
+   "props": {}
+  },
+  {
+   "id": "task:1002",
+   "type": "task",
+   "label": "sistema la griglia (inventata)",
+   "props": {
+    "outcome": "stopped",
+    "startedAt": "2026-10-10T18:12:53.214653",
+    "durationMs": "2303915",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "inline",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "verdict": "failed",
+    "stopCode": "transportError",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "task:1003",
+   "type": "task",
+   "label": "scrivi la schermata di gioco (inventata)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-12T10:24:04.346148Z",
+    "durationMs": "787757",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "inline",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "root": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "verdict": "passed",
+    "stopCode": "done",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "task:1004",
+   "type": "task",
+   "label": "crea rete7 nel sandbox (inventata)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-12T10:30:00.000Z",
+    "durationMs": "60000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "inline",
+    "planMode": "false",
+    "root": "/home/u/BrainiacPlus/agent_workspace",
+    "verdict": "passedWithConditions",
+    "stopCode": "done",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "task:1005",
+   "type": "task",
+   "label": "un vecchio piano (inventato)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-08T18:25:52.768779",
+    "durationMs": "6300",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "inline",
+    "planMode": "true",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7"
+   }
+  },
+  {
+   "id": "task:1006",
+   "type": "task",
+   "label": "proponi i livelli (inventata)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-12T12:00:00.000Z",
+    "durationMs": "30000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "inline",
+    "planMode": "true",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "root": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "verdict": "passed",
+    "stopCode": "done",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "bgtask:2000",
+   "type": "task",
+   "label": "una squadra (inventata)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-12T13:00:00.000Z",
+    "durationMs": "600000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "background",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "root": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "subtasks": "2",
+    "verdict": "passed",
+    "stopCode": "done",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "bgtask:2000/sub-0",
+   "type": "task",
+   "label": "sottocompito 0 (inventato)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-12T13:00:01.000Z",
+    "durationMs": "200000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "team",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "root": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "agent": "code_review",
+    "verdict": "passed",
+    "stopCode": "done",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "bgtask:2000/sub-1",
+   "type": "task",
+   "label": "sottocompito 1 (inventato)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-12T13:03:30.000Z",
+    "durationMs": "300000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "team",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "root": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "agent": "test",
+    "verdict": "passed",
+    "stopCode": "done",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "bgtask:3000",
+   "type": "task",
+   "label": "una squadra di luglio (inventata)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-07-24T18:38:14.638820",
+    "durationMs": "6765521",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "background",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7"
+   }
+  },
+  {
+   "id": "bgtask:3000/sub-0",
+   "type": "task",
+   "label": "sottocompito di luglio (inventato)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-07-24T18:38:15.000000",
+    "durationMs": "3000000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "team",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7"
+   }
+  },
+  {
+   "id": "task:1007",
+   "type": "task",
+   "label": "scrivi i progressi (inventata)",
+   "props": {
+    "outcome": "failed",
+    "startedAt": "2026-10-12T14:00:00.000Z",
+    "durationMs": "45000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "inline",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "root": "/home/u/BrainiacPlus/agent_workspace/rete7",
+    "verdict": "failed",
+    "stopCode": "qaGateFailed",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "task:1008",
+   "type": "task",
+   "label": "un altro progetto (inventata)",
+   "props": {
+    "outcome": "completed",
+    "startedAt": "2026-10-12T15:00:00.000Z",
+    "durationMs": "1000",
+    "iterations": "3",
+    "steps": "4",
+    "failedSteps": "0",
+    "source": "inline",
+    "planMode": "false",
+    "project": "/home/u/BrainiacPlus/agent_workspace/rete7b",
+    "root": "/home/u/BrainiacPlus/agent_workspace/rete7b",
+    "verdict": "passed",
+    "stopCode": "done",
+    "rationale": "motivo inventato"
+   }
+  },
+  {
+   "id": "file:lib/main.dart",
+   "type": "file",
+   "label": "main.dart",
+   "props": {
+    "path": "lib/main.dart"
+   }
+  },
+  {
+   "id": "file:lib/game/levels.dart",
+   "type": "file",
+   "label": "levels.dart",
+   "props": {
+    "path": "lib/game/levels.dart"
+   }
+  },
+  {
+   "id": "file:lib/game/home_screen.dart",
+   "type": "file",
+   "label": "home_screen.dart",
+   "props": {
+    "path": "lib/game/home_screen.dart"
+   }
+  },
+  {
+   "id": "file:rete7/lib/game/home_screen.dart",
+   "type": "file",
+   "label": "home_screen.dart",
+   "props": {
+    "path": "rete7/lib/game/home_screen.dart"
+   }
+  },
+  {
+   "id": "file:lib/game/progress.dart",
+   "type": "file",
+   "label": "progress.dart",
+   "props": {
+    "path": "lib/game/progress.dart"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/water_grid.dart",
+   "type": "file",
+   "label": "water_grid.dart",
+   "props": {
+    "path": "lib/game/water_grid.dart"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/game_screen.dart",
+   "type": "file",
+   "label": "game_screen.dart",
+   "props": {
+    "path": "lib/game/game_screen.dart"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7/test/widget_test.dart",
+   "type": "file",
+   "label": "widget_test.dart",
+   "props": {
+    "path": "test/widget_test.dart"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7/pubspec.yaml",
+   "type": "file",
+   "label": "pubspec.yaml",
+   "props": {
+    "path": "pubspec.yaml"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/old_levels.dart",
+   "type": "file",
+   "label": "old_levels.dart",
+   "props": {
+    "path": "lib/game/old_levels.dart"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/levels.dart",
+   "type": "file",
+   "label": "levels.dart",
+   "props": {
+    "path": "lib/game/levels.dart"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/progress.dart",
+   "type": "file",
+   "label": "progress.dart",
+   "props": {
+    "path": "lib/game/progress.dart"
+   }
+  },
+  {
+   "id": "file:/home/u/BrainiacPlus/agent_workspace/rete7b/lib/x.dart",
+   "type": "file",
+   "label": "x.dart",
+   "props": {
+    "path": "lib/x.dart"
+   }
+  },
+  {
+   "id": "command:flutter test",
+   "type": "command",
+   "label": "flutter test",
+   "props": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "task:1001",
+   "to": "file:lib/main.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1002",
+   "to": "file:lib/game/levels.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1002",
+   "to": "file:lib/game/home_screen.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1002",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/water_grid.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1002",
+   "to": "command:flutter test",
+   "relation": "ran"
+  },
+  {
+   "from": "task:1003",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/game_screen.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1003",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/test/widget_test.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1003",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/pubspec.yaml",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1003",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/old_levels.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1004",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/game_screen.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1004",
+   "to": "file:rete7/lib/game/home_screen.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1005",
+   "to": "file:lib/game/progress.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1006",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/levels.dart",
+   "relation": "proposed"
+  },
+  {
+   "from": "bgtask:2000/sub-0",
+   "to": "bgtask:2000",
+   "relation": "partOf"
+  },
+  {
+   "from": "bgtask:2000/sub-0",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/levels.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "bgtask:2000/sub-1",
+   "to": "bgtask:2000",
+   "relation": "partOf"
+  },
+  {
+   "from": "bgtask:2000/sub-1",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/levels.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "bgtask:3000",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/water_grid.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "bgtask:3000/sub-0",
+   "to": "bgtask:3000",
+   "relation": "partOf"
+  },
+  {
+   "from": "bgtask:3000/sub-0",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/water_grid.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1007",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7/lib/game/progress.dart",
+   "relation": "wrote"
+  },
+  {
+   "from": "task:1008",
+   "to": "file:/home/u/BrainiacPlus/agent_workspace/rete7b/lib/x.dart",
+   "relation": "wrote"
+  }
+ ]
+}

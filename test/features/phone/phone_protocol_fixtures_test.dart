@@ -1,0 +1,221 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:brainiac_plus/features/phone/home/phone_status_models.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_project_hub.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_session_models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Le fixture del protocollo di sessione sono condivise con Swift: qui il
+/// telefono Android le legge come le leggerebbe l'app iPhone.
+const _dir = 'mobile/brainiacplus_ios/Tests/BrainiacLinkTests/Fixtures';
+
+Map<String, Object?> _read(String name) =>
+    jsonDecode(File('$_dir/$name').readAsStringSync()) as Map<String, Object?>;
+
+void main() {
+  test('session_skills_list.json: nome e descrizione, senza corpo', () {
+    final fixture = _read('session_skills_list.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final skills = [
+      for (final s in result['skills'] as List) ?PhoneSkill.fromJson(s),
+    ];
+    final expected = (fixture['expect'] as Map<String, Object?>)['skills'];
+    expect([
+      for (final s in skills) {'name': s.name, 'description': s.description},
+    ], expected);
+  });
+
+  test(
+    'session_skills_get.json: il corpo per «Usa», con il segno di taglio',
+    () {
+      final fixture = _read('session_skills_get.json');
+      final body = PhoneSkillBody.fromJson(
+        (fixture['message'] as Map<String, Object?>)['result'],
+      )!;
+      final expected = fixture['expect'] as Map<String, Object?>;
+      expect(body.name, expected['name']);
+      expect(body.content, expected['content']);
+      expect(body.truncated, expected['truncated']);
+    },
+  );
+
+  test('session_interactions_list.json: domande che si rispondono, '
+      'approvazioni solo lette', () {
+    final fixture = _read('session_interactions_list.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final items = [
+      for (final raw in result['interactions'] as List)
+        PhoneInteraction.fromJson(raw)!,
+    ];
+    final expected = [
+      for (final e in fixture['expect'] as List) e as Map<String, Object?>,
+    ];
+    expect(items, hasLength(expected.length));
+    for (var i = 0; i < items.length; i++) {
+      final it = items[i];
+      final e = expected[i];
+      expect(it.id, e['id']);
+      expect(it.isApproval, e['isApproval']);
+      expect(it.answerable, e['answerable']);
+      expect(it.project, e['project']);
+      expect(it.sessionId, e['sessionId']);
+      expect(it.questions, hasLength(e['questions'] as int));
+      expect([
+        for (final q in it.questions)
+          for (final o in q.options) o.label,
+      ], e['options']);
+    }
+  });
+
+  test('session_project_identity.json: identità in sola lettura, senza byte '
+      'del logo', () {
+    final fixture = _read('session_project_identity.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final identity = PhoneIdentity.fromJson(result['identity'])!;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(identity.name, expected['name']);
+    expect(identity.tagline, expected['tagline']);
+    expect(identity.primary, expected['primary']);
+    expect(identity.hasLogo, expected['hasLogo']);
+    expect(identity.fontDisplay, expected['fontDisplay']);
+    expect(identity.fontBody, expected['fontBody']);
+  });
+
+  test('session_project_overview.json: il riepilogo dell\'Hub, percorsi '
+      'relativi', () {
+    final fixture = _read('session_project_overview.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    final o = PhoneHubOverview.fromJson(result);
+    expect([for (final a in o.apps) a.name], expected['apps']);
+    expect([for (final f in o.folders) f.name], expected['folders']);
+    expect([for (final r in o.recent) r.path], expected['recent']);
+    expect(o.recent.every((r) => !r.path.startsWith('/')), isTrue);
+    expect(o.gitChanges, expected['gitChanges']);
+    expect(o.canRunAgent, expected['canRunAgent']);
+  });
+
+  test('session_project_logo.json: PNG in base64, con la sua proporzione', () {
+    final fixture = _read('session_project_logo.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    // Il lettore vero del telefono: quello che l'avatar e l'identità usano.
+    final bytes = phoneLogoBytes(result);
+    expect(bytes, isNotNull);
+    expect(bytes!.length, expected['byteCount']);
+    expect(bytes.take(4).toList(), [0x89, 0x50, 0x4E, 0x47]);
+  });
+
+  test('session_chat_rename.json: il titolo salvato dal PC', () {
+    final fixture = _read('session_chat_rename.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(phoneChatTitle(result), expected['title']);
+    expect(result['sessionId'], expected['sessionId']);
+  });
+
+  test('session_event_busy.json: l\'evento che rilegge l\'elenco chat', () {
+    final fixture = _read('session_event_busy.json');
+    final message = fixture['message'] as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(message['event'], expected['event']);
+    expect(phoneBusyEvent(message['data'] as Map), expected['running']);
+  });
+
+  test('session_chat_send_follow.json: la scrittura dice di seguire il PC', () {
+    final fixture = _read('session_chat_send_follow.json');
+    final params =
+        (fixture['message'] as Map<String, Object?>)['params']
+            as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(
+      (fixture['message'] as Map<String, Object?>)['method'],
+      expected['method'],
+    );
+    expect(params['follow'], expected['follow']);
+  });
+
+  test('session_chat_not_active.json: il PC ha cambiato chat, il messaggio '
+      'non parte', () {
+    final fixture = _read('session_chat_not_active.json');
+    final message = fixture['message'] as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(message['ok'], isFalse);
+    expect(message['error'], expected['error']);
+    expect(message['reason'], contains('non è partito'));
+  });
+
+  test('session_chat_stop.json: stopped dice cosa si è fermato', () {
+    final fixture = _read('session_chat_stop.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(phoneStoppedWhat(result), expected['stopped']);
+    final variants = [
+      for (final v in fixture['variants'] as List) v as Map<String, Object?>,
+    ];
+    expect([
+      for (final v in variants) phoneStoppedWhat(v),
+    ], expected['variants']);
+  });
+
+  test('session_chats_list_preview.json: anteprima e running per chat', () {
+    final fixture = _read('session_chats_list_preview.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final rows = [
+      for (final s in result['sessions'] as List) PhoneChat.fromJson(s)!,
+    ];
+    final expected = [
+      for (final e in fixture['expect'] as List) e as Map<String, Object?>,
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      expect(rows[i].id, expected[i]['id']);
+      expect(rows[i].preview, expected[i]['preview']);
+      expect(rows[i].running, expected[i]['running']);
+    }
+  });
+
+  test(
+    'session_status.json: la Home legge stato, agenti, servizi, macchina, errori',
+    () {
+      final fixture = _read('session_status.json');
+      final result =
+          (fixture['message'] as Map<String, Object?>)['result']
+              as Map<String, Object?>;
+      final status = PhoneStatus.fromJson(result)!;
+      final expected = fixture['expect'] as Map<String, Object?>;
+      expect(status.core.busy, expected['busy']);
+      expect(status.agents, hasLength(expected['agents'] as int));
+      expect(status.agents.single.status, expected['agentStatus']);
+      expect(
+        status.agents.single.subagents,
+        hasLength(expected['subagents'] as int),
+      );
+      expect(status.services, hasLength(expected['services'] as int));
+      expect(status.cpu, expected['cpu']);
+      expect(status.memory, expected['memory']);
+      expect(status.disk, expected['disk']);
+      expect(status.errors, hasLength(expected['errors'] as int));
+      expect(status.errors.single.where, expected['errorWhere']);
+      expect(status.engine?.busy, expected['engineBusy']);
+      expect(status.engine?.model, expected['engineModel']);
+      expect(status.engine?.tokensPerSecond, expected['engineTokensPerSecond']);
+    },
+  );
+}

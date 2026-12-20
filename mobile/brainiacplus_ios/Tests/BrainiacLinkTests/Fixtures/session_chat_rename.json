@@ -1,0 +1,5 @@
+{
+  "description": "La risposta del computer a chat.rename: la chat e il titolo salvato (troncato e a riga come il PC lo scrive). Il telefono mostra il titolo che il PC ha salvato, non quello digitato.",
+  "message": {"id": 8, "ok": true, "result": {"sessionId": "b", "title": "Piano del lunedì"}},
+  "expect": {"sessionId": "b", "title": "Piano del lunedì"}
+}

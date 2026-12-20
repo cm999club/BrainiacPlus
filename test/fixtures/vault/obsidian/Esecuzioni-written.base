@@ -1,0 +1,40 @@
+filters:
+  and:
+    - file.inFolder("esecuzioni")
+    - 'tipo == "esecuzione"'
+formulas:
+  stato: 'if(tono == "passata", "passata", if(tono == "attenzione", "da guardare", if(tono == "fallita", "fallita", if(tono == "esterno", "fermata da fuori", "prima dei verdetti"))))'
+  giorno: 'inizio.format("YYYY-MM-DD")'
+properties:
+  file.name:
+    displayName: Esecuzione
+  note.progetto:
+    displayName: Progetto
+  formula.stato:
+    displayName: Stato
+  formula.giorno:
+    displayName: Giorno
+views:
+  - type: kanban
+    name: Per stato
+    groupBy:
+      property: formula.stato
+      direction: ASC
+    groupOrder: [passata, da guardare, fallita, fermata da fuori, prima dei verdetti]
+    order: [file.name, motivo]
+  - type: table
+    name: Da guardare
+    filters:
+      or:
+        - 'tono == "fallita"'
+        - 'tono == "attenzione"'
+    order: [file.name, progetto, esito, motivo]
+  - type: table
+    name: Fermate da fuori
+    filters:
+      and:
+        - 'tono == "esterno"'
+    groupBy:
+      property: formula.giorno
+      direction: DESC
+    order: [file.name, formula.giorno, motivo]

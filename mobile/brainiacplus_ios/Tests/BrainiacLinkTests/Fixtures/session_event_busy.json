@@ -1,0 +1,5 @@
+{
+  "description": "L'evento busy che il PC spinge quando una risposta o un compito parte o finisce, e anche quando si apre una sessione (dopo focus.changed). Il telefono rilegge l'elenco delle chat: «Sta rispondendo…» e l'ultima riga arrivano così, senza riaprire la schermata.",
+  "message": {"event": "busy", "data": {"running": true}},
+  "expect": {"event": "busy", "running": true}
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Lo stesso iPhone si ricollega con un QR nuovo: si rinnova il token, niente doppione.",
+  "message": {"v": 2, "type": "pair", "invite": "ABCD2345", "device": "iPhone di Genna", "platform": "ios", "deviceId": "7f3a9c1e"},
+  "expect": {"decision": "pair", "name": "iPhone di Genna", "platform": "ios", "reuseDeviceId": "7f3a9c1e"}
+}

@@ -1,0 +1,118 @@
+[
+  {
+    "_id": "6a6bd1dc7034404148ec9107",
+    "id": "Comfy-Org/MiniMax-H3",
+    "gated": false,
+    "lastModified": "2026-11-15T09:54:16.000Z",
+    "likes": 2818,
+    "trendingScore": 22.5,
+    "private": false,
+    "downloads": 33056292,
+    "tags": [
+      "diffusion-single-file",
+      "comfyui",
+      "base_model:MiniMaxAI/MiniMax-H3",
+      "base_model:finetune:MiniMaxAI/MiniMax-H3",
+      "license:other",
+      "region:us"
+    ]
+  },
+  {
+    "_id": "6885cd8c6963bab90aab7f6f",
+    "id": "Comfy-Org/Wan-2.2",
+    "gated": false,
+    "lastModified": "2026-11-18T22:00:05.000Z",
+    "likes": 1062,
+    "trendingScore": 20,
+    "private": false,
+    "downloads": 10401750,
+    "tags": [
+      "diffusion-single-file",
+      "comfyui",
+      "image-to-video",
+      "base_model:Wan-AI/Wan2.2-Animate-14B",
+      "base_model:finetune:Wan-AI/Wan2.2-Animate-14B",
+      "license:apache-2.0",
+      "region:us"
+    ],
+    "pipeline_tag": "image-to-video"
+  },
+  {
+    "_id": "692651442d28dcd60d675b85",
+    "id": "Comfy-Org/Z-Image-Turbo",
+    "gated": false,
+    "lastModified": "2026-09-23T08:02:57.000Z",
+    "likes": 1053,
+    "trendingScore": 4.5,
+    "private": false,
+    "downloads": 10345217,
+    "tags": [
+      "diffusion-single-file",
+      "comfyui",
+      "base_model:Tongyi-MAI/Z-Image-Turbo",
+      "base_model:finetune:Tongyi-MAI/Z-Image-Turbo",
+      "license:apache-2.0",
+      "region:us"
+    ]
+  },
+  {
+    "_id": "6aa99f552859827a8d89cb9d",
+    "id": "Comfy-Org/Qwen-Image-2.1",
+    "gated": false,
+    "lastModified": "2026-10-29T23:54:55.000Z",
+    "likes": 1359,
+    "trendingScore": 22,
+    "private": false,
+    "downloads": 9115744,
+    "tags": [
+      "diffusion-single-file",
+      "comfyui",
+      "text-to-image",
+      "base_model:Qwen/Qwen-Image-2.1",
+      "base_model:finetune:Qwen/Qwen-Image-2.1",
+      "license:other",
+      "region:us"
+    ],
+    "pipeline_tag": "text-to-image"
+  },
+  {
+    "_id": "66ae8d4edb3168f9d1753958",
+    "id": "Comfy-Org/Flux-1-Dev",
+    "gated": false,
+    "lastModified": "2026-10-28T02:41:31.000Z",
+    "likes": 725,
+    "trendingScore": 1.5,
+    "private": false,
+    "downloads": 1517175,
+    "tags": [
+      "diffusion-single-file",
+      "comfyui",
+      "text-to-image",
+      "base_model:black-forest-labs/FLUX.1-Canny-dev",
+      "base_model:finetune:black-forest-labs/FLUX.1-Canny-dev",
+      "license:other",
+      "region:us"
+    ],
+    "pipeline_tag": "text-to-image"
+  },
+  {
+    "_id": "6aec6e7272f03a451b18924d",
+    "id": "Comfy-Org/RelayVSR",
+    "gated": false,
+    "lastModified": "2026-11-11T12:10:49.000Z",
+    "likes": 258,
+    "trendingScore": 30,
+    "private": false,
+    "downloads": 330771,
+    "tags": [
+      "diffusion-single-file",
+      "comfyui",
+      "unconditional-image-generation",
+      "base_model:kopper/RelayVSR",
+      "base_model:finetune:kopper/RelayVSR",
+      "license:apache-2.0",
+      "region:us"
+    ],
+    "pipeline_tag": "unconditional-image-generation"
+  }
+]

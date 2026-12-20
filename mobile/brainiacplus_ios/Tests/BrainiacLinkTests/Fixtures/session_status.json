@@ -1,0 +1,35 @@
+{
+  "description": "La risposta del computer a status.get, per la Home: il Core, un agente in esecuzione con un sottoagente, un servizio su e uno giù, la macchina, un errore di chat. Un campo che manca non rompe la Home.",
+  "message": {"id": 12, "ok": true, "result": {
+    "core": {"busy": true, "project": "/work/rete7"},
+    "agents": [
+      {"id": "a1", "status": "running", "prompt": "Sistema il login", "project": "/work/rete7", "steps": 3,
+       "startedAt": "2026-11-16T10:00:00.000Z",
+       "subagents": [{"title": "Analizza", "status": "running"}]}
+    ],
+    "services": [
+      {"name": "Motore principale", "up": true},
+      {"name": "Riserva", "up": false}
+    ],
+    "machine": {"cpu": 42, "memory": 67, "disk": 55},
+    "engine": {"busy": true, "model": "qwen3.8-27b", "tokensPerSecond": 67.3},
+    "errors": [
+      {"at": "2026-11-16T11:00:00.000Z", "where": "Chat", "project": "/work/sito", "sessionId": "s1", "text": "Il motore non ha risposto"}
+    ]
+  }},
+  "expect": {
+    "busy": true,
+    "agents": 1,
+    "agentStatus": "running",
+    "subagents": 1,
+    "services": 2,
+    "cpu": 42,
+    "memory": 67,
+    "disk": 55,
+    "errors": 1,
+    "errorWhere": "Chat",
+    "engineBusy": true,
+    "engineModel": "qwen3.8-27b",
+    "engineTokensPerSecond": 67.3
+  }
+}

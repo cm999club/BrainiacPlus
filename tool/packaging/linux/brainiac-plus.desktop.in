@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=BrainiacPlus
+Comment=L'assistente AI che vive nel tuo computer
+Exec=@EXEC@
+Icon=@ICON@
+Terminal=false
+Categories=Utility;Development;
+StartupWMClass=brainiac_plus

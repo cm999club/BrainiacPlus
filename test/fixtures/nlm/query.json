@@ -1,0 +1,24 @@
+{
+  "answer": "Usa Riverpod per lo stato: ogni schermata e un ConsumerWidget [1] e i servizi stanno dietro un Provider [2].",
+  "conversation_id": "55555555-5555-4555-8555-555555555555",
+  "sources_used": [
+    "33333333-3333-4333-8333-333333333333",
+    "44444444-4444-4444-8444-444444444444"
+  ],
+  "citations": {
+    "1": "33333333-3333-4333-8333-333333333333",
+    "2": "44444444-4444-4444-8444-444444444444"
+  },
+  "references": [
+    {
+      "source_id": "33333333-3333-4333-8333-333333333333",
+      "citation_number": 1,
+      "cited_text": "Ogni schermata e un ConsumerWidget e legge lo stato con ref.watch."
+    },
+    {
+      "source_id": "44444444-4444-4444-8444-444444444444",
+      "citation_number": 2,
+      "cited_text": "I servizi vanno esposti con un Provider, cosi i test li sostituiscono."
+    }
+  ]
+}

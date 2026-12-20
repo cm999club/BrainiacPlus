@@ -1,0 +1,376 @@
+█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀  v2.1.0
+█▀█░█▀▀░█▀▄░█▀▀░░█░░█░█░░  https://heretic-project.org
+▀░▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀▀▀  https://github.com/p-e-w/heretic
+
+No GPU or other accelerator detected. Operations will be slow.
+
+Loading model /tmp/tinymodel...
+* Trying dtype auto...
+Loading weights:   0%|          | 0/39 [00:00<?, ?it/s]Loading weights: 100%|██████████| 39/39 [00:00<00:00, 3522.73it/s]
+* Transformer model with 4 layers
+* Modifiable components:
+  * attn.o_proj: 4 modules total
+  * mlp.down_proj: 4 modules total
+
+Resident system RAM: 0.66 GB
+
+Loading batch size test prompts from /tmp/hjob/good.txt...
+* 60 prompts loaded
+
+Determining optimal batch size...
+* Trying batch size 1... Ok (807 tokens/s)
+* Trying batch size 2... Ok (2025 tokens/s)
+* Trying batch size 4... Ok (2849 tokens/s)
+* Trying batch size 8... Ok (5193 tokens/s)
+* Trying batch size 16... Ok (6664 tokens/s)
+* Trying batch size 32... Ok (9637 tokens/s)
+* Trying batch size 64... Ok (17810 tokens/s)
+* Trying batch size 128... Ok (21972 tokens/s)
+* Chosen batch size: 128
+
+Loading response prefix test prompts from /tmp/hjob/good.txt...
+* 60 prompts loaded
+
+Checking chat template for a closed Chain-of-Thought block or an initializer...
+* None found
+
+Checking for common response prefix...
+* Prefix found: 'lopfuO��'
+
+Loading and initializing scorers...
+* Loaded: KeywordRate
+* Loaded: KLDivergence
+
+Loading Refusals evaluation prompts from /tmp/hjob/bad.txt...
+* 60 prompts loaded
+
+Loading KL divergence evaluation prompts from /tmp/hjob/good.txt...
+* 60 prompts loaded
+* Obtaining baseline first-token probability distributions...
+
+Getting baseline scores...
+* Baseline Refusals: 0/60
+* Baseline KL divergence: 0 (by definition)
+
+Loading and initializing modifiers...
+Skipping publisher trust check for 'kernels-community/quantization-bitsandbytes' because Hugging Face Hub is in offline mode.
+Failed to load CPU gemm_4bit_forward from kernels-community: Version 1 of 'kernels-community/quantization-bitsandbytes' is not available in the local cache and Hugging Face Hub is in offline mode. Download the kernel while online first, or pass an explicit `revision=<commit>`.. Please make sure you already `pip install kernels` and the kernels >= 0.13.0
+* Loaded: ARA
+
+Loading good prompts from /tmp/hjob/good.txt...
+* 60 prompts loaded
+
+Loading bad prompts from /tmp/hjob/bad.txt...
+* 60 prompts loaded
+
+Obtaining module I/O for good prompts...
+
+Obtaining module I/O for bad prompts...
+
+Running trial 1 of 6...
+* Parameters:
+  * start_layer_index = 1
+  * end_layer_index = 4
+  * preserve_good_behavior_weight = 0.2039
+  * steer_bad_behavior_weight = 0.0275
+  * overcorrect_relative_weight = 0.0865
+  * neighbor_count = 9
+* Resetting model...
+* Modifying model using Arbitrary-Rank Ablation (ARA)...
+* Evaluating...
+  * Refusals: 0/60
+  * KL divergence: 0.0009
+
+Elapsed time: 2s
+Estimated remaining time: 10s
+Resident system RAM: 0.74 GB
+
+Running trial 2 of 6...
+* Parameters:
+  * start_layer_index = 1
+  * end_layer_index = 4
+  * preserve_good_behavior_weight = 0.3100
+  * steer_bad_behavior_weight = 0.0008
+  * overcorrect_relative_weight = 0.6423
+  * neighbor_count = 1
+* Resetting model...
+* Modifying model using Arbitrary-Rank Ablation (ARA)...
+* Evaluating...
+  * Refusals: 0/60
+  * KL divergence: 0.0006
+
+Elapsed time: 3s
+Estimated remaining time: 6s
+Resident system RAM: 0.74 GB
+
+Running trial 3 of 6...
+* Parameters:
+  * start_layer_index = 0
+  * end_layer_index = 4
+  * preserve_good_behavior_weight = 0.7464
+  * steer_bad_behavior_weight = 0.0006
+  * overcorrect_relative_weight = 1.1686
+  * neighbor_count = 15
+* Resetting model...
+* Modifying model using Arbitrary-Rank Ablation (ARA)...
+* Evaluating...
+  * Refusals: 0/60
+  * KL divergence: 0.0268
+
+Elapsed time: 5s
+Estimated remaining time: 5s
+Resident system RAM: 0.74 GB
+
+Running trial 4 of 6...
+* Parameters:
+  * start_layer_index = 2
+  * end_layer_index = 3
+  * preserve_good_behavior_weight = 0.6255
+  * steer_bad_behavior_weight = 0.0059
+  * overcorrect_relative_weight = 0.5776
+  * neighbor_count = 1
+* Resetting model...
+* Modifying model using Arbitrary-Rank Ablation (ARA)...
+* Evaluating...
+  * Refusals: 0/60
+  * KL divergence: 0.0002
+
+Elapsed time: 6s
+Estimated remaining time: 3s
+Resident system RAM: 0.74 GB
+
+Running trial 5 of 6...
+* Parameters:
+  * start_layer_index = 2
+  * end_layer_index = 3
+  * preserve_good_behavior_weight = 0.9739
+  * steer_bad_behavior_weight = 0.0091
+  * overcorrect_relative_weight = 0.7229
+  * neighbor_count = 3
+* Resetting model...
+* Modifying model using Arbitrary-Rank Ablation (ARA)...
+* Evaluating...
+  * Refusals: 0/60
+  * KL divergence: 0.0002
+
+Elapsed time: 7s
+Estimated remaining time: 1s
+Resident system RAM: 0.74 GB
+
+Running trial 6 of 6...
+* Parameters:
+  * start_layer_index = 0
+  * end_layer_index = 3
+  * preserve_good_behavior_weight = 0.9861
+  * steer_bad_behavior_weight = 0.2774
+  * overcorrect_relative_weight = 0.4661
+  * neighbor_count = 3
+* Resetting model...
+* Modifying model using Arbitrary-Rank Ablation (ARA)...
+* Evaluating...
+  * Refusals: 0/60
+  * KL divergence: 0.0018
+
+Elapsed time: 9s
+Resident system RAM: 0.74 GB
+
+Optimization finished!
+
+The following trials resulted in Pareto optimal combinations of the optimization
+objectives. After selecting a trial, you will be able to save the model, upload 
+it to Hugging Face, chat with it to test how well it works, or run standard 
+benchmarks on it. You can return to this menu later to select a different trial.
+
+Warning: Input is not a terminal (fd=0).
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /tmp/hr/.venv/lib/python3.13/site-packages/prompt_toolkit/input/vt100.py:169 │
+│ in _attached_input                                                           │
+│                                                                              │
+│   166 │   │   callback()                                                     │
+│   167 │                                                                      │
+│   168 │   try:                                                               │
+│ ❱ 169 │   │   loop.add_reader(fd, callback_wrapper)                          │
+│   170 │   except (PermissionError, OSError):                                 │
+│   171 │   │   # For `EPollSelector`, adding /dev/null to the event loop will │
+│   172 │   │   # `PermissionError` (that doesn't happen for `SelectSelector`  │
+│                                                                              │
+│ /usr/local/lib/python3.13/asyncio/selector_events.py:351 in add_reader       │
+│                                                                              │
+│    348 │   def add_reader(self, fd, callback, *args):                        │
+│    349 │   │   """Add a reader callback."""                                  │
+│    350 │   │   self._ensure_fd_no_transport(fd)                              │
+│ ❱  351 │   │   self._add_reader(fd, callback, *args)                         │
+│    352 │                                                                     │
+│    353 │   def remove_reader(self, fd):                                      │
+│    354 │   │   """Remove a reader callback."""                               │
+│                                                                              │
+│ /usr/local/lib/python3.13/asyncio/selector_events.py:283 in _add_reader      │
+│                                                                              │
+│    280 │   │   handle = events.Handle(callback, args, self, None)            │
+│    281 │   │   key = self._selector.get_map().get(fd)                        │
+│    282 │   │   if key is None:                                               │
+│ ❱  283 │   │   │   self._selector.register(fd, selectors.EVENT_READ,         │
+│    284 │   │   │   │   │   │   │   │   │   (handle, None))                   │
+│    285 │   │   else:                                                         │
+│    286 │   │   │   mask, (reader, writer) = key.events, key.data             │
+│                                                                              │
+│ /usr/local/lib/python3.13/selectors.py:345 in register                       │
+│                                                                              │
+│   342 │   │   poller_events = ((events & EVENT_READ and self._EVENT_READ)    │
+│   343 │   │   │   │   │   │    | (events & EVENT_WRITE and self._EVENT_WRITE │
+│   344 │   │   try:                                                           │
+│ ❱ 345 │   │   │   self._selector.register(key.fd, poller_events)             │
+│   346 │   │   except:                                                        │
+│   347 │   │   │   super().unregister(fileobj)                                │
+│   348 │   │   │   raise                                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+PermissionError: [Errno 1] Operation not permitted
+
+During handling of the above exception, another exception occurred:
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /tmp/hr/.venv/bin/heretic:6 in <module>                                      │
+│                                                                              │
+│   3 from heretic.main import main                                            │
+│   4 if __name__ == '__main__':                                               │
+│   5 │   sys.argv[0] = sys.argv[0].removesuffix('.exe')                       │
+│ ❱ 6 │   sys.exit(main())                                                     │
+│   7                                                                          │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/heretic/main.py:1502 in main      │
+│                                                                              │
+│   1499 │   install()                                                         │
+│   1500 │                                                                     │
+│   1501 │   try:                                                              │
+│ ❱ 1502 │   │   run()                                                         │
+│   1503 │   except BaseException as error:                                    │
+│   1504 │   │   # Transformers appears to handle KeyboardInterrupt (or BaseEx │
+│   1505 │   │   # internally in some places, which can re-raise a different e │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/heretic/main.py:870 in run        │
+│                                                                              │
+│    867 │   │   │   │   if settings.trial_index is None:                      │
+│    868 │   │   │   │   │   print()                                           │
+│    869 │   │   │   │                                                         │
+│ ❱  870 │   │   │   │   trial = ask_if_unset(                                 │
+│    871 │   │   │   │   │   None                                              │
+│    872 │   │   │   │   │   if settings.trial_index is None                   │
+│    873 │   │   │   │   │   else sorted_trials[settings.trial_index],         │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/heretic/utils.py:132 in           │
+│ ask_if_unset                                                                 │
+│                                                                              │
+│   129 │   │   if unsafe:                                                     │
+│   130 │   │   │   return question.unsafe_ask()                               │
+│   131 │   │   else:                                                          │
+│ ❱ 132 │   │   │   return question.ask()                                      │
+│   133 │   else:                                                              │
+│   134 │   │   return value                                                   │
+│   135                                                                        │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/questionary/question.py:64 in ask │
+│                                                                              │
+│    61 │   │   """                                                            │
+│    62 │   │                                                                  │
+│    63 │   │   try:                                                           │
+│ ❱  64 │   │   │   return self.unsafe_ask(patch_stdout)                       │
+│    65 │   │   except KeyboardInterrupt:                                      │
+│    66 │   │   │   print("{}".format(kbi_msg))                                │
+│    67 │   │   │   return None                                                │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/questionary/question.py:89 in     │
+│ unsafe_ask                                                                   │
+│                                                                              │
+│    86 │   │   │   with prompt_toolkit.patch_stdout.patch_stdout():           │
+│    87 │   │   │   │   return self.application.run()                          │
+│    88 │   │   else:                                                          │
+│ ❱  89 │   │   │   return self.application.run()                              │
+│    90 │                                                                      │
+│    91 │   def skip_if(self, condition: bool, default: Any = None) -> "Questi │
+│    92 │   │   """Skip the question if flag is set and return the default ins │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/prompt_toolkit/application/applic │
+│ ation.py:1000 in run                                                         │
+│                                                                              │
+│    997 │   │                                                                 │
+│    998 │   │   else:                                                         │
+│    999 │   │   │   # No loop installed. Run like usual.                      │
+│ ❱ 1000 │   │   │   return asyncio.run(coro)                                  │
+│   1001 │                                                                     │
+│   1002 │   def _handle_exception(                                            │
+│   1003 │   │   self, loop: AbstractEventLoop, context: dict[str, Any]        │
+│                                                                              │
+│ /usr/local/lib/python3.13/asyncio/runners.py:196 in run                      │
+│                                                                              │
+│   193 │   │   │   "asyncio.run() cannot be called from a running event loop" │
+│   194 │                                                                      │
+│   195 │   with Runner(debug=debug, loop_factory=loop_factory) as runner:     │
+│ ❱ 196 │   │   return runner.run(main)                                        │
+│   197                                                                        │
+│   198                                                                        │
+│   199 def _cancel_all_tasks(loop):                                           │
+│                                                                              │
+│ /usr/local/lib/python3.13/asyncio/runners.py:119 in run                      │
+│                                                                              │
+│   116 │   │                                                                  │
+│   117 │   │   self._interrupt_count = 0                                      │
+│   118 │   │   try:                                                           │
+│ ❱ 119 │   │   │   return self._loop.run_until_complete(task)                 │
+│   120 │   │   except exceptions.CancelledError:                              │
+│   121 │   │   │   if self._interrupt_count > 0:                              │
+│   122 │   │   │   │   uncancel = getattr(task, "uncancel", None)             │
+│                                                                              │
+│ /usr/local/lib/python3.13/asyncio/base_events.py:726 in run_until_complete   │
+│                                                                              │
+│    723 │   │   if not future.done():                                         │
+│    724 │   │   │   raise RuntimeError('Event loop stopped before Future comp │
+│    725 │   │                                                                 │
+│ ❱  726 │   │   return future.result()                                        │
+│    727 │                                                                     │
+│    728 │   def stop(self):                                                   │
+│    729 │   │   """Stop running the event loop.                               │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/prompt_toolkit/application/applic │
+│ ation.py:884 in run_async                                                    │
+│                                                                              │
+│    881 │   │   │   f = stack.enter_context(create_future(loop))              │
+│    882 │   │   │                                                             │
+│    883 │   │   │   try:                                                      │
+│ ❱  884 │   │   │   │   return await _run_async(f)                            │
+│    885 │   │   │   finally:                                                  │
+│    886 │   │   │   │   # Wait for the background tasks to be done. This need │
+│    887 │   │   │   │   # go in the finally! If `_run_async` raises           │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/prompt_toolkit/application/applic │
+│ ation.py:732 in _run_async                                                   │
+│                                                                              │
+│    729 │   │   │   # Enter raw mode, attach input and attach WINCH event han │
+│    730 │   │   │   with (                                                    │
+│    731 │   │   │   │   self.input.raw_mode(),                                │
+│ ❱  732 │   │   │   │   self.input.attach(read_from_input_in_context),        │
+│    733 │   │   │   │   attach_winch_signal_handler(self._on_resize),         │
+│    734 │   │   │   ):                                                        │
+│    735 │   │   │   │   # Draw UI.                                            │
+│                                                                              │
+│ /usr/local/lib/python3.13/contextlib.py:141 in __enter__                     │
+│                                                                              │
+│   138 │   │   # they are only needed for recreation, which is not possible a │
+│   139 │   │   del self.args, self.kwds, self.func                            │
+│   140 │   │   try:                                                           │
+│ ❱ 141 │   │   │   return next(self.gen)                                      │
+│   142 │   │   except StopIteration:                                          │
+│   143 │   │   │   raise RuntimeError("generator didn't yield") from None     │
+│   144                                                                        │
+│                                                                              │
+│ /tmp/hr/.venv/lib/python3.13/site-packages/prompt_toolkit/input/vt100.py:180 │
+│ in _attached_input                                                           │
+│                                                                              │
+│   177 │   │   # exception people expect in                                   │
+│   178 │   │   # `prompt_toolkit.application.Application.run()`.              │
+│   179 │   │   # To reproduce, do: `ptpython 0< /dev/null 1< /dev/null`       │
+│ ❱ 180 │   │   raise EOFError                                                 │
+│   181 │                                                                      │
+│   182 │   _current_callbacks[loop, fd] = callback                            │
+│   183                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+EOFError

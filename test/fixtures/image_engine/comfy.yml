@@ -1,0 +1,34 @@
+services:
+  comfyui:
+    image: rocm/pytorch:rocm7.2.2_ubuntu24.04_py3.12_pytorch_release_2.10.0
+    container_name: comfyui
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - "44"      # video
+      - "990"     # render
+    security_opt:
+      - seccomp=unconfined
+    ipc: host
+    shm_size: "16gb"
+    volumes:
+      - ${HOME}/ai/comfyui-app:/comfyui
+      - ${HOME}/ai/models/comfyui:/comfyui/models
+      - ${HOME}/ai/outputs:/comfyui/output
+      - ${HOME}/ai/workflows:/comfyui/user/default/workflows
+      - ${HOME}/ai/scripts:/opt/scripts:ro
+    ports:
+      # Solo loopback (2026-11-20): la app desktop lo chiama su 127.0.0.1 e i
+      # telefoni collegati passano dal device link della app (TLS + token),
+      # mai da qui. Prima era su tutte le interfacce, senza password.
+      - "127.0.0.1:8188:8188"
+    working_dir: /comfyui
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=12.0.1
+      - PYTORCH_HIP_ALLOC_CONF=expandable_segments:True
+      - HF_HOME=/comfyui/models/huggingface
+    # Container entra come root (default), poi entrypoint chowna i bind-mount
+    # e fa drop a uid 1000 per il runtime (vedi scripts/comfyui_entrypoint.sh).
+    command: ["bash", "/opt/scripts/comfyui_entrypoint.sh"]
+    restart: unless-stopped

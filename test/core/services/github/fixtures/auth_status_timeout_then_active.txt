@@ -1,0 +1,8 @@
+github.com
+  ✓ Logged in to github.com account cm999club (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_****
+
+  X Timeout trying to log in to github.com account other (keyring)
+  - Active account: true

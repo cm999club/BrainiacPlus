@@ -1,0 +1,4 @@
+{
+  "description": "Un rifiuto: 'reason' è per la persona, 'refusal' per il codice del telefono.",
+  "message": {"ok": false, "refusal": "unknownDevice", "reason": "Questo telefono è stato scollegato dal computer: collegalo di nuovo inquadrando il QR."}
+}

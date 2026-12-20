@@ -1,0 +1,24 @@
+{
+  "description": "La risposta del computer a project.identity: testo, colori e font, e se ci sono i file del logo. Nessun byte del logo. Senza identità: identity null.",
+  "message": {"id": 7, "ok": true, "result": {"identity": {
+    "name": "Palestra Pro",
+    "tagline": "Iscritti, abbonamenti",
+    "primary": "#6366F1",
+    "schemes": "both",
+    "colors": {
+      "background": {"light": "#FFFFFF", "dark": "#0B0B12"},
+      "surface": {"light": "#F5F5FA", "dark": "#15151F"},
+      "text": {"light": "#111111", "dark": "#F5F5FA"}
+    },
+    "fonts": {"display": "Inter"},
+    "logo": {"png": true, "svg": false}
+  }}},
+  "expect": {
+    "name": "Palestra Pro",
+    "tagline": "Iscritti, abbonamenti",
+    "primary": "#6366F1",
+    "hasLogo": true,
+    "fontDisplay": "Inter",
+    "fontBody": null
+  }
+}

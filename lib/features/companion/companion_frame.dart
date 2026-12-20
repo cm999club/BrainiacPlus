@@ -1,0 +1,146 @@
+/// What the Core on the screen shows, decided by the app (spec
+/// 2026-12-16-core-companion-design).
+///
+/// The Core is drawn by the GNOME extension (linux/gnome-extension, core.js),
+/// inside the shell, in another language: it holds no rule of the app. Its
+/// mood, how wide its rings open and the words in its bubble arrive here
+/// already decided, as one small JSON object, the «frame».
+library;
+
+/// Raised when a field changes meaning: the extension hides the Core rather
+/// than draw a frame it does not understand.
+const kCompanionFrameVersion = 1;
+
+/// Longer than this, a caption is a page: the bubble shows the start and
+/// the chat has the rest.
+const kCompanionCaptionMax = 180;
+
+/// What the Core is doing, in the order it wins: a Core that speaks is
+/// speaking even while agents work behind it.
+enum CompanionMood {
+  /// Nothing going on: it breathes slowly.
+  idle,
+
+  /// Something needs the person (a card waits in the chat).
+  ask,
+
+  /// Agents or the chat are working.
+  working,
+
+  /// The model is writing an answer, or a phrase is being transcribed.
+  thinking,
+
+  /// The microphone hears a voice, or a capture is recording.
+  listening,
+
+  /// The Core's voice is playing.
+  speaking,
+}
+
+/// Who said the words in the bubble.
+enum CompanionSpeaker { you, core }
+
+class CompanionCaption {
+  final String text;
+  final CompanionSpeaker from;
+  final DateTime at;
+
+  const CompanionCaption({
+    required this.text,
+    required this.from,
+    required this.at,
+  });
+}
+
+/// Everything the frame is made from, read by the host from the app.
+class CompanionInputs {
+  /// The person turned the Core on (Settings → Sistema → Estensioni).
+  final bool on;
+
+  /// The person turned on «Controllo del PC»: the Core shows a ring of
+  /// another colour while its hands are free.
+  final bool hands;
+
+  final bool speaking;
+  final bool recording;
+  final bool transcribing;
+
+  /// Loudness of the voice the ear hears now, 0..1.
+  final double level;
+
+  final bool chatBusy;
+  final int agentsRunning;
+  final bool needsYou;
+  final CompanionCaption? caption;
+
+  const CompanionInputs({
+    this.on = false,
+    this.hands = false,
+    this.speaking = false,
+    this.recording = false,
+    this.transcribing = false,
+    this.level = 0,
+    this.chatBusy = false,
+    this.agentsRunning = 0,
+    this.needsYou = false,
+    this.caption,
+  });
+}
+
+/// A voice under this is the room, not someone talking.
+const kCompanionVoiceFloor = 0.06;
+
+/// How long the bubble stays after the words were said.
+const kCompanionCaptionLife = Duration(seconds: 12);
+
+CompanionMood companionMoodOf(CompanionInputs x) {
+  if (x.speaking) return CompanionMood.speaking;
+  if (x.recording || x.level >= kCompanionVoiceFloor) {
+    return CompanionMood.listening;
+  }
+  if (x.transcribing || x.chatBusy) return CompanionMood.thinking;
+  if (x.needsYou) return CompanionMood.ask;
+  if (x.agentsRunning > 0) return CompanionMood.working;
+  return CompanionMood.idle;
+}
+
+/// The frame the extension draws. Off: `{v, on: false}` and nothing else,
+/// so not even a stale caption crosses the bus.
+///
+/// [menu] holds the words of the Core's menu (`talk`, `chat`, `stop`), in
+/// the app's language: the extension has none of its own.
+Map<String, Object?> companionFrameOf(
+  CompanionInputs x, {
+  DateTime? now,
+  Map<String, String> menu = const {},
+}) {
+  if (!x.on) return {'v': kCompanionFrameVersion, 'on': false};
+  final at = now ?? DateTime.now();
+  final caption = x.caption;
+  final fresh =
+      caption != null &&
+      caption.text.trim().isNotEmpty &&
+      at.difference(caption.at) < kCompanionCaptionLife;
+  return {
+    'v': kCompanionFrameVersion,
+    'on': true,
+    'mood': companionMoodOf(x).name,
+    // Two decimals: the rings cannot show more, and a frame that differs
+    // only in the third is not sent again.
+    'level': (x.level.clamp(0.0, 1.0) * 100).round() / 100,
+    'caption': fresh ? companionCaptionText(caption.text) : null,
+    'from': fresh ? caption.from.name : null,
+    'hands': x.hands,
+    'menu': menu,
+  };
+}
+
+/// [text] as the bubble shows it: one paragraph, no markdown furniture,
+/// at most [kCompanionCaptionMax] characters.
+String companionCaptionText(String text) {
+  var t = text.replaceAll(RegExp(r'```[\s\S]*?```'), ' … ');
+  t = t.replaceAll(RegExp(r'[*_#>`|]'), ' ');
+  t = t.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (t.length <= kCompanionCaptionMax) return t;
+  return '${t.substring(0, kCompanionCaptionMax - 1).trimRight()}…';
+}

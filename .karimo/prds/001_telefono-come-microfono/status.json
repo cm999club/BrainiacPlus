@@ -1,0 +1,21 @@
+{
+  "prd": "telefono-come-microfono",
+  "status": "completed",
+  "created": "2026-08-28",
+  "tasks_total": 10,
+  "tasks_done": 10,
+  "current_wave": 3,
+  "notes": "PRD COMPLETO 10/10: telefono = microfono + conversazione remota. E2E verificato su emulatore.",
+  "done": [
+    "1a",
+    "1b",
+    "2a",
+    "2b",
+    "3a",
+    "3b",
+    "3c",
+    "4a",
+    "4b",
+    "4c"
+  ]
+}

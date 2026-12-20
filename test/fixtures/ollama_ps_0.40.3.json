@@ -1,0 +1,24 @@
+{
+  "models": [
+    {
+      "name": "qwen3:32b",
+      "model": "qwen3:32b",
+      "size": 29153380268,
+      "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "32.8B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-10-22T20:07:17.234262118+02:00",
+      "size_vram": 7979935989,
+      "context_length": 32768,
+      "runner": "llamacpp"
+    }
+  ]
+}

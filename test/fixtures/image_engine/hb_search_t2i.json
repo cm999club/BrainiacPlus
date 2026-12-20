@@ -1,0 +1,89 @@
+{
+  "rows": [
+    {
+      "id": "hf-model-tongyi-mai-z-image-turbo",
+      "name": "Z-Image-Turbo",
+      "repo": "Tongyi-MAI/Z-Image-Turbo",
+      "owner": "Tongyi-MAI",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 887412,
+      "stars": 0
+    },
+    {
+      "id": "hf-model-black-forest-labs-flux-1-schnell",
+      "name": "FLUX.1-schnell",
+      "repo": "black-forest-labs/FLUX.1-schnell",
+      "owner": "black-forest-labs",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 706872,
+      "stars": 0
+    },
+    {
+      "id": "hf-model-lightx2v-qwen-image-lightning",
+      "name": "Qwen-Image-Lightning",
+      "repo": "lightx2v/Qwen-Image-Lightning",
+      "owner": "lightx2v",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 486565,
+      "stars": 0
+    },
+    {
+      "id": "hf-model-optimum-intel-internal-testing-tiny-stable-diffusion-torch",
+      "name": "tiny-stable-diffusion-torch",
+      "repo": "optimum-intel-internal-testing/tiny-stable-diffusion-torch",
+      "owner": "optimum-intel-internal-testing",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 288720,
+      "stars": 0
+    },
+    {
+      "id": "hf-model-qwen-qwen-image",
+      "name": "Qwen-Image",
+      "repo": "Qwen/Qwen-Image",
+      "owner": "Qwen",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 192344,
+      "stars": 0
+    },
+    {
+      "id": "hf-model-xinsir-controlnet-union-sdxl-1-0",
+      "name": "controlnet-union-sdxl-1.0",
+      "repo": "xinsir/controlnet-union-sdxl-1.0",
+      "owner": "xinsir",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 138285,
+      "stars": 0
+    },
+    {
+      "id": "hf-model-unsloth-qwen-image-2512-gguf",
+      "name": "Qwen-Image-2512-GGUF",
+      "repo": "unsloth/Qwen-Image-2512-GGUF",
+      "owner": "unsloth",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 64258,
+      "stars": 0
+    },
+    {
+      "id": "hf-model-lodestones-chroma1-hd",
+      "name": "Chroma1-HD",
+      "repo": "lodestones/Chroma1-HD",
+      "owner": "lodestones",
+      "task": "text-to-image",
+      "license": "apache-2.0",
+      "downloadCount": 63023,
+      "stars": 0
+    }
+  ],
+  "total": 109,
+  "limit": 20,
+  "cursor": "0",
+  "nextCursor": "20",
+  "generatedAt": "2026-11-23T22:50:53.683Z"
+}

@@ -1,0 +1,16 @@
+{
+	"nodes":[
+		{"id":"head","type":"text","x":0,"y":-200,"width":400,"height":120,"text":"## [[Water Seven|Water Seven]]\n4 esecuzioni · 2 con file · +2 senza file"},
+		{"id":"run-1","type":"text","x":0,"y":0,"width":400,"height":110,"text":"**[[Prima prova|11 ott 18:12]]**\nfallita · errore di comunicazione\n2 file","color":"#C4C1E6"},
+		{"id":"run-2","type":"text","x":0,"y":130,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-12 09.30 rete7.md|12 ott 09:30]]**\npassata\n1 file","color":"4"},
+		{"id":"group-lib","type":"group","x":560,"y":0,"width":400,"height":120,"label":"lib"},
+		{"id":"file-main","type":"text","x":580,"y":40,"width":360,"height":60,"text":"[[codice/rete7/lib/main.dart.md|main.dart]]"},
+		{"id":"group-root","type":"group","x":560,"y":160,"width":400,"height":120,"label":"(radice del progetto)"},
+		{"id":"file-readme","type":"text","x":580,"y":200,"width":360,"height":60,"text":"[[codice/rete7/README.md.md|README.md]]"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"run-1","fromSide":"right","toNode":"group-lib","toSide":"left"},
+		{"id":"e2","fromNode":"run-1","fromSide":"right","toNode":"file-readme","toSide":"left"},
+		{"id":"e3","fromNode":"run-2","fromSide":"right","toNode":"file-main","toSide":"left"}
+	]
+}

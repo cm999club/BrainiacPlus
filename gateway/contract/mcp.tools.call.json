@@ -1,0 +1,1 @@
+{"request":{"jsonrpc":"2.0","id":1,"method":"mcp.tools.call","params":{"client":"c1","name":"list_projects","arguments":{}}},"response":{"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"Nessun progetto in /brainiac-contract/agent_workspace.","type":"text"}]}}}

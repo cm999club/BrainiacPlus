@@ -1,0 +1,4 @@
+{
+  "description": "Un rifiuto del computer a una richiesta: 'error' per il codice del telefono, 'reason' per la persona.",
+  "message": {"id": 8, "ok": false, "error": "busy", "reason": "Il Core sta lavorando: aspetta che finisca."}
+}

@@ -1,0 +1,19 @@
+# Punto d'incontro di BrainiacPlus. Spec:
+# docs/superpowers/specs/2026-12-08-device-relay-cloudflare-design.md
+name = "brainiac-relay"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Byte al giorno per stanza (2 GiB): tiene il piano gratuito prevedibile.
+ROOM_DAILY_BYTES = "2147483648"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+# Il piano gratuito ha solo Durable Objects con SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

@@ -1,0 +1,12 @@
+{
+  "description": "La risposta del computer a projects.list: un progetto completo, uno senza nome (il nome è l'ultima parte del percorso), uno senza percorso (si scarta).",
+  "message": {"id": 3, "ok": true, "result": {"projects": [
+    {"path": "/work/rete7", "name": "rete7", "kind": "flutter", "description": "Il gioco.", "logo": true},
+    {"path": "/work/sito", "kind": "node"},
+    {"name": "senza percorso", "kind": "go"}
+  ]}},
+  "expect": {"projects": [
+    {"path": "/work/rete7", "name": "rete7", "kind": "flutter", "description": "Il gioco.", "logo": true},
+    {"path": "/work/sito", "name": "sito", "kind": "node", "description": null}
+  ]}
+}

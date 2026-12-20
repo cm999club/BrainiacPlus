@@ -1,0 +1,5 @@
+{
+  "description": "Invito sbagliato (o scaduto, o già usato): rifiutato.",
+  "message": {"v": 2, "type": "pair", "invite": "ZZZZ9999", "device": "Pixel 8", "platform": "android"},
+  "expect": {"decision": "refused", "refusal": "inviteInvalid"}
+}

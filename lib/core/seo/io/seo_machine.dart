@@ -1,0 +1,432 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+
+import '../../services/process_runner.dart';
+import '../seo_catalog.dart';
+import '../seo_local.dart';
+import '../seo_services.dart';
+import 'package:brainiac_plus/core/platform/docker_locator.dart';
+
+/// The outcome of a step: ok, and what to show the person.
+typedef SeoOutcome = ({bool ok, String message});
+
+/// Downloads [url] into [file]; the default uses `HttpClient`.
+typedef SeoDownload = Future<void> Function(Uri url, File file);
+
+/// The only door through which the app installs and runs the SEO tools
+/// (spec 2026-12-14-seo-tools-design): fixed argument lists, no shell,
+/// executables found in the system's folders (`docker`, `python3`, `tar`)
+/// or in the app's own (`~/.brainiac/seo`, `~/ai/crawl4ai`). `npx` is
+/// looked for on the person's PATH, like every Node tool they run.
+class SeoMachine {
+  SeoMachine({
+    required this.home,
+    required ProcessRunner runner,
+    bool Function(String path)? exists,
+    String? pathEnv,
+    SeoDownload? download,
+    Random? random,
+  }) : paths = SeoPaths(home),
+       _runner = runner,
+       _exists = exists ?? ((f) => File(f).existsSync()),
+       _pathEnv = pathEnv ?? Platform.environment['PATH'] ?? '',
+       _download = download ?? _httpDownload,
+       _random = random ?? Random.secure();
+
+  factory SeoMachine.onThisMachine({required String home}) =>
+      SeoMachine(home: home, runner: const KillOnTimeoutProcessRunner());
+
+  final String home;
+  final SeoPaths paths;
+  final ProcessRunner _runner;
+  final bool Function(String path) _exists;
+  final String _pathEnv;
+  final SeoDownload _download;
+  final Random _random;
+
+  /// One SEO job at a time in the whole app (a person's click or the chat
+  /// agent): each one opens a browser or a crawler and takes CPU and the
+  /// network. A second waits for the first.
+  Future<void> _queue = Future.value();
+
+  Future<T> _oneAtATime<T>(Future<T> Function() job) {
+    final done = Completer<void>();
+    final previous = _queue;
+    _queue = done.future;
+    return previous.then((_) => job()).whenComplete(done.complete);
+  }
+
+  static final _dockerPaths = dockerCandidates();
+  static const _pythonPaths = ['/usr/bin/python3', '/usr/local/bin/python3'];
+  static const _tarPaths = ['/usr/bin/tar', '/bin/tar'];
+
+  String? _first(List<String> candidates) {
+    for (final c in candidates) {
+      if (_exists(c)) return c;
+    }
+    return null;
+  }
+
+  String? get dockerPath => _first(_dockerPaths);
+
+  /// The lychee the app installed, or one from the system's folders.
+  String? get lycheePath =>
+      _first([paths.lychee, '/usr/bin/lychee', '/usr/local/bin/lychee']);
+
+  /// `npx` on the person's PATH (Node is often under `~/.nvm`).
+  String? get npxPath {
+    for (final dir in _pathEnv.split(':')) {
+      if (dir.isEmpty || !p.isAbsolute(dir)) continue;
+      final f = p.join(dir, 'npx');
+      if (_exists(f)) return f;
+    }
+    return null;
+  }
+
+  String? get crwlPath => _exists(paths.crwl) ? paths.crwl : null;
+
+  /// Whether a local tool can run now.
+  bool localReady(SeoToolId id) => switch (id) {
+    SeoToolId.lychee => lycheePath != null,
+    SeoToolId.unlighthouse => npxPath != null,
+    SeoToolId.crawl4ai => crwlPath != null,
+    _ => false,
+  };
+
+  // ── Installing the local tools ─────────────────────────────────────────
+
+  /// lychee: the official archive, its SHA-256 checked, the program taken
+  /// out with the system's `tar` into `~/.brainiac/seo/bin`.
+  Future<SeoOutcome> installLychee() async {
+    if (Platform.isLinux && !_isX64) {
+      return (
+        ok: false,
+        message:
+            'Il binario fissato è per x86-64: su questo processore si '
+            'installa con «cargo install lychee --locked».',
+      );
+    }
+    final tar = _first(_tarPaths);
+    if (tar == null) return (ok: false, message: 'tar non è installato.');
+    await Directory(paths.downloads).create(recursive: true);
+    await Directory(paths.bin).create(recursive: true);
+    final part = File(p.join(paths.downloads, 'lychee-0.24.2.tar.gz.part'));
+    try {
+      await _download(Uri.parse(kLycheeDownloadUrl), part);
+      final digest = sha256.convert(await part.readAsBytes()).toString();
+      if (digest != kLycheeSha256) {
+        return (
+          ok: false,
+          message: 'Lo SHA-256 dell\'archivio non è quello atteso: scartato.',
+        );
+      }
+      final r = await _runner.run(tar, [
+        '-xzf',
+        part.path,
+        '-C',
+        paths.bin,
+        '--strip-components=1',
+        '--no-same-owner',
+        kLycheeArchiveMember,
+      ], timeout: const Duration(minutes: 1));
+      if (!r.ok) return (ok: false, message: r.combined);
+      await _runner.run('/bin/chmod', [
+        '0755',
+        paths.lychee,
+      ], timeout: const Duration(seconds: 10));
+      return (ok: true, message: 'lychee 0.24.2 installato.');
+    } catch (e) {
+      return (ok: false, message: 'Scaricamento non riuscito: $e');
+    } finally {
+      if (part.existsSync()) await part.delete();
+    }
+  }
+
+  static bool get _isX64 {
+    final v = Platform.version.toLowerCase();
+    return v.contains('x64') || v.contains('x86_64');
+  }
+
+  /// Crawl4AI: its own Python environment, the pinned package and its
+  /// browser. [onStep] hears each step as it starts.
+  Future<SeoOutcome> installCrawl4ai({
+    void Function(String step)? onStep,
+  }) async {
+    final python = _first(_pythonPaths);
+    if (python == null) {
+      return (
+        ok: false,
+        message: 'Python 3 non è installato (apt install python3-venv).',
+      );
+    }
+    await Directory(paths.crawl4aiRoot).create(recursive: true);
+    for (final s in crawl4aiInstallSteps(paths, systemPython: python)) {
+      onStep?.call([p.basename(s.executable), ...s.args].join(' '));
+      final r = await _runner.run(
+        s.executable,
+        s.args,
+        timeout: const Duration(minutes: 20),
+      );
+      if (!r.ok) return (ok: false, message: _tail(r.combined));
+    }
+    return (ok: true, message: 'Crawl4AI 0.9.6 installato.');
+  }
+
+  // ── Running the local tools ────────────────────────────────────────────
+
+  /// lychee on a URL or an existing folder.
+  Future<({LinkReport? report, String message})> checkLinks(String target) =>
+      _oneAtATime(() => _checkLinks(target));
+
+  Future<({LinkReport? report, String message})> _checkLinks(
+    String target,
+  ) async {
+    final bin = lycheePath;
+    if (bin == null) return (report: null, message: 'lychee non è installato.');
+    final url = seoTargetUrl(target);
+    final isDir = url == null && Directory(target).existsSync();
+    if (url == null && !isDir) {
+      return (
+        report: null,
+        message: 'Serve un indirizzo http(s) o una cartella che esiste.',
+      );
+    }
+    final r = await _runner.run(
+      bin,
+      lycheeArgs(url?.toString() ?? target),
+      timeout: const Duration(minutes: 5),
+    );
+    // lychee exits 2 when it found broken links: the report is still there.
+    final report = parseLycheeJson(r.stdout);
+    if (report == null) {
+      return (report: null, message: _tail(r.combined));
+    }
+    return (report: report, message: report.toText());
+  }
+
+  /// Unlighthouse on every page of [site] it finds.
+  Future<({SpeedReport? report, String message})> checkSpeed(Uri site) =>
+      _oneAtATime(() => _checkSpeed(site));
+
+  Future<({SpeedReport? report, String message})> _checkSpeed(Uri site) async {
+    final npx = npxPath;
+    if (npx == null) {
+      return (report: null, message: 'npx non c\'è: serve Node.js.');
+    }
+    final out = await Directory.systemTemp.createTemp('brainiac-unlighthouse-');
+    try {
+      final r = await _runner.run(
+        npx,
+        unlighthouseArgs(site, out.path),
+        timeout: const Duration(minutes: 20),
+      );
+      final file = File(p.join(out.path, 'ci-result.json'));
+      if (!file.existsSync()) {
+        return (report: null, message: _tail(r.combined));
+      }
+      final report = parseUnlighthouseJson(await file.readAsString());
+      if (report == null) {
+        return (report: null, message: 'Rapporto illeggibile.');
+      }
+      return (report: report, message: report.toText());
+    } finally {
+      await out.delete(recursive: true);
+    }
+  }
+
+  /// Crawl4AI's clean Markdown of one page, cut to [kSeoPageTextCap].
+  Future<({String? text, String message})> pageText(Uri url) =>
+      _oneAtATime(() => _pageText(url));
+
+  Future<({String? text, String message})> _pageText(Uri url) async {
+    final crwl = crwlPath;
+    if (crwl == null) {
+      return (text: null, message: 'Crawl4AI non è installato.');
+    }
+    final out = await Directory.systemTemp.createTemp('brainiac-crawl4ai-');
+    try {
+      final file = p.join(out.path, 'page.md');
+      final r = await _runner.run(
+        crwl,
+        crwlArgs(url, file),
+        timeout: const Duration(minutes: 3),
+      );
+      final f = File(file);
+      if (!f.existsSync()) return (text: null, message: _tail(r.combined));
+      final text = capPageText(await f.readAsString());
+      return (text: text, message: '${text.length} caratteri');
+    } finally {
+      await out.delete(recursive: true);
+    }
+  }
+
+  // ── The Docker services ────────────────────────────────────────────────
+
+  /// Whether [id]'s compose file is there and is the app's.
+  bool serviceInstalled(SeoToolId id) => _isOurs(paths.composeFile(id));
+
+  bool _isOurs(String file) {
+    final f = File(file);
+    if (!f.existsSync()) return false;
+    try {
+      return f.readAsLinesSync().first == kSeoGeneratedHeader;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Writes [id]'s folder: the compose file and its files, and a `.env`
+  /// (0600) with secrets of this machine, kept when it is already there.
+  /// Refuses a compose file that is not the app's.
+  Future<SeoOutcome> installService(SeoToolId id) async {
+    try {
+      return await _installService(id);
+    } on FileSystemException catch (e) {
+      return (ok: false, message: '${e.message}: ${e.path ?? ''}');
+    }
+  }
+
+  Future<SeoOutcome> _installService(SeoToolId id) async {
+    final compose = paths.composeFile(id);
+    if (File(compose).existsSync() && !_isOurs(compose)) {
+      return (
+        ok: false,
+        message: '$compose non è stato scritto dall\'app: non lo tocco.',
+      );
+    }
+    final dir = Directory(paths.serviceDir(id));
+    if (FileSystemEntity.isLinkSync(dir.path)) {
+      return (ok: false, message: '${dir.path} è un link: non ci scrivo.');
+    }
+    await dir.create(recursive: true);
+    for (final e in seoServiceFiles(id).entries) {
+      final f = File(p.join(dir.path, e.key));
+      await f.parent.create(recursive: true);
+      await _writeAtomic(f, e.value);
+    }
+    final env = File(paths.envFile(id));
+    if (!_isOurs(env.path)) {
+      await _writeAtomic(
+        env,
+        seoEnvText(seoServiceSecrets(id, _hex)),
+        mode: '0600',
+      );
+    }
+    return (ok: true, message: 'File pronti in ${dir.path}.');
+  }
+
+  /// The `.env` of [id], read; empty when there is none.
+  Map<String, String> serviceEnv(SeoToolId id) {
+    final f = File(paths.envFile(id));
+    if (!f.existsSync()) return const {};
+    try {
+      return parseSeoEnv(f.readAsStringSync());
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  Future<SeoServiceState> serviceState(SeoToolId id) async {
+    final docker = dockerPath;
+    if (docker == null || !serviceInstalled(id)) return SeoServiceState.absent;
+    try {
+      final r = await _runner.run(
+        docker,
+        seoPsArgs(id, paths.composeFile(id)),
+        timeout: const Duration(seconds: 20),
+      );
+      if (!r.ok) return SeoServiceState.absent;
+      return parseSeoPs(r.stdout, seoContainerCount(id));
+    } catch (_) {
+      return SeoServiceState.absent;
+    }
+  }
+
+  /// `up -d`: the first time it pulls the images (minutes, and the network).
+  Future<SeoOutcome> startService(SeoToolId id) =>
+      _compose(id, seoUpArgs, const Duration(minutes: 20));
+
+  Future<SeoOutcome> stopService(SeoToolId id) =>
+      _compose(id, seoStopArgs, const Duration(minutes: 2));
+
+  /// The last lines the containers wrote, for «Dettagli»: shown to the
+  /// person, never sent to a model.
+  Future<SeoOutcome> serviceLogs(SeoToolId id) =>
+      _compose(id, seoLogsArgs, const Duration(seconds: 30));
+
+  Future<SeoOutcome> _compose(
+    SeoToolId id,
+    List<String> Function(SeoToolId, String) args,
+    Duration timeout,
+  ) async {
+    final docker = dockerPath;
+    if (docker == null) return (ok: false, message: 'Docker non è installato.');
+    if (!serviceInstalled(id)) {
+      return (ok: false, message: 'Prima «Installa».');
+    }
+    try {
+      final r = await _runner.run(
+        docker,
+        args(id, paths.composeFile(id)),
+        timeout: timeout,
+      );
+      return (ok: r.ok, message: _tail(r.combined));
+    } catch (e) {
+      return (ok: false, message: 'Docker non risponde: $e');
+    }
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────
+
+  String _hex(int bytes) => [
+    for (var i = 0; i < bytes; i++)
+      _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join();
+
+  /// Writes [f] through a temporary beside it, renamed over it. With
+  /// [mode], the temporary gets it while still empty: a secret is never
+  /// readable by others, not even for a moment.
+  Future<void> _writeAtomic(File f, String text, {String? mode}) async {
+    final tmp = File('${f.path}.tmp-${DateTime.now().microsecondsSinceEpoch}');
+    await tmp.create(exclusive: true);
+    if (mode != null) {
+      final r = await _runner.run('/bin/chmod', [
+        mode,
+        tmp.path,
+      ], timeout: const Duration(seconds: 10));
+      if (!r.ok) {
+        await tmp.delete();
+        throw FileSystemException('chmod $mode non riuscito', tmp.path);
+      }
+    }
+    await tmp.writeAsString(text, flush: true);
+    await tmp.rename(f.path);
+  }
+
+  static String _tail(String text, {int lines = 30}) {
+    final all = const LineSplitter().convert(text.trim());
+    return all.length <= lines
+        ? all.join('\n')
+        : all.sublist(all.length - lines).join('\n');
+  }
+
+  static Future<void> _httpDownload(Uri url, File file) async {
+    final client = HttpClient()..userAgent = 'BrainiacPlus';
+    try {
+      final req = await client.getUrl(url);
+      final res = await req.close();
+      if (res.statusCode != 200) {
+        throw HttpException('HTTP ${res.statusCode}', uri: url);
+      }
+      final sink = file.openWrite();
+      await res.pipe(sink);
+    } finally {
+      client.close(force: true);
+    }
+  }
+}

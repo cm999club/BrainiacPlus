@@ -1,0 +1,5 @@
+{
+  "description": "L'app Android di prima dell'aggiornamento, col codice vecchio: rifiutata con wrongCode anche se il codice è il token del dispositivo legacy. Dal 2026-11-22 il desktop non accetta più la v1: quel codice viaggiava senza l'impronta del computer ed era insieme invito e password.",
+  "message": {"code": "wxyz-6789", "device": "Pixel 6", "rate": 16000, "channels": 1, "format": "s16le"},
+  "expect": {"decision": "refused", "refusal": "wrongCode"}
+}

@@ -1,0 +1,1089 @@
+[
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "Image",
+    "icon": "icon-[lucide--image]",
+    "type": "image",
+    "templates": [
+      {
+        "name": "image_z_image_turbo",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/z-image/z-image-turbo",
+        "title": "Z-Image-Turbo: Text to Image",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "An Efficient Image Generation Foundation Model with Single-Stream Diffusion Transformer, supports English & Chinese.",
+        "tags": [
+          "Image",
+          "Text to Image"
+        ],
+        "models": [
+          "Z-Image-Turbo"
+        ],
+        "date": "2025-11-27",
+        "size": 20830591386,
+        "usage": 14088,
+        "searchRank": 0,
+        "openSource": true,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "SaveImage",
+              "file": "image_z_image_turbo.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": [
+          "output/image_z_image_turbo.png"
+        ],
+        "minComfyUIVersion": "0.11.0"
+      },
+      {
+        "name": "image_z_image_turbo_int8",
+        "title": "Z-Image-Turbo Int8: Text to Image",
+        "description": "Generate photorealistic images using the Z-Image-Turbo int8 model, a distilled 6B-parameter variant optimized for sub-second inference through efficient 8-step sampling. The workflow takes a text prompt as input and outputs a single high-quality image. Ideal for rapid creative iteration, realistic concept art, and production-ready visual prototyping.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Text to Image",
+          "Int8"
+        ],
+        "models": [
+          "Z-Image-Turbo"
+        ],
+        "date": "2026-07-04",
+        "openSource": true,
+        "size": 12133282611,
+        "usage": 141,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "SaveImage",
+              "file": "image_z_image_turbo_int8.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": [
+          "output/image_z_image_turbo_int8.png"
+        ],
+        "minComfyUIVersion": "0.11.0"
+      },
+      {
+        "name": "api_ideogram_v4_6_t2i",
+        "title": "Ideogram 4.6: Text to Image",
+        "description": "Generate images from text prompts using Ideogram 4.6, with native 4K output and controls for canvas size, quality level, prompt rewriting, and seed. No file inputs are required and one image is output. Ideal for typography-led posters, packaging and brand graphics, and photographic scenes that need exact colours.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "API",
+          "Text to Image"
+        ],
+        "models": [
+          "Ideogram"
+        ],
+        "logos": [
+          {
+            "provider": "Ideogram"
+          }
+        ],
+        "minComfyUIVersion": "0.46.1",
+        "date": "2026-11-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_ideogram_v4_6_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": [
+          "output/api_ideogram_v4_6_t2i.png"
+        ]
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "Image Tools",
+    "icon": "icon-[lucide--maximize-2]",
+    "type": "image",
+    "templates": [
+      {
+        "name": "utility_z_image_turbo_2k_upscaler.app",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/utility/image-upscale",
+        "title": "Image Upscale: Z-Image-Turbo 2K",
+        "description": "Upload an image to upscale it to 2K resolution using the Z-Image-Turbo model.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": [
+          "Image Upscale"
+        ],
+        "models": [
+          "Z-Image-Turbo"
+        ],
+        "date": "2026-02-19",
+        "openSource": true,
+        "size": 20723217203,
+        "usage": 291,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 77,
+              "nodeType": "LoadImage",
+              "file": "fighter_jet.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "SaveImage",
+              "file": "utility_z_image_turbo_2k_upscaler.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": [
+          "input/fighter_jet.png",
+          "output/utility_z_image_turbo_2k_upscaler.png"
+        ],
+        "isApp": true,
+        "minComfyUIVersion": "0.9.0"
+      },
+      {
+        "name": "image_qwen_image_layered_control",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-layered",
+        "title": "Layer Decomposition: Qwen-Image-Layered Control",
+        "description": "Describe the elements you want in the image and decompose it precisely from the image.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Layer Decompose"
+        ],
+        "models": [
+          "Qwen-Image-Layered"
+        ],
+        "date": "2026-01-15",
+        "openSource": true,
+        "usage": 29,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 74,
+              "nodeType": "LoadImage",
+              "file": "raccoon_rocker.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.6.0"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "Video",
+    "icon": "icon-[lucide--film]",
+    "type": "video",
+    "templates": [
+      {
+        "name": "video_wan2_2_5B_ti2v",
+        "title": "Wan 2.2 5B Video Generation",
+        "description": "Fast text-to-video and image-to-video generation with 5B parameters. Optimized for rapid prototyping and creative exploration.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Text to Video",
+          "Video"
+        ],
+        "models": [
+          "Wan2.2",
+          "Wan"
+        ],
+        "date": "2025-07-29",
+        "size": 18146236826,
+        "usage": 386,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.46"
+      },
+      {
+        "name": "video_wan2_2_14B_flf2v",
+        "title": "Wan 2.2 14B First-Last Frame to Video",
+        "description": "Generate smooth video transitions by defining start and end frames.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "hoverDissolve",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
+        "tags": [
+          "FLF2V",
+          "Video"
+        ],
+        "models": [
+          "Wan2.2",
+          "Wan"
+        ],
+        "date": "2025-08-02",
+        "size": 38031935406,
+        "usage": 310,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 62,
+              "nodeType": "LoadImage",
+              "file": "video_wan2_2_14B_flf2v_start_image.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            },
+            {
+              "nodeId": 68,
+              "nodeType": "LoadImage",
+              "file": "video_wan2_2_14B_flf2v_end_image.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.46"
+      },
+      {
+        "name": "video_hand_made_needs_comfy_0_99",
+        "title": "Hand-made: needs ComfyUI 0.99.0",
+        "description": "Not from ComfyUI: added by hand to this fixture, to test minComfyUIVersion.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Image to Video",
+          "Video"
+        ],
+        "models": [
+          "Wan2.2",
+          "Wan"
+        ],
+        "date": "2026-11-23",
+        "size": 18146236826,
+        "usage": 0,
+        "openSource": true,
+        "username": "tester",
+        "minComfyUIVersion": "0.99.0"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "Video Tools",
+    "icon": "icon-[lucide--sliders-horizontal]",
+    "type": "video",
+    "templates": [
+      {
+        "name": "utility_relayvsr_video_x2_upscale",
+        "title": "Video Upscale: RelayVSR 2x",
+        "description": "Upscale real footage 2x with RelayVSR: a large Wan-based model writes reference latents for sparse keyframes and a compact Flash decoder carries them across every frame, so a long clip is restored in one streaming pass at one sampling step. Output is exactly 2x the input at the source frame rate, with the audio track kept. Ideal as the finishing pass after a 480p-768p generation.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Video Upscale",
+          "2x",
+          "Restoration"
+        ],
+        "models": [
+          "RelayVSR"
+        ],
+        "date": "2026-11-10",
+        "openSource": true,
+        "size": 5153960755,
+        "usage": 97,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadVideo",
+              "file": "utility_relayvsr_video_x2_upscale_input.mp4",
+              "mediaType": "video",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 106,
+              "nodeType": "SaveVideo",
+              "file": "utility_relayvsr_video_x2_upscale.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": [
+          "thumbnail/utility_relayvsr_video_x2_upscale.mp4"
+        ],
+        "minComfyUIVersion": "0.45.0"
+      },
+      {
+        "name": "utility_video_segment_sam3",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/utility/video-segment-sam3",
+        "title": "Video Segmentation: SAM3",
+        "description": "Use the SAM3 model to segment the main subject or content from a video, isolating specific objects or regions. Input a video and receive a segmented mask output.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Element Segmentation"
+        ],
+        "models": [
+          "SAM3"
+        ],
+        "date": "2026-04-27",
+        "openSource": true,
+        "size": 1717986918,
+        "usage": 105,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 115,
+              "nodeType": "LoadVideo",
+              "file": "drinking_unicorn.mp4",
+              "mediaType": "video",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "thumbnail": [
+          "output/utility_video_segment_sam3.mp4"
+        ],
+        "minComfyUIVersion": "0.20.0"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "Audio",
+    "icon": "icon-[lucide--volume-2]",
+    "type": "audio",
+    "templates": [
+      {
+        "name": "audio_minimax_music_3",
+        "title": "MiniMax Music 3: Text to Music",
+        "description": "Create full-length songs from text prompts with MiniMax Music 3, generating complete 5-minute tracks with stable structure and high-fidelity audio. Input a structured caption describing lyrics, style, mood, and arrangement, and receive a finished song as output. Ideal for music producers prototyping demos, and content creators needing original background tracks.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Audio",
+          "Text to Music"
+        ],
+        "models": [
+          "MiniMax Music 3"
+        ],
+        "date": "2026-08-13",
+        "openSource": true,
+        "size": 15354508083,
+        "usage": 489,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": [
+          "thumbnail/audio_minimax_music_3.png"
+        ],
+        "minComfyUIVersion": "0.33.1"
+      },
+      {
+        "name": "api_elevenlabs_v4_text_to_speech",
+        "title": "Eleven v4: Text to Speech",
+        "description": "Generate expressive speech from text with Eleven v4, the quality-focused ElevenLabs model. Direct the performance with audio tags such as [whispers] or [excited] written into the script, or upload a voice sample to clone a voice and narrate the script in it. One audio file is output. Ideal for audiobooks, narration, and character voiceovers.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Text to Speech",
+          "Audio",
+          "API"
+        ],
+        "models": [
+          "ElevenLabs"
+        ],
+        "logos": [
+          {
+            "provider": "ElevenLabs"
+          }
+        ],
+        "minComfyUIVersion": "0.39.0",
+        "date": "2026-10-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 518,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 210,
+              "nodeType": "LoadAudio",
+              "file": "long_demo.mp3",
+              "mediaType": "audio",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "3D Model",
+    "icon": "icon-[lucide--box]",
+    "type": "3d",
+    "templates": [
+      {
+        "name": "3d_hunyuan3d-v2.1",
+        "title": "HY 3D 2.1: Single View to Model",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Reconstruct a 3D model from a single photo using Hunyuan3D 2.1, converting one input image into a raw white-mesh geometry without textures or materials. Ideal for rapid 3D concepting, blockout prototyping, and asset preparation before texturing or retopology.",
+        "tags": [
+          "Image to 3D",
+          "3D"
+        ],
+        "models": [
+          "Hunyuan3D",
+          "Tencent"
+        ],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "size": 4939212390,
+        "usage": 205,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d-v2.1_input_image.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "3d_pixal3d_trellis2_image_to_model",
+        "title": "Pixal3D & TRELLIS.2: Image to Model",
+        "description": "Upload a single image. Generate a high-fidelity 3D model with PBR textures using either Pixal3D or TRELLIS.2, toggled by a single switch. Both pipelines share the same DINOv3 encoder and shape/texture VAEs; Pixal3D adds MoGe camera estimation for pixel-aligned geometry. Includes background removal and a complete mesh post-processing pipeline: remesh, decimate, UV unwrap, and texture baking.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "3D",
+          "Image to 3D",
+          "Int8"
+        ],
+        "models": [
+          "Pixal3D",
+          "TRELLIS.2"
+        ],
+        "date": "2026-08-25",
+        "openSource": true,
+        "size": 15354508083,
+        "usage": 818,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 122,
+              "nodeType": "LoadImage",
+              "file": "viking_wolf_rune_axe.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.42.0"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "Vector",
+    "icon": "icon-[lucide--pen-tool]",
+    "type": "image",
+    "templates": [
+      {
+        "name": "api_recraft_vector_gen",
+        "title": "Recraft: Vector Generation",
+        "description": "Generate high-quality vector images from text prompts using Recraft's AI vector generator.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Text to Image",
+          "Image",
+          "API",
+          "Vector"
+        ],
+        "models": [
+          "Recraft"
+        ],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.34"
+      },
+      {
+        "name": "api_quiver_text_to_svg",
+        "title": "Arrow 2: Text to SVG",
+        "description": "Input a text prompt and optional reference images to generate one or more SVG vector graphics.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "API",
+          "Vector"
+        ],
+        "models": [
+          "Quiver"
+        ],
+        "logos": [
+          {
+            "provider": "Quiver"
+          }
+        ],
+        "date": "2026-03-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 16,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": [
+          "thumbnail/api_quiver_text_to_svg.png"
+        ],
+        "minComfyUIVersion": "0.39.2"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "LLM",
+    "icon": "icon-[lucide--message-square-text]",
+    "type": "llm",
+    "templates": [
+      {
+        "name": "llm_qwen3_5_text_gen",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/llm/qwen/qwen3_5",
+        "title": "Qwen3.5: Text Generation",
+        "description": "Use the Qwen3.5 model to analyze an input image and generate descriptive text prompts. This workflow performs image captioning and reverse prompt engineering.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Text Generation"
+        ],
+        "models": [
+          "Qwen3.5"
+        ],
+        "date": "2026-03-27",
+        "openSource": true,
+        "size": 9341553869,
+        "usage": 285,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "man_with_red_hat.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "thumbnail": [
+          "thumbnail/llm_qwen3_5_text_gen.png"
+        ],
+        "minComfyUIVersion": "0.19.0"
+      },
+      {
+        "name": "api_anthropic_claude_opus_5_5",
+        "title": "Claude: Opus 5.5",
+        "description": "This workflow pairs a single uploaded image with a text prompt, sending both to Claude Opus 5.5 for multimodal reasoning and response generation. Ideal for image captioning, visual question answering, and prompt-driven image analysis.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "API",
+          "LLM"
+        ],
+        "models": [
+          "Claude"
+        ],
+        "logos": [
+          {
+            "provider": "Anthropic"
+          }
+        ],
+        "minComfyUIVersion": "0.37.2",
+        "date": "2026-09-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 104,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "blue_poppies_field.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Foundation",
+    "title": "Node Basics",
+    "icon": "icon-[lucide--blocks]",
+    "type": "image",
+    "templates": [
+      {
+        "name": "basic_mask_operations_and_compositing",
+        "title": "Mask Operations, Combining & Compositing",
+        "description": "Interactive walkthrough of core image and mask nodes — create and refine masks, combine overlapping masks with different operations, and composite images using feathered masks. No models required.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Node Basics"
+        ],
+        "models": [
+          "None"
+        ],
+        "date": "2026-03-24",
+        "openSource": true,
+        "size": 0,
+        "usage": 16,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 374,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "thumbnail": [
+          "thumbnail/basic_mask_operations_and_compositing.png"
+        ],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "utility_image_stitch",
+        "title": "Image Stitch 2x2 Grid",
+        "description": "Combine four input images into a 2x2 grid. Automatically resizes mismatched images and outputs a single 2048x2048 image.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "Image",
+          "Image Edit"
+        ],
+        "models": [
+          "None"
+        ],
+        "date": "2026-03-19",
+        "openSource": true,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "angle_1.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            },
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "angle_2.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            },
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "angle_3.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            },
+            {
+              "nodeId": 15,
+              "nodeType": "LoadImage",
+              "file": "angle_4.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 19,
+              "nodeType": "SaveImage",
+              "file": "utility_image_stitch.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": [
+          "thumbnail/utility_image_stitch.mp4"
+        ],
+        "minComfyUIVersion": "0.8.0"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Applied",
+    "isEssential": true,
+    "title": "Product & Ads",
+    "icon": "icon-[lucide--package]",
+    "type": "image",
+    "templates": [
+      {
+        "name": "templates-assemble_dieline",
+        "title": "Generate Brand Packaging from Dieline",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "hoverDissolve",
+        "description": "Upload a dieline of your product and assemble into a 3D package.",
+        "tags": [
+          "API",
+          "Image Edit"
+        ],
+        "models": [
+          "Google",
+          "Google Gemini Image",
+          "Nano Banana Pro"
+        ],
+        "openSource": false,
+        "date": "2025-12-15",
+        "searchRank": 8,
+        "size": 0,
+        "usage": 38,
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "dieline.jpg",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImage",
+              "file": "templates-assemble_dieline.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": [
+          "input/dieline.jpg",
+          "output/templates-assemble_dieline.png"
+        ],
+        "minComfyUIVersion": "0.3.71"
+      },
+      {
+        "name": "templates-car_product",
+        "title": "1 Image to Car Product Shots",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Upload a photo of your vehicle and generate a studio quality video of the vehicle from multiple angles.",
+        "tags": [
+          "API",
+          "FLF2V",
+          "Image to Video"
+        ],
+        "models": [
+          "Kling",
+          "Seedream"
+        ],
+        "openSource": false,
+        "date": "2025-12-18",
+        "searchRank": 8,
+        "size": 0,
+        "usage": 26,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "product_car.jpg",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": [
+          "thumbnail/templates-car_product.mp4"
+        ],
+        "minComfyUIVersion": "0.35.2"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Applied",
+    "isEssential": true,
+    "title": "Character & Fashion",
+    "icon": "icon-[lucide--user]",
+    "type": "image",
+    "templates": [
+      {
+        "name": "templates-1_click_multiple_character_angles-v1.0",
+        "title": "1 Click Multiple Character Angles",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Upload an image of your character and get multiple views of that image from different angles",
+        "tags": [
+          "Image Edit"
+        ],
+        "models": [
+          "Qwen-Image-Edit"
+        ],
+        "date": "2025-12-08",
+        "searchRank": 8,
+        "size": 31245887078,
+        "usage": 230,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 25,
+              "nodeType": "LoadImage",
+              "file": "character_input.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": [
+          "thumbnail/templates-1_click_multiple_character_angles-v1_0.png"
+        ],
+        "openSource": true,
+        "minComfyUIVersion": "0.5.0"
+      },
+      {
+        "name": "templates-character_sheet",
+        "title": "360 Full-body Turnaround",
+        "description": "Upload your character and generate 360 turnaround views for full body and close ups.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "API",
+          "Character Reference"
+        ],
+        "models": [
+          "Gemini3 Pro Image Preview",
+          "Google",
+          "Nano Banana Pro"
+        ],
+        "date": "2026-01-13",
+        "openSource": false,
+        "usage": 115,
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "templates-character_sheet_pink_silver_outfit.jpg",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "size": 0,
+        "searchRank": 0,
+        "username": "hellorob",
+        "thumbnail": [
+          "thumbnail/templates-character_sheet.mp4"
+        ],
+        "minComfyUIVersion": "0.3.71"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "category": "Applied",
+    "isEssential": true,
+    "title": "Brand & Design",
+    "icon": "icon-[lucide--palette]",
+    "type": "image",
+    "templates": [
+      {
+        "name": "templates_graphic_design_recomposer",
+        "title": "Graphic Design Recomposer",
+        "description": "Upload a graphic design and select your desired aspect ratio. Generates and recomposes the graphic to fit the new aspect ratio.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": [
+          "API",
+          "Brand Design"
+        ],
+        "models": [
+          "Nano Banana 2",
+          "Nano Banana Pro"
+        ],
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "date": "2026-03-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 25,
+        "searchRank": 0,
+        "username": "hellorob",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 125,
+              "nodeType": "LoadImage",
+              "file": "latent_space_clud.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 131,
+              "nodeType": "SaveImage",
+              "file": "templates_graphic_design_recomposer.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": [
+          "thumbnail/templates_graphic_design_recomposer.mp4"
+        ],
+        "minComfyUIVersion": "0.20.3"
+      },
+      {
+        "name": "templates-textured_logotype-v2.1",
+        "title": "Apply Texture to Logo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Upload your logotype and apply a texture + elements for on brand asset",
+        "tags": [
+          "API",
+          "Brand Design",
+          "Image to Video",
+          "FLF2V"
+        ],
+        "models": [
+          "Gemini3 Pro Image Preview",
+          "Nano Banana Pro",
+          "Google",
+          "ByteDance",
+          "Seedance"
+        ],
+        "date": "2025-12-03",
+        "openSource": false,
+        "searchRank": 8,
+        "size": 0,
+        "usage": 13,
+        "logos": [
+          {
+            "provider": [
+              "ByteDance",
+              "Google"
+            ]
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "comfy_logo_b.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            },
+            {
+              "nodeId": 17,
+              "nodeType": "LoadImage",
+              "file": "logotype_texture.png",
+              "mediaType": "image",
+              "sourceRevision": "f77d47c355f9a6a0bec0e129b78b194a92d8d65b"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": [
+          "thumbnail/templates-textured_logotype-v2_1.mp4"
+        ],
+        "minComfyUIVersion": "0.8.0"
+      }
+    ]
+  }
+]

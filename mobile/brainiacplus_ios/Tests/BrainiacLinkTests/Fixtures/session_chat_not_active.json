@@ -1,0 +1,5 @@
+{
+  "description": "Il computer ha cambiato chat mentre il telefono scriveva con follow: il messaggio non parte. Il telefono rilegge focus.get e va sulla chat del computer.",
+  "message": {"id": 11, "ok": false, "error": "notActive", "reason": "Il computer ha cambiato chat: il messaggio non è partito."},
+  "expect": {"error": "notActive"}
+}

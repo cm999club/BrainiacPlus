@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "layer": {
+    "id": "user",
+    "origin": { "type": "user" },
+    "ops": [
+      {
+        "op": "add",
+        "entity": {
+          "id": "cubo",
+          "name": "Cubo",
+          "components": [
+            { "kind": "placement", "pos": [2.5, 0.25, 2.5] },
+            { "kind": "shape", "shape": "box", "size": [0.5, 0.5, 0.5] }
+          ]
+        }
+      },
+      { "op": "teleport", "id": "cubo", "to": [1, 0.25, 1] }
+    ]
+  }
+}

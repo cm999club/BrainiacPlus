@@ -1,0 +1,67 @@
+filters:
+  and:
+    - file.inFolder("codice")
+    - tipo == "file"
+properties:
+  file.name:
+    displayName: File
+  note.progetto:
+    displayName: Progetto
+  note.percorso:
+    displayName: Percorso
+  note.genere:
+    displayName: Genere
+  note.esecuzioni:
+    displayName: Esecuzioni
+  note.ultimo_esito:
+    displayName: Ultimo esito
+  note.ultima_scrittura:
+    displayName: Ultima scrittura
+  note.importato_da:
+    displayName: Importato da
+  note.dipendenti:
+    displayName: Dipendenti
+views:
+  - type: table
+    name: Toccati dalle esecuzioni
+    filters:
+      and:
+        - esecuzioni > 0
+    groupBy:
+      property: progetto
+      direction: ASC
+    order:
+      - file.name
+      - percorso
+      - esecuzioni
+      - ultimo_esito
+      - ultima_scrittura
+      - dipendenti
+    sort:
+      - property: ultima_scrittura
+        direction: DESC
+  - type: table
+    name: Più dipendenti
+    order:
+      - file.name
+      - progetto
+      - dipendenti
+      - importato_da
+    sort:
+      - property: dipendenti
+        direction: DESC
+    limit: 50
+  - type: table
+    name: Tutto il codice
+    groupBy:
+      property: progetto
+      direction: ASC
+    order:
+      - file.name
+      - percorso
+      - genere
+      - esecuzioni
+      - dipendenti
+    sort:
+      - property: percorso
+        direction: ASC

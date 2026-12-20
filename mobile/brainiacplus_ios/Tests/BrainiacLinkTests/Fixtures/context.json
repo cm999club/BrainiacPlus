@@ -1,0 +1,9 @@
+{
+  "description": "Stato del desktop condiviso dalle fixture di richiesta: un invito valido, un iPhone v2 e un Android vecchio (legacy).",
+  "now": "2026-10-25T12:00:00.000Z",
+  "invite": {"code": "ABCD2345", "expiresAt": "2026-10-25T12:10:00.000Z"},
+  "devices": [
+    {"id": "7f3a9c1e", "name": "iPhone di Genna", "platform": "ios", "token": "IZK1BGDq6AO1t0V_DNlFk9j-a65SjZrdrbbF5Ovvhwo", "pairedAt": "2026-10-25T11:00:00.000Z", "legacy": false},
+    {"id": "legacy", "name": "telefono", "platform": "android", "token": "WXYZ6789", "pairedAt": "2026-08-28T10:00:00.000Z", "legacy": true}
+  ]
+}

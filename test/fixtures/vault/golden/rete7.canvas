@@ -1,0 +1,37 @@
+{
+	"nodes":[
+		{"id":"head","type":"text","x":0,"y":-200,"width":400,"height":120,"text":"## [[progetti/rete7.md|rete7]]\n9 esecuzioni · +2 senza file (1 da guardare, 1 fallita)"},
+		{"id":"run-233403","type":"text","x":0,"y":0,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-11 18.12 rete7.md|11 ott 18:12]]**\nfallita · errore di comunicazione\n3 file","color":"#C4C1E6"},
+		{"id":"run-540a52","type":"text","x":0,"y":130,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-12 09.30 rete7.md|12 ott 09:30]]**\npassata\n1 file","color":"#4ADE80"},
+		{"id":"run-8a3689","type":"text","x":0,"y":260,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-13 11.01 rete7.md|13 ott 11:01]]**\npassata con riserva · limite di iterazioni raggiunto\n1 file","color":"#F59E0B"},
+		{"id":"run-606fee","type":"text","x":0,"y":390,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-14 10.00 rete7 (2).md|14 ott 10:00]]**\npassata\n1 file","color":"#4ADE80"},
+		{"id":"run-9dc58e","type":"text","x":0,"y":520,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-14 10.03 rete7.md|14 ott 10:03]]**\nfallita · errore di comunicazione\n1 file","color":"#C4C1E6"},
+		{"id":"run-71d0f8","type":"text","x":0,"y":650,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-15 12.00 rete7.md|15 ott 12:00]]**\npassata\n2 file proposti","color":"#4ADE80"},
+		{"id":"run-d1acc5","type":"text","x":0,"y":780,"width":400,"height":110,"text":"**[[esecuzioni/2026-10/2026-10-17 17.00 rete7.md|17 ott 17:00]]**\nfallita · interrotta\n1 file","color":"#C4C1E6"},
+		{"id":"group-76b5a3","type":"group","x":560,"y":0,"width":400,"height":360,"label":"lib"},
+		{"id":"file-014e32","type":"text","x":580,"y":40,"width":360,"height":60,"text":"[[codice/rete7/lib/level2.dart.md|level2.dart]]"},
+		{"id":"file-9ee26d","type":"text","x":580,"y":120,"width":360,"height":60,"text":"[[codice/rete7/lib/main.dart.md|main.dart]]"},
+		{"id":"file-80dc1d","type":"text","x":580,"y":200,"width":360,"height":60,"text":"[[codice/rete7/lib/plan.dart.md|plan.dart]]"},
+		{"id":"file-b4a221","type":"text","x":580,"y":280,"width":360,"height":60,"text":"[[codice/rete7/lib/plan_old.dart.md|plan_old.dart]]"},
+		{"id":"group-306a4d","type":"group","x":560,"y":400,"width":400,"height":120,"label":"lib/game"},
+		{"id":"file-fce5e3","type":"text","x":580,"y":440,"width":360,"height":60,"text":"[[codice/rete7/lib/game/water_grid.dart.md|water_grid.dart]]"},
+		{"id":"group-aca646","type":"group","x":560,"y":560,"width":400,"height":120,"label":"lib/ui"},
+		{"id":"file-077398","type":"text","x":580,"y":600,"width":360,"height":60,"text":"[[codice/rete7/lib/ui/hud.dart.md|hud.dart]]"},
+		{"id":"group-9f86d0","type":"group","x":560,"y":720,"width":400,"height":120,"label":"test"},
+		{"id":"file-58c402","type":"text","x":580,"y":760,"width":360,"height":60,"text":"[[codice/rete7/test/hud_test.dart.md|hud_test.dart]]"},
+		{"id":"group-e3b0c4","type":"group","x":560,"y":880,"width":400,"height":120,"label":"(radice del progetto)"},
+		{"id":"file-1149c7","type":"text","x":580,"y":920,"width":360,"height":60,"text":"[[codice/rete7/README.md.md|README.md]]"}
+	],
+	"edges":[
+		{"id":"edge-848a35","fromNode":"run-233403","fromSide":"right","toNode":"file-9ee26d","toSide":"left"},
+		{"id":"edge-0890d2","fromNode":"run-233403","fromSide":"right","toNode":"file-fce5e3","toSide":"left"},
+		{"id":"edge-b277d4","fromNode":"run-233403","fromSide":"right","toNode":"file-1149c7","toSide":"left"},
+		{"id":"edge-d9c7f4","fromNode":"run-540a52","fromSide":"right","toNode":"file-9ee26d","toSide":"left"},
+		{"id":"edge-e175b1","fromNode":"run-8a3689","fromSide":"right","toNode":"file-014e32","toSide":"left"},
+		{"id":"edge-d83ac0","fromNode":"run-606fee","fromSide":"right","toNode":"file-077398","toSide":"left"},
+		{"id":"edge-88dfa3","fromNode":"run-9dc58e","fromSide":"right","toNode":"file-58c402","toSide":"left"},
+		{"id":"edge-44a55e","fromNode":"run-71d0f8","fromSide":"right","toNode":"file-80dc1d","toSide":"left"},
+		{"id":"edge-80c5f2","fromNode":"run-71d0f8","fromSide":"right","toNode":"file-b4a221","toSide":"left"},
+		{"id":"edge-7f2969","fromNode":"run-d1acc5","fromSide":"right","toNode":"file-9ee26d","toSide":"left"}
+	]
+}

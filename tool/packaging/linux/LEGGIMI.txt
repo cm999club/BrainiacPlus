@@ -1,0 +1,15 @@
+BrainiacPlus per Linux (x86_64)
+
+Installare:
+  ./install.sh
+Se mancano librerie di sistema lo script dice quali e propone il comando
+per Ubuntu/Debian (apt), Fedora (dnf), Arch (pacman) o openSUSE (zypper).
+Poi BrainiacPlus si apre dal menu delle applicazioni o con: brainiac-plus
+
+Togliere:
+  ./install.sh --uninstall
+I tuoi dati (~/.brainiac) restano.
+
+Serve: Linux a 64 bit con un desktop (GNOME, KDE, XFCE…), glibc 2.34 o più
+nuova (Ubuntu 22.04, Debian 12, Fedora 36 e successive). Per i modelli AI
+locali: Ollama o llama.cpp, installati a parte.

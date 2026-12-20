@@ -1,0 +1,12 @@
+{
+  "description": "La risposta del computer a chats.list: una chat con data, una con data che non si legge (nessuna data), una senza id (si scarta).",
+  "message": {"id": 4, "ok": true, "result": {"activeId": "b", "sessions": [
+    {"id": "b", "title": "Correggi il livello 3", "updatedAt": "2026-11-04T09:30:00.000Z"},
+    {"id": "a", "title": "Chat 1", "updatedAt": "non una data"},
+    {"title": "senza id"}
+  ]}},
+  "expect": {"chats": [
+    {"id": "b", "title": "Correggi il livello 3", "updatedAt": "2026-11-04T09:30:00.000Z"},
+    {"id": "a", "title": "Chat 1", "updatedAt": null}
+  ]}
+}

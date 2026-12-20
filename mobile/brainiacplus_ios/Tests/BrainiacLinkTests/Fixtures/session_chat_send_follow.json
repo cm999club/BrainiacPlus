@@ -1,0 +1,5 @@
+{
+  "description": "Il telefono scrive nella chat che sta seguendo («Segui il PC»): follow true dice al computer di mandare solo se quella chat è ancora quella che mostra.",
+  "message": {"id": 11, "method": "chat.send", "params": {"project": "/home/genna/sviluppo/rete7", "sessionId": "sm3k9x2a", "text": "apri il livello 4", "follow": true}},
+  "expect": {"method": "chat.send", "follow": true}
+}

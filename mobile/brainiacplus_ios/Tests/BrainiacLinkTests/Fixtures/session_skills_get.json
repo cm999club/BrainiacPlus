@@ -1,0 +1,13 @@
+{
+  "description": "La risposta del computer a skills.get per «Usa»: il corpo intero, con truncated true quando il PC l'ha tagliato a 8000 caratteri. Il telefono lo mette nel campo, non lo invia.",
+  "message": {"id": 5, "ok": true, "result": {
+    "name": "release-notes",
+    "content": "Scrivi le note di rilascio dai commit.\nUsa l'italiano.",
+    "truncated": true
+  }},
+  "expect": {
+    "name": "release-notes",
+    "content": "Scrivi le note di rilascio dai commit.\nUsa l'italiano.",
+    "truncated": true
+  }
+}

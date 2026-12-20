@@ -1,0 +1,1042 @@
+{
+ "about": "node dotenv's parse() of each text: ProjectEnvFile reads a .env the same way (review of cbfefde6). Shapes 01-85 are the check's sweep. Keys are made up. 'node' is filled by tool/dotenv_node_parity.js.",
+ "dotenv": "17.4.2",
+ "shapes": [
+  {
+   "id": "01-oq-dq-later-quote-glued",
+   "text": "GREETING=\"Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Mario\"\n",
+   "node": {
+    "GREETING": "\"Ciao a tutti",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "02-oq-dq-later-quote-ends-line",
+   "text": "GREETING=\"Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario\"\n",
+   "node": {
+    "GREETING": "Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario"
+   }
+  },
+  {
+   "id": "03-oq-dq-later-quote-then-comment",
+   "text": "GREETING=\"Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario\" # fine\n",
+   "node": {
+    "GREETING": "Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario"
+   }
+  },
+  {
+   "id": "04-oq-dq-later-quote-then-spaces",
+   "text": "GREETING=\"Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario\"   \n",
+   "node": {
+    "GREETING": "Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario"
+   }
+  },
+  {
+   "id": "05-oq-sq-apostrophe-later",
+   "text": "NICK='Bob\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nMOTTO=\"it's fine\"\n",
+   "node": {
+    "NICK": "'Bob",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "MOTTO": "it's fine"
+   }
+  },
+  {
+   "id": "06-oq-sq-closing-alone",
+   "text": "NICK='Bob\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\nEND='\n",
+   "node": {
+    "NICK": "Bob\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\nEND="
+   }
+  },
+  {
+   "id": "07-oq-dq-windows-path",
+   "text": "OUT_DIR=\"C:\\out\\\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Mario\"\n",
+   "node": {
+    "OUT_DIR": "C:\\out\\",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "08-oq-dq-escaped-quote-then-key",
+   "text": "A=\"x\\\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=\"y\"\n",
+   "node": {
+    "A": "x\\",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "B": "y"
+   }
+  },
+  {
+   "id": "09-oq-backtick-no-close",
+   "text": "CMD=`echo hi\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Mario\"\n",
+   "node": {
+    "CMD": "`echo hi",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "10-oq-backtick-closes-later",
+   "text": "CMD=`echo hi\nGEMINI_API_KEY=gemini-made-up-KG-0123456789abcd\nEND=`\n",
+   "node": {
+    "CMD": "echo hi\nGEMINI_API_KEY=gemini-made-up-KG-0123456789abcd\nEND="
+   }
+  },
+  {
+   "id": "11-oq-dq-no-later-quote",
+   "text": "GREETING=\"Ciao a tutti\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario\n",
+   "node": {
+    "GREETING": "\"Ciao a tutti",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "12-oq-key-line-itself-open",
+   "text": "ANTHROPIC_API_KEY=\"sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "\"sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "13-oq-key-line-itself-open-quote-later",
+   "text": "ANTHROPIC_API_KEY=\"sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Mario\"\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "\"sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "14-oq-comment-line-ends-in-quote",
+   "text": "GREETING=\"Ciao\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n# note: \"\n",
+   "node": {
+    "GREETING": "Ciao\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n# note: "
+   }
+  },
+  {
+   "id": "15-oq-two-open-then-close",
+   "text": "A=\"one\nB=\"two\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nC=x\"\n",
+   "node": {
+    "A": "\"one",
+    "B": "two\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nC=x"
+   }
+  },
+  {
+   "id": "16-oq-sq-then-dq-apostrophe",
+   "text": "A='one\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=\"it's\"\n",
+   "node": {
+    "A": "'one",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "B": "it's"
+   }
+  },
+  {
+   "id": "17-oq-dq-later-value-starts-with-newline",
+   "text": "NICK='Bob\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nCERT='\nabc\n'\n",
+   "node": {
+    "NICK": "Bob\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nCERT="
+   }
+  },
+  {
+   "id": "18-ml-dq-close-spaces",
+   "text": "PROMPT=\"riga uno\nriga due\"   \nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "riga uno\nriga due",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "19-ml-dq-close-comment",
+   "text": "PROMPT=\"riga uno\nriga due\" # c\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "riga uno\nriga due",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "20-ml-dq-close-glued-comment",
+   "text": "PROMPT=\"riga uno\nriga due\"#c\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "riga uno\nriga due",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "21-ml-sq-close-comment",
+   "text": "PROMPT='riga uno\nriga due' # c\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\n",
+   "node": {
+    "PROMPT": "riga uno\nriga due",
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "22-ml-dq-close-tab",
+   "text": "PROMPT=\"a\nb\"\t\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\n",
+   "node": {
+    "PROMPT": "a\nb",
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "23-ml-dq-close-glued-text",
+   "text": "PROMPT=\"riga uno\nriga due\"x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "\"riga uno",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "24-ml-dq-close-comment-with-quote",
+   "text": "PROMPT=\"a\nb\" # say \"hi\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "a\nb",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "25-sl-key-dq-glued-text",
+   "text": "ANTHROPIC_API_KEY=\"sk-ant-made-up-KA-0123456789abcdef\"x\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "\"sk-ant-made-up-KA-0123456789abcdef\"x"
+   }
+  },
+  {
+   "id": "26-esc-dq-inner",
+   "text": "MSG=\"say \\\"hi\\\"\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "MSG": "say \\\"hi\\\"",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "27-esc-dq-inner-multiline",
+   "text": "MSG=\"say \\\"hi\\\"\nthen \\\"bye\\\"\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "MSG": "say \\\"hi\\\"\nthen \\\"bye\\\"",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "28-esc-dq-double-backslash",
+   "text": "P=\"C:\\\\\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "P": "C:\\\\",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "29-esc-sq-backslash",
+   "text": "A='it\\'s'\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\n",
+   "node": {
+    "A": "it\\'s",
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "30-esc-dq-multiline-double-backslash-close",
+   "text": "A=\"line one\npath C:\\\\\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=\"x\"\n",
+   "node": {
+    "A": "line one\npath C:\\\\",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "B": "x"
+   }
+  },
+  {
+   "id": "31-sq-key",
+   "text": "ANTHROPIC_API_KEY='sk-ant-made-up-KA-0123456789abcdef'\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "32-sq-key-comment",
+   "text": "GEMINI_API_KEY='gemini-made-up-KG-0123456789abcd' # personal\n",
+   "node": {
+    "GEMINI_API_KEY": "gemini-made-up-KG-0123456789abcd"
+   }
+  },
+  {
+   "id": "33-bt-key",
+   "text": "ANTHROPIC_API_KEY=`sk-ant-made-up-KA-0123456789abcdef`\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "34-bt-key-openrouter",
+   "text": "OPENROUTER_API_KEY=`sk-or-made-up-KR-0123456789abcdef`\n",
+   "node": {
+    "OPENROUTER_API_KEY": "sk-or-made-up-KR-0123456789abcdef"
+   }
+  },
+  {
+   "id": "35-bt-pem-multiline",
+   "text": "PRIVATE_KEY=`-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----`\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\n",
+   "node": {
+    "PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----",
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "36-crlf-simple",
+   "text": "A=1\r\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\r\nB=2\r\n",
+   "node": {
+    "A": "1",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "B": "2"
+   }
+  },
+  {
+   "id": "37-crlf-multiline",
+   "text": "PROMPT=\"a\r\nb\"\r\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\r\n",
+   "node": {
+    "PROMPT": "a\nb",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "38-crlf-open-quote-above",
+   "text": "GREETING=\"Ciao\r\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\r\nNAME=\"Mario\"\r\n",
+   "node": {
+    "GREETING": "\"Ciao",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "39-crlf-key-trailing-space",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef \r\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "40-cr-only",
+   "text": "A=1\rANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\rB=2\r",
+   "node": {
+    "A": "1",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "B": "2"
+   }
+  },
+  {
+   "id": "41-bom-key-first",
+   "text": "\ufeffANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=2\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "B": "2"
+   }
+  },
+  {
+   "id": "42-bom-crlf",
+   "text": "\ufeffOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\r\n",
+   "node": {
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "43-export-key",
+   "text": "export ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "44-export-tab-key",
+   "text": "export\tOPENAI_API_KEY=\"sk-proj-made-up-KO-0123456789abcd\"\n",
+   "node": {
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "45-export-indented",
+   "text": "  export GEMINI_API_KEY='gemini-made-up-KG-0123456789abcd'\n",
+   "node": {
+    "GEMINI_API_KEY": "gemini-made-up-KG-0123456789abcd"
+   }
+  },
+  {
+   "id": "46-export-multiline-above",
+   "text": "export PROMPT=\"a\nb\"\nexport OPENROUTER_API_KEY=sk-or-made-up-KR-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "a\nb",
+    "OPENROUTER_API_KEY": "sk-or-made-up-KR-0123456789abcdef"
+   }
+  },
+  {
+   "id": "47-hash-in-dq",
+   "text": "URL=\"https://x.io/#/a\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "URL": "https://x.io/#/a",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "48-hash-in-sq",
+   "text": "PASS='ab#cd'\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PASS": "ab#cd",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "49-hash-bare-glued",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef#personal\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "50-hash-bare-spaced",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef # personal\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "51-hash-in-multiline-dq",
+   "text": "PROMPT=\"riga # uno\n# riga due\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "riga # uno\n# riga due",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "52-hash-url-bare",
+   "text": "URL=https://x.io/#/a\nGEMINI_API_KEY=gemini-made-up-KG-0123456789abcd\n",
+   "node": {
+    "URL": "https://x.io/",
+    "GEMINI_API_KEY": "gemini-made-up-KG-0123456789abcd"
+   }
+  },
+  {
+   "id": "53-empty-then-key",
+   "text": "EMPTY=\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "EMPTY": "",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "54-empty-dq-then-key",
+   "text": "EMPTY=\"\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "EMPTY": "",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "55-empty-comment-then-key",
+   "text": "EMPTY= # nothing\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "EMPTY": "",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "56-empty-key-then-other",
+   "text": "ANTHROPIC_API_KEY=\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "",
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "57-empty-then-quoted-line",
+   "text": "EMPTY=\n\"orphan\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "EMPTY": "orphan",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "58-empty-key-comment",
+   "text": "ANTHROPIC_API_KEY= # set me\n",
+   "node": {
+    "ANTHROPIC_API_KEY": ""
+   }
+  },
+  {
+   "id": "59-pem-dq",
+   "text": "PRIVATE_KEY=\"-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "60-pem-dq-escaped",
+   "text": "PRIVATE_KEY=\"-----BEGIN PRIVATE KEY-----\\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\\nOneFake22charsLine3w=\\n-----END PRIVATE KEY-----\"\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "61-pem-dq-crlf",
+   "text": "PRIVATE_KEY=\"-----BEGIN PRIVATE KEY-----\r\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\r\nOneFake22charsLine3w=\r\n-----END PRIVATE KEY-----\"\r\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\r\n",
+   "node": {
+    "PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "62-pem-sq",
+   "text": "PRIVATE_KEY='-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----'\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\n",
+   "node": {
+    "PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----",
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "63-dup-key",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KB-fedcba9876543210\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "64-dup-key-second-empty",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nANTHROPIC_API_KEY=\n",
+   "node": {
+    "ANTHROPIC_API_KEY": ""
+   }
+  },
+  {
+   "id": "65-dup-key-first-open-quote",
+   "text": "ANTHROPIC_API_KEY=\"sk-ant-made-up-KB-fedcba9876543210\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "66-dup-key-last-backtick",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KB-fedcba9876543210\nANTHROPIC_API_KEY=`sk-ant-made-up-KA-0123456789abcdef`\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "67-dup-key-last-colon",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KB-fedcba9876543210\nANTHROPIC_API_KEY: sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "68-dup-name-multiline-then-single",
+   "text": "P=\"a\nb\"\nP=c\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "P": "c",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "69-colon-sep",
+   "text": "ANTHROPIC_API_KEY: sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "70-spaces-around-eq",
+   "text": "ANTHROPIC_API_KEY = sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "71-dq-key-comment",
+   "text": "ANTHROPIC_API_KEY=\"sk-ant-made-up-KA-0123456789abcdef\" # main\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "72-nbsp-trailing",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\u00a0\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "73-tab-around-value",
+   "text": "ANTHROPIC_API_KEY=\tsk-ant-made-up-KA-0123456789abcdef\t\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "74-all-four-plain",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\nGEMINI_API_KEY=gemini-made-up-KG-0123456789abcd\nOPENROUTER_API_KEY=sk-or-made-up-KR-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd",
+    "GEMINI_API_KEY": "gemini-made-up-KG-0123456789abcd",
+    "OPENROUTER_API_KEY": "sk-or-made-up-KR-0123456789abcdef"
+   }
+  },
+  {
+   "id": "75-no-final-newline",
+   "text": "A=1\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef",
+   "node": {
+    "A": "1",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "76-esc-later-odd-backslash-quote",
+   "text": "A=\"x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=y\\\"\nC=\"z\"\n",
+   "node": {
+    "A": "x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=y\\",
+    "C": "z"
+   }
+  },
+  {
+   "id": "77-esc-sq-later-backslash-quote-ends-line",
+   "text": "A='x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=y\\'\nC='z'\n",
+   "node": {
+    "A": "x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=y\\",
+    "C": "z"
+   }
+  },
+  {
+   "id": "78-esc-sq-later-backslash-quote-then-comment",
+   "text": "A='x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=it\\'s' # c\n",
+   "node": {
+    "A": "x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=it\\'s"
+   }
+  },
+  {
+   "id": "79-esc-dq-even-backslash-close-then-later",
+   "text": "A=\"x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=y\\\\\" # c\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\nC=w\"\n",
+   "node": {
+    "A": "x\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nB=y\\\\\" # c\nOPENAI_API_KEY=sk-proj-made-up-KO-0123456789abcd\nC=w"
+   }
+  },
+  {
+   "id": "80-bom-open-quote-above-key",
+   "text": "\ufeffGREETING=\"Ciao\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Mario\"\n",
+   "node": {
+    "GREETING": "\"Ciao",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "81-export-open-quote-above-key",
+   "text": "export GREETING=\"Ciao\nexport ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Mario\"\n",
+   "node": {
+    "GREETING": "\"Ciao",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "82-crlf-ml-close-comment",
+   "text": "PROMPT=\"a\r\nb\" # c\r\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\r\n",
+   "node": {
+    "PROMPT": "a\nb",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "83-ml-close-then-text-key-same-line",
+   "text": "PROMPT=\"a\nb\" ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "PROMPT": "\"a"
+   }
+  },
+  {
+   "id": "84-pem-dq-closing-quote-forgotten",
+   "text": "PRIVATE_KEY=\"-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Mario\"\n",
+   "node": {
+    "PRIVATE_KEY": "\"-----BEGIN PRIVATE KEY-----",
+    "OneFake22charsLine3w": "",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "85-pem-dq-closing-forgotten-later-ml",
+   "text": "PRIVATE_KEY=\"-----BEGIN PRIVATE KEY-----\nMIIEfakeBODYline1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nfakeBODYline2BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nOneFake22charsLine3w=\n-----END PRIVATE KEY-----\nANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\nNAME=\"Ma\nrio\"\n",
+   "node": {
+    "PRIVATE_KEY": "\"-----BEGIN PRIVATE KEY-----",
+    "OneFake22charsLine3w": "",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Ma\nrio"
+   }
+  },
+  {
+   "id": "86-sep-across-lines",
+   "text": "A\n=1\nB=2\n",
+   "node": {
+    "A": "1",
+    "B": "2"
+   }
+  },
+  {
+   "id": "87-colon-at-line-end-takes-next-line",
+   "text": "A:\nB=2\nC=3\n",
+   "node": {
+    "A": "B=2",
+    "C": "3"
+   }
+  },
+  {
+   "id": "88-colon-at-line-end-then-blank",
+   "text": "A:\n\nB=2\n",
+   "node": {
+    "A": "",
+    "B": "2"
+   }
+  },
+  {
+   "id": "89-colon-at-file-end",
+   "text": "B=2\nA:",
+   "node": {
+    "B": "2"
+   }
+  },
+  {
+   "id": "90-colon-no-space",
+   "text": "A:B\nC=1\n",
+   "node": {
+    "C": "1"
+   }
+  },
+  {
+   "id": "91-space-before-colon",
+   "text": "A :1\nB : 2\nC=3\n",
+   "node": {
+    "C": "3"
+   }
+  },
+  {
+   "id": "92-export-newline-name",
+   "text": "export\nA=1\n",
+   "node": {
+    "A": "1"
+   }
+  },
+  {
+   "id": "93-export-as-name",
+   "text": "export=1\nexport export=2\n",
+   "node": {
+    "export": "2"
+   }
+  },
+  {
+   "id": "94-comment-line-after-value",
+   "text": "A=1\n# c\nB=2\n",
+   "node": {
+    "A": "1",
+    "B": "2"
+   }
+  },
+  {
+   "id": "95-blank-lines-between",
+   "text": "A=1\n\n   \n\tB=2\n",
+   "node": {
+    "A": "1",
+    "B": "2"
+   }
+  },
+  {
+   "id": "96-sq-pair-on-one-line",
+   "text": "A='a' 'b'\n",
+   "node": {
+    "A": "a' 'b"
+   }
+  },
+  {
+   "id": "97-dq-pair-on-one-line",
+   "text": "A=\"a\" \"b\"\nB=\"x\" y \"z\"\n",
+   "node": {
+    "A": "a\" \"b",
+    "B": "x\" y \"z"
+   }
+  },
+  {
+   "id": "98-dq-literal-backslash-n",
+   "text": "A=\"x\\ny\"\nB='x\\ny'\nC=\"x\\\\ny\"\nD=x\\ny\nE=\"\\\\r\"\n",
+   "node": {
+    "A": "x\ny",
+    "B": "x\\ny",
+    "C": "x\\\ny",
+    "D": "x\\ny",
+    "E": "\\\r"
+   }
+  },
+  {
+   "id": "99-dq-tab-escape-not-expanded",
+   "text": "A=\"a\\tb\"\nB=\"q\\\"x\"\n",
+   "node": {
+    "A": "a\\tb",
+    "B": "q\\\"x"
+   }
+  },
+  {
+   "id": "100-name-chars",
+   "text": "1A.b-c=1\n_x=2\n.dot=3\n-dash=4\n",
+   "node": {
+    "1A.b-c": "1",
+    "_x": "2",
+    ".dot": "3",
+    "-dash": "4"
+   }
+  },
+  {
+   "id": "101-integer-like-name",
+   "text": "123=x\nA=1\n",
+   "node": {
+    "123": "x",
+    "A": "1"
+   }
+  },
+  {
+   "id": "102-bare-hash-start",
+   "text": "A=#x\nB=x#y#z\nC=\"#x\"\nD= #only\n",
+   "node": {
+    "A": "",
+    "B": "x",
+    "C": "#x",
+    "D": ""
+   }
+  },
+  {
+   "id": "103-value-with-equals",
+   "text": "A=b=c\nB==\nC= = \n",
+   "node": {
+    "A": "b=c",
+    "B": "=",
+    "C": "="
+   }
+  },
+  {
+   "id": "104-no-name-lines",
+   "text": "=value\nA\n  \nB=1\n",
+   "node": {
+    "B": "1"
+   }
+  },
+  {
+   "id": "105-nel-trailing",
+   "text": "A=x\u0085\nB= y\u0085 \n",
+   "node": {
+    "A": "x\u0085",
+    "B": "y\u0085"
+   }
+  },
+  {
+   "id": "106-ls-inside-bare",
+   "text": "A=1\u2028B=2\n",
+   "node": {
+    "A": "1\u2028B=2"
+   }
+  },
+  {
+   "id": "107-ls-after-quoted",
+   "text": "A=\"x\"\u2028B=2\n",
+   "node": {
+    "A": "x",
+    "B": "2"
+   }
+  },
+  {
+   "id": "108-ps-blank",
+   "text": "A=1\u2029\u2029B=2\n",
+   "node": {
+    "A": "1\u2029\u2029B=2"
+   }
+  },
+  {
+   "id": "109-ls-in-dq-multiline",
+   "text": "A=\"x\u2028y\"\nB=2\n",
+   "node": {
+    "A": "x\u2028y",
+    "B": "2"
+   }
+  },
+  {
+   "id": "110-empty-file",
+   "text": "",
+   "node": {}
+  },
+  {
+   "id": "111-only-comments",
+   "text": "# a\n  # b\n",
+   "node": {}
+  },
+  {
+   "id": "112-whitespace-only",
+   "text": "  \n\t\n",
+   "node": {}
+  },
+  {
+   "id": "113-crlf-blank-lines",
+   "text": "A=1\r\n\r\nB=2\r\n",
+   "node": {
+    "A": "1",
+    "B": "2"
+   }
+  },
+  {
+   "id": "114-mixed-eols",
+   "text": "A=1\r\nB=2\rC=3\nD=4",
+   "node": {
+    "A": "1",
+    "B": "2",
+    "C": "3",
+    "D": "4"
+   }
+  },
+  {
+   "id": "115-cr-cr-lf",
+   "text": "A=1\r\r\nB=2\n",
+   "node": {
+    "A": "1",
+    "B": "2"
+   }
+  },
+  {
+   "id": "116-lf-cr",
+   "text": "A=1\n\rB=2\n",
+   "node": {
+    "A": "1",
+    "B": "2"
+   }
+  },
+  {
+   "id": "117-key-colon-tab",
+   "text": "ANTHROPIC_API_KEY:\tsk-ant-made-up-KA-0123456789abcdef\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "118-key-colon-quoted-comment",
+   "text": "OPENROUTER_API_KEY: \"sk-or-made-up-KR-0123456789abcdef\" # main\n",
+   "node": {
+    "OPENROUTER_API_KEY": "sk-or-made-up-KR-0123456789abcdef"
+   }
+  },
+  {
+   "id": "119-export-colon",
+   "text": "export OPENAI_API_KEY: sk-proj-made-up-KO-0123456789abcd\n",
+   "node": {
+    "OPENAI_API_KEY": "sk-proj-made-up-KO-0123456789abcd"
+   }
+  },
+  {
+   "id": "120-key-open-sq-line",
+   "text": "GEMINI_API_KEY='gemini-made-up-KG-0123456789abcd\nNAME=Mario\n",
+   "node": {
+    "GEMINI_API_KEY": "'gemini-made-up-KG-0123456789abcd",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "121-key-open-bt-line",
+   "text": "ANTHROPIC_API_KEY=`sk-ant-made-up-KA-0123456789abcdef\nNAME=Mario\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "`sk-ant-made-up-KA-0123456789abcdef",
+    "NAME": "Mario"
+   }
+  },
+  {
+   "id": "122-cr-only-key-first",
+   "text": "ANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\rB=2\r",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef",
+    "B": "2"
+   }
+  },
+  {
+   "id": "123-crlf-with-lone-cr",
+   "text": "NOTE=x\rANTHROPIC_API_KEY=sk-ant-made-up-KA-0123456789abcdef\r\n",
+   "node": {
+    "NOTE": "x",
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "124-dq-ends-backslash-then-comment-quote",
+   "text": "A=\"C:\\out\\\" # \"x\"\nB=2\n",
+   "node": {
+    "A": "C:\\out\\",
+    "B": "2"
+   }
+  },
+  {
+   "id": "125-tab-around-eq",
+   "text": "A\t=\t1\n",
+   "node": {
+    "A": "1"
+   }
+  },
+  {
+   "id": "126-bt-escaped-backtick",
+   "text": "A=`x\\`y`\n",
+   "node": {
+    "A": "x\\`y"
+   }
+  },
+  {
+   "id": "127-empty-sq-bt",
+   "text": "A=''\nB=``\n",
+   "node": {
+    "A": "",
+    "B": ""
+   }
+  },
+  {
+   "id": "128-quote-only-values",
+   "text": "A=\"\nB='\nC=`\n",
+   "node": {
+    "A": "\"",
+    "B": "'",
+    "C": "`"
+   }
+  },
+  {
+   "id": "129-sq-then-comment-with-apostrophe",
+   "text": "A='x' # it's\nB=2\n",
+   "node": {
+    "A": "x",
+    "B": "2"
+   }
+  },
+  {
+   "id": "130-empty-then-blank-then-quoted",
+   "text": "EMPTY=\n\n\"orphan\"\nB=1\n",
+   "node": {
+    "EMPTY": "orphan",
+    "B": "1"
+   }
+  },
+  {
+   "id": "131-colon-then-quoted-next-line",
+   "text": "A:\n\"x y\"\nB=1\n",
+   "node": {
+    "A": "x y",
+    "B": "1"
+   }
+  },
+  {
+   "id": "132-indented-export-key",
+   "text": "   export   ANTHROPIC_API_KEY  =  \"sk-ant-made-up-KA-0123456789abcdef\"   # c\n",
+   "node": {
+    "ANTHROPIC_API_KEY": "sk-ant-made-up-KA-0123456789abcdef"
+   }
+  },
+  {
+   "id": "133-dup-mixed-forms",
+   "text": "GEMINI_API_KEY=sk-ant-made-up-KB-fedcba9876543210\nexport GEMINI_API_KEY: `gemini-made-up-KG-0123456789abcd`\n",
+   "node": {
+    "GEMINI_API_KEY": "gemini-made-up-KG-0123456789abcd"
+   }
+  }
+ ]
+}

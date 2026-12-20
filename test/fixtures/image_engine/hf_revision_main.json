@@ -1,0 +1,54 @@
+{
+  "_id": "692651442d28dcd60d675b85",
+  "id": "Comfy-Org/Z-Image-Turbo",
+  "private": false,
+  "library_name": "diffusion-single-file",
+  "tags": [
+    "diffusion-single-file",
+    "comfyui",
+    "base_model:Tongyi-MAI/Z-Image-Turbo",
+    "base_model:finetune:Tongyi-MAI/Z-Image-Turbo",
+    "license:apache-2.0",
+    "region:us"
+  ],
+  "downloads": 10345217,
+  "likes": 1053,
+  "modelId": "Comfy-Org/Z-Image-Turbo",
+  "author": "Comfy-Org",
+  "sha": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+  "lastModified": "2026-09-23T08:02:57.000Z",
+  "gated": false,
+  "disabled": false,
+  "model-index": null,
+  "config": {},
+  "cardData": {
+    "license": "apache-2.0",
+    "tags": [
+      "comfyui",
+      "diffusion-single-file"
+    ],
+    "base_model": [
+      "Tongyi-MAI/Z-Image-Turbo"
+    ]
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes"
+    },
+    {
+      "rfilename": "README.md"
+    },
+    {
+      "rfilename": "split_files/diffusion_models/z_image_turbo_bf16.safetensors"
+    },
+    {
+      "rfilename": "split_files/vae/ae.safetensors"
+    }
+  ],
+  "spaces": [
+    "emanforhelp/model-pulse",
+    "RioShiina/ImageGen"
+  ],
+  "createdAt": "2025-11-26T01:00:52.000Z",
+  "usedStorage": 42083656464
+}

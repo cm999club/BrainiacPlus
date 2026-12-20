@@ -1,0 +1,9 @@
+{
+  "description": "La risposta del computer a chat.stop. stopped dice cosa si è fermato: reply (una risposta di testo, resta ciò che è arrivato), task (un compito dell'agente, dopo il passo in corso), null (niente da fermare). Una chat che il PC non mostra è un errore notActive.",
+  "message": {"id": 10, "ok": true, "result": {"stopped": "reply"}},
+  "variants": [
+    {"stopped": "task"},
+    {"stopped": null}
+  ],
+  "expect": {"stopped": "reply", "variants": ["task", null]}
+}

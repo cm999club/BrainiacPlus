@@ -1,0 +1,42 @@
+{
+  "total": 2,
+  "unique": 2,
+  "successful": 1,
+  "unknown": 0,
+  "unsupported": 0,
+  "timeouts": 0,
+  "redirects": 0,
+  "remaps": 0,
+  "excludes": 0,
+  "errors": 1,
+  "cached": 0,
+  "success_map": {},
+  "error_map": {
+    "site/b.html": [
+      {
+        "url": "https://httpbin.org/status/404",
+        "status": {
+          "text": "Rejected status code: 404 Not Found",
+          "code": 404
+        },
+        "span": {
+          "line": 1,
+          "column": 10
+        },
+        "duration": {
+          "secs": 0,
+          "nanos": 343116893
+        }
+      }
+    ]
+  },
+  "timeout_map": {},
+  "suggestion_map": {},
+  "redirect_map": {},
+  "excluded_map": {},
+  "duration": {
+    "secs": 0,
+    "nanos": 368693844
+  },
+  "detailed_stats": false
+}

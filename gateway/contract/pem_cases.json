@@ -1,0 +1,570 @@
+{
+  "about": [
+    "The PEM private-key rule, one for both secret filters: the Dart core (lib/features/ai_assistant/vault/vault_privacy.dart) and the Go gateway (gateway/internal/mcpfront/front.go) read these cases.",
+    "hidden: none of it may be left; of an entry of 20 characters or more, not even 20 characters in a row. kept: each entry is left as it is.",
+    "Made-up keys: a PKCS#8, SubjectPublicKeyInfo or certificate header and pseudo-random bytes, never a real key.",
+    "Final review (M46): the cases from 'JSON service account with written \\r\\n' on pin rule parts the earlier ones left open: the written CRLF, two keys in one text, an END with another label, the header limits (both tests also generate the 64 KiB body limit), the truncated key's blank line and short last line. Over the header limits nothing is hidden: that is the rule today, pinned on purpose."
+  ],
+  "cases": [
+    {
+      "name": "PKCS#8 key of 26 lines, one trailing space on line 1",
+      "input": "Ecco la chiave:\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+ \nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\nWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\nroqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\nr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\nIynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e\ncg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX\n2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH\nWaqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0\n8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx\nxf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC\n8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK\nodDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC\nnlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI\nlRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3\nQ4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE\n4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn\nLasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G\n9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL\nsWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t\nxcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ\na0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys\n+p6DLz0NZdlfkaaREzIyoO4g\n-----END PRIVATE KEY-----\nE questo resta.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "Ecco la chiave:\n",
+        "\nE questo resta."
+      ]
+    },
+    {
+      "name": "trailing space on every line",
+      "input": "Ecco la chiave:\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+ \nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5 \nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7 \njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF \nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe \nWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3 \nroqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR \nr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H \nIynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e \ncg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX \n2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH \nWaqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0 \n8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx \nxf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC \n8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK \nodDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC \nnlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI \nlRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3 \nQ4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE \n4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn \nLasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G \n9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL \nsWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t \nxcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ \na0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys \n+p6DLz0NZdlfkaaREzIyoO4g \n-----END PRIVATE KEY-----\nE questo resta.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "Ecco la chiave:\n",
+        "\nE questo resta."
+      ]
+    },
+    {
+      "name": "Markdown hard breaks (two spaces)",
+      "input": "Ecco la chiave:\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+  \nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5  \nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7  \njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF  \nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe  \nWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3  \nroqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR  \nr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H  \nIynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e  \ncg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX  \n2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH  \nWaqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0  \n8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx  \nxf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC  \n8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK  \nodDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC  \nnlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI  \nlRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3  \nQ4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE  \n4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn  \nLasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G  \n9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL  \nsWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t  \nxcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ  \na0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys  \n+p6DLz0NZdlfkaaREzIyoO4g  \n-----END PRIVATE KEY-----\nE questo resta.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "Ecco la chiave:\n",
+        "\nE questo resta."
+      ]
+    },
+    {
+      "name": "CRLF and a trailing tab",
+      "input": "Ecco la chiave:\r\n-----BEGIN PRIVATE KEY-----\r\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\t\r\nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\t\r\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\t\r\njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\t\r\nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\t\r\nWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\t\r\nroqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\t\r\nr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\t\r\nIynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e\t\r\ncg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX\t\r\n2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH\t\r\nWaqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0\t\r\n8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx\t\r\nxf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC\t\r\n8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK\t\r\nodDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC\t\r\nnlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI\t\r\nlRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3\t\r\nQ4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE\t\r\n4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn\t\r\nLasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G\t\r\n9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL\t\r\nsWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t\t\r\nxcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ\t\r\na0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys\t\r\n+p6DLz0NZdlfkaaREzIyoO4g\t\r\n-----END PRIVATE KEY-----\r\nE questo resta.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "Ecco la chiave:\r\n",
+        "\r\nE questo resta."
+      ]
+    },
+    {
+      "name": "indented as in YAML (4 spaces)",
+      "input": "tls:\n  key: |\n    -----BEGIN PRIVATE KEY-----\n    MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n    JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\n    N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\n    jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\n    WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\n    WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\n    roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\n    r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\n    IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e\n    cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX\n    2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH\n    Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0\n    8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx\n    xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC\n    8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK\n    odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC\n    nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI\n    lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3\n    Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE\n    4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn\n    LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G\n    9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL\n    sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t\n    xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ\n    a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys\n    +p6DLz0NZdlfkaaREzIyoO4g\n    -----END PRIVATE KEY-----\n  cert: ./cert.pem",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "tls:\n  key: |\n",
+        "\n  cert: ./cert.pem"
+      ]
+    },
+    {
+      "name": "indented with tabs",
+      "input": "chiave:\n\t-----BEGIN PRIVATE KEY-----\n\tMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n\tJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\n\tN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\n\tjwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\n\tWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\n\tWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\n\troqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\n\tr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\n\tIynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e\n\tcg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX\n\t2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH\n\tWaqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0\n\t8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx\n\txf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC\n\t8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK\n\todDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC\n\tnlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI\n\tlRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3\n\tQ4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE\n\t4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn\n\tLasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G\n\t9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL\n\tsWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t\n\txcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ\n\ta0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys\n\t+p6DLz0NZdlfkaaREzIyoO4g\n\t-----END PRIVATE KEY-----\nfine",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "chiave:\n",
+        "\nfine"
+      ]
+    },
+    {
+      "name": "one line, separated by spaces",
+      "input": "chiave: -----BEGIN PRIVATE KEY----- MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+ JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5 N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7 jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3 roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX 2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0 8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC 8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3 Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE 4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G 9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys +p6DLz0NZdlfkaaREzIyoO4g -----END PRIVATE KEY----- fine.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "chiave: ",
+        " fine."
+      ]
+    },
+    {
+      "name": "JSON service account with written \\n",
+      "input": "{\"type\": \"service_account\", \"private_key\": \"-----BEGIN PRIVATE KEY-----\\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\\nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\\njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\\nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\\nWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\\nroqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\\nr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\\nIynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e\\ncg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX\\n2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH\\nWaqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0\\n8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx\\nxf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC\\n8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK\\nodDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC\\nnlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI\\nlRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3\\nQ4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE\\n4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn\\nLasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G\\n9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL\\nsWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t\\nxcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ\\na0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys\\n+p6DLz0NZdlfkaaREzIyoO4g\\n-----END PRIVATE KEY-----\\n\", \"client_email\": \"bot@example.iam.gserviceaccount.com\"}",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "xf/uBWR5EkvA8UQAUWOF8iTVV1kfiLf+a+5GpvwSajGIlyk2O0EYrveY945f3qfC",
+        "8oktgBI8T0X27zFSCMvmSYN89fQIB3s1sD34MXcV9f0nsCvAp9F1g4gAPxGbO3tK",
+        "odDkHP7uLmyqQxd4DGYmvIxlmD801hTJcK1iRkE8Gacz+FLWzvQp1FcMKuQX2zSC",
+        "nlc32wHsaofUXl29gCXqDahGrOJekFrFC3w21mTrIqmsL1O2y5N13oSO3leNvGpI",
+        "lRb1plE1LHAxJmSckM6cnYWWf0YhcFf+fce9kSuqpfXPIYNso+uEEm9bujK3O+N3",
+        "Q4ihjKman+qi2QjohK7AQJj0ffp7tj8P3YgQIhFNGa1xkoHHPaAXB3mXr96N4PgE",
+        "4tVsCEul3X3IdWAn8Ufw96EH54o0s7mWvwWArZCLZb3rM/sjaOjhb7i0CmiXpBwn",
+        "LasiYh5oa4vkpvQUoM8M6dEMciXQrmIjsKOxxfRhknJXry/QjleKqdU7UXZsbM3G",
+        "9lyD4pKXk+ho6rtoFQsdiVoi18Rbw+7F9+n0KSu+MKHGJU3zK6CopRk08VoDD0IL",
+        "sWpo0sY3piidYOvU0cjpw2rfUVJJigzdCLFcjRKQ9JL4ZbuQUEBMVnLRpEU9oZ4t",
+        "xcGtWzjFHOvv7Db9lx8y4xKZTTtUGuYpbwxdnHaVrGR24DOpTnDlDEtB69uNLsiJ",
+        "a0WAZDHQSY4nCce886Iy6Ev5aQZu4mPyR1IYIX9L8/ajO894K+oy8JohHbVp67ys",
+        "+p6DLz0NZdlfkaaREzIyoO4g",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "{\"type\": \"service_account\", \"private_key\": \"",
+        "\\n\", \"client_email\": \"bot@example.iam.gserviceaccount.com\"}"
+      ]
+    },
+    {
+      "name": "truncated (no END), one trailing space on line 1",
+      "input": "Ecco l'inizio del file:\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+ \nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\nWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\nroqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\nr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\nIynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e\ncg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX\n2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH\nWaqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0\n8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx\n[... altre 13 righe]",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "Ecco l'inizio del file:\n",
+        "\n[... altre 13 righe]"
+      ]
+    },
+    {
+      "name": "truncated (no END), indented as in YAML",
+      "input": "tls:\n  key: |\n    -----BEGIN PRIVATE KEY-----\n    MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n    JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\n    N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\n    jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\n    WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\n    WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\n    roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\n    r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\n    IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e\n    cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX\n    2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH\n    Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0\n    8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx\n  cert: ./cert.pem",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "IynnQZ5VovAXYucvsh5YLKijM6OxzNebTCnC1e4QpiUlkVWV7u1DdiazTYwSK91e",
+        "cg4gkotIIop9w1hjRnYn+LB+8t0RCg1lhekox75BahfTRYZqCJj+hkGFYkBJHfHX",
+        "2lpuw/8FC6m0GegPhkEu/E9qbZRGw2dzzsIu/lH34zGHsyG71+M6zKc1O7gljYLH",
+        "Waqorln1DC25wtUIxss1Gz6ePRQSxZMyz2UATDu2zrzNgcBZ/fQIlpuKbM0afyS0",
+        "8PGcPTKfIk+W1ZWn7JAtZQw5sPu3KZcfJ8eK7YDx7ty/3M5a/EX3HfVfvi/p2XUx",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "tls:\n  key: |\n",
+        "\n  cert: ./cert.pem"
+      ]
+    },
+    {
+      "name": "legacy encrypted RSA key with RFC 1421 headers, indented",
+      "input": "key: |\n  -----BEGIN RSA PRIVATE KEY-----\n  Proc-Type: 4,ENCRYPTED\n  DEK-Info: AES-128-CBC,0123456789ABCDEF0123456789ABCDEF\n\n  MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n  JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\n  N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\n  jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\n  WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\n  WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\n  roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\n  r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\n  -----END RSA PRIVATE KEY-----\nfine",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "PRIVATE KEY",
+        "Proc-Type",
+        "DEK-Info"
+      ],
+      "kept": [
+        "key: |\n",
+        "\nfine"
+      ]
+    },
+    {
+      "name": "HEADER and FOOTER string literals",
+      "input": "HEADER = \"-----BEGIN PRIVATE KEY-----\"\nFOOTER = \"-----END PRIVATE KEY-----\"\n",
+      "hidden": [],
+      "kept": [
+        "HEADER = \"-----BEGIN PRIVATE KEY-----\"\nFOOTER = \"-----END PRIVATE KEY-----\"\n"
+      ]
+    },
+    {
+      "name": "a public key",
+      "input": "Chiave pubblica:\n-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5XGqdiKFSmFeSSri7ppL\no16XASGkNObTUc4uqmFPysir3biW+X2X2pT7Q7Gxizp5yw7NaQesC+y7NK8REO7M\nuc6W3K3uYzg3ryFN+3kJmgcOdIRZG2UMKpyDDMZ60xyRP2KWWU0SgrF0uWVMDH38\nyOCUp+6/TbnedfzbHqeZLLeoqQ8VdgCw3uoHFFOTGQRBi2sBWwItIDgkjsTNIWon\nesYGu0kQED0FRVMQIu6Eik6iMUVV32ivna7ZfGtbAb08zAREepIB5rEbYtsBWq8Q\nq2GK8Jsm8shxh59vcVb3C7WC2vsnp5Ym0Y4KmoRxBYgO67wo8XrUcxZR52sK03z2\nct/B0K4c\n-----END PUBLIC KEY-----\nE questo resta.",
+      "hidden": [],
+      "kept": [
+        "Chiave pubblica:\n-----BEGIN PUBLIC KEY-----\n",
+        "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5XGqdiKFSmFeSSri7ppL",
+        "o16XASGkNObTUc4uqmFPysir3biW+X2X2pT7Q7Gxizp5yw7NaQesC+y7NK8REO7M",
+        "uc6W3K3uYzg3ryFN+3kJmgcOdIRZG2UMKpyDDMZ60xyRP2KWWU0SgrF0uWVMDH38",
+        "yOCUp+6/TbnedfzbHqeZLLeoqQ8VdgCw3uoHFFOTGQRBi2sBWwItIDgkjsTNIWon",
+        "esYGu0kQED0FRVMQIu6Eik6iMUVV32ivna7ZfGtbAb08zAREepIB5rEbYtsBWq8Q",
+        "q2GK8Jsm8shxh59vcVb3C7WC2vsnp5Ym0Y4KmoRxBYgO67wo8XrUcxZR52sK03z2",
+        "ct/B0K4c",
+        "\n-----END PUBLIC KEY-----\nE questo resta."
+      ]
+    },
+    {
+      "name": "a certificate",
+      "input": "Certificato:\n-----BEGIN CERTIFICATE-----\nMIIBKDCBz6ADAgECtSzmUGDYUw/K+DUNLZqXMOBt7pF865e9ceij3bZ6OtlOQBYu\nJeEuL+Arf8ZyztdJYfvmzWaItQUlSNqxcIVw7ar5A1TKJL0iri/MuLS1EZGZXmHM\n6T/dNXGyH6LkDGlCuFjLuHjoWLOJ1TCJ1zq9NoUQIlLW5x5cpvV/EAy/79cbzmP5\na13hVj2MdE+6ab3bEHzh3ORnTpkWXFTmhpB/wboeqLQGPisxkLvXG4oYd/fcptDj\nlMLBmVlSiCukVEm2M+iN7SiPl7hb+QucqBJ2VLklsfTcflxxjHBefdKf//Spr4AH\naowzca6KKuUTAsKmy1DHpi/zsbh5N7J8P4mEjrFZAbrIqdDHtUbUFMTlRWqlr5m8\ntwkGKRS7ZLdGr+x4\n-----END CERTIFICATE-----\nE questo resta.",
+      "hidden": [],
+      "kept": [
+        "Certificato:\n-----BEGIN CERTIFICATE-----\n",
+        "MIIBKDCBz6ADAgECtSzmUGDYUw/K+DUNLZqXMOBt7pF865e9ceij3bZ6OtlOQBYu",
+        "JeEuL+Arf8ZyztdJYfvmzWaItQUlSNqxcIVw7ar5A1TKJL0iri/MuLS1EZGZXmHM",
+        "6T/dNXGyH6LkDGlCuFjLuHjoWLOJ1TCJ1zq9NoUQIlLW5x5cpvV/EAy/79cbzmP5",
+        "a13hVj2MdE+6ab3bEHzh3ORnTpkWXFTmhpB/wboeqLQGPisxkLvXG4oYd/fcptDj",
+        "lMLBmVlSiCukVEm2M+iN7SiPl7hb+QucqBJ2VLklsfTcflxxjHBefdKf//Spr4AH",
+        "aowzca6KKuUTAsKmy1DHpi/zsbh5N7J8P4mEjrFZAbrIqdDHtUbUFMTlRWqlr5m8",
+        "twkGKRS7ZLdGr+x4",
+        "\n-----END CERTIFICATE-----\nE questo resta."
+      ]
+    },
+    {
+      "name": "a sentence that quotes the header",
+      "input": "Il file inizia con -----BEGIN OPENSSH PRIVATE KEY----- ma ssh dice invalid format\nCosa sbaglio?",
+      "hidden": [],
+      "kept": [
+        "Il file inizia con -----BEGIN OPENSSH PRIVATE KEY----- ma ssh dice invalid format\nCosa sbaglio?"
+      ]
+    },
+    {
+      "name": "a rule that quotes the header, and the line after",
+      "input": "Mai committare file con -----BEGIN RSA PRIVATE KEY----- dentro.\nRegola due: rispondi in italiano.",
+      "hidden": [],
+      "kept": [
+        "Mai committare file con -----BEGIN RSA PRIVATE KEY----- dentro.\nRegola due: rispondi in italiano."
+      ]
+    },
+    {
+      "name": "a sentence that names both headers",
+      "input": "Copia da -----BEGIN PRIVATE KEY----- fino a -----END PRIVATE KEY----- compresi.",
+      "hidden": [],
+      "kept": [
+        "Copia da -----BEGIN PRIVATE KEY----- fino a -----END PRIVATE KEY----- compresi."
+      ]
+    },
+    {
+      "name": "an empty pair, as in a template",
+      "input": "Modello:\n-----BEGIN PRIVATE KEY-----\n-----END PRIVATE KEY-----\n",
+      "hidden": [],
+      "kept": [
+        "Modello:\n-----BEGIN PRIVATE KEY-----\n-----END PRIVATE KEY-----\n"
+      ]
+    },
+    {
+      "name": "JSON service account with written \\r\\n",
+      "input": "{\"private_key\": \"-----BEGIN PRIVATE KEY-----\\r\\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\\r\\nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\\r\\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\\r\\njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\\r\\nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\\r\\nWYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3\\r\\nroqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR\\r\\nr38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H\\r\\n-----END PRIVATE KEY-----\\r\\n\", \"client_email\": \"bot@example.iam.gserviceaccount.com\"}",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "WYBQ0BL+E+jjhDN5+E3Dndt6a2y1pVHWMtNSGxHBoBvtgZdBW7NtiKVN3jqIl7X3",
+        "roqStGQT8nv372uMibPCxiCti/bYc75xpZlSrkp/1DAClFMJRaZMzHi+Iqb21pAR",
+        "r38hm3joz1NeKOSyBNKLFLPCjvUxDQVnFpHUNvgld1m9eBkEFOXnk1OoDG+d7r6H",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "{\"private_key\": \"",
+        "\\r\\n\", \"client_email\": \"bot@example.iam.gserviceaccount.com\"}"
+      ]
+    },
+    {
+      "name": "two keys with text between them",
+      "input": "Prima chiave:\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\njwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF\nWOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe\n-----END PRIVATE KEY-----\nTesto in mezzo che resta.\n-----BEGIN RSA PRIVATE KEY-----\n+lN4Tpv7GZRAYBQABIoAAEgAkSggwgKBCSAAFEQAB0w9GikhqkgBNADABIgvEIIM\n5fM3VV9Jit8+m9DXiJ6aa7c9N/ekN0kFa+wqHpbiHSIdla+UCaSJASbDVeOSdAgJ\n7ibaLi+bw98YHLfkuz6AfEeEoZi36x4RtQQLmWbxObYEl+eSV1vuutfExM99Qw+N\nFNQW31dyKO0mWYuFcD3wIUEpMZyZMuZLslZv33tF2ehbfk0zuhXZHlgxs6/A3qwj\neOQkAnYi/yaKY3l2F07/QensNHZs57eFtWWnnkpH67KQ2/ap4zeE5FpZqSLqcJOW\n3X7lIqj3NVKitN7WBdZgtvBoBHxGSNtMWHVp1y2a6tdnD3E+5NDhjj+E+LB0QBYW\n-----END RSA PRIVATE KEY-----\nFine.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "jwq3A/6sxglHZXhuz0kfbhe2Ft33vZlsLZuMZyZMpEUIw3DcFuYWm0OKyd13WQNF",
+        "WOJcqLSqZpF5Eez4pa/2QK76HpknnWWtFe75sZHNsneQ/70F2l3YKay/iYnAkQOe",
+        "+lN4Tpv7GZRAYBQABIoAAEgAkSggwgKBCSAAFEQAB0w9GikhqkgBNADABIgvEIIM",
+        "5fM3VV9Jit8+m9DXiJ6aa7c9N/ekN0kFa+wqHpbiHSIdla+UCaSJASbDVeOSdAgJ",
+        "7ibaLi+bw98YHLfkuz6AfEeEoZi36x4RtQQLmWbxObYEl+eSV1vuutfExM99Qw+N",
+        "FNQW31dyKO0mWYuFcD3wIUEpMZyZMuZLslZv33tF2ehbfk0zuhXZHlgxs6/A3qwj",
+        "eOQkAnYi/yaKY3l2F07/QensNHZs57eFtWWnnkpH67KQ2/ap4zeE5FpZqSLqcJOW",
+        "3X7lIqj3NVKitN7WBdZgtvBoBHxGSNtMWHVp1y2a6tdnD3E+5NDhjj+E+LB0QBYW",
+        "PRIVATE KEY"
+      ],
+      "kept": [
+        "Prima chiave:\n",
+        "\nTesto in mezzo che resta.\n",
+        "\nFine."
+      ]
+    },
+    {
+      "name": "BEGIN RSA with END EC: the body is hidden, the other END stays",
+      "input": "Chiave:\n-----BEGIN RSA PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\n-----END EC PRIVATE KEY-----\nresta.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "BEGIN RSA PRIVATE KEY"
+      ],
+      "kept": [
+        "Chiave:\n",
+        "\n-----END EC PRIVATE KEY-----\nresta."
+      ]
+    },
+    {
+      "name": "over the header limits: a 300-byte value is no header, the block is not hidden",
+      "input": "Prima\n-----BEGIN PRIVATE KEY-----\nComment: vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n-----END PRIVATE KEY-----\nDopo",
+      "hidden": [],
+      "kept": [
+        "Prima\n-----BEGIN PRIVATE KEY-----\nComment: vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n-----END PRIVATE KEY-----\nDopo"
+      ]
+    },
+    {
+      "name": "over the header limits: nine header lines, the block is not hidden",
+      "input": "Prima\n-----BEGIN PRIVATE KEY-----\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n-----END PRIVATE KEY-----\nDopo",
+      "hidden": [],
+      "kept": [
+        "Prima\n-----BEGIN PRIVATE KEY-----\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n-----END PRIVATE KEY-----\nDopo"
+      ]
+    },
+    {
+      "name": "over the header limits: dashes in a header value, the block is not hidden",
+      "input": "Prima\n-----BEGIN PRIVATE KEY-----\nX: a-----b\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n-----END PRIVATE KEY-----\nDopo",
+      "hidden": [],
+      "kept": [
+        "Prima\n-----BEGIN PRIVATE KEY-----\nX: a-----b\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n-----END PRIVATE KEY-----\nDopo"
+      ]
+    },
+    {
+      "name": "eight header lines within the limits: hidden",
+      "input": "Prima\n-----BEGIN PRIVATE KEY-----\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nX: y\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\n-----END PRIVATE KEY-----\nDopo",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "PRIVATE KEY",
+        "X: y"
+      ],
+      "kept": [
+        "Prima\n",
+        "\nDopo"
+      ]
+    },
+    {
+      "name": "truncated (no END), RFC 1421 headers and a blank line",
+      "input": "Inizio:\n-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,0123456789ABCDEF0123456789ABCDEF\n\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\nN+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7\n[... troncato]",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "N+wQ99MxEftuuv1VSe+lEYbOxbWmLQQtR4x63iZoEeEfA6zukfLHY89wb+iLabi7",
+        "PRIVATE KEY",
+        "Proc-Type",
+        "DEK-Info"
+      ],
+      "kept": [
+        "Inizio:\n",
+        "\n[... troncato]"
+      ]
+    },
+    {
+      "name": "truncated, short last line before an END of another label",
+      "input": "Chiave:\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+\nJgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5\nabcd==\n-----END RSA PRIVATE KEY-----\nresta.",
+      "hidden": [
+        "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQBYARZG7vpT4Nl+",
+        "JgAdSOeVDbSAJSaCU+aldISHibpHqw+aFk0Nke/N9c7aa6JiXD9m+8tiJ9VV3Mf5",
+        "abcd==",
+        "BEGIN PRIVATE KEY"
+      ],
+      "kept": [
+        "Chiave:\n",
+        "\n-----END RSA PRIVATE KEY-----\nresta."
+      ]
+    }
+  ]
+}

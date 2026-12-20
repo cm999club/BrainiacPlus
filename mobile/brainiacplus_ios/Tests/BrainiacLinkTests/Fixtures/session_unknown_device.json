@@ -1,0 +1,5 @@
+{
+  "description": "Un telefono scollegato dal desktop riprova a aprire una sessione col vecchio token.",
+  "message": {"v": 2, "type": "session", "deviceId": "0badf00d", "token": "IZK1BGDq6AO1t0V_DNlFk9j-a65SjZrdrbbF5Ovvhwo"},
+  "expect": {"decision": "refused", "refusal": "unknownDevice"}
+}

@@ -1,0 +1,4 @@
+{
+  "prompt": "Aggiungi a text_utils.py una funzione `slugify(text)` che porta il testo in minuscolo, toglie gli accenti, sostituisce ogni sequenza di caratteri non alfanumerici con un solo trattino e toglie i trattini in testa e in coda. Scrivi anche i suoi test.",
+  "minutes": 20
+}

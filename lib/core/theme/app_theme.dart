@@ -1,0 +1,155 @@
+import 'package:material_ui/material_ui.dart';
+import 'colors.dart';
+
+class AppTheme {
+  /// Il carattere di tutta l'interfaccia: Inter, disegnato per lo schermo
+  /// (lettere aperte, `I`/`l`/`1` distinte, cifre tabellari), dentro l'app
+  /// (`assets/fonts/inter/`, SIL OFL 1.1). Prima non c'era un carattere
+  /// scelto e ogni macchina mostrava il suo predefinito. Il testo a spaziatura
+  /// fissa resta `monospace`; cinese ed emoji li prende il sistema.
+  static const String fontFamily = 'Inter';
+
+  /// One switch for the whole app: white thumb on a coral track when on.
+  /// Without it Material 3 painted the selected thumb with `onPrimary`,
+  /// which a coral primary turns black, while one tab overrode it to a
+  /// coral thumb — three different switches on the same screens.
+  static SwitchThemeData switchTheme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    return SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.white
+            : (dark ? Colors.white70 : Colors.grey.shade600),
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.brandCoral
+            : (dark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.grey.shade300),
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.transparent
+            : (dark
+                  ? Colors.white.withValues(alpha: 0.25)
+                  : Colors.grey.shade500),
+      ),
+    );
+  }
+
+  // Light Theme
+  static ThemeData lightTheme = ThemeData(
+    brightness: Brightness.light,
+    fontFamily: fontFamily,
+    useMaterial3: true,
+    switchTheme: switchTheme(Brightness.light),
+    colorScheme: ColorScheme.light(
+      primary: AppColors.brandCoral,
+      secondary: AppColors.brandViolet,
+      surface: AppColors.systemGray6,
+      error: AppColors.systemRed,
+    ),
+    scaffoldBackgroundColor: Colors.transparent,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      iconTheme: IconThemeData(color: AppColors.textPrimary),
+      titleTextStyle: TextStyle(
+        color: AppColors.textPrimary,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.glassBg,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    textTheme: const TextTheme(
+      displayLarge: TextStyle(
+        fontSize: 34,
+        fontWeight: FontWeight.bold,
+        color: AppColors.textPrimary,
+      ),
+      displayMedium: TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
+      displaySmall: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
+      bodyLarge: TextStyle(fontSize: 17, color: AppColors.textPrimary),
+      bodyMedium: TextStyle(fontSize: 15, color: AppColors.textSecondary),
+      bodySmall: TextStyle(fontSize: 13, color: AppColors.textTertiary),
+    ),
+  );
+
+  // Dark Theme
+  static ThemeData darkTheme = ThemeData(
+    brightness: Brightness.dark,
+    fontFamily: fontFamily,
+    useMaterial3: true,
+    switchTheme: switchTheme(Brightness.dark),
+    colorScheme: ColorScheme.dark(
+      primary: AppColors.brandCoral,
+      secondary: AppColors.brandViolet,
+      // Vetro del crepuscolo, non grigio neutro: le superfici stanno nello
+      // stesso mondo del logo.
+      surface: AppColors.brandGlass,
+      error: AppColors.systemRed,
+    ),
+    scaffoldBackgroundColor: Colors.transparent,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      iconTheme: IconThemeData(color: AppColors.textPrimaryDark),
+      titleTextStyle: TextStyle(
+        color: AppColors.textPrimaryDark,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.glassBgDark,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    textTheme: const TextTheme(
+      displayLarge: TextStyle(
+        fontSize: 34,
+        fontWeight: FontWeight.bold,
+        color: AppColors.textPrimaryDark,
+      ),
+      displayMedium: TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimaryDark,
+      ),
+      displaySmall: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimaryDark,
+      ),
+      bodyLarge: TextStyle(fontSize: 17, color: AppColors.textPrimaryDark),
+      bodyMedium: TextStyle(fontSize: 15, color: AppColors.textSecondaryDark),
+      bodySmall: TextStyle(fontSize: 13, color: AppColors.textTertiaryDark),
+    ),
+  );
+
+  // Gradient Background
+  static BoxDecoration backgroundGradient(bool isDark) {
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: isDark
+            ? [AppColors.gradientDarkStart, AppColors.gradientDarkEnd]
+            : [AppColors.gradientStart, AppColors.gradientEnd],
+      ),
+    );
+  }
+}

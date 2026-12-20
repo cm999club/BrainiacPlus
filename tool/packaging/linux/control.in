@@ -1,0 +1,14 @@
+Package: brainiac-plus
+Version: @VERSION@
+Architecture: amd64
+Maintainer: cm.999club <noreply@cm999club.invalid>
+Installed-Size: @SIZE@
+Section: utils
+Priority: optional
+Homepage: https://cm999club.vercel.app
+Depends: libc6 (>= 2.34), libstdc++6, libgtk-3-0 | libgtk-3-0t64, libwebkit2gtk-4.1-0, libsoup-3.0-0, libsecret-1-0, libgcrypt20, libayatana-appindicator3-1, libpulse0, libgbm1, libepoxy0
+Recommends: git, curl, bubblewrap, pipewire-bin | pulseaudio-utils
+Suggests: docker.io, nodejs
+Description: BrainiacPlus, l'assistente AI che vive nel tuo computer
+ Agente AI locale con terminale, file, automazioni e voce.
+ I modelli girano sulla tua macchina (Ollama o llama.cpp).

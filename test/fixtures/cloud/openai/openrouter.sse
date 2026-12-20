@@ -1,0 +1,10 @@
+: OPENROUTER PROCESSING
+
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1795227585,"model":"qwen/qwen4-max","provider":"Alibaba","choices":[{"index":0,"delta":{"role":"assistant","content":"Ciao!"},"finish_reason":null}]}
+
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1795227585,"model":"qwen/qwen4-max","provider":"Alibaba","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1795227585,"model":"qwen/qwen4-max","provider":"Alibaba","choices":[],"usage":{"prompt_tokens":2000,"completion_tokens":100,"total_tokens":2100,"cost":0.0123,"is_byok":false,"prompt_tokens_details":{"cached_tokens":500,"cache_write_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}}}
+
+data: [DONE]
+

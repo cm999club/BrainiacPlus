@@ -1,0 +1,122 @@
+# BrainiacPlus per iPhone
+
+L'iPhone come porta d'ingresso di BrainiacPlus: parli al telefono da un'altra
+stanza, il computer ascolta, capisce e risponde — la risposta compare
+sull'iPhone e (se vuoi) te la legge ad alta voce.
+
+Il telefono non fa niente di intelligente: cattura la voce e la manda al
+computer (PCM 16 kHz mono) su un WebSocket della rete di casa o della
+tailnet. Parola d'ordine, trascrizione e risposta stanno sul computer,
+dove c'è la GPU. L'audio non passa da nessun servizio esterno.
+
+Il collegamento è **cifrato** (`wss://`) anche sulla sola Wi-Fi di casa.
+Il computer ha un certificato suo, autofirmato, e il QR ne porta
+l'**impronta** (`fp=`, SHA-256 del certificato): l'iPhone si fida di quel
+certificato e di nessun altro. Se risponde un certificato diverso, il
+collegamento si chiude prima che parta qualunque codice o token
+(«non è il computer che hai collegato»). Un QR senza impronta — o un
+iPhone collegato prima di questa versione — va rifatto una volta col QR
+nuovo. L'appaiamento scritto a mano non ha l'impronta: l'iPhone si fida
+del computer che risponde la prima volta e da lì in poi pretende quel
+certificato. Il QR è più sicuro, perché l'impronta la porta lui.
+
+## Com'è fatto
+
+| Parte | Cosa fa | Dove si verifica |
+|---|---|---|
+| `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato), messaggi `pair`/`stream`, rifiuti, eventi, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
+| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
+| `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |
+
+> **Stato**: il target app (`BrainiacPlus`) **non è ancora stato compilato**:
+> su questa macchina manca l'SDK iOS. Su Linux i suoi file sono dentro
+> `#if canImport(UIKit)` e il modulo risulta vuoto. Il primo `xtool dev`
+> dopo `xtool setup` è la prima verifica vera.
+
+## Provare il protocollo (su Linux, subito)
+
+```bash
+cd mobile/brainiacplus_ios
+swift build
+swift test
+```
+
+## Preparare la macchina (una volta sola)
+
+Serve [xtool](https://github.com/xtool-org/xtool) (già in `~/.local/bin/xtool`)
+e un Apple ID.
+
+1. **Scarica Xcode** (`Xcode_*.xip`) dal browser, accedendo col tuo Apple ID
+   su <https://developer.apple.com/download/all/>. Non serve un Mac: xtool
+   ne estrae solo l'SDK.
+2. **Esegui `xtool setup`** e segui le domande: accesso con l'Apple ID e
+   percorso del `.xip` appena scaricato.
+3. Su Linux serve anche `usbmuxd` per parlare con l'iPhone via cavo
+   (`sudo apt install usbmuxd`, se non c'è già).
+
+Con un **Apple ID gratuito** il certificato dura **7 giorni**: dopo, l'app
+non si apre più e basta reinstallarla con `xtool dev`. Con un account
+sviluppatore a pagamento dura un anno.
+
+## Installare sull'iPhone
+
+1. Collega l'iPhone col cavo, sbloccalo e rispondi **«Autorizza»** alla
+   domanda «Vuoi autorizzare questo computer?».
+2. Dalla cartella del pacchetto:
+
+   ```bash
+   cd mobile/brainiacplus_ios
+   xtool dev
+   ```
+
+   compila, firma e installa.
+3. La prima volta, sull'iPhone:
+   - attiva la **Modalità sviluppatore** (Impostazioni → Privacy e
+     sicurezza → Modalità sviluppatore; l'iPhone si riavvia);
+   - autorizza il tuo Apple ID come sviluppatore (Impostazioni → Generali
+     → VPN e gestione dispositivi → il tuo Apple ID → «Autorizza»).
+
+## Collegarlo al computer
+
+1. Sul computer, in BrainiacPlus: **Impostazioni → Telefoni → Collega un
+   telefono → iPhone**. Compare un QR (vale 10 minuti, si usa una volta).
+2. Sull'iPhone apri BrainiacPlus e tocca **«Inquadra il QR del computer»**
+   (oppure inquadralo con la Fotocamera di sistema: il link apre l'app).
+   Concedi la fotocamera, poi il microfono e la «Rete locale» quando
+   l'iPhone li chiede.
+3. Fatto: l'iPhone si appaia e comincia subito a trasmettere. Di'
+   «Brainiac, che ore sono?».
+
+Le volte dopo basta **«Parla»**: l'iPhone ricorda il computer (il token
+sta nel Portachiavi, solo su questo dispositivo). **«Ferma»** chiude il
+microfono.
+
+Se non riesci a inquadrare il QR, sotto il pulsante c'è «Scrivilo a
+mano»: indirizzo (`192.168.1.20:9465`) e invito di 8 caratteri, entrambi
+scritti sotto il QR sul computer. A mano l'iPhone si fida del computer
+che risponde la prima volta (poi pretende sempre quello): se puoi,
+inquadra il QR, che porta l'impronta.
+
+### Se qualcosa non va
+
+- **«Non riesco a raggiungere…»** con un indirizzo `100.x.x.x`: l'iPhone
+  deve essere nella tailnet — apri Tailscale e accedi con lo stesso
+  account del computer.
+- **«Non riesco a raggiungere…»** con un indirizzo di casa: stessa Wi-Fi
+  del computer? BrainiacPlus ha il permesso «Rete locale» (Impostazioni →
+  Privacy e sicurezza → Rete locale)?
+- **«Questo QR non porta l'impronta del computer»**: il computer ha una
+  versione di BrainiacPlus di prima del collegamento cifrato; aggiornala
+  e genera un QR nuovo.
+- **«Il computer risponde con un certificato diverso…»**: a quell'indirizzo
+  risponde un altro computer, o quello collegato ha rigenerato il suo
+  certificato. Ricollega l'iPhone col QR.
+- **«Invito scaduto o già usato»**: genera un QR nuovo sul computer.
+- **«Questo telefono è stato scollegato dal computer»**: l'iPhone ha già
+  dimenticato le credenziali; inquadra un QR nuovo.
+- **«Il computer non sta ascoltando dal telefono»**: sul computer, in
+  Impostazioni → Telefoni, accendi l'orecchio e scegli «telefono». L'iPhone
+  riprova da solo.
+
+I motivi dei rifiuti li scrive il computer: l'app li mostra così come
+arrivano.

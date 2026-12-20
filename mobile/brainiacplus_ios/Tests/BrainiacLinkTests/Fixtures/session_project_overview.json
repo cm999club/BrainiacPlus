@@ -1,0 +1,21 @@
+{
+  "description": "La risposta del computer a project.overview, per l'Hub del progetto: app creative collegate, cartelle chiave, file recenti (percorsi relativi al progetto, mai assoluti), skill, git, e se da questo telefono l'agente lavora. Sola lettura. I file si leggono con project.files {project, dir} e project.file {project, path}: niente nascosti, chiavi o link.",
+  "message": {"id": 12, "ok": true, "result": {
+    "name": "manifesto",
+    "kind": "creative",
+    "description": "Poster per il festival",
+    "craftApps": [{"id": "photocraft", "name": "PhotoCraft", "label": "Fotoritocco"}],
+    "folders": [{"name": "inbox", "files": 2}, {"name": "exports", "files": 1}],
+    "recent": [{"path": "exports/poster.png", "name": "poster.png", "type": "image", "size": 2048, "modifiedAt": "2026-12-02T09:00:00.000Z"}],
+    "skills": 1,
+    "git": {"changes": 3, "ahead": 0},
+    "canRunAgent": true
+  }},
+  "expect": {
+    "apps": ["PhotoCraft"],
+    "folders": ["inbox", "exports"],
+    "recent": ["exports/poster.png"],
+    "gitChanges": 3,
+    "canRunAgent": true
+  }
+}

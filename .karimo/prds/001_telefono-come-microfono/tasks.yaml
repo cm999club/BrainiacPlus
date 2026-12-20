@@ -1,0 +1,172 @@
+prd: telefono-come-microfono
+version: 1
+tasks:
+  # ── Wave 1 — fondamenta, tutto verificabile senza telefono ────────────
+  - id: 1a
+    title: Astrazione della sorgente audio
+    complexity: 3
+    priority: must
+    depends_on: []
+    files:
+      - lib/core/services/ambient_listening.dart
+      - test/core/services/ambient_listener_test.dart
+    description: >
+      AmbientListener oggi lancia pw-record e legge il suo stdout. Estrarre
+      una AudioSource che espone Stream<List<int>> di PCM grezzo, con
+      ProcessAudioSource come implementazione attuale. Nessun cambio di
+      comportamento: gli stessi test devono passare senza modifiche
+      sostanziali.
+    acceptance:
+      - AmbientListener non nomina più pw-record al proprio interno
+      - i test esistenti del listener passano invariati
+      - una AudioSource finta alimenta il listener senza processi
+
+  - id: 1b
+    title: Appaiamento con codice
+    complexity: 3
+    priority: must
+    depends_on: []
+    files:
+      - lib/core/services/device_pairing.dart
+      - lib/features/settings/models/extended_settings.dart
+    description: >
+      Generare e conservare un token di appaiamento, con la logica di
+      verifica pura e testabile. Confronto a tempo costante: un confronto
+      che esce al primo byte diverso dice quanto è lungo il prefisso giusto.
+    acceptance:
+      - token generato da Random.secure, mai da DateTime
+      - verifica a tempo costante, con test
+      - un token vuoto o assente non appaia mai nulla
+
+  # ── Wave 2 — trasporto sul desktop ────────────────────────────────────
+  - id: 2a
+    title: Ricevitore audio di rete
+    complexity: 5
+    priority: must
+    depends_on: [1a, 1b]
+    files:
+      - lib/core/services/network_audio_source.dart
+      - lib/core/services/audio_receiver_server.dart
+    description: >
+      Un HttpServer di dart:io che accetta una WebSocket da un telefono
+      appaiato e ne espone il PCM come AudioSource. Handshake che dichiara
+      formato (16k mono s16) e token; rifiuto esplicito se non combaciano.
+      Bind dichiarato, mai 0.0.0.0 implicito. Spento per difetto.
+    acceptance:
+      - senza token la connessione viene rifiutata, con motivo
+      - formato diverso da 16k/mono/s16 rifiutato invece di degradare
+      - frame fuori ordine o mancanti non spezzano il VAD
+      - chiudere l'orecchio chiude anche la socket
+
+  - id: 2b
+    title: L'orecchio dice DA DOVE ascolta
+    complexity: 2
+    priority: must
+    depends_on: [2a]
+    files:
+      - lib/features/dashboard/widgets/hud/ambient_ear.dart
+      - lib/features/settings/screens/tabs/voice_tab.dart
+    description: >
+      L'indicatore distingue microfono locale e telefono, e nomina il
+      dispositivo appaiato. «In ascolto» senza dire da dove sarebbe la stessa
+      disonestà tolta tre volte in questa sessione.
+    acceptance:
+      - stati distinti per sorgente locale e remota
+      - il nome del telefono appaiato è visibile
+      - test widget per ogni stato
+
+  # ── Wave 3 — opzione 2: il telefono trasmette ─────────────────────────
+  - id: 3a
+    title: Verificare che l'app compili per Android
+    complexity: 2
+    priority: must
+    depends_on: []
+    files: []
+    description: >
+      Prima task della wave e deliberatamente vuota di feature: `flutter
+      build apk --debug`. Android è dichiarato ma mai compilato in questa
+      sessione. Se non compila, si scopre adesso e non dopo aver scritto la
+      cattura.
+    acceptance:
+      - l'APK si costruisce, oppure i problemi sono elencati e affrontati
+        prima di procedere
+
+  - id: 3b
+    title: Cattura e trasmissione dal telefono
+    complexity: 5
+    priority: must
+    depends_on: [2a, 3a]
+    files:
+      - lib/features/phone/phone_mic_screen.dart
+      - android/app/src/main/AndroidManifest.xml
+    description: >
+      Schermata Android che cattura il microfono a 16k mono s16 e lo
+      trasmette al desktop appaiato. Permesso microfono chiesto quando serve
+      e spiegato. Indicatore chiaro di trasmissione in corso.
+    acceptance:
+      - il permesso negato è uno stato dichiarato, non un crash
+      - la trasmissione è visibile mentre avviene
+      - chiudere l'app chiude il flusso
+
+  - id: 3c
+    title: Appaiamento dal telefono
+    complexity: 3
+    priority: must
+    depends_on: [1b, 3b]
+    files:
+      - lib/features/phone/pairing_screen.dart
+    description: >
+      Inserimento del codice mostrato dal desktop e memorizzazione
+      dell'appaiamento. Un codice sbagliato lo dice, non fallisce in
+      silenzio.
+    acceptance:
+      - codice errato produce un messaggio comprensibile
+      - l'appaiamento sopravvive alla chiusura dell'app
+      - si può disappaiare
+
+  # ── Wave 4 — opzione 3: client completo ───────────────────────────────
+  - id: 4a
+    title: Il telefono pronuncia la risposta
+    complexity: 4
+    priority: should
+    depends_on: [3b]
+    files:
+      - lib/core/services/audio_receiver_server.dart
+      - lib/features/phone/phone_mic_screen.dart
+    description: >
+      Il desktop rimanda l'audio sintetizzato da piper al telefono, che lo
+      riproduce. La sordità durante la risposta vale anche qui: il telefono
+      non deve risentire la propria uscita.
+    acceptance:
+      - la risposta si sente dal telefono
+      - nessun auto-risveglio: il microfono remoto è sordo mentre suona
+      - test dell'anti-retroazione lato remoto
+
+  - id: 4b
+    title: Lo stato del Core sul telefono
+    complexity: 3
+    priority: should
+    depends_on: [4a]
+    files:
+      - lib/features/phone/phone_core_view.dart
+    description: >
+      Presenza, stato dell'ascolto e livello vocale sul telefono, con lo
+      stesso vocabolario del desktop. Riusa JarvisCore e il bus di stato,
+      non una seconda verità.
+    acceptance:
+      - gli stati mostrati coincidono con quelli del desktop
+      - il Core reagisce alla voce anche qui
+
+  - id: 4c
+    title: La conversazione sul telefono
+    complexity: 4
+    priority: could
+    depends_on: [4b]
+    files:
+      - lib/features/phone/phone_chat_view.dart
+    description: >
+      Vedere e scrivere nel filo di conversazione dal telefono. Ultimo
+      perché è il pezzo che vale meno se i primi tre non funzionano.
+    acceptance:
+      - i messaggi coincidono con quelli del desktop
+      - si può scrivere quando non si può parlare

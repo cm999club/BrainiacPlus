@@ -1,0 +1,16 @@
+{
+  "description": "La risposta del computer a interactions.list: canAnswer dice se questo telefono può rispondere (canRunAgent); una domanda con opzioni; un'approvazione (sola lettura, solo titolo e waiting, nessun detail). Una domanda senza domande dentro si legge soltanto.",
+  "message": {"id": 6, "ok": true, "result": {"canAnswer": true, "interactions": [
+    {"id": "q1", "kind": "question", "title": "Quale tema", "project": "/work/rete7", "sessionId": "b",
+     "questions": [
+       {"header": "Tema", "question": "Quale tema?", "options": [{"label": "Blu"}, {"label": "Rosso", "description": "Caldo"}], "multiSelect": false, "allowText": true}
+     ]},
+    {"id": "a1", "kind": "approval", "title": "eseguire la build", "project": "/work/rete7", "sessionId": "b", "waiting": "computer"},
+    {"id": "v1", "kind": "question", "title": "vuota", "project": null, "sessionId": "c"}
+  ]}},
+  "expect": [
+    {"id": "q1", "isApproval": false, "answerable": true, "project": "/work/rete7", "sessionId": "b", "questions": 1, "options": ["Blu", "Rosso"]},
+    {"id": "a1", "isApproval": true, "answerable": false, "project": "/work/rete7", "sessionId": "b", "questions": 0, "options": []},
+    {"id": "v1", "isApproval": false, "answerable": false, "project": null, "sessionId": "c", "questions": 0, "options": []}
+  ]
+}

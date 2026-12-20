@@ -1,0 +1,14 @@
+{
+  "description": "La risposta del computer a automations.list (sola lettura): le attività pianificate con stato, prossima e ultima esecuzione, e se il telefono può crearne. Un'attività senza id non si mostra. Un'attività creata dal telefono che il computer non ha ancora confermata ha blocked «unconfirmed» e nextRun null.",
+  "message": {"id": 6, "ok": true, "result": {"canCreate": true, "automations": [
+    {"id": "a1", "name": "Riepilogo mattutino", "description": "Ogni mattina il riepilogo dei progetti.", "active": true, "status": "scheduled", "cron": "0 8 * * *", "nextRun": "2026-11-16T08:00:00.000Z", "lastRun": "2026-11-15T08:00:00.000Z", "executionCount": 12, "successCount": 11, "failureCount": 1},
+    {"id": "a2", "name": "Backup settimanale", "active": false, "status": "paused", "cron": "30 2 * * 0", "executionCount": 0, "successCount": 0, "failureCount": 0},
+    {"id": "a3", "name": "Dal telefono", "description": "Creata dal telefono «Pixel».", "active": true, "status": "unconfirmed", "blocked": "unconfirmed", "cron": "0 9 * * *", "executionCount": 0, "successCount": 0, "failureCount": 0},
+    {"name": "senza id"}
+  ]}},
+  "expect": {"canCreate": true, "automations": [
+    {"id": "a1", "name": "Riepilogo mattutino", "description": "Ogni mattina il riepilogo dei progetti.", "active": true, "status": "scheduled", "blocked": null, "cron": "0 8 * * *", "nextRun": "2026-11-16T08:00:00.000Z", "lastRun": "2026-11-15T08:00:00.000Z", "executionCount": 12, "successCount": 11, "failureCount": 1},
+    {"id": "a2", "name": "Backup settimanale", "description": "", "active": false, "status": "paused", "blocked": null, "cron": "30 2 * * 0", "nextRun": null, "lastRun": null, "executionCount": 0, "successCount": 0, "failureCount": 0},
+    {"id": "a3", "name": "Dal telefono", "description": "Creata dal telefono «Pixel».", "active": true, "status": "unconfirmed", "blocked": "unconfirmed", "cron": "0 9 * * *", "nextRun": null, "lastRun": null, "executionCount": 0, "successCount": 0, "failureCount": 0}
+  ]}
+}

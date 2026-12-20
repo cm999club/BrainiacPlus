@@ -1,0 +1,192 @@
+name: brainiac_plus
+description: "BrainiacPlus - Cross-platform System Assistant for Linux & Android"
+publish_to: 'none'
+version: 2.1.0+20
+
+environment:
+  sdk: ^3.10.8
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  
+  # CLI tooling
+  args: ^2.5.0
+  
+  # State Management
+  flutter_riverpod: ^2.5.1
+  
+  # HTTP Client
+  http: ^1.4.0
+  
+  # Database
+  sqflite: ^2.3.0
+  sqflite_common_ffi: ^2.3.0
+  path: ^1.9.0
+  path_provider: ^2.1.2
+  
+  # Network & API
+  dio: ^5.4.0
+  supabase_flutter: ^2.3.4
+  
+  # Platform Integration
+  ffi: ^2.1.0
+  
+  # System Metrics (Cross-platform)
+  system_info2: ^4.0.0
+  device_info_plus: ^10.1.0
+
+  # UI/UX Components
+  flutter_animate: ^4.5.0
+  glassmorphism_ui: ^0.3.0
+  fl_chart: ^0.66.2
+  
+  # File Management
+  file_picker: ^10.3.3
+  desktop_drop: ^0.8.4
+  desktop_multi_window: ^0.2.0
+  
+  # Terminal
+  xterm: ^3.5.0
+  
+  # Utilities
+  intl: ^0.20.2
+  logger: ^2.0.2
+  shared_preferences: ^2.2.2
+  
+  # Icons
+  cupertino_icons: ^1.0.8
+  lucide_icons_flutter: ^3.1.14
+  
+  # Security & Storage
+  flutter_secure_storage: ^9.0.0
+  crypto: ^3.0.7
+  
+  # OAuth & Deep Linking
+  url_launcher: ^6.2.3
+
+  # In-app web window the agent drives, and Artefatti HTML (Linux, WebKitGTK)
+  desktop_webview_window: ^0.4.3
+  
+  # Scheduling
+  cron: ^0.6.0
+
+  # Notifications (Linux desktop + Android)
+  flutter_local_notifications: ^18.0.1
+
+  # Automation & APIs (Cross-platform)
+  googleapis: ^13.2.0
+  googleapis_auth: ^1.6.0
+
+  # Process execution (Platform-specific with checks)
+  process_run: ^1.2.0
+  
+  # UI Components
+  flutter_speed_dial: ^7.0.0
+  font_awesome_flutter: ^11.0.0
+  dart_mcp: ^0.5.2
+  marionette_flutter: ^0.7.0
+  grpc: ^4.1.0
+  html: ^0.15.7
+  material_ui: ^1.11.0
+  flutter_svg: ^2.4.0
+  multicast_dns: ^0.3.3+1
+  flutter_webrtc: ^1.7.0
+  webview_all: ^1.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  
+  # Testing
+  mockito: ^5.4.4
+  build_runner: ^2.4.8
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  uses-material-design: true
+  # Le traduzioni dell'interfaccia: gen-l10n legge l10n.yaml e scrive
+  # lib/l10n/app_localizations*.dart dalle ARB.
+  generate: true
+  
+  assets:
+    - assets/images/
+    - assets/images/model_logos/
+    - assets/images/engine_logos/
+    - assets/images/language_logos/
+    - assets/images/brainiac/
+    - assets/animations/
+    # Bram, la voce della campagna: frasi registrate del wizard (WAV mono
+    # 22 kHz, ElevenLabs via Higgsfield). Testi in brand_voice_lines.dart.
+    - assets/audio/brand_voice/it/
+    # La licenza di Inter (SIL OFL 1.1) viaggia col font, come chiede.
+    - assets/fonts/inter/OFL.txt
+    # Il Worker del punto d'incontro, da pubblicare sul Cloudflare della
+    # persona (Telefoni → «Fuori casa» → «Usa il tuo Cloudflare»): il
+    # repository è privato. Elenco in lib/features/devices/relay_worker_kit.dart.
+    - relay/README.md
+    - relay/package.json
+    - relay/package-lock.json
+    - relay/tsconfig.json
+    - relay/wrangler.toml
+    - relay/src/
+
+  # Inter (rsms/inter v4.1, SIL OFL 1.1): il carattere dell'interfaccia,
+  # disegnato per lo schermo. Tema in lib/core/theme/app_theme.dart.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Light.ttf
+          weight: 300
+        - asset: assets/fonts/inter/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/inter/Inter-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/inter/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/inter/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/inter/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/inter/Inter-ExtraBold.ttf
+          weight: 800
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package

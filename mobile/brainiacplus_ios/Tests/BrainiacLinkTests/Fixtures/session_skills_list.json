@@ -1,0 +1,12 @@
+{
+  "description": "La risposta del computer a skills.list: nome e prima riga per skill, mai il corpo. Una skill senza descrizione resta con descrizione vuota; una senza nome si scarta.",
+  "message": {"id": 4, "ok": true, "result": {"skills": [
+    {"name": "release-notes", "description": "Note di rilascio dalla storia dei commit"},
+    {"name": "vuota", "description": ""},
+    {"description": "senza nome"}
+  ]}},
+  "expect": {"skills": [
+    {"name": "release-notes", "description": "Note di rilascio dalla storia dei commit"},
+    {"name": "vuota", "description": ""}
+  ]}
+}

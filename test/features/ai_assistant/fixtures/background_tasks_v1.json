@@ -1,0 +1,87 @@
+[
+  {
+    "id": "bgtask:1762000000000",
+    "prompt": "Aggiungi i test del parser",
+    "projectPath": "/home/u/sviluppo/parser",
+    "planMode": false,
+    "requiredQa": [
+      "dart test"
+    ],
+    "status": "completed",
+    "createdAt": "2026-11-01T09:00:00.000Z",
+    "startedAt": "2026-11-01T09:00:04.000Z",
+    "finishedAt": "2026-11-01T09:06:30.000Z",
+    "stepCount": 9,
+    "iterations": 9,
+    "completed": true,
+    "summary": "Scritti 4 test, tutti verdi.",
+    "error": null,
+    "outcome": {
+      "verdict": "passed",
+      "stopCode": "done",
+      "rationale": "Ha finito e le verifiche sono verdi."
+    }
+  },
+  {
+    "id": "bgtask:1762000100000",
+    "prompt": "Fai rimbalzare la palla",
+    "projectPath": "/home/u/sviluppo/rete7",
+    "planMode": false,
+    "status": "needsInput",
+    "createdAt": "2026-11-12T15:00:00.000Z",
+    "startedAt": "2026-11-12T15:00:05.000Z",
+    "finishedAt": "2026-11-12T15:01:05.000Z",
+    "stepCount": 4,
+    "iterations": 4,
+    "completed": false,
+    "summary": "Serve te: quale motore fisico?",
+    "error": null,
+    "outcome": {
+      "verdict": "blocked",
+      "stopCode": "noProgress",
+      "rationale": "Si è fermata senza progressi."
+    },
+    "autopilotLine": "Autopilota · segmento 2 di 8 · 12 di 90 min",
+    "agent": {
+      "kind": "project",
+      "projectPath": "/home/u/sviluppo/rete7",
+      "agentId": "gameplay"
+    },
+    "agentMandate": {
+      "folders": [
+        "lib/game"
+      ],
+      "tools": [
+        "grep",
+        "writeFile"
+      ]
+    }
+  },
+  {
+    "id": "bgtask:1762000200000",
+    "prompt": "Rifai la pagina delle impostazioni",
+    "projectPath": null,
+    "planMode": true,
+    "status": "failed",
+    "createdAt": "2026-11-10T18:00:00.000Z",
+    "startedAt": "2026-11-10T18:00:01.000Z",
+    "finishedAt": "2026-11-10T18:20:00.000Z",
+    "stepCount": 21,
+    "iterations": 3,
+    "completed": false,
+    "summary": null,
+    "error": "Il motore non risponde.",
+    "teamSubtasks": [
+      {
+        "title": "Disegna la pagina",
+        "agentId": "design",
+        "status": "done"
+      },
+      {
+        "title": "Scrivi i test",
+        "agentId": "test",
+        "status": "failed"
+      }
+    ]
+  }
+]

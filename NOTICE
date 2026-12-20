@@ -1,0 +1,26 @@
+BrainiacPlus
+Copyright 2026 Giuseppe Genna, Cotton Mouth 999 Club (cm999club)
+
+Questo prodotto è distribuito sotto la Apache License, Version 2.0
+(vedi il file LICENSE). This product is licensed under the Apache
+License, Version 2.0 (see the LICENSE file).
+
+Componenti di terzi / Third-party components
+I componenti di terzi inclusi (per esempio il font Inter in
+assets/fonts/inter, sotto SIL Open Font License 1.1, e le dipendenze
+elencate in pubspec.yaml e gateway/go.mod) restano sotto le rispettive
+licenze, elencate in THIRD_PARTY_NOTICES.md.
+Bundled third-party components (for example the Inter font, under the
+SIL Open Font License 1.1, and the dependencies listed in pubspec.yaml
+and gateway/go.mod) remain under their own licences, listed in
+THIRD_PARTY_NOTICES.md.
+
+Nome e logo / Name and logo
+La licenza non concede l'uso del nome «BrainiacPlus», del logo Cotton
+Mouth né degli altri segni distintivi del titolare (Apache License 2.0,
+sezione 6): una versione modificata va pubblicata con un altro nome.
+The licence grants no permission to use the name "BrainiacPlus", the
+Cotton Mouth logo or the owner's other marks (Apache License 2.0,
+section 6): a modified version must be published under another name.
+
+Contatti / contact: https://cm999club.vercel.app

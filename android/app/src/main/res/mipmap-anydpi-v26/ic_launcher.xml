@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona adattiva del brand: il logo v2 (cervello «sognatore» con l'orbita)
+     sul cielo Neon cosmico, la stessa piastrella del README e del PC.
+     Si rigenera con docs/readme/source/app_icons.sh. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>

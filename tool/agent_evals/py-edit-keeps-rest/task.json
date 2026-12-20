@@ -1,0 +1,4 @@
+{
+  "prompt": "In shapes.py rinomina il parametro `r` di `circle_area` in `radius`, aggiornando chi lo usa. Non toccare il resto del file.",
+  "minutes": 15
+}

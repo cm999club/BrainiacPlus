@@ -1,0 +1,5 @@
+{
+  "description": "L'iPhone collegato trasmette col suo token.",
+  "message": {"v": 2, "type": "stream", "deviceId": "7f3a9c1e", "token": "IZK1BGDq6AO1t0V_DNlFk9j-a65SjZrdrbbF5Ovvhwo", "device": "iPhone di Genna", "rate": 16000, "channels": 1, "format": "s16le"},
+  "expect": {"decision": "stream", "deviceId": "7f3a9c1e", "label": "iPhone di Genna"}
+}

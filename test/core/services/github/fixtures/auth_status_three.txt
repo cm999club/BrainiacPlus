@@ -1,0 +1,18 @@
+github.com
+  ✓ Logged in to github.com account cm999club (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_****
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account old-account (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_****
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account GiuseppeGenna999 (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_****
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'

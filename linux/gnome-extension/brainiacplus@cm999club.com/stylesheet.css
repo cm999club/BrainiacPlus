@@ -1,0 +1,136 @@
+/* BrainiacPlus in the top bar: the «Centro di controllo» as the app draws
+   it. The colours of the tones are in extension.js (TONES); the night
+   under the card, the rings and the traces are painted there too. */
+
+.bp-face { spacing: 4px; }
+.bp-badge {
+  font-size: 10px; font-weight: 800;
+  padding: 0 6px; border-radius: 99px;
+  background-color: #f5a524; color: #1b1b1f;
+}
+
+.bp-root { padding: 0; margin: 0; border-radius: 24px; }
+.bp-root:hover, .bp-root:focus { background-color: transparent; }
+.bp-card { border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.10); }
+.bp-content { spacing: 14px; padding: 20px 18px 18px 18px; color: #f4f2fb; }
+
+.bp-header { spacing: 14px; }
+.bp-header-words { spacing: 4px; }
+.bp-header-line { spacing: 8px; }
+.bp-title { font-size: 17px; font-weight: 800; }
+.bp-pill {
+  spacing: 6px; padding: 3px 10px; border-radius: 99px;
+  border: 1px solid transparent;
+}
+.bp-pill-word { font-size: 12px; font-weight: 800; }
+.bp-engine { font-size: 13px; color: rgba(244, 242, 251, 0.72); }
+.bp-speed { font-size: 13px; font-weight: 800; color: #f8c98a; }
+.bp-dot { width: 8px; height: 8px; border-radius: 99px; }
+
+.bp-glass {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background-color: rgba(255, 255, 255, 0.055);
+}
+.bp-glass:hover, .bp-glass:focus {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.bp-machine { spacing: 10px; }
+.bp-gauges { spacing: 10px; }
+.bp-gauge-card { padding: 12px 8px 10px 8px; }
+.bp-gauge { spacing: 3px; }
+.bp-gauge-number { font-size: 27px; font-weight: 500; }
+.bp-gauge-unit { font-size: 12px; font-weight: 700; padding-bottom: 5px; color: rgba(244, 242, 251, 0.75); }
+.bp-gauge-label { font-size: 13px; font-weight: 800; letter-spacing: 2px; text-align: center; }
+.bp-gauge-word { font-size: 12px; font-weight: 700; text-align: center; }
+.bp-gauge-note { font-size: 11px; color: rgba(244, 242, 251, 0.66); text-align: center; }
+
+.bp-bar-row { padding: 11px 14px; }
+.bp-bar-label { font-size: 13px; font-weight: 800; }
+.bp-bar-note { font-size: 12px; color: rgba(244, 242, 251, 0.70); text-align: right; }
+.bp-bar-track {
+  height: 6px; border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.bp-bar { height: 6px; border-radius: 99px; }
+
+.bp-lists { spacing: 14px; }
+.bp-section { spacing: 8px; }
+.bp-heading { padding: 2px 4px 0 4px; }
+.bp-heading-title {
+  font-size: 11px; font-weight: 800; letter-spacing: 3px;
+  color: rgba(244, 242, 251, 0.55);
+}
+.bp-chip {
+  font-size: 11px; font-weight: 800;
+  padding: 2px 9px; border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.10);
+  color: rgba(244, 242, 251, 0.80);
+}
+
+.bp-item { padding: 10px 14px; }
+.bp-row-box { spacing: 12px; }
+.bp-row-text { spacing: 2px; }
+.bp-row-title { font-size: 13px; font-weight: 700; }
+.bp-row-sub { font-size: 12px; color: rgba(244, 242, 251, 0.66); }
+.bp-row-accent { font-size: 11px; color: #b9a6ff; }
+.bp-empty { spacing: 3px; padding: 6px 4px; }
+
+.bp-stop {
+  padding: 7px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(244, 242, 251, 0.80);
+}
+.bp-stop:hover, .bp-stop:focus {
+  background-color: rgba(245, 88, 74, 0.25);
+  border-color: rgba(245, 88, 74, 0.60); color: #ff8f84;
+}
+
+.bp-linked { spacing: 8px; padding: 0 2px; }
+.bp-linked-chip {
+  spacing: 7px; padding: 5px 11px; border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+.bp-rule { height: 1px; background-color: rgba(255, 255, 255, 0.09); }
+
+.bp-actions { spacing: 8px; }
+.bp-action {
+  padding: 11px 14px; border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.bp-action:hover, .bp-action:focus { background-color: rgba(255, 255, 255, 0.14); }
+.bp-action-box { spacing: 8px; }
+.bp-action-label { font-size: 13px; font-weight: 800; }
+.bp-action-main {
+  border-color: transparent;
+  background-gradient-direction: horizontal;
+  background-gradient-start: #7c4dff;
+  background-gradient-end: #e040fb;
+}
+.bp-action-main:hover, .bp-action-main:focus {
+  background-gradient-start: #8f66ff;
+  background-gradient-end: #ea6bff;
+}
+.bp-action-quit {
+  color: #ff8f84;
+  border-color: rgba(245, 88, 74, 0.40);
+  background-color: rgba(245, 88, 74, 0.10);
+}
+.bp-action-quit:hover, .bp-action-quit:focus { background-color: rgba(245, 88, 74, 0.22); }
+.bp-action-armed { background-color: rgba(245, 88, 74, 0.30); }
+
+/* The Core on the screen (core.js): the bubble of what was said, glass on
+   the night. Its border takes the colour of the mood, set in core.js. */
+.bp-core-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background-color: rgba(20, 14, 40, 0.88);
+  color: #f4f2fb;
+  font-size: 13px;
+}

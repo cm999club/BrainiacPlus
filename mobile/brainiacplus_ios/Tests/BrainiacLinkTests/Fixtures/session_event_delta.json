@@ -1,0 +1,4 @@
+{
+  "description": "La risposta che cresce sul computer, spinta al telefono: un evento senza id, con il testo fin qui.",
+  "message": {"event": "chat.delta", "data": {"project": "/home/genna/sviluppo/rete7", "sessionId": "sm3k9x2a", "messageId": "m41", "text": "Il livello 4 si apre da"}}
+}

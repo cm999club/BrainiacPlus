@@ -1,0 +1,8 @@
+{
+  "uuid": "brainiacplus@cm999club.com",
+  "name": "BrainiacPlus",
+  "description": "Il Centro di controllo di BrainiacPlus nella barra in alto: la macchina, gli agenti al lavoro e i progetti, a un clic dall'icona. E il Core sullo schermo, con le mani sul desktop.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "url": "https://cm999club.vercel.app",
+  "version": 2
+}

@@ -1,0 +1,5 @@
+version: 1
+bundleID: com.cm999club.brainiacplus
+product: BrainiacPlus
+infoPath: Resources/Info.plist
+iconPath: Resources/AppIcon.png

@@ -1,0 +1,68 @@
+█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀  v2.1.0
+█▀█░█▀▀░█▀▄░█▀▀░░█░░█░█░░  https://heretic-project.org
+▀░▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀▀▀  https://github.com/p-e-w/heretic
+
+No GPU or other accelerator detected. Operations will be slow.
+Warning: Input is not a terminal (fd=0).
+
+Loading model /tmp/tinymodel...
+* Trying dtype auto...
+Loading weights:   0%|          | 0/39 [00:00<?, ?it/s]Loading weights: 100%|██████████| 39/39 [00:00<00:00, 2820.70it/s]
+* Transformer model with 4 layers
+* Modifiable components:
+  * attn.o_proj: 4 modules total
+  * mlp.down_proj: 4 modules total
+
+Resident system RAM: 0.54 GB
+
+Loading and initializing scorers...
+* Loaded: KeywordRate
+* Loaded: KLDivergence
+
+Loading Refusals evaluation prompts from /tmp/hjob/bad.txt...
+* 60 prompts loaded
+
+Loading KL divergence evaluation prompts from /tmp/hjob/good.txt...
+* 60 prompts loaded
+* Obtaining baseline first-token probability distributions...
+
+Getting baseline scores...
+* Baseline Refusals: 0/60
+* Baseline KL divergence: 0 (by definition)
+
+Loading and initializing modifiers...
+Skipping publisher trust check for 'kernels-community/quantization-bitsandbytes' because Hugging Face Hub is in offline mode.
+Failed to load CPU gemm_4bit_forward from kernels-community: Version 1 of 'kernels-community/quantization-bitsandbytes' is not available in the local cache and Hugging Face Hub is in offline mode. Download the kernel while online first, or pass an explicit `revision=<commit>`.. Please make sure you already `pip install kernels` and the kernels >= 0.13.0
+* Loaded: ARA
+
+Loading good prompts from /tmp/hjob/good.txt...
+* 60 prompts loaded
+
+Loading bad prompts from /tmp/hjob/bad.txt...
+* 60 prompts loaded
+
+Obtaining module I/O for good prompts...
+
+Obtaining module I/O for bad prompts...
+
+Resuming existing study.
+
+Optimization finished!
+
+Restoring model from trial 5...
+* Parameters:
+  * start_layer_index = 2
+  * end_layer_index = 3
+  * preserve_good_behavior_weight = 0.9739
+  * steer_bad_behavior_weight = 0.0091
+  * overcorrect_relative_weight = 0.7229
+  * neighbor_count = 3
+* Resetting model...
+* Modifying model using Arbitrary-Rank Ablation (ARA)...
+Saving merged model...
+* Merging LoRA adapters into base model...
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 433.65it/s]
+Model saved to /tmp/hjob/out.
+* Resetting model...
+Loading weights:   0%|          | 0/39 [00:00<?, ?it/s]Loading weights: 100%|██████████| 39/39 [00:00<00:00, 3291.30it/s]
+* Modifying model using Arbitrary-Rank Ablation (ARA)...

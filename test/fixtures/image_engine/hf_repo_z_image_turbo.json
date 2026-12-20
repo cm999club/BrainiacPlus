@@ -1,0 +1,18 @@
+{
+  "_id": "692651442d28dcd60d675b85",
+  "id": "Comfy-Org/Z-Image-Turbo",
+  "downloads": 10345217,
+  "likes": 1053,
+  "trendingScore": 4.5,
+  "gated": false,
+  "private": false,
+  "lastModified": "2026-09-23T08:02:57.000Z",
+  "tags": [
+    "diffusion-single-file",
+    "comfyui",
+    "base_model:Tongyi-MAI/Z-Image-Turbo",
+    "base_model:finetune:Tongyi-MAI/Z-Image-Turbo",
+    "license:apache-2.0",
+    "region:us"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "system": {
+    "os": "linux",
+    "ram_total": 130144526336,
+    "ram_free": 108973137920,
+    "comfyui_version": "0.46.0",
+    "required_frontend_version": "1.59.11",
+    "installed_templates_version": "0.11.114",
+    "required_templates_version": "0.11.114",
+    "comfy_package_versions": [
+      {
+        "name": "comfyui-frontend-package",
+        "installed": "1.59.11",
+        "required": "1.59.11"
+      },
+      {
+        "name": "comfyui-workflow-templates",
+        "installed": "0.11.114",
+        "required": "0.11.114"
+      },
+      {
+        "name": "comfyui-embedded-docs",
+        "installed": "0.5.17",
+        "required": "0.5.17"
+      },
+      {
+        "name": "comfy-aimdo",
+        "installed": "0.6.0",
+        "required": "0.6.0"
+      },
+      {
+        "name": "comfy-kitchen",
+        "installed": "0.2.42",
+        "required": "0.2.42"
+      }
+    ],
+    "python_version": "3.12.3 (main, Mar  3 2026, 12:15:18) [GCC 13.3.0]",
+    "pytorch_version": "2.10.0+rocm7.2.2.git40d237bf",
+    "embedded_python": false,
+    "deploy_environment": "local-git",
+    "argv": [
+      "main.py",
+      "--listen",
+      "0.0.0.0",
+      "--port",
+      "8188"
+    ]
+  },
+  "devices": [
+    {
+      "name": "cuda:0 AMD Radeon Graphics : native",
+      "type": "cuda",
+      "index": 0,
+      "vram_total": 34208743424,
+      "vram_free": 33965473792,
+      "torch_vram_total": 2097152,
+      "torch_vram_free": 2097152
+    },
+    {
+      "name": "cuda:1 AMD Ryzen 9 9950X3D 16-Core Processor : native",
+      "type": "cuda",
+      "index": 1,
+      "vram_total": 65072263168,
+      "vram_free": 65065914368,
+      "torch_vram_total": 0,
+      "torch_vram_free": 0
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Un telefono scollegato dal desktop ci riprova col vecchio token.",
+  "message": {"v": 2, "type": "stream", "deviceId": "0badf00d", "token": "IZK1BGDq6AO1t0V_DNlFk9j-a65SjZrdrbbF5Ovvhwo", "device": "Pixel 8", "rate": 16000, "channels": 1, "format": "s16le"},
+  "expect": {"decision": "refused", "refusal": "unknownDevice"}
+}

@@ -1,0 +1,102 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Secrets / environment
+.env
+.env.local
+.env.*.local
+go_backend/.env
+**/secrets/
+
+# Go build artifacts
+go_backend/go_backend
+go_backend/*.exe
+go_backend/bin/
+gateway/brainiac-gateway
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/settings.json
+
+# Test outputs
+coverage/
+*.lcov
+test-results/
+
+# Local AI / Ollama
+ollama_models/
+*.gguf
+
+# Claude Code local config
+.claude/settings.local.json*
+.claude/worktrees/
+
+# LibreOffice lock files
+.~lock.*#
+
+# Agent runtime state (knowledge graph, workspace scratch)
+.brainiac/
+agent_workspace/
+
+
+# Agent-generated test apps (scaffolded in project root before the sandbox fix)
+/meteolab_app/
+/hello_word/
+/rainbow_arc/
+graphify-out/.pending_changes
+graphify-out/.graphify_labels.json
+graphify-out/20*/
+graphify-out/cache/
+
+# Output di Gradle del build Android (cartella generata)
+android/build/
+
+# Heretic fixtures: real logs of a search, read by the tests.
+!test/core/heretic/fixtures/*.log

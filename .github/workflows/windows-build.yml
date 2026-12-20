@@ -1,0 +1,35 @@
+# Builds the Windows app on a GitHub Windows machine and keeps the folder as
+# a zip to download (Actions → this run → Artifacts). It proves the app
+# compiles on Windows, not that every page works there: the Linux-only parts
+# (sandbox of `run`, GNOME extension, systemd, Docker paths) say «non
+# disponibile» or stay off. Flutter cannot build Windows from Linux.
+name: windows-build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BrainiacPlus-windows-x64-unsigned
+          path: build/windows/x64/runner/Release/
+          retention-days: 3

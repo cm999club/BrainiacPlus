@@ -1,0 +1,123 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n/l10n.dart';
+import '../../core/local_services/local_services.dart' show kLocalServices;
+import '../../core/services/github/gh_client.dart';
+import '../../core/services/service_logo.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/whatsapp/whatsapp_link.dart' show WhatsappStep;
+import '../../core/widgets/service_mark.dart';
+import '../dashboard/widgets/hud/hud_theme.dart';
+import 'connections_screen.dart' show ConnectionsSection;
+import 'github_app_login.dart' show githubAppTokenProvider;
+import 'google/google_card.dart' show GoogleStep, googleStepProvider;
+import 'local_services/local_services_section.dart'
+    show localServicesUpCountProvider;
+import 'seo/seo_providers.dart' show seoReadyCountProvider;
+import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
+
+/// Come si presenta una parte di «Connessioni»: il segno, il nome e la
+/// frase sotto. Una regola sola per il pannello di Connessioni e per la
+/// griglia INTEGRAZIONI di Impostazioni → Strumenti.
+({Widget mark, String title, String subtitle}) connectionPartFace(
+  BuildContext context,
+  ConnectionsSection s, {
+  double scale = 1,
+}) {
+  final l10n = context.l10n;
+  return switch (s) {
+    ConnectionsSection.github => (
+      mark: ServiceMark(logos: const [ServiceLogo.github], size: 30 * scale),
+      title: l10n.cnSecGithub,
+      subtitle: l10n.cnSecGithubSub,
+    ),
+    ConnectionsSection.whatsapp => (
+      mark: ServiceMark(logos: const [ServiceLogo.whatsApp], size: 28 * scale),
+      title: l10n.waTitle,
+      subtitle: l10n.waWhere,
+    ),
+    ConnectionsSection.google => (
+      mark: ServiceMark(logos: const [ServiceLogo.google], size: 28 * scale),
+      title: l10n.gglTitle,
+      subtitle: l10n.gglSub,
+    ),
+    ConnectionsSection.seo => (
+      mark: Icon(AppIcons.search, size: 26 * scale, color: HudTheme.violetSoft),
+      title: l10n.seoTitle,
+      subtitle: l10n.seoSub,
+    ),
+    ConnectionsSection.localServices => (
+      mark: Icon(AppIcons.network, size: 26 * scale, color: HudTheme.indigo),
+      title: l10n.lsTitle,
+      subtitle: l10n.lsSub,
+    ),
+    ConnectionsSection.mcpServers => (
+      mark: ServiceMark(logos: const [ServiceLogo.mcp], size: 28 * scale),
+      title: l10n.cnSecMcp,
+      subtitle: l10n.cnSecMcpSub,
+    ),
+    ConnectionsSection.assistants => (
+      mark: ServiceMark(
+        logos: const [ServiceLogo.claude, ServiceLogo.chatGpt],
+        size: 26 * scale,
+        gap: 6,
+      ),
+      title: l10n.cnSecAssistants,
+      subtitle: l10n.cnSecAssistantsSub,
+    ),
+  };
+}
+
+/// Il grigio di «non ancora» o «spento»: né verde né ambra.
+Color get _quiet => Colors.white.withValues(alpha: 0.5);
+
+/// Lo stato di una parte che si legge da sola, senza la pagina di
+/// Connessioni intorno: GitHub, WhatsApp, Google, SEO e Servizi locali. Per le
+/// altre due (Server MCP e Assistenti, che hanno bisogno del binario e
+/// delle ricette della pagina) `null`.
+(String, Color)? connectionPartStatus(WidgetRef ref, ConnectionsSection s) {
+  final l10n = ref.context.l10n;
+  switch (s) {
+    case ConnectionsSection.github:
+      // L'accesso dell'app prima, poi il gh di sistema.
+      final appToken = ref.watch(githubAppTokenProvider);
+      final gh = ref.watch(ghAuthProvider).valueOrNull;
+      return appToken != null
+          ? (l10n.cnGhAppOn(appToken.login), HudTheme.ok)
+          : gh?.activeLogin != null
+          ? (l10n.cnGhCliOnly(gh!.activeLogin!), HudTheme.amber)
+          : gh == null
+          ? (l10n.cnChecking, Colors.white.withValues(alpha: 0.4))
+          : (l10n.cnGhNone, HudTheme.amber);
+    case ConnectionsSection.whatsapp:
+      // Collegato solo quando OpenWA dice che la sessione è pronta.
+      return switch (ref.watch(whatsappHubStepProvider).valueOrNull) {
+        null => (l10n.cnChecking, _quiet),
+        WhatsappStep.ready => (l10n.waStatusLinked, HudTheme.ok),
+        _ => (l10n.waStatusTodo, HudTheme.amber),
+      };
+    case ConnectionsSection.google:
+      return switch (ref.watch(googleStepProvider)) {
+        GoogleStep.ready => (l10n.gglStatusReady, HudTheme.ok),
+        GoogleStep.signIn => (l10n.gglStatusSignIn, HudTheme.amber),
+        GoogleStep.noClient => (l10n.gglStatusTodo, _quiet),
+      };
+    case ConnectionsSection.seo:
+      return switch (ref.watch(seoReadyCountProvider)) {
+        0 => (l10n.seoReadyCount(0), _quiet),
+        final n => (l10n.seoReadyCount(n), HudTheme.ok),
+      };
+    case ConnectionsSection.localServices:
+      return switch (ref.watch(localServicesUpCountProvider)) {
+        null => (l10n.cnChecking, _quiet),
+        final n => (
+          l10n.lsUpCount(n, kLocalServices.length),
+          n > 0 ? HudTheme.ok : _quiet,
+        ),
+      };
+    case ConnectionsSection.mcpServers:
+    case ConnectionsSection.assistants:
+      return null;
+  }
+}

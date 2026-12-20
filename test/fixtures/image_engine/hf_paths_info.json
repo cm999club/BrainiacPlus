@@ -1,0 +1,32 @@
+[
+  {
+    "type": "file",
+    "oid": "71f11a92800c4a93cead7cebc556531926ecfc33",
+    "size": 335304388,
+    "lfs": {
+      "oid": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+      "size": 335304388,
+      "pointerSize": 134
+    },
+    "xetHash": "f744f169fc8c7d1c8fcfdfdbd86251d518c801084880373c77e1cf31bcff827e",
+    "path": "split_files/vae/ae.safetensors"
+  },
+  {
+    "type": "file",
+    "oid": "7b3ffcac16fc5643fbc96e83f99e02cba071d96b",
+    "size": 12309866400,
+    "lfs": {
+      "oid": "2407613050b809ffdff18a4ac99af83ea6b95443ecebdf80e064a79c825574a6",
+      "size": 12309866400,
+      "pointerSize": 136
+    },
+    "xetHash": "108e591ea419cb178f4c5c8c08d6c53c44ea3d787733b2b82738cbbd1d7a39be",
+    "path": "split_files/diffusion_models/z_image_turbo_bf16.safetensors"
+  },
+  {
+    "type": "file",
+    "oid": "9e06dccc1b6c1787fe2839afd01fe967ae2f80b1",
+    "size": 4785,
+    "path": "README.md"
+  }
+]

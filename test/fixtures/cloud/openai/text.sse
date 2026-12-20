@@ -1,0 +1,12 @@
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1795227585,"model":"gpt-6.2-sol-2026-09-30","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1795227585,"model":"gpt-6.2-sol-2026-09-30","choices":[{"index":0,"delta":{"content":"Ciao!"},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1795227585,"model":"gpt-6.2-sol-2026-09-30","choices":[{"index":0,"delta":{"content":" Come posso aiutarti?"},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1795227585,"model":"gpt-6.2-sol-2026-09-30","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":null}
+
+data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1795227585,"model":"gpt-6.2-sol-2026-09-30","choices":[],"usage":{"prompt_tokens":1200,"completion_tokens":300,"total_tokens":1500,"prompt_tokens_details":{"cached_tokens":1000},"completion_tokens_details":{"reasoning_tokens":120}}}
+
+data: [DONE]
+

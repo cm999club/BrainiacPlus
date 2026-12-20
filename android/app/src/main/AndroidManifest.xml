@@ -1,0 +1,98 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Il telefono fa da microfono per il desktop: l'audio parte da qui e
+         non lascia la rete locale. Chiesto a runtime, quando serve. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Registrare con l'app in secondo piano: Android lo consente solo a
+         un servizio in primo piano di tipo microfono, sempre con una
+         notifica visibile. Senza, uscire dall'app mandava silenzio. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <!-- Per raggiungere il desktop sulla rete di casa. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Solo per leggere il QR di appaiamento, dentro l'app: nessun frame
+         viene salvato, nessuno esce dal dispositivo. Chiesto a runtime. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <application
+        android:label="BrainiacPlus"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <!-- Nessun intent sceglie la schermata: il deep linking di Flutter
+                 (acceso se manca questa voce) spingerebbe i dati di un VIEW come
+                 rotta. Il link di appaiamento viaggia solo sul canale. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Il QR di appaiamento sul desktop codifica un link
+                 brainiacplus://pair?host=…&port=…&code=… — la fotocamera di
+                 sistema lo legge e apre questa app con i campi già pieni,
+                 senza che l'app debba mai chiedere il permesso fotocamera.
+                 brainiacmic:// è lo schema di prima: un computer non ancora
+                 aggiornato lo scrive ancora. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="brainiacplus"/>
+                <data android:scheme="brainiacmic"/>
+            </intent-filter>
+            <!-- Condividi → BrainiacPlus, per il testo (un link, un appunto): il
+                 foglio di condivisione di Android lo passa qui. Nessun permesso
+                 nuovo: è solo un filtro d'intent su testo semplice. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
+        <!-- Lo scanner del QR: la nostra, in tema col resto dell'app. -->
+        <activity
+            android:name=".QrScannerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/LaunchTheme"/>
+        <service
+            android:name=".MicForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="microphone"/>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

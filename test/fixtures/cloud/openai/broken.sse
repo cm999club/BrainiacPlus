@@ -1,0 +1,2 @@
+data: {"id":"chatcmpl-2","object":"chat.completion.chunk","created":1795227585,"model":"gpt-6.2-sol","choices":[{"index":0,"delta":{"role":"assistant","content":"Una risposta che si interrompe"},"finish_reason":null}],"usage":null}
+
