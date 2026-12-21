@@ -175,6 +175,17 @@ void main() {
       expect(find.text('Chiudere BrainiacPlus?'), findsNothing);
     });
 
+    testWidgets('askToClose (Settings) asks the same question', (tester) async {
+      final service = LinuxWindowLifecycleService(channel: channel);
+      await pumpAppWithNavigator(tester);
+      unawaited(service.askToClose());
+      await tester.pumpAndSettle();
+      expect(find.text('Chiudere BrainiacPlus?'), findsOneWidget);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+    });
+
     testWidgets('Esc is «Annulla»', (tester) async {
       await start(tester);
       unawaited(simulateCloseRequested(tester));
@@ -1120,7 +1131,7 @@ class _UpdBackend implements UpdateBackend {
   UpdateFailure? failure;
 
   @override
-  Future<AppRelease?> latest() async => latestRelease;
+  Future<AppRelease?> latest(UpdateChannel channel) async => latestRelease;
 
   @override
   Future<File> download(

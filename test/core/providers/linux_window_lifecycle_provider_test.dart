@@ -29,8 +29,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/engine_control_fakes.dart';
 
-// LinuxWindowLifecycleService espone due membri pubblici (start() e
-// quitFromControlCenter()) — i
+// LinuxWindowLifecycleService espone tre membri pubblici (start(),
+// askToClose() e quitFromControlCenter()) — i
 // suoi campi/metodi privati vivono nella libreria del servizio vero e non
 // fanno parte del contratto di `implements` per un'altra libreria come
 // questa: bastano da implementare, nessun noSuchMethod di riempimento.
@@ -44,6 +44,9 @@ class _RecordingService implements LinuxWindowLifecycleService {
 
   @override
   Future<void> quitFromControlCenter() async {}
+
+  @override
+  Future<void> askToClose() async {}
 }
 
 void main() {

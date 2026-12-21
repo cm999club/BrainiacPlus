@@ -156,4 +156,68 @@ void main() {
       UpdatePhase.installing,
     ]);
   });
+
+  group('the beta channel', () {
+    test('order: stable < next beta < newer beta < next stable', () {
+      const order = [
+        '2.2.0',
+        '2.2.1-beta.9',
+        '2.2.1-beta.57',
+        '2.2.1',
+        '2.3.0-beta.58',
+        '2.3.0',
+      ];
+      for (var i = 0; i < order.length; i++) {
+        for (var j = 0; j < order.length; j++) {
+          expect(
+            isNewerVersion(order[i], order[j]),
+            i > j,
+            reason: '${order[i]} > ${order[j]}',
+          );
+        }
+      }
+    });
+
+    test('«2.1.0-beta» was a stable release, not a build of the channel', () {
+      expect(betaNumber('v2.1.0-beta'), isNull);
+      expect(betaNumber('v2.2.1-beta.57'), 57);
+      expect(isNewerVersion('2.1.0', '2.1.0-beta'), isFalse);
+    });
+
+    String entry(String tag, {bool pre = true, bool draft = false}) =>
+        '{"tag_name":"$tag","prerelease":$pre,"draft":$draft,'
+        '"assets":[{"name":"a.deb"},{"name":"SHA256SUMS"}]}';
+
+    test('the newest by version, whatever the order of the list', () {
+      final json =
+          '[${entry('v2.2.1-beta.9')},${entry('v2.2.1-beta.10')},'
+          '${entry('v2.2.0', pre: false)}]';
+      expect(newestOfReleaseList(json), const AppRelease('v2.2.1-beta.10'));
+    });
+
+    test('a newer stable wins over the last beta', () {
+      final json = '[${entry('v2.2.1-beta.9')},${entry('v2.2.1', pre: false)}]';
+      expect(newestOfReleaseList(json), const AppRelease('v2.2.1'));
+    });
+
+    test('drafts, other pre-releases, odd tags and half releases are out', () {
+      final json =
+          '[${entry('v9.0.0', draft: true)},${entry('v9.0.0-rc.1')},'
+          '${entry('v9.0.0/../../x')},7,'
+          '{"tag_name":"v9.0.0-beta.1","prerelease":true,"assets":[]},'
+          '${entry('v2.2.1-beta.9')}]';
+      expect(
+        newestOfReleaseList(json, assetName: 'a.deb'),
+        const AppRelease('v2.2.1-beta.9'),
+      );
+      expect(newestOfReleaseList('[]'), isNull);
+      expect(() => newestOfReleaseList('{}'), throwsFormatException);
+    });
+
+    test('an unknown saved channel is stable', () {
+      expect(UpdateChannel.fromName('beta'), UpdateChannel.beta);
+      expect(UpdateChannel.fromName('nightly'), UpdateChannel.stable);
+      expect(UpdateChannel.fromName(null), UpdateChannel.stable);
+    });
+  });
 }

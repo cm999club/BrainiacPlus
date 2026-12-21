@@ -98,7 +98,7 @@ final _diagnostics = <Override>[
 /// la parte che una finestra da 600 costruisce. 3600: con ACCESSIBILITÀ
 /// la pagina è cresciuta di un gruppo.
 void _tall(WidgetTester tester) {
-  tester.view.physicalSize = const Size(800, 3600);
+  tester.view.physicalSize = const Size(800, 4200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
@@ -395,7 +395,7 @@ void main() {
         .widgetList<SettingsGroupHeader>(find.byType(SettingsGroupHeader))
         .map((header) => header.label)
         .toList();
-    expect(labels, hasLength(Platform.isLinux ? 9 : 7));
+    expect(labels, hasLength(Platform.isLinux ? 10 : 8));
     for (var i = 0; i < labels.length; i++) {
       for (var j = 0; j < labels.length; j++) {
         if (i == j) continue;
@@ -903,6 +903,11 @@ void main() {
           const ValueKey('settings.system.group.language'),
         ),
         (
+          'AGGIORNAMENTI',
+          'Da dove arrivano le versioni nuove.',
+          const ValueKey('settings.system.group.updates'),
+        ),
+        (
           "INFORMAZIONI SULL'APP",
           'Versione, sistema e dove trovarci.',
           const ValueKey('settings.system.group.about'),
@@ -930,6 +935,9 @@ void main() {
       'Rivedi la configurazione iniziale',
       'LINGUA',
       'Italiano',
+      'AGGIORNAMENTI',
+      'Stabile',
+      'Beta',
     ];
     for (var i = 1; i < order.length; i++) {
       expect(
@@ -993,6 +1001,7 @@ void main() {
           'DIAGNOSTICA',
           'GUIDA',
           'LINGUA',
+          'AGGIORNAMENTI',
           "INFORMAZIONI SULL'APP",
         ],
       );
