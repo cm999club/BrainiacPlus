@@ -443,7 +443,7 @@ class ConfigSnapshot {
     final int fd;
     try {
       // O_NONBLOCK (0x800 on Linux): a FIFO swapped in does not hang.
-      fd = openFd(path, oRdonly | oCloexec | 0x800);
+      fd = openFd(path, oRdonly | oCloexec | oNonblock);
     } on FileSystemException catch (e) {
       throw GitRefusal('$path non si legge (${e.message})');
     }

@@ -24,6 +24,11 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test test/macos test/core/platform
+      # The git of the app and the protected writers on a real Mac. Not yet
+      # required: the port from Linux is being proven here step by step.
+      - name: SafeGit and writers on macOS (informative)
+        continue-on-error: true
+        run: flutter test --reporter expanded test/core/services/git test/core/services/trusted_tools_test.dart test/core/services/bookkeeping_writers_test.dart test/core/services/cloud test/core/services/env_vault
       - run: flutter build macos --release
       - run: ditto -c -k --keepParent build/macos/Build/Products/Release/brainiac_plus.app BrainiacPlus-macos-unsigned.zip
       - uses: actions/upload-artifact@v4

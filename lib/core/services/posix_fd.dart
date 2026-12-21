@@ -21,34 +21,59 @@ import 'dart:typed_data';
 /// behaviour they had before.
 bool get posixFdSupported => Platform.isLinux || Platform.isAndroid;
 
+/// Whether the calls below work here: Linux and Android, and macOS, whose
+/// libc has the same calls with other flag values (user's choice of
+/// 2026-12-21: the Mac gets the same guarantees for git and the `.env`).
+/// [posixFdSupported] stays as it was: its callers have not been tried on
+/// a Mac yet.
+bool get posixFdCalls => posixFdSupported || Platform.isMacOS;
+
+bool get _darwin => Platform.isMacOS;
+
 const int oRdonly = 0;
 const int oWronly = 1;
-const int oCreat = 0x40;
-const int oExcl = 0x80;
-const int oCloexec = 0x80000;
-const int oPath = 0x200000;
 const int wOk = 2;
 
+// Linux values first (the same on x86_64 and aarch64), then Darwin's
+// (<sys/fcntl.h>, the same on Intel and Apple Silicon).
+int get oCreat => _darwin ? 0x200 : 0x40;
+int get oExcl => _darwin ? 0x800 : 0x80;
+int get oCloexec => _darwin ? 0x1000000 : 0x80000;
+int get oNonblock => _darwin ? 0x4 : 0x800;
+
+/// A descriptor that only names a folder or a file. Darwin has no `O_PATH`:
+/// there the folder is opened for reading (0), which the `*at` calls and
+/// `F_GETPATH` accept the same.
+int get oPath => _darwin ? 0 : 0x200000;
+
 /// `AT_REMOVEDIR` for [unlinkAt]: the same on every Linux architecture.
-const int atRemoveDir = 0x200;
+int get atRemoveDir => _darwin ? 0x80 : 0x200;
 
 /// errno values the callers tell apart (the same on every Linux
-/// architecture): a name gone, a rename across file systems, a name that
-/// is not a folder, a name already there.
+/// architecture and on Darwin): a name gone, a rename across file systems,
+/// a name that is not a folder, a name already there.
 const int errnoNoEnt = 2;
 const int errnoXDev = 18;
 const int errnoNotDir = 20;
 const int errnoExist = 17;
 
 /// `O_DIRECTORY`, which differs by architecture: arm and arm64 have their
-/// own value, x86, x86_64 and riscv the generic one.
-int get oDirectory => switch (Abi.current()) {
-  Abi.linuxArm ||
-  Abi.linuxArm64 ||
-  Abi.androidArm ||
-  Abi.androidArm64 => 0x4000,
-  _ => 0x10000,
-};
+/// own value, x86, x86_64 and riscv the generic one; Darwin one for all.
+int get oDirectory => _darwin
+    ? 0x100000
+    : switch (Abi.current()) {
+        Abi.linuxArm ||
+        Abi.linuxArm64 ||
+        Abi.androidArm ||
+        Abi.androidArm64 => 0x4000,
+        _ => 0x10000,
+      };
+
+typedef _FcntlPathC = Int32 Function(Int32, Int32, VarArgs<(Pointer<Uint8>,)>);
+typedef _FcntlPathD = int Function(int, int, Pointer<Uint8>);
+typedef _FstatAtC =
+    Int32 Function(Int32, Pointer<Uint8>, Pointer<Uint8>, Int32);
+typedef _FstatAtD = int Function(int, Pointer<Uint8>, Pointer<Uint8>, int);
 
 typedef _OpenC = Int32 Function(Pointer<Uint8>, Int32, VarArgs<(Uint32,)>);
 typedef _OpenD = int Function(Pointer<Uint8>, int, int);
@@ -121,11 +146,12 @@ final _UnlinkAtD _unlinkAt = _libc.lookupFunction<_UnlinkAtC, _UnlinkAtD>(
   'unlinkat',
 );
 final _ErrnoD _errnoLocation = () {
-  for (final name in ['__errno_location', '__errno']) {
+  for (final name in ['__errno_location', '__errno', '__error']) {
     try {
       return _libc.lookupFunction<_ErrnoC, _ErrnoD>(name);
     } on ArgumentError {
-      // Not this libc (glibc has the first, bionic the second).
+      // Not this libc (glibc has the first, bionic the second, Darwin
+      // the third).
     }
   }
   throw UnsupportedError('no errno in this libc');
@@ -283,9 +309,11 @@ bool isWritablePath(String path) {
   }
 }
 
-/// Where [fd] really points, from `/proc/self/fd/<fd>`; null when it cannot
-/// be read (callers fail closed).
+/// Where [fd] really points: from `/proc/self/fd/<fd>` on Linux, from
+/// `fcntl(F_GETPATH)` on macOS; null when it cannot be read (callers fail
+/// closed).
 String? fdRealPath(int fd) {
+  if (_darwin) return _darwinFdPath(fd);
   try {
     return Link('/proc/self/fd/$fd').targetSync();
   } on Object {
@@ -294,7 +322,77 @@ String? fdRealPath(int fd) {
 }
 
 /// What [name] is inside the folder [dirFd] points to, without following a
-/// link at [name] (through `/proc/self/fd/<dirFd>`, which leads to that
-/// folder whatever happened to the path that reached it).
-FileSystemEntityType fdChildType(int dirFd, String name) =>
-    FileSystemEntity.typeSync('/proc/self/fd/$dirFd/$name', followLinks: false);
+/// link at [name]: through `/proc/self/fd/<dirFd>` on Linux, which leads to
+/// that folder whatever happened to the path that reached it, and with
+/// `fstatat(AT_SYMLINK_NOFOLLOW)` on macOS.
+FileSystemEntityType fdChildType(int dirFd, String name) => _darwin
+    ? _darwinChildType(dirFd, name)
+    : FileSystemEntity.typeSync(
+        '/proc/self/fd/$dirFd/$name',
+        followLinks: false,
+      );
+
+// Darwin: F_GETPATH writes at most MAXPATHLEN (1024) bytes.
+const int _fGetPath = 50;
+const int _maxPathLen = 1024;
+
+final _FcntlPathD _fcntl = _libc.lookupFunction<_FcntlPathC, _FcntlPathD>(
+  'fcntl',
+);
+
+String? _darwinFdPath(int fd) {
+  final buf = _malloc(_maxPathLen);
+  try {
+    buf.asTypedList(_maxPathLen).fillRange(0, _maxPathLen, 0);
+    if (_fcntl(fd, _fGetPath, buf) != 0) return null;
+    final bytes = buf.asTypedList(_maxPathLen);
+    final end = bytes.indexOf(0);
+    if (end <= 0) return null;
+    return utf8.decode(bytes.sublist(0, end), allowMalformed: true);
+  } on Object {
+    return null;
+  } finally {
+    _free(buf);
+  }
+}
+
+// Darwin's `struct stat` (64-bit inodes: the only layout on arm64, the
+// `$INODE64` one on x86_64): st_dev is 4 bytes, then st_mode, 2 bytes.
+const int _darwinStatSize = 144;
+const int _darwinModeOffset = 4;
+const int _atSymlinkNoFollowDarwin = 0x20;
+
+final _FstatAtD _fstatAt = () {
+  for (final name in [r'fstatat$INODE64', 'fstatat']) {
+    try {
+      return _libc.lookupFunction<_FstatAtC, _FstatAtD>(name);
+    } on ArgumentError {
+      // arm64 has only the second name.
+    }
+  }
+  throw UnsupportedError('no fstatat in this libc');
+}();
+
+FileSystemEntityType _darwinChildType(int dirFd, String name) {
+  final p = _cString(name);
+  // Room to spare past the struct, should a later system grow it.
+  final st = _malloc(_darwinStatSize * 2);
+  try {
+    if (_fstatAt(dirFd, p, st, _atSymlinkNoFollowDarwin) != 0) {
+      return FileSystemEntityType.notFound;
+    }
+    final b = st.asTypedList(_darwinStatSize);
+    final mode = b[_darwinModeOffset] | (b[_darwinModeOffset + 1] << 8);
+    return switch (mode & 0xF000) {
+      0x8000 => FileSystemEntityType.file,
+      0x4000 => FileSystemEntityType.directory,
+      0xA000 => FileSystemEntityType.link,
+      0x1000 => FileSystemEntityType.pipe,
+      0xC000 => FileSystemEntityType.unixDomainSock,
+      _ => FileSystemEntityType.notFound,
+    };
+  } finally {
+    _free(p);
+    _free(st);
+  }
+}
