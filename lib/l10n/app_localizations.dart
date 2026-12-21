@@ -30764,6 +30764,114 @@ abstract class AppLocalizations {
   /// **'Al prossimo avvio ti ricordo cosa si è interrotto.'**
   String get clReminder;
 
+  /// No description provided for @clSubtitleBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Nella tray resta accesa e il lavoro va avanti.'**
+  String get clSubtitleBusy;
+
+  /// No description provided for @clIfQuitOrUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Se esci o aggiorni'**
+  String get clIfQuitOrUpdate;
+
+  /// No description provided for @clUpdTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus {version} è disponibile'**
+  String clUpdTitle(String version);
+
+  /// No description provided for @clUpdHowDeb.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la {version}. Scarico il pacchetto, controllo l\'impronta e lo installo: il sistema ti chiede la password. Poi BrainiacPlus si riapre da sola.'**
+  String clUpdHowDeb(String version);
+
+  /// No description provided for @clUpdHowTar.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la {version}. Scarico il pacchetto, controllo l\'impronta e lo installo, senza password. Poi BrainiacPlus si riapre da sola.'**
+  String clUpdHowTar(String version);
+
+  /// No description provided for @clUpdHowManual.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la {version}. Questa copia non si aggiorna da sola: scarica la versione nuova dalla pagina della release.'**
+  String clUpdHowManual(String version);
+
+  /// No description provided for @clUpdDownloading.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico la {version}…'**
+  String clUpdDownloading(String version);
+
+  /// No description provided for @clUpdDownloadingPct.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico la {version}… {percent} %'**
+  String clUpdDownloadingPct(String version, int percent);
+
+  /// No description provided for @clUpdVerifying.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo l\'impronta del pacchetto…'**
+  String get clUpdVerifying;
+
+  /// No description provided for @clUpdInstallingDeb.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo: conferma con la password del sistema.'**
+  String get clUpdInstallingDeb;
+
+  /// No description provided for @clUpdInstalling.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo…'**
+  String get clUpdInstalling;
+
+  /// No description provided for @clUpdInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Installata: BrainiacPlus si riavvia.'**
+  String get clUpdInstalled;
+
+  /// No description provided for @clUpdFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'aggiornamento non è andato: riprova.'**
+  String get clUpdFailed;
+
+  /// No description provided for @clUpdButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna e riavvia'**
+  String get clUpdButton;
+
+  /// No description provided for @clUpdRetry.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get clUpdRetry;
+
+  /// No description provided for @clUpdStop.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma'**
+  String get clUpdStop;
+
+  /// No description provided for @clUpdNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Novità'**
+  String get clUpdNotes;
+
+  /// No description provided for @clUpdGetIt.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina della release'**
+  String get clUpdGetIt;
+
   /// No description provided for @clRunning.
   ///
   /// In it, this message translates to:

@@ -19,6 +19,10 @@ const linuxOnlySurface = <String, Set<String>>{
     // Docker of the system for the personal OpenWA (spec 2026-12-10).
     'lib/core/whatsapp/io/openwa_container.dart',
     'lib/core/services/audio_source.dart',
+    // Aggiornamento dall'app (2026-12-21): pkexec, apt-get, bash e sh per
+    // .deb e .tar.gz di Linux. Su macOS e Windows il controllo non parte
+    // (installKindOf dà manual) e non c'è il dialogo di chiusura.
+    'lib/core/app_update/io/app_updater.dart',
     // Il ramo macOS stesso: /usr/bin/perl fa da setsid, che lì non c'è.
     'lib/core/services/scaffold_runner.dart',
     'lib/core/services/device_link/link_identity.dart',
@@ -133,6 +137,10 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/dashboard/machine/kernel_probe.dart',
   },
   'pkexec': {
+    // Aggiornamento del .deb (vedi la voce in «/usr/bin/»); app_update.dart
+    // lo nomina solo nei commenti.
+    'lib/core/app_update/app_update.dart',
+    'lib/core/app_update/io/app_updater.dart',
     // La card dei comandi colora di rosso parole come «pkexec»: solo testo.
     'lib/features/ai_assistant/widgets/chat/approval_look_view.dart',
     'lib/core/platform/package_service.dart',

@@ -15410,6 +15410,69 @@
     }
   },
   "clReminder": "Al prossimo avvio ti ricordo cosa si è interrotto.",
+  "clSubtitleBusy": "Nella tray resta accesa e il lavoro va avanti.",
+  "clIfQuitOrUpdate": "Se esci o aggiorni",
+  "clUpdTitle": "BrainiacPlus {version} è disponibile",
+  "@clUpdTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clUpdHowDeb": "Hai la {version}. Scarico il pacchetto, controllo l'impronta e lo installo: il sistema ti chiede la password. Poi BrainiacPlus si riapre da sola.",
+  "@clUpdHowDeb": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clUpdHowTar": "Hai la {version}. Scarico il pacchetto, controllo l'impronta e lo installo, senza password. Poi BrainiacPlus si riapre da sola.",
+  "@clUpdHowTar": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clUpdHowManual": "Hai la {version}. Questa copia non si aggiorna da sola: scarica la versione nuova dalla pagina della release.",
+  "@clUpdHowManual": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clUpdDownloading": "Scarico la {version}…",
+  "@clUpdDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clUpdDownloadingPct": "Scarico la {version}… {percent} %",
+  "@clUpdDownloadingPct": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "clUpdVerifying": "Controllo l'impronta del pacchetto…",
+  "clUpdInstallingDeb": "Installo: conferma con la password del sistema.",
+  "clUpdInstalling": "Installo…",
+  "clUpdInstalled": "Installata: BrainiacPlus si riavvia.",
+  "clUpdFailed": "L'aggiornamento non è andato: riprova.",
+  "clUpdButton": "Aggiorna e riavvia",
+  "clUpdRetry": "Riprova",
+  "clUpdStop": "Ferma",
+  "clUpdNotes": "Novità",
+  "clUpdGetIt": "Apri la pagina della release",
   "clRunning": "in corso",
   "clQueued": "in coda",
   "clScope": "{kind, select, chat{Risposta della chat} task{Compito della chat} research{Ricerca} other{{kind}}}",

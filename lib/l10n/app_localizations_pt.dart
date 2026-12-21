@@ -20342,6 +20342,74 @@ class AppLocalizationsPt extends AppLocalizations {
       'Na próxima abertura eu lembro você do que foi interrompido.';
 
   @override
+  String get clSubtitleBusy =>
+      'Na bandeja ele continua ligado e o trabalho segue.';
+
+  @override
+  String get clIfQuitOrUpdate => 'Se você sair ou atualizar';
+
+  @override
+  String clUpdTitle(String version) {
+    return 'BrainiacPlus $version está disponível';
+  }
+
+  @override
+  String clUpdHowDeb(String version) {
+    return 'Você tem a $version. Baixo o pacote, confiro a impressão digital e instalo: o sistema pede sua senha. Depois o BrainiacPlus abre de novo sozinho.';
+  }
+
+  @override
+  String clUpdHowTar(String version) {
+    return 'Você tem a $version. Baixo o pacote, confiro a impressão digital e instalo, sem senha. Depois o BrainiacPlus abre de novo sozinho.';
+  }
+
+  @override
+  String clUpdHowManual(String version) {
+    return 'Você tem a $version. Esta cópia não se atualiza sozinha: baixe a versão nova na página da release.';
+  }
+
+  @override
+  String clUpdDownloading(String version) {
+    return 'Baixando a $version…';
+  }
+
+  @override
+  String clUpdDownloadingPct(String version, int percent) {
+    return 'Baixando a $version… $percent%';
+  }
+
+  @override
+  String get clUpdVerifying => 'Conferindo a impressão digital do pacote…';
+
+  @override
+  String get clUpdInstallingDeb =>
+      'Instalando: confirme com a senha do sistema.';
+
+  @override
+  String get clUpdInstalling => 'Instalando…';
+
+  @override
+  String get clUpdInstalled => 'Instalada: o BrainiacPlus está reiniciando.';
+
+  @override
+  String get clUpdFailed => 'A atualização não deu certo: tente de novo.';
+
+  @override
+  String get clUpdButton => 'Atualizar e reiniciar';
+
+  @override
+  String get clUpdRetry => 'Tentar de novo';
+
+  @override
+  String get clUpdStop => 'Parar';
+
+  @override
+  String get clUpdNotes => 'Novidades';
+
+  @override
+  String get clUpdGetIt => 'Abrir a página da release';
+
+  @override
   String get clRunning => 'em andamento';
 
   @override
