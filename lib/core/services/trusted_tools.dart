@@ -15,6 +15,64 @@ import 'tool_env.dart';
 /// System folders, written only by root and the package manager.
 const List<String> kTrustedBinDirs = ['/usr/bin', '/bin', '/usr/local/bin'];
 
+/// Where Homebrew puts programs on an Apple Silicon Mac. The person owns
+/// it, not root: a program there is taken only under the Mac rule of
+/// [statSaysOwnerOnly] (user's choice of 2026-12-21). On an Intel Mac
+/// Homebrew uses `/usr/local/bin`, already in [kTrustedBinDirs].
+const List<String> kMacBrewBinDirs = ['/opt/homebrew/bin'];
+
+/// The folders [trustedTool] searches on [os].
+List<String> trustedBinDirsFor(HostOs os) => os == HostOs.macos
+    ? const [...kTrustedBinDirs, ...kMacBrewBinDirs]
+    : kTrustedBinDirs;
+
+/// The only programs [trustedTool] finds on Windows (user's choice of
+/// 2026-12-21): Windows has no folder «only root writes» and no `stat` to
+/// ask, so the app takes these few from the places their installers use
+/// and nothing else by that road.
+const Set<String> kWindowsTrustedNames = {
+  'git',
+  'git-lfs',
+  'ssh',
+  'gh',
+  'age',
+  'age-keygen',
+};
+
+/// Where [name] may be on Windows, in the order tried: Git for Windows
+/// (`cmd`, `mingw64\bin`, `usr\bin`) and the GitHub CLI under the Program
+/// Files folders, which only an administrator writes, then the folder where
+/// winget links the programs it installs for the person (age). Empty for a
+/// name outside [kWindowsTrustedNames].
+List<String> windowsTrustedCandidates(String name, Map<String, String> env) {
+  if (!kWindowsTrustedNames.contains(name)) return const [];
+  String? v(String key) {
+    for (final MapEntry(key: k, :value) in env.entries) {
+      if (k.toUpperCase() == key.toUpperCase() && value.isNotEmpty) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  final roots = <String>{
+    ?v('ProgramFiles'),
+    ?v('ProgramW6432'),
+    ?v('ProgramFiles(x86)'),
+    r'C:\Program Files',
+  };
+  final local = v('LOCALAPPDATA');
+  return [
+    for (final root in roots) ...[
+      '$root\\Git\\cmd\\$name.exe',
+      '$root\\Git\\mingw64\\bin\\$name.exe',
+      '$root\\Git\\usr\\bin\\$name.exe',
+      '$root\\GitHub CLI\\$name.exe',
+    ],
+    if (local != null) '$local\\Microsoft\\WinGet\\Links\\$name.exe',
+  ];
+}
+
 /// For tests: the folders [trustedTool] searches when it is given none, in
 /// place of [kTrustedBinDirs], taken without the owner check (a test's
 /// temporary folder is its own); and, past the test's own HOME and PATH,
@@ -39,8 +97,17 @@ String? trustedTool(
     return null;
   }
   final forTest = dirs == null ? debugTrustedBinDirs : null;
+  final os = hostOsFrom(Platform.operatingSystem);
+  if (os == HostOs.windows && dirs == null && forTest == null) {
+    for (final path in windowsTrustedCandidates(name, Platform.environment)) {
+      if (FileSystemEntity.typeSync(path) == FileSystemEntityType.file) {
+        return path;
+      }
+    }
+    return null;
+  }
   final check = rootOnly ?? (forTest != null ? (_) => true : _rootOnly);
-  for (final dir in dirs ?? forTest ?? kTrustedBinDirs) {
+  for (final dir in dirs ?? forTest ?? trustedBinDirsFor(os)) {
     final path = '$dir/$name';
     if (FileSystemEntity.typeSync(path) != FileSystemEntityType.file) continue;
     final String real;
@@ -79,21 +146,45 @@ bool _rootOnly(List<String> paths) {
   final key = paths.join('\u0000');
   final known = _rootOnlyAnswers[key];
   if (known != null) return known;
+  final os = hostOsFrom(Platform.operatingSystem);
   final ProcessResult r;
   try {
     r = (debugRootOnlyRunSync ?? Process.runSync)('/usr/bin/stat', [
-      ...rootOnlyStatArgs(hostOsFrom(Platform.operatingSystem)),
+      ...rootOnlyStatArgs(os),
       ...paths,
     ]);
   } on ProcessException {
     return false;
   }
   final lines = '${r.stdout}'.trim().split('\n');
-  return _rootOnlyAnswers[key] =
-      r.exitCode == 0 &&
-      lines.length == paths.length &&
-      lines.every(statSaysRootOnly);
+  if (r.exitCode != 0 || lines.length != paths.length) {
+    return _rootOnlyAnswers[key] = false;
+  }
+  if (lines.every(statSaysRootOnly)) return _rootOnlyAnswers[key] = true;
+  if (os != HostOs.macos) return _rootOnlyAnswers[key] = false;
+  // Homebrew: the person's own folders. Without their uid nothing passes,
+  // and the answer is not remembered.
+  final me = _ownUid();
+  if (me == null) return false;
+  return _rootOnlyAnswers[key] = lines.every(
+    (line) => statSaysOwnerOnly(line, me),
+  );
 }
+
+/// The uid of the person running the app, from `/usr/bin/id -u`; null when
+/// it cannot be asked.
+int? _ownUid() {
+  if (_ownUidAnswer != null) return _ownUidAnswer;
+  try {
+    final r = (debugRootOnlyRunSync ?? Process.runSync)('/usr/bin/id', ['-u']);
+    if (r.exitCode != 0) return null;
+    return _ownUidAnswer = int.tryParse('${r.stdout}'.trim());
+  } on ProcessException {
+    return null;
+  }
+}
+
+int? _ownUidAnswer;
 
 /// The arguments that make `/usr/bin/stat` print «uid mode» (octal) for
 /// each path, links followed. GNU and uutils take `-c '%u %a'`; the stat of
@@ -119,6 +210,27 @@ bool statSaysRootOnly(String line) {
   final mode = int.tryParse(parts[1], radix: 8);
   return mode != null && mode & 0x10 == 0 && mode & 0x02 == 0;
 }
+
+/// The Mac rule (user's choice of 2026-12-21, for Homebrew): a line of
+/// `stat` passes when the path is root's or [uid]'s own, with no write bit
+/// for the group or the others. A folder another account or the `admin`
+/// group can write still fails, so an Intel Homebrew left group-writable
+/// stays untrusted. What it gives up against root-only: a program running
+/// as the person can replace the tool; on a Mac the agent's commands
+/// already run without a sandbox.
+bool statSaysOwnerOnly(String line, int uid) {
+  final parts = line.trim().split(' ');
+  if (parts.length != 2) return false;
+  final owner = int.tryParse(parts.first);
+  if (owner == null || (owner != 0 && owner != uid)) return false;
+  final mode = int.tryParse(parts[1], radix: 8);
+  return mode != null && mode & 0x10 == 0 && mode & 0x02 == 0;
+}
+
+/// The arguments that make `/usr/bin/stat` print how many names (hard
+/// links) a file has: `-c %h` for GNU, `-f %l` for the BSD stat of macOS.
+List<String> hardLinkStatArgs(HostOs os) =>
+    os == HostOs.macos ? const ['-f', '%l', '--'] : const ['-c', '%h', '--'];
 
 /// Where a copy of [name] is that [trustedTool] did not take: the first of
 /// PATH ([path], the app's by default), the per-user toolchain folders

@@ -12,6 +12,7 @@ import 'dart:math';
 
 import 'package:path/path.dart' as p;
 
+import '../../platform/host_os_kind.dart';
 import '../trusted_tools.dart';
 import 'project_env_file.dart';
 
@@ -78,7 +79,10 @@ Future<void> refuseHardLinkedEnv(String projectPath) async {
   // From a system folder (post-merge review vault-6), not from PATH.
   final stat = trustedTool('stat');
   if (stat == null) return;
-  final r = await Process.run(stat, ['-c', '%h', '--', path]);
+  final r = await Process.run(stat, [
+    ...hardLinkStatArgs(hostOsFrom(Platform.operatingSystem)),
+    path,
+  ]);
   final links = r.exitCode == 0 ? int.tryParse('${r.stdout}'.trim()) : null;
   if (links != null && links > 1) throw ProjectEnvIsHardLink(links);
 }

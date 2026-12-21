@@ -45,6 +45,46 @@ void main() {
     expect(rootOnlyStatArgs(HostOs.macos), ['-L', '-f', '%u %Lp', '--']);
   });
 
+  test('a Mac also searches Homebrew, under the owner rule', () {
+    expect(trustedBinDirsFor(HostOs.linux), kTrustedBinDirs);
+    expect(trustedBinDirsFor(HostOs.macos), [
+      '/usr/bin',
+      '/bin',
+      '/usr/local/bin',
+      '/opt/homebrew/bin',
+    ]);
+    expect(statSaysOwnerOnly('501 755', 501), isTrue);
+    expect(statSaysOwnerOnly('0 755', 501), isTrue);
+    expect(statSaysOwnerOnly('502 755', 501), isFalse, reason: 'someone else');
+    expect(statSaysOwnerOnly('501 775', 501), isFalse, reason: 'group write');
+    expect(statSaysOwnerOnly('501 757', 501), isFalse, reason: 'others write');
+    expect(statSaysOwnerOnly('me 755', 501), isFalse);
+    expect(hardLinkStatArgs(HostOs.macos), ['-f', '%l', '--']);
+    expect(hardLinkStatArgs(HostOs.linux), ['-c', '%h', '--']);
+  });
+
+  test('Windows: a short list of programs, from their installers', () {
+    const env = {
+      'ProgramFiles': r'C:\Program Files',
+      'LOCALAPPDATA': r'C:\Users\me\AppData\Local',
+    };
+    expect(
+      windowsTrustedCandidates('git', env).first,
+      r'C:\Program Files\Git\cmd\git.exe',
+    );
+    expect(
+      windowsTrustedCandidates('gh', env),
+      contains(r'C:\Program Files\GitHub CLI\gh.exe'),
+    );
+    expect(
+      windowsTrustedCandidates('age', env).last,
+      r'C:\Users\me\AppData\Local\Microsoft\WinGet\Links\age.exe',
+    );
+    // Nothing else: chmod, dd and bash keep reading as missing there.
+    expect(windowsTrustedCandidates('chmod', env), isEmpty);
+    expect(windowsTrustedCandidates('bash', env), isEmpty);
+  });
+
   test('a tool is found only in the folders given', () {
     final probe = script('zz-trusted-probe', 'true');
     expect(
