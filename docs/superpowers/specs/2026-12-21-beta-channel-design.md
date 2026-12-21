@@ -35,7 +35,7 @@ la beta non esce. Un Mac o un Windows rosso non la ferma: manca solo quello
 zip. Scrive sul repository solo l'ultimo lavoro, con le azioni di GitHub e
 `gh`; gli altri leggono soltanto. Restano le ultime cinque beta.
 
-Avviato a mano da un altro ramo costruisce tutto e non pubblica niente. Nel
+Avviato a mano da un altro ramo o repository costruisce tutto e non pubblica niente. Nel
 repository privato c'è solo l'avvio a mano (lì i minuti si pagano).
 
 ## Per sistema

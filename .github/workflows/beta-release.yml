@@ -4,8 +4,8 @@
 # `releases/latest` (site, stable channel) never sees a pre-release.
 # Rules: .claude/rules/aggiornamenti.md
 #
-# Started by hand on another branch it builds everything and publishes
-# nothing: a way to try a change to this file.
+# Started by hand on another branch, or in another repository, it builds
+# everything and publishes nothing: a way to try a change to this file.
 name: beta-release
 
 on:
@@ -27,7 +27,9 @@ permissions:
 
 jobs:
   version:
-    if: github.repository == 'cm999club/BrainiacPlus'
+    if: >-
+      github.repository == 'cm999club/BrainiacPlus' ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -154,6 +156,7 @@ jobs:
     needs: [version, linux, macos, windows]
     if: >-
       !cancelled() && needs.linux.result == 'success' &&
+      github.repository == 'cm999club/BrainiacPlus' &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
