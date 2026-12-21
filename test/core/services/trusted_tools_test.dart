@@ -14,6 +14,7 @@ import 'package:brainiac_plus/core/services/env_vault/age_cli.dart';
 import 'package:brainiac_plus/core/services/env_vault/env_vault_key_store.dart';
 import 'package:brainiac_plus/core/services/github/gh_secrets.dart';
 import 'package:brainiac_plus/core/services/github/github_env_sync_store.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/services/trusted_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +36,13 @@ void main() {
 
   test('the folders are the system ones', () {
     expect(kTrustedBinDirs, ['/usr/bin', '/bin', '/usr/local/bin']);
+  });
+
+  test('stat prints uid and mode with the flags of each system', () {
+    expect(rootOnlyStatArgs(HostOs.linux), ['-L', '-c', '%u %a', '--']);
+    expect(rootOnlyStatArgs(HostOs.windows), ['-L', '-c', '%u %a', '--']);
+    // BSD stat: -c is not a flag there, so every tool read as untrusted.
+    expect(rootOnlyStatArgs(HostOs.macos), ['-L', '-f', '%u %Lp', '--']);
   });
 
   test('a tool is found only in the folders given', () {

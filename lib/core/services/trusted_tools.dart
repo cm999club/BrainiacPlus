@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../platform/host_os_kind.dart';
 import 'tool_env.dart';
 
 /// System folders, written only by root and the package manager.
@@ -81,10 +82,7 @@ bool _rootOnly(List<String> paths) {
   final ProcessResult r;
   try {
     r = (debugRootOnlyRunSync ?? Process.runSync)('/usr/bin/stat', [
-      '-L',
-      '-c',
-      '%u %a',
-      '--',
+      ...rootOnlyStatArgs(hostOsFrom(Platform.operatingSystem)),
       ...paths,
     ]);
   } on ProcessException {
@@ -96,6 +94,15 @@ bool _rootOnly(List<String> paths) {
       lines.length == paths.length &&
       lines.every(statSaysRootOnly);
 }
+
+/// The arguments that make `/usr/bin/stat` print «uid mode» (octal) for
+/// each path, links followed. GNU and uutils take `-c '%u %a'`; the stat of
+/// macOS is BSD's and takes `-f '%u %Lp'` for the same two numbers. Without
+/// this branch every tool read as untrusted on a Mac, `chmod` included, so
+/// no private file there was ever narrowed to its owner.
+List<String> rootOnlyStatArgs(HostOs os) => os == HostOs.macos
+    ? const ['-L', '-f', '%u %Lp', '--']
+    : const ['-L', '-c', '%u %a', '--'];
 
 /// For tests: runs `/usr/bin/stat` for [_rootOnly] in place of
 /// `Process.runSync`. Null in the app.

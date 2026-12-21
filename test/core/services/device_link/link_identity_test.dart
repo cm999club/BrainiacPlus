@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:brainiac_plus/core/services/device_link/link_identity.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -67,6 +68,29 @@ void main() {
     expect(
       derFromPem('-----BEGIN CERTIFICATE-----\n!!\n-----END CERTIFICATE-----'),
       isNull,
+    );
+  });
+
+  test('openssl per sistema: /usr/bin su Linux e Mac, Git su Windows', () {
+    expect(linkOpensslPath(os: HostOs.linux), '/usr/bin/openssl');
+    expect(linkOpensslPath(os: HostOs.macos), '/usr/bin/openssl');
+    const env = {'ProgramFiles': r'D:\Programmi'};
+    expect(windowsOpensslCandidates(env).take(2), [
+      r'D:\Programmi\Git\usr\bin\openssl.exe',
+      r'D:\Programmi\Git\mingw64\bin\openssl.exe',
+    ]);
+    expect(
+      linkOpensslPath(
+        os: HostOs.windows,
+        env: env,
+        exists: (p) => p == r'D:\Programmi\Git\mingw64\bin\openssl.exe',
+      ),
+      r'D:\Programmi\Git\mingw64\bin\openssl.exe',
+    );
+    // Senza Git: un percorso che non parte, quindi null e porta chiusa.
+    expect(
+      linkOpensslPath(os: HostOs.windows, env: env, exists: (_) => false),
+      r'D:\Programmi\Git\usr\bin\openssl.exe',
     );
   });
 }
