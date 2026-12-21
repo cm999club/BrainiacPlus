@@ -20,10 +20,10 @@
 library;
 
 /// Quello che [kAppVersion] vale senza il tool di Flutter.
-const String kAppVersionFallback = '2.1.0';
+const String kAppVersionFallback = '2.2.0';
 
 /// Quello che [kAppBuildNumber] vale senza il tool di Flutter.
-const String kAppBuildNumberFallback = '20';
+const String kAppBuildNumberFallback = '21';
 
 /// La parte di `version:` prima del `+` («2.0.0»): quella che dicono
 /// Impostazioni → Sistema, `brainiacplus_build_info` su `/metrics` e
