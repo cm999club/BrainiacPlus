@@ -199,22 +199,24 @@ final class FingerprintTests: XCTestCase {
 final class LinkCopyTests: XCTestCase {
     /// Il QR porta ogni indirizzo, quello di casa per primo: per la tailnet
     /// Tailscale serve solo fuori casa, e chi è a casa deve sapere cosa
-    /// serve fuori.
+    /// serve fuori. Col punto d'incontro, fuori casa non serve Tailscale.
     func testUnreachableNamesTheRightCause() {
-        XCTAssertEqual(
-            LinkCopy.unreachable(HostPort(host: "100.101.102.103", port: 9465)),
-            "Non riesco a raggiungere 100.101.102.103:9465, l'indirizzo Tailscale del computer. "
-                + "Fuori casa questo iPhone deve avere Tailscale acceso, con lo stesso account del computer. "
-                + "In casa basta la stessa Wi-Fi e il permesso «Rete locale» per questa app: "
-                + "se non si collega, inquadra di nuovo il QR. Sul computer BrainiacPlus deve essere aperto."
-        )
-        XCTAssertEqual(
-            LinkCopy.unreachable(HostPort(host: "192.168.1.20", port: 9465)),
-            "Non riesco a raggiungere 192.168.1.20:9465. Sul computer controlla che BrainiacPlus sia aperto; "
-                + "sull'iPhone che sia sulla stessa Wi-Fi e che questa app abbia il permesso «Rete locale» "
-                + "(Impostazioni → Privacy e sicurezza → Rete locale). "
-                + "Fuori casa serve Tailscale acceso sull'iPhone, con lo stesso account del computer."
-        )
+        let tailnet = LinkCopy.unreachable(HostPort(host: "100.101.102.103", port: 9465))
+        XCTAssertTrue(tailnet.hasPrefix("Non riesco a raggiungere 100.101.102.103:9465, l'indirizzo Tailscale"))
+        XCTAssertTrue(tailnet.contains("«Fuori casa»"))
+        let home = LinkCopy.unreachable(HostPort(host: "192.168.1.20", port: 9465))
+        XCTAssertTrue(home.hasPrefix("Non riesco a raggiungere 192.168.1.20:9465. Sul computer controlla"))
+        XCTAssertTrue(home.contains("«Rete locale»"))
+        let relay = LinkCopy.unreachable(HostPort(host: "192.168.1.20", port: 9465), viaRelay: true)
+        XCTAssertTrue(relay.contains("punto d'incontro"))
+        XCTAssertFalse(relay.contains("Tailscale"))
+    }
+
+    func testRelayStatusReasons() {
+        XCTAssertEqual(RelayStatus.reason(for: 503), LinkCopy.relayHostOffline)
+        XCTAssertEqual(RelayStatus.reason(for: 429), LinkCopy.relayBusy)
+        XCTAssertEqual(RelayStatus.reason(for: 404), LinkCopy.relayWrongRoom)
+        XCTAssertNil(RelayStatus.reason(for: 500))
     }
 
     func testSpeechTiming() {

@@ -29,6 +29,7 @@ final class LinkStore {
             link.token = Keychain.readToken()
             saved = link
         }
+        PhoneRelay.shared.endpoint = saved?.hasFingerprint == true ? saved?.relay : nil
     }
 
     func setDeviceName(_ name: String) {
@@ -39,6 +40,7 @@ final class LinkStore {
 
     func save(_ link: SavedLink) {
         saved = link
+        PhoneRelay.shared.endpoint = link.hasFingerprint ? link.relay : nil
         if let data = try? JSONEncoder().encode(link.withoutToken) {
             defaults.set(data, forKey: Self.linkKey)
         }
@@ -67,6 +69,7 @@ final class LinkStore {
     /// «Scollega questo iPhone»: dimentica tutto.
     func forgetAll() {
         saved = nil
+        PhoneRelay.shared.endpoint = nil
         defaults.removeObject(forKey: Self.linkKey)
         Keychain.deleteToken()
     }

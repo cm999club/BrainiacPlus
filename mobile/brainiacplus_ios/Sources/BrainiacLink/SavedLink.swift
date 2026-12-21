@@ -22,6 +22,9 @@ public struct SavedLink: Codable, Equatable, Sendable {
     /// Opzionale nel JSON: un collegamento salvato prima del TLS si legge
     /// ancora, e risulta da ricollegare.
     public var fingerprint: String?
+    /// Il punto d'incontro del computer: la strada fuori casa. Opzionale
+    /// nel JSON: un collegamento salvato prima si legge ancora, senza.
+    public var relay: RelayEndpoint?
 
     public init(
         host: String,
@@ -31,7 +34,8 @@ public struct SavedLink: Codable, Equatable, Sendable {
         token: String? = nil,
         legacyCode: String? = nil,
         desktopName: String? = nil,
-        fingerprint: String? = nil
+        fingerprint: String? = nil,
+        relay: RelayEndpoint? = nil
     ) {
         self.host = host
         self.port = port
@@ -41,6 +45,7 @@ public struct SavedLink: Codable, Equatable, Sendable {
         self.legacyCode = legacyCode
         self.desktopName = desktopName
         self.fingerprint = Fingerprint.validated(fingerprint)
+        self.relay = relay
     }
 
     /// Da un link letto: un v1 si ricorda col suo codice, un v2 aspetta
@@ -58,7 +63,8 @@ public struct SavedLink: Codable, Equatable, Sendable {
             token: nil,
             legacyCode: link.code,
             desktopName: previous?.desktopName,
-            fingerprint: link.fingerprint
+            fingerprint: link.fingerprint,
+            relay: link.relay
         )
     }
 
@@ -119,12 +125,30 @@ public struct SavedLink: Codable, Equatable, Sendable {
         legacyCode = nil
     }
 
-    /// Mette per primo l'indirizzo che ha appena funzionato.
+    /// Mette per primo l'indirizzo che ha appena funzionato. Il punto
+    /// d'incontro resta in fondo: a casa vince sempre la strada diretta, e
+    /// fuori casa gli indirizzi di casa falliscono in fretta.
     public mutating func prefer(_ address: HostPort) {
+        guard !address.isMarker else { return }
         var list = addresses
         list.removeAll { $0 == address }
         list.insert(address, at: 0)
         candidates = list
+    }
+
+    /// Lo stesso collegamento col punto d'incontro `next` (o senza, se nil),
+    /// come l'ha detto il computer in una sessione autenticata (`link.info`):
+    /// chi si è collegato prima che il computer ne avesse uno lo impara qui,
+    /// senza un QR nuovo. Senza impronta e credenziali niente cambia: dal
+    /// relay il telefono non saprebbe con chi parla.
+    public func withRelay(_ next: RelayEndpoint?) -> SavedLink {
+        guard canStream else { return self }
+        var copy = self
+        copy.relay = next
+        var list = addresses.filter { !$0.isMarker }
+        if next != nil { list.append(relayMarker) }
+        copy.candidates = list
+        return copy
     }
 
     /// Copia senza segreti, per UserDefaults.
