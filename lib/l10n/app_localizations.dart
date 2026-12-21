@@ -40237,6 +40237,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sintesi vocale del sistema'**
   String get vcSystemSynth;
+
+  /// No description provided for @handoverMakingRoom.
+  ///
+  /// In it, this message translates to:
+  /// **'Faccio posto sulla scheda video: il modello di testo va in pausa e torna da solo alla fine'**
+  String get handoverMakingRoom;
+
+  /// No description provided for @handoverWaitingTurn.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto che finisca la generazione in corso'**
+  String get handoverWaitingTurn;
+
+  /// No description provided for @handoverCannotPause.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a mettere in pausa {engine}, e insieme alla generazione non ci sta sulla scheda video. {why}'**
+  String handoverCannotPause(String engine, String why);
+
+  /// No description provided for @handoverNotOurs.
+  ///
+  /// In it, this message translates to:
+  /// **'{engine} occupa la scheda video e l\'app non può spegnerlo: chiudilo e riprova.'**
+  String handoverNotOurs(String engine);
+
+  /// No description provided for @handoverEnginePaused.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è una generazione in corso: il modello di testo torna da solo quando finisce.'**
+  String get handoverEnginePaused;
+
+  /// No description provided for @handoverChatPaused.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello di testo in pausa: la scheda video lavora a una generazione. La risposta arriva appena finisce.'**
+  String get handoverChatPaused;
+
+  /// No description provided for @handoverResuming.
+  ///
+  /// In it, this message translates to:
+  /// **'Generazione finita: riaccendo il modello di testo…'**
+  String get handoverResuming;
+
+  /// No description provided for @handoverNotResumed.
+  ///
+  /// In it, this message translates to:
+  /// **'La generazione è finita, ma {engine} non si è riacceso. {why}'**
+  String handoverNotResumed(String engine, String why);
+
+  /// No description provided for @genImageNotTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'ComfyUI non ha preso l\'immagine di partenza.'**
+  String get genImageNotTaken;
 }
 
 class _AppLocalizationsDelegate

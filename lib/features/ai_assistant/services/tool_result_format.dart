@@ -30,6 +30,7 @@ const _verbs = {
   ToolType.whatsapp: 'WhatsApp',
   ToolType.seo: 'SEO',
   ToolType.computer: 'PC',
+  ToolType.generate: 'generazione',
 };
 
 /// File extension → fence language, for the ones worth naming.

@@ -34,6 +34,16 @@ typedef ComfyGet = Future<ComfyHttpReply> Function(Uri url, Duration timeout);
 typedef ComfyPost =
     Future<ComfyHttpReply> Function(Uri url, String jsonBody, Duration timeout);
 
+/// Una POST di [body] col tipo [contentType] (un modulo con un file), con un
+/// tetto di tempo complessivo.
+typedef ComfyUpload =
+    Future<ComfyHttpReply> Function(
+      Uri url,
+      List<int> body,
+      String contentType,
+      Duration timeout,
+    );
+
 /// Una GET di byte (un'anteprima, un'immagine) con un tetto di tempo e uno di
 /// dimensione: null quando non risponde 200; un corpo oltre [maxBytes] non si
 /// legge per intero, ed è un errore.
@@ -277,11 +287,13 @@ class ComfyUiClient {
     ComfyPost? post,
     ComfyBytes? getBytes,
     ComfySocket? socket,
+    ComfyUpload? upload,
     this.timeout = const Duration(seconds: 2),
   }) : baseUrl = baseUrl.trim(),
        _injectedGet = get,
        _post = post ?? _httpPost,
        _getBytes = getBytes ?? _httpBytes,
+       _upload = upload ?? _httpUpload,
        _socket = socket ?? ((url) => _webSocket(url, timeout));
 
   /// La porta che `~/ai/compose/comfy.yml` pubblica, sul solo loopback
@@ -358,6 +370,7 @@ class ComfyUiClient {
   final ComfyPost _post;
   final ComfyBytes _getBytes;
   final ComfySocket _socket;
+  final ComfyUpload _upload;
 
   /// Perché [url] non può essere interrogato, o null se può. Accetta solo
   /// http verso il loopback, senza credenziali, senza domanda o frammento e
@@ -775,6 +788,46 @@ class ComfyUiClient {
     }
   }
 
+  /// Mette [bytes] nella cartella `input/brainiac` di ComfyUI come [name],
+  /// sopra un file dello stesso nome (`POST /upload/image`). Il nome che
+  /// `LoadImage` usa («brainiac/x.png»), o null quando ComfyUI non l'ha
+  /// preso. [name] solo lettere, cifre, `_`, `-` e `.`.
+  Future<String?> uploadImage(List<int> bytes, String name) async {
+    if (refusalFor(baseUrl) != null) return null;
+    if (!RegExp(r'^[A-Za-z0-9_-]+\.[a-z]+$').hasMatch(name)) return null;
+    const boundary = 'brainiac-7f1c2b9e5d3a4068';
+    String field(String key, String value) =>
+        '--$boundary\r\n'
+        'Content-Disposition: form-data; name="$key"\r\n\r\n$value\r\n';
+    final body = <int>[
+      ...utf8.encode(
+        '${field('type', 'input')}${field('subfolder', 'brainiac')}'
+        '${field('overwrite', 'true')}--$boundary\r\n'
+        'Content-Disposition: form-data; name="image"; filename="$name"\r\n'
+        'Content-Type: application/octet-stream\r\n\r\n',
+      ),
+      ...bytes,
+      ...utf8.encode('\r\n--$boundary--\r\n'),
+    ];
+    try {
+      final reply = await _upload(
+        Uri.parse('$_base/upload/image'),
+        body,
+        'multipart/form-data; boundary=$boundary',
+        const Duration(seconds: 30),
+      );
+      if (reply.status != 200) return null;
+      final json = jsonDecode(reply.body);
+      if (json is! Map || json['name'] is! String) return null;
+      final folder = json['subfolder'];
+      return folder is String && folder.isNotEmpty
+          ? '$folder/${json['name']}'
+          : json['name'] as String;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// La risposta di `POST /prompt` letta. Un 200 con `prompt_id` è accettato.
   /// Altrimenti l'errore è il primo errore di un nodo, «KSampler: Value not in
   /// list: …» (tipo del nodo, messaggio, dettagli), o il messaggio generale, o
@@ -1082,24 +1135,31 @@ class ComfyUiClient {
     Uri url,
     String jsonBody,
     Duration timeout,
+  ) => _httpUpload(url, utf8.encode(jsonBody), ContentType.json.value, timeout);
+
+  static Future<ComfyHttpReply> _httpUpload(
+    Uri url,
+    List<int> body,
+    String contentType,
+    Duration timeout,
   ) async {
     final client = _directClient();
     try {
-      return await _postJson(client, url, jsonBody).timeout(timeout);
+      return await _postBytes(client, url, body, contentType).timeout(timeout);
     } finally {
       client.close(force: true);
     }
   }
 
-  static Future<ComfyHttpReply> _postJson(
+  static Future<ComfyHttpReply> _postBytes(
     HttpClient client,
     Uri url,
-    String jsonBody,
+    List<int> bytes,
+    String contentType,
   ) async {
     final request = await client.postUrl(url);
     request.followRedirects = false;
-    final bytes = utf8.encode(jsonBody);
-    request.headers.contentType = ContentType.json;
+    request.headers.set(HttpHeaders.contentTypeHeader, contentType);
     request.contentLength = bytes.length;
     request.add(bytes);
     final response = await request.close();

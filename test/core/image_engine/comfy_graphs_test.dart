@@ -791,4 +791,37 @@ void main() {
       }
     });
   });
+
+  group('a real video', () {
+    TrialGraph wan({String? start, bool mp4 = false}) {
+      final r = _recipe('wan22-ti2v-5b');
+      return buildTrialGraph(
+        r,
+        trialSpecs[r.id]!,
+        listed: _listedHere(r),
+        prefix: trialPrefix(r.id),
+        startImage: start,
+        mp4: mp4,
+      );
+    }
+
+    test('is an MP4 every player opens', () {
+      final g = wan(mp4: true);
+      expect(_types(g), isNot(contains('SaveAnimatedWEBP')));
+      final save = _inputsOf(_node(g, _idsOf(g, 'SaveVideo').single));
+      expect((save['format'], save['codec']), ('mp4', 'h264'));
+      expect((save['video']! as List).first, _idsOf(g, 'CreateVideo').single);
+    });
+
+    test('starts from the image given, and from none otherwise', () {
+      final g = wan(start: 'brainiac/x.png');
+      final load = _idsOf(g, 'LoadImage').single;
+      expect(_inputsOf(_node(g, load))['image'], 'brainiac/x.png');
+      final latent = _inputsOf(
+        _node(g, _idsOf(g, 'Wan22ImageToVideoLatent').single),
+      );
+      expect((latent['start_image']! as List).first, load);
+      expect(_types(wan()), isNot(contains('LoadImage')));
+    });
+  });
 }

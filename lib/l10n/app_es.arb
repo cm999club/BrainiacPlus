@@ -6686,5 +6686,17 @@
   "lsKitBusy": "Iniciando… (la primera vez descarga la imagen, unos minutos)",
   "lsKitPrepareHint": "Escribe {file} y lo inicia con Docker",
   "lsGetIt": "Cómo obtenerlo",
-  "vcSystemSynth": "Síntesis de voz del sistema"
+  "vcSystemSynth": "Síntesis de voz del sistema",
+  "handoverMakingRoom": "Hago sitio en la tarjeta gráfica: el modelo de texto se pausa y vuelve solo al final",
+  "handoverWaitingTurn": "Espero a que termine la generación en curso",
+  "handoverCannotPause": "No consigo pausar {engine}, y junto con la generación no cabe en la tarjeta gráfica. {why}",
+  "@handoverCannotPause": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "handoverNotOurs": "{engine} ocupa la tarjeta gráfica y la app no puede apagarlo: ciérralo y vuelve a intentarlo.",
+  "@handoverNotOurs": {"placeholders": {"engine": {"type": "String"}}},
+  "handoverEnginePaused": "Hay una generación en curso: el modelo de texto vuelve solo cuando termine.",
+  "handoverChatPaused": "Modelo de texto en pausa: la tarjeta gráfica trabaja en una generación. La respuesta llega en cuanto termine.",
+  "handoverResuming": "Generación terminada: vuelvo a encender el modelo de texto…",
+  "handoverNotResumed": "La generación terminó, pero {engine} no volvió a encenderse. {why}",
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "genImageNotTaken": "ComfyUI no aceptó la imagen inicial."
 }

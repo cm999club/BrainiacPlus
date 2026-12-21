@@ -66,6 +66,23 @@ class TrialSpec {
   /// A video's length in frames, and its frames per second.
   final int? frames;
   final int? fps;
+
+  /// These numbers at another size, or another length of the video.
+  TrialSpec copyWith({int? width, int? height, int? frames, int? fps}) =>
+      TrialSpec(
+        kind: kind,
+        width: width ?? this.width,
+        height: height ?? this.height,
+        steps: steps,
+        cfg: cfg,
+        sampler: sampler,
+        scheduler: scheduler,
+        shift: shift,
+        guidance: guidance,
+        clipType: clipType,
+        frames: frames ?? this.frames,
+        fps: fps ?? this.fps,
+      );
 }
 
 /// The trial of each recipe with files, by recipe id, and the ComfyUI
@@ -189,9 +206,15 @@ String trialPrefix(String recipeId) => 'brainiac/prova_$recipeId';
 /// negative prompt is empty, or the positive one zeroed where ComfyUI's
 /// workflow zeroes it.
 ///
+/// [startImage]: the first frame of a video, an image already in ComfyUI's
+/// input folder, as `LoadImage` names it.
+///
+/// [mp4]: a video ends in `SaveVideo` (H.264) instead of the animated WebP.
+///
 /// Throws an [ArgumentError] when [recipe] lacks a file [spec]'s pipeline
 /// loads, or [spec] lacks a number it needs or sets a shift its pipeline
-/// has no node for: never for a recipe of [trialSpecs] with its own spec.
+/// has no node for, or a [startImage] is given to a pipeline that makes no
+/// video: never for a recipe of [trialSpecs] with its own spec.
 TrialGraph buildTrialGraph(
   ModelCatalogEntry recipe,
   TrialSpec spec, {
@@ -199,7 +222,12 @@ TrialGraph buildTrialGraph(
   required String prefix,
   int seed = kTrialSeed,
   String prompt = kTrialPrompt,
+  String? startImage,
+  bool mp4 = false,
 }) {
+  if (startImage != null && spec.kind != TrialKind.wanTi2v) {
+    throw ArgumentError('${recipe.id}: takes no start image');
+  }
   final g = _Graph();
   String nameOf(ModelFile f) => listed['${f.folder}/${f.path}'] ?? f.path;
 
@@ -316,6 +344,8 @@ TrialGraph buildTrialGraph(
           spec.frames ??
           (throw ArgumentError('${recipe.id}: a video without frames')),
       'batch_size': 1,
+      if (startImage != null)
+        'start_image': _link(g.add('LoadImage', {'image': startImage})),
     }),
   });
 
@@ -363,14 +393,23 @@ TrialGraph buildTrialGraph(
   if (video) {
     final fps =
         spec.fps ?? (throw ArgumentError('${recipe.id}: a video without fps'));
-    output = g.add('SaveAnimatedWEBP', {
-      'images': images,
-      'filename_prefix': prefix,
-      'fps': fps.toDouble(),
-      'lossless': false,
-      'quality': 80,
-      'method': 'default',
-    });
+    output = mp4
+        ? g.add('SaveVideo', {
+            'video': _link(
+              g.add('CreateVideo', {'images': images, 'fps': fps.toDouble()}),
+            ),
+            'filename_prefix': prefix,
+            'format': 'mp4',
+            'codec': 'h264',
+          })
+        : g.add('SaveAnimatedWEBP', {
+            'images': images,
+            'filename_prefix': prefix,
+            'fps': fps.toDouble(),
+            'lossless': false,
+            'quality': 80,
+            'method': 'default',
+          });
   } else {
     output = g.add('SaveImage', {'images': images, 'filename_prefix': prefix});
   }

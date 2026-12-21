@@ -26299,4 +26299,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vcSystemSynth => 'System speech synthesis';
+
+  @override
+  String get handoverMakingRoom =>
+      'Making room on the graphics card: the text model pauses and comes back by itself at the end';
+
+  @override
+  String get handoverWaitingTurn =>
+      'Waiting for the current generation to finish';
+
+  @override
+  String handoverCannotPause(String engine, String why) {
+    return 'I can\'t pause $engine, and it does not fit on the graphics card together with the generation. $why';
+  }
+
+  @override
+  String handoverNotOurs(String engine) {
+    return '$engine holds the graphics card and the app cannot turn it off: close it and try again.';
+  }
+
+  @override
+  String get handoverEnginePaused =>
+      'A generation is running: the text model comes back by itself when it ends.';
+
+  @override
+  String get handoverChatPaused =>
+      'Text model paused: the graphics card is working on a generation. The reply comes as soon as it ends.';
+
+  @override
+  String get handoverResuming =>
+      'Generation finished: turning the text model back on…';
+
+  @override
+  String handoverNotResumed(String engine, String why) {
+    return 'The generation ended, but $engine did not come back on. $why';
+  }
+
+  @override
+  String get genImageNotTaken => 'ComfyUI did not take the starting image.';
 }

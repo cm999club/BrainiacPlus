@@ -19,6 +19,7 @@ import 'package:brainiac_plus/features/ai_assistant/observability/grafana_links.
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_browser_button.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_input_bar.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/cloud_engine_chip.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/gpu_paused_notice.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/inference_chip.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/composition_dispatch.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/chat_suggestions.dart';
@@ -49,6 +50,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:brainiac_plus/features/devices/widgets/device_target_selector.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
+import 'package:brainiac_plus/features/settings/providers/generation_handover.dart';
 import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
 import 'package:brainiac_plus/features/settings/settings_paths.dart';
 import 'package:brainiac_plus/routes/app_routes.dart';
@@ -490,7 +492,12 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                   _buildHeader(settings, tall: panel.maxHeight >= 480),
                   ChatScopeSelector(locked: widget.lockScope),
                   _buildScopeHeldNotice(),
-                  if (!isConfigured || !isOnline)
+                  const GpuPausedNotice(),
+                  // Spento per una generazione: lo dice già l'avviso sopra.
+                  if ((!isConfigured || !isOnline) &&
+                      !ref.watch(
+                        generationHandoverProvider.select(GpuPausedNotice.away),
+                      ))
                     _buildConnectionNotice(
                       isConfigured: isConfigured,
                       isOnline: isOnline,

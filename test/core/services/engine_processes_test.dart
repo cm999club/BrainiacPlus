@@ -40,6 +40,12 @@ void main() {
         );
       },
     );
+    test('Qwen is alive while an official llama.cpp release runs', () async {
+      expect(await of(['/home/t/ai/llama.cpp/b13046/llama-server']).alive(), {
+        LocalAiBackend.llamacpp,
+      });
+      expect(await of(['/opt/llama.cpp/b13046/llama-server']).alive(), isEmpty);
+    });
     test('a scan that fails says nothing is alive', () async {
       final failing = EngineProcesses(
         home: '/home/t',

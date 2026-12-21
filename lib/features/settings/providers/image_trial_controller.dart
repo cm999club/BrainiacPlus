@@ -21,7 +21,9 @@ import '../../ai_assistant/services/inference_gate.dart';
 import '../../dashboard/controllers/machine_probes_provider.dart'
     show gpuProcessProbeProvider;
 import '../../dashboard/machine/gpu_process_probe.dart' show GpuProcessUsage;
+import '../../../core/services/gpu_lease_provider.dart';
 import 'extended_settings_provider.dart';
+import 'generation_handover.dart';
 import 'image_engine_controller.dart';
 import 'image_engine_providers.dart';
 import 'image_models_providers.dart';
@@ -106,7 +108,51 @@ const kTrialComfyError = 'ComfyUI ha dato un errore.';
 
 // ── What a trial is ──────────────────────────────────────────────────────
 
-enum TrialPhase { waitingChat, queued, running, saving, done, failed, stopped }
+enum TrialPhase {
+  waitingChat,
+
+  /// Another generation has the card.
+  waitingTurn,
+
+  /// The text model leaves the card ([GenerationHandover]).
+  makingRoom,
+  queued,
+  running,
+  saving,
+  done,
+  failed,
+  stopped,
+}
+
+/// One piece of a real generation (the agent's tool), where a «Prova» has
+/// the fixed prompt and size.
+class GenerationRequest {
+  const GenerationRequest({
+    required this.prompt,
+    required this.seed,
+    required this.spec,
+    this.startImage,
+    this.startImageName,
+  });
+
+  final String prompt;
+  final int seed;
+
+  /// The recipe's numbers, at the size and length asked.
+  final TrialSpec spec;
+
+  /// The first frame of a video, and its name in ComfyUI's input folder.
+  final List<int>? startImage;
+  final String? startImageName;
+
+  /// As `LoadImage` names it once uploaded.
+  String? get loadedImage =>
+      startImageName == null ? null : 'brainiac/$startImageName';
+}
+
+/// A flow of generations: what each piece that ended well made, in order,
+/// and how it all ended.
+typedef GenerationOutcome = ({List<TrialResult> made, TrialState end});
 
 /// What a trial made, and what it took.
 class TrialResult {
@@ -208,6 +254,8 @@ class TrialState {
     final of = maxStep;
     return switch (phase) {
       TrialPhase.waitingChat => t.trialWaitingChat,
+      TrialPhase.waitingTurn => t.handoverWaitingTurn,
+      TrialPhase.makingRoom => t.handoverMakingRoom,
       TrialPhase.queued =>
         jobs != null && jobs > 0 ? trialAheadLine(jobs, t) : null,
       TrialPhase.running =>
@@ -269,16 +317,18 @@ class TrialPlan {
 /// its name where ComfyUI reads first; then [trialRefusal]'s node this
 /// ComfyUI lacks or file its loader does not list. With no [index], the
 /// graph names the files where the app writes them, and only the loaders
-/// judge. Pure; never throws.
+/// judge. With a [request], its numbers and prompt instead of the trial's.
+/// Pure; never throws.
 TrialPlan trialPlanOf(
   ModelCatalogEntry recipe, {
   required ModelFolderIndex? index,
   required Map<String, Set<String>>? loaderNames,
   required NodeFacts? nodes,
+  GenerationRequest? request,
   AppLocalizations? l10n,
 }) {
   final t = l10n ?? italianL10n;
-  final spec = trialSpecs[recipe.id];
+  final spec = request?.spec ?? trialSpecs[recipe.id];
   if (spec == null) return TrialPlan._refused(t.trialNoTrial);
   if (nodes == null) return TrialPlan._refused(t.trialComfySilent);
   final listed = <String, String>{};
@@ -310,7 +360,16 @@ TrialPlan trialPlanOf(
       recipe,
       spec,
       listed: listed,
-      prefix: trialPrefix(recipe.id),
+      prefix: request == null
+          ? trialPrefix(recipe.id)
+          : 'brainiac/${recipe.id}',
+      seed: request?.seed ?? kTrialSeed,
+      prompt: request?.prompt ?? kTrialPrompt,
+      startImage: request?.loadedImage,
+      // A file every player opens, where this ComfyUI can write it.
+      mp4:
+          request != null &&
+          nodes.nodes.containsAll(const {'CreateVideo', 'SaveVideo'}),
     );
   } on ArgumentError {
     return TrialPlan._refused(t.trialNoTrial);
@@ -505,6 +564,8 @@ class _Follow {
   _Follow({
     required this.comfy,
     required this.gate,
+    required this.holdersAtStart,
+    required this.textPaused,
     required this.promptId,
     required this.boot,
     required this.cap,
@@ -519,6 +580,14 @@ class _Follow {
 
   final ComfyUiClient comfy;
   final InferenceGate gate;
+
+  /// Who held the gate once the run took it: itself, and the chat that
+  /// asked for it.
+  final int holdersAtStart;
+
+  /// The text model is off the card: whoever holds the gate, the GPU is
+  /// ComfyUI's alone.
+  final bool Function() textPaused;
   final String promptId;
 
   /// ComfyUI's `server_boot_id` when the prompt was posted: a ComfyUI back
@@ -699,8 +768,9 @@ class _Follow {
         finish(_End(TrialPhase.failed, error: trialCapLine(cap)));
         return;
       }
-      // The trial holds the gate itself: anyone more is the chat.
-      final others = gate.holders > 1;
+      // The trial holds the gate itself: anyone more is the chat, which
+      // shares the GPU only with its model on it.
+      final others = gate.holders > holdersAtStart && !textPaused();
       if (others) sharedGpu = true;
       if (others != shown.chatBusy) {
         shown.chatBusy = others;
@@ -809,7 +879,11 @@ class ImageTrialController extends StateNotifier<TrialState> {
     Duration poll = const Duration(seconds: 1),
     Duration sample = const Duration(seconds: 1),
     AppLocalizations Function()? l10n,
+    GenerationHandover? handover,
+    bool Function()? textPaused,
   }) : _comfy = comfy,
+       _handover = handover,
+       _textPaused = textPaused,
        _l10n = l10n,
        _gate = gate,
        _facts = facts,
@@ -829,6 +903,11 @@ class ImageTrialController extends StateNotifier<TrialState> {
        super(const TrialState());
 
   final ComfyUiClient Function() _comfy;
+
+  /// Takes the text model off the card, and puts it back. Null in the
+  /// tests of a trial alone.
+  final GenerationHandover? _handover;
+  final bool Function()? _textPaused;
   final AppLocalizations Function()? _l10n;
   AppLocalizations get _t => _l10n?.call() ?? italianL10n;
   final InferenceGate _gate;
@@ -859,9 +938,58 @@ class ImageTrialController extends StateNotifier<TrialState> {
   /// Ferma and Riavvia wait for it (spec §8.2).
   bool get running => _control != null;
 
+  /// The generations asked, one flow after the other.
+  Future<void> _flows = Future.value();
+
+  /// Makes [requests] with [recipe] as one flow: the text model pauses once
+  /// for all of them. A flow asked while another runs waits for it.
+  ///
+  /// [waitForChat] false when the chat itself asked: it holds the gate and
+  /// would wait for itself. [signal] stops it, in line too.
+  Future<GenerationOutcome> generate(
+    ModelCatalogEntry recipe,
+    List<GenerationRequest> requests, {
+    bool waitForChat = true,
+    CancellationSignal? signal,
+  }) async {
+    final stopped = TrialState(recipeId: recipe.id, phase: TrialPhase.stopped);
+    if (waitForChat) {
+      // Before the line: a flow of the chat may stand behind this one.
+      try {
+        await _gate.whenIdle(signal: signal);
+      } on AgentRunCancelled {
+        return (made: const <TrialResult>[], end: stopped);
+      }
+    }
+    final before = _flows;
+    final mine = Completer<void>();
+    _flows = mine.future;
+    await before;
+    final made = <TrialResult>[];
+    try {
+      if (!mounted || (signal?.isCancelled ?? false)) {
+        return (made: made, end: stopped);
+      }
+      signal?.onCancel(() {
+        if (!mine.isCompleted) _control?.stop();
+      });
+      await _run(recipe, requests, made);
+      return (made: made, end: mounted ? state : stopped);
+    } finally {
+      mine.complete();
+    }
+  }
+
   /// Tries [recipe]: the plan, the chat, ComfyUI, the result. Ends with
   /// [TrialPhase.done], [TrialPhase.failed] or [TrialPhase.stopped].
-  Future<void> run(ModelCatalogEntry recipe) async {
+  Future<void> run(ModelCatalogEntry recipe) => _run(recipe, null, null);
+
+  /// A trial, or [generate]'s [requests], each result added to [made].
+  Future<void> _run(
+    ModelCatalogEntry recipe,
+    List<GenerationRequest>? requests,
+    List<TrialResult>? made,
+  ) async {
     if (!mounted) return;
     if (_control != null) {
       // Kept until the running trial ends: its own words come then.
@@ -884,7 +1012,7 @@ class ImageTrialController extends StateNotifier<TrialState> {
     _note = null;
     TrialState end;
     try {
-      end = await _attempt(recipe, control);
+      end = await _attempt(recipe, control, requests, made);
     } catch (e) {
       end = TrialState(
         recipeId: recipe.id,
@@ -919,33 +1047,43 @@ class ImageTrialController extends StateNotifier<TrialState> {
   Future<TrialState> _attempt(
     ModelCatalogEntry recipe,
     _RunControl control,
+    List<GenerationRequest>? requests,
+    List<TrialResult>? made,
   ) async {
     TrialState over(TrialPhase phase, [String? error]) =>
         TrialState(recipeId: recipe.id, phase: phase, error: error);
     final shown = _Shown(
       recipe.id,
-      _gate.busy ? TrialPhase.waitingChat : TrialPhase.queued,
+      _gate.busy && requests == null
+          ? TrialPhase.waitingChat
+          : TrialPhase.queued,
     );
     _show(shown);
 
     final facts = await _facts();
     if (control.stopping) return over(TrialPhase.stopped);
-    final plan = trialPlanOf(
-      recipe,
-      index: facts.index,
-      loaderNames: facts.loaderNames,
-      nodes: facts.nodes,
-      l10n: _t,
-    );
-    final spec = plan.spec;
-    final graph = plan.graph;
-    if (spec == null || graph == null) {
-      return over(TrialPhase.failed, plan.refusal);
+    // Every piece planned before the text model pauses for them.
+    final plans = <(GenerationRequest?, TrialSpec, TrialGraph)>[];
+    for (final request in requests ?? const <GenerationRequest?>[null]) {
+      final plan = trialPlanOf(
+        recipe,
+        index: facts.index,
+        loaderNames: facts.loaderNames,
+        nodes: facts.nodes,
+        request: request,
+        l10n: _t,
+      );
+      final spec = plan.spec;
+      final graph = plan.graph;
+      if (spec == null || graph == null) {
+        return over(TrialPhase.failed, plan.refusal);
+      }
+      plans.add((request, spec, graph));
     }
     shown.firstTime = await _firstTime(recipe.id);
     if (control.stopping) return over(TrialPhase.stopped);
 
-    if (_gate.busy) {
+    if (requests == null && _gate.busy) {
       shown.phase = TrialPhase.waitingChat;
       _show(shown);
       try {
@@ -957,23 +1095,95 @@ class ImageTrialController extends StateNotifier<TrialState> {
     }
 
     _gate.enter();
+    final holders = _gate.holders;
+    Future<TrialState> pieces() async {
+      var end = over(TrialPhase.stopped);
+      for (final (i, (request, spec, graph)) in plans.indexed) {
+        if (control.stopping) return over(TrialPhase.stopped);
+        shown
+          ..phase = TrialPhase.queued
+          ..ahead = null
+          ..step = null
+          ..maxStep = null
+          ..chatBusy = false;
+        _show(shown);
+        final image = request?.startImage;
+        if (image != null) {
+          final name = await _comfy().uploadImage(
+            image,
+            request!.startImageName!,
+          );
+          if (name != request.loadedImage) {
+            return over(TrialPhase.failed, _t.genImageNotTaken);
+          }
+        }
+        end = await _onComfy(
+          recipe,
+          spec,
+          graph,
+          control,
+          shown,
+          holders: holders,
+          last: i == plans.length - 1,
+          trial: request == null,
+        );
+        final result = end.result;
+        if (end.phase != TrialPhase.done || result == null) return end;
+        made?.add(result);
+      }
+      return end;
+    }
+
     try {
-      shown.phase = TrialPhase.queued;
-      _show(shown);
-      return await _onComfy(recipe, spec, graph, control, shown);
+      final handover = _handover;
+      if (handover == null) return await pieces();
+      final stop = Completer<void>();
+      control.signal.onCancel(stop.complete);
+      return await handover.run(
+            needBytes: await _needOf(recipe),
+            cancelled: stop.future,
+            onStep: (step) {
+              shown.phase = switch (step) {
+                HandoverStep.waitingTurn => TrialPhase.waitingTurn,
+                HandoverStep.makingRoom => TrialPhase.makingRoom,
+              };
+              _show(shown);
+            },
+            body: pieces,
+          ) ??
+          over(TrialPhase.stopped);
+    } on HandoverRefused catch (e) {
+      return over(TrialPhase.failed, e.message);
     } finally {
       _gate.leave();
     }
   }
 
+  /// What [recipe] takes of the card: measured here, or the catalog's.
+  Future<int> _needOf(ModelCatalogEntry recipe) async {
+    int? measured;
+    try {
+      measured = await _measured(recipe.id);
+    } catch (_) {
+      // The estimate holds.
+    }
+    // A short trial measures less than a longer video takes.
+    return math.max(measured ?? 0, recipe.peakVramBytes);
+  }
+
   /// The prompt posted, followed, read back; then the cleanup and `/free`.
+  /// Before the [last] piece of a flow that goes well the models stay
+  /// loaded for the next. Only a [trial] is a measure.
   Future<TrialState> _onComfy(
     ModelCatalogEntry recipe,
     TrialSpec spec,
     TrialGraph graph,
     _RunControl control,
-    _Shown shown,
-  ) async {
+    _Shown shown, {
+    required int holders,
+    required bool last,
+    required bool trial,
+  }) async {
     final comfy = _comfy();
     final promptId = _uuid();
     final clientId = _uuid();
@@ -990,6 +1200,8 @@ class ImageTrialController extends StateNotifier<TrialState> {
     final follow = _Follow(
       comfy: comfy,
       gate: _gate,
+      holdersAtStart: holders,
+      textPaused: () => _textPaused?.call() ?? false,
       promptId: promptId,
       boot: boot,
       cap: graph.video ? _videoCap : _imageCap,
@@ -1089,11 +1301,12 @@ class ImageTrialController extends StateNotifier<TrialState> {
       // or the post broke after ComfyUI queued it) is known by its history,
       // asked once here (C3): a prompt ComfyUI ran, interrupted too, has
       // one.
-      if (follow.ran || await _ranByHistory(comfy, promptId)) {
+      if ((last || outcome.phase != TrialPhase.done) &&
+          (follow.ran || await _ranByHistory(comfy, promptId))) {
         freed = await _quietly(comfy.free) ?? false;
       }
     }
-    if (result != null && measured != null && mounted) {
+    if (trial && result != null && measured != null && mounted) {
       try {
         _record(recipe.id, measured);
       } catch (_) {
@@ -1341,56 +1554,85 @@ final imageTrialTimingProvider =
 /// watched: a new address must not rebuild the controller and drop a trial
 /// that runs.
 final imageTrialProvider =
-    StateNotifierProvider<ImageTrialController, TrialState>((ref) {
-      final timing = ref.watch(imageTrialTimingProvider);
-      final client = ref.watch(comfyClientProvider);
-      String endpoint() => ref.read(extendedSettingsProvider).imageEndpoint;
-      Future<GpuMaker> maker() async {
-        final profile = await _orNull(ref.read(machineProfileProvider.future));
-        return profile?.gpu?.maker ?? GpuMaker.none;
-      }
+    StateNotifierProvider<ImageTrialController, TrialState>(
+      (ref) => _controller(ref, ref.watch(imageTrialTimingProvider)),
+    );
 
-      return ImageTrialController(
-        l10n: () => ref.read(appL10nProvider),
-        comfy: () => client(endpoint()),
-        gate: ref.watch(inferenceGateProvider),
-        facts: () async {
-          final at = endpoint();
-          final index = _orNull(ref.read(modelFolderIndexProvider.future));
-          final loaders = _orNull(ref.read(comfyLoadersProvider(at).future));
-          final nodes = _orNull(ref.read(comfyNodeFactsProvider.future));
-          return (
-            index: await index,
-            loaderNames: (await loaders)?.names,
-            nodes: await nodes,
-          );
-        },
-        engineActivity: () => ref.read(imageEngineControllerProvider).activity,
-        vramUsed: () async {
-          final probe = ref.read(machineProbeProvider);
-          return (await probe.gpuVram(await maker()))?.used;
-        },
-        // Read fresh at each sample: the polled list lags by seconds.
-        processVram: () async => trialProcessVramOf(
-          await ref.read(gpuProcessProbeProvider).read(),
-          port: ComfyUiClient.portOf(endpoint()),
-        ),
-        compilesKernels: () async => await maker() == GpuMaker.amd,
-        measured: (recipeId) async {
-          await ref.read(recipeVramProvider.notifier).loaded;
-          return ref.read(recipeVramProvider)[recipeId];
-        },
-        record: (recipeId, bytes) =>
-            ref.read(recipeVramProvider.notifier).record(recipeId, bytes),
-        outputsPath: () async =>
-            (await ref.read(comfySetupProvider.future)).outputsPath,
-        home: () => ref.read(imageModelsFolderProvider).home,
-        imageCap: timing.image,
-        videoCap: timing.video,
-        poll: timing.poll,
-        sample: timing.sample,
+/// How long one piece of a real generation may last: a long video on a
+/// slow card takes far more than a trial.
+final imageGenerationTimingProvider =
+    Provider<
+      ({Duration image, Duration video, Duration poll, Duration sample})
+    >(
+      (ref) => (
+        image: const Duration(minutes: 15),
+        video: const Duration(minutes: 60),
+        poll: const Duration(seconds: 1),
+        sample: const Duration(seconds: 1),
+      ),
+    );
+
+/// The generations the agent asks for: the same path as a «Prova», with a
+/// state of its own.
+final imageGenerationProvider =
+    StateNotifierProvider<ImageTrialController, TrialState>(
+      (ref) => _controller(ref, ref.watch(imageGenerationTimingProvider)),
+    );
+
+ImageTrialController _controller(
+  Ref ref,
+  ({Duration image, Duration video, Duration poll, Duration sample}) timing,
+) {
+  final client = ref.watch(comfyClientProvider);
+  String endpoint() => ref.read(extendedSettingsProvider).imageEndpoint;
+  Future<GpuMaker> maker() async {
+    final profile = await _orNull(ref.read(machineProfileProvider.future));
+    return profile?.gpu?.maker ?? GpuMaker.none;
+  }
+
+  return ImageTrialController(
+    l10n: () => ref.read(appL10nProvider),
+    handover: ref.watch(generationHandoverProvider.notifier),
+    textPaused: () => ref.read(gpuLeaseProvider).textPaused,
+    comfy: () => client(endpoint()),
+    gate: ref.watch(inferenceGateProvider),
+    facts: () async {
+      final at = endpoint();
+      final index = _orNull(ref.read(modelFolderIndexProvider.future));
+      final loaders = _orNull(ref.read(comfyLoadersProvider(at).future));
+      final nodes = _orNull(ref.read(comfyNodeFactsProvider.future));
+      return (
+        index: await index,
+        loaderNames: (await loaders)?.names,
+        nodes: await nodes,
       );
-    });
+    },
+    engineActivity: () => ref.read(imageEngineControllerProvider).activity,
+    vramUsed: () async {
+      final probe = ref.read(machineProbeProvider);
+      return (await probe.gpuVram(await maker()))?.used;
+    },
+    // Read fresh at each sample: the polled list lags by seconds.
+    processVram: () async => trialProcessVramOf(
+      await ref.read(gpuProcessProbeProvider).read(),
+      port: ComfyUiClient.portOf(endpoint()),
+    ),
+    compilesKernels: () async => await maker() == GpuMaker.amd,
+    measured: (recipeId) async {
+      await ref.read(recipeVramProvider.notifier).loaded;
+      return ref.read(recipeVramProvider)[recipeId];
+    },
+    record: (recipeId, bytes) =>
+        ref.read(recipeVramProvider.notifier).record(recipeId, bytes),
+    outputsPath: () async =>
+        (await ref.read(comfySetupProvider.future)).outputsPath,
+    home: () => ref.read(imageModelsFolderProvider).home,
+    imageCap: timing.image,
+    videoCap: timing.video,
+    poll: timing.poll,
+    sample: timing.sample,
+  );
+}
 
 /// What [processes] hold of the GPU for a trial's measure: ComfyUI's own
 /// ([isComfyUiCommand] at [port]; null when none of them is ComfyUI) and

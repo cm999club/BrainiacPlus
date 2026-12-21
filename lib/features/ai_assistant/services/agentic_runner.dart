@@ -14,6 +14,7 @@ import 'agent_git_identity.dart' show gitAuthorRule;
 import 'agent_tool_executor.dart';
 import 'attached_roots.dart';
 import 'ask_tool.dart';
+import 'cancellation_signal.dart';
 import 'code_map_features.dart';
 import 'code_map_text.dart' show clipAtLineEnd;
 import 'done_reviewer.dart';
@@ -21,6 +22,8 @@ import 'outgoing_scrub.dart';
 import 'run_ledger.dart';
 import 'tool_call_parser.dart';
 import 'verify_facts.dart';
+
+export 'cancellation_signal.dart';
 
 /// One model reply plus the token usage the backend reported for it. Carrying
 /// usage alongside the text lets the runner total tokens per run without
@@ -62,59 +65,6 @@ class AgentTurn {
   final String role; // 'system' | 'user' | 'assistant'
   final String content;
   const AgentTurn(this.role, this.content);
-}
-
-/// Cooperative cancel signal shared between a run's owner (queue / chat
-/// controller) and its transport: [cancel] both stops the loop at the next
-/// checkpoint and aborts the in-flight model call via [attachAbort].
-class CancellationSignal {
-  bool _cancelled = false;
-  bool _expired = false;
-  void Function()? _abort;
-  final List<void Function()> _onCancel = [];
-
-  bool get isCancelled => _cancelled;
-
-  /// Il tetto di tempo dell'autopilota è scaduto: la chiamata in corso si
-  /// interrompe, ma il compito non è annullato — si ferma a chiedere, con
-  /// la trascrizione da riprendere.
-  bool get isExpired => _expired;
-
-  void cancel() {
-    if (_cancelled) return;
-    _cancelled = true;
-    _abort?.call();
-    for (final listener in List.of(_onCancel)) {
-      listener();
-    }
-  }
-
-  /// Interrompe la chiamata in corso SENZA annullare: la run finisce con
-  /// [SegmentEndReason.ceiling] e lascia una [SuspendedRun].
-  void expire() {
-    if (_expired) return;
-    _expired = true;
-    _abort?.call();
-  }
-
-  /// Chi aspetta (l'autopilota che attende il motore) e vuole sapere subito
-  /// di un «Ferma».
-  void onCancel(void Function() listener) {
-    if (_cancelled) {
-      listener();
-    } else {
-      _onCancel.add(listener);
-    }
-  }
-
-  /// Registers how to abort the current in-flight call. If the signal is
-  /// already cancelled the abort runs immediately (cancel raced the attach).
-  void attachAbort(void Function() abort) {
-    _abort = abort;
-    if (_cancelled) abort();
-  }
-
-  void detachAbort() => _abort = null;
 }
 
 /// Thrown by an [AgentChat] transport whose in-flight call was aborted by the
@@ -987,6 +937,7 @@ aggiungere altre chiamate nella stessa risposta.''';
     // La mappa nel contesto di questa esecuzione: la sessione di code_map
     // dà allora, senza path, solo ciò che le manca.
     String? briefShown;
+    executor.runSignal = signal;
     if (resume == null) onRunStart?.call();
     if (resume != null) {
       // La trascrizione finisce di solito con i risultati degli strumenti,
@@ -1607,12 +1558,7 @@ aggiungere altre chiamate nella stessa risposta.''';
             final written = {
               ...ledger.written,
               for (final r in results)
-                if ((r.call.tool == ToolType.writeFile ||
-                        r.call.tool == ToolType.editFile) &&
-                    r.ok &&
-                    !r.unchanged &&
-                    r.call.path != null)
-                  r.call.path!,
+                if (!r.unchanged) ...r.writtenPaths,
             };
             if (written.isNotEmpty) {
               reviewed = true;
@@ -2272,6 +2218,8 @@ aggiungere altre chiamate nella stessa risposta.''';
       case ToolType.whatsapp:
       case ToolType.seo:
       case ToolType.computer:
+      // Un'immagine non è codice da verificare.
+      case ToolType.generate:
       case ToolType.browser:
         // Non sporcano il gate: non toccano il codice del progetto.
         break;
@@ -2349,6 +2297,7 @@ aggiungere altre chiamate nella stessa risposta.''';
       ToolType.writeFile || ToolType.editFile =>
         !r.output.startsWith(ToolResult.unchangedPrefix) && r.call.path != null,
       ToolType.run => isMutatingCommand(r.call.command),
+      ToolType.generate => r.writtenPaths.isNotEmpty,
       _ => false,
     };
   }

@@ -199,30 +199,36 @@ class GraphRecorder {
             break;
           case ToolType.editFile:
           case ToolType.writeFile:
+          case ToolType.generate:
             // Trimmed as the executor wrote it (`_resolveWritable`): a
             // model's padded path keyed a file that never joined the one
             // on disk.
-            final raw = call.path?.trim();
-            if (raw == null || raw.isEmpty) break;
-            // The base is where the executor resolved the path: the run's
-            // root; only a record without one falls back to the project.
-            final base = recordBase(meta?.root, meta?.project);
-            final id = fileNodeId(raw, base);
-            // `path` is the first writer's, relative to its base: a second
-            // writer from another base (the sandbox, then rete7 under it)
-            // no longer rewrites it. The id says where the file is.
-            if (graph.nodeById(id) == null) {
-              final path = normalizeRecordedPath(raw, base);
-              graph.upsertNode(
-                GraphNode(
-                  id: id,
-                  type: NodeType.file,
-                  label: path.split('/').last,
-                  props: {'path': path},
-                ),
-              );
+            for (final written
+                in call.tool == ToolType.generate
+                    ? result.writtenPaths
+                    : [?call.path]) {
+              final raw = written.trim();
+              if (raw.isEmpty) continue;
+              // The base is where the executor resolved the path: the run's
+              // root; only a record without one falls back to the project.
+              final base = recordBase(meta?.root, meta?.project);
+              final id = fileNodeId(raw, base);
+              // `path` is the first writer's, relative to its base: a second
+              // writer from another base (the sandbox, then rete7 under it)
+              // no longer rewrites it. The id says where the file is.
+              if (graph.nodeById(id) == null) {
+                final path = normalizeRecordedPath(raw, base);
+                graph.upsertNode(
+                  GraphNode(
+                    id: id,
+                    type: NodeType.file,
+                    label: path.split('/').last,
+                    props: {'path': path},
+                  ),
+                );
+              }
+              link(id, NodeType.file, writes);
             }
-            link(id, NodeType.file, writes);
           case ToolType.run:
             final cmd = call.command;
             if (cmd == null || cmd.isEmpty) break;

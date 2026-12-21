@@ -26383,4 +26383,43 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get vcSystemSynth => 'Sintesi vocale del sistema';
+
+  @override
+  String get handoverMakingRoom =>
+      'Faccio posto sulla scheda video: il modello di testo va in pausa e torna da solo alla fine';
+
+  @override
+  String get handoverWaitingTurn =>
+      'Aspetto che finisca la generazione in corso';
+
+  @override
+  String handoverCannotPause(String engine, String why) {
+    return 'Non riesco a mettere in pausa $engine, e insieme alla generazione non ci sta sulla scheda video. $why';
+  }
+
+  @override
+  String handoverNotOurs(String engine) {
+    return '$engine occupa la scheda video e l\'app non può spegnerlo: chiudilo e riprova.';
+  }
+
+  @override
+  String get handoverEnginePaused =>
+      'C\'è una generazione in corso: il modello di testo torna da solo quando finisce.';
+
+  @override
+  String get handoverChatPaused =>
+      'Modello di testo in pausa: la scheda video lavora a una generazione. La risposta arriva appena finisce.';
+
+  @override
+  String get handoverResuming =>
+      'Generazione finita: riaccendo il modello di testo…';
+
+  @override
+  String handoverNotResumed(String engine, String why) {
+    return 'La generazione è finita, ma $engine non si è riacceso. $why';
+  }
+
+  @override
+  String get genImageNotTaken =>
+      'ComfyUI non ha preso l\'immagine di partenza.';
 }

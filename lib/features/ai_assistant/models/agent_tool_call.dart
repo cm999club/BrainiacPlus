@@ -97,6 +97,11 @@ enum ToolType {
   /// PC» acceso.
   computer,
 
+  /// Immagini e video col motore locale (ComfyUI), un passo creativo di un
+  /// piano: il modello di testo si ferma, il flusso gira, poi si riprende
+  /// (spec 2026-12-21-generation-priority).
+  generate,
+
   done,
 
   /// A tool exposed by a configured MCP server, addressed as
@@ -232,6 +237,12 @@ class AgentToolCall {
   /// browser type: premere Invio dopo, solo se la persona l'ha chiesto.
   final bool? submit;
 
+  /// generate: «square», «landscape» o «portrait».
+  final String? shape;
+
+  /// generate: la durata di un video.
+  final int? seconds;
+
   const AgentToolCall({
     required this.tool,
     this.path,
@@ -266,6 +277,8 @@ class AgentToolCall {
     this.ref,
     this.text,
     this.submit,
+    this.shape,
+    this.seconds,
   });
 
   static ToolType typeFromName(String? name) {
@@ -324,6 +337,8 @@ class AgentToolCall {
         return ToolType.seo;
       case 'computer':
         return ToolType.computer;
+      case 'generate':
+        return ToolType.generate;
       case 'done':
         return ToolType.done;
       case 'mcp_script':
@@ -366,6 +381,7 @@ class AgentToolCall {
     ToolType.whatsapp => 'whatsapp',
     ToolType.seo => 'seo',
     ToolType.computer => 'computer',
+    ToolType.generate => 'generate',
     ToolType.done => 'done',
     ToolType.mcp => 'mcp',
     ToolType.mcpScript => 'mcp_script',
@@ -390,6 +406,23 @@ class ToolResult {
   /// Una scrittura riuscita che non ha cambiato niente (vedi
   /// [unchangedPrefix]): chi conta i file modificati la salta.
   bool get unchanged => ok && output.startsWith(unchangedPrefix);
+
+  /// Come [output] nomina ogni file di una generazione, uno per riga.
+  static const generatedPrefix = 'Wrote ';
+
+  /// I file del progetto che la chiamata ha scritto: una generazione ne fa
+  /// più d'uno, coi nomi che dice il suo esito.
+  List<String> get writtenPaths => !ok || output.startsWith('PLAN:')
+      ? const []
+      : switch (call.tool) {
+          ToolType.writeFile || ToolType.editFile => [?call.path],
+          ToolType.generate => [
+            for (final line in output.split('\n'))
+              if (line.startsWith(generatedPrefix))
+                line.substring(generatedPrefix.length),
+          ],
+          _ => const [],
+        };
 
   const ToolResult({
     required this.call,

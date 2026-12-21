@@ -227,13 +227,21 @@ class EngineControl {
     _ => false,
   };
 
-  Future<({bool ok, String message})> start(LocalAiBackend engine) async {
+  /// [qwenModel]: the GGUF Qwen starts with this once, instead of the one
+  /// chosen in the menu (a pause gives back the model it took away).
+  Future<({bool ok, String message})> start(
+    LocalAiBackend engine, {
+    QwenModel? qwenModel,
+  }) async {
     switch (engine) {
       case LocalAiBackend.ds4:
         final r = await ds4.start(model: ds4Model());
         return (ok: r.ok, message: r.message);
       case LocalAiBackend.llamacpp:
-        return servers.start(LocalServer.qwen, qwenModel: qwenModel());
+        return servers.start(
+          LocalServer.qwen,
+          qwenModel: qwenModel ?? this.qwenModel(),
+        );
       case LocalAiBackend.ollama:
       case LocalAiBackend.custom:
         return (ok: false, message: l10n().elcNoStart);

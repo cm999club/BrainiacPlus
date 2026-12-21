@@ -110,6 +110,8 @@ final _capLine = RegExp(r"^La prova ha superato (\d+) minuti: l'ho fermata\.$");
 /// or reading its file back.
 bool trialUnderWay(TrialPhase? phase) => switch (phase) {
   TrialPhase.waitingChat ||
+  TrialPhase.waitingTurn ||
+  TrialPhase.makingRoom ||
   TrialPhase.queued ||
   TrialPhase.running ||
   TrialPhase.saving => true,
@@ -130,6 +132,8 @@ String? trialLineOf(TrialState s, [AppLocalizations? l10n]) {
   return switch (s.phase) {
     null => null,
     TrialPhase.waitingChat ||
+    TrialPhase.waitingTurn ||
+    TrialPhase.makingRoom ||
     TrialPhase.queued ||
     TrialPhase.running ||
     TrialPhase.saving => words(s.lineIn(t)) ?? t.trialUnderWay,

@@ -9,6 +9,7 @@ import '../../../core/services/inference_activity.dart'
     show InferenceScope, ScopeKind;
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/ollama_service.dart';
+import '../../settings/providers/generation_desk.dart';
 import '../../settings/providers/cloud_engine_providers.dart';
 import '../../settings/providers/project_llm_client_provider.dart';
 import '../../settings/providers/llm_client_provider.dart';
@@ -317,6 +318,9 @@ final backgroundAgentQueueProvider =
                   checkpoint,
                   buildAgenticRunner(
                     runSandbox: ref.read(runSandboxProvider),
+                    // Un passo creativo del piano vale anche in coda: aspetta
+                    // che la chat abbia finito.
+                    generateMedia: ref.read(generateMediaProvider(false)),
                     ollama: ollama,
                     contextChars: contextChars,
                     use: ModelUse.backgroundStep,

@@ -6686,5 +6686,17 @@
   "lsKitBusy": "Starting… (the first time it downloads the image, a few minutes)",
   "lsKitPrepareHint": "Writes {file} and starts it with Docker",
   "lsGetIt": "How to get it",
-  "vcSystemSynth": "System speech synthesis"
+  "vcSystemSynth": "System speech synthesis",
+  "handoverMakingRoom": "Making room on the graphics card: the text model pauses and comes back by itself at the end",
+  "handoverWaitingTurn": "Waiting for the current generation to finish",
+  "handoverCannotPause": "I can't pause {engine}, and it does not fit on the graphics card together with the generation. {why}",
+  "@handoverCannotPause": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "handoverNotOurs": "{engine} holds the graphics card and the app cannot turn it off: close it and try again.",
+  "@handoverNotOurs": {"placeholders": {"engine": {"type": "String"}}},
+  "handoverEnginePaused": "A generation is running: the text model comes back by itself when it ends.",
+  "handoverChatPaused": "Text model paused: the graphics card is working on a generation. The reply comes as soon as it ends.",
+  "handoverResuming": "Generation finished: turning the text model back on…",
+  "handoverNotResumed": "The generation ended, but {engine} did not come back on. {why}",
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "genImageNotTaken": "ComfyUI did not take the starting image."
 }

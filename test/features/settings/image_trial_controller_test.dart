@@ -17,9 +17,13 @@ import 'package:brainiac_plus/core/model_catalog/model_catalog_entry.dart';
 import 'package:brainiac_plus/core/model_catalog/recipe_state.dart';
 import 'package:brainiac_plus/core/services/comfyui_client.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/inference_gate.dart';
+import 'package:brainiac_plus/core/image_engine/generation_plan.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/cancellation_signal.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/generation_tool.dart';
 import 'package:brainiac_plus/features/dashboard/machine/gpu_process_probe.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
+import 'package:brainiac_plus/features/settings/providers/generation_desk.dart';
 import 'package:brainiac_plus/features/settings/providers/image_engine_controller.dart';
 import 'package:brainiac_plus/features/settings/providers/image_engine_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/image_models_providers.dart';
@@ -119,6 +123,9 @@ class _Comfy {
 
   /// `/history/<id>` once the prompt ended; null while it runs.
   Map<String, Object?>? entry;
+
+  /// The prompt [succeed] ended: [entry] is only its history.
+  String? ended;
 
   /// Every `/history` answer waits for it, when set: a ComfyUI slow to say
   /// how the prompt ended.
@@ -226,7 +233,7 @@ class _Comfy {
       final id = url.pathSegments.last;
       final hold = historyHold;
       if (hold != null) await hold.future;
-      final e = entry;
+      final e = ended == null || ended == id ? entry : null;
       return ComfyHttpReply(200, jsonEncode(e == null ? {} : {id: e}));
     }
     return const ComfyHttpReply(404, '');
@@ -281,6 +288,7 @@ class _Comfy {
   /// The prompt ends well: its history first, as ComfyUI writes it, then
   /// `execution_success` and the last `executing`.
   void succeed([String filename = 'prova_sd15_00001_.png']) {
+    ended = promptId;
     entry = _success(filename, animated: filename.endsWith('.webp'));
     send('execution_success');
     send('executing', {'node': null});
@@ -495,6 +503,111 @@ class _Probe extends FakeMachineProbe {
 }
 
 void main() {
+  group('a generation', () {
+    GenerationRequest ask(String prompt, {bool image = false}) =>
+        GenerationRequest(
+          prompt: prompt,
+          seed: 7,
+          spec: trialSpecs[image ? _wan.id : _sd15.id]!,
+          startImage: image ? const [1, 2, 3] : null,
+          startImageName: image ? 'brainiac_ab.png' : null,
+        );
+
+    test('several pieces, one after the other, the VRAM freed once', () async {
+      final r = _Rig();
+      final flow = r.controller.generate(_sd15, [ask('uno'), ask('due')]);
+      await _until(() => r.comfy.graphs.length == 1, 'the first');
+      final first = r.comfy.promptId;
+      r.comfy.succeed('a_00001_.png');
+      await _until(() => r.comfy.graphs.length == 2, 'the second');
+      expect(r.comfy.promptId, isNot(first));
+      expect(r.comfy.posted('/free'), 0, reason: 'the models stay for it');
+      r.comfy.succeed('b_00001_.png');
+      final outcome = await flow;
+      expect(outcome.end.phase, TrialPhase.done);
+      expect(
+        [for (final m in outcome.made) m.savedAs],
+        [endsWith('a_00001_.png'), endsWith('b_00001_.png')],
+      );
+      expect(jsonEncode(r.comfy.graphs.first), contains('uno'));
+      expect(jsonEncode(r.comfy.graphs.last), contains('due'));
+      expect(r.comfy.posted('/free'), 1);
+      expect(r.recorded, isEmpty, reason: 'only a trial is a measure');
+      r.expectGateLeft();
+    });
+
+    test('the second fails: the first is kept', () async {
+      final r = _Rig();
+      final flow = r.controller.generate(_sd15, [ask('uno'), ask('due')]);
+      await _until(() => r.comfy.graphs.length == 1, 'the first');
+      r.comfy
+        ..succeed()
+        ..refuse = 'no';
+      final outcome = await flow;
+      expect(outcome.made, hasLength(1));
+      expect(outcome.end.phase, TrialPhase.failed);
+      r.expectGateLeft();
+    });
+
+    test('the chat that asked does not wait for itself', () async {
+      final r = _Rig();
+      r.gate.chatEnters();
+      final flow = r.controller.generate(_sd15, [
+        ask('uno'),
+      ], waitForChat: false);
+      await _until(() => r.comfy.graphs.isNotEmpty, 'posted');
+      r.comfy.succeed();
+      expect((await flow).end.phase, TrialPhase.done);
+      r.gate.chatLeaves();
+    });
+
+    test('from the background it waits for the chat, and can stop', () async {
+      final r = _Rig();
+      r.gate.chatEnters();
+      final signal = CancellationSignal();
+      final flow = r.controller.generate(_sd15, [ask('uno')], signal: signal);
+      await pumpEventQueue();
+      expect(r.comfy.graphs, isEmpty);
+      signal.cancel();
+      expect((await flow).end.phase, TrialPhase.stopped);
+      r.gate.chatLeaves();
+    });
+
+    test(
+      'stopped while it runs: interrupted, and the next flow goes',
+      () async {
+        final r = _Rig();
+        final signal = CancellationSignal();
+        final a = r.controller.generate(_sd15, [ask('uno')], signal: signal);
+        final b = r.controller.generate(_sd15, [ask('due')]);
+        await _until(() => r.comfy.graphs.length == 1, 'the first');
+        signal.cancel();
+        expect((await a).end.phase, TrialPhase.stopped);
+        await _until(() => r.comfy.graphs.length == 2, 'the second');
+        r.comfy.succeed();
+        expect((await b).end.phase, TrialPhase.done);
+      },
+    );
+
+    test('a first frame ComfyUI does not take: no video without it', () async {
+      final r = _Rig(
+        client: (c) => ComfyUiClient(
+          _endpoint,
+          get: c._get,
+          post: c._post,
+          getBytes: c._bytes,
+          socket: c._socket,
+          upload: (_, _, _, _) async => const ComfyHttpReply(500, ''),
+        ),
+      );
+      final outcome = await r.controller.generate(_wan, [
+        ask('onde', image: true),
+      ]);
+      expect(outcome.end.phase, TrialPhase.failed);
+      expect(r.comfy.graphs, isEmpty);
+    });
+  });
+
   group('the copy', () {
     test('the words of the brief', () {
       expect(
@@ -1917,6 +2030,90 @@ void main() {
         isA<StateNotifierProvider<ImageTrialController, TrialState>>(),
       );
       expect(c.read(imageTrialProvider).phase, isNull);
+    });
+
+    test('the agent\'s request, on the app\'s own providers: a recipe that is '
+        'ready, sized, and its bytes back', () async {
+      SharedPreferences.setMockInitialValues({});
+      final comfy = _Comfy()..objectInfo = _objectInfo;
+      final probe = _Probe()..used = 2 * gib;
+      final c = ProviderContainer(
+        overrides: [
+          extendedSettingsProvider.overrideWith(
+            (ref) => SeededSettings(_comfyui),
+          ),
+          ...imageFakes(
+            comfy: comfy.client,
+            setup: comfySetupOnThisMachine,
+            recipeVram: null,
+            trialTiming: (
+              image: const Duration(minutes: 5),
+              video: const Duration(minutes: 15),
+              poll: const Duration(milliseconds: 2),
+              sample: const Duration(milliseconds: 2),
+            ),
+          ),
+          machineProbeProvider.overrideWithValue(probe),
+          machineProfileProvider.overrideWith((ref) async => r9700),
+          modelFolderIndexProvider.overrideWith(
+            (ref) async => thisMachineIndex,
+          ),
+          comfyStatsProvider.overrideWith(
+            (ref, endpoint) async => comfyOnThisMachine,
+          ),
+          comfyLoadersProvider.overrideWith(
+            (ref, endpoint) async => loadersOnThisMachine,
+          ),
+          imageModelsFolderProvider.overrideWithValue((
+            path: '/home/tester/ai/models/comfyui',
+            home: '/home/tester',
+          )),
+        ],
+      );
+      addTearDown(c.dispose);
+      final generate = c.read(generateMediaProvider(true))!;
+      final none = await generate(
+        const GenerationAsk(
+          kind: GenerationKind.image,
+          prompts: ['x'],
+          recipe: 'nope',
+        ),
+      );
+      expect(none.error, contains('sd15'), reason: 'what is ready is said');
+      expect(comfy.graphs, isEmpty);
+
+      final reply = generate(
+        const GenerationAsk(
+          kind: GenerationKind.image,
+          prompts: ['un faro'],
+          shape: FrameShape.landscape,
+        ),
+      );
+      await _until(() => comfy.graphs.isNotEmpty, 'posted');
+      final graph = jsonEncode(comfy.graphs.single);
+      expect(graph, contains('un faro'));
+      comfy.succeed();
+      final made = await reply;
+      expect(made.error, isNull);
+      expect(made.files.single.extension, '.png');
+      expect(made.files.single.bytes, comfy.image);
+      comfy.down = true;
+      final off = await generate(
+        const GenerationAsk(kind: GenerationKind.image, prompts: ['x']),
+      );
+      expect(off.error, contains('ComfyUI is not running'));
+    });
+
+    test('no tool without ComfyUI as the image engine', () {
+      final c = ProviderContainer(
+        overrides: [
+          extendedSettingsProvider.overrideWith(
+            (ref) => SeededSettings(const ExtendedAppSettings()),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      expect(c.read(generateMediaProvider(true)), isNull);
     });
 
     test('a trial on the app\'s own providers: Ferma waits for it, the '

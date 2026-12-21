@@ -91,6 +91,7 @@ class ProjectAgent {
     ToolType.phone,
     ToolType.github,
     ToolType.browser,
+    ToolType.generate,
     ToolType.mcp,
   ];
 

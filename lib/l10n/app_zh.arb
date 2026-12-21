@@ -6686,5 +6686,17 @@
   "lsKitBusy": "正在启动…（首次会下载镜像，需要几分钟）",
   "lsKitPrepareHint": "写入 {file} 并用 Docker 启动",
   "lsGetIt": "如何获取",
-  "vcSystemSynth": "系统语音合成"
+  "vcSystemSynth": "系统语音合成",
+  "handoverMakingRoom": "正在为显卡腾出空间：文本模型会暂停，结束后自动恢复",
+  "handoverWaitingTurn": "等待当前生成完成",
+  "handoverCannotPause": "无法暂停 {engine}，它与生成任务无法同时放入显卡。{why}",
+  "@handoverCannotPause": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "handoverNotOurs": "{engine} 占用了显卡，应用无法关闭它：请关闭后重试。",
+  "@handoverNotOurs": {"placeholders": {"engine": {"type": "String"}}},
+  "handoverEnginePaused": "正在进行生成：完成后文本模型会自动恢复。",
+  "handoverChatPaused": "文本模型已暂停：显卡正在进行生成。完成后立即回复。",
+  "handoverResuming": "生成完成：正在重新启动文本模型…",
+  "handoverNotResumed": "生成已完成，但 {engine} 未能重新启动。{why}",
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "genImageNotTaken": "ComfyUI 未接受起始图片。"
 }

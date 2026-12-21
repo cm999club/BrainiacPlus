@@ -126,7 +126,10 @@ CapabilityClass capabilityOf(ToolType tool) => switch (tool) {
   ToolType.search => CapabilityClass.retrieval,
   // Legge un catalogo già in memoria: non parla con nessun server.
   ToolType.mcpSearch => CapabilityClass.retrieval,
-  ToolType.writeFile || ToolType.editFile => CapabilityClass.fileMutation,
+  ToolType.writeFile ||
+  ToolType.editFile ||
+  // Immagini e video finiscono in `path`, un file del progetto.
+  ToolType.generate => CapabilityClass.fileMutation,
   ToolType.run => CapabilityClass.shellExecution,
   ToolType.verify => CapabilityClass.shellExecution,
   ToolType.fetch => CapabilityClass.network,

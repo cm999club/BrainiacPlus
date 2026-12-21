@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/platform/package_service.dart' show PackageActionResult;
 import '../../../core/services/engine_live.dart';
 import '../../../core/services/engine_processes.dart';
+import '../../../core/services/gpu_lease_provider.dart';
 import '../../../core/services/local_ai_presets.dart';
 import '../../../core/services/ollama_service_control.dart';
+import '../../../core/services/qwen_model.dart';
 import '../widgets/ai/model_params/model_params_text.dart' show engineShortName;
 import 'ds4_models_provider.dart';
 import 'ds4_providers.dart';
@@ -90,7 +92,9 @@ class EngineController extends StateNotifier<EngineControlState> {
     Duration settleTimeout = const Duration(seconds: 60),
     Duration settlePoll = const Duration(milliseconds: 500),
     AppLocalizations Function()? l10n,
+    bool Function()? textPaused,
   }) : _control = control,
+       _textPaused = textPaused,
        _l10n = l10n,
        _ollama = ollama,
        _processes = processes,
@@ -109,6 +113,9 @@ class EngineController extends StateNotifier<EngineControlState> {
   final Duration _settlePoll;
   final AppLocalizations Function()? _l10n;
 
+  /// Whether a generation has the text model paused now.
+  final bool Function()? _textPaused;
+
   /// The words in the language chosen now: read at every message, so a
   /// change of language needs no new controller.
   AppLocalizations get _t => _l10n?.call() ?? italianL10n;
@@ -123,17 +130,38 @@ class EngineController extends StateNotifier<EngineControlState> {
     LocalAiBackend.custom => false,
   };
 
-  Future<EngineOutcome> start(LocalAiBackend engine) {
+  /// [resuming]: the generation that paused the text model gives it back,
+  /// with the [qwenModel] it had loaded. Anyone else's start of a big model
+  /// is refused while a generation has the card: loading beside it is the
+  /// very crash the pause avoids, and the model comes back by itself.
+  Future<EngineOutcome> start(
+    LocalAiBackend engine, {
+    QwenModel? qwenModel,
+    bool resuming = false,
+  }) {
     if (engine == LocalAiBackend.custom) return Future.value(_notOurs);
+    if (!resuming && _heldByGeneration(engine)) {
+      return Future.value(
+        EngineOutcome(ok: false, message: _t.handoverEnginePaused),
+      );
+    }
     return _act(engine, EngineActivity.starting, () async {
       if (engine == LocalAiBackend.ollama) {
         return _ollamaService(_OllamaVerb.start);
       }
       final refused = await _laneRefusal(engine);
       if (refused != null) return (outcome: refused, door: false);
-      return (outcome: _fromScript(await _control.start(engine)), door: true);
+      return (
+        outcome: _fromScript(
+          await _control.start(engine, qwenModel: qwenModel),
+        ),
+        door: true,
+      );
     });
   }
+
+  bool _heldByGeneration(LocalAiBackend engine) =>
+      engine != LocalAiBackend.ollama && (_textPaused?.call() ?? false);
 
   Future<EngineOutcome> stop(LocalAiBackend engine) {
     if (engine == LocalAiBackend.custom) return Future.value(_notOurs);
@@ -148,6 +176,11 @@ class EngineController extends StateNotifier<EngineControlState> {
 
   Future<EngineOutcome> restart(LocalAiBackend engine) {
     if (engine == LocalAiBackend.custom) return Future.value(_notOurs);
+    if (_heldByGeneration(engine)) {
+      return Future.value(
+        EngineOutcome(ok: false, message: _t.handoverEnginePaused),
+      );
+    }
     return _act(engine, EngineActivity.restarting, () async {
       if (engine == LocalAiBackend.ollama) {
         return _ollamaService(_OllamaVerb.restart);
@@ -474,6 +507,7 @@ final engineControllerProvider =
         settleTimeout: timing.timeout,
         settlePoll: timing.poll,
         l10n: () => ref.read(appL10nProvider),
+        textPaused: () => ref.read(gpuLeaseProvider).textPaused,
         // Read the engines again at once: without the inventory, «Modelli
         // di Ollama» and Ollama's menu would wait up to 10 s for their own
         // round after «Avvia Ollama». Only what someone reads: one nobody

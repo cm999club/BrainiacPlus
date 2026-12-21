@@ -18,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/ai_message.dart';
 import '../models/answer_stats.dart';
+import '../services/generation_tool.dart';
 import '../services/room_tool.dart';
 import '../services/whatsapp_tool.dart';
 import '../services/seo_tool.dart';
@@ -99,6 +100,7 @@ import '../../dashboard/providers/unattended_project_creation.dart';
 import '../../craft_apps/craft_suite_provider.dart';
 import '../../dashboard/controllers/projects_provider.dart';
 import '../../settings/models/extended_settings.dart' show ExtendedAppSettings;
+import '../../settings/providers/generation_desk.dart';
 import '../../settings/providers/engines_live_provider.dart'
     show engineProbeProvider;
 import '../../settings/providers/cloud_engine_providers.dart';
@@ -374,6 +376,7 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
     // Gli strumenti SEO (spec 2026-12-14-seo-tools): solo letture, solo
     // quelli che la persona ha installato in Connessioni.
     seo: seoToolFor(ref.read(seoMachineProvider)),
+    generateMedia: ref.watch(generateMediaProvider(true)),
     // Le mani del Core (spec 2026-12-16-core-companion-design): solo con
     // «Controllo del PC» acceso, senza sandbox per scelta della persona.
     computer:
@@ -529,6 +532,8 @@ AgenticRunner buildAgenticRunner({
   SeoToolHost? seo,
   // Le mani del Core sul desktop: solo la chat del PC.
   ComputerToolHost? computer,
+  // Il motore locale delle immagini: ogni run, con ComfyUI acceso.
+  GenerateMedia? generateMedia,
   ConfirmPackageAction? confirmPackage,
   // Le app creative: solo la chat le passa, come i progetti.
   CraftAppLister? listCraftApps,
@@ -642,6 +647,7 @@ AgenticRunner buildAgenticRunner({
     whatsapp: whatsapp != null,
     seo: seo != null,
     computer: computer != null,
+    generate: generateMedia != null,
   );
   // The model's catalogue is the built-in tools PLUS whatever the user's
   // MCP servers expose — one flat list, which is how the model reasons best.
@@ -813,6 +819,7 @@ AgenticRunner buildAgenticRunner({
       whatsapp: whatsapp,
       seo: seo,
       computer: computer,
+      generateMedia: generateMedia,
       roomModelLabel:
           '${LocalAiPresets.backendForUrl(ollama.baseUrl).name} · '
           '${ollama.model}',
@@ -2957,6 +2964,9 @@ class AiChatController extends StateNotifier<AiChatState> {
                     : wroteFiles)
                 .add(r.call.path!.trim());
           }
+          if (r.call.tool == ToolType.generate) {
+            wroteFiles.addAll(r.writtenPaths);
+          }
         }
       }
       alreadyThere.removeAll(wroteFiles);
@@ -3355,6 +3365,8 @@ class AiChatController extends StateNotifier<AiChatState> {
                   !r.output.startsWith('PLAN:') &&
                   !r.unchanged:
             changed.add(path);
+          case ToolType.generate:
+            changed.addAll(r.writtenPaths);
           case ToolType.verify when !r.output.startsWith('PLAN:'):
             lastVerify = true;
           default:
@@ -3410,6 +3422,10 @@ class AiChatController extends StateNotifier<AiChatState> {
           }
           phase = AgentPhase.writing;
           verifyPending = true;
+        case ToolType.generate:
+          written.addAll(r.writtenPaths);
+          currentFile = r.writtenPaths.lastOrNull ?? currentFile;
+          phase = AgentPhase.writing;
         case ToolType.readFile:
           if (r.call.path != null) {
             read.add(r.call.path!);
@@ -3584,6 +3600,8 @@ class AiChatController extends StateNotifier<AiChatState> {
           case ToolType.editFile:
           case ToolType.writeFile:
             if (r.call.path != null) wrote.add(r.call.path!);
+          case ToolType.generate:
+            wrote.addAll(r.writtenPaths);
           case ToolType.readFile:
             if (r.call.path != null) read.add(r.call.path!);
           case ToolType.run:

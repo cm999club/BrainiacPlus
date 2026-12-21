@@ -1845,4 +1845,39 @@ void main() {
       await serverSawClose.future.timeout(const Duration(seconds: 1));
     });
   });
+
+  group('uploadImage', () {
+    Uri? to;
+    List<int>? sent;
+    ComfyUiClient client(ComfyHttpReply reply) => ComfyUiClient(
+      ComfyUiClient.defaultBaseUrl,
+      upload: (url, body, type, _) async {
+        to = url;
+        sent = body;
+        return reply;
+      },
+    );
+    setUp(() => to = sent = null);
+
+    test('into our own folder, by the name asked', () async {
+      final name = await client(
+        const ComfyHttpReply(
+          200,
+          '{"name":"a.png","subfolder":"brainiac","type":"input"}',
+        ),
+      ).uploadImage([1, 2, 3], 'a.png');
+      expect(name, 'brainiac/a.png');
+      expect(to!.path, '/upload/image');
+      expect(latin1.decode(sent!), contains('filename="a.png"'));
+    });
+
+    test('a refusal or an odd name is null', () async {
+      final c = client(const ComfyHttpReply(500, ''));
+      expect(await c.uploadImage([1], 'a.png'), isNull);
+      sent = null;
+      expect(await c.uploadImage([1], '../a.png'), isNull);
+      expect(await c.uploadImage([1], 'a".png'), isNull);
+      expect(sent, isNull);
+    });
+  });
 }

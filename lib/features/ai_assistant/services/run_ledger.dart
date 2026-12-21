@@ -22,12 +22,9 @@ class RunLedger {
   List<String> get written => [
     ...{
       for (final e in _entries)
-        if ((e.result.call.tool == ToolType.writeFile ||
-                e.result.call.tool == ToolType.editFile) &&
-            e.result.ok &&
-            !e.result.unchanged &&
-            (e.result.call.path?.trim().isNotEmpty ?? false))
-          e.result.call.path!.trim(),
+        if (!e.result.unchanged)
+          for (final path in e.result.writtenPaths)
+            if (path.trim().isNotEmpty) path.trim(),
     },
   ];
 
@@ -81,6 +78,9 @@ class RunLedger {
           } else if (!r.ok) {
             failedWrites.add(path);
           }
+        case ToolType.generate:
+          written.addAll(r.writtenPaths);
+          if (!r.ok) actions.add('generate FAILED');
         case ToolType.readFile:
           if (path != null && path.isNotEmpty) read.add(path);
         case ToolType.verify:

@@ -28,6 +28,7 @@ import '../settings/settings_tabs.dart';
 import '../ai_assistant/observability/metrics_providers.dart';
 import '../ai_assistant/vault/vault_sync.dart';
 import '../automation/controllers/automation_scheduler.dart';
+import '../settings/providers/comfy_queue_watch.dart';
 import '../settings/providers/extended_settings_provider.dart';
 import 'widgets/hud/core_overlay.dart';
 import 'widgets/hud/hud_background.dart';
@@ -253,6 +254,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // Il centro di controllo della tray: le righe vive del menu e, a
     // finestra aperta, quello che mostra.
     ref.watch(controlCenterStartProvider);
+    // Un lavoro lanciato dalla pagina di ComfyUI mette in pausa il modello
+    // di testo come una generazione dell'app: insieme riempiono la scheda.
+    ref.watch(comfyQueueWatchProvider);
     // Il Core sullo schermo, disegnato dall'estensione GNOME.
     ref.watch(companionStartProvider);
     // Dice una volta cosa «Esci davvero» ha interrotto l'ultima volta.

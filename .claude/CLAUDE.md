@@ -547,8 +547,30 @@ Aperti (dalla rimozione dei «Servizi collegati», 2026-10-01):
   resta «Leggere le immagini»: «Creare immagini» (le ricette di ComfyUI)
   vive ora nel mazzo del Motore delle immagini. Esclusi: Agente, coda
   e telefono (fase 4); il proiettore di Qwen e `qwenctl` (domanda 1) e la
-  creazione di immagini dalla chat (domanda 3) aspettano l'utente. Design:
+  creazione di immagini dalla chat (domanda 3) aspettano l'utente; l'agente
+  invece crea immagini e video con lo strumento `generate` (vedi **Una
+  generazione per volta**). Design:
   `docs/superpowers/specs/2026-11-20-images-settings-design.md`.
+- **Una generazione per volta** (dal 2026-12-21): la scheda video è di chi
+  genera o del modello di testo, mai di tutti e due (insieme l'avevano
+  riempita e il PC si era bloccato). `GpuLease` (`core/services/gpu_lease.dart`)
+  dà il turno alle generazioni in fila e fa aspettare in `OllamaService` le
+  chiamate ai motori sul loopback (il cloud passa). `GenerationHandover`
+  (`features/settings/providers/generation_handover.dart`): se la ricetta non
+  ci sta accanto, la risposta in corso finisce, il motore si spegne (Qwen e
+  DS4 con i loro script, i modelli di Ollama con la sua API, unica via su
+  macOS e Windows), e alla fine torna lo stesso; quello in pausa sta nelle
+  prefs `gpu_paused_text_v1`, così lo riaccende anche un'app chiusa a metà.
+  Memoria della scheda non leggibile = si mette sempre in pausa.
+  `ComfyQueueWatcher` (`comfy_queue_watch.dart`, tenuto vivo dalla dashboard)
+  fa lo stesso per i lavori lanciati dalla pagina di ComfyUI: guarda `/queue`
+  ogni secondo, solo con ComfyUI come motore. Strumento `generate`
+  (`ai_assistant/services/generation_tool.dart` →
+  `settings/providers/generation_desk.dart`): chat, coda e thread, solo con
+  ComfyUI; più prompt separati da `---` sono una pausa sola; ricetta e misure
+  le sceglie `core/image_engine/generation_plan.dart` per la scheda che c'è;
+  i file vanno nel progetto, mai sopra uno esistente. Design:
+  `docs/superpowers/specs/2026-12-21-generation-priority-design.md`.
 - **Heretic** (dal 2026-12-05, `lib/core/heretic/` Dart puro, controller
   `features/settings/providers/heretic_controller.dart`, card nel gruppo
   «OFFICINA DEI MODELLI» della scheda Motore): toglie i rifiuti a un modello

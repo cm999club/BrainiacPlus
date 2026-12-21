@@ -85,6 +85,9 @@ class AgentToolSchemas {
     // `computer` solo nella chat del PC con «Controllo del PC» acceso
     // (spec 2026-12-16-core-companion-design).
     bool computer = false,
+    // `generate` in ogni run, anche in coda e nei thread, ma solo con
+    // ComfyUI come motore delle immagini (spec 2026-12-21).
+    bool generate = false,
   }) {
     final base = sandbox
         ? _inSandbox
@@ -100,6 +103,7 @@ class AgentToolSchemas {
             (whatsapp || (t['function'] as Map)['name'] != 'whatsapp') &&
             (seo || (t['function'] as Map)['name'] != 'seo') &&
             (computer || (t['function'] as Map)['name'] != 'computer') &&
+            (generate || (t['function'] as Map)['name'] != 'generate') &&
             ((github && !sandbox) ||
                 (t['function'] as Map)['name'] != 'github'))
           t,
@@ -404,6 +408,45 @@ class AgentToolSchemas {
         'path': _string('links: a folder inside the project, instead of url.'),
       },
       required: ['action'],
+    ),
+    _tool(
+      'generate',
+      'Make images or short videos with the local models of this computer '
+          '(ComfyUI), for a step that needs generated pictures: photos, '
+          'illustrations, backgrounds, textures, characters, clips. The '
+          'computer picks a model and a size that fit its graphics card, '
+          'pauses you while it works (minutes) and wakes you with the files '
+          'in the project; the next step can use them. Put every picture of '
+          'one step in one call: they run one after the other in a single '
+          'pause. Not for what is better drawn as code or by hand: logos, '
+          'icons, charts, diagrams, layouts, text in a picture, web pages '
+          '(write SVG or HTML, or use a design skill or a linked app). '
+          '${example('{"action": "image", "path": "assets/hero.png", '
+          '"shape": "landscape", "text": "a lighthouse at dawn, soft fog"}')}',
+      {
+        'action': _string('"image" or "video".'),
+        'text': _string(
+          'The prompt, in English, concrete: subject, setting, light, style. '
+          'Several pieces: one prompt each, separated by a line with only '
+          '---.',
+        ),
+        'path': _string(
+          'Where to save it in the project, such as assets/hero.png. Several '
+          'pieces get -1, -2…; an existing file is never replaced. The '
+          'extension follows what is made.',
+        ),
+        'shape': _string('"square", "landscape" or "portrait".'),
+        'seconds': _int('video: its length, 1 to 5. Default: 3.'),
+        'source': _string(
+          'video: an image of the project (PNG, JPEG, WebP) to start from, '
+          'as its first frame.',
+        ),
+        'recipe': _string(
+          '"best" (default), "fast" for drafts, or the id of a recipe the '
+          'user asked for.',
+        ),
+      },
+      required: ['action', 'text', 'path'],
     ),
     _tool(
       'computer',

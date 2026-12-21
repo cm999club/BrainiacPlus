@@ -25176,4 +25176,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vcSystemSynth => '系统语音合成';
+
+  @override
+  String get handoverMakingRoom => '正在为显卡腾出空间：文本模型会暂停，结束后自动恢复';
+
+  @override
+  String get handoverWaitingTurn => '等待当前生成完成';
+
+  @override
+  String handoverCannotPause(String engine, String why) {
+    return '无法暂停 $engine，它与生成任务无法同时放入显卡。$why';
+  }
+
+  @override
+  String handoverNotOurs(String engine) {
+    return '$engine 占用了显卡，应用无法关闭它：请关闭后重试。';
+  }
+
+  @override
+  String get handoverEnginePaused => '正在进行生成：完成后文本模型会自动恢复。';
+
+  @override
+  String get handoverChatPaused => '文本模型已暂停：显卡正在进行生成。完成后立即回复。';
+
+  @override
+  String get handoverResuming => '生成完成：正在重新启动文本模型…';
+
+  @override
+  String handoverNotResumed(String engine, String why) {
+    return '生成已完成，但 $engine 未能重新启动。$why';
+  }
+
+  @override
+  String get genImageNotTaken => 'ComfyUI 未接受起始图片。';
 }
