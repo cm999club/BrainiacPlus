@@ -63,6 +63,7 @@ boundaries:
     - "lib/main.dart"
     - "android/app/build.gradle.kts"
     - ".claude/CLAUDE.md"
+    - ".claude/rules/**"
 
 conventions:
   commit_style: conventional

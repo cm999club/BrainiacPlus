@@ -4,7 +4,7 @@ Una **guida del codice** è il `README.md` di una cartella di dominio che
 comincia con `# Guida:`. Spiega com'è fatta quella parte dell'app: l'idea in
 poche righe, da dove entrare secondo cosa devi fare, e **una riga per ogni
 file** della cartella. Le regole che il codice non dice restano in
-`.claude/CLAUDE.md`; il perché delle scelte resta nelle spec di
+`.claude/CLAUDE.md` (ovunque) e `.claude/rules/` (per area); il perché delle scelte resta nelle spec di
 `docs/superpowers/specs/`.
 
 Guide scritte finora:
@@ -49,16 +49,19 @@ rifà ogni volta), non scriverli a mano.
 
 ## Come resta aggiornata
 
-`dart run tool/docs_map.dart` (dalla radice) controlla tre cose ed esce con
+`dart run tool/docs_map.dart` (dalla radice) controlla quattro cose ed esce con
 1 se una non torna:
 
 - ogni guida nomina, fra apici inversi, **ogni file sorgente** della sua
   cartella: chi aggiunge un file senza la sua riga lo scopre subito;
 - ogni percorso fra apici inversi nelle guide esiste;
 - il catalogo di [MAPPA.md](MAPPA.md) elenca ogni `.md` del repository
-  (`--write` lo rigenera).
+  (`--write` lo rigenera);
+- `.claude/CLAUDE.md` resta sotto le 200 righe e ogni regola di
+  `.claude/rules/` è nella sua «Mappa», con glob che trovano ancora un file.
 
-Per ora non è nel gate di qualità: aggiungerlo è una scelta dell'utente.
+Va lanciato quando si tocca un `.md`, una regola o una cartella con guida
+(`.claude/CLAUDE.md`, «Gate di qualità»).
 
 ## Com'è fatta una guida
 
@@ -91,7 +94,7 @@ Le spec e i piani.
 
 Regole: italiano, come i commenti del codice; una riga per file, che dice
 *cosa fa*; i numeri e le scelte dell'utente non si ripetono (stanno in
-`.claude/CLAUDE.md`), si rimanda; il codice morto si dice che è morto.
+`.claude/rules/`), si rimanda; il codice morto si dice che è morto.
 
 ## Prossime candidate
 

@@ -86,7 +86,10 @@ Claude Code ──stdio──► bridge ──HTTP + Bearer bpgw_…──► ed
   riserva; la scelta si prende una volta, all'avvio.
 - `owned_dial.go` — ogni connessione nuova verso la porta controlla, in
   `/proc/net/tcp`, che dall'altra parte ci sia lo stesso utente.
-- `bridge_test.go`.
+- `token_open_unix.go` — apre il file del token senza seguire link.
+- `token_open_other.go` — fuori da unix (Windows) rifiuta il token: il
+  controllo delle ACL non è ancora scritto.
+- `bridge_test.go`, `token_open_unix_test.go`, `token_open_other_test.go`.
 
 ### `internal/p2p/` — la strada diretta coi telefoni
 - `p2p.go` — `Answerer`: risponde alle offerte WebRTC (pion, solo STUN) e
