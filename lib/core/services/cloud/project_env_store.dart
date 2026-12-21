@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 
 import '../../platform/host_os_kind.dart';
 import '../posix_fd.dart';
+import 'project_env_plain_windows.dart';
 import '../trusted_tools.dart';
 import 'project_env_file.dart';
 
@@ -252,7 +253,7 @@ void dropStaleTemps(String dir, String name) {
 /// its first moment: the open (O_CREAT|O_EXCL), the write and the flush go
 /// through one descriptor, in `dd`; the umask gives the mode.
 Future<void> _createWith(File tmp, String content, int mode) async {
-  if (Platform.isWindows) return _createPlain(tmp, content);
+  if (Platform.isWindows) return createEnvPlain(tmp, content);
   if (Platform.isMacOS) return _createWithFd(tmp, content, mode);
   // The text goes on dd's stdin: dd comes from a system folder
   // (post-merge review vault-6), never the first one PATH finds.
@@ -278,47 +279,6 @@ Future<void> _createWith(File tmp, String content, int mode) async {
   await quiet;
   if (await dd.exitCode != 0) {
     throw FileSystemException('il file temporaneo non si crea', tmp.path);
-  }
-}
-
-// Windows, «plain mode» (the user's choice of 2026-12-21): no dd, no libc
-// descriptors. dart:io does the same steps with a check before instead of a
-// flag on the open: the exclusive create is real (CREATE_NEW), a link is
-// refused when seen, and the mode is left to the profile folder's ACL. The
-// gap is a link swapped in between the check and the open, which on
-// Windows takes a privilege or developer mode to create at all.
-
-void _createPlain(File tmp, String content) {
-  try {
-    tmp.createSync(exclusive: true);
-    tmp.writeAsStringSync(content, flush: true);
-  } on FileSystemException {
-    throw FileSystemException('il file temporaneo non si crea', tmp.path);
-  }
-}
-
-String _readPlain(String path, String name) {
-  if (FileSystemEntity.typeSync(path, followLinks: false) !=
-      FileSystemEntityType.file) {
-    throw FileSystemException('$name è un link o non si legge', path);
-  }
-  try {
-    return utf8.decode(File(path).readAsBytesSync(), allowMalformed: true);
-  } on FileSystemException {
-    throw FileSystemException('$name è un link o non si legge', path);
-  }
-}
-
-void _appendPlain(String path, String name, String text) {
-  final type = FileSystemEntity.typeSync(path, followLinks: false);
-  if (type != FileSystemEntityType.file &&
-      type != FileSystemEntityType.notFound) {
-    throw FileSystemException('$name è un link o non si scrive', path);
-  }
-  try {
-    File(path).writeAsStringSync(text, mode: FileMode.append, flush: true);
-  } on FileSystemException {
-    throw FileSystemException('$name è un link o non si scrive', path);
   }
 }
 
@@ -394,7 +354,7 @@ Future<String?> readFileNoFollow(String dir, String name) async {
       FileSystemEntityType.notFound) {
     return null;
   }
-  if (Platform.isWindows) return _readPlain(path, name);
+  if (Platform.isWindows) return readEnvPlain(path, name);
   if (Platform.isMacOS) return _readNoFollowFd(path, name);
   final program = trustedTool('dd');
   if (program == null) {
@@ -419,7 +379,7 @@ Future<String?> readFileNoFollow(String dir, String name) async {
 /// a link or cannot be written.
 Future<void> appendFileNoFollow(String dir, String name, String text) async {
   final path = p.join(dir, name);
-  if (Platform.isWindows) return _appendPlain(path, name, text);
+  if (Platform.isWindows) return appendEnvPlain(path, name, text);
   if (Platform.isMacOS) return _appendNoFollowFd(path, name, text);
   final program = trustedTool('dd');
   if (program == null) {
