@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/platform/host_os_kind.dart';
 import '../../../core/platform/shell_service.dart';
 import '../../../core/services/project_kind.dart' show shellQuote;
 
@@ -7,14 +10,53 @@ import '../../../core/services/project_kind.dart' show shellQuote;
 // formattata: tra virgolette doppie un `$(…)` nell'etichetta partiva
 // appena si apriva il dettaglio del disco. Sempre [shellQuote].
 
-/// Le 20 cartelle più pesanti sotto [mountPoint].
-String duTopDirsCommand(String mountPoint) =>
-    'du -h --max-depth=1 -- ${shellQuote(mountPoint)} 2>/dev/null '
-    '| sort -hr | head -20';
+HostOs _host() => hostOsFrom(Platform.operatingSystem);
+
+/// La tabella dei dischi montati. Su Linux `df` di GNU con le colonne
+/// scelte; su un Mac `df` è quello di BSD, che `--output` non lo conosce:
+/// lì il formato POSIX (`-Pk`), letto da [MountPoint.fromPosixDfLine]. Su
+/// Windows la shell è il Bash di Git, col `df` di GNU: i dischi sono `C:`,
+/// non `/dev/…`, quindi si toglie solo l'intestazione.
+String dfMountsCommand({HostOs? os}) => switch (os ?? _host()) {
+  HostOs.macos => 'df -Pk | grep -E "^/dev/"',
+  HostOs.windows =>
+    'df -h --output=source,fstype,size,used,avail,pcent,target | tail -n +2',
+  _ =>
+    'df -h --output=source,fstype,size,used,avail,pcent,target '
+        '| grep -E "^/dev/"',
+};
+
+/// Le righe di [dfMountsCommand] come dischi. Su un Mac restano il volume
+/// dei dati e i dischi sotto `/Volumes`: gli altri volumi APFS di sistema
+/// (Preboot, VM, Update…) contano lo stesso spazio più volte.
+List<MountPoint> parseDfMounts(String output, {HostOs? os}) {
+  final host = os ?? _host();
+  final lines = output.split('\n').where((l) => l.trim().isNotEmpty);
+  if (host != HostOs.macos) return lines.map(MountPoint.fromDfLine).toList();
+  final all = lines.map(MountPoint.fromPosixDfLine).toList();
+  final shown = all
+      .where(
+        (m) =>
+            m.mountPoint == '/System/Volumes/Data' ||
+            m.mountPoint.startsWith('/Volumes/'),
+      )
+      .toList();
+  return shown.isEmpty ? all.where((m) => m.mountPoint == '/').toList() : shown;
+}
+
+/// Le 20 cartelle più pesanti sotto [mountPoint]. `--max-depth` è di GNU;
+/// il `du` di un Mac vuole `-d`.
+String duTopDirsCommand(String mountPoint, {HostOs? os}) {
+  final depth = (os ?? _host()) == HostOs.macos ? '-d 1' : '--max-depth=1';
+  return 'du -h $depth -- ${shellQuote(mountPoint)} 2>/dev/null '
+      '| sort -hr | head -20';
+}
 
 /// Smonta e spegne [devicePath]; il secondo passo solo se il primo riesce.
-String ejectCommand(String devicePath) {
+/// Su un Mac lo fa `diskutil eject`, in un passo solo.
+String ejectCommand(String devicePath, {HostOs? os}) {
   final device = shellQuote(devicePath);
+  if ((os ?? _host()) == HostOs.macos) return 'diskutil eject $device';
   return 'udisksctl unmount -b $device && udisksctl power-off -b $device';
 }
 
@@ -68,6 +110,26 @@ class MountPoint {
     );
   }
 
+  /// Una riga di `df -Pk` (POSIX, quello di un Mac): dispositivo, blocchi
+  /// da 1 KiB, usati, liberi, percentuale e punto di montaggio, che può
+  /// avere spazi (`/Volumes/Disco di Anna`). Il tipo di file system lì non
+  /// c'è.
+  factory MountPoint.fromPosixDfLine(String line) {
+    final parts = line.trim().split(RegExp(r'\s+'));
+    if (parts.length < 6) return MountPoint.fromDfLine('');
+    String gb(String kib) =>
+        '${((double.tryParse(kib) ?? 0) / (1024 * 1024)).toStringAsFixed(1)}G';
+    return MountPoint(
+      device: parts[0],
+      fsType: '—',
+      size: gb(parts[1]),
+      used: gb(parts[2]),
+      available: gb(parts[3]),
+      percentage: int.tryParse(parts[4].replaceAll('%', '')) ?? 0,
+      mountPoint: parts.sublist(5).join(' '),
+    );
+  }
+
   /// Get icon based on device type
   String get deviceType {
     if (device.contains('nvme') ||
@@ -96,7 +158,9 @@ class MountPoint {
   bool get isRemovable {
     return deviceType == 'usb' ||
         mountPoint.contains('/media') ||
-        mountPoint.contains('/mnt');
+        mountPoint.contains('/mnt') ||
+        // I dischi esterni di un Mac.
+        mountPoint.startsWith('/Volumes/');
   }
 
   /// Convert size to GB for calculations
@@ -218,15 +282,8 @@ class StorageController extends StateNotifier<AsyncValue<List<MountPoint>>> {
   Future<void> loadAllMountPoints() async {
     state = const AsyncValue.loading();
     try {
-      final output = await _shellService.readOutput(
-        'df -h --output=source,fstype,size,used,avail,pcent,target | grep -E "^/dev/"',
-      );
-
-      final lines = output.split('\n');
-      final mountPoints = lines
-          .where((line) => line.trim().isNotEmpty)
-          .map((line) => MountPoint.fromDfLine(line))
-          .toList();
+      final output = await _shellService.readOutput(dfMountsCommand());
+      final mountPoints = parseDfMounts(output);
 
       state = AsyncValue.data(mountPoints);
     } catch (e, stack) {

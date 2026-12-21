@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 String _mode(String path) =>
-    (Process.runSync('stat', ['-c', '%a', path]).stdout as String).trim();
+    (FileStat.statSync(path).mode & 0x1ff).toRadixString(8);
 
 void main() {
   late Directory project;
@@ -222,7 +222,12 @@ void main() {
     final file = projectEnvFile(project.path);
     Process.runSync('ln', [shared.path, file.path]);
     String inode(String path) =>
-        (Process.runSync('stat', ['-c', '%i', path]).stdout as String).trim();
+        (Process.runSync('stat', [
+                  ...(Platform.isMacOS ? ['-f', '%i'] : ['-c', '%i']),
+                  path,
+                ]).stdout
+                as String)
+            .trim();
     await expectLater(
       refuseHardLinkedEnv(project.path),
       throwsA(isA<ProjectEnvIsHardLink>()),
@@ -366,19 +371,25 @@ void main() {
 
     tearDown(() => debugTrustedBinDirs = null);
 
-    test('un dd che si ferma a metà non lascia il suo', () async {
-      final bin = Directory(p.join(project.path, 'bin'))..createSync();
-      final dd = File(p.join(bin.path, 'dd'))
-        ..writeAsStringSync('#!/bin/sh\n/usr/bin/dd "\$@"\nexit 1\n');
-      Process.runSync('/usr/bin/chmod', ['755', dd.path]);
-      debugTrustedBinDirs = [bin.path];
-      await expectLater(
-        replaceFileSafely(project.path, '.env.age', 'cipher', mode: 0x1a4),
-        throwsA(isA<FileSystemException>()),
-      );
-      expect(temps('.env.age'), isEmpty);
-      expect(File(p.join(project.path, '.env.age')).existsSync(), isFalse);
-    });
+    test(
+      'un dd che si ferma a metà non lascia il suo',
+      () async {
+        final bin = Directory(p.join(project.path, 'bin'))..createSync();
+        final dd = File(p.join(bin.path, 'dd'))
+          ..writeAsStringSync('#!/bin/sh\n/usr/bin/dd "\$@"\nexit 1\n');
+        Process.runSync('chmod', ['755', dd.path]);
+        debugTrustedBinDirs = [bin.path];
+        await expectLater(
+          replaceFileSafely(project.path, '.env.age', 'cipher', mode: 0x1a4),
+          throwsA(isA<FileSystemException>()),
+        );
+        expect(temps('.env.age'), isEmpty);
+        expect(File(p.join(project.path, '.env.age')).existsSync(), isFalse);
+      },
+      skip: Platform.isMacOS
+          ? 'no dd on macOS: the app writes through its own descriptor'
+          : false,
+    );
 
     test('quelli lasciati da un crash vanno alla scrittura dopo', () async {
       final old = File(p.join(project.path, '.env.age${brainiacTempMark}old'))

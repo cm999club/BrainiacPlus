@@ -6,7 +6,7 @@ import 'package:brainiac_plus/core/services/cloud/cloud_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _mode(String path) =>
-    (Process.runSync('stat', ['-c', '%a', path]).stdout as String).trim();
+    (FileStat.statSync(path).mode & 0x1ff).toRadixString(8);
 
 void main() {
   late Directory home;

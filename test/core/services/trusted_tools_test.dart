@@ -14,13 +14,27 @@ import 'package:brainiac_plus/core/services/env_vault/age_cli.dart';
 import 'package:brainiac_plus/core/services/env_vault/env_vault_key_store.dart';
 import 'package:brainiac_plus/core/services/github/gh_secrets.dart';
 import 'package:brainiac_plus/core/services/github/github_env_sync_store.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/services/trusted_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late Directory dir;
 
-  setUp(() => dir = Directory.systemTemp.createTempSync('trusted_tools'));
+  // Resolved: on macOS the temporary folder is reached through a link
+  // (/var → /private/var) and the paths asked of stat are the real ones.
+  setUp(
+    () => dir = Directory(
+      Directory.systemTemp
+          .createTempSync('trusted_tools')
+          .resolveSymbolicLinksSync(),
+    ),
+  );
+
+  /// The system's own copy of [tool]: /usr/bin on Linux, /bin for dd and
+  /// chmod on macOS.
+  String sys(String tool) =>
+      File('/usr/bin/$tool').existsSync() ? '/usr/bin/$tool' : '/bin/$tool';
   tearDown(() {
     debugTrustedBinDirs = null;
     dir.deleteSync(recursive: true);
@@ -35,6 +49,60 @@ void main() {
 
   test('the folders are the system ones', () {
     expect(kTrustedBinDirs, ['/usr/bin', '/bin', '/usr/local/bin']);
+  });
+
+  test('stat prints uid and mode with the flags of each system', () {
+    expect(rootOnlyStatArgs(HostOs.linux), ['-L', '-c', '%u %a', '--']);
+    expect(rootOnlyStatArgs(HostOs.windows), ['-L', '-c', '%u %a', '--']);
+    // BSD stat: -c is not a flag there, so every tool read as untrusted.
+    expect(rootOnlyStatArgs(HostOs.macos), ['-L', '-f', '%u %Lp', '--']);
+  });
+
+  test('a Mac also searches Homebrew, under the owner rule', () {
+    expect(trustedBinDirsFor(HostOs.linux), kTrustedBinDirs);
+    expect(trustedBinDirsFor(HostOs.macos), [
+      '/usr/bin',
+      '/bin',
+      '/usr/local/bin',
+      '/opt/homebrew/bin',
+    ]);
+    expect(statSaysOwnerOnly('501 755', 501), isTrue);
+    expect(statSaysOwnerOnly('0 755', 501), isTrue);
+    expect(statSaysOwnerOnly('502 755', 501), isFalse, reason: 'someone else');
+    expect(statSaysOwnerOnly('501 775', 501), isFalse, reason: 'group write');
+    expect(statSaysOwnerOnly('501 757', 501), isFalse, reason: 'others write');
+    expect(statSaysOwnerOnly('me 755', 501), isFalse);
+    // The person's own folders count only inside Homebrew's trees.
+    expect(inMacBrewTree('/opt/homebrew/bin'), isTrue);
+    expect(inMacBrewTree('/opt/homebrew/Cellar/gh/2.0/bin/gh'), isTrue);
+    expect(inMacBrewTree('/usr/local/bin'), isTrue);
+    expect(inMacBrewTree('/opt/homebrewed/bin'), isFalse);
+    expect(inMacBrewTree('/private/var/folders/x/T/bin'), isFalse);
+    expect(inMacBrewTree('/Users/me/bin'), isFalse);
+    expect(hardLinkStatArgs(HostOs.macos), ['-f', '%l', '--']);
+    expect(hardLinkStatArgs(HostOs.linux), ['-c', '%h', '--']);
+  });
+
+  test('Windows: a short list of programs, from their installers', () {
+    const env = {
+      'ProgramFiles': r'C:\Program Files',
+      'LOCALAPPDATA': r'C:\Users\me\AppData\Local',
+    };
+    expect(
+      windowsTrustedCandidates('git', env).first,
+      r'C:\Program Files\Git\cmd\git.exe',
+    );
+    expect(
+      windowsTrustedCandidates('gh', env),
+      contains(r'C:\Program Files\GitHub CLI\gh.exe'),
+    );
+    expect(
+      windowsTrustedCandidates('age', env).last,
+      r'C:\Users\me\AppData\Local\Microsoft\WinGet\Links\age.exe',
+    );
+    // Nothing else: chmod, dd and bash keep reading as missing there.
+    expect(windowsTrustedCandidates('chmod', env), isEmpty);
+    expect(windowsTrustedCandidates('bash', env), isEmpty);
   });
 
   test('a tool is found only in the folders given', () {
@@ -178,7 +246,7 @@ void main() {
     () async {
       final log = File('${dir.path}/log');
       for (final tool in ['dd', 'stat', 'chmod']) {
-        script(tool, 'echo $tool >> "${log.path}"; exec /usr/bin/$tool "\$@"');
+        script(tool, 'echo $tool >> "${log.path}"; exec ${sys(tool)} "\$@"');
       }
       script('age-keygen', 'echo age-keygen >> "${log.path}"; echo age1pub');
       debugTrustedBinDirs = [dir.path];
@@ -191,7 +259,13 @@ void main() {
       expect(r.exitCode, 0);
       expect(
         log.readAsLinesSync(),
-        containsAll(['dd', 'stat', 'chmod', 'age-keygen']),
+        // No dd on macOS: the app writes through its own descriptor there.
+        containsAll([
+          if (!Platform.isMacOS) 'dd',
+          'stat',
+          'chmod',
+          'age-keygen',
+        ]),
       );
     },
   );
@@ -235,7 +309,7 @@ void main() {
       'gh',
       'echo "gh \$*" >> "${log.path}"; cat >> "${log.path}"; echo >> "${log.path}"',
     );
-    script('chmod', 'echo chmod >> "${log.path}"; exec /usr/bin/chmod "\$@"');
+    script('chmod', 'echo chmod >> "${log.path}"; exec ${sys('chmod')} "\$@"');
     debugTrustedBinDirs = [dir.path];
     final sent = await appGhInput([
       'secret',

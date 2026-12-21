@@ -89,6 +89,7 @@ import 'package:path/path.dart' as p;
 import '../posix_fd.dart';
 import '../process_runner.dart';
 import '../trusted_tools.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
 /// Where a call may reach: the disk, or the network too.
@@ -162,8 +163,10 @@ GitLayout? discoverGitLayout(String start) {
         commonDir: _commonDirOf(gitDir),
       );
     }
-    if (dir == '/') return null;
-    dir = p.dirname(dir);
+    final up = p.dirname(dir);
+    // The top: `/`, or a drive (`C:\`) on Windows.
+    if (up == dir) return null;
+    dir = up;
   }
 }
 
@@ -443,7 +446,7 @@ class ConfigSnapshot {
     final int fd;
     try {
       // O_NONBLOCK (0x800 on Linux): a FIFO swapped in does not hang.
-      fd = openFd(path, oRdonly | oCloexec | 0x800);
+      fd = openFd(path, oRdonly | oCloexec | oNonblock);
     } on FileSystemException catch (e) {
       throw GitRefusal('$path non si legge (${e.message})');
     }
@@ -667,7 +670,9 @@ class SafeGit {
     String? cat,
     this.listTimeout = const Duration(seconds: 10),
     this.networkProtocols = const {'https', 'ssh'},
+    HostOs? os,
   }) : _environment = environment ?? Platform.environment,
+       _os = os ?? hostOsFrom(Platform.operatingSystem),
        _git = git,
        _gh = gh,
        _gitLfs = gitLfs,
@@ -677,6 +682,17 @@ class SafeGit {
        _cat = cat;
 
   final Map<String, String> _environment;
+
+  /// Windows has no descriptors to hold a folder with and no links without
+  /// a privilege, so there git runs in «plain mode»: the same pinned
+  /// repository, the same overrides and environment, but straight on the
+  /// real common dir, with no private copy of the config ([plainMode]).
+  /// The race the copy closes needs a `run` rewriting `.git/config` during
+  /// the call, and on Windows `run` has no sandbox to begin with.
+  final HostOs _os;
+
+  /// True where a call runs without [ConfigSnapshot] (Windows).
+  bool get plainMode => _os == HostOs.windows;
   final String? _git;
   final String? _gh;
   final String? _gitLfs;
@@ -699,6 +715,7 @@ class SafeGit {
     cat: _cat,
     listTimeout: listTimeout,
     networkProtocols: networkProtocols,
+    os: _os,
   );
 
   /// The transports a network call may use: `https` and `ssh`. Tests add
@@ -754,7 +771,7 @@ class SafeGit {
       }
     }
     ConfigSnapshot? snapshot;
-    if (layout != null) {
+    if (layout != null && !plainMode) {
       if (home == null || !home.startsWith('/')) {
         throw const GitRefusal('HOME non è un percorso: niente copia');
       }
