@@ -1,0 +1,48 @@
+# The iPhone app (mobile/brainiacplus_ios). Two jobs:
+# - protocol: `swift test` of BrainiacLink on Linux, against the fixtures
+#   shared with the desktop (cheap, runs on every change of the folder);
+# - app: compiles the SwiftUI target for the iOS Simulator on a Mac. It only
+#   proves the app compiles, not that it works on an iPhone. macOS minutes
+#   are free on public repositories only, so on a private copy this job runs
+#   when started by hand.
+name: ios-build
+
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/brainiacplus_ios/**', '.github/workflows/ios-build.yml']
+  pull_request:
+    paths: ['mobile/brainiacplus_ios/**', '.github/workflows/ios-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.1
+    defaults:
+      run:
+        working-directory: mobile/brainiacplus_ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  app:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile/brainiacplus_ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: >-
+          xcodebuild build
+          -scheme BrainiacPlus
+          -destination 'generic/platform=iOS Simulator'
+          -skipPackagePluginValidation
+          CODE_SIGNING_ALLOWED=NO
