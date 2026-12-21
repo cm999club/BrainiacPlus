@@ -25145,4 +25145,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysDockerMissing => '未安装 Docker：在容器中运行的服务无法启动。';
+
+  @override
+  String get lsKitPrepareStart => '准备并启动';
+
+  @override
+  String get lsKitStart => '启动';
+
+  @override
+  String get lsKitTheirs => '这是你自己的启动文件：应用不会改动它';
+
+  @override
+  String get lsKitBusy => '正在启动…（首次会下载镜像，需要几分钟）';
+
+  @override
+  String lsKitPrepareHint(String file) {
+    return '写入 $file 并用 Docker 启动';
+  }
+
+  @override
+  String get lsGetIt => '如何获取';
+
+  @override
+  String get vcSystemSynth => '系统语音合成';
 }

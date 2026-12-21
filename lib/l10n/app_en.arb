@@ -6677,5 +6677,12 @@
   "sysInstallOpenPage": "Open the install page",
   "sysInstallNotHere": "There is no way to install it on this system.",
   "lsLinuxOnly": "Linux only",
-  "sysDockerMissing": "Docker is not installed: the services that run in a container cannot start."
+  "sysDockerMissing": "Docker is not installed: the services that run in a container cannot start.",
+  "lsKitPrepareStart": "Prepare and start",
+  "lsKitStart": "Start",
+  "lsKitTheirs": "Your own start file: the app leaves it alone",
+  "lsKitBusy": "Starting… (the first time it downloads the image, a few minutes)",
+  "lsKitPrepareHint": "Writes {file} and starts it with Docker",
+  "lsGetIt": "How to get it",
+  "vcSystemSynth": "System speech synthesis"
 }

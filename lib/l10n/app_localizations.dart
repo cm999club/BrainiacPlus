@@ -40183,6 +40183,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Docker non è installato: i servizi che girano in un container non possono partire.'**
   String get sysDockerMissing;
+
+  /// No description provided for @lsKitPrepareStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara e avvia'**
+  String get lsKitPrepareStart;
+
+  /// No description provided for @lsKitStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia'**
+  String get lsKitStart;
+
+  /// No description provided for @lsKitTheirs.
+  ///
+  /// In it, this message translates to:
+  /// **'File di avvio tuo: l\'app non lo tocca'**
+  String get lsKitTheirs;
+
+  /// No description provided for @lsKitBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvio… (la prima volta scarica l\'immagine, qualche minuto)'**
+  String get lsKitBusy;
+
+  /// No description provided for @lsKitPrepareHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrive {file} e lo avvia con Docker'**
+  String lsKitPrepareHint(String file);
+
+  /// No description provided for @lsGetIt.
+  ///
+  /// In it, this message translates to:
+  /// **'Come averlo'**
+  String get lsGetIt;
+
+  /// No description provided for @vcSystemSynth.
+  ///
+  /// In it, this message translates to:
+  /// **'Sintesi vocale del sistema'**
+  String get vcSystemSynth;
 }
 
 class _AppLocalizationsDelegate

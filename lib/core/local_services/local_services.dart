@@ -70,6 +70,10 @@ class LocalService {
     this.pagePath,
     this.hosts = const {'127.0.0.1'},
     this.ours = true,
+    this.onlyOn,
+    this.runnerOffLinux,
+    this.runnerNameOffLinux,
+    this.installId,
   });
 
   /// Stable id: the key of its row and of its page.
@@ -101,18 +105,48 @@ class LocalService {
   /// app shows it and opens its page, nothing more.
   final bool ours;
 
+  /// The systems where this entry is listed at all; null is every one.
+  /// For what only exists elsewhere: MLX is a Mac's, the workstation's
+  /// `llamacpp` container is Linux's. A Linux service that has a stand-in
+  /// on the other systems stays listed there with «Solo su Linux» (see
+  /// [runsOn]); one with no meaning there is left out by this.
+  final Set<HostOs>? onlyOn;
+
+  /// Who runs it off Linux, when that differs: Ollama is a systemd unit
+  /// on Linux and the person's own app on a Mac or a Windows PC.
+  final LocalServiceRunner? runnerOffLinux;
+  final String? runnerNameOffLinux;
+
+  /// The id in `kInstallables` (system_install.dart) that brings this
+  /// service to a machine, when the app knows one: the row offers it
+  /// while the service does not answer.
+  final String? installId;
+
   bool get hasPage => pagePath != null;
+
+  /// Whether the «Servizi locali» page lists it on [os].
+  bool shownOn(HostOs os) => onlyOn == null || onlyOn!.contains(os);
+
+  /// Who runs it on [os].
+  LocalServiceRunner runnerOn(HostOs os) =>
+      os == HostOs.linux ? runner : (runnerOffLinux ?? runner);
+
+  /// The name of what runs it on [os].
+  String runnerNameOn(HostOs os) =>
+      os == HostOs.linux ? runnerName : (runnerNameOffLinux ?? runnerName);
 
   /// Whether this service can exist on [os]. A systemd unit and the
   /// control scripts of `~/ai/scripts` are Linux's; a container runs
   /// wherever Docker does, and the app's own doors follow the app.
-  bool runsOn(HostOs os) => switch (runner) {
-    LocalServiceRunner.systemd ||
-    LocalServiceRunner.script => os == HostOs.linux,
-    LocalServiceRunner.docker ||
-    LocalServiceRunner.app ||
-    LocalServiceRunner.other => true,
-  };
+  bool runsOn(HostOs os) =>
+      shownOn(os) &&
+      (switch (runnerOn(os)) {
+        LocalServiceRunner.systemd ||
+        LocalServiceRunner.script => os == HostOs.linux,
+        LocalServiceRunner.docker ||
+        LocalServiceRunner.app ||
+        LocalServiceRunner.other => true,
+      });
 
   /// Its page: `http://<first host>:<port><path>`. Null without one.
   Uri? get pageUrl => pagePath == null
@@ -165,6 +199,10 @@ final List<LocalService> kLocalServices = List.unmodifiable([
     group: LocalServiceGroup.models,
     runner: LocalServiceRunner.systemd,
     runnerName: 'ollama.service',
+    // On a Mac and on Windows it is the Ollama app, not a unit.
+    runnerOffLinux: LocalServiceRunner.other,
+    runnerNameOffLinux: 'Ollama',
+    installId: 'ollama',
   ),
   const LocalService(
     id: 'ds4',
@@ -201,6 +239,40 @@ final List<LocalService> kLocalServices = List.unmodifiable([
     runnerName: 'llamacpp',
     pagePath: '/',
     ours: false,
+    onlyOn: {HostOs.linux},
+  ),
+  // The engines of a Mac or a Windows PC (Settings → Motore there): each
+  // the person's own program, on the port that section uses.
+  const LocalService(
+    id: 'llama-server',
+    name: 'llama.cpp (llama-server)',
+    port: 8080,
+    group: LocalServiceGroup.models,
+    runner: LocalServiceRunner.other,
+    runnerName: 'llama-server',
+    pagePath: '/',
+    onlyOn: {HostOs.macos, HostOs.windows},
+    installId: 'llamacpp',
+  ),
+  const LocalService(
+    id: 'mlx',
+    name: 'MLX (mlx_lm.server)',
+    port: 8082,
+    group: LocalServiceGroup.models,
+    runner: LocalServiceRunner.other,
+    runnerName: 'mlx_lm.server',
+    onlyOn: {HostOs.macos},
+    installId: 'mlx',
+  ),
+  const LocalService(
+    id: 'lmstudio',
+    name: 'LM Studio',
+    port: 1234,
+    group: LocalServiceGroup.models,
+    runner: LocalServiceRunner.other,
+    runnerName: 'LM Studio',
+    onlyOn: {HostOs.macos, HostOs.windows},
+    installId: 'lmstudio',
   ),
   // ── Images ─────────────────────────────────────────────────────────
   const LocalService(
@@ -211,6 +283,7 @@ final List<LocalService> kLocalServices = List.unmodifiable([
     runner: LocalServiceRunner.docker,
     runnerName: 'comfyui',
     pagePath: '/',
+    installId: 'comfyui',
   ),
   // ── Connections ────────────────────────────────────────────────────
   const LocalService(
@@ -221,6 +294,7 @@ final List<LocalService> kLocalServices = List.unmodifiable([
     runner: LocalServiceRunner.docker,
     runnerName: 'openwa-personale',
     pagePath: '/chats',
+    installId: 'openwa',
   ),
   const LocalService(
     id: 'n8n',
@@ -303,6 +377,7 @@ final List<LocalService> kLocalServices = List.unmodifiable([
     group: LocalServiceGroup.app,
     runner: LocalServiceRunner.other,
     runnerName: 'blender',
+    installId: 'blender',
   ),
 ]);
 

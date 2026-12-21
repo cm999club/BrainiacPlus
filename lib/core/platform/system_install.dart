@@ -202,6 +202,36 @@ const kInstallables = <String, Installable>{
     HostOs.macos: InstallRecipe.brewCask(['blender']),
     HostOs.windows: InstallRecipe.winget(['BlenderFoundation.Blender']),
   }),
+  // ComfyUI off Docker: on a Mac Docker has no GPU, so the native app
+  // (Metal) is the way; on Windows the same app uses the GPU directly.
+  // On Linux the app drives its container (~/ai/compose/comfy.yml).
+  'comfyui': Installable('comfyui', 'ComfyUI', {
+    HostOs.linux: InstallRecipe.page(
+      'https://docs.comfy.org/installation/manual_install',
+    ),
+    HostOs.macos: InstallRecipe.page('https://www.comfy.org/download'),
+    HostOs.windows: InstallRecipe.page('https://www.comfy.org/download'),
+  }),
+  // OpenWA is built from its own repository (no published image): its
+  // guide is the procedure on every system that has Docker.
+  'openwa': Installable('openwa', 'OpenWA', {
+    HostOs.linux: InstallRecipe.page('https://github.com/rmyndharis/OpenWA'),
+    HostOs.macos: InstallRecipe.page('https://github.com/rmyndharis/OpenWA'),
+    HostOs.windows: InstallRecipe.page('https://github.com/rmyndharis/OpenWA'),
+  }),
+  // The SEO link checker. On Linux x86-64 the app downloads the official
+  // archive itself (SeoMachine.installLychee); elsewhere a package manager.
+  // On Linux the SEO card downloads the official archive itself (SHA-256
+  // checked): the page is only for whoever wants it by hand.
+  'lychee': Installable('lychee', 'lychee', {
+    HostOs.linux: InstallRecipe.page(
+      'https://github.com/lycheeverse/lychee/releases',
+    ),
+    HostOs.macos: InstallRecipe.brew(['lychee']),
+    HostOs.windows: InstallRecipe.page(
+      'https://github.com/lycheeverse/lychee/releases',
+    ),
+  }),
 };
 
 /// The recipe of [id] on [os], or null when there is none.

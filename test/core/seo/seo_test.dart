@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/seo/io/seo_machine.dart';
 import 'package:brainiac_plus/core/seo/seo_catalog.dart';
 import 'package:brainiac_plus/core/seo/seo_local.dart';
@@ -335,6 +336,67 @@ void main() {
       expect(m.localReady(SeoToolId.unlighthouse), isTrue);
       expect(m.localReady(SeoToolId.crawl4ai), isFalse);
       expect(p.isWithin(home.path, m.paths.crwl), isTrue);
+    });
+  });
+
+  group('SeoMachine off Linux', () {
+    test('Windows: npx runs as node.exe with npm\'s npx-cli.js, no shell', () {
+      const dir = r'C:\Program Files\nodejs';
+      final m = SeoMachine(
+        home: r'C:\Users\u',
+        runner: _FakeRunner(),
+        os: HostOs.windows,
+        env: const {},
+        pathEnv:
+            r'C:\Windows;'
+            '$dir',
+        exists: (f) =>
+            f == '$dir\\node.exe' ||
+            f == '$dir\\node_modules\\npm\\bin\\npx-cli.js',
+      );
+      final l = m.npxLaunch!;
+      expect(l.executable, '$dir\\node.exe');
+      expect(l.prefix, ['$dir\\node_modules\\npm\\bin\\npx-cli.js']);
+      expect(m.localReady(SeoToolId.unlighthouse), isTrue);
+    });
+
+    test('Windows: a venv keeps its programs in Scripts, with .exe', () {
+      const paths = SeoPaths('/h', windows: true);
+      expect(paths.crwl, endsWith(p.join('Scripts', 'crwl.exe')));
+      expect(paths.crawl4aiPython, endsWith(p.join('Scripts', 'python.exe')));
+      expect(paths.lychee, endsWith('lychee.exe'));
+      expect(const SeoPaths('/h').crwl, endsWith(p.join('bin', 'crwl')));
+    });
+
+    test('macOS: lychee from Homebrew, Python from Homebrew first', () async {
+      final m = SeoMachine(
+        home: '/Users/u',
+        runner: _FakeRunner(),
+        os: HostOs.macos,
+        exists: (f) => f == '/opt/homebrew/bin/lychee',
+      );
+      expect(m.lycheePath, '/opt/homebrew/bin/lychee');
+      final r = await m.installLychee();
+      expect(r.ok, isFalse);
+      expect(r.message, contains('brew install lychee'));
+      final c = await m.installCrawl4ai();
+      expect(c.message, contains('brew install python'));
+    });
+
+    test('Windows: the .env of a service is written without chmod', () async {
+      final home = Directory.systemTemp.createTempSync('seo-win-');
+      addTearDown(() => home.deleteSync(recursive: true));
+      final runner = _FakeRunner();
+      final m = SeoMachine(
+        home: home.path,
+        runner: runner,
+        os: HostOs.windows,
+        env: const {},
+        exists: (_) => false,
+      );
+      final r = await m.installService(SeoToolId.umami);
+      expect(r.ok, isTrue, reason: r.message);
+      expect(runner.calls.where((c) => c.$1 == '/bin/chmod'), isEmpty);
     });
   });
 }
