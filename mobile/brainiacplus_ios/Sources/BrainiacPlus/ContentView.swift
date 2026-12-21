@@ -212,8 +212,8 @@ struct ContentView: View {
 
     private var busyLine: String {
         switch client.phase {
-        case .pairing(let address): return "Collego l'iPhone a \(address)…"
-        case .connecting(let address): return "Mi collego a \(address)…"
+        case .pairing(let toward): return "Collego l'iPhone \(toward)…"
+        case .connecting(let toward): return "Mi collego \(toward)…"
         case .waitingToRetry(let seconds): return "Riprovo fra \(seconds) s…"
         case .idle, .streaming: return ""
         }

@@ -180,7 +180,7 @@ void main() {
   });
 
   group('link del QR', () {
-    for (final name in ['link_v2.json', 'link_v1.json']) {
+    for (final name in ['link_v2.json', 'link_v1.json', 'link_v2_relay.json']) {
       test(name, () {
         final fixture = _read(name);
         final expected = fixture['expect'] as Map<String, dynamic>;
@@ -193,6 +193,10 @@ void main() {
         expect(link.fingerprint, expected['fingerprint']);
         // Il desktop scrive esattamente il link della fixture.
         expect(buildPairingLink(link), fixture['link']);
+        if (expected.containsKey('relayBase')) {
+          expect(link.relay?.base.toString(), expected['relayBase']);
+          expect(link.relay?.room, expected['relayRoom']);
+        }
       });
     }
   });

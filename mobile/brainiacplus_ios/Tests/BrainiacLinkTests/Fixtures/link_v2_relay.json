@@ -1,0 +1,21 @@
+{
+  "description": "Il QR di un computer col punto d'incontro (Fuori casa): oltre agli indirizzi di casa e al nome .local porta la base del relay e la stanza. Il telefono lo prova per ultimo, e solo perché il QR porta l'impronta.",
+  "link": "brainiacplus://pair?v=2&host=192.168.1.20&port=9465&invite=ABCD2345&fp=Wh7DzJQs1HB5ZK_YjSlwpMtWQoiUSMJry1Ehw58Vu-g&alt=studio.local%3A9465&relay=https%3A%2F%2Frelay.example.workers.dev&room=Q2l0dGFkaW5hbnphMTIzNA",
+  "expect": {
+    "host": "192.168.1.20",
+    "port": 9465,
+    "invite": "ABCD2345",
+    "code": null,
+    "alternates": [
+      "studio.local:9465"
+    ],
+    "fingerprint": "Wh7DzJQs1HB5ZK_YjSlwpMtWQoiUSMJry1Ehw58Vu-g",
+    "relayBase": "https://relay.example.workers.dev",
+    "relayRoom": "Q2l0dGFkaW5hbnphMTIzNA",
+    "candidates": [
+      "192.168.1.20:9465",
+      "studio.local:9465",
+      "relay.brainiac.invalid:1"
+    ]
+  }
+}

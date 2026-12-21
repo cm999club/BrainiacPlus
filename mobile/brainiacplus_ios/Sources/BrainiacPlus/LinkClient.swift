@@ -16,9 +16,10 @@ import UIKit
 final class LinkClient {
     enum Phase: Equatable {
         case idle
-        /// Presenta l'invito del QR a questo indirizzo.
+        /// Presenta l'invito del QR: «a 192.168.1.20:9465», «al punto
+        /// d'incontro» (`HostPort.towardPhrase`).
         case pairing(String)
-        /// Apre la trasmissione verso questo indirizzo.
+        /// Apre la trasmissione, verso dove come sopra.
         case connecting(String)
         case streaming
         /// Aspetta questi secondi prima di riprovare.
@@ -206,11 +207,17 @@ final class LinkClient {
         // altri (un IP di casa può essere passato a un altro apparecchio),
         // ma se nessuno va bene il motivo da dire è quello, non «non
         // raggiungibile».
+        // Il punto d'incontro del QR, per l'ultimo tentativo: a casa non
+        // serve, fuori casa è l'unica strada.
+        if pin != nil { PhoneRelay.shared.endpoint = link.relay }
+
         var sawWrongComputer = false
         for address in link.candidates {
             guard !Task.isCancelled else { return }
-            setPhase(.pairing(address.description))
-            guard let connection = open(address, pin: pin) else { continue }
+            setPhase(.pairing(address.towardPhrase))
+            guard let target = await PhoneRelay.shared.resolve(address),
+                  let connection = open(target, pin: pin)
+            else { continue }
 
             let text: String
             do {
@@ -256,8 +263,10 @@ final class LinkClient {
                 return
             }
         }
-        guard !Task.isCancelled, let address = unansweredAddress(in: link.candidates) else { return }
-        finish(sawWrongComputer ? LinkCopy.wrongComputer : LinkCopy.unreachable(address))
+        guard !Task.isCancelled,
+              let reason = unreachableReason(in: link.candidates, relayRefusal: PhoneRelay.shared.bridge?.lastRefusal)
+        else { return }
+        finish(sawWrongComputer ? LinkCopy.wrongComputer : reason)
     }
 
     // MARK: - Trasmissione
@@ -269,7 +278,8 @@ final class LinkClient {
         case micDenied
         case micFailed(String)
         case refused(Refused)
-        case unreachable(HostPort)
+        /// Nessun indirizzo ha portato al computer: il motivo per la persona.
+        case unreachable(String)
         /// Ha risposto un certificato diverso da quello salvato: riprovare
         /// non serve, serve un QR.
         case wrongComputer
@@ -286,8 +296,8 @@ final class LinkClient {
                 return
             case .lost:
                 reason = LinkCopy.lostLink
-            case .unreachable(let address):
-                reason = LinkCopy.unreachable(address)
+            case .unreachable(let why):
+                reason = why
             case .wrongComputer:
                 finish(LinkCopy.wrongComputer)
                 return
@@ -337,9 +347,11 @@ final class LinkClient {
         var sawWrongComputer = false
         for address in saved.addresses {
             guard !Task.isCancelled else { return .stopped }
-            setPhase(.connecting(address.description))
+            setPhase(.connecting(address.towardPhrase))
             // Sempre l'impronta salvata: mai fiducia al primo uso col token.
-            guard let connection = open(address, pin: fingerprint) else { continue }
+            guard let target = await PhoneRelay.shared.resolve(address),
+                  let connection = open(target, pin: fingerprint)
+            else { continue }
 
             let text: String
             do {
@@ -365,8 +377,9 @@ final class LinkClient {
         }
         // Il primo provato è quello che ha funzionato l'ultima volta, magari
         // la tailnet: se nessuno risponde si nomina il primo di casa.
-        let unanswered = unansweredAddress(in: saved.addresses) ?? saved.addresses[0]
-        return sawWrongComputer ? .wrongComputer : .unreachable(unanswered)
+        let reason = unreachableReason(in: saved.addresses, relayRefusal: PhoneRelay.shared.bridge?.lastRefusal)
+            ?? LinkCopy.unreachable(saved.addresses[0])
+        return sawWrongComputer ? .wrongComputer : .unreachable(reason)
     }
 
     /// Il computer ha detto sì: si apre il microfono (solo ora: chiedere il
@@ -577,7 +590,7 @@ final class LinkClient {
 /// tiene il delegate finché non la si invalida: `close` lo fa sempre,
 /// altrimenti ogni tentativo lascerebbe una sessione viva.
 @MainActor
-private final class LinkConnection {
+final class LinkConnection {
     let socket: URLSessionWebSocketTask
     private let session: URLSession
     private let pinning: PinningDelegate

@@ -137,3 +137,81 @@ public struct PhoneMachineReading: Equatable, Sendable {
         )
     }
 }
+
+/// Un file recente dell'Hub del progetto: percorso relativo, mai assoluto.
+public struct PhoneRecentFile: Equatable, Sendable {
+    public let path: String
+    public let name: String
+    public let type: String
+    public let size: Int?
+    public let modifiedAt: Date?
+
+    public init(path: String, name: String, type: String, size: Int?, modifiedAt: Date?) {
+        self.path = path
+        self.name = name
+        self.type = type
+        self.size = size
+        self.modifiedAt = modifiedAt
+    }
+
+    /// Senza percorso non si apre: nil. Il nome, se manca, è l'ultima parte.
+    public static func parse(_ raw: LinkJSON?) -> PhoneRecentFile? {
+        guard case .object? = raw else { return nil }
+        let path = raw?["path"]?.string ?? ""
+        guard !path.isEmpty else { return nil }
+        return PhoneRecentFile(
+            path: path,
+            name: raw?["name"]?.string ?? String(path.split(separator: "/").last ?? ""),
+            type: raw?["type"]?.string ?? "",
+            size: raw?["size"]?.int,
+            modifiedAt: raw?["modifiedAt"]?.string.flatMap(PhoneChatItem.parseISODate)
+        )
+    }
+}
+
+/// La risposta di `project.overview`: l'Hub del progetto in sola lettura.
+/// Un campo che manca non rompe l'Hub, come su Android.
+public struct PhoneProjectOverview: Equatable, Sendable {
+    public struct Folder: Equatable, Sendable {
+        public let name: String
+        public let files: Int
+    }
+
+    public let name: String
+    public let kind: String
+    public let description: String?
+    /// I nomi delle app creative collegate.
+    public let apps: [String]
+    public let folders: [Folder]
+    public let recent: [PhoneRecentFile]
+    public let skills: Int
+    /// I file cambiati e non salvati in git; nil senza git.
+    public let gitChanges: Int?
+    /// Da questo telefono l'agente lavora (`canRunAgent` sul computer).
+    public let canRunAgent: Bool
+
+    public static func parse(_ raw: LinkJSON?) -> PhoneProjectOverview? {
+        guard case .object? = raw else { return nil }
+        let folders = (raw?["folders"]?.array ?? []).compactMap { item -> Folder? in
+            guard let name = item["name"]?.string, !name.isEmpty else { return nil }
+            return Folder(name: name, files: item["files"]?.int ?? 0)
+        }
+        return PhoneProjectOverview(
+            name: raw?["name"]?.string ?? "",
+            kind: raw?["kind"]?.string ?? "",
+            description: raw?["description"]?.string,
+            apps: (raw?["craftApps"]?.array ?? []).compactMap { $0["name"]?.string },
+            folders: folders,
+            recent: (raw?["recent"]?.array ?? []).compactMap(PhoneRecentFile.parse),
+            skills: raw?["skills"]?.int ?? 0,
+            gitChanges: raw?["git"]?["changes"]?.int,
+            canRunAgent: raw?["canRunAgent"]?.bool == true
+        )
+    }
+}
+
+public extension SessionResults {
+    static func overview(from result: LinkJSON) -> PhoneProjectOverview? {
+        PhoneProjectOverview.parse(result)
+    }
+}

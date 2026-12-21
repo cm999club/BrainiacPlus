@@ -1,12 +1,19 @@
 # BrainiacPlus per iPhone
 
-L'iPhone come porta d'ingresso di BrainiacPlus: parli al telefono da un'altra
-stanza, il computer ascolta, capisce e risponde — la risposta compare
-sull'iPhone e (se vuoi) te la legge ad alta voce.
+L'iPhone come porta d'ingresso di BrainiacPlus, in due schede:
+
+- **Voce**: parli al telefono da un'altra stanza, il computer ascolta,
+  capisce e risponde — la risposta compare sull'iPhone e (se vuoi) te la
+  legge ad alta voce.
+- **Computer**: cosa fa il PC adesso (Core, motore, CPU · memoria · disco,
+  agenti, errori recenti), le domande del Core che aspettano te (si
+  risponde scegliendo fra le opzioni) e i progetti, con il loro riepilogo
+  in sola lettura. Le approvazioni si danno sempre sul computer, come dal
+  telefono Android.
 
 Il telefono non fa niente di intelligente: cattura la voce e la manda al
-computer (PCM 16 kHz mono) su un WebSocket della rete di casa o della
-tailnet. Parola d'ordine, trascrizione e risposta stanno sul computer,
+computer (PCM 16 kHz mono) su un WebSocket della rete di casa o, fuori
+casa, attraverso il **punto d'incontro** del computer (vedi sotto). Parola d'ordine, trascrizione e risposta stanno sul computer,
 dove c'è la GPU. L'audio non passa da nessun servizio esterno.
 
 Il collegamento è **cifrato** (`wss://`) anche sulla sola Wi-Fi di casa.
@@ -24,14 +31,15 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 
 | Parte | Cosa fa | Dove si verifica |
 |---|---|---|
-| `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato), messaggi `pair`/`stream`, rifiuti, eventi, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
-| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
+| `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
+| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati e scheda Computer, voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
 | `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |
 
-> **Stato**: il target app (`BrainiacPlus`) **non è ancora stato compilato**:
-> su questa macchina manca l'SDK iOS. Su Linux i suoi file sono dentro
-> `#if canImport(UIKit)` e il modulo risulta vuoto. Il primo `xtool dev`
-> dopo `xtool setup` è la prima verifica vera.
+> **Stato**: il target app (`BrainiacPlus`) **non è mai stato provato su un
+> iPhone**. Su Linux i suoi file sono dentro `#if canImport(UIKit)` e il
+> modulo risulta vuoto. Lo compila il workflow `ios-build` su un Mac
+> (Simulatore iOS: prova che compila, non che funziona); il primo
+> `xtool dev` dopo `xtool setup` è la prima verifica vera.
 
 ## Provare il protocollo (su Linux, subito)
 
@@ -97,8 +105,24 @@ scritti sotto il QR sul computer. A mano l'iPhone si fida del computer
 che risponde la prima volta (poi pretende sempre quello): se puoi,
 inquadra il QR, che porta l'impronta.
 
+## Fuori casa
+
+Se sul computer è acceso «Fuori casa» (Impostazioni → Telefoni), il QR
+porta anche il **punto d'incontro** (`relay=` e `room=`): un Worker
+Cloudflare che inoltra solo byte già cifrati. L'iPhone lo prova per
+ultimo, dopo gli indirizzi di casa, con un ponte sul proprio `127.0.0.1`:
+la cifratura e il controllo dell'impronta restano da capo a capo, il
+punto d'incontro non legge niente. Niente Tailscale. Se il computer
+cambia punto d'incontro, l'iPhone lo impara alla prima sessione della
+scheda Computer (`link.info`); un iPhone collegato prima va ricollegato
+una volta col QR nuovo per conoscerlo.
+
+La strada diretta (WebRTC) che usa Android sull'iPhone non c'è ancora.
+
 ### Se qualcosa non va
 
+- **«Il punto d'incontro risponde, ma il computer non è collegato»**: BrainiacPlus sul
+  computer è chiuso, o «Fuori casa» è spento.
 - **«Non riesco a raggiungere…»** con un indirizzo `100.x.x.x`: l'iPhone
   deve essere nella tailnet — apri Tailscale e accedi con lo stesso
   account del computer.

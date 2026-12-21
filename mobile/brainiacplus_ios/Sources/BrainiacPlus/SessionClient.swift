@@ -1,0 +1,316 @@
+// NON VERIFICATO: compila solo con l'SDK iOS (vedi BrainiacPlusApp.swift).
+#if canImport(UIKit)
+import BrainiacLink
+import Foundation
+import Observation
+
+/// La sessione dati col computer, per la scheda «Computer»: sullo stesso
+/// :9465 TLS della voce, col token del dispositivo, ma senza audio.
+/// Richieste `{id, method, params}`, risposte per id. Come su Android si
+/// legge a intervalli mentre la scheda è aperta; si chiude quando la si
+/// lascia (nessun socket acceso in background).
+@MainActor
+@Observable
+final class SessionClient {
+    enum State: Equatable {
+        case idle
+        case connecting(String)
+        case open
+        /// Il motivo per la persona; `retrying` se riprova da sola.
+        case failed(String, retrying: Bool)
+    }
+
+    let store: LinkStore
+
+    private(set) var state: State = .idle
+    private(set) var status: PhoneStatusItem?
+    private(set) var interactions: [PhoneInteractionItem] = []
+    private(set) var projects: [PhoneProjectItem] = []
+    /// L'ultimo no del computer a una richiesta della persona.
+    var notice: String?
+
+    @ObservationIgnored private var connection: LinkConnection?
+    @ObservationIgnored private var runTask: Task<Void, Never>?
+    @ObservationIgnored private var nextId = 1
+    @ObservationIgnored private var pending: [Int: CheckedContinuation<LinkJSON, Error>] = [:]
+
+    /// Ogni quanto si rileggono stato, domande e progetti.
+    nonisolated static let refreshEvery: Duration = .seconds(5)
+    nonisolated static let callTimeout: Duration = .seconds(15)
+
+    init(store: LinkStore) {
+        self.store = store
+    }
+
+    /// Il no a una richiesta, già scritto per la persona.
+    struct CallFailure: Error {
+        let error: SessionError
+    }
+
+    // MARK: - Ciclo di vita
+
+    /// La scheda è comparsa: apre (o riapre) la sessione.
+    func start() {
+        guard runTask == nil else { return }
+        guard store.saved?.canStream == true else {
+            state = .failed(LinkCopy.notLinked, retrying: false)
+            return
+        }
+        runTask = Task { await self.run() }
+    }
+
+    /// La scheda è sparita, o la persona ha scollegato l'iPhone.
+    func stop() {
+        runTask?.cancel()
+        runTask = nil
+        drop()
+        state = .idle
+    }
+
+    private func run() async {
+        var backoff = ReconnectBackoff()
+        while !Task.isCancelled {
+            switch await connect() {
+            case .open(let connection):
+                backoff.reset()
+                await serve(connection)
+                drop()
+                guard !Task.isCancelled else { return }
+                state = .failed(LinkCopy.lostLink, retrying: true)
+            case .unreachable(let reason):
+                state = .failed(reason, retrying: true)
+            case .refused(let refused):
+                // Le credenziali le cura la scheda Voce, che riappaia:
+                // qui si dice il motivo e ci si ferma.
+                state = .failed(refused.reason, retrying: refused.afterwards == .retryLater)
+                guard refused.afterwards == .retryLater else {
+                    runTask = nil
+                    return
+                }
+            }
+            guard let delay = backoff.next() else {
+                if case .failed(let reason, _) = state { state = .failed(reason, retrying: false) }
+                runTask = nil
+                return
+            }
+            try? await Task.sleep(for: .seconds(delay))
+        }
+    }
+
+    private enum Opening {
+        case open(LinkConnection)
+        case unreachable(String)
+        case refused(Refused)
+    }
+
+    /// Gli stessi indirizzi della voce, nello stesso ordine, sempre con
+    /// l'impronta salvata: il token non parte verso chi non si verifica.
+    private func connect() async -> Opening {
+        guard let saved = store.saved,
+              let fingerprint = saved.fingerprint,
+              let deviceId = saved.deviceId,
+              let token = saved.token,
+              let hello = try? LinkEncoding.encode(SessionHandshake(deviceId: deviceId, token: token))
+        else {
+            return .refused(Refused(name: Refusal.notPaired.rawValue, reason: LinkCopy.notLinked))
+        }
+        var sawWrongComputer = false
+        for address in saved.addresses {
+            guard !Task.isCancelled else { break }
+            state = .connecting(address.towardPhrase)
+            guard let target = await PhoneRelay.shared.resolve(address),
+                  let url = target.webSocketURL, url.scheme == "wss"
+            else { continue }
+            let connection = LinkConnection(url: url, pin: fingerprint)
+            connection.socket.resume()
+            let reply: String
+            do {
+                reply = try await Self.firstReply(connection.socket, hello)
+            } catch {
+                if connection.pinMismatch { sawWrongComputer = true }
+                connection.close(with: .normalClosure)
+                continue
+            }
+            switch HandshakeReply.decode(reply) {
+            case .accepted?:
+                store.prefer(address)
+                return .open(connection)
+            case .refused(let refused)?:
+                connection.close(with: .normalClosure)
+                return .refused(refused)
+            case .paired?, nil:
+                connection.close(with: .normalClosure)
+                return .refused(Refused(name: Refusal.malformed.rawValue, reason: ComputerCopy.noSession))
+            }
+        }
+        if sawWrongComputer {
+            return .refused(Refused(name: Refusal.malformed.rawValue, reason: LinkCopy.wrongComputer))
+        }
+        let reason = unreachableReason(in: saved.addresses, relayRefusal: PhoneRelay.shared.bridge?.lastRefusal)
+            ?? LinkCopy.unreachable(saved.addresses[0])
+        return .unreachable(reason)
+    }
+
+    /// La sessione è aperta: si legge chi risponde e si rilegge a intervalli,
+    /// finché il socket regge.
+    private func serve(_ connection: LinkConnection) async {
+        self.connection = connection
+        state = .open
+        notice = nil
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await self.receiveLoop(connection.socket) }
+            group.addTask { await self.refreshLoop() }
+            _ = await group.next()
+            group.cancelAll()
+        }
+    }
+
+    private func refreshLoop() async {
+        await learnRelay()
+        while !Task.isCancelled {
+            await refresh()
+            do { try await Task.sleep(for: Self.refreshEvery) } catch { return }
+        }
+    }
+
+    /// Il computer dice il suo punto d'incontro di adesso: se l'ha cambiato
+    /// (o tolto), l'iPhone lo ricorda per la prossima volta fuori casa.
+    private func learnRelay() async {
+        guard let result = try? await call("link.info") else { return }
+        guard case .relay(let endpoint) = LinkInfo.parse(result),
+              let saved = store.saved, saved.relay != endpoint
+        else { return }
+        store.save(saved.withRelay(endpoint))
+    }
+
+    /// Stato, domande in attesa, progetti. Un no di una lettura non chiude
+    /// niente: resta l'ultima lettura buona.
+    func refresh() async {
+        if let result = try? await call("status.get") {
+            status = SessionResults.status(from: result)
+        }
+        if let result = try? await call("interactions.list") {
+            interactions = SessionResults.interactions(from: result)
+        }
+        if let result = try? await call("projects.list") {
+            projects = SessionResults.projects(from: result)
+        }
+    }
+
+    // MARK: - Azioni della persona
+
+    /// Risponde a una domanda del Core con le etichette scelte. Vero se il
+    /// computer l'ha presa.
+    func answer(_ item: PhoneInteractionItem, picks: [String: [String]]) async -> Bool {
+        guard InteractionAnswerParams.isComplete(item, picks: picks) else { return false }
+        do {
+            _ = try await call("interaction.answer", InteractionAnswerParams.make(id: item.id, picks: picks))
+            interactions.removeAll { $0.id == item.id }
+            return true
+        } catch let failure as CallFailure {
+            notice = failure.error.reason
+            return false
+        } catch {
+            notice = LinkCopy.lostLink
+            return false
+        }
+    }
+
+    /// L'Hub del progetto, in sola lettura.
+    func overview(of project: PhoneProjectItem) async -> PhoneProjectOverview? {
+        guard let result = try? await call("project.overview", ["project": .string(project.path)]) else {
+            return nil
+        }
+        return SessionResults.overview(from: result)
+    }
+
+    // MARK: - Richieste
+
+    func call(_ method: String, _ params: [String: LinkJSON] = [:]) async throws -> LinkJSON {
+        guard let socket = connection?.socket else {
+            throw CallFailure(error: SessionError(code: "internal", reason: ComputerCopy.noSession))
+        }
+        let id = nextId
+        nextId += 1
+        let text = try LinkEncoding.encode(SessionCall(id: id, method: method, params: params))
+        let timeout = Task { [weak self] in
+            try? await Task.sleep(for: Self.callTimeout)
+            guard !Task.isCancelled else { return }
+            self?.settle(id, with: .failure(CallFailure(error: SessionError(code: "internal", reason: nil))))
+        }
+        defer { timeout.cancel() }
+        return try await withCheckedThrowingContinuation { continuation in
+            pending[id] = continuation
+            Task { [weak self] in
+                do {
+                    try await socket.send(.string(text))
+                } catch {
+                    self?.settle(id, with: .failure(error))
+                }
+            }
+        }
+    }
+
+    private func settle(_ id: Int, with result: Result<LinkJSON, Error>) {
+        guard let continuation = pending.removeValue(forKey: id) else { return }
+        continuation.resume(with: result)
+    }
+
+    private func receiveLoop(_ socket: URLSessionWebSocketTask) async {
+        while !Task.isCancelled {
+            let message: URLSessionWebSocketTask.Message
+            do {
+                message = try await socket.receive()
+            } catch {
+                return
+            }
+            guard case .string(let text) = message, let frame = SessionFrame.decode(text) else { continue }
+            switch frame {
+            case .result(let id, let value):
+                settle(id, with: .success(value))
+            case .failure(let id, let error):
+                settle(id, with: .failure(CallFailure(error: error)))
+            case .event:
+                // Gli eventi della chat servono alla chat: qui basta la
+                // lettura a intervalli.
+                break
+            }
+        }
+    }
+
+    /// Chiude il socket e risponde «perso» a ogni richiesta ancora aperta.
+    private func drop() {
+        connection?.close(with: .goingAway)
+        connection = nil
+        let open = pending
+        pending = [:]
+        for continuation in open.values {
+            continuation.resume(throwing: CallFailure(error: SessionError(code: "internal", reason: LinkCopy.lostLink)))
+        }
+    }
+
+    // MARK: - Aiuti
+
+    private enum HandshakeError: Error { case timeout, unreadable }
+
+    /// Il primo frame e la sua risposta, al più 10 s (poi si chiude il
+    /// socket: è l'unico modo di sbloccare un `receive()` appeso).
+    nonisolated private static func firstReply(_ socket: URLSessionWebSocketTask, _ text: String) async throws -> String {
+        try await withThrowingTaskGroup(of: String.self) { group in
+            group.addTask {
+                try await socket.send(.string(text))
+                guard case .string(let reply) = try await socket.receive() else { throw HandshakeError.unreadable }
+                return reply
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(LinkClient.connectTimeout))
+                socket.cancel(with: .goingAway, reason: nil)
+                throw HandshakeError.timeout
+            }
+            defer { group.cancelAll() }
+            guard let reply = try await group.next() else { throw HandshakeError.timeout }
+            return reply
+        }
+    }
+}
+#endif

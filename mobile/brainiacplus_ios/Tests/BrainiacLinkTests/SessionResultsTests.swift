@@ -94,3 +94,47 @@ extension SessionResultsTests {
         XCTAssertNil(PhoneMachineReading.parse(.object(["title": .string("x")])))
     }
 }
+
+final class ComputerReadsTests: XCTestCase {
+    private func fixture(_ name: String) throws -> LinkJSON {
+        let value = try Fixtures.load(name)
+        return try JSONDecoder().decode(LinkJSON.self, from: JSONEncoder().encode(value))
+    }
+
+    func testLinkInfoKnowsAbsentFromOff() throws {
+        XCTAssertEqual(LinkInfo.parse(.object([:])), .unknown)
+        XCTAssertEqual(LinkInfo.parse(.object(["relay": .null])), .relay(nil))
+        let on = LinkInfo.parse(.object(["relay": .object([
+            "base": .string("https://relay.example.workers.dev"),
+            "room": .string("Q2l0dGFkaW5hbnphMTIzNA"),
+        ])]))
+        XCTAssertEqual(on, .relay(RelayEndpoint(base: "https://relay.example.workers.dev", room: "Q2l0dGFkaW5hbnphMTIzNA")))
+    }
+
+    func testAnswerParamsAndCompleteness() throws {
+        let file = try fixture("session_interactions_list")
+        let result = try XCTUnwrap(file["message"]?["result"])
+        let items = SessionResults.interactions(from: result)
+        let question = try XCTUnwrap(items.first { !$0.isApproval })
+        let approval = try XCTUnwrap(items.first { $0.isApproval })
+        let text = try XCTUnwrap(question.questions.first?.question)
+        XCTAssertFalse(InteractionAnswerParams.isComplete(question, picks: [:]))
+        XCTAssertFalse(InteractionAnswerParams.isComplete(question, picks: [text: ["Verde"]]))
+        XCTAssertTrue(InteractionAnswerParams.isComplete(question, picks: [text: ["Blu"]]))
+        XCTAssertFalse(InteractionAnswerParams.isComplete(approval, picks: [:]))
+        let params = InteractionAnswerParams.make(id: question.id, picks: [text: ["Blu"]])
+        XCTAssertEqual(params["id"], .string(question.id))
+        XCTAssertEqual(params["choices"]?[text], .array([.string("Blu")]))
+    }
+
+    func testComputerCopy() throws {
+        let file = try fixture("session_status")
+        let status = try XCTUnwrap(SessionResults.status(from: XCTUnwrap(file["message"]?["result"])))
+        XCTAssertEqual(ComputerCopy.core(status), "Il Core sta lavorando su rete7.")
+        XCTAssertEqual(ComputerCopy.engine(status.engine), "qwen3.8-27b · 67 token/s · sta rispondendo")
+        XCTAssertEqual(ComputerCopy.machine(status), "CPU 42 % · memoria 67 % · disco 55 %")
+        XCTAssertEqual(ComputerCopy.agentStatus("running"), "al lavoro")
+        XCTAssertNil(ComputerCopy.engine(nil))
+        XCTAssertNil(ComputerCopy.projectName(nil))
+    }
+}

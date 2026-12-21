@@ -41,8 +41,12 @@ public func isTailnetAddress(_ address: String) -> Bool {
 /// collegamento riuscito dalla tailnet `SavedLink.prefer` la mette per
 /// prima, e a casa col computer spento il motivo mandava a cercare
 /// Tailscale e il QR. Nil solo per una lista vuota. Come Android.
+///
+/// I segnaposto (punto d'incontro, strada diretta) non sono indirizzi da
+/// nominare: si saltano, e restano solo se non c'è altro.
 public func unansweredAddress(in addresses: [HostPort]) -> HostPort? {
-    addresses.first { !isTailnetAddress($0.host) } ?? addresses.first
+    let real = addresses.filter { !$0.isMarker }
+    return real.first { !isTailnetAddress($0.host) } ?? real.first ?? addresses.first
 }
 
 /// Un indirizzo e nient'altro: IPv4, un nome, o IPv6. Il telefono lo mette
@@ -226,13 +230,18 @@ public struct PairingLink: Equatable, Sendable {
     /// malformata: un link così non si segue (`LinkCopy.noFingerprint`).
     public let fingerprint: String?
 
+    /// Il punto d'incontro del computer (`relay` e `room` nel QR), la strada
+    /// fuori casa. Nil se il computer non ne ha uno.
+    public let relay: RelayEndpoint?
+
     public init(
         host: String,
         port: Int,
         invite: String?,
         code: String?,
         alternates: [String] = [],
-        fingerprint: String? = nil
+        fingerprint: String? = nil,
+        relay: RelayEndpoint? = nil
     ) {
         self.host = host
         self.port = port
@@ -240,21 +249,27 @@ public struct PairingLink: Equatable, Sendable {
         self.code = code
         self.alternates = alternates
         self.fingerprint = Fingerprint.validated(fingerprint)
+        self.relay = relay
     }
 
     public var isLegacy: Bool { invite == nil }
 
     /// Tutti gli indirizzi da provare, nell'ordine del QR: il QR li porta
     /// tutti, quelli di casa per primi, poi la tailnet. Gli alternativi
-    /// malformati, con un host che non è un indirizzo nudo, o uguali al
-    /// principale si saltano.
+    /// malformati, con un host che non è un indirizzo nudo, uguali al
+    /// principale o segnaposto si saltano. Il punto d'incontro per ultimo,
+    /// e solo con l'impronta: dal relay il telefono riconosce il computer
+    /// solo dal certificato. La strada diretta (WebRTC) l'iPhone non la fa.
     public var candidates: [HostPort] {
         var all = [HostPort(host: host, port: port)]
         for alt in alternates {
             guard let address = HostPort.parse(alt), isBareHost(address.host),
-                  !all.contains(address)
+                  !address.isMarker, !all.contains(address)
             else { continue }
             all.append(address)
+        }
+        if relay != nil, fingerprint != nil {
+            all.append(relayMarker)
         }
         return all
     }
@@ -282,17 +297,18 @@ public struct PairingLink: Equatable, Sendable {
         let code = normalizePairingCode(first("code") ?? "")
         let alternates = items.filter { $0.name == "alt" }.compactMap(\.value).filter { !$0.isEmpty }
         let fingerprint = Fingerprint.validated(first("fp"))
+        let relay = RelayEndpoint(base: first("relay"), room: first("room"))
 
         if !invite.isEmpty {
             return PairingLink(
                 host: host, port: port, invite: invite, code: nil,
-                alternates: alternates, fingerprint: fingerprint
+                alternates: alternates, fingerprint: fingerprint, relay: relay
             )
         }
         if !code.isEmpty {
             return PairingLink(
                 host: host, port: port, invite: nil, code: code,
-                alternates: alternates, fingerprint: fingerprint
+                alternates: alternates, fingerprint: fingerprint, relay: relay
             )
         }
         return nil
