@@ -3747,6 +3747,8 @@
   "pcvTitleField": "Título",
   "patPause": "Pausar",
   "patPausedDone": "«{name}» está en pausa. Se reactiva desde el ordenador.",
+  "patRunNow": "Ejecutar ahora",
+  "patRunStarted": "«{name}» ha arrancado: la encuentras entre los agentes en segundo plano del ordenador.",
   "patNew": "Nueva actividad",
   "patCannotCreate": "Desde este teléfono no se crean actividades. En el ordenador activa «Puede hacer trabajar al agente» para este teléfono y luego desliza hacia abajo para actualizar.",
   "patNoRefresh": "No actualizo: {error}",

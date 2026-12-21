@@ -1,0 +1,5 @@
+{
+  "description": "La risposta del computer a focus.get: la chat che mostra adesso (project null = chat libera) e se il Core sta lavorando. Il telefono la offre come «aperta sul computer».",
+  "message": {"id": 13, "ok": true, "result": {"project": "/work/demo", "sessionId": "b", "busy": false}},
+  "expect": {"project": "/work/demo", "sessionId": "b", "busy": false}
+}

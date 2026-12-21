@@ -1,0 +1,5 @@
+{
+  "description": "Il telefono risponde a una domanda del Core: choices con le etichette scelte e, dove la domanda ha «Altro…» (allowText), texts col testo scritto. Ogni domanda ha una scelta o un testo; il testo al massimo 1000 caratteri.",
+  "message": {"id": 14, "method": "interaction.answer", "params": {"id": "q1", "choices": {}, "texts": {"Quale tema?": "Verde bosco, come il logo"}}},
+  "expect": {"method": "interaction.answer", "id": "q1", "texts": {"Quale tema?": "Verde bosco, come il logo"}}
+}

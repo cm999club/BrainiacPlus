@@ -14456,6 +14456,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get patRunNow => 'Run now';
+
+  @override
+  String patRunStarted(String name) {
+    return '“$name” has started: you will find it among the computer\'s background agents.';
+  }
+
+  @override
   String get patNew => 'New task';
 
   @override

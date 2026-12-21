@@ -26,6 +26,11 @@ final class SessionClient {
     private(set) var status: PhoneStatusItem?
     private(set) var interactions: [PhoneInteractionItem] = []
     private(set) var projects: [PhoneProjectItem] = []
+    /// Se questo iPhone può rispondere alle domande del Core: il permesso
+    /// «Può far lavorare l'agente» del pannello del computer.
+    private(set) var canAnswer = false
+    /// La chat che il computer mostra adesso e se il Core sta lavorando.
+    private(set) var focus: PhoneFocus?
     /// L'ultimo no del computer a una richiesta della persona.
     var notice: String?
 
@@ -33,6 +38,8 @@ final class SessionClient {
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var nextId = 1
     @ObservationIgnored private var pending: [Int: CheckedContinuation<LinkJSON, Error>] = [:]
+    /// Chi ascolta gli eventi della chat: la chat aperta sullo schermo.
+    @ObservationIgnored var chatListener: (@MainActor (ChatEvent) -> Void)?
 
     /// Ogni quanto si rileggono stato, domande e progetti.
     nonisolated static let refreshEvery: Duration = .seconds(5)
@@ -191,9 +198,13 @@ final class SessionClient {
         }
         if let result = try? await call("interactions.list") {
             interactions = SessionResults.interactions(from: result)
+            canAnswer = SessionResults.canAnswer(from: result)
         }
         if let result = try? await call("projects.list") {
             projects = SessionResults.projects(from: result)
+        }
+        if let result = try? await call("focus.get") {
+            focus = PhoneFocus.parse(result)
         }
     }
 
@@ -201,18 +212,93 @@ final class SessionClient {
 
     /// Risponde a una domanda del Core con le etichette scelte. Vero se il
     /// computer l'ha presa.
-    func answer(_ item: PhoneInteractionItem, picks: [String: [String]]) async -> Bool {
-        guard InteractionAnswerParams.isComplete(item, picks: picks) else { return false }
+    func answer(
+        _ item: PhoneInteractionItem,
+        picks: [String: [String]],
+        texts: [String: String] = [:]
+    ) async -> Bool {
+        guard InteractionAnswerParams.isComplete(item, picks: picks, texts: texts) else { return false }
+        return await settleInteraction(
+            item,
+            InteractionAnswerParams.make(id: item.id, picks: picks, texts: texts)
+        )
+    }
+
+    /// «Invia» o «Non inviare» per un invio WhatsApp (`phoneDecides`): le
+    /// altre approvazioni restano sul computer.
+    func decide(_ item: PhoneInteractionItem, approve: Bool) async -> Bool {
+        guard item.phoneDecides else { return false }
+        return await settleInteraction(item, InteractionAnswerParams.decide(id: item.id, approve: approve))
+    }
+
+    private func settleInteraction(_ item: PhoneInteractionItem, _ params: [String: LinkJSON]) async -> Bool {
         do {
-            _ = try await call("interaction.answer", InteractionAnswerParams.make(id: item.id, picks: picks))
+            _ = try await call("interaction.answer", params)
             interactions.removeAll { $0.id == item.id }
             return true
         } catch let failure as CallFailure {
+            if failure.error.code == "gone" {
+                // Il computer l'ha già avuta da un'altra parte.
+                interactions.removeAll { $0.id == item.id }
+            }
             notice = failure.error.reason
             return false
         } catch {
             notice = LinkCopy.lostLink
             return false
+        }
+    }
+
+    // MARK: - Chat
+
+    /// Le chat di un progetto (nil = le chat libere), le più recenti prima.
+    /// Nil se il computer non ha risposto.
+    func chats(of project: String?) async -> [PhoneChatItem]? {
+        guard let result = try? await call("chats.list", ["project": project.map(LinkJSON.string) ?? .null]) else {
+            return nil
+        }
+        return SessionResults.chats(from: result)
+    }
+
+    /// Gli ultimi messaggi di una chat, o quelli prima di [before].
+    func read(_ chat: PhoneChatRef, before: String? = nil) async -> PhoneChatPage? {
+        var params = chat.params
+        if let before { params["before"] = .string(before) }
+        guard let result = try? await call("chat.read", params) else { return nil }
+        return PhoneChatPage.parse(result)
+    }
+
+    /// Scrive nella chat: il computer la apre e risponde, la risposta arriva
+    /// per eventi. Il no del computer (Core occupato…) va in [notice].
+    func send(_ chat: PhoneChatRef, text: String) async -> Bool {
+        guard let cleaned = ChatCompose.cleaned(text) else { return false }
+        return await perform("chat.send", ChatCompose.sendParams(chat, text: cleaned)) != nil
+    }
+
+    /// Una chat nuova nel progetto (nil = chat libera).
+    func newChat(in project: String?) async -> PhoneChatRef? {
+        guard let result = await perform("chat.new", ["project": project.map(LinkJSON.string) ?? .null]),
+              let sessionId = result["sessionId"]?.string
+        else { return nil }
+        return PhoneChatRef(project: project, sessionId: sessionId)
+    }
+
+    /// Ferma la risposta della chat, se è quella che il computer mostra.
+    func stopChat(_ chat: PhoneChatRef) async {
+        _ = await perform("chat.stop", chat.params)
+    }
+
+    /// Una richiesta della persona: il risultato, o nil col motivo in
+    /// [notice].
+    private func perform(_ method: String, _ params: [String: LinkJSON]) async -> LinkJSON? {
+        do {
+            return try await call(method, params)
+        } catch let failure as CallFailure {
+            notice = failure.error.reason
+            return nil
+        } catch {
+            notice = LinkCopy.lostLink
+            return nil
         }
     }
 
@@ -270,10 +356,17 @@ final class SessionClient {
                 settle(id, with: .success(value))
             case .failure(let id, let error):
                 settle(id, with: .failure(CallFailure(error: error)))
-            case .event:
-                // Gli eventi della chat servono alla chat: qui basta la
-                // lettura a intervalli.
-                break
+            case .event(let name, let data):
+                guard let event = ChatEvent.parse(name: name, data: data) else { break }
+                switch event {
+                case .busy(let running):
+                    if let focus { self.focus = PhoneFocus(chat: focus.chat, busy: running) }
+                case .focus(let chat):
+                    self.focus = PhoneFocus(chat: chat, busy: focus?.busy ?? false)
+                default:
+                    break
+                }
+                chatListener?(event)
             }
         }
     }

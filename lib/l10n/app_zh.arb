@@ -3747,6 +3747,8 @@
   "pcvTitleField": "标题",
   "patPause": "暂停",
   "patPausedDone": "“{name}”已暂停。请在电脑上重新开启。",
+  "patRunNow": "立即运行",
+  "patRunStarted": "“{name}”已启动:可以在电脑的后台智能体中找到它。",
   "patNew": "新建任务",
   "patCannotCreate": "无法从这部手机创建任务。请在电脑上为这部手机打开“可以让智能体工作”,然后下拉刷新。",
   "patNoRefresh": "未刷新:{error}",

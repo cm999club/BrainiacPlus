@@ -1,0 +1,8 @@
+{
+  "description": "Un invio WhatsApp che la persona ha chiesto: è un'approvazione, ma phoneDecides dice che anche il telefono può deciderla, e detail porta il messaggio come partirà. La risposta è approve true («Invia») o false («Non inviare»).",
+  "message": {"id": 15, "ok": true, "result": {"canAnswer": true, "interactions": [
+    {"id": "w1", "kind": "approval", "title": "Mandare un messaggio WhatsApp a Anna", "detail": "Arrivo alle otto, porto io il dolce.", "phoneDecides": true, "project": null, "sessionId": "c7"}
+  ]}},
+  "answer": {"id": 16, "method": "interaction.answer", "params": {"id": "w1", "approve": true}},
+  "expect": {"id": "w1", "isApproval": true, "phoneDecides": true, "detail": "Arrivo alle otto, porto io il dolce."}
+}

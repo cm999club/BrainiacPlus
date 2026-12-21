@@ -1,0 +1,6 @@
+{
+  "description": "Il computer spinge un messaggio nuovo della chat che mostra (della persona o del Core), poi la risposta che cresce (chat.delta) e chat.done quando ha finito. project null è la chat libera.",
+  "message": {"event": "chat.message", "data": {"project": null, "sessionId": "c7", "message": {"id": "m9", "role": "assistant", "content": "", "at": "2026-12-21T10:05:00.000Z"}}},
+  "done": {"event": "chat.done", "data": {"project": null, "sessionId": "c7"}},
+  "expect": {"project": null, "sessionId": "c7", "messageId": "m9", "isUser": false}
+}

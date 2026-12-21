@@ -20,6 +20,7 @@ struct ComputerView: View {
                     if !status.errors.isEmpty { errorsSection(status.errors) }
                 }
                 if !session.interactions.isEmpty { questionsSection }
+                if session.state == .open { chatSection }
                 if !session.projects.isEmpty { projectsSection }
             }
             .navigationTitle("Computer")
@@ -112,6 +113,8 @@ struct ComputerView: View {
             ForEach(session.interactions, id: \.id) { item in
                 if item.answerable {
                     QuestionCard(item: item, session: session)
+                } else if item.phoneDecides {
+                    DecisionCard(item: item, session: session)
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.title)
@@ -121,7 +124,39 @@ struct ComputerView: View {
             }
         } header: {
             Text("Aspettano te")
+        } footer: {
+            if !session.canAnswer {
+                Text(ComputerCopy.readOnlyAnswers)
+            }
         }
+    }
+
+    /// La chat che il computer mostra adesso e le chat libere; quelle dei
+    /// progetti stanno nell'Hub di ciascuno.
+    private var chatSection: some View {
+        Section("Chat") {
+            if let open = session.focus?.chat {
+                NavigationLink {
+                    ChatView(chat: open, title: chatTitle(open), session: session)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(ComputerCopy.chatOnComputer, systemImage: "desktopcomputer")
+                        Text(ComputerCopy.projectName(open.project) ?? ChatCopy.freeChat)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            NavigationLink {
+                ChatsListView(project: nil, title: ChatCopy.freeChat, session: session)
+            } label: {
+                Label(ComputerCopy.freeChats, systemImage: "bubble.left.and.bubble.right")
+            }
+        }
+    }
+
+    private func chatTitle(_ chat: PhoneChatRef) -> String {
+        ComputerCopy.projectName(chat.project) ?? ChatCopy.freeChat
     }
 
     private var projectsSection: some View {
@@ -142,13 +177,15 @@ struct ComputerView: View {
     }
 }
 
-/// Una domanda del Core: si sceglie fra le opzioni e si invia. Il testo
-/// libero («Altro…») resta sul computer, come le approvazioni.
+/// Una domanda del Core: si sceglie fra le opzioni, o si scrive in
+/// «Altro…» dove la domanda lo permette, e si invia. Senza il permesso del
+/// computer si legge soltanto. Le approvazioni restano sul computer.
 private struct QuestionCard: View {
     let item: PhoneInteractionItem
     let session: SessionClient
 
     @State private var picks: [String: [String]] = [:]
+    @State private var texts: [String: String] = [:]
     @State private var sending = false
 
     var body: some View {
@@ -174,20 +211,36 @@ private struct QuestionCard: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .disabled(!session.canAnswer)
+                    }
+                    if question.allowText {
+                        TextField(ComputerCopy.otherAnswer, text: textBinding(question), axis: .vertical)
+                            .lineLimit(1...4)
+                            .textFieldStyle(.roundedBorder)
+                            .disabled(!session.canAnswer)
                     }
                 }
             }
-            Button(sending ? "Invio…" : "Rispondi") {
-                sending = true
-                Task {
-                    _ = await session.answer(item, picks: picks)
-                    sending = false
+            if session.canAnswer {
+                Button(sending ? "Invio…" : "Rispondi") {
+                    sending = true
+                    Task {
+                        _ = await session.answer(item, picks: picks, texts: texts)
+                        sending = false
+                    }
                 }
+                .buttonStyle(.borderedProminent)
+                .disabled(sending || !InteractionAnswerParams.isComplete(item, picks: picks, texts: texts))
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(sending || !InteractionAnswerParams.isComplete(item, picks: picks))
         }
         .padding(.vertical, 4)
+    }
+
+    private func textBinding(_ question: PhoneQuestionItem) -> Binding<String> {
+        Binding(
+            get: { texts[question.question] ?? "" },
+            set: { texts[question.question] = String($0.prefix(InteractionAnswerParams.maxText)) }
+        )
     }
 
     private func isPicked(_ label: String, in question: PhoneQuestionItem) -> Bool {
@@ -205,6 +258,46 @@ private struct QuestionCard: View {
     }
 }
 
+/// Un invio WhatsApp che la persona ha chiesto al Core: si legge il
+/// messaggio com'è e si decide «Invia» o «Non inviare». L'unica
+/// approvazione che il computer lascia decidere al telefono.
+private struct DecisionCard: View {
+    let item: PhoneInteractionItem
+    let session: SessionClient
+
+    @State private var sending = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(item.title).font(.headline)
+            if let detail = item.detail, !detail.isEmpty {
+                Text(detail)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            }
+            if session.canAnswer {
+                HStack {
+                    Button("Invia") { decide(true) }
+                        .buttonStyle(.borderedProminent)
+                    Button("Non inviare", role: .destructive) { decide(false) }
+                        .buttonStyle(.bordered)
+                }
+                .disabled(sending)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func decide(_ approve: Bool) {
+        sending = true
+        Task {
+            _ = await session.decide(item, approve: approve)
+            sending = false
+        }
+    }
+}
+
 /// L'Hub di un progetto, in sola lettura: app creative, cartelle, file
 /// recenti, skill, modifiche non salvate.
 private struct ProjectHubView: View {
@@ -216,6 +309,13 @@ private struct ProjectHubView: View {
 
     var body: some View {
         List {
+            Section {
+                NavigationLink {
+                    ChatsListView(project: project.path, title: project.name, session: session)
+                } label: {
+                    Label(ComputerCopy.projectChats, systemImage: "bubble.left.and.bubble.right")
+                }
+            }
             if let overview {
                 if let description = overview.description, !description.isEmpty {
                     Section { Text(description) }

@@ -79,7 +79,6 @@ enum Fixtures {
     /// sessioni dati, e nessun test Swift le carica. Il motivo sta accanto.
     static let dartOnly: [String: String] = [
         "session_automations_list": "l'iPhone non apre sessioni dati: la legge solo il telefono Android",
-        "session_event_busy": "l'iPhone non apre sessioni dati: lo legge solo il telefono Android",
         "v1_request": "il telefono non manda più il v1: la fixture la legge solo il test Dart che verifica il rifiuto",
     ]
 

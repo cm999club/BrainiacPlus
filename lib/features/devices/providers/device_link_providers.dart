@@ -223,6 +223,26 @@ final phoneSessionApiProvider = Provider<PhoneSessionApi>(
           .toggleAutomation(id);
       return ok ? PhonePauseOutcome.paused : PhonePauseOutcome.failed;
     },
+    automationRun: (id) async {
+      final current = ref
+          .read(automationControllerProvider)
+          .activeAutomations
+          .where((a) => a.id == id)
+          .firstOrNull;
+      if (current == null) return PhoneRunOutcome.missing;
+      // In pausa non parte: «Esegui ora» anticipa un'attività accesa, non
+      // la accende (quello resta del PC).
+      if (!current.isActive) return PhoneRunOutcome.paused;
+      final start = await ref
+          .read(automationControllerProvider.notifier)
+          .executeAutomation(id);
+      return switch (start) {
+        RunStart.started => PhoneRunOutcome.started,
+        RunStart.alreadyRunning => PhoneRunOutcome.alreadyRunning,
+        RunStart.unconfirmed => PhoneRunOutcome.unconfirmed,
+        RunStart.failed => PhoneRunOutcome.failed,
+      };
+    },
     machineFigures: (part) => buildMachineFigures(
       part,
       ref.read(systemMetricsProvider),
@@ -414,10 +434,18 @@ Future<Map<String, Object?>> routePhoneRequest(
       final listedBy = _linkedDeviceOf(ref, deviceId);
       final canCreate = phoneMayCreateAutomations(listedBy);
       final canPause = phoneMayPauseAutomations(listedBy);
+      final canRun = phoneMayRunAutomations(listedBy);
       return ref
           .read(phoneSessionApiProvider)
           .handle(method, params)
-          .then((r) => {...r, 'canCreate': canCreate, 'canPause': canPause});
+          .then(
+            (r) => {
+              ...r,
+              'canCreate': canCreate,
+              'canPause': canPause,
+              'canRun': canRun,
+            },
+          );
     case 'project.overview':
       // «Affida un compito» sa prima se l'agente lavorerà davvero o
       // conversa soltanto: la stessa regola dell'invio in chat.
@@ -430,6 +458,12 @@ Future<Map<String, Object?>> routePhoneRequest(
       return ref
           .read(phoneSessionApiProvider)
           .pauseAutomation(params, by: _linkedDeviceOf(ref, deviceId));
+    case 'automations.run':
+      // Far partire un'attività fa lavorare l'agente: lo stesso permesso di
+      // crearla, e solo se il PC l'ha già accesa.
+      return ref
+          .read(phoneSessionApiProvider)
+          .runAutomation(params, by: _linkedDeviceOf(ref, deviceId));
     case 'automations.create':
       // Un'attività accesa fa lavorare l'agente da sola: crearla chiede lo
       // stesso permesso, e l'attività ricorda da quale telefono viene.

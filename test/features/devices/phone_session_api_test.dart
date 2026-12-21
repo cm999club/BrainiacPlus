@@ -833,4 +833,76 @@ void main() {
       }
     });
   });
+
+  group('automations.run (dal telefono, solo con il permesso)', () {
+    late List<String> started;
+    late PhoneSessionApi runner;
+
+    setUp(() {
+      started = [];
+      runner = PhoneSessionApi(
+        projects: () async => projects,
+        chatsDir: () async => dir,
+        automationRun: (id) async {
+          switch (id) {
+            case 'nessuna':
+              return PhoneRunOutcome.missing;
+            case 'ferma':
+              return PhoneRunOutcome.paused;
+            case 'nuova':
+              return PhoneRunOutcome.unconfirmed;
+            case 'occupata':
+              return PhoneRunOutcome.alreadyRunning;
+            case 'rotta':
+              return PhoneRunOutcome.failed;
+          }
+          started.add(id);
+          return PhoneRunOutcome.started;
+        },
+      );
+    });
+
+    Future<PhoneApiError> refusal(
+      Map<String, Object?> params,
+      LinkedDevice? by,
+    ) async {
+      try {
+        await runner.runAutomation(params, by: by);
+      } on PhoneApiError catch (e) {
+        return e;
+      }
+      fail('«Esegui ora» $params non doveva riuscire');
+    }
+
+    test('parte solo da un telefono che può far lavorare l\'agente', () async {
+      expect(phoneMayRunAutomations(_phone), isFalse);
+      expect(phoneMayRunAutomations(_permitted), isTrue);
+      expect(phoneMayRunAutomations(null), isFalse);
+      expect((await refusal({'id': 'a1'}, _phone)).code, 'refused');
+      expect(started, isEmpty);
+      final result = await runner.runAutomation({'id': 'a1'}, by: _permitted);
+      expect(result, {'id': 'a1', 'started': true});
+      expect(started, ['a1']);
+    });
+
+    test('in pausa, da confermare, già al lavoro o rotta: non parte e lo '
+        'dice', () async {
+      expect((await refusal({}, _permitted)).code, 'gone');
+      expect((await refusal({'id': 'nessuna'}, _permitted)).code, 'gone');
+      expect((await refusal({'id': 'ferma'}, _permitted)).code, 'paused');
+      expect((await refusal({'id': 'nuova'}, _permitted)).code, 'unconfirmed');
+      expect((await refusal({'id': 'occupata'}, _permitted)).code, 'busy');
+      expect((await refusal({'id': 'rotta'}, _permitted)).code, 'failed');
+      expect(started, isEmpty);
+    });
+
+    test('un computer senza «Esegui ora» non conosce il metodo', () async {
+      try {
+        await api.runAutomation({'id': 'a1'}, by: _permitted);
+        fail('doveva rifiutare');
+      } on PhoneApiError catch (e) {
+        expect(e.code, 'unknownMethod');
+      }
+    });
+  });
 }
