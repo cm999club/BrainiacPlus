@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:brainiac_plus/core/local_services/io/service_kit_machine.dart';
 import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/platform/system_installer.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
@@ -55,6 +58,7 @@ Future<List<int>> _pumpSection(
   HostOs os = HostOs.linux,
   bool docker = true,
   SystemInstaller? installer,
+  ServiceKitMachine? kit,
 }) async {
   final asked = <int>[];
   tester.view.physicalSize = const Size(1000, 4000);
@@ -67,6 +71,14 @@ Future<List<int>> _pumpSection(
         dockerPresentProvider.overrideWithValue(docker),
         if (installer != null)
           systemInstallerProvider.overrideWithValue(installer),
+        serviceKitMachineProvider.overrideWithValue(
+          kit ??
+              ServiceKitMachine(
+                home: '/nonexistent-home',
+                os: os,
+                runner: _Recorder([]),
+              ),
+        ),
         localPortProbeProvider.overrideWithValue((port) async {
           asked.add(port);
           return upPorts.contains(port);
@@ -111,6 +123,92 @@ void main() {
     expect(inRow('qwen'), findsOneWidget);
     expect(inRow('comfyui'), findsNothing);
     expect(inRow('gateway'), findsNothing);
+    // Ollama is the person's app there, not a Linux unit.
+    expect(inRow('ollama'), findsNothing);
+    expect(find.byKey(const ValueKey('local.row.mlx')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('local.row.llamacpp-docker')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a silent engine offers its install with the system\'s '
+      'package manager', (tester) async {
+    final calls = <List<String>>[];
+    await _pumpSection(
+      tester,
+      const {},
+      os: HostOs.macos,
+      installer: SystemInstaller(
+        os: HostOs.macos,
+        runner: _Recorder(calls),
+        isFile: (p) => p == '/opt/homebrew/bin/brew',
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('local.install.ollama')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('brew install --cask ollama-app'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(calls.single, [
+      '/opt/homebrew/bin/brew',
+      'install',
+      '--cask',
+      'ollama-app',
+    ]);
+  });
+
+  testWidgets('a service that answers offers no install', (tester) async {
+    await _pumpSection(tester, {11434}, os: HostOs.macos);
+    expect(find.byKey(const ValueKey('local.install.ollama')), findsNothing);
+  });
+
+  testWidgets('SearXNG down: «Prepara e avvia» writes the files and starts '
+      'them with Docker', (tester) async {
+    final home = Directory.systemTemp.createTempSync('kit-ui');
+    addTearDown(() => home.deleteSync(recursive: true));
+    final calls = <List<String>>[];
+    final kit = ServiceKitMachine(
+      home: home.path,
+      os: HostOs.linux,
+      runner: _Recorder(calls),
+      exists: (f) => f == '/usr/bin/docker',
+    );
+    await _pumpSection(tester, const {}, kit: kit);
+    final button = find.byKey(const ValueKey('local.kit.searxng'));
+    expect(button, findsOneWidget);
+    expect(find.byKey(const ValueKey('local.kit.n8n')), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(button);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(File('${home.path}/ai/compose/search.yml').existsSync(), isTrue);
+    expect(calls.last.first, '/usr/bin/docker');
+    expect(calls.last.skip(1).take(2), ['compose', '-f']);
+  });
+
+  testWidgets('a start file of the person: no kit button, a note', (
+    tester,
+  ) async {
+    final home = Directory.systemTemp.createTempSync('kit-ui2');
+    addTearDown(() => home.deleteSync(recursive: true));
+    File('${home.path}/ai/compose/n8n.yml')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('services: {}\n');
+    await _pumpSection(
+      tester,
+      const {},
+      kit: ServiceKitMachine(
+        home: home.path,
+        os: HostOs.linux,
+        runner: _Recorder([]),
+      ),
+    );
+    expect(find.byKey(const ValueKey('local.kit.n8n')), findsNothing);
+    expect(find.byKey(const ValueKey('local.kit.theirs.n8n')), findsOneWidget);
   });
 
   testWidgets('on Linux no row says «Solo su Linux»', (tester) async {
@@ -157,11 +255,13 @@ void main() {
 
   testWidgets('one row per service, each port asked once', (tester) async {
     final asked = await _pumpSection(tester, {8188});
-    for (final s in kLocalServices) {
+    final listed = kLocalServices.where((s) => s.shownOn(HostOs.linux));
+    for (final s in listed) {
       expect(find.byKey(ValueKey('local.row.${s.id}')), findsOneWidget);
     }
-    expect(asked.toSet(), kLocalServices.map((s) => s.port).toSet());
-    expect(asked.length, kLocalServices.length);
+    expect(find.byKey(const ValueKey('local.row.mlx')), findsNothing);
+    expect(asked.toSet(), listed.map((s) => s.port).toSet());
+    expect(asked.length, listed.length);
   });
 
   testWidgets('«Apri qui» only for a page that answers', (tester) async {

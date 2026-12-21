@@ -6677,5 +6677,12 @@
   "sysInstallOpenPage": "Abrir la página de instalación",
   "sysInstallNotHere": "En este sistema no hay forma de instalarlo.",
   "lsLinuxOnly": "Solo en Linux",
-  "sysDockerMissing": "Docker no está instalado: los servicios que funcionan en un contenedor no pueden arrancar."
+  "sysDockerMissing": "Docker no está instalado: los servicios que funcionan en un contenedor no pueden arrancar.",
+  "lsKitPrepareStart": "Preparar e iniciar",
+  "lsKitStart": "Iniciar",
+  "lsKitTheirs": "Archivo de inicio tuyo: la app no lo toca",
+  "lsKitBusy": "Iniciando… (la primera vez descarga la imagen, unos minutos)",
+  "lsKitPrepareHint": "Escribe {file} y lo inicia con Docker",
+  "lsGetIt": "Cómo obtenerlo",
+  "vcSystemSynth": "Síntesis de voz del sistema"
 }

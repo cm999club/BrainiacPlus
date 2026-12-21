@@ -26398,4 +26398,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sysDockerMissing =>
       'Docker no está instalado: los servicios que funcionan en un contenedor no pueden arrancar.';
+
+  @override
+  String get lsKitPrepareStart => 'Preparar e iniciar';
+
+  @override
+  String get lsKitStart => 'Iniciar';
+
+  @override
+  String get lsKitTheirs => 'Archivo de inicio tuyo: la app no lo toca';
+
+  @override
+  String get lsKitBusy =>
+      'Iniciando… (la primera vez descarga la imagen, unos minutos)';
+
+  @override
+  String lsKitPrepareHint(String file) {
+    return 'Escribe $file y lo inicia con Docker';
+  }
+
+  @override
+  String get lsGetIt => 'Cómo obtenerlo';
+
+  @override
+  String get vcSystemSynth => 'Síntesis de voz del sistema';
 }

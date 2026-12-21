@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/services/voice_output_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -208,6 +209,73 @@ void main() {
       // speakable() lo riduce a "(codice omesso)" — che è comunque parlabile;
       // il caso davvero muto è la stringa vuota.
       expect(await svc.speak('   '), isFalse);
+    });
+  });
+
+  group('other systems', () {
+    test('macOS: say writes an AIFF from stdin, afplay plays it', () async {
+      final spawned = <(String, List<String>)>[];
+      final synth = _FakeProcess()..complete(0);
+      final player = _FakeProcess();
+      final svc = VoiceOutputService(
+        home: '/Users/u',
+        tmpDir: '/tmp',
+        os: HostOs.macos,
+        isFile: (f) => f == '/usr/bin/say' || f == '/usr/bin/afplay',
+        spawn: (exe, args) async {
+          spawned.add((exe, args));
+          return spawned.length == 1 ? synth : player;
+        },
+      );
+      final t = svc.detect();
+      expect(t.ready, isTrue);
+      expect(t.engine, TtsEngine.macSay);
+      expect(await svc.speak('Ciao dal Mac'), isTrue);
+      expect(spawned.first.$1, '/usr/bin/say');
+      expect(spawned.first.$2.take(2), ['-o', endsWith('.aiff')]);
+      expect(spawned.first.$2.skip(2), ['-f', '-']);
+      expect(synth.sink.received.toString(), 'Ciao dal Mac');
+      expect(spawned.last.$1, '/usr/bin/afplay');
+      expect(spawned.last.$2.single, spawned.first.$2[1]);
+      await svc.stop();
+    });
+
+    test('macOS without say: the hint says so, no Linux talk', () {
+      final t = VoiceOutputService(
+        os: HostOs.macos,
+        isFile: (_) => false,
+      ).detect();
+      expect(t.ready, isFalse);
+      expect(t.missingHint, contains('say'));
+      expect(t.missingHint, isNot(contains('piper')));
+    });
+
+    test('Windows: the system PowerShell, text from a UTF-8 file', () {
+      final svc = VoiceOutputService(
+        os: HostOs.windows,
+        env: const {'SystemRoot': r'D:\Win'},
+        isFile: (f) => f.endsWith('powershell.exe'),
+      );
+      final t = svc.detect();
+      expect(t.ready, isTrue);
+      expect(t.engine, TtsEngine.windowsSapi);
+      expect(t.piper, r'D:\Win\System32\WindowsPowerShell\v1.0\powershell.exe');
+      final args = VoiceOutputService.synthArgs(
+        t,
+        r'C:\T\a.wav',
+        textFile: r'C:\T\a.wav.txt',
+      );
+      expect(args.take(3), ['-NoProfile', '-NonInteractive', '-Command']);
+      expect(args.last, contains("ReadAllText('C:\\T\\a.wav.txt'"));
+      expect(args.last, contains("SetOutputToWaveFile('C:\\T\\a.wav')"));
+      expect(
+        VoiceOutputService.playerArgs(t, r'C:\T\a.wav').last,
+        contains('PlaySync'),
+      );
+    });
+
+    test('a quote in a path cannot close the PowerShell string', () {
+      expect(psQuote("C:\\it's"), "'C:\\it''s'");
     });
   });
 }

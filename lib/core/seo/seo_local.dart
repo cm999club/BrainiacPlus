@@ -35,21 +35,29 @@ const kLycheeArchiveMember = 'lychee-x86_64-unknown-linux-gnu/lychee';
 
 /// Where the app's own tools live: `~/.brainiac/seo`.
 class SeoPaths {
-  const SeoPaths(this.home);
+  const SeoPaths(this.home, {this.windows = false});
 
   final String home;
 
+  /// On Windows a venv keeps its programs in `Scripts` and each ends in
+  /// `.exe`; everywhere else in `bin`, without a suffix.
+  final bool windows;
+
+  String get _venvBin => windows ? 'Scripts' : 'bin';
+  String _exe(String name) => windows ? '$name.exe' : name;
+
   String get root => p.join(home, '.brainiac', 'seo');
   String get bin => p.join(root, 'bin');
-  String get lychee => p.join(bin, 'lychee');
+  String get lychee => p.join(bin, _exe('lychee'));
   String get downloads => p.join(root, 'downloads');
 
   /// Crawl4AI's own Python environment, beside Heretic's.
   String get crawl4aiRoot => p.join(home, 'ai', 'crawl4ai');
   String get crawl4aiVenv => p.join(crawl4aiRoot, '.venv');
-  String get crawl4aiPython => p.join(crawl4aiVenv, 'bin', 'python');
-  String get crawl4aiSetup => p.join(crawl4aiVenv, 'bin', 'crawl4ai-setup');
-  String get crwl => p.join(crawl4aiVenv, 'bin', 'crwl');
+  String get crawl4aiPython => p.join(crawl4aiVenv, _venvBin, _exe('python'));
+  String get crawl4aiSetup =>
+      p.join(crawl4aiVenv, _venvBin, _exe('crawl4ai-setup'));
+  String get crwl => p.join(crawl4aiVenv, _venvBin, _exe('crwl'));
 
   /// The compose folders of the services: `~/ai/compose/seo/<id>`.
   String serviceDir(SeoToolId id) =>

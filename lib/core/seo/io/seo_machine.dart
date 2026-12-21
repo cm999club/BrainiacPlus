@@ -11,6 +11,7 @@ import '../seo_catalog.dart';
 import '../seo_local.dart';
 import '../seo_services.dart';
 import 'package:brainiac_plus/core/platform/docker_locator.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 
 /// The outcome of a step: ok, and what to show the person.
 typedef SeoOutcome = ({bool ok, String message});
@@ -31,7 +32,15 @@ class SeoMachine {
     String? pathEnv,
     SeoDownload? download,
     Random? random,
-  }) : paths = SeoPaths(home),
+    HostOs? os,
+    Map<String, String>? env,
+  }) : os = os ?? hostOsFrom(Platform.operatingSystem),
+       _env = env ?? Platform.environment,
+       paths = SeoPaths(
+         home,
+         windows:
+             (os ?? hostOsFrom(Platform.operatingSystem)) == HostOs.windows,
+       ),
        _runner = runner,
        _exists = exists ?? ((f) => File(f).existsSync()),
        _pathEnv = pathEnv ?? Platform.environment['PATH'] ?? '',
@@ -42,6 +51,10 @@ class SeoMachine {
       SeoMachine(home: home, runner: const KillOnTimeoutProcessRunner());
 
   final String home;
+
+  /// The system it runs on: paths, separators and installers differ.
+  final HostOs os;
+  final Map<String, String> _env;
   final SeoPaths paths;
   final ProcessRunner _runner;
   final bool Function(String path) _exists;
@@ -61,9 +74,44 @@ class SeoMachine {
     return previous.then((_) => job()).whenComplete(done.complete);
   }
 
-  static final _dockerPaths = dockerCandidates();
-  static const _pythonPaths = ['/usr/bin/python3', '/usr/local/bin/python3'];
+  List<String> get _dockerPaths => dockerCandidates(os: os, env: _env);
   static const _tarPaths = ['/usr/bin/tar', '/bin/tar'];
+
+  /// Python 3 from the system's folders, per system: Homebrew's first on a
+  /// Mac (`/usr/bin/python3` there may be only the stub that asks for the
+  /// developer tools), winget's per-person install or the `py` launcher
+  /// on Windows.
+  List<String> get _pythonPaths => switch (os) {
+    HostOs.macos => const [
+      '/opt/homebrew/bin/python3',
+      '/usr/local/bin/python3',
+      '/usr/bin/python3',
+    ],
+    HostOs.windows => [
+      for (final v in const ['313', '312', '311', '310'])
+        if (_env['LOCALAPPDATA'] case final l? when l.isNotEmpty)
+          '$l\\Programs\\Python\\Python$v\\python.exe',
+      '${_env['SystemRoot'] ?? r'C:\Windows'}\\py.exe',
+    ],
+    _ => const ['/usr/bin/python3', '/usr/local/bin/python3'],
+  };
+
+  /// lychee where each system's installer puts it, after the app's own.
+  List<String> get _lycheePaths => switch (os) {
+    HostOs.macos => [
+      paths.lychee,
+      '/opt/homebrew/bin/lychee',
+      '/usr/local/bin/lychee',
+    ],
+    HostOs.windows => [
+      paths.lychee,
+      if (_env['LOCALAPPDATA'] case final l? when l.isNotEmpty)
+        '$l\\Microsoft\\WinGet\\Links\\lychee.exe',
+      if (_env['USERPROFILE'] case final u? when u.isNotEmpty)
+        '$u\\.cargo\\bin\\lychee.exe',
+    ],
+    _ => [paths.lychee, '/usr/bin/lychee', '/usr/local/bin/lychee'],
+  };
 
   String? _first(List<String> candidates) {
     for (final c in candidates) {
@@ -75,18 +123,34 @@ class SeoMachine {
   String? get dockerPath => _first(_dockerPaths);
 
   /// The lychee the app installed, or one from the system's folders.
-  String? get lycheePath =>
-      _first([paths.lychee, '/usr/bin/lychee', '/usr/local/bin/lychee']);
+  String? get lycheePath => _first(_lycheePaths);
 
-  /// `npx` on the person's PATH (Node is often under `~/.nvm`).
-  String? get npxPath {
-    for (final dir in _pathEnv.split(':')) {
-      if (dir.isEmpty || !p.isAbsolute(dir)) continue;
+  /// How to start `npx`: the program and the arguments before npx's own.
+  /// On Linux and macOS `npx` on the person's PATH (Node is often under
+  /// `~/.nvm`). On Windows `npx` is a `.cmd`, which only a shell runs: the
+  /// app runs `node.exe` with npm's own `npx-cli.js` beside it instead,
+  /// so no shell reads the arguments.
+  ({String executable, List<String> prefix})? get npxLaunch {
+    final windows = os == HostOs.windows;
+    final style = windows ? p.windows : p.posix;
+    for (final dir in _pathEnv.split(windows ? ';' : ':')) {
+      if (dir.isEmpty || !style.isAbsolute(dir)) continue;
+      if (windows) {
+        final node = '$dir\\node.exe';
+        final cli = '$dir\\node_modules\\npm\\bin\\npx-cli.js';
+        if (_exists(node) && _exists(cli)) {
+          return (executable: node, prefix: [cli]);
+        }
+        continue;
+      }
       final f = p.join(dir, 'npx');
-      if (_exists(f)) return f;
+      if (_exists(f)) return (executable: f, prefix: const []);
     }
     return null;
   }
+
+  /// The program [npxLaunch] runs; null without Node.
+  String? get npxPath => npxLaunch?.executable;
 
   String? get crwlPath => _exists(paths.crwl) ? paths.crwl : null;
 
@@ -103,7 +167,17 @@ class SeoMachine {
   /// lychee: the official archive, its SHA-256 checked, the program taken
   /// out with the system's `tar` into `~/.brainiac/seo/bin`.
   Future<SeoOutcome> installLychee() async {
-    if (Platform.isLinux && !_isX64) {
+    if (os != HostOs.linux) {
+      return (
+        ok: false,
+        message: os == HostOs.macos
+            ? 'Su macOS lychee si installa con Homebrew: brew install lychee.'
+            : 'Su Windows lychee si scarica dalle release di GitHub '
+                  '(github.com/lycheeverse/lychee/releases) o con '
+                  '«cargo install lychee --locked».',
+      );
+    }
+    if (!_isX64) {
       return (
         ok: false,
         message:
@@ -161,7 +235,14 @@ class SeoMachine {
     if (python == null) {
       return (
         ok: false,
-        message: 'Python 3 non è installato (apt install python3-venv).',
+        message: switch (os) {
+          HostOs.macos =>
+            'Python 3 non è installato (brew install python@3.13).',
+          HostOs.windows =>
+            'Python 3 non è installato '
+                '(winget install --id Python.Python.3.13 -e).',
+          _ => 'Python 3 non è installato (apt install python3-venv).',
+        },
       );
     }
     await Directory(paths.crawl4aiRoot).create(recursive: true);
@@ -214,17 +295,16 @@ class SeoMachine {
       _oneAtATime(() => _checkSpeed(site));
 
   Future<({SpeedReport? report, String message})> _checkSpeed(Uri site) async {
-    final npx = npxPath;
+    final npx = npxLaunch;
     if (npx == null) {
       return (report: null, message: 'npx non c\'è: serve Node.js.');
     }
     final out = await Directory.systemTemp.createTemp('brainiac-unlighthouse-');
     try {
-      final r = await _runner.run(
-        npx,
-        unlighthouseArgs(site, out.path),
-        timeout: const Duration(minutes: 20),
-      );
+      final r = await _runner.run(npx.executable, [
+        ...npx.prefix,
+        ...unlighthouseArgs(site, out.path),
+      ], timeout: const Duration(minutes: 20));
       final file = File(p.join(out.path, 'ci-result.json'));
       if (!file.existsSync()) {
         return (report: null, message: _tail(r.combined));
@@ -394,7 +474,9 @@ class SeoMachine {
   Future<void> _writeAtomic(File f, String text, {String? mode}) async {
     final tmp = File('${f.path}.tmp-${DateTime.now().microsecondsSinceEpoch}');
     await tmp.create(exclusive: true);
-    if (mode != null) {
+    // Windows has no chmod: a file in the person's profile is readable
+    // only by them and the administrators already.
+    if (mode != null && os != HostOs.windows) {
       final r = await _runner.run('/bin/chmod', [
         mode,
         tmp.path,

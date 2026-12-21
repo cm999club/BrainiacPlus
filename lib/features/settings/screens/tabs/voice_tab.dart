@@ -11,6 +11,7 @@ import '../../../../core/navigation/navigation_service.dart';
 import '../../../../core/services/device_pairing.dart';
 import '../../../../core/services/voice_input_service.dart'
     show MicHealth, VoiceInputService;
+import '../../../../core/services/voice_output_service.dart' show TtsEngine;
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../ai_assistant/controllers/ambient_listening_provider.dart';
@@ -711,7 +712,12 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
         const SizedBox(height: 10),
         // «piper / Voce italiana / Player audio»: anche qui il programma
         // al posto della funzione, e un po' d'inglese.
-        StatusLine(ok: s.output.piper != null, label: context.l10n.vcPiper),
+        StatusLine(
+          ok: s.output.piper != null,
+          label: s.output.engine == TtsEngine.piper
+              ? context.l10n.vcPiper
+              : context.l10n.vcSystemSynth,
+        ),
         StatusLine(
           ok: s.output.voice != null,
           label: context.l10n.vcItalianVoice,

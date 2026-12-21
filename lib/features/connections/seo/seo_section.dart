@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform/host_os_kind.dart';
 import '../../../core/seo/seo_catalog.dart';
 import '../../../core/seo/seo_local.dart';
 import '../../../core/seo/seo_services.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/install/system_install_banner.dart';
+import '../../../core/widgets/install/system_install_flow.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import 'seo_providers.dart';
 import 'seo_web_screen.dart';
@@ -299,13 +301,25 @@ class _SeoLocalCardState extends ConsumerState<SeoLocalCard> {
     });
     ({bool ok, String message}) r;
     try {
-      r = _id == SeoToolId.lychee
-          ? await m.installLychee()
-          : await m.installCrawl4ai(
-              onStep: (s) {
-                if (mounted) setState(() => _step = s);
-              },
-            );
+      // Off Linux lychee comes from the system's package manager (Homebrew
+      // on a Mac; its release page on Windows), with the command on screen.
+      if (_id == SeoToolId.lychee && m.os != HostOs.linux) {
+        final done = await runSystemInstall(
+          context,
+          ref,
+          ids: const ['lychee'],
+          name: 'lychee',
+        );
+        r = (ok: done?.ok ?? false, message: done?.message ?? '');
+      } else {
+        r = _id == SeoToolId.lychee
+            ? await m.installLychee()
+            : await m.installCrawl4ai(
+                onStep: (s) {
+                  if (mounted) setState(() => _step = s);
+                },
+              );
+      }
     } catch (e) {
       r = (ok: false, message: '$e');
     }
@@ -314,7 +328,7 @@ class _SeoLocalCardState extends ConsumerState<SeoLocalCard> {
     setState(() {
       _busy = false;
       _step = null;
-      _failure = r.ok ? null : r.message;
+      _failure = r.ok || r.message.isEmpty ? null : r.message;
     });
   }
 

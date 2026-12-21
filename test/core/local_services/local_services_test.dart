@@ -2,21 +2,28 @@ import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/gateway/gateway_process.dart';
 import 'package:brainiac_plus/core/local_services/local_services.dart';
 import 'package:brainiac_plus/core/n8n/n8n_client.dart';
+import 'package:brainiac_plus/core/platform/system_install.dart';
 import 'package:brainiac_plus/core/seo/seo_catalog.dart';
 import 'package:brainiac_plus/core/services/comfyui_client.dart';
 import 'package:brainiac_plus/core/whatsapp/openwa_client.dart';
 import 'package:brainiac_plus/features/ai_assistant/observability/grafana_links.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/mac_engine_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 LocalService _of(String id) => localServiceById(id)!;
 
 void main() {
-  test('ids and ports are each used once', () {
+  test('ids are used once, and each port once on each system', () {
     final ids = kLocalServices.map((s) => s.id).toList();
-    final ports = kLocalServices.map((s) => s.port).toList();
     expect(ids.toSet().length, ids.length);
-    expect(ports.toSet().length, ports.length);
+    for (final os in [HostOs.linux, HostOs.macos, HostOs.windows]) {
+      final ports = [
+        for (final s in kLocalServices)
+          if (s.shownOn(os)) s.port,
+      ];
+      expect(ports.toSet().length, ports.length, reason: os.name);
+    }
   });
 
   test('ports agree with the constants the app uses', () {
@@ -93,16 +100,70 @@ void main() {
   test('systemd units and ~/ai/scripts are Linux\'s; containers and the '
       'app\'s doors run on every desktop', () {
     for (final s in kLocalServices) {
-      expect(s.runsOn(HostOs.linux), isTrue, reason: s.id);
-      final linuxOnly =
-          s.runner == LocalServiceRunner.systemd ||
-          s.runner == LocalServiceRunner.script;
-      expect(s.runsOn(HostOs.macos), !linuxOnly, reason: s.id);
-      expect(s.runsOn(HostOs.windows), !linuxOnly, reason: s.id);
+      for (final os in [HostOs.linux, HostOs.macos, HostOs.windows]) {
+        if (!s.shownOn(os)) {
+          expect(s.runsOn(os), isFalse, reason: '${s.id} ${os.name}');
+          continue;
+        }
+        final linuxOnly =
+            s.runnerOn(os) == LocalServiceRunner.systemd ||
+            s.runnerOn(os) == LocalServiceRunner.script;
+        expect(
+          s.runsOn(os),
+          os == HostOs.linux || !linuxOnly,
+          reason: '${s.id} ${os.name}',
+        );
+      }
     }
     expect(
       kLocalServices.firstWhere((s) => s.id == 'ds4').runsOn(HostOs.macos),
       isFalse,
     );
+  });
+
+  test('Ollama is a unit on Linux and the person\'s app elsewhere', () {
+    final o = _of('ollama');
+    expect(o.runnerOn(HostOs.linux), LocalServiceRunner.systemd);
+    expect(o.runnerNameOn(HostOs.linux), 'ollama.service');
+    for (final os in [HostOs.macos, HostOs.windows]) {
+      expect(o.runsOn(os), isTrue, reason: os.name);
+      expect(o.runnerOn(os), LocalServiceRunner.other);
+      expect(o.runnerNameOn(os), 'Ollama');
+    }
+  });
+
+  test('each system lists its own engines', () {
+    expect(_of('mlx').shownOn(HostOs.macos), isTrue);
+    expect(_of('mlx').shownOn(HostOs.windows), isFalse);
+    expect(_of('mlx').shownOn(HostOs.linux), isFalse);
+    expect(_of('llama-server').shownOn(HostOs.linux), isFalse);
+    expect(_of('llama-server').shownOn(HostOs.macos), isTrue);
+    expect(_of('lmstudio').shownOn(HostOs.windows), isTrue);
+    expect(_of('llamacpp-docker').shownOn(HostOs.macos), isFalse);
+  });
+
+  test('every install id is a known recipe, with a way on each system '
+      'that lists the service', () {
+    for (final s in kLocalServices.where((s) => s.installId != null)) {
+      expect(
+        kInstallables.containsKey(s.installId),
+        isTrue,
+        reason: s.installId,
+      );
+      for (final os in [HostOs.linux, HostOs.macos, HostOs.windows]) {
+        if (!s.runsOn(os)) continue;
+        expect(
+          installRecipeFor(s.installId!, os),
+          isNotNull,
+          reason: '${s.id} on ${os.name}',
+        );
+      }
+    }
+  });
+
+  test('ports agree with the engines of the Mac and Windows section', () {
+    expect(_of('llama-server').port, Uri.parse(kMacLlamaServerUrl).port);
+    expect(_of('mlx').port, Uri.parse(kMacMlxServerUrl).port);
+    expect(_of('lmstudio').port, Uri.parse(kLmStudioServerUrl).port);
   });
 }

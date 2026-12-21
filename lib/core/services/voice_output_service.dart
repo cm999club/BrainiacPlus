@@ -1,27 +1,53 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'voice_input_service.dart' show ProcessSpawner, voiceOffLinuxHint;
+import 'voice_input_service.dart' show ProcessSpawner;
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
+/// Which voice speaks: piper on Linux, the system's own voice elsewhere.
+enum TtsEngine {
+  /// piper synthesizes a wav, PipeWire (or Pulse, or ALSA) plays it.
+  piper,
+
+  /// macOS: `/usr/bin/say` writes an AIFF, `/usr/bin/afplay` plays it.
+  /// Both ship with every Mac; the voice is the one chosen in System
+  /// Settings → Accessibility → Spoken Content.
+  macSay,
+
+  /// Windows: the system voice (System.Speech, SAPI) through Windows
+  /// PowerShell 5.1, which ships with every Windows 10 and 11; an Italian
+  /// voice when one is installed. The same PowerShell plays the wav.
+  windowsSapi,
+}
+
 /// What text-to-speech found on this machine. Same philosophy as the input
-/// side: CLI-first, local-first — piper synthesizes, PipeWire plays, no
-/// audio (or text) ever leaves the computer.
+/// side: CLI-first, local-first — no audio (or text) ever leaves the
+/// computer.
 class TtsTooling {
-  /// Absolute path of the piper binary, or null.
+  /// Absolute path of the program that synthesizes: piper, `say` or
+  /// PowerShell. Null when missing.
   final String? piper;
 
-  /// Absolute path of the voice model (.onnx), or null.
+  /// Absolute path of the voice model (.onnx) for piper; for the system
+  /// voices of macOS and Windows, [kSystemVoice]. Null when missing.
   final String? voice;
 
-  /// Absolute path of the wav player, or null.
+  /// Absolute path of the player, or null.
   final String? player;
 
   /// The system the hint speaks for; null is this machine. Tests set it.
   final HostOs? os;
 
-  const TtsTooling({this.piper, this.voice, this.player, this.os});
+  final TtsEngine engine;
+
+  const TtsTooling({
+    this.piper,
+    this.voice,
+    this.player,
+    this.os,
+    this.engine = TtsEngine.piper,
+  });
 
   bool get ready => piper != null && voice != null && player != null;
 
@@ -29,8 +55,16 @@ class TtsTooling {
   /// a mystery.
   String get missingHint {
     if (ready) return '';
-    final off = voiceOffLinuxHint(os, 'La voce del Core');
-    if (off != null) return off;
+    switch (engine) {
+      case TtsEngine.macSay:
+        return 'Per la voce del Core su macOS mancano say e afplay in '
+            '/usr/bin: fanno parte del sistema, quindi qualcosa li ha tolti.';
+      case TtsEngine.windowsSapi:
+        return 'Per la voce del Core su Windows manca Windows PowerShell '
+            '(System32\\WindowsPowerShell\\v1.0\\powershell.exe).';
+      case TtsEngine.piper:
+        break;
+    }
     final missing = <String>[
       if (piper == null) 'piper (binario in ~/ai/piper/piper/piper)',
       if (voice == null) 'una voce (~/ai/piper/voices/it_IT-paola-medium.onnx)',
@@ -40,24 +74,62 @@ class TtsTooling {
   }
 }
 
-/// Speaks assistant replies with a local neural voice (piper). One utterance
-/// at a time: speaking again stops the previous one — the Core does not talk
-/// over itself.
+/// The [TtsTooling.voice] of the system voices (no model file).
+const kSystemVoice = 'system';
+
+/// Quotes [s] for a PowerShell single-quoted string.
+String psQuote(String s) => "'${s.replaceAll("'", "''")}'";
+
+/// The PowerShell that reads [textFile] (UTF-8) and writes [wav] with the
+/// system voice, Italian when installed.
+String sapiSynthScript(String textFile, String wav) =>
+    r"$ErrorActionPreference='Stop'; "
+    'Add-Type -AssemblyName System.Speech; '
+    r'$s=New-Object System.Speech.Synthesis.SpeechSynthesizer; '
+    r'$v=$s.GetInstalledVoices() | Where-Object { $_.Enabled -and '
+    r"$_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'it' } | "
+    'Select-Object -First 1; '
+    r'if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; '
+    '\$t=[IO.File]::ReadAllText(${psQuote(textFile)},[Text.Encoding]::UTF8); '
+    '\$s.SetOutputToWaveFile(${psQuote(wav)}); '
+    r'$s.Speak($t); $s.Dispose()';
+
+/// The PowerShell that plays [wav] and returns when it ends.
+String sapiPlayScript(String wav) =>
+    '(New-Object System.Media.SoundPlayer ${psQuote(wav)}).PlaySync()';
+
+const _psFlags = ['-NoProfile', '-NonInteractive', '-Command'];
+
+/// Speaks assistant replies with a local voice. One utterance at a time:
+/// speaking again stops the previous one — the Core does not talk over
+/// itself.
 class VoiceOutputService {
   final ProcessSpawner _spawn;
   final String home;
   final String tmpDir;
+  final HostOs os;
+  final Map<String, String> _env;
+  final bool Function(String path) _isFile;
 
-  VoiceOutputService({ProcessSpawner? spawn, String? home, String? tmpDir})
-    : _spawn = spawn ?? Process.start,
-      home = home ?? (userHomeDir() ?? ''),
-      tmpDir = tmpDir ?? Directory.systemTemp.path;
+  VoiceOutputService({
+    ProcessSpawner? spawn,
+    String? home,
+    String? tmpDir,
+    HostOs? os,
+    Map<String, String>? env,
+    bool Function(String path)? isFile,
+  }) : _spawn = spawn ?? Process.start,
+       home = home ?? (userHomeDir() ?? ''),
+       tmpDir = tmpDir ?? Directory.systemTemp.path,
+       os = os ?? hostOsFrom(Platform.operatingSystem),
+       _env = env ?? Platform.environment,
+       _isFile = isFile ?? ((p) => File(p).existsSync());
 
   Process? _player;
 
-  /// The piper process while it synthesizes. Tracked because stop() used to
-  /// only know about the player: muting DURING synthesis was a no-op, and
-  /// two fast calls produced two voices at once — the first one unkillable.
+  /// The synthesizer while it works. Tracked because stop() used to only
+  /// know about the player: muting DURING synthesis was a no-op, and two
+  /// fast calls produced two voices at once — the first one unkillable.
   Process? _synth;
 
   /// Bumped by every [speak] and every [stop]: an utterance whose
@@ -84,19 +156,111 @@ class VoiceOutputService {
     '/usr/bin/aplay',
   ];
 
+  /// Windows PowerShell 5.1, from the system folder: never PATH.
+  String get windowsPowerShell {
+    final root = _env['SystemRoot'] ?? _env['SYSTEMROOT'] ?? r'C:\Windows';
+    return '$root\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+  }
+
   TtsTooling detect() {
     String? first(Iterable<String> paths) {
       for (final p in paths) {
-        if (File(p).existsSync()) return p;
+        if (_isFile(p)) return p;
       }
       return null;
     }
 
-    return TtsTooling(
-      piper: first(piperCandidates),
-      voice: first(voiceCandidates),
-      player: first(playerCandidates),
+    switch (os) {
+      case HostOs.macos:
+        final say = first(['/usr/bin/say']);
+        return TtsTooling(
+          piper: say,
+          voice: say == null ? null : kSystemVoice,
+          player: first(['/usr/bin/afplay']),
+          os: os,
+          engine: TtsEngine.macSay,
+        );
+      case HostOs.windows:
+        final ps = first([windowsPowerShell]);
+        return TtsTooling(
+          piper: ps,
+          voice: ps == null ? null : kSystemVoice,
+          player: ps,
+          os: os,
+          engine: TtsEngine.windowsSapi,
+        );
+      case HostOs.linux || HostOs.android || HostOs.other:
+        return TtsTooling(
+          piper: first(piperCandidates),
+          voice: first(voiceCandidates),
+          player: first(playerCandidates),
+          os: os,
+        );
+    }
+  }
+
+  /// The file the synthesizer writes for [engine]: AIFF for `say`.
+  static String audioExtension(TtsEngine engine) =>
+      engine == TtsEngine.macSay ? 'aiff' : 'wav';
+
+  /// The argv of the synthesizer writing [out]. piper and `say` read the
+  /// text on stdin; PowerShell reads it from [textFile] (stdin there goes
+  /// through the console code page and loses the accents).
+  static List<String> synthArgs(TtsTooling t, String out, {String? textFile}) =>
+      switch (t.engine) {
+        TtsEngine.piper => ['--model', t.voice!, '--output_file', out],
+        TtsEngine.macSay => ['-o', out, '-f', '-'],
+        TtsEngine.windowsSapi => [..._psFlags, sapiSynthScript(textFile!, out)],
+      };
+
+  /// The argv of the player of [audio].
+  static List<String> playerArgs(TtsTooling t, String audio) =>
+      switch (t.engine) {
+        TtsEngine.piper || TtsEngine.macSay => [audio],
+        TtsEngine.windowsSapi => [..._psFlags, sapiPlayScript(audio)],
+      };
+
+  /// Synthesizes [phrase] into [out] and waits for it: [speak]'s first
+  /// half, public so the CI of each system can check the real voice
+  /// writes a file. True when the synthesizer ended well.
+  Future<bool> synthesizeTo(String phrase, String out) async {
+    final tooling = detect();
+    if (!tooling.ready) return false;
+    final synth = await _startSynth(tooling, phrase, out);
+    final code = await _await(synth);
+    _deleteQuietly(_textFileOf(out));
+    return code == 0 && _isFile(out);
+  }
+
+  static String _textFileOf(String out) => '$out.txt';
+
+  Future<Process> _startSynth(TtsTooling t, String phrase, String out) async {
+    String? textFile;
+    if (t.engine == TtsEngine.windowsSapi) {
+      textFile = _textFileOf(out);
+      File(textFile).writeAsStringSync(phrase, flush: true);
+    }
+    final synth = await _spawn(t.piper!, synthArgs(t, out, textFile: textFile));
+    if (t.engine != TtsEngine.windowsSapi) synth.stdin.write(phrase);
+    await synth.stdin.close();
+    return synth;
+  }
+
+  /// Drains [p]'s pipes (a full buffer would block it) and waits at most
+  /// 30 s for its exit code.
+  static Future<int> _await(Process p) async {
+    final outSub = p.stdout.listen((_) {});
+    final errSub = p.stderr.listen((_) {});
+    final code = await p.exitCode.timeout(
+      const Duration(seconds: 30),
+      onTimeout: () {
+        p.kill(ProcessSignal.sigkill);
+        return -9;
+      },
     );
+    await outSub.cancel();
+    await errSub.cancel();
+    return code;
   }
 
   /// Strips what a voice cannot read aloud: fenced code, inline backticks,
@@ -144,36 +308,19 @@ class VoiceOutputService {
     // utterance still in flight: one voice at a time, by construction.
     final mine = ++_generation;
     await _cancelProcesses();
+    final ext = audioExtension(tooling.engine);
     final wav =
-        '$tmpDir/brainiac_tts_${DateTime.now().millisecondsSinceEpoch}.wav';
+        '$tmpDir/brainiac_tts_${DateTime.now().millisecondsSinceEpoch}.$ext';
     try {
-      final synth = await _spawn(tooling.piper!, [
-        '--model',
-        tooling.voice!,
-        '--output_file',
-        wav,
-      ]);
+      final synth = await _startSynth(tooling, phrase, wav);
       if (mine != _generation) return _abort(synth, wav);
       _synth = synth;
-
-      synth.stdin.write(phrase);
-      await synth.stdin.close();
-      // Drain pipes so piper can't block on full buffers.
-      final outSub = synth.stdout.listen((_) {});
-      final errSub = synth.stderr.listen((_) {});
-      final code = await synth.exitCode.timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {
-          synth.kill(ProcessSignal.sigkill);
-          return -9;
-        },
-      );
-      await outSub.cancel();
-      await errSub.cancel();
+      final code = await _await(synth);
+      _deleteQuietly(_textFileOf(wav));
       if (_synth == synth) _synth = null;
       if (code != 0 || mine != _generation) return _abort(null, wav);
 
-      final player = await _spawn(tooling.player!, [wav]);
+      final player = await _spawn(tooling.player!, playerArgs(tooling, wav));
       if (mine != _generation) return _abort(player, wav);
       _player = player;
       _setSaying(phrase);
@@ -189,6 +336,7 @@ class VoiceOutputService {
       return true;
     } catch (_) {
       _deleteQuietly(wav);
+      _deleteQuietly(_textFileOf(wav));
       return false;
     } finally {
       if (_synth != null && mine != _generation) _synth = null;
