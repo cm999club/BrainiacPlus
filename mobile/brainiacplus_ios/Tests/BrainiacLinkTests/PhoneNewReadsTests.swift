@@ -169,4 +169,24 @@ extension PhoneNewReadsTests {
         XCTAssertNotNil(engine)
         XCTAssertNil(engine?.tokensPerSecond)
     }
+
+    func testProjectOverviewFixtureParsesAsTheFixtureSays() throws {
+        let file = try fixture("session_project_overview")
+        let result = try XCTUnwrap(file["message"]?["result"])
+        let expected = try XCTUnwrap(file["expect"])
+        let overview = try XCTUnwrap(SessionResults.overview(from: result))
+        XCTAssertEqual(overview.apps, (expected["apps"]?.array ?? []).compactMap { $0.string })
+        XCTAssertEqual(overview.folders.map(\.name), (expected["folders"]?.array ?? []).compactMap { $0.string })
+        XCTAssertEqual(overview.recent.map(\.path), (expected["recent"]?.array ?? []).compactMap { $0.string })
+        XCTAssertEqual(overview.gitChanges, expected["gitChanges"]?.int)
+        XCTAssertEqual(overview.canRunAgent, expected["canRunAgent"]?.bool)
+    }
+
+    func testProjectOverviewWithoutFieldsStillParses() {
+        let overview = PhoneProjectOverview.parse(.object([:]))
+        XCTAssertEqual(overview?.apps, [])
+        XCTAssertNil(overview?.gitChanges)
+        XCTAssertEqual(overview?.canRunAgent, false)
+        XCTAssertNil(PhoneProjectOverview.parse(.string("no")))
+    }
 }
