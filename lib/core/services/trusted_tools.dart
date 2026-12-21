@@ -166,10 +166,25 @@ bool _rootOnly(List<String> paths) {
   // and the answer is not remembered.
   final me = _ownUid();
   if (me == null) return false;
-  return _rootOnlyAnswers[key] = lines.every(
-    (line) => statSaysOwnerOnly(line, me),
-  );
+  // Only inside Homebrew's own trees: a folder of the person's anywhere
+  // else (a temporary one, ~/bin) stays untrusted, as on Linux.
+  for (var i = 0; i < paths.length; i++) {
+    if (statSaysRootOnly(lines[i])) continue;
+    if (!inMacBrewTree(paths[i]) || !statSaysOwnerOnly(lines[i], me)) {
+      return _rootOnlyAnswers[key] = false;
+    }
+  }
+  return _rootOnlyAnswers[key] = true;
 }
+
+/// Homebrew's trees on a Mac: `/opt/homebrew` (Apple Silicon) and
+/// `/usr/local` (Intel). The person's own folders pass the Mac rule only
+/// there.
+const List<String> kMacBrewTrees = ['/opt/homebrew', '/usr/local'];
+
+/// True when [path] is one of [kMacBrewTrees] or inside one.
+bool inMacBrewTree(String path) =>
+    kMacBrewTrees.any((t) => path == t || path.startsWith('$t/'));
 
 /// The uid of the person running the app, from `/usr/bin/id -u`; null when
 /// it cannot be asked.

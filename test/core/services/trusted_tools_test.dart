@@ -21,7 +21,20 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late Directory dir;
 
-  setUp(() => dir = Directory.systemTemp.createTempSync('trusted_tools'));
+  // Resolved: on macOS the temporary folder is reached through a link
+  // (/var → /private/var) and the paths asked of stat are the real ones.
+  setUp(
+    () => dir = Directory(
+      Directory.systemTemp
+          .createTempSync('trusted_tools')
+          .resolveSymbolicLinksSync(),
+    ),
+  );
+
+  /// The system's own copy of [tool]: /usr/bin on Linux, /bin for dd and
+  /// chmod on macOS.
+  String sys(String tool) =>
+      File('/usr/bin/$tool').existsSync() ? '/usr/bin/$tool' : '/bin/$tool';
   tearDown(() {
     debugTrustedBinDirs = null;
     dir.deleteSync(recursive: true);
@@ -59,6 +72,13 @@ void main() {
     expect(statSaysOwnerOnly('501 775', 501), isFalse, reason: 'group write');
     expect(statSaysOwnerOnly('501 757', 501), isFalse, reason: 'others write');
     expect(statSaysOwnerOnly('me 755', 501), isFalse);
+    // The person's own folders count only inside Homebrew's trees.
+    expect(inMacBrewTree('/opt/homebrew/bin'), isTrue);
+    expect(inMacBrewTree('/opt/homebrew/Cellar/gh/2.0/bin/gh'), isTrue);
+    expect(inMacBrewTree('/usr/local/bin'), isTrue);
+    expect(inMacBrewTree('/opt/homebrewed/bin'), isFalse);
+    expect(inMacBrewTree('/private/var/folders/x/T/bin'), isFalse);
+    expect(inMacBrewTree('/Users/me/bin'), isFalse);
     expect(hardLinkStatArgs(HostOs.macos), ['-f', '%l', '--']);
     expect(hardLinkStatArgs(HostOs.linux), ['-c', '%h', '--']);
   });
@@ -226,7 +246,7 @@ void main() {
     () async {
       final log = File('${dir.path}/log');
       for (final tool in ['dd', 'stat', 'chmod']) {
-        script(tool, 'echo $tool >> "${log.path}"; exec /usr/bin/$tool "\$@"');
+        script(tool, 'echo $tool >> "${log.path}"; exec ${sys(tool)} "\$@"');
       }
       script('age-keygen', 'echo age-keygen >> "${log.path}"; echo age1pub');
       debugTrustedBinDirs = [dir.path];
@@ -239,7 +259,13 @@ void main() {
       expect(r.exitCode, 0);
       expect(
         log.readAsLinesSync(),
-        containsAll(['dd', 'stat', 'chmod', 'age-keygen']),
+        // No dd on macOS: the app writes through its own descriptor there.
+        containsAll([
+          if (!Platform.isMacOS) 'dd',
+          'stat',
+          'chmod',
+          'age-keygen',
+        ]),
       );
     },
   );
@@ -283,7 +309,7 @@ void main() {
       'gh',
       'echo "gh \$*" >> "${log.path}"; cat >> "${log.path}"; echo >> "${log.path}"',
     );
-    script('chmod', 'echo chmod >> "${log.path}"; exec /usr/bin/chmod "\$@"');
+    script('chmod', 'echo chmod >> "${log.path}"; exec ${sys('chmod')} "\$@"');
     debugTrustedBinDirs = [dir.path];
     final sent = await appGhInput([
       'secret',

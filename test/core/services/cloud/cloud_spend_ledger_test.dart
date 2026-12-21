@@ -7,7 +7,7 @@ import 'package:brainiac_plus/core/services/cloud/cloud_spend_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _mode(String path) =>
-    (Process.runSync('stat', ['-c', '%a', path]).stdout as String).trim();
+    (FileStat.statSync(path).mode & 0x1ff).toRadixString(8);
 
 CloudSpendRecord _record(DateTime at, double usd, {String project = '/p/a'}) =>
     CloudSpendRecord(
