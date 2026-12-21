@@ -27,11 +27,10 @@ jobs:
           flutter-version: 3.50.0
           cache: true
       - run: flutter pub get
-      # Git in plain mode with the real Git for Windows. Informative for now:
-      # a red here is read and fixed, it does not stop the build.
-      - name: SafeGit plain mode on Windows (informative)
-        continue-on-error: true
-        run: flutter test test/windows test/core/platform
+      # Git and the .env writers in plain mode, with the real Git for
+      # Windows of the runner.
+      - name: Git and .env writers in plain mode
+        run: flutter test test/windows
       - run: flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
