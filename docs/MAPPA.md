@@ -4,7 +4,8 @@ Ogni file `.md` del repository, in un posto solo, con il suo titolo e il
 gruppo a cui appartiene. Per orientarsi:
 
 - **Come lavorare qui**: [`.claude/CLAUDE.md`](../.claude/CLAUDE.md) (regole e
-  fatti che il codice non dice) e [`docs/README.md`](README.md) (da dove
+  fatti che il codice non dice, uguali ovunque; quelle di ogni area in
+  `.claude/rules/`) e [`docs/README.md`](README.md) (da dove
   partire secondo cosa vuoi fare).
 - **Com'è fatto il codice di una cartella**: la sua guida, vedi
   [GUIDE_DEL_CODICE.md](GUIDE_DEL_CODICE.md).
@@ -19,9 +20,9 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (268 documenti)
+## Catalogo (323 documenti)
 
-### Istruzioni e indici (8)
+### Istruzioni e indici (9)
 
 | Documento | Titolo |
 |---|---|
@@ -30,9 +31,45 @@ del codice nominino ogni file della loro cartella.
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Contribuire a BrainiacPlus |
 | [`README.md`](../README.md) | — |
 | [`TASKS.md`](../TASKS.md) | BrainiacPlus — Backlog |
+| [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) | Componenti di terzi · Third-party components |
 | [`docs/GUIDE_DEL_CODICE.md`](GUIDE_DEL_CODICE.md) | Guide del codice: una per cartella, non una per file |
 | [`docs/MAPPA.md`](MAPPA.md) | Mappa dei documenti |
 | [`docs/README.md`](README.md) | BrainiacPlus — Documentation |
+
+### Regole per area (28)
+
+Claude Code le carica quando legge un file della loro area; le elenca la «Mappa» di `.claude/CLAUDE.md`.
+
+| Documento | Titolo |
+|---|---|
+| [`.claude/rules/aggiornamenti.md`](../.claude/rules/aggiornamenti.md) | Aggiornamenti dell'app |
+| [`.claude/rules/ai-assistant.md`](../.claude/rules/ai-assistant.md) | AI assistant |
+| [`.claude/rules/automazioni.md`](../.claude/rules/automazioni.md) | Automazioni |
+| [`.claude/rules/browser.md`](../.claude/rules/browser.md) | Browser |
+| [`.claude/rules/connessioni.md`](../.claude/rules/connessioni.md) | WhatsApp personale |
+| [`.claude/rules/core-sullo-schermo.md`](../.claude/rules/core-sullo-schermo.md) | Core sullo schermo e mani |
+| [`.claude/rules/craft-apps.md`](../.claude/rules/craft-apps.md) | App ArtCraft di un progetto |
+| [`.claude/rules/cronologia.md`](../.claude/rules/cronologia.md) | Cronologia del progetto |
+| [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra |
+| [`.claude/rules/flutter-ui.md`](../.claude/rules/flutter-ui.md) | Flutter 3.50 e Material |
+| [`.claude/rules/gateway.md`](../.claude/rules/gateway.md) | Gateway |
+| [`.claude/rules/github.md`](../.claude/rules/github.md) | GitHub |
+| [`.claude/rules/grafi.md`](../.claude/rules/grafi.md) | Grafi |
+| [`.claude/rules/heretic.md`](../.claude/rules/heretic.md) | Heretic |
+| [`.claude/rules/immagini.md`](../.claude/rules/immagini.md) | Immagini |
+| [`.claude/rules/kit-progetto.md`](../.claude/rules/kit-progetto.md) | Kit del progetto |
+| [`.claude/rules/lingue.md`](../.claude/rules/lingue.md) | Lingue (dal 2026-11-30) |
+| [`.claude/rules/motori-ai.md`](../.claude/rules/motori-ai.md) | Motori AI locali: preset e modelli |
+| [`.claude/rules/motori-cloud.md`](../.claude/rules/motori-cloud.md) | Motori cloud |
+| [`.claude/rules/nuovo-progetto.md`](../.claude/rules/nuovo-progetto.md) | Nuovo progetto |
+| [`.claude/rules/parametri-modello.md`](../.claude/rules/parametri-modello.md) | Parametri del modello |
+| [`.claude/rules/plancia.md`](../.claude/rules/plancia.md) | Plancia a widget |
+| [`.claude/rules/ricerca.md`](../.claude/rules/ricerca.md) | Approfondisci |
+| [`.claude/rules/run-sandbox.md`](../.claude/rules/run-sandbox.md) | Sandbox dei comandi (`run`) |
+| [`.claude/rules/segreti-in-uscita.md`](../.claude/rules/segreti-in-uscita.md) | Segreti e testo in uscita |
+| [`.claude/rules/telefoni.md`](../.claude/rules/telefoni.md) | Telefoni |
+| [`.claude/rules/voce.md`](../.claude/rules/voce.md) | Voce ovunque |
+| [`.claude/rules/workspace3d.md`](../.claude/rules/workspace3d.md) | Workspace V.3D |
 
 ### Guide del codice (5)
 
@@ -74,18 +111,26 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`.github/agents/testing.agent.md`](../.github/agents/testing.agent.md) | 🧪 Testing Agent |
 | [`.github/copilot-instructions.md`](../.github/copilot-instructions.md) | BrainiacPlus Copilot Instructions |
 
-### Altri README di cartella (8)
+### Altri README di cartella (16)
 
 | Documento | Titolo |
 |---|---|
+| [`assets/images/brainiac/README.md`](../assets/images/brainiac/README.md) | Brainiac («lei») |
 | [`docs/analisi/2026-12-03-brainiacplus/README.md`](analisi/2026-12-03-brainiacplus/README.md) | Analisi completa di BrainiacPlus (3 dicembre 2026) |
 | [`docs/observability/README.md`](observability/README.md) | Osservabilità — export Prometheus + OTLP delle run agent |
+| [`examples/README.md`](../examples/README.md) | Progetti d'esempio |
+| [`examples/ferro-studio/README.md`](../examples/ferro-studio/README.md) | Ferro Studio |
+| [`examples/lumen-bistro/README.md`](../examples/lumen-bistro/README.md) | Lumen Bistrò |
+| [`examples/meteolab/README.md`](../examples/meteolab/README.md) | MeteoLab |
+| [`examples/rete7/README.md`](../examples/rete7/README.md) | Rete7 |
+| [`examples/verde-urbano/README.md`](../examples/verde-urbano/README.md) | Verde Urbano |
 | [`lib/features/ai_assistant/README.md`](../lib/features/ai_assistant/README.md) | AI Assistant |
 | [`linux/assets/README.md`](../linux/assets/README.md) | icon.png |
 | [`mobile/brainiacplus_ios/README.md`](../mobile/brainiacplus_ios/README.md) | BrainiacPlus per iPhone |
 | [`relay/README.md`](../relay/README.md) | Il tuo punto d'incontro su Cloudflare |
 | [`scripts/README.md`](../scripts/README.md) | scripts/ |
 | [`test/README.md`](../test/README.md) | Tests |
+| [`tool/packaging/linux/README.md`](../tool/packaging/linux/README.md) | Pacchetti Linux |
 
 ### Documentazione d'uso e architettura (22)
 
@@ -114,11 +159,11 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (108)
+## Spec (design) per area (111)
 
-● = citato in `.claude/CLAUDE.md` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
+● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
-### Workspace V.3D (5)
+### Workspace V.3D (6)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -127,6 +172,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-12 | [`workspace-office-design.md`](superpowers/specs/2026-11-12-workspace-office-design.md) | Ufficio V.3D: design |
 |  | 2026-11-12 | [`workspace-v3d-competitors.md`](superpowers/specs/2026-11-12-workspace-v3d-competitors.md) | Workspace V.3D: i concorrenti, come ottimizzano, e le scelte su delega |
 |  | 2026-11-13 | [`workspace-environment-materials-design.md`](superpowers/specs/2026-11-13-workspace-environment-materials-design.md) | Ambiente, sfondo e materiali della stanza — design |
+| ● | 2026-12-20 | [`google-workspace-design.md`](superpowers/specs/2026-12-20-google-workspace-design.md) | Google nell'app (2026-12-20) |
 
 ### Telefoni e collegamento (7)
 
@@ -230,7 +276,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-11-15 | [`flutter-3-50-opportunities.md`](superpowers/specs/2026-11-15-flutter-3-50-opportunities.md) | Cosa sblocca Flutter 3.50 per BrainiacPlus |
 | ● | 2026-11-19 | [`settings-ia-design.md`](superpowers/specs/2026-11-19-settings-ia-design.md) | Impostazioni: nuova architettura (macro-categorie, sottocategorie, pagine dedicate) |
 
-### Chat, agente e thread (22)
+### Chat, agente e thread (23)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -256,6 +302,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-05 | [`chat-neon-glass-file-panel-design.md`](superpowers/specs/2026-12-05-chat-neon-glass-file-panel-design.md) | Chat «neon vetro» e pannello dei file flottante |
 | ● | 2026-12-05 | [`ide-editor-chat-views-design.md`](superpowers/specs/2026-12-05-ide-editor-chat-views-design.md) | Editor da IDE, viste della chat, ricerca, disposizione — design |
 |  | 2026-12-08 | [`chat-bars-undo-design.md`](superpowers/specs/2026-12-08-chat-bars-undo-design.md) | Chat: barre, menu ⋯ del progetto, Ctrl+Z (2026-12-08) |
+| ● | 2026-12-17 | [`background-team-design.md`](superpowers/specs/2026-12-17-background-team-design.md) | Agenti in background come squadra del progetto |
 
 ### Progetti e plancia (12)
 
@@ -274,16 +321,17 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 
-### Altro (2)
+### Altro (3)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
 | ● | 2026-12-16 | [`core-companion-design.md`](superpowers/specs/2026-12-16-core-companion-design.md) | Il Core sullo schermo e le mani sul PC |
 | ● | 2026-12-17 | [`plus-assistants-design.md`](superpowers/specs/2026-12-17-plus-assistants-design.md) | Assistenti Plus — dieci sottoagenti di coding, uno per linguaggio |
+| ● | 2026-12-21 | [`generation-priority-design.md`](superpowers/specs/2026-12-21-generation-priority-design.md) | Una generazione per volta sulla scheda video (2026-12-21) |
 
-## Piani per area (72)
+## Piani per area (73)
 
-● = citato in `.claude/CLAUDE.md` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
+● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
 ### Workspace V.3D (9)
 
@@ -407,6 +455,12 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-11-15 | [`project-tabs-brand-hub.md`](superpowers/plans/2026-11-15-project-tabs-brand-hub.md) | Piano: schede di progetto, dialog comuni, hub del brand |
 |  | 2026-11-16 | [`brand-management.md`](superpowers/plans/2026-11-16-brand-management.md) | Piano: gestione del brand di un progetto (hub) |
 
+### Altro (1)
+
+| | Data | Documento | Titolo |
+|---|---|---|---|
+|  | 2026-12-18 | [`windows-macos-port.md`](superpowers/plans/2026-12-18-windows-macos-port.md) | BrainiacPlus su Windows e macOS — quadro e ordine |
+
 ## Archivio e materiali
 
 ### Report notturni del dev-loop (12)
@@ -439,12 +493,26 @@ Non sono documentazione: sono dati che i test leggono.
 | [`test/fixtures/vault/obsidian/team-part-after-rename.md`](../test/fixtures/vault/obsidian/team-part-after-rename.md) | — |
 | [`test/fixtures/vault/obsidian/team-part-written.md`](../test/fixtures/vault/obsidian/team-part-written.md) | — |
 
-### Il resto (6)
+### Il resto (20)
 
 | Documento | Titolo |
 |---|---|
 | [`.karimo/prds/001_telefono-come-microfono/PRD_telefono-come-microfono.md`](../.karimo/prds/001_telefono-come-microfono/PRD_telefono-come-microfono.md) | PRD — Il telefono come microfono di BrainiacPlus |
 | [`.karimo/prds/001_telefono-come-microfono/research/findings.md`](../.karimo/prds/001_telefono-come-microfono/research/findings.md) | Ricerca — telefono come microfono |
+| [`examples/ferro-studio/brief.md`](../examples/ferro-studio/brief.md) | Brief |
+| [`examples/ferro-studio/chat-di-esempio/01-storyboard.md`](../examples/ferro-studio/chat-di-esempio/01-storyboard.md) | Storyboard |
+| [`examples/ferro-studio/chat-di-esempio/02-thread-musica.md`](../examples/ferro-studio/chat-di-esempio/02-thread-musica.md) | Thread musica |
+| [`examples/lumen-bistro/chat-di-esempio/01-chat-menu-dal-file.md`](../examples/lumen-bistro/chat-di-esempio/01-chat-menu-dal-file.md) | Chat menu dal file |
+| [`examples/lumen-bistro/chat-di-esempio/02-chat-kit-identita.md`](../examples/lumen-bistro/chat-di-esempio/02-chat-kit-identita.md) | Chat kit identita |
+| [`examples/lumen-bistro/menu/settimana.md`](../examples/lumen-bistro/menu/settimana.md) | Menù della settimana |
+| [`examples/meteolab/chat-di-esempio/01-agente-test.md`](../examples/meteolab/chat-di-esempio/01-agente-test.md) | Agente test |
+| [`examples/meteolab/chat-di-esempio/02-motore-cloud.md`](../examples/meteolab/chat-di-esempio/02-motore-cloud.md) | Motore cloud |
+| [`examples/rete7/chat-di-esempio/01-agente-primo-prototipo.md`](../examples/rete7/chat-di-esempio/01-agente-primo-prototipo.md) | Agente primo prototipo |
+| [`examples/rete7/chat-di-esempio/02-approfondisci-regole.md`](../examples/rete7/chat-di-esempio/02-approfondisci-regole.md) | Approfondisci regole |
+| [`examples/verde-urbano/calendario.md`](../examples/verde-urbano/calendario.md) | — |
+| [`examples/verde-urbano/chat-di-esempio/01-automazione-promemoria.md`](../examples/verde-urbano/chat-di-esempio/01-automazione-promemoria.md) | Automazione promemoria |
+| [`examples/verde-urbano/chat-di-esempio/02-telefono-foto.md`](../examples/verde-urbano/chat-di-esempio/02-telefono-foto.md) | Telefono foto |
+| [`examples/verde-urbano/newsletter/2026-12.md`](../examples/verde-urbano/newsletter/2026-12.md) | Verde Urbano · dicembre |
 | [`graphify-out/GRAPH_REPORT.md`](../graphify-out/GRAPH_REPORT.md) | Graph Report - BrainiacPlus  (2026-10-12) |
 | [`macos/docs/2026-11-07-macos-port-design.md`](../macos/docs/2026-11-07-macos-port-design.md) | BrainiacPlus su macOS — design |
 | [`macos/docs/2026-11-07-macos-port-plan.md`](../macos/docs/2026-11-07-macos-port-plan.md) | BrainiacPlus su macOS — piano fasi 1-2 |

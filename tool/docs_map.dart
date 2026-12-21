@@ -4,20 +4,30 @@
 //   dart run tool/docs_map.dart --write    # riscrive il catalogo in docs/MAPPA.md
 //   dart run tool/docs_map.dart --report   # in più elenca i riferimenti rotti di ogni .md
 //
-// Tre controlli:
+// Quattro controlli:
 //   1. il catalogo fra i marcatori di `docs/MAPPA.md` è quello che uscirebbe
 //      adesso (ogni .md del repository c'è, nessuno in più);
 //   2. ogni guida del codice (un README.md che comincia con «# Guida:») nomina
 //      fra apici inversi ogni file sorgente della sua cartella: un file nuovo
 //      senza la sua riga fa fallire il controllo;
-//   3. ogni percorso fra apici inversi nelle guide e nella mappa esiste.
+//   3. ogni percorso fra apici inversi nelle guide e nella mappa esiste;
+//   4. le istruzioni per Claude: `.claude/CLAUDE.md` sta sotto le 200 righe,
+//      ogni regola di `.claude/rules/` è nella sua «Mappa» e ogni glob di
+//      `paths:` trova almeno un file (una cartella rinominata, altrimenti,
+//      spegnerebbe la regola in silenzio).
 //
 // Dart puro, solo `dart:io`; si lancia dalla radice del repository.
-// Non è nel gate: vedi `docs/GUIDE_DEL_CODICE.md`.
+// Quando lanciarlo: `docs/GUIDE_DEL_CODICE.md`.
 
 import 'dart:io';
 
 const _mapPath = 'docs/MAPPA.md';
+const _instructions = '.claude/CLAUDE.md';
+const _rulesDir = '.claude/rules/';
+
+/// Oltre, il file costa contesto a ogni sessione e viene seguito peggio
+/// (https://code.claude.com/docs/en/memory).
+const _maxInstructionLines = 200;
 const _begin =
     '<!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->';
 const _end = '<!-- END catalogo -->';
@@ -194,6 +204,9 @@ void main(List<String> args) {
     problems.add('$_mapPath: percorso che non esiste: `$p`');
   }
 
+  // 4. Le istruzioni per Claude.
+  problems.addAll(_instructionProblems(mdFiles));
+
   if (report) {
     stdout.writeln('Riferimenti rotti per documento (storici compresi):');
     for (final md in mdFiles) {
@@ -217,6 +230,86 @@ void main(List<String> args) {
     stderr.writeln('✗ $p');
   }
   exit(1);
+}
+
+/// Cosa non torna in `.claude/CLAUDE.md` e nelle regole per area.
+List<String> _instructionProblems(List<String> md) {
+  final problems = <String>[];
+  final core = File(_instructions).readAsStringSync();
+  final lines = '\n'.allMatches(core).length;
+  if (lines > _maxInstructionLines) {
+    problems.add(
+      '$_instructions: $lines righe, il massimo è $_maxInstructionLines; '
+      'sposta in $_rulesDir ciò che vale per una sola area',
+    );
+  }
+  final rules = md.where((p) => p.startsWith(_rulesDir)).toList();
+  final listed = RegExp(
+    r'\| `([\w-]+\.md)` \|',
+  ).allMatches(core).map((m) => m.group(1)!).toSet();
+  for (final name in listed) {
+    if (!rules.contains('$_rulesDir$name')) {
+      problems.add('$_instructions: la regola `$name` non esiste');
+    }
+  }
+  final files = _walk('.').toList();
+  for (final rule in rules) {
+    if (!listed.contains(_baseName(rule))) {
+      problems.add('$rule: manca nella «Mappa» di $_instructions');
+    }
+    final text = File(rule).readAsStringSync();
+    final front = RegExp(r'^---\npaths:\n((?:  - ".+"\n)+)---\n');
+    final globs = front.firstMatch(text)?.group(1);
+    if (globs == null) {
+      problems.add('$rule: manca `paths:`, si caricherebbe in ogni sessione');
+      continue;
+    }
+    for (final m in RegExp(r'- "(.+)"').allMatches(globs)) {
+      final glob = m.group(1)!;
+      for (final one in _expandBraces(glob)) {
+        final re = _globRegExp(one);
+        if (!files.any(re.hasMatch)) {
+          problems.add('$rule: `$one` non trova nessun file');
+        }
+      }
+    }
+  }
+  for (final p in [_instructions, ...rules]) {
+    for (final broken in _brokenPaths(
+      File(p).readAsStringSync(),
+      '.claude',
+      relative: false,
+    )) {
+      problems.add('$p: percorso che non esiste: `$broken`');
+    }
+  }
+  return problems;
+}
+
+/// `a/{b,c}.dart` → `a/b.dart`, `a/c.dart`.
+Iterable<String> _expandBraces(String glob) sync* {
+  final m = RegExp(r'\{([^{}]*)\}').firstMatch(glob);
+  if (m == null) {
+    yield glob;
+    return;
+  }
+  for (final option in m.group(1)!.split(',')) {
+    yield* _expandBraces(glob.replaceRange(m.start, m.end, option));
+  }
+}
+
+/// `**/` = quante cartelle si vuole, `**` = tutto, `*` = dentro un nome.
+RegExp _globRegExp(String glob) {
+  final body = glob.splitMapJoin(
+    RegExp(r'\*\*/|\*\*|\*'),
+    onMatch: (m) => switch (m[0]) {
+      '**/' => '(?:.*/)?',
+      '**' => '.*',
+      _ => '[^/]*',
+    },
+    onNonMatch: RegExp.escape,
+  );
+  return RegExp('^$body\$');
 }
 
 /// Tutti i file sotto [dir], percorsi relativi alla radice, senza `./`.
@@ -317,7 +410,11 @@ String _row(String path) => '| [`$path`](${_link(path)}) | ${_titleOf(path)} |';
 
 String _catalogue(List<String> md) {
   final cited =
-      File('.claude/CLAUDE.md').readAsStringSync() +
+      File(_instructions).readAsStringSync() +
+      md
+          .where((p) => p.startsWith(_rulesDir))
+          .map((p) => File(p).readAsStringSync())
+          .join() +
       File('docs/README.md').readAsStringSync();
   bool isCited(String p) {
     final stem = RegExp.escape(_baseName(p).replaceAll('.md', ''));
@@ -350,11 +447,17 @@ String _catalogue(List<String> md) {
     pick(
       (p) =>
           !p.contains('/') ||
-          p == '.claude/CLAUDE.md' ||
+          p == _instructions ||
           p == 'docs/README.md' ||
           p == _mapPath ||
           p == 'docs/GUIDE_DEL_CODICE.md',
     ),
+  );
+  table(
+    'Regole per area',
+    pick((p) => p.startsWith(_rulesDir)),
+    note:
+        'Claude Code le carica quando legge un file della loro area; le elenca la «Mappa» di `.claude/CLAUDE.md`.',
   );
   table(
     'Guide del codice',
@@ -393,7 +496,7 @@ String _catalogue(List<String> md) {
       '## ${kind == 'specs' ? 'Spec (design)' : 'Piani'} per area (${all.length})\n',
     );
     out.writeln(
-      '● = citato in `.claude/CLAUDE.md` o in `docs/README.md` (riferimento vivo); '
+      '● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); '
       'senza pallino = storico: dice perché il codice è così, non com\'è oggi.\n',
     );
     final byArea = <String, List<String>>{};
