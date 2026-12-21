@@ -19433,6 +19433,72 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clReminder => '下次启动时我会提醒你中断了什么。';
 
   @override
+  String get clSubtitleBusy => '在托盘中它保持运行，工作会继续。';
+
+  @override
+  String get clIfQuitOrUpdate => '如果退出或更新';
+
+  @override
+  String clUpdTitle(String version) {
+    return 'BrainiacPlus $version 已发布';
+  }
+
+  @override
+  String clUpdHowDeb(String version) {
+    return '你的版本是 $version。我会下载安装包、核对指纹并安装：系统会要求输入密码。之后 BrainiacPlus 会自动重新打开。';
+  }
+
+  @override
+  String clUpdHowTar(String version) {
+    return '你的版本是 $version。我会下载安装包、核对指纹并安装，无需密码。之后 BrainiacPlus 会自动重新打开。';
+  }
+
+  @override
+  String clUpdHowManual(String version) {
+    return '你的版本是 $version。此副本无法自动更新：请从发布页面下载新版本。';
+  }
+
+  @override
+  String clUpdDownloading(String version) {
+    return '正在下载 $version…';
+  }
+
+  @override
+  String clUpdDownloadingPct(String version, int percent) {
+    return '正在下载 $version… $percent%';
+  }
+
+  @override
+  String get clUpdVerifying => '正在核对安装包指纹…';
+
+  @override
+  String get clUpdInstallingDeb => '正在安装：请输入系统密码确认。';
+
+  @override
+  String get clUpdInstalling => '正在安装…';
+
+  @override
+  String get clUpdInstalled => '已安装：BrainiacPlus 正在重启。';
+
+  @override
+  String get clUpdFailed => '更新未成功：请重试。';
+
+  @override
+  String get clUpdButton => '更新并重启';
+
+  @override
+  String get clUpdRetry => '重试';
+
+  @override
+  String get clUpdStop => '停止';
+
+  @override
+  String get clUpdNotes => '更新内容';
+
+  @override
+  String get clUpdGetIt => '打开发布页面';
+
+  @override
   String get clRunning => '进行中';
 
   @override

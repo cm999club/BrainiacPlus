@@ -20365,6 +20365,73 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clReminder => 'Al prossimo avvio ti ricordo cosa si è interrotto.';
 
   @override
+  String get clSubtitleBusy => 'Nella tray resta accesa e il lavoro va avanti.';
+
+  @override
+  String get clIfQuitOrUpdate => 'Se esci o aggiorni';
+
+  @override
+  String clUpdTitle(String version) {
+    return 'BrainiacPlus $version è disponibile';
+  }
+
+  @override
+  String clUpdHowDeb(String version) {
+    return 'Hai la $version. Scarico il pacchetto, controllo l\'impronta e lo installo: il sistema ti chiede la password. Poi BrainiacPlus si riapre da sola.';
+  }
+
+  @override
+  String clUpdHowTar(String version) {
+    return 'Hai la $version. Scarico il pacchetto, controllo l\'impronta e lo installo, senza password. Poi BrainiacPlus si riapre da sola.';
+  }
+
+  @override
+  String clUpdHowManual(String version) {
+    return 'Hai la $version. Questa copia non si aggiorna da sola: scarica la versione nuova dalla pagina della release.';
+  }
+
+  @override
+  String clUpdDownloading(String version) {
+    return 'Scarico la $version…';
+  }
+
+  @override
+  String clUpdDownloadingPct(String version, int percent) {
+    return 'Scarico la $version… $percent %';
+  }
+
+  @override
+  String get clUpdVerifying => 'Controllo l\'impronta del pacchetto…';
+
+  @override
+  String get clUpdInstallingDeb =>
+      'Installo: conferma con la password del sistema.';
+
+  @override
+  String get clUpdInstalling => 'Installo…';
+
+  @override
+  String get clUpdInstalled => 'Installata: BrainiacPlus si riavvia.';
+
+  @override
+  String get clUpdFailed => 'L\'aggiornamento non è andato: riprova.';
+
+  @override
+  String get clUpdButton => 'Aggiorna e riavvia';
+
+  @override
+  String get clUpdRetry => 'Riprova';
+
+  @override
+  String get clUpdStop => 'Ferma';
+
+  @override
+  String get clUpdNotes => 'Novità';
+
+  @override
+  String get clUpdGetIt => 'Apri la pagina della release';
+
+  @override
   String get clRunning => 'in corso';
 
   @override

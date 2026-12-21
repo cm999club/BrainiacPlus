@@ -20398,6 +20398,74 @@ class AppLocalizationsEs extends AppLocalizations {
       'En el próximo inicio te recuerdo qué se interrumpió.';
 
   @override
+  String get clSubtitleBusy =>
+      'En la bandeja sigue encendida y el trabajo continúa.';
+
+  @override
+  String get clIfQuitOrUpdate => 'Si sales o actualizas';
+
+  @override
+  String clUpdTitle(String version) {
+    return 'BrainiacPlus $version está disponible';
+  }
+
+  @override
+  String clUpdHowDeb(String version) {
+    return 'Tienes la $version. Descargo el paquete, compruebo su huella y lo instalo: el sistema te pide la contraseña. Luego BrainiacPlus se vuelve a abrir sola.';
+  }
+
+  @override
+  String clUpdHowTar(String version) {
+    return 'Tienes la $version. Descargo el paquete, compruebo su huella y lo instalo, sin contraseña. Luego BrainiacPlus se vuelve a abrir sola.';
+  }
+
+  @override
+  String clUpdHowManual(String version) {
+    return 'Tienes la $version. Esta copia no se actualiza sola: descarga la versión nueva desde la página de la release.';
+  }
+
+  @override
+  String clUpdDownloading(String version) {
+    return 'Descargando la $version…';
+  }
+
+  @override
+  String clUpdDownloadingPct(String version, int percent) {
+    return 'Descargando la $version… $percent %';
+  }
+
+  @override
+  String get clUpdVerifying => 'Comprobando la huella del paquete…';
+
+  @override
+  String get clUpdInstallingDeb =>
+      'Instalando: confirma con la contraseña del sistema.';
+
+  @override
+  String get clUpdInstalling => 'Instalando…';
+
+  @override
+  String get clUpdInstalled => 'Instalada: BrainiacPlus se reinicia.';
+
+  @override
+  String get clUpdFailed => 'La actualización no funcionó: inténtalo de nuevo.';
+
+  @override
+  String get clUpdButton => 'Actualizar y reiniciar';
+
+  @override
+  String get clUpdRetry => 'Reintentar';
+
+  @override
+  String get clUpdStop => 'Detener';
+
+  @override
+  String get clUpdNotes => 'Novedades';
+
+  @override
+  String get clUpdGetIt => 'Abrir la página de la release';
+
+  @override
   String get clRunning => 'en curso';
 
   @override

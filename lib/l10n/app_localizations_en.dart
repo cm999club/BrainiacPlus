@@ -20303,6 +20303,73 @@ class AppLocalizationsEn extends AppLocalizations {
       'On the next launch I\'ll remind you what was stopped.';
 
   @override
+  String get clSubtitleBusy => 'In the tray it stays on and the work goes on.';
+
+  @override
+  String get clIfQuitOrUpdate => 'If you quit or update';
+
+  @override
+  String clUpdTitle(String version) {
+    return 'BrainiacPlus $version is available';
+  }
+
+  @override
+  String clUpdHowDeb(String version) {
+    return 'You have $version. I download the package, check its fingerprint and install it: the system asks for your password. Then BrainiacPlus opens again by itself.';
+  }
+
+  @override
+  String clUpdHowTar(String version) {
+    return 'You have $version. I download the package, check its fingerprint and install it, no password needed. Then BrainiacPlus opens again by itself.';
+  }
+
+  @override
+  String clUpdHowManual(String version) {
+    return 'You have $version. This copy does not update itself: download the new version from the release page.';
+  }
+
+  @override
+  String clUpdDownloading(String version) {
+    return 'Downloading $version…';
+  }
+
+  @override
+  String clUpdDownloadingPct(String version, int percent) {
+    return 'Downloading $version… $percent%';
+  }
+
+  @override
+  String get clUpdVerifying => 'Checking the package\'s fingerprint…';
+
+  @override
+  String get clUpdInstallingDeb =>
+      'Installing: confirm with the system password.';
+
+  @override
+  String get clUpdInstalling => 'Installing…';
+
+  @override
+  String get clUpdInstalled => 'Installed: BrainiacPlus is restarting.';
+
+  @override
+  String get clUpdFailed => 'The update did not work: try again.';
+
+  @override
+  String get clUpdButton => 'Update and restart';
+
+  @override
+  String get clUpdRetry => 'Try again';
+
+  @override
+  String get clUpdStop => 'Stop';
+
+  @override
+  String get clUpdNotes => 'What\'s new';
+
+  @override
+  String get clUpdGetIt => 'Open the release page';
+
+  @override
   String get clRunning => 'running';
 
   @override

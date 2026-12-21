@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/core/app_update/app_update.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/services/close_reminder.dart';
 import 'package:brainiac_plus/core/window/close_app_dialog.dart';
@@ -58,6 +59,8 @@ Future<void> _loadFonts() async {
   }
 }
 
+void _noop() {}
+
 void main() {
   final dir = Platform.environment['CLOSE_DIALOG_PNG'];
 
@@ -94,11 +97,61 @@ void main() {
           ],
         ),
       ),
+      (
+        'update',
+        const CloseAppDialog(
+          phonesTitle: 'Telefono «ABR-NX1»',
+          phoneCount: 1,
+          update: AppUpdateState(
+            phase: UpdatePhase.available,
+            release: AppRelease('v2.2.0'),
+            kind: InstallKind.deb,
+          ),
+          currentVersion: '2.1.0',
+          onUpdate: _noop,
+          onStopUpdate: _noop,
+          onOpenRelease: _noop,
+        ),
+      ),
+      (
+        'update-downloading',
+        const CloseAppDialog(
+          phonesTitle: 'Telefono «ABR-NX1»',
+          phoneCount: 1,
+          update: AppUpdateState(
+            phase: UpdatePhase.downloading,
+            release: AppRelease('v2.2.0'),
+            kind: InstallKind.deb,
+            progress: 0.42,
+          ),
+          currentVersion: '2.1.0',
+          onUpdate: _noop,
+          onStopUpdate: _noop,
+          onOpenRelease: _noop,
+        ),
+      ),
+      (
+        'update-failed',
+        const CloseAppDialog(
+          update: AppUpdateState(
+            phase: UpdatePhase.failed,
+            release: AppRelease('v2.2.0'),
+            kind: InstallKind.userTarball,
+            error:
+                'Non riesco a scaricare l\'aggiornamento: controlla la '
+                'connessione e riprova.',
+          ),
+          currentVersion: '2.1.0',
+          onUpdate: _noop,
+          onStopUpdate: _noop,
+          onOpenRelease: _noop,
+        ),
+      ),
     ]) {
       testWidgets(name, (tester) async {
         const frame = ValueKey('close-dialog.png');
         const scale = 2.0;
-        tester.view.physicalSize = const Size(900, 700) * scale;
+        tester.view.physicalSize = const Size(900, 820) * scale;
         tester.view.devicePixelRatio = scale;
         addTearDown(tester.view.reset);
 

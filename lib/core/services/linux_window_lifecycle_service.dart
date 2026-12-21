@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../app_update/app_update.dart';
+import '../app_update/app_update_controller.dart';
 import '../l10n/l10n.dart';
 import '../navigation/leave_guards.dart';
 import '../window/close_app_dialog.dart';
@@ -39,6 +41,12 @@ import 'notification_service.dart' show navigatorKey;
 /// del lavoro in corso. Un telefono collegato non è lavoro in
 /// corso: non cambia né il nome né il colore del pulsante d'uscita, e non
 /// lascia promemoria. Il disegno è [CloseAppDialog] (vetro «Neon cosmico»).
+///
+/// Se [AppUpdateController] conosce una versione nuova, il dialogo ha in
+/// cima la card «Aggiorna e riavvia»: prima chiede alle [LeaveGuards] (come
+/// «Esci davvero»), poi scarica, controlla l'impronta e installa dentro il
+/// dialogo; installata, ricorda il lavoro interrotto, lancia il riavvio
+/// staccato e chiude l'app ([CloseChoice.update]).
 class LinuxWindowLifecycleService {
   final MethodChannel _channel;
 
@@ -64,7 +72,15 @@ class LinuxWindowLifecycleService {
 
   final DateTime Function() _now;
 
+  /// What the app knows about a new version. Null: no update card.
+  final AppUpdateController? _updates;
+
+  /// Opens a release page in the browser.
+  final Future<void> Function(Uri url)? _openUrl;
+
   LinuxWindowLifecycleService({
+    AppUpdateController? updates,
+    Future<void> Function(Uri url)? openUrl,
     MethodChannel? channel,
     LeaveGuards? leaveGuards,
     List<RunningWorkItem> Function()? runningWork,
@@ -78,7 +94,9 @@ class LinuxWindowLifecycleService {
        _linkedPhones = linkedPhones,
        _connectedClients = connectedClients,
        _reminders = reminders,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _updates = updates,
+       _openUrl = openUrl;
 
   List<RunningWorkItem> _work() {
     try {
@@ -129,6 +147,11 @@ class LinuxWindowLifecycleService {
       switch (choice) {
         case CloseChoice.hide:
           await _channel.invokeMethod('hideToTray');
+        case CloseChoice.update:
+          // Installed inside the dialog, after the guards said yes.
+          await _rememberWhatQuitCuts();
+          await _updates?.relaunchAfterExit();
+          await _channel.invokeMethod('quit');
         case CloseChoice.quit:
           // A page that wants to stay is «Annulla»: the window stays as it is.
           if (await _pagesMayLeave()) {
@@ -173,17 +196,44 @@ class LinuxWindowLifecycleService {
     final clients = _clients();
     final work = _work();
     final t = context.l10n;
-    return showDialog<CloseChoice>(
-      context: context,
-      // Esc or a click outside = «Annulla»: the X was often a misclick,
-      // and the dialog used to force either quitting or hiding.
-      builder: (_) => CloseAppDialog(
+    CloseAppDialog dialogFor(BuildContext dialogContext, AppUpdateState? u) {
+      final updates = _updates;
+      final release = u?.release;
+      return CloseAppDialog(
         phonesTitle: linkedPhonesTitle(phones, l10n: t),
         phoneCount: phones.length,
         clientsTitle: connectedClientsTitle(clients, l10n: t),
         clientCount: clients.length,
         work: work,
-      ),
+        update: u,
+        currentVersion: updates?.currentVersion ?? '',
+        onUpdate: updates == null
+            ? null
+            : () async {
+                if (!await _pagesMayLeave()) return;
+                final installed = await updates.apply();
+                if (installed && dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop(CloseChoice.update);
+                }
+              },
+        onStopUpdate: updates?.cancel,
+        onOpenRelease: release == null || _openUrl == null
+            ? null
+            : () => _openUrl(release.page),
+      );
+    }
+
+    final updates = _updates;
+    return showDialog<CloseChoice>(
+      context: context,
+      // Esc or a click outside = «Annulla»: the X was often a misclick,
+      // and the dialog used to force either quitting or hiding.
+      builder: (dialogContext) => updates == null
+          ? dialogFor(dialogContext, null)
+          : ValueListenableBuilder<AppUpdateState>(
+              valueListenable: updates,
+              builder: (_, u, _) => dialogFor(dialogContext, u),
+            ),
     );
   }
 }

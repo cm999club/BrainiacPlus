@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../features/ai_assistant/controllers/background_agents_provider.dart';
 import '../../features/ai_assistant/controllers/chat_scope.dart';
@@ -13,6 +14,7 @@ import '../../features/settings/providers/extended_settings_provider.dart';
 import '../../features/settings/widgets/ai/model_params/model_params_text.dart'
     show engineShortName;
 import '../l10n/l10n.dart';
+import 'app_update_provider.dart';
 import '../navigation/leave_guards.dart';
 import '../services/close_reminder.dart';
 import '../services/device_link/linked_device.dart';
@@ -125,6 +127,10 @@ final linuxWindowLifecycleServiceProvider =
         linkedPhones: () => collectLinkedPhones(ref),
         connectedClients: () => collectConnectedGatewayClients(ref),
         reminders: ref.read(closeReminderStoreProvider),
+        updates: ref.read(appUpdateControllerProvider),
+        openUrl: (url) async {
+          await launchUrl(url, mode: LaunchMode.externalApplication);
+        },
       ),
     );
 

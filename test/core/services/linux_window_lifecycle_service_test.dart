@@ -1,5 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:brainiac_plus/core/app_update/app_update.dart';
+import 'package:brainiac_plus/core/app_update/app_update_controller.dart';
+import 'package:brainiac_plus/core/app_update/io/app_updater.dart';
 import 'package:brainiac_plus/core/navigation/leave_guards.dart';
 import 'package:brainiac_plus/core/services/close_reminder.dart';
 import 'package:brainiac_plus/core/services/linux_window_lifecycle_service.dart';
@@ -422,7 +426,9 @@ void main() {
       'Ascolto vocale',
       listening,
     ];
-    const buttons = ['Annulla', 'Esci davvero', 'Minimizza nella tray'];
+    // The test font is wider than any real one: the three buttons do not
+    // fit in a row and stack, the tray on top (the row is tested apart).
+    const buttons = ['Minimizza nella tray', 'Esci davvero', 'Annulla'];
 
     Future<List<String>> openDialog(
       WidgetTester tester, {
@@ -585,15 +591,17 @@ void main() {
         ],
       );
       expect(dialogTexts(tester), [
-        ...head,
+        head[0],
+        'Nella tray resta accesa e il lavoro va avanti.',
+        ...head.skip(2),
         onePhone,
         phoneCut,
         'Rifai il tema',
         'in corso · si interrompe',
         'Al prossimo avvio ti ricordo cosa si è interrotto.',
-        'Annulla',
-        'Esci e interrompi',
         'Minimizza nella tray',
+        'Esci e interrompi',
+        'Annulla',
       ]);
       expect(
         tester.getTopLeft(find.text(listening)).dy,
@@ -916,6 +924,183 @@ void main() {
       );
     });
   });
+  group('with a new version', () {
+    Future<(List<String>, _UpdBackend, AppUpdateController)> open(
+      WidgetTester tester, {
+      InstallKind kind = InstallKind.deb,
+      LeaveGuards? guards,
+      List<RunningWorkItem> Function()? runningWork,
+      CloseReminderStore? reminders,
+      List<Uri>? opened,
+    }) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call.method);
+        return null;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      final backend = _UpdBackend();
+      final updates = AppUpdateController(
+        backend: backend,
+        currentVersion: '2.1.0',
+        kind: kind,
+      );
+      addTearDown(updates.dispose);
+      await tester.runAsync(updates.check);
+      final service = LinuxWindowLifecycleService(
+        channel: channel,
+        updates: updates,
+        leaveGuards: guards,
+        runningWork: runningWork,
+        reminders: reminders,
+        openUrl: (u) async => opened?.add(u),
+      );
+      await pumpAppWithNavigator(tester);
+      service.start();
+      unawaited(simulateCloseRequested(tester));
+      await tester.pumpAndSettle();
+      return (calls, backend, updates);
+    }
+
+    testWidgets('the card offers «Aggiorna e riavvia» with the version', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.byKey(CloseAppDialog.updateCardKey), findsOneWidget);
+      expect(find.text('BrainiacPlus 2.2.0 è disponibile'), findsOneWidget);
+      expect(find.textContaining('Hai la 2.1.0'), findsOneWidget);
+      expect(find.textContaining('password'), findsOneWidget);
+      expect(find.text('SE ESCI O AGGIORNI'), findsOneWidget);
+      expect(find.text('Aggiorna e riavvia'), findsOneWidget);
+    });
+
+    testWidgets('the tray keeps the focus: Enter never updates', (
+      tester,
+    ) async {
+      final (calls, backend, _) = await open(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(calls, ['hideToTray']);
+      expect(backend.steps, isEmpty);
+    });
+
+    testWidgets('a click installs, remembers what it cut, relaunches, quits', (
+      tester,
+    ) async {
+      final store = _MemoryStore();
+      final (calls, backend, updates) = await open(
+        tester,
+        runningWork: () => const [
+          RunningWorkItem(label: 'Rifai il tema', state: 'in corso'),
+        ],
+        reminders: store,
+      );
+      await tester.tap(find.byKey(CloseAppDialog.updateKey));
+      await tester.pumpAndSettle();
+      expect(backend.steps, ['download', 'verify', 'install', 'relaunch']);
+      expect(calls, ['quit']);
+      expect(updates.value.phase, UpdatePhase.installed);
+      expect(store.saved?.labels, ['Rifai il tema']);
+      expect(find.byType(CloseAppDialog), findsNothing);
+    });
+
+    testWidgets('a page that says no stops the update before it starts', (
+      tester,
+    ) async {
+      final guards = LeaveGuards()..register(() async => false);
+      final (calls, backend, _) = await open(tester, guards: guards);
+      await tester.tap(find.byKey(CloseAppDialog.updateKey));
+      await tester.pumpAndSettle();
+      expect(backend.steps, isEmpty);
+      expect(calls, isEmpty);
+      expect(find.byType(CloseAppDialog), findsOneWidget);
+    });
+
+    testWidgets('while it installs nothing else can be pressed', (
+      tester,
+    ) async {
+      final (calls, backend, updates) = await open(tester);
+      backend.gate = Completer<void>();
+      await tester.tap(find.byKey(CloseAppDialog.updateKey));
+      await tester.pump();
+      expect(updates.value.phase, UpdatePhase.downloading);
+      expect(find.textContaining('Scarico la 2.2.0'), findsOneWidget);
+      for (final key in [
+        CloseAppDialog.quitKey,
+        CloseAppDialog.hideKey,
+        CloseAppDialog.cancelKey,
+      ]) {
+        expect(
+          tester.widget<ButtonStyleButton>(find.byKey(key)).onPressed,
+          isNull,
+        );
+      }
+      // Esc does not close it either.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.byType(CloseAppDialog), findsOneWidget);
+      // «Ferma» does.
+      await tester.tap(find.text('Ferma'));
+      backend.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(updates.value.phase, UpdatePhase.available);
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('a failure stays in the card with «Riprova»', (tester) async {
+      final (calls, backend, _) = await open(tester);
+      backend.failure = const UpdateFailure('Il pacchetto non torna.');
+      await tester.tap(find.byKey(CloseAppDialog.updateKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Il pacchetto non torna.'), findsOneWidget);
+      expect(find.text('Riprova'), findsOneWidget);
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('a copy that updates by hand gets the release page', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await open(tester, kind: InstallKind.manual, opened: opened);
+      expect(find.text('Aggiorna e riavvia'), findsNothing);
+      expect(find.text('SE ESCI'), findsOneWidget);
+      await tester.tap(find.text('Apri la pagina della release'));
+      await tester.pumpAndSettle();
+      expect(opened.single.path, endsWith('/releases/tag/v2.2.0'));
+    });
+
+    testWidgets('nothing new: no card', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (_) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      final updates = AppUpdateController(
+        backend: _UpdBackend()..latestRelease = const AppRelease('v2.1.0'),
+        currentVersion: '2.1.0',
+        kind: InstallKind.deb,
+      );
+      addTearDown(updates.dispose);
+      await tester.runAsync(updates.check);
+      LinuxWindowLifecycleService(channel: channel, updates: updates).start();
+      await pumpAppWithNavigator(tester);
+      unawaited(simulateCloseRequested(tester));
+      await tester.pumpAndSettle();
+      expect(find.byKey(CloseAppDialog.updateCardKey), findsNothing);
+    });
+  });
 }
 
 class _MemoryStore implements CloseReminderStore {
@@ -926,4 +1111,41 @@ class _MemoryStore implements CloseReminderStore {
 
   @override
   Future<CloseReminder?> take() async => saved;
+}
+
+class _UpdBackend implements UpdateBackend {
+  AppRelease? latestRelease = const AppRelease('v2.2.0');
+  final steps = <String>[];
+  Completer<void>? gate;
+  UpdateFailure? failure;
+
+  @override
+  Future<AppRelease?> latest() async => latestRelease;
+
+  @override
+  Future<File> download(
+    AppRelease release, {
+    void Function(double? progress)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    onProgress?.call(0.4);
+    if (gate != null) await gate!.future;
+    if (isCancelled?.call() ?? false) {
+      throw const UpdateFailure('fermato', cancelled: true);
+    }
+    if (failure != null) throw failure!;
+    steps.add('download');
+    return File('/tmp/none');
+  }
+
+  @override
+  Future<void> verify(AppRelease release, File file) async =>
+      steps.add('verify');
+
+  @override
+  Future<void> install(AppRelease release, File file) async =>
+      steps.add('install');
+
+  @override
+  Future<void> relaunchAfterExit() async => steps.add('relaunch');
 }

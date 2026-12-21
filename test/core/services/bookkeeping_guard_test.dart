@@ -17,6 +17,7 @@ void main() {
     'lib/core/services/cloud/cloud_engine_store.dart': 'home',
     'lib/core/services/cloud/cloud_spend_ledger.dart': 'home',
     'lib/core/browser/browser_choice.dart': 'home',
+    'lib/core/app_update/io/app_updater.dart': 'home, ~/.brainiac/updates',
     'lib/features/ai_assistant/services/project_approvals.dart': 'home',
     'lib/features/ai_assistant/knowledge/knowledge_graph_controller.dart':
         'home',
