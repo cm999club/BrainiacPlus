@@ -26430,4 +26430,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get vcSystemSynth => 'Síntesis de voz del sistema';
+
+  @override
+  String get handoverMakingRoom =>
+      'Hago sitio en la tarjeta gráfica: el modelo de texto se pausa y vuelve solo al final';
+
+  @override
+  String get handoverWaitingTurn =>
+      'Espero a que termine la generación en curso';
+
+  @override
+  String handoverCannotPause(String engine, String why) {
+    return 'No consigo pausar $engine, y junto con la generación no cabe en la tarjeta gráfica. $why';
+  }
+
+  @override
+  String handoverNotOurs(String engine) {
+    return '$engine ocupa la tarjeta gráfica y la app no puede apagarlo: ciérralo y vuelve a intentarlo.';
+  }
+
+  @override
+  String get handoverEnginePaused =>
+      'Hay una generación en curso: el modelo de texto vuelve solo cuando termine.';
+
+  @override
+  String get handoverChatPaused =>
+      'Modelo de texto en pausa: la tarjeta gráfica trabaja en una generación. La respuesta llega en cuanto termine.';
+
+  @override
+  String get handoverResuming =>
+      'Generación terminada: vuelvo a encender el modelo de texto…';
+
+  @override
+  String handoverNotResumed(String engine, String why) {
+    return 'La generación terminó, pero $engine no volvió a encenderse. $why';
+  }
 }

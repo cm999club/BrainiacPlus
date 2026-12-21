@@ -17,6 +17,7 @@ import '../../features/ai_assistant/services/outgoing_scrub.dart'
 import '../../features/ai_assistant/services/project_file_io.dart'
     show gatewayKnownSecrets;
 import 'engine_url.dart';
+import 'gpu_lease.dart';
 import 'inference_activity.dart';
 import 'local_ai_presets.dart';
 
@@ -202,6 +203,10 @@ class OllamaService {
   /// [connectTimeout].
   final Duration receiveTimeout;
 
+  /// Who has the card: a call to a local engine waits here while a
+  /// generation of images or video has the text model paused.
+  final GpuLease _gpu;
+
   /// The adapter under this client's Dio, when one was given: the cloud
   /// bridge of a project's engine, or a test's wire. A copy keeps it.
   final HttpClientAdapter? adapter;
@@ -218,10 +223,12 @@ class OllamaService {
     InferenceActivity? activity,
     String? liveTimingsBaseUrl,
     HttpClientAdapter? httpClientAdapter,
+    GpuLease? gpuLease,
   }) : adapter = httpClientAdapter,
        baseUrl = _normalizeBaseUrl(baseUrl ?? _defaultBaseUrl),
        model = (model == null || model.trim().isEmpty) ? 'local-model' : model,
        _activity = activity ?? InferenceActivity.instance,
+       _gpu = gpuLease ?? GpuLease.instance,
        liveTimingsBaseUrl = _normalizeBaseUrl(
          liveTimingsBaseUrl ?? LocalAiPresets.llamacppBaseUrl,
        ),
@@ -257,6 +264,7 @@ class OllamaService {
     activity: _activity,
     liveTimingsBaseUrl: liveTimingsBaseUrl,
     httpClientAdapter: adapter,
+    gpuLease: _gpu,
   );
 
   /// The base this client asks: [engineBaseUrl], the one rule every reader
@@ -396,6 +404,7 @@ class OllamaService {
     // The outcome `end` gets: a cancel stays a cancel, anything else that
     // leaves is an error, a returned reply is ok.
     var how = CallEnd.cancelled;
+    final turn = _TextTurn(_gpu, guard);
     try {
       // Why the primary was skipped, while the reserve is being tried.
       DioException? handedOver;
@@ -406,6 +415,7 @@ class OllamaService {
         final isLastAttempt = i == attempts.length - 1;
         final wire = _wireFor(params, url, mdl, droppedNow, streaming: false);
         final sent = wire.sent(tools: false);
+        if (!await turn.enter(url)) throw _cancelledBy(guard);
         guard.start(wire.mapped.appTimeLimit);
         try {
           final response = await _dio.post(
@@ -494,6 +504,7 @@ class OllamaService {
       rethrow;
     } finally {
       guard.dispose();
+      turn.end();
       call.end(how);
     }
   }
@@ -579,6 +590,7 @@ class OllamaService {
     List<ChatMessage> messages, {
     required ModelParams params,
     required _ReplyGuard guard,
+    required _TextTurn turn,
     bool includeUsage = false,
     List<Map<String, dynamic>>? tools,
     String? modelOverride,
@@ -607,6 +619,8 @@ class OllamaService {
       // table's streamed rows, and only its dialect carries them.
       final wire = _wireFor(params, url, mdl, droppedNow, streaming: true);
       final sent = wire.sent(tools: sendTools);
+      // A generation on the card first: the wait is not the reply's time.
+      if (!await turn.enter(url)) throw _cancelledBy(guard);
       // The time limit counts from the send, the prompt's reading included:
       // it is what the user waits for.
       guard.start(wire.mapped.appTimeLimit);
@@ -908,6 +922,7 @@ class OllamaService {
     // anything else that leaves is an error.
     var how = CallEnd.cancelled;
     _lastFinishReason = null;
+    final turn = _TextTurn(_gpu, guard);
     try {
       final (Response<dynamic>, String) opened;
       try {
@@ -915,6 +930,7 @@ class OllamaService {
           messages,
           params: params,
           guard: guard,
+          turn: turn,
           // The trailing usage chunk is what lets the chat show real token
           // counts and speed under each answer; servers that don't know the
           // option ignore it (the agent loop has always sent it).
@@ -1047,6 +1063,7 @@ class OllamaService {
       throw OllamaException('Failed to stream chat: $e');
     } finally {
       guard.dispose();
+      turn.end();
       call.end(how);
     }
   }
@@ -1084,11 +1101,13 @@ class OllamaService {
     // As in [chatStream]: a cancel stays a cancel, a reply is ok, anything
     // else that leaves — an empty reply included — is an error.
     var how = CallEnd.cancelled;
+    final turn = _TextTurn(_gpu, guard);
     try {
       final (response, url) = await _postStream(
         messages,
         params: params,
         guard: guard,
+        turn: turn,
         includeUsage: true,
         tools: tools,
         call: call,
@@ -1258,6 +1277,7 @@ class OllamaService {
       rethrow;
     } finally {
       guard.dispose();
+      turn.end();
       call.end(how);
     }
   }
@@ -1557,6 +1577,8 @@ class OllamaService {
 
   Future<bool> isAnyBackendAvailable() async {
     for (final (url, _) in _attempts) {
+      // Paused for a generation, not off: a call waits and is then answered.
+      if (_gpu.textPaused && GpuLease.isLocal(url)) return true;
       try {
         final response = await _dio.get(
           '$url/v1/models',
@@ -1684,6 +1706,29 @@ class _ReplyGuard {
   }
 
   void dispose() => _timer?.cancel();
+}
+
+/// One request's place at the card's door ([GpuLease.textCall]): taken once,
+/// before the first attempt on a local engine, and kept to the end of the
+/// reply. A cloud engine takes none; its local reserve does.
+class _TextTurn {
+  _TextTurn(this._lease, this._guard);
+
+  final GpuLease _lease;
+  final _ReplyGuard _guard;
+  LocalTextCall? _call;
+
+  /// False when the call was cancelled while it waited.
+  Future<bool> enter(String url) async {
+    if (_call != null || !GpuLease.isLocal(url)) return true;
+    _call = await _lease.textCall(url, cancelled: _guard.token.whenCancel);
+    return _call != null;
+  }
+
+  void end() {
+    _call?.end();
+    _call = null;
+  }
 }
 
 /// The app's own guards on a reply, fed every delta in the order they

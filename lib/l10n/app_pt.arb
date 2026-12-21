@@ -6686,5 +6686,16 @@
   "lsKitBusy": "Iniciando… (na primeira vez baixa a imagem, alguns minutos)",
   "lsKitPrepareHint": "Escreve {file} e o inicia com o Docker",
   "lsGetIt": "Como obter",
-  "vcSystemSynth": "Síntese de voz do sistema"
+  "vcSystemSynth": "Síntese de voz do sistema",
+  "handoverMakingRoom": "Abrindo espaço na placa de vídeo: o modelo de texto pausa e volta sozinho no final",
+  "handoverWaitingTurn": "Esperando a geração em andamento terminar",
+  "handoverCannotPause": "Não consigo pausar {engine}, e junto com a geração ele não cabe na placa de vídeo. {why}",
+  "@handoverCannotPause": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "handoverNotOurs": "{engine} ocupa a placa de vídeo e o app não pode desligá-lo: feche-o e tente de novo.",
+  "@handoverNotOurs": {"placeholders": {"engine": {"type": "String"}}},
+  "handoverEnginePaused": "Há uma geração em andamento: o modelo de texto volta sozinho quando ela terminar.",
+  "handoverChatPaused": "Modelo de texto em pausa: a placa de vídeo trabalha em uma geração. A resposta chega assim que ela terminar.",
+  "handoverResuming": "Geração concluída: religando o modelo de texto…",
+  "handoverNotResumed": "A geração terminou, mas {engine} não religou. {why}",
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}}
 }

@@ -18254,5 +18254,16 @@
     }
   },
   "lsGetIt": "Come averlo",
-  "vcSystemSynth": "Sintesi vocale del sistema"
+  "vcSystemSynth": "Sintesi vocale del sistema",
+  "handoverMakingRoom": "Faccio posto sulla scheda video: il modello di testo va in pausa e torna da solo alla fine",
+  "handoverWaitingTurn": "Aspetto che finisca la generazione in corso",
+  "handoverCannotPause": "Non riesco a mettere in pausa {engine}, e insieme alla generazione non ci sta sulla scheda video. {why}",
+  "@handoverCannotPause": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "handoverNotOurs": "{engine} occupa la scheda video e l'app non può spegnerlo: chiudilo e riprova.",
+  "@handoverNotOurs": {"placeholders": {"engine": {"type": "String"}}},
+  "handoverEnginePaused": "C'è una generazione in corso: il modello di testo torna da solo quando finisce.",
+  "handoverChatPaused": "Modello di testo in pausa: la scheda video lavora a una generazione. La risposta arriva appena finisce.",
+  "handoverResuming": "Generazione finita: riaccendo il modello di testo…",
+  "handoverNotResumed": "La generazione è finita, ma {engine} non si è riacceso. {why}",
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}}
 }

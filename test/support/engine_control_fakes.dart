@@ -11,6 +11,7 @@ import 'package:brainiac_plus/core/services/engine_processes.dart';
 import 'package:brainiac_plus/core/services/inference_telemetry_service.dart';
 import 'package:brainiac_plus/core/services/local_ai_presets.dart';
 import 'package:brainiac_plus/core/services/ollama_service_control.dart';
+import 'package:brainiac_plus/core/services/qwen_model.dart';
 import 'package:brainiac_plus/features/settings/providers/engine_controller.dart';
 import 'package:brainiac_plus/features/settings/providers/engines_live_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/ollama_service_providers.dart';
@@ -47,8 +48,12 @@ class FakeEngineControl implements EngineControl {
   };
 
   @override
-  Future<({bool ok, String message})> start(LocalAiBackend engine) =>
-      _door('start ${engine.name}');
+  Future<({bool ok, String message})> start(
+    LocalAiBackend engine, {
+    QwenModel? qwenModel,
+  }) => _door(
+    'start ${engine.name}${qwenModel == null ? '' : ' ${qwenModel.name}'}',
+  );
 
   @override
   Future<({bool ok, String message})> stop(LocalAiBackend engine) =>
