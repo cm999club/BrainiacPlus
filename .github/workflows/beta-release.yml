@@ -1,0 +1,215 @@
+# The «beta» update channel: every merge on main becomes a pre-release
+# vX.Y.Z-beta.N with the packages of Linux, macOS and Windows. The app offers
+# it only to who chose «Beta» in Impostazioni → Sistema → AGGIORNAMENTI;
+# `releases/latest` (site, stable channel) never sees a pre-release.
+# Rules: .claude/rules/aggiornamenti.md
+#
+# Started by hand on another branch it builds everything and publishes
+# nothing: a way to try a change to this file.
+name: beta-release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '.claude/**'
+      - '**.md'
+  workflow_dispatch:
+
+# One beta at a time; a merge that lands meanwhile waits, never cancels.
+concurrency:
+  group: beta-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: github.repository == 'cm999club/BrainiacPlus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.name.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: name
+        run: |
+          set -euo pipefail
+          tags="$(git ls-remote --tags origin)"
+          pubspec="$(sed -n 's/^version: *//p' pubspec.yaml | head -1)"
+          name="$(tool/packaging/beta_version.sh "$pubspec" "$GITHUB_RUN_NUMBER" <<<"$tags")"
+          echo "name=$name" | tee -a "$GITHUB_OUTPUT"
+
+  linux:
+    needs: version
+    # Pinned: the .deb is installed and started here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BRAINIAC_BUILD_NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: gateway/go.sum
+      - run: flutter pub get
+      - run: flutter analyze
+      - name: The updater that will read this release
+        run: flutter test test/core/app_update
+      # Ubuntu 22.04 in Docker, so the app runs on older systems too.
+      - name: Packages
+        run: tool/packaging/linux/build-in-docker.sh
+      # The names never change: the app and the site look for these.
+      - name: Names of the release
+        run: |
+          set -euo pipefail
+          mkdir release
+          mv build/dist/*.deb release/brainiac-plus_amd64.deb
+          mv build/dist/*.tar.gz release/brainiac-plus-linux-x64.tar.gz
+      - name: The .deb installs and the app stays up
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11 ./release/brainiac-plus_amd64.deb
+          export LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11 HOME="$(mktemp -d)"
+          code=0
+          timeout 25 xvfb-run -a -s '-screen 0 1280x900x24' \
+            dbus-run-session -- brainiac-plus > start.log 2>&1 || code=$?
+          tail -40 start.log
+          # 124: still running when the time ended.
+          test "$code" = 124
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/core/app_update
+      - run: flutter build macos --release --build-name="$NAME"
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+      - run: |
+          mkdir release
+          ditto -c -k --keepParent build/macos/Build/Products/Release/brainiac_plus.app release/brainiac-plus-macos-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/core/app_update
+      - run: flutter build windows --release --build-name="$env:NAME"
+        shell: pwsh
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory release | Out-Null
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath release/brainiac-plus-windows-x64-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  # The only job that can write, with GitHub's own actions and gh alone. A
+  # red Mac or Windows build does not hold back Linux, the one system that
+  # updates by itself: that zip is just missing from this beta.
+  publish:
+    needs: [version, linux, macos, windows]
+    if: >-
+      !cancelled() && needs.linux.result == 'success' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+      - name: Publish
+        run: |
+          set -euo pipefail
+          ( cd release && sha256sum -- * > SHA256SUMS && cat SHA256SUMS )
+          # What came in since the last beta still published, by merge.
+          prev="$(git tag --merged "$GITHUB_SHA" --list 'v*-beta.*' --sort=-creatordate | head -1)"
+          {
+            echo "Versione di prova, costruita da sola a ogni modifica del progetto. Può avere difetti: la versione finita è l'[ultima stabile](https://github.com/$GITHUB_REPOSITORY/releases/latest)."
+            echo
+            echo "Per riceverla dall'app: Impostazioni → Sistema → AGGIORNAMENTI → Beta. Su Linux si installa da lì; su Mac e Windows si scarica da questa pagina."
+            echo
+            echo "**Cosa cambia**"
+            echo
+            # A merge says its pull request's title in the body.
+            git log --first-parent -n 30 --format='%s%x1f%b%x1e' "${prev:+$prev..}$GITHUB_SHA" |
+              python3 -c '
+          import sys
+          for entry in sys.stdin.read().split("\x1e"):
+              subject, _, body = entry.strip().partition("\x1f")
+              title = body.strip().split("\n")[0] if subject.startswith("Merge pull request") else ""
+              if subject:
+                  print("- " + (title or subject))
+          '
+          } > notes.md
+          cat notes.md
+          gh release create "v$NAME" release/* --repo "$GITHUB_REPOSITORY" \
+            --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "BrainiacPlus $NAME" --notes-file notes.md
+      # Five betas are enough to go back by hand. Only the tags of this
+      # workflow, vX.Y.Z-beta.N, and only pre-releases.
+      - name: Drop the old betas
+        run: |
+          set -euo pipefail
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 \
+            --json tagName,isPrerelease,createdAt --jq '
+              [.[] | select(.isPrerelease and (.tagName | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-beta\\.[0-9]+$")))]
+              | sort_by(.tagName | capture("beta\\.(?<n>[0-9]+)$").n | tonumber) | reverse
+              | .[5:][].tagName' |
+          while read -r tag; do
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          done
