@@ -3,7 +3,7 @@ import XCTest
 
 final class PairingLinkTests: XCTestCase {
     func testLinkFixturesMatchTheirExpectation() throws {
-        for name in ["link_v1", "link_v2"] {
+        for name in ["link_v1", "link_v2", "link_v2_relay"] {
             let fixture = try Fixtures.load(name)
             let raw = try XCTUnwrap(fixture["link"]?.string, name)
             let expect = try XCTUnwrap(fixture["expect"], name)
@@ -29,6 +29,103 @@ final class PairingLinkTests: XCTestCase {
             HostPort(host: "100.101.102.103", port: 9465),
             HostPort(host: "192.168.1.20", port: 9465),
         ])
+    }
+
+    func testRelayLinkCarriesTheMeetingPointLast() throws {
+        let fixture = try Fixtures.load("link_v2_relay")
+        let raw = try XCTUnwrap(fixture["link"]?.string)
+        let expect = try XCTUnwrap(fixture["expect"])
+        let link = try XCTUnwrap(PairingLink.parse(raw))
+        XCTAssertEqual(link.relay?.base, expect["relayBase"]?.string)
+        XCTAssertEqual(link.relay?.room, expect["relayRoom"]?.string)
+        XCTAssertEqual(link.candidates.map(\.description), expect["candidates"]?.stringArray)
+        XCTAssertEqual(
+            link.relay?.connectURL?.absoluteString,
+            "wss://relay.example.workers.dev/v1/rooms/Q2l0dGFkaW5hbnphMTIzNA/connect"
+        )
+    }
+
+    func testRelayWithoutFingerprintIsNotACandidate() throws {
+        let raw = "brainiacplus://pair?v=2&host=192.168.1.20&port=9465&invite=ABCD2345"
+            + "&relay=https%3A%2F%2Frelay.example.workers.dev&room=Q2l0dGFkaW5hbnphMTIzNA"
+        let link = try XCTUnwrap(PairingLink.parse(raw))
+        XCTAssertNotNil(link.relay)
+        XCTAssertEqual(link.candidates, [HostPort(host: "192.168.1.20", port: 9465)])
+    }
+
+    func testMarkersInAlternatesAreSkipped() throws {
+        let raw = "brainiacplus://pair?v=2&host=192.168.1.20&port=9465&invite=ABCD2345"
+            + "&fp=Wh7DzJQs1HB5ZK_YjSlwpMtWQoiUSMJry1Ehw58Vu-g"
+            + "&alt=relay.brainiac.invalid%3A1&alt=direct.brainiac.invalid%3A1"
+        let link = try XCTUnwrap(PairingLink.parse(raw))
+        XCTAssertEqual(link.candidates, [HostPort(host: "192.168.1.20", port: 9465)])
+    }
+
+    func testRelayEndpointRefusesWhatIsNotAMeetingPoint() {
+        let room = "Q2l0dGFkaW5hbnphMTIzNA"
+        XCTAssertNotNil(RelayEndpoint(base: "https://relay.example.workers.dev/", room: room))
+        XCTAssertEqual(RelayEndpoint(base: "https://relay.example.workers.dev/", room: room)?.base,
+                       "https://relay.example.workers.dev")
+        XCTAssertNotNil(RelayEndpoint(base: "http://127.0.0.1:8787", room: room))
+        XCTAssertNil(RelayEndpoint(base: "http://relay.example.workers.dev", room: room))
+        XCTAssertNil(RelayEndpoint(base: "https://user:pw@relay.example.workers.dev", room: room))
+        XCTAssertNil(RelayEndpoint(base: "https://relay.example.workers.dev?x=1", room: room))
+        XCTAssertNil(RelayEndpoint(base: "https://relay.example.workers.dev#x", room: room))
+        XCTAssertNil(RelayEndpoint(base: "ftp://relay.example.workers.dev", room: room))
+        XCTAssertNil(RelayEndpoint(base: "https://relay.example.workers.dev", room: "corta"))
+        XCTAssertNil(RelayEndpoint(base: "https://relay.example.workers.dev", room: "Q2l0dGFkaW5hbnphMTIz/A"))
+        XCTAssertNil(RelayEndpoint(base: nil, room: room))
+    }
+
+    func testSavedLinkKeepsTheRelayAndNeverPrefersIt() throws {
+        let raw = try XCTUnwrap(try Fixtures.load("link_v2_relay")["link"]?.string)
+        let link = try XCTUnwrap(PairingLink.parse(raw))
+        var saved = SavedLink(link: link)
+        XCTAssertEqual(saved.relay, link.relay)
+        saved.prefer(relayMarker)
+        XCTAssertEqual(saved.addresses.last, relayMarker)
+        XCTAssertEqual(unansweredAddress(in: [relayMarker]), relayMarker)
+        XCTAssertEqual(unansweredAddress(in: saved.addresses), HostPort(host: "192.168.1.20", port: 9465))
+
+        let data = try JSONEncoder().encode(saved)
+        let back = try JSONDecoder().decode(SavedLink.self, from: data)
+        XCTAssertEqual(back, saved)
+    }
+
+    func testOldSavedLinkWithoutRelayStillReads() throws {
+        let json = #"{"host":"192.168.1.20","port":9465,"candidates":[{"host":"192.168.1.20","port":9465}]}"#
+        let saved = try JSONDecoder().decode(SavedLink.self, from: Data(json.utf8))
+        XCTAssertNil(saved.relay)
+    }
+
+    func testWithRelayAddsOrRemovesTheMeetingPoint() throws {
+        let raw = try XCTUnwrap(try Fixtures.load("link_v2")["link"]?.string)
+        var saved = SavedLink(link: try XCTUnwrap(PairingLink.parse(raw)))
+        let endpoint = try XCTUnwrap(RelayEndpoint(base: "https://relay.example.workers.dev", room: "Q2l0dGFkaW5hbnphMTIzNA"))
+        // Senza credenziali non cambia niente.
+        XCTAssertNil(saved.withRelay(endpoint).relay)
+        saved.apply(Paired(deviceId: "7f3a9c1e", token: "t0k3n", desktop: "PC"))
+        let withRelay = saved.withRelay(endpoint)
+        XCTAssertEqual(withRelay.relay, endpoint)
+        XCTAssertEqual(withRelay.addresses.last, relayMarker)
+        XCTAssertEqual(withRelay.withRelay(endpoint).addresses.filter { $0 == relayMarker }.count, 1)
+        let without = withRelay.withRelay(nil)
+        XCTAssertNil(without.relay)
+        XCTAssertFalse(without.addresses.contains(relayMarker))
+    }
+
+    func testUnreachableReasonPrefersWhatTheRelaySaid() {
+        let home = HostPort(host: "192.168.1.20", port: 9465)
+        XCTAssertEqual(unreachableReason(in: [home, relayMarker], relayRefusal: 503), LinkCopy.relayHostOffline)
+        XCTAssertEqual(
+            unreachableReason(in: [home, relayMarker], relayRefusal: nil),
+            LinkCopy.unreachable(home, viaRelay: true)
+        )
+        // Un no del relay non conta se il relay non era fra le strade.
+        XCTAssertEqual(unreachableReason(in: [home], relayRefusal: 503), LinkCopy.unreachable(home))
+        XCTAssertNil(unreachableReason(in: [], relayRefusal: nil))
+        XCTAssertEqual(relayMarker.towardPhrase, "al punto d'incontro")
+        XCTAssertEqual(home.towardPhrase, "a 192.168.1.20:9465")
     }
 
     func testV1IsLegacy() throws {

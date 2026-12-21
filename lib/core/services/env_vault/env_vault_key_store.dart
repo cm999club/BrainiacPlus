@@ -85,9 +85,11 @@ class EnvVaultKeyStore {
     _dropLeftovers();
     if (exists) throw const KeyAlreadyThere();
     dir.createSync(recursive: true);
-    final chmod = trustedTool('chmod');
-    if (chmod == null ||
-        Process.runSync(chmod, ['700', dir.path]).exitCode != 0) {
+    // On Windows the folder is private by the profile's ACL: no chmod.
+    final chmod = Platform.isWindows ? null : trustedTool('chmod');
+    if (!Platform.isWindows &&
+        (chmod == null ||
+            Process.runSync(chmod, ['700', dir.path]).exitCode != 0)) {
       throw FileSystemException('la cartella non diventa privata', dir.path);
     }
     await replaceFileSafely(

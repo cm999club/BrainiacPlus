@@ -4,22 +4,40 @@ import Foundation
 /// scritte nel `reason` dei rifiuti). Tono del progetto: cosa è successo e
 /// cosa fare.
 public enum LinkCopy {
-    /// Il QR porta ogni indirizzo del computer, quello di casa per primo: per
-    /// un 100.x l'iPhone è fuori casa senza Tailscale (in casa basta la
-    /// Wi-Fi), per un indirizzo di casa l'app è chiusa sul computer, la Wi-Fi
-    /// è un'altra o manca il permesso «Rete locale».
-    public static func unreachable(_ address: HostPort) -> String {
+    /// Il QR porta ogni indirizzo del computer, quello di casa per primo, e
+    /// il punto d'incontro per ultimo (la strada fuori casa). Per un 100.x
+    /// l'iPhone è fuori casa senza Tailscale; per un indirizzo di casa l'app
+    /// è chiusa sul computer, la Wi-Fi è un'altra o manca il permesso «Rete
+    /// locale». `viaRelay`: il collegamento ha anche il punto d'incontro, e
+    /// non ha risposto nemmeno lui.
+    public static func unreachable(_ address: HostPort, viaRelay: Bool = false) -> String {
+        let outside = viaRelay
+            ? "Fuori casa l'iPhone passa dal punto d'incontro: anche lì il computer non ha risposto, "
+                + "quindi BrainiacPlus sul computer è chiuso o senza internet."
+            : "Fuori casa serve il punto d'incontro (sul computer: Impostazioni → Telefoni → «Fuori casa», "
+                + "poi inquadra il QR nuovo) oppure Tailscale acceso sull'iPhone, con lo stesso account del computer."
         if isTailnetAddress(address.host) {
             return "Non riesco a raggiungere \(address), l'indirizzo Tailscale del computer. "
-                + "Fuori casa questo iPhone deve avere Tailscale acceso, con lo stesso account del computer. "
-                + "In casa basta la stessa Wi-Fi e il permesso «Rete locale» per questa app: "
-                + "se non si collega, inquadra di nuovo il QR. Sul computer BrainiacPlus deve essere aperto."
+                + "In casa basta la stessa Wi-Fi e il permesso «Rete locale» per questa app. " + outside
         }
         return "Non riesco a raggiungere \(address). Sul computer controlla che BrainiacPlus sia aperto; "
             + "sull'iPhone che sia sulla stessa Wi-Fi e che questa app abbia il permesso "
-            + "«Rete locale» (Impostazioni → Privacy e sicurezza → Rete locale). "
-            + "Fuori casa serve Tailscale acceso sull'iPhone, con lo stesso account del computer."
+            + "«Rete locale» (Impostazioni → Privacy e sicurezza → Rete locale). " + outside
     }
+
+    /// Il punto d'incontro risponde, ma il computer non c'è (503).
+    public static let relayHostOffline =
+        "Il punto d'incontro risponde, ma il computer non è collegato: apri BrainiacPlus sul computer "
+        + "e controlla che abbia internet. Riprovo da solo."
+
+    /// Il punto d'incontro non conosce la stanza (404): è cambiato indirizzo.
+    public static let relayWrongRoom =
+        "Il punto d'incontro non riconosce questo computer: forse ne usa un altro. "
+        + "Ricollega l'iPhone inquadrando il QR nuovo."
+
+    /// Troppi flussi o tetto del giorno raggiunto (429).
+    public static let relayBusy =
+        "Il punto d'incontro è pieno per adesso (troppi collegamenti o tetto del giorno). Riprovo più tardi."
 
     public static let lostLink =
         "Collegamento col computer perso: è stato chiuso, riavviato, o la rete è cambiata. Riprovo da solo."

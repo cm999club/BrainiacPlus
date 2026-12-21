@@ -2,3 +2,5 @@
 .swiftpm/
 xtool/
 *.ipa
+/BrainiacPlus.xcodeproj/
+/build/

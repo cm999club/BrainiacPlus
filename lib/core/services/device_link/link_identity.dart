@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import '../../platform/host_os_kind.dart';
+import '../../platform/host_shell.dart';
 import '../trusted_tools.dart';
 
 /// Chi è questo computer per i telefoni: un certificato autofirmato e la
@@ -52,6 +54,37 @@ List<int>? derFromPem(String pem) {
   }
 }
 
+/// The openssl that makes the certificate on [os] (this machine's by
+/// default). Linux and macOS ship it in `/usr/bin`. Windows has none of
+/// its own: the one of Git for Windows is used, the same install the app
+/// already needs for its Bash; with no Git the first candidate is returned,
+/// it does not start, and the port stays closed.
+String linkOpensslPath({
+  HostOs? os,
+  Map<String, String>? env,
+  bool Function(String path)? exists,
+}) {
+  os ??= hostOsFrom(Platform.operatingSystem);
+  if (os != HostOs.windows) return '/usr/bin/openssl';
+  final has = exists ?? (String p) => File(p).existsSync();
+  final candidates = windowsOpensslCandidates(env ?? Platform.environment);
+  for (final c in candidates) {
+    if (has(c)) return c;
+  }
+  return candidates.first;
+}
+
+/// Where Git for Windows keeps openssl, in the order tried: beside each
+/// Bash of [windowsBashCandidates], in `usr\bin` and in `mingw64\bin`.
+List<String> windowsOpensslCandidates(Map<String, String> env) {
+  const bash = r'\bin\bash.exe';
+  return [
+    for (final b in windowsBashCandidates(env))
+      for (final sub in const [r'\usr\bin', r'\mingw64\bin'])
+        '${b.substring(0, b.length - bash.length)}$sub\\openssl.exe',
+  ];
+}
+
 typedef ProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> args);
 
@@ -63,8 +96,9 @@ typedef ProcessRunner =
 Future<LinkIdentity?> loadOrCreateLinkIdentity({
   required String dir,
   ProcessRunner run = Process.run,
-  String openssl = '/usr/bin/openssl',
+  String? openssl,
 }) async {
+  openssl ??= linkOpensslPath();
   final cert = File('$dir/cert.pem');
   final key = File('$dir/key.pem');
   try {

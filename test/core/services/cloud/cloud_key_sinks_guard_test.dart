@@ -118,6 +118,22 @@ void main() {
     expect(store.readAsStringSync(), contains('conv=excl'));
   });
 
+  // Windows has no descriptor to keep: its writers live in their own file
+  // and the store reaches each of them only behind `Platform.isWindows`.
+  test('i writer semplici di Windows partono solo su Windows', () {
+    final text = File(
+      'lib/core/services/cloud/project_env_store.dart',
+    ).readAsStringSync();
+    final calls = RegExp(
+      r'^.*\b(?:create|read|append)EnvPlain\(.*$',
+      multiLine: true,
+    ).allMatches(text).map((m) => m[0]!).toList();
+    expect(calls, hasLength(3));
+    for (final line in calls) {
+      expect(line, contains('if (Platform.isWindows) return'), reason: line);
+    }
+  });
+
   test('i pannelli scrivono il .env solo con writeProjectEnv', () {
     final directWrite = RegExp(
       r'\.(?:writeAsString|writeAsBytes|openWrite|openSync|writeFrom)\w*\s*\('
