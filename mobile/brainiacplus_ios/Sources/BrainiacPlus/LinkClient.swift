@@ -590,7 +590,7 @@ final class LinkClient {
 /// tiene il delegate finché non la si invalida: `close` lo fa sempre,
 /// altrimenti ogni tentativo lascerebbe una sessione viva.
 @MainActor
-private final class LinkConnection {
+final class LinkConnection {
     let socket: URLSessionWebSocketTask
     private let session: URLSession
     private let pinning: PinningDelegate
