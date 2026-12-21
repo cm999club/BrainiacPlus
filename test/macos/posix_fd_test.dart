@@ -106,7 +106,12 @@ void main() {
         final sub = openAtFd(fd, 'tmp', oPath | oDirectory | oCloexec);
         try {
           expect(fdRealPath(sub), '$dir/tmp');
-          final f = openAtFd(sub, 'a', oWronly | oCreat | oExcl | oCloexec);
+          final f = openAtFd(
+            sub,
+            'a',
+            oWronly | oCreat | oExcl | oCloexec,
+            0x180,
+          );
           writeFd(f, utf8.encode('1'), 'a');
           closeFd(f);
           // Over a link: the link is replaced, not followed.
