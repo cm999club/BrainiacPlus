@@ -218,4 +218,67 @@ void main() {
       expect(status.engine?.tokensPerSecond, expected['engineTokensPerSecond']);
     },
   );
+
+  test('session_chat_read.json: i messaggi dal più vecchio, con more', () {
+    final fixture = _read('session_chat_read.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final messages = [
+      for (final m in result['messages'] as List) ?PhoneMessage.fromJson(m),
+    ];
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(result['more'], expected['more']);
+    final rows = [
+      for (final e in expected['messages'] as List) e as Map<String, Object?>,
+    ];
+    expect([for (final m in messages) m.id], [for (final r in rows) r['id']]);
+    for (var i = 0; i < rows.length; i++) {
+      expect(messages[i].isUser, rows[i]['isUser'], reason: messages[i].id);
+      expect(messages[i].isError, rows[i]['error'], reason: messages[i].id);
+    }
+  });
+
+  test('session_event_chat_message.json: il messaggio spinto dal PC', () {
+    final fixture = _read('session_event_chat_message.json');
+    final message = fixture['message'] as Map<String, Object?>;
+    final data = message['data'] as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(message['event'], 'chat.message');
+    expect(data['project'], expected['project']);
+    expect(data['sessionId'], expected['sessionId']);
+    final m = PhoneMessage.fromJson(data['message'])!;
+    expect(m.id, expected['messageId']);
+    expect(m.isUser, expected['isUser']);
+    final done = fixture['done'] as Map<String, Object?>;
+    expect(done['event'], 'chat.done');
+    expect((done['data'] as Map)['sessionId'], expected['sessionId']);
+  });
+
+  test('session_focus_get.json: la chat che il PC mostra', () {
+    final fixture = _read('session_focus_get.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    expect(result, fixture['expect']);
+  });
+
+  test('session_interactions_phone_decides.json: l\'invio WhatsApp si '
+      'decide anche dal telefono', () {
+    final fixture = _read('session_interactions_phone_decides.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final item = PhoneInteraction.fromJson(
+      (result['interactions'] as List).single,
+    )!;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    expect(item.id, expected['id']);
+    expect(item.isApproval, expected['isApproval']);
+    expect(item.phoneDecides, expected['phoneDecides']);
+    expect(item.detail, expected['detail']);
+    final answer = fixture['answer'] as Map<String, Object?>;
+    expect(answer['method'], 'interaction.answer');
+    expect((answer['params'] as Map)['approve'], isTrue);
+  });
 }

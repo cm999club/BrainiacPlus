@@ -115,6 +115,11 @@ public struct PhoneInteractionItem: Equatable, Sendable {
     public let project: String?
     public let sessionId: String?
     public let questions: [PhoneQuestionItem]
+    /// Un'approvazione che anche il telefono può decidere: solo un invio
+    /// WhatsApp chiesto dalla persona. Le altre restano sul computer.
+    public let phoneDecides: Bool
+    /// Il messaggio di quell'invio, come partirà; di una domanda, il dettaglio.
+    public let detail: String?
 
     public init(
         id: String,
@@ -122,7 +127,9 @@ public struct PhoneInteractionItem: Equatable, Sendable {
         title: String,
         project: String?,
         sessionId: String?,
-        questions: [PhoneQuestionItem]
+        questions: [PhoneQuestionItem],
+        phoneDecides: Bool = false,
+        detail: String? = nil
     ) {
         self.id = id
         self.isApproval = isApproval
@@ -130,6 +137,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
         self.project = project
         self.sessionId = sessionId
         self.questions = questions
+        self.phoneDecides = phoneDecides
+        self.detail = detail
     }
 
     /// Si risponde solo a una domanda con almeno una domanda dentro.
@@ -147,7 +156,9 @@ public struct PhoneInteractionItem: Equatable, Sendable {
             title: raw?["title"]?.string ?? "",
             project: raw?["project"]?.string,
             sessionId: raw?["sessionId"]?.string,
-            questions: (raw?["questions"]?.array ?? []).compactMap(PhoneQuestionItem.parse)
+            questions: (raw?["questions"]?.array ?? []).compactMap(PhoneQuestionItem.parse),
+            phoneDecides: raw?["phoneDecides"]?.bool == true,
+            detail: raw?["detail"]?.string
         )
     }
 }

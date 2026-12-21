@@ -7,9 +7,17 @@ L'iPhone come porta d'ingresso di BrainiacPlus, in due schede:
   legge ad alta voce.
 - **Computer**: cosa fa il PC adesso (Core, motore, CPU · memoria · disco,
   agenti, errori recenti), le domande del Core che aspettano te (si
-  risponde scegliendo fra le opzioni) e i progetti, con il loro riepilogo
-  in sola lettura. Le approvazioni si danno sempre sul computer, come dal
+  risponde scegliendo fra le opzioni o scrivendo in «Altro…», solo se il
+  pannello Telefoni del computer dà a questo iPhone «Può far lavorare
+  l'agente»), gli invii WhatsApp che hai chiesto («Invia» / «Non
+  inviare»), le **chat** e i progetti, con il loro riepilogo in sola
+  lettura. Le altre approvazioni si danno sempre sul computer, come dal
   telefono Android.
+- **Chat col computer**: la chat aperta sul PC, le chat libere e quelle di
+  ogni progetto (dall'Hub). Si leggono i messaggi, la risposta del Core
+  cresce dal vivo, si scrive, si apre una chat nuova e si ferma una
+  risposta. Scrivere porta il computer su quella chat; in modalità Agente
+  l'agente lavora solo col permesso del pannello, altrimenti conversa.
 
 Il telefono non fa niente di intelligente: cattura la voce e la manda al
 computer (PCM 16 kHz mono) su un WebSocket della rete di casa o, fuori

@@ -1,0 +1,16 @@
+{
+  "description": "La risposta del computer a chat.read: gli ultimi messaggi dal più vecchio, con ruolo, testo, data e error per un messaggio d'errore; more dice che ce ne sono di più vecchi (si chiedono con before = l'id del primo). Un messaggio senza id si scarta; senza ruolo è del Core.",
+  "message": {"id": 12, "ok": true, "result": {"more": true, "messages": [
+    {"id": "m1", "role": "user", "content": "Che cosa manca per la demo?", "at": "2026-12-21T10:00:00.000Z"},
+    {"id": "m2", "role": "assistant", "content": "Mancano la copertina e il testo dei titoli.", "at": "2026-12-21T10:00:05.000Z"},
+    {"id": "m3", "role": "assistant", "content": "Il motore non risponde.", "at": "2026-12-21T10:02:00.000Z", "error": true},
+    {"role": "user", "content": "senza id"},
+    {"id": "m4", "content": "senza ruolo"}
+  ]}},
+  "expect": {"more": true, "messages": [
+    {"id": "m1", "isUser": true, "error": false},
+    {"id": "m2", "isUser": false, "error": false},
+    {"id": "m3", "isUser": false, "error": true},
+    {"id": "m4", "isUser": false, "error": false}
+  ]}
+}

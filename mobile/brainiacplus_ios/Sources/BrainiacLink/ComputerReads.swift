@@ -17,32 +17,80 @@ public enum LinkInfo: Equatable, Sendable {
     }
 }
 
-/// I parametri di `interaction.answer` per una domanda a scelta: per ogni
-/// domanda, le etichette scelte. Il computer rifiuta un'etichetta che non è
-/// fra le opzioni (`answerFromPhone`), quindi qui non si inventa niente.
+/// I parametri di `interaction.answer` per una domanda: per ogni domanda le
+/// etichette scelte e, dove c'è «Altro…», il testo scritto. Il computer
+/// rifiuta un'etichetta che non è fra le opzioni e un testo dove «Altro…»
+/// non c'è (`answerFromPhone`), quindi qui non si inventa niente.
 public enum InteractionAnswerParams {
-    public static func make(id: String, picks: [String: [String]]) -> [String: LinkJSON] {
+    /// Il testo di «Altro…» più lungo che il computer prende
+    /// (`maxPhoneAnswerText`).
+    public static let maxText = 1000
+
+    public static func make(
+        id: String,
+        picks: [String: [String]],
+        texts: [String: String] = [:]
+    ) -> [String: LinkJSON] {
         var choices: [String: LinkJSON] = [:]
         for (question, labels) in picks where !labels.isEmpty {
             choices[question] = .array(labels.map(LinkJSON.string))
         }
-        return ["id": .string(id), "choices": .object(choices)]
+        var params: [String: LinkJSON] = ["id": .string(id), "choices": .object(choices)]
+        let written = cleanedTexts(texts)
+        if !written.isEmpty {
+            params["texts"] = .object(written.mapValues(LinkJSON.string))
+        }
+        return params
     }
 
-    /// Vero se ogni domanda ha una scelta, e una sola dove non è multipla.
-    public static func isComplete(_ item: PhoneInteractionItem, picks: [String: [String]]) -> Bool {
+    /// Un'approvazione che il telefono può decidere (l'invio WhatsApp):
+    /// «Invia» è `approve: true`, «Non inviare» `false`.
+    public static func decide(id: String, approve: Bool) -> [String: LinkJSON] {
+        ["id": .string(id), "approve": .bool(approve)]
+    }
+
+    /// I testi senza spazi ai bordi, senza quelli vuoti.
+    static func cleanedTexts(_ texts: [String: String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for (question, text) in texts {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { out[question] = trimmed }
+        }
+        return out
+    }
+
+    /// Vero se ogni domanda ha una risposta: una scelta fra le opzioni (una
+    /// sola dove non è multipla) o un testo dove «Altro…» c'è. Un testo oltre
+    /// [maxText] non parte.
+    public static func isComplete(
+        _ item: PhoneInteractionItem,
+        picks: [String: [String]],
+        texts: [String: String] = [:]
+    ) -> Bool {
         guard item.answerable else { return false }
+        let written = cleanedTexts(texts)
         return item.questions.allSatisfy { question in
             let chosen = picks[question.question] ?? []
             let labels = Set(question.options.map(\.label))
-            guard !chosen.isEmpty, chosen.allSatisfy(labels.contains) else { return false }
-            return question.multiSelect || chosen.count == 1
+            guard chosen.allSatisfy(labels.contains) else { return false }
+            guard question.multiSelect || chosen.count <= 1 else { return false }
+            if let text = written[question.question] {
+                guard question.allowText, text.count <= maxText else { return false }
+                return true
+            }
+            return !chosen.isEmpty
         }
     }
 }
 
 /// Le frasi della scheda «Computer».
 public enum ComputerCopy {
+    public static let chatOnComputer = "La chat aperta sul computer"
+    public static let freeChats = "Chat libere"
+    public static let projectChats = "Chat del progetto"
+    public static let otherAnswer = "Altro… scrivi la tua risposta"
+    public static let readOnlyAnswers = "Da questo iPhone le domande si leggono soltanto: per rispondere, accendi «Può far lavorare l'agente» nel pannello Telefoni del computer."
+
     /// L'ultima parte di un percorso di progetto, o nil.
     public static func projectName(_ path: String?) -> String? {
         guard let path, let last = path.split(separator: "/").last, !last.isEmpty else { return nil }
