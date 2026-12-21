@@ -13843,6 +13843,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get patRunNow => '立即运行';
+
+  @override
+  String patRunStarted(String name) {
+    return '“$name”已启动:可以在电脑的后台智能体中找到它。';
+  }
+
+  @override
   String get patNew => '新建任务';
 
   @override

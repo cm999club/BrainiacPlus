@@ -475,6 +475,43 @@ void main() {
     expect(pause, findsNothing);
   });
 
+  testWidgets('«Esegui ora» fa partire l\'attività sul computer e lo dice', (
+    tester,
+  ) async {
+    final client = FakeSessionClient();
+    var ran = false;
+    client.handlers['automations.list'] = (_) async => {
+      ..._one(),
+      'canRun': true,
+    };
+    client.handlers['automations.run'] = (p) async {
+      expect(p['id'], 'a1');
+      ran = true;
+      return {'id': 'a1', 'started': true};
+    };
+    await _pump(tester, client);
+
+    final run = find.byKey(const ValueKey('phone.automation.a1.run'));
+    expect(run, findsOneWidget);
+    await tester.tap(run);
+    await tester.pumpAndSettle();
+
+    expect(ran, isTrue);
+    expect(
+      find.textContaining('«Riepilogo mattutino» è partita'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('senza il permesso di eseguire: nessun «Esegui ora»', (
+    tester,
+  ) async {
+    final client = FakeSessionClient();
+    client.handlers['automations.list'] = (_) async => _one();
+    await _pump(tester, client);
+    expect(find.byKey(const ValueKey('phone.automation.a1.run')), findsNothing);
+  });
+
   testWidgets('un computer che non permette la pausa: nessun pulsante', (
     tester,
   ) async {

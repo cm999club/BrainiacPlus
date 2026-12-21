@@ -49,6 +49,14 @@ bool phoneMayCreateAutomations(LinkedDevice? by) =>
 /// nessuno: non chiede il permesso dell'agente. Riaccenderla resta del PC.
 bool phoneMayPauseAutomations(LinkedDevice? by) => by != null && !by.legacy;
 
+/// Chi può **far partire adesso** un'attività dal telefono: come crearla,
+/// fa lavorare l'agente, quindi serve «Può far lavorare l'agente». Solo
+/// un'attività già accesa sul PC (confermata, non in pausa): «Esegui ora»
+/// anticipa il suo orario, non la accende. Una regola sola per
+/// `automations.run` e il `canRun` di `automations.list`.
+bool phoneMayRunAutomations(LinkedDevice? by) =>
+    by != null && !by.legacy && by.canRunAgent;
+
 /// Quello che il telefono può **leggere** del PC: progetti, chat, messaggi.
 /// Pura sopra gli stessi store del PC e del server MCP, senza stato e senza
 /// scritture.
@@ -85,6 +93,10 @@ class PhoneSessionApi {
   /// accesa ed è ferma adesso o era già ferma; `failed` se il PC non l'ha
   /// scritta. Null = il telefono non può mettere in pausa.
   final Future<PhonePauseOutcome> Function(String id)? automationPause;
+
+  /// Fa partire adesso l'attività [id], se è accesa. Null = il telefono non
+  /// può farla partire.
+  final Future<PhoneRunOutcome> Function(String id)? automationRun;
 
   /// Un nome o un'istruzione oltre questi limiti non sono una bozza sensata.
   static const _maxNameLength = 80;
@@ -145,6 +157,7 @@ class PhoneSessionApi {
     this.automations,
     this.automationCreate,
     this.automationPause,
+    this.automationRun,
     this.skills = const ProjectSkillsService(),
     this.identityStore = const ProjectIdentityStore(),
     this.pendingInteractions,
@@ -252,6 +265,61 @@ class PhoneSessionApi {
         );
       case PhonePauseOutcome.paused:
         return {'id': id, 'paused': true};
+    }
+  }
+
+  /// `automations.run`: fa partire adesso un'attività accesa, dal telefono
+  /// [by]. Una in pausa, o creata dal telefono e non ancora confermata, non
+  /// parte: accenderla resta del PC. Regola: [phoneMayRunAutomations].
+  Future<Map<String, Object?>> runAutomation(
+    Map<String, Object?> params, {
+    required LinkedDevice? by,
+  }) async {
+    final run = automationRun;
+    if (run == null) {
+      throw const PhoneApiError(
+        'unknownMethod',
+        'Il computer non conosce «automations.run».',
+      );
+    }
+    if (!phoneMayRunAutomations(by)) {
+      throw const PhoneApiError(
+        'refused',
+        'Da questo telefono le attività non partono: sul computer accendi '
+            '«Può far lavorare l\'agente» per questo telefono.',
+      );
+    }
+    final id = params['id'];
+    if (id is! String || id.isEmpty || id.length > 200) {
+      throw const PhoneApiError('gone', 'Questa attività non c\'è più.');
+    }
+    switch (await run(id)) {
+      case PhoneRunOutcome.missing:
+        throw const PhoneApiError('gone', 'Questa attività non c\'è più.');
+      case PhoneRunOutcome.paused:
+        throw const PhoneApiError(
+          'paused',
+          'È in pausa: accendila sul computer, poi falla partire.',
+        );
+      case PhoneRunOutcome.unconfirmed:
+        throw const PhoneApiError(
+          'unconfirmed',
+          'Aspetta la conferma sul computer: prima di partire la deve vedere '
+              'chi è davanti al PC.',
+        );
+      case PhoneRunOutcome.alreadyRunning:
+        throw const PhoneApiError(
+          'busy',
+          'Sta già lavorando: aspetta che finisca.',
+        );
+      case PhoneRunOutcome.failed:
+        throw const PhoneApiError(
+          'failed',
+          'Non è partita: il motivo è nello storico dell\'attività sul '
+              'computer.',
+        );
+      case PhoneRunOutcome.started:
+        return {'id': id, 'started': true};
     }
   }
 
@@ -839,3 +907,13 @@ class _ChatHead {
 
 /// Com'è andata una pausa chiesta dal telefono.
 enum PhonePauseOutcome { paused, missing, failed }
+
+/// Com'è andato «Esegui ora» di un'attività dal telefono.
+enum PhoneRunOutcome {
+  started,
+  missing,
+  paused,
+  unconfirmed,
+  alreadyRunning,
+  failed,
+}

@@ -45,6 +45,11 @@ class _PhoneAutomationsTabState extends ConsumerState<PhoneAutomationsTab> {
   bool _canPause = false;
   // L'attività che si sta fermando adesso: il suo pulsante aspetta.
   String? _pausing;
+  // Il computer dice se da qui un'attività accesa parte subito («Esegui
+  // ora»): serve il permesso di far lavorare l'agente.
+  bool _canRun = false;
+  // L'attività che si sta facendo partire adesso.
+  String? _starting;
   AppLifecycleListener? _lifecycle;
 
   /// Il filtro sopra l'elenco: tutte, le attive o quelle in pausa.
@@ -80,6 +85,7 @@ class _PhoneAutomationsTabState extends ConsumerState<PhoneAutomationsTab> {
         _error = null;
         _canCreate = result['canCreate'] != false;
         _canPause = result['canPause'] == true;
+        _canRun = result['canRun'] == true;
         _items = [
           if (list is List)
             for (final a in list) ?PhoneAutomation.fromJson(a),
@@ -109,6 +115,27 @@ class _PhoneAutomationsTabState extends ConsumerState<PhoneAutomationsTab> {
     }
     if (!mounted) return;
     setState(() => _pausing = null);
+    messenger?.showSnackBar(SnackBar(content: Text(text)));
+    await _load();
+  }
+
+  /// Fa partire [a] adesso sul computer: anticipa il suo orario.
+  Future<void> _run(PhoneAutomation a) async {
+    if (_starting != null) return;
+    setState(() => _starting = a.id);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final t = context.l10n;
+    String text;
+    try {
+      await ref.read(phoneSessionClientProvider).call('automations.run', {
+        'id': a.id,
+      });
+      text = t.patRunStarted(a.name);
+    } on PhoneApiException catch (e) {
+      text = phoneFailureText(e, t);
+    }
+    if (!mounted) return;
+    setState(() => _starting = null);
     messenger?.showSnackBar(SnackBar(content: Text(text)));
     await _load();
   }
@@ -200,6 +227,10 @@ class _PhoneAutomationsTabState extends ConsumerState<PhoneAutomationsTab> {
                 automation: a,
                 pausing: _pausing == a.id,
                 onPause: _canPause && !a.paused ? () => _pause(a) : null,
+                starting: _starting == a.id,
+                onRun: _canRun && a.scheduled && a.status != 'running'
+                    ? () => _run(a)
+                    : null,
               ),
         ],
       ),
@@ -338,10 +369,19 @@ class _AutomationCard extends StatelessWidget {
   /// La pausa è partita e aspetta la risposta del computer.
   final bool pausing;
 
+  /// Fa partire adesso l'attività. Null: niente pulsante (in pausa, da
+  /// confermare, già al lavoro, o senza il permesso del computer).
+  final VoidCallback? onRun;
+
+  /// «Esegui ora» è partito e aspetta la risposta del computer.
+  final bool starting;
+
   const _AutomationCard({
     required this.automation,
     this.onPause,
     this.pausing = false,
+    this.onRun,
+    this.starting = false,
   });
 
   @override
@@ -559,27 +599,52 @@ class _AutomationCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onPause != null || pausing)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: TextButton.icon(
-                      key: ValueKey('phone.automation.${a.id}.pause'),
-                      onPressed: pausing ? null : onPause,
-                      style: TextButton.styleFrom(
-                        foregroundColor: Neon.lilac,
-                        minimumSize: const Size(48, 44),
-                      ),
-                      icon: pausing
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(AppIcons.pause, size: 18),
-                      label: Text(context.l10n.patPause),
-                    ),
+              if (onPause != null || pausing || onRun != null || starting)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 4,
+                    children: [
+                      if (onRun != null || starting)
+                        TextButton.icon(
+                          key: ValueKey('phone.automation.${a.id}.run'),
+                          onPressed: starting ? null : onRun,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Neon.peach,
+                            minimumSize: const Size(48, 44),
+                          ),
+                          icon: starting
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(AppIcons.play, size: 18),
+                          label: Text(context.l10n.patRunNow),
+                        ),
+                      if (onPause != null || pausing)
+                        TextButton.icon(
+                          key: ValueKey('phone.automation.${a.id}.pause'),
+                          onPressed: pausing ? null : onPause,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Neon.lilac,
+                            minimumSize: const Size(48, 44),
+                          ),
+                          icon: pausing
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(AppIcons.pause, size: 18),
+                          label: Text(context.l10n.patPause),
+                        ),
+                    ],
                   ),
                 ),
             ],

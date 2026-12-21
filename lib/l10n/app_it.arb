@@ -11005,6 +11005,15 @@
       }
     }
   },
+  "patRunNow": "Esegui ora",
+  "patRunStarted": "«{name}» è partita: la trovi fra gli agenti in background del computer.",
+  "@patRunStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "patNew": "Nuova attività",
   "patCannotCreate": "Da questo telefono non si creano attività. Sul computer accendi «Può far lavorare l'agente» per questo telefono, poi trascina giù per aggiornare.",
   "patNoRefresh": "Non aggiorno: {error}",

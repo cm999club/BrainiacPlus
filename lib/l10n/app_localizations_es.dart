@@ -14526,6 +14526,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get patRunNow => 'Ejecutar ahora';
+
+  @override
+  String patRunStarted(String name) {
+    return '«$name» ha arrancado: la encuentras entre los agentes en segundo plano del ordenador.';
+  }
+
+  @override
   String get patNew => 'Nueva actividad';
 
   @override

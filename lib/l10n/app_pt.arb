@@ -3747,6 +3747,8 @@
   "pcvTitleField": "Título",
   "patPause": "Pausar",
   "patPausedDone": "“{name}” está pausada. Reative pelo computador.",
+  "patRunNow": "Executar agora",
+  "patRunStarted": "“{name}” começou: você a encontra entre os agentes em segundo plano do computador.",
   "patNew": "Nova atividade",
   "patCannotCreate": "Não é possível criar atividades por este celular. No computador, ative “Pode fazer o agente trabalhar” para este celular e depois puxe para baixo para atualizar.",
   "patNoRefresh": "Não atualizo: {error}",

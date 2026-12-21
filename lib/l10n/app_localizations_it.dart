@@ -14499,6 +14499,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get patRunNow => 'Esegui ora';
+
+  @override
+  String patRunStarted(String name) {
+    return '«$name» è partita: la trovi fra gli agenti in background del computer.';
+  }
+
+  @override
   String get patNew => 'Nuova attività';
 
   @override

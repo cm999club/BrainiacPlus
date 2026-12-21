@@ -22609,6 +22609,18 @@ abstract class AppLocalizations {
   /// **'«{name}» è in pausa. Si riaccende dal computer.'**
   String patPausedDone(String name);
 
+  /// No description provided for @patRunNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui ora'**
+  String get patRunNow;
+
+  /// No description provided for @patRunStarted.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» è partita: la trovi fra gli agenti in background del computer.'**
+  String patRunStarted(String name);
+
   /// No description provided for @patNew.
   ///
   /// In it, this message translates to:

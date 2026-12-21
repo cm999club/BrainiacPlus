@@ -3747,6 +3747,8 @@
   "pcvTitleField": "Title",
   "patPause": "Pause",
   "patPausedDone": "“{name}” is paused. Turn it back on from the computer.",
+  "patRunNow": "Run now",
+  "patRunStarted": "“{name}” has started: you will find it among the computer's background agents.",
   "patNew": "New task",
   "patCannotCreate": "Tasks cannot be created from this phone. On the computer turn on “Can make the agent work” for this phone, then pull down to refresh.",
   "patNoRefresh": "Not refreshing: {error}",
