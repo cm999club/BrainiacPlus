@@ -13,6 +13,7 @@ import '../../../core/services/gpu_lease_provider.dart';
 import '../../../core/services/local_ai_presets.dart';
 import '../../../core/services/qwen_model.dart';
 import '../widgets/ai/model_params/model_params_text.dart' show engineShortName;
+import 'comfy_queue_watch.dart';
 import 'engine_controller.dart';
 import 'engines_live_provider.dart';
 import 'extended_settings_provider.dart';
@@ -108,6 +109,7 @@ class HandoverDoors {
     required this.vram,
     required this.readMarker,
     required this.writeMarker,
+    this.drained,
   });
 
   final Future<EngineLive> Function() live;
@@ -126,6 +128,11 @@ class HandoverDoors {
 
   /// Null clears it.
   final Future<void> Function(PausedText? paused) writeMarker;
+
+  /// Completes when the image engine has no job left, whoever sent it, and
+  /// let go of what those jobs loaded. It gives up when [handOn] says
+  /// another generation of the app wants the card.
+  final Future<void> Function(bool Function() handOn)? drained;
 }
 
 /// Gives the card to one generation at a time, and the text model back
@@ -178,6 +185,9 @@ class GenerationHandover extends StateNotifier<HandoverState> {
 
   AppLocalizations get _t => _l10n?.call() ?? italianL10n;
 
+  /// A text model is off the card, and will come back.
+  bool get holdsText => _paused != null;
+
   /// Completes when the last generation gave everything back.
   Future<void> settled = Future.value();
 
@@ -186,27 +196,38 @@ class GenerationHandover extends StateNotifier<HandoverState> {
   ///
   /// [needBytes] is what the generation takes at its peak; null (a job from
   /// ComfyUI's own page) counts as «does not fit beside».
+  ///
+  /// [alreadyRunning]: the generation did not wait to be let in. The reply
+  /// under way still ends, unless the card fills up first: then the text
+  /// model stops at once, because a full card froze the whole PC.
   Future<T?> run<T>({
     required Future<T> Function() body,
     int? needBytes,
     Future<void>? cancelled,
     void Function(HandoverStep step)? onStep,
+    bool alreadyRunning = false,
   }) async {
     if (_lease.busy) onStep?.call(HandoverStep.waitingTurn);
     final turn = await _lease.takeTurn(cancelled: cancelled);
     if (turn == null) return null;
     try {
       onStep?.call(HandoverStep.makingRoom);
-      if (!await _makeRoom(turn, needBytes, cancelled)) return null;
+      final room = await _makeRoom(
+        turn,
+        needBytes,
+        cancelled,
+        alreadyRunning: alreadyRunning,
+      );
+      if (!room) return null;
       return await body();
     } finally {
       settled = _giveBack(turn);
     }
   }
 
-  /// Puts back what a closed app left paused, once [idle] says no
-  /// generation is running any more. Nothing when nothing was.
-  Future<void> resumeLeftover({required Future<void> Function() idle}) async {
+  /// Puts back what a closed app left paused, once the image engine has no
+  /// job left. Nothing when nothing was.
+  Future<void> resumeLeftover() async {
     final left = await _doors.readMarker();
     if (left == null || _paused != null) return;
     final turn = await _lease.takeTurn();
@@ -219,19 +240,16 @@ class GenerationHandover extends StateNotifier<HandoverState> {
     _paused = left;
     turn.pauseText();
     _set(HandoverPhase.paused);
-    try {
-      await idle();
-    } finally {
-      settled = _giveBack(turn);
-      await settled;
-    }
+    settled = _giveBack(turn);
+    await settled;
   }
 
   Future<bool> _makeRoom(
     GpuTurn turn,
     int? need,
-    Future<void>? cancelled,
-  ) async {
+    Future<void>? cancelled, {
+    required bool alreadyRunning,
+  }) async {
     // Passed on by the generation before.
     if (_lease.textPaused && _paused != null) return true;
     final before = await _doors.live();
@@ -240,7 +258,20 @@ class GenerationHandover extends StateNotifier<HandoverState> {
     _set(HandoverPhase.pausing);
     // First the door, then the reply under way: no new one slips in.
     turn.pauseText();
-    if (!await turn.textIdle(cancelled: cancelled)) return false;
+    final full = Completer<void>();
+    final watch = alreadyRunning
+        ? Timer.periodic(_settlePoll, (_) async {
+            final free = await _free();
+            if (free != null && free < marginBytes && !full.isCompleted) {
+              full.complete();
+            }
+          })
+        : null;
+    final idle = await turn.textIdle(
+      cancelled: Future.any([?cancelled, full.future]),
+    );
+    watch?.cancel();
+    if (!idle && !full.isCompleted) return false;
     final live = await _doors.live();
     final servers = [
       for (final e in const [LocalAiBackend.ds4, LocalAiBackend.llamacpp])
@@ -273,7 +304,11 @@ class GenerationHandover extends StateNotifier<HandoverState> {
           throw HandoverRefused(_t.handoverCannotPause('Ollama', model));
         }
       }
-      await _settle(() async => await _free() == null || await _roomFor(need));
+      if (need != null) {
+        await _settle(
+          () async => await _free() == null || await _roomFor(need),
+        );
+      }
     }
     // An engine the app cannot stop: only beside it, if it fits.
     final foreign = [
@@ -286,7 +321,8 @@ class GenerationHandover extends StateNotifier<HandoverState> {
         throw HandoverRefused(_t.handoverNotOurs(engineShortName(foreign, _t)));
       }
     }
-    _freeAfterPause = await _free();
+    // Beside a running job the free memory says nothing of the pause.
+    _freeAfterPause = alreadyRunning ? null : await _free();
     _set(HandoverPhase.paused);
     return true;
   }
@@ -320,6 +356,8 @@ class GenerationHandover extends StateNotifier<HandoverState> {
     String? problem;
     try {
       final paused = _paused;
+      // A job of ComfyUI's own page may have queued behind this one.
+      if (paused != null) await _doors.drained?.call(() => _lease.waiting > 0);
       if (paused != null && _lease.waiting > 0) {
         // Straight to the next generation: the finally below hands it on.
         return;
@@ -440,6 +478,8 @@ final generationHandoverProvider =
               .start(e, qwenModel: model, resuming: true),
           unload: (m) => ref.read(ollamaAdminProvider).unload(m),
           load: (m) => ref.read(ollamaAdminProvider).load(m),
+          drained: (handOn) =>
+              ref.read(comfyQueueProvider).drained(handOn: handOn),
           vram: () async {
             final profile = await ref.read(machineProfileProvider.future);
             return ref

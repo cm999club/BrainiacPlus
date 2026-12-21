@@ -274,13 +274,15 @@ final comfySetupProvider = FutureProvider<ComfySetup>(
   (ref) => readComfySetup(home: userHomeDir() ?? ''),
 );
 
-/// Whether a «Prova» runs now, as its controller says: Ferma and Riavvia
+/// Whether a «Prova» or a generation runs now, as its controller says: Ferma and Riavvia
 /// wait for it (spec §8.2). The controller asks at each call. Typed out:
 /// the trial's controller reads the image engine's in turn.
 final Provider<bool Function()> imageTrialRunningProvider =
     Provider<bool Function()>(
       (ref) =>
-          () => ref.read(imageTrialProvider.notifier).running,
+          () =>
+              ref.read(imageTrialProvider.notifier).running ||
+              ref.read(imageGenerationProvider.notifier).running,
     );
 
 /// The image engine's files, in `~/.brainiac/image_engine/`. The tests

@@ -6697,5 +6697,6 @@
   "handoverChatPaused": "Modelo de texto en pausa: la tarjeta gráfica trabaja en una generación. La respuesta llega en cuanto termine.",
   "handoverResuming": "Generación terminada: vuelvo a encender el modelo de texto…",
   "handoverNotResumed": "La generación terminó, pero {engine} no volvió a encenderse. {why}",
-  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}}
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "genImageNotTaken": "ComfyUI no aceptó la imagen inicial."
 }

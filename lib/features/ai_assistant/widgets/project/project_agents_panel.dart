@@ -77,6 +77,7 @@ const _offeredTools = [
   ToolType.status,
   ToolType.remember,
   ToolType.proposeUpdate,
+  ToolType.generate,
   ToolType.mcp,
 ];
 

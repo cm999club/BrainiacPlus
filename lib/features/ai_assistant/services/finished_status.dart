@@ -50,6 +50,7 @@ String? finishedWithoutFilesStatus(
           !isChangingCall(r.call) ||
           tool == ToolType.writeFile ||
           tool == ToolType.editFile ||
+          tool == ToolType.generate ||
           tool == ToolType.verify ||
           _isReadOnlyAction(r.call) ||
           _isReadOnlyMcp(r.call, readOnlyMcp) ||

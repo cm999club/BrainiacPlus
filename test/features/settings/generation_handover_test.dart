@@ -21,13 +21,16 @@ class _Machine {
   bool stops = true;
   int failedStarts = 0;
   PausedText? marker;
+  Future<void> Function(bool Function() handOn)? drained;
+  int? usedNow;
 
   int get used =>
+      usedNow ??
       2 * _gib +
-      (up.contains(LocalAiBackend.llamacpp) ? 24 * _gib : 0) +
-      (up.contains(LocalAiBackend.ds4) ? 28 * _gib : 0) +
-      (up.contains(LocalAiBackend.custom) ? 24 * _gib : 0) +
-      ollama.values.fold(0, (a, b) => a + b);
+          (up.contains(LocalAiBackend.llamacpp) ? 24 * _gib : 0) +
+          (up.contains(LocalAiBackend.ds4) ? 28 * _gib : 0) +
+          (up.contains(LocalAiBackend.custom) ? 24 * _gib : 0) +
+          ollama.values.fold(0, (a, b) => a + b);
 
   HandoverDoors get doors => HandoverDoors(
     live: () async => EngineLive(
@@ -67,6 +70,7 @@ class _Machine {
     vram: () async => vramReadable ? (used: used, total: 32 * _gib) : null,
     readMarker: () async => marker,
     writeMarker: (p) async => marker = p,
+    drained: (handOn) async => drained?.call(handOn),
   );
 }
 
@@ -242,7 +246,8 @@ void main() {
       qwen: QwenModel.turbo,
     );
     final idle = Completer<void>();
-    final back = handover.resumeLeftover(idle: () => idle.future);
+    pc.drained = (_) => idle.future;
+    final back = handover.resumeLeftover();
     await pumpEventQueue();
     expect(pc.calls, isEmpty, reason: 'ComfyUI still works');
     expect(lease.textPaused, isTrue);
@@ -250,7 +255,47 @@ void main() {
     await back;
     expect(pc.calls, ['start llamacpp turbo']);
     expect(pc.marker, isNull);
-    await handover.resumeLeftover(idle: () async => fail('nothing left'));
+    pc.drained = (_) async => fail('nothing left');
+    await handover.resumeLeftover();
+  });
+
+  test('the model waits for a job queued behind the generation', () async {
+    pc.up.add(LocalAiBackend.llamacpp);
+    final others = Completer<void>();
+    pc.drained = (_) => others.future;
+    await generate(16);
+    await pumpEventQueue();
+    expect(pc.calls, ['stop llamacpp', 'generate']);
+    others.complete();
+    await handover.settled;
+    expect(pc.calls.last, 'start llamacpp abliterated');
+  });
+
+  group('a job already running', () {
+    Future<void> beside() =>
+        handover.run<void>(alreadyRunning: true, body: () async {});
+
+    test('with room left, the reply under way ends first', () async {
+      pc.up.add(LocalAiBackend.llamacpp);
+      final reply = (await lease.textCall('http://127.0.0.1:8081'))!;
+      final run = beside();
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      expect(pc.calls, isEmpty);
+      reply.end();
+      await run;
+      expect(pc.calls.first, 'stop llamacpp');
+      await handover.settled;
+    });
+
+    test('on a full card the model stops at once', () async {
+      pc
+        ..up.add(LocalAiBackend.llamacpp)
+        ..usedNow = 32 * _gib - 1;
+      await lease.textCall('http://127.0.0.1:8081');
+      await beside();
+      expect(pc.calls.first, 'stop llamacpp');
+      await handover.settled;
+    });
   });
 
   test('the marker survives its JSON, and refuses another', () {

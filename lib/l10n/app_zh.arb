@@ -6697,5 +6697,6 @@
   "handoverChatPaused": "文本模型已暂停：显卡正在进行生成。完成后立即回复。",
   "handoverResuming": "生成完成：正在重新启动文本模型…",
   "handoverNotResumed": "生成已完成，但 {engine} 未能重新启动。{why}",
-  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}}
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "genImageNotTaken": "ComfyUI 未接受起始图片。"
 }

@@ -300,6 +300,8 @@ class ToolCallParser {
       if (call.ref != null) 'ref': call.ref,
       if (call.text != null) 'text': call.text,
       if (call.submit != null) 'submit': call.submit,
+      'shape': call.shape,
+      'seconds': call.seconds,
       if (call.tool == ToolType.mcp) 'arguments': _jsonOrRaw(call.mcpArguments),
       // Le domande di `ask` tornano com'erano arrivate: la forma breve o
       // `questions`.
@@ -396,6 +398,8 @@ class ToolCallParser {
       ref: decoded['ref']?.toString(),
       text: decoded['text']?.toString(),
       submit: _asBool(decoded['submit']),
+      shape: decoded['shape']?.toString(),
+      seconds: _asInt(decoded['seconds']),
     );
   }
 
@@ -442,6 +446,8 @@ class ToolCallParser {
       ref: decoded['ref']?.toString(),
       text: decoded['text']?.toString(),
       submit: _asBool(decoded['submit']),
+      shape: decoded['shape']?.toString(),
+      seconds: _asInt(decoded['seconds']),
     );
   }
 

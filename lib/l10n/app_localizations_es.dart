@@ -26465,4 +26465,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String handoverNotResumed(String engine, String why) {
     return 'La generación terminó, pero $engine no volvió a encenderse. $why';
   }
+
+  @override
+  String get genImageNotTaken => 'ComfyUI no aceptó la imagen inicial.';
 }

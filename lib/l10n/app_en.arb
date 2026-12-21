@@ -6697,5 +6697,6 @@
   "handoverChatPaused": "Text model paused: the graphics card is working on a generation. The reply comes as soon as it ends.",
   "handoverResuming": "Generation finished: turning the text model back on…",
   "handoverNotResumed": "The generation ended, but {engine} did not come back on. {why}",
-  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}}
+  "@handoverNotResumed": {"placeholders": {"engine": {"type": "String"}, "why": {"type": "String"}}},
+  "genImageNotTaken": "ComfyUI did not take the starting image."
 }

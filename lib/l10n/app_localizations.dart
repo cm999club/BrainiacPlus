@@ -40285,6 +40285,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La generazione è finita, ma {engine} non si è riacceso. {why}'**
   String handoverNotResumed(String engine, String why);
+
+  /// No description provided for @genImageNotTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'ComfyUI non ha preso l\'immagine di partenza.'**
+  String get genImageNotTaken;
 }
 
 class _AppLocalizationsDelegate

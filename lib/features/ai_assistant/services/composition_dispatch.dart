@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/local_ai_presets.dart';
 import '../../settings/providers/extended_settings_provider.dart';
+import '../../settings/providers/generation_handover.dart';
 import '../controllers/ai_chat_controller.dart';
 import '../models/chat_composition.dart';
 
@@ -29,7 +30,12 @@ final composerGateProvider = Provider<ComposerGate>((ref) {
   final loading = ref.watch(
     aiChatControllerProvider.select((s) => s.isLoading),
   );
-  final canCompose = isConfigured && isOnline;
+  // Off for a generation, not down: the model comes back by itself and
+  // answers what was asked meanwhile.
+  final away = ref.watch(
+    generationHandoverProvider.select((s) => s.phase != HandoverPhase.idle),
+  );
+  final canCompose = isConfigured && (isOnline || away);
   return (canCompose: canCompose, canSend: canCompose && !loading);
 });
 

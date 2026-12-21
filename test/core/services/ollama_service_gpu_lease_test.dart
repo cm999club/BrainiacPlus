@@ -11,6 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 class _Engine implements HttpClientAdapter {
   final asked = <String>[];
 
+  /// Refuses the connection, after [onDown], while true.
+  bool down = false;
+  void Function()? onDown;
+
   /// Holds the replies back until completed.
   Completer<void>? hold;
 
@@ -21,6 +25,13 @@ class _Engine implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     asked.add(options.uri.path);
+    if (down) {
+      onDown?.call();
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'refused',
+      );
+    }
     await hold?.future;
     final stream = (options.data is Map) && options.data['stream'] == true;
     if (stream) {
@@ -76,6 +87,25 @@ void main() {
     engine = _Engine();
     lease = GpuLease();
   });
+
+  for (final stream in [false, true]) {
+    test('stopped under a call (stream: $stream): asked again once '
+        'back', () async {
+      final turn = (await lease.takeTurn())!;
+      engine
+        ..down = true
+        ..onDown = turn.pauseText;
+      final s = service();
+      final answer = stream ? s.chatStream(_hello).join() : s.chat(_hello);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(engine.asked, hasLength(1));
+      engine.down = false;
+      turn.end();
+      expect(await answer, 'ciao');
+      expect(engine.asked, hasLength(2));
+      expect(lease.textCalls, 0);
+    });
+  }
 
   test('chat waits for the generation, then answers', () async {
     final turn = (await lease.takeTurn())!..pauseText();

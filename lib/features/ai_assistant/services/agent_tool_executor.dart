@@ -23,6 +23,8 @@ import '../threads/threads_tool.dart';
 import 'room_tool.dart';
 import 'outgoing_scrub.dart' show scrubOutgoing;
 import 'seo_tool.dart';
+import 'cancellation_signal.dart';
+import 'generation_tool.dart';
 import 'computer_tool.dart';
 import 'whatsapp_tool.dart';
 import '../../craft_apps/craft_tool_scope.dart';
@@ -359,6 +361,14 @@ class AgentToolExecutor {
   /// del PC o con «Controllo del PC» spento: lo strumento rifiuta.
   final ComputerToolHost? computer;
 
+  /// Il motore locale delle immagini, per lo strumento `generate`. Null
+  /// senza ComfyUI come motore: lo strumento rifiuta.
+  final GenerateMedia? generateMedia;
+
+  /// Lo stop della run in corso, messo dal runner: ferma anche una
+  /// generazione, che dura minuti.
+  CancellationSignal? runSignal;
+
   /// I due collaboratori del tool `package`. Vanno insieme: senza attore
   /// non si chiede nemmeno la conferma — chiedere a un umano il permesso di
   /// fare una cosa che l'app non può fare è peggio che inutile.
@@ -491,6 +501,7 @@ class AgentToolExecutor {
     this.whatsapp,
     this.seo,
     this.computer,
+    this.generateMedia,
     this.packageActor,
     this.confirmPackage,
     this.listCraftApps,
@@ -891,6 +902,8 @@ class AgentToolExecutor {
         return _seo(call);
       case ToolType.computer:
         return _computer(call);
+      case ToolType.generate:
+        return _generate(call);
       case ToolType.browser:
         // Plan mode: cliccare o scrivere cambia la pagina, quindi si dice
         // cosa si farebbe, senza farlo. Leggere e aprire restano vivi.
@@ -1685,6 +1698,126 @@ class AgentToolExecutor {
       output: scrubOutgoing(r.text, projectPath: workspaceRoot),
     );
   }
+
+  /// The most bytes of a video's first frame.
+  static const _maxStartImage = 32 * 1024 * 1024;
+
+  Future<ToolResult> _generate(AgentToolCall call) async {
+    ToolResult no(String why) => ToolResult(call: call, ok: false, output: why);
+    final desk = generateMedia;
+    if (desk == null) {
+      return no(
+        'Refused: local generation is off. The user turns ComfyUI on in '
+        'Impostazioni → Motore.',
+      );
+    }
+    final (:ask, :error) = GenerationAsk.parse(call);
+    if (ask == null) return no(error!);
+    // Judged before minutes of work, not after.
+    final (asked, _, refused) = _resolveWritable(call);
+    if (asked == null) return refused!;
+    if (p.basenameWithoutExtension(asked.path).isEmpty) {
+      return no('"path" must name a file, such as assets/hero.png.');
+    }
+
+    var request = ask;
+    final source = call.source?.trim() ?? '';
+    if (source.isNotEmpty) {
+      final root = Directory(workspaceRoot).absolute.path;
+      final file = File(resolveWithin(workspaceRoot, source));
+      if (!_isInside(root, file.path)) {
+        return no('Refused: "$source" is outside the workspace.');
+      }
+      if (_secretDenied(call, file.path) case final denied?) return denied;
+      if (!file.existsSync()) return no('No such file: $source');
+      if (file.lengthSync() > _maxStartImage) {
+        return no('"$source" is too large for a first frame (32 MB at most).');
+      }
+      final bytes = await file.readAsBytes();
+      if (!_isPicture(bytes)) {
+        return no('"$source" is not a PNG, JPEG or WebP image.');
+      }
+      request = ask.withStart(bytes);
+    }
+    if (readOnly) {
+      return ToolResult(
+        call: call,
+        ok: true,
+        output:
+            'PLAN: would generate ${ask.prompts.length} ${ask.kind.name}(s) '
+            'at ${call.path}',
+      );
+    }
+
+    final reply = await desk(request, signal: runSignal);
+    final lines = <String>[];
+    for (final (i, made) in reply.files.indexed) {
+      final (target, rel, denied) = _freeName(
+        call,
+        made.extension,
+        ask.prompts.length == 1 ? null : i + 1,
+      );
+      if (target == null) return denied!;
+      await checkpoint?.capture(target);
+      await target.parent.create(recursive: true);
+      await target.writeAsBytes(made.bytes);
+      sourceChanges?.wroteFile(target.path);
+      lines.add('${ToolResult.generatedPrefix}$rel');
+    }
+    final why = reply.error;
+    if (lines.isEmpty) return no(why ?? 'Nothing was generated.');
+    if (reply.note.isNotEmpty) lines.add('Made with ${reply.note}.');
+    if (why != null) {
+      lines.add('Only ${reply.files.length} of ${ask.prompts.length}: $why');
+    }
+    return ToolResult(call: call, ok: true, output: lines.join('\n'));
+  }
+
+  /// A file beside [call]'s path, with [extension] and piece [number], that
+  /// does not exist yet; or the refusal. Each name passes the same checks
+  /// as a write.
+  (File?, String, ToolResult?) _freeName(
+    AgentToolCall call,
+    String extension,
+    int? number,
+  ) {
+    final stem = p.withoutExtension(call.path!.trim());
+    final base = number == null ? stem : '$stem-$number';
+    for (var n = 1; ; n++) {
+      final rel = '$base${n == 1 ? '' : '_$n'}$extension';
+      final one = AgentToolCall(tool: call.tool, path: rel);
+      final verdict = policy?.check(
+        one,
+        workspaceRoot: workspaceRoot,
+        sandbox: sandbox,
+      );
+      if (verdict != null && !verdict.allowed) {
+        return (
+          null,
+          rel,
+          ToolResult(call: call, ok: false, output: verdict.reason!),
+        );
+      }
+      final (target, _, denied) = _resolveWritable(one);
+      if (target == null) {
+        return (
+          null,
+          rel,
+          ToolResult(call: call, ok: false, output: denied!.output),
+        );
+      }
+      if (FileSystemEntity.typeSync(target.path, followLinks: false) ==
+          FileSystemEntityType.notFound) {
+        return (target, rel, null);
+      }
+    }
+  }
+
+  static bool _isPicture(List<int> b) =>
+      b.length > 12 &&
+      ((b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) ||
+          (b[0] == 0xFF && b[1] == 0xD8) ||
+          (b[0] == 0x52 && b[1] == 0x49 && b[8] == 0x57 && b[9] == 0x45));
 
   Future<ToolResult> _computer(AgentToolCall call) async {
     final host = computer;

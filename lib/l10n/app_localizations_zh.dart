@@ -25206,4 +25206,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String handoverNotResumed(String engine, String why) {
     return '生成已完成，但 $engine 未能重新启动。$why';
   }
+
+  @override
+  String get genImageNotTaken => 'ComfyUI 未接受起始图片。';
 }

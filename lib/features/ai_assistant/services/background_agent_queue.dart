@@ -1164,6 +1164,7 @@ bool isChangingCall(AgentToolCall call) =>
 bool isChangingTool(ToolType tool) => switch (tool) {
   ToolType.writeFile ||
   ToolType.editFile ||
+  ToolType.generate ||
   ToolType.run ||
   ToolType.verify ||
   ToolType.remember ||

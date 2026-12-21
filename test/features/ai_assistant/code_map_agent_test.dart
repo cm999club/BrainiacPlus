@@ -292,6 +292,7 @@ void main() {
             'whatsapp',
             'seo',
             'computer',
+            'generate',
           }.contains(n))
             n,
       ], names);

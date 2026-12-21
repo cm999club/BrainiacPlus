@@ -463,6 +463,11 @@ class OllamaService {
             }
             overflow = next.overflow;
           }
+          // The engine was stopped for a generation: ask it again once back.
+          if (_isConnectionError(e) && turn.pausedUnder(url)) {
+            i--;
+            continue;
+          }
           if (!isLastAttempt && _isConnectionError(e)) {
             handedOver = e;
             continue;
@@ -665,6 +670,11 @@ class OllamaService {
             continue;
           }
           overflow = next.overflow;
+        }
+        // The engine was stopped for a generation: ask it again once back.
+        if (_isConnectionError(e) && turn.pausedUnder(url)) {
+          i--;
+          continue;
         }
         if (i < attempts.length - 1 && _isConnectionError(e)) {
           lastConnectionError = e;
@@ -1723,6 +1733,14 @@ class _TextTurn {
     if (_call != null || !GpuLease.isLocal(url)) return true;
     _call = await _lease.textCall(url, cancelled: _guard.token.whenCancel);
     return _call != null;
+  }
+
+  /// The engine at [url] went away under this call because a generation took
+  /// the card: the place is given up, and [enter] waits for the engine.
+  bool pausedUnder(String url) {
+    if (!_lease.textPaused || !GpuLease.isLocal(url)) return false;
+    end();
+    return true;
   }
 
   void end() {
