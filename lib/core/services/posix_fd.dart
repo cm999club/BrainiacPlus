@@ -40,6 +40,19 @@ int get oCreat => _darwin ? 0x200 : 0x40;
 int get oExcl => _darwin ? 0x800 : 0x80;
 int get oCloexec => _darwin ? 0x1000000 : 0x80000;
 int get oNonblock => _darwin ? 0x4 : 0x800;
+int get oAppend => _darwin ? 0x8 : 0x400;
+
+/// `O_NOFOLLOW`: a link at the last name fails the open. On Linux arm and
+/// arm64 have their own value, like [oDirectory].
+int get oNofollow => _darwin
+    ? 0x100
+    : switch (Abi.current()) {
+        Abi.linuxArm ||
+        Abi.linuxArm64 ||
+        Abi.androidArm ||
+        Abi.androidArm64 => 0x8000,
+        _ => 0x20000,
+      };
 
 /// A descriptor that only names a folder or a file. Darwin has no `O_PATH`:
 /// there the folder is opened for reading (0), which the `*at` calls and

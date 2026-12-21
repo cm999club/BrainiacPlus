@@ -13,6 +13,7 @@ import 'dart:math';
 import 'package:path/path.dart' as p;
 
 import '../../platform/host_os_kind.dart';
+import '../posix_fd.dart';
 import '../trusted_tools.dart';
 import 'project_env_file.dart';
 
@@ -251,6 +252,7 @@ void dropStaleTemps(String dir, String name) {
 /// its first moment: the open (O_CREAT|O_EXCL), the write and the flush go
 /// through one descriptor, in `dd`; the umask gives the mode.
 Future<void> _createWith(File tmp, String content, int mode) async {
+  if (Platform.isMacOS) return _createWithFd(tmp, content, mode);
   // The text goes on dd's stdin: dd comes from a system folder
   // (post-merge review vault-6), never the first one PATH finds.
   final program = trustedTool('dd');
@@ -278,6 +280,66 @@ Future<void> _createWith(File tmp, String content, int mode) async {
   }
 }
 
+// macOS: the dd there is BSD's, without `conv=excl`, `iflag=nofollow` or
+// `oflag=append,nofollow`. The same three opens are made by the app itself
+// through libc (posix_fd), with the same flags dd would have used.
+
+/// [_createWith] on macOS: O_CREAT|O_EXCL, the mode set on the descriptor
+/// (whatever the umask), the write and the flush through that descriptor.
+void _createWithFd(File tmp, String content, int mode) {
+  final int fd;
+  try {
+    fd = openFd(tmp.path, oWronly | oCreat | oExcl | oCloexec, mode);
+  } on FileSystemException {
+    throw FileSystemException('il file temporaneo non si crea', tmp.path);
+  }
+  try {
+    fchmodFd(fd, mode, tmp.path);
+    writeFd(fd, utf8.encode(content), tmp.path);
+    fsyncFd(fd, tmp.path);
+  } on FileSystemException {
+    throw FileSystemException('il file temporaneo non si crea', tmp.path);
+  } finally {
+    closeFd(fd);
+  }
+}
+
+/// [readFileNoFollow] on macOS: O_NOFOLLOW, and O_NONBLOCK so that a FIFO
+/// put there does not hang the app.
+String _readNoFollowFd(String path, String name) {
+  final int fd;
+  try {
+    fd = openFd(path, oRdonly | oNofollow | oNonblock | oCloexec);
+  } on FileSystemException {
+    throw FileSystemException('$name è un link o non si legge', path);
+  }
+  try {
+    return utf8.decode(readAllFd(fd, path), allowMalformed: true);
+  } on FileSystemException {
+    throw FileSystemException('$name è un link o non si legge', path);
+  } finally {
+    closeFd(fd);
+  }
+}
+
+/// [appendFileNoFollow] on macOS: O_APPEND|O_NOFOLLOW, created 0644 when
+/// missing, as dd creates it.
+void _appendNoFollowFd(String path, String name, String text) {
+  final int fd;
+  try {
+    fd = openFd(path, oWronly | oCreat | oAppend | oNofollow | oCloexec, 0x1a4);
+  } on FileSystemException {
+    throw FileSystemException('$name è un link o non si scrive', path);
+  }
+  try {
+    writeFd(fd, utf8.encode(text), path);
+  } on FileSystemException {
+    throw FileSystemException('$name è un link o non si scrive', path);
+  } finally {
+    closeFd(fd);
+  }
+}
+
 /// The text of [name] in [dir], read through one descriptor that refuses a
 /// link (review of 90b28ea0, vault2-gitignore-read-leak): a link swapped in
 /// after a check is never followed, so the file it points to (the age key)
@@ -290,6 +352,7 @@ Future<String?> readFileNoFollow(String dir, String name) async {
       FileSystemEntityType.notFound) {
     return null;
   }
+  if (Platform.isMacOS) return _readNoFollowFd(path, name);
   final program = trustedTool('dd');
   if (program == null) {
     throw FileSystemException('dd non è nelle cartelle di sistema', path);
@@ -313,6 +376,7 @@ Future<String?> readFileNoFollow(String dir, String name) async {
 /// a link or cannot be written.
 Future<void> appendFileNoFollow(String dir, String name, String text) async {
   final path = p.join(dir, name);
+  if (Platform.isMacOS) return _appendNoFollowFd(path, name, text);
   final program = trustedTool('dd');
   if (program == null) {
     throw FileSystemException('dd non è nelle cartelle di sistema', path);
