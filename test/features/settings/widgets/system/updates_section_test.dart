@@ -129,7 +129,8 @@ void main() {
     expect(find.textContaining('GitHub non risponde'), findsOneWidget);
   });
 
-  // Su richiesta: UPDATES_PNG=<file> scrive com'è la sezione.
+  // Su richiesta, con --update-goldens: UPDATES_PNG=<file> scrive com'è la
+  // sezione.
   final png = Platform.environment['UPDATES_PNG'];
   testWidgets('png', skip: png == null, (tester) async {
     for (final f in ['Inter', 'Roboto']) {
