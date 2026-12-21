@@ -6,15 +6,51 @@ paths:
 
 # Voce ovunque
 
-- `lib/features/voice/`, spec D11.
-- Ctrl+M ascolta in ogni sezione (`voice_key.dart`, un handler della tastiera
-  per tutta l'app, ospitato sopra la dashboard); Handy (`/usr/bin/handy -f
-  <wav> --json`, ~0,5 s a frase) trascrive in `VoiceInputService`, whisper.cpp
-  è la riserva.
-- Il router (`voice_router.dart`): card con domanda in attesa → comandi della
-  schermata in cima e della shell (`voice_actions.dart`, registrati da chi li
-  possiede; frasi in `voice_action_sets.dart` e
-  `craft_apps/craft_voice_commands.dart`) → chat di dove sei, come testo
-  scritto (`allowAgent`: in Agente l'agente lavora).
-- Le approvazioni mai a voce; i comandi distruttivi chiedono un clic.
+Ctrl+M ascolta in ogni sezione, trascrive e instrada la frase; il Core può
+rispondere a voce. Codice in `lib/features/voice/`, servizi in
+`lib/core/services/`.
+
+## Da non rompere
+
+- Mai un'approvazione a voce; un comando distruttivo chiede un clic.
 - L'orecchio ambientale resta solo conversazione.
+- La trascrizione è locale: nessun audio va a un servizio esterno.
+
+## Come si instrada una frase (`voice_router.dart`)
+
+1. La card con una domanda in attesa.
+2. I comandi della schermata in cima e della shell (`voice_actions.dart`,
+   registrati da chi li possiede).
+3. La chat di dove sei, come testo scritto (`allowAgent`: in Agente l'agente
+   lavora).
+
+- Un comando nuovo: la frase in `voice_action_sets.dart` (o
+  `craft_apps/craft_voice_commands.dart`), l'azione registrata dalla schermata
+  che la possiede. Le frasi sono solo in italiano (`lingue.md`).
+- Il tasto è un handler per tutta l'app, sopra la dashboard
+  (`voice_key.dart`): vede Ctrl+M prima del widget col fuoco, terminale
+  compreso.
+
+## Sistemi
+
+| | Ascolto (`voice_input_service.dart`) | Risposta a voce (`voice_output_service.dart`) |
+|---|---|---|
+| Linux | `pw-record`; Handy (`/usr/bin/handy -f <wav> --json`, ~0,5 s a frase) in `VoiceInputService`, riserva whisper.cpp | piper |
+| macOS | ffmpeg + whisper.cpp di Homebrew + un modello ggml | `say` + `afplay` |
+| Windows | non c'è ancora, il suggerimento lo dice | voce di sistema via PowerShell |
+
+- Tasto su macOS, da allineare: `voice_key.dart` ascolta ⌘M, ma
+  `primary_shortcut.dart` lascia M su Ctrl, perché ⌘M lì riduce la finestra.
+- La risposta a voce è provata sui runner di macOS e Windows
+  (`services_on_mac_test.dart`, `services_on_windows_test.dart`); l'ascolto su
+  un Mac vero no.
+
+## Prove
+
+- `test/features/voice/`, `voice_*_test.dart` in
+  `test/features/ai_assistant/`.
+
+## Perché
+
+- `docs/superpowers/specs/2026-08-26-voice-input-design.md` e
+  `2026-12-04-brand-voice-design.md`; «voce ovunque» è la decisione D11.

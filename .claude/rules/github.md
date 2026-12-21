@@ -7,90 +7,115 @@ paths:
   - "lib/features/**/project_env_panel.dart"
 ---
 
-# GitHub
+# GitHub, SafeGit e variabili
 
-- `lib/core/services/github/`.
-- Si delega a `gh`.
-- Accanto al suo login c'è la GitHub App «BrainiacPlus» (device flow, solo il
-  Client ID in `github_app.dart`, nessun secret): token in
-  `~/.brainiac/github/app_token.json`, `runGhProcess` lo passa a `gh` come
-  `GH_TOKEN`, anche al `git push` di SafeGit (il suo unico credential helper è
-  `gh auth git-credential`) (spec `2026-11-24-github-app-design`).
-- È un segreto pieno: `github` sta fra le cartelle dei token (tmpfs in `run`,
-  rifiutata dagli strumenti dei file), il valore è fra quelli noti degli
-  scrubber e le forme `ghu_`/`ghr_`/`gho_`/`ghp_`/`ghs_`/`github_pat_` si
-  nascondono anche in Go.
-- `GhClient` legge, `GhPublisher` scrive (`gh repo create`, `git push`, mai
-  `--force`); l'agente della chat ha lo strumento `github` e il blocco GITHUB
-  nel prompt.
-- Pubblicare è `CapabilityClass.publication` (`publishesOutward` in
-  `command_guard.dart`): presidiata chiede conferma, non presidiata si
-  rifiuta.
-- I commit dell'agente hanno autore `BrainiacPlus (<motore> · <modello>)
-  <brainiacplus@local>` messo dall'ambiente di ogni `run`; il committer è
-  l'utente.
-- Scheda in «Connessioni»:
-  `lib/features/connections/github_connection_card.dart` (stato di `gh auth`,
-  mai il token).
-- Design: `docs/superpowers/specs/2026-11-05-github-link-design.md`.
-- I comandi `run` dell'agente girano senza le credenziali di `gh` e `git`
-  (sandbox, scelta dell'utente del 2026-11-24): l'agente pubblica solo dallo
-  strumento `github` o dalla card.
+Tre cose: parlare con GitHub attraverso `gh`, far passare ogni git dell'app
+da SafeGit, mandare le variabili del `.env` a GitHub. Codice in
+`lib/core/services/{github,git,env_vault}/`.
 
-## Ogni git che l'app lancia passa da SafeGit
+## Da non rompere
 
-- `lib/core/services/git/safe_git.dart`, `runSafeGit`/`SafeGit.plan`; la
-  guardia `test/core/services/git/safe_git_guard_test.dart` rifiuta ogni altro
+- **Ogni git lanciato dall'app passa da SafeGit** (`runSafeGit`,
+  `SafeGit.plan`): `safe_git_guard_test.dart` rifiuta ogni altro
   `Process.run('git', …)`, runner o riga di shell in `lib/`.
-- Git di sistema, repository fissato (`GIT_DIR`, `GIT_WORK_TREE`), la
-  configurazione letta **una volta** (un descrittore; un `config` che è un
-  link è rifiutato) e copiata in una cartella comune privata
-  (`~/.brainiac/safe_git/`, in sola lettura dentro `run`: `config` copiato, il
-  resto link alla vera, come `git-new-workdir`; `GIT_COMMON_DIR` lì), così git
-  legge esattamente ciò che SafeGit ha elencato anche se un `run` riscrive il
-  `.git/config` intanto; quello che git riscrive lì (`config`, `packed-refs`,
-  `shallow`, l'`HEAD` del worktree principale) torna nel repository con un
-  `.lock` a fine chiamata, attraverso il descrittore della cartella comune
-  tenuto dall'inizio della chiamata (`openat`/`renameat`): se intanto `.git` è
-  stato spostato o sostituito da un link, non si scrive niente e la chiamata
-  fallisce.
-- Il verbo `worktree` passa solo per le copie dei thread (`add -b thread/…`,
-  `remove`, `prune`, `list --porcelain`, con la cartella dentro
-  `~/BrainiacPlus/thread`, nessun link sulla via; dopo `add` il file `.git`
-  della copia si ripunta sulla cartella git vera).
-- Ogni chiave che avvia un programma è ricoperta dalla riga di comando (anche
-  `gpg.*program` e `merge.verifySignatures`), niente config globale né di
-  sistema (identità e poche chiavi passate una a una), `include`/`includeIf` e
-  un `commondir` piantato rifiutati, `extensions.worktreeConfig` rifiutato
-  (`config.worktree` non si copia), `add`/`stash` rifiutati coi sottomoduli,
-  il push di un repository Git LFS rifiutato (dal terminale), un link nella
-  cartella comune rifiutato (le sue voci salvo `hooks`, i figli di `objects/`,
-  tutto `objects/info`, `refs` e `logs`: un `run` li pianta e il git dell'app
-  li seguirebbe).
-- I push e i fetch hanno solo https e ssh e un solo credential helper, il `gh`
-  di sistema; `http.*`/`url.*` nel repository li rifiutano.
-- Gli hook del progetto non girano mai dall'app (nemmeno il pre-push di Git
-  LFS).
+- Mai `--force`. Gli hook del progetto non girano mai dall'app.
+- Pubblicare è `CapabilityClass.publication` (`publishesOutward` in
+  `command_guard.dart`): con qualcuno davanti chiede conferma, da sola si
+  rifiuta.
+- I `run` dell'agente non hanno le credenziali di `gh` e `git` (scelta
+  dell'utente, 2026-11-24): l'agente pubblica solo dallo strumento `github` o
+  dalla card.
+- Il valore di un segreto va a `gh` **solo su stdin**, mai negli argomenti.
+- Il token dell'app è un segreto pieno: cartella coperta, valore fra quelli
+  noti degli scrubber, forme `ghu_`/`ghr_`/`gho_`/`ghp_`/`ghs_`/`github_pat_`
+  nascoste anche in Go.
 
-## Variabili su GitHub
+## GitHub
 
-- Sezione GITHUB di «Variabili d'ambiente».
-- Manda le variabili scelte del `.env` ai segreti o alle variabili delle
-  Actions, al repository o a un ambiente, o il file intero in un segreto
-  (`ENV_FILE_B64`, righe come sono scritte, base64).
-- `GhSecrets` (`lib/core/services/github/gh_secrets.dart`): il valore va a
-  `gh` **solo su stdin**, mai negli argomenti; stati e conferma in
-  `github_env_plan.dart`.
-- I segreti non si rileggono: «da aggiornare» viene dalle impronte salate di
-  `~/.brainiac/github_env_sync.json` (mai il valore; una `run` che lo nomina è
-  rifiutata).
+| Pezzo | File o nome |
+|---|---|
+| Legge | `GhClient` |
+| Scrive (`gh repo create`, `git push`) | `GhPublisher` |
+| Lancia `gh`, col token come `GH_TOKEN` | `runGhProcess` |
+| GitHub App «BrainiacPlus»: device flow, solo Client ID, nessun secret | `github_app.dart`; token in `~/.brainiac/github/app_token.json` |
+| Scheda in «Connessioni» (stato, mai il token) | `github_connection_card.dart` |
+
+- I commit dell'agente hanno autore `BrainiacPlus (<motore> · <modello>)
+  <brainiacplus@local>`, messo dall'ambiente di ogni `run`; il committer è
+  l'utente.
+
+## SafeGit (`lib/core/services/git/safe_git.dart`)
+
+Perché esiste: un `run` dell'agente può riscrivere `.git/config` o piantare
+link, e il git dell'app eseguirebbe ciò che ci trova.
+
+- **Repository fissato** (`GIT_DIR`, `GIT_WORK_TREE`) e git di sistema.
+- **Configurazione letta una volta** e copiata in una cartella comune privata
+  (`~/.brainiac/safe_git/`, `GIT_COMMON_DIR` lì; il resto sono link alla vera):
+  git legge esattamente ciò che SafeGit ha elencato.
+- **Ritorno**: ciò che git riscrive (`config`, `packed-refs`, `shallow`,
+  l'`HEAD` del worktree principale) torna con un `.lock` attraverso il
+  descrittore tenuto dall'inizio (`openat`/`renameat`). Se intanto `.git` è
+  stato spostato o sostituito, non si scrive niente e la chiamata fallisce.
+- **Chiavi che avviano programmi** ricoperte dalla riga di comando (anche
+  `gpg.*program` e `merge.verifySignatures`); niente config globale o di
+  sistema, salvo identità e poche chiavi passate una a una.
+- **Rete**: solo https e ssh, un solo credential helper, `gh auth
+  git-credential`.
+- **`worktree`** solo per le copie dei thread (`add -b thread/…`, `remove`,
+  `prune`, `list --porcelain`), dentro `~/BrainiacPlus/thread` e senza link
+  sulla via. Dopo `add` il file `.git` della copia si ripunta sulla cartella
+  vera.
+
+Rifiuta, e va lasciato rifiutare:
+
+- `include`/`includeIf`, `commondir` piantato, `extensions.worktreeConfig`;
+- `http.*`/`url.*` nel repository per push e fetch;
+- `add` e `stash` coi sottomoduli; il push di un repository Git LFS (si fa dal
+  terminale);
+- un `config` che è un link, o un link nella cartella comune (salvo `hooks`),
+  nei figli di `objects/`, in `objects/info`, `refs` e `logs`.
+
+## Variabili su GitHub (sezione GITHUB di «Variabili d'ambiente»)
+
+- Manda le variabili scelte ai segreti o alle variabili delle Actions, al
+  repository o a un ambiente, o il file intero in `ENV_FILE_B64` (base64).
+  Codice: `gh_secrets.dart`, stati e conferma in `github_env_plan.dart`.
 - Pubblica solo un clic della persona sul riepilogo.
-- Sotto, la **copia cifrata** `.env.age` (`lib/core/services/env_vault/`,
-  `age` da apt): cifrata per la chiave della persona, una per persona, in
-  `~/.brainiac/env_vault/brainiac-env-key.txt` (mai nel progetto, mai
-  sostituita dall'app; la «password» è quella riga, generata, non scelta); si
-  aggiorna a ogni salvataggio solo se esiste già, mai sopra una copia di
+- I segreti non si rileggono: «da aggiornare» viene dalle impronte salate di
+  `~/.brainiac/github_env_sync.json`; una `run` che lo nomina è rifiutata.
+
+### Copia cifrata `.env.age` (`env_vault/`)
+
+- Cifrata con `age` per la chiave della persona, una per persona, in
+  `~/.brainiac/env_vault/brainiac-env-key.txt`: generata, mai nel progetto, mai
+  sostituita dall'app.
+- Si aggiorna a ogni salvataggio solo se esiste già, mai sopra una copia di
   un'altra chiave senza conferma.
 - Agli agenti la cartella è vietata e ogni `AGE-SECRET-KEY-1…` è nascosto al
-  modello, anche nel prompt della chat.
-- Design: `docs/superpowers/specs/2026-11-23-env-github-design.md`.
+  modello, anche nel prompt.
+
+## Sistemi
+
+- **Linux**: git, gh e age solo se di root (`trustedTool`).
+- **macOS** (scelta dell'utente, 2026-12-21: protezioni piene): stesso
+  SafeGit coi descrittori. Fidati anche i programmi di Homebrew, se di root o
+  della persona e non scrivibili da altri. Suite di git, cloud e env_vault
+  obbligatorie nel workflow `macos-build`.
+- **Windows**: `plainMode`, cioè stesse coperture ma senza copia privata della
+  configurazione. git, ssh, gh e age dai percorsi di
+  `windowsTrustedCandidates`. Le copie dei thread non funzionano ancora (il
+  controllo vuole una home che comincia con `/`); gh e age da winget non sono
+  provati.
+
+## Prove
+
+- `test/core/services/{git,github,env_vault}/`,
+  `test/windows/safe_git_plain_test.dart`.
+- Dal vivo in `test/live/`: `github_live_check_test.dart`,
+  `env_github_live_check_test.dart`, `env_vault_live_check_test.dart`.
+
+## Perché
+
+- In `docs/superpowers/specs/`: `2026-11-05-github-link-design.md`,
+  `2026-11-24-github-app-design.md`, `2026-11-23-env-github-design.md`.

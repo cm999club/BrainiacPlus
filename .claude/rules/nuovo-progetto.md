@@ -2,6 +2,7 @@
 paths:
   - "lib/core/project_recipes/**"
   - "lib/core/services/project_{kind,manifest}.dart"
+  - "lib/core/platform/system_install*.dart"
   - "lib/features/dashboard/widgets/new_project/**"
   - "lib/features/dashboard/providers/project_creation*.dart"
   - "lib/features/ai_assistant/services/projects_tool.dart"
@@ -9,21 +10,50 @@ paths:
 
 # Nuovo progetto
 
-- I progetti del workspace sono **poliglotti**: detection per marker e comandi
-  per toolchain in `lib/core/services/project_kind.dart` (un linguaggio nuovo =
-  1 riga in `kindMarkers` + i suoi comandi).
-- Tipi × ricette in `lib/core/project_recipes/` (`catalogue.dart`: uno stack
-  nuovo = una `Recipe`, verificata con `dart run tool/recipe_smoke.dart --only
-  <id>`); creazione unica in
-  `features/dashboard/providers/project_creation_controller.dart` (wizard
-  `widgets/new_project/` con Ctrl+N, e il tool chat `projects create`); ogni
-  progetto creato ha `.brainiac/project.json` (run/build/test/verify).
-- Rust: `api.axum`, `cli.rust`, `library.rust`; un tool mancante si installa
-  dal wizard con «Installa (apt)» (`ToolSpec.aptPackages`, via
-  `PackageService` e polkit).
+Creare un progetto dal wizard (Ctrl+N), dalla chat o dal telefono, e
+riconoscere la tecnologia di uno che c'è già. Codice in
+`lib/core/project_recipes/` e `lib/core/services/project_kind.dart`.
+
+## Da non rompere
+
+- **Una creazione sola**: wizard, strumento `projects create` e telefono
+  passano tutti da
+  `features/dashboard/providers/project_creation_controller.dart`.
+- Ogni progetto creato ha `.brainiac/project.json` (run/build/test/verify).
+- I progetti sono **poliglotti**: niente che valga solo per Flutter.
+- Le app creative stanno dietro un pulsante per i tipi non creativi: flatpak
+  si legge solo se serve.
+
+## Per aggiungere
+
+| Cosa | Passi |
+|---|---|
+| Uno stack | una `Recipe` in `catalogue.dart`, poi `dart run tool/recipe_smoke.dart --only <id>` |
+| Un linguaggio riconosciuto | una riga in `kindMarkers` + i suoi comandi (`project_kind.dart`) |
+| Un programma necessario | un `ToolSpec` coi pacchetti apt e la ricetta di `system_install.dart` per macOS e Windows |
+
+## Da sapere
+
+- Rust: `api.axum`, `cli.rust`, `library.rust`.
 - «Progetto creativo» (`AppType.creative`, `creative_recipes.dart`): solo file
   (`brief.md`, `assets/<app>/`, `exports/`), le app in `Recipe.craftApps`.
-- Ogni tipo può partire con app ArtCraft collegate:
-  `CreationRequest.craftApps` (chip nel passo del piano; per i tipi non
-  creativi dietro un pulsante, così flatpak si legge solo se serve, e
-  l'argomento `apps` di `projects create`) finisce in `.brainiac/craft.json`.
+- Ogni tipo può partire con app ArtCraft: `CreationRequest.craftApps`, o
+  l'argomento `apps` di `projects create`, finisce in `.brainiac/craft.json`.
+
+## Sistemi
+
+- Un programma che manca si installa dal wizard: «Installa (apt)» con polkit
+  su Linux (`ToolSpec.aptPackages`, `PackageService`), Homebrew su macOS,
+  winget su Windows (`combinedRecipe`).
+- I comandi partono in `scaffold_runner.dart`, che ha i rami dei tre sistemi.
+
+## Prove
+
+- `test/core/project_recipes/`; `new_project_*` e `step_*` in
+  `test/features/dashboard/`.
+
+## Perché
+
+- In `docs/superpowers/specs/`: `2026-10-09-new-project-v2-design.md`,
+  `2026-08-26-polyglot-projects-design.md`,
+  `2026-10-18-wizard-rust-toolchains-design.md`.

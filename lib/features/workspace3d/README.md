@@ -7,8 +7,8 @@ V.3D» del menu (rotta `/workspace-3d`, `lib/routes/app_routes.dart`) solo se
 `kWorkspace3dEnabled` è acceso.
 
 Le regole che non si deducono dal codice (dove sta su disco, chi può scrivere
-cosa, cosa aspetta l'utente) sono in `.claude/CLAUDE.md`, «Mappa» →
-**Workspace V.3D**. Qui: come è fatto il codice e da dove si entra.
+cosa, cosa aspetta l'utente) sono in
+`.claude/rules/workspace3d.md`. Qui: come è fatto il codice e da dove si entra.
 
 ## L'idea in quattro righe
 

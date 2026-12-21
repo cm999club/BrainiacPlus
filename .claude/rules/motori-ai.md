@@ -7,84 +7,120 @@ paths:
   - "lib/features/settings/widgets/ai/engine_deck/**"
 ---
 
-# Motori AI locali: preset e modelli
+# Motori AI locali
 
-- `lib/core/services/local_ai_presets.dart`.
-- `ollama` (`127.0.0.1:11434`; su questa macchina è il servizio di sistema
-  `ollama.service`, `User=ollama`, `Restart=always`: l'app lo avvia, ferma e
-  riavvia solo con `pkexec systemctl start|stop|restart ollama.service`, mai
-  «ollama serve», che ne avvierebbe un secondo sulla stessa porta) | `ds4`,
-  «DwarfStar (DS4)» (`127.0.0.1:8000`, server on-demand via
-  `~/ai/scripts/ds4ctl`; `ds4ctl stop` esce con 1 se dopo 60 s DS4 scrive
-  ancora la cache KV, e un secondo stop lo chiude senza salvarla; non solo
-  DeepSeek: V4 Flash, i GLM, Qwen3.8 Flash Next. Il GGUF lo sceglie il menu
-  del modello nella card del motore (pagina Motore), fra i file in
-  `~/ai/ds4/gguf` e il catalogo `Ds4Model` (`ds4_model.dart`, ROCm per
-  modello); salvato in `ds4Model`, arriva a ds4ctl come
-  `DS4_MODEL=gguf/<file>`; senza scelta `deepseek-v4-flash`; `/v1/models` dice
-  quale è caricato. Cosa carica la build installata lo dice il suo binario
-  (`general.architecture`, `readDs4BuildArchs`): quella di luglio in
-  `~/ai/ds4` solo DeepSeek V4) | `llamacpp` (`127.0.0.1:8081`, Qwen3.8-27B
-  alias `qwen3.8-27b`, via `~/ai/scripts/qwenctl`; ~12× più veloce di ds4, non
-  convivono sulla GPU; il GGUF lo sceglie il menu del modello nella card del
-  motore (pagina Motore), `QwenModel`: `normale` unsloth UD-Q4_K_XL,
-  `abliterated` Huihui UD-Q5_K_XL senza rifiuti, usato anche dall'Agente per
-  scelta dell'utente, `turbo` DavidAU TURBO Q6_K (fusione con Heretic, pochi
-  rifiuti; ~30,9 GB di VRAM, accanto nessun modello Ollama sulla GPU), `qwen4`
-  Qwen4-35B-A3B unsloth UD-Q4_K_XL (MoE, la tabella engram da 11,5 GB in RAM
-  con `-ot per_layer_token_embd=CPU`; il suo template rifiuta
-  `reasoning_effort: medium` con un 500, quindi qwenctl lo avvia con
-  `--reasoning-effort low`); arriva a qwenctl come `QWEN_MODEL`, e `/props` →
-  `model_path` dice quale è caricato. Dal 2026-12-08 qwenctl usa il llama.cpp
-  ufficiale in `~/ai/llama.cpp/current` (link a `b13046`, release ROCm di
-  ggml-org; per aggiornare si scarica la release nuova e si sposta il link),
-  con la vecchia b11081 di `~/ai/rizzo-flow/runtimes` come riserva; Unsloth e
-  Ollama tengono il loro) | `custom`.
-- Riserva (failover) scelta in Impostazioni → Motore → «Instradamento»
+I motori sul loopback, il loro avvio, la riserva, la velocità misurata e i
+loghi. Codice in `lib/core/services/`, pagina Impostazioni → Motore.
+
+## Da non rompere
+
+- Solo loopback: un motore cloud passa da `motori-cloud.md`, mai da qui.
+- Un client solo, `ollama_service.dart`: parla **OpenAI `/v1`**, non l'API
+  nativa di Ollama; tool calling nativo, con riserva il parser a blocchi.
+- Ollama su Linux è il servizio di sistema (`ollama.service`,
+  `Restart=always`): l'app lo comanda solo con `pkexec systemctl
+  start|stop|restart ollama.service`. Mai «ollama serve»: ne partirebbe un
+  secondo sulla stessa porta.
+- DS4 e Qwen non convivono sulla GPU; accanto a Qwen `turbo` non ci sta
+  nessun modello Ollama.
+- `ollamaEndpoint` è l'indirizzo di **Personalizzato**, non di Ollama. Il
+  suo modello è `customModelName`, non `ollamaModelName`.
+- Il motore decisioni (Rizzo Flow) può solo aggiungere cautela, cioè chiedere
+  conferma: mai sbloccare un blocco deterministico (CommandGuard, trust MCP).
+- Ogni modello mostrato ha il suo logo (scelta dell'utente): `ModelMark` per
+  un modello, anche in «motore · modello»; `EngineMark` dove c'è solo il
+  motore.
+
+## I preset (`local_ai_presets.dart`)
+
+| Preset | Porta | Chi lo avvia | Quale modello è caricato |
+|---|---|---|---|
+| `ollama` | 11434 | `ollama.service` | quello della richiesta |
+| `ds4` «DwarfStar (DS4)» | 8000 | `~/ai/scripts/ds4ctl` | `/v1/models` |
+| `llamacpp` (Qwen, alias `qwen3.8-27b`) | 8081 | `~/ai/scripts/qwenctl` | `/props` → `model_path` |
+| `custom` | a scelta | la persona | `customModelName` |
+
+- Riserva (failover): Impostazioni → Motore → «Instradamento»
   (`aiFallbackBackend`/`aiFallbackModel`, il modello solo fra quelli che
-  Ollama elenca); senza scelta ds4⇄ollama, llamacpp→ollama.
-- `ollamaEndpoint` è l'indirizzo di **Personalizzato**, non di Ollama.
-- Il suo modello è `customModelName` (dal 2026-11-21; prima condivideva
-  `ollamaModelName` con Ollama).
-- Client unico `lib/core/services/ollama_service.dart`: parla **OpenAI `/v1`**
-  (non l'API nativa Ollama), tool calling nativo con fallback al parser a
-  blocchi.
+  Ollama elenca). Senza scelta la decide `defaultFallback`: ds4 → ollama,
+  llamacpp → ollama, ollama → ds4 solo su Linux, `custom` nessuna.
 
-## Motore decisioni
+### DS4
 
-- Facoltativo: Rizzo Flow (`~/ai/rizzo-flow`, `127.0.0.1:8017`, client
-  `lib/core/services/decision_service.dart`): può solo aggiungere cautela
-  (chiedere conferma), mai sbloccare un blocco deterministico (CommandGuard,
-  trust MCP).
+- Il GGUF si sceglie dal menu nella card del motore, fra i file di
+  `~/ai/ds4/gguf` e il catalogo `Ds4Model` (`ds4_model.dart`); salvato in
+  `ds4Model`, arriva a ds4ctl come `DS4_MODEL=gguf/<file>`. Senza scelta
+  `deepseek-v4-flash`.
+- Il catalogo ha V4 Flash, i GLM e Qwen3.8 Flash Next, ma cosa carica la
+  build installata lo dice il suo binario (`general.architecture`,
+  `readDs4BuildArchs`): quella di luglio in `~/ai/ds4` solo DeepSeek V4.
+- `ds4ctl stop` esce con 1 se dopo 60 s DS4 scrive ancora la cache KV; un
+  secondo stop lo chiude senza salvarla.
+
+### Qwen (llama.cpp)
+
+- Circa 12 volte più veloce di DS4. Il GGUF si sceglie dalla card e arriva a
+  qwenctl come `QWEN_MODEL` (`QwenModel`, `qwen_model.dart`):
+
+| Scelta | File | Da sapere |
+|---|---|---|
+| `normale` | unsloth UD-Q4_K_XL | |
+| `abliterated` | Huihui UD-Q5_K_XL | senza rifiuti; lo usa anche l'Agente (scelta dell'utente) |
+| `turbo` | DavidAU TURBO Q6_K | fusione con Heretic, pochi rifiuti; ~30,9 GB di VRAM |
+| `qwen4` | Qwen4-35B-A3B UD-Q4_K_XL | MoE: 11,5 GB di tabella engram in RAM (`-ot per_layer_token_embd=CPU`) |
+
+- Il template di `qwen4` risponde 500 a `reasoning_effort: medium`: qwenctl
+  lo avvia con `--reasoning-effort low`.
+- llama.cpp è la release ROCm ufficiale in `~/ai/llama.cpp/current` (link a
+  `b13046`, dal 2026-12-08). Per aggiornarlo si scarica la release nuova e si
+  sposta il link; riserva la b11081 di `~/ai/rizzo-flow/runtimes`. Unsloth e
+  Ollama tengono il loro.
+
+### Motore decisioni
+
+- Facoltativo: Rizzo Flow in `~/ai/rizzo-flow`, porta 8017, client
+  `decision_service.dart`.
 
 ## Velocità del modello
 
-- Una misura sola, `InferenceActivity`
-  (`lib/core/services/inference_activity.dart`), presa dallo stream in
-  `OllamaService` e attribuita a un `InferenceScope` (chat, compito, coda,
-  ricerca); il chip in testata, la card del compito e la riga sotto la
-  risposta leggono da lì.
-- Solo all'url del preset llamacpp il corpo porta `timings_per_token` e
-  `return_progress` (token esatti e «legge il contesto · N %» dal vivo).
-- I gauge `predicted_tokens_seconds` e `prompt_tokens_seconds` di `/metrics`
-  sono un secchio che si svuota a ogni lettura (misurato: 40,7 → 0 in 53 ms):
-  nessun lettore li mostra più; da `/metrics` restano la media dall'avvio
-  («media») e occupato/in coda.
+- Una misura sola, `InferenceActivity` (`inference_activity.dart`), presa
+  dallo stream in `OllamaService` e attribuita a un `InferenceScope` (chat,
+  compito, coda, ricerca). Chip in testata, card del compito e riga sotto la
+  risposta leggono da lì: non aggiungere un secondo contatore.
+- `timings_per_token` e `return_progress` (token esatti e «legge il contesto
+  · N %») vanno solo nel corpo per l'url del preset llamacpp.
+- Non mostrare `predicted_tokens_seconds` e `prompt_tokens_seconds` di
+  `/metrics`: si svuotano a ogni lettura (misurato: 40,7 → 0 in 53 ms). Da
+  `/metrics` vengono solo la media dall'avvio e occupato/in coda.
 
-## Loghi dei modelli
+## Loghi
 
-- L'utente li vuole ovunque compare un modello.
-- Registro `ModelMaker` (`lib/core/services/model_maker.dart`, avatar Hugging
-  Face in `assets/images/model_logos/`, fonte e data nel doc), una regola sola
-  nome → autore, `modelBrandOf` (`model_brand.dart`).
-- I nomi del cloud (`claude`, `gemini`, `gpt-4o`) non hanno logo: in Ollama
-  sono modelli locali rinominati.
-- Per un modello, anche in «motore · modello», `ModelMark`.
-- Dove c'è solo il motore, il logo ufficiale del suo servizio (scelta
-  dell'utente, 2026-11-20 pomeriggio), widget `EngineMark`: il lama di Ollama,
-  il simbolo di DwarfStar, Qwen tiene il suo (distintivo huihui-ai da 24 px),
-  Personalizzato Claude · ChatGPT · Google in un segno solo (`ServiceMark`,
-  illustrativo: l'app non manda chiavi).
-- Registro `ServiceLogo` + regola `engineLogo()` in
-  `lib/core/services/service_logo.dart`, file in `assets/images/engine_logos/`
-  (fonte e data nel doc).
+- Nome → autore: una regola sola, `modelBrandOf` (`model_brand.dart`), sul
+  registro `ModelMaker` (`model_maker.dart`; avatar di Hugging Face in
+  `assets/images/model_logos/`).
+- Motore → servizio: `engineLogo()` e `ServiceLogo` (`service_logo.dart`; file
+  in `assets/images/engine_logos/`). Qwen tiene il suo, col distintivo
+  huihui-ai da 24 px; Personalizzato mostra Claude · ChatGPT · Google insieme
+  (`ServiceMark`, solo illustrativo: l'app non manda chiavi).
+- `claude`, `gemini` e `gpt-4o` non hanno logo: in Ollama sono modelli locali
+  rinominati.
+- Un logo nuovo porta fonte e data nel doc del registro.
+
+## Sistemi
+
+- **Linux**: tutto il mazzo dei motori (`engine_deck/`), systemd e gli script.
+- **macOS e Windows**: niente systemd, `ds4ctl` né `qwenctl`. La pagina mostra
+  `mac_engine_section.dart` o la sezione di Windows: Ollama e `llama-server`
+  sulla 8080, installati con Homebrew o winget
+  (`lib/core/platform/system_install.dart`); sul Mac conta la memoria
+  unificata.
+- **Android**: nessun motore locale, la pagina dice dove gira l'AI.
+
+## Perché
+
+- Spec in `docs/superpowers/specs/`: `2026-10-12-ai-engines-routing-design.md`,
+  `2026-11-21-engine-deck-design.md`, `2026-11-20-ds4-model-choice-design.md`,
+  `2026-11-20-qwen-gguf-choice-design.md`,
+  `2026-11-20-model-logos-everywhere-design.md`,
+  `2026-11-20-engine-service-logos-design.md`,
+  `2026-10-20-live-telemetry-design.md`.

@@ -7,29 +7,44 @@ paths:
 
 # Parametri del modello
 
-- `lib/core/model_params/`, Dart puro; UI in
-  `features/settings/widgets/ai/model_params/`.
-- Cinque profili per uso (Chat · Agente · Sfondo e team · Ricerca · Strumenti
-  rapidi) in `ExtendedAppSettings.modelProfiles`.
+Temperatura, token e gli altri parametri, in cinque profili per uso: Chat ·
+Agente · Sfondo e team · Ricerca · Strumenti rapidi
+(`ExtendedAppSettings.modelProfiles`). Codice in `lib/core/model_params/`,
+Dart puro; UI in `features/settings/widgets/ai/model_params/`.
+
+## Da non rompere
+
 - `ModelProfiles.defaults` (`model_profile.dart`) è l'**unica** tabella dei
-  numeri: lo fissano `defaults_parity_test.dart` e la guardia
-  `no_hardcoded_params_test.dart` (niente `temperature:`/`maxTokens:` numerici
-  altrove).
-- Ogni chiamata legge i suoi parametri **a ogni chiamata**
-  (`ModelParamsSource`, mai dentro il client: uno slider non ricostruisce un
-  runner); strumenti e mappa del codice si leggono alla costruzione del
-  runner.
-- Il corpo per motore viene da una tabella (`backend_caps.dart`, una riga per
-  parametro × quattro dialetti) applicata **per tentativo** da
-  `request_mapper.dart`; un 400 si legge prima di dare la colpa
-  (`rejection.dart`: un overflow di contesto non è un parametro rifiutato).
-- Motore nuovo = una colonna + il suo test; parametro nuovo = una riga.
+  numeri: niente `temperature:` o `maxTokens:` numerici altrove. Lo guardano
+  `defaults_parity_test.dart` e `no_hardcoded_params_test.dart`.
+- I parametri si leggono **a ogni chiamata** (`ModelParamsSource`), mai dentro
+  il client: muovere uno slider non deve ricostruire un runner. Strumenti e
+  mappa del codice, invece, si leggono quando il runner si costruisce.
+- Un 400 si legge prima di dare la colpa a un parametro (`rejection.dart`): un
+  contesto troppo lungo non è un parametro rifiutato.
 - Mappa nel contesto e `code_map` sono **accesi** in Agente e Sfondo per
-  scelta dell'utente (2026-10-20), contro la misura di F7 §15.9: i numeri
-  stanno accanto agli interruttori.
+  scelta dell'utente (2026-10-20), contro la misura di F7 §15.9. I numeri
+  stanno accanto agli interruttori: non spegnerli «perché la misura dice».
+
+## Per aggiungere
+
+| Cosa | Passi |
+|---|---|
+| Un motore | una colonna in `backend_caps.dart` + il suo test |
+| Un parametro | una riga in `backend_caps.dart` (quattro dialetti) |
+| Un uso | un valore di `ModelUse` legato a un profilo |
+
+- La tabella si applica **per tentativo** in `request_mapper.dart`: anche la
+  riserva riceve il corpo del suo dialetto.
+
+## Prove
+
 - «Prova sul motore» (`param_probe.dart`) rilegge i parametri da `/slots` di
   Qwen.
-- Controllo dal vivo, a GPU libera: `MODEL_PARAMS_LIVE=1 flutter test
+- Dal vivo, a GPU libera: `MODEL_PARAMS_LIVE=1 flutter test
   test/live/model_params_live_check_test.dart`.
-- Design e «Esito» (cosa fa davvero ogni motore, DS4 ancora da verificare):
-  `docs/superpowers/specs/2026-10-20-model-params-design.md`.
+
+## Perché
+
+- `docs/superpowers/specs/2026-10-20-model-params-design.md`: l'«Esito» dice
+  cosa fa davvero ogni motore (DS4 ancora da verificare).
