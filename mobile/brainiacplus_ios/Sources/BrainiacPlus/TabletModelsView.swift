@@ -99,6 +99,7 @@ private struct TabletModelRow: View {
             }
         }
         .padding(.vertical, 6)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
     private var obstacle: String? { TabletCopy.obstacle(store.fit(model)) }
