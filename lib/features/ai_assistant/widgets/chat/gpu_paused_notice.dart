@@ -6,7 +6,8 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../../settings/providers/generation_handover.dart';
 
-/// Why the text model is silent while the card works at an image or a video,
+/// Why the text model is silent while the card works at an image or a video
+/// (or is with Lophius, until the person closes it),
 /// and that it comes back by itself; or that it did not. Nothing otherwise.
 class GpuPausedNotice extends ConsumerWidget {
   const GpuPausedNotice({super.key});
@@ -19,8 +20,10 @@ class GpuPausedNotice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(generationHandoverProvider);
     final text = switch (state.phase) {
-      HandoverPhase.pausing ||
-      HandoverPhase.paused => context.l10n.handoverChatPaused,
+      HandoverPhase.pausing || HandoverPhase.paused =>
+        state.workbench
+            ? context.l10n.handoverChatWorkbench
+            : context.l10n.handoverChatPaused,
       HandoverPhase.resuming => context.l10n.handoverResuming,
       HandoverPhase.idle => state.problem,
     };
@@ -40,7 +43,11 @@ class GpuPausedNotice extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              away(state) ? AppIcons.fileImage : AppIcons.warning,
+              state.workbench
+                  ? AppIcons.flaskConical
+                  : away(state)
+                  ? AppIcons.fileImage
+                  : AppIcons.warning,
               color: ink,
               size: 18,
             ),

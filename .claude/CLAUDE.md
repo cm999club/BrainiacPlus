@@ -47,9 +47,9 @@ verifica **subito** anche sugli altri sistemi, non solo su Linux.
   una coda seriale, non parallelizzarli. Una generazione di immagini o video
   si prende la scheda da sola (`rules/immagini.md`).
 - **Porte**, tutte sul loopback salvo la 9465 e la 9468: 11434 Ollama · 8000 DS4 ·
-  8081 Qwen (llama.cpp) · 8017 Rizzo Flow · 8888 SearXNG · 9465 telefoni
-  (TLS) · 9466 gateway · 9467 callback di Google · 2790 WhatsApp · 5678 n8n ·
-  9468 risposte agli Echo (`rules/connessioni.md`).
+  8081 Qwen (llama.cpp) · 8017 Rizzo Flow · 8888 SearXNG · 8899 Lophius ·
+  9465 telefoni (TLS) · 9466 gateway · 9467 callback di Google · 2790 WhatsApp ·
+  5678 n8n · 9468 risposte agli Echo (`rules/connessioni.md`).
   La 8080 è del container Docker `llamacpp` della workstation dell'utente (per
   liberare GPU e porta, `sudo docker stop llamacpp`).
 - **Material**: i widget vengono da `package:material_ui/material_ui.dart`,
@@ -177,6 +177,7 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Motori cloud** | `motori-cloud.md` | `lib/core/services/cloud/` |
 | **Immagini**, una generazione per volta, ComfyUI | `immagini.md` | `lib/core/{model_catalog,image_engine}/` |
 | **Heretic** | `heretic.md` | `lib/core/heretic/` |
+| **Lophius** | `lophius.md` | `lib/core/lophius/` |
 | **Voce ovunque** | `voce.md` | `lib/features/voice/` |
 | **Automazioni** | `automazioni.md` | `lib/features/automation/` |
 | **Browser** e finestra web | `browser.md` | `lib/core/{browser,webview}/` |

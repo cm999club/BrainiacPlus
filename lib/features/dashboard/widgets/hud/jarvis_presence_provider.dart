@@ -84,11 +84,12 @@ final jarvisPresenceProvider = Provider<JarvisPresence>((ref) {
     voiceEngaged: ambient == AmbientState.engaged,
     // Mentre finisce la risposta in corso il motore è ancora acceso.
     pausedLine: switch (ref.watch(
-      generationHandoverProvider.select((s) => s.phase),
+      generationHandoverProvider.select((s) => (s.phase, s.workbench)),
     )) {
-      HandoverPhase.paused => l10n.jpPausedGeneration,
-      HandoverPhase.resuming => l10n.handoverResuming,
-      HandoverPhase.idle || HandoverPhase.pausing => null,
+      (HandoverPhase.paused, true) => l10n.jpPausedWorkbench,
+      (HandoverPhase.paused, false) => l10n.jpPausedGeneration,
+      (HandoverPhase.resuming, _) => l10n.handoverResuming,
+      (HandoverPhase.idle || HandoverPhase.pausing, _) => null,
     },
     l10n: l10n,
   );
