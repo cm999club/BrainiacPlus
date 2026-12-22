@@ -204,4 +204,20 @@ void _vitalsTests() {
     );
     expect(p.mood, JarvisMood.alert);
   });
+
+  test('fermo per una generazione: né guasto né riserva', () {
+    final presence = derivePresence(
+      backendUp: false,
+      failover: false,
+      queued: 0,
+      running: 1,
+      backendLabel: 'Qwen (llama.cpp)',
+      fallbackUp: true,
+      reserveLabel: 'Ollama',
+      pausedLine: 'generazione in corso',
+    );
+    expect(presence.mood, JarvisMood.thinking);
+    expect(presence.line, contains('generazione'));
+    expect(presence.line, isNot(contains('Ollama')));
+  });
 }
