@@ -565,13 +565,80 @@ class AmbientListeningController extends StateNotifier<AmbientState> {
       _defaultSendAndSpeak;
 
   Future<void> _defaultSendAndSpeak(String request) async {
+    final said = await askChat(request);
+    if (said != null) await _speakReply(said);
+  }
+
+  /// Manda [request] alla chat e aspetta: ciò che chi ha parlato deve
+  /// sentire, o null. Iniettabile nei test come [sendAndSpeak].
+  late Future<String?> Function(String request) askChat = _defaultAskChat;
+
+  Future<String?> _defaultAskChat(String request) async {
     // La stessa porta del campo di testo: legge la modalità, timbra la
     // sessione e, in Agent, dice che a voce si conversa soltanto.
     await _ref
         .read(aiChatControllerProvider.notifier)
         .sendComposed(request, origin: ComposeOrigin.voice);
-    await _speakLastReply();
+    return spokenReply(_ref.read(aiChatControllerProvider).messages);
   }
+
+  /// Quanto resta aperta la chat aperta da un'altra stanza dopo la
+  /// risposta: il tempo di sentirla e di aggiungere una domanda.
+  static const roomConversation = Duration(seconds: 45);
+
+  Timer? _roomTimer;
+
+  /// Una richiesta detta a un Echo collegato (`core/echo/`): la strada è
+  /// quella di una frase detta qui (domanda in attesa, comandi, chat
+  /// vocale), ma ciò che si deve sentire torna a chi l'ha chiesto invece
+  /// che alle casse del computer. Null: niente da dire.
+  ///
+  /// Non apre la finestra di conversazione di questo computer: chi è
+  /// davanti allo schermo non sta parlando col Core solo perché qualcuno
+  /// lo fa in cucina.
+  Future<String?> answerFromRoom(String heard) async {
+    final request = heard.trim();
+    if (!mounted || request.isEmpty) return null;
+    if (_takePendingAnswer(request) case final label?) return 'Ok, $label.';
+    switch (matchCommand(request)) {
+      case VoiceCommand.beQuiet:
+        return null;
+      case VoiceCommand.stopListening:
+        return "Per spegnere il mio microfono premi il tasto sull'Echo.";
+      case final command?:
+        return _obey(command);
+      case null:
+        break;
+    }
+    if (_ref.read(chatTaskRunningProvider)) return roomBusyWithTask;
+    if (_answering || _ref.read(aiChatControllerProvider).isLoading) {
+      return roomBusy;
+    }
+    _answering = true;
+    _roomTimer?.cancel();
+    final before = state;
+    try {
+      if (!_voiceSessionOpen) {
+        await startVoiceConversation(request);
+        _voiceSessionOpen = true;
+      }
+      _announce(AmbientState.answering);
+      return await askChat(request);
+    } finally {
+      _answering = false;
+      if (mounted) {
+        if (state == AmbientState.answering) _announce(before);
+        _roomTimer = Timer(roomConversation, () {
+          // Se intanto si parla col computer, la chiude la sua finestra.
+          if (mounted && !_answering && !window.isOpen) endVoiceConversation();
+        });
+      }
+    }
+  }
+
+  static const roomBusy = 'Sto già rispondendo: riprova tra un momento.';
+  static const roomBusyWithTask =
+      'Sto lavorando a un compito: riprova quando ho finito.';
 
   /// Il bottone sulla plancia: invia l'ultima frase sentita nello stesso
   /// condotto della wake word (comandi compresi, risposta parlata
@@ -619,22 +686,29 @@ class AmbientListeningController extends StateNotifier<AmbientState> {
   /// Risponde a voce alla domanda dell'agente che la chat sullo schermo ha
   /// in attesa, e lo dice in due parole. False: la frase non era una scelta.
   Future<bool> _answerPendingQuestion(String request) async {
-    final pending = _ref.read(pendingForChatProvider);
-    if (pending.isEmpty) return false;
-    final hit = spokenAnswerFor(request, pending);
-    if (hit == null) return false;
-    _ref.read(interactionBrokerProvider).answer(hit.id, hit.answer);
+    final label = _takePendingAnswer(request);
+    if (label == null) return false;
     final voice = _ref.read(voiceOutputServiceProvider);
     _engage();
     _listener.suspend();
     try {
-      await voice.speak('Ok, ${hit.label}.');
+      await voice.speak('Ok, $label.');
     } finally {
       await Future<void>.delayed(echoTail);
       _listener.resume();
       if (mounted && _listener.isListening) _announce(AmbientState.engaged);
     }
     return true;
+  }
+
+  /// Dà la risposta, se [request] lo è; la scelta fatta, o null.
+  String? _takePendingAnswer(String request) {
+    final pending = _ref.read(pendingForChatProvider);
+    if (pending.isEmpty) return null;
+    final hit = spokenAnswerFor(request, pending);
+    if (hit == null) return null;
+    _ref.read(interactionBrokerProvider).answer(hit.id, hit.answer);
+    return hit.label;
   }
 
   /// Performs a command the app can do by itself and says so briefly.
@@ -656,6 +730,22 @@ class AmbientListeningController extends StateNotifier<AmbientState> {
       return;
     }
 
+    final spoken = await _obey(command);
+    if (!mounted) return;
+    _engage();
+    _listener.suspend();
+    try {
+      if (spoken.isNotEmpty) await voice.speak(spoken);
+    } finally {
+      await Future<void>.delayed(echoTail);
+      _listener.resume();
+      if (mounted && _listener.isListening) _announce(AmbientState.engaged);
+    }
+  }
+
+  /// Opens the tab [command] asks for, or reads the machine: what to say
+  /// about it, empty when the person kept a page with unsaved edits.
+  Future<String> _obey(VoiceCommand command) async {
     final tab = _tabFor(command);
     // Una schermata messa da parte lo DICE: prima rispondeva col nome
     // della scheda («Terminale.») e non apriva niente.
@@ -672,19 +762,9 @@ class AmbientListeningController extends StateNotifier<AmbientState> {
       // Core waits for the answer: after a «no» the page stays and the Core
       // says nothing — no «Dashboard.» for a jump that did not happen.
       final moved = await NavigationService().navigateFromAnywhere(tab);
-      if (!mounted) return;
       if (!moved) spoken = '';
     }
-
-    _engage();
-    _listener.suspend();
-    try {
-      if (spoken.isNotEmpty) await voice.speak(spoken);
-    } finally {
-      await Future<void>.delayed(echoTail);
-      _listener.resume();
-      if (mounted && _listener.isListening) _announce(AmbientState.engaged);
-    }
+    return spoken;
   }
 
   int? _tabFor(VoiceCommand command) => switch (command) {
@@ -712,9 +792,7 @@ class AmbientListeningController extends StateNotifier<AmbientState> {
   /// Said out loud regardless of the global voice-replies preference: that
   /// switch governs the chat you are looking at, and someone who spoke to
   /// the room is not looking at it.
-  Future<void> _speakLastReply() async {
-    final said = spokenReply(_ref.read(aiChatControllerProvider).messages);
-    if (said == null) return;
+  Future<void> _speakReply(String said) async {
     // Dal telefono si risponde al telefono: il testo viaggia sul socket e
     // lo legge il TTS di Android, non piper in una stanza vuota.
     if (_viaPhone) {
@@ -729,6 +807,7 @@ class AmbientListeningController extends StateNotifier<AmbientState> {
     _sub?.cancel();
     _died?.cancel();
     _windowTimer?.cancel();
+    _roomTimer?.cancel();
     super.dispose();
   }
 }

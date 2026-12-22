@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (326 documenti)
+## Catalogo (327 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -160,7 +160,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (113)
+## Spec (design) per area (114)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -323,7 +323,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 
-### Altro (4)
+### Altro (5)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -331,6 +331,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-17 | [`plus-assistants-design.md`](superpowers/specs/2026-12-17-plus-assistants-design.md) | Assistenti Plus — dieci sottoagenti di coding, uno per linguaggio |
 | ● | 2026-12-21 | [`beta-channel-design.md`](superpowers/specs/2026-12-21-beta-channel-design.md) | Canale beta degli aggiornamenti |
 | ● | 2026-12-21 | [`generation-priority-design.md`](superpowers/specs/2026-12-21-generation-priority-design.md) | Una generazione per volta sulla scheda video (2026-12-21) |
+| ● | 2026-12-22 | [`echo-dot-design.md`](superpowers/specs/2026-12-22-echo-dot-design.md) | Vecchi Echo Dot nell'app (2026-12-22) |
 
 ## Piani per area (73)
 

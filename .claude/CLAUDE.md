@@ -46,9 +46,10 @@ verifica **subito** anche sugli altri sistemi, non solo su Linux.
 - **La GPU regge una inferenza per volta**: gli agenti in background girano su
   una coda seriale, non parallelizzarli. Una generazione di immagini o video
   si prende la scheda da sola (`rules/immagini.md`).
-- **Porte**, tutte sul loopback salvo la 9465: 11434 Ollama · 8000 DS4 ·
+- **Porte**, tutte sul loopback salvo la 9465 e la 9468: 11434 Ollama · 8000 DS4 ·
   8081 Qwen (llama.cpp) · 8017 Rizzo Flow · 8888 SearXNG · 8899 Lophius ·
-  9465 telefoni (TLS) · 9466 gateway · 9467 Google · 2790 WhatsApp · 5678 n8n.
+  9465 telefoni (TLS) · 9466 gateway · 9467 callback di Google · 2790 WhatsApp ·
+  5678 n8n · 9468 risposte agli Echo (`rules/connessioni.md`).
   La 8080 è del container Docker `llamacpp` della workstation dell'utente (per
   liberare GPU e porta, `sudo docker stop llamacpp`).
 - **Material**: i widget vengono da `package:material_ui/material_ui.dart`,
@@ -186,7 +187,7 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Kit del progetto** | `kit-progetto.md` | `lib/core/{brand_hub,services/brand_apply}/` |
 | **Plancia a widget**, pagine della macchina | `plancia.md` | `lib/features/dashboard/{board,machine}/` |
 | **Grafi** | `grafi.md` | `lib/core/graph/` |
-| **Connessioni**: WhatsApp, n8n, SEO, servizi locali, Google, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |
+| **Connessioni**: WhatsApp, n8n, SEO, servizi locali, Google, Echo, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |
 | **Telefoni** e fuori casa | `telefoni.md` | `lib/features/{devices,phone}/`, `mobile/`, `relay/` |
 | **Workspace V.3D** | `workspace3d.md` | `lib/features/workspace3d/` |
 | **Finestra**, centro di controllo, estensione GNOME | `finestra-e-desktop.md` | `lib/core/window/`, `linux/runner/` |

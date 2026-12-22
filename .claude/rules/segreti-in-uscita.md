@@ -42,7 +42,7 @@ comandi c'è `run-sandbox.md`.
 
 | Controllo | Cartelle |
 |---|---|
-| `isGatewaySecretPath` | `gateway`, `social`, `github`, `mcp_oauth`, `whatsapp`, `n8n`, `google` |
+| `isGatewaySecretPath` | `gateway`, `social`, `github`, `mcp_oauth`, `whatsapp`, `n8n`, `google`, `echo` |
 | `isEnvVaultPath` | `env_vault` |
 | `isDeviceLinkPath` | `device_link` |
 

@@ -244,6 +244,33 @@ void main() {
       await svc.stop();
     });
 
+    test(
+      'macOS: a WAV is asked for with its format, and is not kept',
+      () async {
+        late List<String> args;
+        final svc = VoiceOutputService(
+          home: '/Users/u',
+          tmpDir: Directory.systemTemp.path,
+          os: HostOs.macos,
+          isFile: (f) => f == '/usr/bin/say' || f.endsWith('.wav'),
+          spawn: (exe, a) async {
+            args = a;
+            File(a[1]).writeAsBytesSync([1, 2, 3]);
+            return _FakeProcess()..complete(0);
+          },
+        );
+        expect(await svc.synthesizeWav('Ciao'), [1, 2, 3]);
+        expect(args.skip(2), [
+          '--file-format=WAVE',
+          '--data-format=LEI16@22050',
+          '-f',
+          '-',
+        ]);
+        expect(File(args[1]).parent.existsSync(), isFalse);
+        expect(await svc.synthesizeWav('  '), isNull);
+      },
+    );
+
     test('macOS without say: the hint says so, no Linux talk', () {
       final t = VoiceOutputService(
         os: HostOs.macos,

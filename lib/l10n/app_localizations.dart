@@ -40783,6 +40783,354 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'## La chat\n\nParla col modello.'**
   String get lophiusNbChat;
+
+  /// No description provided for @echoTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Echo (Alexa)'**
+  String get echoTitle;
+
+  /// No description provided for @echoSub.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi vecchi Echo Dot parlano con BrainiacPlus'**
+  String get echoSub;
+
+  /// No description provided for @echoStatusNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun Echo collegato'**
+  String get echoStatusNone;
+
+  /// No description provided for @echoStatusUp.
+  ///
+  /// In it, this message translates to:
+  /// **'{on} di {all} in linea'**
+  String echoStatusUp(int on, int all);
+
+  /// No description provided for @echoIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Un Echo sbloccato con il progetto libero echo-dot-assist ascolta la sua parola di attivazione e passa la frase a questo computer: la trascrizione, la risposta e la voce sono quelle di BrainiacPlus, e l\'audio non lascia la tua rete. Amazon non c\'entra più. Funziona finché l\'app è aperta.'**
+  String get echoIntro;
+
+  /// No description provided for @echoNoEars.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer non può ancora capire le frasi degli Echo: volume, microfono e annunci funzionano, le domande no.'**
+  String get echoNoEars;
+
+  /// No description provided for @echoNoVoice.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer non ha una voce: gli Echo non possono rispondere né fare annunci.'**
+  String get echoNoVoice;
+
+  /// No description provided for @echoLinked.
+  ///
+  /// In it, this message translates to:
+  /// **'I TUOI ECHO'**
+  String get echoLinked;
+
+  /// No description provided for @echoOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'In linea'**
+  String get echoOnline;
+
+  /// No description provided for @echoListening.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta…'**
+  String get echoListening;
+
+  /// No description provided for @echoThinking.
+  ///
+  /// In it, this message translates to:
+  /// **'Sta rispondendo…'**
+  String get echoThinking;
+
+  /// No description provided for @echoConnecting.
+  ///
+  /// In it, this message translates to:
+  /// **'Mi collego…'**
+  String get echoConnecting;
+
+  /// No description provided for @echoOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Non risponde: è acceso e sulla stessa rete?'**
+  String get echoOffline;
+
+  /// No description provided for @echoWrongKey.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riconosce più questa app: qualcun altro gli ha dato un\'altra chiave, o è stato ripristinato. Dimenticalo e collegalo di nuovo.'**
+  String get echoWrongKey;
+
+  /// No description provided for @echoRetry.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get echoRetry;
+
+  /// No description provided for @echoVolume.
+  ///
+  /// In it, this message translates to:
+  /// **'Volume'**
+  String get echoVolume;
+
+  /// No description provided for @echoMic.
+  ///
+  /// In it, this message translates to:
+  /// **'Microfono acceso'**
+  String get echoMic;
+
+  /// No description provided for @echoWakeWords.
+  ///
+  /// In it, this message translates to:
+  /// **'Risponde a'**
+  String get echoWakeWords;
+
+  /// No description provided for @echoIdentify.
+  ///
+  /// In it, this message translates to:
+  /// **'Fammi vedere qual è'**
+  String get echoIdentify;
+
+  /// No description provided for @echoSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni dell\'Echo'**
+  String get echoSettings;
+
+  /// No description provided for @echoRename.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina'**
+  String get echoRename;
+
+  /// No description provided for @echoForget.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimentica'**
+  String get echoForget;
+
+  /// No description provided for @echoForgetTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimenticare «{name}»?'**
+  String echoForgetTitle(String name);
+
+  /// No description provided for @echoForgetBody.
+  ///
+  /// In it, this message translates to:
+  /// **'La app gli toglie la sua chiave e smette di rispondergli. Potrai collegarlo di nuovo, a BrainiacPlus o ad altro.'**
+  String get echoForgetBody;
+
+  /// No description provided for @echoForgetLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimenticato, ma l\'Echo non ha risposto e tiene ancora la chiave: per collegarlo altrove serve il ripristino dalla sua pagina delle impostazioni.'**
+  String get echoForgetLeft;
+
+  /// No description provided for @echoSay.
+  ///
+  /// In it, this message translates to:
+  /// **'ANNUNCIO'**
+  String get echoSay;
+
+  /// No description provided for @echoSayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Per esempio: la cena è pronta'**
+  String get echoSayHint;
+
+  /// No description provided for @echoSayButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Dillo su tutti'**
+  String get echoSayButton;
+
+  /// No description provided for @echoSaying.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo sto dicendo…'**
+  String get echoSaying;
+
+  /// No description provided for @echoSaid.
+  ///
+  /// In it, this message translates to:
+  /// **'Detto su {n} Echo'**
+  String echoSaid(int n);
+
+  /// No description provided for @echoNotSaid.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun Echo l\'ha detto: guarda se sono in linea e senza «non disturbare».'**
+  String get echoNotSaid;
+
+  /// No description provided for @echoAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'COLLEGA UN ECHO GIÀ SBLOCCATO'**
+  String get echoAdd;
+
+  /// No description provided for @echoFind.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nella rete'**
+  String get echoFind;
+
+  /// No description provided for @echoFinding.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco…'**
+  String get echoFinding;
+
+  /// No description provided for @echoNoneFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun Echo sbloccato risponde. Scrivi il suo indirizzo: lo dice l\'installazione, o il tuo router.'**
+  String get echoNoneFound;
+
+  /// No description provided for @echoAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo dell\'Echo, per esempio 192.168.1.40'**
+  String get echoAddress;
+
+  /// No description provided for @echoKeyField.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave, solo se ne ha già una'**
+  String get echoKeyField;
+
+  /// No description provided for @echoLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega'**
+  String get echoLink;
+
+  /// No description provided for @echoLinking.
+  ///
+  /// In it, this message translates to:
+  /// **'Collego…'**
+  String get echoLinking;
+
+  /// No description provided for @echoHasKey.
+  ///
+  /// In it, this message translates to:
+  /// **'ha già una chiave'**
+  String get echoHasKey;
+
+  /// No description provided for @echoBadAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve un indirizzo della tua rete di casa, o un nome che finisce in .local.'**
+  String get echoBadAddress;
+
+  /// No description provided for @echoBadKey.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave non è valida: sono 44 caratteri che finiscono con =.'**
+  String get echoBadKey;
+
+  /// No description provided for @echoTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo Echo ha già una chiave di un altro sistema, per esempio Home Assistant. Toglilo da lì, oppure scrivi qui la sua chiave. Un Echo serve un assistente per volta.'**
+  String get echoTaken;
+
+  /// No description provided for @echoLinkFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a collegarlo: {reason}'**
+  String echoLinkFailed(String reason);
+
+  /// No description provided for @echoGuide.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si prepara un Echo'**
+  String get echoGuide;
+
+  /// No description provided for @echoGuideRisk.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo sblocco si fa a mano, da un computer Linux vero, e lo fai tu: BrainiacPlus non lo fa partire mai. Cancella l\'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.'**
+  String get echoGuideRisk;
+
+  /// No description provided for @echoGuideStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi il codice del modello sotto l\'Echo e cercalo nella tabella qui sotto.'**
+  String get echoGuideStep1;
+
+  /// No description provided for @echoGuideStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'Tienilo lontano dal Wi-Fi e dall\'app Alexa: un aggiornamento di Amazon può chiudere la strada.'**
+  String get echoGuideStep2;
+
+  /// No description provided for @echoGuideStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Su un computer Linux segui la guida del progetto per il tuo modello: prima lo sblocco, poi «scripts/setup.sh».'**
+  String get echoGuideStep3;
+
+  /// No description provided for @echoGuideStep4.
+  ///
+  /// In it, this message translates to:
+  /// **'Conserva la cartella «secrets» che crea: senza la sua chiave non aggiorni più l\'Echo.'**
+  String get echoGuideStep4;
+
+  /// No description provided for @echoGuideStep5.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna qui e premi «Cerca nella rete». Non aggiungerlo a Home Assistant, che ne prenderebbe il posto.'**
+  String get echoGuideStep5;
+
+  /// No description provided for @echoEffortUsb.
+  ///
+  /// In it, this message translates to:
+  /// **'cavo micro-USB, senza aprirlo'**
+  String get echoEffortUsb;
+
+  /// No description provided for @echoEffortOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'si apre, contatti senza saldare'**
+  String get echoEffortOpen;
+
+  /// No description provided for @echoEffortSolder.
+  ///
+  /// In it, this message translates to:
+  /// **'si apre e si salda'**
+  String get echoEffortSolder;
+
+  /// No description provided for @echoModelTrial.
+  ///
+  /// In it, this message translates to:
+  /// **'ancora sperimentale'**
+  String get echoModelTrial;
+
+  /// No description provided for @echoModelsNot.
+  ///
+  /// In it, this message translates to:
+  /// **'Non funzionano: Echo Dot 3 del 2019–20 ({a}) ed Echo Dot 3 con orologio ({b}).'**
+  String echoModelsNot(String a, String b);
+
+  /// No description provided for @echoOpenGuide.
+  ///
+  /// In it, this message translates to:
+  /// **'Guida all\'installazione'**
+  String get echoOpenGuide;
+
+  /// No description provided for @echoOpenProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto su GitHub'**
+  String get echoOpenProject;
 }
 
 class _AppLocalizationsDelegate

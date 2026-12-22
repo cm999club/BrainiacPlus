@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'voice_input_service.dart' show ProcessSpawner;
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
@@ -209,7 +210,17 @@ class VoiceOutputService {
   static List<String> synthArgs(TtsTooling t, String out, {String? textFile}) =>
       switch (t.engine) {
         TtsEngine.piper => ['--model', t.voice!, '--output_file', out],
-        TtsEngine.macSay => ['-o', out, '-f', '-'],
+        // AIFF by itself; a .wav has to be asked for with its format.
+        TtsEngine.macSay => [
+          '-o',
+          out,
+          if (out.endsWith('.wav')) ...[
+            '--file-format=WAVE',
+            '--data-format=LEI16@22050',
+          ],
+          '-f',
+          '-',
+        ],
         TtsEngine.windowsSapi => [..._psFlags, sapiSynthScript(textFile!, out)],
       };
 
@@ -225,11 +236,34 @@ class VoiceOutputService {
   /// writes a file. True when the synthesizer ended well.
   Future<bool> synthesizeTo(String phrase, String out) async {
     final tooling = detect();
-    if (!tooling.ready) return false;
+    // A player is only needed to hear it here.
+    if (tooling.piper == null || tooling.voice == null) return false;
     final synth = await _startSynth(tooling, phrase, out);
     final code = await _await(synth);
     _deleteQuietly(_textFileOf(out));
     return code == 0 && _isFile(out);
+  }
+
+  /// [text] as a WAV (16 bits, mono), for a voice that comes out somewhere
+  /// else: a linked Echo. Null when there is nothing to say or no
+  /// synthesizer; no player is needed, and nothing plays here.
+  Future<Uint8List?> synthesizeWav(String text) async {
+    final phrase = speakable(text);
+    if (phrase.isEmpty) return null;
+    final dir = await Directory(tmpDir).createTemp('brainiac_wav_');
+    try {
+      final out = '${dir.path}${Platform.pathSeparator}voice.wav';
+      if (!await synthesizeTo(phrase, out)) return null;
+      return await File(out).readAsBytes();
+    } on FileSystemException {
+      return null;
+    } finally {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // Still held for a moment (Windows): the system clears its folder.
+      }
+    }
   }
 
   static String _textFileOf(String out) => '$out.txt';

@@ -25491,4 +25491,191 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lophiusNbChat => '## 聊天\n\n与模型对话。';
+
+  @override
+  String get echoTitle => 'Echo（Alexa）';
+
+  @override
+  String get echoSub => '让旧的 Echo Dot 与 BrainiacPlus 对话';
+
+  @override
+  String get echoStatusNone => '未连接 Echo';
+
+  @override
+  String echoStatusUp(int on, int all) {
+    return '$all 台中 $on 台在线';
+  }
+
+  @override
+  String get echoIntro =>
+      '用开源项目 echo-dot-assist 解锁的 Echo 会监听唤醒词，并把语音交给这台电脑：转写、回答和语音都由 BrainiacPlus 完成，音频不会离开你的网络，也不再经过 Amazon。应用打开时可用。';
+
+  @override
+  String get echoNoEars => '这台电脑还无法识别对 Echo 说的话：音量、麦克风和播报可用，提问不可用。';
+
+  @override
+  String get echoNoVoice => '这台电脑没有语音合成：Echo 无法回答或播报。';
+
+  @override
+  String get echoLinked => '你的 ECHO';
+
+  @override
+  String get echoOnline => '在线';
+
+  @override
+  String get echoListening => '正在聆听…';
+
+  @override
+  String get echoThinking => '正在回答…';
+
+  @override
+  String get echoConnecting => '正在连接…';
+
+  @override
+  String get echoOffline => '无响应：是否已开机并在同一网络？';
+
+  @override
+  String get echoWrongKey => '它不再识别此应用：可能被写入了其他密钥，或已被重置。请忘记它后重新连接。';
+
+  @override
+  String get echoRetry => '重试';
+
+  @override
+  String get echoVolume => '音量';
+
+  @override
+  String get echoMic => '麦克风开启';
+
+  @override
+  String get echoWakeWords => '唤醒词';
+
+  @override
+  String get echoIdentify => '显示是哪一台';
+
+  @override
+  String get echoSettings => 'Echo 设置';
+
+  @override
+  String get echoRename => '重命名';
+
+  @override
+  String get echoForget => '忘记';
+
+  @override
+  String echoForgetTitle(String name) {
+    return '忘记“$name”？';
+  }
+
+  @override
+  String get echoForgetBody => '应用会移除它的密钥并停止响应。之后可以重新连接到 BrainiacPlus 或其他系统。';
+
+  @override
+  String get echoForgetLeft => '已忘记，但 Echo 没有响应，仍保留密钥：要连接到别处，请在它的设置页面重置。';
+
+  @override
+  String get echoSay => '播报';
+
+  @override
+  String get echoSayHint => '例如：晚饭好了';
+
+  @override
+  String get echoSayButton => '在所有设备播报';
+
+  @override
+  String get echoSaying => '正在播报…';
+
+  @override
+  String echoSaid(int n) {
+    return '已在 $n 台 Echo 上播报';
+  }
+
+  @override
+  String get echoNotSaid => '没有 Echo 播报：请检查是否在线且未开启“勿扰”。';
+
+  @override
+  String get echoAdd => '连接已解锁的 ECHO';
+
+  @override
+  String get echoFind => '在网络中搜索';
+
+  @override
+  String get echoFinding => '正在搜索…';
+
+  @override
+  String get echoNoneFound => '没有已解锁的 Echo 响应。请输入它的地址：安装程序或路由器会显示。';
+
+  @override
+  String get echoAddress => 'Echo 的地址，例如 192.168.1.40';
+
+  @override
+  String get echoKeyField => '密钥（仅当它已有密钥时）';
+
+  @override
+  String get echoLink => '连接';
+
+  @override
+  String get echoLinking => '正在连接…';
+
+  @override
+  String get echoHasKey => '已有密钥';
+
+  @override
+  String get echoBadAddress => '需要家庭网络中的地址，或以 .local 结尾的名称。';
+
+  @override
+  String get echoBadKey => '密钥无效：应为 44 个字符并以 = 结尾。';
+
+  @override
+  String get echoTaken =>
+      '此 Echo 已有其他系统（如 Home Assistant）的密钥。请先在那里移除，或在此输入密钥。一台 Echo 同时只服务一个助手。';
+
+  @override
+  String echoLinkFailed(String reason) {
+    return '无法连接：$reason';
+  }
+
+  @override
+  String get echoGuide => '如何准备 Echo';
+
+  @override
+  String get echoGuideRisk =>
+      '解锁需要你在真正的 Linux 电脑上手动完成，BrainiacPlus 绝不会自动执行。它会清空 Echo、使保修失效，出错时可能导致设备报废。请先用一台可以承受损失的 Echo。';
+
+  @override
+  String get echoGuideStep1 => '查看 Echo 底部的型号代码，并在下表中查找。';
+
+  @override
+  String get echoGuideStep2 => '不要让它连接 Wi-Fi 或 Alexa 应用：Amazon 的更新可能会堵住解锁途径。';
+
+  @override
+  String get echoGuideStep3 => '在 Linux 电脑上按项目指南操作：先解锁，再运行“scripts/setup.sh”。';
+
+  @override
+  String get echoGuideStep4 => '保存它生成的“secrets”文件夹：没有其中的密钥就无法再更新 Echo。';
+
+  @override
+  String get echoGuideStep5 => '回到这里点击“在网络中搜索”。不要把它添加到 Home Assistant，否则会占用位置。';
+
+  @override
+  String get echoEffortUsb => 'micro-USB 线，无需拆机';
+
+  @override
+  String get echoEffortOpen => '需拆机，无需焊接';
+
+  @override
+  String get echoEffortSolder => '需拆机并焊接';
+
+  @override
+  String get echoModelTrial => '仍为实验性';
+
+  @override
+  String echoModelsNot(String a, String b) {
+    return '不支持：2019–20 年的 Echo Dot 3（$a）和带时钟的 Echo Dot 3（$b）。';
+  }
+
+  @override
+  String get echoOpenGuide => '安装指南';
+
+  @override
+  String get echoOpenProject => 'GitHub 上的项目';
 }

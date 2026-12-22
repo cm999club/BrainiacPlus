@@ -35,6 +35,14 @@ void main() {
       expect(File('$out.txt').existsSync(), isFalse);
     });
 
+    test('the system voice gives the WAV a linked Echo can play', () async {
+      final voice = VoiceOutputService(home: dir.path, tmpDir: dir.path);
+      final wav = await voice.synthesizeWav('Ciao, sono BrainiacPlus.');
+      expect(wav, isNotNull);
+      expect(String.fromCharCodes(wav!.take(4)), 'RIFF');
+      expect(wav.length, greaterThan(10000));
+    });
+
     test('the kit writes the n8n files without chmod', () async {
       final kit = ServiceKitMachine(
         home: dir.path,

@@ -26631,4 +26631,205 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lophiusNbChat => '## The chat\n\nTalk to the model.';
+
+  @override
+  String get echoTitle => 'Echo (Alexa)';
+
+  @override
+  String get echoSub => 'Your old Echo Dots talk to BrainiacPlus';
+
+  @override
+  String get echoStatusNone => 'No Echo linked';
+
+  @override
+  String echoStatusUp(int on, int all) {
+    return '$on of $all online';
+  }
+
+  @override
+  String get echoIntro =>
+      'An Echo unlocked with the free echo-dot-assist project listens for its wake word and hands the sentence to this computer: transcription, answer and voice are BrainiacPlus’s, and the audio never leaves your network. Amazon is out of the picture. It works while the app is open.';
+
+  @override
+  String get echoNoEars =>
+      'This computer cannot understand what is said to the Echos yet: volume, microphone and announcements work, questions do not.';
+
+  @override
+  String get echoNoVoice =>
+      'This computer has no voice: the Echos cannot answer or make announcements.';
+
+  @override
+  String get echoLinked => 'YOUR ECHOS';
+
+  @override
+  String get echoOnline => 'Online';
+
+  @override
+  String get echoListening => 'Listening…';
+
+  @override
+  String get echoThinking => 'Answering…';
+
+  @override
+  String get echoConnecting => 'Connecting…';
+
+  @override
+  String get echoOffline => 'No answer: is it on, and on the same network?';
+
+  @override
+  String get echoWrongKey =>
+      'It no longer knows this app: something else gave it another key, or it was reset. Forget it and link it again.';
+
+  @override
+  String get echoRetry => 'Try again';
+
+  @override
+  String get echoVolume => 'Volume';
+
+  @override
+  String get echoMic => 'Microphone on';
+
+  @override
+  String get echoWakeWords => 'Answers to';
+
+  @override
+  String get echoIdentify => 'Show me which one';
+
+  @override
+  String get echoSettings => 'Echo settings';
+
+  @override
+  String get echoRename => 'Rename';
+
+  @override
+  String get echoForget => 'Forget';
+
+  @override
+  String echoForgetTitle(String name) {
+    return 'Forget “$name”?';
+  }
+
+  @override
+  String get echoForgetBody =>
+      'The app takes its key off it and stops answering. You can link it again, to BrainiacPlus or to something else.';
+
+  @override
+  String get echoForgetLeft =>
+      'Forgotten, but the Echo did not answer and still has the key: to link it elsewhere, reset it from its settings page.';
+
+  @override
+  String get echoSay => 'ANNOUNCEMENT';
+
+  @override
+  String get echoSayHint => 'For example: dinner is ready';
+
+  @override
+  String get echoSayButton => 'Say it on all';
+
+  @override
+  String get echoSaying => 'Saying it…';
+
+  @override
+  String echoSaid(int n) {
+    return 'Said on $n Echos';
+  }
+
+  @override
+  String get echoNotSaid =>
+      'No Echo said it: check that they are online and not on “do not disturb”.';
+
+  @override
+  String get echoAdd => 'LINK AN UNLOCKED ECHO';
+
+  @override
+  String get echoFind => 'Search the network';
+
+  @override
+  String get echoFinding => 'Searching…';
+
+  @override
+  String get echoNoneFound =>
+      'No unlocked Echo answers. Type its address: the setup shows it, or your router does.';
+
+  @override
+  String get echoAddress => 'The Echo\'s address, for example 192.168.1.40';
+
+  @override
+  String get echoKeyField => 'Key, only if it already has one';
+
+  @override
+  String get echoLink => 'Link';
+
+  @override
+  String get echoLinking => 'Linking…';
+
+  @override
+  String get echoHasKey => 'already has a key';
+
+  @override
+  String get echoBadAddress =>
+      'It takes an address of your home network, or a name ending in .local.';
+
+  @override
+  String get echoBadKey =>
+      'The key is not valid: it is 44 characters ending with =.';
+
+  @override
+  String get echoTaken =>
+      'This Echo already has another system’s key, Home Assistant’s for example. Remove it there, or type its key here. An Echo serves one assistant at a time.';
+
+  @override
+  String echoLinkFailed(String reason) {
+    return 'Could not link it: $reason';
+  }
+
+  @override
+  String get echoGuide => 'How to prepare an Echo';
+
+  @override
+  String get echoGuideRisk =>
+      'You unlock it by hand, from a real Linux computer: BrainiacPlus never starts it. It wipes the Echo, voids its warranty and, if it goes wrong, can leave it unusable. Start with an Echo you can afford to lose.';
+
+  @override
+  String get echoGuideStep1 =>
+      'Read the model code under the Echo and look for it in the table below.';
+
+  @override
+  String get echoGuideStep2 =>
+      'Keep it off Wi-Fi and out of the Alexa app: an update from Amazon can close the way in.';
+
+  @override
+  String get echoGuideStep3 =>
+      'On a Linux computer follow the project’s guide for your model: first the unlock, then “scripts/setup.sh”.';
+
+  @override
+  String get echoGuideStep4 =>
+      'Keep the “secrets” folder it makes: without its key you cannot update the Echo any more.';
+
+  @override
+  String get echoGuideStep5 =>
+      'Come back here and press “Search the network”. Do not add it to Home Assistant, which would take its place.';
+
+  @override
+  String get echoEffortUsb => 'micro-USB cable, no opening';
+
+  @override
+  String get echoEffortOpen => 'opened up, contacts without soldering';
+
+  @override
+  String get echoEffortSolder => 'opened up and soldered';
+
+  @override
+  String get echoModelTrial => 'still experimental';
+
+  @override
+  String echoModelsNot(String a, String b) {
+    return 'These do not work: Echo Dot 3 of 2019–20 ($a) and Echo Dot 3 with clock ($b).';
+  }
+
+  @override
+  String get echoOpenGuide => 'Installation guide';
+
+  @override
+  String get echoOpenProject => 'The project on GitHub';
 }

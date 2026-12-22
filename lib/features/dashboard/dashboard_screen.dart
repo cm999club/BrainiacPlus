@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../workspace3d/providers/room_agent_provider.dart';
+import '../connections/echo/echo_hub.dart' show echoHubSyncProvider;
 import '../connections/whatsapp/whatsapp_providers.dart'
     show whatsappSchedulerProvider;
 import '../ai_assistant/controllers/ambient_listening_provider.dart';
@@ -231,6 +232,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // Gli invii WhatsApp programmati (già confermati dalla persona) partono
     // all'ora giusta finché l'app è aperta.
     ref.watch(whatsappSchedulerProvider);
+    // Gli Echo collegati restano in ascolto finché l'app è aperta.
+    ref.watch(echoHubSyncProvider);
     // Svuota la buca del server MCP: solo l'app può accodare davvero,
     // perché la coda vive nella sua memoria.
     ref.watch(mcpSpoolDrainProvider);
