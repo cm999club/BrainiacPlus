@@ -268,6 +268,9 @@ private struct EngineRow: View {
             }
         }
         .padding(.vertical, 4)
+        // Se no la riga che divide i motori parte dal testo dell'ultimo
+        // pulsante, ogni volta in un punto diverso.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
     private var modelMenu: some View {
@@ -286,7 +289,10 @@ private struct EngineRow: View {
                 .disabled(model.chosen && (model.loaded || !engine.up))
             }
         } label: {
-            Label("Modello", systemImage: "chevron.up.chevron.down")
+            HStack(spacing: 6) {
+                Text("Modello")
+                Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+            }
         }
     }
 }

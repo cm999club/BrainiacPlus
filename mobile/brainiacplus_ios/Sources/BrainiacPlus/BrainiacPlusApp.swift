@@ -4,7 +4,6 @@
 #if canImport(UIKit)
 import BrainiacLink
 import SwiftUI
-import UIKit
 
 @main
 struct BrainiacPlusApp: App {
@@ -36,7 +35,7 @@ struct BrainiacPlusApp: App {
     @ViewBuilder private var root: some View {
         #if DEBUG
         RootView(client: client, session: session, section: Demo.section)
-            .task { Demo.rotate() }
+            .modifier(Demo.Sideways())
         #else
         RootView(client: client, session: session)
         #endif
@@ -61,11 +60,20 @@ private enum Demo {
         session.showDemo(answers)
     }
 
-    /// `simctl` non sa girare lo schermo: lo chiede l'app.
-    static func rotate() {
-        guard environment["BRAINIAC_DEMO_LANDSCAPE"] != nil else { return }
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+    /// `simctl` non sa girare lo schermo e iPadOS ignora un'app che lo
+    /// chiede: per la foto si dispone la schermata larga e la si gira.
+    struct Sideways: ViewModifier {
+        func body(content: Content) -> some View {
+            if Demo.environment["BRAINIAC_DEMO_LANDSCAPE"] != nil {
+                GeometryReader { proxy in
+                    content
+                        .frame(width: proxy.size.height, height: proxy.size.width)
+                        .rotationEffect(.degrees(90))
+                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                }
+            } else {
+                content
+            }
         }
     }
 }
