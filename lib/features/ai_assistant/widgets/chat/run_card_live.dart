@@ -6,10 +6,15 @@ import '../../../../core/providers/inference_activity_provider.dart';
 import '../../../../core/services/context_window_service.dart'
     show ContextWindow;
 import '../../../../core/services/gpu_metrics_service.dart' show GpuMetrics;
+import '../../../../core/model_catalog/image_catalog.dart';
+import '../../../../core/model_catalog/model_catalog_entry.dart';
 import '../../../../core/services/inference_activity.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
+import '../../../settings/providers/generation_handover.dart';
+import '../../../settings/providers/image_trial_controller.dart';
 import '../../models/agent_activity.dart';
+import 'chat_view_prefs.dart';
 import 'reasoning_panel.dart';
 import 'run_card_text.dart';
 
@@ -36,13 +41,48 @@ IconData runCardGlyphIcon(RunCardGlyph glyph) => switch (glyph) {
   RunCardGlyph.shieldCheck => AppIcons.shieldCheck,
   RunCardGlyph.fileText => AppIcons.fileText,
   RunCardGlyph.activity => AppIcons.activity,
+  RunCardGlyph.image => AppIcons.fileImage,
   RunCardGlyph.check => AppIcons.check,
 };
 
+/// What the graphics card is doing, in the task card's words. The chat's run
+/// holds the inference gate, so a generation that waits for the chat is a
+/// background one and not this run's.
+final runCardGpuWorkProvider = Provider<RunCardGpuWork>((ref) {
+  final making = ref.watch(imageGenerationProvider);
+  final entry = catalogEntryById(making.recipeId ?? '');
+  return RunCardGpuWork(
+    stage: switch (making.phase) {
+      TrialPhase.waitingTurn => RunGenerationStage.waitingTurn,
+      TrialPhase.makingRoom => RunGenerationStage.makingRoom,
+      TrialPhase.queued => RunGenerationStage.queued,
+      TrialPhase.running => RunGenerationStage.running,
+      TrialPhase.saving => RunGenerationStage.saving,
+      TrialPhase.waitingChat ||
+      TrialPhase.done ||
+      TrialPhase.failed ||
+      TrialPhase.stopped ||
+      null => RunGenerationStage.idle,
+    },
+    video: entry?.purpose == ModelPurpose.textToVideo,
+    at: making.step,
+    of: making.maxStep,
+    // While the model finishes its reply it is still there.
+    text: switch (ref.watch(
+      generationHandoverProvider.select((s) => s.phase),
+    )) {
+      HandoverPhase.paused => RunTextModel.paused,
+      HandoverPhase.resuming => RunTextModel.resuming,
+      HandoverPhase.idle || HandoverPhase.pausing => RunTextModel.on,
+    },
+  );
+});
+
 /// The live rows of the task card: a leaf on the inference meter that reads
 /// only `callOf(activity.inferenceScope)` — never a research's, the
-/// queue's or another chat's call (acceptance 4). Four rows: where the run
-/// is, the engine now, the run's work, the thought (D15). It rebuilds at
+/// queue's or another chat's call (acceptance 4). Where the run is and how
+/// far, the thought (D15), what asks for attention, and the numbers behind
+/// «Dettagli». It rebuilds at
 /// most four times a second (D16); the card around it does not.
 class RunCardLive extends ConsumerStatefulWidget {
   const RunCardLive({
@@ -51,14 +91,19 @@ class RunCardLive extends ConsumerStatefulWidget {
     required this.elapsed,
     required this.compact,
     required this.tailChars,
+    this.inStep,
     this.gpu,
     this.onOpenGrafana,
+    this.stop,
   });
 
   final AgentActivity activity;
 
   /// The run's elapsed time, from the card's one-second clock.
   final Duration elapsed;
+
+  /// How long the step being made has lasted; null before the first.
+  final Duration? inStep;
 
   /// Under 300 px of content: the call's tokens leave row 2 for the
   /// speed's tooltip.
@@ -71,6 +116,9 @@ class RunCardLive extends ConsumerStatefulWidget {
 
   /// Opens the Grafana GPU dashboard; null hides the affordance.
   final VoidCallback? onOpenGrafana;
+
+  /// «Ferma il compito», at the end of the last row.
+  final Widget? stop;
 
   @override
   ConsumerState<RunCardLive> createState() => _RunCardLiveState();
@@ -96,24 +144,74 @@ class _RunCardLiveState extends ConsumerState<RunCardLive> {
         // and the window's url is only known here, from the snapshot.
         return Consumer(
           builder: (context, ref, _) {
-            final engine = _engineRow(ref, call, totals);
-            final work = _workRow(a, totals);
+            final open = ref.watch(runDetailsOpenProvider);
+            final engine = open ? _engineRow(ref, call, totals) : null;
+            final work = open ? _workRow(a, totals) : null;
+            final glance = open ? null : _glanceRow(ref, a, call, totals);
+            final now = runCardNow(
+              a,
+              call,
+              ref.watch(runCardGpuWorkProvider),
+              context.l10n,
+            );
             final thoughtRow = _thoughtRow(a, call, thought);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _phaseRow(a, call),
-                if (a.currentFile != null) ...[
-                  const SizedBox(height: 8),
-                  _currentFileRow(a.currentFile!),
-                ],
-                if (engine != null) ...[const SizedBox(height: 8), engine],
-                if (work != null) ...[const SizedBox(height: 8), work],
-                if (thoughtRow != null) ...[
-                  const SizedBox(height: 6),
-                  thoughtRow,
-                ],
+                _headline(a, call, now),
+                const SizedBox(height: 8),
+                _progress(now),
+                // Everything open on a narrow card is taller than what it can
+                // take from the messages: this part scrolls, the headline
+                // and «Ferma» stay.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.35,
+                  ),
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (thoughtRow != null) ...[
+                          const SizedBox(height: 6),
+                          thoughtRow,
+                        ],
+                        if (glance != null) ...[
+                          const SizedBox(height: 6),
+                          glance,
+                        ],
+                        if (engine != null) ...[
+                          const SizedBox(height: 8),
+                          _detail(context.l10n.runDetailEngine, engine),
+                        ],
+                        if (work != null) ...[
+                          const SizedBox(height: 8),
+                          _detail(context.l10n.runDetailWork, work),
+                        ],
+                        // Quanto margine resta all'autopilota: una riga quieta,
+                        // perché il compito può durare un'ora e mezza.
+                        if (open && a.autopilotLine != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            a.autopilotLine!,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.6),
+                              fontSize: 11.5,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _footer(open),
               ],
             );
           },
@@ -122,67 +220,262 @@ class _RunCardLiveState extends ConsumerState<RunCardLive> {
     );
   }
 
-  // ---- row 1: where the run is --------------------------------------------
+  // ---- where the run is, and how far --------------------------------------
 
-  Widget _phaseRow(AgentActivity a, InferenceCallSnapshot? call) {
-    final phase = runCardPhase(a, call, context.l10n);
-    final color = runCardToneColor(phase.tone);
-    // Label, step and badges wrap when the card is narrow (a long tool name
-    // at 320 px); the label alone takes the ellipsis, the time stays at the
-    // right of the first line.
+  Widget _headline(
+    AgentActivity a,
+    InferenceCallSnapshot? call,
+    RunCardNow now,
+  ) {
+    final color = runCardToneColor(now.phase.tone);
+    final quiet = TextStyle(
+      color: Colors.white.withValues(alpha: 0.6),
+      fontSize: 12,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final step = Text(
+      stepLabel(a, context.l10n, widget.inStep),
+      key: const ValueKey('runCard.step'),
+      style: quiet,
+    );
+    final detail = now.detail;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(runCardGlyphIcon(phase.glyph), size: 15, color: color),
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.16),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            runCardGlyphIcon(now.phase.glyph),
+            size: 17,
+            color: color,
+          ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: 10),
         Expanded(
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 2,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                phase.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.2,
-                ),
+              // Badges wrap when the card is narrow (a long tool name at
+              // 320 px); the label alone takes the ellipsis.
+              Wrap(
+                spacing: 8,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    sentenceCase(now.phase.label),
+                    key: const ValueKey('runCard.phase'),
+                    maxLines: widget.compact ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      height: 1.25,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (widget.compact) step,
+                  if (call?.reserve ?? false)
+                    _badge(context.l10n.runBadgeReserve),
+                  if (call?.finishReason == 'length')
+                    _badge(
+                      context.l10n.runBadgeLimit,
+                      tooltip: context.l10n.runLimitTooltip,
+                    ),
+                ],
               ),
-              Text(
-                stepLabel(a, context.l10n),
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  fontSize: 12,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              if (call?.reserve ?? false) _badge(context.l10n.runBadgeReserve),
-              if (call?.finishReason == 'length')
-                _badge(
-                  context.l10n.runBadgeLimit,
-                  tooltip: context.l10n.runLimitTooltip,
-                ),
+              if (detail != null) ...[
+                const SizedBox(height: 2),
+                now.isPath ? _filePath(detail) : Text(detail, style: quiet),
+              ],
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          _fmt(widget.elapsed),
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.55),
-            fontSize: 12,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Tooltip(
+              message: context.l10n.runElapsedTooltip,
+              child: Text(
+                clockText(widget.elapsed),
+                key: const ValueKey('runCard.elapsed'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            if (!widget.compact) ...[const SizedBox(height: 2), step],
+          ],
         ),
       ],
     );
+  }
+
+  /// The bar is always there, so the card keeps its height; it fills only
+  /// when somebody counts (the steps of a generation, the context read).
+  Widget _progress(RunCardNow now) {
+    final color = runCardToneColor(now.phase.tone);
+    final text = now.progressText;
+    final bar = ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: LinearProgressIndicator(
+        key: const ValueKey('runCard.progress'),
+        value: now.progress ?? 0,
+        // A hairline until somebody counts: a full track at zero reads as
+        // «stuck at 0 %».
+        minHeight: text == null ? 2 : 5,
+        color: color,
+        backgroundColor: Colors.white.withValues(alpha: 0.1),
+      ),
+    );
+    // An empty bar is only a rule: Orca must not read «0 %» on it.
+    if (text == null) {
+      return SizedBox(
+        height: 14,
+        child: ExcludeSemantics(child: Center(child: bar)),
+      );
+    }
+    return SizedBox(
+      height: 14,
+      child: Row(
+        children: [
+          Expanded(child: bar),
+          const SizedBox(width: 10),
+          Text(
+            text,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85),
+              fontSize: 12,
+              height: 1,
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// One row of the details: its name, then its numbers.
+  Widget _detail(String name, Widget child) {
+    final label = Text(
+      name,
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.55),
+        fontSize: 11.5,
+      ),
+    );
+    return widget.compact
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [label, const SizedBox(height: 2), child],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 58, child: label),
+              Expanded(child: child),
+            ],
+          );
+  }
+
+  Widget _footer(bool open) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Semantics(
+          expanded: open,
+          child: TextButton.icon(
+            key: const ValueKey('runCard.details'),
+            onPressed: () =>
+                ref.read(runDetailsOpenProvider.notifier).set(!open),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white.withValues(alpha: 0.7),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(0, 32),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: Icon(
+              open ? AppIcons.chevronUp : AppIcons.chevronDown,
+              size: 14,
+            ),
+            label: Text(
+              context.l10n.runDetailsShow,
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
+        ),
+        ?widget.stop,
+      ],
+    ),
+  );
+
+  /// With the details closed: the speed, the work done, and what asks for
+  /// attention. Nothing the headline already says.
+  Widget? _glanceRow(
+    WidgetRef ref,
+    AgentActivity a,
+    InferenceCallSnapshot? call,
+    ScopeTotals? totals,
+  ) {
+    final l10n = context.l10n;
+    final parts = <Widget>[];
+    final speed = speedMetric(call, compact: true, l10n: l10n);
+    if (speed != null && !speed.waiting && (call?.open ?? false)) {
+      parts.add(
+        _metricChip(
+          AppIcons.zap,
+          speed.text,
+          tooltip: speed.tooltip,
+          color: speed.warn ? HudTheme.amber : null,
+        ),
+      );
+    }
+    final used = call?.contextTokens ?? totals?.lastContextTokens;
+    if (call != null && used != null) {
+      final window = ref
+          .watch(contextWindowProvider(call.backendUrl))
+          .valueOrNull;
+      final fill = window == null
+          ? ContextFill.normal
+          : contextFill(used, window.tokens);
+      if (fill != ContextFill.normal) {
+        parts.add(
+          _metricChip(
+            AppIcons.contextWindow,
+            l10n.runFilledContext((used / window!.tokens * 100).round()),
+            color: fill == ContextFill.critical
+                ? HudTheme.danger
+                : HudTheme.amber,
+          ),
+        );
+      }
+    }
+    if (a.filesWritten.isNotEmpty) {
+      parts.add(
+        _metricChip(
+          AppIcons.filePlus,
+          filesWrittenLabel(a.filesWritten.length, l10n),
+        ),
+      );
+    }
+    if (a.verifyPending) {
+      parts.add(_metricChip(AppIcons.shieldAlert, l10n.runVerifyPending));
+    }
+    if (parts.isEmpty) return null;
+    return Wrap(spacing: 14, runSpacing: 4, children: parts);
   }
 
   Widget _badge(String text, {String? tooltip}) {
@@ -205,34 +498,34 @@ class _RunCardLiveState extends ConsumerState<RunCardLive> {
     return tooltip == null ? chip : Tooltip(message: tooltip, child: chip);
   }
 
-  String _fmt(Duration d) {
-    final m = d.inMinutes;
-    final s = d.inSeconds % 60;
-    return m > 0 ? '$m:${s.toString().padLeft(2, '0')}' : '${s}s';
-  }
-
-  Widget _currentFileRow(String path) {
-    return Row(
-      children: [
-        Icon(
-          AppIcons.fileCode,
-          size: 13,
-          color: Colors.white.withValues(alpha: 0.45),
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            path,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.82),
-              fontSize: 12.5,
-              fontFamily: 'monospace',
-            ),
+  /// The folder gives way, never the file's name.
+  Widget _filePath(String path) {
+    final cut = path.lastIndexOf('/') + 1;
+    final style = TextStyle(
+      color: Colors.white.withValues(alpha: 0.6),
+      fontSize: 12,
+    );
+    return Semantics(
+      label: path,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: path,
+        child: Text.rich(
+          key: const ValueKey('runCard.file'),
+          TextSpan(
+            children: [
+              TextSpan(
+                text: path.substring(cut),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+              ),
+              if (cut > 0) TextSpan(text: '  ${path.substring(0, cut - 1)}'),
+            ],
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
         ),
-      ],
+      ),
     );
   }
 
@@ -416,7 +709,7 @@ class _RunCardLiveState extends ConsumerState<RunCardLive> {
         },
       );
     }
-    final accent = HudTheme.violetSoft.withValues(alpha: live ? 1 : 0.7);
+    final accent = HudTheme.violetSoft.withValues(alpha: live ? 1 : 0.85);
     final label = thoughtLabel(
       live: live,
       thinking: thinking,
@@ -456,7 +749,7 @@ class _RunCardLiveState extends ConsumerState<RunCardLive> {
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: live ? 0.55 : 0.4),
+                  color: Colors.white.withValues(alpha: live ? 0.7 : 0.55),
                   fontSize: 11,
                   fontStyle: FontStyle.italic,
                 ),

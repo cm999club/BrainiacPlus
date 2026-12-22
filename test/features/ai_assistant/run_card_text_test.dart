@@ -93,6 +93,116 @@ ScopeTotals _totals({
 );
 
 void main() {
+  group('runCardNow — the headline', () {
+    final closed = _call(
+      end: CallEnd.ok,
+      endedAt: _t0.add(const Duration(seconds: 5)),
+      toolNames: ['generate'],
+    );
+
+    test('a generation says what it makes and how far it is', () {
+      final now = runCardNow(
+        _activity(),
+        closed,
+        const RunCardGpuWork(
+          stage: RunGenerationStage.running,
+          video: true,
+          at: 12,
+          of: 20,
+          text: RunTextModel.paused,
+        ),
+      );
+      expect(now.phase.label, 'genera il video');
+      expect(now.phase.glyph, RunCardGlyph.image);
+      expect(now.detail, contains('in pausa e torna da solo'));
+      expect(now.isPath, isFalse);
+      expect(now.progress, 0.6);
+      expect(now.progressText, '12 di 20');
+    });
+
+    test('before the first step nobody counts: no made-up progress', () {
+      final now = runCardNow(
+        _activity(),
+        closed,
+        const RunCardGpuWork(stage: RunGenerationStage.running, of: 0, at: 0),
+      );
+      expect(now.phase.label, "genera l'immagine");
+      expect(now.progress, isNull);
+      expect(now.progressText, isNull);
+    });
+
+    test('the steps around it: the card, the turn, the saving', () {
+      String at(RunGenerationStage stage) => runCardNow(
+        _activity(),
+        closed,
+        RunCardGpuWork(stage: stage),
+      ).phase.label;
+      expect(at(RunGenerationStage.waitingTurn), 'aspetta la scheda video');
+      expect(at(RunGenerationStage.queued), 'aspetta la scheda video');
+      expect(at(RunGenerationStage.makingRoom), 'libera la scheda video');
+      expect(at(RunGenerationStage.saving), 'salva il risultato');
+      expect(at(RunGenerationStage.idle), 'genera');
+    });
+
+    test('a job of the ComfyUI page: why it waits, then the way back', () {
+      final paused = runCardNow(
+        _activity(waitUntil: _t0.add(const Duration(seconds: 30))),
+        null,
+        const RunCardGpuWork(text: RunTextModel.paused),
+      );
+      expect(paused.phase.label, 'aspetta la scheda video');
+      expect(paused.detail, contains('in pausa'));
+      final back = runCardNow(
+        _activity(),
+        null,
+        const RunCardGpuWork(text: RunTextModel.resuming),
+      );
+      expect(back.phase.label, 'riaccende il modello di testo');
+      expect(back.detail, isNull);
+    });
+
+    test('while the model still writes, its reply is the news', () {
+      final now = runCardNow(
+        _activity(),
+        _call(phase: InferencePhase.writing, firstTokenAt: _t0),
+        const RunCardGpuWork(stage: RunGenerationStage.waitingTurn),
+      );
+      expect(now.phase.label, 'scrive');
+    });
+
+    test('the context read has a percent, until the first word', () {
+      const half = PromptProgress(total: 1000, processed: 410, cached: 0);
+      final reading = runCardNow(
+        _activity(),
+        _call(promptProgress: half),
+        const RunCardGpuWork(),
+      );
+      expect(reading.progress, closeTo(0.41, 0.001));
+      expect(reading.progressText, '41 %');
+      final writing = runCardNow(
+        _activity(),
+        _call(
+          phase: InferencePhase.writing,
+          firstTokenAt: _t0,
+          promptProgress: half,
+        ),
+        const RunCardGpuWork(),
+      );
+      expect(writing.progress, isNull);
+    });
+  });
+
+  test('the clock always shows minutes', () {
+    expect(clockText(const Duration(seconds: 8)), '0:08');
+    expect(clockText(const Duration(seconds: 273)), '4:33');
+    expect(clockText(const Duration(seconds: 3873)), '1:04:33');
+    expect(clockText(const Duration(seconds: -2)), '0:00');
+    expect(
+      stepLabel(_activity(stepCount: 7), null, const Duration(seconds: 8)),
+      'passo 8, da 0:08',
+    );
+  });
+
   group('runCardPhase — row 1', () {
     test('waiting for the engine wins over everything', () {
       final p = runCardPhase(
@@ -133,7 +243,7 @@ void main() {
           toolNames: ['read_file', 'write_file'],
         ),
       );
-      expect(calling.label, 'prepara write_file');
+      expect(calling.label, 'scrive un file');
       expect(calling.glyph, RunCardGlyph.edit);
       expect(calling.tone, RunCardTone.tools);
       expect(
@@ -160,8 +270,11 @@ void main() {
       expect(closed(['edit_file']).label, 'salva il file');
       expect(closed(['read_file']).label, 'legge il file');
       expect(closed(['read_file']).glyph, RunCardGlyph.fileText);
-      expect(closed(['code_map']).label, 'usa code_map');
+      expect(closed(['code_map']).label, 'guarda la mappa del codice');
       expect(closed(['code_map']).glyph, RunCardGlyph.activity);
+      expect(closed(['ask']).label, 'aspetta la tua risposta');
+      expect(closed(['ask']).tone, RunCardTone.waiting);
+      expect(closed(['mcp__maps__find']).label, 'usa maps: find');
       expect(closed(const []).label, 'esegue gli strumenti');
       expect(closed(const []).glyph, RunCardGlyph.activity);
       // No step yet: the first call's tools run too.

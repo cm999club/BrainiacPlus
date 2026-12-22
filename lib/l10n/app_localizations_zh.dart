@@ -25251,4 +25251,88 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get genImageNotTaken => 'ComfyUI 未接受起始图片。';
+
+  @override
+  String get runPhaseWriteFile => '正在写文件';
+
+  @override
+  String get runPhasePrepareCommand => '准备命令';
+
+  @override
+  String get runPhasePrepareGeneration => '准备生成';
+
+  @override
+  String get runPhaseSearchFiles => '在文件中搜索';
+
+  @override
+  String get runPhaseLookFolders => '查看文件夹';
+
+  @override
+  String get runPhaseLookMap => '查看代码地图';
+
+  @override
+  String get runPhaseSearchWeb => '搜索网页';
+
+  @override
+  String get runPhaseOpenPage => '阅读网页';
+
+  @override
+  String get runPhaseBrowser => '使用浏览器';
+
+  @override
+  String get runPhaseAsk => '等待你的回答';
+
+  @override
+  String get runPhaseGenerate => '正在生成';
+
+  @override
+  String get runPhaseGenImage => '正在生成图片';
+
+  @override
+  String get runPhaseGenVideo => '正在生成视频';
+
+  @override
+  String get runPhaseGenSave => '保存结果';
+
+  @override
+  String get runPhaseGenRoom => '释放显卡';
+
+  @override
+  String get runPhaseCardBusy => '等待显卡';
+
+  @override
+  String get runPhaseTextBack => '重新启动文本模型';
+
+  @override
+  String get runTextPaused => '文本模型已暂停，完成后会自动恢复';
+
+  @override
+  String runStepSince(int n, String time) {
+    return '第 $n 步，已 $time';
+  }
+
+  @override
+  String runProgressSteps(int at, int of) {
+    return '$at/$of';
+  }
+
+  @override
+  String get runElapsedTooltip => '任务开始以来的时间';
+
+  @override
+  String get runDetailsShow => '详情';
+
+  @override
+  String get runDetailEngine => '引擎';
+
+  @override
+  String get runDetailWork => '工作';
+
+  @override
+  String runFilledContext(int percent) {
+    return '上下文已用 $percent%';
+  }
+
+  @override
+  String get jpPausedGeneration => '因生成而暂停';
 }

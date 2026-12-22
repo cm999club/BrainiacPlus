@@ -26381,4 +26381,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genImageNotTaken => 'ComfyUI did not take the starting image.';
+
+  @override
+  String get runPhaseWriteFile => 'writing a file';
+
+  @override
+  String get runPhasePrepareCommand => 'preparing a command';
+
+  @override
+  String get runPhasePrepareGeneration => 'preparing the generation';
+
+  @override
+  String get runPhaseSearchFiles => 'searching the files';
+
+  @override
+  String get runPhaseLookFolders => 'looking through the folders';
+
+  @override
+  String get runPhaseLookMap => 'looking at the code map';
+
+  @override
+  String get runPhaseSearchWeb => 'searching the web';
+
+  @override
+  String get runPhaseOpenPage => 'reading a web page';
+
+  @override
+  String get runPhaseBrowser => 'using the browser';
+
+  @override
+  String get runPhaseAsk => 'waiting for your answer';
+
+  @override
+  String get runPhaseGenerate => 'generating';
+
+  @override
+  String get runPhaseGenImage => 'generating the image';
+
+  @override
+  String get runPhaseGenVideo => 'generating the video';
+
+  @override
+  String get runPhaseGenSave => 'saving the result';
+
+  @override
+  String get runPhaseGenRoom => 'freeing the graphics card';
+
+  @override
+  String get runPhaseCardBusy => 'waiting for the graphics card';
+
+  @override
+  String get runPhaseTextBack => 'turning the text model back on';
+
+  @override
+  String get runTextPaused =>
+      'The text model is paused and comes back by itself at the end';
+
+  @override
+  String runStepSince(int n, String time) {
+    return 'step $n, for $time';
+  }
+
+  @override
+  String runProgressSteps(int at, int of) {
+    return '$at of $of';
+  }
+
+  @override
+  String get runElapsedTooltip => 'Time since the task started';
+
+  @override
+  String get runDetailsShow => 'Details';
+
+  @override
+  String get runDetailEngine => 'Engine';
+
+  @override
+  String get runDetailWork => 'Work';
+
+  @override
+  String runFilledContext(int percent) {
+    return 'context $percent% full';
+  }
+
+  @override
+  String get jpPausedGeneration => 'Paused for a generation';
 }

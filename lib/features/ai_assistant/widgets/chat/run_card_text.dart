@@ -26,6 +26,7 @@ enum RunCardGlyph {
   shieldCheck,
   fileText,
   activity,
+  image,
   check,
 }
 
@@ -150,7 +151,10 @@ RunCardPhase _openCall(InferenceCallSnapshot call, AppLocalizations t) =>
       InferencePhase.calling => RunCardPhase(
         switch (call.toolNames.lastOrNull) {
           null => t.runPhasePrepareTool,
-          final tool => t.runPhasePrepare(tool),
+          'write_file' || 'edit_file' => t.runPhaseWriteFile,
+          'run' => t.runPhasePrepareCommand,
+          'generate' => t.runPhasePrepareGeneration,
+          final tool => t.runPhasePrepare(_toolName(tool)),
         },
         RunCardGlyph.edit,
         RunCardTone.tools,
@@ -183,19 +187,190 @@ RunCardPhase _toolsRunning(String? tool, AppLocalizations t) => switch (tool) {
     RunCardGlyph.fileText,
     RunCardTone.tools,
   ),
+  'ask' => RunCardPhase(
+    t.runPhaseAsk,
+    RunCardGlyph.hourglass,
+    RunCardTone.waiting,
+  ),
+  'generate' => RunCardPhase(
+    t.runPhaseGenerate,
+    RunCardGlyph.image,
+    RunCardTone.tools,
+  ),
   _ => RunCardPhase(
-    t.runPhaseUse(tool),
+    switch (tool) {
+      'grep' => t.runPhaseSearchFiles,
+      'list_dir' => t.runPhaseLookFolders,
+      'code_map' => t.runPhaseLookMap,
+      'search' => t.runPhaseSearchWeb,
+      'fetch' => t.runPhaseOpenPage,
+      'browser' => t.runPhaseBrowser,
+      _ => t.runPhaseUse(_toolName(tool)),
+    },
     RunCardGlyph.activity,
     RunCardTone.tools,
   ),
 };
 
+/// `mcp__server__tool` as «server: tool»; any other name as it is.
+String _toolName(String tool) {
+  final parts = tool.split('__');
+  return parts.length >= 3 && parts.first == 'mcp'
+      ? '${parts[1]}: ${parts.skip(2).join('__')}'
+      : tool;
+}
+
+/// Where a generation asked by this run is; `idle` while there is none.
+enum RunGenerationStage {
+  idle,
+  waitingTurn,
+  makingRoom,
+  queued,
+  running,
+  saving,
+}
+
+/// Whether the text model is on the card, as far as the card has to say.
+enum RunTextModel { on, paused, resuming }
+
+/// What the graphics card is doing, for the card: the generation and the
+/// text model it sent away.
+class RunCardGpuWork {
+  const RunCardGpuWork({
+    this.stage = RunGenerationStage.idle,
+    this.video = false,
+    this.at,
+    this.of,
+    this.text = RunTextModel.on,
+  });
+
+  final RunGenerationStage stage;
+  final bool video;
+
+  /// The step ComfyUI is at, and how many there are. A video restarts the
+  /// count: every part of its graph counts its own.
+  final int? at;
+  final int? of;
+  final RunTextModel text;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RunCardGpuWork &&
+      other.stage == stage &&
+      other.video == video &&
+      other.at == at &&
+      other.of == of &&
+      other.text == text;
+
+  @override
+  int get hashCode => Object.hash(stage, video, at, of, text);
+}
+
+/// The headline of the card: the phase, one line under it, and how far it
+/// is when somebody counts it.
+class RunCardNow {
+  const RunCardNow(
+    this.phase, {
+    this.detail,
+    this.isPath = false,
+    this.progress,
+    this.progressText,
+  });
+
+  final RunCardPhase phase;
+  final String? detail;
+
+  /// [detail] is a file: its name comes first, then the folder, which is
+  /// what gives way when both do not fit.
+  final bool isPath;
+
+  /// 0 to 1; null when nobody knows, and the bar stays empty.
+  final double? progress;
+  final String? progressText;
+}
+
+/// [runCardPhase], corrected by what the graphics card is doing: while it
+/// makes an image or a video, that is the news, not «usa generate».
+RunCardNow runCardNow(
+  AgentActivity activity,
+  InferenceCallSnapshot? call,
+  RunCardGpuWork gpu, [
+  AppLocalizations? l10n,
+]) {
+  final t = l10n ?? italianL10n;
+  final open = call?.open ?? false;
+  final paused = gpu.text == RunTextModel.paused ? t.runTextPaused : null;
+  if (!open || gpu.text != RunTextModel.on) {
+    RunCardPhase making(String label) =>
+        RunCardPhase(label, RunCardGlyph.image, RunCardTone.tools);
+    RunCardPhase waiting(String label) =>
+        RunCardPhase(label, RunCardGlyph.hourglass, RunCardTone.waiting);
+    switch (gpu.stage) {
+      case RunGenerationStage.waitingTurn || RunGenerationStage.queued:
+        return RunCardNow(waiting(t.runPhaseCardBusy), detail: paused);
+      case RunGenerationStage.makingRoom:
+        return RunCardNow(waiting(t.runPhaseGenRoom), detail: paused);
+      case RunGenerationStage.running:
+        final at = gpu.at;
+        final of = gpu.of;
+        final known = at != null && of != null && of > 0;
+        return RunCardNow(
+          making(gpu.video ? t.runPhaseGenVideo : t.runPhaseGenImage),
+          detail: paused,
+          progress: known ? (at / of).clamp(0.0, 1.0) : null,
+          progressText: known ? t.runProgressSteps(at, of) : null,
+        );
+      case RunGenerationStage.saving:
+        return RunCardNow(making(t.runPhaseGenSave), detail: paused);
+      case RunGenerationStage.idle:
+        // The page of ComfyUI has the card, or the model is on its way back.
+        if (gpu.text == RunTextModel.paused) {
+          return RunCardNow(waiting(t.runPhaseCardBusy), detail: paused);
+        }
+        if (gpu.text == RunTextModel.resuming) {
+          return RunCardNow(waiting(t.runPhaseTextBack));
+        }
+    }
+  }
+  final reading = open && call!.firstTokenAt == null
+      ? call.promptProgress?.fraction
+      : null;
+  return RunCardNow(
+    runCardPhase(activity, call, t),
+    detail: activity.currentFile,
+    isPath: true,
+    progress: reading,
+    progressText: reading == null ? null : '${(reading * 100).round()} %',
+  );
+}
+
+/// «0:08», «4:33», «1:04:33»: always minutes, so the digits do not jump.
+String clockText(Duration d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final s = d.isNegative ? 0 : d.inSeconds;
+  return s >= 3600
+      ? '${s ~/ 3600}:${two(s ~/ 60 % 60)}:${two(s % 60)}'
+      : '${s ~/ 60}:${two(s % 60)}';
+}
+
+/// [text] with its first letter as a sentence starts.
+String sentenceCase(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
 /// «passo 3» while the run works (the step being made), «7 passi» once
 /// done.
-String stepLabel(AgentActivity activity, [AppLocalizations? l10n]) =>
-    activity.phase == AgentPhase.done
-    ? (l10n ?? italianL10n).runSteps(activity.stepCount)
-    : (l10n ?? italianL10n).runStepN(activity.stepCount + 1);
+///
+/// With [since], how long this step has lasted too: «passo 3, da 0:08».
+String stepLabel(
+  AgentActivity activity, [
+  AppLocalizations? l10n,
+  Duration? since,
+]) {
+  final t = l10n ?? italianL10n;
+  if (activity.phase == AgentPhase.done) return t.runSteps(activity.stepCount);
+  final n = activity.stepCount + 1;
+  return since == null ? t.runStepN(n) : t.runStepSince(n, clockText(since));
+}
 
 String countLabel(int n, String one, String many) =>
     '$n ${n == 1 ? one : many}';

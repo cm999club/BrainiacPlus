@@ -17,10 +17,10 @@ import 'run_card_text.dart';
 /// Design: one signature element — a pulsing spine on the left whose colour is
 /// the run's phase (indigo reading, violet thinking, green writing, cyan
 /// tools, amber waiting or verifying). At a glance it is the model's EKG.
-/// Everything else is quiet telemetry that only speaks when it has something
-/// to say: the file being touched, the elapsed timer, the live tok/s of the
-/// run's own call, the context fill, GPU/VRAM with a tap-through to Grafana,
-/// and the thought as the model writes it.
+/// Beside it the card answers three questions: what is happening, how far it
+/// is, and for how long. The telemetry (tok/s, context, GPU, tokens, the
+/// autopilot's margin) waits behind «Dettagli», and only what asks for
+/// attention shows up uninvited.
 ///
 /// This outer card rebuilds on the activity and on its one-second clock, as
 /// before; the rows that follow the meter are [RunCardLive], a leaf that
@@ -33,10 +33,14 @@ class NeuralDashboard extends ConsumerStatefulWidget {
   /// the affordance (e.g. Grafana not configured).
   final VoidCallback? onOpenGrafana;
 
+  /// «Ferma il compito», in the card's last row; null hides it.
+  final Widget? stop;
+
   const NeuralDashboard({
     super.key,
     required this.activity,
     this.onOpenGrafana,
+    this.stop,
   });
 
   /// Content narrower than this is compact: the call's tokens go into the
@@ -57,6 +61,7 @@ class _NeuralDashboardState extends ConsumerState<NeuralDashboard>
   // Ticks the elapsed clock once a second, independent of state updates.
   Timer? _clock;
   Duration _elapsed = Duration.zero;
+  Duration? _inStep;
 
   static const double _marginH = 12;
   static const double _spineWidth = 4;
@@ -71,7 +76,12 @@ class _NeuralDashboardState extends ConsumerState<NeuralDashboard>
 
   void _tick() {
     if (!mounted) return;
-    setState(() => _elapsed = widget.activity.elapsed(DateTime.now()));
+    final now = DateTime.now();
+    final step = widget.activity.lastStepAt;
+    setState(() {
+      _elapsed = widget.activity.elapsed(now);
+      _inStep = step == null ? null : now.difference(step);
+    });
   }
 
   @override
@@ -88,10 +98,14 @@ class _NeuralDashboardState extends ConsumerState<NeuralDashboard>
     final gpu = ref.watch(gpuMetricsProvider);
     // Fresh and unthrottled: the spine and the border follow the run's call
     // at this card's own cadence (the clock, the steps).
-    final phase = runCardPhase(a, meter.callOf(a.inferenceScope), context.l10n);
-    final color = runCardToneColor(phase.tone);
+    final now = runCardNow(
+      a,
+      meter.callOf(a.inferenceScope),
+      ref.watch(runCardGpuWorkProvider),
+      context.l10n,
+    );
+    final color = runCardToneColor(now.phase.tone);
 
-    // The LayoutBuilder stays outside the IntrinsicHeight: inside it throws.
     return LayoutBuilder(
       builder: (context, constraints) {
         final content = constraints.hasBoundedWidth
@@ -108,55 +122,38 @@ class _NeuralDashboardState extends ConsumerState<NeuralDashboard>
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: color.withValues(alpha: 0.25)),
           ),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                RepaintBoundary(
+          // Not an IntrinsicHeight: it guesses the height of rows that wrap,
+          // and a narrow card with every number open overflowed.
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  _spineWidth + _paddingH,
+                  12,
+                  _paddingH,
+                  6,
+                ),
+                child: RunCardLive(
+                  activity: a,
+                  elapsed: _elapsed,
+                  inStep: _inStep,
+                  compact: compact,
+                  tailChars: tailChars,
+                  gpu: gpu,
+                  onOpenGrafana: widget.onOpenGrafana,
+                  stop: widget.stop,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: RepaintBoundary(
                   key: const ValueKey('runCard.spine'),
                   child: _spine(color),
                 ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      _paddingH,
-                      10,
-                      _paddingH,
-                      10,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        RunCardLive(
-                          activity: a,
-                          elapsed: _elapsed,
-                          compact: compact,
-                          tailChars: tailChars,
-                          gpu: gpu,
-                          onOpenGrafana: widget.onOpenGrafana,
-                        ),
-                        // Quanto margine resta all'autopilota: una riga sola,
-                        // quieta, perché il compito può durare un'ora e mezza.
-                        if (a.autopilotLine != null) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            a.autopilotLine!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.55),
-                              fontSize: 10.5,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
