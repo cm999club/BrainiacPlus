@@ -107,6 +107,26 @@ void main() {
     });
   }
 
+  for (final stream in [false, true]) {
+    test('the engine is back before the error is read (stream: $stream): '
+        'asked again all the same', () async {
+      final turn = (await lease.takeTurn())!;
+      engine
+        ..down = true
+        ..onDown = () {
+          turn
+            ..pauseText()
+            ..end();
+          engine.down = false;
+        };
+      final s = service();
+      final answer = stream ? s.chatStream(_hello).join() : s.chat(_hello);
+      expect(await answer, 'ciao');
+      expect(engine.asked, hasLength(2));
+      expect(lease.textCalls, 0);
+    });
+  }
+
   test('chat waits for the generation, then answers', () async {
     final turn = (await lease.takeTurn())!..pauseText();
     final reply = service().chat(_hello);

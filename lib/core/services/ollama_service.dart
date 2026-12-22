@@ -1727,18 +1727,23 @@ class _TextTurn {
   final GpuLease _lease;
   final _ReplyGuard _guard;
   LocalTextCall? _call;
+  int _pausesSeen = 0;
 
   /// False when the call was cancelled while it waited.
   Future<bool> enter(String url) async {
     if (_call != null || !GpuLease.isLocal(url)) return true;
     _call = await _lease.textCall(url, cancelled: _guard.token.whenCancel);
+    _pausesSeen = _lease.textPauses;
     return _call != null;
   }
 
   /// The engine at [url] went away under this call because a generation took
-  /// the card: the place is given up, and [enter] waits for the engine.
+  /// the card, now or since [enter] (the error can be read after a short
+  /// generation has ended): the place is given up, and [enter] waits for the
+  /// engine.
   bool pausedUnder(String url) {
-    if (!_lease.textPaused || !GpuLease.isLocal(url)) return false;
+    if (!GpuLease.isLocal(url)) return false;
+    if (!_lease.textPaused && _lease.textPauses == _pausesSeen) return false;
     end();
     return true;
   }
