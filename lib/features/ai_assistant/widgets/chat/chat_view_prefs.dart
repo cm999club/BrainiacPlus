@@ -182,6 +182,27 @@ class ChatViewModeNotifier extends _SavedPref<ChatViewMode> {
   String encode(ChatViewMode value) => value.name;
 }
 
+const kRunDetailsPrefKey = 'chat_run_details_v1';
+
+/// Se la card del compito tiene aperti i dettagli (motore, contesto, GPU,
+/// token, autopilota). Chiusi di serie: la card dice cosa succede e a che
+/// punto è, i numeri li apre chi li vuole.
+class RunDetailsNotifier extends _SavedPref<bool> {
+  RunDetailsNotifier({bool open = false, Future<SharedPreferences>? prefs})
+    : super(open, prefs ?? SharedPreferences.getInstance());
+
+  @override
+  String get key => kRunDetailsPrefKey;
+  @override
+  bool decode(String raw) => raw == 'true';
+  @override
+  String encode(bool value) => '$value';
+}
+
+final runDetailsOpenProvider = StateNotifierProvider<RunDetailsNotifier, bool>(
+  (ref) => RunDetailsNotifier(),
+);
+
 class ChatLayoutNotifier extends _SavedPref<ChatLayoutPrefs> {
   ChatLayoutNotifier({Future<SharedPreferences>? prefs})
     : super(const ChatLayoutPrefs(), prefs ?? SharedPreferences.getInstance());

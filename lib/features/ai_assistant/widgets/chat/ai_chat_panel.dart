@@ -492,7 +492,10 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                   _buildHeader(settings, tall: panel.maxHeight >= 480),
                   ChatScopeSelector(locked: widget.lockScope),
                   _buildScopeHeldNotice(),
-                  const GpuPausedNotice(),
+                  // Un compito in corso lo dice nella sua card, col punto a cui
+                  // è: due avvisi uguali erano solo rumore.
+                  if (!chatState.isLoading || chatState.activity == null)
+                    const GpuPausedNotice(),
                   // Spento per una generazione: lo dice già l'avviso sopra.
                   if ((!isConfigured || !isOnline) &&
                       !ref.watch(
@@ -640,20 +643,13 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                     ),
                   if (chatState.isLoading)
                     chatState.activity != null
-                        ? Column(
-                            children: [
-                              NeuralDashboard(
-                                activity: chatState.activity!,
-                                onOpenGrafana: _openGrafana,
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: StopTaskButton(
-                                  waitUntil: chatState.activity!.waitUntil,
-                                  onStop: chatController.stopAgentTask,
-                                ),
-                              ),
-                            ],
+                        ? NeuralDashboard(
+                            activity: chatState.activity!,
+                            onOpenGrafana: _openGrafana,
+                            stop: StopTaskButton(
+                              waitUntil: chatState.activity!.waitUntil,
+                              onStop: chatController.stopAgentTask,
+                            ),
                           )
                         // «Sto pensando…» solo finché non arriva la prima parola:
                         // dopo, la risposta che cresce è già il segno che lavora,
@@ -1689,6 +1685,12 @@ class _StopTaskButtonState extends State<StopTaskButton> {
     }
     return TextButton.icon(
       onPressed: widget.onStop,
+      // Beside «Dettagli», in the last row of the task card.
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        minimumSize: const Size(0, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       icon: const Icon(
         Icons.stop_circle_outlined,
         size: 16,

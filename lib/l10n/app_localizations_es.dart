@@ -26513,4 +26513,89 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genImageNotTaken => 'ComfyUI no aceptó la imagen inicial.';
+
+  @override
+  String get runPhaseWriteFile => 'escribe un archivo';
+
+  @override
+  String get runPhasePrepareCommand => 'prepara un comando';
+
+  @override
+  String get runPhasePrepareGeneration => 'prepara la generación';
+
+  @override
+  String get runPhaseSearchFiles => 'busca en los archivos';
+
+  @override
+  String get runPhaseLookFolders => 'mira las carpetas';
+
+  @override
+  String get runPhaseLookMap => 'mira el mapa del código';
+
+  @override
+  String get runPhaseSearchWeb => 'busca en la web';
+
+  @override
+  String get runPhaseOpenPage => 'lee una página web';
+
+  @override
+  String get runPhaseBrowser => 'usa el navegador';
+
+  @override
+  String get runPhaseAsk => 'espera tu respuesta';
+
+  @override
+  String get runPhaseGenerate => 'genera';
+
+  @override
+  String get runPhaseGenImage => 'genera la imagen';
+
+  @override
+  String get runPhaseGenVideo => 'genera el vídeo';
+
+  @override
+  String get runPhaseGenSave => 'guarda el resultado';
+
+  @override
+  String get runPhaseGenRoom => 'libera la tarjeta gráfica';
+
+  @override
+  String get runPhaseCardBusy => 'espera la tarjeta gráfica';
+
+  @override
+  String get runPhaseTextBack => 'vuelve a encender el modelo de texto';
+
+  @override
+  String get runTextPaused =>
+      'El modelo de texto está en pausa y vuelve solo al final';
+
+  @override
+  String runStepSince(int n, String time) {
+    return 'paso $n, desde hace $time';
+  }
+
+  @override
+  String runProgressSteps(int at, int of) {
+    return '$at de $of';
+  }
+
+  @override
+  String get runElapsedTooltip => 'Tiempo desde el inicio de la tarea';
+
+  @override
+  String get runDetailsShow => 'Detalles';
+
+  @override
+  String get runDetailEngine => 'Motor';
+
+  @override
+  String get runDetailWork => 'Trabajo';
+
+  @override
+  String runFilledContext(int percent) {
+    return 'contexto al $percent %';
+  }
+
+  @override
+  String get jpPausedGeneration => 'En pausa por una generación';
 }

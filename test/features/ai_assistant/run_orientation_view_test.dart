@@ -7,6 +7,7 @@ import 'package:brainiac_plus/features/ai_assistant/knowledge/knowledge_graph.da
 import 'package:brainiac_plus/features/ai_assistant/knowledge/knowledge_graph_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_activity.dart';
 import 'package:brainiac_plus/features/ai_assistant/screens/agent_runs_screen.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_view_prefs.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/neural_dashboard.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -106,6 +107,11 @@ Widget _runs() => RepaintBoundary(
 Widget _dashboard(AgentActivity activity) => RepaintBoundary(
   key: _frame,
   child: ProviderScope(
+    overrides: [
+      runDetailsOpenProvider.overrideWith(
+        (ref) => RunDetailsNotifier(open: true),
+      ),
+    ],
     child: MaterialApp(
       theme: ThemeData.dark(),
       home: Scaffold(

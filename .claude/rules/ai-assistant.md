@@ -50,6 +50,19 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
   conferme di MCP, comandi rischiosi e pacchetti passano dal broker, e l'esito
   resta nella conversazione. Senza una chat sullo schermo si apre un dialogo.
 
+## La card del compito
+
+- Dice cosa succede, a che punto è e da quanto (`runCardNow` in
+  `widgets/chat/run_card_text.dart`, Dart puro). La barra si riempie solo
+  quando qualcuno conta davvero: i passi di ComfyUI, il contesto letto.
+- I numeri (tok/s, contesto, GPU, token, autopilota) stanno dietro
+  «Dettagli», chiusi di serie; la scelta resta (`runDetailsOpenProvider`).
+  A dettagli chiusi si vede comunque ciò che chiede attenzione.
+- Con un compito in corso la pausa del modello di testo la dice la card, non
+  l'avviso `GpuPausedNotice`.
+- PNG di ogni stato: `RUN_CARD_PNG=<cartella> flutter test
+  test/features/ai_assistant/run_card_png_test.dart`.
+
 ## Sottoagenti e squadra
 
 - Quelli del progetto stanno in `.brainiac/agents/<id>.md` (pannello

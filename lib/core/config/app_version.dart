@@ -23,7 +23,7 @@ library;
 const String kAppVersionFallback = '2.2.1';
 
 /// Quello che [kAppBuildNumber] vale senza il tool di Flutter.
-const String kAppBuildNumberFallback = '23';
+const String kAppBuildNumberFallback = '24';
 
 /// La parte di `version:` prima del `+` («2.0.0»): quella che dicono
 /// Impostazioni → Sistema, `brainiacplus_build_info` su `/metrics` e

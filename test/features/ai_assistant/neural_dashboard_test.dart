@@ -5,13 +5,17 @@ import 'package:brainiac_plus/core/services/inference_activity.dart';
 import 'package:brainiac_plus/core/services/local_ai_presets.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_activity.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_view_prefs.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/neural_dashboard.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/reasoning_panel.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/run_card_live.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/run_card_text.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _qwen = LocalAiPresets.llamacppBaseUrl;
 const _model = 'qwen3.8-27b';
@@ -96,11 +100,18 @@ class _Rig {
     AgentActivity a, {
     GpuMetrics? gpu,
     VoidCallback? onGrafana,
+    bool details = true,
+    RunCardGpuWork work = const RunCardGpuWork(),
+    Widget? stop,
   }) => tester.pumpWidget(
     ProviderScope(
       overrides: [
         inferenceActivityProvider.overrideWithValue(meter),
         contextWindowServiceProvider.overrideWithValue(windows),
+        runCardGpuWorkProvider.overrideWithValue(work),
+        runDetailsOpenProvider.overrideWith(
+          (ref) => RunDetailsNotifier(open: details),
+        ),
         // Niente timer reali: il provider GPU ne fa partire uno da 2 s.
         gpuMetricsProvider.overrideWith(
           (ref) => GpuMetricsNotifier.withoutPolling(
@@ -111,7 +122,11 @@ class _Rig {
       ],
       child: MaterialApp(
         home: Scaffold(
-          body: NeuralDashboard(activity: a, onOpenGrafana: onGrafana),
+          body: NeuralDashboard(
+            activity: a,
+            onOpenGrafana: onGrafana,
+            stop: stop,
+          ),
         ),
       ),
     ),
@@ -133,6 +148,8 @@ Color? _colorOf(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style?.color;
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   const gpu = GpuMetrics(
     cardId: 'card1',
     busyPercent: 99,
@@ -153,9 +170,9 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('ha scritto'), findsOneWidget);
+      expect(find.text('Ha scritto'), findsOneWidget);
       expect(find.text('passo 3'), findsOneWidget);
-      expect(find.text('lib/arcobaleno_animation.dart'), findsOneWidget);
+      expect(find.text('arcobaleno_animation.dart  lib'), findsOneWidget);
       expect(find.text('1 scritto'), findsOneWidget);
       expect(find.text('writing'), findsNothing);
       await rig.unmount();
@@ -167,11 +184,11 @@ void main() {
       final rig = _Rig(tester);
       await rig.mount(rig.activity(stepCount: 0));
       await tester.pump();
-      expect(find.text('avvio'), findsOneWidget);
+      expect(find.text('Avvio'), findsOneWidget);
       expect(find.text('passo 1'), findsOneWidget);
       await rig.mount(rig.activity(phase: AgentPhase.done, stepCount: 7));
       await tester.pump();
-      expect(find.text('fatto'), findsOneWidget);
+      expect(find.text('Fatto'), findsOneWidget);
       expect(find.text('7 passi'), findsOneWidget);
       await rig.unmount();
     });
@@ -182,8 +199,8 @@ void main() {
       await rig.mount(rig.activity());
       final call = await rig.begin();
       await rig.frame();
-      expect(find.text('legge il contesto'), findsOneWidget);
-      expect(find.text('valuta'), findsNothing);
+      expect(find.text('Legge il contesto'), findsOneWidget);
+      expect(find.text('Valuta'), findsNothing);
 
       call.onEvent({
         'choices': [
@@ -193,7 +210,7 @@ void main() {
         ],
       });
       await rig.frame();
-      expect(find.text('ragiona'), findsOneWidget);
+      expect(find.text('Ragiona'), findsOneWidget);
 
       call.onEvent({
         'choices': [
@@ -203,7 +220,7 @@ void main() {
         ],
       });
       await rig.frame();
-      expect(find.text('scrive'), findsOneWidget);
+      expect(find.text('Scrive'), findsOneWidget);
 
       call.onEvent({
         'choices': [
@@ -219,7 +236,7 @@ void main() {
         ],
       });
       await rig.frame();
-      expect(find.text('prepara write_file'), findsOneWidget);
+      expect(find.text('Scrive un file'), findsOneWidget);
       call.end(CallEnd.ok);
       await rig.unmount();
     });
@@ -246,7 +263,7 @@ void main() {
       });
       call.end(CallEnd.ok);
       await rig.frame();
-      expect(find.text('esegue il comando'), findsOneWidget);
+      expect(find.text('Esegue il comando'), findsOneWidget);
       await rig.unmount();
     });
 
@@ -262,8 +279,8 @@ void main() {
       final call = await rig.begin();
       await rig.stream(call);
       await rig.frame();
-      expect(find.text('aspetta il motore'), findsOneWidget);
-      expect(find.text('scrive'), findsNothing);
+      expect(find.text('Aspetta il motore'), findsOneWidget);
+      expect(find.text('Scrive'), findsNothing);
       call.end(CallEnd.ok);
       await rig.unmount();
     });
@@ -428,7 +445,7 @@ void main() {
       await rig.frame();
       expect(find.textContaining('tok/s'), findsNothing);
       expect(find.textContaining('legge il contesto'), findsNothing);
-      expect(find.text('valuta'), findsOneWidget);
+      expect(find.text('Valuta'), findsOneWidget);
       call.end(CallEnd.ok);
       await rig.frame();
       expect(find.textContaining('ultima'), findsNothing);
@@ -573,6 +590,102 @@ void main() {
       await tester.pump();
       expect(find.text('ha ragionato'), findsOneWidget);
       expect(find.text('ragiono dal passo'), findsOneWidget);
+      await rig.unmount();
+    });
+  });
+
+  group('i dettagli', () {
+    testWidgets('chiusi di serie: in vista la fase, il tempo, il lavoro e ciò '
+        'che chiede attenzione; un tocco li apre e la scelta resta', (
+      tester,
+    ) async {
+      final rig = _Rig(tester);
+      await rig.mount(
+        rig.activity(
+          filesWritten: {'a', 'b'},
+          filesRead: {'c'},
+          verifyPending: true,
+          autopilotLine: 'Autopilota · segmento 2 di 8',
+        ),
+        gpu: gpu,
+        details: false,
+        stop: const Text('ferma'),
+      );
+      final call = await rig.begin();
+      await rig.stream(call);
+      await rig.frame();
+      expect(find.text('Scrive'), findsOneWidget);
+      expect(find.text('~10 tok/s'), findsOneWidget);
+      expect(find.text('2 scritti'), findsOneWidget);
+      expect(find.text('verifica in sospeso'), findsOneWidget);
+      expect(find.text('ferma'), findsOneWidget);
+      expect(find.text('1 letto'), findsNothing);
+      expect(find.text('99% · 24G/32G'), findsNothing);
+      expect(find.textContaining('Autopilota'), findsNothing);
+
+      await tester.tap(find.text('Dettagli'));
+      await rig.frame();
+      expect(find.text('1 letto'), findsOneWidget);
+      expect(find.text('99% · 24G/32G'), findsOneWidget);
+      expect(find.text('Autopilota · segmento 2 di 8'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(kRunDetailsPrefKey), 'true');
+      await tester.tap(find.text('Dettagli'));
+      await rig.frame();
+      expect(find.text('1 letto'), findsNothing);
+      call.end(CallEnd.ok);
+      await rig.unmount();
+    });
+
+    testWidgets('il contesto quasi pieno si vede anche a dettagli chiusi', (
+      tester,
+    ) async {
+      final rig = _Rig(tester)..nCtx = 1000;
+      await rig.mount(rig.activity(), details: false);
+      final call = await rig.begin();
+      call.onEvent({
+        'choices': [],
+        'usage': {'prompt_tokens': 500, 'completion_tokens': 100},
+      });
+      await rig.frame();
+      await tester.pump();
+      expect(find.textContaining('contesto al'), findsNothing);
+      call.onEvent({
+        'choices': [],
+        'usage': {'prompt_tokens': 750, 'completion_tokens': 100},
+      });
+      await rig.frame();
+      expect(_colorOf(tester, 'contesto al 85 %'), HudTheme.amber);
+      call.end(CallEnd.ok);
+      await rig.unmount();
+    });
+
+    testWidgets('la barra: piena quanto la generazione, vuota se nessuno '
+        'conta', (tester) async {
+      final rig = _Rig(tester);
+      double? bar() => tester
+          .widget<LinearProgressIndicator>(
+            find.byKey(const ValueKey('runCard.progress')),
+          )
+          .value;
+      await rig.mount(rig.activity(), details: false);
+      await tester.pump();
+      expect(bar(), 0);
+      await rig.unmount();
+      await rig.mount(
+        rig.activity(),
+        details: false,
+        work: const RunCardGpuWork(
+          stage: RunGenerationStage.running,
+          at: 5,
+          of: 20,
+          text: RunTextModel.paused,
+        ),
+      );
+      await tester.pump();
+      expect(bar(), 0.25);
+      expect(find.text("Genera l'immagine"), findsOneWidget);
+      expect(find.text('5 di 20'), findsOneWidget);
       await rig.unmount();
     });
   });

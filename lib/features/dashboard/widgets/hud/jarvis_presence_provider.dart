@@ -86,7 +86,7 @@ final jarvisPresenceProvider = Provider<JarvisPresence>((ref) {
     pausedLine: switch (ref.watch(
       generationHandoverProvider.select((s) => s.phase),
     )) {
-      HandoverPhase.paused => l10n.handoverEnginePaused,
+      HandoverPhase.paused => l10n.jpPausedGeneration,
       HandoverPhase.resuming => l10n.handoverResuming,
       HandoverPhase.idle || HandoverPhase.pausing => null,
     },

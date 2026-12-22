@@ -40363,6 +40363,162 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'ComfyUI non ha preso l\'immagine di partenza.'**
   String get genImageNotTaken;
+
+  /// No description provided for @runPhaseWriteFile.
+  ///
+  /// In it, this message translates to:
+  /// **'scrive un file'**
+  String get runPhaseWriteFile;
+
+  /// No description provided for @runPhasePrepareCommand.
+  ///
+  /// In it, this message translates to:
+  /// **'prepara un comando'**
+  String get runPhasePrepareCommand;
+
+  /// No description provided for @runPhasePrepareGeneration.
+  ///
+  /// In it, this message translates to:
+  /// **'prepara la generazione'**
+  String get runPhasePrepareGeneration;
+
+  /// No description provided for @runPhaseSearchFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'cerca nei file'**
+  String get runPhaseSearchFiles;
+
+  /// No description provided for @runPhaseLookFolders.
+  ///
+  /// In it, this message translates to:
+  /// **'guarda le cartelle'**
+  String get runPhaseLookFolders;
+
+  /// No description provided for @runPhaseLookMap.
+  ///
+  /// In it, this message translates to:
+  /// **'guarda la mappa del codice'**
+  String get runPhaseLookMap;
+
+  /// No description provided for @runPhaseSearchWeb.
+  ///
+  /// In it, this message translates to:
+  /// **'cerca sul web'**
+  String get runPhaseSearchWeb;
+
+  /// No description provided for @runPhaseOpenPage.
+  ///
+  /// In it, this message translates to:
+  /// **'legge una pagina web'**
+  String get runPhaseOpenPage;
+
+  /// No description provided for @runPhaseBrowser.
+  ///
+  /// In it, this message translates to:
+  /// **'usa il browser'**
+  String get runPhaseBrowser;
+
+  /// No description provided for @runPhaseAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'aspetta la tua risposta'**
+  String get runPhaseAsk;
+
+  /// No description provided for @runPhaseGenerate.
+  ///
+  /// In it, this message translates to:
+  /// **'genera'**
+  String get runPhaseGenerate;
+
+  /// No description provided for @runPhaseGenImage.
+  ///
+  /// In it, this message translates to:
+  /// **'genera l\'immagine'**
+  String get runPhaseGenImage;
+
+  /// No description provided for @runPhaseGenVideo.
+  ///
+  /// In it, this message translates to:
+  /// **'genera il video'**
+  String get runPhaseGenVideo;
+
+  /// No description provided for @runPhaseGenSave.
+  ///
+  /// In it, this message translates to:
+  /// **'salva il risultato'**
+  String get runPhaseGenSave;
+
+  /// No description provided for @runPhaseGenRoom.
+  ///
+  /// In it, this message translates to:
+  /// **'libera la scheda video'**
+  String get runPhaseGenRoom;
+
+  /// No description provided for @runPhaseCardBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'aspetta la scheda video'**
+  String get runPhaseCardBusy;
+
+  /// No description provided for @runPhaseTextBack.
+  ///
+  /// In it, this message translates to:
+  /// **'riaccende il modello di testo'**
+  String get runPhaseTextBack;
+
+  /// No description provided for @runTextPaused.
+  ///
+  /// In it, this message translates to:
+  /// **'Il modello di testo è in pausa e torna da solo alla fine'**
+  String get runTextPaused;
+
+  /// No description provided for @runStepSince.
+  ///
+  /// In it, this message translates to:
+  /// **'passo {n}, da {time}'**
+  String runStepSince(int n, String time);
+
+  /// No description provided for @runProgressSteps.
+  ///
+  /// In it, this message translates to:
+  /// **'{at} di {of}'**
+  String runProgressSteps(int at, int of);
+
+  /// No description provided for @runElapsedTooltip.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo dall\'inizio del compito'**
+  String get runElapsedTooltip;
+
+  /// No description provided for @runDetailsShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettagli'**
+  String get runDetailsShow;
+
+  /// No description provided for @runDetailEngine.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore'**
+  String get runDetailEngine;
+
+  /// No description provided for @runDetailWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavoro'**
+  String get runDetailWork;
+
+  /// No description provided for @runFilledContext.
+  ///
+  /// In it, this message translates to:
+  /// **'contesto al {percent} %'**
+  String runFilledContext(int percent);
+
+  /// No description provided for @jpPausedGeneration.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa per una generazione'**
+  String get jpPausedGeneration;
 }
 
 class _AppLocalizationsDelegate
