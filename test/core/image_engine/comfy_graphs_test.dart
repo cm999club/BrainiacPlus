@@ -793,7 +793,7 @@ void main() {
   });
 
   group('a real video', () {
-    TrialGraph wan({String? start, bool mp4 = false}) {
+    TrialGraph wan({String? start, bool mp4 = false, bool tiled = false}) {
       final r = _recipe('wan22-ti2v-5b');
       return buildTrialGraph(
         r,
@@ -802,6 +802,7 @@ void main() {
         prefix: trialPrefix(r.id),
         startImage: start,
         mp4: mp4,
+        tiledDecode: tiled,
       );
     }
 
@@ -811,6 +812,24 @@ void main() {
       final save = _inputsOf(_node(g, _idsOf(g, 'SaveVideo').single));
       expect((save['format'], save['codec']), ('mp4', 'h264'));
       expect((save['video']! as List).first, _idsOf(g, 'CreateVideo').single);
+    });
+
+    test('is decoded a tile at a time where ComfyUI can, whole otherwise', () {
+      final g = wan(mp4: true, tiled: true);
+      expect(_types(g), isNot(contains('VAEDecode')));
+      final tiled = _idsOf(g, 'VAEDecodeTiled').single;
+      final made = _inputsOf(_node(g, _idsOf(g, 'CreateVideo').single));
+      expect((made['images']! as List).first, tiled);
+      expect(_types(wan(mp4: true)), contains('VAEDecode'));
+      final r = _recipe('sd15');
+      final picture = buildTrialGraph(
+        r,
+        trialSpecs[r.id]!,
+        listed: _listedHere(r),
+        prefix: trialPrefix(r.id),
+        tiledDecode: true,
+      );
+      expect(_types(picture), contains('VAEDecode'), reason: 'an image');
     });
 
     test('starts from the image given, and from none otherwise', () {
