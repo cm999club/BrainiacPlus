@@ -12,15 +12,24 @@ void main() {
     expect(const TtsTooling(os: HostOs.linux).missingHint, contains('piper'));
   });
 
-  test('on Windows the hints say «not yet», with no Linux instructions', () {
-    for (final hint in [
-      const VoiceTooling(os: HostOs.windows).missingHint,
-      const TtsTooling(os: HostOs.windows).missingHint,
-      const TtsTooling(os: HostOs.macos).missingHint,
-    ]) {
-      expect(hint, contains('non è ancora disponibile su'));
-      for (final linuxWord in ['pw-record', 'pw-play', 'PipeWire']) {
-        expect(hint, isNot(contains(linuxWord)));
+  test('off Linux the hints carry no Linux instructions', () {
+    final listening = const VoiceTooling(os: HostOs.windows).missingHint;
+    expect(listening, contains('non è ancora disponibile su'));
+    // Speaking uses the voices of the system there: a missing piece is a
+    // piece of the system, not something to install.
+    final mac = const TtsTooling(
+      os: HostOs.macos,
+      engine: TtsEngine.macSay,
+    ).missingHint;
+    expect(mac, contains('say'));
+    final windows = const TtsTooling(
+      os: HostOs.windows,
+      engine: TtsEngine.windowsSapi,
+    ).missingHint;
+    expect(windows, contains('PowerShell'));
+    for (final hint in [listening, mac, windows]) {
+      for (final word in ['pw-record', 'pw-play', 'PipeWire', 'piper']) {
+        expect(hint, isNot(contains(word)));
       }
     }
   });
