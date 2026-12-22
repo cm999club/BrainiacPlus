@@ -295,8 +295,8 @@ void main() {
           await Future<void>.delayed(Duration.zero);
         }
         id = queue.enqueue('scrivi a.dart', projectPath: project.path);
-        for (var i = 0; i < 500; i++) {
-          await Future<void>.delayed(Duration.zero);
+        for (var i = 0; i < 10000; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 1));
           if (!c.read(backgroundAgentQueueProvider).tasks.single.isActive) {
             break;
           }

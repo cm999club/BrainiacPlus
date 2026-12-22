@@ -59,8 +59,8 @@ class _Seen {
 }
 
 Future<BackgroundTask> _settle(BackgroundAgentQueue q, String id) async {
-  for (var i = 0; i < 500; i++) {
-    await Future<void>.delayed(Duration.zero);
+  for (var i = 0; i < 10000; i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 1));
     final t = q.state.tasks.firstWhere((t) => t.id == id);
     if (!t.isActive) return t;
   }

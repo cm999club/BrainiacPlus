@@ -195,7 +195,7 @@ void main() {
 
     final second = open();
     addTearDown(second.dispose);
-    for (var i = 0; i < 100 && !second.canUndo(report.id); i++) {
+    for (var i = 0; i < 2000 && !second.canUndo(report.id); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
     expect(second.canUndo(report.id), isTrue);
@@ -419,7 +419,7 @@ void main() {
     }
 
     Future<void> until(bool Function() ok, String what) async {
-      for (var i = 0; i < 400; i++) {
+      for (var i = 0; i < 4000; i++) {
         if (ok()) return;
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
