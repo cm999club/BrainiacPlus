@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/services/voice_output_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,6 +138,9 @@ void main() {
         home: home.path,
         tmpDir: tmp.path,
         spawn: spawn,
+        // The player of the system, installed or not on this machine.
+        os: HostOs.linux,
+        isFile: (p) => p.endsWith('/pw-play') || File(p).existsSync(),
       );
     }
 

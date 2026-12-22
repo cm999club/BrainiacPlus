@@ -271,7 +271,7 @@ void main() {
         // the real-async zone, and given time to hear the answer.
         await tester.runAsync(() async {
           await tester.pumpWidget(page);
-          await Future<void>.delayed(const Duration(milliseconds: 500));
+          await Future<void>.delayed(const Duration(seconds: 2));
         });
         await tester.pump();
       } else {

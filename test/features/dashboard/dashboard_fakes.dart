@@ -52,8 +52,8 @@ const List<WorkspaceProject> kFakeProjects = [
     kind: ProjectKind.flutter,
   ),
   WorkspaceProject(
-    name: 'verdeurbano',
-    path: '/ws/verdeurbano',
+    name: 'arborurbano',
+    path: '/ws/arborurbano',
     description: 'App musicale',
     hasLib: true,
   ),
@@ -241,7 +241,7 @@ List<Override> projectOverrides({
 ];
 
 /// The last-project tile's fixture: rete7, where the agent finished «M9
-/// gamepad» last night at 23:40 (the light is off), with verdeurbano
+/// gamepad» last night at 23:40 (the light is off), with arborurbano
 /// among the recents.
 final LastProject kLastRete7 = LastProject(
   project: kFakeProjects.first,

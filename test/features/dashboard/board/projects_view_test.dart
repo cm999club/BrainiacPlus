@@ -35,7 +35,7 @@ import '../../../support/find_tooltip.dart';
 import '../../../support/git_runner_fakes.dart';
 
 /// The runner behind the cards: it spawns nothing, records every command and
-/// answers by command. `du` measures rete7 at 5 MB and verdeurbano at
+/// answers by command. `du` measures rete7 at 5 MB and arborurbano at
 /// 1 MB; `git status` finds two changes and two commits to push in rete7,
 /// and nothing anywhere else.
 class _Runner {
@@ -49,8 +49,8 @@ class _Runner {
     calls.add(command);
     if (command.contains(' du ')) {
       if (command.contains('/ws/rete7')) return '5242880\t/ws/rete7';
-      if (command.contains('/ws/verdeurbano')) {
-        return '1048576\t/ws/verdeurbano';
+      if (command.contains('/ws/arborurbano')) {
+        return '1048576\t/ws/arborurbano';
       }
       return '';
     }
@@ -305,17 +305,17 @@ void main() {
 
   testWidgets('Ordina: Nome and Dimensione reorder the cards', (tester) async {
     await _pump(tester, _Runner());
-    // «Recenti»: rete7 was opened yesterday, verdeurbano never.
+    // «Recenti»: rete7 was opened yesterday, arborurbano never.
     expect(find.text('Ordina: Recenti'), findsOneWidget);
-    expect(_before(tester, 'rete7', 'verdeurbano'), isTrue);
+    expect(_before(tester, 'rete7', 'arborurbano'), isTrue);
 
     await _sortBy(tester, 'Recenti', 'Nome');
     expect(_tileConfig(tester)['sort'], 'name');
-    expect(_before(tester, 'verdeurbano', 'rete7'), isTrue);
+    expect(_before(tester, 'arborurbano', 'rete7'), isTrue);
 
     await _sortBy(tester, 'Nome', 'Dimensione');
     expect(_tileConfig(tester)['sort'], 'size');
-    expect(_before(tester, 'rete7', 'verdeurbano'), isTrue);
+    expect(_before(tester, 'rete7', 'arborurbano'), isTrue);
     await _drain(tester);
   });
 
@@ -385,7 +385,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Cerca'), 'GIOCO');
     await _settle(tester);
     expect(find.text('rete7'), findsOneWidget);
-    expect(find.text('verdeurbano'), findsNothing);
+    expect(find.text('arborurbano'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await _settle(tester);
@@ -454,12 +454,12 @@ void main() {
     await tester.tap(find.text('Dimensione'));
     await _settle(tester);
     expect(_tileConfig(tester)['sort'], 'size');
-    expect(_before(tester, 'rete7', 'verdeurbano', list: true), isTrue);
+    expect(_before(tester, 'rete7', 'arborurbano', list: true), isTrue);
 
     await tester.tap(find.text('Nome'));
     await _settle(tester);
     expect(_tileConfig(tester)['sort'], 'name');
-    expect(_before(tester, 'verdeurbano', 'rete7', list: true), isTrue);
+    expect(_before(tester, 'arborurbano', 'rete7', list: true), isTrue);
     await _drain(tester);
   });
 
@@ -636,7 +636,7 @@ void main() {
       }
 
       // The other card: no changes known, nothing to push, no run, no visit.
-      final other = _cardOf('/ws/verdeurbano');
+      final other = _cardOf('/ws/arborurbano');
       _expectInside(tester, other, '1.0 MB');
       _expectInside(tester, other, 'Dart');
       expect(
@@ -689,9 +689,9 @@ void main() {
         );
 
         // The long name gives way to its kind, never the other way round.
-        final long = _cardOf('/ws/verdeurbano');
+        final long = _cardOf('/ws/arborurbano');
         _expectInside(tester, long, 'Dart');
-        _expectInside(tester, long, 'verdeurbano');
+        _expectInside(tester, long, 'arborurbano');
         expect(tester.takeException(), isNull);
         await _drainDashboard(tester, container);
       });

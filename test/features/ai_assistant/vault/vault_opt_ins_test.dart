@@ -466,7 +466,7 @@ void main() {
       counted = [];
       counts = {
         '$fixtureHome/sviluppo/bp': const VaultCodeCount(files: 14),
-        '$fixtureHome/sviluppo/verdeurbano': const VaultCodeCount(files: 2341),
+        '$fixtureHome/sviluppo/arborurbano': const VaultCodeCount(files: 2341),
       };
     });
     tearDown(() => tmp.deleteSync(recursive: true));
@@ -519,8 +519,8 @@ void main() {
                   kind: ProjectKind.flutter,
                 ),
                 WorkspaceProject(
-                  name: 'verdeurbano',
-                  path: '$fixtureHome/sviluppo/verdeurbano',
+                  name: 'arborurbano',
+                  path: '$fixtureHome/sviluppo/arborurbano',
                   hasLib: true,
                   kind: ProjectKind.flutter,
                 ),
@@ -718,7 +718,7 @@ void main() {
       expect(
         find.descendant(
           of: key('vault.code.0'),
-          matching: find.text('verdeurbano · 2.341 file'),
+          matching: find.text('arborurbano · 2.341 file'),
         ),
         findsOneWidget,
       );
@@ -825,7 +825,7 @@ void main() {
         const VaultSettings(
           enabled: true,
           codeProjects: [
-            '$fixtureHome/sviluppo/verdeurbano',
+            '$fixtureHome/sviluppo/arborurbano',
             '$fixtureHome/vecchio',
           ],
         ),
@@ -846,7 +846,7 @@ void main() {
       await tester.tap(key('vault.code.2'));
       await settle(tester);
       expect(jsonDecode(store.value!)['codeProjects'], [
-        '$fixtureHome/sviluppo/verdeurbano',
+        '$fixtureHome/sviluppo/arborurbano',
       ]);
     });
   });

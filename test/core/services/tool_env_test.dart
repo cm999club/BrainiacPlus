@@ -130,6 +130,10 @@ void main() {
   });
 
   group('Java', () {
+    // Not /usr/bin: a machine with a JDK has a java there.
+    late String noJava;
+    setUp(() => noJava = '${home.path}/no-java');
+
     test('without java on PATH, Android Studio\'s JDK becomes JAVA_HOME and '
         'its bin joins PATH — «Avvia» on a Spring project said «java: '
         'command not found»', () {
@@ -137,7 +141,7 @@ void main() {
       bin('android-studio/jbr/bin/java');
 
       final env = toolEnv(
-        base: {'HOME': home.path, 'PATH': '/usr/bin'},
+        base: {'HOME': home.path, 'PATH': noJava},
         jdkCandidates: [jbr],
       );
 
@@ -145,7 +149,7 @@ void main() {
       expect(env['PATH'], endsWith(':$jbr/bin'));
       expect(
         toolPathPrefix(
-          env: {'HOME': home.path, 'PATH': '/usr/bin'},
+          env: {'HOME': home.path, 'PATH': noJava},
           jdkCandidates: [jbr],
         ),
         contains('export JAVA_HOME="$jbr"'),
@@ -175,7 +179,7 @@ void main() {
     test('the probe then finds java', () {
       bin('android-studio/jbr/bin/java');
       final probe = ToolchainProbe(
-        env: {'HOME': home.path, 'PATH': '/usr/bin'},
+        env: {'HOME': home.path, 'PATH': noJava},
         jdkCandidates: ['${home.path}/android-studio/jbr'],
       );
       expect(probe.which('java'), '${home.path}/android-studio/jbr/bin/java');

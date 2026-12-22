@@ -28,7 +28,7 @@ void main() {
   final ready = EnvGithubSnapshot(
     reach: GithubReach.ready,
     login: 'cm999club',
-    repo: 'cm999club/verdeurbano',
+    repo: 'cm999club/arborurbano',
     secrets: [
       GhSecretRow('API_KEY', _at),
       GhSecretRow('OTHER', _at),
@@ -144,7 +144,7 @@ void main() {
   ) async {
     final taps = await pump(tester, ready);
     expect(
-      find.text('GITHUB · cm999club/verdeurbano · repository · come cm999club'),
+      find.text('GITHUB · cm999club/arborurbano · repository · come cm999club'),
       findsOneWidget,
     );
     expect(

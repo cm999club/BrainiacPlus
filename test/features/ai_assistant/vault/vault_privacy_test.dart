@@ -286,7 +286,7 @@ void main() {
       'lib/features/ai_assistant/vault/vault_privacy.dart',
       '/home/utente/BrainiacPlus/agent_workspace/rete7/lib/game/'
           'water_grid.dart',
-      '/home/utente/sviluppo/verdeurbano/lib/screens/HomeScreen2',
+      '/home/utente/sviluppo/arborurbano/lib/screens/HomeScreen2',
       '-home-utente-BrainiacPlus--claude-worktrees-development-99cbce',
       'https://example.com/a_b?x=1#f',
       'http://localhost:3001/d/brainiac-agents?from=1791735173214',

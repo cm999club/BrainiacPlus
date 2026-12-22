@@ -42,16 +42,16 @@ import 'dashboard_png.dart';
 import '../../support/git_runner_fakes.dart';
 
 /// What the project cards of the pictures read: a size for every project
-/// (rete7 5 MB, verdeurbano 1 MB, the forty growing by 0.7 MB each)
+/// (rete7 5 MB, arborurbano 1 MB, the forty growing by 0.7 MB each)
 /// and a git state (rete7 two changes and two commits to push,
-/// verdeurbano clean, one in three of the forty with changes).
+/// arborurbano clean, one in three of the forty with changes).
 Future<String> _projectsRunner(String command) async {
   final forty = RegExp(r'/ws/p(\d+)').firstMatch(command);
   final n = forty == null ? null : int.parse(forty.group(1)!);
   if (command.contains(' du ')) {
     if (command.contains('/ws/rete7')) return '5242880\t/ws/rete7';
-    if (command.contains('/ws/verdeurbano')) {
-      return '1048576\t/ws/verdeurbano';
+    if (command.contains('/ws/arborurbano')) {
+      return '1048576\t/ws/arborurbano';
     }
     return n == null ? '' : '${(n + 1) * 734003}\t/ws/p';
   }
@@ -59,7 +59,7 @@ Future<String> _projectsRunner(String command) async {
     if (command.contains('/ws/rete7')) {
       return '## main...origin/main [ahead 2]\n M a\n?? b';
     }
-    if (command.contains('/ws/verdeurbano')) {
+    if (command.contains('/ws/arborurbano')) {
       return '## main...origin/main\n';
     }
     if (n != null && n % 3 == 0) {
@@ -71,7 +71,7 @@ Future<String> _projectsRunner(String command) async {
 }
 
 /// The agent's last runs: passed on rete7 last night, failed on
-/// verdeurbano this morning.
+/// arborurbano this morning.
 final List<AgentRunInfo> _projectRuns = [
   AgentRunInfo(
     nodeId: 'run-rete7',
@@ -82,9 +82,9 @@ final List<AgentRunInfo> _projectRuns = [
     verdict: RunVerdict.passed,
   ),
   AgentRunInfo(
-    nodeId: 'run-verdeurbano',
+    nodeId: 'run-arborurbano',
     prompt: 'Aggiorna le dipendenze',
-    root: '/ws/verdeurbano',
+    root: '/ws/arborurbano',
     startedAt: DateTime(2026, 10, 26, 8),
     durationMs: 120000,
     verdict: RunVerdict.failed,

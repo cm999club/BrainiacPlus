@@ -37,7 +37,7 @@ import '../../support/find_tooltip.dart';
 
 /// I progetti finti della plancia (`kFakeProjects`).
 const rete7 = '/ws/rete7';
-const australo = '/ws/verdeurbano';
+const australo = '/ws/arborurbano';
 
 AgentRef sub(String id, [String path = rete7]) =>
     AgentRef(kind: AgentRefKind.project, projectPath: path, agentId: id);
@@ -241,7 +241,7 @@ void main() {
     await tapKey(tester, 'workspace3d.stations.project.$australo');
     await tapKey(tester, 'workspace3d.station.project@$australo');
     final placed = c.read(workspaceSceneProvider).drawable.single;
-    expect(placed.name, 'Generalista di verdeurbano');
+    expect(placed.name, 'Generalista di arborurbano');
     expect(
       placed.get<Workstation>()!.agent,
       const AgentRef(kind: AgentRefKind.generalist, projectPath: australo),

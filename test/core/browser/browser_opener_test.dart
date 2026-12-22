@@ -49,7 +49,9 @@ void main() {
     final opener = BrowserOpener(
       openWebview: () async {},
       chrome: DedicatedChrome(
-        platform: 'linux',
+        // Percorsi interi del Mac: su Linux un Chromium in /usr/bin della
+        // macchina che prova risponderebbe davvero.
+        platform: 'macos',
         searchPath: dir.path,
         env: const {},
         spawn: (_, _) async => fail('non deve partire'),
