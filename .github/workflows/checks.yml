@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -62,16 +62,23 @@ jobs:
           flutter-version: 3.50.0
           cache: true
       # What the tests drive for real: the sandbox of `run` (Ubuntu keeps
-      # user namespaces closed to bubblewrap unless told) and `age`.
+      # user namespaces closed to bubblewrap unless told), `age`, and the
+      # Ubuntu fonts the layout tests measure with.
       - name: Tools of the tests
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y bubblewrap age
+          sudo apt-get install -y bubblewrap age fonts-ubuntu-classic
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: flutter pub get
-      - name: Flutter tests, part ${{ matrix.shard }}
-        run: flutter test --total-shards 4 --shard-index ${{ matrix.shard }} --file-reporter json:tests.json
+      # Whole files, one in eight: --total-shards splits the tests but
+      # compiles every file in every part.
+      - name: Flutter tests, part ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          find test -name '*_test.dart' | LC_ALL=C sort | awk 'NR % 8 == ${{ matrix.part }}' > part.txt
+          wc -l part.txt
+          xargs -a part.txt -x flutter test --file-reporter json:tests.json
       - name: What failed
         if: failure()
         run: |
