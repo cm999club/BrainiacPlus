@@ -316,6 +316,14 @@ import threading
 def main():
     order = json.loads(sys.stdin.readline())
 
+    # The app's end stays on a descriptor of its own, and stdin becomes an
+    # empty file. On Windows a library that looks at stdin while it loads
+    # (NumPy's do) waits for as long as another thread is reading it.
+    app = os.dup(0)
+    nothing = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(nothing, 0)
+    os.close(nothing)
+
     from jupyter_server.serverapp import ServerApp
     from jupyterlab.labapp import LabApp
 
@@ -341,7 +349,7 @@ def main():
 
     def until_the_app_leaves():
         try:
-            while sys.stdin.readline():
+            while os.read(app, 4096):
                 pass
         except Exception:
             pass

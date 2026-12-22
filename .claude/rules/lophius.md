@@ -37,6 +37,9 @@ gruppo «OFFICINA DEI MODELLI» della scheda Motore. Codice in
   Linux, perché `run` non vede `/run/user/<uid>`.
 - **stdin aperto = server vivo**: chiuderlo spegne server e kernel su ogni
   sistema, anche se l'app muore. Non staccare il processo.
+  Letto l'ordine, lo script sposta quel capo su un descrittore suo: su
+  Windows NumPy e altre librerie si bloccano al caricamento finché un thread
+  legge stdin (visto il 2026-12-22: due minuti fermo, poi l'app rinunciava).
 - Un quaderno che esiste non si riscrive mai: è della persona.
 
 ## Sistemi
