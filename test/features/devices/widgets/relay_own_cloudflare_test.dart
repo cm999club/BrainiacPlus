@@ -91,18 +91,24 @@ void main() {
     await pump(tester);
     await tester.tap(find.byKey(const ValueKey('settings.devices.relay.own')));
     await tester.pump();
-    await tester.runAsync(() async {
-      await tester.tap(
-        find.byKey(const ValueKey('settings.devices.relay.own.prepare')),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await tester.pump();
     final folder = relayWorkerFolder(home: home.path);
+    final ready = find.textContaining('Pronta in $folder');
+    await tester.runAsync(
+      () => tester.tap(
+        find.byKey(const ValueKey('settings.devices.relay.own.prepare')),
+      ),
+    );
+    // I file si scrivono davvero: su una macchina carica ci mette di più.
+    for (var i = 0; i < 200 && ready.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
     expect(
       File(p.join(folder, 'src/room.ts')).readAsStringSync(),
       'contenuto di src/room.ts',
     );
-    expect(find.textContaining('Pronta in $folder'), findsOne);
+    expect(ready, findsOne);
   });
 }

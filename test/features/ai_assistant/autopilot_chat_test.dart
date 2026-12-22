@@ -248,8 +248,10 @@ void main() {
 
     await c.sendAgentTask('passo 1');
     expect(second, isNotNull, reason: 'step 2 was chained');
-    for (var i = 0; i < 50 && calls < 4; i++) {
-      await Future<void>.delayed(Duration.zero);
+    // Il passo 2 scrive un file vero: su una macchina carica ci mette di più.
+    final waited = Stopwatch()..start();
+    while (calls < 4 && waited.elapsed < const Duration(seconds: 10)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
     }
     expect(calls, 4, reason: 'step 2 is thinking');
 
