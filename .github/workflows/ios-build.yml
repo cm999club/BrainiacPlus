@@ -1,11 +1,13 @@
 # The iPhone and iPad app (mobile/brainiacplus_ios). Three jobs:
 # - protocol: `swift test` of BrainiacLink on Linux, against the fixtures
 #   shared with the desktop (cheap, runs on every change of the folder);
-# - app: compiles the SwiftUI target for the iOS Simulator on a Mac. It only
+# - app: compiles the SwiftUI target for the iOS Simulator on a Mac, from
+#   Package.swift, so without MLX (the build xtool makes). It only
 #   proves the app compiles, not that it works on an iPhone. macOS minutes
 #   are free on public repositories only, so on a private copy this job runs
 #   when started by hand.
-# - screens: runs the app in the iPad and iPhone simulators with the example
+# - screens: builds the Xcode project (with MLX, which `ios-testflight` also
+#   compiles for a real device) and runs the app in the iPad and iPhone simulators with the example
 #   answers of the protocol fixtures and keeps the screenshots (artifact
 #   `ios-screens`), so a layout can be looked at without a device.
 name: ios-build
@@ -61,6 +63,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: xcodegen generate --spec project.yml
+      # Xcode 26 ships without the Metal compiler; MLX needs it.
+      - name: Install the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
       - name: Build for the simulator (debug)
         run: |
           xcodebuild -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \

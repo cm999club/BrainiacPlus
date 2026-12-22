@@ -42,6 +42,9 @@ jobs:
         run: brew install xcodegen
       - name: Generate the Xcode project
         run: xcodegen generate --spec project.yml
+      # Xcode 26 ships without the Metal compiler; MLX needs it.
+      - name: Install the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
       - name: Compile for iPhone (unsigned)
         run: |
           xcodebuild -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \
@@ -80,6 +83,16 @@ jobs:
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             archive | tail -n 80
           exit "${PIPESTATUS[0]}"
+
+      # An unsigned archive carries no entitlements, and the export would
+      # ship the app without the increased memory limit. An ad-hoc
+      # signature records them; the export replaces it with Apple's.
+      - name: Record the entitlements in the archive
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          app="$RUNNER_TEMP/BrainiacPlus.xcarchive/Products/Applications/BrainiacPlus.app"
+          codesign --force --sign - --entitlements Resources/BrainiacPlus.entitlements "$app"
+          codesign -d --entitlements - --xml "$app" | grep -q increased-memory-limit
 
       - name: Upload to App Store Connect
         if: github.event_name == 'workflow_dispatch'

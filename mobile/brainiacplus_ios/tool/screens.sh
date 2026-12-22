@@ -58,6 +58,10 @@ prepare "$ipad"
 shoot "$ipad" ipad-modelli-verticale models
 shoot "$ipad" ipad-voce-verticale voice
 shoot "$ipad" ipad-computer-verticale computer
+shoot "$ipad" ipad-dentro-verticale tablet
+export SIMCTL_CHILD_BRAINIAC_DEMO_CHAT=1
+shoot "$ipad" ipad-dentro-chat tablet landscape
+unset SIMCTL_CHILD_BRAINIAC_DEMO_CHAT
 shoot "$ipad" ipad-modelli-orizzontale models landscape
 shoot "$ipad" ipad-computer-orizzontale computer landscape
 

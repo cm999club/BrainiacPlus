@@ -19,6 +19,18 @@ settings:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+# MLX, la libreria di Apple che fa girare un modello dentro l'iPad (MIT).
+# Sta solo qui e non in Package.swift: su Linux non compila, e la build di
+# xtool resta senza la sezione «Su questo iPad». Versioni fissate a mano,
+# anche per mlx-swift che arriverebbe da sola: il .xcodeproj non si committa,
+# quindi non c'è un Package.resolved a tenerle ferme.
+packages:
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    exactVersion: 3.32.3
+  mlx-swift:
+    url: https://github.com/ml-explore/mlx-swift
+    exactVersion: 0.32.3
 targets:
   BrainiacLink:
     type: library.static
@@ -36,8 +48,16 @@ targets:
     sources:
       - path: Sources/BrainiacPlus
       - path: AppStore/Assets.xcassets
+      - path: Resources/Licenze.txt
+        buildPhase: resources
     dependencies:
       - target: BrainiacLink
+      - package: mlx-swift
+        product: MLX
+      - package: mlx-swift-lm
+        product: MLXLLM
+      - package: mlx-swift-lm
+        product: MLXLMCommon
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cm999club.brainiacplus
@@ -53,3 +73,6 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
+        # Più memoria per il modello dentro l'iPad. Il permesso va acceso
+        # anche sull'App ID («Increased Memory Limit»).
+        CODE_SIGN_ENTITLEMENTS: Resources/BrainiacPlus.entitlements
