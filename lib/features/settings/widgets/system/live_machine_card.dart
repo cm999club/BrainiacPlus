@@ -526,7 +526,7 @@ class _PoolTile extends StatelessWidget {
                 TextSpan(
                   text: '  /  $_total',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: Colors.white.withValues(alpha: 0.55),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),

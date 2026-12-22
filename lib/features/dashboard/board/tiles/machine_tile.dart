@@ -148,7 +148,7 @@ class MachineRow extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontFeatures: const [FontFeature.tabularFigures()],
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: Colors.white.withValues(alpha: 0.55),
                         ),
                       ),
                     ),

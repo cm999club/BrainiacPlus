@@ -82,7 +82,7 @@ class _GroupTitle extends StatelessWidget {
     child: Text(
       text,
       style: TextStyle(
-        color: Colors.white.withValues(alpha: 0.5),
+        color: Colors.white.withValues(alpha: 0.55),
         fontSize: 11,
         letterSpacing: 1.2,
         fontWeight: FontWeight.w600,
@@ -203,7 +203,7 @@ class _SeoFrame extends StatelessWidget {
               a,
               key: ValueKey('seo.attribution.${tool.id.name}'),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.45),
+                color: Colors.white.withValues(alpha: 0.55),
                 fontSize: 10.5,
                 fontStyle: FontStyle.italic,
               ),

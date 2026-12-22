@@ -37,15 +37,16 @@ final Map<String, String Function(int size)> hostile = {
   'a long word, then a password': (size) => '${'a' * size} password=hunter2xyz',
 };
 
-/// [run] on [what] takes less than a second.
-void underASecond(String what, Object? Function() run) {
+/// [run] on [what] takes less than three seconds: a linear rule needs well
+/// under one, a quadratic one minutes, and a shared CI machine is slow.
+void inLinearTime(String what, Object? Function() run) {
   final watch = Stopwatch()..start();
   run();
-  expect(watch.elapsed, lessThan(const Duration(seconds: 1)), reason: what);
+  expect(watch.elapsed, lessThan(const Duration(seconds: 3)), reason: what);
 }
 
 void main() {
-  group('under a second on 1 MiB', () {
+  group('linear on 1 MiB', () {
     hostile.forEach((name, text) {
       test(name, () {
         // 64 KiB first: a quadratic rule fails there in seconds, not in the
@@ -53,7 +54,7 @@ void main() {
         for (final size in [64 << 10, 1 << 20]) {
           final input = text(size);
           for (final commandShapes in [false, true]) {
-            underASecond(
+            inLinearTime(
               'scrubSecrets, $size, commandShapes: $commandShapes',
               () => scrubSecrets(input, commandShapes: commandShapes),
             );

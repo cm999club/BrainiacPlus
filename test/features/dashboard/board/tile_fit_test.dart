@@ -5,6 +5,7 @@
 // lines the app never draws. Skipped where those fonts are missing.
 import 'dart:io';
 
+import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_layout.dart';
 import 'package:brainiac_plus/features/dashboard/board/tile_registry.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/autonomy_dial.dart';
@@ -40,6 +41,7 @@ void main() {
             ProviderScope(
               overrides: boardOverrides(),
               child: MaterialApp(
+                theme: AppTheme.darkTheme,
                 home: Scaffold(
                   body: Align(
                     alignment: Alignment.topLeft,

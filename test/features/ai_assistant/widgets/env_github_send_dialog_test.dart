@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _repoName = 'cm999club/verdeurbano';
+const _repoName = 'cm999club/arborurbano';
 const _prod = GhEnvLevel.environment('production');
 final _at = DateTime.utc(2026, 11, 20, 10);
 
@@ -207,7 +207,7 @@ void main() {
     expect(
       summary(tester),
       'Manda a GitHub come cm999club: 1 segreto (API_KEY) e 1 variabile '
-      '(URL) → cm999club/verdeurbano, repository.',
+      '(URL) → cm999club/arborurbano, repository.',
     );
     await tester.tap(find.byKey(const ValueKey('env-gh-go')));
     await tester.pumpAndSettle();
@@ -238,7 +238,7 @@ void main() {
     expect(
       summary(tester),
       'Manda a GitHub come cm999club: 2 segreti (API_KEY, URL) → '
-      'cm999club/verdeurbano, repository.',
+      'cm999club/arborurbano, repository.',
     );
     expect(
       find.text('Le variabili si leggono in chiaro da chi vede il repo.'),
@@ -416,7 +416,7 @@ void main() {
     expect(
       summary(tester),
       'Manda a GitHub come cm999club: il segreto ENV_FILE_B64 con un file di '
-      '3 variabili → cm999club/verdeurbano, repository. Sostituisce '
+      '3 variabili → cm999club/arborurbano, repository. Sostituisce '
       "quello che c'è (aggiornato il 18/07/2026).",
     );
     await tester.tap(find.byKey(const ValueKey('env-gh-go')));
@@ -490,7 +490,7 @@ void main() {
     expect(ops.reads, contains(_prod));
     expect(
       summary(tester),
-      contains('→ cm999club/verdeurbano, ambiente production.'),
+      contains('→ cm999club/arborurbano, ambiente production.'),
     );
     await tester.tap(find.byKey(const ValueKey('env-gh-go')));
     await tester.pumpAndSettle();

@@ -505,7 +505,7 @@ void main() {
             'Dimmi quali progetti hanno test rossi',
         // I due punti: davanti a un elenco ci si ferma lì; davanti al resto
         // della frase no, se prima resta una preposizione.
-        'Controlla questi progetti: rete7, brainiac e verdeurbano':
+        'Controlla questi progetti: rete7, brainiac e arborurbano':
             'Controlla questi progetti',
         'Rispondi solo con: OK se va tutto bene, altrimenti con l\'errore':
             'Rispondi solo con: OK se va tutto bene',

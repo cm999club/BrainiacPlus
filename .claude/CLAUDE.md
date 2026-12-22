@@ -103,8 +103,9 @@ gateway/gate.sh                                            # Go: gofmt, vet, tes
 dart run tool/docs_map.dart                                # se hai toccato un .md, una regola o una cartella con guida
 ```
 
-- Flutter e Go si provano **solo in locale**: nessun workflow esegue la suite
-  intera né `gateway/gate.sh`.
+- Sul repository pubblico il workflow `checks` li ripete a ogni PR (suite
+  intera e `gateway/gate.sh`, su Linux); la copia privata non lancia nulla da
+  sola: lì il gate è in locale.
 - Coverage: codice critico (auth, JWT, OAuth social, pagamenti) **≥ 90%**,
   resto ≥ 80%, prototipi esenti ma dichiarati tali.
 - Per output non-codice il gate è aprire e verificare il file prodotto.

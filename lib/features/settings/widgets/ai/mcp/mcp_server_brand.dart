@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../core/services/service_logo.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../ai_assistant/mcp/mcp_server_config.dart';
+import '../../../../dashboard/widgets/hud/hud_theme.dart';
 
 /// Who an MCP server is, for its icon: the program's official logo when the
 /// app has it ([logo]), otherwise a Lucide [icon] on a glass tile of
@@ -64,7 +65,7 @@ class McpBrand {
 abstract final class McpTint {
   static const cyan = Color(0xFF22D3EE);
   static const teal = Color(0xFF2DD4BF);
-  static const green = Color(0xFF4ADE80);
+  static const green = HudTheme.ok;
   static const amber = Color(0xFFFBBF24);
   static const orange = Color(0xFFFB923C);
   static const coral = Color(0xFFF4634E);

@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../fake_workspace_store.dart';
 
 const rete7 = '/ws/rete7';
-const other = '/ws/verdeurbano';
+const other = '/ws/arborurbano';
 
 AgentRef sub(String id, [String path = rete7]) =>
     AgentRef(kind: AgentRefKind.project, projectPath: path, agentId: id);

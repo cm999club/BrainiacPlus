@@ -112,11 +112,12 @@ Map<String, String Function(int size)> hostileTexts(HostileForm f) => {
   'samples in one word': repeated('${f.sample}_'),
 };
 
-/// [run] on [what] takes less than a second.
-void underASecond(String what, Object? Function() run) {
+/// [run] on [what] takes less than three seconds, on a slow machine too: a
+/// quadratic rule takes minutes.
+void inLinearTime(String what, Object? Function() run) {
   final watch = Stopwatch()..start();
   run();
-  expect(watch.elapsed, lessThan(const Duration(seconds: 1)), reason: what);
+  expect(watch.elapsed, lessThan(const Duration(seconds: 3)), reason: what);
 }
 
 void main() {
@@ -131,7 +132,7 @@ void main() {
     expect(forms, hasLength(debugKnownSecretForms.length));
   });
 
-  group('under a second on 1 MiB', () {
+  group('linear on 1 MiB', () {
     for (final f in forms) {
       hostileTexts(f).forEach((name, text) {
         test('${f.name}: $name', () {
@@ -142,19 +143,19 @@ void main() {
           // the minutes it would take on 1 MiB.
           for (final size in [64 << 10, 1 << 20]) {
             final input = text(size);
-            underASecond(
+            inLinearTime(
               'the form alone, $size',
               () => form.allMatches(input).length,
             );
-            underASecond(
+            inLinearTime(
               'hideKnownSecretForms, $size',
               () => hideKnownSecretForms(input),
             );
-            underASecond(
+            inLinearTime(
               'scrubSecretValues, $size',
               () => scrubSecretValues(input, known: const []),
             );
-            underASecond(
+            inLinearTime(
               'scrubOutgoing, $size',
               () => scrubOutgoing(input, known: const []),
             );

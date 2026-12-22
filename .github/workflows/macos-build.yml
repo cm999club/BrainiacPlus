@@ -1,5 +1,6 @@
-# Builds the macOS app on Apple Silicon. Manual only: it proves the app
-# compiles on a Mac, not that it works there (see macos/docs/). The .app is
+# Builds the macOS app on Apple Silicon. On every pull
+# request that touches the app: it proves the app compiles on a Mac and its
+# system tests pass, not that every page works there (see macos/docs/). The .app is
 # kept as a zip (Actions → this run → Artifacts): unsigned and not
 # notarized, so Gatekeeper blocks it until it is opened with right click →
 # Apri, or signed with an Apple Developer ID.
@@ -7,6 +8,14 @@ name: macos-build
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'macos/**'
+      - 'test/macos/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/macos-build.yml'
 
 permissions:
   contents: read

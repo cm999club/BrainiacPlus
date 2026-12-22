@@ -31,6 +31,7 @@ class GpuLease {
   );
   GpuTurn? _turn;
   bool _paused = false;
+  int _pauses = 0;
   int _textCalls = 0;
   int _textWaiting = 0;
   Completer<void>? _resumed;
@@ -38,6 +39,10 @@ class GpuLease {
 
   /// Local text calls wait now.
   bool get textPaused => _paused;
+
+  /// How many times the text model was paused: a call that sees it grow had
+  /// its engine stopped under it, even when the engine is already back.
+  int get textPauses => _pauses;
 
   /// A generation has the turn.
   bool get busy => _turn != null;
@@ -122,6 +127,7 @@ class GpuLease {
   void _setPaused(bool on) {
     if (_paused == on) return;
     _paused = on;
+    if (on) _pauses++;
     if (!on) {
       _resumed?.complete();
       _resumed = null;

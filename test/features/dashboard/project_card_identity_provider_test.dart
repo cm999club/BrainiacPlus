@@ -193,7 +193,7 @@ void main() {
       await _pumpPanel(tester, _CountingIdentity());
 
       expect(find.text('rete7'), findsOneWidget);
-      expect(find.text('verdeurbano'), findsOneWidget);
+      expect(find.text('arborurbano'), findsOneWidget);
       expect(find.byType(ProjectLogo), findsNWidgets(2));
       expect(find.byIcon(Icons.flutter_dash), findsNothing);
 
@@ -211,8 +211,8 @@ void main() {
 
       expect(_logoOf(tester, '/ws/rete7').identity?.name, 'rete7');
       // The card of a project with no identity still shows its mark.
-      expect(_logoOf(tester, '/ws/verdeurbano').identity, isNull);
-      expect(_logoOf(tester, '/ws/verdeurbano').size, 34);
+      expect(_logoOf(tester, '/ws/arborurbano').identity, isNull);
+      expect(_logoOf(tester, '/ws/arborurbano').size, 34);
 
       await tester.pumpWidget(const SizedBox());
     });
@@ -222,7 +222,7 @@ void main() {
     ) async {
       final identity = _CountingIdentity();
       await _pumpPanel(tester, identity);
-      expect(identity.paths, unorderedEquals(['/ws/rete7', '/ws/verdeurbano']));
+      expect(identity.paths, unorderedEquals(['/ws/rete7', '/ws/arborurbano']));
 
       // Rebuilds of the panel (a pump with nothing new) read nothing.
       await tester.pump(const Duration(seconds: 1));

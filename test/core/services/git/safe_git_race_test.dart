@@ -53,11 +53,18 @@ void main() {
 
   tearDown(() => tmp.deleteSync(recursive: true));
 
+  /// Ends the loop between two swaps: killed, its `cp` would live on for a
+  /// moment and write in the folder while it is deleted.
+  Future<void> stop(Process p) async {
+    File('${tmp.path}/stop').writeAsStringSync('');
+    await p.exitCode;
+  }
+
   /// The reviewer's loop: the config swapped by rename, as fast as it goes.
   Future<Process> toggle() async {
     final script = File('${tmp.path}/toggle.sh')
       ..writeAsStringSync(
-        '#!/bin/bash\nR=\$1; D=\$2\nwhile true; do\n'
+        '#!/bin/bash\nR=\$1; D=\$2\nwhile [ ! -e \$D/stop ]; do\n'
         '  cp \$D/cfg.ok \$R/.git/config.t1 && '
         'mv \$R/.git/config.t1 \$R/.git/config\n'
         '  cp \$D/cfg.evil \$R/.git/config.t2 && '
@@ -66,7 +73,7 @@ void main() {
       );
     Process.runSync('chmod', ['+x', script.path]);
     final p = await Process.start(script.path, [repo, tmp.path]);
-    addTearDown(() => p.kill(ProcessSignal.sigkill));
+    addTearDown(() => stop(p));
     return p;
   }
 
@@ -88,7 +95,7 @@ void main() {
         if (r.exitCode == 0) ok++;
         expect(File(marker).existsSync(), isFalse, reason: 'iteration $i');
       }
-      t.kill(ProcessSignal.sigkill);
+      await stop(t);
       // Plenty of calls ran (an evil snapshot is answered by the overrides,
       // not refused).
       expect(ok, greaterThan(100));
@@ -116,7 +123,7 @@ void main() {
       ], safeGit: safe);
       expect(c.exitCode, 0, reason: c.stderr);
     }
-    t.kill(ProcessSignal.sigkill);
+    await stop(t);
     expect(File(marker).existsSync(), isFalse);
     expect(git(['log', '--format=%s', '-1']).stdout.toString().trim(), 'c19');
   });

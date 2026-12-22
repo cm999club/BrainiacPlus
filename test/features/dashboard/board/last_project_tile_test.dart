@@ -38,7 +38,7 @@ import '../dashboard_fakes.dart';
 import '../../../support/find_tooltip.dart';
 
 final WorkspaceProject _rete7 = kFakeProjects.first;
-final WorkspaceProject _verdeurbano = kFakeProjects.last;
+final WorkspaceProject _arborurbano = kFakeProjects.last;
 
 /// Records every project page the tile asks for.
 class _Pages {
@@ -487,8 +487,8 @@ void main() {
 
   testWidgets('the agent prompt belongs to its project: another project on '
       'the tile drops it', (tester) async {
-    final verdeurbano = LastProject(
-      project: _verdeurbano,
+    final arborurbano = LastProject(
+      project: _arborurbano,
       working: false,
       lit: false,
       recents: [_rete7],
@@ -514,15 +514,15 @@ void main() {
       await tester.pump();
     }
 
-    // Typed for rete7, then verdeurbano comes onto the tile: its own
+    // Typed for rete7, then arborurbano comes onto the tile: its own
     // field opens empty, and Enter there queues nothing.
     await _tap(tester, find.text('Agente'));
     await tester.enterText(field, 'aggiungi i test');
-    await show(verdeurbano);
+    await show(arborurbano);
     expect(field, findsNothing);
     await _tap(tester, find.text('Agente'));
     expect(
-      find.text('Cosa deve fare l\'agente in verdeurbano?'),
+      find.text('Cosa deve fare l\'agente in arborurbano?'),
       findsOneWidget,
     );
     expect(typed(), isEmpty);
@@ -530,12 +530,12 @@ void main() {
     expect(queue.state.tasks, isEmpty);
     expect(find.textContaining('Accodato'), findsNothing);
 
-    // Typed for rete7 again, then a round trip through verdeurbano:
+    // Typed for rete7 again, then a round trip through arborurbano:
     // back on rete7 the buttons are back, and «Agente» opens empty.
     await show(kLastRete7);
     await _tap(tester, find.text('Agente'));
     await tester.enterText(field, 'aggiungi i test');
-    await show(verdeurbano);
+    await show(arborurbano);
     await show(kLastRete7);
     expect(field, findsNothing);
     await _tap(tester, find.text('Agente'));
@@ -602,10 +602,10 @@ void main() {
   testWidgets('a recent chip makes that project the shown one', (tester) async {
     final container = await _pumpTile(tester, last: kLastRete7);
 
-    await _tap(tester, find.text('verdeurbano'));
+    await _tap(tester, find.text('arborurbano'));
 
     final first = container.read(recentProjectsProvider).first;
-    expect(first.path, '/ws/verdeurbano');
+    expect(first.path, '/ws/arborurbano');
     expect(first.why, RecentWhy.picked);
 
     await _drain(tester, container);
@@ -706,15 +706,15 @@ void main() {
   testWidgets('empty: says what to do and offers recently modified projects', (
     tester,
   ) async {
-    final container = await _pumpTile(tester, modified: [_verdeurbano]);
+    final container = await _pumpTile(tester, modified: [_arborurbano]);
     await tester.pump();
 
     expect(find.text('Apri un progetto e lo ritrovi qui'), findsOneWidget);
-    expect(find.text('verdeurbano'), findsOneWidget);
+    expect(find.text('arborurbano'), findsOneWidget);
     expect(_lit(tester), isFalse);
 
     // A chip puts that project on the tile.
-    await _tap(tester, find.text('verdeurbano'));
+    await _tap(tester, find.text('arborurbano'));
     await tester.pump();
     expect(find.text('Apri un progetto e lo ritrovi qui'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Apri'), findsOneWidget);

@@ -19,6 +19,10 @@ void main() {
     'lib/core/browser/browser_choice.dart': 'home',
     'lib/core/app_update/io/app_updater.dart': 'home, ~/.brainiac/updates',
     'lib/features/ai_assistant/services/project_approvals.dart': 'home',
+    'lib/features/ai_assistant/mcp/mcp_oauth.dart':
+        'home, own exclusive create in a real folder',
+    'lib/core/seo/io/seo_machine.dart':
+        '~/.brainiac/seo and ~/ai/compose/seo, own exclusive create',
     'lib/features/ai_assistant/knowledge/knowledge_graph_controller.dart':
         'home',
     'lib/features/ai_assistant/services/browser_tool.dart': 'home, temp+rename',
@@ -30,7 +34,14 @@ void main() {
         'home uploads (exclusive create) and <project>/inbox, own link checks',
     // Project folder, with their own link checks.
     'lib/core/brand_hub/brand_font_roles.dart': 'refuses links itself',
+    'lib/features/dashboard/layout/custom_panels.dart':
+        'home through writeGatewayTokenFile; a panel file in the project is '
+        'resolved twice and created exclusively',
     // Not under .brainiac of a project.
+    'lib/core/services/git/safe_git.dart':
+        'the .git file of a thread worktree, only when it is a real file',
+    'lib/features/devices/relay_worker_kit.dart':
+        '~/brainiac-relay, refuses links itself',
     'lib/features/ai_assistant/vault/vault_manifest.dart': '.brainiac-vault',
     'lib/features/workspace3d/screens/workspace3d_screen.dart': 'temp share',
     'lib/features/dashboard/providers/project_creation_controller.dart':

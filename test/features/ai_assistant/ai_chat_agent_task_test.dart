@@ -18,6 +18,11 @@ import 'package:flutter_test/flutter_test.dart';
 class OfflineOllama extends OllamaService {
   @override
   Future<bool> isAvailable() async => true;
+
+  // The probe of the engines too, or the run waits for an Ollama that only
+  // the workstation has.
+  @override
+  Future<bool> isAnyBackendAvailable() async => true;
 }
 
 void main() {

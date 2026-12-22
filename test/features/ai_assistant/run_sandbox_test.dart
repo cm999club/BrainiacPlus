@@ -2044,6 +2044,10 @@ void main() {
           'github',
           'env_vault',
           'device_link',
+          'google',
+          'whatsapp',
+          'n8n',
+          'mcp_oauth',
         },
       );
     });

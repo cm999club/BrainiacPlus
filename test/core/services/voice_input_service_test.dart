@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/services/voice_input_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -159,6 +160,9 @@ void main() {
 
   group('record → transcribe', () {
     late Directory tmp;
+    // The recorder of the system, installed or not on this machine.
+    bool withRecorder(String p) =>
+        p.endsWith('/pw-record') || File(p).existsSync();
     setUp(() => tmp = Directory.systemTemp.createTempSync('voice'));
     tearDown(() => tmp.deleteSync(recursive: true));
 
@@ -180,6 +184,8 @@ void main() {
         final svc = VoiceInputService(
           home: home.path,
           tmpDir: tmp.path,
+          os: HostOs.linux,
+          isFile: withRecorder,
           handyCandidates: const [],
           spawn: (exe, args) async {
             spawned.add((exe, args));
@@ -219,6 +225,8 @@ void main() {
       final svc = VoiceInputService(
         home: home.path,
         tmpDir: tmp.path,
+        os: HostOs.linux,
+        isFile: withRecorder,
         handyCandidates: const [],
         spawn: (exe, args) async {
           if (++call == 1) return recorder;
@@ -242,6 +250,8 @@ void main() {
       final svc = VoiceInputService(
         home: home.path,
         tmpDir: tmp.path,
+        os: HostOs.linux,
+        isFile: withRecorder,
         spawn: (exe, args) async {
           spawns++;
           await Future<void>.delayed(const Duration(milliseconds: 5));
