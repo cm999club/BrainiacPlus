@@ -370,6 +370,7 @@ TrialPlan trialPlanOf(
       mp4:
           request != null &&
           nodes.nodes.containsAll(const {'CreateVideo', 'SaveVideo'}),
+      tiledDecode: nodes.nodes.contains('VAEDecodeTiled'),
     );
   } on ArgumentError {
     return TrialPlan._refused(t.trialNoTrial);

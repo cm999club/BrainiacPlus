@@ -128,12 +128,34 @@ class ComfyQueueWatcher {
         return;
       }
       _seen = false;
-      await handover.run<void>(alreadyRunning: true, body: _untilQuiet);
+      var begun = false;
+      await handover.run<void>(
+        alreadyRunning: true,
+        cancelled: _gone(() => begun),
+        body: () {
+          begun = true;
+          return _untilQuiet();
+        },
+      );
     } on HandoverRefused {
       // An engine the app cannot stop: nothing more to do from here.
       await Future<void>.delayed(linger);
     } finally {
       _looking = false;
+    }
+  }
+
+  /// Completes when the jobs ended while the text model was still finishing
+  /// its reply: nothing needs the card any more, so it stays. A ComfyUI that
+  /// died of the full card counts too (2026-12-22). Stops looking once
+  /// [begun].
+  Future<void> _gone(bool Function() begun) async {
+    var silent = 0;
+    while (!begun() && !_closed) {
+      final n = await queue.jobs();
+      if (n == 0 || (n == null && ++silent >= queue.silentLooks)) return;
+      if (n != null) silent = 0;
+      await Future<void>.delayed(queue.poll);
     }
   }
 

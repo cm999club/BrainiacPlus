@@ -8,6 +8,7 @@ import '../../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../../ai_assistant/controllers/ambient_listening_provider.dart';
 import '../../../ai_assistant/models/background_task.dart';
 import '../../../settings/providers/extended_settings_provider.dart';
+import '../../../settings/providers/generation_handover.dart';
 import '../../../settings/providers/llm_client_provider.dart';
 import '../../controllers/system_health_provider.dart';
 import 'jarvis_state.dart';
@@ -81,6 +82,14 @@ final jarvisPresenceProvider = Provider<JarvisPresence>((ref) {
     vitals: [for (final verdict in vitals) verdict.line],
     voiceAnswering: ambient == AmbientState.answering,
     voiceEngaged: ambient == AmbientState.engaged,
+    // Mentre finisce la risposta in corso il motore è ancora acceso.
+    pausedLine: switch (ref.watch(
+      generationHandoverProvider.select((s) => s.phase),
+    )) {
+      HandoverPhase.paused => l10n.handoverEnginePaused,
+      HandoverPhase.resuming => l10n.handoverResuming,
+      HandoverPhase.idle || HandoverPhase.pausing => null,
+    },
     l10n: l10n,
   );
 });

@@ -211,6 +211,10 @@ String trialPrefix(String recipeId) => 'brainiac/prova_$recipeId';
 ///
 /// [mp4]: a video ends in `SaveVideo` (H.264) instead of the animated WebP.
 ///
+/// [tiledDecode]: a video is decoded a tile at a time. Whole, two seconds at
+/// 960×544 asked Wan's VAE for 6.75 GB beside the 25 it already held, and the
+/// job died on a 32 GB card after all its steps (measured 2026-12-22).
+///
 /// Throws an [ArgumentError] when [recipe] lacks a file [spec]'s pipeline
 /// loads, or [spec] lacks a number it needs or sets a shift its pipeline
 /// has no node for, or a [startImage] is given to a pipeline that makes no
@@ -224,6 +228,7 @@ TrialGraph buildTrialGraph(
   String prompt = kTrialPrompt,
   String? startImage,
   bool mp4 = false,
+  bool tiledDecode = false,
 }) {
   if (startImage != null && spec.kind != TrialKind.wanTi2v) {
     throw ArgumentError('${recipe.id}: takes no start image');
@@ -387,8 +392,19 @@ TrialGraph buildTrialGraph(
     );
   }
 
-  final images = _link(g.add('VAEDecode', {'samples': samples, 'vae': vae}));
   final video = spec.kind == TrialKind.wanTi2v;
+  final images = _link(
+    video && tiledDecode
+        ? g.add('VAEDecodeTiled', {
+            'samples': samples,
+            'vae': vae,
+            'tile_size': 256,
+            'overlap': 64,
+            'temporal_size': 64,
+            'temporal_overlap': 8,
+          })
+        : g.add('VAEDecode', {'samples': samples, 'vae': vae}),
+  );
   final String output;
   if (video) {
     final fps =
