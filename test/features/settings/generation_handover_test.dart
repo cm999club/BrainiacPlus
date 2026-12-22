@@ -124,6 +124,33 @@ void main() {
     expect(pc.calls, ['unload qwen3:32b', 'generate', 'load qwen3:32b']);
   });
 
+  test('an open workbench keeps the text model out and refuses a video, '
+      'then gives the card back', () async {
+    pc.up.add(LocalAiBackend.llamacpp);
+    final closed = Completer<void>();
+    final inside = Completer<void>();
+    final open = handover.run<void>(
+      workbench: true,
+      body: () async {
+        inside.complete();
+        await closed.future;
+      },
+    );
+    await inside.future;
+    expect(handover.state.phase, HandoverPhase.paused);
+    expect(handover.state.workbench, isTrue);
+    expect(lease.textPaused, isTrue);
+    await expectLater(generate(16), throwsA(isA<HandoverRefused>()));
+    expect(pc.calls, ['stop llamacpp']);
+
+    closed.complete();
+    await open;
+    await handover.settled;
+    expect(pc.calls.last, 'start llamacpp abliterated');
+    expect(handover.state.workbench, isFalse);
+    expect(await generate(16), 'ok');
+  });
+
   test('what fits beside the text model pauses nothing', () async {
     pc.up.add(LocalAiBackend.llamacpp);
     await generate(4);

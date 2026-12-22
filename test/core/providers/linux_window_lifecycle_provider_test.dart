@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:brainiac_plus/core/lophius/lophius.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
+import 'package:brainiac_plus/features/settings/providers/lophius_controller.dart';
 import 'package:brainiac_plus/core/providers/inference_activity_provider.dart';
 import 'package:brainiac_plus/core/providers/linux_window_lifecycle_provider.dart';
 import 'package:brainiac_plus/core/services/close_reminder.dart';
@@ -27,6 +30,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/lophius_fakes.dart';
 import '../../support/engine_control_fakes.dart';
 
 // LinuxWindowLifecycleService espone tre membri pubblici (start(),
@@ -179,6 +183,44 @@ void main() {
       control.holds['stop ds4']!.complete((ok: true, message: 'Fatto.'));
       await tester.pumpAndSettle();
     });
+  });
+
+  test('Lophius open is in the dialog; never built for the asking', () async {
+    final items = Provider<List<RunningWorkItem> Function()>(
+      (ref) =>
+          () => collectWorkbench(ref),
+    );
+    final pc = FakeLophiusMachine()..installed = '1.0.0';
+    final paths = LophiusPaths('/h', os: HostOs.linux);
+    pc.files[paths.python] = '';
+    final c = ProviderContainer(
+      overrides: [
+        lophiusControllerProvider.overrideWith(
+          (ref) => LophiusController(
+            machine: pc,
+            paths: paths,
+            card: (body, {required cancelled}) => body(),
+          ),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    expect(c.read(items)(), isEmpty);
+    expect(c.exists(lophiusControllerProvider), isFalse);
+    final lophius = c.read(lophiusControllerProvider.notifier);
+    await lophius.refresh();
+    expect(c.read(items)(), isEmpty);
+    await lophius.open(
+      kLophiusFirstModel,
+      text: const LophiusNotebookText(
+        intro: '',
+        model: '',
+        prompts: '',
+        chat: '',
+      ),
+      usesCard: true,
+    );
+    expect(c.read(items)().single.label, 'Lophius');
   });
 
   group('collectEngineActions', () {

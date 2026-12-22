@@ -87,9 +87,17 @@ class HandoverRefused implements Exception {
 enum HandoverPhase { idle, pausing, paused, resuming }
 
 class HandoverState {
-  const HandoverState({this.phase = HandoverPhase.idle, this.problem});
+  const HandoverState({
+    this.phase = HandoverPhase.idle,
+    this.problem,
+    this.workbench = false,
+  });
 
   final HandoverPhase phase;
+
+  /// The card is with a program the person keeps open (Lophius), not with a
+  /// generation: it ends when they close it, not by itself.
+  final bool workbench;
 
   /// The text model did not come back: its engine and why. Kept until the
   /// next generation.
@@ -188,6 +196,9 @@ class GenerationHandover extends StateNotifier<HandoverState> {
   /// A text model is off the card, and will come back.
   bool get holdsText => _paused != null;
 
+  /// The turn is Lophius's: open for as long as the person looks at it.
+  bool _workbench = false;
+
   /// Completes when the last generation gave everything back.
   Future<void> settled = Future.value();
 
@@ -200,16 +211,23 @@ class GenerationHandover extends StateNotifier<HandoverState> {
   /// [alreadyRunning]: the generation did not wait to be let in. The reply
   /// under way still ends, unless the card fills up first: then the text
   /// model stops at once, because a full card froze the whole PC.
+  ///
+  /// [workbench]: a program the person opens and closes, for minutes or for
+  /// hours. A generation that asks meanwhile is refused with the reason: in
+  /// line, it would wait for nobody knows how long.
   Future<T?> run<T>({
     required Future<T> Function() body,
     int? needBytes,
     Future<void>? cancelled,
     void Function(HandoverStep step)? onStep,
     bool alreadyRunning = false,
+    bool workbench = false,
   }) async {
+    if (_workbench) throw HandoverRefused(_t.handoverWorkbenchOpen);
     if (_lease.busy) onStep?.call(HandoverStep.waitingTurn);
     final turn = await _lease.takeTurn(cancelled: cancelled);
     if (turn == null) return null;
+    _workbench = workbench;
     try {
       onStep?.call(HandoverStep.makingRoom);
       final room = await _makeRoom(
@@ -221,6 +239,7 @@ class GenerationHandover extends StateNotifier<HandoverState> {
       if (!room) return null;
       return await body();
     } finally {
+      _workbench = false;
       settled = _giveBack(turn);
     }
   }
@@ -425,7 +444,7 @@ class GenerationHandover extends StateNotifier<HandoverState> {
   }
 
   void _set(HandoverPhase phase) {
-    if (mounted) state = HandoverState(phase: phase);
+    if (mounted) state = HandoverState(phase: phase, workbench: _workbench);
   }
 }
 

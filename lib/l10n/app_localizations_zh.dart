@@ -21933,7 +21933,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiGroupHeretic => '模型工坊';
 
   @override
-  String get aiGroupHereticDesc => '在你的 GPU 上修改模型、无需训练的程序。';
+  String get aiGroupHereticDesc => '修改模型或查看其内部、无需训练的程序。';
 
   @override
   String get hrTitle => 'Heretic';
@@ -25335,4 +25335,160 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get jpPausedGeneration => '因生成而暂停';
+
+  @override
+  String get handoverWorkbenchOpen => 'Lophius 已打开并占用显卡：请在 设置 → 引擎 中关闭它，然后重试。';
+
+  @override
+  String get handoverChatWorkbench =>
+      '文本模型已暂停：显卡由 Lophius 使用。在 设置 → 引擎 中关闭它后即会回复。';
+
+  @override
+  String get jpPausedWorkbench => '已暂停：Lophius 已打开';
+
+  @override
+  String get lophiusSubtitle => '查看模型内部：它的结构、它认识的词，以及它回答时在计算什么。';
+
+  @override
+  String get lophiusStateMissing => '未安装';
+
+  @override
+  String lophiusStateReady(String version) {
+    return '就绪 · $version';
+  }
+
+  @override
+  String get lophiusStateOpen => '已打开';
+
+  @override
+  String get lophiusStateBusy => '进行中';
+
+  @override
+  String get lophiusInstallTitle => '安装 Lophius';
+
+  @override
+  String lophiusInstallLead(String folder) {
+    return '安装在 $folder 中独立的 Python 环境里。连同 PyTorch 共有数 GB，需要几分钟。';
+  }
+
+  @override
+  String get lophiusPieceEnv => 'Python 环境';
+
+  @override
+  String lophiusPieceTorch(String build) {
+    return '适用于 $build 的 PyTorch';
+  }
+
+  @override
+  String get lophiusInstall => '安装';
+
+  @override
+  String lophiusInstalling(int step, int total) {
+    return '第 $step 步，共 $total 步…';
+  }
+
+  @override
+  String get lophiusNoTorch => '此处无法安装：PyTorch 已不再支持 Intel 处理器的 Mac。';
+
+  @override
+  String get lophiusModelTitle => '你想查看哪个模型？';
+
+  @override
+  String get lophiusModelLead =>
+      'Hugging Face 上的名称，或 safetensors 模型的文件夹。它无法读取 Ollama 和 llama.cpp 的 GGUF 文件。';
+
+  @override
+  String get lophiusModelInvalid => '请填写 作者/名称，或文件夹的完整路径。';
+
+  @override
+  String get lophiusPickFolder => '选择文件夹…';
+
+  @override
+  String get lophiusOpen => '打开 Lophius';
+
+  @override
+  String get lophiusShow => '显示笔记本';
+
+  @override
+  String get lophiusClose => '关闭 Lophius';
+
+  @override
+  String get lophiusWaiting => '正在释放显卡…';
+
+  @override
+  String get lophiusStarting => '正在打开笔记本…';
+
+  @override
+  String get lophiusClosing => '正在关闭并归还显卡…';
+
+  @override
+  String lophiusOpenOn(String model) {
+    return '已打开：$model';
+  }
+
+  @override
+  String get lophiusRunHint => '在笔记本中，按 Shift+Enter 逐个运行单元格。';
+
+  @override
+  String get lophiusCardNote => '打开期间显卡归它使用：文本模型会暂停，关闭后恢复。图像和视频需在关闭后生成。';
+
+  @override
+  String get lophiusNetNote =>
+      '你没有的模型会从 Hugging Face 下载。它的页面从 Google Fonts 和 jsDelivr 获取字体和样式；模型和你输入的内容都留在本机。';
+
+  @override
+  String lophiusLicence(String version) {
+    return 'Lophius $version，作者 Philipp Emanuel Weidmann，AGPL-3.0：独立程序，不包含在应用中。';
+  }
+
+  @override
+  String get lophiusSite => '项目主页';
+
+  @override
+  String get lophiusLog => '打开日志';
+
+  @override
+  String get lophiusNotebooks => '笔记本文件夹';
+
+  @override
+  String get lophiusInstalled => 'Lophius 已安装。';
+
+  @override
+  String lophiusInstallFailed(String why) {
+    return '安装已中止：$why';
+  }
+
+  @override
+  String get lophiusNoPython => '需要 Python 3.10 至 3.14。';
+
+  @override
+  String get lophiusNoVenv => '系统 Python 缺少 python3-venv 软件包。';
+
+  @override
+  String lophiusOpenFailed(String why) {
+    return 'Lophius 未能打开：$why';
+  }
+
+  @override
+  String lophiusPortBusy(String port) {
+    return '端口 $port 被其他程序占用：请关闭它后重试。';
+  }
+
+  @override
+  String lophiusEndedAlone(String why) {
+    return 'Lophius 自行关闭：$why';
+  }
+
+  @override
+  String get lophiusNbIntro =>
+      '# 模型内部\n\n按 Shift+Enter 从上到下逐个运行单元格。这个笔记本属于你：随意修改，BrainiacPlus 不会覆盖它。';
+
+  @override
+  String get lophiusNbModel => '## 模型\n\nHugging Face 模型首次使用时会在此下载：可能需要几分钟。';
+
+  @override
+  String get lophiusNbPrompts => '## 它在计算什么\n\n两个问题，以及模型为回答所做的计算。';
+
+  @override
+  String get lophiusNbChat => '## 聊天\n\n与模型对话。';
 }

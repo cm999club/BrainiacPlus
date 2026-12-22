@@ -34661,7 +34661,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiGroupHereticDesc.
   ///
   /// In it, this message translates to:
-  /// **'Programmi che cambiano un modello sulla tua GPU, senza addestrarlo.'**
+  /// **'Programmi che cambiano un modello, o ci guardano dentro, senza addestrarlo.'**
   String get aiGroupHereticDesc;
 
   /// No description provided for @hrTitle.
@@ -40519,6 +40519,270 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'In pausa per una generazione'**
   String get jpPausedGeneration;
+
+  /// No description provided for @handoverWorkbenchOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Lophius è aperto e occupa la scheda video: chiudilo dalla sua card in Impostazioni → Motore e riprova.'**
+  String get handoverWorkbenchOpen;
+
+  /// No description provided for @handoverChatWorkbench.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello di testo in pausa: la scheda video è di Lophius. La risposta arriva quando lo chiudi, dalla sua card in Impostazioni → Motore.'**
+  String get handoverChatWorkbench;
+
+  /// No description provided for @jpPausedWorkbench.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa: è aperto Lophius'**
+  String get jpPausedWorkbench;
+
+  /// No description provided for @lophiusSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda dentro un modello: com\'è fatto, che parole conosce, cosa calcola mentre risponde.'**
+  String get lophiusSubtitle;
+
+  /// No description provided for @lophiusStateMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Da installare'**
+  String get lophiusStateMissing;
+
+  /// No description provided for @lophiusStateReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronto · {version}'**
+  String lophiusStateReady(String version);
+
+  /// No description provided for @lophiusStateOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Aperto'**
+  String get lophiusStateOpen;
+
+  /// No description provided for @lophiusStateBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Al lavoro'**
+  String get lophiusStateBusy;
+
+  /// No description provided for @lophiusInstallTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa Lophius'**
+  String get lophiusInstallTitle;
+
+  /// No description provided for @lophiusInstallLead.
+  ///
+  /// In it, this message translates to:
+  /// **'Va in {folder}, in un ambiente Python suo. Con PyTorch sono diversi gigabyte: ci vogliono alcuni minuti.'**
+  String lophiusInstallLead(String folder);
+
+  /// No description provided for @lophiusPieceEnv.
+  ///
+  /// In it, this message translates to:
+  /// **'Ambiente Python'**
+  String get lophiusPieceEnv;
+
+  /// No description provided for @lophiusPieceTorch.
+  ///
+  /// In it, this message translates to:
+  /// **'PyTorch per {build}'**
+  String lophiusPieceTorch(String build);
+
+  /// No description provided for @lophiusInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa'**
+  String get lophiusInstall;
+
+  /// No description provided for @lophiusInstalling.
+  ///
+  /// In it, this message translates to:
+  /// **'Passo {step} di {total}…'**
+  String lophiusInstalling(int step, int total);
+
+  /// No description provided for @lophiusNoTorch.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui non si può installare: PyTorch non esce più per i Mac con processore Intel.'**
+  String get lophiusNoTorch;
+
+  /// No description provided for @lophiusModelTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale modello vuoi guardare?'**
+  String get lophiusModelTitle;
+
+  /// No description provided for @lophiusModelLead.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome su Hugging Face, o la cartella di un modello safetensors. I GGUF di Ollama e llama.cpp non li legge.'**
+  String get lophiusModelLead;
+
+  /// No description provided for @lophiusModelInvalid.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi autore/nome, o il percorso intero di una cartella.'**
+  String get lophiusModelInvalid;
+
+  /// No description provided for @lophiusPickFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli una cartella…'**
+  String get lophiusPickFolder;
+
+  /// No description provided for @lophiusOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Lophius'**
+  String get lophiusOpen;
+
+  /// No description provided for @lophiusShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra il quaderno'**
+  String get lophiusShow;
+
+  /// No description provided for @lophiusClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi Lophius'**
+  String get lophiusClose;
+
+  /// No description provided for @lophiusWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Libero la scheda video…'**
+  String get lophiusWaiting;
+
+  /// No description provided for @lophiusStarting.
+  ///
+  /// In it, this message translates to:
+  /// **'Apro il quaderno…'**
+  String get lophiusStarting;
+
+  /// No description provided for @lophiusClosing.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudo e restituisco la scheda video…'**
+  String get lophiusClosing;
+
+  /// No description provided for @lophiusOpenOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Aperto su {model}'**
+  String lophiusOpenOn(String model);
+
+  /// No description provided for @lophiusRunHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel quaderno, Maiusc+Invio esegue una cella alla volta.'**
+  String get lophiusRunHint;
+
+  /// No description provided for @lophiusCardNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Finché è aperto la scheda video è sua: il modello di testo resta in pausa e torna quando lo chiudi. Immagini e video si creano dopo averlo chiuso.'**
+  String get lophiusCardNote;
+
+  /// No description provided for @lophiusNetNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Un modello che non hai si scarica da Hugging Face. Le sue pagine prendono caratteri e stili da Google Fonts e jsDelivr; il modello e quello che scrivi restano su questo computer.'**
+  String get lophiusNetNote;
+
+  /// No description provided for @lophiusLicence.
+  ///
+  /// In it, this message translates to:
+  /// **'Lophius {version} di Philipp Emanuel Weidmann, AGPL-3.0: un programma a parte, non dentro l\'app.'**
+  String lophiusLicence(String version);
+
+  /// No description provided for @lophiusSite.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto'**
+  String get lophiusSite;
+
+  /// No description provided for @lophiusLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il log'**
+  String get lophiusLog;
+
+  /// No description provided for @lophiusNotebooks.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella dei quaderni'**
+  String get lophiusNotebooks;
+
+  /// No description provided for @lophiusInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Lophius è installato.'**
+  String get lophiusInstalled;
+
+  /// No description provided for @lophiusInstallFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'installazione si è fermata: {why}'**
+  String lophiusInstallFailed(String why);
+
+  /// No description provided for @lophiusNoPython.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve Python, dalla 3.10 alla 3.14.'**
+  String get lophiusNoPython;
+
+  /// No description provided for @lophiusNoVenv.
+  ///
+  /// In it, this message translates to:
+  /// **'Al Python di sistema manca il pacchetto python3-venv.'**
+  String get lophiusNoVenv;
+
+  /// No description provided for @lophiusOpenFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Lophius non si è aperto: {why}'**
+  String lophiusOpenFailed(String why);
+
+  /// No description provided for @lophiusPortBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'La porta {port} è di un altro programma: chiudilo e riprova.'**
+  String lophiusPortBusy(String port);
+
+  /// No description provided for @lophiusEndedAlone.
+  ///
+  /// In it, this message translates to:
+  /// **'Lophius si è chiuso da solo: {why}'**
+  String lophiusEndedAlone(String why);
+
+  /// No description provided for @lophiusNbIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'# Dentro un modello\n\nMaiusc+Invio esegue una cella alla volta, dall\'alto. Questo quaderno è tuo: cambialo come vuoi, BrainiacPlus non lo riscrive.'**
+  String get lophiusNbIntro;
+
+  /// No description provided for @lophiusNbModel.
+  ///
+  /// In it, this message translates to:
+  /// **'## Il modello\n\nLa prima volta un modello di Hugging Face si scarica qui: può volerci qualche minuto.'**
+  String get lophiusNbModel;
+
+  /// No description provided for @lophiusNbPrompts.
+  ///
+  /// In it, this message translates to:
+  /// **'## Cosa calcola\n\nDue domande, e quello che il modello ha calcolato per rispondere.'**
+  String get lophiusNbPrompts;
+
+  /// No description provided for @lophiusNbChat.
+  ///
+  /// In it, this message translates to:
+  /// **'## La chat\n\nParla col modello.'**
+  String get lophiusNbChat;
 }
 
 class _AppLocalizationsDelegate
