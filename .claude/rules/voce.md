@@ -14,6 +14,8 @@ rispondere a voce. Codice in `lib/features/voice/`, servizi in
 
 - Mai un'approvazione a voce; un comando distruttivo chiede un clic.
 - L'orecchio ambientale resta solo conversazione.
+- Una frase detta a un Echo entra da `answerFromRoom`, la stessa strada
+  dell'orecchio ambientale (`connessioni.md`).
 - La trascrizione è locale: nessun audio va a un servizio esterno.
 
 ## Come si instrada una frase (`voice_router.dart`)

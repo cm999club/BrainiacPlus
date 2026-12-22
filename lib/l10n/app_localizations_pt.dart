@@ -26522,4 +26522,205 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get jpPausedGeneration => 'Em pausa por uma geração';
+
+  @override
+  String get echoTitle => 'Echo (Alexa)';
+
+  @override
+  String get echoSub => 'Seus Echo Dot antigos falam com o BrainiacPlus';
+
+  @override
+  String get echoStatusNone => 'Nenhum Echo vinculado';
+
+  @override
+  String echoStatusUp(int on, int all) {
+    return '$on de $all on-line';
+  }
+
+  @override
+  String get echoIntro =>
+      'Um Echo desbloqueado com o projeto livre echo-dot-assist ouve a palavra de ativação e passa a frase para este computador: a transcrição, a resposta e a voz são do BrainiacPlus, e o áudio não sai da sua rede. A Amazon fica de fora. Funciona enquanto o app está aberto.';
+
+  @override
+  String get echoNoEars =>
+      'Este computador ainda não entende o que é dito aos Echo: volume, microfone e avisos funcionam, perguntas não.';
+
+  @override
+  String get echoNoVoice =>
+      'Este computador não tem voz: os Echo não podem responder nem dar avisos.';
+
+  @override
+  String get echoLinked => 'SEUS ECHO';
+
+  @override
+  String get echoOnline => 'On-line';
+
+  @override
+  String get echoListening => 'Ouvindo…';
+
+  @override
+  String get echoThinking => 'Respondendo…';
+
+  @override
+  String get echoConnecting => 'Conectando…';
+
+  @override
+  String get echoOffline => 'Sem resposta: está ligado e na mesma rede?';
+
+  @override
+  String get echoWrongKey =>
+      'Não reconhece mais este app: outro programa deu outra chave, ou ele foi redefinido. Esqueça-o e vincule de novo.';
+
+  @override
+  String get echoRetry => 'Tentar de novo';
+
+  @override
+  String get echoVolume => 'Volume';
+
+  @override
+  String get echoMic => 'Microfone ligado';
+
+  @override
+  String get echoWakeWords => 'Responde a';
+
+  @override
+  String get echoIdentify => 'Mostre qual é';
+
+  @override
+  String get echoSettings => 'Ajustes do Echo';
+
+  @override
+  String get echoRename => 'Renomear';
+
+  @override
+  String get echoForget => 'Esquecer';
+
+  @override
+  String echoForgetTitle(String name) {
+    return 'Esquecer “$name”?';
+  }
+
+  @override
+  String get echoForgetBody =>
+      'O app remove a chave dele e para de responder. Você pode vinculá-lo de novo, ao BrainiacPlus ou a outra coisa.';
+
+  @override
+  String get echoForgetLeft =>
+      'Esquecido, mas o Echo não respondeu e ainda tem a chave: para vinculá-lo a outra coisa, redefina-o na página de ajustes dele.';
+
+  @override
+  String get echoSay => 'AVISO';
+
+  @override
+  String get echoSayHint => 'Por exemplo: o jantar está pronto';
+
+  @override
+  String get echoSayButton => 'Dizer em todos';
+
+  @override
+  String get echoSaying => 'Dizendo…';
+
+  @override
+  String echoSaid(int n) {
+    return 'Dito em $n Echo';
+  }
+
+  @override
+  String get echoNotSaid =>
+      'Nenhum Echo falou: veja se estão on-line e sem “não perturbe”.';
+
+  @override
+  String get echoAdd => 'VINCULE UM ECHO JÁ DESBLOQUEADO';
+
+  @override
+  String get echoFind => 'Buscar na rede';
+
+  @override
+  String get echoFinding => 'Buscando…';
+
+  @override
+  String get echoNoneFound =>
+      'Nenhum Echo desbloqueado responde. Digite o endereço: a instalação mostra, ou o seu roteador.';
+
+  @override
+  String get echoAddress => 'Endereço do Echo, por exemplo 192.168.1.40';
+
+  @override
+  String get echoKeyField => 'Chave, só se já tiver uma';
+
+  @override
+  String get echoLink => 'Vincular';
+
+  @override
+  String get echoLinking => 'Vinculando…';
+
+  @override
+  String get echoHasKey => 'já tem uma chave';
+
+  @override
+  String get echoBadAddress =>
+      'É preciso um endereço da sua rede de casa, ou um nome terminado em .local.';
+
+  @override
+  String get echoBadKey =>
+      'A chave não é válida: são 44 caracteres terminados em =.';
+
+  @override
+  String get echoTaken =>
+      'Este Echo já tem a chave de outro sistema, por exemplo o Home Assistant. Remova-o de lá ou digite a chave aqui. Um Echo atende um assistente por vez.';
+
+  @override
+  String echoLinkFailed(String reason) {
+    return 'Não consegui vincular: $reason';
+  }
+
+  @override
+  String get echoGuide => 'Como preparar um Echo';
+
+  @override
+  String get echoGuideRisk =>
+      'O desbloqueio é feito à mão, em um computador Linux de verdade, por você: o BrainiacPlus nunca o inicia. Apaga o Echo, anula a garantia e, se der errado, pode inutilizá-lo. Comece com um Echo que você possa perder.';
+
+  @override
+  String get echoGuideStep1 =>
+      'Leia o código do modelo embaixo do Echo e procure-o na tabela abaixo.';
+
+  @override
+  String get echoGuideStep2 =>
+      'Mantenha-o fora do Wi-Fi e do app Alexa: uma atualização da Amazon pode fechar o caminho.';
+
+  @override
+  String get echoGuideStep3 =>
+      'Em um computador Linux siga o guia do projeto para o seu modelo: primeiro o desbloqueio, depois “scripts/setup.sh”.';
+
+  @override
+  String get echoGuideStep4 =>
+      'Guarde a pasta “secrets” que ele cria: sem a chave você não atualiza mais o Echo.';
+
+  @override
+  String get echoGuideStep5 =>
+      'Volte aqui e clique em “Buscar na rede”. Não o adicione ao Home Assistant, que ocuparia o lugar.';
+
+  @override
+  String get echoEffortUsb => 'cabo micro-USB, sem abrir';
+
+  @override
+  String get echoEffortOpen => 'precisa abrir, contatos sem solda';
+
+  @override
+  String get echoEffortSolder => 'precisa abrir e soldar';
+
+  @override
+  String get echoModelTrial => 'ainda experimental';
+
+  @override
+  String echoModelsNot(String a, String b) {
+    return 'Não funcionam: Echo Dot 3 de 2019–20 ($a) e Echo Dot 3 com relógio ($b).';
+  }
+
+  @override
+  String get echoOpenGuide => 'Guia de instalação';
+
+  @override
+  String get echoOpenProject => 'O projeto no GitHub';
 }

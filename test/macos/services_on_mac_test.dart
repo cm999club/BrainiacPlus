@@ -26,6 +26,15 @@ void main() {
       expect(File(out).lengthSync(), greaterThan(1000));
     });
 
+    test('say writes the WAV a linked Echo can play', () async {
+      final voice = VoiceOutputService(home: dir.path, tmpDir: dir.path);
+      final wav = await voice.synthesizeWav('Ciao, sono BrainiacPlus.');
+      expect(wav, isNotNull);
+      expect(String.fromCharCodes(wav!.take(4)), 'RIFF');
+      expect(String.fromCharCodes(wav.skip(8).take(4)), 'WAVE');
+      expect(wav.length, greaterThan(10000));
+    });
+
     test('the kit writes the SearXNG files, its secret private', () async {
       final kit = ServiceKitMachine(
         home: dir.path,
