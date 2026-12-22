@@ -3,6 +3,7 @@ paths:
   - "lib/core/app_update/**"
   - "lib/core/providers/app_update_provider.dart"
   - "lib/core/window/close_app_dialog.dart"
+  - "lib/core/widgets/main_news_card.dart"
   - "lib/features/settings/widgets/system/updates_section.dart"
   - "tool/packaging/**"
   - ".github/workflows/beta-release.yml"
@@ -24,6 +25,8 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 - L'app non scarica niente da sola: parte solo da un clic, e il file si
   controlla con `SHA256SUMS` prima di installarlo.
 - Nessun dato della macchina esce, su nessuno dei due canali.
+- Una pull request unita è codice, non un pacchetto: l'app dice che c'è e offre
+  la Beta, mai un «Aggiorna» che non potrebbe mantenere.
 - Tornare a Stabile non reinstalla mai una versione più vecchia.
 - Le beta le pubblica **solo** il workflow `beta-release` del repository
   pubblico, sempre come pre-release. Nel privato parte solo a mano e non
@@ -54,8 +57,18 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 
 ## Come funziona
 
-- Su Linux controlla 20 secondi dopo l'avvio, poi ogni 6 ore
-  (`core/providers/app_update_provider.dart`).
+- Su Linux controlla 20 secondi dopo l'avvio, poi quando la risposta ha più di
+  un'ora (letta sull'orologio ogni 10 minuti: i timer si fermano col computer
+  che dorme), e **ogni volta che si apre il dialogo di chiusura** se ha più di 3
+  minuti. Scelta dell'utente del 2026-12-22: coi controlli ogni 6 ore una
+  versione appena uscita non si vedeva.
+- Dopo la release chiede cosa ha il **main** in più (`main_news.dart`, confronto
+  dell'API anonima, 60 richieste l'ora): si conta dalla release offerta o, senza
+  offerta, dal commit della build (`BRAINIAC_COMMIT`, dato da
+  `build-in-docker.sh` e `beta-release`), e se GitHub non lo conosce dal tag
+  della versione. I soli documenti non contano, come nel workflow.
+- La card delle novità (`main_news_card.dart`) sta nel dialogo e in
+  Impostazioni; «Passa alla Beta» cambia canale e ricontrolla subito.
 - «Aggiorna e riavvia» sta nel dialogo di chiusura (`CloseChoice.update`,
   `core/window/close_app_dialog.dart`).
 - Come si installa lo dice il percorso dell'eseguibile:
@@ -83,3 +96,4 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 ## Perché
 
 - `docs/superpowers/specs/2026-12-21-beta-channel-design.md`.
+- `docs/superpowers/specs/2026-12-22-main-news-design.md`.

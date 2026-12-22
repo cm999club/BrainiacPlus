@@ -4,11 +4,13 @@ import 'dart:io';
 import 'package:brainiac_plus/core/app_update/app_update.dart';
 import 'package:brainiac_plus/core/app_update/app_update_controller.dart';
 import 'package:brainiac_plus/core/app_update/io/app_updater.dart';
+import 'package:brainiac_plus/core/app_update/main_news.dart';
 import 'package:brainiac_plus/core/navigation/leave_guards.dart';
 import 'package:brainiac_plus/core/services/close_reminder.dart';
 import 'package:brainiac_plus/core/services/linux_window_lifecycle_service.dart';
 import 'package:brainiac_plus/core/services/notification_service.dart'
     show navigatorKey;
+import 'package:brainiac_plus/core/widgets/main_news_card.dart';
 import 'package:brainiac_plus/core/window/close_app_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -1111,6 +1113,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(CloseAppDialog.updateCardKey), findsNothing);
     });
+
+    testWidgets('opening the dialog looks again: a release out since the last '
+        'check is offered', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (_) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      var clock = DateTime(2026, 12, 22, 14);
+      final backend = _UpdBackend()..latestRelease = const AppRelease('v2.1.0');
+      final updates = AppUpdateController(
+        backend: backend,
+        currentVersion: '2.1.0',
+        kind: InstallKind.userTarball,
+        now: () => clock,
+      );
+      addTearDown(updates.dispose);
+      await tester.runAsync(updates.check);
+      backend
+        ..latestRelease = const AppRelease('v2.2.0')
+        ..news = const MainNews(
+          base: 'v2.2.0',
+          commits: 2,
+          pulls: [MergedPull(19, 'old Echo speakers')],
+        );
+      clock = clock.add(const Duration(hours: 1));
+      final opened = <Uri>[];
+      var beta = 0;
+      LinuxWindowLifecycleService(
+        channel: channel,
+        updates: updates,
+        openUrl: (u) async => opened.add(u),
+        chooseBeta: () async => beta++,
+      ).start();
+      await pumpAppWithNavigator(tester);
+      unawaited(simulateCloseRequested(tester));
+      await tester.pumpAndSettle();
+      expect(find.text('BrainiacPlus 2.2.0 è disponibile'), findsOneWidget);
+      expect(find.text('#19 · old Echo speakers'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(MainNewsCard.betaKey));
+      await tester.tap(find.text('Vedi su GitHub'));
+      await tester.tap(find.byKey(MainNewsCard.betaKey));
+      expect(opened.single.path, endsWith('/compare/v2.2.0...main'));
+      expect(beta, 1);
+    });
   });
 }
 
@@ -1129,6 +1181,14 @@ class _UpdBackend implements UpdateBackend {
   final steps = <String>[];
   Completer<void>? gate;
   UpdateFailure? failure;
+  MainNews? news;
+  final bases = <List<String>>[];
+
+  @override
+  Future<MainNews?> mainNews(List<String> bases) async {
+    this.bases.add(bases);
+    return news;
+  }
 
   @override
   Future<AppRelease?> latest(UpdateChannel channel) async => latestRelease;

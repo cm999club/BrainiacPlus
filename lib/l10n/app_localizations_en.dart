@@ -156,6 +156,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updCheckNow => 'Check now';
 
   @override
+  String get clUpdLooking => 'Checking for a new version…';
+
+  @override
+  String updHasEverything(String version) {
+    return 'You have $version, with everything new that is on GitHub.';
+  }
+
+  @override
+  String updMainTitle(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are already on GitHub, not yet in $version',
+      one: '1 change is already on GitHub, not yet in $version',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updMainMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more',
+      one: 'and one more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updMainHowStable =>
+      'With Beta you get them as soon as the package is ready, but it may have bugs. In Stable they come with the next version.';
+
+  @override
+  String get updMainHowBeta =>
+      'The beta package is built by itself after every change: it is usually ready within half an hour.';
+
+  @override
+  String get updMainChooseBeta => 'Switch to Beta';
+
+  @override
+  String get updMainOpen => 'See on GitHub';
+
+  @override
+  String get updMainUnreachable =>
+      'I can\'t read the project\'s latest changes on GitHub: try again later.';
+
+  @override
   String get settingsHeaderKicker => 'SETTINGS';
 
   @override

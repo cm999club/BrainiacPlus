@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/app_update/app_update.dart';
 import 'package:brainiac_plus/core/app_update/app_update_controller.dart';
+import 'package:brainiac_plus/core/app_update/main_news.dart';
 import 'package:brainiac_plus/core/providers/app_update_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/system/updates_section.dart';
+import 'package:brainiac_plus/core/widgets/main_news_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,10 @@ class _Backend implements UpdateBackend {
   final asked = <UpdateChannel>[];
   AppRelease? stable = const AppRelease('v2.2.0');
   AppRelease? beta = const AppRelease('v2.2.1-beta.57');
+  MainNews? news;
+
+  @override
+  Future<MainNews?> mainNews(List<String> bases) async => news;
 
   @override
   Future<AppRelease?> latest(UpdateChannel channel) async {
@@ -127,6 +133,37 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('settings.updates.check')));
     await tester.pumpAndSettle();
     expect(find.textContaining('GitHub non risponde'), findsOneWidget);
+  });
+
+  testWidgets('merged but not released: «Passa alla Beta» gets it', (
+    tester,
+  ) async {
+    backend.news = const MainNews(
+      base: 'v2.2.0',
+      commits: 3,
+      pulls: [MergedPull(19, 'old Echo speakers')],
+    );
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('settings.updates.check')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('non ancora nella 2.2.0'), findsOneWidget);
+    expect(find.text('#19 · old Echo speakers'), findsOneWidget);
+    backend.news = const MainNews(base: 'v2.2.1-beta.57');
+    await tester.tap(find.byKey(MainNewsCard.betaKey));
+    await tester.pumpAndSettle();
+    expect(backend.asked, [UpdateChannel.stable, UpdateChannel.beta]);
+    expect(find.text('Aggiorna e riavvia'), findsOneWidget);
+    expect(find.byType(MainNewsCard), findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(kUpdateChannelPrefKey), 'beta');
+  });
+
+  testWidgets('main unreadable is said, the rest stands', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('settings.updates.check')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('è la più nuova'), findsOneWidget);
+    expect(find.textContaining('novità del progetto'), findsOneWidget);
   });
 
   // Su richiesta, con --update-goldens: UPDATES_PNG=<file> scrive com'è la

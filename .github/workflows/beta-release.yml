@@ -109,7 +109,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test test/core/app_update
-      - run: flutter build macos --release --build-name="$NAME"
+      - run: flutter build macos --release --build-name="$NAME" --dart-define=BRAINIAC_COMMIT="$GITHUB_SHA"
         env:
           NAME: ${{ needs.version.outputs.name }}
       - run: |
@@ -135,7 +135,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test test/core/app_update
-      - run: flutter build windows --release --build-name="$env:NAME"
+      - run: flutter build windows --release --build-name="$env:NAME" --dart-define=BRAINIAC_COMMIT="$env:GITHUB_SHA"
         shell: pwsh
         env:
           NAME: ${{ needs.version.outputs.name }}

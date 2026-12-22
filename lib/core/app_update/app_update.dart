@@ -20,6 +20,8 @@ library;
 
 import 'dart:convert';
 
+import 'main_news.dart';
+
 /// Il repository pubblico delle release.
 const kReleaseRepo = 'cm999club/BrainiacPlus';
 
@@ -287,12 +289,21 @@ class AppUpdateState {
     this.progress,
     this.error,
     this.lastCheck = UpdateCheck.never,
+    this.main,
+    this.mainUnreachable = false,
   });
 
   final UpdatePhase phase;
 
   /// Com'è andato l'ultimo controllo.
   final UpdateCheck lastCheck;
+
+  /// Cosa ha il main in più della release offerta o, senza offerta, della
+  /// versione che gira. Null: non si sa.
+  final MainNews? main;
+
+  /// L'ultima domanda sul main non ha avuto risposta.
+  final bool mainUnreachable;
 
   /// La release nuova; null con [UpdatePhase.none].
   final AppRelease? release;
@@ -318,6 +329,8 @@ class AppUpdateState {
     String? error,
     bool clearError = false,
     UpdateCheck? lastCheck,
+    MainNews? main,
+    bool? mainUnreachable,
   }) => AppUpdateState(
     phase: phase ?? this.phase,
     release: release ?? this.release,
@@ -325,5 +338,7 @@ class AppUpdateState {
     progress: clearProgress ? null : (progress ?? this.progress),
     error: clearError ? null : (error ?? this.error),
     lastCheck: lastCheck ?? this.lastCheck,
+    main: main ?? this.main,
+    mainUnreachable: mainUnreachable ?? this.mainUnreachable,
   );
 }

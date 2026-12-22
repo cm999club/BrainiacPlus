@@ -17,6 +17,7 @@ git -C "$repo" archive HEAD | tar -x -C "$work/src"
 docker build -t brainiac-linux-build "$here"
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/home \
   -e BRAINIAC_BUILD_NAME="${BRAINIAC_BUILD_NAME:-}" \
+  -e BRAINIAC_COMMIT="$(git -C "$repo" rev-parse HEAD)" \
   -v "$flutter_root:/opt/flutter" -v "$go_root:/opt/go:ro" -v "$work/src:/src" \
   -w /src brainiac-linux-build bash -c '
     set -e
@@ -24,5 +25,6 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/home \
     export PATH=/opt/flutter/bin:/opt/go/bin:$PATH GOTOOLCHAIN=local
     git config --global --add safe.directory "*"
     flutter pub get
-    flutter build linux --release ${BRAINIAC_BUILD_NAME:+--build-name="$BRAINIAC_BUILD_NAME"}'
+    flutter build linux --release ${BRAINIAC_BUILD_NAME:+--build-name="$BRAINIAC_BUILD_NAME"} \
+      --dart-define=BRAINIAC_COMMIT="$BRAINIAC_COMMIT"'
 "$here/package.sh" "$work/src/build/linux/x64/release/bundle" "$repo/build/dist"

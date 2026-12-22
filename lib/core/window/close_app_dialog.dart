@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../services/close_reminder.dart';
 import '../theme/app_icons.dart';
 import '../widgets/cosmic/cosmic_backdrop.dart';
+import '../widgets/main_news_card.dart';
 
 /// Cosa sceglie la persona alla X: nascondere nella tray, uscire, o (con
 /// una versione nuova installata dal dialogo) uscire e ripartire. Null (Esc,
@@ -39,6 +40,9 @@ class CloseAppDialog extends StatelessWidget {
     this.onUpdate,
     this.onStopUpdate,
     this.onOpenRelease,
+    this.channel = UpdateChannel.stable,
+    this.onChooseBeta,
+    this.onOpenMain,
   });
 
   /// Chi è collegato fra i telefoni ([linkedPhonesTitle]); null: nessuno.
@@ -69,6 +73,15 @@ class CloseAppDialog extends StatelessWidget {
   /// cui scaricarla.
   final VoidCallback? onOpenRelease;
 
+  /// Il canale scelto: dice come si arriva alle novità del main.
+  final UpdateChannel channel;
+
+  /// «Passa alla Beta», nella card delle novità del main.
+  final VoidCallback? onChooseBeta;
+
+  /// «Vedi su GitHub», nella stessa card.
+  final VoidCallback? onOpenMain;
+
   /// Più righe di lavoro di queste e il dialogo è più alto della finestra.
   static const shownWork = 5;
 
@@ -86,6 +99,9 @@ class CloseAppDialog extends StatelessWidget {
 
   /// La card dell'aggiornamento.
   static const updateCardKey = ValueKey('close-app-update-card');
+
+  /// La riga che dice com'è andato il controllo, senza niente da offrire.
+  static const checkKey = ValueKey('close-app-update-check');
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +158,25 @@ class CloseAppDialog extends StatelessWidget {
                             onUpdate: onUpdate,
                             onStop: onStopUpdate,
                             onOpenRelease: onOpenRelease,
+                          ),
+                          const SizedBox(height: 16),
+                        ] else if (update != null &&
+                            update!.lastCheck != UpdateCheck.never) ...[
+                          _CheckLine(
+                            state: update!,
+                            currentVersion: currentVersion,
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+                        if (!updating &&
+                            update?.main != null &&
+                            !update!.main!.isEmpty) ...[
+                          MainNewsCard(
+                            news: update!.main!,
+                            version: offer?.release?.version ?? currentVersion,
+                            channel: channel,
+                            onChooseBeta: onChooseBeta,
+                            onOpen: onOpenMain,
                           ),
                           const SizedBox(height: 16),
                         ],
@@ -295,6 +330,51 @@ class _ChoiceBar extends StatelessWidget {
       );
     },
   );
+}
+
+/// Com'è andato il controllo quando non c'è un pacchetto nuovo: chi apre il
+/// dialogo per aggiornare sa che l'app ha guardato, e cosa ha trovato.
+class _CheckLine extends StatelessWidget {
+  const _CheckLine({required this.state, required this.currentVersion});
+
+  final AppUpdateState state;
+  final String currentVersion;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final checking = state.lastCheck == UpdateCheck.checking;
+    final text = switch (state.lastCheck) {
+      UpdateCheck.checking => t.clUpdLooking,
+      UpdateCheck.unreachable => t.updUnreachable,
+      _ when state.main?.isEmpty ?? false => t.updHasEverything(currentVersion),
+      _ => t.updUpToDate(currentVersion),
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        key: CloseAppDialog.checkKey,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, top: 1, right: 8),
+            child: ExcludeSemantics(
+              child: Icon(
+                checking
+                    ? AppIcons.refresh
+                    : state.lastCheck == UpdateCheck.unreachable
+                    ? AppIcons.info
+                    : AppIcons.check,
+                size: 14,
+                color: _mint,
+              ),
+            ),
+          ),
+          Expanded(child: Text(text, style: _note)),
+        ],
+      ),
+    );
+  }
 }
 
 /// Il verde menta dell'aggiornamento: non è né la tray (viola) né l'uscita

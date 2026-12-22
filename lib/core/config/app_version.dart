@@ -38,3 +38,8 @@ const String kAppVersion = bool.hasEnvironment('FLUTTER_BUILD_NAME')
 const String kAppBuildNumber = bool.hasEnvironment('FLUTTER_BUILD_NUMBER')
     ? String.fromEnvironment('FLUTTER_BUILD_NUMBER')
     : kAppBuildNumberFallback;
+
+/// Il commit pubblico da cui è costruito il pacchetto (40 cifre hex), dato da
+/// `tool/packaging/linux/build-in-docker.sh` e dal workflow `beta-release`;
+/// vuoto per una build a mano. Serve a dire cosa ha il main in più.
+const String kAppCommit = String.fromEnvironment('BRAINIAC_COMMIT');

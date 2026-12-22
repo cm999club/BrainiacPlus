@@ -78,6 +78,39 @@
   },
   "updUnreachable": "GitHub non risponde: riprova più tardi.",
   "updCheckNow": "Controlla ora",
+  "clUpdLooking": "Controllo se c'è una versione nuova…",
+  "updHasEverything": "Hai la {version}, con tutte le novità che sono su GitHub.",
+  "@updHasEverything": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updMainTitle": "{count, plural, =1{1 novità è già su GitHub, non ancora nella {version}} other{{count} novità sono già su GitHub, non ancora nella {version}}}",
+  "@updMainTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updMainMore": "{count, plural, =1{e un'altra} other{e altre {count}}}",
+  "@updMainMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updMainHowStable": "Con la Beta le ricevi appena il pacchetto è pronto, ma può avere difetti. Nella Stabile arrivano con la prossima versione.",
+  "updMainHowBeta": "Il pacchetto beta si prepara da solo dopo ogni novità: di solito è pronto entro mezz'ora.",
+  "updMainChooseBeta": "Passa alla Beta",
+  "updMainOpen": "Vedi su GitHub",
+  "updMainUnreachable": "Non riesco a leggere le novità del progetto su GitHub: riprova più tardi.",
   "settingsHeaderKicker": "IMPOSTAZIONI",
   "settingsHeaderTitle": "Come ragiona, come parla, come si comporta",
   "settingsTabEngine": "Motore",

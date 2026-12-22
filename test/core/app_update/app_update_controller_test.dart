@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:brainiac_plus/core/app_update/app_update.dart';
 import 'package:brainiac_plus/core/app_update/app_update_controller.dart';
 import 'package:brainiac_plus/core/app_update/io/app_updater.dart';
+import 'package:brainiac_plus/core/app_update/main_news.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeBackend implements UpdateBackend {
@@ -16,6 +17,14 @@ class _FakeBackend implements UpdateBackend {
   Object? installError;
   final steps = <String>[];
   Completer<void>? downloadGate;
+  MainNews? news;
+  final bases = <List<String>>[];
+
+  @override
+  Future<MainNews?> mainNews(List<String> bases) async {
+    this.bases.add(bases);
+    return news;
+  }
 
   @override
   Future<AppRelease?> latest(UpdateChannel channel) async {
@@ -252,5 +261,124 @@ void main() {
     backend.latestRelease = const AppRelease('v2.1.0');
     await c.check();
     expect(c.value.lastCheck, UpdateCheck.done);
+  });
+
+  group('how old the answer is', () {
+    late DateTime clock;
+    late AppUpdateController c;
+
+    setUp(() {
+      clock = DateTime(2026, 12, 22, 9);
+      backend.latestRelease = const AppRelease('v2.1.0');
+      c = AppUpdateController(
+        backend: backend,
+        currentVersion: '2.1.0',
+        kind: InstallKind.deb,
+        now: () => clock,
+      );
+      addTearDown(c.dispose);
+    });
+
+    test('a release out since the last check is seen when asked again, '
+        'without waiting for the periodic one', () async {
+      await c.checkIfOlderThan(const Duration(minutes: 3));
+      expect(c.value.offered, isFalse);
+      backend.latestRelease = const AppRelease('v2.2.0');
+      clock = clock.add(const Duration(minutes: 2));
+      await c.checkIfOlderThan(const Duration(minutes: 3));
+      expect(c.value.offered, isFalse, reason: 'the answer is still fresh');
+      clock = clock.add(const Duration(minutes: 2));
+      await c.checkIfOlderThan(const Duration(minutes: 3));
+      expect(c.value.offered, isTrue);
+    });
+
+    test('no answer is not an answer: the next one asks again', () async {
+      backend.latestRelease = null;
+      await c.checkIfOlderThan(const Duration(hours: 1));
+      await c.checkIfOlderThan(const Duration(hours: 1));
+      expect(backend.channels, hasLength(2));
+    });
+
+    test('a clock set back does not stop the checks', () async {
+      await c.check();
+      clock = clock.subtract(const Duration(days: 1));
+      await c.checkIfOlderThan(const Duration(hours: 1));
+      expect(backend.channels, hasLength(2));
+    });
+
+    test('a check already open is not doubled', () async {
+      backend.latestGate = Completer<void>();
+      final run = c.check();
+      await c.checkIfOlderThan(Duration.zero);
+      backend.latestGate!.complete();
+      await run;
+      expect(backend.channels, hasLength(1));
+    });
+  });
+
+  group('what main has more', () {
+    const news = MainNews(
+      base: 'v2.1.0',
+      commits: 3,
+      pulls: [MergedPull(19, 'Echo')],
+    );
+
+    test('nothing to install: main against the running version', () async {
+      backend
+        ..latestRelease = const AppRelease('v2.1.0')
+        ..news = news;
+      final c = make();
+      await c.check();
+      expect(backend.bases, [
+        ['v2.1.0'],
+      ]);
+      expect(c.value.main, news);
+      expect(c.value.offered, isFalse);
+    });
+
+    test('the commit of the build comes before its tag', () async {
+      backend.latestRelease = const AppRelease('v2.1.0');
+      final c = AppUpdateController(
+        backend: backend,
+        currentVersion: '2.1.0',
+        currentCommit: 'a' * 40,
+        kind: InstallKind.deb,
+      );
+      addTearDown(c.dispose);
+      await c.check();
+      expect(backend.bases.single, ['a' * 40, 'v2.1.0']);
+    });
+
+    test('with an offer: main against the offered release', () async {
+      backend.latestRelease = const AppRelease('v2.2.0');
+      await make().check();
+      expect(backend.bases.single, ['v2.2.0']);
+    });
+
+    test('no answer keeps what was known, and says so', () async {
+      backend
+        ..latestRelease = const AppRelease('v2.1.0')
+        ..news = news;
+      final c = make();
+      await c.check();
+      backend.news = null;
+      await c.check();
+      expect(c.value.main, news);
+      expect(c.value.mainUnreachable, isTrue);
+    });
+
+    test('a new offer drops the comparison with the old version', () async {
+      backend
+        ..latestRelease = const AppRelease('v2.1.0')
+        ..news = news;
+      final c = make();
+      await c.check();
+      backend
+        ..latestRelease = const AppRelease('v2.2.0')
+        ..news = null;
+      await c.check();
+      expect(c.value.offered, isTrue);
+      expect(c.value.main, isNull);
+    });
   });
 }

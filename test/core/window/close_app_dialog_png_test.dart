@@ -11,6 +11,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/app_update/app_update.dart';
+import 'package:brainiac_plus/core/app_update/main_news.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/services/close_reminder.dart';
 import 'package:brainiac_plus/core/window/close_app_dialog.dart';
@@ -60,6 +61,18 @@ Future<void> _loadFonts() async {
 }
 
 void _noop() {}
+
+const _news = MainNews(
+  base: 'v2.2.1',
+  commits: 6,
+  pulls: [
+    MergedPull(19, 'answer old Echo speakers unlocked with echo-dot-assist'),
+    MergedPull(
+      17,
+      "make the chat's task card say what, how far and for how long",
+    ),
+  ],
+);
 
 void main() {
   final dir = Platform.environment['CLOSE_DIALOG_PNG'];
@@ -128,6 +141,47 @@ void main() {
           onUpdate: _noop,
           onStopUpdate: _noop,
           onOpenRelease: _noop,
+        ),
+      ),
+      (
+        'main-news',
+        const CloseAppDialog(
+          phonesTitle: 'Telefono «ABR-NX1»',
+          phoneCount: 1,
+          update: AppUpdateState(
+            kind: InstallKind.userTarball,
+            lastCheck: UpdateCheck.done,
+            main: _news,
+          ),
+          currentVersion: '2.2.1',
+          onChooseBeta: _noop,
+          onOpenMain: _noop,
+        ),
+      ),
+      (
+        'update-and-main-news',
+        const CloseAppDialog(
+          phonesTitle: 'Telefono «ABR-NX1»',
+          phoneCount: 1,
+          update: AppUpdateState(
+            phase: UpdatePhase.available,
+            release: AppRelease('v2.2.1'),
+            kind: InstallKind.userTarball,
+            lastCheck: UpdateCheck.done,
+            main: _news,
+          ),
+          currentVersion: '2.2.0',
+          onUpdate: _noop,
+          onOpenRelease: _noop,
+          onChooseBeta: _noop,
+          onOpenMain: _noop,
+        ),
+      ),
+      (
+        'checking',
+        const CloseAppDialog(
+          update: AppUpdateState(lastCheck: UpdateCheck.checking),
+          currentVersion: '2.2.1',
         ),
       ),
       (

@@ -69,6 +69,7 @@ final appUpdateControllerProvider = Provider<AppUpdateController>((ref) {
       AppUpdater(kind: kind, home: home, executable: executable),
     ),
     currentVersion: kAppVersion,
+    currentCommit: kAppCommit,
     kind: kind,
   );
   ref.listen(
@@ -93,3 +94,16 @@ final appUpdateStateProvider = Provider<AppUpdateState>((ref) {
   ref.onDispose(() => updates.removeListener(changed));
   return updates.value;
 });
+
+/// «Passa alla Beta»: sceglie il canale e controlla subito, così la beta
+/// compare dove la persona ha premuto. [read] è il `read` di un `Ref` o di un
+/// `WidgetRef`.
+Future<void> chooseBetaChannel(
+  T Function<T>(ProviderListenable<T> provider) read,
+) async {
+  // Il controller prima: ascolta il canale da quando esiste.
+  final updates = read(appUpdateControllerProvider);
+  await read(updateChannelProvider.notifier).select(UpdateChannel.beta);
+  updates.setChannel(UpdateChannel.beta);
+  await updates.check();
+}
