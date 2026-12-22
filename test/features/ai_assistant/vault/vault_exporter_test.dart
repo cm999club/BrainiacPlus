@@ -900,8 +900,8 @@ void main() {
       expect(again.map((r) => r.ms).reduce(min), lessThanOrEqualTo(100));
     }, tags: ['perf']);
 
-    test('planVault on 200 runs, 50 files, 11 projects, 30 days: within '
-        '60 ms', () {
+    test('planVault on 200 runs, 50 files, 11 projects, 30 days: no '
+        'step worse than linear', () {
       final graph = syntheticMemory();
       final big = input(graph: graph);
       final plan = planVault(big, emptyManifest);
@@ -911,15 +911,16 @@ void main() {
       // A guard against a plan that grows worse than linearly, not a
       // benchmark: alone it takes about 17 ms (2026-10-25, after the review
       // fixes), and under the full suite's parallel load the best of five
-      // reached 31 ms against the old 30 ms budget. The best of ten under
-      // 60 ms still catches a quadratic step, which costs ten times as much.
+      // reached 31 ms against the old 30 ms budget, and 61 ms on a GitHub
+      // runner. The best of ten under 150 ms still catches a quadratic step,
+      // which costs ten times as much.
       final times = <int>[];
       for (var i = 0; i < 10; i++) {
         final watch = Stopwatch()..start();
         planVault(big, emptyManifest);
         times.add(watch.elapsedMilliseconds);
       }
-      expect(times.reduce(min), lessThanOrEqualTo(60));
+      expect(times.reduce(min), lessThanOrEqualTo(150));
     });
   });
 }
