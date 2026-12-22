@@ -2,12 +2,23 @@
 /// si confrontano le versioni. Dart puro (niente rete, niente processi): l'IO
 /// sta in `io/app_updater.dart`.
 ///
-/// La fonte è una sola: l'ultima release (non pre-release) del repository
-/// pubblico. `releases/latest` di github.com risponde con un rimando a
-/// `releases/tag/<tag>`: leggere quel rimando costa una richiesta anonima e
-/// non tocca l'API di GitHub (60 richieste l'ora senza token). I file della
-/// release hanno nomi fissi, e `SHA256SUMS` dice l'impronta di ognuno.
+/// La fonte è una sola, le release del repository pubblico, con due canali
+/// ([UpdateChannel]):
+///
+/// - **stabile**: l'ultima release che non è una pre-release.
+///   `releases/latest` di github.com risponde con un rimando a
+///   `releases/tag/<tag>`: leggere quel rimando costa una richiesta anonima e
+///   non tocca l'API di GitHub (60 richieste l'ora senza token).
+/// - **beta**: le pre-release `vX.Y.Z-beta.N` che il workflow `beta-release`
+///   pubblica a ogni merge sul main. Il rimando non le vede, quindi l'elenco
+///   si chiede all'API, solo per chi ha scelto questo canale. Una stabile più
+///   nuova dell'ultima beta vince.
+///
+/// I file della release hanno nomi fissi, e `SHA256SUMS` dice l'impronta di
+/// ognuno.
 library;
+
+import 'dart:convert';
 
 /// Il repository pubblico delle release.
 const kReleaseRepo = 'cm999club/BrainiacPlus';
@@ -16,6 +27,26 @@ const kReleaseRepo = 'cm999club/BrainiacPlus';
 final kLatestReleaseUrl = Uri.parse(
   'https://github.com/$kReleaseRepo/releases/latest',
 );
+
+/// L'elenco delle release, pre-release comprese (canale beta). Trenta
+/// bastano: il workflow tiene solo le ultime beta.
+final kReleaseListUrl = Uri.parse(
+  'https://api.github.com/repos/$kReleaseRepo/releases?per_page=30',
+);
+
+/// Da dove si prendono gli aggiornamenti: lo sceglie la persona in
+/// Impostazioni → Sistema → «AGGIORNAMENTI».
+enum UpdateChannel {
+  /// Solo le versioni pubblicate a mano.
+  stable,
+
+  /// Anche i pacchetti di prova costruiti a ogni novità.
+  beta;
+
+  /// Un valore sconosciuto o mancante è [stable].
+  static UpdateChannel fromName(String? name) =>
+      name == beta.name ? beta : stable;
+}
 
 /// Il file delle impronte che ogni release porta.
 const kSha256SumsAsset = 'SHA256SUMS';
@@ -134,8 +165,16 @@ List<int>? versionNumbers(String version) {
   return [for (var i = 1; i <= 3; i++) int.parse(m.group(i)!)];
 }
 
-/// True se [candidate] è più nuova di [current]. Contano solo i tre numeri:
-/// una release ricostruita con lo stesso numero non è un aggiornamento.
+/// Il numero di una beta («2.2.1-beta.57» → 57); null se [version] non è una
+/// beta del canale. «2.1.0-beta», senza numero, era una release stabile.
+int? betaNumber(String version) {
+  final m = RegExp(r'^v?\d+\.\d+\.\d+-beta\.(\d+)$').firstMatch(version.trim());
+  return m == null ? null : int.tryParse(m.group(1)!);
+}
+
+/// True se [candidate] è più nuova di [current]. Contano i tre numeri e, a
+/// parità, quello della beta: 2.2.0 < 2.2.1-beta.56 < 2.2.1-beta.57 < 2.2.1.
+/// Una release ricostruita con lo stesso numero non è un aggiornamento.
 bool isNewerVersion(String candidate, String current) {
   final a = versionNumbers(candidate);
   final b = versionNumbers(current);
@@ -143,7 +182,44 @@ bool isNewerVersion(String candidate, String current) {
   for (var i = 0; i < 3; i++) {
     if (a[i] != b[i]) return a[i] > b[i];
   }
-  return false;
+  final betaA = betaNumber(candidate);
+  final betaB = betaNumber(current);
+  if (betaB == null) return false;
+  return betaA == null || betaA > betaB;
+}
+
+/// La release più nuova dell'elenco [json] dell'API di GitHub, per il canale
+/// beta: le stabili e le pre-release `-beta.N`. Le bozze, le altre
+/// pre-release, i tag di forma strana e, se serve un pacchetto
+/// ([assetName]), le release che non lo portano con le sue impronte si
+/// saltano. Null se non ne resta nessuna; [FormatException] se [json] non è
+/// un elenco.
+AppRelease? newestOfReleaseList(String json, {String? assetName}) {
+  final list = jsonDecode(json);
+  if (list is! List) throw const FormatException('non è un elenco di release');
+  AppRelease? best;
+  for (final item in list) {
+    if (item is! Map || item['draft'] == true) continue;
+    final tag = item['tag_name'];
+    if (tag is! String || !_tagShape.hasMatch(tag)) continue;
+    if (item['prerelease'] == true && betaNumber(tag) == null) continue;
+    if (assetName != null) {
+      final assets = item['assets'];
+      final names = {
+        if (assets is List)
+          for (final a in assets)
+            if (a is Map) a['name'],
+      };
+      if (!names.contains(assetName) || !names.contains(kSha256SumsAsset)) {
+        continue;
+      }
+    }
+    final release = AppRelease(tag);
+    if (best == null || isNewerVersion(release.version, best.version)) {
+      best = release;
+    }
+  }
+  return best;
 }
 
 /// Le impronte di `SHA256SUMS` (`<64 hex>  <nome>`, anche `*<nome>` della
@@ -187,6 +263,21 @@ enum UpdatePhase {
       this == downloading || this == verifying || this == installing;
 }
 
+/// Com'è andato l'ultimo controllo, per la riga di stato delle Impostazioni.
+enum UpdateCheck {
+  /// Non ancora controllato (o il canale è appena cambiato).
+  never,
+
+  /// Sta chiedendo a GitHub.
+  checking,
+
+  /// GitHub ha risposto.
+  done,
+
+  /// Nessuna risposta: resta quello che si sapeva.
+  unreachable,
+}
+
 /// Cosa l'app sa degli aggiornamenti.
 class AppUpdateState {
   const AppUpdateState({
@@ -195,9 +286,13 @@ class AppUpdateState {
     this.kind = InstallKind.manual,
     this.progress,
     this.error,
+    this.lastCheck = UpdateCheck.never,
   });
 
   final UpdatePhase phase;
+
+  /// Com'è andato l'ultimo controllo.
+  final UpdateCheck lastCheck;
 
   /// La release nuova; null con [UpdatePhase.none].
   final AppRelease? release;
@@ -222,11 +317,13 @@ class AppUpdateState {
     bool clearProgress = false,
     String? error,
     bool clearError = false,
+    UpdateCheck? lastCheck,
   }) => AppUpdateState(
     phase: phase ?? this.phase,
     release: release ?? this.release,
     kind: kind ?? this.kind,
     progress: clearProgress ? null : (progress ?? this.progress),
     error: clearError ? null : (error ?? this.error),
+    lastCheck: lastCheck ?? this.lastCheck,
   );
 }

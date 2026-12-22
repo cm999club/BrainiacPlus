@@ -9,7 +9,7 @@ import 'io/app_updater.dart';
 /// Quello che [AppUpdateController] usa dell'[AppUpdater]: i test ne danno
 /// uno finto.
 abstract interface class UpdateBackend {
-  Future<AppRelease?> latest();
+  Future<AppRelease?> latest(UpdateChannel channel);
   Future<File> download(
     AppRelease release, {
     void Function(double? progress)? onProgress,
@@ -27,7 +27,7 @@ class AppUpdaterBackend implements UpdateBackend {
   final AppUpdater updater;
 
   @override
-  Future<AppRelease?> latest() => updater.latest();
+  Future<AppRelease?> latest(UpdateChannel channel) => updater.latest(channel);
 
   @override
   Future<File> download(
@@ -55,8 +55,8 @@ class AppUpdaterBackend implements UpdateBackend {
 /// Cosa sa l'app degli aggiornamenti, e il lavoro di «Aggiorna e riavvia».
 ///
 /// Controlla da sola: una volta poco dopo l'avvio ([firstCheck]) e poi ogni
-/// [every]. Un controllo è una richiesta anonima a github.com
-/// (`releases/latest`), senza dati della macchina. Non scarica niente da
+/// [every]. Un controllo è una richiesta anonima a GitHub, senza dati della
+/// macchina, e guarda il canale scelto ([channel]). Non scarica niente da
 /// sola: il pacchetto si scarica solo col clic su «Aggiorna e riavvia».
 class AppUpdateController extends ValueNotifier<AppUpdateState> {
   AppUpdateController({
@@ -81,6 +81,26 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
   bool _cancel = false;
   bool _disposed = false;
 
+  /// Conta i controlli: la risposta di uno superato (canale cambiato, un
+  /// altro partito dopo) si butta.
+  int _checkId = 0;
+
+  UpdateChannel _channel = UpdateChannel.stable;
+
+  /// Il canale che i controlli guardano.
+  UpdateChannel get channel => _channel;
+
+  /// Cambia canale. L'offerta dell'altro canale non vale più; il controllo
+  /// nuovo lo chiede chi chiama ([check]). Un aggiornamento già partito
+  /// finisce.
+  void setChannel(UpdateChannel channel) {
+    if (channel == _channel) return;
+    _channel = channel;
+    _checkId++;
+    if (value.phase.busy || value.phase == UpdatePhase.installed) return;
+    _set(AppUpdateState(kind: value.kind));
+  }
+
   /// Accende i controlli periodici. Idempotente.
   void start() {
     if (_first != null || _periodic != null) return;
@@ -95,23 +115,37 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
     if (!_disposed) value = s;
   }
 
-  /// Chiede l'ultima release. Mentre un aggiornamento lavora, o è già
-  /// installato, non cambia niente.
+  /// Chiede l'ultima release del canale. Mentre un aggiornamento lavora, o è
+  /// già installato, non cambia niente.
   Future<void> check() async {
     if (value.phase.busy || value.phase == UpdatePhase.installed) return;
-    final latest = await _backend.latest();
-    if (_disposed || value.phase.busy) return;
-    if (latest == null) return; // offline: resta quello che si sapeva
-    if (!isNewerVersion(latest.version, currentVersion)) {
-      _set(AppUpdateState(kind: value.kind));
+    final id = ++_checkId;
+    _set(value.copyWith(lastCheck: UpdateCheck.checking));
+    final latest = await _backend.latest(_channel);
+    if (_disposed || id != _checkId) return;
+    if (value.phase.busy || value.phase == UpdatePhase.installed) {
+      _set(value.copyWith(lastCheck: UpdateCheck.done));
       return;
     }
-    if (latest == value.release && value.phase != UpdatePhase.none) return;
+    if (latest == null) {
+      // Offline: resta quello che si sapeva.
+      _set(value.copyWith(lastCheck: UpdateCheck.unreachable));
+      return;
+    }
+    if (!isNewerVersion(latest.version, currentVersion)) {
+      _set(AppUpdateState(kind: value.kind, lastCheck: UpdateCheck.done));
+      return;
+    }
+    if (latest == value.release && value.phase != UpdatePhase.none) {
+      _set(value.copyWith(lastCheck: UpdateCheck.done));
+      return;
+    }
     _set(
       AppUpdateState(
         phase: UpdatePhase.available,
         release: latest,
         kind: value.kind,
+        lastCheck: UpdateCheck.done,
       ),
     );
   }

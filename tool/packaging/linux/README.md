@@ -20,6 +20,15 @@ suo eseguibile: stesso id, nessun doppione nel menu.
 chiede glibc ≥ 2.34). Una build fatta su una distro più nuova gira solo da
 quella versione in su: per un pacchetto da dare agli altri, usa il container.
 
+## Canale beta
+
+Il workflow `beta-release` (solo su `cm999club/BrainiacPlus`) costruisce questi
+pacchetti a ogni merge sul main e li pubblica come pre-release
+`vX.Y.Z-beta.N`, coi nomi fissi che l'app cerca (`brainiac-plus_amd64.deb`,
+`brainiac-plus-linux-x64.tar.gz`, `SHA256SUMS`). La versione arriva da
+`BRAINIAC_BUILD_NAME`; nel `.deb` il trattino diventa una tilde, così apt mette
+la beta fra la stabile di prima e quella dopo.
+
 ## Provato (2026-12-18, in container, schermo finto Xvfb)
 
 - `.deb`: si installa con le dipendenze e parte su Ubuntu 24.04 e Debian 12;

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -34,6 +36,9 @@ Future<void> _startDetachedProcess(
 
 /// Il pacchetto più grande che si accetta: il bundle pesa meno di 200 MB.
 const kMaxUpdateBytes = 1 << 30;
+
+/// L'elenco delle release più lungo che si legge.
+const kMaxReleaseListBytes = 8 << 20;
 
 /// Controlla, scarica, verifica e installa una release, e fa ripartire
 /// l'app. Solo argv fissi, mai una shell con testo che viene da fuori: il
@@ -92,9 +97,44 @@ class AppUpdater {
     ..userAgent = 'BrainiacPlus'
     ..connectionTimeout = const Duration(seconds: 15);
 
-  /// L'ultima release, dal rimando di `releases/latest`; null se la rete
-  /// non risponde o il rimando non è una release di questo repository.
-  Future<AppRelease?> latest() async {
+  /// L'ultima release di [channel]; null se la rete non risponde o la
+  /// risposta non è una release di questo repository.
+  Future<AppRelease?> latest([UpdateChannel channel = UpdateChannel.stable]) =>
+      switch (channel) {
+        UpdateChannel.stable => _latestStable(),
+        UpdateChannel.beta => _latestBeta(),
+      };
+
+  /// Dall'elenco dell'API. Un rifiuto (il limite di richieste) è come essere
+  /// offline: mai un ripiego sulla stabile, che farebbe sparire una beta già
+  /// proposta.
+  Future<AppRelease?> _latestBeta() async {
+    final client = _client();
+    try {
+      final req = await client
+          .getUrl(_route(kReleaseListUrl))
+          .timeout(const Duration(seconds: 20));
+      req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
+      final res = await req.close().timeout(const Duration(seconds: 20));
+      if (res.statusCode != HttpStatus.ok) return null;
+      final body = BytesBuilder(copy: false);
+      await for (final chunk in res.timeout(const Duration(seconds: 20))) {
+        body.add(chunk);
+        if (body.length > kMaxReleaseListBytes) return null;
+      }
+      return newestOfReleaseList(
+        utf8.decode(body.takeBytes()),
+        assetName: kind.assetName,
+      );
+    } on Object {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// Dal rimando di `releases/latest`.
+  Future<AppRelease?> _latestStable() async {
     final client = _client();
     try {
       final req = await client

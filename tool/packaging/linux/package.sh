@@ -4,6 +4,7 @@
 #   - brainiac-plus-<versione>-linux-x64.tar.gz  (ogni altra distro: install.sh dentro)
 #
 # Uso: tool/packaging/linux/package.sh [bundle] [cartella-di-uscita]
+# BRAINIAC_BUILD_NAME=2.2.1-beta.57 cambia la versione (canale beta).
 # Il bundle viene da `flutter build linux --release` e deve avere il gateway
 # in libexec/ (una release senza gateway non parte: lo vuole linux/CMakeLists.txt).
 # Per girare su più distro conviene costruirlo su una glibc vecchia
@@ -19,9 +20,13 @@ out="${2:-$repo/build/dist}"
 [ -x "$bundle/libexec/brainiac-gateway" ] || { echo "manca il gateway in $bundle/libexec" >&2; exit 1; }
 
 full="$(sed -n 's/^version: *//p' "$repo/pubspec.yaml" | head -1)"   # 2.1.0+19
-version="${full%%+*}"
+# Una beta ha una versione sua, la stessa data a `flutter build --build-name`.
+version="${BRAINIAC_BUILD_NAME:-${full%%+*}}"
 build="${full#*+}"
-debver="${version}-${build}"
+# In Debian la tilde viene prima di tutto: 2.2.0 < 2.2.1~beta.57 < 2.2.1. Col
+# trattino la beta risulterebbe più nuova della stabile che la segue, e apt
+# rifiuterebbe di installarla.
+debver="${version//-/\~}-${build}"
 appid="com.cm999club.brainiac_plus"
 mkdir -p "$out"
 work="$(mktemp -d)"

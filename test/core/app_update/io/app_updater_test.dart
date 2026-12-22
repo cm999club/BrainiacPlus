@@ -38,16 +38,22 @@ void main() {
   late HttpServer server;
   final files = <String, List<int>>{};
   String? latestLocation;
+  String? releaseList;
 
   setUp(() async {
     home = await Directory.systemTemp.createTemp('upd-home');
     files.clear();
+    releaseList = null;
     latestLocation =
         'https://github.com/cm999club/BrainiacPlus/releases/tag/v2.2.0';
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((req) async {
       final path = req.uri.path;
-      if (path.endsWith('/releases/latest')) {
+      if (path == '/repos/cm999club/BrainiacPlus/releases') {
+        req.response
+          ..statusCode = releaseList == null ? 403 : 200
+          ..write(releaseList ?? '');
+      } else if (path.endsWith('/releases/latest')) {
         if (latestLocation == null) {
           req.response.statusCode = 404;
         } else {
@@ -90,6 +96,25 @@ void main() {
   test('latest is null with no release', () async {
     latestLocation = null;
     expect(await make(InstallKind.deb).latest(), isNull);
+  });
+
+  test('the beta channel reads the list', () async {
+    releaseList =
+        '[{"tag_name":"v2.2.1-beta.57","prerelease":true,"draft":false,'
+        '"assets":[{"name":"brainiac-plus_amd64.deb"},{"name":"SHA256SUMS"}]},'
+        '{"tag_name":"v2.2.0","prerelease":false,"draft":false,'
+        '"assets":[{"name":"brainiac-plus_amd64.deb"},{"name":"SHA256SUMS"}]}]';
+    expect(
+      await make(InstallKind.deb).latest(UpdateChannel.beta),
+      const AppRelease('v2.2.1-beta.57'),
+    );
+  });
+
+  test('the beta channel refused (rate limit) or garbled: unknown', () async {
+    final u = make(InstallKind.deb);
+    expect(await u.latest(UpdateChannel.beta), isNull);
+    releaseList = '{"message":"no"}';
+    expect(await u.latest(UpdateChannel.beta), isNull);
   });
 
   test('download + verify: right fingerprint passes', () async {
