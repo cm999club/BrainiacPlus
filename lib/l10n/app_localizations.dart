@@ -292,6 +292,78 @@ abstract class AppLocalizations {
   /// **'Fatto da cm999club in Italia, con Flutter e tanti progetti open source.'**
   String get aboutCredits;
 
+  /// No description provided for @updGroupTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'AGGIORNAMENTI'**
+  String get updGroupTitle;
+
+  /// No description provided for @updGroupDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Da dove arrivano le versioni nuove.'**
+  String get updGroupDescription;
+
+  /// No description provided for @updStableTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Stabile'**
+  String get updStableTitle;
+
+  /// No description provided for @updStableSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Le versioni finite, pubblicate quando sono pronte.'**
+  String get updStableSubtitle;
+
+  /// No description provided for @updBetaTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Beta'**
+  String get updBetaTitle;
+
+  /// No description provided for @updBetaSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Le novità appena entrano nel progetto. Può avere difetti.'**
+  String get updBetaSubtitle;
+
+  /// No description provided for @updStayOnBeta.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la beta {version}: resta finché non esce una stabile più nuova.'**
+  String updStayOnBeta(String version);
+
+  /// No description provided for @updCurrent.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la {version}.'**
+  String updCurrent(String version);
+
+  /// No description provided for @updChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo…'**
+  String get updChecking;
+
+  /// No description provided for @updUpToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la {version}: è la più nuova di questo canale.'**
+  String updUpToDate(String version);
+
+  /// No description provided for @updUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'GitHub non risponde: riprova più tardi.'**
+  String get updUnreachable;
+
+  /// No description provided for @updCheckNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla ora'**
+  String get updCheckNow;
+
   /// No description provided for @settingsHeaderKicker.
   ///
   /// In it, this message translates to:

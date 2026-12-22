@@ -45,6 +45,39 @@
   "aboutCopy": "Copia i dettagli",
   "aboutCopied": "Dettagli copiati negli appunti.",
   "aboutCredits": "Fatto da cm999club in Italia, con Flutter e tanti progetti open source.",
+  "updGroupTitle": "AGGIORNAMENTI",
+  "updGroupDescription": "Da dove arrivano le versioni nuove.",
+  "updStableTitle": "Stabile",
+  "updStableSubtitle": "Le versioni finite, pubblicate quando sono pronte.",
+  "updBetaTitle": "Beta",
+  "updBetaSubtitle": "Le novità appena entrano nel progetto. Può avere difetti.",
+  "updStayOnBeta": "Hai la beta {version}: resta finché non esce una stabile più nuova.",
+  "@updStayOnBeta": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updCurrent": "Hai la {version}.",
+  "@updCurrent": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updChecking": "Controllo…",
+  "updUpToDate": "Hai la {version}: è la più nuova di questo canale.",
+  "@updUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updUnreachable": "GitHub non risponde: riprova più tardi.",
+  "updCheckNow": "Controlla ora",
   "settingsHeaderKicker": "IMPOSTAZIONI",
   "settingsHeaderTitle": "Come ragiona, come parla, come si comporta",
   "settingsTabEngine": "Motore",

@@ -107,6 +107,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutCredits => '由 cm999club 在意大利制作，基于 Flutter 和众多开源项目。';
 
   @override
+  String get updGroupTitle => '更新';
+
+  @override
+  String get updGroupDescription => '新版本的来源。';
+
+  @override
+  String get updStableTitle => '稳定版';
+
+  @override
+  String get updStableSubtitle => '完成的版本，准备好后才发布。';
+
+  @override
+  String get updBetaTitle => '测试版';
+
+  @override
+  String get updBetaSubtitle => '新功能一进入项目就能用，可能有缺陷。';
+
+  @override
+  String updStayOnBeta(String version) {
+    return '你使用的是测试版 $version：在更新的稳定版发布之前会保留。';
+  }
+
+  @override
+  String updCurrent(String version) {
+    return '当前版本 $version。';
+  }
+
+  @override
+  String get updChecking => '正在检查…';
+
+  @override
+  String updUpToDate(String version) {
+    return '当前版本 $version，已是此渠道的最新版本。';
+  }
+
+  @override
+  String get updUnreachable => 'GitHub 没有响应，请稍后再试。';
+
+  @override
+  String get updCheckNow => '立即检查';
+
+  @override
   String get settingsHeaderKicker => '设置';
 
   @override

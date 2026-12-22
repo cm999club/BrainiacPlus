@@ -22,6 +22,7 @@ import 'package:brainiac_plus/features/settings/widgets/settings_text.dart';
 import 'package:brainiac_plus/features/settings/widgets/system/about_app_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/system/desktop_extensions_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/system/live_machine_card.dart';
+import 'package:brainiac_plus/features/settings/widgets/system/updates_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/text_size_section.dart';
 import 'package:brainiac_plus/routes/app_routes.dart';
 import 'package:material_ui/material_ui.dart';
@@ -265,7 +266,11 @@ class SystemTab extends ConsumerWidget {
 
     // In fondo, a tutta larghezza: chi è l'app, che versione gira, su che
     // macchina, e dove trovarci. Prima era una riga sola sotto il marchio.
+    // Gli aggiornamenti le stanno sopra: «che versione ho» e «ce n'è una
+    // nuova» sono la stessa domanda.
     final about = <Widget>[
+      const UpdatesSection(),
+      const SizedBox(height: SettingsSpacing.groupGap),
       SettingsGroupHeader(
         l10n.aboutGroupTitle,
         key: const ValueKey('settings.system.group.about'),

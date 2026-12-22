@@ -220,6 +220,9 @@ void main() {
       ];
       // In fondo, a tutta larghezza: i link e «Copia» dell'app.
       const about = [
+        // Il canale degli aggiornamenti: anche qui una fermata sola.
+        'Stabile',
+        'Controlla ora',
         'Sito',
         'Privacy',
         'Termini',

@@ -132,7 +132,13 @@ class LinuxWindowLifecycleService {
 
   Future<void> _handle(MethodCall call) async {
     if (call.method != 'closeRequested') return;
+    await askToClose();
+  }
 
+  /// La domanda della X. La apre anche «Aggiorna e riavvia…» di Impostazioni
+  /// → Sistema: il riavvio passa dallo stesso dialogo, che elenca il lavoro
+  /// in corso e chiede alle pagine.
+  Future<void> askToClose() async {
     final context = navigatorKey.currentContext;
     if (context == null) {
       await _channel.invokeMethod('quit');

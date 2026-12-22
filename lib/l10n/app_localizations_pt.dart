@@ -112,6 +112,51 @@ class AppLocalizationsPt extends AppLocalizations {
       'Feito por cm999club na Itália, com Flutter e muitos projetos de código aberto.';
 
   @override
+  String get updGroupTitle => 'ATUALIZAÇÕES';
+
+  @override
+  String get updGroupDescription => 'De onde vêm as versões novas.';
+
+  @override
+  String get updStableTitle => 'Estável';
+
+  @override
+  String get updStableSubtitle =>
+      'As versões prontas, publicadas quando estão finalizadas.';
+
+  @override
+  String get updBetaTitle => 'Beta';
+
+  @override
+  String get updBetaSubtitle =>
+      'As novidades assim que entram no projeto. Pode ter defeitos.';
+
+  @override
+  String updStayOnBeta(String version) {
+    return 'Você tem a beta $version: ela fica até sair uma estável mais nova.';
+  }
+
+  @override
+  String updCurrent(String version) {
+    return 'Você tem a $version.';
+  }
+
+  @override
+  String get updChecking => 'Verificando…';
+
+  @override
+  String updUpToDate(String version) {
+    return 'Você tem a $version: é a mais nova deste canal.';
+  }
+
+  @override
+  String get updUnreachable =>
+      'O GitHub não responde: tente de novo mais tarde.';
+
+  @override
+  String get updCheckNow => 'Verificar agora';
+
+  @override
   String get settingsHeaderKicker => 'CONFIGURAÇÕES';
 
   @override

@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _FakeBackend implements UpdateBackend {
   AppRelease? latestRelease;
+  AppRelease? latestBeta;
+  final channels = <UpdateChannel>[];
+  Completer<void>? latestGate;
   Object? downloadError;
   Object? verifyError;
   Object? installError;
@@ -15,7 +18,11 @@ class _FakeBackend implements UpdateBackend {
   Completer<void>? downloadGate;
 
   @override
-  Future<AppRelease?> latest() async => latestRelease;
+  Future<AppRelease?> latest(UpdateChannel channel) async {
+    channels.add(channel);
+    if (latestGate != null) await latestGate!.future;
+    return channel == UpdateChannel.beta ? latestBeta : latestRelease;
+  }
 
   @override
   Future<File> download(
@@ -200,5 +207,50 @@ void main() {
     expect(c.value.offered, isFalse);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(c.value.offered, isTrue);
+  });
+
+  test('the beta channel offers betas, the stable one does not', () async {
+    backend
+      ..latestRelease = const AppRelease('v2.1.0')
+      ..latestBeta = const AppRelease('v2.1.1-beta.7');
+    final c = make();
+    await c.check();
+    expect(c.value.offered, isFalse);
+    c.setChannel(UpdateChannel.beta);
+    await c.check();
+    expect(c.value.release, const AppRelease('v2.1.1-beta.7'));
+    expect(backend.channels, [UpdateChannel.stable, UpdateChannel.beta]);
+  });
+
+  test('back to stable: the beta offer goes away at once', () async {
+    backend.latestBeta = const AppRelease('v2.1.1-beta.7');
+    final c = make()..setChannel(UpdateChannel.beta);
+    await c.check();
+    expect(c.value.offered, isTrue);
+    c.setChannel(UpdateChannel.stable);
+    expect(c.value.offered, isFalse);
+    expect(c.value.lastCheck, UpdateCheck.never);
+  });
+
+  test('an answer of the channel left behind is thrown away', () async {
+    backend
+      ..latestBeta = const AppRelease('v2.1.1-beta.7')
+      ..latestGate = Completer<void>();
+    final c = make()..setChannel(UpdateChannel.beta);
+    final run = c.check();
+    expect(c.value.lastCheck, UpdateCheck.checking);
+    c.setChannel(UpdateChannel.stable);
+    backend.latestGate!.complete();
+    await run;
+    expect(c.value.offered, isFalse);
+  });
+
+  test('a check says how it went', () async {
+    final c = make();
+    await c.check();
+    expect(c.value.lastCheck, UpdateCheck.unreachable);
+    backend.latestRelease = const AppRelease('v2.1.0');
+    await c.check();
+    expect(c.value.lastCheck, UpdateCheck.done);
   });
 }
