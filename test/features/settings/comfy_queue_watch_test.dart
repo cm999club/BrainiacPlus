@@ -104,6 +104,23 @@ void main() {
     expect(pc.calls, ['stop', '/free', 'start']);
   });
 
+  for (final (name, left) in [('ended', 0), ('died with ComfyUI', null)]) {
+    test('a job that $name while the reply went on: the text model '
+        'stays', () async {
+      final reply = (await lease.textCall('http://127.0.0.1:8081'))!;
+      pc.jobs = 1;
+      await watcher.look();
+      final held = watcher.look();
+      await _until(() => lease.textPaused);
+      pc.jobs = left;
+      await held;
+      await handover.settled;
+      expect(lease.textPaused, isFalse);
+      reply.end();
+      expect(pc.calls, isEmpty);
+    });
+  }
+
   test('a single look is not enough', () async {
     pc.jobs = 1;
     await watcher.look();

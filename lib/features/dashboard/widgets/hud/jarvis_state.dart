@@ -41,6 +41,10 @@ class JarvisPresence {
 /// [startHint] è come si avvia quel motore: DS4 e Qwen da Impostazioni,
 /// Ollama da terminale. Prima era «avvialo da Settings» per tutti, anche per
 /// Ollama, che da Impostazioni non si avvia.
+///
+/// [pausedLine]: il motore è spento perché una generazione tiene la scheda
+/// video, e questo è cosa dire. Non è un guasto, e la riserva non risponde
+/// al suo posto.
 JarvisPresence derivePresence({
   required bool? backendUp,
   required bool failover,
@@ -54,10 +58,19 @@ JarvisPresence derivePresence({
   List<String> vitals = const [],
   bool voiceAnswering = false,
   bool voiceEngaged = false,
+  String? pausedLine,
   AppLocalizations? l10n,
 }) {
   final t = l10n ?? italianL10n;
   final hint = startHint ?? t.jpStartSettings(t.spEngine);
+  if (pausedLine != null) {
+    return JarvisPresence(
+      mood: JarvisMood.thinking,
+      line: pausedLine,
+      queued: queued,
+      running: running,
+    );
+  }
   if (backendUp == false) {
     return JarvisPresence(
       mood: JarvisMood.alert,
