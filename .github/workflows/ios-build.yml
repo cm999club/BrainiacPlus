@@ -1,10 +1,13 @@
-# The iPhone app (mobile/brainiacplus_ios). Two jobs:
+# The iPhone and iPad app (mobile/brainiacplus_ios). Three jobs:
 # - protocol: `swift test` of BrainiacLink on Linux, against the fixtures
 #   shared with the desktop (cheap, runs on every change of the folder);
 # - app: compiles the SwiftUI target for the iOS Simulator on a Mac. It only
 #   proves the app compiles, not that it works on an iPhone. macOS minutes
 #   are free on public repositories only, so on a private copy this job runs
 #   when started by hand.
+# - screens: runs the app in the iPad and iPhone simulators with the example
+#   answers of the protocol fixtures and keeps the screenshots (artifact
+#   `ios-screens`), so a layout can be looked at without a device.
 name: ios-build
 
 on:
@@ -46,3 +49,29 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           -skipPackagePluginValidation
           CODE_SIGNING_ALLOWED=NO
+
+  screens:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/brainiacplus_ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate --spec project.yml
+      - name: Build for the simulator (debug)
+        run: |
+          xcodebuild -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 60
+          exit "${PIPESTATUS[0]}"
+      - name: Take the screenshots
+        run: tool/screens.sh build/Build/Products/Debug-iphonesimulator/BrainiacPlus.app screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screens
+          path: mobile/brainiacplus_ios/screens
+          if-no-files-found: warn
