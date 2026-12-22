@@ -8,25 +8,48 @@ paths:
 
 # Core sullo schermo e mani
 
-- Dal 2026-12-16, `features/companion/`, interruttori `coreOnScreen` e
-  `computerControl` nella card, spenti di serie.
-- L'estensione disegna il Core fuori dalla finestra (`core.js`, sfera che
-  reagisce alla voce, fumetto, menu col destro, Super+Esc ferma tutto) da un
-  fotogramma dell'app (`companion_frame.dart`, azione `core-state` del
-  runner); le mani sono in `hands.js` (D-Bus
-  `com.cm999club.BrainiacPlus.Hands.Do`, risponde solo al proprietario del
-  nome dell'app; canale `brainiac/hands`).
-- Lo strumento `computer` della chat (`computer_tool.dart`:
-  look/focus/open/click/type/key/scroll/shell) gira **senza sandbox né
-  conferma per scelta dell'utente del 2026-12-14**; legge le app con l'aiuto
-  AT-SPI `linux/hands/brainiac_atspi.py` (bundle `data/hands/`).
-- Solo nella chat del PC, mai in coda, thread o telefono.
-- Parlato al Core (clic «Parla») con «Controllo del PC» acceso, prima passa
-  dai **comandi istantanei** (`companion/hands/instant_commands.dart`, Dart
-  puro: «scorri giù», «scheda successiva», «premi ctrl più s», «apri Firefox»,
-  senza modello; i tasti del browser solo con un browser davanti; idea dal
-  `instant.py` di Freefall, MIT).
-- Freefall stesso è un modello pronto della pagina MCP (`uvx` dal commit di
-  v0.3.0: il `freefall` di PyPI è un altro progetto), Ollama vision e
-  decisioni offline di serie. Non ancora provato sul GNOME vero.
-- Design: `docs/superpowers/specs/2026-12-16-core-companion-design.md`.
+Il Core disegnato fuori dalla finestra e lo strumento con cui l'agente usa le
+app del computer. Codice in `lib/features/companion/`, `linux/hands/` e
+nell'estensione GNOME (`core.js`, `hands.js`).
+
+## Da non rompere
+
+- `coreOnScreen` e `computerControl` sono **spenti di serie**: li accende la
+  persona.
+- Lo strumento `computer` c'è solo nella chat del PC, mai in coda, nei thread o
+  dal telefono.
+- Gira **senza sandbox né conferma**, per scelta dell'utente (2026-12-14): non
+  aggiungere conferme e non allargare dove è offerto.
+- `hands.js` risponde solo al proprietario del nome dell'app sul bus.
+- Super+Esc ferma tutto, sempre.
+- I tasti del browser dei comandi istantanei partono solo con un browser
+  davanti.
+
+## Come funziona
+
+- **Core**: l'app manda un fotogramma (`companion_frame.dart`, azione
+  `core-state` del runner) e `core.js` lo disegna: sfera che reagisce alla
+  voce, fumetto, menu col destro.
+- **Mani**: canale `brainiac/hands` → D-Bus
+  `com.cm999club.BrainiacPlus.Hands.Do`. Azioni di `computer_tool.dart`:
+  look/focus/open/click/type/key/scroll/shell. Legge le app con l'aiuto AT-SPI
+  `linux/hands/brainiac_atspi.py` (nel bundle `data/hands/`).
+- **Comandi istantanei**: dopo «Parla», con «Controllo del PC» acceso, la frase
+  passa prima da `companion/hands/instant_commands.dart` («scorri giù», «premi
+  ctrl più s», «apri Firefox»), Dart puro e senza modello. Idea dal
+  `instant.py` di Freefall (MIT).
+- **Freefall** è anche un modello pronto della pagina MCP: `uvx` dal commit di
+  v0.3.0, perché il `freefall` di PyPI è **un altro progetto**.
+
+## Sistemi
+
+- Solo Linux con GNOME e la nostra estensione. Altrove non c'è.
+- Non ancora provato sul GNOME vero.
+
+## Prove
+
+- `test/features/companion/`.
+
+## Perché
+
+- `docs/superpowers/specs/2026-12-16-core-companion-design.md`.

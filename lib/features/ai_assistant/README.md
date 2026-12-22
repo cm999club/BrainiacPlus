@@ -3,8 +3,7 @@
 > **Nota (2026-12-16):** questa pagina copre solo la pipeline a cinque
 > stadi di `services/ai_orchestrator_service.dart`, una piccola parte dei
 > 316 file dell'area. Il resto (loop agentico, coda in background, MCP,
-> thread, artefatti, ricerca, skill) è descritto in `.claude/CLAUDE.md`,
-> «Mappa» → **AI assistant**; una guida completa dell'area è la prossima
+> thread, artefatti, ricerca, skill) è descritto in `.claude/rules/ai-assistant.md`; una guida completa dell'area è la prossima
 > candidata in `docs/GUIDE_DEL_CODICE.md`.
 
 This feature module contains the AI assistant UI and the multi-agent orchestration pipeline.

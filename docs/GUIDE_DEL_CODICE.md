@@ -69,7 +69,7 @@ Va lanciato quando si tocca un `.md`, una regola o una cartella con guida
 # Guida: `lib/features/<dominio>/` — Nome che vede la persona
 
 Cosa fa la cartella in un paragrafo, dove si accende, dove stanno le regole
-(`.claude/CLAUDE.md`, «Mappa» → **<sezione>**).
+(`.claude/rules/<area>.md`).
 
 ## L'idea in quattro righe
 I tre o quattro principi che spiegano il resto (chi è l'unico scrittore,

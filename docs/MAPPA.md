@@ -46,25 +46,25 @@ Claude Code le carica quando legge un file della loro area; le elenca la «Mappa
 | [`.claude/rules/ai-assistant.md`](../.claude/rules/ai-assistant.md) | AI assistant |
 | [`.claude/rules/automazioni.md`](../.claude/rules/automazioni.md) | Automazioni |
 | [`.claude/rules/browser.md`](../.claude/rules/browser.md) | Browser |
-| [`.claude/rules/connessioni.md`](../.claude/rules/connessioni.md) | WhatsApp personale |
+| [`.claude/rules/connessioni.md`](../.claude/rules/connessioni.md) | Connessioni |
 | [`.claude/rules/core-sullo-schermo.md`](../.claude/rules/core-sullo-schermo.md) | Core sullo schermo e mani |
 | [`.claude/rules/craft-apps.md`](../.claude/rules/craft-apps.md) | App ArtCraft di un progetto |
 | [`.claude/rules/cronologia.md`](../.claude/rules/cronologia.md) | Cronologia del progetto |
-| [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra |
+| [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra, centro di controllo, estensione GNOME |
 | [`.claude/rules/flutter-ui.md`](../.claude/rules/flutter-ui.md) | Flutter 3.50 e Material |
 | [`.claude/rules/gateway.md`](../.claude/rules/gateway.md) | Gateway |
-| [`.claude/rules/github.md`](../.claude/rules/github.md) | GitHub |
+| [`.claude/rules/github.md`](../.claude/rules/github.md) | GitHub, SafeGit e variabili |
 | [`.claude/rules/grafi.md`](../.claude/rules/grafi.md) | Grafi |
 | [`.claude/rules/heretic.md`](../.claude/rules/heretic.md) | Heretic |
 | [`.claude/rules/immagini.md`](../.claude/rules/immagini.md) | Immagini |
-| [`.claude/rules/kit-progetto.md`](../.claude/rules/kit-progetto.md) | Kit del progetto |
-| [`.claude/rules/lingue.md`](../.claude/rules/lingue.md) | Lingue (dal 2026-11-30) |
-| [`.claude/rules/motori-ai.md`](../.claude/rules/motori-ai.md) | Motori AI locali: preset e modelli |
+| [`.claude/rules/kit-progetto.md`](../.claude/rules/kit-progetto.md) | Kit del progetto e brand |
+| [`.claude/rules/lingue.md`](../.claude/rules/lingue.md) | Lingue |
+| [`.claude/rules/motori-ai.md`](../.claude/rules/motori-ai.md) | Motori AI locali |
 | [`.claude/rules/motori-cloud.md`](../.claude/rules/motori-cloud.md) | Motori cloud |
 | [`.claude/rules/nuovo-progetto.md`](../.claude/rules/nuovo-progetto.md) | Nuovo progetto |
 | [`.claude/rules/parametri-modello.md`](../.claude/rules/parametri-modello.md) | Parametri del modello |
-| [`.claude/rules/plancia.md`](../.claude/rules/plancia.md) | Plancia a widget |
-| [`.claude/rules/ricerca.md`](../.claude/rules/ricerca.md) | Approfondisci |
+| [`.claude/rules/plancia.md`](../.claude/rules/plancia.md) | Plancia a widget e pagine della macchina |
+| [`.claude/rules/ricerca.md`](../.claude/rules/ricerca.md) | Approfondisci e ricerca web |
 | [`.claude/rules/run-sandbox.md`](../.claude/rules/run-sandbox.md) | Sandbox dei comandi (`run`) |
 | [`.claude/rules/segreti-in-uscita.md`](../.claude/rules/segreti-in-uscita.md) | Segreti e testo in uscita |
 | [`.claude/rules/telefoni.md`](../.claude/rules/telefoni.md) | Telefoni |
@@ -200,7 +200,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-07 | [`blender-sculta-mcp-design.md`](superpowers/specs/2026-12-07-blender-sculta-mcp-design.md) | Blender e Sculta come server MCP — design |
 |  | 2026-12-08 | [`mcp-catalog-remote-design.md`](superpowers/specs/2026-12-08-mcp-catalog-remote-design.md) | Catalogo MCP e server remoti — design |
 | ● | 2026-12-09 | [`app-control-mcp-design.md`](superpowers/specs/2026-12-09-app-control-mcp-design.md) | Guidare BrainiacPlus da Claude via MCP — design |
-|  | 2026-12-14 | [`mcp-library-design.md`](superpowers/specs/2026-12-14-mcp-library-design.md) | Libreria MCP e Libreria skill (2026-12-14) |
+| ● | 2026-12-14 | [`mcp-library-design.md`](superpowers/specs/2026-12-14-mcp-library-design.md) | Libreria MCP e Libreria skill (2026-12-14) |
 
 ### Browser e web (13)
 
@@ -233,7 +233,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-10-12 | [`graph-f4-runs-meet-code-design.md`](superpowers/specs/2026-10-12-graph-f4-runs-meet-code-design.md) | F4 — Le esecuzioni incontrano il codice |
 | ● | 2026-10-13 | [`graph-f7-agent-uses-graph-design.md`](superpowers/specs/2026-10-13-graph-f7-agent-uses-graph-design.md) | F7 — L'agente usa il grafo |
 |  | 2026-10-18 | [`graph-f6-obsidian-vault-design.md`](superpowers/specs/2026-10-18-graph-f6-obsidian-vault-design.md) | F6 — La memoria diventa un vault Obsidian |
-|  | 2026-10-20 | [`live-telemetry-design.md`](superpowers/specs/2026-10-20-live-telemetry-design.md) | Telemetria dal vivo — tok/s, card del compito e ragionamento sopra la barra |
+| ● | 2026-10-20 | [`live-telemetry-design.md`](superpowers/specs/2026-10-20-live-telemetry-design.md) | Telemetria dal vivo — tok/s, card del compito e ragionamento sopra la barra |
 
 ### Automazioni (1)
 
@@ -250,19 +250,19 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-07-24 | [`settings-ai-models-design.md`](superpowers/specs/2026-07-24-settings-ai-models-design.md) | Settings → AI Models v2 — Design |
 |  | 2026-08-18 | [`per-agent-models-design.md`](superpowers/specs/2026-08-18-per-agent-models-design.md) | Per-agent models — design |
 |  | 2026-08-19 | [`native-tool-calling-design.md`](superpowers/specs/2026-08-19-native-tool-calling-design.md) | Tool calling nativo — design |
-|  | 2026-10-12 | [`ai-engines-routing-design.md`](superpowers/specs/2026-10-12-ai-engines-routing-design.md) | AI settings: engines that explain themselves, and the routing view |
+| ● | 2026-10-12 | [`ai-engines-routing-design.md`](superpowers/specs/2026-10-12-ai-engines-routing-design.md) | AI settings: engines that explain themselves, and the routing view |
 | ● | 2026-10-20 | [`model-params-backends.md`](superpowers/specs/2026-10-20-model-params-backends.md) | Parametri per richiesta: cosa accetta ciascun backend |
 | ● | 2026-10-20 | [`model-params-call-sites.md`](superpowers/specs/2026-10-20-model-params-call-sites.md) | Model call sites, budgets and the Settings → AI map |
 | ● | 2026-10-20 | [`model-params-design.md`](superpowers/specs/2026-10-20-model-params-design.md) | Parametri del modello — design |
 |  | 2026-11-01 | [`qwen-automode-baseline-report.md`](superpowers/specs/2026-11-01-qwen-automode-baseline-report.md) | Qwen automode baseline — 2026-11-01 |
 | ● | 2026-11-20 | [`cloud-engine-keys-design.md`](superpowers/specs/2026-11-20-cloud-engine-keys-design.md) | Motori cloud con chiave API, per progetto — design |
-|  | 2026-11-20 | [`ds4-model-choice-design.md`](superpowers/specs/2026-11-20-ds4-model-choice-design.md) | Scelta del modello di DS4 — design |
-|  | 2026-11-20 | [`engine-service-logos-design.md`](superpowers/specs/2026-11-20-engine-service-logos-design.md) | Loghi ufficiali dei servizi sui motori — design |
+| ● | 2026-11-20 | [`ds4-model-choice-design.md`](superpowers/specs/2026-11-20-ds4-model-choice-design.md) | Scelta del modello di DS4 — design |
+| ● | 2026-11-20 | [`engine-service-logos-design.md`](superpowers/specs/2026-11-20-engine-service-logos-design.md) | Loghi ufficiali dei servizi sui motori — design |
 | ● | 2026-11-20 | [`images-settings-design.md`](superpowers/specs/2026-11-20-images-settings-design.md) | Immagini: leggerle e crearle, nelle Impostazioni e in chat — design |
-|  | 2026-11-20 | [`model-logos-everywhere-design.md`](superpowers/specs/2026-11-20-model-logos-everywhere-design.md) | Loghi ufficiali dei modelli in tutta l'app — design |
-|  | 2026-11-20 | [`qwen-gguf-choice-design.md`](superpowers/specs/2026-11-20-qwen-gguf-choice-design.md) | Scelta del GGUF di Qwen — design |
-|  | 2026-11-21 | [`engine-deck-design.md`](superpowers/specs/2026-11-21-engine-deck-design.md) | Pagina Motore: la card grande è il motore che guardi — design |
-|  | 2026-11-23 | [`engine-panel-api-key-design.md`](superpowers/specs/2026-11-23-engine-panel-api-key-design.md) | La chiave API nel pannello «Motore AI» — design breve |
+| ● | 2026-11-20 | [`model-logos-everywhere-design.md`](superpowers/specs/2026-11-20-model-logos-everywhere-design.md) | Loghi ufficiali dei modelli in tutta l'app — design |
+| ● | 2026-11-20 | [`qwen-gguf-choice-design.md`](superpowers/specs/2026-11-20-qwen-gguf-choice-design.md) | Scelta del GGUF di Qwen — design |
+| ● | 2026-11-21 | [`engine-deck-design.md`](superpowers/specs/2026-11-21-engine-deck-design.md) | Pagina Motore: la card grande è il motore che guardi — design |
+| ● | 2026-11-23 | [`engine-panel-api-key-design.md`](superpowers/specs/2026-11-23-engine-panel-api-key-design.md) | La chiave API nel pannello «Motore AI» — design breve |
 | ● | 2026-11-23 | [`image-engine-deck-design.md`](superpowers/specs/2026-11-23-image-engine-deck-design.md) | Motore delle immagini: ComfyUI nella scheda Motore — design |
 | ● | 2026-12-05 | [`heretic-design.md`](superpowers/specs/2026-12-05-heretic-design.md) | Heretic in BrainiacPlus — design |
 
@@ -288,17 +288,17 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-08-25 | [`jarvis-dashboard-design.md`](superpowers/specs/2026-08-25-jarvis-dashboard-design.md) | Dashboard Jarvis — direzione di design e v1 |
 |  | 2026-08-25 | [`project-memory-skills-design.md`](superpowers/specs/2026-08-25-project-memory-skills-design.md) | Memory e Skills per progetto — design |
 |  | 2026-08-25 | [`remember-tool-design.md`](superpowers/specs/2026-08-25-remember-tool-design.md) | Tool `remember` — design (memory di progetto attiva) |
-|  | 2026-08-26 | [`voice-input-design.md`](superpowers/specs/2026-08-26-voice-input-design.md) | Input vocale v1 — design (shipped) |
+| ● | 2026-08-26 | [`voice-input-design.md`](superpowers/specs/2026-08-26-voice-input-design.md) | Input vocale v1 — design (shipped) |
 |  | 2026-09-30 | [`agentos-gap-analysis.md`](superpowers/specs/2026-09-30-agentos-gap-analysis.md) | BrainiacPlus vs other agent systems — gap analysis (2026-09-30) |
 |  | 2026-10-09 | [`chat-scope-design.md`](superpowers/specs/2026-10-09-chat-scope-design.md) | Chat libera o di progetto — design |
-|  | 2026-10-13 | [`craft-suite-design.md`](superpowers/specs/2026-10-13-craft-suite-design.md) | Crafting Apps suite in BrainiacPlus — design |
+| ● | 2026-10-13 | [`craft-suite-design.md`](superpowers/specs/2026-10-13-craft-suite-design.md) | Crafting Apps suite in BrainiacPlus — design |
 | ● | 2026-10-13 | [`research-sources-design.md`](superpowers/specs/2026-10-13-research-sources-design.md) | Ricerca e fonti per il contesto di progetto — design |
 |  | 2026-10-20 | [`project-subagents-design.md`](superpowers/specs/2026-10-20-project-subagents-design.md) | Sottoagenti del progetto — design |
 | ● | 2026-11-05 | [`craft-projects-chat-design.md`](superpowers/specs/2026-11-05-craft-projects-chat-design.md) | ArtCraft projects, interactive chat, skills — design |
 | ● | 2026-12-02 | [`project-threads-design.md`](superpowers/specs/2026-12-02-project-threads-design.md) | Progetti con coordinatore e thread — design |
-|  | 2026-12-03 | [`chat-artifacts-design.md`](superpowers/specs/2026-12-03-chat-artifacts-design.md) | Artefatti e risposte formattate in chat |
+| ● | 2026-12-03 | [`chat-artifacts-design.md`](superpowers/specs/2026-12-03-chat-artifacts-design.md) | Artefatti e risposte formattate in chat |
 | ● | 2026-12-03 | [`chat-attached-folders-design.md`](superpowers/specs/2026-12-03-chat-attached-folders-design.md) | Cartelle allegate alla chat (2026-12-03) |
-|  | 2026-12-04 | [`brand-voice-design.md`](superpowers/specs/2026-12-04-brand-voice-design.md) | Voce del brand nell'app (Bram + voce locale) |
+| ● | 2026-12-04 | [`brand-voice-design.md`](superpowers/specs/2026-12-04-brand-voice-design.md) | Voce del brand nell'app (Bram + voce locale) |
 | ● | 2026-12-05 | [`chat-neon-glass-file-panel-design.md`](superpowers/specs/2026-12-05-chat-neon-glass-file-panel-design.md) | Chat «neon vetro» e pannello dei file flottante |
 | ● | 2026-12-05 | [`ide-editor-chat-views-design.md`](superpowers/specs/2026-12-05-ide-editor-chat-views-design.md) | Editor da IDE, viste della chat, ricerca, disposizione — design |
 |  | 2026-12-08 | [`chat-bars-undo-design.md`](superpowers/specs/2026-12-08-chat-bars-undo-design.md) | Chat: barre, menu ⋯ del progetto, Ctrl+Z (2026-12-08) |
@@ -308,17 +308,17 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
-|  | 2026-08-26 | [`polyglot-projects-design.md`](superpowers/specs/2026-08-26-polyglot-projects-design.md) | Progetti poliglotti — design (v1 shipped) |
+| ● | 2026-08-26 | [`polyglot-projects-design.md`](superpowers/specs/2026-08-26-polyglot-projects-design.md) | Progetti poliglotti — design (v1 shipped) |
 |  | 2026-09-22 | [`shell-plancia-design.md`](superpowers/specs/2026-09-22-shell-plancia-design.md) | Il guscio della plancia — design |
 |  | 2026-10-09 | [`embedded-emulator-design.md`](superpowers/specs/2026-10-09-embedded-emulator-design.md) | Emulatore Android integrato — design |
-|  | 2026-10-09 | [`new-project-v2-design.md`](superpowers/specs/2026-10-09-new-project-v2-design.md) | Nuovo progetto v2: the merged design |
+| ● | 2026-10-09 | [`new-project-v2-design.md`](superpowers/specs/2026-10-09-new-project-v2-design.md) | Nuovo progetto v2: the merged design |
 |  | 2026-10-10 | [`projects-by-architecture-design.md`](superpowers/specs/2026-10-10-projects-by-architecture-design.md) | Progetti per architettura |
 | ● | 2026-10-18 | [`project-kit-design.md`](superpowers/specs/2026-10-18-project-kit-design.md) | Kit del progetto — design |
-|  | 2026-10-18 | [`wizard-rust-toolchains-design.md`](superpowers/specs/2026-10-18-wizard-rust-toolchains-design.md) | Wizard «Nuovo progetto»: Rust, toolchain installabili, UX — design |
+| ● | 2026-10-18 | [`wizard-rust-toolchains-design.md`](superpowers/specs/2026-10-18-wizard-rust-toolchains-design.md) | Wizard «Nuovo progetto»: Rust, toolchain installabili, UX — design |
 | ● | 2026-10-22 | [`machine-pages-design.md`](superpowers/specs/2026-10-22-machine-pages-design.md) | Le pagine della macchina — design |
 | ● | 2026-10-26 | [`dashboard-board-design.md`](superpowers/specs/2026-10-26-dashboard-board-design.md) | Plancia a widget — design |
 | ● | 2026-11-10 | [`project-history-design.md`](superpowers/specs/2026-11-10-project-history-design.md) | Cronologia del progetto: versioni, rami, diff e AI locale |
-|  | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
+| ● | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 
 ### Altro (4)

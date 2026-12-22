@@ -8,7 +8,7 @@ di Claude Desktop. Gli strumenti MCP **non vivono qui**: nome, schema ed esiti
 arrivano dal cuore Dart, il gateway li copia all'avvio e inoltra le chiamate.
 
 Regole e numeri (porte, uscite, limiti, scelte dell'utente) stanno in
-`.claude/CLAUDE.md`, sezione «Mappa» → **Gateway**. Questa guida dice dove
+`.claude/rules/gateway.md`. Questa guida dice dove
 sta cosa nel codice e come ci si muove.
 
 ## Come si avvia, e cosa fa ogni comando

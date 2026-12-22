@@ -6,8 +6,8 @@ selettore PC/telefono e l'API che risponde alle sessioni dati del telefono.
 Il lato **telefono** (app Android) sta in `lib/features/phone/`; il trasporto
 (TLS, inviti, token, relay, P2P) sta in `lib/core/services/device_link/`.
 
-Porte, protocollo, limiti e scelte dell'utente sono in `.claude/CLAUDE.md`,
-«Mappa» → **Telefoni**. Qui: dove sta cosa.
+Porte, protocollo, limiti e scelte dell'utente sono in
+`.claude/rules/telefoni.md`. Qui: dove sta cosa.
 
 ## Come stanno insieme i pezzi
 

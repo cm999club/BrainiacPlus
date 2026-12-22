@@ -9,56 +9,92 @@ paths:
 
 # Segreti e testo in uscita
 
-- Gli strumenti dei file rifiutano le cartelle segrete (`gateway`, `social`,
-  `github`, `env_vault`, `device_link`, `google`) anche attraverso i link, con
-  `appSecretRefusal` come ingresso (`isGatewaySecretPath` per gateway, social
-  e github, `isEnvVaultPath` e `isDeviceLinkPath` ognuna col suo rifiuto;
-  percorso fisico, col realpath delle cartelle: vale anche con un
-  `~/.brainiac` spostato); non scrivono mai nel `~/.brainiac` fisico.
-- I lettori del progetto e gli allegati (regole, descrizione, memoria, piano,
-  skill, immagini della chat, `project_context` e `read_memory` del server
-  MCP) rifiutano **qualunque** percorso fisico dentro `~/.brainiac`
-  (`isOffLimitsToReaders` in `bookkeeping_io.dart`), e le scritture di
-  servizio rifiutano lo stesso insieme.
-- **Ogni testo che esce dal cuore** passa da uno dei due filtri di
-  `outgoing_scrub.dart`, e `OllamaService` ne esegue uno ultimo su ogni
-  messaggio prima dell'invio, ponte cloud compreso.
-- `scrubSecretValues` nasconde solo i segreti veri (token del gateway, chiave
-  age, forme note `sk-…`/`AIza…`/`ghp_…`/JWT/chiave privata PEM e, con un
-  progetto, i valori del suo `.env` che sembrano una chiave): testo della
-  persona, prompt di sistema, regole e contesto del progetto, contesto della
-  run, nota di ripresa, coda.
-- `scrubOutgoing` è quello più la regola delle righe `NOME=valore` e i valori
-  del `.env` da 8 caratteri: risultati degli strumenti, allegati, risposte e
-  risorse MCP (titoli delle chat compresi), ciò che una run registra o
-  esporta, ricerca (la query di riserva compresa, col progetto), nlm, export
-  Obsidian.
-- Questo gira in un isolate che parte con `$HOME` di default: `exportVault`
-  gli passa la home dell'app di chi chiama (`appHomeDir`, impostata per prima
-  cosa), quindi le letture di file del progetto e dei token e il controllo dei
-  percorsi vietati usano quella; il `.env` del progetto della nota si legge
-  dal suo percorso (`<progetto>/.env`), senza la home.
-- Gli estratti nascondono i token portati dalla richiesta
-  (`VaultInput.knownSecrets`, letti una volta da chi chiama) e non rileggono i
-  file dei token.
-- Le forme note e la loro sostituzione girano in tempo lineare (JWT solo dove
-  comincia una sequenza base64url; test su 1 MiB per forma in
-  `known_forms_linear_test.dart`). Un'uscita nuova ne chiama uno.
+Come l'app evita che un segreto arrivi al modello, a un file o a un programma
+esterno, e come scrive in `.brainiac/` senza farsi ingannare da un link. Per i
+comandi c'è `run-sandbox.md`.
+
+## Da non rompere
+
+- **Ogni testo che esce dal cuore passa da un filtro** di
+  `outgoing_scrub.dart`. Un'uscita nuova ne chiama uno: scegli dalla tabella
+  sotto.
+- **Ogni scrittura in `<progetto>/.brainiac/`** passa da
+  `writeBookkeepingFile` o ha un controllo dei link proprio (identità, kit del
+  brand). Un test segnala i file nuovi che scrivono e nominano `.brainiac`.
+- Gli strumenti dei file rifiutano le cartelle segrete anche attraverso i link e
+  non scrivono mai nel `~/.brainiac` fisico.
+- Le forme note si cercano in **tempo lineare**: niente regex che torna indietro
+  (`known_forms_linear_test.dart`, 1 MiB per forma).
+
+## Quale filtro
+
+| Filtro | Nasconde | Si usa per |
+|---|---|---|
+| `scrubSecretValues` | i segreti veri: token del gateway, chiave age, forme note (`sk-…`, `AIza…`, `ghp_…`, JWT, chiave privata PEM) e, con un progetto, i valori del suo `.env` che sembrano una chiave | testo della persona, prompt di sistema, regole e contesto del progetto, contesto della run, nota di ripresa, coda |
+| `scrubOutgoing` | lo stesso, più le righe `NOME=valore` e i valori del `.env` da 8 caratteri | risultati degli strumenti, allegati, risposte e risorse MCP (titoli delle chat compresi), ciò che una run registra o esporta, ricerca (anche la query di riserva), nlm, export Obsidian |
+
+- `OllamaService` ne esegue uno ultimo su ogni messaggio prima dell'invio, ponte
+  cloud compreso.
 - Il fronte Go oscura `bpgw_`, i token di GitHub, `AGE-SECRET-KEY` e le chiavi
-  PEM in ogni risultato, nelle risorse e negli errori.
-- Le scritture in `<progetto>/.brainiac/` passano da `writeBookkeepingFile`
-  (`core/services/bookkeeping_io.dart`: mai attraverso un link, né il file né
-  la sua cartella né quelle sopra fino a `.brainiac` compreso, come `agents/`,
-  `skills/`, `proposals/`, rifiutati prima di creare cartelle; poi il realpath
-  della cartella dev'essere quello del progetto seguito da `.brainiac/…`; un
-  descrittore solo per file, `posix_fd.dart`; fuori da Linux e Android un
-  temporaneo semplice) oppure hanno un controllo dei link proprio (identità,
-  kit del brand); un test euristico segnala i file nuovi che scrivono e
-  nominano `.brainiac`, con una lista di eccezioni.
-- `build/brainiac-mcp` è una fotografia: lo giudica lui stesso, con il
-  marcatore `brainiac-mcp scrub=N` nei suoi byte (`mcp_scrub_level.dart`, che
-  `--version` stampa solo per le persone): la pagina Connessioni lo cerca nel
-  file senza eseguirlo, e se manca o è più basso chiede di ricostruirlo e non
-  lo mette in nessun comando (né `--fallback` né Codex e Cursor).
+  PEM in risultati, risorse ed errori.
+
+## Cartelle segrete di `~/.brainiac`
+
+| Controllo | Cartelle |
+|---|---|
+| `isGatewaySecretPath` | `gateway`, `social`, `github`, `mcp_oauth`, `whatsapp`, `n8n`, `google` |
+| `isEnvVaultPath` | `env_vault` |
+| `isDeviceLinkPath` | `device_link` |
+
+- L'ingresso è uno, `appSecretRefusal`, sul percorso fisico: vale anche con un
+  `~/.brainiac` spostato.
+- **Una cartella nuova** va in uno di questi controlli, in
+  `RunSandbox.tokenFolderNames` e, se ha un valore da nascondere, fra quelli
+  noti degli scrubber.
+- I lettori del progetto e gli allegati (regole, descrizione, memoria, piano,
+  skill, immagini, `project_context` e `read_memory`) rifiutano **qualunque**
+  percorso dentro `~/.brainiac` (`isOffLimitsToReaders`), e così le scritture di
+  servizio.
+
+## Scrivere in `.brainiac/` (`core/services/bookkeeping_io.dart`)
+
+- Mai attraverso un link: né il file, né la sua cartella, né quelle sopra fino a
+  `.brainiac` compreso (`agents/`, `skills/`, `proposals/`), rifiutate prima di
+  creare cartelle.
+- Poi il realpath dev'essere quello del progetto seguito da `.brainiac/…`, con
+  un descrittore solo per file (`posix_fd.dart`).
+
+## Export Obsidian
+
+- Gira in un isolate che parte con `$HOME` di default: `exportVault` gli passa
+  la home dell'app (`appHomeDir`) e la imposta **per prima cosa**. Il `.env`
+  si legge da `<progetto>/.env`, senza la home.
+- Gli estratti nascondono i token portati dalla richiesta
+  (`VaultInput.knownSecrets`), senza rileggere i file.
+
+## Il binario `build/brainiac-mcp`
+
+- È una fotografia: può avere filtri vecchi. Porta nei suoi byte `brainiac-mcp
+  scrub=N` (`mcp_scrub_level.dart`); «Connessioni» lo cerca **senza
+  eseguirlo** e, se manca o è più basso, chiede di ricostruirlo e non lo mette
+  in nessun comando (`--fallback`, Codex, Cursor).
+- Una modifica ai filtri che il binario deve avere alza `kMcpScrubLevel`.
+
+## Da sapere
+
 - Un grep attraverso un link mostra il percorso del link, che `read_file` e
   `edit_file` aprono.
+
+## Sistemi
+
+- I filtri sono Dart puro: uguali ovunque.
+- Le scritture in `.brainiac/` usano i descrittori solo su Linux e Android
+  (`posixFdSupported`). Su macOS e Windows passano da un file temporaneo
+  semplice: i controlli dei link restano, la corsa fra controllo e scrittura
+  resta aperta. Su macOS i descrittori valgono già per SafeGit e il `.env`
+  (`posixFdCalls`).
+
+## Prove
+
+- I test di `outgoing_scrub`, `bookkeeping` e `known_forms_linear` in `test/`;
+  su un Mac vero `bookkeeping_writers` gira nel workflow `macos-build`.

@@ -5,8 +5,8 @@ ora») o a un'ora (cron), consegnandole all'agente in background. Accesa da
 `kAutomationsEnabled` (`lib/core/config/feature_flags.dart`).
 
 Le regole non deducibili (perché lo stato è detto così, cosa sente Orca,
-dove stanno le guardie) sono in `.claude/CLAUDE.md`, «Mappa» →
-**Automazioni**. Qui: come è fatto il codice.
+dove stanno le guardie) sono in
+`.claude/rules/automazioni.md`. Qui: come è fatto il codice.
 
 ## L'idea in quattro righe
 
