@@ -1,0 +1,100 @@
+# The quality gate of .claude/CLAUDE.md on every pull request: format,
+# analysis, docs map, the whole Flutter suite on Linux and gateway/gate.sh.
+# macOS and Windows have their own workflows (macos-build, windows-build).
+# «passed» is the one check to require on main.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: gateway/go.sum
+      - run: gateway/gate.sh
+
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: dart run tool/docs_map.dart
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      # What the tests drive for real: the sandbox of `run` (Ubuntu keeps
+      # user namespaces closed to bubblewrap unless told) and `age`.
+      - name: Tools of the tests
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap age
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: flutter pub get
+      - name: Flutter tests, part ${{ matrix.shard }}
+        run: flutter test --total-shards 4 --shard-index ${{ matrix.shard }} --file-reporter json:tests.json
+      - name: What failed
+        if: failure()
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          names, paths, failed, errors = {}, {}, [], {}
+          for line in open("tests.json"):
+              try: e = json.loads(line)
+              except ValueError: continue
+              if not isinstance(e, dict): continue
+              if e.get("type") == "suite": paths[e["suite"]["id"]] = e["suite"]["path"]
+              if e.get("type") == "testStart":
+                  t = e["test"]; names[t["id"]] = (paths.get(t["suiteID"], "?"), t["name"])
+              if e.get("type") == "error": errors.setdefault(e["testID"], e["error"])
+              if e.get("type") == "testDone" and e["result"] != "success": failed.append(e["testID"])
+          for i in failed:
+              path, name = names[i]
+              print(f"FAILED {path.split('/test/')[-1]} :: {name}\n    " + errors.get(i, "")[:600].replace("\n", "\n    "))
+          PY
+
+  passed:
+    needs: [gateway, analyze, test]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULTS" = 'success success success'
+        env:
+          RESULTS: ${{ needs.gateway.result }} ${{ needs.analyze.result }} ${{ needs.test.result }}
