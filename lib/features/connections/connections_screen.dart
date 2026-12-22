@@ -23,6 +23,7 @@ import 'gateway/gateway_providers.dart'
 import 'connection_parts.dart';
 import 'core_map.dart';
 import 'github_connection_card.dart';
+import 'echo/echo_card.dart';
 import 'google/google_card.dart';
 import 'mcp_client_recipe.dart';
 import 'mcp_binary_stamp.dart';
@@ -44,6 +45,7 @@ enum ConnectionsSection {
   github,
   whatsapp,
   google,
+  echo,
   seo,
   localServices,
   mcpServers,
@@ -248,6 +250,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ConnectionsSection.github => context.l10n.cnSecGithub,
         ConnectionsSection.whatsapp => context.l10n.waTitle,
         ConnectionsSection.google => context.l10n.gglTitle,
+        ConnectionsSection.echo => context.l10n.echoTitle,
         ConnectionsSection.seo => context.l10n.seoTitle,
         ConnectionsSection.localServices => context.l10n.lsTitle,
         ConnectionsSection.mcpServers => context.l10n.cnSecMcp,
@@ -268,6 +271,9 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     ConnectionsSection.whatsapp => [const WhatsappCard()],
     // La suite Google, col client OAuth della persona e workspace-mcp.
     ConnectionsSection.google => [const GoogleCard()],
+    // I vecchi Echo sbloccati, stanze di BrainiacPlus (spec
+    // 2026-12-22-echo-dot-design).
+    ConnectionsSection.echo => [const EchoCard()],
     // Gli strumenti SEO (spec 2026-12-14-seo-tools-design).
     ConnectionsSection.seo => [const SeoSection()],
     // Tutti i servizi sul loopback, in un posto (spec
@@ -335,12 +341,13 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         : Colors.white.withValues(alpha: 0.5);
 
     return _HubStatus({
-      // Le quattro che si leggono da sole: una regola con la griglia
+      // Quelle che si leggono da sole: una regola con la griglia
       // INTEGRAZIONI di Impostazioni → Strumenti (connection_parts.dart).
       for (final part in const [
         ConnectionsSection.github,
         ConnectionsSection.whatsapp,
         ConnectionsSection.google,
+        ConnectionsSection.echo,
         ConnectionsSection.seo,
         ConnectionsSection.localServices,
       ])

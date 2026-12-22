@@ -68,7 +68,7 @@ const Set<String> kGatewayTokenFileNames = {
 /// Le cartelle dei token, nominate in un comando: `.brainiac/gateway` o
 /// `.brainiac/social`, intere (`.brainiac/gateway-notes` è un'altra cosa).
 final RegExp _tokenFolders = RegExp(
-  r'''\.brainiac/(?:gateway|social|github|mcp_oauth|whatsapp|n8n|google)(?=$|[/\s;&|()<>`'"=,])''',
+  r'''\.brainiac/(?:gateway|social|github|mcp_oauth|whatsapp|n8n|google|echo)(?=$|[/\s;&|()<>`'"=,])''',
   caseSensitive: false,
 );
 

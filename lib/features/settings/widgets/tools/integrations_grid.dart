@@ -32,6 +32,7 @@ class IntegrationsGrid extends StatelessWidget {
     ConnectionsSection.github,
     ConnectionsSection.whatsapp,
     ConnectionsSection.google,
+    ConnectionsSection.echo,
     ConnectionsSection.seo,
     ConnectionsSection.localServices,
   ];

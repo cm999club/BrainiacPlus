@@ -40,7 +40,7 @@ qui: per il git c'è SafeGit (`github.md`).
 ### Nascosto
 
 - **Token dell'app**: `gateway`, `social`, `github`, `env_vault`, `device_link`,
-  `mcp_oauth`, `whatsapp`, `n8n`, `google`: tmpfs vuoti, senza eccezioni (glob e
+  `mcp_oauth`, `whatsapp`, `n8n`, `google`, `echo`: tmpfs vuoti, senza eccezioni (glob e
   `cd` a pezzi non li leggono).
 - **Dati dell'app** (`~/.local/share/com.cm999club.brainiac_plus`, in sola
   lettura): `shared_preferences.json*` su `/dev/null` (server MCP e token dei

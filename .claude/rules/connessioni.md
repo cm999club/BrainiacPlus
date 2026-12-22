@@ -1,7 +1,7 @@
 ---
 paths:
-  - "lib/core/{whatsapp,n8n,seo,local_services,google}/**"
-  - "lib/features/connections/{whatsapp,n8n,seo,local_services,google}/**"
+  - "lib/core/{whatsapp,n8n,seo,local_services,google,echo}/**"
+  - "lib/features/connections/{whatsapp,n8n,seo,local_services,google,echo}/**"
   - "lib/features/connections/connections_screen.dart"
   - "lib/features/ai_assistant/services/{whatsapp,seo}_tool.dart"
   - "lib/core/services/instagram_cli_service.dart"
@@ -12,13 +12,14 @@ paths:
 # Connessioni
 
 Ciò che l'app collega dalla pagina «Connessioni»: servizi locali, WhatsApp,
-n8n, SEO, Google, Instagram, 3D. Codice in `lib/core/<servizio>/` (Dart puro)
+n8n, SEO, Google, Echo, Instagram, 3D. Codice in `lib/core/<servizio>/` (Dart puro)
 e `lib/features/connections/<servizio>/`. GitHub e client del gateway hanno le
 loro regole (`github.md`, `gateway.md`).
 
 ## Da non rompere
 
-- Solo loopback, mai un rimando a un altro host.
+- Solo loopback, mai un rimando a un altro host. Unica eccezione gli Echo, che
+  stanno nella rete di casa (sotto).
 - I servizi restano container, unità o script: mai processi figli dell'app.
 - Le chiavi stanno in cartelle segrete di `~/.brainiac`
   (`segreti-in-uscita.md`), mai nelle impostazioni né in argv.
@@ -96,6 +97,23 @@ loro regole (`github.md`, `gateway.md`).
   di DS4.
 - «Accedi con Google» chiama `start_google_auth`.
 
+## Echo (`core/echo/`)
+
+- Vecchi Echo sbloccati con `Gamer92000/echo-dot-assist` (MIT): l'app parla il
+  suo protocollo (API nativa ESPHome, TCP 26053, Noise NNpsk0) al posto di Home
+  Assistant. Un Echo serve un assistente per volta.
+- **Lo sblocco non parte mai dall'app**: può rendere l'Echo inutilizzabile. La
+  card spiega i passi e apre la guida del progetto.
+- Si esce solo verso IPv4 privati o nomi `.local` (`isEchoHost`), e senza Echo
+  collegati non si apre niente.
+- La porta 9468 (`EchoReplyServer`) esiste solo mentre una risposta aspetta,
+  solo sull'indirizzo del collegamento, solo per quell'Echo. Mai `anyIPv4`.
+- Una frase dall'Echo passa da `answerFromRoom`: solo conversazione, mai
+  un'approvazione.
+- `echo_crypto.dart` non è a tempo costante: va bene per questo collegamento,
+  non riusarlo altrove.
+- L'Echo rinuncia dopo 30 s: a 20 s la risposta diventa un annuncio.
+
 ## Instagram/Meta in lettura
 
 - Server MCP Python `instagram` in `~/ai/instagram-mcp` (repository privato
@@ -121,17 +139,22 @@ loro regole (`github.md`, `gateway.md`).
   (`test/macos/`, `test/windows/`). lychee non si installa dall'app: Homebrew
   su macOS, la pagina delle release su Windows, dove `npx` parte da `node.exe`
   e i file non hanno `chmod`.
+- Echo: su Windows niente domande (manca l'ascolto, `voce.md`), restano volume,
+  microfono e annunci; su macOS serve whisper.cpp e il permesso «rete locale»
+  (`NSLocalNetworkUsageDescription`). Mai provato su un Echo vero.
 - OpenWA non ha un'immagine pubblicata: fuori dalla workstation l'app apre solo
   la sua pagina.
 
 ## Prove
 
-- `test/core/{whatsapp,n8n,seo,google,local_services}/`,
+- `test/core/{whatsapp,n8n,seo,google,local_services,echo}/`,
   `test/features/connections/`.
+- Col programma vero degli Echo, su Linux: `ECHO_LIVE=<copia di
+  echo-dot-assist> flutter test test/live/echo_live_check_test.dart`.
 
 ## Perché
 
 - In `docs/superpowers/specs/`: `2026-12-15-local-services-hub-design.md`,
   `2026-12-10-whatsapp-personale-design.md`,
   `2026-12-14-seo-tools-design.md`, `2026-12-20-google-workspace-design.md`,
-  `2026-12-07-blender-sculta-mcp-design.md`.
+  `2026-12-07-blender-sculta-mcp-design.md`, `2026-12-22-echo-dot-design.md`.

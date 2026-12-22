@@ -4,6 +4,7 @@ import '../../../core/gateway/gateway_token_file.dart';
 import '../../../core/services/bookkeeping_io.dart';
 import '../../../core/services/github/github_app_token.dart';
 import '../../../core/google/google_workspace.dart' show GoogleStore;
+import '../../../core/echo/echo_store.dart' show EchoStore;
 import '../../../core/n8n/n8n_client.dart' show N8nStore;
 import '../../../core/whatsapp/whatsapp_store.dart';
 import '../mcp/mcp_oauth.dart' show McpOAuthStore;
@@ -50,6 +51,8 @@ List<String> gatewayKnownSecrets([String? home]) {
   found.addAll(N8nStore(h).knownSecrets());
   // Il client OAuth e i token dell'account Google.
   found.addAll(GoogleStore(h).knownSecrets());
+  // Le chiavi degli Echo collegati.
+  found.addAll(EchoStore(h).knownSecrets());
   return found;
 }
 

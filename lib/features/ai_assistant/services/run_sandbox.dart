@@ -72,7 +72,7 @@ class RunSandboxRefusal implements Exception {
 ///   persona non la rimette come cartella vera; se manca si crea (0700).
 ///   Dentro è in sola lettura: non si riscrive e non si scambia.
 /// - **Cartelle dei token**: `gateway`, `social`, `env_vault`, `device_link`,
-///   `whatsapp` e `n8n`
+///   `whatsapp`, `n8n`, `google` ed `echo`
 ///   di `~/.brainiac` sono sempre tmpfs vuoti, sul percorso vero (una che è
 ///   un link, sul suo bersaglio), senza eccezioni. Se mancano si creano
 ///   (0700); una che non porta a una cartella rifiuta il comando.
@@ -670,6 +670,7 @@ class RunSandbox {
     'whatsapp',
     'n8n',
     'google',
+    'echo',
   ];
 
   /// Ciò che bubblewrap scrive quando questa macchina rifiuta i namespace

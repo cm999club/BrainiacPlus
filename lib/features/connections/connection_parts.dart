@@ -10,6 +10,7 @@ import '../../core/whatsapp/whatsapp_link.dart' show WhatsappStep;
 import '../../core/widgets/service_mark.dart';
 import '../dashboard/widgets/hud/hud_theme.dart';
 import 'connections_screen.dart' show ConnectionsSection;
+import 'echo/echo_hub.dart' show echoHubProvider;
 import 'github_app_login.dart' show githubAppTokenProvider;
 import 'google/google_card.dart' show GoogleStep, googleStepProvider;
 import 'local_services/local_services_section.dart'
@@ -42,6 +43,11 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       title: l10n.gglTitle,
       subtitle: l10n.gglSub,
     ),
+    ConnectionsSection.echo => (
+      mark: Icon(AppIcons.speaker, size: 26 * scale, color: HudTheme.accent),
+      title: l10n.echoTitle,
+      subtitle: l10n.echoSub,
+    ),
     ConnectionsSection.seo => (
       mark: Icon(AppIcons.search, size: 26 * scale, color: HudTheme.violetSoft),
       title: l10n.seoTitle,
@@ -73,7 +79,8 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
 Color get _quiet => Colors.white.withValues(alpha: 0.5);
 
 /// Lo stato di una parte che si legge da sola, senza la pagina di
-/// Connessioni intorno: GitHub, WhatsApp, Google, SEO e Servizi locali. Per le
+/// Connessioni intorno: GitHub, WhatsApp, Google, Echo, SEO e
+/// Servizi locali. Per le
 /// altre due (Server MCP e Assistenti, che hanno bisogno del binario e
 /// delle ricette della pagina) `null`.
 (String, Color)? connectionPartStatus(WidgetRef ref, ConnectionsSection s) {
@@ -103,6 +110,15 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
         GoogleStep.signIn => (l10n.gglStatusSignIn, HudTheme.amber),
         GoogleStep.noClient => (l10n.gglStatusTodo, _quiet),
       };
+    case ConnectionsSection.echo:
+      final echos = ref.watch(echoHubProvider);
+      final up = echos.where((e) => e.online).length;
+      return echos.isEmpty
+          ? (l10n.echoStatusNone, _quiet)
+          : (
+              l10n.echoStatusUp(up, echos.length),
+              up == echos.length ? HudTheme.ok : HudTheme.amber,
+            );
     case ConnectionsSection.seo:
       return switch (ref.watch(seoReadyCountProvider)) {
         0 => (l10n.seoReadyCount(0), _quiet),
