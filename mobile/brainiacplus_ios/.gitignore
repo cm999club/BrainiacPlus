@@ -4,3 +4,4 @@ xtool/
 *.ipa
 /BrainiacPlus.xcodeproj/
 /build/
+/screens/

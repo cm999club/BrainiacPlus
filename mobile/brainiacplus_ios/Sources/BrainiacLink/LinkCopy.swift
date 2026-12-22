@@ -12,16 +12,16 @@ public enum LinkCopy {
     /// non ha risposto nemmeno lui.
     public static func unreachable(_ address: HostPort, viaRelay: Bool = false) -> String {
         let outside = viaRelay
-            ? "Fuori casa l'iPhone passa dal punto d'incontro: anche lì il computer non ha risposto, "
+            ? "Fuori casa l'\(ThisDevice.name) passa dal punto d'incontro: anche lì il computer non ha risposto, "
                 + "quindi BrainiacPlus sul computer è chiuso o senza internet."
             : "Fuori casa serve il punto d'incontro (sul computer: Impostazioni → Telefoni → «Fuori casa», "
-                + "poi inquadra il QR nuovo) oppure Tailscale acceso sull'iPhone, con lo stesso account del computer."
+                + "poi inquadra il QR nuovo) oppure Tailscale acceso sull'\(ThisDevice.name), con lo stesso account del computer."
         if isTailnetAddress(address.host) {
             return "Non riesco a raggiungere \(address), l'indirizzo Tailscale del computer. "
                 + "In casa basta la stessa Wi-Fi e il permesso «Rete locale» per questa app. " + outside
         }
         return "Non riesco a raggiungere \(address). Sul computer controlla che BrainiacPlus sia aperto; "
-            + "sull'iPhone che sia sulla stessa Wi-Fi e che questa app abbia il permesso "
+            + "sull'\(ThisDevice.name) che sia sulla stessa Wi-Fi e che questa app abbia il permesso "
             + "«Rete locale» (Impostazioni → Privacy e sicurezza → Rete locale). " + outside
     }
 
@@ -33,7 +33,7 @@ public enum LinkCopy {
     /// Il punto d'incontro non conosce la stanza (404): è cambiato indirizzo.
     public static let relayWrongRoom =
         "Il punto d'incontro non riconosce questo computer: forse ne usa un altro. "
-        + "Ricollega l'iPhone inquadrando il QR nuovo."
+        + "Ricollega l'\(ThisDevice.name) inquadrando il QR nuovo."
 
     /// Troppi flussi o tetto del giorno raggiunto (429).
     public static let relayBusy =
@@ -53,10 +53,10 @@ public enum LinkCopy {
         "Il permesso del microfono è negato. Concedilo da Impostazioni → BrainiacPlus → Microfono, poi premi «Parla»."
 
     public static let unexpectedReply =
-        "Il computer ha risposto in un modo che non capisco: aggiorna BrainiacPlus sul computer e sull'iPhone."
+        "Il computer ha risposto in un modo che non capisco: aggiorna BrainiacPlus sul computer e sull'\(ThisDevice.name)."
 
     public static let notLinked =
-        "Prima collega questo iPhone: inquadra il QR del computer."
+        "Prima collega questo \(ThisDevice.name): inquadra il QR del computer."
 
     public static let notALink =
         "Questo non è un collegamento di BrainiacPlus: inquadra il QR in Impostazioni → Telefoni sul computer."
@@ -76,7 +76,7 @@ public enum LinkCopy {
     /// prima che partisse qualunque segreto.
     public static let wrongComputer =
         "Il computer risponde con un certificato diverso da quello del QR: non è il computer che hai collegato. "
-        + "Ricollega l'iPhone inquadrando il QR."
+        + "Ricollega l'\(ThisDevice.name) inquadrando il QR."
 
     /// Un link arrivato da fuori dall'app (Fotocamera, pagina web) chiede
     /// conferma: chiunque può pubblicare un link `brainiacplus://` che punta

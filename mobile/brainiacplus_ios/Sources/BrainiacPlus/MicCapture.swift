@@ -19,7 +19,7 @@ final class MicCapture: @unchecked Sendable {
         var errorDescription: String? {
             switch self {
             case .noInput:
-                return "Non trovo un microfono su questo iPhone."
+                return "Non trovo un microfono su questo \(ThisDevice.name)."
             case .session(let detail):
                 return "Non riesco ad aprire il microfono (\(detail)). Chiudi le altre app che lo usano e riprova."
             }

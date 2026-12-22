@@ -44,6 +44,10 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
     private let onProblem: @MainActor (String) -> Void
     private let box = CaptureBox()
     private var previewLayer: AVCaptureVideoPreviewLayer?
+    /// Tiene dritta l'immagine quando si gira l'iPad (l'iPhone resta in
+    /// verticale). Il QR si legge comunque, ma inquadrare di lato confonde.
+    private var rotation: AVCaptureDevice.RotationCoordinator?
+    private var rotationWatch: NSKeyValueObservation?
     private var configured = false
     private var delivered = false
     private var lastIgnored: String?
@@ -121,9 +125,28 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         preview.frame = view.bounds
         view.layer.addSublayer(preview)
         previewLayer = preview
+        followRotation(of: device, preview)
 
         configured = true
         box.start()
+    }
+
+    private func followRotation(of device: AVCaptureDevice, _ preview: AVCaptureVideoPreviewLayer) {
+        let rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: preview)
+        self.rotation = rotation
+        rotationWatch = rotation.observe(
+            \.videoRotationAngleForHorizonLevelPreview, options: [.initial, .new]
+        ) { [weak self] _, _ in
+            Task { @MainActor in self?.levelPreview() }
+        }
+    }
+
+    private func levelPreview() {
+        guard let angle = rotation?.videoRotationAngleForHorizonLevelPreview,
+              let connection = previewLayer?.connection,
+              connection.isVideoRotationAngleSupported(angle)
+        else { return }
+        connection.videoRotationAngle = angle
     }
 
     /// Chiamato sulla coda principale (vedi `setMetadataObjectsDelegate`).

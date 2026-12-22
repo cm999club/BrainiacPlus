@@ -40,12 +40,13 @@ struct ContentView: View {
                 }
             }
             .padding()
+            .readableColumn()
             .navigationTitle("BrainiacPlus")
             .navigationBarTitleDisplayMode(.inline)
         }
         .sheet(isPresented: $showingScanner) { scannerSheet }
         .alert(
-            "Collegare questo iPhone?",
+            "Collegare questo \(ThisDevice.name)?",
             isPresented: Binding(
                 get: { client.pendingLink != nil },
                 set: { if !$0 { client.dismissPending() } }
@@ -57,14 +58,14 @@ struct ContentView: View {
             Text(LinkCopy.confirmLink(client.pendingLink?.host ?? ""))
         }
         .confirmationDialog(
-            "Scollegare questo iPhone?",
+            "Scollegare questo \(ThisDevice.name)?",
             isPresented: $confirmingForget,
             titleVisibility: .visible
         ) {
             Button("Scollega", role: .destructive) { client.forget() }
             Button("Annulla", role: .cancel) {}
         } message: {
-            Text("L'iPhone dimentica il computer. Sul computer resta nell'elenco finché non lo scolleghi anche da lì (Impostazioni → Telefoni).")
+            Text("L'\(ThisDevice.name) dimentica il computer. Sul computer resta nell'elenco finché non lo scolleghi anche da lì (Impostazioni → Telefoni).")
         }
     }
 
@@ -75,7 +76,7 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Parla al computer da un'altra stanza")
                     .font(.title2.bold())
-                Text("Sul computer apri Impostazioni → Telefoni → Collega un telefono → iPhone: compare un QR. Inquadralo da qui.")
+                Text("Sul computer apri Impostazioni → Telefoni → Collega un telefono → iPhone: compare un QR\(ThisDevice.name == "iPad" ? " che va bene anche per l'iPad" : ""). Inquadralo da qui.")
                     .foregroundStyle(.secondary)
 
                 Button {
@@ -138,7 +139,7 @@ struct ContentView: View {
                     .foregroundStyle(.tint)
                 Text("Collegato a \(store.saved?.desktopName ?? "il computer")")
                     .font(.title3.bold())
-                Text("Questo iPhone si presenta come «\(store.deviceName)»")
+                Text("Questo \(ThisDevice.name) si presenta come «\(store.deviceName)»")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -174,7 +175,7 @@ struct ContentView: View {
                     showingScanner = true
                 }
                 Spacer()
-                Button("Scollega questo iPhone", role: .destructive) {
+                Button("Scollega questo \(ThisDevice.name)", role: .destructive) {
                     confirmingForget = true
                 }
             }
@@ -212,7 +213,7 @@ struct ContentView: View {
 
     private var busyLine: String {
         switch client.phase {
-        case .pairing(let toward): return "Collego l'iPhone \(toward)…"
+        case .pairing(let toward): return "Collego l'\(ThisDevice.name) \(toward)…"
         case .connecting(let toward): return "Mi collego \(toward)…"
         case .waitingToRetry(let seconds): return "Riprovo fra \(seconds) s…"
         case .idle, .streaming: return ""
@@ -314,10 +315,10 @@ struct ContentView: View {
 
     private var nameField: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Nome di questo iPhone")
+            Text("Nome di questo \(ThisDevice.name)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            TextField("iPhone", text: Binding(
+            TextField(ThisDevice.name, text: Binding(
                 get: { store.deviceName },
                 set: { store.setDeviceName($0) }
             ))
