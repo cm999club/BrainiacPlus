@@ -364,6 +364,60 @@ abstract class AppLocalizations {
   /// **'Controlla ora'**
   String get updCheckNow;
 
+  /// No description provided for @clUpdLooking.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo se c\'è una versione nuova…'**
+  String get clUpdLooking;
+
+  /// No description provided for @updHasEverything.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la {version}, con tutte le novità che sono su GitHub.'**
+  String updHasEverything(String version);
+
+  /// No description provided for @updMainTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 novità è già su GitHub, non ancora nella {version}} other{{count} novità sono già su GitHub, non ancora nella {version}}}'**
+  String updMainTitle(int count, String version);
+
+  /// No description provided for @updMainMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{e un\'altra} other{e altre {count}}}'**
+  String updMainMore(int count);
+
+  /// No description provided for @updMainHowStable.
+  ///
+  /// In it, this message translates to:
+  /// **'Con la Beta le ricevi appena il pacchetto è pronto, ma può avere difetti. Nella Stabile arrivano con la prossima versione.'**
+  String get updMainHowStable;
+
+  /// No description provided for @updMainHowBeta.
+  ///
+  /// In it, this message translates to:
+  /// **'Il pacchetto beta si prepara da solo dopo ogni novità: di solito è pronto entro mezz\'ora.'**
+  String get updMainHowBeta;
+
+  /// No description provided for @updMainChooseBeta.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa alla Beta'**
+  String get updMainChooseBeta;
+
+  /// No description provided for @updMainOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi su GitHub'**
+  String get updMainOpen;
+
+  /// No description provided for @updMainUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere le novità del progetto su GitHub: riprova più tardi.'**
+  String get updMainUnreachable;
+
   /// No description provided for @settingsHeaderKicker.
   ///
   /// In it, this message translates to:

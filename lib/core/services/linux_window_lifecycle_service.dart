@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -47,7 +49,15 @@ import 'notification_service.dart' show navigatorKey;
 /// «Esci davvero»), poi scarica, controlla l'impronta e installa dentro il
 /// dialogo; installata, ricorda il lavoro interrotto, lancia il riavvio
 /// staccato e chiude l'app ([CloseChoice.update]).
+///
+/// Aprendosi il dialogo chiede a GitHub, se l'ultima risposta ha più di
+/// [updateFreshness]: una versione o una pull request uscita da poco si vede
+/// subito, senza aspettare il controllo periodico.
 class LinuxWindowLifecycleService {
+  /// Sotto questa età la risposta di GitHub vale ancora: chi apre e chiude il
+  /// dialogo non consuma le 60 richieste l'ora dell'API anonima.
+  static const updateFreshness = Duration(minutes: 3);
+
   final MethodChannel _channel;
 
   /// The pages with something to lose, asked before «Esci davvero» quits.
@@ -78,9 +88,13 @@ class LinuxWindowLifecycleService {
   /// Opens a release page in the browser.
   final Future<void> Function(Uri url)? _openUrl;
 
+  /// Sceglie il canale beta («Passa alla Beta»). Null: niente pulsante.
+  final Future<void> Function()? _chooseBeta;
+
   LinuxWindowLifecycleService({
     AppUpdateController? updates,
     Future<void> Function(Uri url)? openUrl,
+    Future<void> Function()? chooseBeta,
     MethodChannel? channel,
     LeaveGuards? leaveGuards,
     List<RunningWorkItem> Function()? runningWork,
@@ -96,7 +110,8 @@ class LinuxWindowLifecycleService {
        _reminders = reminders,
        _now = now ?? DateTime.now,
        _updates = updates,
-       _openUrl = openUrl;
+       _openUrl = openUrl,
+       _chooseBeta = chooseBeta;
 
   List<RunningWorkItem> _work() {
     try {
@@ -205,6 +220,7 @@ class LinuxWindowLifecycleService {
     CloseAppDialog dialogFor(BuildContext dialogContext, AppUpdateState? u) {
       final updates = _updates;
       final release = u?.release;
+      final news = u?.main;
       return CloseAppDialog(
         phonesTitle: linkedPhonesTitle(phones, l10n: t),
         phoneCount: phones.length,
@@ -226,10 +242,16 @@ class LinuxWindowLifecycleService {
         onOpenRelease: release == null || _openUrl == null
             ? null
             : () => _openUrl(release.page),
+        channel: updates?.channel ?? UpdateChannel.stable,
+        onChooseBeta: _chooseBeta,
+        onOpenMain: news == null || _openUrl == null
+            ? null
+            : () => _openUrl(news.page),
       );
     }
 
     final updates = _updates;
+    if (updates != null) unawaited(updates.checkIfOlderThan(updateFreshness));
     return showDialog<CloseChoice>(
       context: context,
       // Esc or a click outside = «Annulla»: the X was often a misclick,

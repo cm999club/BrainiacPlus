@@ -128,6 +128,7 @@ final linuxWindowLifecycleServiceProvider =
         connectedClients: () => collectConnectedGatewayClients(ref),
         reminders: ref.read(closeReminderStoreProvider),
         updates: ref.read(appUpdateControllerProvider),
+        chooseBeta: () => chooseBetaChannel(ref.read),
         openUrl: (url) async {
           await launchUrl(url, mode: LaunchMode.externalApplication);
         },

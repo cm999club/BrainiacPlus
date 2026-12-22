@@ -149,6 +149,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updCheckNow => '立即检查';
 
   @override
+  String get clUpdLooking => '正在检查是否有新版本…';
+
+  @override
+  String updHasEverything(String version) {
+    return '你的版本是 $version，已包含 GitHub 上的所有更新。';
+  }
+
+  @override
+  String updMainTitle(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'GitHub 上已有 $count 项更新，$version 尚未包含',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updMainMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updMainHowStable => '选择测试版，安装包一准备好就能收到，但可能有缺陷。稳定版会在下一个版本中包含这些更新。';
+
+  @override
+  String get updMainHowBeta => '每次更新后都会自动生成测试版安装包，通常半小时内完成。';
+
+  @override
+  String get updMainChooseBeta => '切换到测试版';
+
+  @override
+  String get updMainOpen => '在 GitHub 上查看';
+
+  @override
+  String get updMainUnreachable => '无法读取 GitHub 上的项目更新，请稍后再试。';
+
+  @override
   String get settingsHeaderKicker => '设置';
 
   @override

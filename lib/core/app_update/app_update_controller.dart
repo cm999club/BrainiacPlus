@@ -5,11 +5,16 @@ import 'package:flutter/foundation.dart';
 
 import 'app_update.dart';
 import 'io/app_updater.dart';
+import 'main_news.dart';
 
 /// Quello che [AppUpdateController] usa dell'[AppUpdater]: i test ne danno
 /// uno finto.
 abstract interface class UpdateBackend {
   Future<AppRelease?> latest(UpdateChannel channel);
+
+  /// Cosa ha il main in più della prima di [bases] che GitHub conosce; null
+  /// se non risponde.
+  Future<MainNews?> mainNews(List<String> bases);
   Future<File> download(
     AppRelease release, {
     void Function(double? progress)? onProgress,
@@ -28,6 +33,9 @@ class AppUpdaterBackend implements UpdateBackend {
 
   @override
   Future<AppRelease?> latest(UpdateChannel channel) => updater.latest(channel);
+
+  @override
+  Future<MainNews?> mainNews(List<String> bases) => updater.mainNews(bases);
 
   @override
   Future<File> download(
@@ -54,9 +62,12 @@ class AppUpdaterBackend implements UpdateBackend {
 
 /// Cosa sa l'app degli aggiornamenti, e il lavoro di «Aggiorna e riavvia».
 ///
-/// Controlla da sola: una volta poco dopo l'avvio ([firstCheck]) e poi ogni
-/// [every]. Un controllo è una richiesta anonima a GitHub, senza dati della
-/// macchina, e guarda il canale scelto ([channel]). Non scarica niente da
+/// Controlla da sola: una volta poco dopo l'avvio ([firstCheck]) e poi quando
+/// l'ultima risposta ha più di [every]. L'età si legge sull'orologio ogni
+/// [tick], perché i timer si fermano mentre il computer dorme. Chi mostra lo
+/// stato chiede [checkIfOlderThan]: il dialogo di chiusura lo fa ogni volta
+/// che si apre. Un controllo sono richieste anonime a GitHub, senza dati
+/// della macchina, sul canale scelto ([channel]) e sul main ([MainNews]). Non scarica niente da
 /// sola: il pacchetto si scarica solo col clic su «Aggiorna e riavvia».
 class AppUpdateController extends ValueNotifier<AppUpdateState> {
   AppUpdateController({
@@ -64,8 +75,12 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
     required this.currentVersion,
     required InstallKind kind,
     this.firstCheck = const Duration(seconds: 20),
-    this.every = const Duration(hours: 6),
+    this.every = const Duration(hours: 1),
+    this.tick = const Duration(minutes: 10),
+    this.currentCommit = '',
+    DateTime Function()? now,
   }) : _backend = backend,
+       _now = now ?? DateTime.now,
        super(AppUpdateState(kind: kind));
 
   final UpdateBackend _backend;
@@ -73,8 +88,17 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
   /// La versione che gira («2.1.0»).
   final String currentVersion;
 
+  /// Il commit da cui è costruita, se la build lo dice; vuoto altrimenti.
+  final String currentCommit;
+
   final Duration firstCheck;
   final Duration every;
+  final Duration tick;
+
+  final DateTime Function() _now;
+
+  /// Quando GitHub ha risposto l'ultima volta per questo canale.
+  DateTime? _answeredAt;
 
   Timer? _first;
   Timer? _periodic;
@@ -97,6 +121,7 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
     if (channel == _channel) return;
     _channel = channel;
     _checkId++;
+    _answeredAt = null;
     if (value.phase.busy || value.phase == UpdatePhase.installed) return;
     _set(AppUpdateState(kind: value.kind));
   }
@@ -107,7 +132,10 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
     _first = Timer(firstCheck, () {
       _first = null;
       unawaited(check());
-      _periodic = Timer.periodic(every, (_) => unawaited(check()));
+      _periodic = Timer.periodic(
+        tick,
+        (_) => unawaited(checkIfOlderThan(every)),
+      );
     });
   }
 
@@ -115,7 +143,20 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
     if (!_disposed) value = s;
   }
 
-  /// Chiede l'ultima release del canale. Mentre un aggiornamento lavora, o è
+  /// Controlla solo se l'ultima risposta ha più di [age] (o non c'è), e se
+  /// un controllo non è già in corso.
+  Future<void> checkIfOlderThan(Duration age) async {
+    if (value.lastCheck == UpdateCheck.checking) return;
+    final at = _answeredAt;
+    if (at != null) {
+      final passed = _now().difference(at);
+      // Un orologio spostato indietro non blocca i controlli.
+      if (!passed.isNegative && passed < age) return;
+    }
+    await check();
+  }
+
+  /// Chiede l'ultima release del canale e poi, saputa quella, il main. Mentre un aggiornamento lavora, o è
   /// già installato, non cambia niente.
   Future<void> check() async {
     if (value.phase.busy || value.phase == UpdatePhase.installed) return;
@@ -132,22 +173,34 @@ class AppUpdateController extends ValueNotifier<AppUpdateState> {
       _set(value.copyWith(lastCheck: UpdateCheck.unreachable));
       return;
     }
-    if (!isNewerVersion(latest.version, currentVersion)) {
-      _set(AppUpdateState(kind: value.kind, lastCheck: UpdateCheck.done));
-      return;
-    }
-    if (latest == value.release && value.phase != UpdatePhase.none) {
+    _answeredAt = _now();
+    final known = value.offered ? value.release : null;
+    final offer = isNewerVersion(latest.version, currentVersion)
+        ? latest
+        : null;
+    if (offer == known) {
+      // Resta anche il confronto col main, finché non arriva quello nuovo.
       _set(value.copyWith(lastCheck: UpdateCheck.done));
-      return;
+    } else {
+      _set(
+        AppUpdateState(
+          phase: offer == null ? UpdatePhase.none : UpdatePhase.available,
+          release: offer,
+          kind: value.kind,
+          lastCheck: UpdateCheck.done,
+        ),
+      );
     }
-    _set(
-      AppUpdateState(
-        phase: UpdatePhase.available,
-        release: latest,
-        kind: value.kind,
-        lastCheck: UpdateCheck.done,
-      ),
-    );
+    final news = await _backend.mainNews([
+      if (offer != null)
+        offer.tag
+      else ...[
+        if (currentCommit.isNotEmpty) currentCommit,
+        'v$currentVersion',
+      ],
+    ]);
+    if (_disposed || id != _checkId) return;
+    _set(value.copyWith(main: news, mainUnreachable: news == null));
   }
 
   /// Ferma lo scaricamento in corso.

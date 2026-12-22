@@ -1,4 +1,6 @@
 import 'package:brainiac_plus/core/app_update/app_update.dart';
+import 'package:brainiac_plus/core/app_update/main_news.dart';
+import 'package:brainiac_plus/core/widgets/main_news_card.dart';
 import 'package:brainiac_plus/core/window/close_app_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,6 +128,64 @@ void main() {
       );
       expect(find.byKey(CloseAppDialog.updateCardKey), findsNothing);
       expect(find.text('SE ESCI'), findsOneWidget);
+    });
+  });
+
+  group('what the check found', () {
+    Future<void> show(
+      WidgetTester tester,
+      AppUpdateState state, {
+      UpdateChannel channel = UpdateChannel.stable,
+    }) => pump(
+      tester,
+      CloseAppDialog(
+        update: state,
+        currentVersion: '2.2.1',
+        channel: channel,
+        onChooseBeta: () {},
+      ),
+    );
+
+    testWidgets('never checked: not a word', (tester) async {
+      await show(tester, const AppUpdateState());
+      expect(find.byKey(CloseAppDialog.checkKey), findsNothing);
+    });
+
+    for (final (state, words) in [
+      (const AppUpdateState(lastCheck: UpdateCheck.checking), 'Controllo se'),
+      (
+        const AppUpdateState(lastCheck: UpdateCheck.unreachable),
+        'non risponde',
+      ),
+      (const AppUpdateState(lastCheck: UpdateCheck.done), 'è la più nuova'),
+      (
+        const AppUpdateState(
+          lastCheck: UpdateCheck.done,
+          main: MainNews(base: 'v2.2.1'),
+        ),
+        'tutte le novità',
+      ),
+    ]) {
+      testWidgets('${state.lastCheck.name}: «$words»', (tester) async {
+        await show(tester, state);
+        expect(find.textContaining(words), findsOneWidget);
+        expect(find.byType(MainNewsCard), findsNothing);
+      });
+    }
+
+    testWidgets('on Beta the news say the package is coming, with no channel '
+        'to choose', (tester) async {
+      await show(
+        tester,
+        const AppUpdateState(
+          lastCheck: UpdateCheck.done,
+          main: MainNews(base: 'v2.2.1', commits: 2),
+        ),
+        channel: UpdateChannel.beta,
+      );
+      expect(find.textContaining('2 novità sono già'), findsOneWidget);
+      expect(find.textContaining('si prepara da solo'), findsOneWidget);
+      expect(find.byKey(MainNewsCard.betaKey), findsNothing);
     });
   });
 }

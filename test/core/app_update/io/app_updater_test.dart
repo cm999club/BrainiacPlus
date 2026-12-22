@@ -39,10 +39,12 @@ void main() {
   final files = <String, List<int>>{};
   String? latestLocation;
   String? releaseList;
+  final compares = <String, (int, String)>{};
 
   setUp(() async {
     home = await Directory.systemTemp.createTemp('upd-home');
     files.clear();
+    compares.clear();
     releaseList = null;
     latestLocation =
         'https://github.com/cm999club/BrainiacPlus/releases/tag/v2.2.0';
@@ -53,6 +55,11 @@ void main() {
         req.response
           ..statusCode = releaseList == null ? 403 : 200
           ..write(releaseList ?? '');
+      } else if (path.contains('/compare/')) {
+        final (status, body) = compares[p.basename(path)] ?? (404, '');
+        req.response
+          ..statusCode = status
+          ..write(body);
       } else if (path.endsWith('/releases/latest')) {
         if (latestLocation == null) {
           req.response.statusCode = 404;
@@ -115,6 +122,29 @@ void main() {
     expect(await u.latest(UpdateChannel.beta), isNull);
     releaseList = '{"message":"no"}';
     expect(await u.latest(UpdateChannel.beta), isNull);
+  });
+
+  group('mainNews', () {
+    const answer =
+        '{"ahead_by":1,"commits":[{"commit":{"message":'
+        '"Merge pull request #19 from a/b\\n\\nfeat: Echo"}}],'
+        '"files":[{"filename":"lib/a.dart"}]}';
+
+    test('a commit GitHub does not know gives way to the tag', () async {
+      compares['v2.2.0...main'] = (200, answer);
+      final news = await make(InstallKind.deb).mainNews(['a' * 40, 'v2.2.0']);
+      expect(news?.base, 'v2.2.0');
+      expect(news?.pulls.single.number, 19);
+    });
+
+    test('refused, garbled or unknown everywhere: null', () async {
+      final u = make(InstallKind.deb);
+      expect(await u.mainNews(['v2.2.0']), isNull);
+      compares['v2.2.0...main'] = (403, '');
+      expect(await u.mainNews(['v2.2.0', 'v2.1.0']), isNull);
+      compares['v2.2.0...main'] = (200, 'no');
+      expect(await u.mainNews(['v2.2.0']), isNull);
+    });
   });
 
   test('download + verify: right fingerprint passes', () async {

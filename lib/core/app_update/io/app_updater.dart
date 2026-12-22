@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -8,6 +9,7 @@ import 'package:path/path.dart' as p;
 
 import '../../services/process_runner.dart';
 import '../app_update.dart';
+import '../main_news.dart';
 
 /// Un aggiornamento non riuscito, detto per la persona.
 class UpdateFailure implements Exception {
@@ -39,6 +41,10 @@ const kMaxUpdateBytes = 1 << 30;
 
 /// L'elenco delle release più lungo che si legge.
 const kMaxReleaseListBytes = 8 << 20;
+
+/// Il confronto col main più lungo che si legge: porta anche le differenze
+/// dei file.
+const kMaxCompareBytes = 24 << 20;
 
 /// Controlla, scarica, verifica e installa una release, e fa ripartire
 /// l'app. Solo argv fissi, mai una shell con testo che viene da fuori: il
@@ -109,27 +115,57 @@ class AppUpdater {
   /// offline: mai un ripiego sulla stabile, che farebbe sparire una beta già
   /// proposta.
   Future<AppRelease?> _latestBeta() async {
+    try {
+      final (_, body) = await _getApi(kReleaseListUrl, kMaxReleaseListBytes);
+      if (body == null) return null;
+      return newestOfReleaseList(utf8.decode(body), assetName: kind.assetName);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Una domanda anonima all'API di GitHub: lo stato e, solo con 200 e sotto
+  /// [maxBytes], il corpo.
+  Future<(int status, Uint8List? body)> _getApi(Uri url, int maxBytes) async {
     final client = _client();
     try {
       final req = await client
-          .getUrl(_route(kReleaseListUrl))
+          .getUrl(_route(url))
           .timeout(const Duration(seconds: 20));
       req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
       final res = await req.close().timeout(const Duration(seconds: 20));
-      if (res.statusCode != HttpStatus.ok) return null;
+      if (res.statusCode != HttpStatus.ok) return (res.statusCode, null);
       final body = BytesBuilder(copy: false);
       await for (final chunk in res.timeout(const Duration(seconds: 20))) {
         body.add(chunk);
-        if (body.length > kMaxReleaseListBytes) return null;
+        if (body.length > maxBytes) return (res.statusCode, null);
       }
-      return newestOfReleaseList(
-        utf8.decode(body.takeBytes()),
-        assetName: kind.assetName,
-      );
-    } on Object {
-      return null;
+      return (res.statusCode, body.takeBytes());
     } finally {
       client.close(force: true);
+    }
+  }
+
+  /// Cosa ha il main in più della prima di [bases] che il repository
+  /// conosce: una copia costruita altrove ha un commit che lì non c'è (404),
+  /// e si passa al tag della sua versione. Null se GitHub non risponde o non
+  /// ne conosce nessuna.
+  Future<MainNews?> mainNews(List<String> bases) async {
+    try {
+      for (final base in bases) {
+        final url = mainCompareUrl(base);
+        if (url == null) continue;
+        final (status, body) = await _getApi(url, kMaxCompareBytes);
+        if (status == HttpStatus.notFound) continue;
+        if (body == null) return null;
+        // Anche qualche MB: fuori dal thread della finestra.
+        return await Isolate.run(
+          () => parseMainNews(utf8.decode(body), base: base),
+        );
+      }
+      return null;
+    } on Object {
+      return null;
     }
   }
 

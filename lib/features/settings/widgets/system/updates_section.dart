@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/providers/app_update_provider.dart';
 import '../../../../core/providers/linux_window_lifecycle_provider.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/main_news_card.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../settings_action.dart';
 import '../settings_card.dart';
@@ -33,6 +34,7 @@ class UpdatesSection extends ConsumerWidget {
     final version = updates.currentVersion;
     final checking = state.lastCheck == UpdateCheck.checking;
     final release = state.offered ? state.release : null;
+    final news = state.main;
 
     final status = switch (state.lastCheck) {
       _ when release != null => t.clUpdTitle(release.version),
@@ -40,6 +42,9 @@ class UpdatesSection extends ConsumerWidget {
       UpdateCheck.unreachable => t.updUnreachable,
       _ when channel == UpdateChannel.stable && betaNumber(version) != null =>
         t.updStayOnBeta(version),
+      UpdateCheck.done when news?.isEmpty ?? false => t.updHasEverything(
+        version,
+      ),
       UpdateCheck.done => t.updUpToDate(version),
       UpdateCheck.never => t.updCurrent(version),
     };
@@ -137,6 +142,24 @@ class UpdatesSection extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (state.mainUnreachable &&
+                  state.lastCheck == UpdateCheck.done) ...[
+                const SizedBox(height: 10),
+                Text(t.updMainUnreachable, style: SettingsText.helper),
+              ],
+              if (news != null && !news.isEmpty && !state.phase.busy) ...[
+                const SizedBox(height: 14),
+                MainNewsCard(
+                  news: news,
+                  version: release?.version ?? version,
+                  channel: channel,
+                  onChooseBeta: () => chooseBetaChannel(ref.read),
+                  onOpen: () => launchUrl(
+                    news.page,
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
