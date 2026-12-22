@@ -541,6 +541,29 @@ void main() {
       ]);
     });
 
+    // Un nome che non è un modello si ferma prima di toccare Ollama: chi ha
+    // il permesso arriva fin lì, chi non ce l'ha no.
+    for (final (canRunAgent, error) in [
+      (false, 'refused'),
+      (true, 'badModel'),
+    ]) {
+      test('models.delete con canRunAgent $canRunAgent: $error', () async {
+        final c = await sessionContainer(canRunAgent: canRunAgent);
+        addTearDown(c.dispose);
+        final (ws, messages) = await _openSession(c, _old);
+        ws.add(
+          jsonEncode({
+            'id': 1,
+            'method': 'models.delete',
+            'params': {'model': '../qwen'},
+          }),
+        );
+        await _settle();
+        expect(messages.lastWhere((m) => m['id'] == 1)['error'], error);
+        await ws.close();
+      });
+    }
+
     test('un metodo che non esiste: unknownMethod', () async {
       final c = await sessionContainer();
       addTearDown(c.dispose);
