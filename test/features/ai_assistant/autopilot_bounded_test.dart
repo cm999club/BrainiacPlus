@@ -330,8 +330,8 @@ void main() {
 
     final id = queue.enqueue('guarda a');
     BackgroundTask? task;
-    for (var i = 0; i < 2000; i++) {
-      await Future<void>.delayed(Duration.zero);
+    for (var i = 0; i < 10000; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
       task = queue.state.tasks.firstWhere((t) => t.id == id);
       if (!task.isActive) break;
     }

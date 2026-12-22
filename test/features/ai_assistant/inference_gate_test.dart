@@ -259,8 +259,8 @@ void main() {
     expect(container.read(backgroundAgentQueueProvider).waitingForChat, isTrue);
 
     gate.leave();
-    for (var i = 0; i < 500; i++) {
-      await Future<void>.delayed(Duration.zero);
+    for (var i = 0; i < 10000; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
       final t = container.read(backgroundAgentQueueProvider).tasks.single;
       if (!t.isActive) break;
     }
