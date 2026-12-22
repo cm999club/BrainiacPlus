@@ -692,7 +692,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
                 child: Text(
                   t.cpPreviewWhere,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: Colors.white.withValues(alpha: 0.55),
                     fontSize: 11.5,
                   ),
                 ),
@@ -731,7 +731,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
               filled: false,
               hintText: _title,
               hintStyle: TextStyle(
-                color: Colors.white.withValues(alpha: 0.45),
+                color: Colors.white.withValues(alpha: 0.55),
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -1154,7 +1154,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
                     Text(
                       context.l10n.cpUiSkillAlways,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: Colors.white.withValues(alpha: 0.55),
                         fontSize: 11,
                       ),
                     ),
@@ -1209,7 +1209,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       Text(
         context.l10n.cpStartFrom,
         style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.5),
+          color: Colors.white.withValues(alpha: 0.55),
           fontSize: 11.5,
         ),
       ),
@@ -1617,7 +1617,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
                     child: Text(
                       t.cpNothingHere,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: Colors.white.withValues(alpha: 0.55),
                         fontSize: 12.5,
                       ),
                     ),
@@ -1948,7 +1948,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
             Text(
               label,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: Colors.white.withValues(alpha: 0.55),
                 fontSize: 11.5,
               ),
             ),
@@ -2113,7 +2113,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       hintText: hint,
       hintMaxLines: lines,
       hintStyle: TextStyle(
-        color: Colors.white.withValues(alpha: 0.38),
+        color: Colors.white.withValues(alpha: 0.55),
         fontFamily: mono ? 'monospace' : null,
       ),
       prefixIcon: icon == null ? null : Icon(icon, size: 18, color: color),
@@ -2162,7 +2162,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           style: const TextStyle(color: Colors.white, fontSize: 13.5),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
             prefixIcon: Icon(icon, size: 18, color: color),
             isDense: true,
             filled: true,

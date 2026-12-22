@@ -523,7 +523,7 @@ class OptionPreviewPane extends StatelessWidget {
               Text(
                 '${i + 1}',
                 style: style.copyWith(
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: Colors.white.withValues(alpha: 0.55),
                 ),
               ),
           ],

@@ -263,7 +263,7 @@ class _StageDot extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11,
-              color: mark == HereticMark.pending ? Colors.white38 : color,
+              color: mark == HereticMark.pending ? Colors.white60 : color,
               fontWeight: mark == HereticMark.current
                   ? FontWeight.w600
                   : FontWeight.w400,
@@ -441,7 +441,7 @@ class HereticScoreBar extends StatelessWidget {
                   if (baselineLabel != null)
                     TextSpan(
                       text: '  $baselineLabel',
-                      style: const TextStyle(color: Colors.white38),
+                      style: const TextStyle(color: Colors.white60),
                     ),
                 ],
               ),

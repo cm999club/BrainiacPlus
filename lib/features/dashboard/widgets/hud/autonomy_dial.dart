@@ -58,7 +58,7 @@ class AutonomyDial extends ConsumerWidget {
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         // Non il nome del livello, ma cosa comporta: è la conseguenza che
         // decide se è quello giusto.
         Text(
@@ -69,7 +69,7 @@ class AutonomyDial extends ConsumerWidget {
             color: Colors.white.withValues(alpha: 0.6),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         const _PowerSaveRow(),
       ],
     );
@@ -162,7 +162,7 @@ class _PowerSaveRow extends ConsumerWidget {
             .setSettings(current.copyWith(powerSaveEnabled: !on));
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           children: [
             Icon(

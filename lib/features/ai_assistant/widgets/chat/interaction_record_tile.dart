@@ -172,7 +172,7 @@ class InteractionRecordTile extends StatelessWidget {
                 Text(
                   q.header,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: Colors.white.withValues(alpha: 0.55),
                     fontSize: 11.5,
                   ),
                 ),

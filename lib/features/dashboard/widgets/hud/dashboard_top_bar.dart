@@ -289,7 +289,7 @@ class _Vital extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: Colors.white.withValues(alpha: 0.55),
                 fontFamily: 'monospace',
                 fontSize: 10,
                 fontWeight: FontWeight.w600,

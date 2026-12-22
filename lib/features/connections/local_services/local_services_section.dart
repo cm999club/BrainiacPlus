@@ -271,7 +271,7 @@ class _ServiceRowState extends ConsumerState<_ServiceRow> {
           t.lsKitTheirs,
           key: ValueKey('local.kit.theirs.${s.id}'),
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.5),
+            color: Colors.white.withValues(alpha: 0.55),
             fontSize: 11,
           ),
         );

@@ -273,7 +273,7 @@ const _callouts = <String?, (Color, IconData)>{
 TextStyle? codeTokenStyle(CodeTokenKind kind) => switch (kind) {
   CodeTokenKind.plain => null,
   CodeTokenKind.comment => TextStyle(
-    color: Colors.white.withValues(alpha: 0.42),
+    color: Colors.white.withValues(alpha: 0.55),
     fontStyle: FontStyle.italic,
   ),
   CodeTokenKind.string => const TextStyle(color: Color(0xFFA5E3A1)),

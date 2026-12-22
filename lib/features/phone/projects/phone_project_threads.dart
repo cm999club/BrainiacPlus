@@ -557,7 +557,7 @@ class _PhoneThreadSheetState extends ConsumerState<PhoneThreadSheet> {
                               decoration: InputDecoration(
                                 hintText: t.thrMessage,
                                 hintStyle: const TextStyle(
-                                  color: Colors.white38,
+                                  color: Colors.white60,
                                 ),
                               ),
                             ),
