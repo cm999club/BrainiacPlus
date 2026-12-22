@@ -59,6 +59,7 @@ import 'package:brainiac_plus/features/settings/providers/engines_live_provider.
 import 'package:brainiac_plus/features/settings/providers/ollama_inventory_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_deck.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/heretic/heretic_card.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/lophius/lophius_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/ollama_models_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_deck.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_small_card.dart';
@@ -562,6 +563,7 @@ void main() {
           find.text('Installazione di Ollama'),
           find.byKey(const ValueKey('Modelli di Ollama')),
           find.byType(HereticCard),
+          find.byType(LophiusCard),
         ]) {
           expect(_columnOf(t, f), isNull, reason: '$f');
         }
@@ -609,6 +611,7 @@ void main() {
           top(find.byKey(const ValueKey('engine.group.imageEngine'))),
           top(find.byType(ImageEngineDeck)),
           top(find.byType(HereticCard)),
+          top(find.byType(LophiusCard)),
         ];
         expect(tops, orderedEquals([...tops]..sort()));
         expect(tops.toSet(), hasLength(tops.length));
@@ -1339,7 +1342,7 @@ void main() {
     );
     const officina = (
       'OFFICINA DEI MODELLI',
-      'Programmi che cambiano un modello sulla tua GPU, senza '
+      'Programmi che cambiano un modello, o ci guardano dentro, senza '
           'addestrarlo.',
     );
     // Nel layout largo IMMAGINI sta nella colonna destra accanto

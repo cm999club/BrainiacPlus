@@ -99,6 +99,7 @@ const _areas = <(String, List<String>)>[
       'ds4',
       'cloud',
       'heretic',
+      'lophius',
       'image',
       'native-tool',
       'ai-settings',

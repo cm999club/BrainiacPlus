@@ -11,6 +11,7 @@ import '../../features/ai_assistant/research/research_controller.dart';
 import '../../features/settings/providers/engine_controller.dart';
 import '../../features/connections/gateway/gateway_providers.dart';
 import '../../features/settings/providers/extended_settings_provider.dart';
+import '../../features/settings/providers/lophius_controller.dart';
 import '../../features/settings/widgets/ai/model_params/model_params_text.dart'
     show engineShortName;
 import '../l10n/l10n.dart';
@@ -105,6 +106,17 @@ List<RunningWorkItem> collectEngineActions(Ref ref) {
   ];
 }
 
+/// Lophius, installing or open: it ends with the app, and with it what the
+/// notebook holds in memory. Not built for the asking.
+List<RunningWorkItem> collectWorkbench(Ref ref) => [
+  if (ref.exists(lophiusControllerProvider) &&
+      ref.read(lophiusControllerProvider).busy)
+    RunningWorkItem(
+      label: 'Lophius',
+      state: ref.read(appL10nProvider).clRunning,
+    ),
+];
+
 /// The names of the linked phones, for the close dialog: the device link
 /// lives in this app, so quitting cuts them off. Every linked device counts,
 /// online or not: one that is away now comes back to a closed door. A legacy
@@ -123,6 +135,7 @@ final linuxWindowLifecycleServiceProvider =
         runningWork: () => [
           ...collectRunningWork(ref),
           ...collectEngineActions(ref),
+          ...collectWorkbench(ref),
         ],
         linkedPhones: () => collectLinkedPhones(ref),
         connectedClients: () => collectConnectedGatewayClients(ref),

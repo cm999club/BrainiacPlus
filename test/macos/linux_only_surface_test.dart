@@ -67,6 +67,9 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/core/services/desktop/gnome_extension.dart',
     // Heretic (spec 2026-12-05): python3 di sistema per il suo venv.
     'lib/core/heretic/heretic_install.dart',
+    // Lophius (spec 2026-12-22): python3 di sistema; Mac e Windows hanno le
+    // loro cartelle in lophiusPythonCandidates.
+    'lib/core/lophius/lophius.dart',
     // Strumenti SEO (spec 2026-12-14): docker, python3, tar e lychee nelle
     // cartelle di sistema; senza, la card li dà come mancanti.
     'lib/core/seo/io/seo_machine.dart',

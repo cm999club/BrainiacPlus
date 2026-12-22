@@ -27,12 +27,16 @@ final localPageBrowserProvider = Provider<Future<bool> Function(Uri)>(
 /// null; a deeper page of the same service, such as a ComfyUI workflow,
 /// otherwise). WhatsApp opens its own screen, which signs the person in.
 ///
+/// [browserUrl] is what «Nel browser» opens, for a page the browser cannot
+/// enter from where the view stands (a server that asks for a token).
+///
 /// An [url] the service's view would refuse opens nothing: the rule is the
 /// view's, checked before the page is pushed.
 Future<void> openLocalPage(
   BuildContext context,
   LocalService service, {
   Uri? url,
+  Uri? browserUrl,
 }) {
   final target = url ?? service.pageUrl;
   if (target == null || !service.allowsInView('$target')) {
@@ -42,7 +46,11 @@ Future<void> openLocalPage(
     MaterialPageRoute<void>(
       builder: (_) => service.id == 'whatsapp'
           ? const WhatsappWebScreen()
-          : LocalWebScreen(service: service, url: target),
+          : LocalWebScreen(
+              service: service,
+              url: target,
+              browserUrl: browserUrl,
+            ),
     ),
   );
 }
@@ -67,6 +75,7 @@ class LocalWebScreen extends ConsumerStatefulWidget {
     super.key,
     required this.service,
     this.url,
+    this.browserUrl,
     this.title,
     this.makeView,
   });
@@ -75,6 +84,9 @@ class LocalWebScreen extends ConsumerStatefulWidget {
 
   /// Where to open; the service's own page when null.
   final Uri? url;
+
+  /// What «Nel browser» opens; the page the view is on when null.
+  final Uri? browserUrl;
 
   /// The bar's title; the service's name when null.
   final String? title;
@@ -145,8 +157,9 @@ class _LocalWebScreenState extends ConsumerState<LocalWebScreen> {
                 key: const ValueKey('localweb.browser'),
                 tooltip: t.lsOpenInBrowser,
                 icon: const Icon(AppIcons.externalLink, size: 18),
-                onPressed: () =>
-                    unawaited(ref.read(localPageBrowserProvider)(at)),
+                onPressed: () => unawaited(
+                  ref.read(localPageBrowserProvider)(widget.browserUrl ?? at),
+                ),
               ),
             if (view != null)
               IconButton(

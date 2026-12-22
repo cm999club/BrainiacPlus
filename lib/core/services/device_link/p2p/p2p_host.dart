@@ -84,7 +84,8 @@ class P2pHost {
             ?.completeError(P2pException(error is String ? error : 'errore'));
       case 'state':
         final state = decoded['state'];
-        if (state is String) _states.add((id, state));
+        // Una riga può arrivare ancora dopo [dispose].
+        if (state is String && !_states.isClosed) _states.add((id, state));
     }
   }
 

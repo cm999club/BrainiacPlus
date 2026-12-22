@@ -23018,7 +23018,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiGroupHereticDesc =>
-      'Programas que mudam um modelo na sua GPU, sem treiná-lo.';
+      'Programas que mudam um modelo, ou olham dentro dele, sem treiná-lo.';
 
   @override
   String get hrTitle => 'Heretic';
@@ -26570,6 +26570,171 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get jpPausedGeneration => 'Em pausa por uma geração';
+
+  @override
+  String get handoverWorkbenchOpen =>
+      'O Lophius está aberto e ocupa a placa de vídeo: feche-o pelo cartão dele em Configurações → Motor e tente de novo.';
+
+  @override
+  String get handoverChatWorkbench =>
+      'Modelo de texto em pausa: a placa de vídeo está com o Lophius. A resposta chega quando você o fechar, pelo cartão dele em Configurações → Motor.';
+
+  @override
+  String get jpPausedWorkbench => 'Em pausa: o Lophius está aberto';
+
+  @override
+  String get lophiusSubtitle =>
+      'Veja dentro de um modelo: como é feito, que palavras conhece, o que calcula enquanto responde.';
+
+  @override
+  String get lophiusStateMissing => 'Não instalado';
+
+  @override
+  String lophiusStateReady(String version) {
+    return 'Pronto · $version';
+  }
+
+  @override
+  String get lophiusStateOpen => 'Aberto';
+
+  @override
+  String get lophiusStateBusy => 'Trabalhando';
+
+  @override
+  String get lophiusInstallTitle => 'Instale o Lophius';
+
+  @override
+  String lophiusInstallLead(String folder) {
+    return 'Fica em $folder, em um ambiente Python próprio. Com o PyTorch são vários gigabytes: leva alguns minutos.';
+  }
+
+  @override
+  String get lophiusPieceEnv => 'Ambiente Python';
+
+  @override
+  String lophiusPieceTorch(String build) {
+    return 'PyTorch para $build';
+  }
+
+  @override
+  String get lophiusInstall => 'Instalar';
+
+  @override
+  String lophiusInstalling(int step, int total) {
+    return 'Passo $step de $total…';
+  }
+
+  @override
+  String get lophiusNoTorch =>
+      'Não dá para instalar aqui: o PyTorch não é mais publicado para Macs com processador Intel.';
+
+  @override
+  String get lophiusModelTitle => 'Qual modelo você quer ver?';
+
+  @override
+  String get lophiusModelLead =>
+      'O nome no Hugging Face, ou a pasta de um modelo safetensors. Ele não lê os GGUF do Ollama e do llama.cpp.';
+
+  @override
+  String get lophiusModelInvalid =>
+      'Escreva autor/nome, ou o caminho completo de uma pasta.';
+
+  @override
+  String get lophiusPickFolder => 'Escolher uma pasta…';
+
+  @override
+  String get lophiusOpen => 'Abrir o Lophius';
+
+  @override
+  String get lophiusShow => 'Mostrar o caderno';
+
+  @override
+  String get lophiusClose => 'Fechar o Lophius';
+
+  @override
+  String get lophiusWaiting => 'Liberando a placa de vídeo…';
+
+  @override
+  String get lophiusStarting => 'Abrindo o caderno…';
+
+  @override
+  String get lophiusClosing => 'Fechando e devolvendo a placa de vídeo…';
+
+  @override
+  String lophiusOpenOn(String model) {
+    return 'Aberto em $model';
+  }
+
+  @override
+  String get lophiusRunHint =>
+      'No caderno, Shift+Enter executa uma célula por vez.';
+
+  @override
+  String get lophiusCardNote =>
+      'Enquanto está aberto a placa de vídeo é dele: o modelo de texto fica em pausa e volta quando você o fecha. Imagens e vídeos são criados depois de fechá-lo.';
+
+  @override
+  String get lophiusNetNote =>
+      'Um modelo que você não tem é baixado do Hugging Face. As páginas dele usam fontes e estilos do Google Fonts e do jsDelivr; o modelo e o que você escreve ficam neste computador.';
+
+  @override
+  String lophiusLicence(String version) {
+    return 'Lophius $version de Philipp Emanuel Weidmann, AGPL-3.0: um programa à parte, não dentro do app.';
+  }
+
+  @override
+  String get lophiusSite => 'O projeto';
+
+  @override
+  String get lophiusLog => 'Abrir o log';
+
+  @override
+  String get lophiusNotebooks => 'Pasta dos cadernos';
+
+  @override
+  String get lophiusInstalled => 'O Lophius está instalado.';
+
+  @override
+  String lophiusInstallFailed(String why) {
+    return 'A instalação parou: $why';
+  }
+
+  @override
+  String get lophiusNoPython => 'É preciso o Python, da 3.10 à 3.14.';
+
+  @override
+  String get lophiusNoVenv =>
+      'Falta ao Python do sistema o pacote python3-venv.';
+
+  @override
+  String lophiusOpenFailed(String why) {
+    return 'O Lophius não abriu: $why';
+  }
+
+  @override
+  String lophiusPortBusy(String port) {
+    return 'A porta $port é de outro programa: feche-o e tente de novo.';
+  }
+
+  @override
+  String lophiusEndedAlone(String why) {
+    return 'O Lophius fechou sozinho: $why';
+  }
+
+  @override
+  String get lophiusNbIntro =>
+      '# Dentro de um modelo\n\nShift+Enter executa uma célula por vez, de cima para baixo. Este caderno é seu: mude-o como quiser, o BrainiacPlus não o reescreve.';
+
+  @override
+  String get lophiusNbModel =>
+      '## O modelo\n\nNa primeira vez, um modelo do Hugging Face é baixado aqui: pode levar alguns minutos.';
+
+  @override
+  String get lophiusNbPrompts =>
+      '## O que calcula\n\nDuas perguntas, e o que o modelo calculou para responder.';
+
+  @override
+  String get lophiusNbChat => '## O chat\n\nConverse com o modelo.';
 
   @override
   String get echoTitle => 'Echo (Alexa)';

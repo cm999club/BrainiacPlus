@@ -1,6 +1,7 @@
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/gateway/gateway_process.dart';
 import 'package:brainiac_plus/core/local_services/local_services.dart';
+import 'package:brainiac_plus/core/lophius/lophius.dart';
 import 'package:brainiac_plus/core/n8n/n8n_client.dart';
 import 'package:brainiac_plus/core/platform/system_install.dart';
 import 'package:brainiac_plus/core/seo/seo_catalog.dart';
@@ -34,6 +35,7 @@ void main() {
       _of('searxng').port,
       Uri.parse(ExtendedAppSettings.defaultSearxng).port,
     );
+    expect(_of('lophius').port, kLophiusPort);
     expect(_of('gateway').port, kGatewayPort);
     expect(_of('grafana').port, Uri.parse(grafanaBaseUrl).port);
     for (final t in kSeoTools.where((t) => t.kind == SeoToolKind.service)) {
@@ -83,7 +85,14 @@ void main() {
   });
 
   test('APIs with no page have no page url', () {
-    for (final id in ['ollama', 'ds4', 'gateway', 'device-link', 'otlp']) {
+    for (final id in [
+      'ollama',
+      'ds4',
+      'lophius',
+      'gateway',
+      'device-link',
+      'otlp',
+    ]) {
       expect(_of(id).pageUrl, isNull, reason: id);
     }
   });

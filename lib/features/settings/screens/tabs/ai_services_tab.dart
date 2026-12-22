@@ -19,6 +19,7 @@ import 'package:brainiac_plus/features/settings/providers/ollama_service_provide
 import 'package:brainiac_plus/features/settings/widgets/ai/collapsible_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_deck.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/heretic/heretic_card.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/lophius/lophius_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_deck.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/mac_engine_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/machine_strip.dart';
@@ -393,7 +394,8 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
   );
 
   /// Sotto il motore delle immagini: i programmi che cambiano un modello
-  /// sulla GPU invece di farlo girare (Heretic, spec 2026-12-05-heretic).
+  /// sulla GPU, o ci guardano dentro, invece di farlo rispondere (Heretic,
+  /// spec 2026-12-05-heretic; Lophius, spec 2026-12-22-lophius).
   SettingsGroupHeader get _groupHeretic => SettingsGroupHeader(
     context.l10n.aiGroupHeretic,
     key: ValueKey('engine.group.heretic'),
@@ -494,6 +496,8 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
             _betweenGroups,
             _groupHeretic,
             const HereticCard(foldable: true),
+            _inGroup,
+            const LophiusCard(),
           ],
         ),
       ),
@@ -581,6 +585,8 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
       cards.add(_betweenGroups);
       cards.add(_groupHeretic);
       cards.add(const HereticCard(foldable: true));
+      cards.add(_inGroup);
+      cards.add(const LophiusCard());
     } else if (isWindows) {
       // Come sul Mac, senza la riga della memoria unificata: prima su
       // Windows la scheda diceva solo dove gira l'AI, senza un modo per
@@ -594,6 +600,10 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
       cards.add(_betweenGroups);
       cards.add(_groupModels);
       cards.add(_ollamaModels(initiallyExpanded: true));
+      // Heretic resta di Linux; Lophius gira anche qui.
+      cards.add(_betweenGroups);
+      cards.add(_groupHeretic);
+      cards.add(const LophiusCard());
     } else if (isMac) {
       // Sul Mac il mazzo di Linux non ha niente da comandare (systemd,
       // qwenctl, DS4): i due motori locali che girano con Metal, la
@@ -609,6 +619,10 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
       cards.add(_betweenGroups);
       cards.add(_groupModels);
       cards.add(_ollamaModels(initiallyExpanded: true));
+      // Heretic resta di Linux; Lophius gira anche qui.
+      cards.add(_betweenGroups);
+      cards.add(_groupHeretic);
+      cards.add(const LophiusCard());
     } else {
       // Niente runtime locale fuori da Linux: resta la sezione che dice
       // dove gira l'AI, con la testata delle sezioni di Linux. Prima era un

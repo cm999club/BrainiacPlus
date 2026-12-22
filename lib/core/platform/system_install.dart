@@ -155,6 +155,12 @@ const kInstallables = <String, Installable>{
     HostOs.macos: InstallRecipe.brew(['python@3.13']),
     HostOs.windows: InstallRecipe.winget(['Python.Python.3.13']),
   }),
+  // Debian and Ubuntu keep it out of `python3`; elsewhere Python has it.
+  'python3-venv': Installable('python3-venv', 'python3-venv', {
+    HostOs.linux: InstallRecipe.apt(['python3-venv']),
+    HostOs.macos: InstallRecipe.brew(['python@3.13']),
+    HostOs.windows: InstallRecipe.winget(['Python.Python.3.13']),
+  }),
   'go': Installable('go', 'Go', {
     HostOs.linux: InstallRecipe.page('https://go.dev/dl/'),
     HostOs.macos: InstallRecipe.brew(['go']),

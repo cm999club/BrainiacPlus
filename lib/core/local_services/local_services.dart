@@ -13,6 +13,7 @@
 /// site, and nothing of the agent runs in that view.
 library;
 
+import '../lophius/lophius.dart' show kLophiusPort;
 import '../platform/host_os_kind.dart';
 import '../seo/seo_catalog.dart';
 
@@ -273,6 +274,16 @@ final List<LocalService> kLocalServices = List.unmodifiable([
     runnerName: 'LM Studio',
     onlyOn: {HostOs.macos, HostOs.windows},
     installId: 'lmstudio',
+  ),
+  // The notebook server of Lophius, on while its card (Motore) has it open.
+  // No page here: its address carries a token only that card knows.
+  const LocalService(
+    id: 'lophius',
+    name: 'Lophius (Jupyter)',
+    port: kLophiusPort,
+    group: LocalServiceGroup.models,
+    runner: LocalServiceRunner.app,
+    runnerName: 'lophius',
   ),
   // ── Images ─────────────────────────────────────────────────────────
   const LocalService(
