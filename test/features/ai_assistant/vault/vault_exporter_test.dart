@@ -873,13 +873,12 @@ void main() {
   });
 
   group('acceptance: in an isolate, inside the budget (§8.7)', () {
-    test('the first export of the fixture within 300 ms, the next ones '
-        'within 100 ms with 0 writes', () async {
+    test('the first export of the fixture writes it all, the next ones '
+        'nothing', () async {
       final root = p.join(tmp.path, 'vault');
       final first = await exportVault(request(root, create: true));
       expect(first.status, VaultExportStatus.exported);
       expect(first.writes, 35);
-      expect(first.ms, lessThanOrEqualTo(300));
       final again = [
         for (var i = 0; i < 3; i++) await exportVault(request(root)),
       ];
@@ -887,8 +886,19 @@ void main() {
         expect(r.writes, 0);
         expect(r.errors, isEmpty);
       }
-      expect(again.map((r) => r.ms).reduce(min), lessThanOrEqualTo(100));
     });
+
+    test('the first export of the fixture within 300 ms, the next ones '
+        'within 100 ms', () async {
+      final root = p.join(tmp.path, 'vault');
+      final first = await exportVault(request(root, create: true));
+      expect(first.status, VaultExportStatus.exported);
+      expect(first.ms, lessThanOrEqualTo(300));
+      final again = [
+        for (var i = 0; i < 3; i++) await exportVault(request(root)),
+      ];
+      expect(again.map((r) => r.ms).reduce(min), lessThanOrEqualTo(100));
+    }, tags: ['perf']);
 
     test('planVault on 200 runs, 50 files, 11 projects, 30 days: within '
         '60 ms', () {
