@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 import 'dart:io' show FileSystemException;
@@ -606,9 +607,8 @@ class _AgentCardState extends ConsumerState<AgentCard> {
   /// the person at the keyboard (spec, decision 8). The voice never sends.
   Widget _ctrlEnter(VoidCallback onSend, Widget field) => CallbackShortcuts(
     bindings: {
-      const SingleActivator(LogicalKeyboardKey.enter, control: true): onSend,
-      const SingleActivator(LogicalKeyboardKey.numpadEnter, control: true):
-          onSend,
+      primaryActivator(LogicalKeyboardKey.enter): onSend,
+      primaryActivator(LogicalKeyboardKey.numpadEnter): onSend,
     },
     child: field,
   );
@@ -1065,11 +1065,11 @@ class _AgentCardState extends ConsumerState<AgentCard> {
   /// Where Ctrl+M writes, said once under the field it fills. The long
   /// sentence is the field's own hint for Orca ([_dictationSpoken]).
   Widget _dictationHint() => _note(
-    _t.acDictationHint,
+    _t.acDictationHint.withKeys,
     key: const ValueKey('workspace3d.card.dictation'),
   );
 
-  String get _dictationSpoken => _t.acDictationSpoken;
+  String get _dictationSpoken => _t.acDictationSpoken.withKeys;
 
   /// «Cosa deve fare?»: the field, two explicit choices, «Affida», the
   /// honest line. Fixed at the bottom of the card, so «Affida» is always in
@@ -1613,7 +1613,7 @@ class _AgentCardState extends ConsumerState<AgentCard> {
       if (queue.resumeLostOf(task.id) == ResumeLost.tooBig)
         _note(_t.acTooBigWarn, color: HudTheme.amber),
       _note(
-        single ? _t.acVoiceChoose : _t.acVoiceChooseMany,
+        single ? _t.acVoiceChoose.withKeys : _t.acVoiceChooseMany.withKeys,
         key: const ValueKey('workspace3d.card.dictation'),
       ),
       _note(_t.acResumeIsRound),
@@ -1622,7 +1622,7 @@ class _AgentCardState extends ConsumerState<AgentCard> {
 
   /// The hint of a form of two or more questions: the voice chooses in
   /// the one on screen, and dictates only where it has «Altro…».
-  String get _choicesSpoken => _t.acChoicesSpoken;
+  String get _choicesSpoken => _t.acChoicesSpoken.withKeys;
 
   /// «Rispondi e riprendi» and «Decidi tu» for an office agent's questions:
   /// below the scrolling questions, always in view ([_pinned]).
@@ -1660,7 +1660,7 @@ class _AgentCardState extends ConsumerState<AgentCard> {
     );
   }
 
-  String get _choiceSpoken => _t.acChoiceSpoken;
+  String get _choiceSpoken => _t.acChoiceSpoken.withKeys;
 
   /// The answer in words, for a task that stopped without structured
   /// questions (the autopilot's «Serve te»).

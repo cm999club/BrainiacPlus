@@ -63,4 +63,33 @@ void main() {
     expect(primaryLabel(os: HostOs.linux), 'Ctrl');
     expect(primaryLabel(os: HostOs.macos), '⌘');
   });
+
+  group('the shortcuts written in a text', () {
+    String mac(String text) => text.withKeysFor(HostOs.macos);
+
+    test('are ⌘ on a Mac, in the five languages', () {
+      expect(mac('Annulla (Ctrl+Z)'), 'Annulla (⌘Z)');
+      expect(mac('撤销（Ctrl+Z）'), '撤销（⌘Z）');
+      expect(mac('Ctrl+Z撤销'), '⌘Z撤销');
+      expect(mac('Ctrl+Maiusc+N'), '⇧⌘N');
+      expect(mac('Ctrl+Mayús+N'), '⇧⌘N');
+      expect(mac('Ctrl+Shift+Z'), '⇧⌘Z');
+      expect(mac('Ctrl+Invio'), '⌘+Invio');
+      expect(mac('Ctrl+Intro'), '⌘+Intro');
+      expect(mac('Ctrl+Enter'), '⌘+Enter');
+      expect(mac('Ctrl+,'), '⌘,');
+      expect(mac('Ctrl+/ mostra'), '⌘/ mostra');
+    });
+
+    test('stay on Ctrl for the keys of the Mac menu, but not the voice', () {
+      expect(mac('Ctrl+H'), 'Ctrl+H');
+      expect(mac('Ctrl+M per dettare'), '⌘M per dettare');
+    });
+
+    test('are left alone on Linux and Windows', () {
+      for (final os in [HostOs.linux, HostOs.windows]) {
+        expect('Ctrl+Z · Ctrl+Invio'.withKeysFor(os), 'Ctrl+Z · Ctrl+Invio');
+      }
+    });
+  });
 }

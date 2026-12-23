@@ -2,6 +2,7 @@
 // §4.4 e §6.1): il progetto su cui eri, col suo logo e il suo nome in grande,
 // dove eri rimasto e un gesto per tornarci. La luce si accende solo quando un
 // agente lavora lì, o ha finito dopo l'ultima occhiata.
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 
@@ -589,7 +590,7 @@ class _NoProjects extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(context.l10n.projectsNoneYet, style: _body),
+        Text(context.l10n.projectsNoneYet.withKeys, style: _body),
         const SizedBox(height: 12),
         const NewProjectButton(large: true),
       ],

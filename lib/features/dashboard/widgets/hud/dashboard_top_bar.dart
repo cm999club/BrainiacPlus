@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../devices/widgets/device_target_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,7 +106,7 @@ class DashboardTopBar extends ConsumerWidget {
                   : Colors.white.withValues(alpha: 0.8),
               tooltip: chatOpen
                   ? context.l10n.tbBackToBoard
-                  : context.l10n.tbChats,
+                  : context.l10n.tbChats.withKeys,
             ),
             const SizedBox(width: 4),
             if (MediaQuery.sizeOf(context).width >= 560)

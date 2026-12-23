@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -348,7 +349,7 @@ class EditBar extends StatelessWidget {
             value: duplicate,
             icon: AppIcons.copy,
             label: context.l10n.w3Duplicate,
-            shortcut: 'Ctrl+D',
+            shortcut: 'Ctrl+D'.withKeys,
           ),
         if (save != null)
           RoomMenuEntry(
@@ -481,7 +482,7 @@ class MultiSelectionBar extends StatelessWidget {
               ),
             ),
             buttonTip(
-              context.l10n.w3DuplicateAllTip,
+              context.l10n.w3DuplicateAllTip.withKeys,
               TextButton.icon(
                 key: const ValueKey('workspace3d.multi.duplicate'),
                 onPressed: onDuplicate,

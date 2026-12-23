@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -929,10 +930,8 @@ class _RoomDialogState extends State<RoomDialog> {
     frame = CallbackShortcuts(
       bindings: {
         if (_ctrlEnterPresses) ...{
-          const SingleActivator(LogicalKeyboardKey.enter, control: true):
-              _pressPrimary,
-          const SingleActivator(LogicalKeyboardKey.numpadEnter, control: true):
-              _pressPrimary,
+          primaryActivator(LogicalKeyboardKey.enter): _pressPrimary,
+          primaryActivator(LogicalKeyboardKey.numpadEnter): _pressPrimary,
         },
       },
       child: frame,
