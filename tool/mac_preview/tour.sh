@@ -41,15 +41,27 @@ printf '# Ricettario\n\nLe ricette di casa, da cercare per ingrediente.\n' >"$pr
 
 app=$(find app -maxdepth 2 -name '*.app' | head -1)
 xattr -cr "$app"
-system_profiler SPDisplaysDataType
-echo 'import Metal; print("Metal:", MTLCreateSystemDefaultDevice()?.name ?? "none", MTLCopyAllDevices().count)' >/tmp/metal.swift
-swift /tmp/metal.swift
-open --stdout "$PWD/$out/app.log" --stderr "$PWD/$out/app.log" "$app"
-sleep 20
-cat "$out/app.log"
-/usr/bin/log show --last 40s --predicate 'process == "brainiac_plus"' --style compact 2>/dev/null |
-  grep -iE "flutter|metal|impeller|error|exception" | tail -40
-shot avvio
+# On the virtual Intel Mac of GitHub the window stays black with Impeller:
+# there, and only there, the app is opened again with fewer graphic tricks.
+# The first setting that shows the app is the one that is filmed.
+drawn=
+for setting in as-released FLTDisablePartialRepaint FLTEnableImpeller; do
+  case $setting in
+    FLTDisablePartialRepaint) plutil -replace $setting -bool true "$app/Contents/Info.plist" ;;
+    FLTEnableImpeller) plutil -replace $setting -bool false "$app/Contents/Info.plist" ;;
+  esac
+  [ $setting = as-released ] || codesign --force --sign - "$app"
+  open --stdout "$PWD/$out/$setting.log" --stderr "$PWD/$out/$setting.log" "$app"
+  sleep 18
+  shot "avvio-$setting"
+  echo "== $setting"
+  cat "$out/$setting.log"
+  if "$hand" list | grep -qi progett; then drawn=$setting; break; fi
+  pkill -x brainiac_plus
+  sleep 3
+done
+echo "drawn with: ${drawn:-nothing}"
+[ -n "$drawn" ] || exit 1
 osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "'$domain'")
   set frontmost to true
   set position of window 1 to {60, 40}
