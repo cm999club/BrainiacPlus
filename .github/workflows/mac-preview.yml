@@ -6,9 +6,6 @@ name: mac-preview
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/project-thread-isz04o']
-    paths: ['tool/mac_preview/**', '.github/workflows/mac-preview.yml']
 
 permissions:
   actions: read
@@ -21,8 +18,9 @@ concurrency:
 jobs:
   # Often GitHub has no free Mac and gives up after a quarter of an hour: the
   # same job is tried again only until one gets a Mac.
-  intel-1:
-    runs-on: macos-15-intel
+  # Not on the Intel ones: their virtual graphics card hangs when the app draws.
+  m1-1:
+    runs-on: macos-15
     timeout-minutes: 30
     env: &env
       SETTINGS: as-released
@@ -60,44 +58,6 @@ jobs:
           name: anteprima-${{ github.job }}
           path: anteprima
           retention-days: 5
-
-  intel-2:
-    needs: intel-1
-    if: always() && needs.intel-1.result != 'success' && needs.intel-1.result != 'skipped'
-    runs-on: macos-15-intel
-    timeout-minutes: 30
-    env: *env
-    steps: *steps
-
-  intel-3:
-    needs: intel-2
-    if: always() && needs.intel-2.result != 'success' && needs.intel-2.result != 'skipped'
-    runs-on: macos-15-intel
-    timeout-minutes: 30
-    env: *env
-    steps: *steps
-
-  intel-4:
-    needs: intel-3
-    if: always() && needs.intel-3.result != 'success' && needs.intel-3.result != 'skipped'
-    runs-on: macos-15-intel
-    timeout-minutes: 30
-    env: *env
-    steps: *steps
-
-  intel-5:
-    needs: intel-4
-    if: always() && needs.intel-4.result != 'success' && needs.intel-4.result != 'skipped'
-    runs-on: macos-15-intel
-    timeout-minutes: 30
-    env: *env
-    steps: *steps
-
-  m1-1:
-    runs-on: macos-15
-    timeout-minutes: 30
-    env: *env
-    steps: *steps
 
   m1-2:
     needs: m1-1
