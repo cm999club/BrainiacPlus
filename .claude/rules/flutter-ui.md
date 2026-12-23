@@ -29,6 +29,8 @@ widget comuni in `lib/core/widgets/`.
 
 ## Disegno
 
+- `HudBackground` è scuro anche col tema chiaro del sistema, e dà a ciò che
+  contiene il tema scuro: un dialogo sullo stesso sfondo se lo mette da sé.
 - Su Linux l'app disegna con **Impeller su OpenGL ES** (non Skia né Vulkan: il
   runner GTK accetta solo `opengl` o `software`).
 - `flutter test` disegna con Skia software: le PNG di revisione
