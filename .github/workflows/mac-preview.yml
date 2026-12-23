@@ -39,7 +39,7 @@ jobs:
           (ollama serve >ollama.log 2>&1 &)
           sleep 5
           ollama pull "$MODEL" 2>&1 | tail -1
-          ollama run "$MODEL" "Ciao" 
+          ollama run "$MODEL" "Ciao"
       - name: The released app
         run: |
           gh release download "$TAG" -p '*macos*.zip' -O app.zip

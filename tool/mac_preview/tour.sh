@@ -41,8 +41,14 @@ printf '# Ricettario\n\nLe ricette di casa, da cercare per ingrediente.\n' >"$pr
 
 app=$(find app -maxdepth 2 -name '*.app' | head -1)
 xattr -cr "$app"
-open "$app"
-sleep 15
+system_profiler SPDisplaysDataType
+echo 'import Metal; print("Metal:", MTLCreateSystemDefaultDevice()?.name ?? "none", MTLCopyAllDevices().count)' >/tmp/metal.swift
+swift /tmp/metal.swift
+open --stdout "$PWD/$out/app.log" --stderr "$PWD/$out/app.log" "$app"
+sleep 20
+cat "$out/app.log"
+/usr/bin/log show --last 40s --predicate 'process == "brainiac_plus"' --style compact 2>/dev/null |
+  grep -iE "flutter|metal|impeller|error|exception" | tail -40
 shot avvio
 osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "'$domain'")
   set frontmost to true
