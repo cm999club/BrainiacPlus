@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:brainiac_plus/core/services/notification_service.dart';
 import 'package:brainiac_plus/features/activity/models/activity_entry.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
@@ -42,6 +45,42 @@ void main() {
     expect(s.linux, isNotNull);
     expect(s.android, isNotNull);
   });
+
+  test('on a Mac the start never waits for the permission: only the first '
+      'notification asks', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    MacOSFlutterLocalNotificationsPlugin.registerWith();
+
+    // Like the native plugin: whoever asks waits for the person's answer.
+    final answer = Completer<bool>();
+    final calls = <String>[];
+    const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) {
+      calls.add(call.method);
+      final asks =
+          call.method == 'requestPermissions' ||
+          (call.method == 'initialize' &&
+              (call.arguments as Map)['requestAlertPermission'] == true);
+      return asks ? answer.future : Future.value(true);
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    final notifier = LocalSystemNotifier();
+    await notifier.init().timeout(const Duration(seconds: 2));
+    expect(calls, ['initialize']);
+
+    final shown = notifier.show(title: 't', body: 'b');
+    await pumpEventQueue();
+    expect(calls, ['initialize', 'requestPermissions']);
+
+    answer.complete(true);
+    await shown;
+    expect(calls, ['initialize', 'requestPermissions', 'show']);
+  }, skip: Platform.isWindows ? 'no system notifications there' : false);
 
   late FakeSystemNotifier system;
   late List<ActivityEntry> activity;
