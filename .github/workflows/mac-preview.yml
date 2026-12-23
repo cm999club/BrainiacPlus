@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15, macos-26]
+        mac: [macos-15-intel, macos-15]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     env:
@@ -37,6 +37,7 @@ jobs:
           gh release download "$TAG" -p '*macos*.zip' -O app.zip
           mkdir app && ditto -x -k app.zip app
           swiftc -O tool/mac_preview/hand.swift -o hand
+          lipo -archs app/*.app/Contents/MacOS/*
           sw_vers; sysctl -n machdep.cpu.brand_string hw.memsize
       - run: tool/mac_preview/tour.sh
         timeout-minutes: 12
