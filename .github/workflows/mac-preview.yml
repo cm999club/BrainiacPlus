@@ -22,9 +22,8 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     env: &env
-      # On the virtual graphics cards of GitHub Impeller leaves the window
-      # black: the app is filmed with Skia.
-      SETTINGS: FLTEnableImpeller
+      # Twice as released: a black first window may only be the first opening.
+      SETTINGS: as-released as-released FLTEnableImpeller
       MODEL: qwen2.5:3b
       TAG: v2.2.2-beta.10
       GH_TOKEN: ${{ github.token }}

@@ -44,9 +44,9 @@ sleep 3
 
 app=$(find app -maxdepth 2 -name '*.app' | head -1)
 xattr -cr "$app"
-# On the virtual Intel Mac of GitHub the window stays black with Impeller:
-# there, and only there, the app is opened again with fewer graphic tricks.
-# The first setting that shows the app is the one that is filmed.
+# On the virtual Macs of GitHub the window can stay black. The app is opened
+# with each setting in turn, as it was released first, and given a minute and
+# a half; the first opening that shows the app is the one that is filmed.
 drawn=
 for setting in $SETTINGS; do
   case $setting in
@@ -55,11 +55,16 @@ for setting in $SETTINGS; do
   esac
   [ $setting = as-released ] || codesign --force --sign - "$app"
   open --stdout "$PWD/$out/$setting.log" --stderr "$PWD/$out/$setting.log" "$app"
-  sleep 18
+  for seconds in 15 30 45 60 75 90; do
+    sleep 14
+    "$hand" list | grep -qi "progett" && drawn="$setting, by $seconds s" && break
+  done
   shot "avvio-$setting"
-  echo "== $setting"
+  echo "== $setting: ${drawn:-black after 90 s}"
   cat "$out/$setting.log"
-  if "$hand" list | grep -qi progett; then drawn=$setting; break; fi
+  [ -n "$drawn" ] && break
+  sample brainiac_plus 2 -file "$out/$n-$setting.sample.txt" >/dev/null 2>&1
+  cp ~/Library/Logs/DiagnosticReports/brainiac* "$out/" 2>/dev/null
   pkill -x brainiac_plus
   sleep 3
 done
