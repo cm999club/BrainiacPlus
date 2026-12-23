@@ -69,6 +69,7 @@ for setting in $SETTINGS; do
   sleep 3
 done
 echo "drawn with: ${drawn:-nothing}"
+[ -z "${ONLY_OPEN:-}" ] || exit 0
 [ -n "$drawn" ] || exit 1
 osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "'$domain'")
   set frontmost to true

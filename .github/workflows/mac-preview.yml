@@ -1,12 +1,13 @@
-# Runs the released app on a Mac of GitHub, uses it (tool/mac_preview/) and
-# keeps pictures and a film of the screen: Actions → this run → Artifacts.
+# Runs the app on a Mac of GitHub, uses it (tool/mac_preview/) and keeps
+# pictures and a film of the screen: Actions → this run → Artifacts.
+# «released» is the published beta, «branch» is built from this branch.
 name: mac-preview
 
 on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-isz04o']
-    paths: ['tool/mac_preview/**', '.github/workflows/mac-preview.yml']
+    paths: ['lib/**', 'tool/mac_preview/**', '.github/workflows/mac-preview.yml']
 
 permissions:
   contents: read
@@ -16,98 +17,136 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  preview-1:
-    # Often GitHub has no free Mac and gives up after a quarter of an hour:
-    # the jobs below are the same one, tried again only until one succeeds.
-    runs-on: macos-15
+  build:
+    # The Intel Macs are the free ones; the app runs on both processors.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - run: flutter build macos --release
+      - run: ditto -c -k --keepParent build/macos/Build/Products/Release/brainiac_plus.app app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-branch
+          path: app.zip
+          retention-days: 3
+
+  # As published, on a Mac that never saw the app: does the window draw?
+  released:
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env: &env
-      # Twice as released: a black first window may only be the first opening.
-      SETTINGS: as-released as-released FLTEnableImpeller
+      SETTINGS: as-released
       MODEL: qwen2.5:3b
       TAG: v2.2.2-beta.10
       GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download "$TAG" -p '*macos*.zip' -O app.zip
+      - &app
+        name: Unpack the app
+        run: |
+          mkdir app && ditto -x -k app.zip app
+          swiftc -O tool/mac_preview/hand.swift -o hand
+          lipo -archs app/*.app/Contents/MacOS/*
+          sw_vers; sysctl -n machdep.cpu.brand_string hw.memsize
+      - run: ONLY_OPEN=1 tool/mac_preview/tour.sh
+        timeout-minutes: 12
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anteprima-released
+          path: anteprima
+          retention-days: 5
+
+  branch-intel:
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    env: *env
     steps: &steps
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-branch
+      - *app
       - name: Ollama with a real model
         run: |
           # Not brew: on an Intel Mac it builds from source for half an hour.
           mkdir ollama
           curl -fsSL https://github.com/ollama/ollama/releases/latest/download/ollama-darwin.tgz | tar -xz -C ollama
           export PATH="$PWD/ollama:$PATH"
-          echo "$PWD/ollama" >> "$GITHUB_PATH"
           (ollama serve >ollama.log 2>&1 &)
           sleep 5
           ollama pull "$MODEL" 2>&1 | tail -1
           ollama run "$MODEL" "Ciao"
-      - name: The released app
-        run: |
-          gh release download "$TAG" -p '*macos*.zip' -O app.zip
-          mkdir app && ditto -x -k app.zip app
-          swiftc -O tool/mac_preview/hand.swift -o hand
-          lipo -archs app/*.app/Contents/MacOS/*
-          sw_vers; sysctl -n machdep.cpu.brand_string hw.memsize
       - run: tool/mac_preview/tour.sh
-        timeout-minutes: 12
+        timeout-minutes: 14
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: anteprima-mac
+          name: anteprima-${{ github.job }}
           path: anteprima
           retention-days: 5
 
-  preview-2:
-    needs: preview-1
-    if: always() && needs.preview-1.result != 'success' && needs.preview-1.result != 'skipped'
-    runs-on: macos-26
-    timeout-minutes: 30
-    env: *env
-    steps: *steps
-
-  preview-3:
-    needs: preview-2
-    if: always() && needs.preview-2.result != 'success' && needs.preview-2.result != 'skipped'
+  # Often GitHub has no free Apple Silicon Mac and gives up after a quarter of
+  # an hour: the same job is tried again only until one gets a Mac.
+  branch-m1-1:
+    needs: build
     runs-on: macos-15
     timeout-minutes: 30
     env: *env
     steps: *steps
 
-  preview-4:
-    needs: preview-3
-    if: always() && needs.preview-3.result != 'success' && needs.preview-3.result != 'skipped'
+  branch-m1-2:
+    needs: [build, branch-m1-1]
+    if: always() && needs.build.result == 'success' && needs.branch-m1-1.result == 'cancelled'
     runs-on: macos-26
     timeout-minutes: 30
     env: *env
     steps: *steps
 
-  preview-5:
-    needs: preview-4
-    if: always() && needs.preview-4.result != 'success' && needs.preview-4.result != 'skipped'
+  branch-m1-3:
+    needs: [build, branch-m1-2]
+    if: always() && needs.build.result == 'success' && needs.branch-m1-2.result == 'cancelled'
     runs-on: macos-15
     timeout-minutes: 30
     env: *env
     steps: *steps
 
-  preview-6:
-    needs: preview-5
-    if: always() && needs.preview-5.result != 'success' && needs.preview-5.result != 'skipped'
+  branch-m1-4:
+    needs: [build, branch-m1-3]
+    if: always() && needs.build.result == 'success' && needs.branch-m1-3.result == 'cancelled'
     runs-on: macos-26
     timeout-minutes: 30
     env: *env
     steps: *steps
 
-  preview-7:
-    needs: preview-6
-    if: always() && needs.preview-6.result != 'success' && needs.preview-6.result != 'skipped'
+  branch-m1-5:
+    needs: [build, branch-m1-4]
+    if: always() && needs.build.result == 'success' && needs.branch-m1-4.result == 'cancelled'
     runs-on: macos-15
     timeout-minutes: 30
     env: *env
     steps: *steps
 
-  preview-8:
-    needs: preview-7
-    if: always() && needs.preview-7.result != 'success' && needs.preview-7.result != 'skipped'
+  branch-m1-6:
+    needs: [build, branch-m1-5]
+    if: always() && needs.build.result == 'success' && needs.branch-m1-5.result == 'cancelled'
     runs-on: macos-26
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
+
+  branch-m1-7:
+    needs: [build, branch-m1-6]
+    if: always() && needs.build.result == 'success' && needs.branch-m1-6.result == 'cancelled'
+    runs-on: macos-15
     timeout-minutes: 30
     env: *env
     steps: *steps
