@@ -31,6 +31,14 @@ func texts() -> [(String, CGRect)] {
     }
 }
 
+/// Keeps [mode] for the whole login session, not only while this runs.
+func keepMode(_ display: CGDirectDisplayID, _ mode: CGDisplayMode) {
+    var config: CGDisplayConfigRef?
+    CGBeginDisplayConfiguration(&config)
+    CGConfigureDisplayWithDisplayMode(config, display, mode, nil)
+    CGCompleteDisplayConfiguration(config, .forSession)
+}
+
 func click(_ point: CGPoint) {
     let types: [CGEventType] = [.mouseMoved, .leftMouseDown, .leftMouseUp]
     for type in types {
@@ -76,12 +84,26 @@ case "type":
     }
 case "key":
     // key <virtual code> [cmd]
-    for down in [true, false] {
-        let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(arguments[1])!, keyDown: down)
-        event?.flags = arguments.contains("cmd") ? .maskCommand : []
+    let command = arguments.contains("cmd")
+    func press(_ code: CGKeyCode, _ down: Bool, _ flags: CGEventFlags) {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
+        event?.flags = flags
         event?.post(tap: .cghidEventTap)
-        usleep(60_000)
+        usleep(70_000)
+    }
+    if command { press(55, true, .maskCommand) }
+    press(CGKeyCode(arguments[1])!, true, command ? .maskCommand : [])
+    press(CGKeyCode(arguments[1])!, false, command ? .maskCommand : [])
+    if command { press(55, false, []) }
+case "widen":
+    // The largest screen of this virtual Mac, up to 1920 points.
+    let display = CGMainDisplayID()
+    let all = CGDisplayCopyAllDisplayModes(display, nil) as? [CGDisplayMode] ?? []
+    print(all.map { "\($0.width)x\($0.height)" }.joined(separator: " "))
+    if let best = all.filter({ $0.width <= 1920 }).max(by: { $0.width * $0.height < $1.width * $1.height }) {
+        print("chosen", best.width, best.height)
+        keepMode(display, best)
     }
 default:
-    print("list | click | at | scroll | type | key")
+    print("list | click | at | scroll | type | key | widen")
 }

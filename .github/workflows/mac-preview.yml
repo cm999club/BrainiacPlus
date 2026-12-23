@@ -21,12 +21,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # On the virtual graphics card of the Intel Mac Impeller hangs it:
-          # the app is filmed with Skia first there.
+          # On the virtual graphics cards of GitHub Impeller leaves the window
+          # black (and hangs the Intel one): the app is filmed with Skia.
           - mac: macos-15-intel
             settings: FLTEnableImpeller
           - mac: macos-15
-            settings: as-released FLTEnableImpeller
+            settings: FLTEnableImpeller
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     env:

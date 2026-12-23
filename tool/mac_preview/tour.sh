@@ -39,6 +39,9 @@ D
 printf '# Ricettario\n\nLe ricette di casa, da cercare per ingrediente.\n' >"$project/README.md"
 (cd "$project" && git init -qb main && git add . && git -c user.name=Demo -c user.email=demo@example.com commit -qm "feat: prime ricette")
 
+"$hand" widen
+sleep 3
+
 app=$(find app -maxdepth 2 -name '*.app' | head -1)
 xattr -cr "$app"
 # On the virtual Intel Mac of GitHub the window stays black with Impeller:
@@ -70,33 +73,53 @@ end tell' || echo "window not moved"
 sleep 4
 shot plancia
 
-screencapture -v -V 200 "$out/uso.mov" &
+wide=$("$hand" list | wc -l)
+echo "texts on the screen: $wide"
+
+# Writes [1] in the field that is asking, and proves it is there.
+write() {
+  "$hand" type "$1"
+  sleep 1
+  if ! "$hand" list | grep -qi "$2"; then
+    echo "typing did not arrive: pasting"
+    printf %s "$1" | pbcopy
+    "$hand" key 9 cmd
+    sleep 1
+  fi
+}
+
+screencapture -v -V 240 "$out/uso.mov" &
 film=$!
 sleep 3
-"$hand" key 40 cmd # Cmd+K, «Scrivi al Core»
-sleep 4
-shot chat-vuota
-"$hand" type "Ho zucchine, uova e pecorino. Cosa cucino stasera? Rispondi in breve."
-sleep 1
+"$hand" click "Chiedi, o scrivi"
+sleep 2
+write "Ho zucchine, uova e pecorino. Cosa cucino stasera? Rispondi in breve." zucchine
+shot chat-domanda
 "$hand" key 36
-sleep 7
+sleep 8
 shot chat-risponde
-sleep 40
+sleep 35
 shot chat-risposta
 "$hand" key 53
 sleep 3
 shot dopo-chat
-"$hand" click ricettario -1
-sleep 7
+"$hand" click ricettario
+sleep 5
+shot progetto-scelto
+"$hand" click Apri
+sleep 8
 shot progetto
-"$hand" click "ricette.dart" || "$hand" click "lib"
+"$hand" click "ricette.dart" || "$hand" click "lib" -1
 sleep 4
 shot progetto-file
+"$hand" click "ricette.dart" -1
+sleep 5
+shot progetto-codice
 "$hand" key 53
 sleep 3
 shot dopo-progetto
 "$hand" click CPU
-sleep 6
+sleep 8
 shot processore
 wait $film
 ls -la "$out"
