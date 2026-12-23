@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/config/feature_flags.dart';
 import '../../../../core/navigation/navigation_service.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'hud_theme.dart';
 import '../../../../core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -140,42 +141,49 @@ Widget _shortcutRow(String keys, String action) => Padding(
 /// della chat.
 Future<void> showShortcutsHelp(BuildContext context) => showDialog<void>(
   context: context,
-  builder: (context) => AlertDialog(
-    backgroundColor: HudTheme.background,
-    title: Text(context.l10n.scTitle),
-    content: SizedBox(
-      width: 380,
-      // Scrolls on a short window instead of overflowing.
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final entry in dashboardShortcutList)
-              _shortcutRow(entry.keys, shortcutActionText(entry, context.l10n)),
-            Padding(
-              padding: const EdgeInsets.only(top: 14, bottom: 4),
-              child: Text(
-                context.l10n.scChatCaps,
-                style: TextStyle(
-                  color: HudTheme.violetSoft,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.4,
+  // Lo sfondo è scuro qualunque sia il tema del sistema: le parole pure.
+  builder: (context) => Theme(
+    data: AppTheme.darkTheme,
+    child: AlertDialog(
+      backgroundColor: HudTheme.background,
+      title: Text(context.l10n.scTitle),
+      content: SizedBox(
+        width: 380,
+        // Scrolls on a short window instead of overflowing.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final entry in dashboardShortcutList)
+                _shortcutRow(
+                  entry.keys,
+                  shortcutActionText(entry, context.l10n),
+                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 14, bottom: 4),
+                child: Text(
+                  context.l10n.scChatCaps,
+                  style: TextStyle(
+                    color: HudTheme.violetSoft,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                  ),
                 ),
               ),
-            ),
-            for (final (keys, action) in chatShortcutRows(context.l10n))
-              _shortcutRow(keys, action),
-          ],
+              for (final (keys, action) in chatShortcutRows(context.l10n))
+                _shortcutRow(keys, action),
+            ],
+          ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.l10n.commonClose),
+        ),
+      ],
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: Text(context.l10n.commonClose),
-      ),
-    ],
   ),
 );
