@@ -1,0 +1,135 @@
+// NON VERIFICATO su un iPad vero: compila solo con l'SDK iOS.
+#if canImport(UIKit)
+import BrainiacLink
+import Foundation
+import Observation
+
+/// La conversazione col modello dell'iPad. Sta solo in memoria: è una prova,
+/// e chiudendo l'app si ricomincia. Un modello alla volta.
+@MainActor
+@Observable
+final class TabletChat {
+    let store = TabletModelStore()
+
+    private(set) var model: TabletModel?
+    private(set) var messages: [PhoneChatMessage] = []
+    private(set) var opening = false
+    private(set) var ready = false
+    private(set) var running = false
+    private(set) var failure: String?
+    private(set) var speed: Double?
+
+    @ObservationIgnored private let engine = TabletEngine()
+    @ObservationIgnored private var work: Task<Void, Never>?
+    @ObservationIgnored private var loading: Task<Void, Never>?
+
+    /// Carica il modello, se non c'è già, e riprende la conversazione. Una
+    /// chiusura ancora in corso si aspetta: due modelli insieme non ci
+    /// stanno in memoria.
+    func open(_ wanted: TabletModel) {
+        #if DEBUG
+        if demo { return }
+        #endif
+        guard !(model == wanted && (ready || opening)) else { return }
+        if model != wanted { messages = [] }
+        model = wanted
+        opening = true
+        ready = false
+        failure = nil
+        let previous = loading
+        loading = Task {
+            await previous?.value
+            opening = true
+            defer { opening = false }
+            do {
+                try await engine.open(directory: TabletModelFiles.directory(wanted), history: turns)
+                ready = true
+            } catch {
+                await engine.close()
+                failure = error.localizedDescription
+            }
+        }
+    }
+
+    /// Libera la memoria. I messaggi restano finché l'app è aperta.
+    func close() {
+        #if DEBUG
+        if demo { return }
+        #endif
+        stop()
+        ready = false
+        opening = false
+        let last = work
+        let previous = loading
+        loading = Task {
+            await previous?.value
+            await last?.value
+            ready = false
+            await engine.close()
+            store.readMemory()
+        }
+    }
+
+    func send(_ text: String) {
+        guard ready, !running, let cleaned = ChatCompose.cleaned(text) else { return }
+        messages.append(PhoneChatMessage(id: UUID().uuidString, role: "user", content: cleaned))
+        let answer = PhoneChatMessage(id: UUID().uuidString, role: "assistant", content: "")
+        messages.append(answer)
+        running = true
+        failure = nil
+        speed = nil
+        work = Task {
+            var content = ""
+            do {
+                for try await item in try await engine.reply(to: cleaned) {
+                    switch item {
+                    case .text(let chunk):
+                        content += chunk
+                        replace(answer.withContent(content))
+                    case .speed(let value):
+                        speed = value
+                    }
+                }
+            } catch is CancellationError {
+                // Fermato dalla persona: resta quello che c'è.
+            } catch {
+                failure = error.localizedDescription
+            }
+            if content.isEmpty { messages.removeAll { $0.id == answer.id } }
+            running = false
+        }
+    }
+
+    func stop() { work?.cancel() }
+
+    func restart() async {
+        stop()
+        await work?.value
+        messages = []
+        speed = nil
+        failure = nil
+        await engine.restart(history: [])
+    }
+
+    private var turns: [QwenTokenizer.Turn] {
+        messages.map { QwenTokenizer.Turn(role: $0.role, content: $0.content) }
+    }
+
+    private func replace(_ message: PhoneChatMessage) {
+        guard let index = messages.lastIndex(where: { $0.id == message.id }) else { return }
+        messages[index] = message
+    }
+
+    #if DEBUG
+    @ObservationIgnored private var demo = false
+
+    func showDemo(_ model: TabletModel, messages: [PhoneChatMessage]) {
+        demo = true
+        self.model = model
+        self.messages = messages
+        ready = true
+        speed = 18.4
+    }
+    #endif
+}
+#endif

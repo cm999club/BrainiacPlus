@@ -132,7 +132,6 @@ struct ChatView: View {
     @State private var draft = ""
     @State private var sending = false
     @State private var loadingOlder = false
-    @FocusState private var composing: Bool
 
     /// Il computer mostra questa chat.
     private var isOnComputer: Bool { session.focus?.chat == chat }
@@ -218,25 +217,9 @@ struct ChatView: View {
             } else if !isOnComputer {
                 Text(ChatCopy.moves).font(.caption).foregroundStyle(.secondary)
             }
-            HStack(alignment: .bottom, spacing: 8) {
-                TextField(ChatCopy.placeholder, text: $draft, axis: .vertical)
-                    .lineLimit(1...5)
-                    .textFieldStyle(.plain)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(.background, in: RoundedRectangle(cornerRadius: 18))
-                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.quaternary))
-                    .focused($composing)
-                    .submitLabel(.send)
-                Button {
-                    Task { await send() }
-                } label: {
-                    Image(systemName: sending ? "hourglass" : "arrow.up.circle.fill")
-                        .font(.system(size: 30))
-                }
-                .accessibilityLabel("Invia")
-                .disabled(!canSend)
-            }
+            MessageField(
+                placeholder: ChatCopy.placeholder, draft: $draft, sending: sending, canSend: canSend
+            ) { Task { await send() } }
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
@@ -293,11 +276,41 @@ struct ChatView: View {
     }
 }
 
+/// Il campo per scrivere e il pulsante per inviare, uguali in ogni chat.
+struct MessageField: View {
+    let placeholder: String
+    @Binding var draft: String
+    let sending: Bool
+    let canSend: Bool
+    let send: () -> Void
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            TextField(placeholder, text: $draft, axis: .vertical)
+                .lineLimit(1...5)
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(.background, in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.quaternary))
+                .submitLabel(.send)
+            Button(action: send) {
+                Image(systemName: sending ? "hourglass" : "arrow.up.circle.fill")
+                    .font(.system(size: 30))
+            }
+            .accessibilityLabel("Invia")
+            .disabled(!canSend)
+        }
+    }
+}
+
 /// Un messaggio: quelli della persona a destra, del Core a sinistra; un
 /// errore del computer in rosso. Il testo del Core legge il Markdown in
 /// riga (grassetto, codice, link).
-private struct MessageBubble: View {
+struct MessageBubble: View {
     let message: PhoneChatMessage
+    /// Chi risponde, per VoiceOver.
+    var speaker = "Core"
 
     var body: some View {
         HStack {
@@ -311,7 +324,7 @@ private struct MessageBubble: View {
             if !message.isUser { Spacer(minLength: 24) }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(message.isUser ? "Tu: \(message.content)" : "Core: \(message.content)")
+        .accessibilityLabel(message.isUser ? "Tu: \(message.content)" : "\(speaker): \(message.content)")
     }
 
     private var background: AnyShapeStyle {

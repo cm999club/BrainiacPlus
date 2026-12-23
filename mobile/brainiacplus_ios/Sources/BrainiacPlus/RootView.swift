@@ -11,6 +11,14 @@ enum AppSection: String, CaseIterable, Identifiable {
     case computer
     /// Gestire i modelli AI del PC.
     case models
+    /// Il modello che gira dentro l'iPad.
+    case tablet
+
+    /// Quelle che ha questo dispositivo: il modello locale c'è solo su iPad e
+    /// solo se l'app porta il motore MLX (non nella build di xtool).
+    static let here = allCases.filter {
+        $0 != .tablet || (ThisDevice.name == "iPad" && TabletEngine.isBuilt)
+    }
 
     var id: String { rawValue }
 
@@ -19,6 +27,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .voice: return "Voce"
         case .computer: return "Computer"
         case .models: return "Modelli"
+        case .tablet: return TabletCopy.title
         }
     }
 
@@ -27,6 +36,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .voice: return "mic"
         case .computer: return "desktopcomputer"
         case .models: return "cpu"
+        case .tablet: return "ipad"
         }
     }
 }
@@ -37,13 +47,15 @@ enum AppSection: String, CaseIterable, Identifiable {
 struct RootView: View {
     let client: LinkClient
     let session: SessionClient
+    let tablet: TabletChat
 
     @State private var section: AppSection
     @Environment(\.horizontalSizeClass) private var width
 
-    init(client: LinkClient, session: SessionClient, section: AppSection = .voice) {
+    init(client: LinkClient, session: SessionClient, tablet: TabletChat, section: AppSection = .voice) {
         self.client = client
         self.session = session
+        self.tablet = tablet
         _section = State(initialValue: section)
     }
 
@@ -51,7 +63,7 @@ struct RootView: View {
         if width == .regular {
             NavigationSplitView {
                 List(selection: Binding(get: { section }, set: { section = $0 ?? section })) {
-                    ForEach(AppSection.allCases) { item in
+                    ForEach(AppSection.here) { item in
                         Label(item.title, systemImage: item.icon).tag(item)
                     }
                 }
@@ -61,11 +73,11 @@ struct RootView: View {
                 content(section)
             }
             // In verticale la barra resta accanto al contenuto invece di
-            // coprirlo: le sezioni sono tre e devono vedersi.
+            // coprirlo: le sezioni sono poche e devono vedersi.
             .navigationSplitViewStyle(.balanced)
         } else {
             TabView(selection: $section) {
-                ForEach(AppSection.allCases) { item in
+                ForEach(AppSection.here) { item in
                     content(item)
                         .tabItem { Label(item.title, systemImage: item.icon) }
                         .tag(item)
@@ -79,6 +91,7 @@ struct RootView: View {
         case .voice: ContentView(client: client)
         case .computer: ComputerView(session: session)
         case .models: ModelsView(session: session)
+        case .tablet: TabletModelsView(chat: tablet)
         }
     }
 }

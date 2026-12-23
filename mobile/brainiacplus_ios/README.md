@@ -1,7 +1,7 @@
 # BrainiacPlus per iPhone e iPad
 
 L'iPhone come porta d'ingresso di BrainiacPlus, in tre sezioni (schede in
-basso su iPhone, barra laterale su iPad):
+basso su iPhone, barra laterale su iPad, che ne ha una in più):
 
 - **Voce**: parli al telefono da un'altra stanza, il computer ascolta,
   capisce e risponde — la risposta compare sull'iPhone e (se vuoi) te la
@@ -25,11 +25,13 @@ basso su iPhone, barra laterale su iPad):
   scarica, si carica in memoria, si elimina. I modelli girano **sul
   computer**, non sull'iPhone o sull'iPad. Ollama si accende solo dal
   computer (lì chiede la password).
+- **Su questo iPad** (solo iPad, in prova): un modello che gira dentro
+  l'iPad, senza computer e senza rete. Vedi «Un modello dentro l'iPad».
 
 Su iPad l'app usa tutto lo schermo, in verticale e in orizzontale, e regge
 le finestre strette; dove questa guida dice iPhone vale anche per l'iPad.
 
-Il telefono non fa niente di intelligente: cattura la voce e la manda al
+Salvo il modello dentro l'iPad, il telefono non fa niente di intelligente: cattura la voce e la manda al
 computer (PCM 16 kHz mono) su un WebSocket della rete di casa o, fuori
 casa, attraverso il **punto d'incontro** del computer (vedi sotto). Parola d'ordine, trascrizione e risposta stanno sul computer,
 dove c'è la GPU. L'audio non passa da nessun servizio esterno.
@@ -49,8 +51,8 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 
 | Parte | Cosa fa | Dove si verifica |
 |---|---|---|
-| `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
-| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati, sezioni Computer e Modelli, barra laterale per iPad (`RootView`), voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
+| `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, elenco e tokenizer dei modelli per iPad, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
+| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati, sezioni Computer e Modelli, barra laterale per iPad (`RootView`), modello dentro l'iPad (`Tablet*.swift`), voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
 | `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |
 
 > **Stato**: il target app (`BrainiacPlus`) **non è mai stato provato su un
@@ -59,6 +61,39 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 > (Simulatore iOS) e ne fotografa le schermate con dati d'esempio su iPad e
 > iPhone: prova che compila e come appare, non che funziona; il primo
 > `xtool dev` dopo `xtool setup` è la prima verifica vera.
+
+## Un modello dentro l'iPad
+
+Qwen3 8B (4,3 GB, per iPad con 16 GB di memoria) o Qwen3 4B (2,1 GB, per
+quelli con 8 GB), Apache 2.0, con [MLX](https://github.com/ml-explore/mlx-swift-lm)
+di Apple. Si scarica da Hugging Face una volta, solo in Wi-Fi, a revisione
+fissa e con l'impronta SHA-256 controllata; dopo funziona senza rete.
+Conversa e basta: niente strumenti, file o internet, e la conversazione
+sparisce chiudendo l'app.
+
+- **Permesso di memoria.** Senza «Increased Memory Limit» iPadOS ferma
+  l'app prima che un modello da 8 miliardi di parametri ci stia. L'app lo
+  chiede in `Resources/BrainiacPlus.entitlements`; va acceso una volta anche
+  sull'App ID: [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list)
+  → `com.cm999club.brainiacplus` → «Increased Memory Limit» → Save. L'app
+  legge quanta memoria ha davvero e, se non basta, lo dice prima di
+  scaricare.
+- **Dove c'è MLX.** Solo nel progetto Xcode (`project.yml`, TestFlight). La
+  build di `xtool` parte da `Package.swift`, che non lo ha: lì la sezione non
+  compare. Serve Xcode 26.4 o più nuovo.
+- **Solo in primo piano.** iOS vieta la GPU alle app in secondo piano: se esci
+  mentre risponde, la risposta si ferma. Il modello lascia la memoria quando
+  chiudi la chat.
+- **Mai provato su un iPad vero**: il Simulatore non fa girare MLX. In CI si
+  controlla che compili anche per il dispositivo.
+
+Il tokenizer (`QwenTokenizer`) è nostro, per non portare altri pacchetti. Si
+confronta con la libreria originale mettendo in una cartella i file del
+modello, `expected.json` e `expected_chats.json` (testi e numeri attesi):
+
+```bash
+QWEN_TOKENIZER_DIR=<cartella> swift test --filter QwenTokenizerTests
+```
 
 ## Provare il protocollo (su Linux, subito)
 

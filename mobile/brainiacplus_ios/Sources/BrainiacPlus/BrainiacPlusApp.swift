@@ -9,6 +9,8 @@ import SwiftUI
 struct BrainiacPlusApp: App {
     @State private var client: LinkClient
     @State private var session: SessionClient
+    @State private var tablet: TabletChat
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let store = LinkStore()
@@ -18,6 +20,11 @@ struct BrainiacPlusApp: App {
         Demo.fill(session)
         #endif
         _session = State(initialValue: session)
+        let tablet = TabletChat()
+        #if DEBUG
+        Demo.fill(tablet)
+        #endif
+        _tablet = State(initialValue: tablet)
     }
 
     var body: some Scene {
@@ -29,15 +36,27 @@ struct BrainiacPlusApp: App {
                 .onOpenURL { url in
                     client.offer(rawLink: url.absoluteString)
                 }
+                .task {
+                    if AppSection.here.contains(.tablet) { await tablet.store.start() }
+                }
+                // Fuori dal primo piano iOS vieta la GPU, e il motore
+                // cadrebbe con tutta l'app: ci si ferma prima.
+                .onChange(of: scenePhase) {
+                    if scenePhase != .active { tablet.stop() }
+                }
+        }
+        // iOS riapre l'app quando uno scaricamento finisce.
+        .backgroundTask(.urlSession(TabletModelStore.sessionId)) {
+            await tablet.store.start()
         }
     }
 
     @ViewBuilder private var root: some View {
         #if DEBUG
-        RootView(client: client, session: session, section: Demo.section)
+        RootView(client: client, session: session, tablet: tablet, section: Demo.section)
             .modifier(Demo.Sideways())
         #else
-        RootView(client: client, session: session)
+        RootView(client: client, session: session, tablet: tablet)
         #endif
     }
 }
@@ -58,6 +77,25 @@ private enum Demo {
               let answers = try? JSONDecoder().decode(LinkJSON.self, from: Data(text.utf8))
         else { return }
         session.showDemo(answers)
+    }
+
+    /// Un modello pronto e uno a metà, su un iPad da 16 GB.
+    static func fill(_ tablet: TabletChat) {
+        guard environment["BRAINIAC_DEMO"] != nil else { return }
+        tablet.store.showDemo(
+            [TabletModel.all[0].id: .ready, TabletModel.all[1].id: .downloading(1_300_000_000)],
+            memory: 11_000_000_000)
+        if environment["BRAINIAC_DEMO_CHAT"] != nil {
+            tablet.showDemo(
+                TabletModel.all[0],
+                messages: [
+                    PhoneChatMessage(id: "1", role: "user", content: "Mi aiuti a scrivere un invito per la cena di sabato?"),
+                    PhoneChatMessage(
+                        id: "2", role: "assistant",
+                        content: "Certo! Ecco una proposta:\n\n**Sabato sera si cena da me.** Vi aspetto alle 20:30, "
+                            + "porto in tavola qualcosa di semplice e buono. Fatemi sapere se ci siete."),
+                ])
+        }
     }
 
     /// `simctl` non sa girare lo schermo e iPadOS ignora un'app che lo

@@ -22,6 +22,18 @@ The logos in those folders are trademarks of their owners, shown only to identif
 
 Alcuni strumenti girano come programmi separati e non sono inclusi nel codice: per esempio Ollama, llama.cpp, ComfyUI, Heretic (AGPL-3.0), Sculta (GPL-3.0), Blender, n8n, OpenWA, SearXNG. Hanno le loro licenze; BrainiacPlus li avvia o li contatta soltanto.
 
+## App per iPhone e iPad
+
+Nell'app: sezione «Su questo iPad» → «Licenze dei componenti» (`mobile/brainiacplus_ios/Resources/Licenze.txt`).
+
+| Componente | Versione | Licenza |
+|---|---|---|
+| [mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm) | 3.32.3 | MIT |
+| [mlx-swift](https://github.com/ml-explore/mlx-swift) (con MLX, MLX C, fmt, nlohmann/json, metal-cpp) | 0.32.3 | MIT; metal-cpp Apache-2.0 |
+| [swift-numerics](https://github.com/apple/swift-numerics) | 1.x | Apache-2.0 |
+
+I modelli Qwen3 (Apache-2.0) li scarica la persona, non sono nell'app.
+
 ## Pacchetti Dart e Flutter (198)
 
 | Pacchetto | Versione | Licenza | Tipo |

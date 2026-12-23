@@ -131,6 +131,13 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 | Android | app completa, senza la sezione Modelli |
 | iPhone, iPad | voce, chat col PC, sezioni Computer e Modelli, fuori casa; su iPad barra laterale e ogni orientamento (`RootView`). Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore, mai provata su un dispositivo vero |
 
+- **Modello dentro l'iPad** (scelta dell'utente del 2026-12-23, in prova):
+  sezione «Su questo iPad», Qwen3 con MLX di Apple. MLX sta solo in
+  `project.yml` (in `Package.swift` romperebbe Linux e xtool: il codice è
+  dietro `#if canImport(MLXLLM)`), a versioni fisse; l'elenco dei modelli è
+  chiuso, con revisione e SHA-256 (`TabletModels.swift`); fuori dal primo
+  piano ci si ferma, perché iOS vieta la GPU. Conversa e basta: niente
+  strumenti. Il permesso «Increased Memory Limit» va acceso sull'App ID.
 - Per iPhone senza Mac: `swift test` prova il protocollo su Linux; `xtool dev`
   col cavo, dopo `xtool setup` con l'Apple ID dell'utente (solo SwiftPM, non
   Flutter).
