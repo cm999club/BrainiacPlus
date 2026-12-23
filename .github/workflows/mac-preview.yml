@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mac-preview-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   preview:
     strategy:
@@ -27,7 +31,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Ollama with a real model
         run: |
-          brew install ollama
+          # Not brew: on an Intel Mac it builds from source for half an hour.
+          mkdir ollama
+          curl -fsSL https://github.com/ollama/ollama/releases/latest/download/ollama-darwin.tgz | tar -xz -C ollama
+          export PATH="$PWD/ollama:$PATH"
+          echo "$PWD/ollama" >> "$GITHUB_PATH"
           (ollama serve >ollama.log 2>&1 &)
           sleep 5
           ollama pull "$MODEL" 2>&1 | tail -1
