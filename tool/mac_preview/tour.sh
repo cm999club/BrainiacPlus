@@ -45,7 +45,7 @@ xattr -cr "$app"
 # there, and only there, the app is opened again with fewer graphic tricks.
 # The first setting that shows the app is the one that is filmed.
 drawn=
-for setting in as-released FLTDisablePartialRepaint FLTEnableImpeller; do
+for setting in $SETTINGS; do
   case $setting in
     FLTDisablePartialRepaint) plutil -replace $setting -bool true "$app/Contents/Info.plist" ;;
     FLTEnableImpeller) plutil -replace $setting -bool false "$app/Contents/Info.plist" ;;
