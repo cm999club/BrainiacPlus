@@ -16,25 +16,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  preview:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # On the virtual graphics cards of GitHub Impeller leaves the window
-          # black (and hangs the Intel one): the app is filmed with Skia.
-          - mac: macos-15-intel
-            settings: FLTEnableImpeller
-          - mac: macos-15
-            settings: FLTEnableImpeller
-    runs-on: ${{ matrix.mac }}
+  preview-1:
+    # Often GitHub has no free Mac and gives up after a quarter of an hour:
+    # the jobs below are the same one, tried again only until one succeeds.
+    runs-on: macos-15
     timeout-minutes: 30
-    env:
-      SETTINGS: ${{ matrix.settings }}
+    env: &env
+      # On the virtual graphics cards of GitHub Impeller leaves the window
+      # black: the app is filmed with Skia.
+      SETTINGS: FLTEnableImpeller
       MODEL: qwen2.5:3b
       TAG: v2.2.2-beta.10
       GH_TOKEN: ${{ github.token }}
-    steps:
+    steps: &steps
       - uses: actions/checkout@v4
       - name: Ollama with a real model
         run: |
@@ -59,6 +53,62 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: anteprima-${{ matrix.mac }}
+          name: anteprima-mac
           path: anteprima
           retention-days: 5
+
+  preview-2:
+    needs: preview-1
+    if: always() && needs.preview-1.result != 'success' && needs.preview-1.result != 'skipped'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
+
+  preview-3:
+    needs: preview-2
+    if: always() && needs.preview-2.result != 'success' && needs.preview-2.result != 'skipped'
+    runs-on: macos-15
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
+
+  preview-4:
+    needs: preview-3
+    if: always() && needs.preview-3.result != 'success' && needs.preview-3.result != 'skipped'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
+
+  preview-5:
+    needs: preview-4
+    if: always() && needs.preview-4.result != 'success' && needs.preview-4.result != 'skipped'
+    runs-on: macos-15
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
+
+  preview-6:
+    needs: preview-5
+    if: always() && needs.preview-5.result != 'success' && needs.preview-5.result != 'skipped'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
+
+  preview-7:
+    needs: preview-6
+    if: always() && needs.preview-6.result != 'success' && needs.preview-6.result != 'skipped'
+    runs-on: macos-15
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
+
+  preview-8:
+    needs: preview-7
+    if: always() && needs.preview-7.result != 'success' && needs.preview-7.result != 'skipped'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: *env
+    steps: *steps
