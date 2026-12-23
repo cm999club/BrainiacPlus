@@ -175,6 +175,7 @@ struct ChatView: View {
                     }
                 }
                 .padding()
+                .readableColumn(760)
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: transcript.messages.last) {
@@ -239,6 +240,7 @@ struct ChatView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
+        .readableColumn(760)
         .background(.bar)
     }
 

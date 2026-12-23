@@ -1,6 +1,7 @@
-# BrainiacPlus per iPhone
+# BrainiacPlus per iPhone e iPad
 
-L'iPhone come porta d'ingresso di BrainiacPlus, in due schede:
+L'iPhone come porta d'ingresso di BrainiacPlus, in tre sezioni (schede in
+basso su iPhone, barra laterale su iPad):
 
 - **Voce**: parli al telefono da un'altra stanza, il computer ascolta,
   capisce e risponde — la risposta compare sull'iPhone e (se vuoi) te la
@@ -18,6 +19,15 @@ L'iPhone come porta d'ingresso di BrainiacPlus, in due schede:
   cresce dal vivo, si scrive, si apre una chat nuova e si ferma una
   risposta. Scrivere porta il computer su quella chat; in modalità Agente
   l'agente lavora solo col permesso del pannello, altrimenti conversa.
+- **Modelli**: i motori AI del computer e i modelli di Ollama. Si guarda
+  cosa c'è, cosa è in memoria, quanto spazio resta; col permesso «Può far
+  lavorare l'agente» si accende e si spegne un motore, si cambia modello, si
+  scarica, si carica in memoria, si elimina. I modelli girano **sul
+  computer**, non sull'iPhone o sull'iPad. Ollama si accende solo dal
+  computer (lì chiede la password).
+
+Su iPad l'app usa tutto lo schermo, in verticale e in orizzontale, e regge
+le finestre strette; dove questa guida dice iPhone vale anche per l'iPad.
 
 Il telefono non fa niente di intelligente: cattura la voce e la manda al
 computer (PCM 16 kHz mono) su un WebSocket della rete di casa o, fuori
@@ -40,13 +50,14 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 | Parte | Cosa fa | Dove si verifica |
 |---|---|---|
 | `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
-| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati e scheda Computer, voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
+| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati, sezioni Computer e Modelli, barra laterale per iPad (`RootView`), voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
 | `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |
 
 > **Stato**: il target app (`BrainiacPlus`) **non è mai stato provato su un
 > iPhone**. Su Linux i suoi file sono dentro `#if canImport(UIKit)` e il
 > modulo risulta vuoto. Lo compila il workflow `ios-build` su un Mac
-> (Simulatore iOS: prova che compila, non che funziona); il primo
+> (Simulatore iOS) e ne fotografa le schermate con dati d'esempio su iPad e
+> iPhone: prova che compila e come appare, non che funziona; il primo
 > `xtool dev` dopo `xtool setup` è la prima verifica vera.
 
 ## Provare il protocollo (su Linux, subito)

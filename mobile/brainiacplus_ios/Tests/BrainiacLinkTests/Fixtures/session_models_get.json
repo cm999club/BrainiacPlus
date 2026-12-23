@@ -1,0 +1,90 @@
+{
+  "description": "La risposta di models.get: i motori del computer (Qwen acceso, DS4 spento, Ollama), i modelli di Ollama, lo scaricamento in corso, l'esito dell'ultima azione, i consigliati. `canManage` è il permesso «Può far lavorare l'agente» del dispositivo. Su un computer senza gli script di DS4 e Qwen (macOS, Windows) quei motori non ci sono.",
+  "message": {
+    "id": 9,
+    "ok": true,
+    "result": {
+      "canManage": true,
+      "engines": [
+        {
+          "id": "llamacpp",
+          "name": "Qwen",
+          "up": true,
+          "inUse": true,
+          "canControl": true,
+          "model": "Normale",
+          "models": [
+            {"id": "normale", "title": "Normale", "line": "Qwen3.8-27B · UD-Q4_K_XL · 24,2 GB VRAM · 52–67 tok/s", "chosen": true, "loaded": true},
+            {"id": "abliterated", "title": "Abliterated", "line": "Huihui abliterated · UD-Q5_K_XL · 26,8 GB VRAM · senza rifiuti", "chosen": false, "loaded": false},
+            {"id": "turbo", "title": "Turbo", "line": "DavidAU TURBO · Q6_K · 30,9 GB VRAM · pochi rifiuti", "chosen": false, "loaded": false},
+            {"id": "qwen4", "title": "Qwen4", "line": "Qwen4-35B-A3B · MoE 3B attivi · 28,0 GB VRAM · 78–84 tok/s", "chosen": false, "loaded": false}
+          ]
+        },
+        {
+          "id": "ds4",
+          "name": "DS4",
+          "up": false,
+          "inUse": false,
+          "canControl": true,
+          "model": "deepseek-v4-flash",
+          "models": []
+        },
+        {
+          "id": "ollama",
+          "name": "Ollama",
+          "up": true,
+          "inUse": false,
+          "canControl": false,
+          "model": "qwen3:8b",
+          "models": []
+        }
+      ],
+      "ollama": {
+        "up": true,
+        "read": true,
+        "blocked": "Qwen tiene ~24,2 GB della GPU: un modello Ollama grande non ci sta e girerebbe in parte sulla CPU, molto più lento.",
+        "models": [
+          {
+            "name": "qwen3:8b",
+            "bytes": 5368709120,
+            "parameters": "8.2B",
+            "quantization": "Q4_K_M",
+            "context": 40960,
+            "tools": true,
+            "thinks": true,
+            "images": false,
+            "loaded": true,
+            "loadedBytes": 6442450944,
+            "roles": ["Riserva"],
+            "canLoad": false,
+            "canDelete": false
+          },
+          {
+            "name": "gemma3:4b",
+            "bytes": 3221225472,
+            "tools": false,
+            "thinks": false,
+            "images": true,
+            "loaded": false,
+            "roles": [],
+            "canLoad": false,
+            "canDelete": true
+          }
+        ]
+      },
+      "suggestions": [
+        {"name": "qwen3:8b", "title": "Qwen3 8B", "note": "Ci sta comodo", "rating": "Ideale", "bytes": 5368709120, "installed": true},
+        {"name": "llama3.2:3b", "title": "Llama 3.2 3B", "note": "Veloce", "rating": "Buono", "bytes": 2147483648, "installed": false}
+      ],
+      "diskFree": 107374182400,
+      "gpu": {"used": 26000000000, "total": 34208743424}
+    }
+  },
+  "expect": {
+    "engineIds": ["llamacpp", "ds4", "ollama"],
+    "inUse": "llamacpp",
+    "modelNames": ["qwen3:8b", "gemma3:4b"],
+    "deletable": ["gemma3:4b"],
+    "toDownload": ["llama3.2:3b"]
+  }
+}

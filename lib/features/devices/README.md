@@ -52,6 +52,7 @@ telefono (features/phone) ──TLS :9465──► core/services/device_link (De
 - `phone_interactions.dart` — domande e approvazioni in attesa: le domande si rispondono, le approvazioni no.
 - `phone_status.dart` — la Home del telefono: Core, agenti, servizi, errori recenti.
 - `phone_project_hub.dart` — l'«Hub del progetto»: riepilogo, file in sola lettura, anteprime.
+- `phone_models.dart` — i modelli AI del computer: elenco, scaricare, caricare, eliminare, motori accesi e spenti (`models.*`, `engine.*`).
 - `phone_threads.dart` — i thread di un progetto (`threads.list|get|message|resolve`).
 - `phone_project_create.dart` — la richiesta di creare un progetto creativo.
 - `phone_project_templates.dart` — i modelli d'esempio che diventano `brief.md`.

@@ -31,12 +31,22 @@ final class SessionClient {
     private(set) var canAnswer = false
     /// La chat che il computer mostra adesso e se il Core sta lavorando.
     private(set) var focus: PhoneFocus?
+    /// I motori e i modelli del computer; nil finché non arrivano.
+    private(set) var models: PhoneModelsState?
+    /// Perché i modelli non si leggono (un computer di una versione prima).
+    private(set) var modelsFailure: String?
+    /// Com'è finita l'ultima azione sui modelli, finché non la si chiude.
+    private(set) var modelsOutcome: PhoneModelOutcome?
     /// L'ultimo no del computer a una richiesta della persona.
     var notice: String?
 
     @ObservationIgnored private var connection: LinkConnection?
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var nextId = 1
+    /// Quante sezioni sullo schermo usano la sessione.
+    @ObservationIgnored private var viewers = 0
+    /// L'esito già visto: quello di un'azione di prima non si annuncia.
+    @ObservationIgnored private var seenOutcome: Int?
     @ObservationIgnored private var pending: [Int: CheckedContinuation<LinkJSON, Error>] = [:]
     /// Chi ascolta gli eventi della chat: la chat aperta sullo schermo.
     @ObservationIgnored var chatListener: (@MainActor (ChatEvent) -> Void)?
@@ -56,8 +66,35 @@ final class SessionClient {
 
     // MARK: - Ciclo di vita
 
-    /// La scheda è comparsa: apre (o riapre) la sessione.
-    func start() {
+    /// Una sezione che usa la sessione è comparsa.
+    func attach() {
+        viewers += 1
+        start()
+    }
+
+    /// Una sezione è sparita. Passando da una all'altra SwiftUI può dire
+    /// prima «sparita» e poi «comparsa»: si aspetta un attimo, così il
+    /// collegamento resta lo stesso invece di chiudersi e rifarsi.
+    func detach() {
+        viewers = max(0, viewers - 1)
+        guard viewers == 0 else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if self.viewers == 0 { self.stop() }
+        }
+    }
+
+    /// «Riprova»: da capo, subito.
+    func retry() {
+        stop()
+        start()
+    }
+
+    /// Apre la sessione, se non lo è già.
+    private func start() {
+        #if DEBUG
+        guard !isDemo else { return }
+        #endif
         guard runTask == nil else { return }
         guard store.saved?.canStream == true else {
             state = .failed(LinkCopy.notLinked, retrying: false)
@@ -66,13 +103,32 @@ final class SessionClient {
         runTask = Task { await self.run() }
     }
 
-    /// La scheda è sparita, o la persona ha scollegato l'iPhone.
-    func stop() {
+    private func stop() {
         runTask?.cancel()
         runTask = nil
         drop()
+        // Il prossimo collegamento può essere con un altro computer.
+        models = nil
+        modelsFailure = nil
+        modelsOutcome = nil
+        seenOutcome = nil
         state = .idle
     }
+
+    #if DEBUG
+    @ObservationIgnored private var isDemo = false
+
+    /// Riempie la sessione con le risposte di esempio del protocollo, senza
+    /// un computer: serve alla CI per fotografare le schermate nel
+    /// Simulatore (workflow `ios-build`). Non esiste nell'app pubblicata.
+    func showDemo(_ answers: LinkJSON) {
+        isDemo = true
+        state = .open
+        if let raw = answers["models"] { models = PhoneModelsState.parse(raw) }
+        if let raw = answers["status"] { status = SessionResults.status(from: raw) }
+        if let raw = answers["projects"] { projects = SessionResults.projects(from: raw) }
+    }
+    #endif
 
     private func run() async {
         var backoff = ReconnectBackoff()
@@ -207,6 +263,55 @@ final class SessionClient {
             focus = PhoneFocus.parse(result)
         }
     }
+
+    // MARK: - Modelli
+
+    /// Motori e modelli del computer. Li chiede solo la sezione «Modelli»:
+    /// la lettura interroga Ollama, le altre schede non ne hanno bisogno.
+    func refreshModels() async {
+        guard connection != nil else { return }
+        do {
+            let read = PhoneModelsState.parse(try await call("models.get"))
+            let first = models == nil
+            models = read
+            modelsFailure = nil
+            guard let last = read.last, last.id != seenOutcome else { return }
+            seenOutcome = last.id
+            if !first { modelsOutcome = last }
+        } catch let failure as CallFailure {
+            // Resta l'ultima lettura buona; il motivo serve solo senza.
+            modelsFailure = failure.error.code == "unknownMethod"
+                ? ModelsCopy.oldComputer : failure.error.reason
+        } catch {
+            modelsFailure = LinkCopy.lostLink
+        }
+    }
+
+    /// Chiede al computer un'azione sui modelli. `needsConfirm` va mostrato
+    /// alla persona, che può ripeterla con [force]; un no va in [notice].
+    func manage(_ action: PhoneModelAction, force: Bool = false) async -> PhoneModelAnswer {
+        let answer: PhoneModelAnswer
+        do {
+            _ = try await call(action.method, action.params(force: force))
+            answer = .accepted
+        } catch let failure as CallFailure {
+            answer = .from(failure.error)
+        } catch {
+            answer = .refused(LinkCopy.lostLink)
+        }
+        switch answer {
+        case .accepted:
+            modelsOutcome = nil
+            await refreshModels()
+        case .refused(let reason):
+            notice = reason
+        case .needsConfirm:
+            break
+        }
+        return answer
+    }
+
+    func dismissModelsOutcome() { modelsOutcome = nil }
 
     // MARK: - Azioni della persona
 

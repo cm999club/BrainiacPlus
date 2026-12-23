@@ -13,7 +13,7 @@ struct ComputerView: View {
     var body: some View {
         NavigationStack {
             List {
-                connectionSection
+                SessionStateSection(session: session)
                 if let status = session.status {
                     statusSection(status)
                     if !status.agents.isEmpty { agentsSection(status.agents) }
@@ -25,41 +25,13 @@ struct ComputerView: View {
             }
             .navigationTitle("Computer")
             .refreshable { await session.refresh() }
-            .alert(
-                "Il computer ha detto no",
-                isPresented: Binding(get: { session.notice != nil }, set: { if !$0 { session.notice = nil } })
-            ) {
-                Button("OK", role: .cancel) { session.notice = nil }
-            } message: {
-                Text(session.notice ?? "")
-            }
+            .sessionNotice(session)
         }
-        .onAppear { session.start() }
-        .onDisappear { session.stop() }
+        .onAppear { session.attach() }
+        .onDisappear { session.detach() }
     }
 
     // MARK: - Sezioni
-
-    @ViewBuilder private var connectionSection: some View {
-        switch session.state {
-        case .open:
-            EmptyView()
-        case .idle:
-            Section { ProgressView() }
-        case .connecting(let toward):
-            Section { Label("Mi collego \(toward)…", systemImage: "antenna.radiowaves.left.and.right") }
-        case .failed(let reason, let retrying):
-            Section {
-                Text(reason)
-                if !retrying {
-                    Button("Riprova") {
-                        session.stop()
-                        session.start()
-                    }
-                }
-            }
-        }
-    }
 
     private func statusSection(_ status: PhoneStatusItem) -> some View {
         Section("Adesso") {

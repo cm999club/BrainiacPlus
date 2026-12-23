@@ -89,7 +89,7 @@ public enum ComputerCopy {
     public static let freeChats = "Chat libere"
     public static let projectChats = "Chat del progetto"
     public static let otherAnswer = "Altro… scrivi la tua risposta"
-    public static let readOnlyAnswers = "Da questo iPhone le domande si leggono soltanto: per rispondere, accendi «Può far lavorare l'agente» nel pannello Telefoni del computer."
+    public static let readOnlyAnswers = "Da questo \(ThisDevice.name) le domande si leggono soltanto: per rispondere, accendi «Può far lavorare l'agente» nel pannello Telefoni del computer."
 
     /// L'ultima parte di un percorso di progetto, o nil.
     public static func projectName(_ path: String?) -> String? {

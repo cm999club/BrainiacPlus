@@ -127,7 +127,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`examples/verde-urbano/README.md`](../examples/verde-urbano/README.md) | Verde Urbano |
 | [`lib/features/ai_assistant/README.md`](../lib/features/ai_assistant/README.md) | AI Assistant |
 | [`linux/assets/README.md`](../linux/assets/README.md) | icon.png |
-| [`mobile/brainiacplus_ios/README.md`](../mobile/brainiacplus_ios/README.md) | BrainiacPlus per iPhone |
+| [`mobile/brainiacplus_ios/README.md`](../mobile/brainiacplus_ios/README.md) | BrainiacPlus per iPhone e iPad |
 | [`relay/README.md`](../relay/README.md) | Il tuo punto d'incontro su Cloudflare |
 | [`scripts/README.md`](../scripts/README.md) | scripts/ |
 | [`test/README.md`](../test/README.md) | Tests |

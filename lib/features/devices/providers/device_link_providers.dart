@@ -48,6 +48,7 @@ import '../phone_api/phone_session_api.dart';
 import '../phone_api/phone_status.dart';
 import '../phone_api/phone_project_engine.dart';
 import '../phone_api/phone_threads.dart';
+import '../phone_api/phone_models.dart';
 import '../../ai_assistant/threads/project_threads_provider.dart';
 import '../../settings/providers/cloud_engine_providers.dart'
     show projectCloudEngineProvider, projectMonthSpendProvider;
@@ -492,6 +493,26 @@ Future<Map<String, Object?>> routePhoneRequest(
     case 'threads.message':
     case 'threads.resolve':
       return _phoneThreads(ref, deviceId, method, params);
+    case 'models.get':
+    case 'models.download':
+    case 'models.cancelDownload':
+    case 'models.load':
+    case 'models.unload':
+    case 'models.delete':
+    case 'models.use':
+    case 'engine.start':
+    case 'engine.stop':
+    case 'engine.model':
+    case 'engine.use':
+      // Guardare i modelli lo fa ogni dispositivo collegato; cambiarli
+      // cambia chi risponde e cosa sta sul disco: come far lavorare l'agente.
+      return ref
+          .read(phoneModelsProvider)
+          .handle(
+            method,
+            params,
+            canManage: _linkedDeviceOf(ref, deviceId)?.canRunAgent == true,
+          );
     case 'project.recipes':
       return Future.value(phoneProjectRecipesJson());
     case 'project.create':

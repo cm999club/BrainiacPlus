@@ -56,6 +56,13 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 - Sul computer, in `features/devices/phone_api/`: `routePhoneRequest` instrada,
   `PhoneSessionApi` legge, `PhoneChatActions` scrive passando da
   `ChatScopeGate`, `PhoneEventBridge` spinge gli eventi.
+- **Modelli** (`phone_models.dart`, dal 2026-12-22): `models.get` legge per
+  ogni telefono; `models.*` ed `engine.*` agiscono solo con `canRunAgent`,
+  passando dalle porte della scheda Motore. Un'azione risponde subito e
+  l'esito sta in `last`, perché un motore ci mette più dei 15 s di una
+  richiesta; se interrompe un lavoro il computer dice `working` e il telefono
+  ripete con `force` solo dopo la conferma della persona. Ollama non si
+  accende da lontano: su Linux chiede la password sul computer.
 
 ## Le strade, in ordine
 
@@ -121,8 +128,8 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 |---|---|
 | Linux | riferimento |
 | macOS, Windows | il collegamento c'è, non provato su macchine vere; senza gateway nel bundle manca la strada diretta |
-| Android | app completa |
-| iPhone | voce, chat col PC, scheda Computer, fuori casa. Mancano invio dei file e strada diretta. Compila su `ios-build`, mai provata su un iPhone vero |
+| Android | app completa, senza la sezione Modelli |
+| iPhone, iPad | voce, chat col PC, sezioni Computer e Modelli, fuori casa; su iPad barra laterale e ogni orientamento (`RootView`). Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore, mai provata su un dispositivo vero |
 
 - Per iPhone senza Mac: `swift test` prova il protocollo su Linux; `xtool dev`
   col cavo, dopo `xtool setup` con l'Apple ID dell'utente (solo SwiftPM, non

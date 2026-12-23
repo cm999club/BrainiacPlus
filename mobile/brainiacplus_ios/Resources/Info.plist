@@ -7,7 +7,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>BrainiacPlus manda la tua voce al tuo computer, che ascolta e risponde. L'audio va solo al tuo computer.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>La fotocamera serve solo a inquadrare il QR che il computer mostra per collegare questo iPhone.</string>
+	<string>La fotocamera serve solo a inquadrare il QR che il computer mostra per collegare questo dispositivo.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>BrainiacPlus si collega al tuo computer sulla rete di casa o sulla tailnet per mandargli la voce.</string>
 	<key>NSAppTransportSecurity</key>

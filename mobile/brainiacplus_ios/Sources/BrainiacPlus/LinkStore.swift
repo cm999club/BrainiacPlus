@@ -22,7 +22,7 @@ final class LinkStore {
         self.defaults = defaults
         // Da iOS 16 `UIDevice.name` dice solo «iPhone»: il nome vero lo
         // sceglie la persona, qui sotto il campo «Nome di questo iPhone».
-        self.deviceName = defaults.string(forKey: Self.nameKey) ?? "iPhone"
+        self.deviceName = defaults.string(forKey: Self.nameKey) ?? ThisDevice.name
 
         if let data = defaults.data(forKey: Self.linkKey),
            var link = try? JSONDecoder().decode(SavedLink.self, from: data) {
@@ -34,7 +34,7 @@ final class LinkStore {
 
     func setDeviceName(_ name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        deviceName = trimmed.isEmpty ? "iPhone" : String(trimmed.prefix(40))
+        deviceName = trimmed.isEmpty ? ThisDevice.name : String(trimmed.prefix(40))
         defaults.set(deviceName, forKey: Self.nameKey)
     }
 

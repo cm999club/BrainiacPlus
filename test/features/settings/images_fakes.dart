@@ -407,9 +407,10 @@ List<Override> imagesFakes({
   bool comfyComposeExists = true,
   bool comfyComposePublishes = false,
   ModelFolderIndex? folderIndex,
+  FakeMachineProbe? probe,
 }) => [
   machineProbeProvider.overrideWithValue(
-    FakeMachineProbe(fixedProfile: profile, diskFree: diskFree),
+    probe ?? FakeMachineProbe(fixedProfile: profile, diskFree: diskFree),
   ),
   machineProfileProvider.overrideWith((ref) async => profile),
   gpuNowProvider.overrideWithValue(now),
