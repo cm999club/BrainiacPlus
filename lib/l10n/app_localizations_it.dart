@@ -565,6 +565,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'recap': 'Cosa hanno fatto gli agenti oggi',
       'projects': 'Tutti i progetti, in griglia o in lista',
       'machine': 'CPU, RAM, GPU e disco, con il dettaglio a un clic',
+      'usage': 'Quanto hai risparmiato oggi e la spesa cloud del mese',
       'other': '',
     });
     return '$_temp0';
@@ -633,6 +634,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'recap': 'Riepilogo del giorno',
       'projects': 'Progetti',
       'machine': 'Macchina',
+      'usage': 'Risparmio',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -18606,25 +18608,314 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String usCompare(String model) {
-    return 'Confronto con $model: quanto sarebbe costato sul cloud quello che ha fatto l\'AI locale, meno la corrente della GPU.';
+  String usPeriodName(String p) {
+    String _temp0 = intl.Intl.selectLogic(p, {
+      'today': 'Oggi',
+      'week': '7 giorni',
+      'month': '30 giorni',
+      'year': 'Quest\'anno',
+      'other': 'Sempre',
+    });
+    return '$_temp0';
   }
 
   @override
-  String usDayEmpty(String day) {
-    return '$day: nessuna risposta';
+  String get usSaved => 'Hai risparmiato';
+
+  @override
+  String get usCostMore => 'In locale hai speso di più';
+
+  @override
+  String usVersus(String model) {
+    return 'rispetto a $model, con la corrente già tolta';
   }
 
   @override
-  String usDayTip(
-    String day,
+  String usVersusNoPower(String model) {
+    return 'rispetto a $model, senza contare la corrente';
+  }
+
+  @override
+  String get usYourPrices => 'i tuoi prezzi';
+
+  @override
+  String usDelta(String p, String d) {
+    String _temp0 = intl.Intl.selectLogic(p, {
+      'today': '$d su ieri a quest\'ora',
+      'week': '$d sui 7 giorni prima',
+      'month': '$d sui 30 giorni prima',
+      'other': '$d sull\'anno scorso a oggi',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get usWouldCost => 'Sul cloud sarebbe costato';
+
+  @override
+  String get usHereCost => 'Qui è costato, di corrente';
+
+  @override
+  String get usOverTime => 'Andamento';
+
+  @override
+  String usMetricName(String m) {
+    String _temp0 = intl.Intl.selectLogic(m, {
+      'saved': 'Risparmio',
+      'tokens': 'Token',
+      'other': 'Corrente',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String usPeak(String when, String value) {
+    return 'Picco $when: $value. Tocca una barra per vederla da sola.';
+  }
+
+  @override
+  String usBarNone(String when) {
+    return '$when: nessuna risposta';
+  }
+
+  @override
+  String usBarLine(
+    String when,
+    int n,
     String saved,
-    String cloud,
     String power,
     String tokens,
-    int n,
   ) {
-    return '$day · $n risposte\nRisparmio $saved\nCloud $cloud − corrente $power\n$tokens token generati';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n risposte',
+      one: '1 risposta',
+    );
+    return '$when: $saved risparmiati, $power di corrente, $tokens token, $_temp0';
+  }
+
+  @override
+  String get usWholePeriod => 'Tutto il periodo';
+
+  @override
+  String get usWhere => 'Chi ha lavorato';
+
+  @override
+  String usGroupName(String g) {
+    String _temp0 = intl.Intl.selectLogic(g, {
+      'model': 'Modello',
+      'project': 'Progetto',
+      'other': 'Attività',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String usSourceName(String s) {
+    String _temp0 = intl.Intl.selectLogic(s, {
+      'chat': 'Chat',
+      'inline': 'Agente in chat',
+      'background': 'Agenti in background',
+      'team': 'Squadra',
+      'other': 'Altro',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get usUnknownModel => 'Modello non registrato';
+
+  @override
+  String usRowLine(String tokens, String time) {
+    return '$tokens token · $time';
+  }
+
+  @override
+  String usShowAll(int n) {
+    return 'Mostra tutti ($n)';
+  }
+
+  @override
+  String get usShowLess => 'Mostra meno';
+
+  @override
+  String get usNonePeriod =>
+      'Nessuna risposta del motore locale in questo periodo.';
+
+  @override
+  String get usSeeEver => 'Guarda da sempre';
+
+  @override
+  String get usCloudTitle => 'Spesa cloud vera';
+
+  @override
+  String usThisMonth(String amount) {
+    return '$amount \$ questo mese';
+  }
+
+  @override
+  String usCloudOf(String spent, String cap) {
+    return '$spent di $cap \$';
+  }
+
+  @override
+  String usCloudLeft(String left) {
+    return 'Restano $left \$';
+  }
+
+  @override
+  String get usCloudReached =>
+      'Tetto raggiunto: le chiamate si fermano e la chat chiede cosa fare';
+
+  @override
+  String usCloudForecast(String amount) {
+    return 'a questo ritmo $amount \$ a fine mese';
+  }
+
+  @override
+  String usCloudEver(String amount) {
+    return '$amount \$ da sempre';
+  }
+
+  @override
+  String get usCloudPartly => 'in parte stimati';
+
+  @override
+  String get usCloudOff => 'motore cloud spento';
+
+  @override
+  String get usCloudChangeCap => 'Cambia tetto';
+
+  @override
+  String get usCloudBack => 'Torna al cloud';
+
+  @override
+  String usCapTitle(String project) {
+    return 'Tetto mensile di $project';
+  }
+
+  @override
+  String usCapSpent(String spent) {
+    return 'Già spesi questo mese: $spent \$';
+  }
+
+  @override
+  String usCapStops(String spent) {
+    return 'Già spesi $spent \$: con questo tetto le chiamate si fermano subito';
+  }
+
+  @override
+  String get usSaveFailed => 'Non sono riuscito a salvare la scelta.';
+
+  @override
+  String get usAdvice => 'Cosa puoi fare';
+
+  @override
+  String get usAdvOk => 'Niente da sistemare.';
+
+  @override
+  String usAdvCap(String project) {
+    return '$project ha raggiunto il tetto';
+  }
+
+  @override
+  String usAdvWarn(String project, String percent) {
+    return '$project è al $percent % del tetto';
+  }
+
+  @override
+  String usAdvOver(String project) {
+    return '$project sta per superare il tetto';
+  }
+
+  @override
+  String get usAdvLocalBody =>
+      'Fino al primo del mese può lavorare col motore di questo computer, senza spesa cloud.';
+
+  @override
+  String get usAdvWatts => 'La corrente non è contata';
+
+  @override
+  String get usAdvWattsBody =>
+      'Qui non riesco a leggere i watt della GPU, quindi il risparmio appare più alto del vero. Scrivi quanti ne consuma mentre lavora.';
+
+  @override
+  String get usAdvWattsDo => 'Scrivi i watt';
+
+  @override
+  String get usAdvTariff => 'Metti la tua tariffa';
+
+  @override
+  String usAdvTariffBody(String price) {
+    return 'Uso $price € per kWh, un valore di partenza. Quello giusto è sulla tua bolletta.';
+  }
+
+  @override
+  String get usAdvTariffDo => 'Imposta la tariffa';
+
+  @override
+  String usAdvThirsty(String a, String b, String x) {
+    return '$a consuma $x volte $b';
+  }
+
+  @override
+  String usAdvThirstyBody(String b) {
+    return 'A parità di token generati, negli ultimi 30 giorni. Per i compiti semplici $b costa meno.';
+  }
+
+  @override
+  String get usCalc => 'Come faccio i conti';
+
+  @override
+  String get usCalcIntro => 'Cambia un valore e tutta la storia si ricalcola.';
+
+  @override
+  String get usWatts => 'Watt della GPU, se non li leggo';
+
+  @override
+  String get usInvalid => 'Scrivi un numero, da zero in su';
+
+  @override
+  String usPresetTip(String input, String output) {
+    return '$input \$ per milione di token letti, $output \$ per milione di generati';
+  }
+
+  @override
+  String get usNotePower =>
+      'Corrente: i watt della GPU mentre genera, compreso il consumo a riposo. Processore e resto del computer non sono contati.';
+
+  @override
+  String get usNoteCloud =>
+      'Cloud: i token letti contano per intero a ogni chiamata. Con la cache dei servizi cloud il conto sarebbe più basso.';
+
+  @override
+  String get usNoteEstimate =>
+      'Il segno «~» dice che una parte è stimata. Le risposte date da un motore cloud non contano come risparmio.';
+
+  @override
+  String usChipToday(String amount) {
+    return '$amount oggi';
+  }
+
+  @override
+  String usChipCloud(String amount) {
+    return 'cloud $amount \$ questo mese';
+  }
+
+  @override
+  String get usChipAlert =>
+      'un progetto è vicino al tetto cloud o lo ha raggiunto';
+
+  @override
+  String get usOpen => 'Apri consumi e risparmio';
+
+  @override
+  String get usSavedToday => 'risparmiati oggi';
+
+  @override
+  String usLastDays(String amount) {
+    return '$amount in 7 giorni';
   }
 
   @override
@@ -18634,27 +18925,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get usChipTipLower => 'consumi e risparmio dell\'AI locale';
 
   @override
-  String usThisMonth(String amount) {
-    return '$amount \$ questo mese';
-  }
-
-  @override
-  String get usToday => 'OGGI';
-
-  @override
-  String get usAllTime => 'DA SEMPRE';
-
-  @override
   String get usTitleCaps => 'CONSUMI E RISPARMIO';
 
   @override
-  String get usByModel => 'PER MODELLO';
-
-  @override
-  String get usHowCaps => 'COME CALCOLO';
-
-  @override
-  String get usNothingYet => 'ANCORA NIENTE';
+  String get usNothingYet => 'Ancora niente';
 
   @override
   String get usEmptyBody =>
@@ -18667,12 +18941,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get usTokensIn => 'Token letti';
 
   @override
-  String get usOnCloud => 'Sul cloud';
-
-  @override
-  String get usPower => 'Corrente';
-
-  @override
   String get usNotMeasured => 'non misurata';
 
   @override
@@ -18680,12 +18948,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get usAnswers => 'Risposte';
-
-  @override
-  String get usModel => 'Modello';
-
-  @override
-  String get usSavings => 'Risparmio';
 
   @override
   String get usReference => 'Modello cloud di riferimento';
@@ -18706,14 +18968,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get usFx => 'Cambio \$ → €';
 
   @override
-  String get usHowBody =>
-      'Corrente: watt reali della GPU durante ogni generazione, idle compreso — sovrastima un po\', quindi il risparmio è prudente. CPU e resto del PC non sono misurabili e non sono contati.\nCloud: token letti contati interi a ogni chiamata, come un\'API senza prompt caching; con il caching il cloud costerebbe meno.\n«~» = token stimati dai pezzi arrivati, quando il server non li riporta.';
-
-  @override
   String get usChip => 'Consumi';
-
-  @override
-  String get usCloudSpend => 'SPESA CLOUD REALE';
 
   @override
   String get baTitle => 'Agenti in background';

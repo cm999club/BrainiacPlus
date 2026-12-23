@@ -12,7 +12,9 @@ import 'package:path/path.dart' as p;
 import '../../../../core/services/cloud/cloud_errors.dart';
 import '../../../../core/services/cloud/cloud_provider.dart';
 import '../../../../core/services/service_logo.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/service_mark.dart';
+import '../../../../routes/app_routes.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../providers/cloud_engine_providers.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -40,6 +42,15 @@ class CloudProjectsSection extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: _row(context, ref, path, now),
           ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const ValueKey('cloud.openUsage'),
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.usage),
+            icon: const Icon(AppIcons.savings, size: 16),
+            label: Text(context.l10n.usOpen),
+          ),
+        ),
       ],
     );
   }

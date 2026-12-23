@@ -18,6 +18,7 @@ void main() {
       'recap': ('Riepilogo del giorno', '2×2', '2×2', '4×3'),
       'projects': ('Progetti', '4×5', '2×4', '4×10'),
       'machine': ('Macchina', '1×4', '1×3', '2×5'),
+      'usage': ('Risparmio', '1×4', '1×3', '2×5'),
     };
 
     expect(builtInTileTypes.map((t) => t.id), expected.keys);

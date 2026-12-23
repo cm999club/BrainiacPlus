@@ -31,8 +31,7 @@ verifica **subito** anche sugli altri sistemi, non solo su Linux.
   quando tocca le app del telefono. Percorsi, comandi di sistema, permessi,
   servizi e scorciatoie sono i punti che cambiano.
 - Dove serve, prevedi la variante per sistema (`lib/core/platform/`); una
-  funzione che resta solo su un sistema si nasconde altrove o dice perché
-  non c'è.
+  funzione solo di un sistema si nasconde altrove o dice perché non c'è.
 - Prove sui sistemi veri: `test/macos/` e `test/windows/`, eseguite dai
   workflow `macos-build` e `windows-build`; per iPhone `ios-build`.
 - Nel resoconto e nella PR scrivi, sistema per sistema, cosa è stato
@@ -175,6 +174,7 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Motori AI locali**, velocità, loghi | `motori-ai.md` | `lib/core/services/`, Impostazioni → Motore |
 | **Parametri del modello** | `parametri-modello.md` | `lib/core/model_params/` |
 | **Motori cloud** | `motori-cloud.md` | `lib/core/services/cloud/` |
+| **Consumi e risparmio** | `consumi.md` | `lib/features/ai_assistant/usage/` |
 | **Immagini**, una generazione per volta, ComfyUI | `immagini.md` | `lib/core/{model_catalog,image_engine}/` |
 | **Heretic** | `heretic.md` | `lib/core/heretic/` |
 | **Lophius** | `lophius.md` | `lib/core/lophius/` |
