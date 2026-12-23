@@ -26,14 +26,16 @@ final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 final navigatorKey = GlobalKey<NavigatorState>();
 
 /// OS-level notification transport, kept minimal so tests can fake it.
-/// The plugin's settings for every OS BrainiacPlus runs on. On macOS the
-/// first notification asks for the alert permission; no badge, no sound.
+/// The plugin's settings for every OS BrainiacPlus runs on. On macOS they ask
+/// for no permission: the plugin would answer only once the person has decided,
+/// and `main` waits for it before drawing, so the first window stayed black
+/// until then. The first notification asks ([LocalSystemNotifier]).
 InitializationSettings notificationInitSettings() =>
     const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       linux: LinuxInitializationSettings(defaultActionName: 'Apri'),
       macOS: DarwinInitializationSettings(
-        requestAlertPermission: true,
+        requestAlertPermission: false,
         requestBadgePermission: false,
         requestSoundPermission: false,
       ),
@@ -91,6 +93,13 @@ class LocalSystemNotifier implements SystemNotifier {
 
   Future<void> _show({required String title, required String body}) async {
     if (!_ready) await init();
+    // Solo macOS, qui e non all'avvio: torna quando la persona ha risposto (la
+    // prima volta) o subito. Niente badge, niente suono.
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          MacOSFlutterLocalNotificationsPlugin
+        >()
+        ?.requestPermissions(alert: true);
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         androidChannel.id,
