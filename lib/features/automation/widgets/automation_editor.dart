@@ -1219,7 +1219,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
     final key = event.logicalKey;
     final mine =
         key == LogicalKeyboardKey.escape ||
-        (HardwareKeyboard.instance.isControlPressed &&
+        (primaryPressed() &&
             (key == LogicalKeyboardKey.enter ||
                 key == LogicalKeyboardKey.numpadEnter));
     return mine ? KeyEventResult.handled : KeyEventResult.ignored;
@@ -2319,7 +2319,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
             // compreso. Acceso promette la scorciatoia; spento dice perché,
             // come la riga accanto, anche al lettore di schermo.
             message: canSave
-                ? context.l10n.edWithShortcut(primary)
+                ? context.l10n.edWithShortcut(primary).withKeys
                 : _saving
                 ? context.l10n.edSaving
                 : blocked!.text,

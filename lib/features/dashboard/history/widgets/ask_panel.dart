@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -146,7 +147,7 @@ class _AskPanelState extends ConsumerState<AskPanel> {
                   onSubmitted: (_) => _ask(),
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: context.l10n.historyAskHint,
+                    hintText: context.l10n.historyAskHint.withKeys,
                     hintStyle: TextStyle(color: kTextFaint),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),

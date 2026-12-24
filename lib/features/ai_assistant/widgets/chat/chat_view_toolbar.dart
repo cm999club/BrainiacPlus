@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
@@ -205,7 +206,7 @@ class ChatViewToolbar extends ConsumerWidget {
           _toolButton(
             key: 'chat.search.open',
             icon: Icons.search_rounded,
-            tip: l10n.chatSearchTip,
+            tip: l10n.chatSearchTip.withKeys,
             onTap: onSearch,
           ),
           if (ChatLayoutHost.of(context)) const ChatLayoutMenu(),

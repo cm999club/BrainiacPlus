@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -28,7 +29,7 @@ import 'automation_row.dart';
 /// ([kRowKeys]), le parole e l'ordine della legenda ([_KeysLegend]), dopo
 /// il nome della lista: una frase sola, detta allo stesso modo ovunque.
 String _listKeys(AppLocalizations t) {
-  final keys = t.rowKeys;
+  final keys = t.rowKeys.withKeys;
   return t.listKeysSpoken('${keys[0].toLowerCase()}${keys.substring(1)}');
 }
 
@@ -563,10 +564,10 @@ class _KeysLegend extends StatelessWidget {
   static List<(String, String?)> _keysOf(AppLocalizations t) => [
     ('↑↓', t.listKeyChoose),
     (t.kbdEnter, t.listKeyEdit),
-    (t.kbdCtrlEnter, t.listKeyRunNow),
+    (t.kbdCtrlEnter.withKeys, t.listKeyRunNow),
     (t.kbdSpace, null),
     (t.kbdDelete, t.listKeyDelete),
-    ('Ctrl+H', t.listKeyHistory),
+    ('Ctrl+H'.withKeys, t.listKeyHistory),
     ('${t.kbdShift}+F10', t.listKeyMore),
   ];
 

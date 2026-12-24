@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'dart:async';
 import 'dart:io' show FileSystemEntity;
 
@@ -1239,7 +1240,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
       VoiceCaptureState.idle => (
         Icons.mic_none_rounded,
         Colors.white70,
-        context.l10n.chatSpeakTip,
+        context.l10n.chatSpeakTip.withKeys,
       ),
       VoiceCaptureState.recording => (
         Icons.mic_rounded,
