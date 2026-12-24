@@ -63,6 +63,7 @@ import 'package:brainiac_plus/features/settings/widgets/ai/lophius/lophius_card.
 import 'package:brainiac_plus/features/settings/widgets/ai/ollama_models_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_deck.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_small_card.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -2587,6 +2588,58 @@ void main() {
         );
       } finally {
         debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  });
+
+  group('Mac e Windows', () {
+    for (final os in [TargetPlatform.macOS, TargetPlatform.windows]) {
+      testWidgets('${os.name}: larga usa due colonne, i motori a sinistra e i '
+          'modelli a destra', (tester) async {
+        debugDefaultTargetPlatformOverride = os;
+        tester.view.physicalSize = const Size(1480, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        try {
+          await _pumpTab(tester, settings: const ExtendedAppSettings());
+
+          final engines = tester.getTopLeft(find.text('MOTORE'));
+          final models = tester.getTopLeft(find.text('MODELLI'));
+          expect(models.dx, greaterThan(740));
+          expect(models.dy, engines.dy);
+          expect(tester.takeException(), isNull);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+          tester.view.reset();
+        }
+      });
+    }
+
+    testWidgets('stretta: la rotella scorre anche nella parte vuota a '
+        'destra della colonna', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      tester.view.physicalSize = const Size(1100, 500);
+      tester.view.devicePixelRatio = 1.0;
+      try {
+        await _pumpTab(tester, settings: const ExtendedAppSettings());
+        final before = tester
+            .getTopLeft(find.text('MOTORE', skipOffstage: false))
+            .dy;
+
+        await tester.sendEventToBinding(
+          const PointerScrollEvent(
+            position: Offset(1050, 300),
+            scrollDelta: Offset(0, 120),
+          ),
+        );
+        await tester.pump();
+
+        expect(
+          tester.getTopLeft(find.text('MOTORE', skipOffstage: false)).dy,
+          before - 120,
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+        tester.view.reset();
       }
     });
   });

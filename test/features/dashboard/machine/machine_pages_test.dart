@@ -1,6 +1,9 @@
 import 'package:brainiac_plus/core/platform/shell_service.dart';
 import 'package:brainiac_plus/core/services/gpu_metrics_service.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/machine/machine_l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/machine_history_provider.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/process_controller.dart';
@@ -105,6 +108,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     Widget page, {
+    SystemMetrics? metrics,
     Size size = const Size(1400, 2000),
   }) async {
     tester.view.physicalSize = size;
@@ -114,7 +118,7 @@ void main() {
       ProviderScope(
         overrides: [
           systemMetricsProvider.overrideWith(
-            (ref) => SystemMetricsNotifier.withoutPolling(_metrics),
+            (ref) => SystemMetricsNotifier.withoutPolling(metrics ?? _metrics),
           ),
           gpuMetricsProvider.overrideWith(
             (ref) => GpuMetricsNotifier.withoutPolling(
@@ -144,6 +148,23 @@ void main() {
       tester.pumpWidget(const SizedBox());
 
   group('Processore', () {
+    testWidgets('su un Mac, dove il carico di ogni thread non si legge, la '
+        'sezione non c\'è', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await pump(
+          tester,
+          const CpuDetailScreen(),
+          metrics: SystemMetrics.initial(),
+        );
+        expect(find.text('Ogni thread'), findsNothing);
+        expect(find.textContaining('seconda lettura'), findsNothing);
+        await unmount(tester);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
     testWidgets('il kernel di prova dice che non ha aggiornamenti di '
         'sicurezza, e le attese si leggono in percentuale', (tester) async {
       await pump(tester, const CpuDetailScreen());
@@ -317,6 +338,12 @@ void main() {
   });
 
   group('Disco', () {
+    test('il disco di un Mac ha un nome, gli altri il loro percorso', () {
+      expect(mountName(italianL10n, '/System/Volumes/Data'), 'Disco del Mac');
+      expect(mountName(italianL10n, '/Volumes/USB'), '/Volumes/USB');
+      expect(mountName(italianL10n, '/home'), '/home');
+    });
+
     testWidgets('in testa il dispositivo più pieno, in parole e a numero', (
       tester,
     ) async {

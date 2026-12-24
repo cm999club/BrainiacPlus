@@ -157,8 +157,12 @@ class _CraftAppsScreenState extends ConsumerState<CraftAppsScreen> {
                     children: [
                       _intro(),
                       const SizedBox(height: 16),
-                      const CraftLauncherPanel(),
-                      const SizedBox(height: 18),
+                      // The Launcher too is only for Linux: elsewhere its
+                      // «Installa» could only fail.
+                      if (unavailable == null) ...[
+                        const CraftLauncherPanel(),
+                        const SizedBox(height: 18),
+                      ],
                       Row(
                         children: [
                           Expanded(

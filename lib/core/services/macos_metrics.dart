@@ -1,5 +1,8 @@
 import 'dart:io';
 
+/// Where macOS mounts the volume with the person's files.
+const kMacDataVolume = '/System/Volumes/Data';
+
 /// Runs a fixed system tool and returns its stdout, or null on any failure.
 typedef MacToolRunner =
     Future<String?> Function(String executable, List<String> args);
@@ -214,7 +217,7 @@ class MacMetricsReader {
 
   /// The data volume of APFS (macOS 10.15+); `/` is the sealed system
   /// volume, a few GB used whatever the disk holds.
-  static const dataVolume = '/System/Volumes/Data';
+  static const dataVolume = kMacDataVolume;
 
   int? _memsize;
   int? _logicalCpus;

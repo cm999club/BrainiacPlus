@@ -1652,6 +1652,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get machineFullest => '最满的';
 
   @override
+  String get machineMacDisk => 'Mac 磁盘';
+
+  @override
   String machineMountFree(String mount, String size) {
     return '$mount · 可用 $size';
   }
@@ -8708,10 +8711,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deHintAuto => 'DS4 关闭时用 R9700，否则用 CPU。可与 Qwen 同时运行。';
+  String get deHintAuto => 'DS4 关闭时用显卡，否则用处理器。可与 Qwen 同时运行。';
 
   @override
-  String get deHintGpu => 'R9700：4 个判断约 0.14 s，约 5.6 GB 显存。不能与 DS4 同时运行。';
+  String get deHintGpu => '显卡：4 个判断约 0.14 s，约 5.6 GB 显存。不能与 DS4 同时运行。';
 
   @override
   String get deHintCpu => 'CPU：4 个判断约 7 s，不占显存。可与 DS4 同时运行。';
