@@ -6,10 +6,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/services/gpu_metrics_service.dart';
+import '../../settings/providers/cloud_engine_providers.dart';
 import '../../settings/providers/llm_client_provider.dart';
 import '../knowledge/graph_recorder.dart';
 import '../models/answer_stats.dart';
 import 'gpu_energy_meter.dart';
+import 'usage_insights.dart';
 import 'usage_ledger.dart';
 import 'usage_pricing.dart';
 
@@ -67,6 +69,16 @@ final usageRecordsProvider =
     StateNotifierProvider<UsageRecordsNotifier, List<UsageRecord>>(
       (ref) => UsageRecordsNotifier(ref.watch(usageLedgerProvider)),
     );
+
+/// The rows the local engines wrote. The ledger takes every answer, also the
+/// ones a project's cloud engine gave: those cost real money, and counting
+/// them as money saved would be the opposite of the truth.
+final localUsageRecordsProvider = Provider<List<UsageRecord>>(
+  (ref) => withoutCloudAnswers(
+    ref.watch(usageRecordsProvider),
+    ref.watch(cloudSpendRecordsProvider),
+  ),
+);
 
 double? _energyFor(Ref ref, DateTime end, int durationMs) {
   try {
@@ -141,6 +153,10 @@ void recordRunUsage(Ref ref, RunMeta meta) {
 class UsageSettingsNotifier extends StateNotifier<UsageSettings> {
   static const _key = 'usage_settings_v1';
 
+  /// The person changed something before the stored settings were read: what
+  /// they chose wins.
+  bool _changed = false;
+
   UsageSettingsNotifier() : super(UsageSettings.defaults) {
     _load();
   }
@@ -148,13 +164,14 @@ class UsageSettingsNotifier extends StateNotifier<UsageSettings> {
   Future<void> _load() async {
     try {
       final raw = (await SharedPreferences.getInstance()).getString(_key);
-      if (raw != null && mounted) {
+      if (raw != null && mounted && !_changed) {
         state = UsageSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       }
     } catch (_) {}
   }
 
   Future<void> update(UsageSettings next) async {
+    _changed = true;
     state = next;
     try {
       await (await SharedPreferences.getInstance()).setString(

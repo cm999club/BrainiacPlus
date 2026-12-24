@@ -11,28 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _NoUsage implements UsageLedger {
-  @override
-  Future<void> append(UsageRecord record) async {}
-  @override
-  Future<List<UsageRecord>> readAll() async => const [];
-}
-
-class _Spend implements CloudSpendLedger {
-  _Spend(this.records);
-  final List<CloudSpendRecord> records;
-  @override
-  Future<void> append(CloudSpendRecord record) async => records.add(record);
-  @override
-  Future<List<CloudSpendRecord>> readAll() async => List.of(records);
-}
-
-class _Engines extends CloudEnginesNotifier {
-  _Engines(Map<String, ProjectCloudEngine> engines)
-    : super(const CloudEngineStore(home: '/nonexistent-home')) {
-    state = engines;
-  }
-}
+import 'usage_fakes.dart';
 
 final _now = DateTime(2026, 11, 21, 12);
 
@@ -49,6 +28,7 @@ Future<void> _pump(
   WidgetTester tester,
   List<CloudSpendRecord> spend, {
   Map<String, ProjectCloudEngine> engines = const {},
+  List<UsageRecord> usage = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(1400, 2400);
@@ -57,9 +37,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        usageLedgerProvider.overrideWithValue(_NoUsage()),
-        cloudSpendLedgerProvider.overrideWithValue(_Spend(spend)),
-        cloudEnginesProvider.overrideWith((ref) => _Engines(engines)),
+        usageLedgerProvider.overrideWithValue(MemoryLedger(usage)),
+        cloudSpendLedgerProvider.overrideWithValue(MemorySpend(spend)),
+        cloudEnginesProvider.overrideWith((ref) => FakeEngines(engines)),
         cloudClockProvider.overrideWithValue(() => _now),
       ],
       child: MaterialApp(home: UsageScreen(now: () => _now)),
@@ -68,8 +48,19 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+ProjectCloudEngine _engine({double cap = 20}) => ProjectCloudEngine(
+  provider: CloudProviderId.anthropic,
+  model: 'claude-opus-5-5',
+  capUsd: cap,
+  acceptedAt: DateTime(2026, 10, 1),
+);
+
 void main() {
-  testWidgets('la spesa cloud reale, per progetto, col tetto', (tester) async {
+  ProjectCloudEngine? engineOf(WidgetTester t) => ProviderScope.containerOf(
+    t.element(find.byType(UsageScreen)),
+  ).read(cloudEnginesProvider)['/p/alfa'];
+
+  testWidgets('la spesa cloud vera, per progetto, col tetto', (tester) async {
     await _pump(
       tester,
       [
@@ -77,23 +68,85 @@ void main() {
         _spend(DateTime(2026, 11, 20), 2.00),
         _spend(DateTime(2026, 10, 30), 5.00),
       ],
-      engines: {
-        '/p/alfa': ProjectCloudEngine(
-          provider: CloudProviderId.anthropic,
-          model: 'claude-opus-5-5',
-          acceptedAt: DateTime(2026, 10, 1),
-        ),
-      },
+      engines: {'/p/alfa': _engine()},
     );
-    expect(find.text('SPESA CLOUD REALE'), findsOneWidget);
+    expect(find.text('Spesa cloud vera'), findsOneWidget);
     expect(find.text('alfa'), findsOneWidget);
     expect(find.text('Anthropic · claude-opus-5-5'), findsOneWidget);
-    expect(find.text('3,40 / 20,00 \$ questo mese'), findsOneWidget);
+    expect(find.text('3,40 di 20,00 \$'), findsOneWidget);
     expect(find.text('8,40 \$ da sempre'), findsOneWidget);
   });
 
   testWidgets('senza spesa cloud il pannello non c\'è', (tester) async {
     await _pump(tester, const []);
-    expect(find.text('SPESA CLOUD REALE'), findsNothing);
+    expect(find.text('Spesa cloud vera'), findsNothing);
+  });
+
+  testWidgets('il tetto si cambia da qui: niente zero, e un tetto già '
+      'superato lo dice prima', (tester) async {
+    await _pump(
+      tester,
+      [_spend(DateTime(2026, 11, 3), 3.40)],
+      engines: {'/p/alfa': _engine()},
+    );
+    await tester.tap(find.byKey(const ValueKey('usage.cap./p/alfa')));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('usage.cap.field'));
+
+    await tester.enterText(field, '0');
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey('usage.cap.save')),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(field, findsOneWidget);
+    expect(engineOf(tester)!.capUsd, 20);
+
+    await tester.enterText(field, '3');
+    await tester.pump();
+    expect(find.textContaining('si fermano subito'), findsOneWidget);
+
+    await tester.enterText(field, '35,5');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('usage.cap.save')));
+    await tester.pumpAndSettle();
+    expect(field, findsNothing);
+    expect(engineOf(tester)!.capUsd, 35.5);
+    expect(find.text('3,40 di 35,50 \$'), findsOneWidget);
+  });
+
+  testWidgets('in locale fino a fine mese, e ritorno', (tester) async {
+    await _pump(tester, const [], engines: {'/p/alfa': _engine()});
+    await tester.tap(find.byKey(const ValueKey('usage.local./p/alfa')));
+    await tester.pumpAndSettle();
+    expect(engineOf(tester)!.localUntil, DateTime(2026, 12));
+
+    await tester.tap(find.byKey(const ValueKey('usage.cloud./p/alfa')));
+    await tester.pumpAndSettle();
+    expect(engineOf(tester)!.localUntil, isNull);
+  });
+
+  testWidgets('una risposta del cloud non è un risparmio', (tester) async {
+    UsageRecord answer(String model, int hour) => UsageRecord(
+      at: DateTime(2026, 11, 20, hour),
+      source: 'chat',
+      project: '/p/alfa',
+      model: model,
+      promptTokens: 1000000,
+      completionTokens: 1000000,
+      durationMs: 60000,
+      energyWh: 100,
+    );
+    await _pump(
+      tester,
+      [_spend(DateTime(2026, 11, 20, 10), 2)],
+      engines: {'/p/alfa': _engine()},
+      usage: [answer('claude-opus-5-5', 10), answer('qwen3.8-27b', 12)],
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('usage.saved'))).data,
+      '€ 11,01',
+    );
   });
 }

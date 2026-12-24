@@ -235,7 +235,7 @@
   "boardReset": "Ripristina",
   "boardUndo": "Annulla",
   "boardRemoved": "«{name}» tolto dalla plancia",
-  "boardTileAbout": "{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com'è l'assistente adesso, e l'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} other{}}",
+  "boardTileAbout": "{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com'è l'assistente adesso, e l'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} other{}}",
   "@boardRemoved": {
     "placeholders": {
       "name": {
@@ -281,7 +281,7 @@
   "boardMoreLanes": "Più corsie",
   "boardFewerRows": "Meno righe",
   "boardMoreRows": "Più righe",
-  "boardTileLabel": "{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} other{{fallback}}}",
+  "boardTileLabel": "{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} other{{fallback}}}",
   "@boardTileLabel": {
     "description": "Nome di un widget della plancia per id; fallback = il nome salvato.",
     "placeholders": {
@@ -14157,32 +14157,84 @@
       }
     }
   },
-  "usCompare": "Confronto con {model}: quanto sarebbe costato sul cloud quello che ha fatto l'AI locale, meno la corrente della GPU.",
-  "@usCompare": {
+  "usPeriodName": "{p, select, today{Oggi} week{7 giorni} month{30 giorni} year{Quest'anno} other{Sempre}}",
+  "@usPeriodName": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "usSaved": "Hai risparmiato",
+  "usCostMore": "In locale hai speso di più",
+  "usVersus": "rispetto a {model}, con la corrente già tolta",
+  "@usVersus": {
     "placeholders": {
       "model": {
         "type": "String"
       }
     }
   },
-  "usDayEmpty": "{day}: nessuna risposta",
-  "@usDayEmpty": {
+  "usVersusNoPower": "rispetto a {model}, senza contare la corrente",
+  "@usVersusNoPower": {
     "placeholders": {
-      "day": {
+      "model": {
         "type": "String"
       }
     }
   },
-  "usDayTip": "{day} · {n} risposte\nRisparmio {saved}\nCloud {cloud} − corrente {power}\n{tokens} token generati",
-  "@usDayTip": {
+  "usYourPrices": "i tuoi prezzi",
+  "usDelta": "{p, select, today{{d} su ieri a quest'ora} week{{d} sui 7 giorni prima} month{{d} sui 30 giorni prima} other{{d} sull'anno scorso a oggi}}",
+  "@usDelta": {
     "placeholders": {
-      "day": {
+      "p": {
         "type": "String"
+      },
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "usWouldCost": "Sul cloud sarebbe costato",
+  "usHereCost": "Qui è costato, di corrente",
+  "usOverTime": "Andamento",
+  "usMetricName": "{m, select, saved{Risparmio} tokens{Token} other{Corrente}}",
+  "@usMetricName": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "usPeak": "Picco {when}: {value}. Tocca una barra per vederla da sola.",
+  "@usPeak": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "usBarNone": "{when}: nessuna risposta",
+  "@usBarNone": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "usBarLine": "{when}: {saved} risparmiati, {power} di corrente, {tokens} token, {n, plural, =1{1 risposta} other{{n} risposte}}",
+  "@usBarLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
       },
       "saved": {
-        "type": "String"
-      },
-      "cloud": {
         "type": "String"
       },
       "power": {
@@ -14190,14 +14242,51 @@
       },
       "tokens": {
         "type": "String"
+      }
+    }
+  },
+  "usWholePeriod": "Tutto il periodo",
+  "usWhere": "Chi ha lavorato",
+  "usGroupName": "{g, select, model{Modello} project{Progetto} other{Attività}}",
+  "@usGroupName": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      }
+    }
+  },
+  "usSourceName": "{s, select, chat{Chat} inline{Agente in chat} background{Agenti in background} team{Squadra} other{Altro}}",
+  "@usSourceName": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "usUnknownModel": "Modello non registrato",
+  "usRowLine": "{tokens} token · {time}",
+  "@usRowLine": {
+    "placeholders": {
+      "tokens": {
+        "type": "String"
       },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "usShowAll": "Mostra tutti ({n})",
+  "@usShowAll": {
+    "placeholders": {
       "n": {
         "type": "int"
       }
     }
   },
-  "usChipTip": "Consumi e risparmio dell'AI locale",
-  "usChipTipLower": "consumi e risparmio dell'AI locale",
+  "usShowLess": "Mostra meno",
+  "usNonePeriod": "Nessuna risposta del motore locale in questo periodo.",
+  "usSeeEver": "Guarda da sempre",
+  "usCloudTitle": "Spesa cloud vera",
   "usThisMonth": "{amount} $ questo mese",
   "@usThisMonth": {
     "placeholders": {
@@ -14206,31 +14295,198 @@
       }
     }
   },
-  "usToday": "OGGI",
-  "usAllTime": "DA SEMPRE",
+  "usCloudOf": "{spent} di {cap} $",
+  "@usCloudOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "cap": {
+        "type": "String"
+      }
+    }
+  },
+  "usCloudLeft": "Restano {left} $",
+  "@usCloudLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "usCloudReached": "Tetto raggiunto: le chiamate si fermano e la chat chiede cosa fare",
+  "usCloudForecast": "a questo ritmo {amount} $ a fine mese",
+  "@usCloudForecast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "usCloudEver": "{amount} $ da sempre",
+  "@usCloudEver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "usCloudPartly": "in parte stimati",
+  "usCloudOff": "motore cloud spento",
+  "usCloudChangeCap": "Cambia tetto",
+  "usCloudBack": "Torna al cloud",
+  "usCapTitle": "Tetto mensile di {project}",
+  "@usCapTitle": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "usCapSpent": "Già spesi questo mese: {spent} $",
+  "@usCapSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "usCapStops": "Già spesi {spent} $: con questo tetto le chiamate si fermano subito",
+  "@usCapStops": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "usSaveFailed": "Non sono riuscito a salvare la scelta.",
+  "usAdvice": "Cosa puoi fare",
+  "usAdvOk": "Niente da sistemare.",
+  "usAdvCap": "{project} ha raggiunto il tetto",
+  "@usAdvCap": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "usAdvWarn": "{project} è al {percent} % del tetto",
+  "@usAdvWarn": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "usAdvOver": "{project} sta per superare il tetto",
+  "@usAdvOver": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "usAdvLocalBody": "Fino al primo del mese può lavorare col motore di questo computer, senza spesa cloud.",
+  "usAdvWatts": "La corrente non è contata",
+  "usAdvWattsBody": "Qui non riesco a leggere i watt della GPU, quindi il risparmio appare più alto del vero. Scrivi quanti ne consuma mentre lavora.",
+  "usAdvWattsDo": "Scrivi i watt",
+  "usAdvTariff": "Metti la tua tariffa",
+  "usAdvTariffBody": "Uso {price} € per kWh, un valore di partenza. Quello giusto è sulla tua bolletta.",
+  "@usAdvTariffBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "usAdvTariffDo": "Imposta la tariffa",
+  "usAdvThirsty": "{a} consuma {x} volte {b}",
+  "@usAdvThirsty": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "usAdvThirstyBody": "A parità di token generati, negli ultimi 30 giorni. Per i compiti semplici {b} costa meno.",
+  "@usAdvThirstyBody": {
+    "placeholders": {
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "usCalc": "Come faccio i conti",
+  "usCalcIntro": "Cambia un valore e tutta la storia si ricalcola.",
+  "usWatts": "Watt della GPU, se non li leggo",
+  "usInvalid": "Scrivi un numero, da zero in su",
+  "usPresetTip": "{input} $ per milione di token letti, {output} $ per milione di generati",
+  "@usPresetTip": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "usNotePower": "Corrente: i watt della GPU mentre genera, compreso il consumo a riposo. Processore e resto del computer non sono contati.",
+  "usNoteCloud": "Cloud: i token letti contano per intero a ogni chiamata. Con la cache dei servizi cloud il conto sarebbe più basso.",
+  "usNoteEstimate": "Il segno «~» dice che una parte è stimata. Le risposte date da un motore cloud non contano come risparmio.",
+  "usChipToday": "{amount} oggi",
+  "@usChipToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "usChipCloud": "cloud {amount} $ questo mese",
+  "@usChipCloud": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "usChipAlert": "un progetto è vicino al tetto cloud o lo ha raggiunto",
+  "usOpen": "Apri consumi e risparmio",
+  "usSavedToday": "risparmiati oggi",
+  "usLastDays": "{amount} in 7 giorni",
+  "@usLastDays": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "usChipTip": "Consumi e risparmio dell'AI locale",
+  "usChipTipLower": "consumi e risparmio dell'AI locale",
   "usTitleCaps": "CONSUMI E RISPARMIO",
-  "usByModel": "PER MODELLO",
-  "usHowCaps": "COME CALCOLO",
-  "usNothingYet": "ANCORA NIENTE",
+  "usNothingYet": "Ancora niente",
   "usEmptyBody": "Nessuna risposta registrata finora. Da adesso ogni risposta del modello locale — chat, agenti, automazioni — finisce qui con i suoi token e la corrente che ha usato.",
   "usTokensOut": "Token generati",
   "usTokensIn": "Token letti",
-  "usOnCloud": "Sul cloud",
-  "usPower": "Corrente",
   "usNotMeasured": "non misurata",
   "usGeneration": "Generazione",
   "usAnswers": "Risposte",
-  "usModel": "Modello",
-  "usSavings": "Risparmio",
   "usReference": "Modello cloud di riferimento",
   "usCustom": "Personalizzato",
   "usPriceIn": "$ per milione di token letti",
   "usPriceOut": "$ per milione di token generati",
   "usKwh": "€ per kWh (la tua bolletta)",
   "usFx": "Cambio $ → €",
-  "usHowBody": "Corrente: watt reali della GPU durante ogni generazione, idle compreso — sovrastima un po', quindi il risparmio è prudente. CPU e resto del PC non sono misurabili e non sono contati.\nCloud: token letti contati interi a ogni chiamata, come un'API senza prompt caching; con il caching il cloud costerebbe meno.\n«~» = token stimati dai pezzi arrivati, quando il server non li riporta.",
   "usChip": "Consumi",
-  "usCloudSpend": "SPESA CLOUD REALE",
   "baTitle": "Agenti in background",
   "baStopped": "fermi",
   "baHistory": "Storico delle esecuzioni",

@@ -15,7 +15,7 @@ const _info = '''
  ],
  "casks":[
   {"token":"ollama-app","name":["Ollama"],"desc":"Local models",
-   "version":"0.30.1","installed":"0.30.0",
+   "version":"0.30.1","installed":"0.30.0,fbca09",
    "artifacts":[{"app":["Ollama.app"]},{"zap":[]}]},
   {"token":"font-inter","name":["Inter"],"desc":null,"version":"4.1",
    "installed":"4.1","artifacts":[{"font":["Inter.ttc"]}]}

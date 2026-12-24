@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// Una riga su cosa fa un widget della plancia, per id (catalogo «Aggiungi widget»).
   ///
   /// In it, this message translates to:
-  /// **'{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com\'è l\'assistente adesso, e l\'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l\'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} other{}}'**
+  /// **'{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com\'è l\'assistente adesso, e l\'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l\'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} other{}}'**
   String boardTileAbout(String id);
 
   /// No description provided for @boardDone.
@@ -1117,7 +1117,7 @@ abstract class AppLocalizations {
   /// Nome di un widget della plancia per id; fallback = il nome salvato.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} other{{fallback}}}'**
+  /// **'{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} other{{fallback}}}'**
   String boardTileLabel(String id, String fallback);
 
   /// No description provided for @quickActionLabel.
@@ -28375,30 +28375,413 @@ abstract class AppLocalizations {
   /// **'GRAFO DEL CODICE · {name}'**
   String cgTitle(String name);
 
-  /// No description provided for @usCompare.
+  /// No description provided for @usPeriodName.
   ///
   /// In it, this message translates to:
-  /// **'Confronto con {model}: quanto sarebbe costato sul cloud quello che ha fatto l\'AI locale, meno la corrente della GPU.'**
-  String usCompare(String model);
+  /// **'{p, select, today{Oggi} week{7 giorni} month{30 giorni} year{Quest\'anno} other{Sempre}}'**
+  String usPeriodName(String p);
 
-  /// No description provided for @usDayEmpty.
+  /// No description provided for @usSaved.
   ///
   /// In it, this message translates to:
-  /// **'{day}: nessuna risposta'**
-  String usDayEmpty(String day);
+  /// **'Hai risparmiato'**
+  String get usSaved;
 
-  /// No description provided for @usDayTip.
+  /// No description provided for @usCostMore.
   ///
   /// In it, this message translates to:
-  /// **'{day} · {n} risposte\nRisparmio {saved}\nCloud {cloud} − corrente {power}\n{tokens} token generati'**
-  String usDayTip(
-    String day,
+  /// **'In locale hai speso di più'**
+  String get usCostMore;
+
+  /// No description provided for @usVersus.
+  ///
+  /// In it, this message translates to:
+  /// **'rispetto a {model}, con la corrente già tolta'**
+  String usVersus(String model);
+
+  /// No description provided for @usVersusNoPower.
+  ///
+  /// In it, this message translates to:
+  /// **'rispetto a {model}, senza contare la corrente'**
+  String usVersusNoPower(String model);
+
+  /// No description provided for @usYourPrices.
+  ///
+  /// In it, this message translates to:
+  /// **'i tuoi prezzi'**
+  String get usYourPrices;
+
+  /// No description provided for @usDelta.
+  ///
+  /// In it, this message translates to:
+  /// **'{p, select, today{{d} su ieri a quest\'ora} week{{d} sui 7 giorni prima} month{{d} sui 30 giorni prima} other{{d} sull\'anno scorso a oggi}}'**
+  String usDelta(String p, String d);
+
+  /// No description provided for @usWouldCost.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul cloud sarebbe costato'**
+  String get usWouldCost;
+
+  /// No description provided for @usHereCost.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui è costato, di corrente'**
+  String get usHereCost;
+
+  /// No description provided for @usOverTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento'**
+  String get usOverTime;
+
+  /// No description provided for @usMetricName.
+  ///
+  /// In it, this message translates to:
+  /// **'{m, select, saved{Risparmio} tokens{Token} other{Corrente}}'**
+  String usMetricName(String m);
+
+  /// No description provided for @usPeak.
+  ///
+  /// In it, this message translates to:
+  /// **'Picco {when}: {value}. Tocca una barra per vederla da sola.'**
+  String usPeak(String when, String value);
+
+  /// No description provided for @usBarNone.
+  ///
+  /// In it, this message translates to:
+  /// **'{when}: nessuna risposta'**
+  String usBarNone(String when);
+
+  /// No description provided for @usBarLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{when}: {saved} risparmiati, {power} di corrente, {tokens} token, {n, plural, =1{1 risposta} other{{n} risposte}}'**
+  String usBarLine(
+    String when,
+    int n,
     String saved,
-    String cloud,
     String power,
     String tokens,
-    int n,
   );
+
+  /// No description provided for @usWholePeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto il periodo'**
+  String get usWholePeriod;
+
+  /// No description provided for @usWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi ha lavorato'**
+  String get usWhere;
+
+  /// No description provided for @usGroupName.
+  ///
+  /// In it, this message translates to:
+  /// **'{g, select, model{Modello} project{Progetto} other{Attività}}'**
+  String usGroupName(String g);
+
+  /// No description provided for @usSourceName.
+  ///
+  /// In it, this message translates to:
+  /// **'{s, select, chat{Chat} inline{Agente in chat} background{Agenti in background} team{Squadra} other{Altro}}'**
+  String usSourceName(String s);
+
+  /// No description provided for @usUnknownModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello non registrato'**
+  String get usUnknownModel;
+
+  /// No description provided for @usRowLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{tokens} token · {time}'**
+  String usRowLine(String tokens, String time);
+
+  /// No description provided for @usShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({n})'**
+  String usShowAll(int n);
+
+  /// No description provided for @usShowLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra meno'**
+  String get usShowLess;
+
+  /// No description provided for @usNonePeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna risposta del motore locale in questo periodo.'**
+  String get usNonePeriod;
+
+  /// No description provided for @usSeeEver.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda da sempre'**
+  String get usSeeEver;
+
+  /// No description provided for @usCloudTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa cloud vera'**
+  String get usCloudTitle;
+
+  /// No description provided for @usThisMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} \$ questo mese'**
+  String usThisMonth(String amount);
+
+  /// No description provided for @usCloudOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{spent} di {cap} \$'**
+  String usCloudOf(String spent, String cap);
+
+  /// No description provided for @usCloudLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Restano {left} \$'**
+  String usCloudLeft(String left);
+
+  /// No description provided for @usCloudReached.
+  ///
+  /// In it, this message translates to:
+  /// **'Tetto raggiunto: le chiamate si fermano e la chat chiede cosa fare'**
+  String get usCloudReached;
+
+  /// No description provided for @usCloudForecast.
+  ///
+  /// In it, this message translates to:
+  /// **'a questo ritmo {amount} \$ a fine mese'**
+  String usCloudForecast(String amount);
+
+  /// No description provided for @usCloudEver.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} \$ da sempre'**
+  String usCloudEver(String amount);
+
+  /// No description provided for @usCloudPartly.
+  ///
+  /// In it, this message translates to:
+  /// **'in parte stimati'**
+  String get usCloudPartly;
+
+  /// No description provided for @usCloudOff.
+  ///
+  /// In it, this message translates to:
+  /// **'motore cloud spento'**
+  String get usCloudOff;
+
+  /// No description provided for @usCloudChangeCap.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia tetto'**
+  String get usCloudChangeCap;
+
+  /// No description provided for @usCloudBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna al cloud'**
+  String get usCloudBack;
+
+  /// No description provided for @usCapTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tetto mensile di {project}'**
+  String usCapTitle(String project);
+
+  /// No description provided for @usCapSpent.
+  ///
+  /// In it, this message translates to:
+  /// **'Già spesi questo mese: {spent} \$'**
+  String usCapSpent(String spent);
+
+  /// No description provided for @usCapStops.
+  ///
+  /// In it, this message translates to:
+  /// **'Già spesi {spent} \$: con questo tetto le chiamate si fermano subito'**
+  String usCapStops(String spent);
+
+  /// No description provided for @usSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a salvare la scelta.'**
+  String get usSaveFailed;
+
+  /// No description provided for @usAdvice.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa puoi fare'**
+  String get usAdvice;
+
+  /// No description provided for @usAdvOk.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente da sistemare.'**
+  String get usAdvOk;
+
+  /// No description provided for @usAdvCap.
+  ///
+  /// In it, this message translates to:
+  /// **'{project} ha raggiunto il tetto'**
+  String usAdvCap(String project);
+
+  /// No description provided for @usAdvWarn.
+  ///
+  /// In it, this message translates to:
+  /// **'{project} è al {percent} % del tetto'**
+  String usAdvWarn(String project, String percent);
+
+  /// No description provided for @usAdvOver.
+  ///
+  /// In it, this message translates to:
+  /// **'{project} sta per superare il tetto'**
+  String usAdvOver(String project);
+
+  /// No description provided for @usAdvLocalBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino al primo del mese può lavorare col motore di questo computer, senza spesa cloud.'**
+  String get usAdvLocalBody;
+
+  /// No description provided for @usAdvWatts.
+  ///
+  /// In it, this message translates to:
+  /// **'La corrente non è contata'**
+  String get usAdvWatts;
+
+  /// No description provided for @usAdvWattsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui non riesco a leggere i watt della GPU, quindi il risparmio appare più alto del vero. Scrivi quanti ne consuma mentre lavora.'**
+  String get usAdvWattsBody;
+
+  /// No description provided for @usAdvWattsDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi i watt'**
+  String get usAdvWattsDo;
+
+  /// No description provided for @usAdvTariff.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti la tua tariffa'**
+  String get usAdvTariff;
+
+  /// No description provided for @usAdvTariffBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Uso {price} € per kWh, un valore di partenza. Quello giusto è sulla tua bolletta.'**
+  String usAdvTariffBody(String price);
+
+  /// No description provided for @usAdvTariffDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta la tariffa'**
+  String get usAdvTariffDo;
+
+  /// No description provided for @usAdvThirsty.
+  ///
+  /// In it, this message translates to:
+  /// **'{a} consuma {x} volte {b}'**
+  String usAdvThirsty(String a, String b, String x);
+
+  /// No description provided for @usAdvThirstyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'A parità di token generati, negli ultimi 30 giorni. Per i compiti semplici {b} costa meno.'**
+  String usAdvThirstyBody(String b);
+
+  /// No description provided for @usCalc.
+  ///
+  /// In it, this message translates to:
+  /// **'Come faccio i conti'**
+  String get usCalc;
+
+  /// No description provided for @usCalcIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia un valore e tutta la storia si ricalcola.'**
+  String get usCalcIntro;
+
+  /// No description provided for @usWatts.
+  ///
+  /// In it, this message translates to:
+  /// **'Watt della GPU, se non li leggo'**
+  String get usWatts;
+
+  /// No description provided for @usInvalid.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un numero, da zero in su'**
+  String get usInvalid;
+
+  /// No description provided for @usPresetTip.
+  ///
+  /// In it, this message translates to:
+  /// **'{input} \$ per milione di token letti, {output} \$ per milione di generati'**
+  String usPresetTip(String input, String output);
+
+  /// No description provided for @usNotePower.
+  ///
+  /// In it, this message translates to:
+  /// **'Corrente: i watt della GPU mentre genera, compreso il consumo a riposo. Processore e resto del computer non sono contati.'**
+  String get usNotePower;
+
+  /// No description provided for @usNoteCloud.
+  ///
+  /// In it, this message translates to:
+  /// **'Cloud: i token letti contano per intero a ogni chiamata. Con la cache dei servizi cloud il conto sarebbe più basso.'**
+  String get usNoteCloud;
+
+  /// No description provided for @usNoteEstimate.
+  ///
+  /// In it, this message translates to:
+  /// **'Il segno «~» dice che una parte è stimata. Le risposte date da un motore cloud non contano come risparmio.'**
+  String get usNoteEstimate;
+
+  /// No description provided for @usChipToday.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} oggi'**
+  String usChipToday(String amount);
+
+  /// No description provided for @usChipCloud.
+  ///
+  /// In it, this message translates to:
+  /// **'cloud {amount} \$ questo mese'**
+  String usChipCloud(String amount);
+
+  /// No description provided for @usChipAlert.
+  ///
+  /// In it, this message translates to:
+  /// **'un progetto è vicino al tetto cloud o lo ha raggiunto'**
+  String get usChipAlert;
+
+  /// No description provided for @usOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri consumi e risparmio'**
+  String get usOpen;
+
+  /// No description provided for @usSavedToday.
+  ///
+  /// In it, this message translates to:
+  /// **'risparmiati oggi'**
+  String get usSavedToday;
+
+  /// No description provided for @usLastDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} in 7 giorni'**
+  String usLastDays(String amount);
 
   /// No description provided for @usChipTip.
   ///
@@ -28412,46 +28795,16 @@ abstract class AppLocalizations {
   /// **'consumi e risparmio dell\'AI locale'**
   String get usChipTipLower;
 
-  /// No description provided for @usThisMonth.
-  ///
-  /// In it, this message translates to:
-  /// **'{amount} \$ questo mese'**
-  String usThisMonth(String amount);
-
-  /// No description provided for @usToday.
-  ///
-  /// In it, this message translates to:
-  /// **'OGGI'**
-  String get usToday;
-
-  /// No description provided for @usAllTime.
-  ///
-  /// In it, this message translates to:
-  /// **'DA SEMPRE'**
-  String get usAllTime;
-
   /// No description provided for @usTitleCaps.
   ///
   /// In it, this message translates to:
   /// **'CONSUMI E RISPARMIO'**
   String get usTitleCaps;
 
-  /// No description provided for @usByModel.
-  ///
-  /// In it, this message translates to:
-  /// **'PER MODELLO'**
-  String get usByModel;
-
-  /// No description provided for @usHowCaps.
-  ///
-  /// In it, this message translates to:
-  /// **'COME CALCOLO'**
-  String get usHowCaps;
-
   /// No description provided for @usNothingYet.
   ///
   /// In it, this message translates to:
-  /// **'ANCORA NIENTE'**
+  /// **'Ancora niente'**
   String get usNothingYet;
 
   /// No description provided for @usEmptyBody.
@@ -28472,18 +28825,6 @@ abstract class AppLocalizations {
   /// **'Token letti'**
   String get usTokensIn;
 
-  /// No description provided for @usOnCloud.
-  ///
-  /// In it, this message translates to:
-  /// **'Sul cloud'**
-  String get usOnCloud;
-
-  /// No description provided for @usPower.
-  ///
-  /// In it, this message translates to:
-  /// **'Corrente'**
-  String get usPower;
-
   /// No description provided for @usNotMeasured.
   ///
   /// In it, this message translates to:
@@ -28501,18 +28842,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Risposte'**
   String get usAnswers;
-
-  /// No description provided for @usModel.
-  ///
-  /// In it, this message translates to:
-  /// **'Modello'**
-  String get usModel;
-
-  /// No description provided for @usSavings.
-  ///
-  /// In it, this message translates to:
-  /// **'Risparmio'**
-  String get usSavings;
 
   /// No description provided for @usReference.
   ///
@@ -28550,23 +28879,11 @@ abstract class AppLocalizations {
   /// **'Cambio \$ → €'**
   String get usFx;
 
-  /// No description provided for @usHowBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Corrente: watt reali della GPU durante ogni generazione, idle compreso — sovrastima un po\', quindi il risparmio è prudente. CPU e resto del PC non sono misurabili e non sono contati.\nCloud: token letti contati interi a ogni chiamata, come un\'API senza prompt caching; con il caching il cloud costerebbe meno.\n«~» = token stimati dai pezzi arrivati, quando il server non li riporta.'**
-  String get usHowBody;
-
   /// No description provided for @usChip.
   ///
   /// In it, this message translates to:
   /// **'Consumi'**
   String get usChip;
-
-  /// No description provided for @usCloudSpend.
-  ///
-  /// In it, this message translates to:
-  /// **'SPESA CLOUD REALE'**
-  String get usCloudSpend;
 
   /// No description provided for @baTitle.
   ///

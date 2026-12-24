@@ -578,6 +578,9 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
       case 'flatpak':
       case kBrewFormulaSource:
         return AppColors.systemTeal;
+      case kBrewCaskSource:
+        // Lighter than systemBlue, which the light theme's violet page hides.
+        return const Color(0xFFA9D2FF);
       default:
         return AppColors.systemBlue;
     }

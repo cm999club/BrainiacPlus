@@ -539,6 +539,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'recap': '智能体今天做了什么',
       'projects': '所有项目，网格或列表显示',
       'machine': 'CPU、内存、GPU 和磁盘，一键查看详情',
+      'usage': '今天节省了多少，以及本月云端支出',
       'other': '',
     });
     return '$_temp0';
@@ -606,6 +607,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'recap': '今日回顾',
       'projects': '项目',
       'machine': '本机',
+      'usage': '节省',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -17787,25 +17789,300 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String usCompare(String model) {
-    return '与 $model 对比：本地 AI 完成的工作在云端需要的费用，减去 GPU 的电费。';
+  String usPeriodName(String p) {
+    String _temp0 = intl.Intl.selectLogic(p, {
+      'today': '今天',
+      'week': '7 天',
+      'month': '30 天',
+      'year': '今年',
+      'other': '全部',
+    });
+    return '$_temp0';
   }
 
   @override
-  String usDayEmpty(String day) {
-    return '$day：没有回答';
+  String get usSaved => '你节省了';
+
+  @override
+  String get usCostMore => '本地花费更多';
+
+  @override
+  String usVersus(String model) {
+    return '与 $model 相比，已扣除电费';
   }
 
   @override
-  String usDayTip(
-    String day,
+  String usVersusNoPower(String model) {
+    return '与 $model 相比，未计电费';
+  }
+
+  @override
+  String get usYourPrices => '你设定的价格';
+
+  @override
+  String usDelta(String p, String d) {
+    String _temp0 = intl.Intl.selectLogic(p, {
+      'today': '较昨天此时 $d',
+      'week': '较前 7 天 $d',
+      'month': '较前 30 天 $d',
+      'other': '较去年同期 $d',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get usWouldCost => '在云端需花费';
+
+  @override
+  String get usHereCost => '在本机的电费';
+
+  @override
+  String get usOverTime => '趋势';
+
+  @override
+  String usMetricName(String m) {
+    String _temp0 = intl.Intl.selectLogic(m, {
+      'saved': '节省',
+      'tokens': '词元',
+      'other': '用电',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String usPeak(String when, String value) {
+    return '峰值 $when：$value。点按柱条可单独查看。';
+  }
+
+  @override
+  String usBarNone(String when) {
+    return '$when：没有回答';
+  }
+
+  @override
+  String usBarLine(
+    String when,
+    int n,
     String saved,
-    String cloud,
     String power,
     String tokens,
-    int n,
   ) {
-    return '$day · $n 次回答\n节省 $saved\n云端 $cloud − 电费 $power\n生成 $tokens 个 token';
+    return '$when：节省 $saved，电费 $power，$tokens 词元，$n 个回答';
+  }
+
+  @override
+  String get usWholePeriod => '整个时段';
+
+  @override
+  String get usWhere => '谁完成了工作';
+
+  @override
+  String usGroupName(String g) {
+    String _temp0 = intl.Intl.selectLogic(g, {
+      'model': '模型',
+      'project': '项目',
+      'other': '活动',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String usSourceName(String s) {
+    String _temp0 = intl.Intl.selectLogic(s, {
+      'chat': '聊天',
+      'inline': '聊天中的智能体',
+      'background': '后台智能体',
+      'team': '团队',
+      'other': '其他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get usUnknownModel => '未记录模型';
+
+  @override
+  String usRowLine(String tokens, String time) {
+    return '$tokens 词元 · $time';
+  }
+
+  @override
+  String usShowAll(int n) {
+    return '显示全部（$n）';
+  }
+
+  @override
+  String get usShowLess => '收起';
+
+  @override
+  String get usNonePeriod => '此时段内本地引擎没有回答。';
+
+  @override
+  String get usSeeEver => '查看全部时间';
+
+  @override
+  String get usCloudTitle => '实际云端支出';
+
+  @override
+  String usThisMonth(String amount) {
+    return '本月 $amount \$';
+  }
+
+  @override
+  String usCloudOf(String spent, String cap) {
+    return '$spent / $cap \$';
+  }
+
+  @override
+  String usCloudLeft(String left) {
+    return '剩余 $left \$';
+  }
+
+  @override
+  String get usCloudReached => '已达上限：调用会停止，聊天会询问如何处理';
+
+  @override
+  String usCloudForecast(String amount) {
+    return '按此速度月底将达 $amount \$';
+  }
+
+  @override
+  String usCloudEver(String amount) {
+    return '累计 $amount \$';
+  }
+
+  @override
+  String get usCloudPartly => '部分为估算';
+
+  @override
+  String get usCloudOff => '云端引擎已关闭';
+
+  @override
+  String get usCloudChangeCap => '更改上限';
+
+  @override
+  String get usCloudBack => '恢复使用云端';
+
+  @override
+  String usCapTitle(String project) {
+    return '$project 的每月上限';
+  }
+
+  @override
+  String usCapSpent(String spent) {
+    return '本月已花费：$spent \$';
+  }
+
+  @override
+  String usCapStops(String spent) {
+    return '已花费 $spent \$：设为此上限后调用会立即停止';
+  }
+
+  @override
+  String get usSaveFailed => '无法保存该选择。';
+
+  @override
+  String get usAdvice => '你可以做什么';
+
+  @override
+  String get usAdvOk => '无需调整。';
+
+  @override
+  String usAdvCap(String project) {
+    return '$project 已达上限';
+  }
+
+  @override
+  String usAdvWarn(String project, String percent) {
+    return '$project 已用上限的 $percent%';
+  }
+
+  @override
+  String usAdvOver(String project) {
+    return '$project 即将超出上限';
+  }
+
+  @override
+  String get usAdvLocalBody => '到下月 1 日前可改用本机引擎，不产生云端费用。';
+
+  @override
+  String get usAdvWatts => '未计入电费';
+
+  @override
+  String get usAdvWattsBody => '此处无法读取 GPU 功率，因此节省额显得偏高。请填写其工作时的功率。';
+
+  @override
+  String get usAdvWattsDo => '填写功率';
+
+  @override
+  String get usAdvTariff => '填写你的电价';
+
+  @override
+  String usAdvTariffBody(String price) {
+    return '目前按每度 $price € 计算，仅为初始值。准确数字见你的电费单。';
+  }
+
+  @override
+  String get usAdvTariffDo => '设置电价';
+
+  @override
+  String usAdvThirsty(String a, String b, String x) {
+    return '$a 的耗电是 $b 的 $x 倍';
+  }
+
+  @override
+  String usAdvThirstyBody(String b) {
+    return '按最近 30 天生成相同词元计算。简单任务用 $b 更省。';
+  }
+
+  @override
+  String get usCalc => '计算方式';
+
+  @override
+  String get usCalcIntro => '修改任一数值，全部历史都会重新计算。';
+
+  @override
+  String get usWatts => 'GPU 功率（无法读取时）';
+
+  @override
+  String get usInvalid => '请输入不小于零的数字';
+
+  @override
+  String usPresetTip(String input, String output) {
+    return '每百万读取词元 $input \$，每百万生成词元 $output \$';
+  }
+
+  @override
+  String get usNotePower => '用电：GPU 生成时的功率，含待机功耗。处理器及电脑其余部分未计入。';
+
+  @override
+  String get usNoteCloud => '云端：每次调用读取的词元都全额计算。若使用云服务的缓存，费用会更低。';
+
+  @override
+  String get usNoteEstimate => '“~” 表示部分为估算。云端引擎给出的回答不计入节省。';
+
+  @override
+  String usChipToday(String amount) {
+    return '今天 $amount';
+  }
+
+  @override
+  String usChipCloud(String amount) {
+    return '云端本月 $amount \$';
+  }
+
+  @override
+  String get usChipAlert => '有项目接近或已达云端上限';
+
+  @override
+  String get usOpen => '打开用量与节省';
+
+  @override
+  String get usSavedToday => '今日节省';
+
+  @override
+  String usLastDays(String amount) {
+    return '7 天 $amount';
   }
 
   @override
@@ -17815,27 +18092,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usChipTipLower => '本地 AI 的用量和节省';
 
   @override
-  String usThisMonth(String amount) {
-    return '本月 $amount \$';
-  }
-
-  @override
-  String get usToday => '今天';
-
-  @override
-  String get usAllTime => '全部';
-
-  @override
   String get usTitleCaps => '用量和节省';
 
   @override
-  String get usByModel => '按模型';
-
-  @override
-  String get usHowCaps => '计算方式';
-
-  @override
-  String get usNothingYet => '暂无数据';
+  String get usNothingYet => '还没有记录';
 
   @override
   String get usEmptyBody =>
@@ -17848,12 +18108,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usTokensIn => '读取的 token';
 
   @override
-  String get usOnCloud => '在云端';
-
-  @override
-  String get usPower => '电费';
-
-  @override
   String get usNotMeasured => '未测量';
 
   @override
@@ -17861,12 +18115,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usAnswers => '回答';
-
-  @override
-  String get usModel => '模型';
-
-  @override
-  String get usSavings => '节省';
 
   @override
   String get usReference => '参考云模型';
@@ -17887,14 +18135,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usFx => '汇率 \$ → €';
 
   @override
-  String get usHowBody =>
-      '电费：每次生成期间 GPU 的实际功率（含空闲）——会略微高估，因此节省是保守估计。CPU 和电脑其他部分无法测量，不计入。\n云端：每次调用都按完整读取的 token 计算，相当于没有提示缓存的 API；有缓存时云端会更便宜。\n“~”= 服务器未报告时根据收到的片段估算的 token。';
-
-  @override
   String get usChip => '用量';
-
-  @override
-  String get usCloudSpend => '实际云端支出';
 
   @override
   String get baTitle => '后台代理';

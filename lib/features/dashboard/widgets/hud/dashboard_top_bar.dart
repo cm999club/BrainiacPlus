@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../../ai_assistant/models/background_task.dart';
-import '../../../ai_assistant/usage/usage_screen.dart';
+import '../../../ai_assistant/usage/widgets/today_savings_chip.dart';
 import '../../../../core/emulator/emulator_widgets.dart';
 import '../../controllers/gpu_metrics_provider.dart';
 import '../../controllers/machine_history_provider.dart';
