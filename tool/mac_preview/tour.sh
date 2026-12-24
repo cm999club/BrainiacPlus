@@ -143,6 +143,31 @@ pages() {
   ask goHome
 }
 
+# The packages page: its row is the one under «Registro attività», since the
+# reading of the screen does not always get the word right.
+packages() {
+  ask openSidebar
+  local row
+  row=$("$hand" list | awk '/Registro/ { print $2; exit }')
+  "$hand" at 141 "$((${row:-229} + 34))"
+  sleep 5
+  shot pacchetti
+  # Homebrew takes its time on a busy virtual Mac.
+  sleep 40
+  shot pacchetti-app
+  "$hand" click "Solo app"
+  sleep 3
+  shot pacchetti-tutti
+}
+
+if [ -n "${ONLY_PACKAGES:-}" ]; then
+  packages
+  osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
+  sleep 4
+  shot pacchetti-scuro
+  exit 0
+fi
+
 if [ -n "${PAGES:-}" ]; then
   # The bottom of the board, then every page of the menu.
   down plancia-2 20
@@ -168,13 +193,7 @@ if [ -n "${PAGES:-}" ]; then
   ask goHome
   page "Registro" registro
   ask goHome
-  page Pacchet pacchetti
-  # Homebrew takes its time on a busy virtual Mac.
-  sleep 40
-  shot pacchetti-app
-  "$hand" click "Solo app"
-  sleep 3
-  shot pacchetti-tutti
+  packages
   ask goHome
   page "Scorciatoie da" scorciatoie
   "$hand" key 53

@@ -38,6 +38,7 @@ jobs:
     timeout-minutes: 50
     env: &env
       SETTINGS: as-released
+      ONLY_PACKAGES: '1'
       MODEL: qwen2.5:3b
       TAG: v2.2.2-beta.11
       BUILT_BY: '51495384123'
