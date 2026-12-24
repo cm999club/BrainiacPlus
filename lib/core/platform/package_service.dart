@@ -113,7 +113,8 @@ class PackageService {
   /// ragione accanto è più utile di uno acceso che fallisce dopo il clic.
   String? get unavailableReason {
     if (!_isLinux) {
-      return 'La gestione dei pacchetti è disponibile solo su Linux.';
+      return 'La gestione dei pacchetti c\'è solo su Linux e, con '
+          'Homebrew, su Mac.';
     }
     if (!File(pkexecPath).existsSync()) {
       return 'pkexec non è installato: senza, l\'app non può chiedere i '
