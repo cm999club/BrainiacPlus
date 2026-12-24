@@ -341,6 +341,21 @@ void main() {
     expect(_key('expense.pay.a'), findsOneWidget);
   });
 
+  testWidgets(
+    'with the light system theme the form and its calendar are dark',
+    (t) async {
+      await _pump(t, MemoryExpenses([]), income: true);
+      await t.tap(_key('expenses.add'));
+      await t.pumpAndSettle();
+      final name = t.element(_key('expense.name'));
+      expect(Theme.of(name).brightness, Brightness.dark);
+      await t.tap(_key('expense.ended'));
+      await t.pumpAndSettle();
+      final calendar = t.element(find.byType(CalendarDatePicker));
+      expect(Theme.of(calendar).brightness, Brightness.dark);
+    },
+  );
+
   testWidgets('a salary by hand, and what is left after the expenses', (
     t,
   ) async {

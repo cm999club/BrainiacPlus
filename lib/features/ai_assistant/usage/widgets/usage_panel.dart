@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/heading_semantics.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 
@@ -24,11 +25,13 @@ abstract final class UsageInk {
   );
 }
 
-/// Buttons and fields of the page on its dark glass, in both themes: quiet
-/// outlines, so that the figures stay the brightest thing on it.
-ThemeData usageTheme(ThemeData base) {
+/// The page is dark whatever the system says, so it starts from the dark
+/// theme: with the light one its dialogs, fields and calendar came out black
+/// on dark. Quiet outlines, so that the figures stay the brightest thing.
+ThemeData usageTheme(TargetPlatform platform) {
   final line = BorderSide(color: Colors.white.withValues(alpha: 0.24));
-  return base.copyWith(
+  return AppTheme.darkTheme.copyWith(
+    platform: platform,
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: UsageInk.strong,

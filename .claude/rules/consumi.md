@@ -26,6 +26,9 @@ contratti, gestione, altro), con «Cosa resta».
   ricalcolano da `UsageSettings` ogni volta.
 - **Corrente non letta non è zero**: si dice («non misurata») o si stima coi
   watt scritti dalla persona (`fallbackWatts`), e una stima porta il «~».
+- La pagina è scura anche col sistema in tema chiaro: parte da
+  `AppTheme.darkTheme` (`usageTheme`), o moduli e calendario escono neri su
+  scuro.
 - I giorni sono del calendario, mai multipli di 24 ore: con l'ora legale un
   giorno ne ha 23 o 25 (`usage_period.dart`).
 - Tetto e «in locale questo mese» scrivono la stessa scelta della chat

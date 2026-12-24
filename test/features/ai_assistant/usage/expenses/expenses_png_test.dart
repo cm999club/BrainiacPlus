@@ -202,7 +202,8 @@ void main() {
               key: const ValueKey('png'),
               child: MaterialApp(
                 debugShowCheckedModeBanner: false,
-                theme: AppTheme.darkTheme,
+                // The system's light theme: the page stays dark all the same.
+                theme: AppTheme.lightTheme,
                 locale: const Locale('it'),
                 supportedLocales: AppLanguage.supportedLocales,
                 localizationsDelegates: const [
