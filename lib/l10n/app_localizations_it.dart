@@ -3190,7 +3190,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get scopeFreeMeaning =>
-      'strumenti nella sandbox, conversazioni generali';
+      'strumenti nella cartella dell\'agente, conversazioni generali';
 
   @override
   String get scopeProjectMeaning => 'strumenti e conversazioni del progetto';

@@ -830,7 +830,7 @@
   "unparsedBody": "Na conversa o assistente não executa nada. Para fazer a máquina trabalhar, mude para Agent.",
   "unparsedShowRaw": "Mostrar bruto",
   "unparsedHideRaw": "Ocultar bruto",
-  "scopeFreeMeaning": "ferramentas no sandbox, conversas gerais",
+  "scopeFreeMeaning": "ferramentas na pasta do agente, conversas gerais",
   "scopeProjectMeaning": "ferramentas e conversas do projeto",
   "scopeLocked": "Nesta página se trabalha em {label}. Para levar uma conversa para outro lugar, use «Mover para…» no menu dela.",
   "scopeWhere": "Onde o chat trabalha",
