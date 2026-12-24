@@ -920,6 +920,14 @@ void main() {
         allRated: [_entry('qwen3:14b', sizeGB: 12)],
       );
       expect(find.text('Scegli dal catalogo'), findsOneWidget);
+      // Light words also under the light theme, whose own hint is black.
+      final words = t.widget<RichText>(
+        find.descendant(
+          of: find.text('Scegli dal catalogo'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(words.text.style!.color, Colors.white60);
       expect(find.textContaining('scrivi il nome'), findsNothing);
     });
 

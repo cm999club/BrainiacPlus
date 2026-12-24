@@ -289,8 +289,13 @@ class _OllamaModelShopState extends ConsumerState<OllamaModelShop> {
       // The white at 70 % the dark theme gives: in the light one it was
       // grey 700, 1,2:1 on the field.
       iconEnabledColor: Colors.white70,
+      // Not the decoration's hint: the dropdown paints that one with the
+      // theme's grey, black on the card in the light theme.
+      hint: Text(
+        context.l10n.osFromCatalog,
+        style: const TextStyle(color: Colors.white60),
+      ),
       decoration: settingsInputDecoration(
-        hint: context.l10n.osFromCatalog,
         // The logo of the model picked; the brain before a pick, or for a
         // model with no known maker.
         prefixIcon: Padding(

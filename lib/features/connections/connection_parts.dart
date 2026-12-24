@@ -27,6 +27,9 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
   double scale = 1,
 }) {
   final l10n = context.l10n;
+  // The light theme's page is indigo and violet itself: marks of those
+  // colours vanish on it.
+  final light = Theme.of(context).brightness == Brightness.light;
   return switch (s) {
     ConnectionsSection.github => (
       mark: ServiceMark(logos: const [ServiceLogo.github], size: 30 * scale),
@@ -49,12 +52,20 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       subtitle: l10n.echoSub,
     ),
     ConnectionsSection.seo => (
-      mark: Icon(AppIcons.search, size: 26 * scale, color: HudTheme.violetSoft),
+      mark: Icon(
+        AppIcons.search,
+        size: 26 * scale,
+        color: light ? Colors.white : HudTheme.violetSoft,
+      ),
       title: l10n.seoTitle,
       subtitle: l10n.seoSub,
     ),
     ConnectionsSection.localServices => (
-      mark: Icon(AppIcons.network, size: 26 * scale, color: HudTheme.indigo),
+      mark: Icon(
+        AppIcons.network,
+        size: 26 * scale,
+        color: light ? Colors.white : HudTheme.indigo,
+      ),
       title: l10n.lsTitle,
       subtitle: l10n.lsSub,
     ),
