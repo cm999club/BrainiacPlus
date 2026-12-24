@@ -4,6 +4,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/widgets/brainiac/brainiac_figure.dart';
 import 'package:brainiac_plus/core/widgets/brainiac/brainiac_guide.dart';
 import 'package:brainiac_plus/core/widgets/brainiac/brainiac_lines.dart';
+import 'package:brainiac_plus/core/widgets/cosmic/cosmic_backdrop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,6 +47,31 @@ void main() {
   test('her eyes stay lit about a reading pace, within bounds', () {
     expect(brainiacSpeakTime('Ciao'), const Duration(milliseconds: 1200));
     expect(brainiacSpeakTime('x' * 500), const Duration(seconds: 6));
+  });
+
+  // Motion is off in tests, and that hid a first frame that threw in every
+  // debug build.
+  testWidgets('moving, she can speak from her first frame', (tester) async {
+    CosmicMotion.enabled = true;
+    addTearDown(() => CosmicMotion.enabled = false);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: BrainiacFigure(
+            pose: BrainiacPose.inPiedi,
+            height: 200,
+            utterance: 'Ciao!',
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final eyes = find.byKey(const ValueKey('brainiac-speaking'));
+    expect(eyes, findsOneWidget);
+    await tester.pump(brainiacSpeakTime('Ciao!'));
+    await tester.pump();
+    expect(eyes, findsNothing);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('frozen, the guide shows the whole line and lit eyes', (

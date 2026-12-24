@@ -151,17 +151,20 @@ class _BrainiacFigureState extends State<BrainiacFigure>
 
   bool get _moving => widget.motion ?? cosmicMotion(context);
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.utterance != null) _speak();
-  }
+  /// Her first words wait for [didChangeDependencies]: [cosmicMotion] reads
+  /// the MediaQuery, which a debug build forbids in initState.
+  bool _greeted = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncLoop();
-    _armRest();
+    if (!_greeted && widget.utterance != null) {
+      _speak();
+    } else {
+      _armRest();
+    }
+    _greeted = true;
   }
 
   @override
