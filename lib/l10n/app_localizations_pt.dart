@@ -3190,7 +3190,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unparsedHideRaw => 'Ocultar bruto';
 
   @override
-  String get scopeFreeMeaning => 'ferramentas no sandbox, conversas gerais';
+  String get scopeFreeMeaning =>
+      'ferramentas na pasta do agente, conversas gerais';
 
   @override
   String get scopeProjectMeaning => 'ferramentas e conversas do projeto';

@@ -114,7 +114,9 @@ jobs:
           NAME: ${{ needs.version.outputs.name }}
       - run: |
           mkdir release
-          ditto -c -k --keepParent build/macos/Build/Products/Release/brainiac_plus.app release/brainiac-plus-macos-unsigned.zip
+          # The name people see in Applications.
+          mv build/macos/Build/Products/Release/brainiac_plus.app BrainiacPlus.app
+          ditto -c -k --keepParent BrainiacPlus.app release/brainiac-plus-macos-unsigned.zip
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos

@@ -5104,7 +5104,7 @@ abstract class AppLocalizations {
   /// No description provided for @scopeFreeMeaning.
   ///
   /// In it, this message translates to:
-  /// **'strumenti nella sandbox, conversazioni generali'**
+  /// **'strumenti nella cartella dell\'agente, conversazioni generali'**
   String get scopeFreeMeaning;
 
   /// No description provided for @scopeProjectMeaning.

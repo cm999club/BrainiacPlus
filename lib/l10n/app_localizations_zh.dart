@@ -3084,7 +3084,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unparsedHideRaw => '隐藏原始内容';
 
   @override
-  String get scopeFreeMeaning => '沙盒中的工具，一般对话';
+  String get scopeFreeMeaning => '工具在智能体的文件夹中工作，一般对话';
 
   @override
   String get scopeProjectMeaning => '项目的工具和对话';

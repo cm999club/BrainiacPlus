@@ -830,7 +830,7 @@
   "unparsedBody": "对话模式下助手不会执行任何操作。要让机器工作，请切换到 Agent。",
   "unparsedShowRaw": "显示原始内容",
   "unparsedHideRaw": "隐藏原始内容",
-  "scopeFreeMeaning": "沙盒中的工具，一般对话",
+  "scopeFreeMeaning": "工具在智能体的文件夹中工作，一般对话",
   "scopeProjectMeaning": "项目的工具和对话",
   "scopeLocked": "此页面在 {label} 上工作。要把对话移到别处，请使用其菜单中的“移动到…”。",
   "scopeWhere": "聊天的工作位置",
