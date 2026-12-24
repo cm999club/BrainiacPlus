@@ -1,3 +1,4 @@
+import '../../../core/project_recipes/sculta3d_files.dart';
 import 'mcp_server_config.dart';
 
 /// «Libreria MCP»: the most-starred MCP servers on GitHub, each with the
@@ -262,7 +263,7 @@ const kMcpLibrary = <McpLibraryEntry>[
     en: 'Light 3D modelling without Blender, exports glTF and STL.',
     name: 'sculta',
     command: 'npx',
-    args: ['-y', 'sculta-3d@0.4.6', 'mcp'],
+    args: ['-y', scultaPackage, 'mcp'],
     templateId: 'sculta',
   ),
   McpLibraryEntry(

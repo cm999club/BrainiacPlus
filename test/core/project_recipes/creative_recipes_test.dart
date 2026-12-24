@@ -4,6 +4,8 @@ import 'package:brainiac_plus/core/project_recipes/creative_recipes.dart';
 import 'package:brainiac_plus/core/project_recipes/recipe.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_suite.dart';
+import 'package:brainiac_plus/core/project_recipes/sculta3d_files.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/skill_frontmatter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 RecipeContext ctx({String description = '', List<String>? craftApps}) =>
@@ -22,10 +24,14 @@ void main() {
     'creative.photo',
     'creative.docs',
     'creative.cad',
+    'creative.3d',
     'creative.custom',
   ];
 
-  test('six creative recipes, in order', () {
+  // creative.3d has a flow to run: its own group is below.
+  final filesOnly = creativeRecipes.where((r) => r.id != 'creative.3d');
+
+  test('seven creative recipes, in order', () {
     expect(creativeRecipes.map((r) => r.id).toList(), ids);
     for (final id in ids) {
       expect(recipeById(id), isNotNull, reason: id);
@@ -80,7 +86,7 @@ void main() {
   });
 
   test('files only: no steps, no tools, nothing to run', () {
-    for (final r in creativeRecipes) {
+    for (final r in filesOnly) {
       expect(r.type, AppType.creative, reason: r.id);
       expect(r.kind, ProjectKind.generic, reason: r.id);
       expect(r.shape, RunShape.none, reason: r.id);
@@ -95,7 +101,7 @@ void main() {
   });
 
   test('agent notes and suggestions, exact', () {
-    for (final r in creativeRecipes) {
+    for (final r in filesOnly) {
       expect(
         r.agentNotes,
         'Progetto creativo: i file sorgente stanno in assets/<app>/, i file '
@@ -171,5 +177,64 @@ void main() {
       if (r.type == AppType.creative) continue;
       expect(r.craftApps, isEmpty, reason: r.id);
     }
+  });
+
+  group('creative.3d', () {
+    final recipe = recipeById('creative.3d')!;
+    final files = recipe.files(ctx());
+
+    test('only Node is asked for; Sculta is pinned and the network said', () {
+      expect(recipe.requires.map((t) => t.tool), ['node']);
+      expect(recipe.steps.single.argv, ['npx', scultaPackage, '--version']);
+      expect(recipe.steps.single.network, isTrue);
+      expect(scultaPackage, matches(RegExp(r'^sculta-3d@\d+\.\d+\.\d+$')));
+      expect(files['flusso3d.mjs'], contains("'$scultaPackage'"));
+      expect(files['flusso3d.mjs'], isNot(contains('@SCULTA@')));
+    });
+
+    test('run, build and verify are commands the runner has', () {
+      final runner = files['flusso3d.mjs']!;
+      for (final c in [recipe.run, recipe.build, recipe.verify]) {
+        final name = c!.split(' ').last;
+        expect(c, 'node flusso3d.mjs $name');
+        expect(runner, contains("case '$name':"), reason: name);
+      }
+    });
+
+    test('every material named in the scene has a recipe in the direction', () {
+      final names = RegExp(
+        r'mat\("([a-z_]+)"',
+      ).allMatches(files['modelli/scena.sculta']!).map((m) => m[1]!).toSet();
+      expect(names, isNotEmpty);
+      for (final n in names) {
+        expect(files['regia/regia.py'], contains('"$n": '), reason: n);
+      }
+    });
+
+    test('the ten rendering settings are in the direction and the skill', () {
+      final block = RegExp(
+        r'IMPOSTAZIONI = \{(.*?)\n\}',
+        dotAll: true,
+      ).firstMatch(files['regia/regia.py']!)![1]!;
+      expect(RegExp(r'^    "', multiLine: true).allMatches(block).length, 10);
+      final skill = parseSkillFile(files['.brainiac/skills/3d.md']!);
+      expect(skill.meta.description, contains('Sculta'));
+      expect(skill.meta.when, isNotEmpty);
+      expect(
+        RegExp(
+          r'^\d+\. \*\*',
+          multiLine: true,
+        ).allMatches(skill.body.split('## Le dieci impostazioni').last).length,
+        10,
+      );
+    });
+
+    test('Blender is looked for where each system puts it', () {
+      final runner = files['flusso3d.mjs']!;
+      expect(runner, contains('BLENDER_BIN'));
+      expect(runner, contains('/Applications/Blender.app'));
+      expect(runner, contains('Blender Foundation'));
+      expect(runner, contains('org.blender.Blender'));
+    });
   });
 }

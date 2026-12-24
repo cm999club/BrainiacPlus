@@ -153,6 +153,12 @@ void main() {
       ];
       expect(ids, contains('creative.video'));
       expect(ids.every((id) => (id as String).startsWith('creative.')), isTrue);
+      // Vuole Node e Blender: si crea dal computer.
+      expect(ids, isNot(contains('creative.3d')));
+      expect(
+        () => readPhoneProjectCreate({'name': 'x', 'recipe': 'creative.3d'}),
+        throwsA(isA<SessionRequestError>()),
+      );
     });
   });
 
