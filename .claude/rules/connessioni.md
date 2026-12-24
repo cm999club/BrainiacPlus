@@ -129,8 +129,9 @@ loro regole (`github.md`, `gateway.md`).
 
 - Modelli pronti in `mcp_server_templates.dart`: `blender` (`blender-mcp-rs`
   1.9.0, MIT, addon BlenderMCP su `127.0.0.1:9876`; di serie i 4 strumenti
-  locali, quelli degli asset vanno in rete) e `sculta` (`sculta-3d` 0.4.6 via
-  `npx`).
+  locali, quelli degli asset vanno in rete) e `sculta` (via `npx`; la
+  versione sta solo in `scultaPackage`, `sculta3d_files.dart`).
+- Sculta è GPL-3.0-or-later: solo programma esterno, mai il suo codice qui.
 
 ## Sistemi
 

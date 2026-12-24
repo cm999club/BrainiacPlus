@@ -158,6 +158,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/terminal/services/legacy_command_guard.dart',
   },
   'flatpak': {
+    // Il comando del progetto 3D cerca Blender: ha i rami dei tre sistemi.
+    'lib/core/project_recipes/sculta3d_files.dart',
     // Le traduzioni generate da gen-l10n: solo testo.
     'lib/l10n/app_localizations.dart',
     'lib/l10n/app_localizations_en.dart',
