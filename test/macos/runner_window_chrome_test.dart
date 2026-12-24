@@ -40,4 +40,17 @@ void main() {
     }
     expect(source.contains('"maximizedChanged"'), isTrue);
   });
+
+  test('the menu bar and the Finder say BrainiacPlus', () {
+    final plist = File('macos/Runner/Info.plist').readAsStringSync();
+    for (final key in ['CFBundleName', 'CFBundleDisplayName']) {
+      expect(
+        RegExp(
+          '<key>$key</key>\\s*<string>BrainiacPlus</string>',
+        ).hasMatch(plist),
+        isTrue,
+        reason: key,
+      );
+    }
+  });
 }

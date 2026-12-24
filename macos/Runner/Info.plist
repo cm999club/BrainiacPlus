@@ -12,8 +12,10 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleDisplayName</key>
+	<string>BrainiacPlus</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>BrainiacPlus</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,7 +31,7 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>BrainiacPlus uses the microphone for voice commands (Ctrl+M) and transcribes them on this Mac.</string>
+	<string>BrainiacPlus uses the microphone for voice commands (⌘M) and transcribes them on this Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>BrainiacPlus talks to your phones and to your unlocked Echo speakers on your home network.</string>
 	<key>NSBonjourServices</key>

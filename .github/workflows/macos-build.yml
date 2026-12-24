@@ -38,7 +38,9 @@ jobs:
       - name: SafeGit and writers on macOS
         run: flutter test test/core/services/git test/core/services/trusted_tools_test.dart test/core/services/bookkeeping_writers_test.dart test/core/services/cloud test/core/services/env_vault
       - run: flutter build macos --release
-      - run: ditto -c -k --keepParent build/macos/Build/Products/Release/brainiac_plus.app BrainiacPlus-macos-unsigned.zip
+      # The name people see in Applications.
+      - run: mv build/macos/Build/Products/Release/brainiac_plus.app BrainiacPlus.app
+      - run: ditto -c -k --keepParent BrainiacPlus.app BrainiacPlus-macos-unsigned.zip
       - uses: actions/upload-artifact@v4
         with:
           name: BrainiacPlus-macos-unsigned
