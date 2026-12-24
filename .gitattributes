@@ -1,0 +1,2 @@
+# Text to git, but its offsets break if a line ending changes.
+*.pdf binary

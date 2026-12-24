@@ -9,6 +9,7 @@ import '../../../core/window/app_title_bar.dart';
 import '../../../core/window/page_title.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../../settings/providers/cloud_engine_providers.dart';
+import 'expenses/expenses_view.dart';
 import 'usage_insights.dart';
 import 'usage_ledger.dart';
 import 'usage_period.dart';
@@ -24,7 +25,8 @@ import 'widgets/usage_panel.dart';
 
 /// «Consumi e risparmio»: how much the local AI saved in the period the
 /// person picks, where that work went, what the cloud engines really cost
-/// and what can be done about it. Prices are applied here, from
+/// and what can be done about it; and, on its second half, the person's own
+/// bills and subscriptions ([ExpensesView]). Prices are applied here, from
 /// [UsageSettings], so changing them recomputes everything shown.
 class UsageScreen extends ConsumerStatefulWidget {
   /// Injectable for tests; defaults to the real clock.
@@ -36,7 +38,11 @@ class UsageScreen extends ConsumerStatefulWidget {
   ConsumerState<UsageScreen> createState() => _UsageScreenState();
 }
 
+/// The two halves of the page.
+enum _Part { ai, expenses }
+
 class _UsageScreenState extends ConsumerState<UsageScreen> {
+  _Part _part = _Part.ai;
   UsagePeriod _period = UsagePeriod.month;
 
   /// The chosen bar of the chart: the breakdown shows only its work.
@@ -145,7 +151,21 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              if (records.isEmpty) ...[
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: UsageSwitch<_Part>(
+                                  large: true,
+                                  values: _Part.values,
+                                  selected: _part,
+                                  label: (p) =>
+                                      p == _Part.ai ? l.expTabAi : l.expTab,
+                                  onSelected: (p) => setState(() => _part = p),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              if (_part == _Part.expenses)
+                                ExpensesView(now: now)
+                              else if (records.isEmpty) ...[
                                 const _EmptyLedger(),
                                 if (cloud != null) ...[
                                   const SizedBox(height: 16),
@@ -162,8 +182,10 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
                                   cloud: cloud,
                                   now: now,
                                 ),
-                              const SizedBox(height: 16),
-                              calc,
+                              if (_part == _Part.ai) ...[
+                                const SizedBox(height: 16),
+                                calc,
+                              ],
                             ],
                           ),
                         ),

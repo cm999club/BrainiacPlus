@@ -671,6 +671,7 @@ class RunSandbox {
     'n8n',
     'google',
     'echo',
+    'expenses',
   ];
 
   /// Ciò che bubblewrap scrive quando questa macchina rifiuta i namespace

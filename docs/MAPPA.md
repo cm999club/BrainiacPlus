@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (330 documenti)
+## Catalogo (331 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -161,7 +161,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (116)
+## Spec (design) per area (117)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -324,7 +324,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 
-### Altro (7)
+### Altro (8)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -335,6 +335,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-22 | [`echo-dot-design.md`](superpowers/specs/2026-12-22-echo-dot-design.md) | Vecchi Echo Dot nell'app (2026-12-22) |
 | ● | 2026-12-22 | [`main-news-design.md`](superpowers/specs/2026-12-22-main-news-design.md) | Novità del main nel dialogo di chiusura |
 | ● | 2026-12-23 | [`usage-savings-redesign-design.md`](superpowers/specs/2026-12-23-usage-savings-redesign-design.md) | Consumi e risparmio, pagina nuova — design |
+| ● | 2026-12-24 | [`personal-expenses-design.md`](superpowers/specs/2026-12-24-personal-expenses-design.md) | Le mie spese — design |
 
 ## Piani per area (73)
 

@@ -32,6 +32,8 @@ void main() {
         'home, temp+rename, own link checks',
     'lib/core/services/device_link/phone_inbox.dart':
         'home uploads (exclusive create) and <project>/inbox, own link checks',
+    'lib/features/ai_assistant/usage/expenses/expense_store.dart':
+        'home, own exclusive create in a real folder',
     // Project folder, with their own link checks.
     'lib/core/brand_hub/brand_font_roles.dart': 'refuses links itself',
     'lib/features/dashboard/layout/custom_panels.dart':

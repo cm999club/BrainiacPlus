@@ -279,6 +279,8 @@ void main() {
         '$h/.brainiac/google',
         '--tmpfs',
         '$h/.brainiac/echo',
+        '--tmpfs',
+        '$h/.brainiac/expenses',
         ..._credentialEnv,
         '--die-with-parent',
         '--chdir',
@@ -381,6 +383,7 @@ void main() {
         'n8n',
         'google',
         'echo',
+        'expenses',
       ]) {
         final dir = Directory('${app.path}/$name');
         expect(dir.existsSync(), isTrue, reason: name);
@@ -2049,6 +2052,7 @@ void main() {
           'device_link',
           'google',
           'echo',
+          'expenses',
           'whatsapp',
           'n8n',
           'mcp_oauth',

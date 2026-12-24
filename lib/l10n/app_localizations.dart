@@ -41544,6 +41544,696 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il progetto su GitHub'**
   String get echoOpenProject;
+
+  /// No description provided for @expTabAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Consumi AI'**
+  String get expTabAi;
+
+  /// No description provided for @expTab.
+  ///
+  /// In it, this message translates to:
+  /// **'Le mie spese'**
+  String get expTab;
+
+  /// No description provided for @expUpload.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica una bolletta'**
+  String get expUpload;
+
+  /// No description provided for @expAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una spesa'**
+  String get expAdd;
+
+  /// No description provided for @expEdit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica la spesa'**
+  String get expEdit;
+
+  /// No description provided for @expDropHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi anche trascinare qui i PDF.'**
+  String get expDropHint;
+
+  /// No description provided for @expReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo {file}…'**
+  String expReading(String file);
+
+  /// No description provided for @expPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Bollette e spese restano su questo computer: non vanno a nessun modello né ad altri servizi.'**
+  String get expPrivate;
+
+  /// No description provided for @expEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni qui bollette, abbonamenti e altre spese'**
+  String get expEmpty;
+
+  /// No description provided for @expEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica il PDF di una bolletta: leggo importo, scadenza e consumi, tu controlli e salvi. Oppure scrivi una spesa a mano.'**
+  String get expEmptyBody;
+
+  /// No description provided for @expKind.
+  ///
+  /// In it, this message translates to:
+  /// **'{k, select, bill{Bolletta} subscription{Abbonamento} other{Altro}}'**
+  String expKind(String k);
+
+  /// No description provided for @expKinds.
+  ///
+  /// In it, this message translates to:
+  /// **'{k, select, bill{Bollette} subscription{Abbonamenti} other{Altro}}'**
+  String expKinds(String k);
+
+  /// No description provided for @expEverything.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte'**
+  String get expEverything;
+
+  /// No description provided for @expAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le spese'**
+  String get expAll;
+
+  /// No description provided for @expNoneOfKind.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessuna spesa di questo tipo.'**
+  String get expNoneOfKind;
+
+  /// No description provided for @expCategoryLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria'**
+  String get expCategoryLabel;
+
+  /// No description provided for @expCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'{c, select, electricity{Luce} gas{Gas} water{Acqua} internet{Internet} phone{Telefono} home{Casa} insurance{Assicurazione} entertainment{Svago} software{Software} transport{Trasporti} health{Salute} other{Altro}}'**
+  String expCategory(String c);
+
+  /// No description provided for @expName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get expName;
+
+  /// No description provided for @expSupplier.
+  ///
+  /// In it, this message translates to:
+  /// **'Fornitore'**
+  String get expSupplier;
+
+  /// No description provided for @expAmount.
+  ///
+  /// In it, this message translates to:
+  /// **'Importo'**
+  String get expAmount;
+
+  /// No description provided for @expDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data'**
+  String get expDate;
+
+  /// No description provided for @expDue.
+  ///
+  /// In it, this message translates to:
+  /// **'Da pagare entro'**
+  String get expDue;
+
+  /// No description provided for @expDateRecurring.
+  ///
+  /// In it, this message translates to:
+  /// **'Si paga il'**
+  String get expDateRecurring;
+
+  /// No description provided for @expRepeats.
+  ///
+  /// In it, this message translates to:
+  /// **'Si ripete'**
+  String get expRepeats;
+
+  /// No description provided for @expOnce.
+  ///
+  /// In it, this message translates to:
+  /// **'Una volta'**
+  String get expOnce;
+
+  /// No description provided for @expEvery.
+  ///
+  /// In it, this message translates to:
+  /// **'{u, select, day{{n, plural, =1{Ogni giorno} other{Ogni {n} giorni}}} week{{n, plural, =1{Ogni settimana} other{Ogni {n} settimane}}} month{{n, plural, =1{Ogni mese} other{Ogni {n} mesi}}} other{{n, plural, =1{Ogni anno} other{Ogni {n} anni}}}}'**
+  String expEvery(String u, int n);
+
+  /// No description provided for @expKwh.
+  ///
+  /// In it, this message translates to:
+  /// **'kWh consumati'**
+  String get expKwh;
+
+  /// No description provided for @expTariff.
+  ///
+  /// In it, this message translates to:
+  /// **'€/kWh, tasse comprese'**
+  String get expTariff;
+
+  /// No description provided for @expTariffHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalla «Quota per consumi» ({net} €/kWh) più accise e IVA. I costi fissi non ci sono: li paghi anche a computer spento.'**
+  String expTariffHow(String net);
+
+  /// No description provided for @expTariffNoTaxes.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalla «Quota per consumi». Non ho trovato l’IVA sulla bolletta: se manca, aggiungila tu.'**
+  String get expTariffNoTaxes;
+
+  /// No description provided for @expTariffMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ho trovato il prezzo del kWh. Cerca «Quota per consumi» nello scontrino dell’energia.'**
+  String get expTariffMissing;
+
+  /// No description provided for @expUseTariff.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa questo prezzo per la corrente nei consumi dell’AI'**
+  String get expUseTariff;
+
+  /// No description provided for @expNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Numero della bolletta'**
+  String get expNumber;
+
+  /// No description provided for @expNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota'**
+  String get expNote;
+
+  /// No description provided for @expAlreadyPaid.
+  ///
+  /// In it, this message translates to:
+  /// **'Già pagata'**
+  String get expAlreadyPaid;
+
+  /// No description provided for @expCheckBill.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla la bolletta'**
+  String get expCheckBill;
+
+  /// No description provided for @expCheckBillBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho letto questi dati dal PDF. Correggi quello che non torna, poi salva.'**
+  String get expCheckBillBody;
+
+  /// No description provided for @expBillScan.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo PDF è un’immagine: non c’è testo da leggere. Scrivi tu i dati, il file resta qui con la spesa.'**
+  String get expBillScan;
+
+  /// No description provided for @expBillUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ho riconosciuto i dati di questa bolletta. Scrivili tu, il file resta qui con la spesa.'**
+  String get expBillUnknown;
+
+  /// No description provided for @expBillProtected.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo PDF è protetto e non posso leggerlo. Scrivi tu i dati, il file resta qui con la spesa.'**
+  String get expBillProtected;
+
+  /// No description provided for @expBillTooBig.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file supera i 25 MB: non sembra una bolletta.'**
+  String get expBillTooBig;
+
+  /// No description provided for @expBillUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire questo PDF: forse è rovinato.'**
+  String get expBillUnreadable;
+
+  /// No description provided for @expBillAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa bolletta c’è già, come «{name}». Se salvi, la avrai due volte.'**
+  String expBillAgain(String name);
+
+  /// No description provided for @expNeedName.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un nome'**
+  String get expNeedName;
+
+  /// No description provided for @expNeedAmount.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi l’importo'**
+  String get expNeedAmount;
+
+  /// No description provided for @expNeedDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli la data'**
+  String get expNeedDate;
+
+  /// No description provided for @expThisMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo mese'**
+  String get expThisMonth;
+
+  /// No description provided for @expStillToPay.
+  ///
+  /// In it, this message translates to:
+  /// **'ancora da pagare {amount}'**
+  String expStillToPay(String amount);
+
+  /// No description provided for @expAllPaid.
+  ///
+  /// In it, this message translates to:
+  /// **'tutto pagato'**
+  String get expAllPaid;
+
+  /// No description provided for @expNothingThisMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'niente da pagare'**
+  String get expNothingThisMonth;
+
+  /// No description provided for @expFixed.
+  ///
+  /// In it, this message translates to:
+  /// **'Spese che si ripetono, al mese'**
+  String get expFixed;
+
+  /// No description provided for @expFixedNote.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} all’anno'**
+  String expFixedNote(String amount);
+
+  /// No description provided for @expYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel {year}'**
+  String expYear(String year);
+
+  /// No description provided for @expYearNote.
+  ///
+  /// In it, this message translates to:
+  /// **'comprese quelle ancora in arrivo'**
+  String get expYearNote;
+
+  /// No description provided for @expCloudToo.
+  ///
+  /// In it, this message translates to:
+  /// **'A parte ci sono i motori cloud dei tuoi progetti: {amount} \$ questo mese.'**
+  String expCloudToo(String amount);
+
+  /// No description provided for @expForeign.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Una spesa in un’altra valuta non è nei totali.} other{{n} spese in un’altra valuta non sono nei totali.}}'**
+  String expForeign(int n);
+
+  /// No description provided for @expOverdue.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Una spesa è scaduta: {amount}} other{{n} spese sono scadute: {amount}}}'**
+  String expOverdue(int n, String amount);
+
+  /// No description provided for @expMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese per mese'**
+  String get expMonths;
+
+  /// No description provided for @expForecastNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Più tenui i mesi che devono arrivare.'**
+  String get expForecastNote;
+
+  /// No description provided for @expUpcoming.
+  ///
+  /// In it, this message translates to:
+  /// **'In scadenza'**
+  String get expUpcoming;
+
+  /// No description provided for @expNoUpcoming.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente da pagare nei prossimi {n} giorni.'**
+  String expNoUpcoming(int n);
+
+  /// No description provided for @expMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{e un’altra} other{e altre {n}}}'**
+  String expMore(int n);
+
+  /// No description provided for @expWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove vanno, nel {year}'**
+  String expWhere(String year);
+
+  /// No description provided for @expToday.
+  ///
+  /// In it, this message translates to:
+  /// **'oggi'**
+  String get expToday;
+
+  /// No description provided for @expTomorrow.
+  ///
+  /// In it, this message translates to:
+  /// **'domani'**
+  String get expTomorrow;
+
+  /// No description provided for @expInDays.
+  ///
+  /// In it, this message translates to:
+  /// **'fra {n} giorni'**
+  String expInDays(int n);
+
+  /// No description provided for @expDaysAgo.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{ieri} other{{n} giorni fa}}'**
+  String expDaysAgo(int n);
+
+  /// No description provided for @expMarkPaid.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna «{name}» come pagata'**
+  String expMarkPaid(String name);
+
+  /// No description provided for @expPaid.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna come pagata'**
+  String get expPaid;
+
+  /// No description provided for @expNotPaid.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna da pagare'**
+  String get expNotPaid;
+
+  /// No description provided for @expPaidOn.
+  ///
+  /// In it, this message translates to:
+  /// **'pagata, scadeva il {day}'**
+  String expPaidOn(String day);
+
+  /// No description provided for @expEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Disdetta: non si ripete più'**
+  String get expEnd;
+
+  /// No description provided for @expResume.
+  ///
+  /// In it, this message translates to:
+  /// **'È di nuovo attiva'**
+  String get expResume;
+
+  /// No description provided for @expEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'finita'**
+  String get expEnded;
+
+  /// No description provided for @expOpenPdf.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il PDF'**
+  String get expOpenPdf;
+
+  /// No description provided for @expActions.
+  ///
+  /// In it, this message translates to:
+  /// **'Azioni per «{name}»'**
+  String expActions(String name);
+
+  /// No description provided for @expRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get expRemove;
+
+  /// No description provided for @expRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare «{name}»?'**
+  String expRemoveTitle(String name);
+
+  /// No description provided for @expRemoveBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sparisce anche dai mesi passati. Se l’hai disdetta, meglio segnarla come disdetta.'**
+  String get expRemoveBody;
+
+  /// No description provided for @expRemoveBill.
+  ///
+  /// In it, this message translates to:
+  /// **'Si elimina anche la copia del PDF tenuta dall’app. Il tuo file originale resta dov’è.'**
+  String get expRemoveBill;
+
+  /// No description provided for @expNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a salvare. Le spese sono rimaste come prima.'**
+  String get expNotSaved;
+
+  /// No description provided for @expNoCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa salvata, ma senza la copia del PDF.'**
+  String get expNoCopy;
+
+  /// No description provided for @expPdfGone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire il PDF.'**
+  String get expPdfGone;
+
+  /// No description provided for @expCannotRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere il file.'**
+  String get expCannotRead;
+
+  /// No description provided for @expDropWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui vanno i PDF delle bollette o l’esportazione di Google (.zip o .json).'**
+  String get expDropWhat;
+
+  /// No description provided for @expReadOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Non posso scrivere il file delle spese: è di una versione più nuova dell’app o non si legge. Da qui le vedi soltanto.'**
+  String get expReadOnly;
+
+  /// No description provided for @expDamaged.
+  ///
+  /// In it, this message translates to:
+  /// **'Una parte del file delle spese non si leggeva. Al prossimo salvataggio ne tengo una copia.'**
+  String get expDamaged;
+
+  /// No description provided for @expGoogle.
+  ///
+  /// In it, this message translates to:
+  /// **'Abbonamenti di Google'**
+  String get expGoogle;
+
+  /// No description provided for @expGoogleIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta qui gli abbonamenti che paghi con Google Play: app, giochi e servizi come Google One, se li paghi da lì.'**
+  String get expGoogleIntro;
+
+  /// No description provided for @expGoogleNeeds.
+  ///
+  /// In it, this message translates to:
+  /// **'Google chiede un accesso a parte, solo per questa lettura. Nel tuo progetto Google Cloud serve la Data Portability API, che vuole un account di fatturazione. Senza, usa il file di Takeout.'**
+  String get expGoogleNeeds;
+
+  /// No description provided for @expGoogleNoClient.
+  ///
+  /// In it, this message translates to:
+  /// **'La via più semplice è il file: su Google Takeout scegli solo «Google Play Store», scarica lo ZIP e caricalo qui. Per chiederli direttamente a Google serve prima il collegamento in Connessioni → Google.'**
+  String get expGoogleNoClient;
+
+  /// No description provided for @expGoogleAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi a Google'**
+  String get expGoogleAsk;
+
+  /// No description provided for @expGoogleFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica il file di Takeout'**
+  String get expGoogleFile;
+
+  /// No description provided for @expGoogleTakeout.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Google Takeout'**
+  String get expGoogleTakeout;
+
+  /// No description provided for @expGoogleManage.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestiscili su Google Play'**
+  String get expGoogleManage;
+
+  /// No description provided for @expGoogleSigning.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi nel browser e scegli di condividere una volta sola. Aspetto qui.'**
+  String get expGoogleSigning;
+
+  /// No description provided for @expGoogleWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Google sta preparando l’elenco. Può volerci da qualche minuto a qualche ora: puoi chiudere l’app, riprendo da qui.'**
+  String get expGoogleWaiting;
+
+  /// No description provided for @expGoogleReady.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =0{Google non ha trovato abbonamenti.} =1{Trovato un abbonamento.} other{Trovati {n} abbonamenti.}}'**
+  String expGoogleReady(int n);
+
+  /// No description provided for @expGoogleSome.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Un abbonamento viene da Google.} other{{n} abbonamenti vengono da Google.}} Rileggendo, prezzi e date si aggiornano.'**
+  String expGoogleSome(int n);
+
+  /// No description provided for @expGoogleShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli quali tenere'**
+  String get expGoogleShow;
+
+  /// No description provided for @expGoogleLook.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda se è pronto'**
+  String get expGoogleLook;
+
+  /// No description provided for @expGoogleEnable.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva l’API'**
+  String get expGoogleEnable;
+
+  /// No description provided for @expGoogleBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto. Puoi chiudere questa pagina e tornare a BrainiacPlus.'**
+  String get expGoogleBack;
+
+  /// No description provided for @expGoogleRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'L’accesso non è stato completato.'**
+  String get expGoogleRefused;
+
+  /// No description provided for @expGoogleApiOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel tuo progetto Google Cloud la Data Portability API è spenta o manca l’account di fatturazione.'**
+  String get expGoogleApiOff;
+
+  /// No description provided for @expGoogleExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'Il permesso di Google è scaduto. Chiedi di nuovo.'**
+  String get expGoogleExpired;
+
+  /// No description provided for @expGoogleFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Google non è riuscito a preparare l’elenco. Riprova, o usa il file di Takeout.'**
+  String get expGoogleFailed;
+
+  /// No description provided for @expGoogleNetwork.
+  ///
+  /// In it, this message translates to:
+  /// **'Google non risponde. Controlla la rete e riprova.'**
+  String get expGoogleNetwork;
+
+  /// No description provided for @expGoogleBadFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo file non è un’esportazione di Google che so leggere.'**
+  String get expGoogleBadFile;
+
+  /// No description provided for @expGoogleNone.
+  ///
+  /// In it, this message translates to:
+  /// **'In questa esportazione non ci sono abbonamenti di Google Play.'**
+  String get expGoogleNone;
+
+  /// No description provided for @expGoogleChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli quali aggiungere alle spese. Quelli finiti restano fuori, se non li spunti.'**
+  String get expGoogleChoose;
+
+  /// No description provided for @expGoogleImport.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Aggiungi} other{Aggiungi ({n})}}'**
+  String expGoogleImport(int n);
+
+  /// No description provided for @expNoPrice.
+  ///
+  /// In it, this message translates to:
+  /// **'prezzo non indicato'**
+  String get expNoPrice;
+
+  /// No description provided for @expRenews.
+  ///
+  /// In it, this message translates to:
+  /// **'si rinnova il {day}'**
+  String expRenews(String day);
+
+  /// No description provided for @expUpdates.
+  ///
+  /// In it, this message translates to:
+  /// **'già presente, si aggiorna'**
+  String get expUpdates;
 }
 
 class _AppLocalizationsDelegate

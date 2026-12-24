@@ -27159,4 +27159,526 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get echoOpenProject => 'The project on GitHub';
+
+  @override
+  String get expTabAi => 'AI usage';
+
+  @override
+  String get expTab => 'My expenses';
+
+  @override
+  String get expUpload => 'Upload a bill';
+
+  @override
+  String get expAdd => 'Add an expense';
+
+  @override
+  String get expEdit => 'Edit the expense';
+
+  @override
+  String get expDropHint => 'You can also drop the PDFs here.';
+
+  @override
+  String expReading(String file) {
+    return 'Reading $file…';
+  }
+
+  @override
+  String get expPrivate =>
+      'Bills and expenses stay on this computer: they go to no model and no other service.';
+
+  @override
+  String get expEmpty =>
+      'Keep your bills, subscriptions and other expenses here';
+
+  @override
+  String get expEmptyBody =>
+      'Upload the PDF of a bill: I read the amount, the due date and the usage, you check and save. Or write an expense by hand.';
+
+  @override
+  String expKind(String k) {
+    String _temp0 = intl.Intl.selectLogic(k, {
+      'bill': 'Bill',
+      'subscription': 'Subscription',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String expKinds(String k) {
+    String _temp0 = intl.Intl.selectLogic(k, {
+      'bill': 'Bills',
+      'subscription': 'Subscriptions',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get expEverything => 'All';
+
+  @override
+  String get expAll => 'All expenses';
+
+  @override
+  String get expNoneOfKind => 'No expense of this kind yet.';
+
+  @override
+  String get expCategoryLabel => 'Category';
+
+  @override
+  String expCategory(String c) {
+    String _temp0 = intl.Intl.selectLogic(c, {
+      'electricity': 'Electricity',
+      'gas': 'Gas',
+      'water': 'Water',
+      'internet': 'Internet',
+      'phone': 'Phone',
+      'home': 'Home',
+      'insurance': 'Insurance',
+      'entertainment': 'Entertainment',
+      'software': 'Software',
+      'transport': 'Transport',
+      'health': 'Health',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get expName => 'Name';
+
+  @override
+  String get expSupplier => 'Supplier';
+
+  @override
+  String get expAmount => 'Amount';
+
+  @override
+  String get expDate => 'Date';
+
+  @override
+  String get expDue => 'To pay by';
+
+  @override
+  String get expDateRecurring => 'Paid on';
+
+  @override
+  String get expRepeats => 'Repeats';
+
+  @override
+  String get expOnce => 'Once';
+
+  @override
+  String expEvery(String u, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n days',
+      one: 'Every day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n weeks',
+      one: 'Every week',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n months',
+      one: 'Every month',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n years',
+      one: 'Every year',
+    );
+    String _temp4 = intl.Intl.selectLogic(u, {
+      'day': '$_temp0',
+      'week': '$_temp1',
+      'month': '$_temp2',
+      'other': '$_temp3',
+    });
+    return '$_temp4';
+  }
+
+  @override
+  String get expKwh => 'kWh used';
+
+  @override
+  String get expTariff => '€/kWh, taxes included';
+
+  @override
+  String expTariffHow(String net) {
+    return 'From the «Quota per consumi» line ($net €/kWh) plus excise and VAT. Fixed costs are left out: you pay them even with the computer off.';
+  }
+
+  @override
+  String get expTariffNoTaxes =>
+      'From the «Quota per consumi» line. I did not find the VAT on the bill: add it if it is missing.';
+
+  @override
+  String get expTariffMissing =>
+      'I did not find the price of a kWh. Look for «Quota per consumi» in the energy receipt.';
+
+  @override
+  String get expUseTariff =>
+      'Use this price for the electricity in the AI usage';
+
+  @override
+  String get expNumber => 'Bill number';
+
+  @override
+  String get expNote => 'Note';
+
+  @override
+  String get expAlreadyPaid => 'Already paid';
+
+  @override
+  String get expCheckBill => 'Check the bill';
+
+  @override
+  String get expCheckBillBody =>
+      'I read these from the PDF. Correct what is wrong, then save.';
+
+  @override
+  String get expBillScan =>
+      'This PDF is a picture: there is no text to read. Write the details yourself, the file stays here with the expense.';
+
+  @override
+  String get expBillUnknown =>
+      'I did not recognise the details of this bill. Write them yourself, the file stays here with the expense.';
+
+  @override
+  String get expBillProtected =>
+      'This PDF is protected and I cannot read it. Write the details yourself, the file stays here with the expense.';
+
+  @override
+  String get expBillTooBig =>
+      'The file is over 25 MB: it does not look like a bill.';
+
+  @override
+  String get expBillUnreadable => 'I cannot open this PDF: it may be damaged.';
+
+  @override
+  String expBillAgain(String name) {
+    return 'This bill is already here, as «$name». If you save, you will have it twice.';
+  }
+
+  @override
+  String get expNeedName => 'Write a name';
+
+  @override
+  String get expNeedAmount => 'Write the amount';
+
+  @override
+  String get expNeedDate => 'Choose the date';
+
+  @override
+  String get expThisMonth => 'This month';
+
+  @override
+  String expStillToPay(String amount) {
+    return '$amount still to pay';
+  }
+
+  @override
+  String get expAllPaid => 'all paid';
+
+  @override
+  String get expNothingThisMonth => 'nothing to pay';
+
+  @override
+  String get expFixed => 'Recurring expenses, per month';
+
+  @override
+  String expFixedNote(String amount) {
+    return '$amount a year';
+  }
+
+  @override
+  String expYear(String year) {
+    return 'In $year';
+  }
+
+  @override
+  String get expYearNote => 'including the ones still to come';
+
+  @override
+  String expCloudToo(String amount) {
+    return 'Your projects’ cloud engines are apart: $amount \$ this month.';
+  }
+
+  @override
+  String expForeign(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n expenses in another currency are not in the totals.',
+      one: 'One expense in another currency is not in the totals.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expOverdue(int n, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n expenses are overdue: $amount',
+      one: 'One expense is overdue: $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expMonths => 'Month by month';
+
+  @override
+  String get expForecastNote => 'The months to come are fainter.';
+
+  @override
+  String get expUpcoming => 'Coming up';
+
+  @override
+  String expNoUpcoming(int n) {
+    return 'Nothing to pay in the next $n days.';
+  }
+
+  @override
+  String expMore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'and $n more',
+      one: 'and one more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expWhere(String year) {
+    return 'Where they go, in $year';
+  }
+
+  @override
+  String get expToday => 'today';
+
+  @override
+  String get expTomorrow => 'tomorrow';
+
+  @override
+  String expInDays(int n) {
+    return 'in $n days';
+  }
+
+  @override
+  String expDaysAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days ago',
+      one: 'yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expMarkPaid(String name) {
+    return 'Mark «$name» as paid';
+  }
+
+  @override
+  String get expPaid => 'Mark as paid';
+
+  @override
+  String get expNotPaid => 'Mark as to pay';
+
+  @override
+  String expPaidOn(String day) {
+    return 'paid, was due $day';
+  }
+
+  @override
+  String get expEnd => 'Cancelled: no longer repeats';
+
+  @override
+  String get expResume => 'It is active again';
+
+  @override
+  String get expEnded => 'ended';
+
+  @override
+  String get expOpenPdf => 'Open the PDF';
+
+  @override
+  String expActions(String name) {
+    return 'Actions for «$name»';
+  }
+
+  @override
+  String get expRemove => 'Delete';
+
+  @override
+  String expRemoveTitle(String name) {
+    return 'Delete «$name»?';
+  }
+
+  @override
+  String get expRemoveBody =>
+      'It disappears from the past months too. If you cancelled it, better mark it as cancelled.';
+
+  @override
+  String get expRemoveBill =>
+      'The copy of the PDF kept by the app is deleted too. Your original file stays where it is.';
+
+  @override
+  String get expNotSaved => 'I could not save. The expenses are as they were.';
+
+  @override
+  String get expNoCopy => 'Expense saved, but without the copy of the PDF.';
+
+  @override
+  String get expPdfGone => 'I cannot open the PDF.';
+
+  @override
+  String get expCannotRead => 'I cannot read the file.';
+
+  @override
+  String get expDropWhat =>
+      'Drop the PDFs of the bills here, or Google’s export (.zip or .json).';
+
+  @override
+  String get expReadOnly =>
+      'I cannot write the expenses file: it is from a newer version of the app or cannot be read. You can only look from here.';
+
+  @override
+  String get expDamaged =>
+      'Part of the expenses file could not be read. The next time you save I keep a copy of it.';
+
+  @override
+  String get expGoogle => 'Google subscriptions';
+
+  @override
+  String get expGoogleIntro =>
+      'Bring here the subscriptions you pay through Google Play: apps, games and services such as Google One, if you pay them there.';
+
+  @override
+  String get expGoogleNeeds =>
+      'Google asks for a separate sign-in, only for this reading. Your Google Cloud project needs the Data Portability API, which wants a billing account. Without it, use the Takeout file.';
+
+  @override
+  String get expGoogleNoClient =>
+      'The simplest way is the file: in Google Takeout choose only «Google Play Store», download the ZIP and upload it here. To ask Google directly, first set up Connections → Google.';
+
+  @override
+  String get expGoogleAsk => 'Ask Google';
+
+  @override
+  String get expGoogleFile => 'Upload the Takeout file';
+
+  @override
+  String get expGoogleTakeout => 'Open Google Takeout';
+
+  @override
+  String get expGoogleManage => 'Manage them on Google Play';
+
+  @override
+  String get expGoogleSigning =>
+      'Sign in in the browser and choose to share only once. I wait here.';
+
+  @override
+  String get expGoogleWaiting =>
+      'Google is preparing the list. It can take from a few minutes to some hours: you can close the app, I pick it up from here.';
+
+  @override
+  String expGoogleReady(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Found $n subscriptions.',
+      one: 'Found one subscription.',
+      zero: 'Google found no subscriptions.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expGoogleSome(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n subscriptions come from Google.',
+      one: 'One subscription comes from Google.',
+    );
+    return '$_temp0 Reading again updates prices and dates.';
+  }
+
+  @override
+  String get expGoogleShow => 'Choose which to keep';
+
+  @override
+  String get expGoogleLook => 'See if it is ready';
+
+  @override
+  String get expGoogleEnable => 'Turn on the API';
+
+  @override
+  String get expGoogleBack =>
+      'Done. You can close this page and go back to BrainiacPlus.';
+
+  @override
+  String get expGoogleRefused => 'The sign-in was not completed.';
+
+  @override
+  String get expGoogleApiOff =>
+      'In your Google Cloud project the Data Portability API is off or the billing account is missing.';
+
+  @override
+  String get expGoogleExpired => 'Google’s permission has expired. Ask again.';
+
+  @override
+  String get expGoogleFailed =>
+      'Google could not prepare the list. Try again, or use the Takeout file.';
+
+  @override
+  String get expGoogleNetwork =>
+      'Google is not answering. Check the network and try again.';
+
+  @override
+  String get expGoogleBadFile =>
+      'This file is not a Google export that I can read.';
+
+  @override
+  String get expGoogleNone =>
+      'There are no Google Play subscriptions in this export.';
+
+  @override
+  String get expGoogleChoose =>
+      'Choose which to add to the expenses. The ones that ended stay out unless you tick them.';
+
+  @override
+  String expGoogleImport(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Add ($n)',
+      one: 'Add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expNoPrice => 'price not given';
+
+  @override
+  String expRenews(String day) {
+    return 'renews on $day';
+  }
+
+  @override
+  String get expUpdates => 'already here, will be updated';
 }

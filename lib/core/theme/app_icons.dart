@@ -185,6 +185,16 @@ class AppIcons {
 
   /// «Consumi e risparmio»: la pagina, il pulsante in plancia, il widget.
   static const savings = LucideIcons.piggyBank;
+
+  /// Le spese della persona: una bolletta, e le voci che non hanno già un
+  /// segno loro.
+  static const bill = LucideIcons.receiptText;
+  static const gas = LucideIcons.flame;
+  static const water = LucideIcons.droplet;
+  static const entertainment = LucideIcons.clapperboard;
+  static const transport = LucideIcons.car;
+  static const health = LucideIcons.heartPulse;
+  static const otherExpense = LucideIcons.tag;
   static const trendUp = LucideIcons.trendingUp;
   static const trendDown = LucideIcons.trendingDown;
   static const advice = LucideIcons.lightbulb;
