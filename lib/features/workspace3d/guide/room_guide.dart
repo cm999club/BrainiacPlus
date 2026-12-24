@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'dart:async' show TimeoutException;
 import 'dart:io' show FileSystemException;
 
@@ -26,7 +27,7 @@ const kMyCatalog = '«Il mio catalogo»';
 
 /// La frase del Ctrl+Z in coda all'esito di una modifica della persona.
 String undoHint({bool plural = false, AppLocalizations? l10n}) =>
-    (l10n ?? italianL10n).rgUndoHint(plural ? 'yes' : 'no');
+    (l10n ?? italianL10n).rgUndoHint(plural ? 'yes' : 'no').withKeys;
 
 /// Quello che Orca sente quando un dialogo si apre: su Linux non legge il
 /// nome del dialogo da sé.
@@ -58,7 +59,7 @@ const kClearRoomQuestion = 'Svuotare la stanza?';
 /// Cosa toglie «Svuota», e fin quando il Ctrl+Z lo rimette: la storia vale
 /// solo finché la stanza resta aperta.
 String clearRoomBody(int n, {AppLocalizations? l10n}) =>
-    (l10n ?? italianL10n).rgClearBody(n);
+    (l10n ?? italianL10n).rgClearBody(n).withKeys;
 
 /// La domanda di «Ferma» per l'agente [agent].
 String stopQuestion(String agent, {AppLocalizations? l10n}) =>
@@ -162,7 +163,7 @@ String labelRemovedWords(String name, {AppLocalizations? l10n}) =>
 /// L'esito di «Ricollega…»: la postazione passa a [now], Ctrl+Z la
 /// riporta a [was].
 String relinkedWords(String now, String was, {AppLocalizations? l10n}) =>
-    (l10n ?? italianL10n).rgRelinked(now, was);
+    (l10n ?? italianL10n).rgRelinked(now, was).withKeys;
 
 /// La nota del selettore di una postazione nuova.
 const kNewStationNote = 'Un agente per scrivania.';

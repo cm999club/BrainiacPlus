@@ -264,7 +264,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     if (chat.isLoading) {
       messenger?.showSnackBar(
         SnackBar(
-          content: Text(context.l10n.chatUndoWhileBusy),
+          content: Text(context.l10n.chatUndoWhileBusy.withKeys),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -1613,7 +1613,7 @@ class _ChatHints extends StatelessWidget {
               // Flexible: on a phone a hint wraps instead of overflowing.
               Flexible(
                 child: Text(
-                  text,
+                  text.withKeys,
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.white.withValues(alpha: 0.6),

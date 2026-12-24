@@ -2,6 +2,7 @@
 // 2026-10-26-dashboard-board §6.3): il catalogo, quali sono disponibili,
 // la scorciatoia di ognuna e cosa fa. Ogni voce chiama il punto d'ingresso
 // che esiste già; nessuna ha una logica sua.
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 
@@ -145,12 +146,13 @@ List<QuickAction> availableQuickActions({
 ];
 
 /// I tasti di [helpAction] come li dice il foglio d'aiuto
-/// ([dashboardShortcutList], o [entries] nei test), o null: widget e foglio
+/// ([dashboardShortcutList], o [entries] nei test), scritti come li ha la
+/// tastiera di questo computer (⌘ sul Mac), o null: widget e foglio
 /// non possono dire cose diverse perché i tasti stanno in un posto solo.
 String? shortcutFor(String? helpAction, {List<ShortcutEntry>? entries}) {
   if (helpAction == null) return null;
   for (final entry in entries ?? dashboardShortcutList) {
-    if (entry.action == helpAction) return entry.keys;
+    if (entry.action == helpAction) return entry.keys.withKeys;
   }
   return null;
 }

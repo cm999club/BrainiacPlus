@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 import 'dart:io';
@@ -1266,7 +1267,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
       RoomEdit.shrink => _t.w3Shrunk,
       RoomEdit.grow => _t.w3Grown,
       RoomEdit.color => _t.w3ColorChanged,
-      RoomEdit.remove => _t.w3RemovedUndo,
+      RoomEdit.remove => _t.w3RemovedUndo.withKeys,
     };
     // Un no detto come un no (col segno dell'avviso), non come una cosa
     // fatta.
@@ -1276,7 +1277,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     final issues = await _scene.editEntity(id, (e) {
       final name = e.name.isEmpty ? e.id : e.name;
       if (edit == RoomEdit.remove) {
-        done = _t.w3RemovedNamed(name);
+        done = _t.w3RemovedNamed(name).withKeys;
         return RemoveEntity(e.id);
       }
       if (edit == RoomEdit.color && e.get<Workstation>() != null) {
@@ -1448,7 +1449,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
 
   String _undoTooltip(WorkspaceSceneView view) {
     final op = view.canUndo && !view.readOnly ? _scene.lastUserOp : null;
-    if (op == null) return _t.w3UndoTip;
+    if (op == null) return _t.w3UndoTip.withKeys;
     final memo = _undoMemo;
     final same = memo != null && identical(memo.op, op);
     final String what;
@@ -1459,7 +1460,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
       what = undoWhat(op, _nameForOp(op, view), was: was, l10n: context.l10n);
       _undoMemo = (op: op, what: what, was: was);
     }
-    return _t.w3UndoWhatTip(what);
+    return _t.w3UndoWhatTip(what).withKeys;
   }
 
   /// La scheda del Catalogo che si apre: l'ultima vista, finché la stanza
@@ -1640,7 +1641,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     final issues = await _scene.importShare(s);
     if (!mounted) return;
     final n = s.ghosts.length;
-    _report(issues, done: _t.w3SharePlaced(s.name, n));
+    _report(issues, done: _t.w3SharePlaced(s.name, n).withKeys);
   }
 
   /// «Annulla» (o Esc): l'anteprima se ne va, niente scritto.
@@ -2473,7 +2474,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     _closeCard();
     _select(null);
     setState(() => _picked = added.toSet());
-    _report(const [], done: _t.w3CopiedN(n));
+    _report(const [], done: _t.w3CopiedN(n).withKeys);
   }
 
   /// «Svuota la stanza…» dall'Elenco: chiede, poi toglie in un lotto ogni
@@ -2500,7 +2501,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     final issues = await _scene.commitBatch(batch, reason: 'svuota la stanza');
     if (!mounted) return;
     if (issues.isEmpty) _select(null);
-    _report(issues, done: _t.w3ClearedN(gone.length));
+    _report(issues, done: _t.w3ClearedN(gone.length).withKeys);
   }
 
   /// «Disponi l'ufficio…»: si sceglie un progetto (o arriva già scelto,
@@ -2614,7 +2615,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     );
     if (!mounted) return;
     final n = a.ghosts.length;
-    _report(issues, done: _t.w3StationsPlacedFor(a.project, n));
+    _report(issues, done: _t.w3StationsPlacedFor(a.project, n).withKeys);
   }
 
   /// «Annulla» (o Esc): l'anteprima se ne va, niente scritto.
@@ -2976,7 +2977,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     final keys = HardwareKeyboard.instance;
     // Ctrl+Z annulla; Ctrl+Maiusc+Z (rifare) non c'è ancora, e non deve
     // annullare un'altra volta.
-    if (keys.isControlPressed &&
+    if (primaryPressed() &&
         !keys.isShiftPressed &&
         event.logicalKey == LogicalKeyboardKey.keyZ) {
       unawaited(_undo());
@@ -2984,7 +2985,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     }
     // Ctrl+D con più oggetti scelti li duplica tutti insieme.
     if (_pickedNow().length >= 2 &&
-        keys.isControlPressed &&
+        primaryPressed() &&
         !keys.isShiftPressed &&
         !keys.isAltPressed &&
         event.logicalKey == LogicalKeyboardKey.keyD) {
@@ -2994,7 +2995,7 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
     // Ctrl+D duplica l'oggetto scelto (una volta per pressione: tenuto
     // giù non riempie la stanza).
     if (_selected case final id?
-        when keys.isControlPressed &&
+        when primaryPressed() &&
             !keys.isShiftPressed &&
             !keys.isAltPressed &&
             event.logicalKey == LogicalKeyboardKey.keyD) {

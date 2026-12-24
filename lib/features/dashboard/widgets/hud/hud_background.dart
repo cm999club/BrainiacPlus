@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import 'hud_theme.dart';
 
 /// Faint technical grid with a soft cyan glow rising from the centre-bottom —
 /// the surface the HUD readouts float on. Static and quiet by design: the
 /// motion budget belongs to the ring gauges.
+///
+/// The surface is dark whatever the system's theme, so what stands on it gets
+/// the dark theme and its text colour: on a Mac, or a desktop, with the light
+/// theme the words without a colour of their own came out black on it.
 class HudBackground extends StatelessWidget {
   final Widget child;
   const HudBackground({super.key, required this.child});
@@ -20,7 +25,20 @@ class HudBackground extends StatelessWidget {
           stops: [0, 1],
         ),
       ),
-      child: CustomPaint(painter: _GridPainter(), child: child),
+      child: CustomPaint(
+        painter: _GridPainter(),
+        child: Theme(
+          data: AppTheme.darkTheme.copyWith(
+            platform: Theme.of(context).platform,
+          ),
+          child: Builder(
+            builder: (context) => DefaultTextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!,
+              child: child,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

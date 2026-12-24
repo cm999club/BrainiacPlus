@@ -55,3 +55,41 @@ String primaryLabel({
   LogicalKeyboardKey? key,
   bool shift = false,
 }) => _useCmd(_shortcutOs(os), key, shift) ? '⌘' : 'Ctrl';
+
+/// Whether the primary modifier is held: Ctrl, and on a Mac ⌘ too. For the
+/// handlers that read the keyboard themselves instead of an activator.
+bool primaryPressed() =>
+    HardwareKeyboard.instance.isControlPressed ||
+    (_shortcutOs(null) == HostOs.macos &&
+        HardwareKeyboard.instance.isMetaPressed);
+
+/// `Ctrl+N`, `Ctrl+Maiusc+N`, `Ctrl+Invio` as the interface writes them, in
+/// its five languages.
+final RegExp _writtenShortcut = RegExp(
+  r'Ctrl\+(?:(?:Shift|Maiusc|Mayús)\+)?'
+  r'(Invio|Intro|Enter|[A-Za-z](?![A-Za-zÀ-ÿ])|[,/])',
+);
+
+extension ShortcutWords on String {
+  /// The shortcuts written in this text as this computer's keyboard has
+  /// them: «Ctrl+N» becomes «⌘N» on a Mac and stays as it is elsewhere.
+  /// Every text that names a shortcut goes through here before the screen
+  /// (guard: `test/core/platform/shortcut_words_guard_test.dart`).
+  String get withKeys => withKeysFor(_shortcutOs(null));
+
+  /// [withKeys] for [os]. The keys the Mac's own menu holds stay on Ctrl,
+  /// as in [primaryActivator]; M does not, because the voice key listens to
+  /// ⌘M (`features/voice/voice_key.dart`).
+  String withKeysFor(HostOs os) {
+    if (os != HostOs.macos) return this;
+    return replaceAllMapped(_writtenShortcut, (match) {
+      final written = match[0]!;
+      final key = match[1]!;
+      final shift = written.split('+').length == 3;
+      if (!shift && const {'H', 'Q', 'W'}.contains(key.toUpperCase())) {
+        return written;
+      }
+      return '${shift ? '⇧' : ''}⌘${key.length > 1 ? '+' : ''}$key';
+    });
+  }
+}
