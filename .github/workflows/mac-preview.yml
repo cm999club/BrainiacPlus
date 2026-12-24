@@ -1,14 +1,19 @@
 # Runs the app on a Mac of GitHub, uses it (tool/mac_preview/) and keeps
 # pictures and a film of the screen: Actions → this run → Artifacts.
-# The app is the one of a release (TAG), or of the macos-build run BUILT_BY when
-# it is set, so that a new film does not wait for a new build.
+# By hand only. The app is the one of the newest release, or of the
+# macos-build run given as built_by, to see a change before it is merged.
 name: mac-preview
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-isz04o]
-    paths: ['tool/mac_preview/**', '.github/workflows/mac-preview.yml']
+    inputs:
+      built_by:
+        description: A macos-build run to take the app from (empty = the newest release)
+        default: ''
+      only_packages:
+        description: Only the packages page
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -19,29 +24,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A free Linux machine waits for the build, instead of a Mac.
-  build-ready:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh run watch 51495384123 --interval 60 --exit-status >/dev/null
-
   # Often GitHub has no free Mac and gives up after a quarter of an hour: the
   # same job is tried again only until one gets a Mac.
   # Not on the Intel ones: their virtual graphics card hangs when the app draws.
   m1-1:
-    needs: build-ready
     runs-on: macos-15
     timeout-minutes: 50
     env: &env
       SETTINGS: as-released
-      ONLY_PACKAGES: '1'
+      ONLY_PACKAGES: ${{ inputs.only_packages && '1' || '' }}
       MODEL: qwen2.5:3b
-      TAG: v2.2.2-beta.11
-      BUILT_BY: '51495384123'
+      BUILT_BY: ${{ inputs.built_by }}
       PAGES: '1'
     steps: &steps
       - uses: actions/checkout@v4
@@ -52,7 +45,9 @@ jobs:
           if [ -n "$BUILT_BY" ]; then
             gh run download "$BUILT_BY" -n BrainiacPlus-macos-unsigned
           else
-            gh release download "$TAG" -p '*macos*.zip'
+            tag=$(gh release list --limit 1 --json tagName -q '.[0].tagName')
+            echo "$tag"
+            gh release download "$tag" -p '*macos*.zip'
           fi
           mv ./*macos*.zip app.zip
       - name: Unpack the app
