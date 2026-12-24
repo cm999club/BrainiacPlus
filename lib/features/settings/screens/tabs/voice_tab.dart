@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../widgets/settings_group_header.dart';
@@ -239,31 +240,23 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
                 ],
               );
             }
-            return Align(
-              alignment: Alignment.topLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: Breakpoints.readableForm,
-                ),
-                child: ListView(
-                  padding: SettingsSpacing.page,
-                  // Tutta la scheda: le righe scorse via in alto la lista le
-                  // buttava, e al giro dopo il Tab le saltava
-                  // (settings_focus.dart).
-                  scrollCacheExtent: settingsWholeTabCache,
-                  children: [
-                    _headline(s),
-                    const SizedBox(height: 24),
-                    ...input,
-                    gap,
-                    ...output,
-                    gap,
-                    ...ambient,
-                    gap,
-                    ...commands,
-                  ],
-                ),
-              ),
+            return ListView(
+              padding: SettingsSpacing.readablePage(constraints.maxWidth),
+              // Tutta la scheda: le righe scorse via in alto la lista le
+              // buttava, e al giro dopo il Tab le saltava
+              // (settings_focus.dart).
+              scrollCacheExtent: settingsWholeTabCache,
+              children: [
+                _headline(s),
+                const SizedBox(height: 24),
+                ...input,
+                gap,
+                ...output,
+                gap,
+                ...ambient,
+                gap,
+                ...commands,
+              ],
             );
           },
         );
@@ -579,11 +572,15 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
         // Erano «Registratore / whisper.cpp / Modello ggml»: un nome di
         // programma e un formato di file per dire cosa manca. Il
         // registratore è quello trovato (pw-record, parecord o arecord), o
-        // pw-record, quello che l'avviso propone d'installare.
+        // quello che l'avviso propone d'installare: pw-record, e su un Mac
+        // ffmpeg.
         StatusLine(
           ok: s.input.recorder != null,
           label: context.l10n.vcRecorder(
-            s.input.recorder?.split('/').last ?? 'pw-record',
+            s.input.recorder?.split('/').last ??
+                (defaultTargetPlatform == TargetPlatform.macOS
+                    ? 'ffmpeg'
+                    : 'pw-record'),
           ),
         ),
         // Handy trascrive quando c'è (D11); whisper.cpp e il suo modello

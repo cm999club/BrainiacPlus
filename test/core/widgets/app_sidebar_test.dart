@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
 import 'package:brainiac_plus/core/services/gpu_metrics_service.dart';
 import 'package:brainiac_plus/core/widgets/app_sidebar.dart';
+import 'package:brainiac_plus/core/window/window_chrome.dart';
 import 'package:brainiac_plus/features/automation/controllers/automation_view_providers.dart';
 import 'package:brainiac_plus/features/automation/services/automation_run_state.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
@@ -812,4 +813,23 @@ void main() {
       expect(alone.spoken, '1 da sistemare');
     });
   });
+
+  for (final (platform, gap) in [
+    (TargetPlatform.macOS, 24.0),
+    (TargetPlatform.linux, 0.0),
+  ]) {
+    testWidgets('${platform.name}: sopra la prima voce ci sono $gap px per i '
+        'pulsanti della finestra', (tester) async {
+      final before = WindowChrome.instance;
+      WindowChrome.instance = WindowChrome(platform: platform)
+        ..state.value = const WindowChromeState(custom: true, maximized: false);
+      addTearDown(() => WindowChrome.instance = before);
+
+      await pumpHost(tester);
+      await tester.tap(find.text('apri'));
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.byType(AppSidebar)).dy, gap);
+    });
+  }
 }

@@ -1290,6 +1290,7 @@
   "machineUsed": "Occupato",
   "machineDiskFree": "Libero",
   "machineFullest": "Il più pieno",
+  "machineMacDisk": "Disco del Mac",
   "machineMountFree": "{mount} · {size} liberi",
   "@machineMountFree": {
     "placeholders": {
@@ -6671,8 +6672,8 @@
       }
     }
   },
-  "deHintAuto": "R9700 se DS4 è spento, altrimenti CPU. Ci sta accanto a Qwen.",
-  "deHintGpu": "R9700: ~0,14 s per 4 decisioni, ~5,6 GB di VRAM. Non accanto a DS4.",
+  "deHintAuto": "Scheda grafica se DS4 è spento, altrimenti processore. Ci sta accanto a Qwen.",
+  "deHintGpu": "Scheda grafica: ~0,14 s per 4 decisioni, ~5,6 GB di VRAM. Non accanto a DS4.",
   "deHintCpu": "CPU: ~7 s per 4 decisioni, nessuna VRAM. Va bene accanto a DS4.",
   "deWhereRuns": "Dove gira",
   "deNowOn": "Ora gira su {where}. ",

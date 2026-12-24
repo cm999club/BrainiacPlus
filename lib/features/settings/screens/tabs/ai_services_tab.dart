@@ -106,32 +106,27 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
         if (isLinux && constraints.isWideDesktop) {
           return _buildWideLayout(settings);
         }
+        if ((isMac || isWindows) && constraints.isWideDesktop) {
+          return _buildWideEngines(settings, isMac: isMac);
+        }
         // Larghezza leggibile, in alto a sinistra, come Voce e Sistema:
         // fra 760 e 1199 px la colonna andava da bordo a bordo, con
         // interruttori e campi lontani dalla loro etichetta, e passando di
         // scheda il contenuto cambiava larghezza.
-        return Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoints.readableForm,
-            ),
-            child: ListView(
-              // Intera: il Tab trova solo i controlli costruiti
-              // (settingsWholeTabCache).
-              scrollCacheExtent: settingsWholeTabCache,
-              // Era 20 ai lati e 20 sopra: le card sporgevano di 4 px oltre
-              // la striscia delle schede, e la scheda partiva più in basso
-              // delle altre.
-              padding: SettingsSpacing.page,
-              children: _buildPlatformCards(
-                settings: settings,
-                isLinux: isLinux,
-                isAndroid: isAndroid,
-                isMac: isMac,
-                isWindows: isWindows,
-              ),
-            ),
+        return ListView(
+          // Intera: il Tab trova solo i controlli costruiti
+          // (settingsWholeTabCache).
+          scrollCacheExtent: settingsWholeTabCache,
+          // Era 20 ai lati e 20 sopra: le card sporgevano di 4 px oltre
+          // la striscia delle schede, e la scheda partiva più in basso
+          // delle altre.
+          padding: SettingsSpacing.readablePage(constraints.maxWidth),
+          children: _buildPlatformCards(
+            settings: settings,
+            isLinux: isLinux,
+            isAndroid: isAndroid,
+            isMac: isMac,
+            isWindows: isWindows,
           ),
         );
       },
@@ -503,6 +498,51 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
       ),
     );
   }
+
+  /// The wide layout of a Mac and of Windows: the engines on the left, what
+  /// goes with them on the right (cloud projects, Ollama's models, the
+  /// workshop). It was one column with the right half of the window empty.
+  Widget _buildWideEngines(
+    ExtendedAppSettings settings, {
+    required bool isMac,
+  }) => Align(
+    alignment: Alignment.topLeft,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: Breakpoints.maxContent),
+      child: ListView(
+        // Intera: il Tab trova solo i controlli costruiti
+        // (settingsWholeTabCache).
+        scrollCacheExtent: settingsWholeTabCache,
+        padding: SettingsSpacing.page,
+        children: [
+          _row(
+            key: const ValueKey('engine.row.engines'),
+            left: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _groupEngine,
+                (isMac ? _sectionMacEngines() : _sectionWindowsEngines())
+                    .toSection(collapsible: false),
+                ?_remoteNote(settings),
+              ],
+            ),
+            right: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _groupModels,
+                _ollamaModels(collapsible: false),
+                _inGroup,
+                _sectionCloudProjects().toSection(collapsible: false),
+                _betweenGroups,
+                _groupHeretic,
+                const LophiusCard(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// A row of the wide layout: [left] 55 wide and [right] 45 wide, 20 px
   /// apart, each at its top.

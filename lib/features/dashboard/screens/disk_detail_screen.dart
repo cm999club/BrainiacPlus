@@ -202,7 +202,9 @@ class _DiskDetailScreenState extends ConsumerState<DiskDetailScreen> {
                   DropdownMenuItem(
                     value: mp.mountPoint,
                     child: Text(
-                      context.l10n.machineInMount(mp.mountPoint),
+                      context.l10n.machineInMount(
+                        mountName(context.l10n, mp.mountPoint),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
@@ -221,7 +223,9 @@ class _DiskDetailScreenState extends ConsumerState<DiskDetailScreen> {
         loading: () => Padding(
           padding: const EdgeInsets.symmetric(vertical: 18),
           child: Text(
-            context.l10n.machineMeasuringFolders(_selectedMountPoint ?? ''),
+            context.l10n.machineMeasuringFolders(
+              mountName(context.l10n, _selectedMountPoint ?? ''),
+            ),
             style: TextStyle(color: MachineText.muted, fontSize: 13),
           ),
         ),
@@ -294,7 +298,7 @@ class _DiskDetailScreenState extends ConsumerState<DiskDetailScreen> {
           fontSize: 14,
           height: 1.4,
         ),
-        title: Text(mp.mountPoint),
+        title: Text(mountName(context.l10n, mp.mountPoint)),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: SingleChildScrollView(
@@ -404,7 +408,7 @@ class _DiskHero extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           context.l10n.machineMountFree(
-            worstMount.mountPoint,
+            mountName(context.l10n, worstMount.mountPoint),
             itDfSize(worstMount.available),
           ),
           style: TextStyle(color: MachineText.muted, fontSize: 13),

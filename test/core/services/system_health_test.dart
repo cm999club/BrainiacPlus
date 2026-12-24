@@ -130,4 +130,16 @@ void main() {
       );
     });
   });
+
+  test('il disco di un Mac ha un nome, non il percorso di sistema', () {
+    final step = _step(
+      disks: [
+        (mount: '/System/Volumes/Data', percent: 87, freeGB: 41, totalGB: 320),
+      ],
+    );
+    expect(
+      step.toAnnounce.single.line,
+      'Disco del Mac al 87% — 41 GB liberi su 320',
+    );
+  });
 }

@@ -20,6 +20,7 @@ import '../config/feature_flags.dart';
 import '../navigation/navigation_service.dart';
 import '../theme/app_icons.dart';
 import '../utils/relative_future.dart';
+import '../window/window_chrome.dart';
 
 /// Il menu dell'app, raggiungibile da ogni pagina con l'hamburger.
 ///
@@ -62,7 +63,14 @@ Future<void> showAppSidebar(BuildContext context) {
             color: HudTheme.panel,
             clipBehavior: Clip.antiAlias,
             borderRadius: BorderRadius.horizontal(right: Radius.circular(18)),
-            child: SafeArea(child: AppSidebar()),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  _NativeControlsGap(),
+                  Expanded(child: AppSidebar()),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -75,6 +83,23 @@ Future<void> showAppSidebar(BuildContext context) {
       child: child,
     ),
   );
+}
+
+/// The room for the traffic lights of a Mac, which sit over the menu's top
+/// left corner: without it they covered the first heading. Nothing where
+/// the app draws its own buttons, at the right.
+class _NativeControlsGap extends StatelessWidget {
+  const _NativeControlsGap();
+
+  @override
+  Widget build(BuildContext context) {
+    final chrome = WindowChrome.instance;
+    return ValueListenableBuilder<WindowChromeState>(
+      valueListenable: chrome.state,
+      builder: (context, state, _) =>
+          SizedBox(height: state.custom && chrome.nativeControls ? 24 : 0),
+    );
+  }
 }
 
 /// Il contenuto del menu. Pubblico perché i test lo montino da solo.

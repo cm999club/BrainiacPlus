@@ -262,6 +262,8 @@ void main() {
       await pump(tester, _FakeCraftService(installs: _photo, reason: reason));
 
       expect(find.text(reason), findsOneWidget);
+      // Né il Launcher, che qui non si potrebbe installare.
+      expect(find.byKey(const ValueKey('craft-launcher-panel')), findsNothing);
       expect(openButton(tester, 'photocraft').onPressed, isNull);
       expect(
         find.descendant(

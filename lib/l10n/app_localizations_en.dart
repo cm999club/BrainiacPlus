@@ -1699,6 +1699,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get machineFullest => 'The fullest';
 
   @override
+  String get machineMacDisk => 'Mac disk';
+
+  @override
   String machineMountFree(String mount, String size) {
     return '$mount · $size free';
   }
@@ -9076,11 +9079,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deHintAuto =>
-      'R9700 if DS4 is off, otherwise CPU. It fits beside Qwen.';
+      'Graphics card if DS4 is off, otherwise processor. It fits beside Qwen.';
 
   @override
   String get deHintGpu =>
-      'R9700: ~0.14 s for 4 decisions, ~5.6 GB of VRAM. Not beside DS4.';
+      'Graphics card: ~0.14 s for 4 decisions, ~5.6 GB of VRAM. Not beside DS4.';
 
   @override
   String get deHintCpu =>

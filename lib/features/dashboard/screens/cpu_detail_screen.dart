@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
@@ -110,27 +111,32 @@ class _CpuDetailScreenState extends ConsumerState<CpuDetailScreen> {
             ),
           ],
         ),
-        MachineSection(
-          title: l10n.machineEachThread,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CoreGrid(values: m.perCoreUsage),
-              if (history.cores.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text(
-                  l10n.machineLastMinutes,
-                  style: TextStyle(color: MachineText.muted, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                ThreadHeatmap(
-                  cores: history.cores,
-                  capacity: MachineHistory.capacity,
-                ),
+        // Outside Linux the load of each thread is not readable without
+        // administrator rights: the section promised a reading that never
+        // came.
+        if (defaultTargetPlatform == TargetPlatform.linux ||
+            m.perCoreUsage.isNotEmpty)
+          MachineSection(
+            title: l10n.machineEachThread,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CoreGrid(values: m.perCoreUsage),
+                if (history.cores.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  Text(
+                    l10n.machineLastMinutes,
+                    style: TextStyle(color: MachineText.muted, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  ThreadHeatmap(
+                    cores: history.cores,
+                    capacity: MachineHistory.capacity,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
         const _Kernel(),
         const _Risks(),
         MachineExpertPanel(key: _expertKey, part: MachinePart.cpu),
