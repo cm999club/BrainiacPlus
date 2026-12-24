@@ -195,6 +195,10 @@ class AppIcons {
   static const transport = LucideIcons.car;
   static const health = LucideIcons.heartPulse;
   static const otherExpense = LucideIcons.tag;
+  static const salary = LucideIcons.wallet;
+  static const contract = LucideIcons.fileSignature;
+  static const management = LucideIcons.briefcase;
+  static const income = LucideIcons.coins;
   static const trendUp = LucideIcons.trendingUp;
   static const trendDown = LucideIcons.trendingDown;
   static const advice = LucideIcons.lightbulb;

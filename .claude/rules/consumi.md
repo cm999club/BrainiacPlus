@@ -12,8 +12,9 @@ paths:
 La pagina `/usage`: quanto fa risparmiare l'AI locale rispetto a un modello
 cloud di riferimento, chi ha lavorato, quanto costano davvero i motori cloud
 dei progetti e cosa si può fare. Ne leggono anche il chip nella testata della
-plancia e il widget «Risparmio». La seconda metà, «Le mie spese», tiene
-bollette, abbonamenti e altre spese della persona.
+plancia e il widget «Risparmio». Accanto a «Consumi AI» ci sono «Le mie
+spese» (bollette, abbonamenti, altro) e «Le mie entrate» (stipendio,
+contratti, gestione, altro), con «Cosa resta».
 
 ## Da non rompere
 
@@ -30,7 +31,7 @@ bollette, abbonamenti e altre spese della persona.
 - Tetto e «in locale questo mese» scrivono la stessa scelta della chat
   (`cloudEnginesProvider`), non una copia.
 
-Le mie spese:
+Le mie spese e le mie entrate:
 
 - **Restano sul computer**: `~/.brainiac/expenses` (cartella segreta: chiusa
   agli strumenti dei file e a `run`). Mai a un modello, nemmeno locale, né a
@@ -42,6 +43,11 @@ Le mie spese:
   Entra in `eurPerKwh` solo con la spunta della persona.
 - Un file di una versione più nuova o illeggibile è in sola lettura; uno letto
   a metà si copia (`.bad-…`) prima del primo salvataggio.
+- Entrate e spese stanno nello stesso archivio e si distinguono da
+  `ExpenseKind.isIncome`: un totale non le mescola mai. «Cosa resta» compare
+  solo quando ci sono tutte e due, o la cifra sarebbe falsa.
+- Con un'entrata il file passa a `schemaVersion` 2: un'app di prima lo mostra
+  senza riscriverlo, così non perde le entrate.
 - La spesa dei motori cloud si dice, ma non entra nei totali (è in dollari).
 - L'accesso per gli abbonamenti di Google è separato da quello della suite:
   Google non lascia unire quel permesso ad altri. Finito l'elenco si restituisce.

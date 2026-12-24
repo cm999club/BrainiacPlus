@@ -25,8 +25,8 @@ import 'widgets/usage_panel.dart';
 
 /// «Consumi e risparmio»: how much the local AI saved in the period the
 /// person picks, where that work went, what the cloud engines really cost
-/// and what can be done about it; and, on its second half, the person's own
-/// bills and subscriptions ([ExpensesView]). Prices are applied here, from
+/// and what can be done about it; and, in its other parts, the person's own
+/// expenses and incomes ([ExpensesView]). Prices are applied here, from
 /// [UsageSettings], so changing them recomputes everything shown.
 class UsageScreen extends ConsumerStatefulWidget {
   /// Injectable for tests; defaults to the real clock.
@@ -38,8 +38,8 @@ class UsageScreen extends ConsumerStatefulWidget {
   ConsumerState<UsageScreen> createState() => _UsageScreenState();
 }
 
-/// The two halves of the page.
-enum _Part { ai, expenses }
+/// The parts of the page.
+enum _Part { ai, expenses, income }
 
 class _UsageScreenState extends ConsumerState<UsageScreen> {
   _Part _part = _Part.ai;
@@ -157,14 +157,21 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
                                   large: true,
                                   values: _Part.values,
                                   selected: _part,
-                                  label: (p) =>
-                                      p == _Part.ai ? l.expTabAi : l.expTab,
+                                  label: (p) => switch (p) {
+                                    _Part.ai => l.expTabAi,
+                                    _Part.expenses => l.expTab,
+                                    _Part.income => l.incTab,
+                                  },
                                   onSelected: (p) => setState(() => _part = p),
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              if (_part == _Part.expenses)
-                                ExpensesView(now: now)
+                              if (_part != _Part.ai)
+                                ExpensesView(
+                                  key: ValueKey(_part),
+                                  now: now,
+                                  income: _part == _Part.income,
+                                )
                               else if (records.isEmpty) ...[
                                 const _EmptyLedger(),
                                 if (cloud != null) ...[

@@ -28,6 +28,23 @@ Color expenseKindColor(ExpenseKind k) => switch (k) {
   ExpenseKind.bill => HudTheme.accentGlow,
   ExpenseKind.subscription => HudTheme.violetSoft,
   ExpenseKind.other => HudTheme.ok,
+  ExpenseKind.salary => HudTheme.ok,
+  ExpenseKind.contract => HudTheme.violetSoft,
+  ExpenseKind.management => HudTheme.accentGlow,
+  ExpenseKind.income => _sky,
+};
+
+const _sky = Color(0xFF38BDF8);
+
+/// The sign of a row: an expense says its category, an income its kind.
+IconData entryIcon(Expense e) =>
+    e.kind.isIncome ? incomeIcon(e.kind) : expenseIcon(e.category);
+
+IconData incomeIcon(ExpenseKind k) => switch (k) {
+  ExpenseKind.salary => AppIcons.salary,
+  ExpenseKind.contract => AppIcons.contract,
+  ExpenseKind.management => AppIcons.management,
+  _ => AppIcons.income,
 };
 
 String formatAmount(double v, String currency) =>

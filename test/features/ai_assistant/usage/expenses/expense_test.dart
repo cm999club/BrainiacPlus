@@ -223,9 +223,29 @@ void main() {
       );
     });
 
+    test('incomes come back too, and an app without them is warned', () async {
+      int version() =>
+          (jsonDecode(store.file.readAsStringSync()) as Map)['schemaVersion']
+              as int;
+      await store.write([whole]);
+      expect(version(), 1);
+      final salary = _e(
+        's',
+        1650,
+        DateTime(2026, 1, 27),
+        every: Recurrence.monthly,
+        kind: ExpenseKind.salary,
+      );
+      await store.write([whole, salary]);
+      expect(version(), 2);
+      final book = await store.read();
+      expect(book.readOnly, isFalse);
+      expect(book.expenses.last.kind, ExpenseKind.salary);
+    });
+
     test('a file of a newer app is never written over', () async {
       store.dir.createSync(recursive: true);
-      const text = '{"schemaVersion":2,"expenses":[]}';
+      const text = '{"schemaVersion":3,"expenses":[]}';
       store.file.writeAsStringSync(text);
       final notifier = ExpensesNotifier(store);
       expect(await notifier.save([whole]), isFalse);

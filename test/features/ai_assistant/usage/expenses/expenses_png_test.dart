@@ -104,6 +104,49 @@ final _made = [
   ),
 ];
 
+final _earned = [
+  Expense(
+    id: 'stipendio',
+    kind: ExpenseKind.salary,
+    name: 'Stipendio',
+    amount: 1650,
+    date: DateTime(2025, 1, 27),
+    every: Recurrence.monthly,
+  ),
+  Expense(
+    id: 'tredicesima',
+    kind: ExpenseKind.salary,
+    name: 'Tredicesima',
+    amount: 1500,
+    date: DateTime(2025, 12, 18),
+    every: Recurrence.yearly,
+  ),
+  Expense(
+    id: 'contratto',
+    kind: ExpenseKind.contract,
+    name: 'Sito per lo Studio Esempio',
+    amount: 300,
+    date: DateTime(2026, 6, 10),
+    every: Recurrence.monthly,
+    ended: DateTime(2027, 5, 31),
+  ),
+  Expense(
+    id: 'gestione',
+    kind: ExpenseKind.management,
+    name: 'Gestione pagina social',
+    amount: 180,
+    date: DateTime(2026, 3, 5),
+    every: Recurrence.monthly,
+  ),
+  Expense(
+    id: 'foto',
+    kind: ExpenseKind.income,
+    name: 'Servizio fotografico',
+    amount: 420,
+    date: DateTime(2026, 12, 15),
+  ),
+];
+
 void main() {
   final dir = Platform.environment['EXPENSES_PNG'];
   final bill = File('test/fixtures/bills/luce.pdf').readAsBytesSync();
@@ -130,6 +173,9 @@ void main() {
       ('bolletta', Size(1200, 900)),
       ('nuova', Size(420, 900)),
       ('google', Size(1200, 900)),
+      ('entrate', Size(1440, 1300)),
+      ('entrate', Size(420, 3000)),
+      ('stipendio', Size(1200, 900)),
     ]) {
       testWidgets('$name ${size.width}', (t) async {
         await t.runAsync(loadDashboardPngFonts);
@@ -141,7 +187,11 @@ void main() {
           ProviderScope(
             overrides: [
               ...expenseOverrides(
-                MemoryExpenses(name == 'vuota' ? [] : _made),
+                MemoryExpenses(switch (name) {
+                  'vuota' => [],
+                  'entrate' || 'stipendio' => [..._made, ..._earned],
+                  _ => _made,
+                }),
                 files: [(name: 'luce-ottobre.pdf', bytes: bill)],
               ),
               usageLedgerProvider.overrideWithValue(MemoryLedger([])),
@@ -165,11 +215,17 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        await t.tap(find.text('Le mie spese'));
+        await t.tap(
+          find.text(
+            name == 'entrate' || name == 'stipendio'
+                ? 'Le mie entrate'
+                : 'Le mie spese',
+          ),
+        );
         await t.pumpAndSettle();
         if (name == 'bolletta') {
           await tapAndRead(t, find.byKey(const ValueKey('expenses.upload')));
-        } else if (name == 'nuova') {
+        } else if (name == 'nuova' || name == 'stipendio') {
           await t.tap(find.byKey(const ValueKey('expenses.add')));
         } else if (name == 'google') {
           final c = ProviderScope.containerOf(

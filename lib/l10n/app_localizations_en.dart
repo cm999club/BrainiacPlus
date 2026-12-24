@@ -27185,7 +27185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expPrivate =>
-      'Bills and expenses stay on this computer: they go to no model and no other service.';
+      'Expenses, bills and income stay on this computer: they go to no model and no other service.';
 
   @override
   String get expEmpty =>
@@ -27200,6 +27200,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(k, {
       'bill': 'Bill',
       'subscription': 'Subscription',
+      'salary': 'Salary',
+      'contract': 'Contract',
+      'management': 'Management',
+      'income': 'Other income',
       'other': 'Other',
     });
     return '$_temp0';
@@ -27210,6 +27214,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(k, {
       'bill': 'Bills',
       'subscription': 'Subscriptions',
+      'salary': 'Salary',
+      'contract': 'Contracts',
+      'management': 'Management',
+      'income': 'Other',
       'other': 'Other',
     });
     return '$_temp0';
@@ -27681,4 +27689,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expUpdates => 'already here, will be updated';
+
+  @override
+  String get incTab => 'My income';
+
+  @override
+  String get incAdd => 'Add an income';
+
+  @override
+  String get incEdit => 'Edit the income';
+
+  @override
+  String get incAmount => 'Net amount';
+
+  @override
+  String get incDate => 'Expected on';
+
+  @override
+  String get incDateRecurring => 'Arrives on';
+
+  @override
+  String get incEnds => 'Last day';
+
+  @override
+  String get incNoEnd => 'No end';
+
+  @override
+  String get incNet =>
+      'Write the net amount, what reaches your account. Add extra yearly salaries apart, once a year.';
+
+  @override
+  String get incChanged =>
+      'Changing the amount changes the past months too. For a raise, mark this one as ended and add a new one.';
+
+  @override
+  String get incAlready => 'Already received';
+
+  @override
+  String incMarkReceived(String name) {
+    return 'Mark «$name» as received';
+  }
+
+  @override
+  String get incReceived => 'Mark as received';
+
+  @override
+  String get incNotReceived => 'Mark as to receive';
+
+  @override
+  String incReceivedOn(String day) {
+    return 'received, was expected $day';
+  }
+
+  @override
+  String get incEnd => 'Ended: no longer repeats';
+
+  @override
+  String expUntil(String day) {
+    return 'until $day';
+  }
+
+  @override
+  String incStillTo(String amount) {
+    return '$amount still to receive';
+  }
+
+  @override
+  String get incAllReceived => 'all received';
+
+  @override
+  String get incNothing => 'nothing coming in';
+
+  @override
+  String get incFixed => 'Recurring income, per month';
+
+  @override
+  String incForeign(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n incomes in another currency are not in the totals.',
+      one: 'One income in another currency is not in the totals.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incOverdue(int n, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n incomes are late: $amount',
+      one: 'One income is late: $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incUpcoming => 'Coming in';
+
+  @override
+  String incNoUpcoming(int n) {
+    return 'Nothing coming in in the next $n days.';
+  }
+
+  @override
+  String get incAll => 'All income';
+
+  @override
+  String get incNoneOfKind => 'No income of this kind yet.';
+
+  @override
+  String get incEmpty => 'Keep your salary, contracts and other income here';
+
+  @override
+  String get incEmptyBody =>
+      'Add how much comes in and how often. With your expenses beside it you see what is left each month.';
+
+  @override
+  String get incRemoveBody =>
+      'It disappears from the past months too. If it ended, better mark it as ended.';
+
+  @override
+  String get balTitle => 'What is left';
+
+  @override
+  String get balIn => 'Income';
+
+  @override
+  String get balOut => 'Expenses';
+
+  @override
+  String balLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String balShort(String amount) {
+    return '$amount short';
+  }
+
+  @override
+  String get balNote =>
+      'It counts only what you wrote here, including the income and expenses still to come.';
 }

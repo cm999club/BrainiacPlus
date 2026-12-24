@@ -61,7 +61,7 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
           : ExpenseCategory.other);
   late Recurrence? _every = _old != null
       ? _old.every
-      : _kind == ExpenseKind.subscription
+      : _repeats(_kind)
       ? Recurrence.monthly
       : null;
   late DateTime? _date =
@@ -70,7 +70,13 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
           ? _reading.due
           : DateTime(widget.now.year, widget.now.month, widget.now.day));
   late bool _paid = _old?.paid ?? false;
+  late DateTime? _ended = _old?.ended;
+  late final bool _income = _kind.isIncome;
   bool _useTariff = false;
+
+  /// What usually comes back every month.
+  static bool _repeats(ExpenseKind k) =>
+      k == ExpenseKind.subscription || k == ExpenseKind.salary;
 
   late final _name = TextEditingController(
     text: _old?.name ?? _reading?.supplier ?? '',
@@ -144,7 +150,7 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
         currency: _old?.currency ?? 'EUR',
         date: date,
         every: _every,
-        ended: _every == null ? null : _old?.ended,
+        ended: _every == null ? null : _ended,
         paid: _every == null && _paid,
         note: _note.text.trim(),
         source: _old?.source,
@@ -171,15 +177,53 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
   static double? _money(String text) =>
       parseItalian(text.trim()) ?? parsePlain(text);
 
-  Future<void> _pickDate() async {
+  Future<void> _pickDate(DateTime? from, ValueChanged<DateTime> use) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date ?? widget.now,
+      initialDate: from ?? widget.now,
       firstDate: DateTime(2000),
       lastDate: DateTime(widget.now.year + 20, 12, 31),
     );
-    if (picked != null && mounted) _set(() => _date = picked);
+    if (picked != null && mounted) _set(() => use(picked));
   }
+
+  Widget _day(
+    String key,
+    String label,
+    DateTime? value,
+    ValueChanged<DateTime> use, {
+    VoidCallback? onClear,
+  }) => _gap(
+    InkWell(
+      key: ValueKey('expense.$key'),
+      borderRadius: BorderRadius.circular(4),
+      onTap: () => _pickDate(value, use),
+      child: InputDecorator(
+        isEmpty: value == null && onClear == null,
+        decoration: InputDecoration(
+          labelText: label,
+          isDense: true,
+          suffixIcon: value != null && onClear != null
+              ? IconButton(
+                  key: ValueKey('expense.$key.clear'),
+                  tooltip: context.l10n.incNoEnd,
+                  iconSize: 16,
+                  onPressed: () => _set(onClear),
+                  icon: const Icon(AppIcons.close),
+                )
+              : const Icon(AppIcons.schedule, size: 16),
+          suffixIconConstraints: const BoxConstraints(minWidth: 36),
+        ),
+        child: value == null
+            ? (onClear == null ? null : Text(context.l10n.incNoEnd))
+            : Text(
+                DateFormat.yMMMd(
+                  Localizations.localeOf(context).toString(),
+                ).format(value),
+              ),
+      ),
+    ),
+  );
 
   Widget _gap(Widget child) =>
       Padding(padding: const EdgeInsets.only(bottom: 14), child: child);
@@ -227,17 +271,22 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
         : _date == null
         ? l.expNeedDate
         : null;
-    final locale = Localizations.localeOf(context).toString();
     final reading = _reading;
     final title = _old != null
-        ? l.expEdit
+        ? (_income ? l.incEdit : l.expEdit)
         : reading != null
         ? l.expCheckBill
+        : _income
+        ? l.incAdd
         : l.expAdd;
     return RoomDialog(
       title: title,
       subtitle: widget.fileName,
-      icon: reading != null ? AppIcons.bill : expenseIcon(_category),
+      icon: reading != null
+          ? AppIcons.bill
+          : _income
+          ? incomeIcon(_kind)
+          : expenseIcon(_category),
       size: RoomDialogSize.wide,
       maxHeight: 720,
       dirty: _dirty,
@@ -264,7 +313,8 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
           roomNote(l.expCheckBillBody),
         if (reading == null) ...[
           roomChips([
-            for (final k in ExpenseKind.values)
+            for (final k
+                in _income ? ExpenseKind.earning : ExpenseKind.spending)
               roomChoiceChip(
                 key: ValueKey('expense.kind.${k.name}'),
                 label: l.expKind(k.name),
@@ -272,9 +322,7 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
                 onSelected: (_) => _set(() {
                   _kind = k;
                   if (_old == null) {
-                    _every = k == ExpenseKind.subscription
-                        ? _every ?? Recurrence.monthly
-                        : null;
+                    _every = _repeats(k) ? _every ?? Recurrence.monthly : null;
                   }
                 }),
               ),
@@ -295,7 +343,7 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
               child: _field(
                 'amount',
                 _amount,
-                l.expAmount,
+                _income ? l.incAmount : l.expAmount,
                 number: true,
                 prefix: (_old?.inEuro ?? true) ? '€ ' : '${_old!.currency} ',
                 error: _amount.text.isNotEmpty && amount == null
@@ -305,28 +353,17 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _gap(
-                InkWell(
-                  key: const ValueKey('expense.date'),
-                  borderRadius: BorderRadius.circular(4),
-                  onTap: _pickDate,
-                  child: InputDecorator(
-                    isEmpty: _date == null,
-                    decoration: InputDecoration(
-                      labelText: _every != null
-                          ? l.expDateRecurring
-                          : _kind == ExpenseKind.bill
-                          ? l.expDue
-                          : l.expDate,
-                      isDense: true,
-                      suffixIcon: const Icon(AppIcons.schedule, size: 16),
-                      suffixIconConstraints: const BoxConstraints(minWidth: 36),
-                    ),
-                    child: _date == null
-                        ? null
-                        : Text(DateFormat.yMMMd(locale).format(_date!)),
-                  ),
-                ),
+              child: _day(
+                'date',
+                _every != null
+                    ? (_income ? l.incDateRecurring : l.expDateRecurring)
+                    : _kind == ExpenseKind.bill
+                    ? l.expDue
+                    : _income
+                    ? l.incDate
+                    : l.expDate,
+                _date,
+                (d) => _date = d,
               ),
             ),
           ],
@@ -334,39 +371,41 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: _gap(
-                DropdownButtonFormField<ExpenseCategory>(
-                  key: const ValueKey('expense.category'),
-                  initialValue: _category,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l.expCategoryLabel,
-                    isDense: true,
-                  ),
-                  items: [
-                    for (final c in ExpenseCategory.values)
-                      DropdownMenuItem(
-                        value: c,
-                        child: Row(
-                          children: [
-                            Icon(expenseIcon(c), size: 16),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                l.expCategory(c.name),
-                                overflow: TextOverflow.ellipsis,
+            if (!_income) ...[
+              Expanded(
+                child: _gap(
+                  DropdownButtonFormField<ExpenseCategory>(
+                    key: const ValueKey('expense.category'),
+                    initialValue: _category,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l.expCategoryLabel,
+                      isDense: true,
+                    ),
+                    items: [
+                      for (final c in ExpenseCategory.values)
+                        DropdownMenuItem(
+                          value: c,
+                          child: Row(
+                            children: [
+                              Icon(expenseIcon(c), size: 16),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  l.expCategory(c.name),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
-                  onChanged: (c) => _set(() => _category = c ?? _category),
+                    ],
+                    onChanged: (c) => _set(() => _category = c ?? _category),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: _gap(
                 DropdownButtonFormField<Recurrence?>(
@@ -398,6 +437,18 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
                 ),
               ),
             ),
+            if (_income && _every != null) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: _day(
+                  'ended',
+                  l.incEnds,
+                  _ended,
+                  (d) => _ended = d,
+                  onClear: () => _ended = null,
+                ),
+              ),
+            ],
           ],
         ),
         if (_electric) ...[
@@ -437,6 +488,14 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
           ),
           const SizedBox(height: 8),
         ],
+        if (_income)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(
+              _old != null && _every != null ? l.incChanged : l.incNet,
+              style: UsageInk.note,
+            ),
+          ),
         if (_kind == ExpenseKind.bill) _field('number', _number, l.expNumber),
         _field('note', _note, l.expNote, lines: 3),
         if (_every == null)
@@ -447,7 +506,10 @@ class _ExpenseDialogState extends State<ExpenseDialog> {
             dense: true,
             value: _paid,
             onChanged: (on) => _set(() => _paid = on ?? false),
-            title: Text(l.expAlreadyPaid, style: UsageInk.body),
+            title: Text(
+              _income ? l.incAlready : l.expAlreadyPaid,
+              style: UsageInk.body,
+            ),
           ),
       ],
       leading: [

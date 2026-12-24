@@ -26010,7 +26010,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get expPrivate => '账单和支出只保存在这台电脑上：不会发送给任何模型或其他服务。';
+  String get expPrivate => '支出、账单和收入只保存在这台电脑上：不会发送给任何模型或其他服务。';
 
   @override
   String get expEmpty => '在这里管理账单、订阅和其他支出';
@@ -26023,6 +26023,10 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(k, {
       'bill': '账单',
       'subscription': '订阅',
+      'salary': '工资',
+      'contract': '合同',
+      'management': '管理',
+      'income': '其他收入',
       'other': '其他',
     });
     return '$_temp0';
@@ -26033,6 +26037,10 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(k, {
       'bill': '账单',
       'subscription': '订阅',
+      'salary': '工资',
+      'contract': '合同',
+      'management': '管理',
+      'income': '其他',
       'other': '其他',
     });
     return '$_temp0';
@@ -26479,4 +26487,140 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get expUpdates => '已存在，将更新';
+
+  @override
+  String get incTab => '我的收入';
+
+  @override
+  String get incAdd => '添加收入';
+
+  @override
+  String get incEdit => '编辑收入';
+
+  @override
+  String get incAmount => '净额';
+
+  @override
+  String get incDate => '预计日期';
+
+  @override
+  String get incDateRecurring => '到账日';
+
+  @override
+  String get incEnds => '最后一天';
+
+  @override
+  String get incNoEnd => '无结束日期';
+
+  @override
+  String get incNet => '请填写净额，即实际到账的金额。年终的额外工资请单独添加，每年一次。';
+
+  @override
+  String get incChanged => '修改金额也会改变过去的月份。如果是加薪，请将此项标记为已结束并新建一项。';
+
+  @override
+  String get incAlready => '已收到';
+
+  @override
+  String incMarkReceived(String name) {
+    return '将「$name」标记为已收到';
+  }
+
+  @override
+  String get incReceived => '标记为已收到';
+
+  @override
+  String get incNotReceived => '标记为待收';
+
+  @override
+  String incReceivedOn(String day) {
+    return '已收到，预计日期 $day';
+  }
+
+  @override
+  String get incEnd => '已结束：不再重复';
+
+  @override
+  String expUntil(String day) {
+    return '至 $day';
+  }
+
+  @override
+  String incStillTo(String amount) {
+    return '还需收取 $amount';
+  }
+
+  @override
+  String get incAllReceived => '已全部到账';
+
+  @override
+  String get incNothing => '没有待收款项';
+
+  @override
+  String get incFixed => '固定收入（每月）';
+
+  @override
+  String incForeign(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔其他货币的收入未计入总额。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incOverdue(int n, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔收入逾期未到：$amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incUpcoming => '即将到账';
+
+  @override
+  String incNoUpcoming(int n) {
+    return '未来 $n 天没有收入到账。';
+  }
+
+  @override
+  String get incAll => '所有收入';
+
+  @override
+  String get incNoneOfKind => '还没有这类收入。';
+
+  @override
+  String get incEmpty => '在这里管理工资、合同和其他收入';
+
+  @override
+  String get incEmptyBody => '填写金额和到账频率。与支出放在一起，就能看到每月结余。';
+
+  @override
+  String get incRemoveBody => '过去月份中的记录也会消失。如果只是结束了，建议标记为已结束。';
+
+  @override
+  String get balTitle => '结余';
+
+  @override
+  String get balIn => '收入';
+
+  @override
+  String get balOut => '支出';
+
+  @override
+  String balLeft(String amount) {
+    return '结余 $amount';
+  }
+
+  @override
+  String balShort(String amount) {
+    return '超支 $amount';
+  }
+
+  @override
+  String get balNote => '仅计算你在此填写的内容，包括尚未到来的收入和支出。';
 }

@@ -40,7 +40,9 @@ class ExpenseStore {
            ((path, mode) async =>
                Platform.isWindows || await trustedChmod(path, mode));
 
-  static const schemaVersion = 1;
+  /// 2 has the incomes. A file without them stays at 1, so that an app of
+  /// before still opens it; with them that app only looks at it.
+  static const schemaVersion = 2;
   static const _maxBytes = 16 * 1024 * 1024;
 
   final Directory dir;
@@ -80,7 +82,7 @@ class ExpenseStore {
     'expenses.json',
     utf8.encode(
       const JsonEncoder.withIndent(' ').convert({
-        'schemaVersion': schemaVersion,
+        'schemaVersion': expenses.any((e) => e.kind.isIncome) ? 2 : 1,
         'expenses': [for (final e in expenses) e.toJson()],
       }),
     ),

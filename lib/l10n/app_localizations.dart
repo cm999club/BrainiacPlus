@@ -41590,7 +41590,7 @@ abstract class AppLocalizations {
   /// No description provided for @expPrivate.
   ///
   /// In it, this message translates to:
-  /// **'Bollette e spese restano su questo computer: non vanno a nessun modello né ad altri servizi.'**
+  /// **'Spese, bollette ed entrate restano su questo computer: non vanno a nessun modello né ad altri servizi.'**
   String get expPrivate;
 
   /// No description provided for @expEmpty.
@@ -41608,13 +41608,13 @@ abstract class AppLocalizations {
   /// No description provided for @expKind.
   ///
   /// In it, this message translates to:
-  /// **'{k, select, bill{Bolletta} subscription{Abbonamento} other{Altro}}'**
+  /// **'{k, select, bill{Bolletta} subscription{Abbonamento} salary{Stipendio} contract{Contratto} management{Gestione} income{Altra entrata} other{Altro}}'**
   String expKind(String k);
 
   /// No description provided for @expKinds.
   ///
   /// In it, this message translates to:
-  /// **'{k, select, bill{Bollette} subscription{Abbonamenti} other{Altro}}'**
+  /// **'{k, select, bill{Bollette} subscription{Abbonamenti} salary{Stipendio} contract{Contratti} management{Gestione} income{Altro} other{Altro}}'**
   String expKinds(String k);
 
   /// No description provided for @expEverything.
@@ -42234,6 +42234,222 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'già presente, si aggiorna'**
   String get expUpdates;
+
+  /// No description provided for @incTab.
+  ///
+  /// In it, this message translates to:
+  /// **'Le mie entrate'**
+  String get incTab;
+
+  /// No description provided for @incAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un’entrata'**
+  String get incAdd;
+
+  /// No description provided for @incEdit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica l’entrata'**
+  String get incEdit;
+
+  /// No description provided for @incAmount.
+  ///
+  /// In it, this message translates to:
+  /// **'Importo netto'**
+  String get incAmount;
+
+  /// No description provided for @incDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Attesa il'**
+  String get incDate;
+
+  /// No description provided for @incDateRecurring.
+  ///
+  /// In it, this message translates to:
+  /// **'Arriva il'**
+  String get incDateRecurring;
+
+  /// No description provided for @incEnds.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo giorno'**
+  String get incEnds;
+
+  /// No description provided for @incNoEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza una fine'**
+  String get incNoEnd;
+
+  /// No description provided for @incNet.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi il netto, quello che arriva sul conto. Tredicesima e quattordicesima vanno aggiunte a parte, una volta l’anno.'**
+  String get incNet;
+
+  /// No description provided for @incChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Se cambi l’importo cambiano anche i mesi passati. Per un aumento, segna questa come finita e aggiungine una nuova.'**
+  String get incChanged;
+
+  /// No description provided for @incAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'Già ricevuta'**
+  String get incAlready;
+
+  /// No description provided for @incMarkReceived.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna «{name}» come ricevuta'**
+  String incMarkReceived(String name);
+
+  /// No description provided for @incReceived.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna come ricevuta'**
+  String get incReceived;
+
+  /// No description provided for @incNotReceived.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna da ricevere'**
+  String get incNotReceived;
+
+  /// No description provided for @incReceivedOn.
+  ///
+  /// In it, this message translates to:
+  /// **'ricevuta, attesa il {day}'**
+  String incReceivedOn(String day);
+
+  /// No description provided for @incEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Finita: non si ripete più'**
+  String get incEnd;
+
+  /// No description provided for @expUntil.
+  ///
+  /// In it, this message translates to:
+  /// **'fino al {day}'**
+  String expUntil(String day);
+
+  /// No description provided for @incStillTo.
+  ///
+  /// In it, this message translates to:
+  /// **'ancora da ricevere {amount}'**
+  String incStillTo(String amount);
+
+  /// No description provided for @incAllReceived.
+  ///
+  /// In it, this message translates to:
+  /// **'tutto ricevuto'**
+  String get incAllReceived;
+
+  /// No description provided for @incNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'niente in arrivo'**
+  String get incNothing;
+
+  /// No description provided for @incFixed.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate che si ripetono, al mese'**
+  String get incFixed;
+
+  /// No description provided for @incForeign.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Un’entrata in un’altra valuta non è nei totali.} other{{n} entrate in un’altra valuta non sono nei totali.}}'**
+  String incForeign(int n);
+
+  /// No description provided for @incOverdue.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Un’entrata è in ritardo: {amount}} other{{n} entrate sono in ritardo: {amount}}}'**
+  String incOverdue(int n, String amount);
+
+  /// No description provided for @incUpcoming.
+  ///
+  /// In it, this message translates to:
+  /// **'In arrivo'**
+  String get incUpcoming;
+
+  /// No description provided for @incNoUpcoming.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente in arrivo nei prossimi {n} giorni.'**
+  String incNoUpcoming(int n);
+
+  /// No description provided for @incAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le entrate'**
+  String get incAll;
+
+  /// No description provided for @incNoneOfKind.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessuna entrata di questo tipo.'**
+  String get incNoneOfKind;
+
+  /// No description provided for @incEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni qui stipendio, contratti e altre entrate'**
+  String get incEmpty;
+
+  /// No description provided for @incEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi quanto arriva e ogni quanto. Con le spese accanto vedi cosa resta ogni mese.'**
+  String get incEmptyBody;
+
+  /// No description provided for @incRemoveBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sparisce anche dai mesi passati. Se è finita, meglio segnarla come finita.'**
+  String get incRemoveBody;
+
+  /// No description provided for @balTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa resta'**
+  String get balTitle;
+
+  /// No description provided for @balIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrate'**
+  String get balIn;
+
+  /// No description provided for @balOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Spese'**
+  String get balOut;
+
+  /// No description provided for @balLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Restano {amount}'**
+  String balLeft(String amount);
+
+  /// No description provided for @balShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Mancano {amount}'**
+  String balShort(String amount);
+
+  /// No description provided for @balNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Conta solo quello che hai scritto qui, comprese le entrate e le spese ancora da arrivare.'**
+  String get balNote;
 }
 
 class _AppLocalizationsDelegate

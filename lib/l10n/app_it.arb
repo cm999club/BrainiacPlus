@@ -18763,10 +18763,10 @@
       }
     }
   },
-  "expPrivate": "Bollette e spese restano su questo computer: non vanno a nessun modello né ad altri servizi.",
+  "expPrivate": "Spese, bollette ed entrate restano su questo computer: non vanno a nessun modello né ad altri servizi.",
   "expEmpty": "Tieni qui bollette, abbonamenti e altre spese",
   "expEmptyBody": "Carica il PDF di una bolletta: leggo importo, scadenza e consumi, tu controlli e salvi. Oppure scrivi una spesa a mano.",
-  "expKind": "{k, select, bill{Bolletta} subscription{Abbonamento} other{Altro}}",
+  "expKind": "{k, select, bill{Bolletta} subscription{Abbonamento} salary{Stipendio} contract{Contratto} management{Gestione} income{Altra entrata} other{Altro}}",
   "@expKind": {
     "placeholders": {
       "k": {
@@ -18774,7 +18774,7 @@
       }
     }
   },
-  "expKinds": "{k, select, bill{Bollette} subscription{Abbonamenti} other{Altro}}",
+  "expKinds": "{k, select, bill{Bollette} subscription{Abbonamenti} salary{Stipendio} contract{Contratti} management{Gestione} income{Altro} other{Altro}}",
   "@expKinds": {
     "placeholders": {
       "k": {
@@ -19051,5 +19051,107 @@
       }
     }
   },
-  "expUpdates": "già presente, si aggiorna"
+  "expUpdates": "già presente, si aggiorna",
+  "incTab": "Le mie entrate",
+  "incAdd": "Aggiungi un’entrata",
+  "incEdit": "Modifica l’entrata",
+  "incAmount": "Importo netto",
+  "incDate": "Attesa il",
+  "incDateRecurring": "Arriva il",
+  "incEnds": "Ultimo giorno",
+  "incNoEnd": "Senza una fine",
+  "incNet": "Scrivi il netto, quello che arriva sul conto. Tredicesima e quattordicesima vanno aggiunte a parte, una volta l’anno.",
+  "incChanged": "Se cambi l’importo cambiano anche i mesi passati. Per un aumento, segna questa come finita e aggiungine una nuova.",
+  "incAlready": "Già ricevuta",
+  "incMarkReceived": "Segna «{name}» come ricevuta",
+  "@incMarkReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incReceived": "Segna come ricevuta",
+  "incNotReceived": "Segna da ricevere",
+  "incReceivedOn": "ricevuta, attesa il {day}",
+  "@incReceivedOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "incEnd": "Finita: non si ripete più",
+  "expUntil": "fino al {day}",
+  "@expUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "incStillTo": "ancora da ricevere {amount}",
+  "@incStillTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "incAllReceived": "tutto ricevuto",
+  "incNothing": "niente in arrivo",
+  "incFixed": "Entrate che si ripetono, al mese",
+  "incForeign": "{n, plural, =1{Un’entrata in un’altra valuta non è nei totali.} other{{n} entrate in un’altra valuta non sono nei totali.}}",
+  "@incForeign": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "incOverdue": "{n, plural, =1{Un’entrata è in ritardo: {amount}} other{{n} entrate sono in ritardo: {amount}}}",
+  "@incOverdue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "incUpcoming": "In arrivo",
+  "incNoUpcoming": "Niente in arrivo nei prossimi {n} giorni.",
+  "@incNoUpcoming": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "incAll": "Tutte le entrate",
+  "incNoneOfKind": "Ancora nessuna entrata di questo tipo.",
+  "incEmpty": "Tieni qui stipendio, contratti e altre entrate",
+  "incEmptyBody": "Aggiungi quanto arriva e ogni quanto. Con le spese accanto vedi cosa resta ogni mese.",
+  "incRemoveBody": "Sparisce anche dai mesi passati. Se è finita, meglio segnarla come finita.",
+  "balTitle": "Cosa resta",
+  "balIn": "Entrate",
+  "balOut": "Spese",
+  "balLeft": "Restano {amount}",
+  "@balLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balShort": "Mancano {amount}",
+  "@balShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balNote": "Conta solo quello che hai scritto qui, comprese le entrate e le spese ancora da arrivare."
 }

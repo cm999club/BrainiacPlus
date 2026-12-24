@@ -27317,7 +27317,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get expPrivate =>
-      'Las facturas y los gastos se quedan en este ordenador: no van a ningún modelo ni a otros servicios.';
+      'Los gastos, las facturas y los ingresos se quedan en este ordenador: no van a ningún modelo ni a otros servicios.';
 
   @override
   String get expEmpty => 'Guarda aquí facturas, suscripciones y otros gastos';
@@ -27331,6 +27331,10 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(k, {
       'bill': 'Factura',
       'subscription': 'Suscripción',
+      'salary': 'Sueldo',
+      'contract': 'Contrato',
+      'management': 'Gestión',
+      'income': 'Otro ingreso',
       'other': 'Otro',
     });
     return '$_temp0';
@@ -27341,6 +27345,10 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(k, {
       'bill': 'Facturas',
       'subscription': 'Suscripciones',
+      'salary': 'Sueldo',
+      'contract': 'Contratos',
+      'management': 'Gestión',
+      'income': 'Otros',
       'other': 'Otros',
     });
     return '$_temp0';
@@ -27814,4 +27822,147 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get expUpdates => 'ya está, se actualiza';
+
+  @override
+  String get incTab => 'Mis ingresos';
+
+  @override
+  String get incAdd => 'Añadir un ingreso';
+
+  @override
+  String get incEdit => 'Editar el ingreso';
+
+  @override
+  String get incAmount => 'Importe neto';
+
+  @override
+  String get incDate => 'Se espera el';
+
+  @override
+  String get incDateRecurring => 'Llega el';
+
+  @override
+  String get incEnds => 'Último día';
+
+  @override
+  String get incNoEnd => 'Sin fin';
+
+  @override
+  String get incNet =>
+      'Escribe el neto, lo que llega a tu cuenta. Las pagas extra se añaden aparte, una vez al año.';
+
+  @override
+  String get incChanged =>
+      'Si cambias el importe cambian también los meses pasados. Para una subida, marca este como terminado y añade uno nuevo.';
+
+  @override
+  String get incAlready => 'Ya recibido';
+
+  @override
+  String incMarkReceived(String name) {
+    return 'Marcar «$name» como recibido';
+  }
+
+  @override
+  String get incReceived => 'Marcar como recibido';
+
+  @override
+  String get incNotReceived => 'Marcar como pendiente';
+
+  @override
+  String incReceivedOn(String day) {
+    return 'recibido, se esperaba el $day';
+  }
+
+  @override
+  String get incEnd => 'Terminado: ya no se repite';
+
+  @override
+  String expUntil(String day) {
+    return 'hasta el $day';
+  }
+
+  @override
+  String incStillTo(String amount) {
+    return 'quedan por recibir $amount';
+  }
+
+  @override
+  String get incAllReceived => 'todo recibido';
+
+  @override
+  String get incNothing => 'nada por llegar';
+
+  @override
+  String get incFixed => 'Ingresos que se repiten, al mes';
+
+  @override
+  String incForeign(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ingresos en otra moneda no están en los totales.',
+      one: 'Un ingreso en otra moneda no está en los totales.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incOverdue(int n, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ingresos se retrasan: $amount',
+      one: 'Un ingreso se retrasa: $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incUpcoming => 'Por llegar';
+
+  @override
+  String incNoUpcoming(int n) {
+    return 'Nada por llegar en los próximos $n días.';
+  }
+
+  @override
+  String get incAll => 'Todos los ingresos';
+
+  @override
+  String get incNoneOfKind => 'Aún no hay ingresos de este tipo.';
+
+  @override
+  String get incEmpty => 'Guarda aquí sueldo, contratos y otros ingresos';
+
+  @override
+  String get incEmptyBody =>
+      'Añade cuánto llega y cada cuánto. Junto a los gastos verás lo que queda cada mes.';
+
+  @override
+  String get incRemoveBody =>
+      'Desaparece también de los meses pasados. Si terminó, mejor márcalo como terminado.';
+
+  @override
+  String get balTitle => 'Lo que queda';
+
+  @override
+  String get balIn => 'Ingresos';
+
+  @override
+  String get balOut => 'Gastos';
+
+  @override
+  String balLeft(String amount) {
+    return 'Quedan $amount';
+  }
+
+  @override
+  String balShort(String amount) {
+    return 'Faltan $amount';
+  }
+
+  @override
+  String get balNote =>
+      'Cuenta solo lo que has escrito aquí, incluidos los ingresos y gastos por llegar.';
 }

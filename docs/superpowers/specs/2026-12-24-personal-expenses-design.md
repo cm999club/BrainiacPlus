@@ -28,7 +28,24 @@ collegare servizi come Google per vedere i propri abbonamenti.
 - **Niente Gmail**: cercare ricevute nella posta darebbe più abbonamenti, ma
   chiede di leggere le mail. Da fare solo se l'utente lo chiede.
 
+## Le entrate
+
+Seconda richiesta dello stesso giorno: una sezione per lo stipendio e le altre
+entrate (contratti, gestione, altro).
+
+- **Terza parte della pagina**, «Le mie entrate», con gli stessi pannelli:
+  un'entrata si ripete, scade e si segna come una spesa.
+- **Importo netto**, scritto a mano. Le tredicesime sono un'entrata a parte
+  che si ripete ogni anno; un contratto ha un ultimo giorno.
+- **Un'entrata attesa una volta e non arrivata è «in ritardo»**, finché non si
+  segna come ricevuta: serve per le fatture dei clienti.
+- **«Cosa resta»**, entrate meno spese del mese e dell'anno, in tutte e due le
+  parti della pagina.
+
 ## Limiti
+
+- Cambiare l'importo di qualcosa che si ripete cambia anche i mesi passati: il
+  modulo dell'entrata lo dice e consiglia di chiuderla e aprirne una nuova.
 
 - Google elenca solo ciò che si paga con Google Play; un abbonamento preso sul
   sito di un servizio non c'è.

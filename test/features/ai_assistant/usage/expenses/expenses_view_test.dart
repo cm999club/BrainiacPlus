@@ -50,6 +50,7 @@ Future<ProviderContainer> _pump(
   Size size = const Size(1400, 2600),
   Locale locale = const Locale('it'),
   double text = 1,
+  bool income = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   t.view.physicalSize = size;
@@ -78,7 +79,7 @@ Future<ProviderContainer> _pump(
   );
   await t.pumpAndSettle();
   final l = lookupAppLocalizations(locale);
-  await t.tap(find.text(l.expTab));
+  await t.tap(find.text(income ? l.incTab : l.expTab));
   await t.pumpAndSettle();
   return ProviderScope.containerOf(t.element(find.byType(UsageScreen)));
 }
@@ -340,26 +341,105 @@ void main() {
     expect(_key('expense.pay.a'), findsOneWidget);
   });
 
-  for (final locale in AppLocalizations.supportedLocales) {
-    testWidgets('fits a narrow window with large text, $locale', (t) async {
-      final c = await _pump(
-        t,
-        MemoryExpenses([
-          _expense('a', 1234.5, DateTime(2026, 11, 3), kind: ExpenseKind.bill),
-          _expense('b', 10, DateTime(2026, 1, 20), every: Recurrence.monthly),
-        ]),
-        size: const Size(400, 5200),
-        locale: locale,
-        text: 1.5,
-      );
-      expect(t.takeException(), isNull);
-      (c.read(googleImportProvider.notifier) as FakeGoogle).fail(
-        PortabilityProblem.apiOff,
-      );
-      await t.pumpAndSettle();
-      await t.tap(_key('expenses.add'));
-      await t.pumpAndSettle();
-      expect(t.takeException(), isNull);
-    });
+  testWidgets('a salary by hand, and what is left after the expenses', (
+    t,
+  ) async {
+    final store = MemoryExpenses([
+      _expense('b', 400, DateTime(2026, 11, 20), kind: ExpenseKind.bill),
+    ]);
+    await _pump(t, store, income: true);
+    expect(find.textContaining('Tieni qui stipendio'), findsOneWidget);
+    expect(find.text('Spesa b'), findsNothing);
+    await t.tap(_key('expenses.add'));
+    await t.pumpAndSettle();
+    expect(_key('expense.category'), findsNothing);
+    await t.enterText(_key('expense.name'), 'Stipendio');
+    await t.enterText(_key('expense.amount'), '1.650');
+    await t.pump();
+    await t.tap(_key('expense.save'));
+    await t.pumpAndSettle();
+    final e = store.book.last;
+    expect(
+      (e.kind, e.amount, e.every),
+      (ExpenseKind.salary, 1650, Recurrence.monthly),
+    );
+    expect(t.widget<Text>(_key('balance.month')).data, 'Restano € 1.250,00');
+
+    // The expenses do not count it.
+    await t.tap(find.text('Le mie spese'));
+    await t.pumpAndSettle();
+    expect(_key('expense.row.${e.id}'), findsNothing);
+    expect(_key('expense.row.b'), findsOneWidget);
+    expect(_key('balance.month'), findsOneWidget);
+  });
+
+  testWidgets('a contract with a last day; an income that is late', (t) async {
+    final store = MemoryExpenses([
+      Expense(
+        id: 'c',
+        kind: ExpenseKind.contract,
+        name: 'Sito',
+        amount: 300,
+        date: DateTime(2026, 1, 15),
+        every: Recurrence.monthly,
+        ended: DateTime(2026, 12, 31),
+      ),
+      _expense('f', 500, DateTime(2026, 11, 2), kind: ExpenseKind.income),
+    ]);
+    await _pump(t, store, income: true);
+    expect(find.textContaining('fino al 31 dic'), findsOneWidget);
+    expect(find.textContaining('Un’entrata è in ritardo'), findsOneWidget);
+    await t.tap(_key('expense.pay.f'));
+    await t.pumpAndSettle();
+    expect(store.book.last.paid, isTrue);
+    expect(_key('expenses.overdue'), findsNothing);
+
+    await t.tap(_key('expense.row.c'));
+    await t.pumpAndSettle();
+    await t.tap(_key('expense.ended.clear'));
+    await t.pump();
+    await t.tap(_key('expense.save'));
+    await t.pumpAndSettle();
+    expect(store.book.first.ended, isNull);
+  });
+
+  for (final income in [false, true]) {
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('fits a narrow window with large text, $locale '
+          '${income ? 'income' : 'expenses'}', (t) async {
+        final c = await _pump(
+          t,
+          MemoryExpenses([
+            _expense(
+              'a',
+              1234.5,
+              DateTime(2026, 11, 3),
+              kind: ExpenseKind.bill,
+            ),
+            _expense('b', 10, DateTime(2026, 1, 20), every: Recurrence.monthly),
+            _expense(
+              's',
+              1650,
+              DateTime(2026, 1, 27),
+              every: Recurrence.monthly,
+              kind: ExpenseKind.salary,
+            ),
+            _expense('f', 500, DateTime(2026, 11, 2), kind: ExpenseKind.income),
+          ]),
+          income: income,
+          size: const Size(400, 5200),
+          locale: locale,
+          text: 1.5,
+        );
+        expect(t.takeException(), isNull);
+        (c.read(googleImportProvider.notifier) as FakeGoogle).fail(
+          PortabilityProblem.apiOff,
+        );
+        await t.pumpAndSettle();
+        await t.tap(_key('expenses.add'));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      });
+    }
   }
 }

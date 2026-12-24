@@ -1,8 +1,23 @@
 /// The person's own expenses: bills, subscriptions and anything else that
-/// comes back or has to be paid by a day.
+/// comes back or has to be paid by a day; and what comes in, which is
+/// written and repeated in the same way.
 library;
 
-enum ExpenseKind { bill, subscription, other }
+enum ExpenseKind {
+  bill,
+  subscription,
+  other,
+  salary,
+  contract,
+  management,
+  income;
+
+  /// Money that comes in: never in the same sum as the others.
+  bool get isIncome => index >= salary.index;
+
+  static const spending = [bill, subscription, other];
+  static const earning = [salary, contract, management, income];
+}
 
 enum ExpenseCategory {
   electricity,
@@ -150,6 +165,7 @@ class BillDetails {
   }
 }
 
+/// An expense, or an income when its [kind] is one.
 class Expense {
   const Expense({
     required this.id,
@@ -185,7 +201,7 @@ class Expense {
   /// It no longer comes back after this day (a cancelled subscription).
   final DateTime? ended;
 
-  /// Only for what is paid once.
+  /// Paid, or received; only for what happens once.
   final bool paid;
   final String note;
 

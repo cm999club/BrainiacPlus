@@ -30,12 +30,13 @@ final openBillProvider = Provider<Future<bool> Function(String path)>(
   (_) => openWithSystem,
 );
 
-/// «Le mie spese»: the person's bills, subscriptions and other expenses,
-/// kept only on this computer.
+/// «Le mie spese»: the person's bills, subscriptions and other expenses; or,
+/// with [income], «Le mie entrate». Kept only on this computer.
 class ExpensesView extends ConsumerStatefulWidget {
-  const ExpensesView({super.key, required this.now});
+  const ExpensesView({super.key, required this.now, this.income = false});
 
   final DateTime now;
+  final bool income;
 
   @override
   ConsumerState<ExpensesView> createState() => _ExpensesViewState();
@@ -70,7 +71,10 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
   Future<void> _add() async {
     final draft = await showRoomDialog<ExpenseDraft>(
       context,
-      builder: (_) => ExpenseDialog(now: now),
+      builder: (_) => ExpenseDialog(
+        now: now,
+        kind: widget.income ? ExpenseKind.salary : ExpenseKind.subscription,
+      ),
     );
     if (draft == null || !mounted) return;
     if (await _save([draft.expense])) _applyTariff(draft.tariff);
@@ -268,7 +272,11 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
     final sure = await roomConfirm(
       context,
       title: l.expRemoveTitle(roomName(e.name)),
-      body: e.bill?.pdf != null ? l.expRemoveBill : l.expRemoveBody,
+      body: e.bill?.pdf != null
+          ? l.expRemoveBill
+          : widget.income
+          ? l.incRemoveBody
+          : l.expRemoveBody,
       keepLabel: l.commonCancel,
       go: RoomAction(
         key: const ValueKey('expense.remove.go'),
@@ -298,8 +306,17 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final state = ref.watch(expensesProvider);
-    final expenses = state.expenses;
+    final income = widget.income;
+    final expenses = [
+      for (final e in state.expenses)
+        if (e.kind.isIncome == income) e,
+    ];
+    final others = [
+      for (final e in state.expenses)
+        if (e.kind.isIncome != income) e,
+    ];
     final figures = ExpenseFigures.of(expenses, now);
+    final other = ExpenseFigures.of(others, now);
     final month = DateTime(now.year, now.month);
     final cloud = ref
         .watch(cloudSpendRecordsProvider)
@@ -312,7 +329,7 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
       onFound: _review,
     );
     return DropTarget(
-      enable: !busy,
+      enable: !busy && !income,
       onDragEntered: (_) => setState(() => _dragging = true),
       onDragExited: (_) => setState(() => _dragging = false),
       onDragDone: _drop,
@@ -331,23 +348,32 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
               runSpacing: 10,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                FilledButton.icon(
-                  key: const ValueKey('expenses.upload'),
-                  onPressed: busy ? null : _pickBills,
-                  icon: const Icon(AppIcons.upload, size: 16),
-                  label: Text(l.expUpload),
-                ),
-                OutlinedButton.icon(
-                  key: const ValueKey('expenses.add'),
-                  onPressed: busy ? null : _add,
-                  icon: const Icon(AppIcons.add, size: 16),
-                  label: Text(l.expAdd),
-                ),
-                Text(
-                  _reading == null ? l.expDropHint : l.expReading(_reading!),
-                  key: const ValueKey('expenses.hint'),
-                  style: UsageInk.note,
-                ),
+                if (income)
+                  FilledButton.icon(
+                    key: const ValueKey('expenses.add'),
+                    onPressed: busy ? null : _add,
+                    icon: const Icon(AppIcons.add, size: 16),
+                    label: Text(l.incAdd),
+                  )
+                else ...[
+                  FilledButton.icon(
+                    key: const ValueKey('expenses.upload'),
+                    onPressed: busy ? null : _pickBills,
+                    icon: const Icon(AppIcons.upload, size: 16),
+                    label: Text(l.expUpload),
+                  ),
+                  OutlinedButton.icon(
+                    key: const ValueKey('expenses.add'),
+                    onPressed: busy ? null : _add,
+                    icon: const Icon(AppIcons.add, size: 16),
+                    label: Text(l.expAdd),
+                  ),
+                  Text(
+                    _reading == null ? l.expDropHint : l.expReading(_reading!),
+                    key: const ValueKey('expenses.hint'),
+                    style: UsageInk.note,
+                  ),
+                ],
               ],
             ),
             if (state.readOnly || state.damaged) ...[
@@ -360,18 +386,38 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
             ],
             const SizedBox(height: 16),
             if (state.loaded && expenses.isEmpty) ...[
-              _Empty(),
-              const SizedBox(height: 16),
-              google,
+              _Empty(income: income),
+              if (!income) ...[const SizedBox(height: 16), google],
             ] else ...[
-              ExpenseHero(figures: figures, now: now, cloudUsd: cloud),
+              ExpenseHero(
+                figures: figures,
+                now: now,
+                cloudUsd: income ? 0 : cloud,
+                income: income,
+              ),
+              // With one side only, «what is left» would be a wrong figure.
+              if (others.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                BalancePanel(
+                  income: income ? figures : other,
+                  spending: income ? other : figures,
+                  now: now,
+                ),
+              ],
               const SizedBox(height: 16),
               LayoutBuilder(
                 builder: (context, c) {
                   final main = [
-                    ExpenseMonths(figures: figures, now: now),
+                    ExpenseMonths(
+                      figures: figures,
+                      now: now,
+                      kinds: income
+                          ? ExpenseKind.earning
+                          : ExpenseKind.spending,
+                    ),
                     const SizedBox(height: 16),
                     ExpenseList(
+                      income: income,
                       expenses: expenses,
                       now: now,
                       onOpen: _edit,
@@ -383,16 +429,16 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
                   ];
                   final side = [
                     ExpenseUpcoming(
+                      income: income,
                       figures: figures,
                       now: now,
                       onPaid: _togglePaid,
                     ),
-                    if (figures.categories.isNotEmpty) ...[
+                    if (!income && figures.categories.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       ExpenseCategories(figures: figures, now: now),
                     ],
-                    const SizedBox(height: 16),
-                    google,
+                    if (!income) ...[const SizedBox(height: 16), google],
                   ];
                   if (c.maxWidth < 1000) {
                     return Column(
@@ -435,15 +481,23 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
 }
 
 class _Empty extends StatelessWidget {
+  const _Empty({required this.income});
+
+  final bool income;
+
   @override
   Widget build(BuildContext context) => UsagePanel(
     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
     child: Column(
       children: [
-        const Icon(AppIcons.bill, size: 44, color: HudTheme.violetSoft),
+        Icon(
+          income ? AppIcons.salary : AppIcons.bill,
+          size: 44,
+          color: HudTheme.violetSoft,
+        ),
         const SizedBox(height: 14),
         Text(
-          context.l10n.expEmpty,
+          income ? context.l10n.incEmpty : context.l10n.expEmpty,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: UsageInk.strong,
@@ -455,7 +509,7 @@ class _Empty extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Text(
-            context.l10n.expEmptyBody,
+            income ? context.l10n.incEmptyBody : context.l10n.expEmptyBody,
             textAlign: TextAlign.center,
             style: UsageInk.body.copyWith(color: UsageInk.soft),
           ),

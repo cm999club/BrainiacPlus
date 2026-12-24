@@ -18,7 +18,8 @@ class ExpenseHero extends StatelessWidget {
     super.key,
     required this.figures,
     required this.now,
-    required this.cloudUsd,
+    this.cloudUsd = 0,
+    this.income = false,
   });
 
   final ExpenseFigures figures;
@@ -26,6 +27,9 @@ class ExpenseHero extends StatelessWidget {
 
   /// What the projects' cloud engines cost this month: said, not summed.
   final double cloudUsd;
+
+  /// The figures are of what comes in.
+  final bool income;
 
   @override
   Widget build(BuildContext context) {
@@ -40,14 +44,14 @@ class ExpenseHero extends StatelessWidget {
         label: l.expThisMonth,
         value: formatEur(f.month),
         note: f.monthLeft > 0
-            ? l.expStillToPay(formatEur(f.monthLeft))
+            ? (income ? l.incStillTo : l.expStillToPay)(formatEur(f.monthLeft))
             : f.month > 0
-            ? l.expAllPaid
-            : l.expNothingThisMonth,
+            ? (income ? l.incAllReceived : l.expAllPaid)
+            : (income ? l.incNothing : l.expNothingThisMonth),
         main: true,
       ),
       _Cell(
-        label: l.expFixed,
+        label: income ? l.incFixed : l.expFixed,
         value: formatEur(f.fixedPerMonth),
         note: l.expFixedNote(formatEur(f.fixedPerMonth * 12)),
       ),
@@ -69,7 +73,10 @@ class ExpenseHero extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    l.expOverdue(f.overdue.length, formatEur(late)),
+                    (income ? l.incOverdue : l.expOverdue)(
+                      f.overdue.length,
+                      formatEur(late),
+                    ),
                     key: const ValueKey('expenses.overdue'),
                     style: UsageInk.body.copyWith(fontWeight: FontWeight.w600),
                   ),
@@ -105,7 +112,8 @@ class ExpenseHero extends StatelessWidget {
               [
                 if (cloudUsd > 0)
                   l.expCloudToo(formatEur(cloudUsd).substring(2)),
-                if (f.foreign > 0) l.expForeign(f.foreign),
+                if (f.foreign > 0)
+                  (income ? l.incForeign : l.expForeign)(f.foreign),
               ].join(' '),
               style: UsageInk.note,
             ),
@@ -157,13 +165,121 @@ class _Cell extends StatelessWidget {
   );
 }
 
+/// What is left of what comes in, this month and this year.
+class BalancePanel extends StatelessWidget {
+  const BalancePanel({
+    super.key,
+    required this.income,
+    required this.spending,
+    required this.now,
+  });
+
+  final ExpenseFigures income;
+  final ExpenseFigures spending;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final parts = [
+      _part(l, 'month', l.expThisMonth, income.month, spending.month),
+      _part(l, 'year', l.expYear('${now.year}'), income.year, spending.year),
+    ];
+    return UsagePanel(
+      title: l.balTitle,
+      icon: AppIcons.savings,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, c) => c.maxWidth < 700
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      parts.first,
+                      const SizedBox(height: 22),
+                      parts.last,
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: parts.first),
+                      const SizedBox(width: 40),
+                      Expanded(child: parts.last),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 14),
+          Text(l.balNote, style: UsageInk.note),
+        ],
+      ),
+    );
+  }
+
+  /// The two amounts on the same scale, one over the other.
+  Widget _part(
+    AppLocalizations l,
+    String id,
+    String label,
+    double earned,
+    double spent,
+  ) {
+    final left = earned - spent;
+    final top = math.max(earned, spent);
+    Widget row(String name, double v, Color color) => Column(
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(name, style: UsageInk.body)),
+            Text(formatEur(v), style: UsageInk.body),
+          ],
+        ),
+        const SizedBox(height: 6),
+        UsageBar(share: top == 0 ? 0 : v / top, color: color),
+      ],
+    );
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(label, style: UsageInk.body.copyWith(color: UsageInk.soft)),
+          const SizedBox(height: 2),
+          Text(
+            left < 0
+                ? l.balShort(formatEur(-left))
+                : l.balLeft(formatEur(left)),
+            key: ValueKey('balance.$id'),
+            style: TextStyle(
+              color: left < 0 ? HudTheme.amber : Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              fontFeatures: UsageInk.figures,
+            ),
+          ),
+          const SizedBox(height: 12),
+          row(l.balIn, earned, HudTheme.ok),
+          const SizedBox(height: 10),
+          row(l.balOut, spent, HudTheme.accentGlow),
+        ],
+      ),
+    );
+  }
+}
+
 /// The year around today, month by month, by kind. What has yet to come is
 /// paler: it is a forecast from what is written here.
 class ExpenseMonths extends StatelessWidget {
-  const ExpenseMonths({super.key, required this.figures, required this.now});
+  const ExpenseMonths({
+    super.key,
+    required this.figures,
+    required this.now,
+    this.kinds = ExpenseKind.spending,
+  });
 
   final ExpenseFigures figures;
   final DateTime now;
+  final List<ExpenseKind> kinds;
 
   static const _height = 130.0;
 
@@ -188,7 +304,7 @@ class ExpenseMonths extends StatelessWidget {
                     message: [
                       '${DateFormat.yMMMM(locale).format(m.month)}: '
                           '${formatEur(m.total)}',
-                      for (final k in ExpenseKind.values)
+                      for (final k in kinds)
                         if (m.byKind[k] case final v?)
                           '${l.expKinds(k.name)} ${formatEur(v)}',
                     ].join('\n'),
@@ -230,7 +346,7 @@ class ExpenseMonths extends StatelessWidget {
             spacing: 16,
             runSpacing: 6,
             children: [
-              for (final k in ExpenseKind.values)
+              for (final k in kinds)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -265,7 +381,7 @@ class ExpenseMonths extends StatelessWidget {
           children: [
             if (m.total == 0)
               Container(height: 2, color: Colors.white.withValues(alpha: 0.2)),
-            for (final k in ExpenseKind.values.reversed)
+            for (final k in kinds.reversed)
               if (m.byKind[k] case final v?)
                 Container(
                   height: math.max(2, v / peak * (_height - 4)),
@@ -285,8 +401,10 @@ class ExpenseUpcoming extends StatelessWidget {
     required this.figures,
     required this.now,
     required this.onPaid,
+    this.income = false,
   });
 
+  final bool income;
   final ExpenseFigures figures;
   final DateTime now;
   final ValueChanged<Expense> onPaid;
@@ -298,11 +416,13 @@ class ExpenseUpcoming extends StatelessWidget {
     final l = context.l10n;
     final rows = [...figures.overdue, ...figures.upcoming];
     return UsagePanel(
-      title: l.expUpcoming,
+      title: income ? l.incUpcoming : l.expUpcoming,
       icon: AppIcons.scheduledWork,
       child: rows.isEmpty
           ? Text(
-              l.expNoUpcoming(ExpenseFigures.upcomingDays),
+              (income ? l.incNoUpcoming : l.expNoUpcoming)(
+                ExpenseFigures.upcomingDays,
+              ),
               style: UsageInk.body.copyWith(color: UsageInk.soft),
             )
           : Column(
@@ -336,7 +456,7 @@ class ExpenseUpcoming extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          late ? AppIcons.warning : expenseIcon(e.category),
+          late ? AppIcons.warning : entryIcon(e),
           size: 18,
           color: late ? HudTheme.amber : expenseKindColor(e.kind),
         ),
@@ -369,7 +489,7 @@ class ExpenseUpcoming extends StatelessWidget {
         if (e.every == null)
           IconButton(
             key: ValueKey('expense.pay.${e.id}'),
-            tooltip: l.expMarkPaid(e.name),
+            tooltip: (income ? l.incMarkReceived : l.expMarkPaid)(e.name),
             icon: const Icon(AppIcons.check, size: 18, color: HudTheme.ok),
             onPressed: () => onPaid(e),
           )
@@ -448,7 +568,10 @@ class ExpenseList extends StatefulWidget {
     required this.onEnd,
     required this.onRemove,
     required this.onOpenPdf,
+    this.income = false,
   });
+
+  final bool income;
 
   final List<Expense> expenses;
   final DateTime now;
@@ -481,17 +604,20 @@ class _ExpenseListState extends State<ExpenseList> {
     over.sort((a, b) => b.date.compareTo(a.date));
     final rows = [for (final (_, e) in open) e, ...over];
     return UsagePanel(
-      title: l.expAll,
+      title: widget.income ? l.incAll : l.expAll,
       icon: AppIcons.listChecks,
       trailing: UsageSwitch<ExpenseKind?>(
-        values: const [null, ...ExpenseKind.values],
+        values: [
+          null,
+          ...widget.income ? ExpenseKind.earning : ExpenseKind.spending,
+        ],
         selected: _kind,
         label: (k) => k == null ? l.expEverything : l.expKinds(k.name),
         onSelected: (k) => setState(() => _kind = k),
       ),
       child: rows.isEmpty
           ? Text(
-              l.expNoneOfKind,
+              widget.income ? l.incNoneOfKind : l.expNoneOfKind,
               style: UsageInk.body.copyWith(color: UsageInk.soft),
             )
           : Material(
@@ -530,14 +656,20 @@ class _Row extends StatelessWidget {
     final facts = [
       if (e.every != null)
         recurrenceName(l, e.every)
+      else if (list.income)
+        l.expKind(e.kind.name)
       else
         l.expCategory(e.category.name),
       if (ended)
         l.expEnded
       else if (e.every == null && e.paid)
-        l.expPaidOn(expenseDay(context, e.date, now))
+        (list.income ? l.incReceivedOn : l.expPaidOn)(
+          expenseDay(context, e.date, now),
+        )
       else if (next != null)
         '${expenseDay(context, next, now)} (${expenseWhen(l, next, now)})',
+      if (!ended && e.ended != null)
+        l.expUntil(expenseDay(context, e.ended!, now)),
       if (kwh != null) '${formatPlain(kwh)} kWh',
     ];
     return InkWell(
@@ -556,7 +688,7 @@ class _Row extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
-                expenseIcon(e.category),
+                entryIcon(e),
                 size: 17,
                 color: expenseKindColor(e.kind),
               ),
@@ -602,12 +734,18 @@ class _Row extends StatelessWidget {
                 if (e.every == null)
                   PopupMenuItem(
                     value: () => list.onPaid(e),
-                    child: Text(e.paid ? l.expNotPaid : l.expPaid),
+                    child: Text(
+                      e.paid
+                          ? (list.income ? l.incNotReceived : l.expNotPaid)
+                          : (list.income ? l.incReceived : l.expPaid),
+                    ),
                   )
                 else
                   PopupMenuItem(
                     value: () => list.onEnd(e),
-                    child: Text(ended ? l.expResume : l.expEnd),
+                    child: Text(
+                      ended ? l.expResume : (list.income ? l.incEnd : l.expEnd),
+                    ),
                   ),
                 if (e.bill?.pdf != null)
                   PopupMenuItem(
@@ -616,7 +754,7 @@ class _Row extends StatelessWidget {
                   ),
                 PopupMenuItem(
                   value: () => list.onOpen(e),
-                  child: Text(l.expEdit),
+                  child: Text(list.income ? l.incEdit : l.expEdit),
                 ),
                 PopupMenuItem(
                   value: () => list.onRemove(e),
