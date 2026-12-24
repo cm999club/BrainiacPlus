@@ -51,7 +51,7 @@ class _NoCraftApps extends CraftSuiteService {
 
 /// I Roboto che Flutter porta con sé (`flutter precache`), o null. Il
 /// carattere di prova di flutter_test, Ahem, fa ogni lettera larga quanto
-/// il corpo: con lui «Package Manager» non entra in nessun telefono e una
+/// il corpo: con lui «Pacchetti» non entra in nessun telefono e una
 /// misura di larghezze non dice niente.
 List<File>? _robotoFiles() {
   final root = Platform.environment['FLUTTER_ROOT'];
@@ -109,11 +109,10 @@ Future<void> _pumpPackages(
   await tester.pumpAndSettle();
 }
 
-/// Le righe in cui l'intestazione ha spezzato «Package Manager», una per
-/// riga, come stringhe: «Package » e «Manager» se ha spezzato fra le
-/// parole, «Packag» e «e » se a metà.
+/// Le righe in cui l'intestazione ha spezzato «Pacchetti», una per
+/// riga, come stringhe.
 List<String> _titleLines(WidgetTester tester) {
-  const title = 'Package Manager';
+  const title = 'Pacchetti';
   final paragraph = tester.renderObject<RenderParagraph>(find.text(title));
   final byTop = <double, StringBuffer>{};
   for (var i = 0; i < title.length; i++) {
@@ -278,7 +277,7 @@ void main() {
 
           expect(
             [for (final line in _titleLines(tester)) line.trim()],
-            everyElement(isIn(const ['Package', 'Manager', 'Package Manager'])),
+            ['Pacchetti'],
           );
         },
       );
