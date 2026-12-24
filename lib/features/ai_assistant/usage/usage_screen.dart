@@ -109,7 +109,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
 
     return PageEscapeScope(
       child: Theme(
-        data: usageTheme(Theme.of(context)),
+        data: usageTheme(Theme.of(context).platform),
         child: Scaffold(
           backgroundColor: HudTheme.background,
           body: CosmicBackdrop(
