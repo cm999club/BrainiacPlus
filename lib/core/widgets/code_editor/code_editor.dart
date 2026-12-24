@@ -971,7 +971,7 @@ class CodeEditorState extends State<CodeEditor> {
           _barIcon(
             key: 'code.editor.openFind',
             icon: Icons.search_rounded,
-            tip: l10n.codeEditorFindTip,
+            tip: l10n.codeEditorFindTip.withKeys,
             onTap: () => _findOpen ? closeFind() : openFind(),
             active: _findOpen,
           ),

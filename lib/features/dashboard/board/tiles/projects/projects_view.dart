@@ -2,6 +2,7 @@
 // (Griglia | Lista, Ordina, Compatta / Comoda, Cerca, Rileggi, Nuovo,
 // Cartelle, Stacca), poi le schede in griglia o le righe in lista. Le scelte
 // vanno a chi ospita la vista (`onConfig`); la ricerca resta qui.
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 
@@ -202,7 +203,7 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(context.l10n.projectsNoneYet, style: _body),
+        Text(context.l10n.projectsNoneYet.withKeys, style: _body),
         if (widget.detachable) ...[
           const SizedBox(height: 12),
           const NewProjectButton(large: true),

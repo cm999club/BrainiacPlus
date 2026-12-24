@@ -535,7 +535,7 @@ class _Header extends StatelessWidget {
       ],
     );
     final primary = Tooltip(
-      message: context.l10n.mainNewTip,
+      message: context.l10n.mainNewTip.withKeys,
       child: FilledButton.icon(
         key: const ValueKey('auto.page.new'),
         focusNode: newNode,

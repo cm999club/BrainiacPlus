@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:brainiac_plus/features/dashboard/widgets/hud/dashboard_shortcuts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,5 +134,26 @@ void main() {
     await tester.tap(find.text('Chiudi'));
     await tester.pumpAndSettle();
     expect(find.text('Scorciatoie da tastiera'), findsNothing);
+  });
+
+  testWidgets('the help sheet writes ⌘ on a Mac', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    late BuildContext page;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            page = context;
+            return const Scaffold();
+          },
+        ),
+      ),
+    );
+    unawaited(showShortcutsHelp(page));
+    await tester.pumpAndSettle();
+    expect(find.text('⌘N'), findsOneWidget);
+    expect(find.text('⇧⌘P'), findsOneWidget);
+    expect(find.textContaining('Ctrl'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
   });
 }

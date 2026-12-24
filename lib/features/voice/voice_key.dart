@@ -4,6 +4,7 @@
 // only hook in front of the focus tree that a widget can set — the other place
 // is MaterialApp.builder in lib/main.dart, which is locked.
 // ignore_for_file: deprecated_member_use
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
@@ -361,7 +362,7 @@ class _VoicePill extends StatelessWidget {
           Text(label, style: const TextStyle(color: Colors.white)),
           const SizedBox(width: 8),
           Text(
-            context.l10n.vkPillHint,
+            context.l10n.vkPillHint.withKeys,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.6),
               fontSize: 11,

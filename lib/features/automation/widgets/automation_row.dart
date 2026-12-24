@@ -914,7 +914,7 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
           _RowAction.run,
           AppIcons.play,
           t.rowRunNow,
-          t.kbdCtrlEnter,
+          t.kbdCtrlEnter.withKeys,
           enabled: canRun,
           faceKey: canRun ? first : null,
         ),
@@ -950,7 +950,12 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
           t.commonEdit,
           t.kbdEnter,
         ),
-        _menuItem(_RowAction.history, AppIcons.history, t.rowHistory, 'Ctrl+H'),
+        _menuItem(
+          _RowAction.history,
+          AppIcons.history,
+          t.rowHistory,
+          'Ctrl+H'.withKeys,
+        ),
         _menuItem(_RowAction.duplicate, AppIcons.copy, t.rowDuplicate, null),
         PopupMenuDivider(height: 9, color: AutomationInk.hairline),
         // Il cestino rosso del dialogo che apre: il gesto che non si disfa
@@ -1198,7 +1203,7 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
         sandboxFolder: sandboxFolder,
         origin: origin,
       ),
-      hint: context.l10n.rowKeys,
+      hint: context.l10n.rowKeys.withKeys,
       onTap: _edit,
       child: Listener(
         onPointerDown: _onPointerDown,
@@ -1771,7 +1776,7 @@ class _RowControls extends StatelessWidget {
         : busy
         ? context.l10n.rowAlreadyWorking
         : keysHere
-        ? context.l10n.rowRunNowKey
+        ? context.l10n.rowRunNowKey.withKeys
         : null;
     // Il secondario dell'area: alto 40 anche dove il tema di Linux stringeva
     // i pulsanti di Material a 32.

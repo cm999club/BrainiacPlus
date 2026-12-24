@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -99,7 +100,7 @@ class CustomizeDashboardSheet extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
-                  context.l10n.cuHint,
+                  context.l10n.cuHint.withKeys,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.55),
                     fontSize: 12,

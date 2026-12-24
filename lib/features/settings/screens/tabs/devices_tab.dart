@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -199,7 +200,7 @@ class _PhonesAsMicrophone extends ConsumerWidget {
           const SizedBox(height: 14),
           if (!linked)
             // Di chi è la scelta: micSource lo legge solo l'orecchio.
-            Text(context.l10n.dvLinkNote, style: SettingsText.helper),
+            Text(context.l10n.dvLinkNote.withKeys, style: SettingsText.helper),
           if (linked) ...[
             _EarStatus(settings),
             const SizedBox(height: 14),

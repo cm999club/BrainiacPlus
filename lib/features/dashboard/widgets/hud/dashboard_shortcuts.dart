@@ -103,7 +103,7 @@ List<(String, String)> chatShortcutRows(AppLocalizations t) => [
   ('Enter', t.scChatSend),
   ('Shift+Enter', t.scChatNewline),
   ('Ctrl+Z', t.scChatUndo),
-  ('Ctrl+Shift+Z', t.scChatRedo),
+  ('Ctrl+Shift+Z', t.scChatRedo.withKeys),
   ('↑', t.scChatRecall),
   ('@  /', t.scChatMention),
   ('Ctrl+F', t.scChatSearch),
@@ -123,7 +123,7 @@ Widget _shortcutRow(String keys, String action) => Padding(
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
-          keys,
+          keys.withKeys,
           style: const TextStyle(
             fontFamily: 'monospace',
             fontSize: 12,

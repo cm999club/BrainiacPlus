@@ -44,6 +44,8 @@ widget comuni in `lib/core/widgets/`.
 
 - Tasti: Ctrl su Linux e Windows, ⌘ su macOS, con una regola sola in
   `primary_shortcut.dart`. Non scrivere `control: true` a mano.
+- Un testo che nomina una scorciatoia («Ctrl+N») passa da `.withKeys`, che sul
+  Mac scrive «⌘N». C'è una guardia.
 
 ## Aperti
 
