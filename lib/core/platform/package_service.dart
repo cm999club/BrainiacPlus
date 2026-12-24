@@ -9,7 +9,7 @@ class PackageInfo {
   final String version;
   final String? description;
   final bool isInstalled;
-  final String source; // apt, snap, flatpak
+  final String source; // apt, snap, flatpak; on a Mac cask, brew
 
   /// The name the menu shows («GNU Image Manipulation Program» for `gimp`);
   /// null when the package has no desktop entry.
@@ -113,7 +113,8 @@ class PackageService {
   /// ragione accanto è più utile di uno acceso che fallisce dopo il clic.
   String? get unavailableReason {
     if (!_isLinux) {
-      return 'La gestione dei pacchetti è disponibile solo su Linux.';
+      return 'La gestione dei pacchetti c\'è solo su Linux e, con '
+          'Homebrew, su Mac.';
     }
     if (!File(pkexecPath).existsSync()) {
       return 'pkexec non è installato: senza, l\'app non può chiedere i '
@@ -169,6 +170,13 @@ class PackageService {
       return PackageActionResult(ok: false, message: '$failed: $e');
     }
   }
+
+  /// What this service's package managers installed: apt and snap here,
+  /// Homebrew in `HomebrewPackages`.
+  Future<List<PackageInfo>> listInstalled() async => [
+    ...await listAptPackages(),
+    ...await listSnapPackages(),
+  ];
 
   /// List installed apt packages
   Future<List<PackageInfo>> listAptPackages() async {

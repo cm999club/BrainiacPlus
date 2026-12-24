@@ -18087,6 +18087,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pkUpgradeAll => '全部升级';
 
   @override
+  String get pkRemove => '移除';
+
+  @override
+  String get pkInstall => '安装';
+
+  @override
+  String pkRemoveAsk(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String get pkRemoveBrewBody => 'Homebrew 会立即从 Mac 中移除，不会要求输入密码。';
+
+  @override
+  String get pkBrewApp => '应用';
+
+  @override
+  String get pkBrewTool => '工具';
+
+  @override
   String get pkReload => '重新读取';
 
   @override
