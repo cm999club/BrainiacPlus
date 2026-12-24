@@ -137,7 +137,7 @@ scenes.hero = () => ({
       background:radial-gradient(circle, ${C.purple}55, transparent 65%)"></div>
     <img src="${logo}" style="position:absolute;left:58px;top:92px;width:470px;filter:drop-shadow(0 18px 40px rgba(10,0,30,.7))">
     <div style="position:absolute;left:590px;top:128px;width:670px">
-      <div class="eyebrow">Public beta · 18.12.2026</div>
+      <div class="eyebrow">Public beta</div>
       <div style="font-family:'Inter Display','Inter';font-weight:800;font-size:92px;letter-spacing:-.03em;line-height:1.02;margin-top:14px">
         Brainiac<span class="grad">Plus</span></div>
       <div style="font-size:30px;line-height:1.3;font-weight:500;margin-top:18px;color:#f3eeff">
@@ -145,7 +145,7 @@ scenes.hero = () => ({
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:30px">
         <span class="chip"><span class="dot" style="background:${C.orange}"></span>Local AI</span>
         <span class="chip"><span class="dot" style="background:${C.magenta}"></span>Agents that act</span>
-        <span class="chip"><span class="dot" style="background:${C.purple}"></span>Linux today · Android soon</span>
+        <span class="chip"><span class="dot" style="background:${C.purple}"></span>Linux · Mac · Windows · iPhone</span>
       </div>
       <div style="margin-top:34px;font-size:18px;color:${C.lavender};font-style:italic;font-weight:500">Il cervello è tuo.</div>
     </div>`, '.chip{font-size:16px;padding:8px 14px;gap:7px}', 320, [[590, 110, 1250, 560]]),
@@ -226,13 +226,13 @@ scenes.architecture = () => {
         <path d="M520 410 C520 500 760 490 760 580" stroke="url(#g3)"/>
       </g>
     </svg>
-    ${node(80, 220, 560, 190, 'layout-dashboard', C.purple, C.magenta, 'Flutter app', 'Dart core · Linux desktop',
+    ${node(80, 220, 560, 190, 'layout-dashboard', C.purple, C.magenta, 'Flutter app', 'Dart core · Linux, Mac, Windows',
       `<div style="display:flex;gap:8px;margin-top:26px">${small('Agent')}${small('Sandbox')}${small('SafeGit')}${small('MCP server')}</div>`)}
     ${node(900, 240, 340, 150, 'network', C.blue, C.purple, 'Go gateway', '127.0.0.1:9466 · MCP', `<div style="position:absolute;right:22px;bottom:20px">${badge('mcp', 34)}</div>`)}
     <div class="glass" style="position:absolute;left:1320px;top:240px;width:220px;height:150px;padding:22px 24px">
       <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow" style="font-size:13px">MCP clients</div>${badge('claude', 34)}</div>
       <div style="font-size:19px;font-weight:600;margin-top:10px;line-height:1.5">Claude Code<br>Claude Desktop</div></div>
-    ${node(80, 600, 340, 150, 'smartphone', C.purple, C.blue, 'Phones', 'Android app coming')}
+    ${node(80, 600, 340, 150, 'smartphone', C.purple, C.blue, 'Phones', 'iPhone · iPad · Android')}
     ${label(770, 315, 'stdio JSON-RPC')}
     ${label(250, 505, 'TLS :9465 · pinned', C.ice)}
     ${label(640, 500, 'loopback only', C.peach)}
@@ -293,7 +293,7 @@ scenes.privacy = () => {
   const W = 1600, H = 640;
   const pillars = [
     ['lock', 'Loopback only', 'AI engines answer on 127.0.0.1. Cloud engines are opt-in, per project, with your own key and a monthly cap.', C.orange, C.coral],
-    ['shield-check', 'Sandboxed commands', 'Every agent run happens in bubblewrap: tokens, keys and session sockets are hidden.', C.purple, C.magenta],
+    ['shield-check', 'Sandboxed commands', 'On Linux every agent run happens in bubblewrap: tokens, keys and session sockets are hidden.', C.purple, C.magenta],
     ['git-branch', 'SafeGit', 'Every git the app launches reads a private copy of the config. Hooks never run from the app.', C.magenta, C.coral],
     ['eye-off', 'Secrets scrubbed', 'Every text that leaves the core is filtered for tokens and .env values first.', C.blue, C.purple],
   ];
