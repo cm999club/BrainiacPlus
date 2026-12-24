@@ -200,19 +200,23 @@ class ProjectThreadsController extends StateNotifier<ProjectThreadsState> {
   /// The person's decision: [accepted] closes the thread as done, else as
   /// stopped. Does not cancel a running task: the caller does, with the
   /// queue.
-  Future<ProjectThread> resolve(String threadId, {required bool accepted}) {
+  Future<ProjectThread> resolve(
+    String threadId, {
+    required bool accepted,
+  }) async {
     final thread = state.find(threadId);
     if (thread == null) {
       throw ThreadRefusal('Nessun thread «$threadId».');
     }
-    return _put(
-      thread.copyWith(
-        resolution: accepted
-            ? ThreadResolution.accepted
-            : ThreadResolution.stopped,
-        updatedAt: _now(),
-      ),
-    ).then((_) => state.find(threadId)!);
+    final next = thread.copyWith(
+      resolution: accepted
+          ? ThreadResolution.accepted
+          : ThreadResolution.stopped,
+      updatedAt: _now(),
+    );
+    // Not read back from the state: the app may close during the save.
+    await _put(next);
+    return next;
   }
 
   /// What happened to the thread's branch: [ThreadMerge.merged] closes the
@@ -224,15 +228,14 @@ class ProjectThreadsController extends StateNotifier<ProjectThreadsState> {
       throw ThreadRefusal('Nessun thread «$threadId».');
     }
     final merged = merge == ThreadMerge.merged;
-    await _put(
-      thread.copyWith(
-        merge: merge,
-        resolution: merged ? ThreadResolution.accepted : null,
-        dropWorktree: merged,
-        updatedAt: _now(),
-      ),
+    final next = thread.copyWith(
+      merge: merge,
+      resolution: merged ? ThreadResolution.accepted : null,
+      dropWorktree: merged,
+      updatedAt: _now(),
     );
-    return state.find(threadId)!;
+    await _put(next);
+    return next;
   }
 
   /// Brings the loaded threads in step with the queue's [tasks]; saves only

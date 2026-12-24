@@ -119,6 +119,22 @@ void main() {
     expect(reopened.resolution, ThreadResolution.open);
   });
 
+  test('the app may close while a decision is being saved', () async {
+    final c = make();
+    final a = await c.open(projectPath: _project, title: 'A', goal: 'G');
+    final b = await c.open(projectPath: _project, title: 'B', goal: 'G');
+    final accepted = c.resolve(a.id, accepted: true);
+    final merged = c.setMerge(b.id, ThreadMerge.merged);
+    c.dispose();
+    expect(threadStateOf(await accepted), ThreadState.done);
+    expect((await merged).merge, ThreadMerge.merged);
+
+    final again = make();
+    await again.load(_project);
+    expect(threadStateOf(again.state.find(a.id)!), ThreadState.done);
+    expect(again.state.find(b.id)!.merge, ThreadMerge.merged);
+  });
+
   test('an unknown thread is refused', () async {
     final c = make();
     expect(() => c.message('th_nope', 'ciao'), throwsA(isA<ThreadRefusal>()));
