@@ -118,6 +118,8 @@ enum AppType {
       'impaginazione',
       'disegno tecnico',
       'cad',
+      '3d',
+      'blender',
     ],
   ),
   other(

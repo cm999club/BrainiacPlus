@@ -1,4 +1,5 @@
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:brainiac_plus/core/project_recipes/sculta3d_files.dart';
 
 import 'mcp_server_brand.dart';
 
@@ -220,7 +221,7 @@ class McpServerTemplate {
     id: 'sculta',
     name: 'sculta',
     command: 'npx',
-    args: ['-y', 'sculta-3d@0.4.6', 'mcp'],
+    args: ['-y', scultaPackage, 'mcp'],
     hint:
         'Esporta con percorsi assoluti dentro la cartella del progetto '
         '(per esempio <progetto>/exports/).',

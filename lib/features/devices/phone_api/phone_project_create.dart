@@ -11,7 +11,11 @@ const maxPhoneProjectName = 80;
 /// I tipi di progetto che si creano dal telefono: solo i creativi (cartelle
 /// e file, nessun comando da eseguire, nessuno strumento da installare).
 /// Un'app o un servizio si creano dal computer, dove si vede cosa installa.
-List<Recipe> get phoneProjectRecipes => creativeRecipes;
+/// Per questo resta fuori anche `creative.3d`, che vuole Node e Blender.
+List<Recipe> get phoneProjectRecipes => [
+  for (final r in creativeRecipes)
+    if (r.requires.isEmpty) r,
+];
 
 /// Un progetto da creare per il telefono: nome, ricetta, il brief del
 /// modello scelto (vuoto senza modello) e le app ArtCraft da collegare.

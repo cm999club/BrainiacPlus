@@ -1,4 +1,5 @@
-/// «Progetto creativo» (spec 2026-11-05, D8): files only, no toolchain.
+/// «Progetto creativo» (spec 2026-11-05, D8): files only, no toolchain,
+/// except `creative.3d`, which has a flow to run (spec 2026-12-24).
 /// Each recipe names the ArtCraft apps it is made with; the creation
 /// links them in `.brainiac/craft.json`, and the files give every app a
 /// folder for its sources and one shared folder for what is finished.
@@ -7,6 +8,7 @@ library;
 import '../services/project_kind.dart';
 import 'app_type.dart';
 import 'recipe.dart';
+import 'sculta3d_files.dart';
 
 const _agentNotes =
     'Progetto creativo: i file sorgente stanno in assets/<app>/, i file '
@@ -44,7 +46,7 @@ Recipe _creative({
   files: (c) => _creativeFiles(c, label: label, apps: c.craftApps ?? apps),
 );
 
-/// The six creative recipes, the recommended one first.
+/// The creative recipes, the recommended one first.
 final List<Recipe> creativeRecipes = List.unmodifiable([
   _creative(
     id: 'creative.brand',
@@ -77,6 +79,7 @@ final List<Recipe> creativeRecipes = List.unmodifiable([
     blurb: 'Piante, pezzi e disegni quotati.',
     apps: const ['cadcraft'],
   ),
+  _sculta3d,
   _creative(
     id: 'creative.custom',
     label: 'Scegli tu le app',
@@ -85,12 +88,76 @@ final List<Recipe> creativeRecipes = List.unmodifiable([
   ),
 ]);
 
+/// Sculta for the shape, Blender for the rest. Blender is not in [requires]:
+/// the project is made and modelled without it, and the runner says how to
+/// get it when a frame has to be rendered.
+final Recipe _sculta3d = Recipe(
+  id: 'creative.3d',
+  type: AppType.creative,
+  kind: ProjectKind.generic,
+  label: '3D con Sculta e Blender',
+  blurb: 'Forma in Sculta; materiali, luce, animazione ed effetti in Blender.',
+  verified: true,
+  shape: RunShape.oneShot,
+  requires: const [ToolReq('node', min: '18.0')],
+  steps: const [
+    // Fetches the pinned package once, so the check and the first model
+    // start at once and the network use is said in the summary.
+    RecipeStep(
+      ['npx', scultaPackage, '--version'],
+      cwd: StepCwd.dir,
+      network: true,
+    ),
+  ],
+  run: 'node flusso3d.mjs video',
+  build: 'node flusso3d.mjs modella',
+  verify: 'node flusso3d.mjs verifica',
+  agentNotes:
+      'Progetto 3D: Sculta fa solo la forma (modelli/scena.sculta), Blender '
+      'materiali, luce, animazione, effetti e resa (regia/regia.py). Tutto '
+      'passa da `node flusso3d.mjs` (modella, prova, render, video). Prima di '
+      'lavorare leggi la skill «3d»: il flusso e le dieci impostazioni da '
+      'valutare a ogni resa. Guarda sempre un fotogramma di prova prima di '
+      'rendere il video.',
+  suggestions: const [
+    'Modella con me il primo oggetto',
+    'Rendi un fotogramma di prova',
+    'Anima la camera attorno al soggetto',
+  ],
+  files: (c) => {
+    'README.md':
+        '# ${c.name}\n\n'
+        '3D con Sculta (la forma) e Blender (tutto il resto).\n\n'
+        '- `brief.md`: cosa deve venire fuori.\n'
+        '- `modelli/scena.sculta`: la forma, un pezzo per nome.\n'
+        '- `regia/regia.py`: materiali, luci, movimento, effetti, camera.\n'
+        '- `exports/`: anteprima, prova, video e scheda della resa.\n\n'
+        '```\nnode flusso3d.mjs prova\nnode flusso3d.mjs video\n```\n\n'
+        'Servono Node 18 e, per rendere, Blender 4.2 o più nuovo. Sculta è un '
+        'programma a parte (GPL-3.0-or-later) che arriva da npm.\n',
+    'brief.md': _brief(c),
+    'modelli/scena.sculta': scultaScene,
+    'regia/regia.py': scultaDirection,
+    'regia/monta.py': scultaAssemble,
+    'flusso3d.mjs': scultaRunner,
+    '.brainiac/skills/3d.md': scultaSkill,
+    for (final app in c.craftApps ?? const <String>[])
+      'assets/$app/.gitkeep': '',
+    'exports/.gitkeep': '',
+    '.gitignore': 'build/\n__pycache__/\n*.tmp\n.~lock*\n',
+  },
+);
+
+String _brief(RecipeContext c) {
+  final desc = c.description.trim();
+  return '${desc.isEmpty ? _emptyBrief : desc}\n';
+}
+
 Map<String, String> _creativeFiles(
   RecipeContext c, {
   required String label,
   required List<String> apps,
 }) {
-  final desc = c.description.trim();
   return {
     'README.md':
         '# ${c.name}\n\n'
@@ -98,7 +165,7 @@ Map<String, String> _creativeFiles(
         '- `brief.md`: cosa deve venire fuori.\n'
         '- `assets/<app>/`: i file sorgente di ogni app.\n'
         '- `exports/`: i file finiti.\n',
-    'brief.md': '${desc.isEmpty ? _emptyBrief : desc}\n',
+    'brief.md': _brief(c),
     for (final app in apps) 'assets/$app/.gitkeep': '',
     'exports/.gitkeep': '',
     '.gitignore': '*.tmp\n.~lock*\n',

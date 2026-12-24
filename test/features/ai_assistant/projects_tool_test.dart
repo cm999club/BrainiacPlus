@@ -515,7 +515,7 @@ void main() {
       expect(result.output, contains('lightcraft'));
     });
 
-    test('lo schema elenca le sei recipe creative e l\'argomento apps', () {
+    test('lo schema elenca le sette recipe creative e l\'argomento apps', () {
       final text = AgentToolSchemas.all.toString();
       for (final id in const [
         'creative.brand',
@@ -523,6 +523,7 @@ void main() {
         'creative.photo',
         'creative.docs',
         'creative.cad',
+        'creative.3d',
         'creative.custom',
       ]) {
         expect(text, contains(id), reason: id);

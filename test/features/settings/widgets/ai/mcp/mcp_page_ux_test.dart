@@ -518,7 +518,7 @@ void main() {
       await tester.pumpAndSettle();
       final s = saved(c).single;
       expect(s.command, 'npx');
-      expect(s.args, ['-y', 'sculta-3d@0.4.6', 'mcp']);
+      expect(s.args, ['-y', 'sculta-3d@0.5.0', 'mcp']);
       expect(s.trusted, isFalse);
       expect(s.allowedTools, isNull);
       expect(s.hint, contains('progetto'));
