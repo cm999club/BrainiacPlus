@@ -182,7 +182,13 @@ void main() {
     expect(find.byKey(const ValueKey('local.kit.n8n')), findsOneWidget);
     await tester.runAsync(() async {
       await tester.tap(button);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      // Docker is the last step, after files and permissions are written: a
+      // fixed wait was too short on a busy CI machine.
+      final waited = Stopwatch()..start();
+      while (!calls.any((c) => c.first == '/usr/bin/docker') &&
+          waited.elapsed < const Duration(seconds: 15)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
     });
     await tester.pump();
     expect(File('${home.path}/ai/compose/search.yml').existsSync(), isTrue);
