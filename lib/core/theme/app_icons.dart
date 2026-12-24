@@ -183,6 +183,12 @@ class AppIcons {
   /// Il risparmio energia acceso.
   static const powerSave = LucideIcons.leaf;
 
+  /// «Consumi e risparmio»: la pagina, il pulsante in plancia, il widget.
+  static const savings = LucideIcons.piggyBank;
+  static const trendUp = LucideIcons.trendingUp;
+  static const trendDown = LucideIcons.trendingDown;
+  static const advice = LucideIcons.lightbulb;
+
   /// La dimensione del testo (Impostazioni → Sistema → ASPETTO).
   static const textSize = LucideIcons.aLargeSmall;
 

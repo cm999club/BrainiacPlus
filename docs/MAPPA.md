@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (328 documenti)
+## Catalogo (330 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -36,7 +36,7 @@ del codice nominino ogni file della loro cartella.
 | [`docs/MAPPA.md`](MAPPA.md) | Mappa dei documenti |
 | [`docs/README.md`](README.md) | BrainiacPlus — Documentation |
 
-### Regole per area (29)
+### Regole per area (30)
 
 Claude Code le carica quando legge un file della loro area; le elenca la «Mappa» di `.claude/CLAUDE.md`.
 
@@ -47,6 +47,7 @@ Claude Code le carica quando legge un file della loro area; le elenca la «Mappa
 | [`.claude/rules/automazioni.md`](../.claude/rules/automazioni.md) | Automazioni |
 | [`.claude/rules/browser.md`](../.claude/rules/browser.md) | Browser |
 | [`.claude/rules/connessioni.md`](../.claude/rules/connessioni.md) | Connessioni |
+| [`.claude/rules/consumi.md`](../.claude/rules/consumi.md) | Consumi e risparmio |
 | [`.claude/rules/core-sullo-schermo.md`](../.claude/rules/core-sullo-schermo.md) | Core sullo schermo e mani |
 | [`.claude/rules/craft-apps.md`](../.claude/rules/craft-apps.md) | App ArtCraft di un progetto |
 | [`.claude/rules/cronologia.md`](../.claude/rules/cronologia.md) | Cronologia del progetto |
@@ -160,7 +161,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (115)
+## Spec (design) per area (116)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -323,7 +324,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 
-### Altro (6)
+### Altro (7)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -333,6 +334,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-21 | [`generation-priority-design.md`](superpowers/specs/2026-12-21-generation-priority-design.md) | Una generazione per volta sulla scheda video (2026-12-21) |
 | ● | 2026-12-22 | [`echo-dot-design.md`](superpowers/specs/2026-12-22-echo-dot-design.md) | Vecchi Echo Dot nell'app (2026-12-22) |
 | ● | 2026-12-22 | [`main-news-design.md`](superpowers/specs/2026-12-22-main-news-design.md) | Novità del main nel dialogo di chiusura |
+| ● | 2026-12-23 | [`usage-savings-redesign-design.md`](superpowers/specs/2026-12-23-usage-savings-redesign-design.md) | Consumi e risparmio, pagina nuova — design |
 
 ## Piani per area (73)
 

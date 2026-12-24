@@ -39,12 +39,23 @@ class UsageSettings {
   final double eurPerKwh;
   final double usdToEur;
 
+  /// Whether [eurPerKwh] is the person's own: until then the page says it
+  /// is only a starting point.
+  final bool tariffSet;
+
+  /// Watts charged to a generation whose power could not be read (a Mac, a
+  /// GPU without the sensor). 0: that power is not counted, and the page
+  /// says so.
+  final double fallbackWatts;
+
   const UsageSettings({
     this.presetId = 'custom',
     required this.inPerMillionUsd,
     required this.outPerMillionUsd,
     required this.eurPerKwh,
     required this.usdToEur,
+    this.tariffSet = false,
+    this.fallbackWatts = 0,
   });
 
   static const defaults = UsageSettings(
@@ -64,6 +75,8 @@ class UsageSettings {
     outPerMillionUsd: p.outPerMillionUsd,
     eurPerKwh: eurPerKwh,
     usdToEur: usdToEur,
+    tariffSet: tariffSet,
+    fallbackWatts: fallbackWatts,
   );
 
   UsageSettings copyWith({
@@ -71,6 +84,7 @@ class UsageSettings {
     double? outPerMillionUsd,
     double? eurPerKwh,
     double? usdToEur,
+    double? fallbackWatts,
   }) {
     final pricesChanged = inPerMillionUsd != null || outPerMillionUsd != null;
     return UsageSettings(
@@ -79,6 +93,8 @@ class UsageSettings {
       outPerMillionUsd: outPerMillionUsd ?? this.outPerMillionUsd,
       eurPerKwh: eurPerKwh ?? this.eurPerKwh,
       usdToEur: usdToEur ?? this.usdToEur,
+      tariffSet: tariffSet || eurPerKwh != null,
+      fallbackWatts: fallbackWatts ?? this.fallbackWatts,
     );
   }
 
@@ -88,17 +104,24 @@ class UsageSettings {
     'outPerMillionUsd': outPerMillionUsd,
     'eurPerKwh': eurPerKwh,
     'usdToEur': usdToEur,
+    if (tariffSet) 'tariffSet': true,
+    if (fallbackWatts > 0) 'fallbackWatts': fallbackWatts,
   };
 
   factory UsageSettings.fromJson(Map<String, dynamic> json) {
     double num_(String k, double fallback) =>
         (json[k] as num?)?.toDouble() ?? fallback;
+    final eurPerKwh = num_('eurPerKwh', defaults.eurPerKwh);
     return UsageSettings(
       presetId: json['presetId'] as String? ?? defaults.presetId,
       inPerMillionUsd: num_('inPerMillionUsd', defaults.inPerMillionUsd),
       outPerMillionUsd: num_('outPerMillionUsd', defaults.outPerMillionUsd),
-      eurPerKwh: num_('eurPerKwh', defaults.eurPerKwh),
+      eurPerKwh: eurPerKwh,
       usdToEur: num_('usdToEur', defaults.usdToEur),
+      // Settings saved before the flag: a tariff that is not the default
+      // was typed by the person.
+      tariffSet: json['tariffSet'] as bool? ?? eurPerKwh != defaults.eurPerKwh,
+      fallbackWatts: num_('fallbackWatts', 0),
     );
   }
 }
@@ -114,6 +137,10 @@ class UsageTotals {
 
   /// Records whose energy could not be measured: shown, not hidden in a 0.
   final int unmeasuredEnergy;
+
+  /// How long those records generated: what [UsageSettings.fallbackWatts]
+  /// is multiplied by.
+  final int unmeasuredMs;
   final bool anyEstimate;
 
   const UsageTotals({
@@ -123,6 +150,7 @@ class UsageTotals {
     this.durationMs = 0,
     this.energyWh = 0,
     this.unmeasuredEnergy = 0,
+    this.unmeasuredMs = 0,
     this.anyEstimate = false,
   });
 
@@ -136,6 +164,7 @@ class UsageTotals {
         durationMs: t.durationMs + r.durationMs,
         energyWh: t.energyWh + (r.energyWh ?? 0),
         unmeasuredEnergy: t.unmeasuredEnergy + (r.energyWh == null ? 1 : 0),
+        unmeasuredMs: t.unmeasuredMs + (r.energyWh == null ? r.durationMs : 0),
         anyEstimate: t.anyEstimate || r.estimated,
       );
     }
@@ -148,7 +177,19 @@ class UsageTotals {
 
   double cloudEur(UsageSettings s) => cloudUsd(s) * s.usdToEur;
 
-  double energyEur(UsageSettings s) => energyWh / 1000 * s.eurPerKwh;
+  /// Measured energy, plus the person's estimate for what no sensor read.
+  double energyWhWith(UsageSettings s) =>
+      energyWh + unmeasuredMs / 3600000 * s.fallbackWatts;
+
+  /// No energy known at all: neither read nor estimated by the person.
+  bool energyUnknown(UsageSettings s) =>
+      answers > 0 && answers == unmeasuredEnergy && s.fallbackWatts <= 0;
+
+  /// Part of the energy is the person's estimate.
+  bool energyEstimated(UsageSettings s) =>
+      unmeasuredEnergy > 0 && s.fallbackWatts > 0;
+
+  double energyEur(UsageSettings s) => energyWhWith(s) / 1000 * s.eurPerKwh;
 
   double savingsEur(UsageSettings s) => cloudEur(s) - energyEur(s);
 
@@ -164,19 +205,23 @@ class UsageTotals {
   }
 
   /// Model → totals, busiest first. Unknown model grouped as «sconosciuto».
-  static Map<String, UsageTotals> byModel(Iterable<UsageRecord> records) {
-    final groups = <String, List<UsageRecord>>{};
+  static Map<String, UsageTotals> byModel(Iterable<UsageRecord> records) => {
+    for (final e in groupedBy(records, (r) => r.model).entries)
+      e.key ?? 'sconosciuto': e.value,
+  };
+
+  /// [key] → totals, busiest first; records without a key stay under null.
+  static Map<String?, UsageTotals> groupedBy(
+    Iterable<UsageRecord> records,
+    String? Function(UsageRecord r) key,
+  ) {
+    final groups = <String?, List<UsageRecord>>{};
     for (final r in records) {
-      groups.putIfAbsent(r.model ?? 'sconosciuto', () => []).add(r);
+      groups.putIfAbsent(key(r), () => []).add(r);
     }
-    final entries =
-        groups.entries
-            .map((e) => MapEntry(e.key, UsageTotals.of(e.value)))
-            .toList()
-          ..sort(
-            (a, b) =>
-                b.value.completionTokens.compareTo(a.value.completionTokens),
-          );
-    return Map.fromEntries(entries);
+    final entries = [
+      for (final e in groups.entries) (e.key, UsageTotals.of(e.value)),
+    ]..sort((a, b) => b.$2.completionTokens - a.$2.completionTokens);
+    return {for (final (k, t) in entries) k: t};
   }
 }

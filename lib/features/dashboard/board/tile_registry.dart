@@ -16,6 +16,7 @@ import 'tiles/machine_tile.dart';
 import 'tiles/projects_tile.dart';
 import 'tiles/quick_actions_tile.dart';
 import 'tiles/recap_tile.dart';
+import 'tiles/usage_tile.dart';
 
 /// Disegna il widget [tile] nello spazio che la griglia gli dà.
 typedef TileBuilder = Widget Function(BuildContext context, BoardTile tile);
@@ -156,6 +157,16 @@ final List<TileType> builtInTileTypes = List.unmodifiable([
     minSpan: const TileSpan(1, 3),
     maxSpan: const TileSpan(2, 5),
     builder: (_, _) => const MachineTile(),
+  ),
+  // Solo nel catalogo, come «Macchina».
+  TileType(
+    id: 'usage',
+    label: 'Risparmio',
+    icon: AppIcons.savings,
+    defaultSpan: const TileSpan(1, 4),
+    minSpan: const TileSpan(1, 3),
+    maxSpan: const TileSpan(2, 5),
+    builder: (_, _) => const UsageTile(),
   ),
 ]);
 
