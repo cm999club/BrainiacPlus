@@ -94,38 +94,124 @@ write() {
   fi
 }
 
-screencapture -v -V 240 "$out/uso.mov" &
+# Asks the app for a page, through the folder it watches (UiAction).
+data="$HOME/Library/Application Support/$domain"
+ask() {
+  mkdir -p "$data/ui-commands"
+  printf '{"action":"%s","requestedAt":"%s","source":"anteprima"}' "$1" "$(date -u +%FT%TZ)" >"$data/ui-commands/.$n.part"
+  mv "$data/ui-commands/.$n.part" "$data/ui-commands/$(date +%s)-$n.json"
+  sleep 3
+}
+
+# Opens the sidebar and the page called [1], and takes a picture named [2].
+page() {
+  ask openSidebar
+  "$hand" click "$1" "${3:-0}"
+  sleep 5
+  shot "$2"
+}
+
+# The page under the window's centre, [2] steps further down.
+down() {
+  "$hand" scroll 900 600 "$2"
+  sleep 2
+  shot "$1"
+}
+
+pages() {
+  ask openSidebar
+  shot "$1-menu"
+  "$hand" key 53
+  sleep 1
+  ask openSettings
+  shot "$1-motore"
+  down "$1-motore-2" 20
+  down "$1-motore-3" 20
+  for tab in Agente Strumenti Voce Telefoni Sistema; do
+    "$hand" click "$tab"
+    sleep 4
+    shot "$1-$(tr A-Z a-z <<<"$tab")"
+    down "$1-$(tr A-Z a-z <<<"$tab")-2" 20
+  done
+  ask goHome
+  page Connessioni "$1-connessioni"
+  down "$1-connessioni-2" 20
+  down "$1-connessioni-3" 20
+  ask goHome
+}
+
+if [ -n "${PAGES:-}" ]; then
+  # The bottom of the board, then every page of the menu.
+  down plancia-2 20
+  "$hand" scroll 900 600 -40
+  pages chiaro
+  page Processore processore
+  ask goHome
+  page Memoria memoria
+  ask goHome
+  page "Scheda grafica" grafica
+  ask goHome
+  page Disco disco
+  ask goHome
+  page "Workspace V.3D" stanza
+  sleep 5
+  shot stanza-dopo
+  ask goHome
+  page Automazioni automazioni
+  ask goHome
+  page "Grafo della" grafo
+  ask goHome
+  page "Storico" storico
+  ask goHome
+  page "Registro" registro
+  ask goHome
+  page Pacchetti pacchetti
+  ask goHome
+  page "Scorciatoie da" scorciatoie
+  "$hand" key 53
+  "$hand" click Consumi
+  sleep 4
+  shot consumi
+  ask goHome
+  ask openCraftApps
+  shot app-creative
+  ask goHome
+  ask newProject
+  shot nuovo-progetto
+  "$hand" key 53
+  sleep 2
+  osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
+  sleep 4
+  ask goHome
+  shot scuro-plancia
+  pages scuro
+  osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false'
+  sleep 3
+fi
+
+screencapture -v -V 330 "$out/uso.mov" &
 film=$!
 sleep 3
+"$hand" click "Apri"
+sleep 8
+shot progetto
+"$hand" key 53
+sleep 2
+ask goHome
+ask openChat
+shot chat-vuota
+# «Chat» is the first of the three signs before the word of the chosen way.
+set -- $("$hand" list | grep -E " .{0,3}Agent$" | head -1)
+[ -z "${1:-}" ] || "$hand" at $(($1 - 90)) "$2"
+sleep 2
 "$hand" click "Chiedi, o scrivi"
 sleep 2
 write "Ho zucchine, uova e pecorino. Cosa cucino stasera? Rispondi in breve." zucchine
 shot chat-domanda
 "$hand" key 36
-sleep 8
-shot chat-risponde
-sleep 35
-shot chat-risposta
-"$hand" key 53
-sleep 3
-shot dopo-chat
-"$hand" click ricettario
-sleep 5
-shot progetto-scelto
-"$hand" click Apri
-sleep 8
-shot progetto
-"$hand" click "ricette.dart" || "$hand" click "lib" -1
-sleep 4
-shot progetto-file
-"$hand" click "ricette.dart" -1
-sleep 5
-shot progetto-codice
-"$hand" key 53
-sleep 3
-shot dopo-progetto
-"$hand" click CPU
-sleep 8
-shot processore
+for wait in 10 40 60 60 60; do
+  sleep $wait
+  shot "chat-risposta-$wait"
+done
 wait $film
 ls -la "$out"

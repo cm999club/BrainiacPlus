@@ -1,11 +1,14 @@
 # Runs the app on a Mac of GitHub, uses it (tool/mac_preview/) and keeps
 # pictures and a film of the screen: Actions → this run → Artifacts.
-# The app comes from a run that built it (BUILT_BY), so that a new film does not
-# wait for a new build.
+# The app is the one of a release (TAG), or of the macos-build run BUILT_BY when
+# it is set, so that a new film does not wait for a new build.
 name: mac-preview
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-isz04o]
+    paths: ['tool/mac_preview/**', '.github/workflows/mac-preview.yml']
 
 permissions:
   actions: read
@@ -21,19 +24,25 @@ jobs:
   # Not on the Intel ones: their virtual graphics card hangs when the app draws.
   m1-1:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 50
     env: &env
       SETTINGS: as-released
       MODEL: qwen2.5:3b
-      APP: branch
-      BUILT_BY: 51430433049
+      TAG: v2.2.2-beta.11
+      BUILT_BY: ''
+      PAGES: '1'
     steps: &steps
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: app-${{ env.APP }}
-          run-id: ${{ env.BUILT_BY }}
-          github-token: ${{ github.token }}
+      - name: Download the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$BUILT_BY" ]; then
+            gh run download "$BUILT_BY" -n BrainiacPlus-macos-unsigned
+          else
+            gh release download "$TAG" -p '*macos*.zip'
+          fi
+          mv ./*macos*.zip app.zip
       - name: Unpack the app
         run: |
           mkdir app && ditto -x -k app.zip app
@@ -51,7 +60,7 @@ jobs:
           ollama pull "$MODEL" 2>&1 | tail -1
           ollama run "$MODEL" "Ciao"
       - run: tool/mac_preview/tour.sh
-        timeout-minutes: 14
+        timeout-minutes: 35
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -63,7 +72,7 @@ jobs:
     needs: m1-1
     if: always() && needs.m1-1.result != 'success' && needs.m1-1.result != 'skipped'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 50
     env: *env
     steps: *steps
 
@@ -71,7 +80,7 @@ jobs:
     needs: m1-2
     if: always() && needs.m1-2.result != 'success' && needs.m1-2.result != 'skipped'
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 50
     env: *env
     steps: *steps
 
@@ -79,7 +88,7 @@ jobs:
     needs: m1-3
     if: always() && needs.m1-3.result != 'success' && needs.m1-3.result != 'skipped'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 50
     env: *env
     steps: *steps
 
@@ -87,7 +96,7 @@ jobs:
     needs: m1-4
     if: always() && needs.m1-4.result != 'success' && needs.m1-4.result != 'skipped'
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 50
     env: *env
     steps: *steps
 
@@ -95,6 +104,6 @@ jobs:
     needs: m1-5
     if: always() && needs.m1-5.result != 'success' && needs.m1-5.result != 'skipped'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 50
     env: *env
     steps: *steps
