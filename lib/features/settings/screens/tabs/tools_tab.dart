@@ -146,20 +146,12 @@ class ToolsTab extends StatelessWidget {
         }
         // La colonna leggibile delle schede Voce e Sistema, in alto a
         // sinistra sulla griglia a 24 della striscia delle schede.
-        return Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoints.readableForm,
-            ),
-            child: ListView(
-              // Intera: il Tab trova solo i controlli costruiti
-              // (settingsWholeTabCache).
-              scrollCacheExtent: settingsWholeTabCache,
-              padding: SettingsSpacing.page,
-              children: [...web, gap, ...integrations, gap, ...projects],
-            ),
-          ),
+        return ListView(
+          // Intera: il Tab trova solo i controlli costruiti
+          // (settingsWholeTabCache).
+          scrollCacheExtent: settingsWholeTabCache,
+          padding: SettingsSpacing.readablePage(constraints.maxWidth),
+          children: [...web, gap, ...integrations, gap, ...projects],
         );
       },
     );

@@ -5,6 +5,7 @@ import 'package:brainiac_plus/core/layout/breakpoints.dart';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
 import 'package:brainiac_plus/core/providers/ai_settings_providers.dart';
 import 'package:brainiac_plus/core/providers/linux_desktop_integration_provider.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/services/device_link/linked_device.dart';
 import 'package:brainiac_plus/core/services/linux_desktop_integration.dart';
 import 'package:brainiac_plus/core/services/network_audio_source.dart';
@@ -1028,6 +1029,26 @@ void main() {
       expect(find.byType(VoiceCommandsDialog), findsOneWidget);
       expect(find.text('Ctrl+M'), findsOneWidget);
       expect(find.text('Esc'), findsOneWidget);
+    });
+
+    testWidgets('sul Mac il registratore che manca è ffmpeg, non pw-record', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await _pump(
+          tester,
+          const VoiceStatus(
+            input: VoiceTooling(os: HostOs.macos),
+            output: _fullOutput,
+            mic: _headsetAndMonitor,
+          ),
+        );
+        expect(find.text('Registrazione audio (ffmpeg)'), findsOneWidget);
+        expect(find.textContaining('pw-record'), findsNothing);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
 
     testWidgets('sul Mac la riga nomina ⌘M, come voice_key.dart', (

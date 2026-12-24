@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/services/macos_metrics.dart' show kMacDataVolume;
 import '../../machine/machine_format.dart';
 import '../../machine/machine_part.dart';
 
@@ -35,3 +36,8 @@ String threadsIn(AppLocalizations l10n, double percent) {
     threads >= 10 ? '${threads.round()}' : itDecimal(threads),
   );
 }
+
+/// The name of a mounted disk for the person: the path, except for the
+/// Mac's own disk, whose path (`/System/Volumes/Data`) says nothing.
+String mountName(AppLocalizations t, String mountPoint) =>
+    mountPoint == kMacDataVolume ? t.machineMacDisk : mountPoint;

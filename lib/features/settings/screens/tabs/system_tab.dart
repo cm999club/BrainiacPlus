@@ -293,30 +293,22 @@ class SystemTab extends ConsumerWidget {
           // ogni interruttore finiva a circa 1250 px dalla sua etichetta. A
           // sinistra i pannelli restano sulla griglia a 24 della striscia
           // delle schede.
-          return Align(
-            alignment: Alignment.topLeft,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: Breakpoints.readableForm,
-              ),
-              child: ListView(
-                // Intera: il Tab trova solo i controlli costruiti
-                // (settingsWholeTabCache); il giro dopo la barra del titolo
-                // saltava ASPETTO, NOTIFICHE e AVVIO, buttati via dalla
-                // lista.
-                scrollCacheExtent: settingsWholeTabCache,
-                padding: SettingsSpacing.page,
-                children: [
-                  ...appearance,
-                  const SizedBox(height: SettingsSpacing.groupGap),
-                  ...diagnostics,
-                  const SizedBox(height: SettingsSpacing.groupGap),
-                  ...guide,
-                  const SizedBox(height: SettingsSpacing.groupGap),
-                  ...about,
-                ],
-              ),
-            ),
+          return ListView(
+            // Intera: il Tab trova solo i controlli costruiti
+            // (settingsWholeTabCache); il giro dopo la barra del titolo
+            // saltava ASPETTO, NOTIFICHE e AVVIO, buttati via dalla
+            // lista.
+            scrollCacheExtent: settingsWholeTabCache,
+            padding: SettingsSpacing.readablePage(constraints.maxWidth),
+            children: [
+              ...appearance,
+              const SizedBox(height: SettingsSpacing.groupGap),
+              ...diagnostics,
+              const SizedBox(height: SettingsSpacing.groupGap),
+              ...guide,
+              const SizedBox(height: SettingsSpacing.groupGap),
+              ...about,
+            ],
           );
         }
         // Tutta la larghezza, fino al bordo destro della striscia delle

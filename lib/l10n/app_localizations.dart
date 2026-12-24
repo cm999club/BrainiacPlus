@@ -2625,6 +2625,12 @@ abstract class AppLocalizations {
   /// **'Il più pieno'**
   String get machineFullest;
 
+  /// No description provided for @machineMacDisk.
+  ///
+  /// In it, this message translates to:
+  /// **'Disco del Mac'**
+  String get machineMacDisk;
+
   /// No description provided for @machineMountFree.
   ///
   /// In it, this message translates to:
@@ -14356,13 +14362,13 @@ abstract class AppLocalizations {
   /// No description provided for @deHintAuto.
   ///
   /// In it, this message translates to:
-  /// **'R9700 se DS4 è spento, altrimenti CPU. Ci sta accanto a Qwen.'**
+  /// **'Scheda grafica se DS4 è spento, altrimenti processore. Ci sta accanto a Qwen.'**
   String get deHintAuto;
 
   /// No description provided for @deHintGpu.
   ///
   /// In it, this message translates to:
-  /// **'R9700: ~0,14 s per 4 decisioni, ~5,6 GB di VRAM. Non accanto a DS4.'**
+  /// **'Scheda grafica: ~0,14 s per 4 decisioni, ~5,6 GB di VRAM. Non accanto a DS4.'**
   String get deHintGpu;
 
   /// No description provided for @deHintCpu.

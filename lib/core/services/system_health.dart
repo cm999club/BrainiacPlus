@@ -1,3 +1,5 @@
+import 'macos_metrics.dart' show kMacDataVolume;
+
 /// Quale risorsa della macchina sta chiedendo attenzione.
 enum HealthResource { disk, memory, swap, cpu }
 
@@ -88,7 +90,11 @@ HealthStep assessHealth({
         resource: HealthResource.disk,
         key: 'disk:${disk.mount}',
         percent: disk.percent,
-        subject: 'Disco ${disk.mount}',
+        // Il volume dei dati di un Mac ha un percorso di sistema che non
+        // dice niente a chi legge.
+        subject: disk.mount == kMacDataVolume
+            ? 'Disco del Mac'
+            : 'Disco ${disk.mount}',
         measure:
             'al ${disk.percent}% — '
             '${disk.freeGB} GB liberi su ${disk.totalGB}',

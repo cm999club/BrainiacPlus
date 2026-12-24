@@ -2,6 +2,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/storage_controller.dart';
 import 'package:brainiac_plus/features/dashboard/machine/machine_format.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/machine/machine_l10n.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/machine/machine_page.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/machine/machine_readouts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,7 +56,7 @@ class MountPointCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        mp.mountPoint,
+                        mountName(context.l10n, mp.mountPoint),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
