@@ -105,18 +105,23 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
           ),
           const SizedBox(width: 10),
           if (state.source != 'craft') ...[
-            FilterChip(
-              key: const ValueKey('packages-apps-only'),
-              label: Text(context.l10n.pkAppsOnly),
-              selected: state.appsOnly,
-              onSelected: notifier.setAppsOnly,
-              showCheckmark: true,
-              labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
-              backgroundColor: Colors.white.withValues(alpha: 0.06),
-              selectedColor: AppColors.systemBlue.withValues(alpha: 0.35),
-              checkmarkColor: Colors.white,
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
-              tooltip: context.l10n.pkAppsOnlyTip,
+            // A chip paints on the theme's canvas, white in the light theme:
+            // its white words were lost there.
+            Theme(
+              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+              child: FilterChip(
+                key: const ValueKey('packages-apps-only'),
+                label: Text(context.l10n.pkAppsOnly),
+                selected: state.appsOnly,
+                onSelected: notifier.setAppsOnly,
+                showCheckmark: true,
+                labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
+                selectedColor: AppColors.systemBlue.withValues(alpha: 0.35),
+                checkmarkColor: Colors.white,
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                tooltip: context.l10n.pkAppsOnlyTip,
+              ),
             ),
             const SizedBox(width: 10),
           ],
@@ -152,11 +157,11 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
                 size: AppIcons.defaultSize,
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: PageTitle(
                   child: Text(
-                    'Package Manager',
-                    style: TextStyle(
+                    context.l10n.sbPackages,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -237,7 +242,7 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
                   // più non entra a 722 px con i caratteri a 1.15 (misurato:
                   // 22 px sotto la piega). Un bottone in più nell'intestazione
                   // toglie 48 px al titolo: a 320 px deborda di 11, a 412
-                  // «Package Manager» va a capo a metà parola. Nel menu non
+                  // il titolo va a capo a metà parola. Nel menu non
                   // costa posto, e la suite si installa e si aggiorna come un
                   // pacchetto.
                   if (_onLinux)

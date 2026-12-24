@@ -379,10 +379,13 @@ void main() {
       }
 
       final runs = JsonFileSuspendedRunStore(runsDir);
+      // This test's file, not the variable: read at each save, a write still
+      // in line from the test before landed in the next test's file.
+      final file = tasksFile;
       final registry = AgentRegistry();
       late BackgroundAgentQueue queue;
       queue = BackgroundAgentQueue(
-        store: JsonFileBackgroundTaskStore(() async => tasksFile),
+        store: JsonFileBackgroundTaskStore(() async => file),
         suspendedStore: runs,
         run:
             (

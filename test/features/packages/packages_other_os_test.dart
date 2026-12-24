@@ -3,6 +3,7 @@
 import 'package:brainiac_plus/core/platform/homebrew_packages.dart';
 import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/platform/package_service.dart';
+import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/packages/controllers/package_controller.dart';
 import 'package:brainiac_plus/features/packages/packages_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,20 +50,42 @@ class _Mac extends PackageService {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  Future<void> pump(WidgetTester tester, HostOs os, PackageService service) =>
-      tester
-          .pumpWidget(
-            ProviderScope(
-              overrides: [
-                hostOsProvider.overrideWithValue(os),
-                packageProvider.overrideWith(
-                  (ref) => PackageController(packageService: service),
-                ),
-              ],
-              child: const MaterialApp(home: PackagesScreen()),
+  Future<void> pump(
+    WidgetTester tester,
+    HostOs os,
+    PackageService service, {
+    ThemeData? theme,
+  }) => tester
+      .pumpWidget(
+        ProviderScope(
+          overrides: [
+            hostOsProvider.overrideWithValue(os),
+            packageProvider.overrideWith(
+              (ref) => PackageController(packageService: service),
             ),
+          ],
+          child: MaterialApp(theme: theme, home: const PackagesScreen()),
+        ),
+      )
+      .then((_) => tester.pumpAndSettle());
+
+  testWidgets('«Solo app» has no white under it in the light theme', (
+    tester,
+  ) async {
+    await pump(tester, HostOs.macos, _Mac(), theme: AppTheme.lightTheme);
+    final under = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('packages-apps-only')),
+            matching: find.byType(Material),
           )
-          .then((_) => tester.pumpAndSettle());
+          .first,
+    );
+    final context = tester.element(
+      find.byKey(const ValueKey('packages-apps-only')),
+    );
+    expect((under.color ?? Theme.of(context).canvasColor).a, 0);
+  });
 
   testWidgets('a Mac: no Linux tabs, apps first, tools on request', (
     tester,
