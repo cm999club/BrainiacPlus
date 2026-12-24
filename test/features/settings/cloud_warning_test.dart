@@ -132,7 +132,8 @@ void main() {
   });
 
   test('«in locale questo mese» scade da sola', () async {
-    // A real clock: the exemption ends in a few milliseconds.
+    // A real clock. The exemption must outlive the lines up to the first
+    // reading: 80 ms were not enough on a busy CI machine.
     final c = ProviderContainer(
       overrides: [
         cloudEngineStoreProvider.overrideWithValue(store),
@@ -147,7 +148,7 @@ void main() {
         .set(
           project.path,
           engine.copyWith(
-            localUntil: DateTime.now().add(const Duration(milliseconds: 80)),
+            localUntil: DateTime.now().add(const Duration(seconds: 2)),
           ),
         );
     final seen = <bool>[];
@@ -157,7 +158,10 @@ void main() {
       fireImmediately: true,
     );
     expect(seen, [false]);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final waited = Stopwatch()..start();
+    while (!seen.last && waited.elapsed < const Duration(seconds: 15)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
     expect(seen.last, isTrue, reason: 'the cloud is back without a restart');
   });
 
