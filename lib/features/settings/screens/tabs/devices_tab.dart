@@ -134,31 +134,23 @@ class DevicesTab extends StatelessWidget {
         }
         // La colonna leggibile delle schede Voce e Sistema, in alto a
         // sinistra sulla griglia a 24 della striscia delle schede.
-        return Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoints.readableForm,
-            ),
-            // Tutto costruito, non pigro: con le card dei telefoni e dei
-            // codici la colonna è più alta della finestra, e un ListView
-            // buttava i controlli sopra lo scorrimento, così il secondo
-            // giro di Tab ripartiva a metà scheda.
-            child: SingleChildScrollView(
-              padding: SettingsSpacing.page,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...linked,
-                  const SizedBox(height: SettingsSpacing.groupGap),
-                  ...getApp,
-                  const SizedBox(height: SettingsSpacing.groupGap),
-                  ...microphone,
-                  const SizedBox(height: SettingsSpacing.groupGap),
-                  ...away,
-                ],
-              ),
-            ),
+        // Tutto costruito, non pigro: con le card dei telefoni e dei
+        // codici la colonna è più alta della finestra, e un ListView
+        // buttava i controlli sopra lo scorrimento, così il secondo
+        // giro di Tab ripartiva a metà scheda.
+        return SingleChildScrollView(
+          padding: SettingsSpacing.readablePage(constraints.maxWidth),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...linked,
+              const SizedBox(height: SettingsSpacing.groupGap),
+              ...getApp,
+              const SizedBox(height: SettingsSpacing.groupGap),
+              ...microphone,
+              const SizedBox(height: SettingsSpacing.groupGap),
+              ...away,
+            ],
           ),
         );
       },

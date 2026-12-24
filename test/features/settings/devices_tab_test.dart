@@ -403,12 +403,13 @@ void main() {
     await tester.pumpAndSettle();
 
     final list = find.byType(SingleChildScrollView).first;
+    // The list fills the tab, so that the wheel works everywhere; its
+    // content stays readable.
+    final padding =
+        tester.widget<SingleChildScrollView>(list).padding! as EdgeInsets;
+    expect(padding.copyWith(right: 24), SettingsSpacing.page);
     expect(
-      tester.widget<SingleChildScrollView>(list).padding,
-      SettingsSpacing.page,
-    );
-    expect(
-      tester.getSize(list).width,
+      tester.getSize(list).width - padding.right + 24,
       lessThanOrEqualTo(Breakpoints.readableForm),
     );
     expect(tester.getTopLeft(find.text('TELEFONI COLLEGATI')).dx, 28);

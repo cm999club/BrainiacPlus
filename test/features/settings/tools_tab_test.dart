@@ -346,9 +346,12 @@ void main() {
     await _pump(tester, size: const Size(1100, 1600));
 
     final list = find.byType(ListView).first;
-    expect(tester.widget<ListView>(list).padding, SettingsSpacing.page);
+    // The list fills the tab, so that the wheel works everywhere; its
+    // content stays readable.
+    final padding = tester.widget<ListView>(list).padding! as EdgeInsets;
+    expect(padding.copyWith(right: 24), SettingsSpacing.page);
     expect(
-      tester.getSize(list).width,
+      tester.getSize(list).width - padding.right + 24,
       lessThanOrEqualTo(Breakpoints.readableForm),
     );
     expect(tester.getTopLeft(find.text('WEB')).dx, 28);

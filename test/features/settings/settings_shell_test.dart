@@ -93,6 +93,23 @@ class _NoAutostart extends LinuxAutostartController {
   _NoAutostart() : super(LinuxDesktopIntegration(), isLinux: true);
 }
 
+EdgeInsets _paddingOf(Widget scroll) =>
+    (scroll is ListView
+            ? scroll.padding
+            : (scroll as SingleChildScrollView).padding)!
+        as EdgeInsets;
+
+/// The margin of a tab, without the empty part on the right that the list
+/// covers so that the wheel works there too.
+EdgeInsets _leftPage(Widget scroll) =>
+    _paddingOf(scroll).copyWith(right: SettingsSpacing.page.right);
+
+/// How wide the column of a tab is, its two margins included.
+double _contentWidth(WidgetTester t, Finder list) =>
+    t.getSize(list).width -
+    _paddingOf(t.widget(list)).right +
+    SettingsSpacing.page.right;
+
 void main() {
   test('sei schede: Motore, Agente, Strumenti, Voce, Telefoni, Sistema', () {
     expect(SettingsTab.engine, 0);
@@ -408,7 +425,7 @@ void main() {
           final list = find
               .descendant(of: page, matching: find.byType(ListView))
               .first;
-          expect(t.widget<ListView>(list).padding, SettingsSpacing.page);
+          expect(_leftPage(t.widget(list)), SettingsSpacing.page);
 
           // Il primo occhiello: nudo (SettingsSectionLabel) o in testa a
           // un'intestazione di gruppo con la sua frase (SettingsGroupHeader),
@@ -450,7 +467,7 @@ void main() {
             )
             .first;
         expect(
-          t.getSize(list).width,
+          _contentWidth(t, list),
           lessThanOrEqualTo(Breakpoints.readableForm),
         );
       } finally {
@@ -617,12 +634,7 @@ void main() {
           // per il Tab), le altre una ListView: lo stesso margine.
           final list = find.descendant(of: page, matching: _pageScroll).first;
           final scroll = t.widget(list);
-          expect(
-            scroll is ListView
-                ? scroll.padding
-                : (scroll as SingleChildScrollView).padding,
-            SettingsSpacing.page,
-          );
+          expect(_leftPage(scroll), SettingsSpacing.page);
 
           final first = t.widget<SettingsGroupHeader>(
             find
@@ -657,7 +669,7 @@ void main() {
             .descendant(of: find.byType(TabBarView), matching: _pageScroll)
             .first;
         expect(
-          t.getSize(list).width,
+          _contentWidth(t, list),
           lessThanOrEqualTo(Breakpoints.readableForm),
         );
       } finally {
