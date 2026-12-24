@@ -169,6 +169,12 @@ if [ -n "${PAGES:-}" ]; then
   page "Registro" registro
   ask goHome
   page Pacchet pacchetti
+  # Homebrew takes its time on a busy virtual Mac.
+  sleep 40
+  shot pacchetti-app
+  "$hand" click "Solo app"
+  sleep 3
+  shot pacchetti-tutti
   ask goHome
   page "Scorciatoie da" scorciatoie
   "$hand" key 53
