@@ -57,6 +57,11 @@ class SettingsAction extends StatelessWidget {
   /// di ogni «questa è quella accesa» dell'app.
   static const Color primaryColor = AppColors.brandCoral;
 
+  /// A button that is off, on the settings' dark cards. Said here because
+  /// the theme's own is black at 38 %: under the light theme the words of a
+  /// disabled button could not be seen at all.
+  static final Color disabledColor = Colors.white.withValues(alpha: 0.5);
+
   @override
   Widget build(BuildContext context) {
     final enabled = busy ? null : onPressed;
@@ -82,6 +87,7 @@ class SettingsAction extends StatelessWidget {
         foregroundColor: weight == ActionWeight.quiet
             ? Colors.white70
             : Colors.white,
+        disabledForegroundColor: disabledColor,
         minimumSize: const Size(0, 36),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -134,6 +140,7 @@ class SettingsAction extends StatelessWidget {
       case ActionWeight.secondary:
         final style = OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
+          disabledForegroundColor: disabledColor,
           side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
         );
         return leading == null
@@ -151,7 +158,10 @@ class SettingsAction extends StatelessWidget {
                 label: text,
               );
       case ActionWeight.quiet:
-        final style = TextButton.styleFrom(foregroundColor: Colors.white70);
+        final style = TextButton.styleFrom(
+          foregroundColor: Colors.white70,
+          disabledForegroundColor: disabledColor,
+        );
         return leading == null
             ? TextButton(
                 onPressed: enabled,
