@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/features/dashboard/machine/cache_cleaner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,5 +97,13 @@ void main() {
 
     expect(result.ok, isFalse);
     expect(File('${outside.path}/keep.bin').existsSync(), isTrue);
+  });
+
+  test('su un Mac la cache è in Library/Caches, altrove in .cache', () {
+    expect(
+      cacheFolderOf(HostOs.macos, home: '/Users/me'),
+      '/Users/me/Library/Caches',
+    );
+    expect(cacheFolderOf(HostOs.linux, home: '/home/me'), '/home/me/.cache');
   });
 }

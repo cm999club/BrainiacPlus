@@ -1693,7 +1693,7 @@ abstract class AppLocalizations {
   /// No description provided for @machineCacheEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna cartella in ~/.cache.'**
+  /// **'Nessuna cache da svuotare.'**
   String get machineCacheEmpty;
 
   /// No description provided for @machineLiveWaiting.

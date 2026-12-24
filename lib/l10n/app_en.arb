@@ -264,7 +264,7 @@
   "machineCacheCleared": "{name}: {size} freed.",
   "machineCacheClearFailed": "I didn't empty {name}: {error}",
   "machineCacheTitle": "Caches to empty",
-  "machineCacheEmpty": "No folders in ~/.cache.",
+  "machineCacheEmpty": "No caches to clear.",
   "machineLiveWaiting": "waiting",
   "machineLive": "live",
   "machineLiveStale": "still for {seconds} s",
