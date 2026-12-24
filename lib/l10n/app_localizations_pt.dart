@@ -1101,7 +1101,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get machineCacheTitle => 'Caches para esvaziar';
 
   @override
-  String get machineCacheEmpty => 'Nenhuma pasta em ~/.cache.';
+  String get machineCacheEmpty => 'Nenhum cache para limpar.';
 
   @override
   String get machineLiveWaiting => 'aguardando';

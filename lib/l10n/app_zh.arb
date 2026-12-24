@@ -264,7 +264,7 @@
   "machineCacheCleared": "{name}：已释放 {size}。",
   "machineCacheClearFailed": "未能清空 {name}：{error}",
   "machineCacheTitle": "可清空的缓存",
-  "machineCacheEmpty": "~/.cache 中没有文件夹。",
+  "machineCacheEmpty": "没有可清理的缓存。",
   "machineLiveWaiting": "等待中",
   "machineLive": "实时",
   "machineLiveStale": "已停滞 {seconds} 秒",

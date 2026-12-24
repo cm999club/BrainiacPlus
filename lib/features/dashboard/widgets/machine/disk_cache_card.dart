@@ -9,7 +9,7 @@ import '../../machine/machine_format.dart';
 import 'machine_page.dart';
 import '../../../../core/l10n/l10n.dart';
 
-/// Le cartelle di `~/.cache`, dalla più pesante. «Svuota» ne cancella una
+/// Le cartelle della cache della persona, dalla più pesante. «Svuota» ne cancella una
 /// sola, dopo una domanda che dice quanto spazio torna.
 class DiskCacheCard extends StatefulWidget {
   final CacheCleaner cleaner;

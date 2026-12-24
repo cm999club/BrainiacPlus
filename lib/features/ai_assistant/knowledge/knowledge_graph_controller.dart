@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/platform/host_os_kind.dart';
+import '../../../core/platform/user_home.dart';
 import '../observability/metrics_providers.dart';
 import '../services/agentic_runner.dart';
 import '../services/outgoing_scrub.dart';
@@ -243,6 +245,32 @@ class KnowledgeGraphController extends StateNotifier<KnowledgeGraph> {
   }
 }
 
+/// Where the app keeps the memory of its runs.
+///
+/// On Linux beside the folder it starts from: the home for the installed
+/// app, the repository for `flutter run`. A Mac starts every app from `/`,
+/// where nobody can write, and the memory was lost at each close; Windows
+/// starts it from the folder of the program or of the shortcut. There it
+/// lives in the home, unless a memory is already beside the start folder.
+/// The MCP server looks in the same places (`runMemoryCandidates`).
+String runMemoryPath({
+  required HostOs os,
+  required String startFolder,
+  required String? home,
+  bool Function(String path)? exists,
+}) {
+  const file = '.brainiac/knowledge_graph.json';
+  final beside = startFolder.endsWith('/')
+      ? '$startFolder$file'
+      : '$startFolder/$file';
+  if (home == null || (os != HostOs.macos && os != HostOs.windows)) {
+    return beside;
+  }
+  return (exists ?? (p) => File(p).existsSync())(beside)
+      ? beside
+      : '$home/$file';
+}
+
 /// The app's controller: every run read once for its GPU-window energy,
 /// then handed to the observers (Prometheus, the usage ledger, OTLP); every
 /// change to the memory goes to the growth metrics. A function so tests
@@ -264,6 +292,10 @@ final knowledgeGraphProvider =
     StateNotifierProvider<KnowledgeGraphController, KnowledgeGraph>((ref) {
       return appKnowledgeGraphController(
         ref,
-        persistPath: '${Directory.current.path}/.brainiac/knowledge_graph.json',
+        persistPath: runMemoryPath(
+          os: hostOsFrom(Platform.operatingSystem),
+          startFolder: Directory.current.path,
+          home: userHomeDir(),
+        ),
       );
     });

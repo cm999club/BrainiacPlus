@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
 /// Una cartella della cache, col suo peso in byte.
@@ -26,7 +27,12 @@ class CacheClearResult {
   const CacheClearResult.refused(this.error) : ok = false, freedBytes = 0;
 }
 
-/// Le cartelle della cache dell'utente (di norma `~/.cache`), per svuotarle
+/// Dove i programmi della persona tengono la cache: su un Mac
+/// `~/Library/Caches` (`~/.cache` lì è quasi vuota), altrove `~/.cache`.
+String cacheFolderOf(HostOs os, {required String home}) =>
+    os == HostOs.macos ? '$home/Library/Caches' : '$home/.cache';
+
+/// Le cartelle della cache dell'utente ([cacheFolderOf]), per svuotarle
 /// una alla volta.
 ///
 /// Regole, tutte qui e tutte testate:
@@ -42,8 +48,14 @@ class CacheCleaner {
   const CacheCleaner(this.root);
 
   /// La cache dell'utente che esegue l'app.
-  factory CacheCleaner.home() =>
-      CacheCleaner(Directory('${userHomeDir() ?? ''}/.cache'));
+  factory CacheCleaner.home() => CacheCleaner(
+    Directory(
+      cacheFolderOf(
+        hostOsFrom(Platform.operatingSystem),
+        home: userHomeDir() ?? '',
+      ),
+    ),
+  );
 
   /// Le cartelle figlie della cache, la più pesante per prima.
   Future<List<CacheEntry>> list({int limit = 12}) async {

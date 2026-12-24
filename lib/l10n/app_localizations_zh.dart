@@ -1061,7 +1061,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get machineCacheTitle => '可清空的缓存';
 
   @override
-  String get machineCacheEmpty => '~/.cache 中没有文件夹。';
+  String get machineCacheEmpty => '没有可清理的缓存。';
 
   @override
   String get machineLiveWaiting => '等待中';

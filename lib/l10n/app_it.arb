@@ -678,7 +678,7 @@
     }
   },
   "machineCacheTitle": "Cache da svuotare",
-  "machineCacheEmpty": "Nessuna cartella in ~/.cache.",
+  "machineCacheEmpty": "Nessuna cache da svuotare.",
   "machineLiveWaiting": "in attesa",
   "machineLive": "dal vivo",
   "machineLiveStale": "ferme da {seconds} s",
