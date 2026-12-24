@@ -19,17 +19,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A free Linux machine waits for the build, instead of a Mac.
+  build-ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run watch 51476791207 --interval 60 --exit-status >/dev/null
+
   # Often GitHub has no free Mac and gives up after a quarter of an hour: the
   # same job is tried again only until one gets a Mac.
   # Not on the Intel ones: their virtual graphics card hangs when the app draws.
   m1-1:
+    needs: build-ready
     runs-on: macos-15
     timeout-minutes: 50
     env: &env
       SETTINGS: as-released
       MODEL: qwen2.5:3b
       TAG: v2.2.2-beta.11
-      BUILT_BY: ''
+      BUILT_BY: '51476791207'
       PAGES: '1'
     steps: &steps
       - uses: actions/checkout@v4

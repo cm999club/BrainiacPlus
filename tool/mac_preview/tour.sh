@@ -127,14 +127,17 @@ pages() {
   shot "$1-motore"
   down "$1-motore-2" 20
   down "$1-motore-3" 20
-  for tab in Agente Strumenti Voce Telefoni Sistema; do
-    "$hand" click "$tab"
+  # The tabs by their place: the same words are in the pages below.
+  for tab in Agente:445 Strumenti:682 Voce:918 Telefoni:1155 Sistema:1392; do
+    "$hand" at "${tab#*:}" 195
+    tab=${tab%:*}
     sleep 4
     shot "$1-$(tr A-Z a-z <<<"$tab")"
     down "$1-$(tr A-Z a-z <<<"$tab")-2" 20
   done
   ask goHome
-  page Connessioni "$1-connessioni"
+  # The reader takes the last «i» for an «l».
+  page Conness "$1-connessioni"
   down "$1-connessioni-2" 20
   down "$1-connessioni-3" 20
   ask goHome
@@ -165,7 +168,7 @@ if [ -n "${PAGES:-}" ]; then
   ask goHome
   page "Registro" registro
   ask goHome
-  page Pacchetti pacchetti
+  page Pacchet pacchetti
   ask goHome
   page "Scorciatoie da" scorciatoie
   "$hand" key 53
@@ -192,17 +195,19 @@ fi
 screencapture -v -V 330 "$out/uso.mov" &
 film=$!
 sleep 3
-"$hand" click "Apri"
-sleep 8
+"$hand" click "ricettario Dart"
+sleep 10
 shot progetto
 "$hand" key 53
 sleep 2
 ask goHome
 ask openChat
 shot chat-vuota
-# «Chat» is the first of the three signs before the word of the chosen way.
-set -- $("$hand" list | grep -E " .{0,3}Agent$" | head -1)
-[ -z "${1:-}" ] || "$hand" at $(($1 - 90)) "$2"
+# The chat starts in Agent, which reads a long prompt before each answer:
+# too slow for this small Mac. «Chat» is the first of the three signs.
+"$hand" at 607 194
+sleep 2
+shot chat-modo
 sleep 2
 "$hand" click "Chiedi, o scrivi"
 sleep 2
