@@ -2336,7 +2336,7 @@
   "unparsedBody": "In conversazione l'assistente non esegue niente. Per far lavorare la macchina passa in Agent.",
   "unparsedShowRaw": "Mostra il grezzo",
   "unparsedHideRaw": "Nascondi il grezzo",
-  "scopeFreeMeaning": "strumenti nella sandbox, conversazioni generali",
+  "scopeFreeMeaning": "strumenti nella cartella dell'agente, conversazioni generali",
   "scopeProjectMeaning": "strumenti e conversazioni del progetto",
   "scopeLocked": "In questa pagina si lavora su {label}. Per portare una conversazione altrove usa «Sposta in…» dal suo menu.",
   "@scopeLocked": {

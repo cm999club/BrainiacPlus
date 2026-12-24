@@ -3177,7 +3177,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unparsedHideRaw => 'Hide raw';
 
   @override
-  String get scopeFreeMeaning => 'tools in the sandbox, general conversations';
+  String get scopeFreeMeaning =>
+      'tools in the agent\'s folder, general conversations';
 
   @override
   String get scopeProjectMeaning => 'project tools and conversations';

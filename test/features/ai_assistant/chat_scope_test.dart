@@ -165,7 +165,7 @@ void main() {
     testWidgets('says plainly when the chat is free', (tester) async {
       await pump(tester);
       expect(find.text('Chat libera'), findsOneWidget);
-      expect(find.textContaining('sandbox'), findsOneWidget);
+      expect(find.textContaining('cartella dell\'agente'), findsOneWidget);
     });
 
     testWidgets('choosing «Chat libera» from a project scope switches it', (

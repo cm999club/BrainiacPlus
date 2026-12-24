@@ -830,7 +830,7 @@
   "unparsedBody": "In conversation the assistant runs nothing. To put the machine to work, switch to Agent.",
   "unparsedShowRaw": "Show raw",
   "unparsedHideRaw": "Hide raw",
-  "scopeFreeMeaning": "tools in the sandbox, general conversations",
+  "scopeFreeMeaning": "tools in the agent's folder, general conversations",
   "scopeProjectMeaning": "project tools and conversations",
   "scopeLocked": "This page works on {label}. To take a conversation elsewhere, use «Move to…» from its menu.",
   "scopeWhere": "Where the chat works",
