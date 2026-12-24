@@ -85,6 +85,11 @@ void main() {
       find.byKey(const ValueKey('packages-apps-only')),
     );
     expect((under.color ?? Theme.of(context).canvasColor).a, 0);
+    // The app's own label too, on the violet page.
+    final label = tester.widget<RichText>(
+      find.descendant(of: find.text('App'), matching: find.byType(RichText)),
+    );
+    expect(label.text.style!.color!.computeLuminance(), greaterThan(0.5));
   });
 
   testWidgets('a Mac: no Linux tabs, apps first, tools on request', (

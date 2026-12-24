@@ -189,7 +189,11 @@ List<PackageInfo> parseBrewInfo(String json) {
       if (c['token'] case final String token)
         PackageInfo(
           name: token,
-          version: _text(c['installed']) ?? _text(c['version']) ?? '',
+          // After a comma casks carry the download's own mark, not a version:
+          // «159.0.4402.55,fbca09…».
+          version: (_text(c['installed']) ?? _text(c['version']) ?? '')
+              .split(',')
+              .first,
           title: c['name'] is List
               ? _text((c['name'] as List).firstOrNull)
               : null,
