@@ -18748,5 +18748,410 @@
   "echoModelsNot": "Non funzionano: Echo Dot 3 del 2019–20 ({a}) ed Echo Dot 3 con orologio ({b}).",
   "@echoModelsNot": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
   "echoOpenGuide": "Guida all'installazione",
-  "echoOpenProject": "Il progetto su GitHub"
+  "echoOpenProject": "Il progetto su GitHub",
+  "expTabAi": "Consumi AI",
+  "expTab": "Le mie spese",
+  "expUpload": "Carica una bolletta",
+  "expAdd": "Aggiungi una spesa",
+  "expEdit": "Modifica la spesa",
+  "expDropHint": "Puoi anche trascinare qui i PDF.",
+  "expReading": "Leggo {file}…",
+  "@expReading": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "expPrivate": "Spese, bollette ed entrate restano su questo computer: non vanno a nessun modello né ad altri servizi.",
+  "expEmpty": "Tieni qui bollette, abbonamenti e altre spese",
+  "expEmptyBody": "Carica il PDF di una bolletta: leggo importo, scadenza e consumi, tu controlli e salvi. Oppure scrivi una spesa a mano.",
+  "expKind": "{k, select, bill{Bolletta} subscription{Abbonamento} salary{Stipendio} contract{Contratto} management{Gestione} income{Altra entrata} other{Altro}}",
+  "@expKind": {
+    "placeholders": {
+      "k": {
+        "type": "String"
+      }
+    }
+  },
+  "expKinds": "{k, select, bill{Bollette} subscription{Abbonamenti} salary{Stipendio} contract{Contratti} management{Gestione} income{Altro} other{Altro}}",
+  "@expKinds": {
+    "placeholders": {
+      "k": {
+        "type": "String"
+      }
+    }
+  },
+  "expEverything": "Tutte",
+  "expAll": "Tutte le spese",
+  "expNoneOfKind": "Ancora nessuna spesa di questo tipo.",
+  "expCategoryLabel": "Categoria",
+  "expCategory": "{c, select, electricity{Luce} gas{Gas} water{Acqua} internet{Internet} phone{Telefono} home{Casa} insurance{Assicurazione} entertainment{Svago} software{Software} transport{Trasporti} health{Salute} other{Altro}}",
+  "@expCategory": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "expName": "Nome",
+  "expSupplier": "Fornitore",
+  "expAmount": "Importo",
+  "expDate": "Data",
+  "expDue": "Da pagare entro",
+  "expDateRecurring": "Si paga il",
+  "expRepeats": "Si ripete",
+  "expOnce": "Una volta",
+  "expEvery": "{u, select, day{{n, plural, =1{Ogni giorno} other{Ogni {n} giorni}}} week{{n, plural, =1{Ogni settimana} other{Ogni {n} settimane}}} month{{n, plural, =1{Ogni mese} other{Ogni {n} mesi}}} other{{n, plural, =1{Ogni anno} other{Ogni {n} anni}}}}",
+  "@expEvery": {
+    "placeholders": {
+      "u": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expKwh": "kWh consumati",
+  "expTariff": "€/kWh, tasse comprese",
+  "expTariffHow": "Dalla «Quota per consumi» ({net} €/kWh) più accise e IVA. I costi fissi non ci sono: li paghi anche a computer spento.",
+  "@expTariffHow": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "expTariffNoTaxes": "Dalla «Quota per consumi». Non ho trovato l’IVA sulla bolletta: se manca, aggiungila tu.",
+  "expTariffMissing": "Non ho trovato il prezzo del kWh. Cerca «Quota per consumi» nello scontrino dell’energia.",
+  "expUseTariff": "Usa questo prezzo per la corrente nei consumi dell’AI",
+  "expNumber": "Numero della bolletta",
+  "expNote": "Nota",
+  "expAlreadyPaid": "Già pagata",
+  "expCheckBill": "Controlla la bolletta",
+  "expCheckBillBody": "Ho letto questi dati dal PDF. Correggi quello che non torna, poi salva.",
+  "expBillScan": "Questo PDF è un’immagine: non c’è testo da leggere. Scrivi tu i dati, il file resta qui con la spesa.",
+  "expBillUnknown": "Non ho riconosciuto i dati di questa bolletta. Scrivili tu, il file resta qui con la spesa.",
+  "expBillProtected": "Questo PDF è protetto e non posso leggerlo. Scrivi tu i dati, il file resta qui con la spesa.",
+  "expBillTooBig": "Il file supera i 25 MB: non sembra una bolletta.",
+  "expBillUnreadable": "Non riesco ad aprire questo PDF: forse è rovinato.",
+  "expBillAgain": "Questa bolletta c’è già, come «{name}». Se salvi, la avrai due volte.",
+  "@expBillAgain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expNeedName": "Scrivi un nome",
+  "expNeedAmount": "Scrivi l’importo",
+  "expNeedDate": "Scegli la data",
+  "expThisMonth": "Questo mese",
+  "expStillToPay": "ancora da pagare {amount}",
+  "@expStillToPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expAllPaid": "tutto pagato",
+  "expNothingThisMonth": "niente da pagare",
+  "expFixed": "Spese che si ripetono, al mese",
+  "expFixedNote": "{amount} all’anno",
+  "@expFixedNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expYear": "Nel {year}",
+  "@expYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "expYearNote": "comprese quelle ancora in arrivo",
+  "expCloudToo": "A parte ci sono i motori cloud dei tuoi progetti: {amount} $ questo mese.",
+  "@expCloudToo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expForeign": "{n, plural, =1{Una spesa in un’altra valuta non è nei totali.} other{{n} spese in un’altra valuta non sono nei totali.}}",
+  "@expForeign": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expOverdue": "{n, plural, =1{Una spesa è scaduta: {amount}} other{{n} spese sono scadute: {amount}}}",
+  "@expOverdue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expMonths": "Mese per mese",
+  "expForecastNote": "Più tenui i mesi che devono arrivare.",
+  "expUpcoming": "In scadenza",
+  "expNoUpcoming": "Niente da pagare nei prossimi {n} giorni.",
+  "@expNoUpcoming": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expMore": "{n, plural, =1{e un’altra} other{e altre {n}}}",
+  "@expMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expWhere": "Dove vanno, nel {year}",
+  "@expWhere": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "expToday": "oggi",
+  "expTomorrow": "domani",
+  "expInDays": "fra {n} giorni",
+  "@expInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expDaysAgo": "{n, plural, =1{ieri} other{{n} giorni fa}}",
+  "@expDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expMarkPaid": "Segna «{name}» come pagata",
+  "@expMarkPaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expPaid": "Segna come pagata",
+  "expNotPaid": "Segna da pagare",
+  "expPaidOn": "pagata, scadeva il {day}",
+  "@expPaidOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "expEnd": "Disdetta: non si ripete più",
+  "expResume": "È di nuovo attiva",
+  "expEnded": "finita",
+  "expOpenPdf": "Apri il PDF",
+  "expActions": "Azioni per «{name}»",
+  "@expActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expRemove": "Elimina",
+  "expRemoveTitle": "Eliminare «{name}»?",
+  "@expRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expRemoveBody": "Sparisce anche dai mesi passati. Se l’hai disdetta, meglio segnarla come disdetta.",
+  "expRemoveBill": "Si elimina anche la copia del PDF tenuta dall’app. Il tuo file originale resta dov’è.",
+  "expNotSaved": "Non sono riuscito a salvare. Le spese sono rimaste come prima.",
+  "expNoCopy": "Spesa salvata, ma senza la copia del PDF.",
+  "expPdfGone": "Non riesco ad aprire il PDF.",
+  "expCannotRead": "Non riesco a leggere il file.",
+  "expDropWhat": "Qui vanno i PDF delle bollette o l’esportazione di Google (.zip o .json).",
+  "expReadOnly": "Non posso scrivere il file delle spese: è di una versione più nuova dell’app o non si legge. Da qui le vedi soltanto.",
+  "expDamaged": "Una parte del file delle spese non si leggeva. Al prossimo salvataggio ne tengo una copia.",
+  "expGoogle": "Abbonamenti di Google",
+  "expGoogleIntro": "Porta qui gli abbonamenti che paghi con Google Play: app, giochi e servizi come Google One, se li paghi da lì.",
+  "expGoogleNeeds": "Google chiede un accesso a parte, solo per questa lettura. Nel tuo progetto Google Cloud serve la Data Portability API, che vuole un account di fatturazione. Senza, usa il file di Takeout.",
+  "expGoogleNoClient": "La via più semplice è il file: su Google Takeout scegli solo «Google Play Store», scarica lo ZIP e caricalo qui. Per chiederli direttamente a Google serve prima il collegamento in Connessioni → Google.",
+  "expGoogleAsk": "Chiedi a Google",
+  "expGoogleFile": "Carica il file di Takeout",
+  "expGoogleTakeout": "Apri Google Takeout",
+  "expGoogleManage": "Gestiscili su Google Play",
+  "expGoogleSigning": "Accedi nel browser e scegli di condividere una volta sola. Aspetto qui.",
+  "expGoogleWaiting": "Google sta preparando l’elenco. Può volerci da qualche minuto a qualche ora: puoi chiudere l’app, riprendo da qui.",
+  "expGoogleReady": "{n, plural, =0{Google non ha trovato abbonamenti.} =1{Trovato un abbonamento.} other{Trovati {n} abbonamenti.}}",
+  "@expGoogleReady": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expGoogleSome": "{n, plural, =1{Un abbonamento viene da Google.} other{{n} abbonamenti vengono da Google.}} Rileggendo, prezzi e date si aggiornano.",
+  "@expGoogleSome": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expGoogleShow": "Scegli quali tenere",
+  "expGoogleLook": "Guarda se è pronto",
+  "expGoogleEnable": "Attiva l’API",
+  "expGoogleBack": "Fatto. Puoi chiudere questa pagina e tornare a BrainiacPlus.",
+  "expGoogleRefused": "L’accesso non è stato completato.",
+  "expGoogleApiOff": "Nel tuo progetto Google Cloud la Data Portability API è spenta o manca l’account di fatturazione.",
+  "expGoogleExpired": "Il permesso di Google è scaduto. Chiedi di nuovo.",
+  "expGoogleFailed": "Google non è riuscito a preparare l’elenco. Riprova, o usa il file di Takeout.",
+  "expGoogleNetwork": "Google non risponde. Controlla la rete e riprova.",
+  "expGoogleBadFile": "Questo file non è un’esportazione di Google che so leggere.",
+  "expGoogleNone": "In questa esportazione non ci sono abbonamenti di Google Play.",
+  "expGoogleChoose": "Scegli quali aggiungere alle spese. Quelli finiti restano fuori, se non li spunti.",
+  "expGoogleImport": "{n, plural, =1{Aggiungi} other{Aggiungi ({n})}}",
+  "@expGoogleImport": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expNoPrice": "prezzo non indicato",
+  "expRenews": "si rinnova il {day}",
+  "@expRenews": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "expUpdates": "già presente, si aggiorna",
+  "incTab": "Le mie entrate",
+  "incAdd": "Aggiungi un’entrata",
+  "incEdit": "Modifica l’entrata",
+  "incAmount": "Importo netto",
+  "incDate": "Attesa il",
+  "incDateRecurring": "Arriva il",
+  "incEnds": "Ultimo giorno",
+  "incNoEnd": "Senza una fine",
+  "incNet": "Scrivi il netto, quello che arriva sul conto. Tredicesima e quattordicesima vanno aggiunte a parte, una volta l’anno.",
+  "incChanged": "Se cambi l’importo cambiano anche i mesi passati. Per un aumento, segna questa come finita e aggiungine una nuova.",
+  "incAlready": "Già ricevuta",
+  "incMarkReceived": "Segna «{name}» come ricevuta",
+  "@incMarkReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incReceived": "Segna come ricevuta",
+  "incNotReceived": "Segna da ricevere",
+  "incReceivedOn": "ricevuta, attesa il {day}",
+  "@incReceivedOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "incEnd": "Finita: non si ripete più",
+  "expUntil": "fino al {day}",
+  "@expUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "incStillTo": "ancora da ricevere {amount}",
+  "@incStillTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "incAllReceived": "tutto ricevuto",
+  "incNothing": "niente in arrivo",
+  "incFixed": "Entrate che si ripetono, al mese",
+  "incForeign": "{n, plural, =1{Un’entrata in un’altra valuta non è nei totali.} other{{n} entrate in un’altra valuta non sono nei totali.}}",
+  "@incForeign": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "incOverdue": "{n, plural, =1{Un’entrata è in ritardo: {amount}} other{{n} entrate sono in ritardo: {amount}}}",
+  "@incOverdue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "incUpcoming": "In arrivo",
+  "incNoUpcoming": "Niente in arrivo nei prossimi {n} giorni.",
+  "@incNoUpcoming": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "incAll": "Tutte le entrate",
+  "incNoneOfKind": "Ancora nessuna entrata di questo tipo.",
+  "incEmpty": "Tieni qui stipendio, contratti e altre entrate",
+  "incEmptyBody": "Aggiungi quanto arriva e ogni quanto. Con le spese accanto vedi cosa resta ogni mese.",
+  "incRemoveBody": "Sparisce anche dai mesi passati. Se è finita, meglio segnarla come finita.",
+  "balTitle": "Cosa resta",
+  "balIn": "Entrate",
+  "balOut": "Spese",
+  "balLeft": "Restano {amount}",
+  "@balLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balShort": "Mancano {amount}",
+  "@balShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balNote": "Conta solo quello che hai scritto qui, comprese le entrate e le spese ancora da arrivare."
 }

@@ -594,9 +594,10 @@ const gatewaySecretRefusal =
 /// `.brainiac/github`, `.brainiac/mcp_oauth` or `.brainiac/whatsapp`: the
 /// gateway's and the social tokens, the BrainiacPlus GitHub App's user
 /// token, the remote MCP logins, the personal OpenWA's API keys, n8n's
-/// API key, the Google client and tokens (`.brainiac/google`) and the keys
-/// of the linked Echos (`.brainiac/echo`), read and written only by the app
-/// and its Google MCP server.
+/// API key, the Google client and tokens (`.brainiac/google`) the keys of
+/// the linked Echos (`.brainiac/echo`) and the person's bills and expenses
+/// (`.brainiac/expenses`), read and written only by the app and its Google
+/// MCP server.
 ///
 /// Both the path as written and its link-resolved form count: a project link
 /// `assets -> ../../.brainiac/gateway` is the folder it points to. The
@@ -620,6 +621,7 @@ bool isGatewaySecretPath(
     'n8n',
     'google',
     'echo',
+    'expenses',
   ],
   resolveLinks: resolveLinks,
   home: home,

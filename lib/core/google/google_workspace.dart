@@ -22,6 +22,8 @@ import '../gateway/gateway_token_file.dart';
 ///   `GOOGLE_CLIENT_SECRET_PATH`: il segreto non va nelle impostazioni né
 ///   negli argomenti;
 /// - `account`: l'indirizzo dell'account (`USER_GOOGLE_EMAIL`);
+/// - `portability.json`: solo mentre Google prepara l'elenco degli
+///   abbonamenti, il permesso e il lavoro (`data_portability.dart`);
 /// - `credentials/`: i token che il server scrive dopo l'accesso
 ///   (`WORKSPACE_MCP_CREDENTIALS_DIR`, invece di `~/.google_workspace_mcp`).
 ///
@@ -351,9 +353,44 @@ class GoogleStore {
     }
   }
 
+  /// Il permesso e il lavoro di un'esportazione degli abbonamenti che Google
+  /// sta preparando (`data_portability.dart`): null se non ce n'è.
+  static const portabilityName = 'portability.json';
+
+  Map<String, Object?>? readPortability() {
+    final line = readGatewayTokenFile('${dir.path}/$portabilityName');
+    if (line == null) return null;
+    try {
+      final data = jsonDecode(line);
+      return data is Map<String, Object?> ? data : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> writePortability(Map<String, Object?> data) =>
+      writeGatewayTokenFile(
+        portabilityName,
+        '${jsonEncode(data)}\n',
+        root: dir,
+      );
+
+  void removePortability() {
+    try {
+      File('${dir.path}/$portabilityName').deleteSync();
+    } on FileSystemException {
+      // Non c'era.
+    }
+  }
+
   /// I valori da nascondere al modello: il client secret e i token.
   List<String> knownSecrets() {
     final found = <String>[];
+    final portability = readPortability();
+    for (final k in const ['access', 'refresh']) {
+      final v = portability?[k];
+      if (v is String && v.length >= 8) found.add(v);
+    }
     final secret = readClient()?.clientSecret;
     if (secret != null && secret.length >= 8) found.add(secret);
     for (final f in _tokenFiles()) {

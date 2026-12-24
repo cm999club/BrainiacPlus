@@ -90,7 +90,8 @@ loro regole (`github.md`, `gateway.md`).
 - Nessun client OAuth nostro: la persona crea un «ID client OAuth» di tipo
   *Applicazione desktop* nel suo progetto Google Cloud.
 - Tutto in `~/.brainiac/google`: `client_secret.json` (letto da
-  `GOOGLE_CLIENT_SECRET_PATH`), `account`, `credentials/`.
+  `GOOGLE_CLIENT_SECRET_PATH`), `account`, `credentials/`, e `portability.json`,
+  il permesso a parte per gli abbonamenti di Google Play (`consumi.md`).
 - Il callback è fissato a `http://127.0.0.1:9467/oauth2callback`
   (`WORKSPACE_MCP_HOST`, `WORKSPACE_MCP_BASE_URI`, `WORKSPACE_MCP_PORT`). Non
   tornare ai valori di serie: `0.0.0.0:8000` è aperto alla rete e sulla porta

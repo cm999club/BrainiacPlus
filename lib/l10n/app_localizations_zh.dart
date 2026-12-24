@@ -25985,4 +25985,642 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get echoOpenProject => 'GitHub 上的项目';
+
+  @override
+  String get expTabAi => 'AI 用量';
+
+  @override
+  String get expTab => '我的支出';
+
+  @override
+  String get expUpload => '上传账单';
+
+  @override
+  String get expAdd => '添加支出';
+
+  @override
+  String get expEdit => '编辑支出';
+
+  @override
+  String get expDropHint => '也可以把 PDF 拖到这里。';
+
+  @override
+  String expReading(String file) {
+    return '正在读取 $file…';
+  }
+
+  @override
+  String get expPrivate => '支出、账单和收入只保存在这台电脑上：不会发送给任何模型或其他服务。';
+
+  @override
+  String get expEmpty => '在这里管理账单、订阅和其他支出';
+
+  @override
+  String get expEmptyBody => '上传账单 PDF：我读取金额、到期日和用量，由你核对并保存。也可以手动填写支出。';
+
+  @override
+  String expKind(String k) {
+    String _temp0 = intl.Intl.selectLogic(k, {
+      'bill': '账单',
+      'subscription': '订阅',
+      'salary': '工资',
+      'contract': '合同',
+      'management': '管理',
+      'income': '其他收入',
+      'other': '其他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String expKinds(String k) {
+    String _temp0 = intl.Intl.selectLogic(k, {
+      'bill': '账单',
+      'subscription': '订阅',
+      'salary': '工资',
+      'contract': '合同',
+      'management': '管理',
+      'income': '其他',
+      'other': '其他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get expEverything => '全部';
+
+  @override
+  String get expAll => '所有支出';
+
+  @override
+  String get expNoneOfKind => '还没有这类支出。';
+
+  @override
+  String get expCategoryLabel => '类别';
+
+  @override
+  String expCategory(String c) {
+    String _temp0 = intl.Intl.selectLogic(c, {
+      'electricity': '电费',
+      'gas': '燃气',
+      'water': '水费',
+      'internet': '网络',
+      'phone': '电话',
+      'home': '住房',
+      'insurance': '保险',
+      'entertainment': '娱乐',
+      'software': '软件',
+      'transport': '交通',
+      'health': '健康',
+      'other': '其他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get expName => '名称';
+
+  @override
+  String get expSupplier => '供应商';
+
+  @override
+  String get expAmount => '金额';
+
+  @override
+  String get expDate => '日期';
+
+  @override
+  String get expDue => '付款截止日';
+
+  @override
+  String get expDateRecurring => '扣款日';
+
+  @override
+  String get expRepeats => '重复';
+
+  @override
+  String get expOnce => '一次';
+
+  @override
+  String expEvery(String u, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '每 $n 天',
+      one: '每天',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '每 $n 周',
+      one: '每周',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '每 $n 个月',
+      one: '每月',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '每 $n 年',
+      one: '每年',
+    );
+    String _temp4 = intl.Intl.selectLogic(u, {
+      'day': '$_temp0',
+      'week': '$_temp1',
+      'month': '$_temp2',
+      'other': '$_temp3',
+    });
+    return '$_temp4';
+  }
+
+  @override
+  String get expKwh => '用电量（kWh）';
+
+  @override
+  String get expTariff => '€/kWh（含税）';
+
+  @override
+  String expTariffHow(String net) {
+    return '取自「Quota per consumi」（$net €/kWh）加消费税和增值税。不含固定费用：电脑关着也要付。';
+  }
+
+  @override
+  String get expTariffNoTaxes => '取自「Quota per consumi」。账单上没有找到增值税：如有缺少请自行加上。';
+
+  @override
+  String get expTariffMissing =>
+      '没有找到每 kWh 价格。请在「scontrino dell’energia」中查找「Quota per consumi」。';
+
+  @override
+  String get expUseTariff => '在 AI 用量中使用这个电价';
+
+  @override
+  String get expNumber => '账单编号';
+
+  @override
+  String get expNote => '备注';
+
+  @override
+  String get expAlreadyPaid => '已付款';
+
+  @override
+  String get expCheckBill => '核对账单';
+
+  @override
+  String get expCheckBillBody => '这些数据读自 PDF。请更正有误的内容，然后保存。';
+
+  @override
+  String get expBillScan => '这个 PDF 是图片，没有可读取的文字。请手动填写，文件会随支出一起保存。';
+
+  @override
+  String get expBillUnknown => '未能识别这张账单的数据。请手动填写，文件会随支出一起保存。';
+
+  @override
+  String get expBillProtected => '这个 PDF 受保护，无法读取。请手动填写，文件会随支出一起保存。';
+
+  @override
+  String get expBillTooBig => '文件超过 25 MB，不像是账单。';
+
+  @override
+  String get expBillUnreadable => '无法打开这个 PDF，文件可能已损坏。';
+
+  @override
+  String expBillAgain(String name) {
+    return '这张账单已存在，名为「$name」。再保存会重复。';
+  }
+
+  @override
+  String get expNeedName => '请填写名称';
+
+  @override
+  String get expNeedAmount => '请填写金额';
+
+  @override
+  String get expNeedDate => '请选择日期';
+
+  @override
+  String get expThisMonth => '本月';
+
+  @override
+  String expStillToPay(String amount) {
+    return '还需支付 $amount';
+  }
+
+  @override
+  String get expAllPaid => '已全部付清';
+
+  @override
+  String get expNothingThisMonth => '没有待付款项';
+
+  @override
+  String get expFixed => '固定支出（每月）';
+
+  @override
+  String expFixedNote(String amount) {
+    return '每年 $amount';
+  }
+
+  @override
+  String expYear(String year) {
+    return '$year 年';
+  }
+
+  @override
+  String get expYearNote => '包括即将到来的支出';
+
+  @override
+  String expCloudToo(String amount) {
+    return '项目的云端引擎另计：本月 $amount \$。';
+  }
+
+  @override
+  String expForeign(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔其他货币的支出未计入总额。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expOverdue(int n, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔支出已逾期：$amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expMonths => '逐月';
+
+  @override
+  String get expForecastNote => '颜色较浅的是未来月份。';
+
+  @override
+  String get expUpcoming => '即将到期';
+
+  @override
+  String expNoUpcoming(int n) {
+    return '未来 $n 天没有待付款项。';
+  }
+
+  @override
+  String expMore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '另有 $n 笔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expWhere(String year) {
+    return '$year 年支出去向';
+  }
+
+  @override
+  String get expToday => '今天';
+
+  @override
+  String get expTomorrow => '明天';
+
+  @override
+  String expInDays(int n) {
+    return '$n 天后';
+  }
+
+  @override
+  String expDaysAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 天前',
+      one: '昨天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expMarkPaid(String name) {
+    return '将「$name」标记为已付';
+  }
+
+  @override
+  String get expPaid => '标记为已付';
+
+  @override
+  String get expNotPaid => '标记为未付';
+
+  @override
+  String expPaidOn(String day) {
+    return '已付，到期日 $day';
+  }
+
+  @override
+  String get expEnd => '已取消：不再重复';
+
+  @override
+  String get expResume => '重新启用';
+
+  @override
+  String get expEnded => '已结束';
+
+  @override
+  String get expOpenPdf => '打开 PDF';
+
+  @override
+  String expActions(String name) {
+    return '「$name」的操作';
+  }
+
+  @override
+  String get expRemove => '删除';
+
+  @override
+  String expRemoveTitle(String name) {
+    return '删除「$name」？';
+  }
+
+  @override
+  String get expRemoveBody => '过去月份中的记录也会消失。如果只是取消了订阅，建议标记为已取消。';
+
+  @override
+  String get expRemoveBill => '应用保存的 PDF 副本也会删除。你的原始文件不受影响。';
+
+  @override
+  String get expNotSaved => '保存失败，支出保持原样。';
+
+  @override
+  String get expNoCopy => '支出已保存，但未能保存 PDF 副本。';
+
+  @override
+  String get expPdfGone => '无法打开 PDF。';
+
+  @override
+  String get expCannotRead => '无法读取文件。';
+
+  @override
+  String get expDropWhat => '此处接收账单 PDF 或 Google 导出文件（.zip 或 .json）。';
+
+  @override
+  String get expReadOnly => '无法写入支出文件：它来自更新版本的应用或无法读取。此处仅可查看。';
+
+  @override
+  String get expDamaged => '支出文件有一部分无法读取。下次保存时会保留一份副本。';
+
+  @override
+  String get expGoogle => 'Google 订阅';
+
+  @override
+  String get expGoogleIntro =>
+      '导入你通过 Google Play 付费的订阅：应用、游戏，以及在那里付费的 Google One 等服务。';
+
+  @override
+  String get expGoogleNeeds =>
+      'Google 需要为此单独登录一次。你的 Google Cloud 项目需启用 Data Portability API，并绑定结算账号。否则请使用 Takeout 文件。';
+
+  @override
+  String get expGoogleNoClient =>
+      '最简单的方式是用文件：在 Google Takeout 中只选择「Google Play Store」，下载 ZIP 并上传到这里。若要直接向 Google 请求，请先在「连接 → Google」中设置。';
+
+  @override
+  String get expGoogleAsk => '向 Google 请求';
+
+  @override
+  String get expGoogleFile => '上传 Takeout 文件';
+
+  @override
+  String get expGoogleTakeout => '打开 Google Takeout';
+
+  @override
+  String get expGoogleManage => '在 Google Play 上管理';
+
+  @override
+  String get expGoogleSigning => '请在浏览器中登录并选择仅共享一次。我在这里等待。';
+
+  @override
+  String get expGoogleWaiting => 'Google 正在准备列表，可能需要几分钟到几小时。你可以关闭应用，之后会从这里继续。';
+
+  @override
+  String expGoogleReady(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '找到 $n 个订阅。',
+      zero: 'Google 未找到订阅。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expGoogleSome(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个订阅来自 Google。',
+    );
+    return '$_temp0重新读取会更新价格和日期。';
+  }
+
+  @override
+  String get expGoogleShow => '选择要保留的';
+
+  @override
+  String get expGoogleLook => '查看是否就绪';
+
+  @override
+  String get expGoogleEnable => '启用 API';
+
+  @override
+  String get expGoogleBack => '完成。你可以关闭此页面并返回 BrainiacPlus。';
+
+  @override
+  String get expGoogleRefused => '登录未完成。';
+
+  @override
+  String get expGoogleApiOff =>
+      '你的 Google Cloud 项目未启用 Data Portability API，或缺少结算账号。';
+
+  @override
+  String get expGoogleExpired => 'Google 授权已过期，请重新请求。';
+
+  @override
+  String get expGoogleFailed => 'Google 未能准备列表。请重试，或使用 Takeout 文件。';
+
+  @override
+  String get expGoogleNetwork => 'Google 没有响应。请检查网络后重试。';
+
+  @override
+  String get expGoogleBadFile => '这不是我能读取的 Google 导出文件。';
+
+  @override
+  String get expGoogleNone => '此导出文件中没有 Google Play 订阅。';
+
+  @override
+  String get expGoogleChoose => '选择要添加到支出的订阅。已结束的默认不勾选。';
+
+  @override
+  String expGoogleImport(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '添加（$n）',
+      one: '添加',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expNoPrice => '未注明价格';
+
+  @override
+  String expRenews(String day) {
+    return '$day 续订';
+  }
+
+  @override
+  String get expUpdates => '已存在，将更新';
+
+  @override
+  String get incTab => '我的收入';
+
+  @override
+  String get incAdd => '添加收入';
+
+  @override
+  String get incEdit => '编辑收入';
+
+  @override
+  String get incAmount => '净额';
+
+  @override
+  String get incDate => '预计日期';
+
+  @override
+  String get incDateRecurring => '到账日';
+
+  @override
+  String get incEnds => '最后一天';
+
+  @override
+  String get incNoEnd => '无结束日期';
+
+  @override
+  String get incNet => '请填写净额，即实际到账的金额。年终的额外工资请单独添加，每年一次。';
+
+  @override
+  String get incChanged => '修改金额也会改变过去的月份。如果是加薪，请将此项标记为已结束并新建一项。';
+
+  @override
+  String get incAlready => '已收到';
+
+  @override
+  String incMarkReceived(String name) {
+    return '将「$name」标记为已收到';
+  }
+
+  @override
+  String get incReceived => '标记为已收到';
+
+  @override
+  String get incNotReceived => '标记为待收';
+
+  @override
+  String incReceivedOn(String day) {
+    return '已收到，预计日期 $day';
+  }
+
+  @override
+  String get incEnd => '已结束：不再重复';
+
+  @override
+  String expUntil(String day) {
+    return '至 $day';
+  }
+
+  @override
+  String incStillTo(String amount) {
+    return '还需收取 $amount';
+  }
+
+  @override
+  String get incAllReceived => '已全部到账';
+
+  @override
+  String get incNothing => '没有待收款项';
+
+  @override
+  String get incFixed => '固定收入（每月）';
+
+  @override
+  String incForeign(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔其他货币的收入未计入总额。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incOverdue(int n, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔收入逾期未到：$amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incUpcoming => '即将到账';
+
+  @override
+  String incNoUpcoming(int n) {
+    return '未来 $n 天没有收入到账。';
+  }
+
+  @override
+  String get incAll => '所有收入';
+
+  @override
+  String get incNoneOfKind => '还没有这类收入。';
+
+  @override
+  String get incEmpty => '在这里管理工资、合同和其他收入';
+
+  @override
+  String get incEmptyBody => '填写金额和到账频率。与支出放在一起，就能看到每月结余。';
+
+  @override
+  String get incRemoveBody => '过去月份中的记录也会消失。如果只是结束了，建议标记为已结束。';
+
+  @override
+  String get balTitle => '结余';
+
+  @override
+  String get balIn => '收入';
+
+  @override
+  String get balOut => '支出';
+
+  @override
+  String balLeft(String amount) {
+    return '结余 $amount';
+  }
+
+  @override
+  String balShort(String amount) {
+    return '超支 $amount';
+  }
+
+  @override
+  String get balNote => '仅计算你在此填写的内容，包括尚未到来的收入和支出。';
 }
