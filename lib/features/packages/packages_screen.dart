@@ -7,6 +7,8 @@ import '../../core/theme/app_icons.dart';
 import '../../core/widgets/app_icon_image.dart';
 import '../../core/widgets/app_tiles.dart';
 import '../../core/widgets/page_nav.dart';
+import '../../core/platform/homebrew_packages.dart';
+import '../../core/platform/host_os.dart';
 import '../../core/platform/package_service.dart';
 import '../../routes/app_routes.dart';
 import '../craft_apps/widgets/craft_launcher_panel.dart';
@@ -30,6 +32,8 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
     text: ref.read(packageProvider).filter,
   );
 
+  bool get _onLinux => ref.read(hostOsProvider) == HostOs.linux;
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -49,7 +53,9 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
             children: [
               _buildAppBar(context),
               _buildToolbar(state),
-              _buildFilterTabs(),
+              // apt, snap, Flatpak and the ArtCraft Launcher are Linux's:
+              // elsewhere there is one source, and «Solo app» is enough.
+              if (_onLinux) _buildFilterTabs() else const SizedBox(height: 16),
               if (state.error != null)
                 PackageErrorBanner(
                   message: state.error!,
@@ -99,18 +105,23 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
           ),
           const SizedBox(width: 10),
           if (state.source != 'craft') ...[
-            FilterChip(
-              key: const ValueKey('packages-apps-only'),
-              label: Text(context.l10n.pkAppsOnly),
-              selected: state.appsOnly,
-              onSelected: notifier.setAppsOnly,
-              showCheckmark: true,
-              labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
-              backgroundColor: Colors.white.withValues(alpha: 0.06),
-              selectedColor: AppColors.systemBlue.withValues(alpha: 0.35),
-              checkmarkColor: Colors.white,
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
-              tooltip: context.l10n.pkAppsOnlyTip,
+            // A chip paints on the theme's canvas, white in the light theme:
+            // its white words were lost there.
+            Theme(
+              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+              child: FilterChip(
+                key: const ValueKey('packages-apps-only'),
+                label: Text(context.l10n.pkAppsOnly),
+                selected: state.appsOnly,
+                onSelected: notifier.setAppsOnly,
+                showCheckmark: true,
+                labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
+                selectedColor: AppColors.systemBlue.withValues(alpha: 0.35),
+                checkmarkColor: Colors.white,
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                tooltip: context.l10n.pkAppsOnlyTip,
+              ),
             ),
             const SizedBox(width: 10),
           ],
@@ -146,11 +157,11 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
                 size: AppIcons.defaultSize,
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: PageTitle(
                   child: Text(
-                    'Package Manager',
-                    style: TextStyle(
+                    context.l10n.sbPackages,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -226,24 +237,25 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
                         ),
                       ),
                     ),
-                  const PopupMenuDivider(),
+                  if (_onLinux) const PopupMenuDivider(),
                   // La porta per le app creative. Nella sidebar una riga in
                   // più non entra a 722 px con i caratteri a 1.15 (misurato:
                   // 22 px sotto la piega). Un bottone in più nell'intestazione
                   // toglie 48 px al titolo: a 320 px deborda di 11, a 412
-                  // «Package Manager» va a capo a metà parola. Nel menu non
+                  // il titolo va a capo a metà parola. Nel menu non
                   // costa posto, e la suite si installa e si aggiorna come un
                   // pacchetto.
-                  PopupMenuItem(
-                    value: 'craft_apps',
-                    child: Row(
-                      children: [
-                        Icon(AppIcons.palette),
-                        SizedBox(width: 12),
-                        Text(context.l10n.pkCreativeApps),
-                      ],
+                  if (_onLinux)
+                    PopupMenuItem(
+                      value: 'craft_apps',
+                      child: Row(
+                        children: [
+                          Icon(AppIcons.palette),
+                          SizedBox(width: 12),
+                          Text(context.l10n.pkCreativeApps),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ],
@@ -305,9 +317,16 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
   Widget _buildPackages(PackageManagerState state) {
     final packages = state.filteredPackages;
     if (packages.isEmpty) {
+      // Without Homebrew (or on Windows) nothing can be listed: the reason,
+      // not «no packages».
+      final blocked = _onLinux
+          ? null
+          : ref.read(packageProvider.notifier).privilegedUnavailableReason;
       return Center(
         child: Text(
-          state.filter.isNotEmpty
+          blocked != null && state.packages.isEmpty
+              ? blocked
+              : state.filter.isNotEmpty
               ? context.l10n.pkNoResults(state.filter)
               : state.appsOnly
               ? context.l10n.pkNoApps
@@ -399,10 +418,12 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
   AppTileBadge _sourceBadge(String source) =>
       AppTileBadge(_sourceLabel(source), _getSourceColor(source));
 
-  static String _sourceLabel(String source) => switch (source) {
+  String _sourceLabel(String source) => switch (source) {
     'apt' => 'Debian',
     'snap' => 'Snap',
     'flatpak' => 'Flatpak',
+    kBrewCaskSource => context.l10n.pkBrewApp,
+    kBrewFormulaSource => context.l10n.pkBrewTool,
     _ => source,
   };
 
@@ -463,13 +484,11 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
                 onPressed: blocked == null
                     ? () {
                         Navigator.pop(context);
-                        ref
-                            .read(packageProvider.notifier)
-                            .removePackage(package.name, package.source);
+                        _remove(package);
                       }
                     : null,
                 icon: const Icon(AppIcons.delete),
-                label: const Text('Rimuovi'),
+                label: Text(context.l10n.pkRemove),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.systemRed,
                   minimumSize: const Size(double.infinity, 48),
@@ -486,7 +505,7 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
                       }
                     : null,
                 icon: const Icon(AppIcons.download),
-                label: const Text('Installa'),
+                label: Text(context.l10n.pkInstall),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.systemGreen,
                   minimumSize: const Size(double.infinity, 48),
@@ -505,6 +524,36 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
     );
   }
 
+  /// On Linux polkit's password is the second look before a removal;
+  /// Homebrew asks nothing, so the page does.
+  Future<void> _remove(PackageInfo package) async {
+    if (!_onLinux) {
+      final l10n = context.l10n;
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.pkRemoveAsk(package.displayName)),
+          content: Text(l10n.pkRemoveBrewBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              key: const ValueKey('packages-remove-confirm'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.pkRemove),
+            ),
+          ],
+        ),
+      );
+      if (sure != true || !mounted) return;
+    }
+    await ref
+        .read(packageProvider.notifier)
+        .removePackage(package.name, package.source);
+  }
+
   IconData _getSourceIcon(String source) {
     switch (source) {
       case 'apt':
@@ -513,6 +562,8 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
         return AppIcons.snapPackage;
       case 'flatpak':
         return Icons.layers_outlined;
+      case kBrewFormulaSource:
+        return AppIcons.terminal;
       default:
         return AppIcons.apps;
     }
@@ -525,7 +576,11 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
       case 'snap':
         return AppColors.systemGreen;
       case 'flatpak':
+      case kBrewFormulaSource:
         return AppColors.systemTeal;
+      case kBrewCaskSource:
+        // Lighter than systemBlue, which the light theme's violet page hides.
+        return const Color(0xFFA9D2FF);
       default:
         return AppColors.systemBlue;
     }

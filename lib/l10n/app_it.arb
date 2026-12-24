@@ -14346,6 +14346,19 @@
   "pkAppsOnlyTip": "Nasconde librerie, runtime e strumenti da terminale",
   "pkRefreshLists": "Aggiorna gli elenchi",
   "pkUpgradeAll": "Aggiorna tutto",
+  "pkRemove": "Rimuovi",
+  "pkInstall": "Installa",
+  "pkRemoveAsk": "Rimuovere {name}?",
+  "@pkRemoveAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pkRemoveBrewBody": "Homebrew lo toglie subito dal Mac, senza chiedere la password.",
+  "pkBrewApp": "App",
+  "pkBrewTool": "Strumento",
   "pkReload": "Rileggi",
   "pkCreativeApps": "App creative",
   "pkAll": "Tutti",
