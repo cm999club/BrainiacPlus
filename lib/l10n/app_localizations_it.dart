@@ -1100,7 +1100,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get machineCacheTitle => 'Cache da svuotare';
 
   @override
-  String get machineCacheEmpty => 'Nessuna cartella in ~/.cache.';
+  String get machineCacheEmpty => 'Nessuna cache da svuotare.';
 
   @override
   String get machineLiveWaiting => 'in attesa';

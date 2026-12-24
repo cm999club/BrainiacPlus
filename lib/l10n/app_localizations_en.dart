@@ -1097,7 +1097,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get machineCacheTitle => 'Caches to empty';
 
   @override
-  String get machineCacheEmpty => 'No folders in ~/.cache.';
+  String get machineCacheEmpty => 'No caches to clear.';
 
   @override
   String get machineLiveWaiting => 'waiting';

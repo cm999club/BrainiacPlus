@@ -264,7 +264,7 @@
   "machineCacheCleared": "{name}: {size} liberados.",
   "machineCacheClearFailed": "No vacié {name}: {error}",
   "machineCacheTitle": "Cachés para vaciar",
-  "machineCacheEmpty": "No hay carpetas en ~/.cache.",
+  "machineCacheEmpty": "No hay cachés que vaciar.",
   "machineLiveWaiting": "esperando",
   "machineLive": "en vivo",
   "machineLiveStale": "detenidas hace {seconds} s",

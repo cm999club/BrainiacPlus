@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/features/ai_assistant/knowledge/graph_recorder.dart';
 import 'package:brainiac_plus/features/ai_assistant/knowledge/knowledge_graph_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_tool_call.dart';
@@ -156,4 +157,42 @@ void main() {
       expect(dir.listSync(), isEmpty);
     },
   );
+
+  group('where the memory of the runs lives', () {
+    String path(HostOs os, String start, {bool beside = false}) =>
+        runMemoryPath(
+          os: os,
+          startFolder: start,
+          home: '/home/me',
+          exists: (_) => beside,
+        );
+    const inHome = '/home/me/.brainiac/knowledge_graph.json';
+
+    test('a Mac starts the app from /: the memory goes in the home', () {
+      expect(path(HostOs.macos, '/'), inHome);
+    });
+
+    test('Windows too, unless a memory is already beside the program', () {
+      expect(path(HostOs.windows, 'C:/BrainiacPlus'), inHome);
+      expect(
+        path(HostOs.windows, 'C:/BrainiacPlus', beside: true),
+        'C:/BrainiacPlus/.brainiac/knowledge_graph.json',
+      );
+    });
+
+    test('Linux keeps it beside the folder it starts from', () {
+      expect(path(HostOs.linux, '/home/me'), inHome);
+      expect(
+        path(HostOs.linux, '/home/me/repo'),
+        '/home/me/repo/.brainiac/knowledge_graph.json',
+      );
+    });
+
+    test('without a home it stays beside the start folder', () {
+      expect(
+        runMemoryPath(os: HostOs.macos, startFolder: '/', home: null),
+        '/.brainiac/knowledge_graph.json',
+      );
+    });
+  });
 }
