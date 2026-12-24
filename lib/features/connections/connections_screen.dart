@@ -24,6 +24,7 @@ import 'connection_parts.dart';
 import 'core_map.dart';
 import 'github_connection_card.dart';
 import 'echo/echo_card.dart';
+import 'external_tools/external_tools_section.dart';
 import 'google/google_card.dart';
 import 'mcp_client_recipe.dart';
 import 'mcp_binary_stamp.dart';
@@ -48,6 +49,7 @@ enum ConnectionsSection {
   echo,
   seo,
   localServices,
+  externalTools,
   mcpServers,
   assistants,
 }
@@ -253,6 +255,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ConnectionsSection.echo => context.l10n.echoTitle,
         ConnectionsSection.seo => context.l10n.seoTitle,
         ConnectionsSection.localServices => context.l10n.lsTitle,
+        ConnectionsSection.externalTools => context.l10n.extTitle,
         ConnectionsSection.mcpServers => context.l10n.cnSecMcp,
         ConnectionsSection.assistants when assistant != null => assistant,
         ConnectionsSection.assistants => context.l10n.cnSecAssistants,
@@ -279,6 +282,9 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     // Tutti i servizi sul loopback, in un posto (spec
     // 2026-12-15-local-services-hub-design).
     ConnectionsSection.localServices => [const LocalServicesSection()],
+    // I programmi di altri e la loro versione (spec
+    // 2026-12-24-external-tools-design).
+    ConnectionsSection.externalTools => [const ExternalToolsSection()],
     ConnectionsSection.mcpServers => _mcp(),
     ConnectionsSection.assistants when assistant != null => _assistant(
       recipes,
@@ -350,6 +356,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ConnectionsSection.echo,
         ConnectionsSection.seo,
         ConnectionsSection.localServices,
+        ConnectionsSection.externalTools,
       ])
         part: connectionPartStatus(ref, part)!,
       ConnectionsSection.mcpServers: ('$mcpLine · $gwShort', mcpTone),

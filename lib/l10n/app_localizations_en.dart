@@ -27832,4 +27832,169 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get balNote =>
       'It counts only what you wrote here, including the income and expenses still to come.';
+
+  @override
+  String get extTitle => 'External tools';
+
+  @override
+  String get extSub =>
+      'Other people\'s programs you use here, and each one\'s version';
+
+  @override
+  String get extIntro =>
+      'BrainiacPlus fixes a version of every tool and never updates one by itself. When a newer one comes out you see it here: you can move to it, and come back to ours whenever you like. The check sends public registries only the package\'s name.';
+
+  @override
+  String get extNotChecked => 'Newer versions not checked yet';
+
+  @override
+  String get extNoNews => 'No newer version';
+
+  @override
+  String extNews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count newer versions',
+      one: '1 newer version',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extChecking => 'Asking the registries…';
+
+  @override
+  String get extGroupMcp => 'MCP servers you added';
+
+  @override
+  String get extGroupLocal => 'On this computer';
+
+  @override
+  String get extGroupImages => 'Docker services';
+
+  @override
+  String get extGroupImagesNote =>
+      'They hold your data and going back is not safe: here they only move up to our version.';
+
+  @override
+  String get extGroupApp => 'Change with BrainiacPlus';
+
+  @override
+  String get extGroupAppNote =>
+      'The app relies on how exactly this version works: a newer one comes with a BrainiacPlus update.';
+
+  @override
+  String get extGroupOutside => 'You update them, outside the app';
+
+  @override
+  String extTried(String version) {
+    return '$version · tried by us';
+  }
+
+  @override
+  String extChosen(String version) {
+    return '$version · chosen by us, not tried yet';
+  }
+
+  @override
+  String extAhead(String version, String ours) {
+    return '$version · newer than ours ($ours), not tried';
+  }
+
+  @override
+  String extBehind(String version, String ours) {
+    return '$version · ours is now $ours';
+  }
+
+  @override
+  String extOwn(String version) {
+    return '$version · chosen by you';
+  }
+
+  @override
+  String get extFloating =>
+      'No fixed version: every start takes the latest one';
+
+  @override
+  String get extUnknown => 'Installed, version not readable';
+
+  @override
+  String get extAbsent => 'Not installed';
+
+  @override
+  String extAbsentOurs(String ours) {
+    return 'Not installed · our version is $ours';
+  }
+
+  @override
+  String extLatest(String version) {
+    return '$version is out, not tried by us';
+  }
+
+  @override
+  String get extNoAnswer =>
+      'The registry did not answer: a newer version may exist';
+
+  @override
+  String extGoTo(String version) {
+    return 'Move to $version';
+  }
+
+  @override
+  String extUpdateTo(String version) {
+    return 'Update to $version';
+  }
+
+  @override
+  String extBackTo(String version) {
+    return 'Back to $version';
+  }
+
+  @override
+  String extFixAt(String version) {
+    return 'Fix at $version';
+  }
+
+  @override
+  String get extCopyCommand => 'Copy the command';
+
+  @override
+  String get extCopied => 'Command copied';
+
+  @override
+  String get extWhatsNew => 'Project page';
+
+  @override
+  String extMcpDone(String name, String version) {
+    return '$name uses $version: it downloads the next time the server starts';
+  }
+
+  @override
+  String extDone(String name, String version) {
+    return '$name is at $version';
+  }
+
+  @override
+  String extFailed(String name, String reason) {
+    return '$name did not change. $reason';
+  }
+
+  @override
+  String get extBusy => 'It is in use now: close it and try again.';
+
+  @override
+  String extUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count MCP servers are',
+      one: '1 MCP server is',
+    );
+    return '$_temp0 not listed: remote, or with no version from a public registry.';
+  }
+
+  @override
+  String get extImageMoves =>
+      'Your data moves to the new format: make a copy first.';
 }

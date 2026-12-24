@@ -2,6 +2,7 @@
 paths:
   - "lib/core/{whatsapp,n8n,seo,local_services,google,echo}/**"
   - "lib/features/connections/{whatsapp,n8n,seo,local_services,google,echo}/**"
+  - "lib/{core,features/connections}/external_tools/**"
   - "lib/features/connections/connections_screen.dart"
   - "lib/features/ai_assistant/services/{whatsapp,seo}_tool.dart"
   - "lib/core/services/instagram_cli_service.dart"
@@ -38,6 +39,21 @@ loro regole (`github.md`, `gateway.md`).
   di loopback e porta esatta.
 - Il kit (`service_kit.dart`) scrive i compose di SearXNG e n8n solo se
   mancano: immagini fissate, porte su `127.0.0.1`, segreti 0600.
+
+## Strumenti esterni (`core/external_tools/`)
+
+- Una pagina con ogni programma di terze parti a versione fissata: la nostra,
+  la più nuova, il passaggio con un clic e il ritorno. **Niente si aggiorna da
+  solo** e nessun controllo in sottofondo (scelta dell'utente, 2026-12-24).
+- La versione resta nel file del suo servizio: il catalogo
+  (`external_tools_providers.dart`) la legge, non la copia. Uno strumento nuovo
+  a versione fissata = una voce lì.
+- Alzare una versione fissata vuol dire avviarla davvero e aggiornare
+  `kTriedVersions`; senza, la pagina dice «non ancora provata».
+- I servizi Docker salgono solo alla nostra versione: tengono dati e non si
+  torna indietro.
+- La versione scelta dalla persona vince su quella dell'app: chi riscrive una
+  configurazione (come Google) la conserva.
 
 ## WhatsApp personale (`core/whatsapp/`)
 
@@ -153,10 +169,14 @@ loro regole (`github.md`, `gateway.md`).
   `test/features/connections/`.
 - Col programma vero degli Echo, su Linux: `ECHO_LIVE=<copia di
   echo-dot-assist> flutter test test/live/echo_live_check_test.dart`.
+- Registri veri e un vero passaggio di versione: `EXTERNAL_TOOLS_LIVE=1
+  [EXTERNAL_TOOLS_VENV=<ambiente con crawl4ai>] flutter test
+  test/live/external_tools_live_check_test.dart`.
 
 ## Perché
 
 - In `docs/superpowers/specs/`: `2026-12-15-local-services-hub-design.md`,
   `2026-12-10-whatsapp-personale-design.md`,
   `2026-12-14-seo-tools-design.md`, `2026-12-20-google-workspace-design.md`,
-  `2026-12-07-blender-sculta-mcp-design.md`, `2026-12-22-echo-dot-design.md`.
+  `2026-12-07-blender-sculta-mcp-design.md`, `2026-12-22-echo-dot-design.md`,
+  `2026-12-24-external-tools-design.md`.

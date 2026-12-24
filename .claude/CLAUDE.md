@@ -187,7 +187,7 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Kit del progetto** | `kit-progetto.md` | `lib/core/{brand_hub,services/brand_apply}/` |
 | **Plancia a widget**, pagine della macchina | `plancia.md` | `lib/features/dashboard/{board,machine}/` |
 | **Grafi** | `grafi.md` | `lib/core/graph/` |
-| **Connessioni**: WhatsApp, n8n, SEO, servizi locali, Google, Echo, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |
+| **Connessioni**: WhatsApp, n8n, SEO, servizi locali, strumenti esterni, Google, Echo, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |
 | **Telefoni** e fuori casa | `telefoni.md` | `lib/features/{devices,phone}/`, `mobile/`, `relay/` |
 | **Workspace V.3D** | `workspace3d.md` | `lib/features/workspace3d/` |
 | **Finestra**, centro di controllo, estensione GNOME | `finestra-e-desktop.md` | `lib/core/window/`, `linux/runner/` |

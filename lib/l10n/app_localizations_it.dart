@@ -27919,4 +27919,169 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get balNote =>
       'Conta solo quello che hai scritto qui, comprese le entrate e le spese ancora da arrivare.';
+
+  @override
+  String get extTitle => 'Strumenti esterni';
+
+  @override
+  String get extSub =>
+      'I programmi di altri che usi qui, e la versione di ognuno';
+
+  @override
+  String get extIntro =>
+      'BrainiacPlus fissa una versione di ogni strumento e non lo aggiorna mai da solo. Se ne esce una più nuova lo vedi qui: puoi passare a quella e tornare alla nostra quando vuoi. Il controllo manda ai registri pubblici solo il nome del pacchetto.';
+
+  @override
+  String get extNotChecked => 'Versioni nuove non ancora controllate';
+
+  @override
+  String get extNoNews => 'Nessuna versione più nuova';
+
+  @override
+  String extNews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count versioni più nuove',
+      one: '1 versione più nuova',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extChecking => 'Chiedo ai registri…';
+
+  @override
+  String get extGroupMcp => 'Server MCP che hai aggiunto';
+
+  @override
+  String get extGroupLocal => 'Sul computer';
+
+  @override
+  String get extGroupImages => 'Servizi in Docker';
+
+  @override
+  String get extGroupImagesNote =>
+      'Contengono i tuoi dati e tornare indietro non è sicuro: qui si arriva solo alla nostra versione.';
+
+  @override
+  String get extGroupApp => 'Cambiano con BrainiacPlus';
+
+  @override
+  String get extGroupAppNote =>
+      'L\'app dipende da come funziona proprio questa versione: una più nuova arriva con un aggiornamento di BrainiacPlus.';
+
+  @override
+  String get extGroupOutside => 'Li aggiorni tu, fuori dall\'app';
+
+  @override
+  String extTried(String version) {
+    return '$version · provata da noi';
+  }
+
+  @override
+  String extChosen(String version) {
+    return '$version · scelta da noi, non ancora provata';
+  }
+
+  @override
+  String extAhead(String version, String ours) {
+    return '$version · più recente della nostra ($ours), non provata';
+  }
+
+  @override
+  String extBehind(String version, String ours) {
+    return '$version · la nostra ora è la $ours';
+  }
+
+  @override
+  String extOwn(String version) {
+    return '$version · scelta da te';
+  }
+
+  @override
+  String get extFloating =>
+      'Nessuna versione fissata: a ogni avvio prende l\'ultima uscita';
+
+  @override
+  String get extUnknown => 'Installato, versione non leggibile';
+
+  @override
+  String get extAbsent => 'Non installato';
+
+  @override
+  String extAbsentOurs(String ours) {
+    return 'Non installato · la nostra versione è la $ours';
+  }
+
+  @override
+  String extLatest(String version) {
+    return 'È uscita la $version, non provata da noi';
+  }
+
+  @override
+  String get extNoAnswer =>
+      'Il registro non ha risposto: non so se c\'è una versione più nuova';
+
+  @override
+  String extGoTo(String version) {
+    return 'Passa alla $version';
+  }
+
+  @override
+  String extUpdateTo(String version) {
+    return 'Aggiorna alla $version';
+  }
+
+  @override
+  String extBackTo(String version) {
+    return 'Torna alla $version';
+  }
+
+  @override
+  String extFixAt(String version) {
+    return 'Fissa alla $version';
+  }
+
+  @override
+  String get extCopyCommand => 'Copia il comando';
+
+  @override
+  String get extCopied => 'Comando copiato';
+
+  @override
+  String get extWhatsNew => 'Pagina del progetto';
+
+  @override
+  String extMcpDone(String name, String version) {
+    return '$name usa la $version: si scarica al prossimo avvio del server';
+  }
+
+  @override
+  String extDone(String name, String version) {
+    return '$name è alla $version';
+  }
+
+  @override
+  String extFailed(String name, String reason) {
+    return '$name non è cambiato. $reason';
+  }
+
+  @override
+  String get extBusy => 'È in uso adesso: chiudilo e riprova.';
+
+  @override
+  String extUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count server MCP non sono',
+      one: '1 server MCP non è',
+    );
+    return '$_temp0 in elenco: sono remoti, oppure non prendono la versione da un registro pubblico.';
+  }
+
+  @override
+  String get extImageMoves =>
+      'I dati passano al formato nuovo: fai prima una copia.';
 }

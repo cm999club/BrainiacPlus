@@ -42450,6 +42450,234 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Conta solo quello che hai scritto qui, comprese le entrate e le spese ancora da arrivare.'**
   String get balNote;
+
+  /// No description provided for @extTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumenti esterni'**
+  String get extTitle;
+
+  /// No description provided for @extSub.
+  ///
+  /// In it, this message translates to:
+  /// **'I programmi di altri che usi qui, e la versione di ognuno'**
+  String get extSub;
+
+  /// No description provided for @extIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus fissa una versione di ogni strumento e non lo aggiorna mai da solo. Se ne esce una più nuova lo vedi qui: puoi passare a quella e tornare alla nostra quando vuoi. Il controllo manda ai registri pubblici solo il nome del pacchetto.'**
+  String get extIntro;
+
+  /// No description provided for @extNotChecked.
+  ///
+  /// In it, this message translates to:
+  /// **'Versioni nuove non ancora controllate'**
+  String get extNotChecked;
+
+  /// No description provided for @extNoNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna versione più nuova'**
+  String get extNoNews;
+
+  /// No description provided for @extNews.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 versione più nuova} other{{count} versioni più nuove}}'**
+  String extNews(int count);
+
+  /// No description provided for @extChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedo ai registri…'**
+  String get extChecking;
+
+  /// No description provided for @extGroupMcp.
+  ///
+  /// In it, this message translates to:
+  /// **'Server MCP che hai aggiunto'**
+  String get extGroupMcp;
+
+  /// No description provided for @extGroupLocal.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul computer'**
+  String get extGroupLocal;
+
+  /// No description provided for @extGroupImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Servizi in Docker'**
+  String get extGroupImages;
+
+  /// No description provided for @extGroupImagesNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Contengono i tuoi dati e tornare indietro non è sicuro: qui si arriva solo alla nostra versione.'**
+  String get extGroupImagesNote;
+
+  /// No description provided for @extGroupApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambiano con BrainiacPlus'**
+  String get extGroupApp;
+
+  /// No description provided for @extGroupAppNote.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'app dipende da come funziona proprio questa versione: una più nuova arriva con un aggiornamento di BrainiacPlus.'**
+  String get extGroupAppNote;
+
+  /// No description provided for @extGroupOutside.
+  ///
+  /// In it, this message translates to:
+  /// **'Li aggiorni tu, fuori dall\'app'**
+  String get extGroupOutside;
+
+  /// No description provided for @extTried.
+  ///
+  /// In it, this message translates to:
+  /// **'{version} · provata da noi'**
+  String extTried(String version);
+
+  /// No description provided for @extChosen.
+  ///
+  /// In it, this message translates to:
+  /// **'{version} · scelta da noi, non ancora provata'**
+  String extChosen(String version);
+
+  /// No description provided for @extAhead.
+  ///
+  /// In it, this message translates to:
+  /// **'{version} · più recente della nostra ({ours}), non provata'**
+  String extAhead(String version, String ours);
+
+  /// No description provided for @extBehind.
+  ///
+  /// In it, this message translates to:
+  /// **'{version} · la nostra ora è la {ours}'**
+  String extBehind(String version, String ours);
+
+  /// No description provided for @extOwn.
+  ///
+  /// In it, this message translates to:
+  /// **'{version} · scelta da te'**
+  String extOwn(String version);
+
+  /// No description provided for @extFloating.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna versione fissata: a ogni avvio prende l\'ultima uscita'**
+  String get extFloating;
+
+  /// No description provided for @extUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Installato, versione non leggibile'**
+  String get extUnknown;
+
+  /// No description provided for @extAbsent.
+  ///
+  /// In it, this message translates to:
+  /// **'Non installato'**
+  String get extAbsent;
+
+  /// No description provided for @extAbsentOurs.
+  ///
+  /// In it, this message translates to:
+  /// **'Non installato · la nostra versione è la {ours}'**
+  String extAbsentOurs(String ours);
+
+  /// No description provided for @extLatest.
+  ///
+  /// In it, this message translates to:
+  /// **'È uscita la {version}, non provata da noi'**
+  String extLatest(String version);
+
+  /// No description provided for @extNoAnswer.
+  ///
+  /// In it, this message translates to:
+  /// **'Il registro non ha risposto: non so se c\'è una versione più nuova'**
+  String get extNoAnswer;
+
+  /// No description provided for @extGoTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa alla {version}'**
+  String extGoTo(String version);
+
+  /// No description provided for @extUpdateTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna alla {version}'**
+  String extUpdateTo(String version);
+
+  /// No description provided for @extBackTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alla {version}'**
+  String extBackTo(String version);
+
+  /// No description provided for @extFixAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Fissa alla {version}'**
+  String extFixAt(String version);
+
+  /// No description provided for @extCopyCommand.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il comando'**
+  String get extCopyCommand;
+
+  /// No description provided for @extCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Comando copiato'**
+  String get extCopied;
+
+  /// No description provided for @extWhatsNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina del progetto'**
+  String get extWhatsNew;
+
+  /// No description provided for @extMcpDone.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} usa la {version}: si scarica al prossimo avvio del server'**
+  String extMcpDone(String name, String version);
+
+  /// No description provided for @extDone.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} è alla {version}'**
+  String extDone(String name, String version);
+
+  /// No description provided for @extFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non è cambiato. {reason}'**
+  String extFailed(String name, String reason);
+
+  /// No description provided for @extBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'È in uso adesso: chiudilo e riprova.'**
+  String get extBusy;
+
+  /// No description provided for @extUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 server MCP non è} other{{count} server MCP non sono}} in elenco: sono remoti, oppure non prendono la versione da un registro pubblico.'**
+  String extUnread(int count);
+
+  /// No description provided for @extImageMoves.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati passano al formato nuovo: fai prima una copia.'**
+  String get extImageMoves;
 }
 
 class _AppLocalizationsDelegate

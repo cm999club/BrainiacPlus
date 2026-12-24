@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../features/ai_assistant/mcp/mcp_server_config.dart';
+import '../external_tools/external_tools.dart' show launchedPackage;
 import '../gateway/gateway_token_file.dart';
 
 /// La suite Google nell'app: Gmail, Calendar, Drive, Docs, Sheets, Slides,
@@ -201,7 +202,7 @@ McpServerConfig googleWorkspaceServer(
     name: kGoogleMcpServerName,
     command: 'uvx',
     args: [
-      'workspace-mcp==$kWorkspaceMcpVersion',
+      'workspace-mcp==${_versionOf(previous) ?? kWorkspaceMcpVersion}',
       '--single-user',
       '--tool-tier',
       choice.tier.cli,
@@ -227,6 +228,14 @@ McpServerConfig googleWorkspaceServer(
         'Google, poi riprova.',
     onDemand: previous?.onDemand ?? true,
   );
+}
+
+/// La versione che il server ha già: un'altra scelta dei servizi non riporta
+/// indietro chi l'ha cambiata in «Strumenti esterni».
+String? _versionOf(McpServerConfig? server) {
+  if (server == null) return null;
+  final found = launchedPackage(server.command, server.args);
+  return found?.source.name == 'workspace-mcp' ? found?.version : null;
 }
 
 /// Il client OAuth letto da ciò che la persona incolla: il file JSON che
