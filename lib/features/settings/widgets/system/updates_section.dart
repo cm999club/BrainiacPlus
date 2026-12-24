@@ -8,6 +8,7 @@ import '../../../../core/providers/app_update_provider.dart';
 import '../../../../core/providers/linux_window_lifecycle_provider.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/main_news_card.dart';
+import '../../../connections/connections_screen.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../settings_action.dart';
 import '../settings_card.dart';
@@ -139,6 +140,19 @@ class UpdatesSection extends ConsumerWidget {
                     icon: AppIcons.refresh,
                     busy: checking,
                     onPressed: updates.check,
+                  ),
+                  SettingsAction(
+                    key: const ValueKey('settings.updates.tools'),
+                    label: t.extTitle,
+                    icon: AppIcons.apps,
+                    weight: ActionWeight.quiet,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ConnectionsScreen(
+                          section: ConnectionsSection.externalTools,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

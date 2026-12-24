@@ -26623,4 +26623,161 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get balNote => '仅计算你在此填写的内容，包括尚未到来的收入和支出。';
+
+  @override
+  String get extTitle => '外部工具';
+
+  @override
+  String get extSub => '你在这里使用的第三方程序及其版本';
+
+  @override
+  String get extIntro =>
+      'BrainiacPlus 为每个工具固定一个版本，绝不自动更新。有新版本时会显示在这里：你可以切换过去，也可以随时换回我们的版本。检查时只向公共仓库发送软件包名称。';
+
+  @override
+  String get extNotChecked => '尚未检查新版本';
+
+  @override
+  String get extNoNews => '没有更新的版本';
+
+  @override
+  String extNews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个更新的版本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extChecking => '正在查询仓库…';
+
+  @override
+  String get extGroupMcp => '你添加的 MCP 服务器';
+
+  @override
+  String get extGroupLocal => '在这台电脑上';
+
+  @override
+  String get extGroupImages => 'Docker 服务';
+
+  @override
+  String get extGroupImagesNote => '它们保存着你的数据，降级并不安全：这里只能升级到我们的版本。';
+
+  @override
+  String get extGroupApp => '随 BrainiacPlus 更新';
+
+  @override
+  String get extGroupAppNote => '应用依赖于该版本的具体行为：更新的版本会随 BrainiacPlus 更新一起提供。';
+
+  @override
+  String get extGroupOutside => '由你在应用外更新';
+
+  @override
+  String extTried(String version) {
+    return '$version · 我们已试用';
+  }
+
+  @override
+  String extChosen(String version) {
+    return '$version · 由我们选定，尚未试用';
+  }
+
+  @override
+  String extAhead(String version, String ours) {
+    return '$version · 比我们的版本（$ours）更新，未试用';
+  }
+
+  @override
+  String extBehind(String version, String ours) {
+    return '$version · 我们现在的版本是 $ours';
+  }
+
+  @override
+  String extOwn(String version) {
+    return '$version · 由你选择';
+  }
+
+  @override
+  String get extFloating => '未固定版本：每次启动都会使用最新版';
+
+  @override
+  String get extUnknown => '已安装，无法读取版本';
+
+  @override
+  String get extAbsent => '未安装';
+
+  @override
+  String extAbsentOurs(String ours) {
+    return '未安装 · 我们的版本是 $ours';
+  }
+
+  @override
+  String extLatest(String version) {
+    return '$version 已发布，我们尚未试用';
+  }
+
+  @override
+  String get extNoAnswer => '仓库没有响应：无法确定是否有更新版本';
+
+  @override
+  String extGoTo(String version) {
+    return '切换到 $version';
+  }
+
+  @override
+  String extUpdateTo(String version) {
+    return '更新到 $version';
+  }
+
+  @override
+  String extBackTo(String version) {
+    return '换回 $version';
+  }
+
+  @override
+  String extFixAt(String version) {
+    return '固定为 $version';
+  }
+
+  @override
+  String get extCopyCommand => '复制命令';
+
+  @override
+  String get extCopied => '命令已复制';
+
+  @override
+  String get extWhatsNew => '项目页面';
+
+  @override
+  String extMcpDone(String name, String version) {
+    return '$name 使用 $version：将在服务器下次启动时下载';
+  }
+
+  @override
+  String extDone(String name, String version) {
+    return '$name 已是 $version';
+  }
+
+  @override
+  String extFailed(String name, String reason) {
+    return '$name 未更改。$reason';
+  }
+
+  @override
+  String get extBusy => '正在使用中：请关闭后重试。';
+
+  @override
+  String extUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个 MCP 服务器未列出：它们是远程服务器，或版本不来自公共仓库。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extImageMoves => '数据将转换为新格式：请先备份。';
 }

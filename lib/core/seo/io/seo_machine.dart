@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
+import '../../external_tools/external_tools.dart' show isToolVersion, splitPin;
 import '../../services/process_runner.dart';
 import '../seo_catalog.dart';
 import '../seo_local.dart';
@@ -34,8 +35,10 @@ class SeoMachine {
     Random? random,
     HostOs? os,
     Map<String, String>? env,
+    String? Function()? unlighthouseVersion,
   }) : os = os ?? hostOsFrom(Platform.operatingSystem),
        _env = env ?? Platform.environment,
+       _unlighthouseVersion = unlighthouseVersion ?? _ours,
        paths = SeoPaths(
          home,
          windows:
@@ -47,8 +50,27 @@ class SeoMachine {
        _download = download ?? _httpDownload,
        _random = random ?? Random.secure();
 
-  factory SeoMachine.onThisMachine({required String home}) =>
-      SeoMachine(home: home, runner: const KillOnTimeoutProcessRunner());
+  factory SeoMachine.onThisMachine({
+    required String home,
+    String? Function()? unlighthouseVersion,
+  }) => SeoMachine(
+    home: home,
+    runner: const KillOnTimeoutProcessRunner(),
+    unlighthouseVersion: unlighthouseVersion,
+  );
+
+  /// The Unlighthouse the person chose in «Strumenti esterni», read at each
+  /// run; null for the version of the catalogue.
+  final String? Function() _unlighthouseVersion;
+  static String? _ours() => null;
+
+  /// The package `npx` fetches: the chosen version, only if it is one.
+  String get _unlighthousePackage {
+    final v = _unlighthouseVersion();
+    return v != null && isToolVersion(v)
+        ? '${splitPin(kUnlighthousePackage).name}@$v'
+        : kUnlighthousePackage;
+  }
 
   final String home;
 
@@ -72,6 +94,24 @@ class SeoMachine {
     final previous = _queue;
     _queue = done.future;
     return previous.then((_) => job()).whenComplete(done.complete);
+  }
+
+  /// Runs [job] when no SEO tool is working, and keeps the others waiting:
+  /// for changing a tool's version under it.
+  Future<T> whileIdle<T>(Future<T> Function() job) => _oneAtATime(job);
+
+  /// What the lychee in use says it is («lychee 0.24.2»); null without one.
+  Future<String?> lycheeVersion() async {
+    final bin = lycheePath;
+    if (bin == null) return null;
+    try {
+      final r = await _runner.run(bin, const [
+        '--version',
+      ], timeout: const Duration(seconds: 10));
+      return RegExp(r'^lychee (\S+)').firstMatch(r.stdout.trim())?[1];
+    } on Object {
+      return null;
+    }
   }
 
   List<String> get _dockerPaths => dockerCandidates(os: os, env: _env);
@@ -303,7 +343,7 @@ class SeoMachine {
     try {
       final r = await _runner.run(npx.executable, [
         ...npx.prefix,
-        ...unlighthouseArgs(site, out.path),
+        ...unlighthouseArgs(site, out.path, package: _unlighthousePackage),
       ], timeout: const Duration(minutes: 20));
       final file = File(p.join(out.path, 'ci-result.json'));
       if (!file.existsSync()) {

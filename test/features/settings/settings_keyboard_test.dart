@@ -223,6 +223,7 @@ void main() {
         // Il canale degli aggiornamenti: anche qui una fermata sola.
         'Stabile',
         'Controlla ora',
+        'Strumenti esterni',
         'Sito',
         'Privacy',
         'Termini',

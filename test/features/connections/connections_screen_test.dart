@@ -332,9 +332,13 @@ void main() {
       // GitHub to start, on the right.
       expect(find.byKey(const ValueKey('connections.pane.github.')), findsOne);
 
-      await tester.tap(
-        find.byKey(const ValueKey('connections.menu.assistant.Cursor')),
+      // The menu is longer than the window: it scrolls.
+      final cursor = find.byKey(
+        const ValueKey('connections.menu.assistant.Cursor'),
       );
+      await tester.ensureVisible(cursor);
+      await tester.pumpAndSettle();
+      await tester.tap(cursor);
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('connections.pane.assistants.Cursor')),

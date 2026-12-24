@@ -12,6 +12,8 @@ import '../dashboard/widgets/hud/hud_theme.dart';
 import 'connections_screen.dart' show ConnectionsSection;
 import 'echo/echo_hub.dart' show echoHubProvider;
 import 'github_app_login.dart' show githubAppTokenProvider;
+import 'external_tools/external_tools_providers.dart'
+    show externalToolNewsCountProvider;
 import 'google/google_card.dart' show GoogleStep, googleStepProvider;
 import 'local_services/local_services_section.dart'
     show localServicesUpCountProvider;
@@ -68,6 +70,15 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       ),
       title: l10n.lsTitle,
       subtitle: l10n.lsSub,
+    ),
+    ConnectionsSection.externalTools => (
+      mark: Icon(
+        AppIcons.apps,
+        size: 26 * scale,
+        color: light ? Colors.white : HudTheme.violetSoft,
+      ),
+      title: l10n.extTitle,
+      subtitle: l10n.extSub,
     ),
     ConnectionsSection.mcpServers => (
       mark: ServiceMark(logos: const [ServiceLogo.mcp], size: 28 * scale),
@@ -142,6 +153,14 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
           l10n.lsUpCount(n, kLocalServices.length),
           n > 0 ? HudTheme.ok : _quiet,
         ),
+      };
+    case ConnectionsSection.externalTools:
+      // Solo quello che si è già chiesto ai registri: il pannello non
+      // chiede niente alla rete.
+      return switch (ref.watch(externalToolNewsCountProvider)) {
+        null => (l10n.extNotChecked, _quiet),
+        0 => (l10n.extNoNews, HudTheme.ok),
+        final n => (l10n.extNews(n), HudTheme.amber),
       };
     case ConnectionsSection.mcpServers:
     case ConnectionsSection.assistants:

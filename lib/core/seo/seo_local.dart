@@ -184,11 +184,16 @@ LinkReport? parseLycheeJson(String text) {
 const kUnlighthousePackage = 'unlighthouse@0.20.0';
 
 /// `npx` runs the pinned Unlighthouse in CI mode on [site]; the report is
-/// `<outputPath>/ci-result.json`.
-List<String> unlighthouseArgs(Uri site, String outputPath) => [
+/// `<outputPath>/ci-result.json`. [package] is another version the person
+/// chose in «Strumenti esterni».
+List<String> unlighthouseArgs(
+  Uri site,
+  String outputPath, {
+  String package = kUnlighthousePackage,
+}) => [
   '-y',
   '-p',
-  kUnlighthousePackage,
+  package,
   'unlighthouse-ci',
   '--site',
   site.toString(),
