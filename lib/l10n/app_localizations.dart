@@ -28886,6 +28886,42 @@ abstract class AppLocalizations {
   /// **'Aggiorna tutto'**
   String get pkUpgradeAll;
 
+  /// No description provided for @pkRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get pkRemove;
+
+  /// No description provided for @pkInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa'**
+  String get pkInstall;
+
+  /// No description provided for @pkRemoveAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere {name}?'**
+  String pkRemoveAsk(String name);
+
+  /// No description provided for @pkRemoveBrewBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Homebrew lo toglie subito dal Mac, senza chiedere la password.'**
+  String get pkRemoveBrewBody;
+
+  /// No description provided for @pkBrewApp.
+  ///
+  /// In it, this message translates to:
+  /// **'App'**
+  String get pkBrewApp;
+
+  /// No description provided for @pkBrewTool.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumento'**
+  String get pkBrewTool;
+
   /// No description provided for @pkReload.
   ///
   /// In it, this message translates to:

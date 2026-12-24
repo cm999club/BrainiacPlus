@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/platform/homebrew_packages.dart';
+import '../../../core/platform/host_os.dart';
 import '../../../core/platform/package_app_index.dart';
 import '../../../core/platform/package_service.dart';
 import '../../activity/controllers/activity_log_controller.dart';
@@ -23,7 +25,10 @@ class PackageManagerState {
   /// Outcome of the last install/remove operation, for user feedback.
   final String? lastOperationMessage;
   final String filter;
-  final String source; // all, apt, snap, flatpak, craft (ArtCraft's view)
+
+  /// all, apt, snap, flatpak, craft (ArtCraft's view). Always all outside
+  /// Linux, where the page has no tabs.
+  final String source;
 
   final PackageView view;
 
@@ -163,16 +168,11 @@ class PackageController extends StateNotifier<PackageManagerState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final aptPackages = await _packageService.listAptPackages();
-      final snapPackages = await _packageService.listSnapPackages();
+      final installed = await _packageService.listInstalled();
       final flatpaks = await _listFlatpak?.call() ?? const <PackageInfo>[];
       final index = await _buildIndex?.call() ?? PackageAppIndex.empty;
 
-      final allPackages = index.apply([
-        ...aptPackages,
-        ...snapPackages,
-        ...flatpaks,
-      ]);
+      final allPackages = index.apply([...installed, ...flatpaks]);
 
       if (!mounted) return;
       state = state.copyWith(packages: allPackages, isLoading: false);
@@ -268,10 +268,14 @@ class PackageController extends StateNotifier<PackageManagerState> {
 final packageProvider =
     StateNotifierProvider<PackageController, PackageManagerState>((ref) {
       final underTest = Platform.environment['FLUTTER_TEST'] == 'true';
+      final onMac = ref.watch(hostOsProvider) == HostOs.macos;
       return PackageController(
+        packageService: onMac ? HomebrewPackages() : null,
         onActivity: (entry) =>
             ref.read(activityLogProvider.notifier).log(entry),
-        listFlatpak: underTest ? null : listFlatpakPackages,
-        buildIndex: underTest ? null : () => PackageAppIndexer().build(),
+        listFlatpak: underTest || onMac ? null : listFlatpakPackages,
+        buildIndex: underTest || onMac
+            ? null
+            : () => PackageAppIndexer().build(),
       );
     });

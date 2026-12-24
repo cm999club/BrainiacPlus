@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/local_services/io/service_kit_machine.dart';
 import 'package:brainiac_plus/core/local_services/service_kit.dart';
+import 'package:brainiac_plus/core/platform/homebrew_packages.dart';
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/core/services/voice_output_service.dart';
@@ -48,6 +49,15 @@ void main() {
         '${dir.path}/ai/compose/${kitSecretName(KitService.searxng)}',
       );
       expect(secret.statSync().mode & 0x1ff, 0x180);
+    });
+
+    test('Homebrew lists what it installed', () async {
+      final brew = HomebrewPackages();
+      expect(brew.unavailableReason, isNull);
+      final all = await brew.listInstalled();
+      final tools = all.where((p) => p.source == kBrewFormulaSource);
+      expect(tools, isNotEmpty);
+      expect(tools.every((p) => p.version.isNotEmpty), isTrue);
     });
   }, skip: !Platform.isMacOS ? 'only on macOS' : false);
 }

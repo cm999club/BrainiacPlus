@@ -9,7 +9,7 @@ class PackageInfo {
   final String version;
   final String? description;
   final bool isInstalled;
-  final String source; // apt, snap, flatpak
+  final String source; // apt, snap, flatpak; on a Mac cask, brew
 
   /// The name the menu shows («GNU Image Manipulation Program» for `gimp`);
   /// null when the package has no desktop entry.
@@ -169,6 +169,13 @@ class PackageService {
       return PackageActionResult(ok: false, message: '$failed: $e');
     }
   }
+
+  /// What this service's package managers installed: apt and snap here,
+  /// Homebrew in `HomebrewPackages`.
+  Future<List<PackageInfo>> listInstalled() async => [
+    ...await listAptPackages(),
+    ...await listSnapPackages(),
+  ];
 
   /// List installed apt packages
   Future<List<PackageInfo>> listAptPackages() async {

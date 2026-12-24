@@ -18892,6 +18892,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pkUpgradeAll => 'Atualizar tudo';
 
   @override
+  String get pkRemove => 'Remover';
+
+  @override
+  String get pkInstall => 'Instalar';
+
+  @override
+  String pkRemoveAsk(String name) {
+    return 'Remover $name?';
+  }
+
+  @override
+  String get pkRemoveBrewBody =>
+      'O Homebrew remove do Mac na hora, sem pedir a senha.';
+
+  @override
+  String get pkBrewApp => 'App';
+
+  @override
+  String get pkBrewTool => 'Ferramenta';
+
+  @override
   String get pkReload => 'Recarregar';
 
   @override
