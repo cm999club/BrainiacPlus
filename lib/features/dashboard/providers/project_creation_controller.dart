@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/bookkeeping_io.dart';
 import '../../../core/platform/shell_service.dart';
+import '../../../core/platform/system_trash.dart';
 import '../../../core/project_recipes/plan_recipe.dart';
 import '../../../core/project_recipes/recipe.dart';
 import '../../../core/services/git/safe_git.dart';
@@ -619,14 +620,7 @@ final newProjectWizardOpenProvider = StateProvider<bool>((ref) => false);
 /// Moves a folder to the desktop trash (never a permanent delete). False
 /// when the trash refused it.
 final moveToTrashProvider = Provider<Future<bool> Function(String path)>(
-  (ref) => (path) async {
-    try {
-      final r = await Process.run('gio', ['trash', path]);
-      return r.exitCode == 0;
-    } on ProcessException {
-      return false;
-    }
-  },
+  (ref) => moveToSystemTrash,
 );
 
 /// Ports the projects already on disk claim in their manifests.
