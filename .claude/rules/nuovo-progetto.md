@@ -1,6 +1,7 @@
 ---
 paths:
   - "lib/core/project_recipes/**"
+  - "lib/core/widgets/outcomes/**"
   - "lib/core/services/project_{kind,manifest}.dart"
   - "lib/core/platform/system_install*.dart"
   - "lib/features/dashboard/widgets/new_project/**"
@@ -19,7 +20,18 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 - **Una creazione sola**: wizard, strumento `projects create` e telefono
   passano tutti da
   `features/dashboard/providers/project_creation_controller.dart`.
-- Ogni progetto creato ha `.brainiac/project.json` (run/build/test/verify).
+- **Prima cosa si crea, poi con cosa** (scelta dell'utente, 2026-12-25: più
+  intuitivo): la galleria è `project_outcome.dart` (`ProjectOutcome`), un
+  elenco solo per computer, Android, iPhone ed elenco dei progetti; stack,
+  cartella e database stanno in «Altre opzioni».
+- **Ogni tipo di progetto resta creabile** (scelta dell'utente, 2026-12-25),
+  da «Altre opzioni» se non ha una scheda sua.
+- Nel wizard «Crea» è sempre premibile: ogni domanda ha una risposta di
+  partenza, il nome compreso (`titleFromIdea`, `freeProjectName`).
+- Gli id di `projectOutcomes` sono protocollo: un telefono non aggiornato li
+  manda ancora. Non si rinominano.
+- Ogni progetto creato ha `.brainiac/project.json` (run/build/test/verify, e
+  `outcome`: cosa si sta creando).
 - I progetti sono **poliglotti**: niente che valga solo per Flutter.
 - Le app creative stanno dietro un pulsante per i tipi non creativi: flatpak
   si legge solo se serve.
@@ -28,6 +40,7 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 
 | Cosa | Passi |
 |---|---|
+| Una cosa da creare | un `ProjectOutcome` in `projectOutcomes`, le sue parole nelle cinque lingue (`outcome_words.dart`), un disegno (`outcome_art.dart`) e il simbolo per l'iPhone (`ProjectCreation.swift`) |
 | Uno stack | una `Recipe` in `catalogue.dart`, poi `dart run tool/recipe_smoke.dart --only <id>` |
 | Un linguaggio riconosciuto | una riga in `kindMarkers` + i suoi comandi (`project_kind.dart`) |
 | Un programma necessario | un `ToolSpec` coi pacchetti apt e la ricetta di `system_install.dart` per macOS e Windows |
@@ -44,6 +57,15 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 - `creative.video` non ha `requires` né `steps`: è la ricetta di serie del
   telefono, che crea solo cartelle e file.
 - Dal telefono si creano solo le creative senza `requires`.
+- Le scelte rapide e le parole della persona diventano `brief.md`
+  (`outcome_brief.dart`); i file dati alla creazione si copiano in `inbox/`.
+- Una cartella a metà va nel **cestino** del sistema (`system_trash.dart`), mai
+  cancellata: `gio trash` su Linux, `/usr/bin/trash` o il Finder su macOS, il
+  Cestino su Windows.
+- Un progetto di soli file (`madeOfFiles`) si apre su «I tuoi file»
+  (`project_files_panel.dart`: `exports/`, `assets/`, `inbox/`) e negli elenchi
+  ha per copertina l'ultima immagine finita (`project_face.dart`); uno di
+  codice tiene mappa e git al loro posto.
 - Ogni tipo può partire con app ArtCraft: `CreationRequest.craftApps`, o
   l'argomento `apps` di `projects create`, finisce in `.brainiac/craft.json`.
 
@@ -56,12 +78,17 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 
 ## Prove
 
-- `test/core/project_recipes/`; `new_project_*` e `step_*` in
-  `test/features/dashboard/`.
+- `test/core/project_recipes/`, `test/core/widgets/outcomes/`; `new_project_*`
+  e `step_*` in `test/features/dashboard/`; creazione vera in
+  `test/macos/new_project_on_mac_test.dart` e
+  `test/windows/new_project_on_windows_test.dart`.
+- PNG: `NEW_PROJECT_PNG=<cartella> flutter test
+  test/features/dashboard/new_project_png_test.dart`.
 
 ## Perché
 
-- In `docs/superpowers/specs/`: `2026-10-09-new-project-v2-design.md`,
+- In `docs/superpowers/specs/`: `2026-12-25-new-project-outcomes-design.md`,
+  `2026-10-09-new-project-v2-design.md`,
   `2026-08-26-polyglot-projects-design.md`,
   `2026-10-18-wizard-rust-toolchains-design.md`,
   `2026-12-24-sculta-3d-flow-design.md`.

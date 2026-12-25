@@ -102,9 +102,15 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   stesso del wizard e di Ctrl+N; fermo nei test (`CosmicMotion.enabled`) e con
   «Rimuovi animazioni». Il benvenuto (`phone_welcome_screen.dart`) si vede una
   volta.
-- **Creare**: solo progetti creativi, uno per volta (`project.recipes`,
-  `project.create` → `createProjectUnattended`), con un modello
-  (`phone_project_templates.dart`, diventa `brief.md`) e le app ArtCraft.
+- **Creare**: la galleria del computer (`project.recipes`), uno per volta.
+  `project.create` risponde subito e `project.creation` racconta i passi,
+  perché un progetto di codice dura più di una richiesta; se il telefono si
+  scollega il computer va avanti (`phone_project_creations.dart`).
+- I progetti di file li crea ogni telefono collegato; quelli che eseguono
+  comandi solo con `canRunAgent`: senza, la scheda ha un lucchetto e dice
+  quale interruttore accendere.
+- Un computer o un telefono di prima parla ancora con `recipe` e `template`:
+  quella strada resta finché ci sono versioni vecchie.
 - **Hub** (`phone_project_hub.dart`, uno per lato): `project.overview`,
   `project.files`, `project.file` in sola lettura. Percorsi relativi
   controllati pezzo per pezzo senza seguire link, niente nascosti né chiavi,
@@ -129,7 +135,7 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 | Linux | riferimento |
 | macOS, Windows | il collegamento c'è, non provato su macchine vere; senza gateway nel bundle manca la strada diretta |
 | Android | app completa, senza la sezione Modelli |
-| iPhone, iPad | voce, chat col PC, sezioni Computer e Modelli, fuori casa; su iPad barra laterale e ogni orientamento (`RootView`). Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore, mai provata su un dispositivo vero |
+| iPhone, iPad | voce, chat col PC, sezioni Computer e Modelli, nuovo progetto, fuori casa; su iPad barra laterale e ogni orientamento (`RootView`). Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore, mai provata su un dispositivo vero |
 
 - **Modello dentro l'iPad** (scelta dell'utente del 2026-12-23, in prova):
   sezione «Su questo iPad», Qwen3 con MLX di Apple. MLX sta solo in
