@@ -19,6 +19,7 @@ import 'package:brainiac_plus/features/craft_apps/craft_suite_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/last_creation.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:brainiac_plus/features/dashboard/services/buildable_recipes.dart';
+import 'package:brainiac_plus/features/dashboard/services/free_project_name.dart';
 import 'package:brainiac_plus/features/dashboard/services/project_architect.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/plan_draft.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/step_idea.dart';

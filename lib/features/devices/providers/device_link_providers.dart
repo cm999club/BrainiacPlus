@@ -9,12 +9,12 @@ import '../../../core/services/device_link/device_link_server.dart';
 import '../../../core/services/device_link/link_upload.dart';
 import '../../../core/services/device_link/phone_inbox.dart';
 import '../../../core/model_catalog/fit.dart' show diskVerdict;
-import '../../ai_assistant/services/projects_tool.dart' show ScaffoldResult;
-import '../../dashboard/providers/unattended_project_creation.dart';
 import '../../dashboard/providers/project_git_facts_provider.dart';
 import '../../settings/providers/machine_providers.dart'
     show machineProbeProvider;
+import '../../../core/l10n/l10n.dart';
 import '../phone_api/phone_project_create.dart';
+import '../phone_api/phone_project_creations.dart';
 import 'package:path/path.dart' as p;
 import '../../../core/services/device_link/link_identity.dart';
 import '../../../core/services/device_link/linked_device.dart';
@@ -514,9 +514,18 @@ Future<Map<String, Object?>> routePhoneRequest(
             canManage: _linkedDeviceOf(ref, deviceId)?.canRunAgent == true,
           );
     case 'project.recipes':
-      return Future.value(phoneProjectRecipesJson());
+      return Future.value(
+        phoneProjectRecipesJson(
+          l10n: ref.read(appL10nProvider),
+          canRun: _linkedDeviceOf(ref, deviceId)?.canRunAgent == true,
+        ),
+      );
     case 'project.create':
-      return _createProjectFromPhone(ref, params);
+      return _createProjectFromPhone(ref, deviceId, params);
+    case 'project.creation':
+      return Future.value(
+        ref.read(phoneProjectCreationsProvider).status(params['creation']),
+      );
     default:
       return ref.read(phoneSessionApiProvider).handle(method, params);
   }
@@ -573,48 +582,24 @@ final phoneThreadsProvider = Provider<PhoneThreads>(
   ),
 );
 
-/// Una creazione dal telefono per volta: due tocchi su «Crea» non fanno due
-/// cartelle.
-var _phoneCreating = false;
-
-/// `project.create`: un progetto creativo nella prima cartella dei progetti,
-/// con la stessa creazione del wizard e della chat.
+/// `project.create`: un progetto nella prima cartella dei progetti, con la
+/// stessa creazione del wizard e della chat. Con `outcome` risponde subito e
+/// si segue con `project.creation`; un telefono di prima aspetta la fine.
 Future<Map<String, Object?>> _createProjectFromPhone(
   Ref ref,
+  String deviceId,
   Map<String, Object?> params,
 ) async {
-  final ask = readPhoneProjectCreate(params);
-  if (_phoneCreating) {
-    throw const PhoneApiError(
-      'busy',
-      'Il computer sta già creando un progetto: aspetta che finisca.',
-    );
-  }
-  _phoneCreating = true;
-  try {
-    final created = await ref.read(phoneProjectCreatorProvider)(ask);
-    final path = created.projectPath;
-    if (!created.ok || path == null) {
-      throw PhoneApiError('refused', created.message);
-    }
-    return {'path': path, 'name': p.basename(path), 'message': created.message};
-  } finally {
-    _phoneCreating = false;
-  }
+  final ask = readPhoneProjectCreate(
+    params,
+    l10n: ref.read(appL10nProvider),
+    canRun: _linkedDeviceOf(ref, deviceId)?.canRunAgent == true,
+  );
+  final creations = ref.read(phoneProjectCreationsProvider);
+  return params['outcome'] == null
+      ? creations.createAndWait(ask)
+      : creations.begin(ask);
 }
-
-/// Chi crea davvero il progetto del telefono. Sostituibile nei test.
-final phoneProjectCreatorProvider =
-    Provider<Future<ScaffoldResult> Function(PhoneProjectAsk ask)>(
-      (ref) =>
-          (ask) => createProjectUnattended(
-            ref,
-            name: ask.name,
-            recipe: ask.recipe,
-            description: ask.brief,
-            craftApps: ask.apps,
-          ),
-    );
 
 /// Dove aspettano i file in arrivo dai telefoni prima di passare nel
 /// progetto: `~/.brainiac/uploads`, che dentro un `run` è in sola lettura.

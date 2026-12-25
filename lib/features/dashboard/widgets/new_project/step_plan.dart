@@ -31,6 +31,7 @@ import '../../../settings/providers/llm_client_provider.dart';
 import '../../controllers/projects_provider.dart';
 import '../../providers/last_creation.dart';
 import '../../providers/project_creation_controller.dart';
+import '../../services/free_project_name.dart';
 import '../../services/project_architect.dart';
 import '../hud/hud_theme.dart';
 import 'assistant_ask.dart';
@@ -84,24 +85,6 @@ final suggestedPortProvider = FutureProvider<int?>(
   (ref) =>
       const PortAllocator().pick(used: ref.watch(usedProjectPortsProvider)),
 );
-
-/// The folder name [slug] would get under [root] without colliding:
-/// `slug`, else `slug_2`, `slug_3`…
-String freeSlug(String root, String slug) {
-  if (!Directory('$root/$slug').existsSync()) return slug;
-  for (var i = 2; i < 100; i++) {
-    if (!Directory('$root/${slug}_$i').existsSync()) return '${slug}_$i';
-  }
-  return slug;
-}
-
-/// [title], or «[title] 2», «[title] 3»… when its folder is already under
-/// [root]: a name the wizard proposes is always one that can be created.
-String freeTitle(String root, String title) {
-  final slug = slugifyProjectName(title);
-  final free = freeSlug(root, slug);
-  return free == slug ? title : '$title ${free.substring(slug.length + 1)}';
-}
 
 /// The second screen: what the outcome is about, a few choices made with a
 /// tap, the material there already is — and straight to «Crea progetto». The

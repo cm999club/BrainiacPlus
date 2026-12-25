@@ -709,6 +709,24 @@ final portsClaimedByOthersProvider = Provider.family<Set<int>, String>(
   ),
 );
 
+/// Queues the agent of a creation in the app's one background queue.
+EnqueueAgent agentEnqueuer(Ref ref) =>
+    (brief, path, qa) => ref
+        .read(backgroundAgentQueueProvider.notifier)
+        .enqueue(brief, projectPath: path, requiredQa: qa);
+
+/// What that queue says of a task just queued: see [TaskRefusal].
+TaskRefusal agentRefusal(Ref ref) => (id) {
+  final task = ref
+      .read(backgroundAgentQueueProvider)
+      .tasks
+      .where((t) => t.id == id)
+      .firstOrNull;
+  return task != null && task.status == TaskStatus.failed
+      ? (task.error ?? 'rifiutato')
+      : null;
+};
+
 /// One creation at a time, app-wide, surviving the wizard's dialog.
 final projectCreationProvider =
     StateNotifierProvider<ProjectCreationController, CreationState>((ref) {
@@ -720,18 +738,7 @@ final projectCreationProvider =
           await LastCreation(req.recipe, req.root, outcome: req.outcome).save();
           ref.invalidate(lastCreationProvider);
         },
-        enqueue: (brief, path, qa) => ref
-            .read(backgroundAgentQueueProvider.notifier)
-            .enqueue(brief, projectPath: path, requiredQa: qa),
-        refusal: (id) {
-          final task = ref
-              .read(backgroundAgentQueueProvider)
-              .tasks
-              .where((t) => t.id == id)
-              .firstOrNull;
-          return task != null && task.status == TaskStatus.failed
-              ? (task.error ?? 'rifiutato')
-              : null;
-        },
+        enqueue: agentEnqueuer(ref),
+        refusal: agentRefusal(ref),
       );
     });
