@@ -21969,7 +21969,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'other_blank': 'Just a README, git and the project rules.',
       'creative_brand':
           'Logo, colours and materials: vector, photo and layout.',
-      'creative_video': 'Editing, audio and effects for a video.',
+      'creative_video':
+          '3D scenes rendered on your computer, then editing, audio and effects.',
       'creative_photo': 'RAW development and photo retouching.',
       'creative_docs': 'Texts, slides, PDFs and tables.',
       'creative_cad': 'Floor plans, parts and dimensioned drawings.',

@@ -28,8 +28,9 @@ void main() {
     'creative.custom',
   ];
 
-  // creative.3d has a flow to run: its own group is below.
-  final filesOnly = creativeRecipes.where((r) => r.id != 'creative.3d');
+  // These two have a flow to run: their own groups are below.
+  const withFlow = {'creative.video', 'creative.3d'};
+  final filesOnly = creativeRecipes.where((r) => !withFlow.contains(r.id));
 
   test('seven creative recipes, in order', () {
     expect(creativeRecipes.map((r) => r.id).toList(), ids);
@@ -179,6 +180,39 @@ void main() {
     }
   });
 
+  group('creative.video', () {
+    final recipe = recipeById('creative.video')!;
+    final flow = recipeById('creative.3d')!;
+
+    test('starts from the 3D flow, and still has its app folders', () {
+      final files = recipe.files(ctx());
+      final flowFiles = flow.files(ctx());
+      for (final name in [
+        'flusso3d.mjs',
+        'modelli/scena.sculta',
+        'regia/regia.py',
+        'regia/monta.py',
+        '.brainiac/skills/3d.md',
+        '.gitignore',
+      ]) {
+        expect(files[name], isNotNull, reason: name);
+        expect(files[name], flowFiles[name], reason: name);
+      }
+      expect(
+        [recipe.run, recipe.build, recipe.verify],
+        [flow.run, flow.build, flow.verify],
+      );
+      expect(files.keys, contains('assets/filmcraft/.gitkeep'));
+      expect(files['README.md'], contains('node flusso3d.mjs video'));
+      expect(files['README.md'], contains('`filmcraft`'));
+    });
+
+    test('nothing runs or is asked for at creation: the phone makes it', () {
+      expect(recipe.steps, isEmpty);
+      expect(recipe.requires, isEmpty);
+    });
+  });
+
   group('creative.3d', () {
     final recipe = recipeById('creative.3d')!;
     final files = recipe.files(ctx());
@@ -227,6 +261,12 @@ void main() {
         ).allMatches(skill.body.split('## Le dieci impostazioni').last).length,
         10,
       );
+    });
+
+    test('no motion blur across a cut', () {
+      final direction = files['regia/regia.py']!;
+      expect(direction, contains('STACCHI = ()'));
+      expect(direction, contains('f not in STACCHI and f + 1 not in STACCHI'));
     });
 
     test('Blender is looked for where each system puts it', () {

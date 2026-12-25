@@ -1,4 +1,4 @@
-/// The files of a 3D project (`creative.3d`, spec 2026-12-24): Sculta makes
+/// The files of the 3D flow (`creative.3d`, `creative.video`, spec 2026-12-24): Sculta makes
 /// the shape, Blender dresses, lights, animates and renders it. Everything
 /// here is ours: Sculta is GPL-3.0-or-later and only ever runs as a separate
 /// program through `npx`, never as code inside the app or the project.
@@ -57,6 +57,8 @@ RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS = 24
 DURATA = 4.0  # secondi
 FORMATO = (1080, 1920)  # larghezza, altezza
+# Il primo fotogramma di ogni inquadratura dopo la prima, per esempio (48, 96).
+STACCHI = ()
 
 # Le dieci impostazioni da valutare in ogni resa: accesa o no, e perché.
 IMPOSTAZIONI = {
@@ -371,8 +373,12 @@ def scheda_video():
         prefs.get_devices()
         trovate = [d for d in prefs.devices if d.type == tipo]
         if trovate:
+            # La grafica integrata nel processore rallenta quella vera.
+            integrata = ("Graphics", "Processor", "Ryzen")
+            vere = [d for d in trovate if not any(n in d.name for n in integrata)]
+            trovate = vere or trovate
             for d in prefs.devices:
-                d.use = d.type == tipo
+                d.use = d in trovate
             return f"{tipo} · {trovate[0].name}"
     return None
 
@@ -447,6 +453,8 @@ def main():
         # Un fotogramma già fatto resta: una resa interrotta riprende da lì.
         if a.fotogramma < 0 and os.path.exists(destinazione):
             continue
+        # Allo stacco il mosso mescolerebbe due inquadrature in una striscia.
+        scena.render.use_motion_blur = f not in STACCHI and f + 1 not in STACCHI
         scena.frame_set(f)
         parziale = destinazione + ".parziale.png"
         scena.render.filepath = parziale
@@ -708,7 +716,7 @@ switch (comando) {
 const scultaSkill = r'''
 ---
 description: Il flusso 3D del progetto: Sculta per la forma, Blender per materiali, luce, movimento, effetti e resa.
-when: modellare, texturizzare, animare, aggiungere effetti o rendere in 3D
+when: fare un video, modellare, texturizzare, animare, aggiungere effetti o rendere in 3D
 ---
 # Flusso 3D
 
@@ -735,6 +743,19 @@ realistica: non chiederglieli.
 
 La resa usa la scheda video, la stessa dell'AI locale: se la memoria non basta
 aggiungi `--cpu`, o rendi quando il motore è fermo.
+
+## Un film con più inquadrature
+
+- La resa si fa **su questo computer**. Altrove si preparano le scene e le
+  prove piccole.
+- Un personaggio è un **modello 3D con lo scheletro** e movimenti suoi
+  (respiro, peso, battito degli occhi), mai un'immagine scontornata spostata
+  nella scena. Un `.glb` o `.blend` già fatto si importa in `monta_scena`.
+- Ogni inquadratura è un tratto di `t` in `anima`. Scrivi in `STACCHI` il
+  primo fotogramma di ognuna dopo la prima: lì il mosso si spegne.
+- Prova un fotogramma per inquadratura, più i due attorno a ogni stacco.
+- Al massimo tre lampi al secondo, per chi è fotosensibile.
+- `exports/video.mp4` è muto: musica, voce e titoli si aggiungono dopo.
 
 ## Le dieci impostazioni di ogni resa
 

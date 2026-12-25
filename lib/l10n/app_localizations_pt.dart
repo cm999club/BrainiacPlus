@@ -22018,7 +22018,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'other_blank': 'Só README, git e as regras do projeto.',
       'creative_brand':
           'Logo, cores e materiais: vetorial, foto e diagramação.',
-      'creative_video': 'Edição, áudio e efeitos para um vídeo.',
+      'creative_video':
+          'Cenas 3D renderizadas no seu computador; depois, edição, áudio e efeitos.',
       'creative_photo': 'Revelação de RAW e retoque de fotos.',
       'creative_docs': 'Textos, slides, PDFs e tabelas.',
       'creative_cad': 'Plantas, peças e desenhos cotados.',

@@ -37,9 +37,12 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 - Rust: `api.axum`, `cli.rust`, `library.rust`.
 - «Progetto creativo» (`AppType.creative`, `creative_recipes.dart`): solo file
   (`brief.md`, `assets/<app>/`, `exports/`), le app in `Recipe.craftApps`.
-- `creative.3d` è l'unica creativa con comandi: Sculta fa la forma, Blender
-  tutto il resto, `node flusso3d.mjs` li guida (`sculta3d_files.dart`). È il
-  flusso di tutti i progetti 3D (scelta dell'utente, 2026-12-24).
+- `creative.3d` e `creative.video` sono le creative con comandi: Sculta fa la
+  forma, Blender tutto il resto, `node flusso3d.mjs` li guida
+  (`sculta3d_files.dart`). È il flusso di tutti i progetti 3D (scelta
+  dell'utente, 2026-12-24) e di serie anche dei video (2026-12-25).
+- `creative.video` non ha `requires` né `steps`: è la ricetta di serie del
+  telefono, che crea solo cartelle e file.
 - Dal telefono si creano solo le creative senza `requires`.
 - Ogni tipo può partire con app ArtCraft: `CreationRequest.craftApps`, o
   l'argomento `apps` di `projects create`, finisce in `.brainiac/craft.json`.
