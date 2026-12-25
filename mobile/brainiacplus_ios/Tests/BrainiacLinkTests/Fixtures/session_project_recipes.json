@@ -1,0 +1,232 @@
+{
+  "description": "La risposta di project.recipes a un telefono senza «Può far lavorare l'agente»: gli scaffali della galleria e alcune delle cose che si possono creare, com'è nella galleria vera (il test Dart le confronta con quelle del computer). `runs` è vero per ciò che esegue comandi: senza permesso si vede con un lucchetto. `words` sono le parole che la trovano nella ricerca. Il computer manda anche `recipes`, l'elenco dei telefoni di prima, che qui non serve.",
+  "message": {"id": 11, "ok": true, "result": {
+    "canRunAgent": false,
+    "groups": [
+      {"id": "video", "label": "Video"},
+      {"id": "graphics", "label": "Immagini e grafica"},
+      {"id": "docs", "label": "Documenti"},
+      {"id": "sound3d", "label": "Audio e 3D"},
+      {"id": "apps", "label": "App e siti"},
+      {"id": "bots", "label": "Bot e dati"},
+      {"id": "code", "label": "Per chi programma"}
+    ],
+    "outcomes": [
+      {
+        "id": "reel",
+        "group": "video",
+        "label": "Reel o storia",
+        "blurb": "Un video verticale per i social.",
+        "hint": "come faccio il pane in casa, in tre passaggi",
+        "words": ["reel", "storia instagram", "storie", "tiktok", "short", "shorts", "video verticale", "story", "stories", "instagram"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "format", "label": "Formato", "start": "9x16", "options": [{"id": "9x16", "label": "9:16"}, {"id": "4x5", "label": "4:5"}, {"id": "1x1", "label": "1:1"}]},
+          {"id": "length", "label": "Durata", "start": "30s", "options": [{"id": "15s", "label": "15 s"}, {"id": "30s", "label": "30 s"}, {"id": "60s", "label": "60 s"}, {"id": "90s", "label": "90 s"}]},
+          {"id": "tone", "label": "Tono", "start": "direct", "options": [{"id": "direct", "label": "Diretto"}, {"id": "fun", "label": "Divertente"}, {"id": "elegant", "label": "Elegante"}, {"id": "moving", "label": "Emozionante"}]}
+        ],
+        "requests": ["Scrivi tre idee per questo reel, ognuna col suo gancio", "Scrivi la scaletta secondo per secondo", "Scrivi il testo da leggere e i sottotitoli"]
+      },
+      {
+        "id": "spot",
+        "group": "video",
+        "label": "Spot",
+        "blurb": "Una pubblicità breve con un messaggio solo.",
+        "hint": "la mia pasticceria che apre anche la domenica",
+        "words": ["spot", "pubblicità", "inserzione", "inserzioni", "commercial", "advert", "trailer", "teaser"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "format", "label": "Formato", "start": "16x9", "options": [{"id": "16x9", "label": "16:9"}, {"id": "9x16", "label": "9:16"}, {"id": "1x1", "label": "1:1"}]},
+          {"id": "length", "label": "Durata", "start": "30s", "options": [{"id": "15s", "label": "15 s"}, {"id": "30s", "label": "30 s"}, {"id": "60s", "label": "60 s"}]},
+          {"id": "tone", "label": "Tono", "start": "direct", "options": [{"id": "direct", "label": "Diretto"}, {"id": "fun", "label": "Divertente"}, {"id": "elegant", "label": "Elegante"}, {"id": "moving", "label": "Emozionante"}]}
+        ],
+        "requests": ["Proponi tre idee per lo spot, in una frase ognuna", "Scrivi la sceneggiatura, scena per scena", "Dimmi quali riprese servono"]
+      },
+      {
+        "id": "tutorial",
+        "group": "video",
+        "label": "Tutorial",
+        "blurb": "Una spiegazione passo per passo.",
+        "hint": "come si prenota una visita dal nostro sito",
+        "words": ["tutorial", "spiegazione", "videocorso", "corso", "lezione", "lesson", "course", "how to"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "format", "label": "Formato", "start": "16x9", "options": [{"id": "16x9", "label": "16:9"}, {"id": "9x16", "label": "9:16"}]},
+          {"id": "length", "label": "Durata", "start": "5m", "options": [{"id": "60s", "label": "60 s"}, {"id": "5m", "label": "5 min"}, {"id": "10m", "label": "10 min"}, {"id": "15m", "label": "15 min"}]}
+        ],
+        "requests": ["Dividi la spiegazione in passi", "Scrivi il testo della voce", "Prepara l'elenco delle schermate da registrare"]
+      },
+      {
+        "id": "post",
+        "group": "graphics",
+        "label": "Post o carosello",
+        "blurb": "Una o più immagini da sfogliare sui social.",
+        "hint": "cinque errori da evitare quando si pianta un olivo",
+        "words": ["post", "carosello", "carousel", "infografica", "infographic", "grafica", "illustrazione", "copertina", "cover", "thumbnail", "miniatura"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "format", "label": "Formato", "start": "4x5", "options": [{"id": "4x5", "label": "4:5"}, {"id": "1x1", "label": "1:1"}, {"id": "9x16", "label": "9:16"}]},
+          {"id": "images", "label": "Immagini", "start": "5", "options": [{"id": "1", "label": "1"}, {"id": "3", "label": "3"}, {"id": "5", "label": "5"}, {"id": "10", "label": "10"}]},
+          {"id": "style", "label": "Stile", "start": "minimal", "options": [{"id": "minimal", "label": "Essenziale"}, {"id": "bold", "label": "Deciso"}, {"id": "classic", "label": "Classico"}, {"id": "playful", "label": "Giocoso"}]}
+        ],
+        "requests": ["Scrivi il testo di ogni immagine", "Proponi tre stili diversi", "Scrivi il testo del post con gli hashtag"]
+      },
+      {
+        "id": "logo",
+        "group": "graphics",
+        "label": "Logo e marchio",
+        "blurb": "Il segno, i colori e i caratteri.",
+        "hint": "un forno di quartiere che si chiama Farina",
+        "words": ["logo", "marchio", "brand", "identità visiva", "branding", "simbolo"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "style", "label": "Stile", "start": "minimal", "options": [{"id": "minimal", "label": "Essenziale"}, {"id": "bold", "label": "Deciso"}, {"id": "classic", "label": "Classico"}, {"id": "playful", "label": "Giocoso"}]}
+        ],
+        "requests": ["Fammi cinque domande sul marchio", "Proponi tre direzioni per il logo", "Scegli con me colori e caratteri"]
+      },
+      {
+        "id": "poster",
+        "group": "graphics",
+        "label": "Locandina o volantino",
+        "blurb": "Una pagina da stampare o condividere.",
+        "hint": "la sagra del paese, il 12 luglio in piazza",
+        "words": ["locandina", "volantino", "menu", "menù", "manifesto", "poster", "flyer", "invito", "biglietto", "biglietti"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "format", "label": "Formato", "start": "a4", "options": [{"id": "a4", "label": "A4"}, {"id": "a5", "label": "A5"}, {"id": "a3", "label": "A3"}]},
+          {"id": "style", "label": "Stile", "start": "minimal", "options": [{"id": "minimal", "label": "Essenziale"}, {"id": "bold", "label": "Deciso"}, {"id": "classic", "label": "Classico"}, {"id": "playful", "label": "Giocoso"}]}
+        ],
+        "requests": ["Scrivi il testo, corto", "Proponi due composizioni diverse", "Dimmi quali immagini servono"]
+      },
+      {
+        "id": "free",
+        "group": "graphics",
+        "label": "Idea libera",
+        "blurb": "Un'altra cosa da creare: scegli tu cosa esce.",
+        "hint": "un tatuaggio con le onde e una bussola",
+        "words": [],
+        "files": true,
+        "runs": false,
+        "choices": [],
+        "requests": ["Fammi qualche domanda per capire l'idea", "Proponi tre direzioni", "Dimmi con quali app farlo"]
+      },
+      {
+        "id": "deck",
+        "group": "docs",
+        "label": "Presentazione",
+        "blurb": "Slide per raccontare un'idea o un risultato.",
+        "hint": "i risultati del trimestre per i soci",
+        "words": ["presentazione", "slide", "slides", "pitch", "deck", "powerpoint", "presentation"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "slides", "label": "Slide", "start": "10", "options": [{"id": "5", "label": "5"}, {"id": "10", "label": "10"}, {"id": "20", "label": "20"}]},
+          {"id": "tone", "label": "Tono", "start": "direct", "options": [{"id": "direct", "label": "Diretto"}, {"id": "fun", "label": "Divertente"}, {"id": "elegant", "label": "Elegante"}, {"id": "moving", "label": "Emozionante"}]},
+          {"id": "style", "label": "Stile", "start": "minimal", "options": [{"id": "minimal", "label": "Essenziale"}, {"id": "bold", "label": "Deciso"}, {"id": "classic", "label": "Classico"}, {"id": "playful", "label": "Giocoso"}]}
+        ],
+        "requests": ["Fai la scaletta delle slide", "Scrivi i titoli e i punti di ogni slide", "Prepara le note per chi parla"]
+      },
+      {
+        "id": "quote",
+        "group": "docs",
+        "label": "Preventivo",
+        "blurb": "Un'offerta chiara per un cliente.",
+        "hint": "rifare il bagno di un appartamento",
+        "words": ["preventivo", "offerta", "proposta commerciale", "contratto", "quotation", "proposal"],
+        "files": true,
+        "runs": false,
+        "choices": [],
+        "requests": ["Fammi le domande che servono per il preventivo", "Scrivi le voci con i prezzi", "Scrivi la lettera che lo accompagna"]
+      },
+      {
+        "id": "podcast",
+        "group": "sound3d",
+        "label": "Podcast",
+        "blurb": "Scaletta, voce, musica e pulizia.",
+        "hint": "due amici parlano di cucina povera",
+        "words": ["podcast", "episodio", "puntata", "audiolibro", "voce narrante", "episode", "audiobook"],
+        "files": true,
+        "runs": false,
+        "choices": [
+          {"id": "length", "label": "Durata", "start": "30m", "options": [{"id": "10m", "label": "10 min"}, {"id": "30m", "label": "30 min"}, {"id": "60m", "label": "60 min"}]},
+          {"id": "tone", "label": "Tono", "start": "direct", "options": [{"id": "direct", "label": "Diretto"}, {"id": "fun", "label": "Divertente"}, {"id": "elegant", "label": "Elegante"}, {"id": "moving", "label": "Emozionante"}]}
+        ],
+        "requests": ["Fai la scaletta dell'episodio", "Scrivi l'introduzione da leggere", "Prepara le domande per l'ospite"]
+      },
+      {
+        "id": "scene-3d",
+        "group": "sound3d",
+        "label": "Scena o animazione 3D",
+        "blurb": "Modelli, luci e movimento.",
+        "hint": "una tazza che si riempie di caffè, al rallentatore",
+        "words": ["3d", "blender", "animazione 3d", "modello 3d", "rendering", "render", "animazione", "animation"],
+        "files": true,
+        "runs": true,
+        "choices": [
+          {"id": "format", "label": "Formato", "start": "16x9", "options": [{"id": "16x9", "label": "16:9"}, {"id": "9x16", "label": "9:16"}, {"id": "1x1", "label": "1:1"}]},
+          {"id": "style", "label": "Stile", "start": "minimal", "options": [{"id": "minimal", "label": "Essenziale"}, {"id": "bold", "label": "Deciso"}, {"id": "classic", "label": "Classico"}, {"id": "playful", "label": "Giocoso"}]}
+        ],
+        "requests": ["Modella con me il primo oggetto", "Rendi un fotogramma di prova", "Anima la camera attorno al soggetto"]
+      },
+      {
+        "id": "phone-app",
+        "group": "apps",
+        "label": "App per il telefono",
+        "blurb": "Gira sul telefono e anche sul computer.",
+        "hint": "le ricette di casa, con la lista della spesa",
+        "words": ["app", "flutter", "ios", "iphone", "phone app", "mobile", "telefono", "android", "smartphone", "app per il telefono"],
+        "files": false,
+        "runs": true,
+        "choices": [],
+        "requests": ["Avvia l'app e fammi vedere com'è", "Disegna la schermata principale", "Aggiungi la prima funzione"]
+      },
+      {
+        "id": "site",
+        "group": "apps",
+        "label": "Sito",
+        "blurb": "Una vetrina, un portfolio, un blog.",
+        "hint": "la mia pasticceria, con il menù e gli orari",
+        "words": ["sito web", "pagina web", "website", "landing page", "sito", "landing", "vetrina", "portfolio", "blog", "pagina statica"],
+        "files": false,
+        "runs": true,
+        "choices": [],
+        "requests": ["Scrivi i testi della pagina", "Proponi colori e caratteri", "Apri il sito e fammelo vedere"]
+      },
+      {
+        "id": "telegram-bot",
+        "group": "bots",
+        "label": "Bot Telegram",
+        "blurb": "Risponde, ricorda e avvisa, in una chat.",
+        "hint": "mi ricorda le bollette tre giorni prima",
+        "words": ["bot telegram", "telegram bot", "automazione", "bot", "telegram", "chatbot", "promemoria su telegram"],
+        "files": false,
+        "runs": true,
+        "choices": [],
+        "requests": ["Dimmi come avere il token da BotFather", "Prepara il messaggio di benvenuto", "Aggiungi il primo comando"]
+      },
+      {
+        "id": "terminal-tool",
+        "group": "code",
+        "label": "Strumento da terminale",
+        "blurb": "Un comando per una cosa ripetitiva.",
+        "hint": "rinomina le foto con la data dello scatto",
+        "words": ["script", "shell", "command line", "cli", "terminale", "riga di comando", "comando", "utility", "tool"],
+        "files": false,
+        "runs": true,
+        "choices": [],
+        "requests": ["Avvialo e fammi vedere l'aiuto", "Aggiungi la prima opzione", "Scrivi i test"]
+      }
+    ]
+  }},
+  "expect": {
+    "groups": ["video", "graphics", "docs", "sound3d", "apps", "bots", "code"],
+    "outcomes": ["reel", "spot", "tutorial", "post", "logo", "poster", "free", "deck", "quote", "podcast", "scene-3d", "phone-app", "site", "telegram-bot", "terminal-tool"],
+    "locked": ["scene-3d", "phone-app", "site", "telegram-bot", "terminal-tool"]
+  }
+}

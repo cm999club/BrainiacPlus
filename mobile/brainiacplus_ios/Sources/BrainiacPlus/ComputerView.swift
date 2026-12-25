@@ -10,6 +10,19 @@ import SwiftUI
 struct ComputerView: View {
     @Bindable var session: SessionClient
 
+    @State private var creating = false
+    /// Da aprire appena il foglio di «Nuovo progetto» si è chiuso.
+    @State private var toOpen: ProjectToOpen?
+    @State private var openedProject: PhoneProjectItem?
+    @State private var openedChat: OpenedChat?
+
+    init(session: SessionClient) {
+        self.session = session
+        #if DEBUG
+        _creating = State(initialValue: session.demoNewProject)
+        #endif
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -21,14 +34,46 @@ struct ComputerView: View {
                 }
                 if !session.interactions.isEmpty { questionsSection }
                 if session.state == .open { chatSection }
-                if !session.projects.isEmpty { projectsSection }
+                if session.state == .open || !session.projects.isEmpty { projectsSection }
             }
             .navigationTitle("Computer")
+            .toolbar {
+                if session.state == .open {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { creating = true } label: {
+                            Label(CreationCopy.title, systemImage: "plus")
+                        }
+                    }
+                }
+            }
+            .navigationDestination(item: $openedProject) { ProjectHubView(project: $0, session: session) }
+            .navigationDestination(item: $openedChat) { ChatView(chat: $0.ref, title: $0.title, session: session) }
             .refreshable { await session.refresh() }
             .sessionNotice(session)
         }
+        .sheet(isPresented: $creating, onDismiss: openCreated) {
+            NewProjectView(session: session) { toOpen = $0 }
+        }
         .onAppear { session.attach() }
         .onDisappear { session.detach() }
+    }
+
+    /// Il progetto appena creato: il suo Hub, o la sua prima chat con la
+    /// richiesta scelta già mandata.
+    private func openCreated() {
+        guard let open = toOpen else { return }
+        toOpen = nil
+        let made = open.project
+        guard let request = open.request else {
+            openedProject = session.projects.first { $0.path == made.path }
+                ?? PhoneProjectItem(path: made.path, name: made.name, kind: "", description: nil)
+            return
+        }
+        Task {
+            guard let chat = await session.newChat(in: made.path) else { return }
+            _ = await session.send(chat, text: request)
+            openedChat = OpenedChat(ref: chat, title: made.name)
+        }
     }
 
     // MARK: - Sezioni
@@ -133,16 +178,35 @@ struct ComputerView: View {
 
     private var projectsSection: some View {
         Section("Progetti") {
+            if session.state == .open {
+                Button { creating = true } label: {
+                    Label(CreationCopy.title, systemImage: "plus.circle.fill")
+                }
+            }
             ForEach(session.projects, id: \.path) { project in
                 NavigationLink {
                     ProjectHubView(project: project, session: session)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(project.name)
-                        if let description = project.description, !description.isEmpty {
-                            Text(description).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                        }
-                    }
+                    ProjectRow(project: project, gallery: session.gallery)
+                }
+            }
+        }
+    }
+}
+
+/// Un progetto del computer: il disegno di cosa si sta creando, il nome e di
+/// cosa parla.
+private struct ProjectRow: View {
+    let project: PhoneProjectItem
+    let gallery: PhoneProjectGallery?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            OutcomeSymbol(name: gallery?.outcome(project.outcome)?.symbol ?? "folder")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(project.name)
+                if let line = CreationCopy.line(project, in: gallery) {
+                    Text(line).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
             }
         }
@@ -293,7 +357,9 @@ private struct ProjectHubView: View {
                     Section { Text(description) }
                 }
                 Section("Riepilogo") {
-                    if !overview.kind.isEmpty { LabeledContent("Tipo", value: overview.kind) }
+                    if let kind = session.gallery?.outcome(project.outcome)?.label ?? named(overview.kind) {
+                        LabeledContent("Tipo", value: kind)
+                    }
                     LabeledContent("Skill", value: "\(overview.skills)")
                     if let changes = overview.gitChanges {
                         LabeledContent("Modifiche non salvate", value: "\(changes)")
@@ -331,5 +397,7 @@ private struct ProjectHubView: View {
             loaded = true
         }
     }
+
+    private func named(_ kind: String) -> String? { kind.isEmpty ? nil : kind }
 }
 #endif

@@ -6,20 +6,26 @@ import Foundation
 // che manca non rompe l'elenco: si scarta solo ciò che non ha identità.
 
 /// Un progetto del computer come lo mostra l'elenco.
-public struct PhoneProjectItem: Equatable, Sendable {
+public struct PhoneProjectItem: Hashable, Sendable {
     public let path: String
     public let name: String
     public let kind: String
     public let description: String?
     /// Il progetto ha un logo sul PC: la miniatura si chiede con project.logo.
     public let hasLogo: Bool
+    /// Cosa si sta creando (`reel`, `phone-app`…), fra le voci della galleria.
+    public let outcome: String?
 
-    public init(path: String, name: String, kind: String, description: String?, hasLogo: Bool = false) {
+    public init(
+        path: String, name: String, kind: String, description: String?,
+        hasLogo: Bool = false, outcome: String? = nil
+    ) {
         self.path = path
         self.name = name
         self.kind = kind
         self.description = description
         self.hasLogo = hasLogo
+        self.outcome = outcome
     }
 
     /// Senza percorso non è un progetto: nil. Senza nome, il nome è l'ultima
@@ -34,7 +40,8 @@ public struct PhoneProjectItem: Equatable, Sendable {
             name: name,
             kind: raw?["kind"]?.string ?? "",
             description: raw?["description"]?.string,
-            hasLogo: raw?["logo"]?.bool == true
+            hasLogo: raw?["logo"]?.bool == true,
+            outcome: raw?["outcome"]?.string
         )
     }
 }

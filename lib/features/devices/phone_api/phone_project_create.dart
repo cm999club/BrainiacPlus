@@ -231,8 +231,9 @@ List<String> _readApps(Object? raw, List<String> start) {
 /// computer:
 ///
 /// - `groups` e `outcomes`: la galleria del computer, con le scelte di ogni
-///   voce; `runs` è vero per ciò che esegue comandi, e `canRunAgent` dice se
-///   questo telefono può crearlo;
+///   voce e le parole che la trovano (`words`, per l'iPhone, che non ha
+///   l'elenco dentro); `runs` è vero per ciò che esegue comandi, e
+///   `canRunAgent` dice se questo telefono può crearlo;
 /// - `recipes`: i soli progetti di file, coi modelli e le app, per un
 ///   telefono di prima.
 Map<String, Object?> phoneProjectRecipesJson({
@@ -254,6 +255,9 @@ Map<String, Object?> phoneProjectRecipesJson({
           'label': o.labelIn(t),
           'blurb': o.blurbIn(t),
           'hint': o.hintIn(t),
+          'words': [
+            ...{...o.keywords, if (!o.creative) ...o.type.keywords},
+          ],
           'files': o.creative,
           'runs': !phoneMakesFiles(o.recipe),
           'choices': [

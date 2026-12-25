@@ -37,6 +37,11 @@ final class SessionClient {
     private(set) var modelsFailure: String?
     /// Com'è finita l'ultima azione sui modelli, finché non la si chiude.
     private(set) var modelsOutcome: PhoneModelOutcome?
+    /// Cosa sa creare il computer per questo telefono; nil finché non arriva,
+    /// e da un computer di prima.
+    private(set) var gallery: PhoneProjectGallery?
+    /// Perché la galleria non c'è.
+    private(set) var galleryFailure: String?
     /// L'ultimo no del computer a una richiesta della persona.
     var notice: String?
 
@@ -54,6 +59,8 @@ final class SessionClient {
     /// Ogni quanto si rileggono stato, domande e progetti.
     nonisolated static let refreshEvery: Duration = .seconds(5)
     nonisolated static let callTimeout: Duration = .seconds(15)
+    /// Ogni quanto si chiede a che punto è un progetto che nasce.
+    nonisolated static let creationEvery: Duration = .seconds(1)
 
     init(store: LinkStore) {
         self.store = store
@@ -112,11 +119,16 @@ final class SessionClient {
         modelsFailure = nil
         modelsOutcome = nil
         seenOutcome = nil
+        gallery = nil
+        galleryFailure = nil
         state = .idle
     }
 
     #if DEBUG
     @ObservationIgnored private var isDemo = false
+    /// La foto di «Nuovo progetto»: la galleria, o una sua scheda già aperta.
+    @ObservationIgnored private(set) var demoNewProject = false
+    @ObservationIgnored private(set) var demoOutcome: PhoneOutcome?
 
     /// Riempie la sessione con le risposte di esempio del protocollo, senza
     /// un computer: serve alla CI per fotografare le schermate nel
@@ -127,6 +139,9 @@ final class SessionClient {
         if let raw = answers["models"] { models = PhoneModelsState.parse(raw) }
         if let raw = answers["status"] { status = SessionResults.status(from: raw) }
         if let raw = answers["projects"] { projects = SessionResults.projects(from: raw) }
+        if let raw = answers["recipes"] { gallery = PhoneProjectGallery.parse(raw) }
+        demoNewProject = answers["new"]?.bool == true
+        demoOutcome = gallery?.outcome(answers["outcome"]?.string)
     }
     #endif
 
@@ -230,6 +245,8 @@ final class SessionClient {
 
     private func refreshLoop() async {
         await learnRelay()
+        // Serve anche all'elenco dei progetti, per dire cosa si sta creando.
+        await refreshGallery()
         while !Task.isCancelled {
             await refresh()
             do { try await Task.sleep(for: Self.refreshEvery) } catch { return }
@@ -312,6 +329,57 @@ final class SessionClient {
     }
 
     func dismissModelsOutcome() { modelsOutcome = nil }
+
+    // MARK: - Nuovo progetto
+
+    /// Cosa si può creare. Si rilegge ogni volta che si apre «Nuovo
+    /// progetto»: il permesso si accende e si spegne dal computer.
+    func refreshGallery() async {
+        guard connection != nil else { return }
+        do {
+            gallery = PhoneProjectGallery.parse(try await call("project.recipes"))
+            galleryFailure = gallery == nil ? CreationCopy.oldComputer : nil
+        } catch let failure as CallFailure {
+            galleryFailure = failure.error.code == "unknownMethod"
+                ? CreationCopy.oldComputer : failure.error.reason
+        } catch {
+            galleryFailure = LinkCopy.lostLink
+        }
+    }
+
+    /// Crea il progetto sul computer e racconta com'è messo, fino alla fine.
+    /// Annullarla non ferma il computer: il progetto si ritrova nell'elenco.
+    func create(_ idea: PhoneProjectIdea, telling: @MainActor (PhoneProjectCreation) -> Void) async {
+        guard connection != nil else { return telling(.failed(LinkCopy.lostLink)) }
+        telling(.begun)
+        let id: String
+        do {
+            guard let begun = PhoneProjectCreation.id(in: try await call("project.create", idea.params)) else {
+                return telling(.failed(nil))
+            }
+            id = begun
+        } catch let failure as CallFailure where failure.error.code != "internal" {
+            return telling(.failed(failure.error.reason))
+        } catch {
+            // La richiesta è partita e la risposta no: può esserci o no.
+            return telling(.failed(nil))
+        }
+        while !Task.isCancelled {
+            do {
+                let now = PhoneProjectCreation.parse(
+                    try await call("project.creation", PhoneProjectCreation.follow(id)))
+                telling(now)
+                guard case .running = now else { return await refresh() }
+            } catch let failure as CallFailure where failure.error.code != "internal" {
+                return telling(.failed(failure.error.reason))
+            } catch {
+                // Il collegamento è caduto e si rifà da solo: il computer
+                // intanto va avanti.
+                telling(.running(progress: nil, step: nil, waiting: true))
+            }
+            do { try await Task.sleep(for: Self.creationEvery) } catch { return }
+        }
+    }
 
     // MARK: - Azioni della persona
 
