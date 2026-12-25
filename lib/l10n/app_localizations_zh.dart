@@ -25374,6 +25374,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gglSignOut => '退出账号';
 
   @override
+  String get gglMoreTitle => '更多 Google 服务';
+
+  @override
+  String get gglMoreIntro =>
+      'Google 官方 MCP 服务器，使用第 1 步的客户端：无需在本机安装。先启用该服务的 API，再连接。代理的每个操作都会请求确认。';
+
+  @override
+  String get gglTestingNote => '只要同意屏幕仍处于“测试”状态，Google 会在 7 天后使登录失效：请在此重新登录。';
+
+  @override
+  String get gglSvcColab => '创建带 GPU 的机器并运行 Python，无需打开浏览器。会消耗你 Colab 方案的计算单元。';
+
+  @override
+  String get gglSvcMaps => '查询地点、路线和天气。需要在 Google Cloud 项目中启用结算。';
+
+  @override
+  String get gglSvcAnalytics => '读取你的网站和应用的访问量与事件。只读。';
+
+  @override
+  String get gglSvcBigquery => '浏览数据表并运行 SQL 查询。';
+
+  @override
+  String get gglSvcCloudRun => '部署并查看你的在线服务。';
+
+  @override
+  String get gglSvcCloudStorage => '读取、写入和删除存储桶中的文件。';
+
+  @override
+  String get gglSvcDevDocs =>
+      'Android、Flutter、Firebase 和 Google Cloud 的文档。无需登录。';
+
+  @override
+  String get gglSvcEnableApi => '启用 API';
+
+  @override
+  String get gglSvcConnect => '连接';
+
+  @override
+  String get gglSvcSignIn => '登录';
+
+  @override
+  String get gglSvcSignInAgain => '重新登录';
+
+  @override
+  String get gglSvcRemove => '断开连接';
+
+  @override
+  String get gglSvcOn => '已连接';
+
+  @override
+  String get gglSvcOff => '已在 MCP 页面关闭';
+
+  @override
   String get machineUnifiedTitle => '统一内存';
 
   @override

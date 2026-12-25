@@ -113,6 +113,17 @@ loro regole (`github.md`, `gateway.md`).
   tornare ai valori di serie: `0.0.0.0:8000` è aperto alla rete e sulla porta
   di DS4.
 - «Accedi con Google» chiama `start_google_auth`.
+- **Altri servizi** (`google_remote_mcp.dart`, sezione in fondo alla card):
+  Colab con GPU, Maps, Analytics, BigQuery, Cloud Run, Cloud Storage e la
+  documentazione, dai server MCP che Google tiene online. Un server nuovo = una
+  voce in `GoogleRemoteService`, col permesso più stretto che accetta; mai
+  `cloud-platform`, che apre tutto il Google Cloud della persona.
+- Google non registra app da sé: l'accesso usa il client della persona, che va
+  solo agli indirizzi esatti di `GoogleRemoteService` (`McpLogins.login`). Quei
+  server elencano gli strumenti anche senza accesso: «collegato» si legge dal
+  token salvato, non dalla connessione.
+- Colab è il server ospitato, non `googlecolab/colab-mcp` (vuole un notebook
+  aperto e `tools/list_changed`, che il client MCP dell'app non segue).
 
 ## Echo (`core/echo/`)
 
@@ -172,6 +183,8 @@ loro regole (`github.md`, `gateway.md`).
 - Registri veri e un vero passaggio di versione: `EXTERNAL_TOOLS_LIVE=1
   [EXTERNAL_TOOLS_VENV=<ambiente con crawl4ai>] flutter test
   test/live/external_tools_live_check_test.dart`.
+- I server di Google, senza account: `GOOGLE_REMOTE_LIVE=1 flutter test
+  test/live/google_remote_live_check_test.dart`.
 
 ## Perché
 

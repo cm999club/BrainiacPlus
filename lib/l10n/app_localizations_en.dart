@@ -26510,6 +26510,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gglSignOut => 'Sign out';
 
   @override
+  String get gglMoreTitle => 'More Google services';
+
+  @override
+  String get gglMoreIntro =>
+      'Google\'s official MCP servers, with the client from step 1: nothing is installed here. Enable the service\'s API, then connect it. Every action of the agent asks for confirmation.';
+
+  @override
+  String get gglTestingNote =>
+      'While the consent screen is in “Testing”, Google ends the sign-in after 7 days: sign in again from here.';
+
+  @override
+  String get gglSvcColab =>
+      'Creates machines with a GPU and runs Python, with no browser open. It uses the compute units of your Colab plan.';
+
+  @override
+  String get gglSvcMaps =>
+      'Finds places, routes and weather. It needs billing enabled in the Google Cloud project.';
+
+  @override
+  String get gglSvcAnalytics =>
+      'Reads the visits and events of your sites and apps. Read-only.';
+
+  @override
+  String get gglSvcBigquery => 'Explores tables and runs SQL queries.';
+
+  @override
+  String get gglSvcCloudRun => 'Deploys and checks your online services.';
+
+  @override
+  String get gglSvcCloudStorage =>
+      'Reads, writes and deletes files in your buckets.';
+
+  @override
+  String get gglSvcDevDocs =>
+      'The documentation of Android, Flutter, Firebase and Google Cloud. No sign-in needed.';
+
+  @override
+  String get gglSvcEnableApi => 'Enable the API';
+
+  @override
+  String get gglSvcConnect => 'Connect';
+
+  @override
+  String get gglSvcSignIn => 'Sign in';
+
+  @override
+  String get gglSvcSignInAgain => 'Sign in again';
+
+  @override
+  String get gglSvcRemove => 'Disconnect';
+
+  @override
+  String get gglSvcOn => 'connected';
+
+  @override
+  String get gglSvcOff => 'switched off in the MCP page';
+
+  @override
   String get machineUnifiedTitle => 'Unified memory';
 
   @override

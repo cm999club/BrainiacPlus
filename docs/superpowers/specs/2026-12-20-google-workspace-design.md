@@ -65,3 +65,40 @@ desktop accetta ogni porta del loopback.
 
 Nel cloud non c'è un account Google: accesso, scopi chiesti e chiamate
 reali sono da provare sul PC con il client della persona.
+
+## Gli altri servizi di Google (2026-12-25)
+
+Richiesta: collegare all'app «tutti i servizi collegabili» di Google, Colab
+con la sua GPU per primo.
+
+Google ora tiene online i suoi server MCP
+(<https://docs.cloud.google.com/mcp/supported-products>): Streamable HTTP, un
+permesso OAuth per servizio, niente da installare. L'app li collega dalla
+stessa card, col client del passo 1.
+
+| Servizio | Indirizzo | Permesso |
+|---|---|---|
+| Colab | `colaboratory.googleapis.com/mcp` | `colaboratory` |
+| Maps | `mapstools.googleapis.com/mcp` | `maps-platform.mapstools` |
+| Analytics | `analyticsdata.googleapis.com/mcp/v1` | `analytics.readonly` |
+| BigQuery | `bigquery.googleapis.com/mcp` | `bigquery` |
+| Cloud Run | `run.googleapis.com/mcp` | `run` |
+| Cloud Storage | `storage.googleapis.com/storage/mcp` | `devstorage.read_write` |
+| Documentazione | `developerknowledge.googleapis.com/mcp` | nessuno |
+
+- **Colab**: scelto il server ospitato
+  (<https://developers.google.com/colab/api/reference/mcp>) e non
+  `googlecolab/colab-mcp`, che guida un notebook aperto nel browser e mostra
+  gli strumenti solo dopo, con `tools/list_changed`. La voce della Libreria
+  MCP punta allo stesso server. Il pacchetto PyPI `colab-mcp` è di un altro
+  progetto: non usarlo.
+- **Accesso**: Google non offre la registrazione automatica dei client, quindi
+  si usa quello della persona; indirizzi di accesso scritti nell'app, client
+  mandato solo a quelli. `access_type=offline` e `prompt=consent` danno il
+  token di rinnovo. Con la schermata di consenso in «Test» scade dopo 7 giorni.
+- **Fuori**: Firestore e Stitch (chiedono `cloud-platform`), Search Console (il
+  server risponde ma Google non lo elenca), le versioni ospitate di Gmail,
+  Drive e Calendar (le copre già `workspace-mcp`).
+- **Da provare con un account**: accesso, creazione di una macchina con GPU,
+  chiamate reali. Senza account è provato che i sette server rispondono e che
+  Colab chiede l'accesso.

@@ -15,6 +15,7 @@ import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/providers/mcp_servers_controller.dart';
 import '../github_app_login.dart' show githubOpenUrlProvider;
 import 'package:brainiac_plus/core/platform/user_home.dart';
+import 'google_services_section.dart';
 
 /// The home whose `~/.brainiac/google` the card reads. A seam for the tests.
 final googleHomeProvider = Provider<String>((ref) => userHomeDir() ?? '');
@@ -226,6 +227,9 @@ class _GoogleCardState extends ConsumerState<GoogleCard> {
             ),
           ),
         ],
+        const SizedBox(height: 22),
+        _heading(t.gglMoreTitle),
+        GoogleServicesSection(hasClient: client != null),
       ],
     );
   }
