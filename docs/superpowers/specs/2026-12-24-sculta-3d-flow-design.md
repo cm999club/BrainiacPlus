@@ -34,6 +34,13 @@ in Blender.
   occlusione, ombra morbida, subsurface, riflesso planare, caustiche,
   controluce, nebbia) stanno in `IMPOSTAZIONI`, ognuna accesa o spenta col
   perché, e finiscono in `exports/scheda-resa.json`.
+- **Anche i video partono da qui** (scelta dell'utente, 2026-12-25, dopo un
+  film di 23 secondi reso così): `creative.video` ha gli stessi file e gli
+  stessi comandi, più le app per montaggio e audio. Non chiede Node alla
+  creazione, così si crea anche dal telefono e un girato non ne ha bisogno.
+- **`STACCHI`** spegne il mosso attorno a un cambio di inquadratura: in quel
+  film i due fotogrammi dello stacco erano venuti strisciati.
+- **La grafica integrata resta fuori** quando c'è una scheda video vera.
 - **La versione di Sculta sta in un posto**, `scultaPackage`: la leggono la
   ricetta, il modello MCP e la libreria MCP.
 - **Licenza**: Sculta è GPL-3.0-or-later. Solo programma esterno via `npx`; i

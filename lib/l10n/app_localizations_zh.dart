@@ -21022,7 +21022,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'extension_wxt': '弹出窗口、页面脚本和后台，适用于 Chrome 和 Firefox。',
       'other_blank': '只有 README、git 和项目规则。',
       'creative_brand': '标志、颜色和物料：矢量、照片和排版。',
-      'creative_video': '视频的剪辑、音频和特效。',
+      'creative_video': '在你的电脑上渲染 3D 场景，再做剪辑、音频和特效。',
       'creative_photo': 'RAW 冲洗和照片修饰。',
       'creative_docs': '文本、幻灯片、PDF 和表格。',
       'creative_cad': '平面图、零件和标注尺寸的图纸。',
