@@ -25,6 +25,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/glass_chips.dart';
 import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../../../../core/widgets/outcomes/outcome_brief.dart';
+import '../../../../core/widgets/outcomes/outcome_choices.dart';
 import '../../../../core/widgets/outcomes/outcome_words.dart';
 import '../../../settings/providers/extended_settings_provider.dart';
 import '../../../settings/providers/llm_client_provider.dart';

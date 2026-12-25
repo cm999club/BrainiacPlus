@@ -47,7 +47,12 @@ void main() {
           'kind': 'flutter',
           'description': 'Il gioco.',
         },
-        {'path': '/work/sito', 'name': 'sito', 'kind': 'node'},
+        {
+          'path': '/work/sito',
+          'name': 'sito',
+          'kind': 'node',
+          'outcome': 'site',
+        },
       ],
     };
     client.handlers['chats.list'] = (p) async => {
@@ -117,17 +122,18 @@ void main() {
       await pump(tester);
       expect(find.text('rete7'), findsOneWidget);
       expect(find.text('sito'), findsOneWidget);
-      expect(find.text('Il gioco.'), findsOneWidget);
+      expect(find.textContaining('Il gioco.'), findsOneWidget);
       expect(find.text('Chat libere'), findsOneWidget);
       expect(client.connectCalls, 1);
     });
 
-    testWidgets('il tipo accanto al nome e il progetto aperto sul computer', (
+    testWidgets('cos\'è, sotto il nome, e il progetto aperto sul computer', (
       tester,
     ) async {
       await pump(tester);
-      expect(find.text('Flutter'), findsOneWidget);
-      expect(find.text('Node.js'), findsOneWidget);
+      expect(find.text('Flutter · Il gioco.'), findsOneWidget);
+      // Nato dalla galleria: cosa si crea, non con che strumento.
+      expect(find.text('Sito'), findsOneWidget);
       // focus.get dice rete7: la riga lo segna, e la nota di «Segui il PC»
       // nomina dove si arriva.
       expect(

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../../../core/widgets/heading_semantics.dart';
+import '../../../core/widgets/outcomes/outcome_words.dart';
 import '../widgets/phone_avatar_circle.dart';
 import '../../dashboard/widgets/hud/hud_contrast.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
@@ -15,6 +16,7 @@ import 'phone_chat_view.dart';
 import 'phone_chats_list.dart';
 import 'phone_link_banner.dart';
 import 'phone_new_project_screen.dart';
+import 'phone_project_gallery.dart' show PhoneCreatedProject;
 import 'phone_welcome_screen.dart';
 import 'phone_retry_state.dart';
 import 'phone_session_models.dart';
@@ -181,11 +183,25 @@ class _PhoneProjectsTabState extends ConsumerState<PhoneProjectsTab> {
     );
     if (!mounted) return;
     await _load();
-    // Finito il nuovo progetto, si entra: le sue chat sono il passo dopo.
-    if (created != null && mounted) {
-      _open(
-        _projects?.where((p) => p.path == created.path).firstOrNull ??
-            PhoneProject(path: created.path, name: created.name, kind: ''),
+    // Finito il nuovo progetto, si entra: le sue chat sono il passo dopo, e
+    // sopra quella dove si è già chiesto qualcosa.
+    if (created == null || !mounted) return;
+    _open(
+      _projects?.where((p) => p.path == created.path).firstOrNull ??
+          PhoneProject(path: created.path, name: created.name, kind: ''),
+    );
+    if (created.chat case final chat?) {
+      unawaited(
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PhoneChatView(
+              project: created.path,
+              projectName: created.name,
+              sessionId: chat.id,
+              title: chat.title,
+            ),
+          ),
+        ),
       );
     }
   }
@@ -313,10 +329,19 @@ class _PhoneProjectsTabState extends ConsumerState<PhoneProjectsTab> {
               if (projects.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: TextButton.icon(
+                  child: FilledButton.icon(
                     key: const ValueKey('phone.projects.new'),
                     onPressed: connected ? _newProject : null,
-                    style: TextButton.styleFrom(foregroundColor: Neon.peach),
+                    // Come «Nuovo progetto» sul computer: acceso, inchiostro
+                    // scuro (il bianco sull'arancio non si legge).
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Neon.orange,
+                      foregroundColor: Neon.night,
+                      disabledForegroundColor: Colors.white60,
+                      disabledBackgroundColor: Colors.white.withValues(
+                        alpha: 0.08,
+                      ),
+                    ),
                     icon: const Icon(AppIcons.add, size: 18),
                     label: Text(context.l10n.pptNew),
                   ),
@@ -358,7 +383,9 @@ class _PhoneProjectsTabState extends ConsumerState<PhoneProjectsTab> {
               icon: AppIcons.folder,
               name: p.name,
               note: p.description ?? '',
-              kind: phoneKindLabel(p.kind, context.l10n),
+              kind:
+                  p.outcome?.labelIn(context.l10n) ??
+                  phoneKindLabel(p.kind, context.l10n),
               onTap: () => _open(p),
               projectPath: p.path,
               hasLogo: p.hasLogo,
@@ -543,29 +570,35 @@ class _PhoneProjectsTabState extends ConsumerState<PhoneProjectsTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                if (kind != null) ...[
-                                  const SizedBox(width: 8),
-                                  _KindChip(label: kind),
-                                ],
-                              ],
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            if (note.isNotEmpty)
-                              Text(
-                                note,
+                            // Cos'è, poi di cosa parla: su una riga sola, così
+                            // il nome si legge per intero.
+                            if (kind != null || note.isNotEmpty)
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    if (kind != null)
+                                      TextSpan(
+                                        text: kind,
+                                        style: const TextStyle(
+                                          color: Neon.lilac,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    if (kind != null && note.isNotEmpty)
+                                      const TextSpan(text: ' · '),
+                                    TextSpan(text: note),
+                                  ],
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -677,28 +710,3 @@ String? phoneKindLabel(String kind, AppLocalizations t) => switch (kind) {
   'web' => t.pptKindWeb,
   _ => null,
 };
-
-/// Il tipo del progetto accanto al nome, piccolo.
-class _KindChip extends StatelessWidget {
-  final String label;
-
-  const _KindChip({required this.label});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-    decoration: BoxDecoration(
-      color: Neon.lilac.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: Neon.lilac.withValues(alpha: 0.35)),
-    ),
-    child: Text(
-      label,
-      style: const TextStyle(
-        color: Neon.lilac,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
-  );
-}

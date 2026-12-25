@@ -10828,43 +10828,11 @@
     }
   },
   "pnpOldDesktop": "Il computer non crea ancora progetti dal telefono: aggiorna BrainiacPlus sul computer.",
-  "pnpNoPath": "Il computer non ha detto dove l'ha creato.",
   "pnpReady": "Progetto pronto",
   "pnpWhatYouCanDo": "Cosa puoi fare",
-  "pnpWhatProject": "Che progetto è?",
   "pnpName": "Nome del progetto",
-  "pnpNameHint": "Per esempio: Video campagna dicembre",
-  "pnpDesktopOnly": "Questi si creano dal computer (Ctrl+N), dove si vede cosa installano. Poi li ritrovi qui, con la chat e i file.",
-  "pnpDesktopOnlyOne": "«{label}» si crea dal computer, dove si vede cosa installa. Poi lo trovi qui fra i progetti.",
-  "@pnpDesktopOnlyOne": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "pnpCreating": "Il computer lo sta creando…",
-  "pnpChooseTemplate": "Scegli un modello",
   "pnpCreate": "Crea",
-  "pnpWhichApps": "Con quali app?",
-  "pnpStartFromTemplate": "Parti da un modello",
-  "pnpComputerPrepares": "Cartelle e brief li prepara il computer.",
-  "pnpTemplateBrief": "Il modello diventa il brief del progetto: lo cambi quando vuoi.",
-  "pnpYouWriteBrief": "Il brief lo scrivi tu",
-  "pnpEmpty": "Vuoto",
-  "pnpInside": "Cosa trovi dentro",
-  "pnpFromPhone": "i file dal telefono",
-  "pnpFromTemplate": "dal modello",
-  "pnpFinished": "il lavoro finito",
-  "pnpAiApps": "App che userà l'AI",
-  "pnpCreateNamed": "Crea «{name}»",
-  "@pnpCreateNamed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "pnpOnComputer": "«{name}» è sul computer.",
   "@pnpOnComputer": {
     "placeholders": {
@@ -10873,62 +10841,7 @@
       }
     }
   },
-  "pnpSendFiles": "Mandagli i file: finiscono nella sua cartella inbox, dove l'AI li trova. Va bene qualsiasi tipo, fino a 64 GB.",
-  "pnpSendKind": "Manda {kind}",
-  "@pnpSendKind": {
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      }
-    }
-  },
-  "pnpPickFiles": "Scegli i file",
-  "pnpTopBar": "{step, select, kind{Nuovo progetto · 1 di 2} done{Progetto pronto} other{{label} · 2 di 2}}",
-  "@pnpTopBar": {
-    "placeholders": {
-      "step": {
-        "type": "String"
-      },
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "pnpProject": "Progetto",
   "pnpBack": "Indietro",
-  "pnpFamily": "{id, select, creative{Creativi} app{App e siti} other{Dati e bot}}",
-  "@pnpFamily": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "pnpDesktopType": "{id, select, mobile{App mobile} web{Web app} site{Sito / landing} game{Gioco 2D} bot{Bot} data{Dati} api{API / backend} other{Da terminale}}",
-  "@pnpDesktopType": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "pnpDesktopTypeNote": "{id, select, mobile{Android e iPhone} web{Nel browser} site{Una pagina che vende} game{Piccolo e giocabile} bot{Telegram, Discord} data{Grafici e analisi} api{Servizi e database} other{Comandi veloci}}",
-  "@pnpDesktopTypeNote": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "pnpFileKind": "{id, select, video{Video} photo{Foto} pdf{PDF} md{Testi MD} audio{Audio} other{Altro}}",
-  "@pnpFileKind": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "pnpToWrite": "da scrivere",
   "phdNoStatus": "Lo stato del computer non si legge ora.",
   "phdComputerSilent": "il computer non risponde adesso.",
   "phdNotLinked": "il telefono non è collegato al computer.",
@@ -17047,8 +16960,8 @@
   "pptSearchClear": "Cancella la ricerca",
   "pptNoMatch": "Nessun progetto con questo nome.",
   "pptFirstTitle": "Il tuo primo progetto",
-  "pptFirstStep1": "Scegli il tipo e un modello d'esempio.",
-  "pptFirstStep2": "Il computer prepara la cartella e il brief.",
+  "pptFirstStep1": "Scegli cosa creare: un reel, un logo, un bot…",
+  "pptFirstStep2": "Scrivi di cosa parla: il computer prepara tutto.",
   "pptFirstStep3": "Mandagli foto, video e file dal telefono, poi chiedi in chat.",
   "pptFirstCta": "Crea il primo progetto",
   "patFilterAll": "Tutte",
@@ -19180,5 +19093,29 @@
   "pgFilesHint": "Quello che è pronto e il tuo materiale",
   "fsMade": "Progetto creato: {what}",
   "@fsMade": {"placeholders": {"what": {"type": "String"}}},
-  "projectsStartWith": "Cosa vuoi creare? Scegli da dove partire."
+  "projectsStartWith": "Cosa vuoi creare? Scegli da dove partire.",
+  "pnpNoMatch": "Da queste parole non capisco da che scheda partire: scegline una qui sotto, o parti da un'idea libera.",
+  "pnpLockedShelf": "Per app, bot e codice serve un permesso dal computer: tocca una scheda e ti dico come darlo.",
+  "pnpLockedTitle": "Serve un permesso dal computer",
+  "pnpLockedRetry": "L'ho acceso, riprova",
+  "pnpStillLocked": "Il computer dice che il permesso è ancora spento.",
+  "pnpOldNote": "Con BrainiacPlus aggiornato sul computer puoi dire anche di cosa parla e in che formato lo vuoi.",
+  "pnpMaterialsHint": "Foto, video, testi o loghi: partono da soli appena il progetto è pronto.",
+  "pnpStartHint": "Appena il progetto c'è, costruisce quello che hai scritto qui sopra.",
+  "pnpCanLeave": "Ci può volere qualche minuto. Se chiudi, il computer va avanti e lo ritrovi fra i progetti.",
+  "pnpWaitingLink": "Il computer non risponde: riprovo da solo.",
+  "pnpLost": "Non so com'è finita: guarda fra i progetti, potrebbe esserci già.",
+  "pnpAgentStarted": "L'assistente ha già cominciato a costruirlo sul computer.",
+  "pnpWhatNow": "Da dove cominciamo?",
+  "pnpOpenProject": "Apri il progetto",
+  "pnpSendMore": "Mandagli foto, video o altri file",
+  "pnpFilesGoing": "{n, plural, one{Un file sta andando al computer} other{{n} file stanno andando al computer}}",
+  "@pnpFilesGoing": {"placeholders": {"n": {"type": "int"}}},
+  "pnpFilesThere": "{n, plural, one{Il file è sul computer} other{{n} file sono sul computer}}",
+  "@pnpFilesThere": {"placeholders": {"n": {"type": "int"}}},
+  "pnpFilesStopped": "{n, plural, one{Un file non è arrivato: tocca per riprovare} other{{n} file non sono arrivati: tocca per riprovare}}",
+  "@pnpFilesStopped": {"placeholders": {"n": {"type": "int"}}},
+  "pnpLockedBody": "Per creare «{what}» il computer esegue dei comandi. Sul computer apri {where} e accendi «{permission}» per questo telefono.",
+  "@pnpLockedBody": {"placeholders": {"what": {"type": "String"}, "where": {"type": "String"}, "permission": {"type": "String"}}},
+  "pnpWordsHint": "Un reel su come faccio il pane"
 }

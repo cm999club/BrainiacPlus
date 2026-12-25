@@ -113,6 +113,7 @@ FakeSessionClient pngClient({bool hot = false, bool noAutomations = false}) {
         'path': '/work/sito',
         'name': 'sito',
         'kind': 'node',
+        'outcome': 'site',
         'description': 'Il sito del club.',
       },
       {'path': '/work/manifesti', 'name': 'manifesti', 'kind': 'creative'},

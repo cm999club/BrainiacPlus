@@ -13542,78 +13542,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pnpOldDesktop => '电脑还不能从手机创建项目:请在电脑上更新 BrainiacPlus。';
 
   @override
-  String get pnpNoPath => '电脑没有说明它创建在哪里。';
-
-  @override
   String get pnpReady => '项目已就绪';
 
   @override
   String get pnpWhatYouCanDo => '你可以做什么';
 
   @override
-  String get pnpWhatProject => '这是什么项目?';
-
-  @override
   String get pnpName => '项目名称';
-
-  @override
-  String get pnpNameHint => '例如:十二月宣传视频';
-
-  @override
-  String get pnpDesktopOnly =>
-      '这些需要在电脑上创建(Ctrl+N),在那里可以看到它们会安装什么。之后你会在这里找到它们,以及聊天和文件。';
-
-  @override
-  String pnpDesktopOnlyOne(String label) {
-    return '“$label”需要在电脑上创建,在那里可以看到它会安装什么。之后你会在这里的项目中找到它。';
-  }
 
   @override
   String get pnpCreating => '电脑正在创建…';
 
   @override
-  String get pnpChooseTemplate => '选择一个模板';
-
-  @override
   String get pnpCreate => '创建';
-
-  @override
-  String get pnpWhichApps => '使用哪些应用?';
-
-  @override
-  String get pnpStartFromTemplate => '从模板开始';
-
-  @override
-  String get pnpComputerPrepares => '电脑会准备文件夹和简介。';
-
-  @override
-  String get pnpTemplateBrief => '模板会成为项目简介:你可以随时修改。';
-
-  @override
-  String get pnpYouWriteBrief => '简介由你来写';
-
-  @override
-  String get pnpEmpty => '空白';
-
-  @override
-  String get pnpInside => '里面有什么';
-
-  @override
-  String get pnpFromPhone => '来自手机的文件';
-
-  @override
-  String get pnpFromTemplate => '来自模板';
-
-  @override
-  String get pnpFinished => '完成的作品';
-
-  @override
-  String get pnpAiApps => 'AI 将使用的应用';
-
-  @override
-  String pnpCreateNamed(String name) {
-    return '创建“$name”';
-  }
 
   @override
   String pnpOnComputer(String name) {
@@ -13621,88 +13562,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pnpSendFiles =>
-      '给它发送文件:文件会进入它的 inbox 文件夹,AI 会在那里找到它们。任何类型都可以,最大 64 GB。';
-
-  @override
-  String pnpSendKind(String kind) {
-    return '发送$kind';
-  }
-
-  @override
-  String get pnpPickFiles => '选择文件';
-
-  @override
-  String pnpTopBar(String step, String label) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'kind': '新项目 · 第 1 步,共 2 步',
-      'done': '项目已就绪',
-      'other': '$label · 第 2 步,共 2 步',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get pnpProject => '项目';
-
-  @override
   String get pnpBack => '返回';
-
-  @override
-  String pnpFamily(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'creative': '创意',
-      'app': '应用和网站',
-      'other': '数据和机器人',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpDesktopType(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'mobile': '移动应用',
-      'web': '网页应用',
-      'site': '网站 / 落地页',
-      'game': '2D 游戏',
-      'bot': '机器人',
-      'data': '数据',
-      'api': 'API / 后端',
-      'other': '命令行',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpDesktopTypeNote(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'mobile': 'Android 和 iPhone',
-      'web': '在浏览器中',
-      'site': '能带来销售的页面',
-      'game': '小巧可玩',
-      'bot': 'Telegram、Discord',
-      'data': '图表与分析',
-      'api': '服务与数据库',
-      'other': '快捷命令',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpFileKind(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'video': '视频',
-      'photo': '照片',
-      'pdf': 'PDF',
-      'md': 'MD 文本',
-      'audio': '音频',
-      'other': '其他',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get pnpToWrite => '待撰写';
 
   @override
   String get phdNoStatus => '现在无法读取电脑的状态。';
@@ -21457,10 +21317,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pptFirstTitle => '你的第一个项目';
 
   @override
-  String get pptFirstStep1 => '选择类型和一个示例模板。';
+  String get pptFirstStep1 => '选择要创建的内容：短视频、标志、机器人……';
 
   @override
-  String get pptFirstStep2 => '电脑会准备文件夹和简介。';
+  String get pptFirstStep2 => '写下内容主题：电脑会准备好一切。';
 
   @override
   String get pptFirstStep3 => '从手机发送照片、视频和文件，然后在聊天里提问。';
@@ -27167,4 +27027,87 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get projectsStartWith => '想做什么？选一个起点。';
+
+  @override
+  String get pnpNoMatch => '从这些文字看不出该从哪张卡片开始：请在下面选一张，或者从自由创意开始。';
+
+  @override
+  String get pnpLockedShelf => '应用、机器人和代码需要电脑授权：点一张卡片，看看怎么授权。';
+
+  @override
+  String get pnpLockedTitle => '需要电脑授权';
+
+  @override
+  String get pnpLockedRetry => '已打开，重试';
+
+  @override
+  String get pnpStillLocked => '电脑显示该权限仍处于关闭状态。';
+
+  @override
+  String get pnpOldNote => '电脑上的 BrainiacPlus 更新后，你还可以说明内容主题和想要的格式。';
+
+  @override
+  String get pnpMaterialsHint => '照片、视频、文字或标志：项目一准备好就会自动发送。';
+
+  @override
+  String get pnpStartHint => '项目一建好，就按你上面写的内容开始构建。';
+
+  @override
+  String get pnpCanLeave => '可能需要几分钟。即使关闭，电脑也会继续，之后可在项目列表中找到。';
+
+  @override
+  String get pnpWaitingLink => '电脑没有响应：我会继续重试。';
+
+  @override
+  String get pnpLost => '不清楚结果如何：请查看项目列表，它可能已经在那里了。';
+
+  @override
+  String get pnpAgentStarted => '助手已经开始在电脑上构建。';
+
+  @override
+  String get pnpWhatNow => '我们从哪里开始？';
+
+  @override
+  String get pnpOpenProject => '打开项目';
+
+  @override
+  String get pnpSendMore => '发送照片、视频或其他文件';
+
+  @override
+  String pnpFilesGoing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个文件正在发送到电脑',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpFilesThere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个文件已在电脑上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpFilesStopped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个文件未送达：点按重试',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpLockedBody(String what, String where, String permission) {
+    return '创建“$what”时，电脑需要运行一些命令。请在电脑上打开 $where，为这部手机打开“$permission”。';
+  }
+
+  @override
+  String get pnpWordsHint => '一条我做面包的短视频';
 }

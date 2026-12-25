@@ -1,6 +1,9 @@
-import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:convert';
 import 'dart:typed_data';
+
+import 'package:brainiac_plus/core/l10n/l10n.dart';
+
+import '../../../core/project_recipes/project_outcome.dart';
 
 /// Quello che il computer racconta al telefono, come lo mostra la UI.
 /// Il JSON del protocollo si legge qui e da nessun'altra parte: un campo
@@ -9,6 +12,10 @@ class PhoneProject {
   final String path;
   final String name;
   final String kind;
+
+  /// Cosa si sta creando («reel»), se il computer lo dice e questo telefono
+  /// lo conosce.
+  final ProjectOutcome? outcome;
   final String? description;
 
   /// Il progetto ha un logo sul PC: la miniatura si chiede con project.logo.
@@ -18,6 +25,7 @@ class PhoneProject {
     required this.path,
     required this.name,
     required this.kind,
+    this.outcome,
     this.description,
     this.hasLogo = false,
   });
@@ -30,6 +38,7 @@ class PhoneProject {
       path: path,
       name: raw['name']?.toString() ?? path.split('/').last,
       kind: raw['kind']?.toString() ?? '',
+      outcome: outcomeById(raw['outcome']?.toString()),
       description: raw['description']?.toString(),
       hasLogo: raw['logo'] == true,
     );

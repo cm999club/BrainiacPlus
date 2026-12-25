@@ -22177,12 +22177,6 @@ abstract class AppLocalizations {
   /// **'Il computer non crea ancora progetti dal telefono: aggiorna BrainiacPlus sul computer.'**
   String get pnpOldDesktop;
 
-  /// No description provided for @pnpNoPath.
-  ///
-  /// In it, this message translates to:
-  /// **'Il computer non ha detto dove l\'ha creato.'**
-  String get pnpNoPath;
-
   /// No description provided for @pnpReady.
   ///
   /// In it, this message translates to:
@@ -22195,35 +22189,11 @@ abstract class AppLocalizations {
   /// **'Cosa puoi fare'**
   String get pnpWhatYouCanDo;
 
-  /// No description provided for @pnpWhatProject.
-  ///
-  /// In it, this message translates to:
-  /// **'Che progetto è?'**
-  String get pnpWhatProject;
-
   /// No description provided for @pnpName.
   ///
   /// In it, this message translates to:
   /// **'Nome del progetto'**
   String get pnpName;
-
-  /// No description provided for @pnpNameHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Per esempio: Video campagna dicembre'**
-  String get pnpNameHint;
-
-  /// No description provided for @pnpDesktopOnly.
-  ///
-  /// In it, this message translates to:
-  /// **'Questi si creano dal computer (Ctrl+N), dove si vede cosa installano. Poi li ritrovi qui, con la chat e i file.'**
-  String get pnpDesktopOnly;
-
-  /// No description provided for @pnpDesktopOnlyOne.
-  ///
-  /// In it, this message translates to:
-  /// **'«{label}» si crea dal computer, dove si vede cosa installa. Poi lo trovi qui fra i progetti.'**
-  String pnpDesktopOnlyOne(String label);
 
   /// No description provided for @pnpCreating.
   ///
@@ -22231,89 +22201,11 @@ abstract class AppLocalizations {
   /// **'Il computer lo sta creando…'**
   String get pnpCreating;
 
-  /// No description provided for @pnpChooseTemplate.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli un modello'**
-  String get pnpChooseTemplate;
-
   /// No description provided for @pnpCreate.
   ///
   /// In it, this message translates to:
   /// **'Crea'**
   String get pnpCreate;
-
-  /// No description provided for @pnpWhichApps.
-  ///
-  /// In it, this message translates to:
-  /// **'Con quali app?'**
-  String get pnpWhichApps;
-
-  /// No description provided for @pnpStartFromTemplate.
-  ///
-  /// In it, this message translates to:
-  /// **'Parti da un modello'**
-  String get pnpStartFromTemplate;
-
-  /// No description provided for @pnpComputerPrepares.
-  ///
-  /// In it, this message translates to:
-  /// **'Cartelle e brief li prepara il computer.'**
-  String get pnpComputerPrepares;
-
-  /// No description provided for @pnpTemplateBrief.
-  ///
-  /// In it, this message translates to:
-  /// **'Il modello diventa il brief del progetto: lo cambi quando vuoi.'**
-  String get pnpTemplateBrief;
-
-  /// No description provided for @pnpYouWriteBrief.
-  ///
-  /// In it, this message translates to:
-  /// **'Il brief lo scrivi tu'**
-  String get pnpYouWriteBrief;
-
-  /// No description provided for @pnpEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Vuoto'**
-  String get pnpEmpty;
-
-  /// No description provided for @pnpInside.
-  ///
-  /// In it, this message translates to:
-  /// **'Cosa trovi dentro'**
-  String get pnpInside;
-
-  /// No description provided for @pnpFromPhone.
-  ///
-  /// In it, this message translates to:
-  /// **'i file dal telefono'**
-  String get pnpFromPhone;
-
-  /// No description provided for @pnpFromTemplate.
-  ///
-  /// In it, this message translates to:
-  /// **'dal modello'**
-  String get pnpFromTemplate;
-
-  /// No description provided for @pnpFinished.
-  ///
-  /// In it, this message translates to:
-  /// **'il lavoro finito'**
-  String get pnpFinished;
-
-  /// No description provided for @pnpAiApps.
-  ///
-  /// In it, this message translates to:
-  /// **'App che userà l\'AI'**
-  String get pnpAiApps;
-
-  /// No description provided for @pnpCreateNamed.
-  ///
-  /// In it, this message translates to:
-  /// **'Crea «{name}»'**
-  String pnpCreateNamed(String name);
 
   /// No description provided for @pnpOnComputer.
   ///
@@ -22321,71 +22213,11 @@ abstract class AppLocalizations {
   /// **'«{name}» è sul computer.'**
   String pnpOnComputer(String name);
 
-  /// No description provided for @pnpSendFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'Mandagli i file: finiscono nella sua cartella inbox, dove l\'AI li trova. Va bene qualsiasi tipo, fino a 64 GB.'**
-  String get pnpSendFiles;
-
-  /// No description provided for @pnpSendKind.
-  ///
-  /// In it, this message translates to:
-  /// **'Manda {kind}'**
-  String pnpSendKind(String kind);
-
-  /// No description provided for @pnpPickFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli i file'**
-  String get pnpPickFiles;
-
-  /// No description provided for @pnpTopBar.
-  ///
-  /// In it, this message translates to:
-  /// **'{step, select, kind{Nuovo progetto · 1 di 2} done{Progetto pronto} other{{label} · 2 di 2}}'**
-  String pnpTopBar(String step, String label);
-
-  /// No description provided for @pnpProject.
-  ///
-  /// In it, this message translates to:
-  /// **'Progetto'**
-  String get pnpProject;
-
   /// No description provided for @pnpBack.
   ///
   /// In it, this message translates to:
   /// **'Indietro'**
   String get pnpBack;
-
-  /// No description provided for @pnpFamily.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, creative{Creativi} app{App e siti} other{Dati e bot}}'**
-  String pnpFamily(String id);
-
-  /// No description provided for @pnpDesktopType.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, mobile{App mobile} web{Web app} site{Sito / landing} game{Gioco 2D} bot{Bot} data{Dati} api{API / backend} other{Da terminale}}'**
-  String pnpDesktopType(String id);
-
-  /// No description provided for @pnpDesktopTypeNote.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, mobile{Android e iPhone} web{Nel browser} site{Una pagina che vende} game{Piccolo e giocabile} bot{Telegram, Discord} data{Grafici e analisi} api{Servizi e database} other{Comandi veloci}}'**
-  String pnpDesktopTypeNote(String id);
-
-  /// No description provided for @pnpFileKind.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, video{Video} photo{Foto} pdf{PDF} md{Testi MD} audio{Audio} other{Altro}}'**
-  String pnpFileKind(String id);
-
-  /// No description provided for @pnpToWrite.
-  ///
-  /// In it, this message translates to:
-  /// **'da scrivere'**
-  String get pnpToWrite;
 
   /// No description provided for @phdNoStatus.
   ///
@@ -33880,13 +33712,13 @@ abstract class AppLocalizations {
   /// No description provided for @pptFirstStep1.
   ///
   /// In it, this message translates to:
-  /// **'Scegli il tipo e un modello d\'esempio.'**
+  /// **'Scegli cosa creare: un reel, un logo, un bot…'**
   String get pptFirstStep1;
 
   /// No description provided for @pptFirstStep2.
   ///
   /// In it, this message translates to:
-  /// **'Il computer prepara la cartella e il brief.'**
+  /// **'Scrivi di cosa parla: il computer prepara tutto.'**
   String get pptFirstStep2;
 
   /// No description provided for @pptFirstStep3.
@@ -42978,6 +42810,126 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cosa vuoi creare? Scegli da dove partire.'**
   String get projectsStartWith;
+
+  /// No description provided for @pnpNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Da queste parole non capisco da che scheda partire: scegline una qui sotto, o parti da un\'idea libera.'**
+  String get pnpNoMatch;
+
+  /// No description provided for @pnpLockedShelf.
+  ///
+  /// In it, this message translates to:
+  /// **'Per app, bot e codice serve un permesso dal computer: tocca una scheda e ti dico come darlo.'**
+  String get pnpLockedShelf;
+
+  /// No description provided for @pnpLockedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve un permesso dal computer'**
+  String get pnpLockedTitle;
+
+  /// No description provided for @pnpLockedRetry.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'ho acceso, riprova'**
+  String get pnpLockedRetry;
+
+  /// No description provided for @pnpStillLocked.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer dice che il permesso è ancora spento.'**
+  String get pnpStillLocked;
+
+  /// No description provided for @pnpOldNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Con BrainiacPlus aggiornato sul computer puoi dire anche di cosa parla e in che formato lo vuoi.'**
+  String get pnpOldNote;
+
+  /// No description provided for @pnpMaterialsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto, video, testi o loghi: partono da soli appena il progetto è pronto.'**
+  String get pnpMaterialsHint;
+
+  /// No description provided for @pnpStartHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Appena il progetto c\'è, costruisce quello che hai scritto qui sopra.'**
+  String get pnpStartHint;
+
+  /// No description provided for @pnpCanLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Ci può volere qualche minuto. Se chiudi, il computer va avanti e lo ritrovi fra i progetti.'**
+  String get pnpCanLeave;
+
+  /// No description provided for @pnpWaitingLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer non risponde: riprovo da solo.'**
+  String get pnpWaitingLink;
+
+  /// No description provided for @pnpLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Non so com\'è finita: guarda fra i progetti, potrebbe esserci già.'**
+  String get pnpLost;
+
+  /// No description provided for @pnpAgentStarted.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'assistente ha già cominciato a costruirlo sul computer.'**
+  String get pnpAgentStarted;
+
+  /// No description provided for @pnpWhatNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Da dove cominciamo?'**
+  String get pnpWhatNow;
+
+  /// No description provided for @pnpOpenProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il progetto'**
+  String get pnpOpenProject;
+
+  /// No description provided for @pnpSendMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Mandagli foto, video o altri file'**
+  String get pnpSendMore;
+
+  /// No description provided for @pnpFilesGoing.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Un file sta andando al computer} other{{n} file stanno andando al computer}}'**
+  String pnpFilesGoing(int n);
+
+  /// No description provided for @pnpFilesThere.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Il file è sul computer} other{{n} file sono sul computer}}'**
+  String pnpFilesThere(int n);
+
+  /// No description provided for @pnpFilesStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Un file non è arrivato: tocca per riprovare} other{{n} file non sono arrivati: tocca per riprovare}}'**
+  String pnpFilesStopped(int n);
+
+  /// No description provided for @pnpLockedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Per creare «{what}» il computer esegue dei comandi. Sul computer apri {where} e accendi «{permission}» per questo telefono.'**
+  String pnpLockedBody(String what, String where, String permission);
+
+  /// No description provided for @pnpWordsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un reel su come faccio il pane'**
+  String get pnpWordsHint;
 }
 
 class _AppLocalizationsDelegate

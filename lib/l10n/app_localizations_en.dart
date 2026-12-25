@@ -14154,79 +14154,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The computer cannot create projects from the phone yet: update BrainiacPlus on the computer.';
 
   @override
-  String get pnpNoPath => 'The computer did not say where it created it.';
-
-  @override
   String get pnpReady => 'Project ready';
 
   @override
   String get pnpWhatYouCanDo => 'What you can do';
 
   @override
-  String get pnpWhatProject => 'What kind of project is it?';
-
-  @override
   String get pnpName => 'Project name';
-
-  @override
-  String get pnpNameHint => 'For example: December campaign video';
-
-  @override
-  String get pnpDesktopOnly =>
-      'These are created from the computer (Ctrl+N), where you can see what they install. Then you find them here, with the chat and the files.';
-
-  @override
-  String pnpDesktopOnlyOne(String label) {
-    return '“$label” is created from the computer, where you can see what it installs. Then you find it here among the projects.';
-  }
 
   @override
   String get pnpCreating => 'The computer is creating it…';
 
   @override
-  String get pnpChooseTemplate => 'Choose a template';
-
-  @override
   String get pnpCreate => 'Create';
-
-  @override
-  String get pnpWhichApps => 'With which apps?';
-
-  @override
-  String get pnpStartFromTemplate => 'Start from a template';
-
-  @override
-  String get pnpComputerPrepares => 'The computer prepares folders and brief.';
-
-  @override
-  String get pnpTemplateBrief =>
-      'The template becomes the project brief: change it whenever you like.';
-
-  @override
-  String get pnpYouWriteBrief => 'You write the brief';
-
-  @override
-  String get pnpEmpty => 'Empty';
-
-  @override
-  String get pnpInside => 'What you find inside';
-
-  @override
-  String get pnpFromPhone => 'the files from the phone';
-
-  @override
-  String get pnpFromTemplate => 'from the template';
-
-  @override
-  String get pnpFinished => 'the finished work';
-
-  @override
-  String get pnpAiApps => 'Apps the AI will use';
-
-  @override
-  String pnpCreateNamed(String name) {
-    return 'Create “$name”';
-  }
 
   @override
   String pnpOnComputer(String name) {
@@ -14234,88 +14174,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pnpSendFiles =>
-      'Send it files: they end up in its inbox folder, where the AI finds them. Any type is fine, up to 64 GB.';
-
-  @override
-  String pnpSendKind(String kind) {
-    return 'Send $kind';
-  }
-
-  @override
-  String get pnpPickFiles => 'Choose the files';
-
-  @override
-  String pnpTopBar(String step, String label) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'kind': 'New project · 1 of 2',
-      'done': 'Project ready',
-      'other': '$label · 2 of 2',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get pnpProject => 'Project';
-
-  @override
   String get pnpBack => 'Back';
-
-  @override
-  String pnpFamily(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'creative': 'Creative',
-      'app': 'Apps and sites',
-      'other': 'Data and bots',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpDesktopType(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'mobile': 'Mobile app',
-      'web': 'Web app',
-      'site': 'Site / landing',
-      'game': '2D game',
-      'bot': 'Bot',
-      'data': 'Data',
-      'api': 'API / backend',
-      'other': 'Command line',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpDesktopTypeNote(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'mobile': 'Android and iPhone',
-      'web': 'In the browser',
-      'site': 'A page that sells',
-      'game': 'Small and playable',
-      'bot': 'Telegram, Discord',
-      'data': 'Charts and analysis',
-      'api': 'Services and databases',
-      'other': 'Quick commands',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpFileKind(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'video': 'Video',
-      'photo': 'Photos',
-      'pdf': 'PDF',
-      'md': 'MD texts',
-      'audio': 'Audio',
-      'other': 'Other',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get pnpToWrite => 'to be written';
 
   @override
   String get phdNoStatus => 'The computer’s status cannot be read right now.';
@@ -22422,10 +22281,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pptFirstTitle => 'Your first project';
 
   @override
-  String get pptFirstStep1 => 'Pick the type and an example template.';
+  String get pptFirstStep1 => 'Pick what to create: a reel, a logo, a bot…';
 
   @override
-  String get pptFirstStep2 => 'The computer prepares the folder and the brief.';
+  String get pptFirstStep2 =>
+      'Say what it\'s about: the computer prepares everything.';
 
   @override
   String get pptFirstStep3 =>
@@ -28462,4 +28322,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get projectsStartWith =>
       'What do you want to make? Pick a starting point.';
+
+  @override
+  String get pnpNoMatch =>
+      'I can\'t tell which card these words point to: pick one below, or start from a free idea.';
+
+  @override
+  String get pnpLockedShelf =>
+      'Apps, bots and code need a permission from the computer: tap a card to see how to give it.';
+
+  @override
+  String get pnpLockedTitle => 'It needs a permission from the computer';
+
+  @override
+  String get pnpLockedRetry => 'It\'s on, try again';
+
+  @override
+  String get pnpStillLocked => 'The computer says the permission is still off.';
+
+  @override
+  String get pnpOldNote =>
+      'With an up-to-date BrainiacPlus on the computer you can also say what it\'s about and which format you want.';
+
+  @override
+  String get pnpMaterialsHint =>
+      'Photos, videos, texts or logos: they\'re sent as soon as the project is ready.';
+
+  @override
+  String get pnpStartHint =>
+      'As soon as the project exists, it builds what you wrote above.';
+
+  @override
+  String get pnpCanLeave =>
+      'It can take a few minutes. If you close this, the computer carries on and you\'ll find it among your projects.';
+
+  @override
+  String get pnpWaitingLink =>
+      'The computer isn\'t answering: I\'ll keep trying.';
+
+  @override
+  String get pnpLost =>
+      'I don\'t know how it ended: look among your projects, it may already be there.';
+
+  @override
+  String get pnpAgentStarted =>
+      'The assistant has already started building it on the computer.';
+
+  @override
+  String get pnpWhatNow => 'Where do we start?';
+
+  @override
+  String get pnpOpenProject => 'Open the project';
+
+  @override
+  String get pnpSendMore => 'Send it photos, videos or other files';
+
+  @override
+  String pnpFilesGoing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files are on their way to the computer',
+      one: 'One file is on its way to the computer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpFilesThere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files are on the computer',
+      one: 'The file is on the computer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpFilesStopped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files didn\'t arrive: tap to try again',
+      one: 'One file didn\'t arrive: tap to try again',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpLockedBody(String what, String where, String permission) {
+    return 'To create “$what” the computer runs some commands. On the computer open $where and turn on “$permission” for this phone.';
+  }
+
+  @override
+  String get pnpWordsHint => 'A reel on how I bake bread';
 }

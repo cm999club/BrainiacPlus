@@ -17,7 +17,7 @@ Future<void> pickAndSendToProject(
   required String project,
   required String projectName,
 }) async {
-  final List<({String path, String name, int size})> files;
+  final List<PhonePickedFile> files;
   try {
     files = await ref.read(phoneFilePickerProvider)();
   } catch (_) {

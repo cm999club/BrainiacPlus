@@ -97,6 +97,14 @@ void main() {
       expect(rank('un po'), isEmpty);
     });
 
+    test('a word that names a whole shelf brings its other cards after', () {
+      final video = rank('un video per il forno');
+      expect(video.first, 'vlog');
+      expect(video, containsAll(['reel', 'spot', 'tutorial']));
+      // One thing said by its name does not.
+      expect(rank('un reel per il forno'), ['reel']);
+    });
+
     test('nothing that says it: no card', () {
       expect(rank(''), isEmpty);
       expect(rank('qualcosa per domani'), isEmpty);

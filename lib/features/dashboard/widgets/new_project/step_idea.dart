@@ -13,13 +13,13 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/glass_chips.dart';
 import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../../../../core/widgets/outcomes/outcome_card.dart';
+import '../../../../core/widgets/outcomes/outcome_choices.dart';
 import '../../../../core/widgets/outcomes/outcome_words.dart';
 import '../../../settings/providers/llm_client_provider.dart';
 import '../../providers/last_creation.dart';
 import '../../services/buildable_recipes.dart';
 import '../../services/project_architect.dart';
 import 'assistant_ask.dart';
-import 'outcome_preview.dart' show QuietChips;
 
 export 'assistant_ask.dart' show Proposer, modelBusyProvider;
 

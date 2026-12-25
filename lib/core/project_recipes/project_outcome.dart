@@ -14,16 +14,25 @@ import 'recipe.dart';
 
 /// The shelves of the gallery, in the order they are shown.
 enum OutcomeGroup {
-  video('Video'),
-  graphics('Immagini e grafica'),
-  docs('Documenti'),
-  sound3d('Audio e 3D'),
-  apps('App e siti'),
+  video('Video', ['video', 'vídeo', 'videos', 'vídeos', '视频']),
+  graphics('Immagini e grafica', [
+    'immagine', 'immagini', 'grafica', 'image', 'images', 'graphics', //
+    'imagen', 'imágenes', 'imagem', 'imagens', '图片',
+  ]),
+  docs('Documenti', [
+    'documento', 'documenti', 'document', 'documents', 'documentos', '文档', //
+  ]),
+  sound3d('Audio e 3D', ['audio', '3d', '音频']),
+  apps('App e siti', ['app', 'apps', '应用']),
   bots('Bot e dati'),
   code('Per chi programma');
 
   final String label;
-  const OutcomeGroup(this.label);
+
+  /// The words that name the shelf and not one thing on it: «un video» can
+  /// be any of its cards.
+  final List<String> words;
+  const OutcomeGroup(this.label, [this.words = const []]);
 }
 
 /// The drawing on an outcome's card (`core/widgets/outcomes/outcome_art.dart`).
@@ -872,6 +881,9 @@ ProjectOutcome? outcomeForType(AppType type) {
 ///
 /// [words]: more words for an outcome, its label in the app's language. The
 /// last word being typed also counts by its beginning («podc» is a podcast).
+///
+/// After them the other cards of a shelf [text] names whole: «un video per
+/// il forno» can be a reel as well as a video for YouTube.
 List<ProjectOutcome> rankOutcomes(
   String text, {
   Iterable<String> Function(ProjectOutcome o)? words,
@@ -897,10 +909,7 @@ List<ProjectOutcome> rankOutcomes(
     for (final raw in all) {
       final k = raw.toLowerCase();
       if (k.isEmpty) continue;
-      final m = RegExp(
-        '(?<![\\p{L}\\p{N}])${RegExp.escape(k)}(?![\\p{L}\\p{N}])',
-        unicode: true,
-      ).firstMatch(said);
+      final m = _whole(k).firstMatch(said);
       if (m != null) take(m.start, k.length);
       if (typing != null && k.startsWith(typing.group(1)!)) {
         take(typing.start, typing.group(1)!.length);
@@ -909,10 +918,26 @@ List<ProjectOutcome> rankOutcomes(
     if (best case final b?) found[o] = b;
   }
   final order = {for (final (i, o) in projectOutcomes.indexed) o: i};
-  return found.keys.toList()..sort((a, b) {
-    final x = found[a]!, y = found[b]!;
-    if (x.at != y.at) return x.at.compareTo(y.at);
-    if (x.length != y.length) return y.length.compareTo(x.length);
-    return order[a]!.compareTo(order[b]!);
-  });
+  final named = found.keys.toList()
+    ..sort((a, b) {
+      final x = found[a]!, y = found[b]!;
+      if (x.at != y.at) return x.at.compareTo(y.at);
+      if (x.length != y.length) return y.length.compareTo(x.length);
+      return order[a]!.compareTo(order[b]!);
+    });
+  final shelves = {
+    for (final g in OutcomeGroup.values)
+      if (g.words.any((w) => _whole(w).hasMatch(said))) g,
+  };
+  return [
+    ...named,
+    for (final o in projectOutcomes)
+      if (shelves.contains(o.group) && !found.containsKey(o)) o,
+  ];
 }
+
+/// [word] on its own, not inside a longer one.
+RegExp _whole(String word) => RegExp(
+  '(?<![\\p{L}\\p{N}])${RegExp.escape(word)}(?![\\p{L}\\p{N}])',
+  unicode: true,
+);
