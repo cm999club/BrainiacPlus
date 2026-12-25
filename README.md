@@ -29,7 +29,7 @@ use it on a Mac, an iPhone and an iPad too**.
 |---|---|---|
 | **Linux** x64 | [`.deb`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus_amd64.deb) (Ubuntu 22.04+, Debian 12+) or [`.tar.gz`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-linux-x64.tar.gz) (other distros, then `./install.sh`) | Used every day; the reference system |
 | **macOS** (Apple Silicon) | `brainiac-plus-macos-unsigned.zip` from the [releases page](https://github.com/cm999club/BrainiacPlus/releases), see below | Opened on a real M1; the latest fixes only on GitHub's Macs |
-| **iPhone and iPad** (iOS / iPadOS 17+) | By invitation, through Apple's TestFlight app | Early test: we need your reports |
+| **iPhone and iPad** (iOS / iPadOS 17+) | [Join the TestFlight beta](https://testflight.apple.com/join/eUnYjdx2), see below | Early test: we need your reports |
 | **Windows** x64 | [`.zip`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-windows-x64-unsigned.zip), unzip and run `brainiac_plus.exe` | Builds and passes its checks; not yet tried on a real PC |
 | **Android** | Not in the store yet; you can build it from source | Same app as the desktop, with the phone interface |
 
@@ -53,8 +53,13 @@ request. The betas from 24 December 2026 fix it.
 
 1. Install [TestFlight](https://apps.apple.com/app/testflight/id899247664) from
    the App Store.
-2. Open the invitation you received and install BrainiacPlus.
+2. On the iPhone or iPad, open the
+   [BrainiacPlus invitation](https://testflight.apple.com/join/eUnYjdx2) and
+   install the app.
 3. On the computer, open **Settings → Phones** and scan the QR code.
+
+If the page says that the beta isn't accepting new testers, Apple is still
+reviewing the test build or the places are full: try again later.
 
 The phone app works with BrainiacPlus running on your computer: that is where
 the AI runs. The first test build is about **voice**. Chat with the computer,
