@@ -40477,6 +40477,108 @@ abstract class AppLocalizations {
   /// **'Esci dall\'account'**
   String get gglSignOut;
 
+  /// No description provided for @gglMoreTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri servizi Google'**
+  String get gglMoreTitle;
+
+  /// No description provided for @gglMoreIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'I server MCP ufficiali di Google, col client del passo 1: qui non si installa niente. Abilita l\'API del servizio, poi collegalo. Ogni azione dell\'agente chiede conferma.'**
+  String get gglMoreIntro;
+
+  /// No description provided for @gglTestingNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Finché la schermata di consenso è in «Test», Google fa scadere l\'accesso dopo 7 giorni: rifallo da qui.'**
+  String get gglTestingNote;
+
+  /// No description provided for @gglSvcColab.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea macchine con GPU ed esegue Python, senza tenere aperto il browser. Consuma le unità di calcolo del tuo piano Colab.'**
+  String get gglSvcColab;
+
+  /// No description provided for @gglSvcMaps.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca luoghi, percorsi e meteo. Vuole la fatturazione attiva nel progetto Google Cloud.'**
+  String get gglSvcMaps;
+
+  /// No description provided for @gglSvcAnalytics.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge le visite e gli eventi dei tuoi siti e delle tue app. Solo lettura.'**
+  String get gglSvcAnalytics;
+
+  /// No description provided for @gglSvcBigquery.
+  ///
+  /// In it, this message translates to:
+  /// **'Esplora le tabelle ed esegue query SQL.'**
+  String get gglSvcBigquery;
+
+  /// No description provided for @gglSvcCloudRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica e controlla i tuoi servizi online.'**
+  String get gglSvcCloudRun;
+
+  /// No description provided for @gglSvcCloudStorage.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge, scrive e cancella i file nei tuoi bucket.'**
+  String get gglSvcCloudStorage;
+
+  /// No description provided for @gglSvcDevDocs.
+  ///
+  /// In it, this message translates to:
+  /// **'La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l\'accesso.'**
+  String get gglSvcDevDocs;
+
+  /// No description provided for @gglSvcEnableApi.
+  ///
+  /// In it, this message translates to:
+  /// **'Abilita l\'API'**
+  String get gglSvcEnableApi;
+
+  /// No description provided for @gglSvcConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega'**
+  String get gglSvcConnect;
+
+  /// No description provided for @gglSvcSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi'**
+  String get gglSvcSignIn;
+
+  /// No description provided for @gglSvcSignInAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi di nuovo'**
+  String get gglSvcSignInAgain;
+
+  /// No description provided for @gglSvcRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Scollega'**
+  String get gglSvcRemove;
+
+  /// No description provided for @gglSvcOn.
+  ///
+  /// In it, this message translates to:
+  /// **'collegato'**
+  String get gglSvcOn;
+
+  /// No description provided for @gglSvcOff.
+  ///
+  /// In it, this message translates to:
+  /// **'spento nella pagina MCP'**
+  String get gglSvcOff;
+
   /// No description provided for @machineUnifiedTitle.
   ///
   /// In it, this message translates to:

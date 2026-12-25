@@ -1357,13 +1357,13 @@ const kMcpLibrary = <McpLibraryEntry>[
     category: McpLibraryCategory.research,
     license: 'Apache-2.0',
     official: true,
-    it: 'Lavora nei notebook di Google Colab.',
-    en: 'Works in Google Colab notebooks.',
-    name: 'colab',
-    command: 'uvx',
-    args: [
-      '$_git/googlecolab/colab-mcp@b9ab3899e0f1fa493390b1fd6d54aa2e464ecdf1',
-    ],
+    it: 'Macchine di Colab con GPU ed esecuzione di Python, dal server ospitato da Google. L\'accesso usa il client di Connessioni → Google.',
+    en: 'Colab machines with a GPU and Python execution, from the server Google hosts. The login uses the client in Connections → Google.',
+    // Non il `colab-mcp` del repository: vuole un notebook aperto nel browser
+    // e un client che segua `tools/list_changed`, che l'app non segue.
+    name: 'google-colab',
+    url: 'https://colaboratory.googleapis.com/mcp',
+    onDemand: true,
   ),
   McpLibraryEntry(
     id: 'pg-aiguide',

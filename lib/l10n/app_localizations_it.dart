@@ -26595,6 +26595,64 @@ class AppLocalizationsIt extends AppLocalizations {
   String get gglSignOut => 'Esci dall\'account';
 
   @override
+  String get gglMoreTitle => 'Altri servizi Google';
+
+  @override
+  String get gglMoreIntro =>
+      'I server MCP ufficiali di Google, col client del passo 1: qui non si installa niente. Abilita l\'API del servizio, poi collegalo. Ogni azione dell\'agente chiede conferma.';
+
+  @override
+  String get gglTestingNote =>
+      'Finché la schermata di consenso è in «Test», Google fa scadere l\'accesso dopo 7 giorni: rifallo da qui.';
+
+  @override
+  String get gglSvcColab =>
+      'Crea macchine con GPU ed esegue Python, senza tenere aperto il browser. Consuma le unità di calcolo del tuo piano Colab.';
+
+  @override
+  String get gglSvcMaps =>
+      'Cerca luoghi, percorsi e meteo. Vuole la fatturazione attiva nel progetto Google Cloud.';
+
+  @override
+  String get gglSvcAnalytics =>
+      'Legge le visite e gli eventi dei tuoi siti e delle tue app. Solo lettura.';
+
+  @override
+  String get gglSvcBigquery => 'Esplora le tabelle ed esegue query SQL.';
+
+  @override
+  String get gglSvcCloudRun => 'Pubblica e controlla i tuoi servizi online.';
+
+  @override
+  String get gglSvcCloudStorage =>
+      'Legge, scrive e cancella i file nei tuoi bucket.';
+
+  @override
+  String get gglSvcDevDocs =>
+      'La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l\'accesso.';
+
+  @override
+  String get gglSvcEnableApi => 'Abilita l\'API';
+
+  @override
+  String get gglSvcConnect => 'Collega';
+
+  @override
+  String get gglSvcSignIn => 'Accedi';
+
+  @override
+  String get gglSvcSignInAgain => 'Accedi di nuovo';
+
+  @override
+  String get gglSvcRemove => 'Scollega';
+
+  @override
+  String get gglSvcOn => 'collegato';
+
+  @override
+  String get gglSvcOff => 'spento nella pagina MCP';
+
+  @override
   String get machineUnifiedTitle => 'Memoria unificata';
 
   @override

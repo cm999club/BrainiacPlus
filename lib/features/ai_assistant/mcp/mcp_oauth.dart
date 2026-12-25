@@ -155,6 +155,11 @@ class McpOAuthStore {
     return _write(all);
   }
 
+  /// Windows has no `chmod`: there the person's profile folder is already
+  /// closed to the other accounts, as for the gateway's token files.
+  static bool _private(String path, String mode) =>
+      Platform.isWindows || trustedChmodSync(path, mode);
+
   bool _write(Map<String, McpOAuthGrant> all) {
     final dir = file.parent;
     File? tmp;
@@ -167,11 +172,11 @@ class McpOAuthStore {
           FileSystemEntityType.directory) {
         return false;
       }
-      if (!trustedChmodSync(dir.path, '700')) return false;
+      if (!_private(dir.path, '700')) return false;
       final suffix = Random.secure().nextInt(1 << 32).toRadixString(16);
       tmp = File('${file.path}.$suffix.tmp');
       tmp.createSync(exclusive: true);
-      if (!trustedChmodSync(tmp.path, '600')) {
+      if (!_private(tmp.path, '600')) {
         tmp.deleteSync();
         return false;
       }
@@ -481,6 +486,7 @@ class McpOAuth {
     required String redirectUri,
     required String challenge,
     required String state,
+    Map<String, String> extra = const {},
   }) => plan.authorizationEndpoint.replace(
     queryParameters: {
       ...plan.authorizationEndpoint.queryParameters,
@@ -492,6 +498,7 @@ class McpOAuth {
       'state': state,
       'resource': plan.resource,
       if (plan.scopes.isNotEmpty) 'scope': plan.scopes.join(' '),
+      ...extra,
     },
   );
 
@@ -581,16 +588,23 @@ class McpOAuth {
   /// the browser opened by [openBrowser] on the server's page, the code
   /// back within [wait], the tokens. The listener answers one request only
   /// and closes.
+  ///
+  /// A service that registers no app (Google) comes with its [plan], the
+  /// person's own [client] and what its page wants besides ([extra]): then
+  /// nothing is asked of the server.
   Future<McpOAuthGrant> login(
     Uri server, {
     required Future<bool> Function(Uri) openBrowser,
     Duration wait = const Duration(minutes: 5),
+    McpOAuthPlan? plan,
+    ({String id, String? secret})? client,
+    Map<String, String> extra = const {},
   }) async {
-    final plan = await discover(server);
+    plan ??= await discover(server);
     final listener = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     try {
       final redirect = 'http://127.0.0.1:${listener.port}/callback';
-      final client = await register(plan, redirect);
+      client ??= await register(plan, redirect);
       final keys = pkce();
       final state = base64UrlEncode(
         List<int>.generate(24, (_) => Random.secure().nextInt(256)),
@@ -611,6 +625,7 @@ class McpOAuth {
           redirectUri: redirect,
           challenge: keys.challenge,
           state: state,
+          extra: extra,
         ),
       );
       if (!opened) {

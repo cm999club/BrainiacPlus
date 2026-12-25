@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/theme/colors.dart';
 import 'package:brainiac_plus/core/google/google_workspace.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_registry.dart';
@@ -88,6 +89,21 @@ void main() {
     await tester.pumpAndSettle();
     return container;
   }
+
+  testWidgets('reads on a dark panel when the system is in the light theme', (
+    tester,
+  ) async {
+    await pump(tester);
+    final panel = tester.widget<Material>(
+      find.byKey(const ValueKey('google.panel')),
+    );
+    expect(panel.color, AppColors.gradientDarkStart);
+    // The Material widgets inside take the dark theme with it.
+    final field = tester.element(
+      find.byKey(const ValueKey('google.service.gmail')),
+    );
+    expect(Theme.of(field).brightness, Brightness.dark);
+  });
 
   testWidgets('from nothing to a signed-in Google server', (tester) async {
     final container = await pump(tester);
