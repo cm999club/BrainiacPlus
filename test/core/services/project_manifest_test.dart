@@ -69,6 +69,7 @@ void main() {
         clean: 'rm -rf dist',
         open: 'http://127.0.0.1:5199/',
         onboarded: true,
+        outcome: 'web-app',
       );
       expect(c.toJson(), {
         'schema': 1,
@@ -86,6 +87,7 @@ void main() {
         'open': 'http://127.0.0.1:5199/',
         'onboarded': true,
         'postgresPort': 5433,
+        'outcome': 'web-app',
       });
       c.save(project.path);
       expect(ProjectManifest.load(project.path)!.toJson(), c.toJson());

@@ -18,6 +18,8 @@ import 'package:brainiac_plus/features/craft_apps/project_craft_link.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/new_project_check.dart';
+
 Recipe _recipe({
   List<RecipeStep> steps = const [],
   ProjectKind kind = ProjectKind.generic,
@@ -481,6 +483,51 @@ void main() {
       expect(File('${root.path}/note/compose.yaml').existsSync(), isFalse);
     },
   );
+
+  test('a real creation with the user\'s files in it', () async {
+    if (!Platform.isLinux) return;
+    await checkNewProject(trash: false);
+  });
+
+  group('the material goes in inbox/', () {
+    test(
+      'two files with the same name both get in, the first untouched',
+      () async {
+        final a = File('${root.path}/a/foto.png')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('a');
+        final b = File('${root.path}/b/foto.png')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('b');
+        final project = Directory('${root.path}/p')..createSync();
+        expect(await copyMaterials([a.path, b.path], project.path), isEmpty);
+        expect(File('${project.path}/inbox/foto.png').readAsStringSync(), 'a');
+        expect(
+          File('${project.path}/inbox/foto (2).png').readAsStringSync(),
+          'b',
+        );
+      },
+    );
+
+    test('a file that is gone is named, the others are copied', () async {
+      final a = File('${root.path}/foto.png')..writeAsStringSync('a');
+      final project = Directory('${root.path}/p')..createSync();
+      expect(
+        await copyMaterials(['${root.path}/sparito.mov', a.path], project.path),
+        ['sparito.mov'],
+      );
+      expect(File('${project.path}/inbox/foto.png').existsSync(), isTrue);
+    });
+
+    test('never through an inbox that is a link', () async {
+      final a = File('${root.path}/foto.png')..writeAsStringSync('a');
+      final away = Directory('${root.path}/altrove')..createSync();
+      final project = Directory('${root.path}/p')..createSync();
+      Link('${project.path}/inbox').createSync(away.path);
+      expect(await copyMaterials([a.path], project.path), ['foto.png']);
+      expect(away.listSync(), isEmpty);
+    });
+  });
 
   test('a missing tool stops before anything is created', () async {
     final c = controller();

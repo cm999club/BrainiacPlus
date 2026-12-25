@@ -1,37 +1,40 @@
 import 'package:brainiac_plus/core/project_recipes/name_from_idea.dart';
+import 'package:brainiac_plus/core/project_recipes/slug.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the words that say what the project is about, two at most', () {
-    expect(
-      nameFromIdea(
-        'Un sito per la mia pasticceria con il menu e le prenotazioni',
-      ),
-      'pasticceria_menu',
-    );
-    expect(
-      nameFromIdea('un bot Telegram che mi ricorda le bollette'),
-      'telegram_bollette',
-    );
-    expect(
-      nameFromIdea("un'app per il telefono che tiene i conti di casa"),
-      'conti_casa',
-    );
-    expect(
-      nameFromIdea('un sito vetrina per il mio studio di tatuaggi'),
-      'studio_tatuaggi',
-    );
-    expect(nameFromIdea('A small game about space cats'), 'space_cats');
+  test('what the project is about, as a person would write it', () {
+    const names = {
+      'un reel su come faccio il pane in casa': 'Pane in casa',
+      'un sito vetrina per il mio studio di tatuaggi': 'Studio di tatuaggi',
+      'Un sito per la mia pasticceria': 'Pasticceria',
+      "un'app per il telefono che tiene i conti di casa": 'Conti di casa',
+      'un bot Telegram che mi ricorda le bollette tre giorni prima': 'Bollette',
+      'A small game about space cats': 'Space cats',
+      'cinque errori da evitare': 'Cinque errori',
+      '2048 clone': '2048 clone',
+    };
+    for (final MapEntry(:key, :value) in names.entries) {
+      expect(titleFromIdea(key), value, reason: key);
+    }
   });
 
-  test('accents fold, and the name is a valid folder', () {
-    expect(nameFromIdea('Il menù del caffè'), 'menu_caffe');
-    expect(nameFromIdea('2048 clone'), 'p_2048_clone');
+  test('two words with a stop or many others between them stand alone', () {
+    expect(titleFromIdea('la pasticceria, menu e orari'), 'Pasticceria menu');
+    expect(
+      titleFromIdea('Un sito per la mia pasticceria, quella con il menu'),
+      isNot(contains(',')),
+    );
   });
 
-  test('nothing to name it after: null, the user writes it', () {
-    expect(nameFromIdea(''), isNull);
-    expect(nameFromIdea('un sito per me'), isNull);
-    expect(nameFromIdea('una app'), isNull);
+  test('accents stay in the name and fold in its folder', () {
+    expect(titleFromIdea('Il menù del caffè'), 'Menù del caffè');
+    expect(slugifyProjectName('Menù del caffè'), 'menu_del_caffe');
+  });
+
+  test('nothing to name it after: null', () {
+    for (final idea in ['', 'un sito per me', 'una app', 'un reel']) {
+      expect(titleFromIdea(idea), isNull, reason: idea);
+    }
   });
 }

@@ -20919,21 +20919,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String npStepLabel(String step) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'idea': '想法',
-      'plan': '计划',
-      'other': '创建',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npStepOf(String label, int n, int total) {
-    return '第 $n 步，共 $total 步 · $label';
-  }
-
-  @override
   String npTypeLabel(String type, String fallback) {
     String _temp0 = intl.Intl.selectLogic(type, {
       'mobile': '移动应用',
@@ -21033,44 +21018,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get npiTitle => '我们要做什么？';
+  String get npiTitle => '你想创建什么？';
 
   @override
-  String get npiHint => '用一句话描述：「一个提醒我交账单的 Telegram 机器人」';
+  String get npiHint => '例如：一条关于在家做面包的短视频';
 
   @override
-  String get npiOrPick => '或选择一个类型';
-
-  @override
-  String get npiSkip => '跳过助手';
-
-  @override
-  String get npiPropose => '提出计划';
-
-  @override
-  String get npiContinue => '继续';
-
-  @override
-  String get npiUnreadable => '收到了一个我无法读取的回答。请重试，或选择一个类型。';
+  String get npiUnreadable => '收到了无法读取的回答。请重试，或直接继续。';
 
   @override
   String npiNoAnswer(String engine, String address) {
-    return '本地助手没有回应（$engine · $address）。请在下方选择一个类型：计划由你来填写。';
-  }
-
-  @override
-  String npiPinned(String type) {
-    return '类型：$type';
-  }
-
-  @override
-  String npiLast(String type, String recipe, String root) {
-    return '和上次一样：$type · $recipe，位于 $root';
-  }
-
-  @override
-  String npiLooks(String type) {
-    return '看起来像：$type';
+    return '本地助手没有回应（$engine · $address）。不用它也可以继续。';
   }
 
   @override
@@ -21117,9 +21075,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nppLinkHint => '关联你将使用的应用：聊天和智能体都会知道它们。';
 
   @override
-  String get nppPlan => '计划';
-
-  @override
   String get nppType => '类型';
 
   @override
@@ -21134,9 +21089,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nppChangeType => '更改类型';
-
-  @override
-  String get nppNameFromIdea => '取自你的想法：可随意修改';
 
   @override
   String get nppStack => '技术栈';
@@ -21163,12 +21115,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nppCreateIt => '创建它';
 
   @override
-  String get nppDescription => '描述';
-
-  @override
-  String get nppDescriptionHint => '用一句话说明它做什么';
-
-  @override
   String get nppOptions => '选项';
 
   @override
@@ -21178,25 +21124,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nppWhatItDoes => '它将做什么';
 
   @override
-  String get nppAddFeatures => '添加功能（可选）';
-
-  @override
-  String get nppFeatureHint => '你将能做的一件事';
-
-  @override
   String get nppRemove => '移除';
-
-  @override
-  String get nppAnother => '再加一个';
-
-  @override
-  String get nppBuild => '构建';
-
-  @override
-  String get nppAgentBuilds => '让智能体构建这些功能';
-
-  @override
-  String get nppAgentBuildsHint => '创建完成后在队列中开始：GPU 上一次只做一件事。';
 
   @override
   String get nppAgentInstructions => '给智能体的说明';
@@ -21451,66 +21379,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pmLinkWithNumbers => '用这些数字连接';
 
   @override
-  String npStepHint(String step) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'idea': '你想做什么',
-      'plan': '检查并修改',
-      'other': '我来准备',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npStepA11y(String label, int n, int total) {
-    return '第 $n 步,共 $total 步:$label';
-  }
-
-  @override
-  String get npiLead => '告诉我你的想法:我会给出一个方案,你确认后再创建。如果已经知道要做什么,请在下面选择一个类型。';
-
-  @override
-  String get npiTryWith => '试试:';
-
-  @override
-  String npiTryWithA11y(String text) {
-    return '试试:$text';
-  }
-
-  @override
-  String get npiExample0 => '一个用来推广我播客的竖屏视频';
-
-  @override
-  String get npiExample1 => '为我的纹身工作室做一个展示网站';
-
-  @override
-  String get npiExample2 => '一个提醒我交账单的 Telegram 机器人';
-
-  @override
-  String get npiExample3 => '一个管理家庭账目的手机应用';
-
-  @override
-  String npFamilyLabel(String family, String fallback) {
-    String _temp0 = intl.Intl.selectLogic(family, {
-      'creative': '创意',
-      'apps': '应用和网站',
-      'services': '服务、数据和机器人',
-      'tools': '给开发者',
-      'other': '$fallback',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npFamilyBlurb(String family, String fallback) {
-    String _temp0 = intl.Intl.selectLogic(family, {
-      'creative': '只有文件和 ArtCraft 应用:无需写代码。',
-      'apps': '可以打开的东西:在手机上、浏览器里、电脑上。',
-      'services': '在幕后工作,或为你工作。',
-      'tools': '可复用的组件、扩展、原生代码。',
-      'other': '$fallback',
-    });
-    return '$_temp0';
-  }
+  String get npiLead => '用你自己的话写下来，或选一张卡片。';
 
   @override
   String phhNeedsYou(int count) {
@@ -26833,4 +26702,420 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get extImageMoves => '数据将转换为新格式：请先备份。';
+
+  @override
+  String outcomeLabel(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': '短视频或快拍',
+      'spot': '广告片',
+      'tutorial': '教程',
+      'vlog': 'YouTube 视频',
+      'post': '帖子或轮播图',
+      'logo': '标志与品牌',
+      'social_kit': '社交素材包',
+      'launch': '产品发布',
+      'poster': '海报或传单',
+      'free': '自由创意',
+      'shoot': '摄影',
+      'product': '产品照片',
+      'deck': '演示文稿',
+      'report': '报告',
+      'quote': '报价单',
+      'article': '文章',
+      'podcast': '播客',
+      'music': '歌曲或短曲',
+      'scene_3d': '3D 场景或动画',
+      'floor_plan': '户型图',
+      'part': '待制造零件',
+      'phone_app': '手机应用',
+      'site': '网站',
+      'web_app': '网页应用',
+      'account_app': '带账号和数据的应用',
+      'desktop_app': '电脑程序',
+      'game': '2D 游戏',
+      'telegram_bot': 'Telegram 机器人',
+      'data': '数据分析',
+      'extension': '浏览器扩展',
+      'terminal_tool': '终端工具',
+      'api': 'API',
+      'library': '代码库',
+      'native': 'C++ 程序',
+      'blank': '空项目',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeBlurb(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': '适合 Instagram、TikTok 和 Shorts 的竖屏视频。',
+      'spot': '只传达一个信息的短广告。',
+      'tutorial': '一步一步讲解，屏幕加旁白。',
+      'vlog': '更长的故事，从素材到成片。',
+      'post': '一张或多张可在社交平台滑动的图片。',
+      'logo': '图形、配色和字体，以及各种变体。',
+      'social_kit': '风格统一的封面、帖子和快拍。',
+      'launch': '向大家介绍新东西所需的素材。',
+      'poster': '一页，可打印也可分享。',
+      'free': '其他想做的东西：成品由你决定。',
+      'shoot': '从挑选照片到交付。',
+      'product': '用于网店或目录的干净产品图。',
+      'deck': '用幻灯片讲一个想法或成果。',
+      'report': '由数据和笔记整理成的文档。',
+      'quote': '给客户的清晰报价。',
+      'article': '文章、通讯、故事或剧本。',
+      'podcast': '一期节目：大纲、人声、音乐和降噪。',
+      'music': '音乐、伴奏和音效。',
+      'scene_3d': '模型、灯光和运动，在你的电脑上渲染。',
+      'floor_plan': '一个房间或一套房子，带尺寸和家具。',
+      'part': '带尺寸的图纸，可打印或委托加工。',
+      'phone_app': '手机上的应用，也能在电脑上运行。',
+      'site': '展示页、作品集、博客或发布页。',
+      'web_app': '在浏览器里使用的东西：面板或工具。',
+      'account_app': '用户登录、保存并找回自己的内容。',
+      'desktop_app': '有自己的窗口，离线也能用。',
+      'game': '手机、电脑和浏览器都能玩。',
+      'telegram_bot': '在聊天中回答、提醒和通知。',
+      'data': '从表格到图表和答案。',
+      'extension': '给 Chrome 或 Firefox 多加一个按钮。',
+      'terminal_tool': '一条命令快速完成重复的事。',
+      'api': '供其他应用调用的服务。',
+      'library': '可在其他项目中复用的代码，带测试。',
+      'native': '编译型，快速，贴近系统。',
+      'blank': '一个文件夹加助手：其余的你们一起决定。',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeHint(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': '三步在家做面包',
+      'spot': '我的甜品店现在周日也营业',
+      'tutorial': '如何在我们的网站上预约参观',
+      'vlog': '从那不勒斯到柏林的火车之旅',
+      'post': '种橄榄树要避免的五个错误',
+      'logo': '一家叫 Farina 的社区面包房',
+      'social_kit': '我的健身房主页',
+      'launch': '新的手工皂系列',
+      'poster': '7 月 12 日广场上的乡村集市',
+      'free': '一个有海浪和指南针的纹身图案',
+      'shoot': '我侄女的洗礼',
+      'product': '网店里的陶瓷杯',
+      'deck': '给合伙人看的季度业绩',
+      'report': '2026 年的销售以及要改进什么',
+      'quote': '翻新一套公寓的浴室',
+      'article': '我为什么不再在城里开车',
+      'podcast': '两个朋友聊家常菜',
+      'music': '我频道的欢快片头曲',
+      'scene_3d': '慢动作中倒满咖啡的杯子',
+      'floor_plan': '我 35 平方米的单间公寓',
+      'part': '桌面手机支架',
+      'phone_app': '家常菜谱，带购物清单',
+      'site': '我的甜品店，有菜单和营业时间',
+      'web_app': '给油漆工的报价计算器',
+      'account_app': '网球场预订',
+      'desktop_app': '事务所的发票档案',
+      'game': '一只在屋顶间跳跃的猫',
+      'telegram_bot': '提前三天提醒我交账单',
+      'data': '最近两年的家庭开支',
+      'extension': '保存我喜欢的房源',
+      'terminal_tool': '用拍摄日期重命名照片',
+      'api': '供网站和应用使用的价目表',
+      'library': '计算节假日和工作日',
+      'native': '查看超大图片的工具',
+      'blank': '一个还需理清的想法',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomePoints(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': '前 2 秒就抓住观众\n字幕始终清晰\n结尾有行动号召',
+      'spot': '一句话说清信息\n最后 3 秒出现品牌\n一个更短的版本',
+      'tutorial': '每个场景一步，按顺序\n人声干净，没有背景噪音\n字幕',
+      'vlog': '根据素材列出大纲\n去掉冗长的部分\n音乐、标题和章节',
+      'post': '第一张图让人停下来\n每张图只讲一个点\n可直接粘贴的文案',
+      'logo': '三个标志方案\n浅色、深色和仅图形版本\n品牌配色和字体',
+      'social_kit': '帖子模板和快拍模板各一个\n头像和封面\n配色和字体始终一致',
+      'launch': '一句话说明是什么、给谁用\n社交平台图片\n可打印的传单',
+      'poster': '两米外也能看清\n突出日期、地点和联系方式\n适合印刷的边距',
+      'free': '三个可供选择的方案\n一个打印版本\n一个分享版本',
+      'shoot': '一起挑出最好的照片\n整组照片风格一致\n面部轻微修饰',
+      'product': '统一干净的背景\n颜色忠于实物\n所有照片裁剪一致',
+      'deck': '每页一个观点\n用图表呈现数字\n最后一页提出请求',
+      'report': '开头有摘要\n数据用表格和图表\n结尾列出来源',
+      'quote': '包含什么、不包含什么\n工期和价格\n条款和有效期',
+      'article': '吸引人读下去的开头\n清晰的结构\n最后的修订',
+      'podcast': '简短的片头\n人声干净，没有噪音\n章节和简介',
+      'music': '合适的节奏和情绪\n无人声版本\n响度适合发布',
+      'scene_3d': '干净的造型和可信的材质\n柔和的光影\n一次镜头运动',
+      'floor_plan': '尺寸和面积\n门、窗和家具\n适合打印的比例',
+      'part': '零件的各个视图\n尺寸和公差\n材料和工艺',
+      'phone_app': '可增删的列表\n搜索\n提醒\n浅色和深色主题',
+      'site': '首屏说明你是谁\n照片画廊\n价格或菜单\n联系方式和地图',
+      'web_app': '可填写的表单\n实时结果\n图表\n导出 PDF',
+      'account_app': '注册和登录\n个人中心\n管理面板\n邮件通知',
+      'desktop_app': '可搜索的列表\n导入和导出文件\n打印\n备份',
+      'game': '计分\n越来越难的关卡\n声音\n触屏和键盘操作',
+      'telegram_bot': '定时提醒\n回答常见问题\n聊天中的按钮\n每天早上的摘要',
+      'data': '清理数据\n最重要的图表\n几句话的结论\n不同时期的对比',
+      'extension': '点击按钮打开面板\n对当前页面执行操作\n设置',
+      'terminal_tool': '清晰的选项和帮助\n不做任何更改的试运行\n结束时的摘要',
+      'api': '读取、创建、修改、删除\n密钥访问\n文档\n数据库',
+      'library': '少量清晰的函数\n使用示例\n测试',
+      'native': '能运行的第一版\n测试\n速度测量',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeFirst(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': '为这条短视频写三个点子，每个都有开场亮点\n逐秒写出大纲\n写旁白和字幕',
+      'spot': '给出三个广告创意，每个一句话\n逐场写脚本\n告诉我需要拍哪些镜头',
+      'tutorial': '把讲解分成步骤\n写旁白\n列出要录制的画面',
+      'vlog': '帮我找到故事的主线\n写出带章节的大纲\n给出标题、简介和封面建议',
+      'post': '写出每张图的文字\n给出三种不同风格\n写带话题标签的文案',
+      'logo': '问我五个关于品牌的问题\n给出三个标志方向\n和我一起选配色和字体',
+      'social_kit': '问我几个关于风格的问题\n制作帖子模板\n写一周的内容',
+      'launch': '和我一起找到发布口号\n制定前十天的日程\n列出要准备的素材',
+      'poster': '写简短的文字\n给出两种不同的版式\n告诉我需要哪些图片',
+      'free': '问我几个问题来理解这个想法\n提出三个方向\n告诉我用哪些应用来做',
+      'shoot': '帮我挑选最好的照片\n给出一种调色风格\n准备交付文件夹',
+      'product': '告诉我怎么用手机拍\n清理第一张照片的背景\n写产品描述',
+      'deck': '列出幻灯片大纲\n写每页的标题和要点\n准备演讲者备注',
+      'report': '给出目录\n读取 inbox 里的文件并总结\n写第一页',
+      'quote': '问我报价需要的问题\n写出项目和价格\n写附信',
+      'article': '给出三个不同角度\n列大纲\n写初稿',
+      'podcast': '列出本期大纲\n写要念的开场白\n准备给嘉宾的问题',
+      'music': '描述三个音乐方向\n写歌词\n安排歌曲结构',
+      'scene_3d': '和我一起建第一个模型\n渲染一帧测试\n让镜头环绕主体',
+      'floor_plan': '告诉我要量哪些尺寸\n画出墙体\n给出两种家具布置',
+      'part': '告诉我需要哪些尺寸\n画出第一版\n检查能否制造',
+      'phone_app': '启动应用给我看看\n设计主界面\n添加第一个功能',
+      'site': '写页面文字\n给出配色和字体建议\n打开网站给我看看',
+      'web_app': '启动它给我看看\n设计主界面\n添加第一个功能',
+      'account_app': '规划要保存的数据\n搭好登录\n启动它给我看看',
+      'desktop_app': '启动它给我看看\n设计主窗口\n添加第一个功能',
+      'game': '启动游戏给我看看\n设计第一关\n添加计分',
+      'telegram_bot': '告诉我如何从 BotFather 获取令牌\n准备欢迎消息\n添加第一个命令',
+      'data': '读取 inbox 里的文件，告诉我有什么\n做三张最有用的图表\n写下你的发现',
+      'extension': '说明如何在 Chrome 中试用\n设计面板\n添加第一个操作',
+      'terminal_tool': '运行它并给我看帮助\n添加第一个选项\n编写测试',
+      'api': '设计 API 的端点\n启动它并试第一次调用\n添加数据库',
+      'library': '设计公开函数\n写第一个示例\n编写测试',
+      'native': '编译并运行\n设计代码结构\n添加第一个功能',
+      'blank': '问我几个问题来理解这个想法\n建议从哪里开始\n制定五步计划',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeDelivery(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': '竖屏 MP4，1080×1920。',
+      'spot': '长版和短版各一个 MP4。',
+      'tutorial': '1920×1080 的 MP4，字幕单独提供。',
+      'vlog': '1920×1080 的 MP4，附标题和简介。',
+      'post': '可直接发布的 PNG 和文案。',
+      'logo': 'SVG、透明 PNG 和一页使用指南。',
+      'social_kit': '可用的 PNG 和可编辑文件。',
+      'launch': '社交平台用 PNG 和印刷用 PDF。',
+      'poster': '印刷用 PDF 和可分享的 PNG。',
+      'free': '易于打开的成品文件。',
+      'shoot': '高分辨率 JPG 和网页版。',
+      'product': '干净背景的 2000×2000 JPG。',
+      'deck': 'PDF 和幻灯片文件。',
+      'report': 'A4 PDF。',
+      'quote': '可签字的 A4 PDF。',
+      'article': '完成的文档和 PDF。',
+      'podcast': '带章节的 MP3 和简介。',
+      'music': 'WAV 和 MP3，也有无人声版。',
+      'scene_3d': '图片或 MP4，以及场景文件。',
+      'floor_plan': '按比例的 PDF 和图纸文件。',
+      'part': '带尺寸的 PDF 和图纸文件。',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeGroup(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'video': '视频',
+      'graphics': '图像与设计',
+      'docs': '文档',
+      'sound3d': '音频与 3D',
+      'apps': '应用与网站',
+      'bots': '机器人与数据',
+      'code': '编程',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeChoice(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'format': '画幅',
+      'length': '时长',
+      'tone': '语气',
+      'style': '风格',
+      'images': '图片数',
+      'slides': '页数',
+      'pages': '页数',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeOption(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'direct': '直接',
+      'fun': '有趣',
+      'elegant': '优雅',
+      'moving': '动人',
+      'minimal': '简约',
+      'bold': '大胆',
+      'classic': '经典',
+      'playful': '活泼',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get npoAll => '全部';
+
+  @override
+  String get npoMatches => '根据你写的内容';
+
+  @override
+  String get npoRest => '或者自己选';
+
+  @override
+  String get npoNoMatch => '从这些文字还看不出该从哪张卡片开始。请自己选，或交给助手。';
+
+  @override
+  String get npoAsk => '让助手来选';
+
+  @override
+  String get npoGo => '继续';
+
+  @override
+  String npoLast(String what, String root) {
+    return '和上次一样：$what，位于 $root';
+  }
+
+  @override
+  String get npoNew => '新建项目';
+
+  @override
+  String get npoAbout => '关于什么？';
+
+  @override
+  String get npoAboutApp => '它要做什么？';
+
+  @override
+  String npoExample(String text) {
+    return '例如：$text';
+  }
+
+  @override
+  String get npoPoints => '包含哪些内容';
+
+  @override
+  String get npoPointsHint => '去掉不需要的，补充缺少的。';
+
+  @override
+  String get npoPointsPick => '点选你需要的：它们会成为工作计划。';
+
+  @override
+  String get npoAddPoint => '再添加';
+
+  @override
+  String get npoPointHint => '用几个字写下来';
+
+  @override
+  String get npoMaterials => '已有素材吗？';
+
+  @override
+  String get npoMaterialsHint => '把照片、视频、文字或标志拖到这里：我会复制到项目中。';
+
+  @override
+  String get npoMaterialsDrop => '放在这里';
+
+  @override
+  String get npoAddFiles => '选择文件…';
+
+  @override
+  String npoRemoveFile(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String get npoFilesFailed => '无法打开文件选择器：请拖到这里。';
+
+  @override
+  String npoMaterialsMissed(String names) {
+    return '无法复制 $names。请手动添加到项目的 inbox 文件夹。';
+  }
+
+  @override
+  String get npoNameAuto => '取自你写的内容：随时可以修改。';
+
+  @override
+  String get npoStart => '助手立即开始';
+
+  @override
+  String get npoStartHint => '创建后立即阅读你写的内容，准备第一稿。';
+
+  @override
+  String get npoStartAppHint => '创建后立即逐项构建你选择的内容。';
+
+  @override
+  String get npoOptions => '更多选项';
+
+  @override
+  String get npoComplete => '让助手帮忙';
+
+  @override
+  String get npoCompleteHint => '建议名称和内容。';
+
+  @override
+  String get npoDelivery => '最终你会得到';
+
+  @override
+  String get npoChange => '更换';
+
+  @override
+  String get npoNeedsTool => '此电脑缺少创建它所需的东西';
+
+  @override
+  String get npoBriefMust => '需要包含';
+
+  @override
+  String get npoBriefMaterials => '素材';
+
+  @override
+  String get npoBriefDelivery => '交付内容';
+
+  @override
+  String npoBriefWhere(String what) {
+    return '在 `exports/` 中：$what';
+  }
+
+  @override
+  String get npoBriefEmpty => '在这里写下它的内容、面向谁以及何时需要。';
+
+  @override
+  String get npoNone => '都不是？';
 }

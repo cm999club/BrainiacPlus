@@ -80,6 +80,8 @@ RecipePlan planRecipe(
   String description = '',
   int? port,
   List<String>? craftApps,
+  String? made,
+  String? brief,
 }) {
   if (!isValidRecipeSlug(slug)) {
     throw RecipePlanError('nome di cartella non valido: «$slug»');
@@ -127,6 +129,8 @@ RecipePlan planRecipe(
       dir: dir,
       port: port,
       craftApps: craftApps,
+      made: made,
+      brief: brief,
     ),
   );
   for (final path in [...files.keys, ...recipe.removeAfter]) {

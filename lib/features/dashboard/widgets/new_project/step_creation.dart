@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/project_recipes/project_outcome.dart';
+import '../../../../core/widgets/outcomes/outcome_card.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../providers/project_creation_controller.dart';
 import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
@@ -82,7 +84,10 @@ class _StepCreationState extends ConsumerState<StepCreation> {
   void _scheduleOpen(CreationState s) {
     final path = s.projectPath;
     // A red check stays on screen: the user should read it before leaving.
-    if (path == null || s.verifyOk == false) return;
+    // So does a file that could not be copied.
+    if (path == null || s.verifyOk == false || s.materialsMissed.isNotEmpty) {
+      return;
+    }
     final delay = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : widget.openDelay;
@@ -142,6 +147,21 @@ class _StepCreationState extends ConsumerState<StepCreation> {
             children: [
               Row(
                 children: [
+                  if (outcomeById(s.request?.outcome ?? '') case final o?) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        width: 104,
+                        child: OutcomeStage(
+                          outcome: o,
+                          height: 72,
+                          padding: const EdgeInsets.all(6),
+                          aspect: o.aspectOf(s.request!.choices),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                  ],
                   Expanded(
                     child: Text(
                       title,
@@ -438,6 +458,14 @@ class _StepCreationState extends ConsumerState<StepCreation> {
               fontSize: 12,
             ),
           ),
+        if (s.materialsMissed.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.npoMaterialsMissed(s.materialsMissed.join(', ')),
+            key: const ValueKey('np.materialsMissed'),
+            style: const TextStyle(color: HudTheme.amber),
+          ),
+        ],
         if (s.agentNote != null) ...[
           const SizedBox(height: 4),
           Text(

@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../core/services/bookkeeping_io.dart';
 import '../../../core/platform/shell_service.dart';
 import '../../../core/platform/system_trash.dart';
 import '../../../core/project_recipes/plan_recipe.dart';
 import '../../../core/project_recipes/recipe.dart';
+import '../../../core/services/device_link/phone_inbox.dart';
 import '../../../core/services/git/safe_git.dart';
 import '../../../core/services/github/project_repo.dart' show GitRunner;
 import '../../../core/services/port_allocator.dart';
@@ -47,6 +49,26 @@ class CreationRequest {
   /// any other id is dropped). Empty = no file.
   final List<String> craftApps;
 
+  /// What is being made: a `ProjectOutcome` id, kept in the manifest.
+  final String? outcome;
+
+  /// The quick choices it was made with (format, length, tone), choice id →
+  /// option id: they are in [brief] as words, and here so that «Cambia nome
+  /// e riprova» finds them.
+  final Map<String, String> choices;
+
+  /// The outcome's name in the app's language («Reel o storia»), for the
+  /// README and the rules. Null = the recipe's own words.
+  final String? made;
+
+  /// The `brief.md` of a creative project, composed by the wizard. Empty =
+  /// the recipe writes one from [description].
+  final String brief;
+
+  /// Files to copy in the project's `inbox/`, absolute paths on this
+  /// computer.
+  final List<String> materials;
+
   const CreationRequest({
     required this.recipe,
     required this.name,
@@ -56,6 +78,11 @@ class CreationRequest {
     this.agentBrief = '',
     this.postgres = false,
     this.craftApps = const [],
+    this.outcome,
+    this.choices = const {},
+    this.made,
+    this.brief = '',
+    this.materials = const [],
   });
 }
 
@@ -70,6 +97,24 @@ ProjectCraftLink craftLinkFor(List<String> ids) {
     }
   }
   return link;
+}
+
+/// Copies [files] in `<project>/inbox/` (the folder the phone's files land
+/// in, kept out of git), each under a safe name that takes no one's place.
+/// Answers the names of those that could not be copied.
+Future<List<String>> copyMaterials(List<String> files, String project) async {
+  final missed = <String>[];
+  String? inbox;
+  for (final path in files) {
+    try {
+      inbox ??= resolveProjectInbox(project);
+      final name = freeNameIn(inbox, safeUploadName(p.basename(path)));
+      await File(path).copy(p.join(inbox, name));
+    } on Exception {
+      missed.add(p.basename(path));
+    }
+  }
+  return missed;
 }
 
 enum StageState { pending, running, done, failed, skipped }
@@ -128,6 +173,10 @@ class CreationState {
   /// the chat says so instead of claiming them linked.
   final bool craftLinkFailed;
 
+  /// The names of the materials that could not be copied in `inbox/`: the
+  /// project is fine without them, and the end says which to add by hand.
+  final List<String> materialsMissed;
+
   const CreationState({
     this.phase = CreationPhase.idle,
     this.projectName,
@@ -143,6 +192,7 @@ class CreationState {
     this.startedAt,
     this.craftLinked = const [],
     this.craftLinkFailed = false,
+    this.materialsMissed = const [],
   });
 
   bool get isRunning => phase == CreationPhase.running;
@@ -159,6 +209,7 @@ class CreationState {
     List<String>? missingTools,
     List<String>? craftLinked,
     bool? craftLinkFailed,
+    List<String>? materialsMissed,
   }) => CreationState(
     phase: phase ?? this.phase,
     projectName: projectName,
@@ -174,6 +225,7 @@ class CreationState {
     startedAt: startedAt,
     craftLinked: craftLinked ?? this.craftLinked,
     craftLinkFailed: craftLinkFailed ?? this.craftLinkFailed,
+    materialsMissed: materialsMissed ?? this.materialsMissed,
   );
 }
 
@@ -329,7 +381,9 @@ class ProjectCreationController extends StateNotifier<CreationState> {
       for (final s in recipe.steps) stepLabel(s.argv),
       postgres
           ? 'Scrivo i file del progetto e PostgreSQL (compose, .env)'
-          : 'Scrivo i file del progetto',
+          : req.materials.isEmpty
+          ? 'Scrivo i file del progetto'
+          : 'Scrivo i file del progetto e copio il materiale',
       'Scrivo .brainiac (regole, manifest, piano)',
       'Tipo di progetto',
       'Git e primo commit',
@@ -413,6 +467,8 @@ class ProjectCreationController extends StateNotifier<CreationState> {
         description: req.description,
         port: port,
         craftApps: craftLinkFor(req.craftApps).apps,
+        made: req.made,
+        brief: req.brief,
       );
     } on RecipePlanError catch (e) {
       return _fail(1, e.message);
@@ -460,6 +516,14 @@ class ProjectCreationController extends StateNotifier<CreationState> {
         );
       }
     }
+    if (req.materials.isNotEmpty) {
+      _stage(filesStage, StageState.running);
+      final missed = await copyMaterials(req.materials, plan.targetPath);
+      if (missed.isNotEmpty) {
+        state = state.copyWith(materialsMissed: List.unmodifiable(missed));
+        _log('Non riesco a copiare in inbox/: ${missed.join(', ')}.');
+      }
+    }
     _stage(filesStage, StageState.done);
 
     final q = shellQuote(plan.targetPath);
@@ -473,6 +537,7 @@ class ProjectCreationController extends StateNotifier<CreationState> {
         rules.path,
         '# ${req.name.trim().isEmpty ? slug : req.name.trim()}\n\n'
         '${req.description.trim().isEmpty ? '' : '${req.description.trim()}\n\n'}'
+        '${req.made == null ? '' : '- Cosa: ${req.made}\n'}'
         '- Tipo: ${recipe.type.label}\n'
         '- Stack: ${recipe.label}\n'
         '- Creato da BrainiacPlus il $date\n'
@@ -499,7 +564,7 @@ class ProjectCreationController extends StateNotifier<CreationState> {
           );
         }
       }
-      final manifest = ProjectManifest.fromPlan(plan);
+      final manifest = ProjectManifest.fromPlan(plan, outcome: req.outcome);
       final run = manifest.run;
       (dbPort == null || run == null
               ? manifest
@@ -652,7 +717,7 @@ final projectCreationProvider =
         usedPorts: () => ref.read(usedProjectPortsProvider),
         onDone: (req, path) async {
           ref.invalidate(workspaceProjectsProvider);
-          await LastCreation(req.recipe, req.root).save();
+          await LastCreation(req.recipe, req.root, outcome: req.outcome).save();
           ref.invalidate(lastCreationProvider);
         },
         enqueue: (brief, path, qa) => ref

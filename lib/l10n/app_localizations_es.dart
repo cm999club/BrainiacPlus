@@ -21954,21 +21954,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String npStepLabel(String step) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'idea': 'Idea',
-      'plan': 'Plan',
-      'other': 'Creación',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npStepOf(String label, int n, int total) {
-    return 'PASO $n DE $total · $label';
-  }
-
-  @override
   String npTypeLabel(String type, String fallback) {
     String _temp0 = intl.Intl.selectLogic(type, {
       'mobile': 'App móvil',
@@ -22097,46 +22082,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get npiTitle => '¿Qué construimos?';
+  String get npiTitle => '¿Qué quieres crear?';
 
   @override
-  String get npiHint =>
-      'Cuéntalo en una frase: \"un bot de Telegram que me recuerda las facturas\"';
-
-  @override
-  String get npiOrPick => 'O elige un tipo';
-
-  @override
-  String get npiSkip => 'Omitir el asistente';
-
-  @override
-  String get npiPropose => 'Proponer un plan';
-
-  @override
-  String get npiContinue => 'Continuar';
+  String get npiHint => 'Por ejemplo: un reel sobre cómo hago pan en casa';
 
   @override
   String get npiUnreadable =>
-      'Recibí una respuesta que no sé leer. Reinténtalo, o elige un tipo.';
+      'He recibido una respuesta que no sé leer. Inténtalo de nuevo o sigue sin ella.';
 
   @override
   String npiNoAnswer(String engine, String address) {
-    return 'El asistente local no respondió ($engine · $address). Elige un tipo aquí abajo: el plan lo completas tú.';
-  }
-
-  @override
-  String npiPinned(String type) {
-    return 'Tipo: $type';
-  }
-
-  @override
-  String npiLast(String type, String recipe, String root) {
-    return 'Como la última vez: $type · $recipe en $root';
-  }
-
-  @override
-  String npiLooks(String type) {
-    return 'Parece: $type';
+    return 'El asistente local no ha respondido ($engine · $address). Puedes seguir sin él.';
   }
 
   @override
@@ -22186,9 +22143,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Vincula las apps que usarás: el chat y el agente las conocerán.';
 
   @override
-  String get nppPlan => 'El plan';
-
-  @override
   String get nppType => 'Tipo';
 
   @override
@@ -22203,9 +22157,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nppChangeType => 'Cambiar tipo';
-
-  @override
-  String get nppNameFromIdea => 'Sacado de tu idea: cámbialo como quieras';
 
   @override
   String get nppStack => 'Stack';
@@ -22233,12 +22184,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nppCreateIt => 'Crearla';
 
   @override
-  String get nppDescription => 'Descripción';
-
-  @override
-  String get nppDescriptionHint => 'Qué hace, en una frase';
-
-  @override
   String get nppOptions => 'Opciones';
 
   @override
@@ -22248,26 +22193,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nppWhatItDoes => 'Qué hará';
 
   @override
-  String get nppAddFeatures => 'Añadir funciones (opcional)';
-
-  @override
-  String get nppFeatureHint => 'Algo que podrás hacer';
-
-  @override
   String get nppRemove => 'Quitar';
-
-  @override
-  String get nppAnother => 'Otra';
-
-  @override
-  String get nppBuild => 'Construcción';
-
-  @override
-  String get nppAgentBuilds => 'Haz que el agente construya estas funciones';
-
-  @override
-  String get nppAgentBuildsHint =>
-      'Empieza después de la creación, en cola: una cosa a la vez en la GPU.';
 
   @override
   String get nppAgentInstructions => 'Instrucciones para el agente';
@@ -22531,68 +22457,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pmLinkWithNumbers => 'Conectar con estos números';
 
   @override
-  String npStepHint(String step) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'idea': 'Qué quieres hacer',
-      'plan': 'Revisa y cambia',
-      'other': 'Lo preparo yo',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npStepA11y(String label, int n, int total) {
-    return 'Paso $n de $total: $label';
-  }
-
-  @override
-  String get npiLead =>
-      'Cuéntame la idea: te propongo un plan que revisas antes de crear. Si ya sabes lo que quieres, elige un tipo abajo.';
-
-  @override
-  String get npiTryWith => 'Prueba con:';
-
-  @override
-  String npiTryWithA11y(String text) {
-    return 'Prueba con: $text';
-  }
-
-  @override
-  String get npiExample0 => 'un vídeo vertical para lanzar mi podcast';
-
-  @override
-  String get npiExample1 => 'una web escaparate para mi estudio de tatuajes';
-
-  @override
-  String get npiExample2 => 'un bot de Telegram que me recuerde las facturas';
-
-  @override
-  String get npiExample3 =>
-      'una app para el móvil que lleve las cuentas de casa';
-
-  @override
-  String npFamilyLabel(String family, String fallback) {
-    String _temp0 = intl.Intl.selectLogic(family, {
-      'creative': 'Creativos',
-      'apps': 'Apps y webs',
-      'services': 'Servicios, datos y bots',
-      'tools': 'Para quien programa',
-      'other': '$fallback',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npFamilyBlurb(String family, String fallback) {
-    String _temp0 = intl.Intl.selectLogic(family, {
-      'creative': 'Solo archivos y apps ArtCraft: nada de código que escribir.',
-      'apps': 'Algo que abrir: en el móvil, en el navegador, en el PC.',
-      'services': 'Trabajan entre bastidores, o para ti.',
-      'tools': 'Piezas reutilizables, extensiones, código nativo.',
-      'other': '$fallback',
-    });
-    return '$_temp0';
-  }
+  String get npiLead => 'Escríbelo con tus palabras o elige una tarjeta.';
 
   @override
   String phhNeedsYou(int count) {
@@ -28187,4 +28052,495 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get extImageMoves =>
       'Los datos pasan al formato nuevo: haz antes una copia.';
+
+  @override
+  String outcomeLabel(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'Reel o historia',
+      'spot': 'Anuncio',
+      'tutorial': 'Tutorial',
+      'vlog': 'Vídeo para YouTube',
+      'post': 'Post o carrusel',
+      'logo': 'Logo y marca',
+      'social_kit': 'Kit para redes',
+      'launch': 'Lanzamiento de producto',
+      'poster': 'Cartel o folleto',
+      'free': 'Idea libre',
+      'shoot': 'Sesión de fotos',
+      'product': 'Fotos de producto',
+      'deck': 'Presentación',
+      'report': 'Informe',
+      'quote': 'Presupuesto',
+      'article': 'Texto o artículo',
+      'podcast': 'Pódcast',
+      'music': 'Canción o jingle',
+      'scene_3d': 'Escena o animación 3D',
+      'floor_plan': 'Plano de casa',
+      'part': 'Pieza para fabricar',
+      'phone_app': 'App para el móvil',
+      'site': 'Sitio web',
+      'web_app': 'App web',
+      'account_app': 'App con cuentas y datos',
+      'desktop_app': 'Programa para ordenador',
+      'game': 'Juego 2D',
+      'telegram_bot': 'Bot de Telegram',
+      'data': 'Análisis de datos',
+      'extension': 'Extensión del navegador',
+      'terminal_tool': 'Herramienta de terminal',
+      'api': 'API',
+      'library': 'Biblioteca',
+      'native': 'Programa en C++',
+      'blank': 'Proyecto vacío',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeBlurb(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'Un vídeo vertical para redes.',
+      'spot': 'Una publicidad breve con un solo mensaje.',
+      'tutorial': 'Una explicación paso a paso.',
+      'vlog': 'Un relato más largo, ya montado.',
+      'post': 'Una o más imágenes para deslizar en redes.',
+      'logo': 'El signo, los colores y las letras.',
+      'social_kit': 'Portadas, posts e historias con el mismo estilo.',
+      'launch': 'Todo para dar a conocer una novedad.',
+      'poster': 'Una página para imprimir o compartir.',
+      'free': 'Otra cosa que crear: tú decides qué sale.',
+      'shoot': 'De la selección de las tomas a la entrega.',
+      'product': 'Productos limpios para una tienda o un catálogo.',
+      'deck': 'Diapositivas para contar una idea.',
+      'report': 'Un documento ordenado, a partir de datos y notas.',
+      'quote': 'Una oferta clara para un cliente.',
+      'article': 'Un artículo, un boletín, un guion.',
+      'podcast': 'Guion, voz, música y limpieza.',
+      'music': 'Música, bases y efectos de sonido.',
+      'scene_3d': 'Modelos, luces y movimiento.',
+      'floor_plan': 'Una habitación o una casa, con medidas.',
+      'part': 'Un dibujo acotado, para imprimir o encargar.',
+      'phone_app': 'Funciona en el móvil y en el ordenador.',
+      'site': 'Un escaparate, un portfolio, un blog.',
+      'web_app': 'Una herramienta para el navegador.',
+      'account_app': 'Las personas entran y guardan sus cosas.',
+      'desktop_app': 'Una ventana propia, también sin Internet.',
+      'game': 'Un juego para móvil, ordenador y navegador.',
+      'telegram_bot': 'Responde, recuerda y avisa, en un chat.',
+      'data': 'De una tabla a gráficos y respuestas.',
+      'extension': 'Un botón más para Chrome o Firefox.',
+      'terminal_tool': 'Un comando para algo repetitivo.',
+      'api': 'Un servicio con el que hablan otras apps.',
+      'library': 'Código para reutilizar en otros proyectos.',
+      'native': 'Compilado, rápido, cercano al sistema.',
+      'blank': 'Una carpeta y el asistente, se empieza aquí.',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeHint(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'cómo hago pan en casa, en tres pasos',
+      'spot': 'mi pastelería, que ahora abre los domingos',
+      'tutorial': 'cómo se reserva una visita en nuestra web',
+      'vlog': 'el viaje en tren de Nápoles a Berlín',
+      'post': 'cinco errores al plantar un olivo',
+      'logo': 'una panadería de barrio que se llama Farina',
+      'social_kit': 'el perfil de mi gimnasio',
+      'launch': 'la nueva línea de jabón hecho a mano',
+      'poster': 'la fiesta del pueblo, el 12 de julio en la plaza',
+      'free': 'un tatuaje con olas y una brújula',
+      'shoot': 'el bautizo de mi sobrina',
+      'product': 'las tazas de cerámica de la tienda online',
+      'deck': 'los resultados del trimestre para los socios',
+      'report': 'las ventas de 2026 y qué cambiar',
+      'quote': 'reformar el baño de un piso',
+      'article': 'por qué dejé de usar el coche en la ciudad',
+      'podcast': 'dos amigos hablan de cocina sencilla',
+      'music': 'una sintonía alegre para mi canal',
+      'scene_3d': 'una taza que se llena de café, a cámara lenta',
+      'floor_plan': 'mi estudio de 35 metros cuadrados',
+      'part': 'un soporte de escritorio para el móvil',
+      'phone_app': 'las recetas de casa, con la lista de la compra',
+      'site': 'mi pastelería, con el menú y los horarios',
+      'web_app': 'una calculadora de presupuestos para pintores',
+      'account_app': 'las reservas de las pistas de tenis',
+      'desktop_app': 'el archivo de facturas del despacho',
+      'game': 'un gato que salta de tejado en tejado',
+      'telegram_bot': 'me recuerda las facturas tres días antes',
+      'data': 'los gastos de casa de los dos últimos años',
+      'extension': 'guarda los anuncios de pisos que me gustan',
+      'terminal_tool': 'cambia el nombre de las fotos por su fecha',
+      'api': 'la lista de precios para la web y la app',
+      'library': 'calcula festivos y días laborables',
+      'native': 'un visor de imágenes muy grandes',
+      'blank': 'una idea por concretar',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomePoints(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel':
+          'Un gancho en los 2 primeros segundos\nSubtítulos siempre legibles\nUna llamada a la acción al final',
+      'spot':
+          'El mensaje en una frase\nLa marca en los 3 últimos segundos\nUna versión más corta',
+      'tutorial':
+          'Un paso por escena, en orden\nVoz limpia, sin ruido de fondo\nSubtítulos',
+      'vlog':
+          'Un guion a partir de las tomas\nFuera los tiempos muertos\nMúsica, títulos y capítulos',
+      'post':
+          'Una primera imagen que hace parar\nUna sola idea por imagen\nEl texto del post, listo para pegar',
+      'logo':
+          'Tres propuestas de logo\nVersión clara, oscura y solo símbolo\nColores y letras de la marca',
+      'social_kit':
+          'Una plantilla de post y una de historia\nFoto de perfil y portada\nColores y letras siempre iguales',
+      'launch':
+          'Una frase que dice qué es y para quién\nImágenes para redes\nUn folleto para imprimir',
+      'poster':
+          'Se entiende a dos metros de distancia\nFecha, lugar y contacto a la vista\nMárgenes listos para imprimir',
+      'free':
+          'Tres propuestas para elegir\nUna versión para imprimir\nUna versión para compartir',
+      'shoot':
+          'Las mejores tomas, elegidas juntos\nEl mismo revelado en toda la serie\nUn retoque ligero de los rostros',
+      'product':
+          'Fondo limpio e igual para todas\nColores fieles al producto\nEl mismo encuadre en todas las fotos',
+      'deck':
+          'Una idea por diapositiva\nLos números en gráficos\nUna última diapositiva con la petición',
+      'report':
+          'Un resumen al principio\nLos datos en tablas y gráficos\nLas fuentes al final',
+      'quote': 'Qué incluye y qué no\nPlazos y precio\nCondiciones y validez',
+      'article':
+          'Un comienzo que invita a seguir\nUna estructura clara\nUna revisión final',
+      'podcast':
+          'Una sintonía corta\nVoz limpia, sin ruidos\nCapítulos y descripción',
+      'music':
+          'El ritmo y el ánimo adecuados\nUna versión sin voz\nEl volumen listo para publicar',
+      'scene_3d':
+          'Formas limpias y materiales creíbles\nLuz y sombras suaves\nUn movimiento de cámara',
+      'floor_plan':
+          'Medidas y superficies\nPuertas, ventanas y muebles\nUna escala adecuada para imprimir',
+      'part':
+          'Las vistas de la pieza\nCotas y tolerancias\nMaterial y fabricación',
+      'phone_app':
+          'Una lista en la que añadir y quitar\nBúsqueda\nRecordatorios\nTema claro y oscuro',
+      'site':
+          'Una primera pantalla que dice quién eres\nGalería de fotos\nPrecios o menú\nContacto y mapa',
+      'web_app':
+          'Un formulario para rellenar\nResultados en tiempo real\nGráficos\nExportar a PDF',
+      'account_app':
+          'Registro y acceso\nUn área personal\nUn panel para quien gestiona\nAvisos por correo',
+      'desktop_app':
+          'Una lista con búsqueda\nImportar y exportar archivos\nImprimir\nCopia de seguridad',
+      'game':
+          'Puntuación\nNiveles cada vez más difíciles\nSonidos\nControl táctil y con teclado',
+      'telegram_bot':
+          'Recordatorios a una hora concreta\nRespuestas a las preguntas más comunes\nBotones en el chat\nUn resumen cada mañana',
+      'data':
+          'Limpieza de los datos\nLos gráficos más importantes\nLas respuestas en pocas líneas\nUna comparación entre periodos',
+      'extension':
+          'Un panel que se abre desde el botón\nUna acción en la página abierta\nAjustes',
+      'terminal_tool':
+          'Opciones claras y una ayuda\nUna prueba que no cambia nada\nUn resumen al final',
+      'api':
+          'Leer, crear, modificar, borrar\nAcceso con clave\nDocumentación\nUna base de datos',
+      'library': 'Pocas funciones, claras\nEjemplos de uso\nPruebas',
+      'native':
+          'Una primera versión que arranca\nPruebas\nMedidas de velocidad',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeFirst(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel':
+          'Escribe tres ideas para este reel, cada una con su gancho\nEscribe el guion segundo a segundo\nEscribe el texto de la voz y los subtítulos',
+      'spot':
+          'Propón tres ideas para el anuncio, en una frase cada una\nEscribe el guion, escena por escena\nDime qué tomas hacen falta',
+      'tutorial':
+          'Divide la explicación en pasos\nEscribe el texto de la voz\nPrepara la lista de pantallas que grabar',
+      'vlog':
+          'Ayúdame a elegir el hilo del relato\nEscribe el guion con capítulos\nPropón título, descripción y portada',
+      'post':
+          'Escribe el texto de cada imagen\nPropón tres estilos distintos\nEscribe el texto del post con hashtags',
+      'logo':
+          'Hazme cinco preguntas sobre la marca\nPropón tres direcciones para el logo\nElige conmigo colores y letras',
+      'social_kit':
+          'Hazme unas preguntas sobre el estilo\nPrepara la plantilla del post\nEscribe una semana de contenidos',
+      'launch':
+          'Busca conmigo la frase del lanzamiento\nHaz el calendario de los diez primeros días\nEnumera el material que hay que preparar',
+      'poster':
+          'Escribe el texto, corto\nPropón dos composiciones distintas\nDime qué imágenes hacen falta',
+      'free':
+          'Hazme unas preguntas para entender la idea\nPropón tres direcciones\nDime con qué apps hacerlo',
+      'shoot':
+          'Ayúdame a elegir las mejores tomas\nPropón un estilo de revelado\nPrepara la carpeta de la entrega',
+      'product':
+          'Dime cómo hacer las fotos con el móvil\nLimpia el fondo de la primera foto\nEscribe las descripciones de los productos',
+      'deck':
+          'Haz el guion de las diapositivas\nEscribe los títulos y los puntos de cada una\nPrepara las notas para quien habla',
+      'report':
+          'Propón el índice\nLee los archivos de inbox y haz el resumen\nEscribe la primera página',
+      'quote':
+          'Hazme las preguntas necesarias para el presupuesto\nEscribe las partidas con sus precios\nEscribe la carta que lo acompaña',
+      'article':
+          'Propón tres enfoques distintos\nHaz el esquema\nEscribe el primer borrador',
+      'podcast':
+          'Haz el guion del episodio\nEscribe la introducción para leer\nPrepara las preguntas para el invitado',
+      'music':
+          'Describe tres direcciones musicales\nEscribe la letra\nPrepara la estructura de la canción',
+      'scene_3d':
+          'Modela conmigo el primer objeto\nRenderiza un fotograma de prueba\nAnima la cámara alrededor del sujeto',
+      'floor_plan':
+          'Dime qué medidas tomar\nDibuja las paredes\nPropón dos distribuciones de los muebles',
+      'part':
+          'Dime qué medidas hacen falta\nDibuja la primera versión\nComprueba que se pueda fabricar',
+      'phone_app':
+          'Inicia la app y enséñame cómo es\nDiseña la pantalla principal\nAñade la primera función',
+      'site':
+          'Escribe los textos de la página\nPropón colores y letras\nAbre el sitio y enséñamelo',
+      'web_app':
+          'Iníciala y enséñame cómo es\nDiseña la pantalla principal\nAñade la primera función',
+      'account_app':
+          'Esboza los datos que hay que guardar\nPrepara el acceso\nIníciala y enséñame cómo es',
+      'desktop_app':
+          'Inícialo y enséñame cómo es\nDiseña la ventana principal\nAñade la primera función',
+      'game':
+          'Inicia el juego y enséñamelo\nDiseña el primer nivel\nAñade la puntuación',
+      'telegram_bot':
+          'Dime cómo obtener el token de BotFather\nPrepara el mensaje de bienvenida\nAñade el primer comando',
+      'data':
+          'Lee los archivos de inbox y dime qué contienen\nHaz los tres gráficos más útiles\nEscribe lo que has descubierto',
+      'extension':
+          'Explícame cómo probarla en Chrome\nDiseña el panel\nAñade la primera acción',
+      'terminal_tool':
+          'Iníciala y enséñame la ayuda\nAñade la primera opción\nEscribe las pruebas',
+      'api':
+          'Diseña las rutas de la API\nIníciala y prueba la primera llamada\nAñade la base de datos',
+      'library':
+          'Diseña las funciones públicas\nEscribe el primer ejemplo\nEscribe las pruebas',
+      'native':
+          'Compílalo e inícialo\nDiseña la estructura del código\nAñade la primera función',
+      'blank':
+          'Hazme unas preguntas para entender la idea\nPropón por dónde empezar\nHaz un plan en cinco pasos',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeDelivery(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'Un MP4 vertical, 1080×1920.',
+      'spot': 'Un MP4 de la versión larga y otro de la corta.',
+      'tutorial': 'Un MP4 1920×1080 y los subtítulos aparte.',
+      'vlog': 'Un MP4 1920×1080, con título y descripción.',
+      'post': 'PNG listos para publicar y el texto del post.',
+      'logo': 'SVG, PNG transparentes y una página de guía.',
+      'social_kit': 'PNG listos y los archivos editables.',
+      'launch': 'PNG para redes y un PDF de impresión.',
+      'poster': 'Un PDF de impresión y un PNG para compartir.',
+      'free': 'Los archivos terminados, en un formato fácil de abrir.',
+      'shoot': 'JPG en alta resolución y una versión para la web.',
+      'product': 'JPG 2000×2000 sobre fondo limpio.',
+      'deck': 'Un PDF y el archivo de las diapositivas.',
+      'report': 'Un PDF A4.',
+      'quote': 'Un PDF A4 para firmar.',
+      'article': 'El documento terminado y un PDF.',
+      'podcast': 'Un MP3 con capítulos y la descripción.',
+      'music': 'WAV y MP3, también sin voz.',
+      'scene_3d': 'Una imagen o un MP4, y los archivos de la escena.',
+      'floor_plan': 'Un PDF a escala y el archivo del dibujo.',
+      'part': 'Un PDF acotado y el archivo del dibujo.',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeGroup(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'video': 'Vídeo',
+      'graphics': 'Imágenes y diseño',
+      'docs': 'Documentos',
+      'sound3d': 'Audio y 3D',
+      'apps': 'Apps y webs',
+      'bots': 'Bots y datos',
+      'code': 'Para programar',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeChoice(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'format': 'Formato',
+      'length': 'Duración',
+      'tone': 'Tono',
+      'style': 'Estilo',
+      'images': 'Imágenes',
+      'slides': 'Diapositivas',
+      'pages': 'Páginas',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeOption(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'direct': 'Directo',
+      'fun': 'Divertido',
+      'elegant': 'Elegante',
+      'moving': 'Emotivo',
+      'minimal': 'Minimalista',
+      'bold': 'Atrevido',
+      'classic': 'Clásico',
+      'playful': 'Juguetón',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get npoAll => 'Todo';
+
+  @override
+  String get npoMatches => 'Para lo que has escrito';
+
+  @override
+  String get npoRest => 'O elige tú';
+
+  @override
+  String get npoNoMatch =>
+      'Con estas palabras no sé de qué tarjeta partir. Elígela tú o deja que lo haga el asistente.';
+
+  @override
+  String get npoAsk => 'Deja que elija el asistente';
+
+  @override
+  String get npoGo => 'Continuar';
+
+  @override
+  String npoLast(String what, String root) {
+    return 'Como la última vez: $what en $root';
+  }
+
+  @override
+  String get npoNew => 'Nuevo proyecto';
+
+  @override
+  String get npoAbout => '¿De qué trata?';
+
+  @override
+  String get npoAboutApp => '¿Qué debe hacer?';
+
+  @override
+  String npoExample(String text) {
+    return 'Por ejemplo: $text';
+  }
+
+  @override
+  String get npoPoints => 'Qué lleva dentro';
+
+  @override
+  String get npoPointsHint => 'Quita lo que no haga falta, añade lo que falte.';
+
+  @override
+  String get npoPointsPick =>
+      'Toca lo que necesites: se convierte en el plan de trabajo.';
+
+  @override
+  String get npoAddPoint => 'Añadir más';
+
+  @override
+  String get npoPointHint => 'Escríbelo en pocas palabras';
+
+  @override
+  String get npoMaterials => '¿Ya tienes material?';
+
+  @override
+  String get npoMaterialsHint =>
+      'Arrastra aquí fotos, vídeos, textos o logos: los copio en el proyecto.';
+
+  @override
+  String get npoMaterialsDrop => 'Suéltalos aquí';
+
+  @override
+  String get npoAddFiles => 'Elegir archivos…';
+
+  @override
+  String npoRemoveFile(String name) {
+    return 'Quitar $name';
+  }
+
+  @override
+  String get npoFilesFailed =>
+      'No puedo abrir el selector de archivos: arrástralos aquí.';
+
+  @override
+  String npoMaterialsMissed(String names) {
+    return 'No he podido copiar $names. Añádelos a mano en la carpeta inbox del proyecto.';
+  }
+
+  @override
+  String get npoNameAuto =>
+      'Sacado de lo que has escrito: cámbialo cuando quieras.';
+
+  @override
+  String get npoStart => 'El asistente empieza enseguida';
+
+  @override
+  String get npoStartHint =>
+      'En cuanto se crea, lee lo que has escrito y prepara el primer borrador.';
+
+  @override
+  String get npoStartAppHint =>
+      'En cuanto se crea, construye lo que has elegido, una cosa cada vez.';
+
+  @override
+  String get npoOptions => 'Más opciones';
+
+  @override
+  String get npoComplete => 'Pide ayuda al asistente';
+
+  @override
+  String get npoCompleteHint => 'Propone un nombre y qué poner dentro.';
+
+  @override
+  String get npoDelivery => 'Al final tendrás';
+
+  @override
+  String get npoChange => 'Cambiar';
+
+  @override
+  String get npoNeedsTool => 'Falta algo en este ordenador para crearlo';
+
+  @override
+  String get npoBriefMust => 'Qué lleva';
+
+  @override
+  String get npoBriefMaterials => 'Material';
+
+  @override
+  String get npoBriefDelivery => 'Para entregar';
+
+  @override
+  String npoBriefWhere(String what) {
+    return 'En `exports/`: $what';
+  }
+
+  @override
+  String get npoBriefEmpty =>
+      'Escribe aquí de qué trata, para quién es y para cuándo.';
+
+  @override
+  String get npoNone => '¿Ninguna de estas?';
 }

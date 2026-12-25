@@ -7,14 +7,16 @@ import 'dart:convert';
 import 'device_link_server.dart' show SessionRequestError;
 import 'link_upload.dart';
 
-/// La cartella del progetto dove arrivano i file mandati dal telefono.
+/// La cartella del progetto dove arrivano i file mandati dal telefono e il
+/// materiale aggiunto creando il progetto dal computer.
 const phoneInboxDir = 'inbox';
 
 /// Il `.gitignore` della cartella: i video del telefono pesano GB e non
 /// devono finire in un commit (né in un `git add -A` dell'agente). Chi li
 /// vuole nel repository toglie questo file.
 const phoneInboxGitignore =
-    '# File mandati dal telefono con BrainiacPlus: fuori da git.\n'
+    '# File aggiunti con BrainiacPlus, dal telefono o dal computer: fuori '
+    'da git.\n'
     '*\n'
     '!.gitignore\n';
 
@@ -75,6 +77,47 @@ String freeNameIn(String dir, String name) {
     'refused',
     'Nella cartella inbox ci sono troppi file con questo nome.',
   );
+}
+
+/// `<progetto>/inbox`, una cartella vera dentro il progetto vero. Con
+/// [create] la crea (col suo `.gitignore`) se manca. Un link, un file al
+/// suo posto o un progetto che non c'è: rifiutato, mai seguito.
+String resolveProjectInbox(String projectPath, {bool create = true}) {
+  final String root;
+  try {
+    root = Directory(projectPath).resolveSymbolicLinksSync();
+  } on FileSystemException {
+    throw const SessionRequestError(
+      'badProject',
+      'La cartella del progetto non c\'è più sul computer.',
+    );
+  }
+  final inbox = p.join(root, phoneInboxDir);
+  final type = FileSystemEntity.typeSync(inbox, followLinks: false);
+  if (type == FileSystemEntityType.notFound) {
+    if (!create) return inbox;
+    Directory(inbox).createSync();
+    final ignore = File(p.join(inbox, '.gitignore'));
+    try {
+      ignore.createSync(exclusive: true);
+      ignore.writeAsStringSync(phoneInboxGitignore);
+    } on FileSystemException {
+      // Già scritto da un altro invio: va bene così.
+    }
+  } else if (type != FileSystemEntityType.directory) {
+    throw const SessionRequestError(
+      'refused',
+      'Nel progetto «inbox» non è una cartella vera (un collegamento o un '
+          'file): i file non ci vanno. Toglilo dal computer.',
+    );
+  }
+  if (Directory(inbox).resolveSymbolicLinksSync() != inbox) {
+    throw const SessionRequestError(
+      'refused',
+      'La cartella inbox del progetto porta altrove: file rifiutati.',
+    );
+  }
+  return inbox;
 }
 
 /// I file mandati dai telefoni: i byte aspettano in un parziale dentro
@@ -159,46 +202,9 @@ class PhoneInbox {
     );
   }
 
-  /// `<progetto>/inbox`, una cartella vera dentro il progetto vero. Con
-  /// [create] la crea (col suo `.gitignore`) se manca. Un link, un file al
-  /// suo posto o un progetto che non c'è: rifiutato, mai seguito.
-  String resolveInbox(String projectPath, {bool create = true}) {
-    final String root;
-    try {
-      root = Directory(projectPath).resolveSymbolicLinksSync();
-    } on FileSystemException {
-      throw const SessionRequestError(
-        'badProject',
-        'La cartella del progetto non c\'è più sul computer.',
-      );
-    }
-    final inbox = p.join(root, phoneInboxDir);
-    final type = FileSystemEntity.typeSync(inbox, followLinks: false);
-    if (type == FileSystemEntityType.notFound) {
-      if (!create) return inbox;
-      Directory(inbox).createSync();
-      final ignore = File(p.join(inbox, '.gitignore'));
-      try {
-        ignore.createSync(exclusive: true);
-        ignore.writeAsStringSync(phoneInboxGitignore);
-      } on FileSystemException {
-        // Già scritto da un altro invio: va bene così.
-      }
-    } else if (type != FileSystemEntityType.directory) {
-      throw const SessionRequestError(
-        'refused',
-        'Nel progetto «inbox» non è una cartella vera (un collegamento o un '
-            'file): i file dal telefono non ci vanno. Toglilo dal computer.',
-      );
-    }
-    if (Directory(inbox).resolveSymbolicLinksSync() != inbox) {
-      throw const SessionRequestError(
-        'refused',
-        'La cartella inbox del progetto porta altrove: invio rifiutato.',
-      );
-    }
-    return inbox;
-  }
+  /// La cartella del progetto dove finisce il file ([resolveProjectInbox]).
+  String resolveInbox(String projectPath, {bool create = true}) =>
+      resolveProjectInbox(projectPath, create: create);
 
   void _mustBeRealDir(String path, {required bool create}) {
     final type = FileSystemEntity.typeSync(path, followLinks: false);

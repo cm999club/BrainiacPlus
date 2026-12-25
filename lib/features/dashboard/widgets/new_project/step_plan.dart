@@ -1,70 +1,55 @@
-import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:brainiac_plus/core/platform/user_home.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
-import '../../../../core/platform/host_os.dart';
-import '../../../../core/platform/package_service.dart';
-import '../../../../core/platform/system_install.dart';
-import '../../../../core/widgets/install/system_install_flow.dart';
+import '../../../../core/platform/primary_shortcut.dart';
 import '../../../../core/project_recipes/app_type.dart';
 import '../../../../core/project_recipes/catalogue.dart';
 import '../../../../core/project_recipes/name_from_idea.dart';
 import '../../../../core/project_recipes/plan_recipe.dart';
 import '../../../../core/project_recipes/postgres_addon.dart';
+import '../../../../core/project_recipes/project_outcome.dart';
 import '../../../../core/project_recipes/recipe.dart';
+import '../../../../core/project_recipes/slug.dart';
 import '../../../../core/services/port_allocator.dart';
 import '../../../../core/services/toolchain_probe.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/glass_chips.dart';
+import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
+import '../../../../core/widgets/outcomes/outcome_brief.dart';
+import '../../../../core/widgets/outcomes/outcome_words.dart';
 import '../../../settings/providers/extended_settings_provider.dart';
 import '../../../settings/providers/llm_client_provider.dart';
 import '../../controllers/projects_provider.dart';
 import '../../providers/last_creation.dart';
 import '../../providers/project_creation_controller.dart';
-import '../../services/buildable_recipes.dart';
 import '../../services/project_architect.dart';
-import '../../../../core/project_recipes/slug.dart';
-import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../hud/hud_theme.dart';
-import 'recipe_l10n.dart';
+import 'assistant_ask.dart';
 import 'craft_apps_picker.dart';
+import 'materials_field.dart';
+import 'outcome_preview.dart';
 import 'plan_checks.dart';
 import 'plan_draft.dart';
+import 'plan_summary.dart';
+import 'recipe_l10n.dart';
+import 'stack_row.dart';
 import 'step_idea.dart';
-import '../../../../core/platform/primary_shortcut.dart';
-import 'package:brainiac_plus/core/platform/user_home.dart';
 
-/// The tools a recipe needs, probed (with the version when it asks a
-/// minimum). Invalidated by «Ricontrolla».
-final recipeToolsProvider = FutureProvider.family<List<ToolCheck>, String>((
-  ref,
-  recipeId,
-) async {
-  final recipe = recipeById(recipeId);
-  if (recipe == null) return const [];
-  final probe = ref.watch(toolchainProbeProvider);
-  return [
-    for (final r in recipe.requires) await probe.check(r.tool, min: r.min),
-  ];
-});
-
-/// Whether Docker is here, for the PostgreSQL option.
-final dockerCheckProvider = FutureProvider<ToolCheck>(
-  (ref) => ref.watch(toolchainProbeProvider).check('docker'),
-);
-
-/// How the wizard installs a missing toolchain: one `apt install` for the
-/// whole list, through polkit's own dialog. A seam so tests never reach apt.
-final packageInstallerProvider =
-    Provider<Future<PackageActionResult> Function(List<String>)>(
-      (ref) => PackageService().installPackages,
-    );
+export 'stack_row.dart'
+    show
+        aptInstallRunningProvider,
+        dockerCheckProvider,
+        packageInstallerProvider,
+        recipeToolsProvider;
 
 /// How «Altra cartella…» asks for a folder: the system dialog; null when
 /// the user dismisses it. A seam so tests never open a real one.
@@ -72,11 +57,6 @@ final rootPickerProvider = Provider<Future<String?> Function()>(
   (ref) =>
       () => FilePicker.platform.getDirectoryPath(),
 );
-
-/// An apt install is running from some stack row. Rows that share a missing
-/// tool must not start a second one beside it: apt takes one lock, and the
-/// second polkit dialog would only confuse.
-final aptInstallRunningProvider = StateProvider<bool>((ref) => false);
 
 /// Where new projects go: ~/sviluppo first, then the last folder used,
 /// then the other roots the app scans, then the folder last picked with
@@ -115,8 +95,19 @@ String freeSlug(String root, String slug) {
   return slug;
 }
 
-/// «2 · Piano»: stack, name, folder, what it should do, the agent's
-/// instructions — and, on the right, exactly what will run and be written.
+/// [title], or «[title] 2», «[title] 3»… when its folder is already under
+/// [root]: a name the wizard proposes is always one that can be created.
+String freeTitle(String root, String title) {
+  final slug = slugifyProjectName(title);
+  final free = freeSlug(root, slug);
+  return free == slug ? title : '$title ${free.substring(slug.length + 1)}';
+}
+
+/// The second screen: what the outcome is about, a few choices made with a
+/// tap, the material there already is — and straight to «Crea progetto». The
+/// name follows the words, and everything a developer may want to decide
+/// (folder, type, stack, database, the agent's instructions, what will run)
+/// is under «Altre opzioni».
 class StepPlan extends ConsumerStatefulWidget {
   final IdeaResult idea;
 
@@ -135,6 +126,9 @@ class StepPlan extends ConsumerStatefulWidget {
   /// Makes the missing folder when «Creala» is pressed; may throw a
   /// [FileSystemException]. The real disk unless a test says otherwise.
   final void Function(String path)? createFolder;
+
+  /// The fake assistant of a test.
+  final Proposer? proposer;
   final VoidCallback onBack;
   final ValueChanged<CreationRequest> onCreate;
 
@@ -145,6 +139,7 @@ class StepPlan extends ConsumerStatefulWidget {
     this.onDraftChanged,
     this.focusName = false,
     this.createFolder,
+    this.proposer,
     required this.onBack,
     required this.onCreate,
   });
@@ -153,17 +148,23 @@ class StepPlan extends ConsumerStatefulWidget {
   ConsumerState<StepPlan> createState() => _StepPlanState();
 }
 
-class _StepPlanState extends ConsumerState<StepPlan> {
+class _StepPlanState extends ConsumerState<StepPlan>
+    with AssistantAsk<StepPlan> {
   AppLocalizations get _t => mounted ? context.l10n : italianL10n;
 
+  @override
+  Proposer? get proposer => widget.proposer;
+
+  /// How many points can be written by hand.
   static const maxFeatures = 6;
 
+  late ProjectOutcome _outcome;
   late AppType _type;
   late Recipe _recipe;
-  // True when [_recipe] is only a default — the type's first stack, or the
-  // one a proposal fell back on because the model named none it could use —
-  // not one the user, the model or the card chose: the opening check may
-  // then move it.
+  // True when [_recipe] is only a default — the outcome's or the type's
+  // first stack, or the one a proposal fell back on because the model named
+  // none it could use — not one the user or the model chose: the opening
+  // check may then move it.
   bool _stackByDefault = false;
 
   /// The stack the opening check settled on for a proposal that only fell
@@ -173,18 +174,28 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   late final TextEditingController _name;
   late final TextEditingController _description;
   final _features = <TextEditingController>[];
+  final _featureFocus = <TextEditingController, FocusNode>{};
   late final TextEditingController _brief;
   final _nameFocus = FocusNode();
-  late bool _showFeatures;
+  final _descriptionFocus = FocusNode();
 
-  /// The name was taken from the words of the idea ([nameFromIdea]), not
-  /// written by the user nor by the assistant: a line under it says so
-  /// until the user edits it.
-  String? _nameFromIdea;
+  /// The quick choices, choice id → option id.
+  Map<String, String> _choices = const {};
 
-  /// Every type as a chip: only once asked with «Cambia tipo». Until then
-  /// the chosen type alone, so the name sits near the top and fifteen
-  /// chips don't stand between the user and «Crea progetto».
+  /// The ready points ticked, by their place in the outcome's list.
+  Set<int> _points = const {};
+  List<String> _materials = const [];
+
+  /// The name is the user's or the assistant's. While false it follows the
+  /// words, and is always free under the folder chosen.
+  bool _nameFixed = false;
+  bool _following = false;
+  String _shownName = '';
+
+  /// «Altre opzioni» open.
+  bool _options = false;
+
+  /// Every type as a chip: only once asked with «Cambia tipo».
   bool _showTypes = false;
 
   /// The form as the owner last got it (or as it started).
@@ -195,9 +206,9 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   bool _postgres = false;
   bool _dbOn = false;
 
-  /// ArtCraft apps to link at creation: the recipe's preset, reset when the
-  /// recipe changes. [_showCraft]: the picker is open (always for a
-  /// creative recipe; for the others once asked, or when apps are chosen).
+  /// ArtCraft apps to link at creation: the outcome's preset, reset when the
+  /// stack changes. [_showCraft]: the picker is open (always for a creative
+  /// recipe; for the others once asked, or when apps are chosen).
   List<String> _craftApps = const [];
   bool _showCraft = false;
   String? _root;
@@ -226,70 +237,82 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   /// still the old type's. [_switchSeq] tells a late answer it was overtaken.
   bool _switching = false;
   int _switchSeq = 0;
+  bool _seeded = false;
 
   ProjectProposal? get _proposal => widget.idea.proposal;
 
+  /// Not in `initState`: the ready points, and the name when there are no
+  /// words to take one from, are in the app's language.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_seeded) return;
+    _seeded = true;
     final draft = widget.draft;
     if (draft != null) {
       _restore(draft);
     } else {
       _seed(widget.idea);
     }
+    _shownName = _name.text;
+    _followWords();
     _recompose();
     _checkName();
     if (_stackByDefault) _settleOpeningStack();
     // What the owner already has (or would seed itself): only a change
     // from here on is worth handing over.
     _handed = _snapshot();
-    // The name is what the plan still needs from the user: the cursor goes
-    // there when it is empty or only a guess from the idea (selected, so
-    // typing replaces it). A name the assistant wrote stays as it is.
-    if (widget.focusName ||
-        _name.text.trim().isEmpty ||
-        _nameFromIdea != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.focusName) {
         _nameFocus.requestFocus();
         _name.selection = TextSelection(
           baseOffset: 0,
           extentOffset: _name.text.length,
         );
-      });
-    }
+      } else {
+        _descriptionFocus.requestFocus();
+        _description.selection = TextSelection.collapsed(
+          offset: _description.text.length,
+        );
+      }
+    });
   }
 
-  /// A plan nobody has touched: from the proposal, or the card.
+  /// A plan nobody has touched: from the card, the proposal, or the words.
   void _seed(IdeaResult idea) {
-    _type =
-        _proposal?.type ??
-        idea.recipe?.type ??
-        idea.type ??
-        matchAppType(idea.intent) ??
-        AppType.other;
-    _recipe = _proposal?.recipe ?? idea.recipe ?? defaultRecipeFor(_type)!;
+    final recipe = _proposal?.recipe ?? idea.recipe;
+    _outcome =
+        idea.outcome ??
+        (recipe == null ? null : outcomeForRecipe(recipe, said: idea.intent)) ??
+        (idea.type == null ? null : outcomeForType(idea.type!)) ??
+        rankOutcomes(
+          idea.intent,
+          words: (o) => o.searchWordsIn(_t),
+        ).firstOrNull ??
+        outcomeById('blank')!;
+    _recipe = recipe ?? _outcome.recipe;
+    _type = _recipe.type;
+    // Files only, for a creative one: there is nothing to look for.
     _stackByDefault =
-        (_proposal?.recipeWasDefaulted ?? true) && idea.recipe == null;
-    _craftApps = [..._recipe.craftApps];
+        idea.recipe == null &&
+        (_proposal?.recipeWasDefaulted ?? !_outcome.creative);
+    _craftApps = [..._presetOf(_recipe)];
     _showCraft = _craftApps.isNotEmpty;
     _root = idea.root;
-    final guess = _proposal == null && idea.recipe == null
-        ? nameFromIdea(idea.intent)
-        : null;
-    _nameFromIdea = guess;
-    _name = TextEditingController(text: _proposal?.name ?? guess ?? '')
-      ..addListener(_onName);
+    _materials = [...idea.materials];
+    _choices = {..._outcome.defaults};
+    final said = _proposal?.features ?? const <String>[];
+    _points = said.isEmpty ? _startingPoints() : {};
+    final name = _proposal?.name ?? idea.name;
+    _nameFixed = name != null && name.isNotEmpty;
+    _name = TextEditingController(text: name ?? '')..addListener(_onName);
     _description = TextEditingController(
       text: _proposal?.description.isNotEmpty == true
           ? _proposal!.description
           : idea.intent,
-    )..addListener(_edited);
-    for (final f in _proposal?.features ?? const <String>[]) {
-      _addFeature(f);
-    }
-    _showFeatures = _features.isNotEmpty;
+    )..addListener(_onDescription);
+    said.forEach(_addFeature);
     _brief = TextEditingController();
   }
 
@@ -298,54 +321,97 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   /// compose, as it did before.
   void _restore(PlanDraft d) {
     // A stack that left the catalogue falls back to its type's default.
-    final known = recipeById(d.recipeId);
-    _type = d.type;
     _recipe =
-        known ?? defaultRecipeFor(d.type) ?? defaultRecipeFor(AppType.other)!;
+        recipeById(d.recipeId) ??
+        defaultRecipeFor(d.type) ??
+        defaultRecipeFor(AppType.other)!;
+    _type = d.type;
+    _outcome =
+        (d.outcome == null ? null : outcomeById(d.outcome!)) ??
+        outcomeForRecipe(_recipe, said: d.description) ??
+        outcomeById('blank')!;
     _root = d.root;
     _postgres = d.postgres;
     _craftApps = [...d.craftApps];
     _showCraft = _craftApps.isNotEmpty;
     _build = d.build;
     _settledRecipeId = d.settledRecipeId;
+    _materials = [...d.materials];
+    _choices = {..._outcome.defaults, ...d.choices};
+    _nameFixed = d.nameFixed;
     _name = TextEditingController(text: d.name)..addListener(_onName);
     _description = TextEditingController(text: d.description)
-      ..addListener(_edited);
+      ..addListener(_onDescription);
+    final ready = _outcome.pointsIn(_t);
+    // A plan made again from a request has every point in one list: the
+    // ready ones go back to their chips.
+    _points =
+        d.points ??
+        {
+          for (final (i, p) in ready.indexed)
+            if (d.features.contains(p)) i,
+        };
     for (final f in d.features) {
-      _addFeature(f);
+      if (d.points != null || !ready.contains(f)) _addFeature(f);
     }
-    _showFeatures = _features.isNotEmpty;
     _composed = _composeNow();
     _brief = TextEditingController(text: d.brief.isEmpty ? _composed : d.brief);
   }
 
   @override
   void dispose() {
+    dropAsk();
     _debounce?.cancel();
     _nameFocus.dispose();
+    _descriptionFocus.dispose();
     _name.dispose();
     _description.dispose();
     _brief.dispose();
     for (final f in _features) {
       f.dispose();
     }
+    for (final f in _featureFocus.values) {
+      f.dispose();
+    }
     super.dispose();
   }
 
+  /// What a file made of this usually has goes in from the start: the user
+  /// takes away. What software may do is theirs to pick.
+  Set<int> _startingPoints() => _outcome.creative
+      ? {for (var i = 0; i < _outcome.pointsIn(_t).length; i++) i}
+      : {};
+
+  /// Everything it must have: the points ticked, then the ones written.
+  List<String> get _wanted => [
+    for (final (i, p) in _outcome.pointsIn(_t).indexed)
+      if (_points.contains(i)) p,
+    for (final f in _features)
+      if (f.text.trim().isNotEmpty) f.text.trim(),
+  ];
+
   bool get _briefEdited => _brief.text != _composed;
 
-  /// The switch as shown: the user's choice, else on when there is
-  /// something to build and a model to build it.
+  /// The switch as shown: the user's choice, else on for software when there
+  /// is something to build and a model to build it.
   bool get _buildOn =>
       _build ??
-      (_features.any((f) => f.text.trim().isNotEmpty) &&
+      (!_outcome.creative &&
+          _wanted.isNotEmpty &&
           (ref.read(llmAvailabilityProvider).valueOrNull ?? false));
 
-  String _composeNow() => composeBuildBrief(
-    features: [for (final f in _features) f.text],
-    recipe: _recipe,
-    description: _description.text,
-  );
+  String _composeNow() => _outcome.creative
+      ? composeDraftBrief(
+          made: _outcome.labelIn(_t),
+          points: _wanted,
+          description: _description.text,
+          hasMaterials: _materials.isNotEmpty,
+        )
+      : composeBuildBrief(
+          features: _wanted,
+          recipe: _recipe,
+          description: _description.text,
+        );
 
   /// Rebuilds the brief from the form, unless the user wrote their own.
   void _recompose() {
@@ -359,6 +425,7 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   void _addFeature([String text = '']) {
     final c = TextEditingController(text: text)..addListener(_edited);
     _features.add(c);
+    _featureFocus[c] = FocusNode();
   }
 
   /// The form changed under the brief: recompose it (unless it is the
@@ -366,6 +433,11 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   void _edited() {
     _recompose();
     _emit();
+  }
+
+  void _onDescription() {
+    _followWords();
+    _edited();
   }
 
   PlanDraft _snapshot() => PlanDraft(
@@ -380,6 +452,11 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     postgres: _postgres,
     craftApps: _craftApps,
     settledRecipeId: _settledRecipeId,
+    outcome: _outcome.id,
+    choices: _choices,
+    points: _points,
+    materials: _materials,
+    nameFixed: _nameFixed,
   );
 
   /// Hands the owner the form as it stands, to keep across «Indietro»,
@@ -392,10 +469,41 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     widget.onDraftChanged?.call(now);
   }
 
-  void _onName() {
-    if (_nameFromIdea != null && _name.text != _nameFromIdea) {
-      _nameFromIdea = null;
+  /// The name the words give («come faccio il pane in casa» → «Pane in
+  /// casa»), else the outcome's own («Reel»), always free under the folder.
+  String _suggestName() {
+    var title =
+        titleFromIdea(_description.text) ??
+        _outcome
+            .labelIn(_t)
+            .split(RegExp(r'\s+(?:o|or|ou)\s+|\s*[,(（]|或|与'))
+            .first
+            .trim();
+    // A language whose letters make no folder name (Chinese).
+    if (slugifyProjectName(title).isEmpty) {
+      title = _outcome.id.replaceAll('-', ' ');
     }
+    return freeTitle(_rootPath, title);
+  }
+
+  /// Puts the suggested name in the field, until the user writes their own.
+  void _followWords() {
+    if (_nameFixed) return;
+    final next = _suggestName();
+    if (_name.text == next) return;
+    _following = true;
+    _name.text = next;
+    _following = false;
+  }
+
+  void _onName() {
+    final changed = _name.text != _shownName;
+    _shownName = _name.text;
+    if (_following) {
+      _checkName();
+      return;
+    }
+    if (changed) _nameFixed = true;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), _checkName);
     setState(() {});
@@ -416,10 +524,25 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     }
   }
 
-  /// The first stack of [type] (recommended first) whose tools are all
-  /// there; null when none can be built.
-  Future<Recipe?> _firstBuildable(AppType type) async {
-    for (final r in recipesFor(type)) {
+  void _setRoot(String root) {
+    setState(() {
+      _root = root;
+      _rootError = null;
+      _pickError = null;
+    });
+    _followWords();
+    _checkName();
+    _emit();
+  }
+
+  /// The first stack of [type] whose tools are all there, [first] before the
+  /// others, then the recommended one; null when none can be built.
+  Future<Recipe?> _firstBuildable(AppType type, {Recipe? first}) async {
+    for (final r in [
+      ?first,
+      for (final r in recipesFor(type))
+        if (r != first) r,
+    ]) {
       if (!mounted) break;
       try {
         final tools = await ref.read(recipeToolsProvider(r.id).future);
@@ -435,7 +558,8 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   /// this machine can build — never one it cannot. When none can be, the
   /// recommended one, and its row says how to get the tools.
   Future<Recipe> _bestRecipeFor(AppType type) async =>
-      await _firstBuildable(type) ?? defaultRecipeFor(type)!;
+      await _firstBuildable(type, first: outcomeForType(type)?.recipe) ??
+      defaultRecipeFor(type)!;
 
   /// The opening stack is only a default (the type's first, or the one a
   /// proposal fell back on): when this machine cannot build it, the wizard
@@ -445,7 +569,7 @@ class _StepPlanState extends ConsumerState<StepPlan> {
   Future<void> _settleOpeningStack() async {
     final opening = _recipe;
     final seq = ++_switchSeq;
-    final best = await _firstBuildable(_type);
+    final best = await _firstBuildable(_type, first: opening);
     if (!mounted || seq != _switchSeq || _recipe != opening) return;
     if (best == null) return;
     // Already on the first stack that can be built: nothing moves. A
@@ -457,8 +581,9 @@ class _StepPlanState extends ConsumerState<StepPlan> {
       return;
     }
     setState(() {
-      _craftApps = _presetAfter(opening, best);
+      final preset = listEquals(_craftApps, _presetOf(opening));
       _recipe = best;
+      if (preset) _craftApps = [..._presetOf(best)];
       _settledRecipeId = best.id;
     });
     _edited();
@@ -482,10 +607,18 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     return _t.nppPicked;
   }
 
-  /// The apps once the stack moves from [from] to [to]: [to]'s preset while
-  /// the user left [from]'s alone, else what they ticked.
-  List<String> _presetAfter(Recipe from, Recipe to) =>
-      listEquals(_craftApps, from.craftApps) ? [...to.craftApps] : _craftApps;
+  /// The apps [r] starts with: the outcome's when it is its own stack.
+  List<String> _presetOf(Recipe r) =>
+      r.id == _outcome.recipe.id ? _outcome.craftApps : r.craftApps;
+
+  /// The type or the stack was changed by hand: what is being made follows,
+  /// with its own choices and points. What the user wrote stays.
+  void _landOn(ProjectOutcome outcome) {
+    if (outcome == _outcome) return;
+    _outcome = outcome;
+    _choices = {...outcome.defaults};
+    _points = _startingPoints();
+  }
 
   Future<void> _changeType(AppType type) async {
     if (type == _type) return;
@@ -535,12 +668,55 @@ class _StepPlanState extends ConsumerState<StepPlan> {
       if (again == true) _composed = _brief.text;
     }
     setState(() {
-      _craftApps = _presetAfter(_recipe, r);
+      // Ticked by hand, or still what the old stack came with?
+      final preset = listEquals(_craftApps, _presetOf(_recipe));
+      if (r.type != _outcome.type) {
+        _landOn(outcomeForType(r.type) ?? _outcome);
+      } else if (_outcome.creative) {
+        _landOn(outcomeForRecipe(r, said: _description.text) ?? _outcome);
+      }
       _recipe = r;
+      if (preset) _craftApps = [..._presetOf(r)];
       if (_craftApps.isNotEmpty) _showCraft = true;
     });
+    _followWords();
     _edited();
   }
+
+  /// «Fatti aiutare dall'assistente»: a name and what to put in it, for the
+  /// kind already chosen. It adds; what the user wrote stays.
+  Future<void> _complete() async {
+    final p = await ask(_description.text, pinned: _type);
+    if (p == null || !mounted) return;
+    final have = _wanted.map((w) => w.toLowerCase()).toSet();
+    for (final f in p.features) {
+      if (_features.length >= maxFeatures) break;
+      if (have.add(f.trim().toLowerCase())) _addFeature(f.trim());
+    }
+    if (!_nameFixed && slugifyProjectName(p.name).isNotEmpty) {
+      _name.text = p.name;
+    }
+    _edited();
+  }
+
+  /// Back to the cards, the plan as it stands kept by the owner.
+  void _toCards() {
+    dropAsk();
+    widget.onDraftChanged?.call(_snapshot());
+    widget.onBack();
+  }
+
+  /// The `brief.md` of a creative project; empty for the others.
+  String _briefFile() => _outcome.creative
+      ? composeOutcomeBrief(
+          _t,
+          _outcome,
+          description: _description.text,
+          picked: _choices,
+          points: _wanted,
+          materials: [for (final m in _materials) p.basename(m)],
+        )
+      : '';
 
   RecipePlan? _plan(int? port) {
     final slug = slugifyProjectName(_name.text);
@@ -554,6 +730,8 @@ class _StepPlanState extends ConsumerState<StepPlan> {
         description: _description.text.trim(),
         port: port,
         craftApps: _craftApps,
+        made: _outcome.labelIn(_t),
+        brief: _briefFile(),
       );
     } on RecipePlanError {
       return null;
@@ -581,6 +759,10 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     final toolsPending = toolsAsync.isLoading;
     final toolsFailed = toolsAsync.hasError && !toolsPending;
     final tools = toolsFailed ? null : toolsAsync.valueOrNull;
+    final unusable = [
+      for (final t in tools ?? const <ToolCheck>[])
+        if (!t.ok) t,
+    ];
     final port = _recipe.needsPort
         ? ref.watch(suggestedPortProvider).valueOrNull
         : null;
@@ -591,7 +773,6 @@ class _StepPlanState extends ConsumerState<StepPlan> {
         : null;
     _dbOn = _postgres && docker != null && docker.ok;
     final plan = _plan(port);
-    final rootExists = Directory(root).existsSync();
     final slug = slugifyProjectName(_name.text);
     // A server stack has no plan without a port, but that is its own
     // reason below, not a plan still being prepared.
@@ -604,10 +785,7 @@ class _StepPlanState extends ConsumerState<StepPlan> {
       planBuilt: planBuilt,
       toolsPending: toolsPending,
       toolsFailed: toolsFailed,
-      unusableTools: [
-        for (final t in tools ?? const <ToolCheck>[])
-          if (!t.ok) t,
-      ],
+      unusableTools: unusable,
       nameCheckPending: slug != _checkedSlug,
       folderExists: _exists,
       folder: slug,
@@ -615,33 +793,88 @@ class _StepPlanState extends ConsumerState<StepPlan> {
       port: port,
       l10n: context.l10n,
     );
-    final canCreate = blocked == null;
+    final canCreate = blocked == null && !thinking;
 
     void create() {
       if (!canCreate) return;
       // A folder of projects that is not there yet is made now, with the
       // project: pressing «Crea progetto» is the consent. If the disk says
-      // no, the reason shows under the chip and nothing starts.
-      if (!Directory(root).existsSync() && !_createRoot(root)) return;
+      // no, the reason shows under its chip and nothing starts.
+      if (!Directory(root).existsSync() && !_createRoot(root)) {
+        setState(() => _options = true);
+        return;
+      }
       widget.onCreate(
         CreationRequest(
           recipe: _recipe,
           name: _name.text.trim(),
           root: root,
           description: _description.text.trim(),
-          features: [
-            for (final f in _features)
-              if (f.text.trim().isNotEmpty) f.text.trim(),
-          ],
+          features: _wanted,
           agentBrief: build ? _brief.text.trim() : '',
           postgres: _dbOn,
           craftApps: _craftApps,
+          outcome: _outcome.id,
+          choices: _choices,
+          made: _outcome.labelIn(_t),
+          brief: _briefFile(),
+          materials: _materials,
         ),
       );
     }
 
-    final form = _form(roots, root, rootExists, tools, port, build, create);
-    final summary = _summary(plan, port);
+    final needsTool = !_options && (unusable.isNotEmpty || toolsFailed);
+    Widget form({required bool wide}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _aboutSection(),
+        if (_outcome.choices.isNotEmpty) ...[
+          OutcomeChoicesField(
+            outcome: _outcome,
+            picked: _choices,
+            onPick: (choice, option) {
+              setState(() => _choices = {..._choices, choice: option});
+              _edited();
+            },
+          ),
+          const SizedBox(height: 14),
+        ],
+        _pointsSection(),
+        _section(_t.npoMaterials, [
+          MaterialsField(
+            files: _materials,
+            onChanged: (files) {
+              setState(() => _materials = files);
+              _edited();
+            },
+          ),
+        ]),
+        if (!wide) _nameSection(root, slug, create),
+        if (needsTool)
+          _section(_t.npoNeedsTool, [
+            StackRow(
+              key: ValueKey('np.row.${_recipe.id}'),
+              recipe: _recipe,
+              selected: true,
+              onTap: () {},
+            ),
+          ]),
+        _startSwitch(build),
+        const SizedBox(height: 6),
+        _optionsToggle(),
+        if (_options) ..._optionsForm(roots, root, port, build, plan),
+      ],
+    );
+
+    Widget preview(bool compact) => OutcomePreview(
+      outcome: _outcome,
+      recipe: _recipe,
+      title: _name.text.trim(),
+      picked: _choices,
+      compact: compact,
+      name: compact ? null : _nameSection(root, slug, create),
+      onChange: _toCards,
+    );
 
     return CallbackShortcuts(
       bindings: {primaryActivator(LogicalKeyboardKey.enter): create},
@@ -650,23 +883,22 @@ class _StepPlanState extends ConsumerState<StepPlan> {
         children: [
           Expanded(
             child: LayoutBuilder(
-              builder: (context, c) => c.maxWidth >= 720
+              builder: (context, c) => c.maxWidth >= 760
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          flex: 3,
+                        SizedBox(
+                          width: 340,
                           child: SingleChildScrollView(
-                            key: const ValueKey('np.plan'),
-                            padding: const EdgeInsets.fromLTRB(24, 8, 16, 16),
-                            child: form,
+                            padding: const EdgeInsets.fromLTRB(24, 8, 12, 16),
+                            child: preview(false),
                           ),
                         ),
                         Expanded(
-                          flex: 2,
                           child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(0, 8, 24, 16),
-                            child: summary,
+                            key: const ValueKey('np.plan'),
+                            padding: const EdgeInsets.fromLTRB(20, 8, 24, 16),
+                            child: form(wide: true),
                           ),
                         ),
                       ],
@@ -676,7 +908,11 @@ class _StepPlanState extends ConsumerState<StepPlan> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [form, const SizedBox(height: 20), summary],
+                        children: [
+                          preview(true),
+                          const SizedBox(height: 18),
+                          form(wide: false),
+                        ],
                       ),
                     ),
             ),
@@ -687,7 +923,378 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     );
   }
 
-  // ─── Form ────────────────────────────────────────────────────────────
+  // ─── The essentials ──────────────────────────────────────────────────
+
+  /// «Di cosa parla?», and the assistant's help with the rest.
+  Widget _aboutSection() {
+    final status = askStatus();
+    final help = Tooltip(
+      message: _t.npoCompleteHint,
+      child: TextButton.icon(
+        key: const ValueKey('np.ask'),
+        onPressed: _complete,
+        icon: const Icon(AppIcons.sparkles, size: 15),
+        label: Text(_t.npoComplete),
+      ),
+    );
+    final canAsk =
+        !thinking && !modelDown && _description.text.trim().isNotEmpty;
+    return _section(_outcome.creative ? _t.npoAbout : _t.npoAboutApp, [
+      TextField(
+        key: const ValueKey('np.description'),
+        controller: _description,
+        focusNode: _descriptionFocus,
+        minLines: 2,
+        maxLines: 5,
+        style: const TextStyle(color: Colors.white, fontSize: 15),
+        decoration: _field(hint: _t.npoExample(_outcome.hintIn(_t))),
+      ),
+      if (status != null)
+        Padding(padding: const EdgeInsets.only(top: 8), child: status),
+      if (canAsk) Align(alignment: Alignment.centerRight, child: help),
+    ]);
+  }
+
+  /// What it must have: the ready points as chips, then the ones written by
+  /// hand.
+  Widget _pointsSection() {
+    final ready = _outcome.pointsIn(_t);
+    return _section(
+      _outcome.creative ? _t.npoPoints : _t.nppWhatItDoes,
+      hint: _outcome.creative ? _t.npoPointsHint : _t.npoPointsPick,
+      [
+        QuietChips(
+          children: [
+            for (final (i, point) in ready.indexed)
+              FilterChip(
+                key: ValueKey('np.point.$i'),
+                label: Text(point),
+                selected: _points.contains(i),
+                onSelected: (on) {
+                  setState(
+                    () => _points = {
+                      for (final p in _points)
+                        if (p != i) p,
+                      if (on) i,
+                    },
+                  );
+                  _edited();
+                },
+              ),
+            if (_features.length < maxFeatures)
+              ActionChip(
+                key: const ValueKey('np.addFeatures'),
+                avatar: const Icon(AppIcons.add, size: 15),
+                iconTheme: GlassChips.avatar(),
+                label: Text(_t.npoAddPoint),
+                onPressed: () {
+                  setState(_addFeature);
+                  _featureFocus[_features.last]!.requestFocus();
+                  _emit();
+                },
+              ),
+          ],
+        ),
+        for (final (i, f) in _features.indexed)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: ValueKey('np.feature.$i'),
+                    controller: f,
+                    focusNode: _featureFocus[f],
+                    style: const TextStyle(color: Colors.white),
+                    decoration: _field(hint: _t.npoPointHint),
+                  ),
+                ),
+                IconButton(
+                  tooltip: _t.nppRemove,
+                  icon: const Icon(AppIcons.close, size: 16),
+                  color: Colors.white70,
+                  onPressed: () {
+                    setState(() {
+                      _features.removeAt(i).dispose();
+                      _featureFocus.remove(f)?.dispose();
+                    });
+                    _edited();
+                  },
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The name, already there, and the folder it makes.
+  Widget _nameSection(String root, String slug, VoidCallback create) {
+    final free = slug.isEmpty ? '' : freeTitle(root, _name.text.trim());
+    return _section(_t.nppName, [
+      TextField(
+        key: const ValueKey('np.name'),
+        controller: _name,
+        focusNode: _nameFocus,
+        style: const TextStyle(color: Colors.white),
+        decoration: _field(),
+        onSubmitted: (_) => create(),
+      ),
+      const SizedBox(height: 6),
+      if (_name.text.trim().isNotEmpty && slug.isEmpty)
+        Text(
+          _t.nppNeedLetter,
+          key: const ValueKey('np.nameIssue'),
+          style: const TextStyle(color: HudTheme.amber, fontSize: 12),
+        )
+      else if (slug.isNotEmpty && slug == _checkedSlug && _exists)
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                _t.nppExists,
+                key: const ValueKey('np.nameIssue'),
+                style: const TextStyle(color: HudTheme.amber, fontSize: 12),
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              key: const ValueKey('np.nameFix'),
+              onPressed: () => _name.text = free,
+              child: Text(_t.nppUse(free)),
+            ),
+          ],
+        )
+      else if (slug.isNotEmpty)
+        Text(
+          _t.nppFolder(tildePath('$root/$slug')),
+          key: const ValueKey('np.path'),
+          style: const TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+      if (!_nameFixed)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Row(
+            key: const ValueKey('np.nameAuto'),
+            children: [
+              const Icon(AppIcons.sparkles, size: 13, color: Neon.lilac),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  _t.npoNameAuto,
+                  style: const TextStyle(color: Neon.lilac, fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+    ]);
+  }
+
+  Widget _startSwitch(bool build) => SwitchListTile(
+    key: const ValueKey('np.build'),
+    contentPadding: EdgeInsets.zero,
+    value: build,
+    onChanged: (v) {
+      setState(() => _build = v);
+      _emit();
+    },
+    title: Text(
+      _t.npoStart,
+      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+    ),
+    subtitle: Text(
+      _outcome.creative ? _t.npoStartHint : _t.npoStartAppHint,
+      style: const TextStyle(color: Colors.white70, fontSize: 12),
+    ),
+  );
+
+  Widget _optionsToggle() => Align(
+    alignment: Alignment.centerLeft,
+    child: Semantics(
+      expanded: _options,
+      child: TextButton.icon(
+        key: const ValueKey('np.options'),
+        onPressed: () => setState(() => _options = !_options),
+        icon: Icon(
+          _options ? AppIcons.chevronDown : AppIcons.chevronRight,
+          size: 16,
+        ),
+        label: Text(_t.npoOptions),
+      ),
+    ),
+  );
+
+  // ─── «Altre opzioni» ─────────────────────────────────────────────────
+
+  List<Widget> _optionsForm(
+    List<String> roots,
+    String root,
+    int? port,
+    bool build,
+    RecipePlan? plan,
+  ) {
+    final rootExists = Directory(root).existsSync();
+    return [
+      const SizedBox(height: 10),
+      _small(_t.nppWhere, [
+        GlassChipTheme(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final (i, r) in roots.indexed)
+                Tooltip(
+                  message: r,
+                  child: ChoiceChip(
+                    key: ValueKey('np.root.$i'),
+                    label: Text(tildePath(r)),
+                    selected: r == root,
+                    onSelected: (_) => _setRoot(r),
+                  ),
+                ),
+              // On while the dialog is open too: _pickRoot opens one at a
+              // time, and a chip that is off is painted at 38 %, where no
+              // label reads on the glass.
+              ActionChip(
+                key: const ValueKey('np.rootPick'),
+                avatar: const Icon(AppIcons.folderOpen, size: 15),
+                iconTheme: GlassChips.avatar(),
+                label: Text(_t.nppOtherFolder),
+                onPressed: _pickRoot,
+              ),
+            ],
+          ),
+        ),
+        if (_pickError != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _pickError!,
+              key: const ValueKey('np.rootPickError'),
+              style: const TextStyle(color: HudTheme.danger, fontSize: 12),
+            ),
+          ),
+        if (!rootExists) ...[
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  _t.nppNoFolder,
+                  key: ValueKey('np.rootMissing'),
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey('np.rootCreate'),
+                onPressed: () => _createRoot(root),
+                child: Text(_t.nppCreateIt),
+              ),
+            ],
+          ),
+          if (_rootError != null)
+            Text(
+              _rootError!,
+              key: const ValueKey('np.rootCreateError'),
+              style: const TextStyle(color: HudTheme.danger, fontSize: 12),
+            ),
+        ],
+      ]),
+      // The chips of Tipo and Dove sit on the glass in the light theme
+      // too: there they were white pills on the night, and the chosen one
+      // black on violet, 3.7:1.
+      _small(_t.nppType, [
+        GlassChipTheme(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final t in AppType.values)
+                if (defaultRecipeFor(t) != null && (_showTypes || t == _type))
+                  ChoiceChip(
+                    key: ValueKey('np.planType.${t.name}'),
+                    avatar: Icon(appTypeIcon(t), size: 15),
+                    iconTheme: GlassChips.avatar(selected: t == _type),
+                    label: Text(t.labelIn(_t)),
+                    selected: t == _type,
+                    onSelected: (_) => _changeType(t),
+                  ),
+              if (!_showTypes)
+                ActionChip(
+                  key: const ValueKey('np.typeChange'),
+                  avatar: const Icon(AppIcons.edit, size: 15),
+                  iconTheme: GlassChips.avatar(),
+                  label: Text(_t.nppChangeType),
+                  onPressed: () => setState(() => _showTypes = true),
+                ),
+            ],
+          ),
+        ),
+      ]),
+      _small(_t.nppStack, [
+        if (_defaultedBanner case final banner?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              banner,
+              key: const ValueKey('np.defaulted'),
+              style: const TextStyle(color: HudTheme.amber, fontSize: 12.5),
+            ),
+          ),
+        for (final r in recipesFor(_type))
+          StackRow(
+            // One state per stack: an install note must not follow the
+            // row when another type reuses its place.
+            key: ValueKey('np.row.${r.id}'),
+            recipe: r,
+            selected: r == _recipe,
+            onTap: () => _pickRecipe(r),
+          ),
+      ]),
+      if (_recipe.needsPort || supportsPostgres(_recipe))
+        _small(_t.nppOptions, [
+          if (_recipe.needsPort)
+            Text(
+              port == null ? _t.nppFindingPort : _t.nppPortFree('$port'),
+              key: const ValueKey('np.port'),
+              style: const TextStyle(
+                color: Colors.white70,
+                fontFamily: 'monospace',
+                fontSize: 12,
+              ),
+            ),
+          if (supportsPostgres(_recipe)) _postgresSwitch(),
+        ]),
+      _craftSection(),
+      if (build)
+        _small(_t.nppAgentInstructions, [
+          TextField(
+            key: const ValueKey('np.brief'),
+            controller: _brief,
+            minLines: 4,
+            maxLines: 12,
+            onChanged: (_) {
+              setState(() {});
+              _emit();
+            },
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            decoration: _field(
+              hint: _t.nppAddOneFeature,
+              helper: _briefEdited ? _t.nppEditedByYou : _t.nppExactly,
+            ),
+          ),
+        ]),
+      PlanSummary(
+        key: const ValueKey('np.summary'),
+        recipe: _recipe,
+        plan: plan,
+        port: port,
+        postgres: _dbOn,
+        hasFeatures: _wanted.isNotEmpty,
+        materials: _materials.length,
+      ),
+    ];
+  }
 
   /// «Creala»: the disk may say no (permissions, a file in the way, a full
   /// disk) — then the reason is shown under the chip instead of thrown.
@@ -739,14 +1346,10 @@ class _StepPlanState extends ConsumerState<StepPlan> {
         if (!known.contains(chosen) && !_picked.contains(chosen)) {
           _picked.add(chosen);
         }
-        _root = chosen;
-        _rootError = null;
-        _pickError = null;
       }
     });
     if (chosen == null || chosen.isEmpty) return;
-    _checkName();
-    _emit();
+    _setRoot(chosen);
     unawaited(_rememberPick(chosen, ProviderScope.containerOf(context)));
   }
 
@@ -774,19 +1377,12 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     }
   }
 
-  static const _label = TextStyle(
-    color: Colors.white70,
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.4,
-  );
-
   /// «App del progetto» for a creative recipe, open; «App ArtCraft» for any
   /// other, behind a button until asked (flatpak is read only then).
   Widget _craftSection() {
     final creative = _recipe.type == AppType.creative;
     if (!creative && !_showCraft) {
-      return _section(_t.nppCraftApps, [
+      return _small(_t.nppCraftApps, [
         TextButton.icon(
           key: const ValueKey('np.craftOpen'),
           onPressed: () => setState(() => _showCraft = true),
@@ -795,10 +1391,10 @@ class _StepPlanState extends ConsumerState<StepPlan> {
         ),
       ]);
     }
-    return _section(creative ? _t.nppProjectApps : _t.nppCraftApps, [
+    return _small(creative ? _t.nppProjectApps : _t.nppCraftApps, [
       Text(
         _t.nppLinkHint,
-        style: TextStyle(color: Colors.white70, fontSize: 12),
+        style: const TextStyle(color: Colors.white70, fontSize: 12),
       ),
       const SizedBox(height: 8),
       CraftAppsPicker(
@@ -809,358 +1405,6 @@ class _StepPlanState extends ConsumerState<StepPlan> {
         },
       ),
     ]);
-  }
-
-  Widget _section(String title, List<Widget> children) => Padding(
-    padding: const EdgeInsets.only(bottom: 18),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title.toUpperCase(), style: _label),
-        const SizedBox(height: 8),
-        ...children,
-      ],
-    ),
-  );
-
-  InputDecoration _field({String? hint, String? helper}) => InputDecoration(
-    hintText: hint,
-    hintStyle: const TextStyle(color: Colors.white60),
-    helperText: helper,
-    helperStyle: const TextStyle(color: Colors.white70),
-    isDense: true,
-    filled: true,
-    fillColor: Colors.white.withValues(alpha: 0.05),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide.none,
-    ),
-  );
-
-  Widget _form(
-    List<String> roots,
-    String root,
-    bool rootExists,
-    List<ToolCheck>? tools,
-    int? port,
-    bool build,
-    VoidCallback create,
-  ) {
-    final slug = slugifyProjectName(_name.text);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          _t.nppPlan,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        if (_defaultedBanner case final banner?)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              banner,
-              key: const ValueKey('np.defaulted'),
-              style: const TextStyle(color: HudTheme.amber),
-            ),
-          ),
-        const SizedBox(height: 14),
-        _section(_t.nppName, [
-          TextField(
-            key: const ValueKey('np.name'),
-            controller: _name,
-            focusNode: _nameFocus,
-            style: const TextStyle(color: Colors.white),
-            decoration: _field(hint: 'bollette_bot'),
-            onSubmitted: (_) => create(),
-          ),
-          const SizedBox(height: 6),
-          if (_nameFromIdea != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Row(
-                key: const ValueKey('np.nameFromIdea'),
-                children: [
-                  const Icon(AppIcons.sparkles, size: 13, color: Neon.lilac),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      _t.nppNameFromIdea,
-                      style: const TextStyle(color: Neon.lilac, fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (_name.text.trim().isNotEmpty && slug.isEmpty)
-            Text(
-              _t.nppNeedLetter,
-              key: ValueKey('np.nameIssue'),
-              style: TextStyle(color: HudTheme.amber, fontSize: 12),
-            )
-          else if (slug.isNotEmpty && slug == _checkedSlug && _exists)
-            Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    _t.nppExists,
-                    key: ValueKey('np.nameIssue'),
-                    style: TextStyle(color: HudTheme.amber, fontSize: 12),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                TextButton(
-                  key: const ValueKey('np.nameFix'),
-                  onPressed: () => _name.text = freeSlug(root, slug),
-                  child: Text(_t.nppUse(freeSlug(root, slug))),
-                ),
-              ],
-            )
-          else if (slug.isNotEmpty)
-            Text(
-              _t.nppFolder(tildePath('$root/$slug')),
-              key: const ValueKey('np.path'),
-              style: const TextStyle(
-                color: Colors.white70,
-                fontFamily: 'monospace',
-                fontSize: 12,
-              ),
-            ),
-        ]),
-        _section(_t.nppWhere, [
-          GlassChipTheme(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final (i, r) in roots.indexed)
-                  Tooltip(
-                    message: r,
-                    child: ChoiceChip(
-                      key: ValueKey('np.root.$i'),
-                      label: Text(tildePath(r)),
-                      selected: r == root,
-                      onSelected: (_) {
-                        setState(() {
-                          _root = r;
-                          _rootError = null;
-                          _pickError = null;
-                        });
-                        _checkName();
-                        _emit();
-                      },
-                    ),
-                  ),
-                // On while the dialog is open too: _pickRoot opens one at a
-                // time, and a chip that is off is painted at 38 %, where no
-                // label reads on the glass.
-                ActionChip(
-                  key: const ValueKey('np.rootPick'),
-                  avatar: const Icon(AppIcons.folderOpen, size: 15),
-                  iconTheme: GlassChips.avatar(),
-                  label: Text(_t.nppOtherFolder),
-                  onPressed: _pickRoot,
-                ),
-              ],
-            ),
-          ),
-          if (_pickError != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                _pickError!,
-                key: const ValueKey('np.rootPickError'),
-                style: const TextStyle(color: HudTheme.danger, fontSize: 12),
-              ),
-            ),
-          if (!rootExists) ...[
-            Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    _t.nppNoFolder,
-                    key: ValueKey('np.rootMissing'),
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                ),
-                TextButton(
-                  key: const ValueKey('np.rootCreate'),
-                  onPressed: () => _createRoot(root),
-                  child: Text(_t.nppCreateIt),
-                ),
-              ],
-            ),
-            if (_rootError != null)
-              Text(
-                _rootError!,
-                key: const ValueKey('np.rootCreateError'),
-                style: const TextStyle(color: HudTheme.danger, fontSize: 12),
-              ),
-          ],
-        ]),
-        // The chips of Tipo and Dove sit on the glass in the light theme
-        // too: there they were white pills on the night, and the chosen one
-        // black on violet, 3.7:1.
-        _section(_t.nppType, [
-          GlassChipTheme(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final t in AppType.values)
-                  if (defaultRecipeFor(t) != null && (_showTypes || t == _type))
-                    ChoiceChip(
-                      key: ValueKey('np.planType.${t.name}'),
-                      avatar: Icon(appTypeIcon(t), size: 15),
-                      iconTheme: GlassChips.avatar(selected: t == _type),
-                      label: Text(t.labelIn(_t)),
-                      selected: t == _type,
-                      onSelected: (_) => _changeType(t),
-                    ),
-                if (!_showTypes)
-                  ActionChip(
-                    key: const ValueKey('np.typeChange'),
-                    avatar: const Icon(AppIcons.edit, size: 15),
-                    iconTheme: GlassChips.avatar(),
-                    label: Text(_t.nppChangeType),
-                    onPressed: () => setState(() => _showTypes = true),
-                  ),
-              ],
-            ),
-          ),
-        ]),
-        _section(_t.nppStack, [
-          for (final r in recipesFor(_type))
-            _StackRow(
-              // One state per stack: an install note must not follow the
-              // row when another type reuses its place.
-              key: ValueKey('np.row.${r.id}'),
-              recipe: r,
-              selected: r == _recipe,
-              onTap: () => _pickRecipe(r),
-            ),
-        ]),
-        _section(_t.nppDescription, [
-          TextField(
-            key: const ValueKey('np.description'),
-            controller: _description,
-            minLines: 1,
-            maxLines: 3,
-            style: const TextStyle(color: Colors.white),
-            decoration: _field(hint: _t.nppDescriptionHint),
-          ),
-        ]),
-        if (_recipe.needsPort || supportsPostgres(_recipe))
-          _section(_t.nppOptions, [
-            if (_recipe.needsPort)
-              Text(
-                port == null ? _t.nppFindingPort : _t.nppPortFree('$port'),
-                key: const ValueKey('np.port'),
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                ),
-              ),
-            if (supportsPostgres(_recipe)) _postgresSwitch(),
-          ]),
-        _section(_t.nppWhatItDoes, [
-          if (!_showFeatures)
-            TextButton.icon(
-              key: const ValueKey('np.addFeatures'),
-              onPressed: () {
-                setState(() {
-                  _showFeatures = true;
-                  if (_features.isEmpty) _addFeature();
-                });
-                _emit();
-              },
-              icon: const Icon(AppIcons.add, size: 16),
-              label: Text(_t.nppAddFeatures),
-            )
-          else ...[
-            for (final (i, f) in _features.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: ValueKey('np.feature.$i'),
-                        controller: f,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _field(hint: _t.nppFeatureHint),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: _t.nppRemove,
-                      icon: const Icon(AppIcons.close, size: 16),
-                      color: Colors.white70,
-                      onPressed: () {
-                        setState(() => _features.removeAt(i).dispose());
-                        _edited();
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            if (_features.length < maxFeatures)
-              TextButton.icon(
-                key: const ValueKey('np.moreFeatures'),
-                onPressed: () {
-                  setState(_addFeature);
-                  _emit();
-                },
-                icon: const Icon(AppIcons.add, size: 16),
-                label: Text(_t.nppAnother),
-              ),
-          ],
-        ]),
-        _craftSection(),
-        _section(_t.nppBuild, [
-          SwitchListTile(
-            key: const ValueKey('np.build'),
-            contentPadding: EdgeInsets.zero,
-            value: build,
-            onChanged: (v) {
-              setState(() => _build = v);
-              _emit();
-            },
-            title: Text(
-              _t.nppAgentBuilds,
-              style: TextStyle(color: Colors.white),
-            ),
-            subtitle: Text(
-              _t.nppAgentBuildsHint,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
-            ),
-          ),
-          if (build) ...[
-            const SizedBox(height: 6),
-            Text(_t.nppAgentInstructions, style: _label),
-            const SizedBox(height: 6),
-            TextField(
-              key: const ValueKey('np.brief'),
-              controller: _brief,
-              minLines: 4,
-              maxLines: 12,
-              onChanged: (_) {
-                setState(() {});
-                _emit();
-              },
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              decoration: _field(
-                hint: _t.nppAddOneFeature,
-                helper: _briefEdited ? _t.nppEditedByYou : _t.nppExactly,
-              ),
-            ),
-          ],
-        ]),
-      ],
-    );
   }
 
   Widget _postgresSwitch() {
@@ -1190,106 +1434,64 @@ class _StepPlanState extends ConsumerState<StepPlan> {
     );
   }
 
-  // ─── Riepilogo ───────────────────────────────────────────────────────
+  // ─── Pieces ──────────────────────────────────────────────────────────
 
-  Widget _summary(RecipePlan? plan, int? port) {
-    const mono = TextStyle(
-      color: Colors.white,
-      fontFamily: 'monospace',
-      fontSize: 12,
-    );
-    final files = <String>[
-      if (plan != null) ...plan.files.keys,
-      '.brainiac/rules.md',
-      '.brainiac/project.json',
-      if (_features.any((f) => f.text.trim().isNotEmpty)) '.brainiac/plan.md',
-      if (_dbOn) ...['compose.yaml', _t.nppEnvNever, '.env.example'],
-    ];
-    return Container(
-      key: const ValueKey('np.summary'),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(_t.nppSummary, style: _label),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: Text(_t.nppWillRun, style: _label)),
-              if (plan != null && plan.steps.isNotEmpty)
-                TextButton.icon(
-                  key: const ValueKey('np.copyCommands'),
-                  onPressed: () => Clipboard.setData(
-                    ClipboardData(
-                      text: [
-                        for (final s in plan.steps)
-                          'cd ${s.cwd} && ${s.display}',
-                      ].join('\n'),
-                    ),
-                  ),
-                  icon: const Icon(AppIcons.copy, size: 14),
-                  label: Text(_t.nppCopyCommands),
-                ),
-            ],
-          ),
-          if (plan == null)
+  /// A question of the essentials, in plain words.
+  Widget _section(String title, List<Widget> children, {String? hint}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Text(
-              _t.nppNameForCommands,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
-            )
-          else if (plan.steps.isEmpty)
-            Text(
-              _t.nppNoCommands,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
-            )
-          else
-            for (final s in plan.steps)
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (hint != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 20,
-                      child: s.network
-                          ? Tooltip(
-                              message: _t.nppDownloads,
-                              child: Icon(
-                                AppIcons.network,
-                                size: 13,
-                                color: HudTheme.accent,
-                              ),
-                            )
-                          : null,
-                    ),
-                    Expanded(child: SelectableText(s.display, style: mono)),
-                  ],
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  hint,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12.5),
                 ),
               ),
-          const SizedBox(height: 12),
-          Text(_t.nppWillWrite, style: _label),
-          const SizedBox(height: 4),
-          for (final f in files) Text(f, style: mono),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              if (_recipe.telemetryOff) _Tag(_t.nppNoTelemetry),
-              if (port != null) _Tag(_t.nppPortLocal('$port')),
-              if (_dbOn) _Tag(_t.nppPgLocal),
-              const _Tag('Git'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+            const SizedBox(height: 8),
+            ...children,
+          ],
+        ),
+      );
+
+  /// A group of «Altre opzioni».
+  Widget _small(String title, List<Widget> children) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title.toUpperCase(), style: planLabelStyle),
+        const SizedBox(height: 8),
+        ...children,
+      ],
+    ),
+  );
+
+  InputDecoration _field({String? hint, String? helper}) => InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(color: Colors.white60),
+    helperText: helper,
+    helperStyle: const TextStyle(color: Colors.white70),
+    isDense: true,
+    filled: true,
+    // Opaque: no star of the sky behind the words.
+    fillColor: Color.alphaBlend(Neon.lilac.withValues(alpha: 0.11), Neon.night),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide.none,
+    ),
+  );
 
   /// «Indietro» and «Crea progetto»; when the button is off, the reason
   /// under it. The line keeps its height when there is nothing to say, so
@@ -1315,7 +1517,7 @@ class _StepPlanState extends ConsumerState<StepPlan> {
             Flexible(
               child: TextButton(
                 key: const ValueKey('np.back'),
-                onPressed: widget.onBack,
+                onPressed: _toCards,
                 child: Text(_t.commonBack, overflow: TextOverflow.ellipsis),
               ),
             ),
@@ -1354,399 +1556,4 @@ class _StepPlanState extends ConsumerState<StepPlan> {
       ],
     ),
   );
-}
-
-class _Tag extends StatelessWidget {
-  final String text;
-  const _Tag(this.text);
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-      text,
-      style: const TextStyle(color: Colors.white70, fontSize: 11),
-    ),
-  );
-}
-
-/// One stack: radio, label, blurb, badges, and its tools as probed. A
-/// stack whose tools are missing is greyed out and says how to get them: a
-/// command to copy and, when apt has every missing tool, «Installa (apt)».
-class _StackRow extends ConsumerStatefulWidget {
-  final Recipe recipe;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _StackRow({
-    super.key,
-    required this.recipe,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  ConsumerState<_StackRow> createState() => _StackRowState();
-}
-
-class _StackRowState extends ConsumerState<_StackRow> {
-  AppLocalizations get _t => mounted ? context.l10n : italianL10n;
-
-  bool _installing = false;
-
-  /// What the last install attempt ended with, until the tools or a new
-  /// «Ricontrolla» say otherwise.
-  String? _note;
-
-  Recipe get _recipe => widget.recipe;
-
-  void _recheck() {
-    ref.read(toolchainProbeProvider).clear();
-    ref.invalidate(recipeToolsProvider);
-    ref.invalidate(missingKindsProvider);
-    ref.invalidate(buildableRecipesProvider);
-  }
-
-  /// The packages one install would bring, or null when apt can't cover
-  /// everything that is wrong (a half install helps nobody, and a tool
-  /// that is only too old isn't fixed by installing it again).
-  List<String>? _packagesFor(List<ToolCheck> missing) {
-    if (missing.isEmpty || missing.any((t) => t.state != ToolState.missing)) {
-      return null;
-    }
-    final ids = [for (final t in missing) t.tool];
-    if (_os == HostOs.linux) return aptPackagesFor(ids);
-    // Off Linux: Homebrew or winget, when one recipe covers them all and
-    // its package manager is there.
-    final recipe = _recipeOffLinux(ids);
-    if (recipe == null) return null;
-    final installer = ref.read(systemInstallerProvider);
-    return installer.unavailableReason(recipe) == null ? recipe.packages : null;
-  }
-
-  HostOs get _os => ref.read(hostOsProvider);
-
-  InstallRecipe? _recipeOffLinux(List<String> ids) =>
-      _os == HostOs.linux ? null : combinedRecipe(ids, _os);
-
-  /// How to get a missing tool here: on Linux the hint of its spec, on a
-  /// Mac or on Windows the command of this system, never an apt line.
-  String _hint(ToolCheck t) {
-    if (_os == HostOs.linux) return t.installHint;
-    final r = installRecipeFor(t.tool, _os);
-    return r?.command ?? r?.url ?? t.installHint;
-  }
-
-  /// The package manager one click goes through here.
-  String get _manager => switch (_os) {
-    HostOs.macos => 'Homebrew',
-    HostOs.windows => 'winget',
-    _ => 'apt',
-  };
-
-  Future<bool> _confirm(List<String> packages) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const ValueKey('np.install-dialog'),
-        backgroundColor: HudTheme.background,
-        title: Text(
-          _os == HostOs.linux
-              ? _t.nppAptTitle
-              : _t.sysInstallTitle(packages.join(', ')),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_os == HostOs.linux ? _t.nppAptBody : _t.sysInstallBody),
-            const SizedBox(height: 10),
-            for (final p in packages) Text('• $p'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('np.install-cancel'),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(_t.commonCancel),
-          ),
-          FilledButton(
-            key: const ValueKey('np.install-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(_t.commonInstall),
-          ),
-        ],
-      ),
-    );
-    return yes == true;
-  }
-
-  /// Asks, installs through polkit, then looks again: the stack becomes
-  /// selectable only if the probe finds the tools, never on the install's
-  /// word alone.
-  Future<void> _install(List<String> packages, List<String> toolIds) async {
-    if (!await _confirm(packages) || !mounted) return;
-    final running = ref.read(aptInstallRunningProvider.notifier);
-    if (running.state) return;
-    running.state = true;
-    setState(() {
-      _installing = true;
-      _note = null;
-    });
-    PackageActionResult result;
-    try {
-      final recipe = _recipeOffLinux(toolIds);
-      result = recipe == null
-          ? await ref.read(packageInstallerProvider)(packages)
-          : await ref.read(systemInstallerProvider).run(recipe);
-    } catch (e) {
-      result = PackageActionResult(
-        ok: false,
-        message: _t.nppInstallFailed('$e'),
-      );
-    } finally {
-      running.state = false;
-    }
-    if (!mounted) return;
-    if (!result.ok) {
-      setState(() {
-        _installing = false;
-        _note = result.cancelled ? _t.nppInstallCancelled : result.message;
-      });
-      return;
-    }
-    _recheck();
-    List<ToolCheck> after;
-    try {
-      after = await ref.read(recipeToolsProvider(_recipe.id).future);
-    } catch (_) {
-      after = const [];
-    }
-    if (!mounted) return;
-    setState(() {
-      _installing = false;
-      _note = _afterInstall(after);
-    });
-  }
-
-  /// What to tell when the install went through: null if the tools are
-  /// there now.
-  String? _afterInstall(List<ToolCheck> after) {
-    final gone = [
-      for (final t in after)
-        if (t.state == ToolState.missing) t.tool,
-    ];
-    if (gone.isNotEmpty) {
-      return gone.length == 1
-          ? _t.nppInstalledMissing1(gone.first)
-          : _t.nppInstalledMissingN(gone.join(', '));
-    }
-    for (final t in after) {
-      if (t.state == ToolState.tooOld) {
-        return _t.nppInstalledTooOld(
-          '${t.tool}${t.found == null ? '' : ' ${t.found}'}',
-          '${t.need}',
-        );
-      }
-    }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final recipe = _recipe;
-    final selected = widget.selected;
-    final probe = ref.watch(recipeToolsProvider(recipe.id));
-    // Looking (again, after «Ricontrolla», too): not a row to pick yet.
-    final probing = probe.isLoading;
-    final failed = probe.hasError && !probing;
-    final tools = failed ? null : probe.valueOrNull;
-    final missing = [
-      for (final t in tools ?? const <ToolCheck>[])
-        if (!t.ok) t,
-    ];
-    final usable = tools != null && missing.isEmpty && !probing;
-    final network = recipe.steps.any((s) => s.network);
-    final packages = _packagesFor(missing);
-    final busy = ref.watch(aptInstallRunningProvider);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: selected
-            ? HudTheme.accent.withValues(alpha: 0.12)
-            : Colors.white.withValues(alpha: 0.03),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(
-            color: selected
-                ? HudTheme.accent
-                : Colors.white.withValues(alpha: 0.08),
-          ),
-        ),
-        child: InkWell(
-          key: ValueKey('np.stack.${recipe.id}'),
-          borderRadius: BorderRadius.circular(10),
-          onTap: usable ? widget.onTap : null,
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  selected ? AppIcons.check : AppIcons.toggleOff,
-                  size: 16,
-                  color: selected ? HudTheme.accent : Colors.white70,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        recipe.labelIn(_t),
-                        style: TextStyle(
-                          color: usable ? Colors.white : Colors.white70,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        recipe.blurbIn(_t),
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          if (recipe.recommended) _Tag(_t.nppRecommended),
-                          if (recipe.experimental || !recipe.verified)
-                            _Tag(_t.nppExperimental),
-                          if (network) _Tag(_t.nppDownloads),
-                          for (final t in tools ?? const <ToolCheck>[])
-                            _Tag(
-                              '${t.tool}${t.found == null ? '' : ' ${t.found}'} '
-                              '${t.ok ? '✓' : '✕'}',
-                            ),
-                          if (probing)
-                            const SizedBox(
-                              key: ValueKey('np.stack-probing'),
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                        ],
-                      ),
-                      if (failed) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          _t.npbToolsFailed,
-                          key: ValueKey('np.probe-error.${recipe.id}'),
-                          style: const TextStyle(
-                            color: HudTheme.amber,
-                            fontSize: 12,
-                          ),
-                        ),
-                        TextButton(
-                          key: ValueKey('np.recheck.${recipe.id}'),
-                          onPressed: _recheck,
-                          child: Text(_t.wzRecheck),
-                        ),
-                      ],
-                      if (missing.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        for (final t in missing)
-                          Text(
-                            t.state == ToolState.tooOld
-                                ? _t.nppTooOld(
-                                    t.tool,
-                                    '${t.found}',
-                                    '${t.need}',
-                                    _hint(t),
-                                  )
-                                : _t.nppMissing(t.tool, _hint(t)),
-                            key: ValueKey('np.missing.${recipe.id}.${t.tool}'),
-                            style: const TextStyle(
-                              color: HudTheme.amber,
-                              fontSize: 12,
-                            ),
-                          ),
-                        if (_note != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(
-                              _note!,
-                              key: ValueKey('np.install-note.${recipe.id}'),
-                              maxLines: 6,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: HudTheme.amber,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        Wrap(
-                          spacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            if (packages != null)
-                              TextButton.icon(
-                                key: const ValueKey('np.install-apt'),
-                                onPressed: busy
-                                    ? null
-                                    : () => _install(packages, [
-                                        for (final t in missing) t.tool,
-                                      ]),
-                                icon: _installing
-                                    ? const SizedBox(
-                                        key: ValueKey('np.installing'),
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(AppIcons.download, size: 14),
-                                label: Text(
-                                  _os == HostOs.linux
-                                      ? _t.nppInstallApt
-                                      : _t.sysInstallVia(_manager),
-                                ),
-                              ),
-                            TextButton(
-                              onPressed: () => Clipboard.setData(
-                                ClipboardData(
-                                  text: missing.map(_hint).join('\n'),
-                                ),
-                              ),
-                              child: Text(_t.nppCopyCommand),
-                            ),
-                            TextButton(
-                              key: ValueKey('np.recheck.${recipe.id}'),
-                              onPressed: () {
-                                setState(() => _note = null);
-                                _recheck();
-                              },
-                              child: Text(_t.wzRecheck),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

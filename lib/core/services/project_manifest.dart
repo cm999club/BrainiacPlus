@@ -39,6 +39,11 @@ class ProjectManifest {
   /// it has none.
   final int? postgresPort;
 
+  /// What the person set out to make: a `ProjectOutcome` id (`reel`,
+  /// `site`…). Null for a project made without choosing one, or by a
+  /// version that did not have them.
+  final String? outcome;
+
   const ProjectManifest({
     required this.type,
     required this.recipe,
@@ -54,10 +59,11 @@ class ProjectManifest {
     this.open,
     this.onboarded = false,
     this.postgresPort,
+    this.outcome,
   });
 
   /// The snapshot for a project just created from [plan].
-  factory ProjectManifest.fromPlan(RecipePlan plan) {
+  factory ProjectManifest.fromPlan(RecipePlan plan, {String? outcome}) {
     final r = plan.recipe;
     return ProjectManifest(
       type: r.type.name,
@@ -74,6 +80,7 @@ class ProjectManifest {
       open: r.openPath == null || plan.port == null
           ? null
           : 'http://127.0.0.1:${plan.port}${r.openPath}',
+      outcome: outcome,
     );
   }
 
@@ -119,6 +126,7 @@ class ProjectManifest {
     String? open,
     bool? onboarded,
     int? postgresPort,
+    String? outcome,
     bool clearPort = false,
     bool clearRun = false,
     bool clearBuild = false,
@@ -142,6 +150,7 @@ class ProjectManifest {
     open: clearOpen ? null : open ?? this.open,
     onboarded: onboarded ?? this.onboarded,
     postgresPort: clearPostgresPort ? null : postgresPort ?? this.postgresPort,
+    outcome: outcome ?? this.outcome,
   );
 
   Map<String, dynamic> toJson() => {
@@ -160,6 +169,7 @@ class ProjectManifest {
     'open': open,
     'onboarded': onboarded,
     'postgresPort': ?postgresPort,
+    'outcome': ?outcome,
   };
 
   /// Null for anything that isn't a manifest this version understands: the
@@ -193,6 +203,7 @@ class ProjectManifest {
       postgresPort: json['postgresPort'] is int
           ? json['postgresPort'] as int
           : null,
+      outcome: str('outcome'),
     );
   }
 

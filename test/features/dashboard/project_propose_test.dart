@@ -239,8 +239,48 @@ void main() {
       expect(b, isNot(contains(vite.agentNotes)));
     });
 
-    test('no features, no brief: nothing for the agent to build', () {
+    test('only the words: a small first version to start from', () {
+      final brief = composeBuildBrief(
+        features: const [],
+        recipe: vite,
+        description: 'una lista della spesa',
+      );
+      expect(brief, startsWith('Costruisci una lista della spesa'));
+      expect(brief, contains('una prima versione piccola che funziona'));
+      expect(brief, isNot(contains('Funzioni, in quest\'ordine')));
+    });
+
+    test('nothing said at all, no brief: nothing for the agent to build', () {
       expect(composeBuildBrief(features: [' '], recipe: vite), isEmpty);
+    });
+  });
+
+  group('composeDraftBrief', () {
+    test('the brief is read first, then the points in order', () {
+      final brief = composeDraftBrief(
+        made: 'Reel o storia',
+        points: const ['Un gancio', ' ', 'Sottotitoli'],
+        description: 'Come faccio il pane.',
+        hasMaterials: true,
+      );
+      expect(
+        brief,
+        startsWith(
+          'Prepara la prima bozza: Reel o storia. Come faccio il '
+          'pane.\n',
+        ),
+      );
+      expect(brief, contains('Prima leggi `brief.md`'));
+      expect(brief, contains('`inbox/`'));
+      expect(brief, contains('1. Un gancio\n2. Sottotitoli'));
+      expect(brief, contains('`exports/`'));
+    });
+
+    test('no points and no material: neither is mentioned', () {
+      final brief = composeDraftBrief(made: 'Logo e marchio', points: const []);
+      expect(brief, startsWith('Prepara la prima bozza: Logo e marchio.\n'));
+      expect(brief, isNot(contains('inbox')));
+      expect(brief, isNot(contains('plan.md')));
     });
   });
 }

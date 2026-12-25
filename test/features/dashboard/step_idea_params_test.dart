@@ -43,7 +43,7 @@ class _Wire implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// «Proponi un piano» in the wizard asks with the «Strumenti rapidi»
+/// «Lascia scegliere all'assistente» in the wizard asks with the «Strumenti rapidi»
 /// profile's «Proponi un piano» row, read when the call starts (spec
 /// 2026-10-20-model-params, «Migrazione»): not a temperature and a length
 /// written in the architect.
@@ -99,7 +99,7 @@ void main() {
       'un\'API per le bollette',
     );
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('np.primary')));
+    await tester.tap(find.byKey(const ValueKey('np.propose')));
     await tester.pumpAndSettle();
     expect(wire.bodies, isNotEmpty, reason: 'the wizard asked the model');
     return wire.bodies.last;

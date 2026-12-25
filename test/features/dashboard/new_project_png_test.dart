@@ -65,6 +65,9 @@ void main() {
       Future<void> Function(WidgetTester)? prepare,
     }) async {
       const frame = ValueKey('np.png');
+      // The glow of a card as the app draws it, not the solid block tests
+      // put in its place. Back before the test ends: the binding checks it.
+      debugDisableShadows = false;
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -132,7 +135,9 @@ void main() {
         await prepare(tester);
         await settle();
       }
-      expect(tester.takeException(), isNull);
+      final thrown = tester.takeException();
+      if (thrown != null) debugDisableShadows = true;
+      expect(thrown, isNull);
       await tester.runAsync(() async {
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(frame),
@@ -148,6 +153,7 @@ void main() {
         ).writeAsBytesSync(bytes!.buffer.asUint8List());
         image.dispose();
       });
+      debugDisableShadows = true;
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 2));
     }
@@ -171,18 +177,40 @@ void main() {
         );
       });
 
+      // A card, then a line about it: nothing else is needed.
       testWidgets('plan ${size.width.toInt()}', (tester) async {
         await draw(
           tester,
           scene: 'plan',
           size: size,
           prepare: (tester) async {
+            await tester.tap(find.byKey(const ValueKey('np.outcome.reel')));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+            await tester.enterText(
+              find.byKey(const ValueKey('np.description')),
+              'come faccio il pane in casa, in tre passaggi',
+            );
+          },
+        );
+      });
+
+      testWidgets('plan app ${size.width.toInt()}', (tester) async {
+        await draw(
+          tester,
+          scene: 'plan-app',
+          size: size,
+          prepare: (tester) async {
             await tester.enterText(
               find.byKey(const ValueKey('np.intent')),
-              'Un sito per la mia pasticceria',
+              'un bot Telegram che mi ricorda le bollette',
             );
             await tester.pump();
-            await tester.tap(find.byKey(const ValueKey('np.skip')));
+            await tester.tap(find.byKey(const ValueKey('np.primary')));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+            await tester.tap(find.byKey(const ValueKey('np.point.0')));
+            await tester.tap(find.byKey(const ValueKey('np.point.2')));
           },
         );
       });

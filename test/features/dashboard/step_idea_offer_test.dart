@@ -94,7 +94,7 @@ void main() {
   Future<void> ask(WidgetTester tester) async {
     await tester.enterText(find.byKey(const ValueKey('np.intent')), 'un\'app');
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('np.primary')));
+    await tester.tap(find.byKey(const ValueKey('np.propose')));
     await tester.pumpAndSettle();
   }
 
