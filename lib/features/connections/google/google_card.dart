@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/google/google_workspace.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/colors.dart';
 import '../../ai_assistant/mcp/mcp_providers.dart' show mcpConnectionProvider;
 import '../../ai_assistant/mcp/mcp_registry.dart';
 import '../../ai_assistant/mcp/mcp_server_config.dart';
@@ -188,49 +190,51 @@ class _GoogleCardState extends ConsumerState<GoogleCard> {
     );
     final store = _store;
     final client = store.readClient();
-    return Column(
-      key: const ValueKey('google.card'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(t.gglIntro, style: muted),
-        const SizedBox(height: 16),
-        _heading(t.gglStep1),
-        if (client != null && !_editClient) ...[
-          Text(
-            t.gglClientSaved(client.clientId, store.readAccount() ?? '—'),
-            key: const ValueKey('google.client.saved'),
-            style: muted,
-          ),
-          const SizedBox(height: 6),
-          TextButton(
-            key: const ValueKey('google.client.change'),
-            onPressed: () => setState(() => _editClient = true),
-            child: Text(t.gglChangeClient),
-          ),
-        ] else
-          ..._clientForm(choice, muted),
-        const SizedBox(height: 18),
-        _heading(t.gglStep2),
-        _services(choice),
-        const SizedBox(height: 18),
-        _heading(t.gglStep3),
-        ..._connect(step, server, choice, client != null, muted),
-        if (_note case final n?) ...[
-          const SizedBox(height: 10),
-          Text(
-            n,
-            key: const ValueKey('google.note'),
-            style: TextStyle(
-              color: _noteIsError ? HudTheme.danger : HudTheme.ok,
-              fontSize: 12.5,
-              height: 1.4,
+    return _NightPanel(
+      child: Column(
+        key: const ValueKey('google.card'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.gglIntro, style: muted),
+          const SizedBox(height: 16),
+          _heading(t.gglStep1),
+          if (client != null && !_editClient) ...[
+            Text(
+              t.gglClientSaved(client.clientId, store.readAccount() ?? '—'),
+              key: const ValueKey('google.client.saved'),
+              style: muted,
             ),
-          ),
+            const SizedBox(height: 6),
+            TextButton(
+              key: const ValueKey('google.client.change'),
+              onPressed: () => setState(() => _editClient = true),
+              child: Text(t.gglChangeClient),
+            ),
+          ] else
+            ..._clientForm(choice, muted),
+          const SizedBox(height: 18),
+          _heading(t.gglStep2),
+          _services(choice),
+          const SizedBox(height: 18),
+          _heading(t.gglStep3),
+          ..._connect(step, server, choice, client != null, muted),
+          if (_note case final n?) ...[
+            const SizedBox(height: 10),
+            Text(
+              n,
+              key: const ValueKey('google.note'),
+              style: TextStyle(
+                color: _noteIsError ? HudTheme.danger : HudTheme.ok,
+                fontSize: 12.5,
+                height: 1.4,
+              ),
+            ),
+          ],
+          const SizedBox(height: 22),
+          _heading(t.gglMoreTitle),
+          GoogleServicesSection(hasClient: client != null),
         ],
-        const SizedBox(height: 22),
-        _heading(t.gglMoreTitle),
-        GoogleServicesSection(hasClient: client != null),
-      ],
+      ),
     );
   }
 
@@ -456,6 +460,40 @@ class _GoogleCardState extends ConsumerState<GoogleCard> {
         text,
         key: const ValueKey('google.server.state'),
         style: TextStyle(color: color, fontSize: 12.5, height: 1.4),
+      ),
+    );
+  }
+}
+
+/// The card is written in the page's night colours (white text, coral
+/// buttons). With the system in the light theme the page behind turns
+/// violet: there the card brings its own dark panel, so it reads the same.
+class _NightPanel extends StatelessWidget {
+  const _NightPanel({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final light = Theme.of(context).brightness == Brightness.light;
+    final night = AppTheme.darkTheme;
+    return Theme(
+      data: night.copyWith(
+        // The label on a selected chip (violet) is white, not black.
+        colorScheme: night.colorScheme.copyWith(
+          onSecondaryContainer: Colors.white,
+          onSecondary: Colors.white,
+        ),
+      ),
+      child: Material(
+        key: const ValueKey('google.panel'),
+        type: light ? MaterialType.canvas : MaterialType.transparency,
+        color: light ? AppColors.gradientDarkStart : null,
+        borderRadius: light ? BorderRadius.circular(20) : null,
+        child: Padding(
+          padding: light ? const EdgeInsets.all(20) : EdgeInsets.zero,
+          child: child,
+        ),
       ),
     );
   }
