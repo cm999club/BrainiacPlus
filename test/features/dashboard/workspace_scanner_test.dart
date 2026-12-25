@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,6 +62,40 @@ void main() {
     expect(projects.firstWhere((p) => p.name == 'cleared').description, isNull);
     expect(projects.firstWhere((p) => p.name == 'stock').description, isNull);
   });
+
+  test(
+    'a project says what it makes, and whether it is made of files',
+    () async {
+      void write(String name, Map<String, Object?> says) =>
+          ProjectManifest.fileFor('${root.path}/$name')
+            ..createSync(recursive: true)
+            ..writeAsStringSync(
+              jsonEncode({
+                'schema': ProjectManifest.schemaVersion,
+                'kind': 'generic',
+                ...says,
+              }),
+            );
+      write('reel', {
+        'type': 'creative',
+        'recipe': 'creative.video',
+        'outcome': 'reel',
+      });
+      write('bot', {'type': 'bot', 'recipe': 'bot.telegram'});
+      makeApp('by_hand');
+
+      final projects = {
+        for (final p in await WorkspaceScanner(root.path).scan()) p.name: p,
+      };
+
+      expect(projects['reel']!.outcome?.id, 'reel');
+      expect(projects['reel']!.madeOfFiles, isTrue);
+      expect(projects['bot']!.outcome?.id, 'telegram-bot');
+      expect(projects['bot']!.madeOfFiles, isFalse);
+      expect(projects['by_hand']!.outcome, isNull);
+      expect(projects['by_hand']!.madeOfFiles, isFalse);
+    },
+  );
 
   test('ignores plain folders without a pubspec', () async {
     Directory('${root.path}/not_an_app').createSync();

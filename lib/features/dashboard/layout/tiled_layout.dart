@@ -399,10 +399,11 @@ class TiledLayout {
   }
 
   /// [id]'s rectangle shared, top to bottom, by [ids] in equal parts (each
-  /// at least [minH] tall: the ones that do not fit are left out). [id]
+  /// at least [minH] tall: the ones that do not fit are left out), or the
+  /// first of them taking [first] of the height when there is room. [id]
   /// goes; an id already on the page keeps its own place. Used to turn the
   /// old context column into ordinary tiles.
-  TiledLayout replacedByStack(String id, List<String> ids) {
+  TiledLayout replacedByStack(String id, List<String> ids, {double? first}) {
     final src = panel(id);
     if (src == null) return this;
     final want = [
@@ -416,10 +417,22 @@ class TiledLayout {
       for (final p in panels)
         if (p.id != id) p,
     ];
+    final room = r.h - gap * (fit - 1);
+    final top = first == null || fit < 2
+        ? null
+        : snap(
+            (room * first).clamp(minH, math.max(minH, room - minH * (fit - 1))),
+          );
     var y = r.y;
     for (var k = 0; k < fit; k++) {
       final last = k == fit - 1;
-      final h = last ? r.bottom - y : snap((r.h - gap * (fit - 1)) / fit);
+      final h = last
+          ? r.bottom - y
+          : top == null
+          ? snap(room / fit)
+          : k == 0
+          ? top
+          : snap((room - top) / (fit - 1));
       out.add(
         TiledPanel(want[k], PanelRect(r.x, y, r.w, h), pinned: src.pinned),
       );

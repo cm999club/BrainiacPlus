@@ -134,4 +134,29 @@ void main() {
     expect(matchesQuery(_beta, 'BETA'), isTrue);
     expect(matchesQuery(_beta, ''), isTrue);
   });
+
+  test('what a project makes is searched and sorted by, when it is given', () {
+    const reel = WorkspaceProject(name: 'a', path: '/a', hasLib: false);
+    const app = WorkspaceProject(name: 'b', path: '/b', hasLib: true);
+    String what(WorkspaceProject p) =>
+        p.path == '/a' ? 'Reel o storia' : 'Dart';
+
+    expect(matchesQuery(reel, 'storia', what: what), isTrue);
+    expect(matchesQuery(reel, 'storia'), isFalse);
+    expect(
+      [
+        for (final p in arrangeProjects(
+          const [reel, app],
+          sort: ProjectsSort.kind,
+          query: '',
+          activity: const {},
+          sizes: const {},
+          changes: const {},
+          what: what,
+        ))
+          p.name,
+      ],
+      ['b', 'a'],
+    );
+  });
 }

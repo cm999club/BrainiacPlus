@@ -6,6 +6,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
+import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/widgets/project_logo.dart';
@@ -20,9 +22,12 @@ import 'package:brainiac_plus/features/dashboard/controllers/project_detail_prov
 import 'package:brainiac_plus/features/dashboard/dashboard_screen.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/projects_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_can_run_provider.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_cover_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/recent_projects.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/projects_panel.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_button.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_wizard.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -748,4 +753,77 @@ void main() {
       });
     }
   }, skip: _realFonts ? null : 'needs the Ubuntu and DejaVu Sans Mono fonts');
+
+  testWidgets('with no project yet, a card opens the way already on it', (
+    tester,
+  ) async {
+    await _pump(tester, _Runner(), projects: const []);
+
+    expect(find.text('Cosa vuoi creare? Scegli da dove partire.'), findsOne);
+    expect(find.byType(NewProjectButton), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('projects.start.reel')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final wizard = tester.widget<NewProjectWizard>(
+      find.byType(NewProjectWizard),
+    );
+    expect(wizard.outcome?.id, 'reel');
+  });
+
+  testWidgets('a project of files shows what it makes, and its last picture', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('cover');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picture = File('${dir.path}/uno.png')
+      ..writeAsBytesSync(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9Q'
+          'DwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+      );
+    final reel = WorkspaceProject(
+      name: 'colazione',
+      path: '/ws/colazione',
+      hasLib: false,
+      kind: ProjectKind.generic,
+      outcome: outcomeById('reel'),
+      madeOfFiles: true,
+    );
+    await _pump(
+      tester,
+      _Runner(),
+      projects: [reel, ...kFakeProjects],
+      more: [
+        projectCoverProvider.overrideWith(
+          (ref, path) async => path == reel.path
+              ? (path: picture.path, modified: DateTime(2026, 10, 26))
+              : null,
+        ),
+      ],
+    );
+
+    final card = find.byKey(const ValueKey('/ws/colazione'));
+    expect(
+      find.descendant(of: card, matching: find.text('Reel o storia')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is ResizeImage &&
+              ((w.image as ResizeImage).imageProvider as FileImage).file.path ==
+                  picture.path,
+        ),
+      ),
+      findsOneWidget,
+    );
+    // One of code keeps its stack, and never looks for a picture.
+    expect(find.text('Flutter'), findsOneWidget);
+  });
 }

@@ -22,7 +22,9 @@ import 'package:brainiac_plus/features/dashboard/board/board_layout.dart';
 import 'package:brainiac_plus/features/dashboard/board/tiles/quick_actions.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/project_detail_provider.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/projects_provider.dart';
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
 import 'package:brainiac_plus/features/dashboard/providers/last_project.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_cover_provider.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_presence_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_state.dart';
@@ -89,6 +91,26 @@ final List<AgentRunInfo> _projectRuns = [
     durationMs: 120000,
     verdict: RunVerdict.failed,
   ),
+];
+
+/// Projects of files and projects of code, side by side.
+final List<WorkspaceProject> _mixedProjects = [
+  for (final (name, id, files) in const [
+    ('reel-colazione', 'reel', true),
+    ('logo-panificio', 'logo', true),
+    ('bot-prenotazioni', 'telegram-bot', false),
+    ('sito-panificio', 'site', false),
+    ('listino-estate', 'quote', true),
+    ('idea-libera', 'free', true),
+  ])
+    WorkspaceProject(
+      name: name,
+      path: '/ws/$name',
+      hasLib: false,
+      kind: files ? ProjectKind.generic : ProjectKind.python,
+      outcome: outcomeById(id),
+      madeOfFiles: files,
+    ),
 ];
 
 /// Forty projects of every kind, half with a description.
@@ -277,6 +299,18 @@ final List<PngScenario> _scenarios = [
       agentRunsProvider.overrideWithValue(_projectRuns),
     ],
     prepare: _showProjects('list'),
+  ),
+  // Projects of files among those of code: their drawing in place of a
+  // letter, and what they make in place of the stack.
+  (
+    name: 'progetti-misti',
+    overrides: [
+      workspaceProjectsProvider.overrideWith((ref) async => _mixedProjects),
+      projectCoverProvider.overrideWith((ref, path) async => null),
+      projectCommandRunnerProvider.overrideWithValue(_projectsRunner),
+      projectGitRunnerProvider.overrideWithValue(gitAnswering(_projectsRunner)),
+    ],
+    prepare: _showProjects('grid'),
   ),
   (
     name: 'progetti-tanti',

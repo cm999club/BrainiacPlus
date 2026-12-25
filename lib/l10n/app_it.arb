@@ -13641,7 +13641,7 @@
   },
   "npAnyFile": "Qualsiasi file, fino a 64 GB. Se la rete cade, riprende da dove era arrivato.",
   "npAgenda": "«Che c'è in agenda domani?»",
-  "pdPanel": "{id, select, sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
+  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
   "@pdPanel": {
     "placeholders": {
       "id": {
@@ -19163,5 +19163,22 @@
   "npoBriefWhere": "In `exports/`: {what}",
   "@npoBriefWhere": {"placeholders": {"what": {"type": "String"}}},
   "npoBriefEmpty": "Scrivi qui di cosa parla, per chi è e per quando serve.",
-  "npoNone": "Nessuna di queste?"
+  "npoNone": "Nessuna di queste?",
+  "pfDone": "Pronti",
+  "pfWork": "In lavorazione",
+  "pfGiven": "Il tuo materiale",
+  "pfAdd": "Aggiungi file",
+  "pfBrief": "Brief",
+  "pfFolder": "Cartella",
+  "pfEmpty": "Qui trovi i file finiti. Chiedi la prima bozza all'assistente, o trascina qui il materiale da cui partire.",
+  "pfNotCopied": "Non riesco a copiare: {names}",
+  "@pfNotCopied": {"placeholders": {"names": {"type": "String"}}},
+  "pfAll": "Mostra tutti ({n})",
+  "@pfAll": {"placeholders": {"n": {"type": "int"}}},
+  "pfOpenOutside": "Apri",
+  "pgFiles": "I tuoi file",
+  "pgFilesHint": "Quello che è pronto e il tuo materiale",
+  "fsMade": "Progetto creato: {what}",
+  "@fsMade": {"placeholders": {"what": {"type": "String"}}},
+  "projectsStartWith": "Cosa vuoi creare? Scegli da dove partire."
 }

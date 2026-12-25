@@ -131,14 +131,17 @@ class KitCardLayout {
     if (status != null) {
       final items = [
         if (identity != null) _swatchesWidth + 3 * (t(11) - 11),
-        _runIcon +
-            _text(kitRunText(status, l10n: l), t(11)) +
-            (status.kind == ProjectKind.unknown
-                ? 0
-                : 8 + _text(status.kind.label, t(11)) + 18),
+        if (!status.madeOfFiles)
+          _runIcon +
+              _text(kitRunText(status, l10n: l), t(11)) +
+              (status.kind == ProjectKind.unknown
+                  ? 0
+                  : 8 + _text(status.kind.label, t(11)) + 18),
       ];
-      final rows = _rows(items, w);
-      h += 6 + rows * math.max(24.0, t(11) + 14) + (rows - 1) * 6;
+      if (items.isNotEmpty) {
+        final rows = _rows(items, w);
+        h += 6 + rows * math.max(24.0, t(11) + 14) + (rows - 1) * 6;
+      }
     }
     return h;
   }
@@ -445,7 +448,7 @@ class ProjectKitContent extends ConsumerWidget {
           children: _sectionChips(onOpen, status, context.l10n, stale: stale),
         ),
         // An error leaves the files unread: nothing is claimed about them.
-        if (status != null) ...[
+        if (status != null && (identity != null || !status.madeOfFiles)) ...[
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -453,7 +456,8 @@ class ProjectKitContent extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (identity != null) _Swatches(identity: identity),
-              _RunLine(status: status, onOpen: () => onOpen('settings')),
+              if (!status.madeOfFiles)
+                _RunLine(status: status, onOpen: () => onOpen('settings')),
             ],
           ),
         ],

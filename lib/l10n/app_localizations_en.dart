@@ -17794,6 +17794,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String pdPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'files': 'YOUR FILES',
       'sourcemap': 'CODE MAP',
       'git': 'GIT',
       'agents': 'AGENTS',
@@ -28411,4 +28412,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get npoNone => 'None of these?';
+
+  @override
+  String get pfDone => 'Finished';
+
+  @override
+  String get pfWork => 'In progress';
+
+  @override
+  String get pfGiven => 'Your material';
+
+  @override
+  String get pfAdd => 'Add files';
+
+  @override
+  String get pfBrief => 'Brief';
+
+  @override
+  String get pfFolder => 'Folder';
+
+  @override
+  String get pfEmpty =>
+      'The finished files appear here. Ask the assistant for a first draft, or drop here what you want to start from.';
+
+  @override
+  String pfNotCopied(String names) {
+    return 'Could not copy: $names';
+  }
+
+  @override
+  String pfAll(int n) {
+    return 'Show all ($n)';
+  }
+
+  @override
+  String get pfOpenOutside => 'Open';
+
+  @override
+  String get pgFiles => 'Your files';
+
+  @override
+  String get pgFilesHint => 'What is finished, and your material';
+
+  @override
+  String fsMade(String what) {
+    return 'Project created: $what';
+  }
+
+  @override
+  String get projectsStartWith =>
+      'What do you want to make? Pick a starting point.';
 }

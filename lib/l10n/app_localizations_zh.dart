@@ -17046,6 +17046,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String pdPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'files': '你的文件',
       'sourcemap': '代码地图',
       'git': 'GIT',
       'agents': '代理',
@@ -27118,4 +27119,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get npoNone => '都不是？';
+
+  @override
+  String get pfDone => '已完成';
+
+  @override
+  String get pfWork => '进行中';
+
+  @override
+  String get pfGiven => '你的素材';
+
+  @override
+  String get pfAdd => '添加文件';
+
+  @override
+  String get pfBrief => '创作简报';
+
+  @override
+  String get pfFolder => '文件夹';
+
+  @override
+  String get pfEmpty => '完成的文件会显示在这里。让助手先做一个初稿，或把起始素材拖到这里。';
+
+  @override
+  String pfNotCopied(String names) {
+    return '无法复制：$names';
+  }
+
+  @override
+  String pfAll(int n) {
+    return '显示全部（$n）';
+  }
+
+  @override
+  String get pfOpenOutside => '打开';
+
+  @override
+  String get pgFiles => '你的文件';
+
+  @override
+  String get pgFilesHint => '已完成的内容和你的素材';
+
+  @override
+  String fsMade(String what) {
+    return '项目已创建：$what';
+  }
+
+  @override
+  String get projectsStartWith => '想做什么？选一个起点。';
 }

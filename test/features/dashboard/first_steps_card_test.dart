@@ -114,6 +114,20 @@ void main() {
     expect(find.byKey(const ValueKey('firstSteps')), findsNothing);
   });
 
+  testWidgets('a project with a known thing to make names it', (tester) async {
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      outcome: 'reel',
+    ).save(dir.path);
+    await pump(tester);
+    expect(find.text('Progetto creato: Reel o storia'), findsOneWidget);
+    expect(find.byKey(const ValueKey('firstSteps.run')), findsNothing);
+    // What to ask is on the empty chat, not twice.
+    expect(find.byType(ActionChip), findsNothing);
+  });
+
   testWidgets('a server: start it, see it listening, open it', (tester) async {
     manifest();
     await pump(tester);
@@ -152,8 +166,15 @@ void main() {
   testWidgets('a suggestion fills the composer; dismissing remembers', (
     tester,
   ) async {
-    manifest(shape: RunShape.none);
+    // Made before the projects said what they make: its recipe has the
+    // suggestions.
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+    ).save(dir.path);
     final c = await pump(tester);
+    expect(find.text('Creato con Video'), findsOneWidget);
     await tester.tap(find.byType(ActionChip).first);
     expect(c.read(composerPrefillProvider), isNotNull);
 

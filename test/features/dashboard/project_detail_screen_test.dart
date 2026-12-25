@@ -73,6 +73,8 @@ import 'package:brainiac_plus/features/dashboard/controllers/run_overlay_provide
 import 'package:brainiac_plus/features/dashboard/providers/project_identity_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/recent_projects.dart';
 import 'package:brainiac_plus/core/widgets/project_logo.dart';
+import 'package:brainiac_plus/features/dashboard/services/work_files.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/project_files_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fixtures/logo/logo_fixtures.dart' show drawnPng;
@@ -1664,14 +1666,32 @@ void main() {
     addTearDown(() => py.deleteSync(recursive: true));
     File('${py.path}/pyproject.toml').writeAsStringSync('[project]\n');
 
+    final reel = Directory.systemTemp.createTempSync('detail_reel');
+    addTearDown(() => reel.deleteSync(recursive: true));
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      outcome: 'reel',
+      onboarded: true,
+    ).save(reel.path);
+
     for (final (path, want) in [
-      (api.path, 'API / backend · FastAPI (Python, uv)'),
+      (api.path, 'API · FastAPI (Python, uv)'),
       (py.path, 'Progetto PYTHON'),
+      // Under the name only: the files' panel and the title bar do not say
+      // it again as a badge.
+      (reel.path, 'Reel o storia'),
     ]) {
       await tester.pumpWidget(
         ProviderScope(
           key: UniqueKey(),
-          overrides: _fakeGit,
+          overrides: [
+            ..._fakeGit,
+            workFilesReaderProvider.overrideWithValue(
+              (_) async => const WorkFiles(),
+            ),
+          ],
           child: MaterialApp(
             home: ProjectDetailScreen(
               project: WorkspaceProject(name: 'p', path: path, hasLib: false),
@@ -1680,9 +1700,67 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text(want), findsOneWidget);
+      expect(find.text(want), findsWidgets);
       expect(find.text('Progetto Flutter'), findsNothing);
+      expect(find.text('GENERICO'), findsNothing);
+      // Closed before the next one opens, as in the app.
+      await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('a project of files opens on its files, one of code on its map', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final reel = Directory.systemTemp.createTempSync('detail_reel');
+    addTearDown(() => reel.deleteSync(recursive: true));
+    File('${reel.path}/brief.md').writeAsStringSync('# Il mio brief\n');
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      outcome: 'reel',
+      onboarded: true,
+    ).save(reel.path);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ..._fakeGit,
+          workFilesReaderProvider.overrideWithValue(
+            (root) async => WorkFiles(brief: '$root/brief.md'),
+          ),
+        ],
+        child: MaterialApp(
+          home: ProjectDetailScreen(
+            project: WorkspaceProject(
+              name: 'estate',
+              path: reel.path,
+              hasLib: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    Rect tile(String id) => tester.getRect(find.byKey(ValueKey('tile-$id')));
+    expect(find.byKey(const ValueKey('tile-sourcemap')), findsNothing);
+    expect(find.byKey(const ValueKey('tile-git')), findsNothing);
+    expect(tile('files').bottom, lessThanOrEqualTo(tile('kit').top));
+    expect(tile('files').height, greaterThan(tile('kit').height));
+    // The command line of the Kit says nothing about a video.
+    expect(find.byKey(const ValueKey('kit.run')), findsNothing);
+    // What to ask first is the reel's, not the code's.
+    expect(find.text('Scrivi la scaletta secondo per secondo'), findsOneWidget);
+    expect(find.text('Spiegami l\'architettura'), findsNothing);
+    // The brief opens in the page's own editor.
+    await tester.tap(find.byKey(const ValueKey('files.brief')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('tile-code')), findsOneWidget);
+    expect(find.textContaining('Il mio brief'), findsWidgets);
     await tester.pumpWidget(const SizedBox());
   });
 

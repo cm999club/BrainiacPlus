@@ -7,9 +7,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/project_recipes/catalogue.dart';
 import '../../../core/graph/source_changes_provider.dart';
+import '../../../core/project_recipes/project_outcome.dart';
 import '../../../core/project_recipes/recipe.dart';
 import '../../../core/services/project_manifest.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/outcomes/outcome_words.dart';
 import '../../../routes/app_routes.dart';
 import '../../ai_assistant/controllers/ai_chat_controller.dart';
 import '../../ai_assistant/controllers/background_agents_provider.dart';
@@ -124,6 +126,7 @@ class _FirstStepsCardState extends ConsumerState<FirstStepsCard> {
     final m = _manifest;
     if (m == null || m.onboarded) return const SizedBox.shrink();
     final recipe = recipeById(m.recipe);
+    final made = outcomeOfProject(outcome: m.outcome, recipe: m.recipe);
     final running = ref.watch(
       projectRunProvider(widget.projectPath).select((r) => r.running),
     );
@@ -170,7 +173,12 @@ class _FirstStepsCardState extends ConsumerState<FirstStepsCard> {
                     _line(
                       AppIcons.check,
                       HudTheme.ok,
-                      context.l10n.fsCreatedWith(recipe?.label ?? m.recipe),
+                      // Code says its stack, files what they are.
+                      made != null && made.creative
+                          ? context.l10n.fsMade(made.labelIn(context.l10n))
+                          : context.l10n.fsCreatedWith(
+                              recipe?.label ?? m.recipe,
+                            ),
                     ),
                     if (verify != null)
                       _line(
@@ -189,7 +197,12 @@ class _FirstStepsCardState extends ConsumerState<FirstStepsCard> {
                         icon: const Icon(AppIcons.palette, size: 14),
                         label: Text(context.l10n.fsIdentity),
                       ),
-                    for (final s in recipe?.suggestions ?? const <String>[])
+                    // What to ask for a known thing is on the empty chat,
+                    // right below.
+                    for (final s
+                        in made == null
+                            ? recipe?.suggestions ?? const <String>[]
+                            : const <String>[])
                       ActionChip(
                         avatar: const Icon(AppIcons.ai, size: 14),
                         label: Text(s, overflow: TextOverflow.ellipsis),

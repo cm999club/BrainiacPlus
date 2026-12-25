@@ -27202,7 +27202,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
+  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
   String pdPanel(String id);
 
   /// No description provided for @pdPanelName.
@@ -42894,6 +42894,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna di queste?'**
   String get npoNone;
+
+  /// No description provided for @pfDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronti'**
+  String get pfDone;
+
+  /// No description provided for @pfWork.
+  ///
+  /// In it, this message translates to:
+  /// **'In lavorazione'**
+  String get pfWork;
+
+  /// No description provided for @pfGiven.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo materiale'**
+  String get pfGiven;
+
+  /// No description provided for @pfAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi file'**
+  String get pfAdd;
+
+  /// No description provided for @pfBrief.
+  ///
+  /// In it, this message translates to:
+  /// **'Brief'**
+  String get pfBrief;
+
+  /// No description provided for @pfFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella'**
+  String get pfFolder;
+
+  /// No description provided for @pfEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui trovi i file finiti. Chiedi la prima bozza all\'assistente, o trascina qui il materiale da cui partire.'**
+  String get pfEmpty;
+
+  /// No description provided for @pfNotCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a copiare: {names}'**
+  String pfNotCopied(String names);
+
+  /// No description provided for @pfAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({n})'**
+  String pfAll(int n);
+
+  /// No description provided for @pfOpenOutside.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri'**
+  String get pfOpenOutside;
+
+  /// No description provided for @pgFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi file'**
+  String get pgFiles;
+
+  /// No description provided for @pgFilesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che è pronto e il tuo materiale'**
+  String get pgFilesHint;
+
+  /// No description provided for @fsMade.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetto creato: {what}'**
+  String fsMade(String what);
+
+  /// No description provided for @projectsStartWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa vuoi creare? Scegli da dove partire.'**
+  String get projectsStartWith;
 }
 
 class _AppLocalizationsDelegate

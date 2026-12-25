@@ -25,6 +25,9 @@ import 'package:brainiac_plus/features/ai_assistant/services/composition_dispatc
 import 'package:brainiac_plus/features/ai_assistant/services/chat_suggestions.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_skills_service.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
+import 'package:brainiac_plus/core/widgets/outcomes/outcome_words.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_sessions_menu.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_scope_selector.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_scope.dart';
@@ -1410,6 +1413,17 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     return messages.first.content.replaceAll('**', '');
   }
 
+  /// What to ask first for the thing [project] makes. A project of files has
+  /// them on every empty chat; one of code only while it is new («Primi
+  /// passi» still there), then its toolchain says more.
+  List<String> _firstRequests(String project) {
+    final m = ProjectManifest.load(project);
+    if (m == null) return const [];
+    final made = outcomeOfProject(outcome: m.outcome, recipe: m.recipe);
+    if (made == null || (!made.creative && m.onboarded)) return const [];
+    return made.firstRequestsIn(context.l10n);
+  }
+
   Widget _buildSuggestionChips(bool canSend) {
     final project = ref.watch(activeProjectProvider);
     // Derived from the project actually open: its toolchain and the user's
@@ -1428,6 +1442,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
             hasTests:
                 commandsForKind(detectProjectKind(project), project).test !=
                 null,
+            firstRequests: _firstRequests(project),
           );
 
     final chatController = ref.read(aiChatControllerProvider.notifier);

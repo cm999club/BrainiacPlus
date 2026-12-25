@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/services/project_kind.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/contrast.dart';
 import '../../../../core/widgets/project_logo.dart';
@@ -22,10 +21,12 @@ import '../../providers/last_project.dart';
 import '../../providers/project_can_run_provider.dart';
 import '../../providers/project_card_identity_provider.dart';
 import '../../providers/recent_projects.dart';
+import '../../services/project_words.dart';
 import '../../services/workspace_scanner.dart';
 import '../../widgets/hud/hud_theme.dart';
 import '../../widgets/hud/projects_panel.dart' show rescanProjects;
 import '../../widgets/new_project/new_project_button.dart';
+import '../../widgets/project_face.dart';
 import '../tile_frame.dart';
 import 'project_actions.dart';
 
@@ -167,7 +168,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
     final now = ref.watch(runClockProvider).valueOrNull ?? DateTime.now();
     final activity = last.activity;
 
-    final kind = project.kind.displayName;
+    final kind = project.whatIn(context.l10n);
     final when = activity == null
         ? kind
         : '$kind · ${formatLeftOffWhen(activity.at, now: now)}';
@@ -447,11 +448,7 @@ class _LogoWash extends StatelessWidget {
         color: wash,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: ProjectLogo(
-        projectPath: project.path,
-        identity: identity,
-        size: 48,
-      ),
+      child: ProjectFace(project: project, size: 48),
     );
   }
 }

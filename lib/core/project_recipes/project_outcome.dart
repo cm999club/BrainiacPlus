@@ -839,6 +839,24 @@ ProjectOutcome? outcomeForRecipe(Recipe recipe, {String said = ''}) {
   return made ?? ofType;
 }
 
+/// What a project that already exists is: the [outcome] written in its
+/// manifest, else the only one its [recipe] is made for. Null when several
+/// share the recipe: a badge that guesses («Podcast» on a tattoo) is worse
+/// than none.
+ProjectOutcome? outcomeOfProject({String? outcome, required String recipe}) {
+  if (outcomeById(outcome) case final said?) return said;
+  final type = recipeById(recipe)?.type;
+  if (type == null) return null;
+  final made = [
+    for (final o in projectOutcomes)
+      if (o.recipeId == recipe || (o.recipeId == null && o.type == type)) o,
+  ];
+  for (final o in made) {
+    if (o.plain) return o;
+  }
+  return made.length == 1 ? made.first : null;
+}
+
 /// Outcome for a bare [type].
 ProjectOutcome? outcomeForType(AppType type) {
   for (final o in projectOutcomes) {

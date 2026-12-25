@@ -124,6 +124,16 @@ void main() {
     expect(outcomeForRecipe(recipeById('api.axum')!)!.id, 'api');
   });
 
+  test('what a project is: as written, else only when it is no guess', () {
+    expect(outcomeOfProject(outcome: 'post', recipe: 'x')!.id, 'post');
+    expect(outcomeOfProject(recipe: 'creative.custom')!.id, 'free');
+    expect(outcomeOfProject(recipe: 'bot.telegram')?.type, AppType.bot);
+    // Reel, spot, tutorial, vlog: the recipe does not say which.
+    expect(outcomeOfProject(recipe: 'creative.video'), isNull);
+    expect(outcomeOfProject(recipe: 'adopted.gradle'), isNull);
+    expect(outcomeOfProject(outcome: 'mai-visto', recipe: 'nessuna'), isNull);
+  });
+
   test('every word is there in every language', () {
     for (final locale in AppLocalizations.supportedLocales) {
       final t = lookupAppLocalizations(locale);

@@ -17840,6 +17840,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String pdPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'files': 'I TUOI FILE',
       'sourcemap': 'MAPPA DEL CODICE',
       'git': 'GIT',
       'agents': 'AGENTI',
@@ -28499,4 +28500,53 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get npoNone => 'Nessuna di queste?';
+
+  @override
+  String get pfDone => 'Pronti';
+
+  @override
+  String get pfWork => 'In lavorazione';
+
+  @override
+  String get pfGiven => 'Il tuo materiale';
+
+  @override
+  String get pfAdd => 'Aggiungi file';
+
+  @override
+  String get pfBrief => 'Brief';
+
+  @override
+  String get pfFolder => 'Cartella';
+
+  @override
+  String get pfEmpty =>
+      'Qui trovi i file finiti. Chiedi la prima bozza all\'assistente, o trascina qui il materiale da cui partire.';
+
+  @override
+  String pfNotCopied(String names) {
+    return 'Non riesco a copiare: $names';
+  }
+
+  @override
+  String pfAll(int n) {
+    return 'Mostra tutti ($n)';
+  }
+
+  @override
+  String get pfOpenOutside => 'Apri';
+
+  @override
+  String get pgFiles => 'I tuoi file';
+
+  @override
+  String get pgFilesHint => 'Quello che è pronto e il tuo materiale';
+
+  @override
+  String fsMade(String what) {
+    return 'Progetto creato: $what';
+  }
+
+  @override
+  String get projectsStartWith => 'Cosa vuoi creare? Scegli da dove partire.';
 }
