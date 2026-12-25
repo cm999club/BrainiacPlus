@@ -1,0 +1,18 @@
+{
+  "description": "Creare un progetto dal telefono e seguirlo. `create` sono i parametri di project.create: cosa, di cosa parla, le scelte, il nome (`autoName` se l'ha proposto l'app: senza `name` lo trova il computer) e se l'assistente comincia subito. Il computer risponde subito con l'id della creazione (`begun`), che si chiede con project.creation (`follow`) finché non finisce: gli stati possibili sono in `answers`.",
+  "create": {
+    "outcome": "reel",
+    "autoName": true,
+    "description": "come faccio il pane in casa",
+    "choices": {"format": "9x16", "length": "60s", "tone": "direct"}
+  },
+  "begun": {"creation": "3"},
+  "follow": {"creation": "3"},
+  "answers": {
+    "running": {"phase": "running", "done": 1, "total": 4, "step": "Preparo la cartella"},
+    "starting": {"phase": "running", "done": 0, "total": 0, "step": null},
+    "done": {"phase": "done", "path": "/work/come-faccio-il-pane", "name": "come-faccio-il-pane", "message": "Fatto.", "agent": false},
+    "failed": {"phase": "failed", "message": "Manca flutter."},
+    "unknown": {"phase": "unknown"}
+  }
+}

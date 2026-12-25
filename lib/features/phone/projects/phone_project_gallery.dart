@@ -223,7 +223,7 @@ Stream<PhoneCreation> createOnComputer(
   while (true) {
     final Map<String, Object?> status;
     try {
-      status = await client.call('project.creation', {'id': id});
+      status = await client.call('project.creation', {'creation': id});
     } on PhoneApiException catch (e) {
       if (e.code != 'offline' && e.code != 'timeout') {
         yield PhoneCreationFailed(e.reason);

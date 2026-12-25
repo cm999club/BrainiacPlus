@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' show Locale;
 
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -362,7 +363,18 @@ void main() {
         'outcome': 'reel',
         'description': 'il pane',
       });
+      // Risposta e domanda come le scrivono i telefoni.
+      final wire =
+          jsonDecode(
+                File(
+                  'mobile/brainiacplus_ios/Tests/BrainiacLinkTests/Fixtures/'
+                  'session_project_creation.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, Object?>;
+      expect(begun.keys, (wire['begun'] as Map).keys);
       final id = begun['creation'];
+      expect((wire['follow'] as Map).keys, ['creation']);
       expect(await route('project.creation', {'creation': id}), {
         'phase': 'running',
         'done': 1,
