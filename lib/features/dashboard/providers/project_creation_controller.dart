@@ -464,8 +464,11 @@ class ProjectCreationController extends StateNotifier<CreationState> {
     if (!Directory(req.root).existsSync()) {
       return _fail(1, 'La cartella ${req.root} non esiste.');
     }
-    if (Directory('${req.root}/$slug').existsSync()) {
-      return _fail(1, 'Esiste già ${req.root}/$slug: non la sovrascrivo.');
+    if (Directory(p.join(req.root, slug)).existsSync()) {
+      return _fail(
+        1,
+        'Esiste già ${p.join(req.root, slug)}: non la sovrascrivo.',
+      );
     }
     int? port;
     if (recipe.needsPort) {

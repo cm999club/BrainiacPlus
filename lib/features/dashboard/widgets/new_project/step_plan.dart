@@ -1046,7 +1046,7 @@ class _StepPlanState extends ConsumerState<StepPlan>
         )
       else if (slug.isNotEmpty)
         Text(
-          _t.nppFolder(tildePath('$root/$slug')),
+          _t.nppFolder(tildePath(p.join(root, slug))),
           key: const ValueKey('np.path'),
           style: const TextStyle(color: Colors.white70, fontSize: 12),
         ),

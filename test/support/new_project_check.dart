@@ -8,6 +8,7 @@ import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/core/widgets/outcomes/outcome_brief.dart';
 import 'package:brainiac_plus/core/widgets/outcomes/outcome_words.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
+import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -48,7 +49,13 @@ Future<void> checkNewProject({bool trash = true}) async {
   expect(state.materialsMissed, isEmpty);
 
   final project = p.join(root.path, 'il_caffe_e_pronto');
-  expect(p.normalize(state.projectPath!), project);
+  expect(state.projectPath, project);
+  final listed = await WorkspaceScanner(root.path).scan();
+  expect(
+    [for (final one in listed) one.path],
+    [state.projectPath],
+    reason: 'the list opens the project, and its chats, by the same path',
+  );
   final manifest = jsonDecode(
     File(p.join(project, '.brainiac', 'project.json')).readAsStringSync(),
   );
