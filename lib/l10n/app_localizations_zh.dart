@@ -24096,11 +24096,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companionMenuStop => '全部停止（Super+Esc）';
 
   @override
+  String get companionMenuAgents => '查看智能体';
+
+  @override
+  String get companionMenuOpen => '展开 Core';
+
+  @override
+  String get companionMenuClose => '收起 Core';
+
+  @override
+  String get companionStateIdle => '我在这里';
+
+  @override
+  String get companionStateListening => '我在听';
+
+  @override
+  String get companionStateThinking => '正在思考';
+
+  @override
+  String get companionStateSpeaking => '正在回答';
+
+  @override
+  String companionStateWorking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个智能体工作中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get companionStateAsk => '需要你的回答';
+
+  @override
+  String get companionStateDone => '完成';
+
+  @override
+  String get companionStateFailed => '出错了';
+
+  @override
   String get coreOnScreenTitle => '屏幕上的 Core';
 
   @override
   String get coreOnScreenSubtitle =>
-      'Core 住在窗口之外，位于所有应用之上：单击与它说话，右键打开菜单，随意拖动。需要先启用扩展。';
+      'Core 住在窗口之外，位于所有应用之上。收起时是大脑：单击展开，再单击与它说话，右键打开菜单，随意拖动。需要先启用扩展。';
 
   @override
   String get computerControlTitle => '控制电脑（无沙箱）';

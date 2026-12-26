@@ -21,6 +21,12 @@ enum CompanionMood {
   /// Nothing going on: it breathes slowly.
   idle,
 
+  /// An agent has just finished its task.
+  done,
+
+  /// An agent has just stopped on an error.
+  failed,
+
   /// Something needs the person (a card waits in the chat).
   ask,
 
@@ -71,6 +77,10 @@ class CompanionInputs {
   final bool chatBusy;
   final int agentsRunning;
   final bool needsYou;
+
+  /// An agent finished, or broke, less than [kCompanionNewsLife] ago.
+  final bool justDone;
+  final bool justFailed;
   final CompanionCaption? caption;
 
   const CompanionInputs({
@@ -83,6 +93,8 @@ class CompanionInputs {
     this.chatBusy = false,
     this.agentsRunning = 0,
     this.needsYou = false,
+    this.justDone = false,
+    this.justFailed = false,
     this.caption,
   });
 }
@@ -93,6 +105,13 @@ const kCompanionVoiceFloor = 0.06;
 /// How long the bubble stays after the words were said.
 const kCompanionCaptionLife = Duration(seconds: 12);
 
+/// How long the end of a task stays on her face.
+const kCompanionNewsLife = Duration(seconds: 10);
+
+/// Whether something that ended at [at] is still news.
+bool companionIsNews(DateTime? at, DateTime now) =>
+    at != null && now.difference(at).abs() < kCompanionNewsLife;
+
 CompanionMood companionMoodOf(CompanionInputs x) {
   if (x.speaking) return CompanionMood.speaking;
   if (x.recording || x.level >= kCompanionVoiceFloor) {
@@ -100,6 +119,9 @@ CompanionMood companionMoodOf(CompanionInputs x) {
   }
   if (x.transcribing || x.chatBusy) return CompanionMood.thinking;
   if (x.needsYou) return CompanionMood.ask;
+  // The end of a task is told even while other agents go on.
+  if (x.justFailed) return CompanionMood.failed;
+  if (x.justDone) return CompanionMood.done;
   if (x.agentsRunning > 0) return CompanionMood.working;
   return CompanionMood.idle;
 }
@@ -107,16 +129,22 @@ CompanionMood companionMoodOf(CompanionInputs x) {
 /// The frame the extension draws. Off: `{v, on: false}` and nothing else,
 /// so not even a stale caption crosses the bus.
 ///
-/// [menu] holds the words of the Core's menu (`talk`, `chat`, `stop`), in
-/// the app's language: the extension has none of its own.
+/// [menu] holds the words of the Core's menu and buttons (`talk`, `chat`,
+/// `agents`, `stop`, `open`, `close`) and [labelOf] the name of a mood, in
+/// the app's language: the extension has none of its own. [agentsRoute] is
+/// the page where the agents are: the frame carries it only when she has
+/// something to show there.
 Map<String, Object?> companionFrameOf(
   CompanionInputs x, {
   DateTime? now,
   Map<String, String> menu = const {},
+  String Function(CompanionMood mood)? labelOf,
+  String? agentsRoute,
 }) {
   if (!x.on) return {'v': kCompanionFrameVersion, 'on': false};
   final at = now ?? DateTime.now();
   final caption = x.caption;
+  final mood = companionMoodOf(x);
   final fresh =
       caption != null &&
       caption.text.trim().isNotEmpty &&
@@ -124,7 +152,16 @@ Map<String, Object?> companionFrameOf(
   return {
     'v': kCompanionFrameVersion,
     'on': true,
-    'mood': companionMoodOf(x).name,
+    'mood': mood.name,
+    'label': labelOf?.call(mood),
+    'agents': x.agentsRunning,
+    'route': switch (mood) {
+      CompanionMood.ask ||
+      CompanionMood.working ||
+      CompanionMood.done ||
+      CompanionMood.failed => agentsRoute,
+      _ => null,
+    },
     // Two decimals: the rings cannot show more, and a frame that differs
     // only in the third is not sent again.
     'level': (x.level.clamp(0.0, 1.0) * 100).round() / 100,

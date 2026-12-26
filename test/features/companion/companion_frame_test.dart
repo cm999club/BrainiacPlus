@@ -48,6 +48,38 @@ void main() {
     );
   });
 
+  test('the end of a task is told while others go on, after a question', () {
+    const news = CompanionInputs(agentsRunning: 1, justDone: true);
+    expect(companionMoodOf(news), CompanionMood.done);
+    expect(
+      companionMoodOf(const CompanionInputs(justDone: true, justFailed: true)),
+      CompanionMood.failed,
+    );
+    expect(
+      companionMoodOf(const CompanionInputs(needsYou: true, justFailed: true)),
+      CompanionMood.ask,
+    );
+    expect(companionIsNews(null, now), isFalse);
+    expect(companionIsNews(now, now), isTrue);
+    expect(companionIsNews(now, now.add(kCompanionNewsLife)), isFalse);
+  });
+
+  test('the frame names its mood, and a route only where agents matter', () {
+    Map<String, Object?> frame(CompanionInputs x) => companionFrameOf(
+      x,
+      now: now,
+      labelOf: (m) => 'name of ${m.name}',
+      agentsRoute: '/agents',
+    );
+    final working = frame(const CompanionInputs(on: true, agentsRunning: 3));
+    expect(working['label'], 'name of working');
+    expect(working['agents'], 3);
+    expect(working['route'], '/agents');
+    final idle = frame(const CompanionInputs(on: true));
+    expect(idle['label'], 'name of idle');
+    expect(idle['route'], isNull);
+  });
+
   test('level is clamped and rounded to two decimals', () {
     Object? level(double v) => companionFrameOf(
       CompanionInputs(on: true, level: v),

@@ -33,7 +33,8 @@ fi
 
 mkdir -p "$DEST"
 install -m 0644 "$SRC/metadata.json" "$SRC/extension.js" "$SRC/core.js" \
-  "$SRC/hands.js" "$SRC/stylesheet.css" "$ICON" "$DEST/"
+  "$SRC/core_paint.js" "$SRC/hands.js" "$SRC/stylesheet.css" \
+  "$SRC"/core-{brain,idle,greet,think,divine}.png "$ICON" "$DEST/"
 echo "Copiata in $DEST"
 
 # Appena copiata, la shell non la conosce ancora (su Wayland la legge solo

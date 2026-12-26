@@ -25315,11 +25315,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companionMenuStop => 'Detener todo (Super+Esc)';
 
   @override
+  String get companionMenuAgents => 'Ver los agentes';
+
+  @override
+  String get companionMenuOpen => 'Abrir el Core';
+
+  @override
+  String get companionMenuClose => 'Cerrar el Core';
+
+  @override
+  String get companionStateIdle => 'Aquí estoy';
+
+  @override
+  String get companionStateListening => 'Te escucho';
+
+  @override
+  String get companionStateThinking => 'Pensando';
+
+  @override
+  String get companionStateSpeaking => 'Te respondo';
+
+  @override
+  String companionStateWorking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes trabajan',
+      one: 'Un agente trabaja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get companionStateAsk => 'Necesito respuesta';
+
+  @override
+  String get companionStateDone => 'Hecho';
+
+  @override
+  String get companionStateFailed => 'Algo ha fallado';
+
+  @override
   String get coreOnScreenTitle => 'Core en la pantalla';
 
   @override
   String get coreOnScreenSubtitle =>
-      'El Core vive fuera de la ventana, encima de todas las apps: un clic para hablarle, clic derecho para su menú, arrástralo donde quieras. Necesita la extensión activada.';
+      'El Core vive fuera de la ventana, encima de todas las apps. Cerrado es el cerebro: un clic lo abre, otro clic para hablarle, clic derecho para su menú, arrástralo donde quieras. Necesita la extensión activada.';
 
   @override
   String get computerControlTitle => 'Control del PC, sin sandbox';
