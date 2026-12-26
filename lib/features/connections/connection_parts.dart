@@ -14,7 +14,9 @@ import 'echo/echo_hub.dart' show echoHubProvider;
 import 'github_app_login.dart' show githubAppTokenProvider;
 import 'external_tools/external_tools_providers.dart'
     show externalToolNewsCountProvider;
-import 'google/google_card.dart' show GoogleStep, googleStepProvider;
+import 'google/google_parts.dart' show googleStatus;
+import 'google/google_providers.dart'
+    show googleHealthProvider, googleStepProvider;
 import 'local_services/local_services_section.dart'
     show localServicesUpCountProvider;
 import 'seo/seo_providers.dart' show seoReadyCountProvider;
@@ -127,11 +129,13 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
         _ => (l10n.waStatusTodo, HudTheme.amber),
       };
     case ConnectionsSection.google:
-      return switch (ref.watch(googleStepProvider)) {
-        GoogleStep.ready => (l10n.gglStatusReady, HudTheme.ok),
-        GoogleStep.signIn => (l10n.gglStatusSignIn, HudTheme.amber),
-        GoogleStep.noClient => (l10n.gglStatusTodo, _quiet),
-      };
+      // L'ultimo controllo, se la pagina ne ha fatto uno: il pannello non
+      // chiede niente alla rete.
+      return googleStatus(
+        l10n,
+        ref.watch(googleStepProvider),
+        ref.watch(googleHealthProvider).health,
+      );
     case ConnectionsSection.echo:
       final echos = ref.watch(echoHubProvider);
       final up = echos.where((e) => e.online).length;

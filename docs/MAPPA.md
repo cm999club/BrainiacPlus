@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (333 documenti)
+## Catalogo (334 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -161,7 +161,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (119)
+## Spec (design) per area (120)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -324,7 +324,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 
-### Altro (10)
+### Altro (11)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -338,6 +338,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-24 | [`external-tools-design.md`](superpowers/specs/2026-12-24-external-tools-design.md) | Strumenti esterni: versioni e aggiornamenti |
 | ● | 2026-12-24 | [`personal-expenses-design.md`](superpowers/specs/2026-12-24-personal-expenses-design.md) | Le mie spese — design |
 | ● | 2026-12-24 | [`sculta-3d-flow-design.md`](superpowers/specs/2026-12-24-sculta-3d-flow-design.md) | Il flusso 3D: Sculta per la forma, Blender per il resto |
+| ● | 2026-12-26 | [`google-section-redesign-design.md`](superpowers/specs/2026-12-26-google-section-redesign-design.md) | La sezione Google e i box dei risultati (2026-12-26) |
 
 ## Piani per area (73)
 

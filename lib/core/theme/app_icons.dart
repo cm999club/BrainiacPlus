@@ -769,6 +769,37 @@ class AppIcons {
   static const teamAdd = LucideIcons.userPlus;
   static const clearFinished = LucideIcons.eraser;
 
+  // ==================== SERVIZI GOOGLE ====================
+  // Segni nostri, neutri: le icone dei prodotti sono marchi di Google.
+
+  static const googleMail = LucideIcons.mail;
+  static const googleCalendar = calendarDays;
+  static const googleDrive = LucideIcons.hardDrive;
+  static const googleDocs = LucideIcons.fileText;
+  static const googleSheets = LucideIcons.table;
+  static const googleSlides = LucideIcons.presentation;
+  static const googleForms = LucideIcons.clipboardList;
+  static const googleTasks = LucideIcons.circleCheck;
+  static const googleContacts = LucideIcons.contact;
+  static const googleChat = LucideIcons.messageSquare;
+  static const googleScript = LucideIcons.code;
+  static const googleColab = LucideIcons.gpu;
+  static const googleMaps = LucideIcons.map;
+  static const googleAnalytics = LucideIcons.chartColumn;
+  static const googleBigQuery = LucideIcons.database;
+  static const googleCloudRun = LucideIcons.cloudUpload;
+  static const googleStorage = LucideIcons.archive;
+  static const signOut = LucideIcons.logOut;
+
+  // Nei box dei risultati.
+  static const mapPin = LucideIcons.mapPin;
+  static const people = LucideIcons.users;
+  static const attached = LucideIcons.paperclip;
+  static const videoCall = LucideIcons.video;
+  static const rain = LucideIcons.cloudRain;
+  static const humidity = LucideIcons.droplets;
+  static const windSpeed = LucideIcons.wind;
+
   // ==================== COLORS & METADATA ====================
 
   /// Default icon size for consistent UI

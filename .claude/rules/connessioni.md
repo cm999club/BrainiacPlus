@@ -113,6 +113,19 @@ loro regole (`github.md`, `gateway.md`).
   tornare ai valori di serie: `0.0.0.0:8000` è aperto alla rete e sulla porta
   di DS4.
 - «Accedi con Google» chiama `start_google_auth`.
+- La pagina (rifatta il 2026-12-26) ha tre stati, `GoogleStep`: file da
+  caricare, da accedere, pronta. Da pronta chiede a Google una volta per
+  apertura cosa funziona (`google_health.dart`): sola lettura, il corpo delle
+  risposte non si tiene.
+- È un progetto indipendente: la riga sui marchi in fondo alla pagina resta, e
+  nessun testo dice «partner» o «ufficiale».
+- **Box in chat** (`features/connections/google/results/`): ogni risposta di
+  Google ha il suo box (`GoogleToolPresenter`). Il testo di `workspace-mcp` si
+  legge in `suite_results.dart`, il JSON dei server online in
+  `hosted_results.dart`; se non si capisce si torna null, mai un box a metà
+  senza dirlo (`more`). Un box apre solo indirizzi che passano da `googleLink`.
+- Alzando la versione di `workspace-mcp` si rifanno le risposte di prova con
+  `tool/google_results_fixtures.py`: se una forma cambia, i test lo dicono.
 - **Altri servizi** (`google_remote_mcp.dart`, sezione in fondo alla card):
   Colab con GPU, Maps, Analytics, BigQuery, Cloud Run, Cloud Storage e la
   documentazione, dai server MCP che Google tiene online. Un server nuovo = una
@@ -192,4 +205,5 @@ loro regole (`github.md`, `gateway.md`).
   `2026-12-10-whatsapp-personale-design.md`,
   `2026-12-14-seo-tools-design.md`, `2026-12-20-google-workspace-design.md`,
   `2026-12-07-blender-sculta-mcp-design.md`, `2026-12-22-echo-dot-design.md`,
-  `2026-12-24-external-tools-design.md`.
+  `2026-12-24-external-tools-design.md`,
+  `2026-12-26-google-section-redesign-design.md`.

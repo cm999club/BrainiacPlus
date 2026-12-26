@@ -26452,17 +26452,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gglStatusTodo => 'não configurado';
 
   @override
-  String get gglIntro =>
-      'Gmail, Calendar, Drive, Docs, Sheets, Slides, Forms, Tasks e Contatos, para você e para o agente do chat. Tudo passa por um servidor MCP local (workspace-mcp, MIT, sem telemetria) e pelo seu próprio cliente OAuth: os dados vão só deste PC para o Google.';
-
-  @override
-  String get gglStep1 => '1 · Seu cliente OAuth';
-
-  @override
-  String get gglStep1How =>
-      'No Google Cloud: crie um projeto e ative as APIs; na tela de consentimento escolha «Externo» e adicione sua conta como usuário de teste; em Credenciais crie um «ID do cliente OAuth» do tipo «App para computador» e baixe o JSON. Depois cole aqui.';
-
-  @override
   String get gglOpenApis => 'Ativar as APIs';
 
   @override
@@ -26472,32 +26461,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gglOpenCredentials => 'Credenciais';
 
   @override
-  String get gglClientField => 'Cole o JSON baixado, ou só o ID do cliente';
-
-  @override
-  String get gglSecretField => 'Client secret (se você colou só o ID)';
-
-  @override
-  String get gglAccountField => 'Sua conta Google (email)';
-
-  @override
   String get gglAccountBad =>
       'Escreva o endereço de email da conta Google que quer conectar.';
 
   @override
-  String gglClientSaved(String id, String account) {
-    return 'Cliente $id · conta $account';
-  }
-
-  @override
   String get gglChangeClient => 'Trocar cliente ou conta';
-
-  @override
-  String get gglStep2 => '2 · Serviços e permissões';
-
-  @override
-  String get gglServicesNote =>
-      'O Chat só funciona com uma conta Google Workspace; o Apps Script cria e executa scripts na sua conta. Cada serviço escolhido precisa da sua API ativada.';
 
   @override
   String get gglTierCore => 'Essenciais';
@@ -26516,40 +26484,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pede ao Google só permissões de leitura: o agente não envia, não cria e não apaga nada.';
 
   @override
-  String get gglStep3 => '3 · Conecte e entre';
-
-  @override
-  String get gglNeedClient => 'Salve o cliente OAuth primeiro.';
-
-  @override
   String get gglNoService => 'Escolha pelo menos um serviço.';
 
   @override
-  String get gglConnect => 'Adicionar ao agente';
-
-  @override
-  String get gglUpdate => 'Atualizar o servidor';
-
-  @override
   String get gglServerStarting =>
-      'O servidor está iniciando: na primeira vez o uvx baixa o workspace-mcp, leva um minuto.';
+      'Na primeira vez baixa um componente: leva cerca de um minuto.';
 
   @override
   String get gglSrvOff =>
       'Servidor MCP «google» desligado (ligue na página MCP).';
-
-  @override
-  String get gglSrvStarting => 'Servidor MCP «google»: iniciando…';
-
-  @override
-  String gglSrvFailed(String reason) {
-    return 'O servidor MCP «google» não inicia: $reason';
-  }
-
-  @override
-  String gglSrvOn(int count) {
-    return 'Servidor MCP «google» ativo · $count ferramentas';
-  }
 
   @override
   String get gglSignIn => 'Entrar com o Google';
@@ -26562,22 +26505,319 @@ class AppLocalizationsPt extends AppLocalizations {
       'O navegador abriu: entre com a conta e permita o acesso, depois volte aqui.';
 
   @override
-  String get gglSignedIn =>
-      'Login feito. No chat o agente usa Gmail, Calendar, Drive e o resto; cada ação pede confirmação até você confiar no servidor na página MCP.';
-
-  @override
   String get gglSignOut => 'Sair da conta';
 
   @override
-  String get gglMoreTitle => 'Outros serviços do Google';
+  String get gglMoreTitle => 'Nuvem e desenvolvimento';
 
   @override
   String get gglMoreIntro =>
-      'Os servidores MCP oficiais do Google, com o cliente do passo 1: nada é instalado aqui. Ative a API do serviço e depois conecte-o. Cada ação do agente pede confirmação.';
+      'Serviços que o Google mantém online, cada um com seu acesso. Cada ação do agente pede confirmação.';
 
   @override
-  String get gglTestingNote =>
-      'Enquanto a tela de consentimento estiver em “Teste”, o Google expira o acesso após 7 dias: entre de novo por aqui.';
+  String get gglStepPrepare => 'Prepare o Google Cloud';
+
+  @override
+  String get gglStepFile => 'Adicione o arquivo';
+
+  @override
+  String get gglStepSignIn => 'Entre';
+
+  @override
+  String get gglHeadTitle => 'Conecte sua conta Google';
+
+  @override
+  String get gglHeadIntro =>
+      'E-mail, agenda e documentos no chat. Seus dados vão só deste computador para o Google.';
+
+  @override
+  String get gglHeadReady =>
+      'No chat, o agente usa os serviços ativados abaixo.';
+
+  @override
+  String get gglChecking => 'Perguntando ao Google se o acesso funciona…';
+
+  @override
+  String get gglCheckOffline =>
+      'O Google não responde: tente quando estiver online.';
+
+  @override
+  String gglCheckedAt(String time) {
+    return 'Verificado com o Google às $time.';
+  }
+
+  @override
+  String get gglCheckNow => 'Verificar agora';
+
+  @override
+  String get gglMenu => 'Mais ações';
+
+  @override
+  String get gglStatusExpired => 'acesso expirado';
+
+  @override
+  String get gglStatusAttention => 'precisa de atenção';
+
+  @override
+  String get gglPrepareTitle =>
+      'Três coisas para fazer uma única vez no Google Cloud';
+
+  @override
+  String get gglPrepareWhy =>
+      'A conexão é sua e passa por um projeto seu, gratuito. Use a mesma conta que quer conectar.';
+
+  @override
+  String get gglTodoApis => 'Ative os serviços';
+
+  @override
+  String get gglTodoApisHow =>
+      'Crie ou escolha um projeto e clique em “Ativar”: a lista já está pronta.';
+
+  @override
+  String get gglTodoConsent => 'Adicione você como usuário de teste';
+
+  @override
+  String get gglTodoConsentHow =>
+      'Escolha “Externo”, adicione seu e-mail aos usuários de teste e salve.';
+
+  @override
+  String get gglTodoClient => 'Crie o cliente e baixe o arquivo';
+
+  @override
+  String get gglTodoClientHow =>
+      'Crie um ID do cliente OAuth do tipo “App para computador” e clique logo em “Fazer download do JSON”: depois o Google esconde a chave secreta.';
+
+  @override
+  String get gglHaveFile => 'Tenho o arquivo, continuar';
+
+  @override
+  String get gglFileTitle => 'Dê ao BrainiacPlus o arquivo do Google';
+
+  @override
+  String get gglFileWhy =>
+      'É verificado na hora. Fica neste computador, legível só por você, e o agente não o vê.';
+
+  @override
+  String get gglDropHere => 'Arraste o arquivo JSON para cá';
+
+  @override
+  String get gglDropName =>
+      'Costuma estar em Downloads e se chama client_secret_….json';
+
+  @override
+  String get gglPickFile => 'Escolher o arquivo';
+
+  @override
+  String get gglPickTitle => 'Escolha o arquivo JSON do cliente Google';
+
+  @override
+  String get gglByHand => 'Não tem o arquivo? Digite o ID e a chave secreta';
+
+  @override
+  String get gglFieldId => 'ID do cliente';
+
+  @override
+  String get gglFieldSecret => 'Chave secreta do cliente';
+
+  @override
+  String get gglUseThese => 'Verificar';
+
+  @override
+  String get gglFileGood => 'Certo: é um cliente Google válido';
+
+  @override
+  String get gglOtherFile => 'Usar outro';
+
+  @override
+  String get gglFieldAccount => 'Sua conta Google';
+
+  @override
+  String get gglFieldAccountHelp =>
+      'A mesma que você adicionou aos usuários de teste.';
+
+  @override
+  String get gglContinue => 'Salvar e continuar';
+
+  @override
+  String get gglCancel => 'Cancelar';
+
+  @override
+  String get gglSaveFailed => 'Não foi possível salvar o cliente.';
+
+  @override
+  String get gglBadFile =>
+      'Este não é o arquivo do cliente. O certo é o JSON que você baixa em Google Cloud → Clientes.';
+
+  @override
+  String get gglBadUnreadable =>
+      'Não foi possível ler o arquivo. Copie para outra pasta e tente de novo.';
+
+  @override
+  String get gglBadWeb =>
+      'É um cliente do tipo “Aplicativo da Web”: aqui é preciso “App para computador”. Crie um novo desse tipo.';
+
+  @override
+  String get gglBadServiceAccount =>
+      'É a chave de uma conta de serviço, que não pode ler seu e-mail. É preciso um ID do cliente OAuth do tipo “App para computador”.';
+
+  @override
+  String get gglBadSecret =>
+      'Falta a chave secreta: o Google só a mostra ao criá-la. Abra o cliente, clique em “Adicionar chave secreta” e copie a nova.';
+
+  @override
+  String get gglBadId =>
+      'O ID do cliente não está completo: termina em .apps.googleusercontent.com.';
+
+  @override
+  String get gglSignInTitle => 'Quase lá: entre na conta';
+
+  @override
+  String get gglSignInWhy =>
+      'O navegador abre. Escolha abaixo o que o agente pode usar: o Google pedirá só essas permissões.';
+
+  @override
+  String get gglUnverified =>
+      'Se o Google avisar que o app não foi verificado, clique em “Continuar”: é o seu projeto, em modo de teste.';
+
+  @override
+  String get gglReopen => 'Abrir de novo a página do Google';
+
+  @override
+  String get gglUnseen => 'O acesso não chegou';
+
+  @override
+  String get gglUnseenHow =>
+      'Se a página do Google deu erro, verifique se seu e-mail está entre os usuários de teste e tente de novo.';
+
+  @override
+  String get gglSignInFailed => 'O acesso não começou.';
+
+  @override
+  String get gglNoUv =>
+      'Para falar com o Google é preciso o uv, um programa gratuito que não está neste computador.';
+
+  @override
+  String get gglSrvFailedTitle => 'A conexão com o Google não inicia';
+
+  @override
+  String get gglRetry => 'Tentar de novo';
+
+  @override
+  String get gglExpired => 'O acesso ao Google expirou';
+
+  @override
+  String get gglExpiredHow =>
+      'Enquanto o projeto está em “Teste”, o Google o encerra a cada 7 dias. Basta entrar de novo.';
+
+  @override
+  String gglEndsSoon(String when) {
+    return 'O acesso expira: $when';
+  }
+
+  @override
+  String get gglRejected => 'O Google não reconhece mais o cliente';
+
+  @override
+  String get gglRejectedHow =>
+      'A chave secreta mudou ou o cliente foi excluído. Adicione o arquivo novo.';
+
+  @override
+  String gglApiOff(String names) {
+    return 'Para ativar no Google Cloud: $names';
+  }
+
+  @override
+  String get gglApiOffHow =>
+      'Clique em “Ativar” na página que abre, espere alguns minutos e verifique de novo.';
+
+  @override
+  String gglNoPermission(String names) {
+    return 'Falta a permissão para: $names';
+  }
+
+  @override
+  String get gglNoPermissionHow =>
+      'Entre de novo e deixe todas as caixas marcadas.';
+
+  @override
+  String get gglSuiteTitle => 'O que o agente pode usar';
+
+  @override
+  String get gglSuiteSub =>
+      'Cada ação pede confirmação, até você decidir o contrário na página MCP.';
+
+  @override
+  String get gglAdvanced => 'Opções avançadas';
+
+  @override
+  String get gglTierTitle => 'Quantas ferramentas dar ao agente';
+
+  @override
+  String get gglTierSub =>
+      'Menos ferramentas, respostas mais rápidas com modelos pequenos.';
+
+  @override
+  String get gglChanged => 'Você tem mudanças para aplicar';
+
+  @override
+  String get gglChangedWider =>
+      'São necessárias novas permissões: o Google as pede ao entrar.';
+
+  @override
+  String get gglChangedSame => 'Não é preciso entrar de novo.';
+
+  @override
+  String get gglApply => 'Aplicar';
+
+  @override
+  String get gglTileOk => 'Funciona';
+
+  @override
+  String get gglTileApiOff => 'Para ativar';
+
+  @override
+  String get gglTileNoPermission => 'Falta a permissão';
+
+  @override
+  String get gglAboutGmail => 'Lê, escreve e organiza e-mails';
+
+  @override
+  String get gglAboutCalendar => 'Vê e cria eventos';
+
+  @override
+  String get gglAboutDrive => 'Busca, lê e salva arquivos';
+
+  @override
+  String get gglAboutDocs => 'Lê e escreve documentos';
+
+  @override
+  String get gglAboutSheets => 'Lê e preenche planilhas';
+
+  @override
+  String get gglAboutSlides => 'Prepara apresentações';
+
+  @override
+  String get gglAboutForms => 'Cria formulários e lê respostas';
+
+  @override
+  String get gglAboutTasks => 'Gerencia suas tarefas';
+
+  @override
+  String get gglAboutContacts => 'Encontra e atualiza contatos';
+
+  @override
+  String get gglAboutChat => 'Só com conta Google Workspace';
+
+  @override
+  String get gglAboutAppscript => 'Cria e executa scripts na conta';
+
+  @override
+  String get gglMoreNeedClient =>
+      'Conectam-se após o passo 2. A documentação já está disponível.';
+
+  @override
+  String get gglLegal =>
+      'Google, Gmail, Google Calendar e Google Drive são marcas da Google LLC. O BrainiacPlus é um projeto independente, sem afiliação nem aprovação do Google.';
 
   @override
   String get gglSvcColab =>
@@ -28255,4 +28495,336 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get toolMcpSearch => 'Busca de ferramentas';
+
+  @override
+  String ggrEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '1 evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrMails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count e-mails',
+      one: '1 e-mail',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos',
+      one: '1 arquivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slides',
+      one: '1 slide',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrTasksOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarefas a fazer',
+      one: '1 tarefa a fazer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrContacts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contatos',
+      one: '1 contato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lugares',
+      one: '1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultados',
+      one: '1 resultado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count convidados',
+      one: '1 convidado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ggrTasksAllDone => 'Tudo feito';
+
+  @override
+  String get ggrAvailability => 'Disponibilidade';
+
+  @override
+  String get ggrYourCalendar => 'Sua agenda';
+
+  @override
+  String get ggrFree => 'Livre';
+
+  @override
+  String get ggrBusy => 'Ocupado';
+
+  @override
+  String get ggrAllDay => 'O dia todo';
+
+  @override
+  String get ggrToday => 'Hoje';
+
+  @override
+  String get ggrTomorrow => 'Amanhã';
+
+  @override
+  String get ggrCancelled => 'Cancelado';
+
+  @override
+  String get ggrNoTitle => 'Sem título';
+
+  @override
+  String get ggrNoSubject => 'Sem assunto';
+
+  @override
+  String get ggrJoinMeet => 'Entrar no Meet';
+
+  @override
+  String ggrOpenIn(String app) {
+    return 'Abrir no $app';
+  }
+
+  @override
+  String get ggrMore => 'Não é tudo: aqui está só uma parte.';
+
+  @override
+  String ggrShowMore(int count) {
+    return 'Mostrar mais $count';
+  }
+
+  @override
+  String get ggrShowLess => 'Mostrar menos';
+
+  @override
+  String ggrShownOf(int shown, int total) {
+    return '$shown de $total linhas';
+  }
+
+  @override
+  String get ggrUnread => 'Não lido';
+
+  @override
+  String ggrMailTo(String who) {
+    return 'Para $who';
+  }
+
+  @override
+  String get ggrAnyoneWithLink => 'aberto a quem tiver o link';
+
+  @override
+  String get ggrRequired => 'Obrigatória';
+
+  @override
+  String get ggrFillForm => 'Abrir o formulário';
+
+  @override
+  String get ggrTaskDone => 'Feita';
+
+  @override
+  String get ggrTaskOpen => 'A fazer';
+
+  @override
+  String ggrDue(String date) {
+    return 'Vence: $date';
+  }
+
+  @override
+  String ggrLate(String date) {
+    return 'Atrasada: $date';
+  }
+
+  @override
+  String ggrPlace(int number) {
+    return 'Lugar $number';
+  }
+
+  @override
+  String get ggrDirections => 'Rotas';
+
+  @override
+  String get ggrRoute => 'Rota';
+
+  @override
+  String ggrRouteTo(String place) {
+    return 'Para $place';
+  }
+
+  @override
+  String ggrRouteFrom(String place) {
+    return 'De $place';
+  }
+
+  @override
+  String get ggrWeather => 'Clima';
+
+  @override
+  String ggrFeels(String temp) {
+    return 'Sensação de $temp';
+  }
+
+  @override
+  String ggrRain(int percent) {
+    return 'Chuva $percent%';
+  }
+
+  @override
+  String ggrHumidity(int percent) {
+    return 'Umidade $percent%';
+  }
+
+  @override
+  String ggrWind(String speed) {
+    return 'Vento $speed';
+  }
+
+  @override
+  String get ggrRunOk => 'Código executado';
+
+  @override
+  String get ggrRunFailed => 'O código parou em um erro';
+
+  @override
+  String get ggrColWho => 'Quem';
+
+  @override
+  String get ggrColWhen => 'Quando';
+
+  @override
+  String get ggrColAnswers => 'Respostas';
+
+  @override
+  String get ggrColScore => 'Pontuação';
+
+  @override
+  String get ggrDoneCreated => 'Criado';
+
+  @override
+  String get ggrDoneChanged => 'Alteração salva';
+
+  @override
+  String get ggrDoneDeleted => 'Excluído';
+
+  @override
+  String get ggrDoneSent => 'Mensagem enviada';
+
+  @override
+  String get ggrDoneDraft => 'Rascunho salvo';
+
+  @override
+  String get ggrDoneShared => 'Compartilhamento atualizado';
+
+  @override
+  String get ggrDoneCopied => 'Cópia criada';
+
+  @override
+  String get ggrDoneSaved => 'Arquivo salvo';
+
+  @override
+  String get ggrDoneStarted => 'Máquina ligada';
+
+  @override
+  String get ggrDoneStopped => 'Máquina desligada';
+
+  @override
+  String get ggrStepRead => 'leitura';
+
+  @override
+  String get ggrStepSearch => 'busca';
+
+  @override
+  String ggrStepSearchFor(String query) {
+    return 'busca “$query”';
+  }
+
+  @override
+  String get ggrStepCreate => 'criação';
+
+  @override
+  String get ggrStepChange => 'alteração';
+
+  @override
+  String get ggrStepDelete => 'exclusão';
+
+  @override
+  String get ggrStepSend => 'envio';
+
+  @override
+  String get ggrStepRun => 'execução de código';
+
+  @override
+  String get ggrStepSignIn => 'login';
+
+  @override
+  String ggrAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count respostas',
+      one: '1 resposta',
+    );
+    return '$_temp0';
+  }
 }
