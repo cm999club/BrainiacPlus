@@ -113,6 +113,7 @@ import '../../settings/providers/ollama_inventory_provider.dart'
     show ollamaAdminProvider;
 import '../../settings/settings_paths.dart';
 import '../services/agent_registry.dart';
+import '../services/agent_turn.dart' show toolArgsOf;
 import '../services/agent_coordinator.dart';
 import '../services/ai_guardrails_service.dart';
 import '../services/ai_orchestrator_service.dart';
@@ -3538,6 +3539,7 @@ class AiChatController extends StateNotifier<AiChatState> {
       agentId: 'action',
       intent: 'action',
       reasoning: split.reasoning,
+      toolArgs: toolArgsOf(step.results),
     );
   }
 

@@ -2,6 +2,9 @@ import '../models/agent_tool_call.dart';
 import 'agentic_runner.dart';
 import 'background_agent_queue.dart' show isChangingCall;
 
+/// Come finisce la riga «✅ Fatto» di una run che non ha scritto file.
+const kNoFilesTail = ", nessun file scritto dall'agente.";
+
 /// La riga «✅ Fatto» di una run finita senza file scritti dall'agente, o
 /// null se non ha fatto niente che conti: allora il resoconto resta «ha
 /// descritto invece di fare».
@@ -63,16 +66,15 @@ String? finishedWithoutFilesStatus(
     }
   }
   if (count == 0) return null;
-  const tail = ", nessun file scritto dall'agente.";
   if (onlyRun) {
     return '✅ **Fatto:** '
         '${count == 1 ? 'eseguito 1 comando' : 'eseguiti $count comandi'}'
-        '$tail';
+        '$kNoFilesTail';
   }
   final names = tools.map((t) => '`${AgentToolCall.nameOf(t)}`').join(', ');
   return '✅ **Fatto:** '
       '${count == 1 ? '1 azione completata' : '$count azioni completate'}'
-      ' ($names)$tail';
+      ' ($names)$kNoFilesTail';
 }
 
 /// Vero se la run ha usato strumenti di sola lettura (browser, read_file,

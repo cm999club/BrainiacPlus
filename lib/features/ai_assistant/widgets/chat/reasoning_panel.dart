@@ -1,16 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 import '../../models/answer_stats.dart';
+import 'markdown_text.dart';
 
 /// Collapsible view of a THINKING model's chain-of-thought.
 ///
 /// Design intent: reasoning is secondary to the answer, so it stays a quiet
-/// one-line affordance until asked for. Tapping expands it into a dimmed,
-/// monospace panel with a violet spine — visually distinct from the answer,
-/// so at a glance you always know which is the model's private thinking and
-/// which is what it's telling you. While the answer is still empty (the
-/// model is mid-think) the panel opens itself so you can watch it reason.
+/// one-line affordance until asked for. Tapping expands it into dimmed prose
+/// beside a violet thread. While the answer is still empty (the model is
+/// mid-think) the panel opens itself on its last lines, so you can watch it
+/// reason without the thought filling the chat.
 class ReasoningPanel extends StatefulWidget {
   final String reasoning;
 
@@ -83,9 +84,6 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
 
   static const _accent = Color(0xFFB794F6); // soft violet — "thought"
 
-  int get _lineCount =>
-      widget.reasoning.trim().split('\n').where((l) => l.isNotEmpty).length;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -123,33 +121,33 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
             const SizedBox(width: 6),
             Text(
               widget.thinkingMs == null
-                  ? 'Ragionamento'
-                  : (widget.live ? 'Sta ragionando' : 'Ha ragionato'),
+                  ? context.l10n.chatThought
+                  : (widget.live
+                        ? context.l10n.chatThinkingNow
+                        : context.l10n.chatThoughtDone),
               style: TextStyle(
                 color: _accent,
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.2,
               ),
             ),
-            const SizedBox(width: 6),
-            // Loose: inside the task card at 320 px the header must give
-            // way before it overflows.
-            Flexible(
-              child: Text(
-                [
-                  if (widget.thinkingMs != null)
-                    '· ${formatDurationMs(widget.thinkingMs!)}',
-                  '· $_lineCount ${_lineCount == 1 ? 'riga' : 'righe'}',
-                ].join(' '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.6),
-                  fontSize: 11,
+            if (widget.thinkingMs case final ms?) ...[
+              const SizedBox(width: 6),
+              // Loose: inside the task card at 320 px the header must give
+              // way before it overflows.
+              Flexible(
+                child: Text(
+                  '· ${formatDurationMs(ms)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 12,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
-            ),
+            ],
             const SizedBox(width: 4),
             AnimatedRotation(
               turns: _expanded ? 0.5 : 0,
@@ -167,16 +165,17 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
   }
 
   Widget _body() {
+    final ink = Colors.white.withValues(alpha: 0.72);
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      margin: const EdgeInsets.only(top: 6, left: 8),
+      padding: const EdgeInsets.fromLTRB(16, 2, 8, 4),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(10),
-        border: Border(left: BorderSide(color: _accent, width: 2)),
+        border: Border(
+          left: BorderSide(color: _accent.withValues(alpha: 0.45), width: 1.5),
+        ),
       ),
-      constraints: const BoxConstraints(maxHeight: 300),
+      constraints: BoxConstraints(maxHeight: widget.live ? 112 : 340),
       child: ShaderMask(
         // While live the view sits on the newest line and the oldest one is
         // cut at the top edge mid-glyph; a short fade says «there is more
@@ -195,15 +194,21 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
           // Anchored at the bottom while live: the newest line stays in view.
           reverse: widget.live,
           // Prose, not code: the monospace made long reasoning tiring to
-          // read and looked like a log dump.
-          child: SelectableText(
-            ReasoningPanel.visibleText(widget.reasoning, live: widget.live),
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.78),
-              fontSize: 13,
-              height: 1.5,
-              fontStyle: FontStyle.italic,
-            ),
+          // read and looked like a log dump. While live it stays plain
+          // text: parsing Markdown at every word costs, and shows nothing.
+          child: SizedBox(
+            width: double.infinity,
+            child: widget.live
+                ? SelectableText(
+                    ReasoningPanel.visibleText(widget.reasoning, live: true),
+                    style: TextStyle(color: ink, fontSize: 13, height: 1.5),
+                  )
+                : MarkdownText(
+                    ReasoningPanel.visibleText(widget.reasoning, live: false),
+                    color: ink,
+                    fontSize: 13,
+                    artifacts: false,
+                  ),
           ),
         ),
       ),
