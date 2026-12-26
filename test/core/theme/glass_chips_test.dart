@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:brainiac_plus/core/platform/package_service.dart';
 import 'package:brainiac_plus/core/project_recipes/app_type.dart';
 import 'package:brainiac_plus/core/project_recipes/catalogue.dart';
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
 import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
@@ -346,6 +347,7 @@ Future<void> _pumpStepPlan(
   bool dark, {
   Completer<String?>? picking,
   void Function()? onPick,
+  IdeaResult? idea,
 }) async {
   final root = Directory.systemTemp.createTempSync('chips');
   addTearDown(() => root.deleteSync(recursive: true));
@@ -356,17 +358,19 @@ Future<void> _pumpStepPlan(
       Scaffold(
         backgroundColor: HudTheme.background,
         body: StepPlan(
-          idea: IdeaResult(
-            intent: 'bollette',
-            proposal: ProjectProposal(
-              name: 'bollette',
-              type: AppType.api,
-              recipe: recipeById('api.fastapi')!,
-              recipeWasDefaulted: false,
-              description: 'Tiene le bollette',
-              features: const ['Elenco bollette'],
-            ),
-          ),
+          idea:
+              idea ??
+              IdeaResult(
+                intent: 'bollette',
+                proposal: ProjectProposal(
+                  name: 'bollette',
+                  type: AppType.api,
+                  recipe: recipeById('api.fastapi')!,
+                  recipeWasDefaulted: false,
+                  description: 'Tiene le bollette',
+                  features: const ['Elenco bollette'],
+                ),
+              ),
           onBack: () {},
           onCreate: (_) {},
         ),
@@ -390,6 +394,11 @@ Future<void> _pumpStepPlan(
       ],
     ),
   );
+  await t.pumpAndSettle();
+  // The type and the folder are under «Altre opzioni», closed at first.
+  final options = find.byKey(const ValueKey('np.options'));
+  await t.ensureVisible(options);
+  await t.tap(options);
   await t.pumpAndSettle();
 }
 
@@ -432,6 +441,17 @@ final _sites = [
   const _Site(
     name: 'Nuovo progetto, il piano',
     pump: _pumpStepPlan,
+    darkRest: _darkGlass,
+    darkRestInk: Colors.white,
+  ),
+  // The quick choices of a reel: format, length, tone.
+  _Site(
+    name: 'Nuovo progetto, le scelte',
+    pump: (t, dark) => _pumpStepPlan(
+      t,
+      dark,
+      idea: IdeaResult(intent: 'il pane', outcome: outcomeById('reel')),
+    ),
     darkRest: _darkGlass,
     darkRestInk: Colors.white,
   ),

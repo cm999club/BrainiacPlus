@@ -14,6 +14,9 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/core/services/ollama_install.dart',
     'lib/core/platform/package_app_index.dart',
     'lib/core/platform/package_service.dart',
+    // Il cestino: /usr/bin/trash e osascript sono il ramo macOS; Linux ha
+    // gio e Windows il Cestino da PowerShell.
+    'lib/core/platform/system_trash.dart',
     // ComfyUI in Docker (spec 2026-11-23-image-engine-deck, §8.1): /usr/bin/docker o /usr/local/bin/docker; senza nessuno dei due la card dà i comandi da copiare.
     'lib/core/image_engine/io/comfy_container.dart',
     // Docker of the system for the personal OpenWA (spec 2026-12-10).
