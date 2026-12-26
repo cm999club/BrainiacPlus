@@ -10,20 +10,22 @@ struct BrainiacPlusApp: App {
     @State private var client: LinkClient
     @State private var session: SessionClient
     @State private var tablet: TabletChat
+    @State private var router: Router
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let store = LinkStore()
         _client = State(initialValue: LinkClient(store: store))
         let session = SessionClient(store: store)
-        #if DEBUG
-        Demo.fill(session)
-        #endif
-        _session = State(initialValue: session)
         let tablet = TabletChat()
         #if DEBUG
+        Demo.fill(session)
         Demo.fill(tablet)
+        _router = State(initialValue: Router(section: Demo.section))
+        #else
+        _router = State(initialValue: Router())
         #endif
+        _session = State(initialValue: session)
         _tablet = State(initialValue: tablet)
     }
 
@@ -37,7 +39,7 @@ struct BrainiacPlusApp: App {
                     client.offer(rawLink: url.absoluteString)
                 }
                 .task {
-                    if AppSection.here.contains(.tablet) { await tablet.store.start() }
+                    if Router.hasTabletBrain { await tablet.store.start() }
                 }
                 // Fuori dal primo piano iOS vieta la GPU, e il motore
                 // cadrebbe con tutta l'app: ci si ferma prima.
@@ -51,27 +53,27 @@ struct BrainiacPlusApp: App {
         }
     }
 
-    @ViewBuilder private var root: some View {
-        #if DEBUG
-        RootView(client: client, session: session, tablet: tablet, section: Demo.section)
+    private var root: some View {
+        RootView(client: client, session: session, tablet: tablet, router: router)
+            #if DEBUG
             .modifier(Demo.Sideways())
-        #else
-        RootView(client: client, session: session, tablet: tablet)
-        #endif
+            .task { await Demo.open(router, session) }
+            #endif
     }
 }
 
 #if DEBUG
-/// Le schermate con dati d'esempio per le foto della CI: le accende solo la
-/// variabile `BRAINIAC_DEMO` (JSON) al lancio nel Simulatore.
+/// Le schermate con dati d'esempio per le foto della CI: le accendono solo
+/// le variabili `BRAINIAC_DEMO…` al lancio nel Simulatore (`tool/screens.sh`).
 @MainActor
 private enum Demo {
     private static var environment: [String: String] { ProcessInfo.processInfo.environment }
 
     static var section: AppSection {
-        environment["BRAINIAC_DEMO_SECTION"].flatMap(AppSection.init) ?? .voice
+        environment["BRAINIAC_DEMO_SECTION"].flatMap(AppSection.init) ?? .dashboard
     }
 
+    /// Le risposte del computer, metodo per metodo (`tool/demo.json`).
     static func fill(_ session: SessionClient) {
         guard let text = environment["BRAINIAC_DEMO"],
               let answers = try? JSONDecoder().decode(LinkJSON.self, from: Data(text.utf8))
@@ -81,20 +83,55 @@ private enum Demo {
 
     /// Un modello pronto e uno a metà, su un iPad da 16 GB.
     static func fill(_ tablet: TabletChat) {
-        guard environment["BRAINIAC_DEMO"] != nil else { return }
+        guard environment["BRAINIAC_DEMO_SECTION"] != nil else { return }
         tablet.store.showDemo(
             [TabletModel.all[0].id: .ready, TabletModel.all[1].id: .downloading(1_300_000_000)],
             memory: 11_000_000_000)
-        if environment["BRAINIAC_DEMO_CHAT"] != nil {
-            tablet.showDemo(
-                TabletModel.all[0],
-                messages: [
-                    PhoneChatMessage(id: "1", role: "user", content: "Mi aiuti a scrivere un invito per la cena di sabato?"),
-                    PhoneChatMessage(
-                        id: "2", role: "assistant",
-                        content: "Certo! Ecco una proposta:\n\n**Sabato sera si cena da me.** Vi aspetto alle 20:30, "
-                            + "porto in tavola qualcosa di semplice e buono. Fatemi sapere se ci siete."),
-                ])
+        guard environment["BRAINIAC_DEMO_ROUTE"] == "tablet-chat" else { return }
+        tablet.showDemo(
+            TabletModel.all[0],
+            messages: [
+                PhoneChatMessage(id: "1", role: "user", content: "Mi aiuti a scrivere un invito per la cena di sabato?"),
+                PhoneChatMessage(
+                    id: "2", role: "assistant",
+                    content: "Certo! Ecco una proposta:\n\n**Sabato sera si cena da me.** Vi aspetto alle 20:30, "
+                        + "porto in tavola qualcosa di semplice e buono. Fatemi sapere se ci siete."),
+            ])
+    }
+
+    /// Apre la pagina chiesta, appena le risposte d'esempio sono lette.
+    static func open(_ router: Router, _ session: SessionClient) async {
+        guard let wanted = environment["BRAINIAC_DEMO_ROUTE"] else { return }
+        while session.isLinked && (session.gallery == nil || session.projects.isEmpty) {
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+        }
+        for route in routes(wanted, session) { router.open(route) }
+    }
+
+    private static func routes(_ wanted: String, _ session: SessionClient) -> [Route] {
+        switch wanted {
+        case "new": return [.newProject]
+        case "link": return [.link]
+        case "tablet-chat": return [.tabletChat(TabletModel.all[0])]
+        case "new-automation": return [.newAutomation]
+        default: break
+        }
+        guard let project = session.projects.first else { return [] }
+        switch wanted {
+        case "idea":
+            guard let reel = session.gallery?.outcome("reel") else { return [] }
+            return [.newProject, .idea(reel, about: "Un reel su come faccio il pane in casa")]
+        case "project": return [.project(project)]
+        case "files": return [.project(project), .files(project, dir: "")]
+        case "file": return [.project(project), .file(project, path: "brief.md")]
+        case "thread": return [.project(project), .thread(project, id: "t-1", title: "Copertina del reel")]
+        case "identity": return [.project(project), .identity(project)]
+        case "skills": return [.project(project), .skills(project)]
+        case "chats": return [.chats(project)]
+        case "chat":
+            let ref = PhoneChatRef(project: project.path, sessionId: "c1")
+            return [.chat(OpenedChat(ref: ref, title: "Il gancio dei primi tre secondi"))]
+        default: return []
         }
     }
 
@@ -109,6 +146,7 @@ private enum Demo {
                         .rotationEffect(.degrees(90))
                         .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
                 }
+                .background { CosmicBackdrop() }
             } else {
                 content
             }

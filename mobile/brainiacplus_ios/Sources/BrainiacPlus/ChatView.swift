@@ -8,83 +8,268 @@ import UIKit
 struct OpenedChat: Hashable {
     let ref: PhoneChatRef
     let title: String
+    /// Già scritto nel campo, da rileggere e mandare: una skill scelta.
+    var draft = ""
 }
 
-/// Le chat di un progetto del computer (nil = le chat libere): le più
-/// recenti prima, con l'ultima riga e «Sta rispondendo…». Come l'elenco
-/// delle chat del telefono Android.
-struct ChatsListView: View {
-    let project: String?
-    let title: String
+/// La prima pagina della sezione «Chat»: con chi si parla, la chat aperta sul
+/// computer, quelle libere e quelle dei progetti.
+struct ChatHomeView: View {
     let session: SessionClient
+    let tablet: TabletChat
 
-    @State private var chats: [PhoneChatItem] = []
-    @State private var loaded = false
-    @State private var creating = false
-    @State private var opened: OpenedChat?
+    @Environment(Router.self) private var router
 
     var body: some View {
-        List {
-            if loaded && chats.isEmpty {
-                Text(ChatCopy.noChats).foregroundStyle(.secondary)
-            } else if !loaded {
-                ProgressView()
-            }
-            ForEach(chats, id: \.id) { chat in
-                NavigationLink {
-                    ChatView(
-                        chat: PhoneChatRef(project: project, sessionId: chat.id),
-                        title: chat.title,
-                        session: session
-                    )
-                } label: {
-                    ChatRow(chat: chat, onComputer: isOnComputer(chat))
+        if Router.hasTabletBrain && router.brain == .tablet {
+            TabletChatHome(tablet: tablet)
+        } else {
+            ComputerChatHome(session: session)
+        }
+    }
+}
+
+/// «Computer» o «Questo iPad»: chi risponde, in cima alla chat.
+struct BrainPicker: View {
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        if Router.hasTabletBrain {
+            GlassPicker(
+                options: [(Brain.computer, "Computer"), (.tablet, "Questo iPad")],
+                selection: Binding(get: { router.brain }, set: { router.brain = $0 })
+            )
+            .frame(maxWidth: 280)
+        }
+    }
+}
+
+private struct ComputerChatHome: View {
+    let session: SessionClient
+
+    @Environment(Router.self) private var router
+    @State private var chats = ChatListModel()
+
+    var body: some View {
+        Page(
+            title: AppSection.chat.title,
+            subtitle: subtitle,
+            actions: [PageAction(
+                title: ChatCopy.newChat, symbol: "square.and.pencil", warm: true,
+                disabled: !session.isOpen || chats.creating
+            ) { open(in: nil) }],
+            refresh: { await chats.reload(nil, session) }
+        ) {
+            BrainPicker()
+        } content: {
+            LinkCard(session: session)
+            if let chat = session.focus?.chat { onComputer(chat) }
+            Columns(from: 760, share: 0.55) {
+                GlassSection(title: ComputerCopy.freeChats, symbol: "bubble.left.and.bubble.right") {
+                    ChatRows(model: chats, project: nil, session: session)
                 }
+            } trailing: {
+                if !session.projects.isEmpty { projects }
             }
         }
-        .navigationTitle(title)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await createChat() }
-                } label: {
-                    Label(ChatCopy.newChat, systemImage: "square.and.pencil")
-                }
-                .disabled(creating)
-            }
-        }
-        .navigationDestination(item: $opened) { chat in
-            ChatView(chat: chat.ref, title: chat.title, session: session)
-        }
-        .refreshable { await reload() }
-        .task {
-            // Rilette a intervalli mentre l'elenco si vede: l'ultima riga e
-            // «Sta rispondendo…» cambiano anche quando scrive il computer.
-            while !Task.isCancelled {
-                await reload()
-                do { try await Task.sleep(for: SessionClient.refreshEvery) } catch { return }
-            }
+        .task(id: session.isOpen) { if session.isOpen { await chats.follow(nil, session) } }
+    }
+
+    private var subtitle: String? {
+        guard session.isOpen else { return nil }
+        if let model = session.status?.engine?.model { return "Risponde \(model), sul computer" }
+        return "Risponde il computer"
+    }
+
+    private func open(in project: String?) {
+        Task {
+            guard let ref = await chats.create(project, session) else { return }
+            router.open(.chat(OpenedChat(ref: ref, title: ChatCopy.newChat)))
         }
     }
 
-    private func isOnComputer(_ chat: PhoneChatItem) -> Bool {
-        session.focus?.chat == PhoneChatRef(project: project, sessionId: chat.id)
+    private func onComputer(_ chat: PhoneChatRef) -> some View {
+        let name = title(of: chat.project)
+        return Button { router.open(.chat(OpenedChat(ref: chat, title: name))) } label: {
+            HStack(spacing: 14) {
+                SymbolTile(symbol: "desktopcomputer", tint: Neon.peach)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ComputerCopy.chatOnComputer).font(.headline)
+                    Text(session.focus?.busy == true ? "\(name) · \(ChatCopy.running)" : name)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Neon.peach)
+            }
+            .padding(14)
+            .glass(radius: 20, stroke: Neon.orange.opacity(0.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
-    private func reload() async {
+    private func title(of path: String?) -> String {
+        guard let path else { return ChatCopy.freeChat }
+        return session.projects.first { $0.path == path }?.name ?? ComputerCopy.projectName(path) ?? ChatCopy.freeChat
+    }
+
+    private var projects: some View {
+        GlassSection(title: "Nei progetti", symbol: "folder") {
+            VStack(spacing: 10) {
+                ForEach(session.projects, id: \.path) { project in
+                    Button { router.open(.chats(project)) } label: {
+                        HStack(spacing: 12) {
+                            Cover(art: ProjectCover.art(project))
+                                .frame(width: 58, height: 40)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            Text(project.name).font(.body.weight(.semibold)).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+/// La chat col modello dell'iPad, o l'invito a scaricarne uno.
+private struct TabletChatHome: View {
+    let tablet: TabletChat
+
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        Page(title: AppSection.chat.title, subtitle: "Risponde questo iPad, anche senza rete", refresh: nil) {
+            BrainPicker()
+        } content: {
+            HStack(alignment: .center, spacing: 20) {
+                Lei(pose: .talking, height: 300)
+                VStack(alignment: .leading, spacing: 14) {
+                    Hint(text: TabletCopy.intro)
+                    let ready = TabletModel.all.filter { tablet.store.phase($0) == .ready }
+                    ForEach(ready) { model in
+                        Button { router.open(.tabletChat(model)) } label: {
+                            HStack(spacing: 14) {
+                                ModelMark(model: model.title)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(model.title).font(.headline)
+                                    Text(model.note).font(.subheadline).foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 8)
+                                Text("Scrivi").font(.subheadline.weight(.bold)).foregroundStyle(Neon.peach)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .padding(14)
+                            .glass(radius: 20)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if ready.isEmpty {
+                        Button { router.go(.models) } label: {
+                            Label("Scarica un modello", systemImage: "arrow.down.circle")
+                        }
+                        .buttonStyle(.neon(.warm))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Le chat di un progetto, o quelle libere, lette a intervalli: l'ultima
+/// riga e «Sta rispondendo…» cambiano anche quando scrive il computer.
+@MainActor
+@Observable
+final class ChatListModel {
+    private(set) var chats: [PhoneChatItem] = []
+    private(set) var loaded = false
+    private(set) var creating = false
+
+    func reload(_ project: String?, _ session: SessionClient) async {
         if let read = await session.chats(of: project) {
             chats = read.sorted { ($0.updatedAt ?? .distantPast) > ($1.updatedAt ?? .distantPast) }
         }
         loaded = true
     }
 
-    private func createChat() async {
+    func follow(_ project: String?, _ session: SessionClient) async {
+        while !Task.isCancelled {
+            await reload(project, session)
+            do { try await Task.sleep(for: SessionClient.refreshEvery) } catch { return }
+        }
+    }
+
+    func create(_ project: String?, _ session: SessionClient) async -> PhoneChatRef? {
         creating = true
         defer { creating = false }
-        guard let ref = await session.newChat(in: project) else { return }
-        await reload()
-        let title = chats.first { $0.id == ref.sessionId }?.title ?? ChatCopy.newChat
-        opened = OpenedChat(ref: ref, title: title)
+        return await session.newChat(in: project)
+    }
+}
+
+/// Le chat di un progetto del computer (nil = le chat libere).
+struct ChatsListView: View {
+    let project: PhoneProjectItem?
+    let session: SessionClient
+
+    @Environment(Router.self) private var router
+    @State private var chats = ChatListModel()
+
+    var body: some View {
+        Page(
+            title: project?.name ?? ComputerCopy.freeChats,
+            actions: [PageAction(
+                title: ChatCopy.newChat, symbol: "square.and.pencil", warm: true,
+                disabled: !session.isOpen || chats.creating
+            ) { create() }],
+            column: 860,
+            refresh: { await chats.reload(project?.path, session) }
+        ) {
+            LinkCard(session: session)
+            ChatRows(model: chats, project: project, session: session)
+                .padding(16)
+                .glass()
+        }
+        .task(id: session.isOpen) { if session.isOpen { await chats.follow(project?.path, session) } }
+    }
+
+    private func create() {
+        Task {
+            guard let ref = await chats.create(project?.path, session) else { return }
+            router.open(.chat(OpenedChat(ref: ref, title: project?.name ?? ChatCopy.newChat)))
+        }
+    }
+}
+
+private struct ChatRows: View {
+    let model: ChatListModel
+    let project: PhoneProjectItem?
+    let session: SessionClient
+
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if !model.loaded {
+                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 12)
+            } else if model.chats.isEmpty {
+                Hint(text: ChatCopy.noChats)
+            }
+            ForEach(model.chats, id: \.id) { chat in
+                if chat.id != model.chats.first?.id { GlassDivider() }
+                let ref = PhoneChatRef(project: project?.path, sessionId: chat.id)
+                Button { router.open(.chat(OpenedChat(ref: ref, title: chat.title))) } label: {
+                    ChatRow(chat: chat, onComputer: session.focus?.chat == ref)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -95,11 +280,11 @@ private struct ChatRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text(chat.title).font(.body.weight(.medium)).lineLimit(1)
+                Text(chat.title).font(.body.weight(.semibold)).lineLimit(1)
                 if onComputer {
                     Image(systemName: "desktopcomputer")
                         .font(.caption)
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(Neon.peach)
                         .accessibilityLabel(ChatCopy.onComputer)
                 }
             }
@@ -110,10 +295,12 @@ private struct ChatRow: View {
             if !subtitle.isEmpty {
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(chat.running ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(chat.running ? Neon.peach : Color.white.opacity(0.55))
             }
         }
-        .padding(.vertical, 2)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
@@ -127,11 +314,19 @@ struct ChatView: View {
     let title: String
     let session: SessionClient
 
+    @Environment(Router.self) private var router
     @State private var transcript = ChatTranscript()
     @State private var loaded = false
-    @State private var draft = ""
+    @State private var draft: String
     @State private var sending = false
     @State private var loadingOlder = false
+
+    init(chat: PhoneChatRef, title: String, draft: String, session: SessionClient) {
+        self.chat = chat
+        self.title = title
+        self.session = session
+        _draft = State(initialValue: draft)
+    }
 
     /// Il computer mostra questa chat.
     private var isOnComputer: Bool { session.focus?.chat == chat }
@@ -150,31 +345,30 @@ struct ChatView: View {
                         Button(loadingOlder ? "…" : ChatCopy.older) {
                             Task { await loadOlder() }
                         }
-                        .font(.footnote)
+                        .buttonStyle(.neon(.quiet, .small))
                         .frame(maxWidth: .infinity)
                         .disabled(loadingOlder)
                     }
                     if !loaded {
                         ProgressView().frame(maxWidth: .infinity)
                     } else if transcript.messages.isEmpty {
-                        Text(ChatCopy.empty)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 40)
+                        EmptyChat(text: ChatCopy.empty)
                     }
                     ForEach(transcript.messages) { message in
                         MessageBubble(message: message).id(message.id)
                     }
                     if isRunning {
-                        Label(ChatCopy.running, systemImage: "ellipsis.bubble")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .id("running")
+                        HStack(spacing: 10) {
+                            ProgressView().controlSize(.small)
+                            Text(ChatCopy.running).font(.subheadline).foregroundStyle(Neon.peach)
+                        }
+                        .padding(.leading, 4)
+                        .id("running")
                     }
                 }
-                .padding()
-                .readableColumn(760)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+                .readableColumn(900)
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: transcript.messages.last) {
@@ -183,6 +377,7 @@ struct ChatView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { composer }
+        .background { CosmicBackdrop() }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -196,7 +391,8 @@ struct ChatView: View {
                 }
             }
         }
-        .task {
+        .task(id: session.isOpen) {
+            guard session.isOpen else { return }
             session.chatListener = { event in handle(event) }
             // La lettura a intervalli copre quello che gli eventi non
             // portano: il computer spinge solo la chat che mostra.
@@ -213,18 +409,25 @@ struct ChatView: View {
     private var composer: some View {
         VStack(alignment: .leading, spacing: 6) {
             if busyElsewhere {
-                Text(ChatCopy.busy).font(.caption).foregroundStyle(.secondary)
+                note(ChatCopy.busy)
             } else if !isOnComputer {
-                Text(ChatCopy.moves).font(.caption).foregroundStyle(.secondary)
+                note(ChatCopy.moves)
             }
             MessageField(
                 placeholder: ChatCopy.placeholder, draft: $draft, sending: sending, canSend: canSend
-            ) { Task { await send() } }
+            ) {
+                RoundButton(title: AppSection.voice.title, symbol: "mic") { router.go(.voice) }
+            } send: {
+                Task { await send() }
+            }
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .readableColumn(760)
-        .background(.bar)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .readableColumn(940)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.caption).foregroundStyle(.secondary).padding(.leading, 18)
     }
 
     private var canSend: Bool {
@@ -276,30 +479,61 @@ struct ChatView: View {
     }
 }
 
+/// Una chat ancora vuota: «lei» e cosa succede quando si scrive.
+struct EmptyChat: View {
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Lei(pose: .talking, height: 260)
+            Text(text)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 420)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
+    }
+}
+
 /// Il campo per scrivere e il pulsante per inviare, uguali in ogni chat.
-struct MessageField: View {
+struct MessageField<Leading: View>: View {
     let placeholder: String
     @Binding var draft: String
     let sending: Bool
     let canSend: Bool
+    /// I pulsanti prima del campo.
+    @ViewBuilder var leading: Leading
     let send: () -> Void
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
+            leading
             TextField(placeholder, text: $draft, axis: .vertical)
                 .lineLimit(1...5)
                 .textFieldStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .background(.background, in: RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.quaternary))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 11)
+                .frame(minHeight: 44)
                 .submitLabel(.send)
             Button(action: send) {
-                Image(systemName: sending ? "hourglass" : "arrow.up.circle.fill")
-                    .font(.system(size: 30))
+                Image(systemName: sending ? "hourglass" : "arrow.up")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background { Circle().fill(Neon.send) }
             }
+            .buttonStyle(.plain)
+            .opacity(canSend ? 1 : 0.45)
             .accessibilityLabel("Invia")
             .disabled(!canSend)
+        }
+        .padding(7)
+        .background(Neon.night.opacity(0.93), in: RoundedRectangle(cornerRadius: 29, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 29, style: .continuous)
+                .strokeBorder(Neon.violet.opacity(0.8), lineWidth: 1)
+                .allowsHitTesting(false)
         }
     }
 }
@@ -317,20 +551,30 @@ struct MessageBubble: View {
             if message.isUser { Spacer(minLength: 48) }
             Text(rendered)
                 .textSelection(.enabled)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .background(background, in: RoundedRectangle(cornerRadius: 16))
-                .foregroundStyle(message.isUser ? Color.white : Color.primary)
+                .foregroundStyle(.white)
+                .lineSpacing(3)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background { bubble }
             if !message.isUser { Spacer(minLength: 24) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(message.isUser ? "Tu: \(message.content)" : "\(speaker): \(message.content)")
     }
 
-    private var background: AnyShapeStyle {
-        if message.isError { return AnyShapeStyle(Color.red.opacity(0.18)) }
-        if message.isUser { return AnyShapeStyle(Color.accentColor) }
-        return AnyShapeStyle(Color(uiColor: .secondarySystemBackground))
+    private var bubble: some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return shape
+            .fill(fill)
+            .overlay {
+                if !message.isUser { shape.strokeBorder(.white.opacity(0.14), lineWidth: 1) }
+            }
+    }
+
+    private var fill: AnyShapeStyle {
+        if message.isError { return AnyShapeStyle(Neon.red.opacity(0.22)) }
+        if message.isUser { return AnyShapeStyle(Neon.cool) }
+        return AnyShapeStyle(.white.opacity(0.1))
     }
 
     private var rendered: AttributedString {

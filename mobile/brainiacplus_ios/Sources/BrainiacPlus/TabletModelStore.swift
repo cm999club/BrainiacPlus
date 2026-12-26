@@ -133,6 +133,9 @@ final class TabletModelStore {
 
     func phase(_ model: TabletModel) -> TabletModelPhase { phases[model.id] ?? .absent }
 
+    /// Il primo modello pronto a rispondere, dal più capace.
+    var firstReady: TabletModel? { TabletModel.all.first { phase($0) == .ready } }
+
     func fit(_ model: TabletModel) -> TabletModelFit {
         let volume = try? URL.applicationSupportDirectory.resourceValues(
             forKeys: [.volumeAvailableCapacityForImportantUsageKey])

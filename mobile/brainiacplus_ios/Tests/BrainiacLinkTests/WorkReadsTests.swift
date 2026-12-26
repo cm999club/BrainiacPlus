@@ -31,7 +31,8 @@ final class WorkReadsTests: XCTestCase {
 
     func testAutomations() throws {
         let (raw, expect) = try result("session_automations_list")
-        let items = SessionResults.automations(from: raw)
+        let list = try XCTUnwrap(PhoneAutomationList.parse(raw))
+        let items = list.automations
         guard case .array(let expected)? = expect["automations"] else { return XCTFail("fixture") }
         XCTAssertEqual(items.map(\.id), expected.compactMap { $0["id"]?.string })
         XCTAssertEqual(items.map(\.standing), [.active, .paused, .unconfirmed])
@@ -39,6 +40,9 @@ final class WorkReadsTests: XCTestCase {
         XCTAssertNil(items[1].when)
         XCTAssertNotNil(items[0].nextRun)
         XCTAssertEqual(items[0].failures, 1)
+        XCTAssertEqual(list.canRun, raw["canRun"]?.bool == true)
+        XCTAssertEqual(list.canPause, raw["canPause"]?.bool == true)
+        XCTAssertNil(PhoneAutomationList.parse(.object([:])))
     }
 
     func testAReasonThisVersionDoesNotKnowIsStillStopped() throws {

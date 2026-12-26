@@ -6,10 +6,12 @@ import SwiftUI
 /// La sezione «Modelli»: i motori AI del computer e i modelli di Ollama, con
 /// le azioni della scheda Motore (accendere, cambiare modello, scaricare,
 /// caricare in memoria, eliminare). Lavora il computer; qui si guarda e si
-/// chiede. Su iPad largo motori e modelli stanno affiancati.
+/// chiede. Su iPad c'è anche la pagina dei modelli che girano qui dentro.
 struct ModelsView: View {
     @Bindable var session: SessionClient
+    let tablet: TabletChat
 
+    @State private var place: Brain
     /// Un'azione che interromperebbe del lavoro, col motivo del computer.
     @State private var interrupting: Interruption?
     @State private var deleting: PhoneInstalledModel?
@@ -20,75 +22,73 @@ struct ModelsView: View {
         let reason: String
     }
 
-    /// Da questa larghezza le due colonne ci stanno comode.
-    private static let twoColumns: CGFloat = 820
+    init(session: SessionClient, tablet: TabletChat) {
+        self.session = session
+        self.tablet = tablet
+        // Senza un computer, i modelli di cui parlare sono quelli di qui.
+        _place = State(initialValue: Router.hasTabletBrain && !session.isLinked ? .tablet : .computer)
+    }
 
     var body: some View {
-        NavigationStack {
-            GeometryReader { proxy in
-                if let state = session.models, proxy.size.width >= Self.twoColumns {
-                    HStack(spacing: 0) {
-                        List {
-                            leading(state)
-                            downloads(state)
-                        }
-                        Divider()
-                        List { installedSection(state) }
+        Page(
+            title: AppSection.models.title,
+            subtitle: place == .tablet ? "Quelli che girano dentro l'iPad" : session.models.flatMap(ModelsCopy.machine),
+            refresh: { await session.refreshModels() }
+        ) {
+            if Router.hasTabletBrain {
+                GlassPicker(options: [(Brain.computer, "Computer"), (.tablet, "Questo iPad")], selection: $place)
+                    .frame(maxWidth: 280)
+            }
+        } content: {
+            if place == .tablet {
+                TabletModelCards(chat: tablet)
+            } else {
+                LinkCard(session: session)
+                if let state = session.models {
+                    notes(state)
+                    Columns(from: 820, share: 0.46) {
+                        engines(state)
+                        byName(state)
+                    } trailing: {
+                        installed(state)
+                        suggestions(state)
                     }
-                } else {
-                    List {
-                        SessionStateSection(session: session)
-                        if let state = session.models {
-                            leading(state)
-                            installedSection(state)
-                            downloads(state)
-                        } else if session.state == .open {
-                            Section {
-                                if let failure = session.modelsFailure {
-                                    Text(failure)
-                                } else {
-                                    ProgressView()
-                                }
-                            }
-                        }
-                    }
+                } else if let failure = session.modelsFailure {
+                    Warning(text: failure)
+                } else if session.isOpen {
+                    ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
                 }
             }
-            .navigationTitle("Modelli")
-            .refreshable { await session.refreshModels() }
-            .task { await poll() }
-            .sessionNotice(session)
-            .confirmationDialog(
-                "Interrompere il lavoro in corso?",
-                isPresented: Binding(get: { interrupting != nil }, set: { if !$0 { interrupting = nil } }),
-                titleVisibility: .visible,
-                presenting: interrupting
-            ) { item in
-                Button("Continua lo stesso", role: .destructive) { ask(item.action, force: true) }
-                Button("Annulla", role: .cancel) {}
-            } message: { item in
-                Text(item.reason)
-            }
-            .alert(
-                "Eliminare il modello?",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                presenting: deleting
-            ) { model in
-                Button("Elimina", role: .destructive) { ask(.delete(model.name)) }
-                Button("Annulla", role: .cancel) {}
-            } message: { model in
-                Text(ModelsCopy.deleteMessage(model))
-            }
         }
-        .onAppear { session.attach() }
-        .onDisappear { session.detach() }
+        .task { await poll() }
+        .confirmationDialog(
+            "Interrompere il lavoro in corso?",
+            isPresented: Binding(get: { interrupting != nil }, set: { if !$0 { interrupting = nil } }),
+            titleVisibility: .visible,
+            presenting: interrupting
+        ) { item in
+            Button("Continua lo stesso", role: .destructive) { ask(item.action, force: true) }
+            Button("Annulla", role: .cancel) {}
+        } message: { item in
+            Text(item.reason)
+        }
+        .alert(
+            "Eliminare il modello?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { model in
+            Button("Elimina", role: .destructive) { ask(.delete(model.name)) }
+            Button("Annulla", role: .cancel) {}
+        } message: { model in
+            Text(ModelsCopy.deleteMessage(model))
+        }
     }
 
     /// Più spesso mentre qualcosa si muove (uno scaricamento, un motore che
     /// si accende), altrimenti al passo delle altre schede.
     private func poll() async {
         while !Task.isCancelled {
-            if session.state == .open { await session.refreshModels() }
+            if session.isOpen { await session.refreshModels() }
             let moving = session.models?.isMoving == true || session.models == nil
             do {
                 try await Task.sleep(for: moving ? .seconds(2) : SessionClient.refreshEvery)
@@ -106,85 +106,90 @@ struct ModelsView: View {
 
     // MARK: - Sezioni
 
-    /// Quello che si guarda per primo: esito, scaricamento, motori.
-    @ViewBuilder private func leading(_ state: PhoneModelsState) -> some View {
-        if session.state != .open { SessionStateSection(session: session) }
-        if !state.canManage {
-            Section { Label(ModelsCopy.readOnly, systemImage: "eye") }
-        }
+    /// Quello che si guarda per primo: il permesso, l'esito, lo scaricamento.
+    @ViewBuilder private func notes(_ state: PhoneModelsState) -> some View {
+        if !state.canManage { Hint(text: ModelsCopy.readOnly) }
         if let outcome = session.modelsOutcome {
-            Section {
-                HStack(alignment: .top) {
-                    Label {
-                        Text(outcome.text.isEmpty ? (outcome.ok ? "Fatto." : "Non è riuscito.") : outcome.text)
-                    } icon: {
-                        Image(systemName: outcome.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                            .foregroundStyle(outcome.ok ? Color.green : Color.orange)
-                    }
-                    Spacer()
-                    Button { session.dismissModelsOutcome() } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel("Chiudi")
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: outcome.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(outcome.ok ? Neon.green : Neon.amber)
+                Text(outcome.text.isEmpty ? (outcome.ok ? "Fatto." : "Non è riuscito.") : outcome.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Button { session.dismissModelsOutcome() } label: {
+                    Image(systemName: "xmark").frame(width: 32, height: 32).contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Chiudi")
             }
+            .padding(14)
+            .glass(radius: 18)
         }
-        if let download = state.download { downloadSection(download, state) }
-        Section {
-            ForEach(state.engines) { engine in
-                EngineRow(engine: engine, canManage: state.canManage) { ask($0) }
-            }
-        } header: {
-            Text("Motori")
-        } footer: {
-            if let machine = ModelsCopy.machine(state) { Text(machine) }
-        }
+        if let download = state.download { progress(download, state) }
     }
 
-    private func downloadSection(_ download: PhoneModelDownload, _ state: PhoneModelsState) -> some View {
-        Section("Il computer scarica") {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(download.model).font(.body.weight(.medium))
-                if let fraction = download.fraction {
-                    ProgressView(value: fraction)
-                } else {
-                    ProgressView().progressViewStyle(.linear)
+    private func progress(_ download: PhoneModelDownload, _ state: PhoneModelsState) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                ModelMark(model: download.model)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Il computer scarica").font(.subheadline).foregroundStyle(.secondary)
+                    Text(download.model).font(.headline)
                 }
-                if !download.line.isEmpty {
-                    Text(download.line).font(.caption).foregroundStyle(.secondary).monospacedDigit()
-                }
+                Spacer(minLength: 8)
                 if state.canManage && download.canCancel {
-                    Button("Ferma lo scaricamento", role: .destructive) { ask(.cancelDownload(download.model)) }
-                        .buttonStyle(.borderless)
+                    Button("Ferma") { ask(.cancelDownload(download.model)) }.buttonStyle(.neon(.danger, .small))
                 }
             }
-            .padding(.vertical, 4)
+            if let fraction = download.fraction {
+                Bar(value: fraction)
+            } else {
+                ProgressView().progressViewStyle(.linear)
+            }
+            if !download.line.isEmpty {
+                Text(download.line).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            }
+        }
+        .padding(18)
+        .glass(stroke: Neon.orange.opacity(0.5))
+    }
+
+    private func engines(_ state: PhoneModelsState) -> some View {
+        GlassSection(title: "Motori", symbol: "bolt.fill") {
+            VStack(spacing: 16) {
+                ForEach(state.engines) { engine in
+                    if engine.id != state.engines.first?.id { GlassDivider() }
+                    EngineRow(engine: engine, canManage: state.canManage) { ask($0) }
+                }
+            }
         }
     }
 
-    private func installedSection(_ state: PhoneModelsState) -> some View {
-        Section {
-            if !state.ollamaUp {
-                Text(ModelsCopy.ollamaOff).foregroundStyle(.secondary)
-            } else if !state.ollamaRead {
-                Text(ModelsCopy.ollamaUnread).foregroundStyle(.secondary)
-            } else if state.models.isEmpty {
-                Text(ModelsCopy.noModels).foregroundStyle(.secondary)
+    private func installed(_ state: PhoneModelsState) -> some View {
+        GlassSection(title: "Modelli sul computer", symbol: "cpu") {
+            VStack(alignment: .leading, spacing: 14) {
+                if !state.ollamaUp {
+                    Hint(text: ModelsCopy.ollamaOff)
+                } else if !state.ollamaRead {
+                    Hint(text: ModelsCopy.ollamaUnread)
+                } else if state.models.isEmpty {
+                    Hint(text: ModelsCopy.noModels)
+                }
+                ForEach(state.models) { model in
+                    if model.id != state.models.first?.id { GlassDivider() }
+                    InstalledModelRow(model: model, state: state, ask: { ask($0) }, delete: { deleting = model })
+                }
+                if let blocked = state.ollamaBlocked { Hint(text: blocked) }
             }
-            ForEach(state.models) { model in
-                InstalledModelRow(model: model, state: state, ask: { ask($0) }, delete: { deleting = model })
-            }
-        } header: {
-            Text("Modelli sul computer")
-        } footer: {
-            if let blocked = state.ollamaBlocked { Text(blocked) }
         }
     }
 
-    @ViewBuilder private func downloads(_ state: PhoneModelsState) -> some View {
-        if state.ollamaUp {
-            if !state.toDownload.isEmpty {
-                Section("Consigliati per il tuo computer") {
+    @ViewBuilder private func suggestions(_ state: PhoneModelsState) -> some View {
+        if state.ollamaUp && !state.toDownload.isEmpty {
+            GlassSection(title: "Consigliati per il tuo computer", symbol: "sparkles") {
+                VStack(spacing: 14) {
                     ForEach(state.toDownload) { suggestion in
+                        if suggestion.id != state.toDownload.first?.id { GlassDivider() }
                         SuggestionRow(
                             suggestion: suggestion,
                             canDownload: state.canManage && state.download == nil
@@ -192,24 +197,23 @@ struct ModelsView: View {
                     }
                 }
             }
-            if state.canManage {
-                Section {
-                    HStack {
-                        TextField("Un altro modello, es. qwen3:8b", text: $wanted)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .keyboardType(.URL)
-                            .submitLabel(.go)
-                            .onSubmit(downloadWanted)
-                        Button("Scarica", action: downloadWanted)
-                            .buttonStyle(.borderless)
-                            .disabled(wantedName.isEmpty || state.download != nil)
-                    }
-                } header: {
-                    Text("Scarica per nome")
-                } footer: {
-                    Text(ModelsCopy.downloadHint)
-                }
+        }
+    }
+
+    @ViewBuilder private func byName(_ state: PhoneModelsState) -> some View {
+        if state.ollamaUp && state.canManage {
+            GlassSection(title: "Scarica per nome", symbol: "arrow.down.circle") {
+                TextField("Un altro modello, es. qwen3:8b", text: $wanted)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .submitLabel(.go)
+                    .onSubmit(downloadWanted)
+                    .fieldGlass()
+                Button("Scarica", action: downloadWanted)
+                    .buttonStyle(.neon(.violet))
+                    .disabled(wantedName.isEmpty || state.download != nil)
+                Hint(text: ModelsCopy.downloadHint)
             }
         }
     }
@@ -235,42 +239,44 @@ private struct EngineRow: View {
     private var acting: Bool { engine.activity != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Circle()
-                    .fill(engine.up ? Color.green : Color.secondary.opacity(0.4))
-                    .frame(width: 10, height: 10)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(engine.name).font(.headline)
-                        if engine.inUse { Badge(text: "In uso") }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                ModelMark(model: engine.id == "ollama" ? nil : engine.model ?? engine.name, engine: engine.id, size: 44)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        Circle()
+                            .fill(engine.up ? Neon.green : .white.opacity(0.3))
+                            .frame(width: 9, height: 9)
+                            .accessibilityHidden(true)
+                        Text(engine.name).font(.headline).lineLimit(1)
+                        if engine.inUse { Tag(text: "In uso", tint: Neon.peach) }
                     }
                     Text(ModelsCopy.engineLine(engine)).font(.subheadline).foregroundStyle(.secondary)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 if acting { ProgressView() }
             }
             if canManage && (engine.canControl || !engine.inUse || !engine.models.isEmpty) {
-                HStack {
-                    if engine.canControl {
-                        Button(engine.up ? "Spegni" : "Accendi") {
-                            ask(engine.up ? .stopEngine(engine.id) : .startEngine(engine.id))
-                        }
-                    }
-                    if !engine.inUse {
-                        Button("Usa questo") { ask(.useEngine(engine.id)) }
-                    }
-                    if engine.canControl && !engine.models.isEmpty { modelMenu }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { commands }
+                    VStack(alignment: .leading, spacing: 8) { commands }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.neon(.quiet, .small))
                 .disabled(acting)
             }
         }
-        .padding(.vertical, 4)
-        // Se no la riga che divide i motori parte dal testo dell'ultimo
-        // pulsante, ogni volta in un punto diverso.
-        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+    }
+
+    @ViewBuilder private var commands: some View {
+        if !engine.inUse {
+            Button("Usa questo") { ask(.useEngine(engine.id)) }.buttonStyle(.neon(.violet, .small))
+        }
+        if engine.canControl {
+            Button(engine.up ? "Spegni" : "Accendi") {
+                ask(engine.up ? .stopEngine(engine.id) : .startEngine(engine.id))
+            }
+        }
+        if engine.canControl && !engine.models.isEmpty { modelMenu }
     }
 
     private var modelMenu: some View {
@@ -307,21 +313,22 @@ private struct InstalledModelRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
+            ModelMark(model: model.name)
             VStack(alignment: .leading, spacing: 4) {
-                Text(model.name).font(.body.weight(.medium))
+                Text(model.name).font(.body.weight(.semibold))
                 Text(ModelsCopy.details(model)).font(.caption).foregroundStyle(.secondary)
                 let abilities = ModelsCopy.abilities(model)
                 if !abilities.isEmpty {
                     Text(abilities.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                 }
                 if model.loaded || !model.roles.isEmpty {
-                    HStack(spacing: 6) {
-                        if model.loaded { Badge(text: "In memoria", tint: .green) }
-                        ForEach(model.roles, id: \.self) { Badge(text: $0) }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) { tags }
+                        VStack(alignment: .leading, spacing: 6) { tags }
                     }
                 }
             }
-            Spacer()
+            Spacer(minLength: 0)
             if let busy = model.busy {
                 HStack(spacing: 6) {
                     Text(busy).font(.caption).foregroundStyle(.secondary)
@@ -331,7 +338,11 @@ private struct InstalledModelRow: View {
                 actions
             }
         }
-        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder private var tags: some View {
+        if model.loaded { Tag(text: "In memoria", tint: Neon.green) }
+        ForEach(model.roles, id: \.self) { Tag(text: $0) }
     }
 
     private var actions: some View {
@@ -356,7 +367,10 @@ private struct InstalledModelRow: View {
             }
             .disabled(!model.canDelete)
         } label: {
-            Image(systemName: "ellipsis.circle").font(.title3)
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.bold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("Azioni per \(model.name)")
     }
@@ -377,37 +391,21 @@ private struct SuggestionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            ModelMark(model: suggestion.name)
             VStack(alignment: .leading, spacing: 2) {
-                Text(suggestion.title).font(.body.weight(.medium))
+                Text(suggestion.title).font(.body.weight(.semibold))
                 Text(line).font(.caption).foregroundStyle(.secondary)
             }
-            Spacer()
-            Button(action: download) {
-                Image(systemName: "arrow.down.circle").font(.title3)
-            }
-            .buttonStyle(.borderless)
-            .disabled(!canDownload)
-            .accessibilityLabel("Scarica \(suggestion.title) sul computer")
+            Spacer(minLength: 8)
+            RoundButton(title: "Scarica \(suggestion.title) sul computer", symbol: "arrow.down", action: download)
+                .disabled(!canDownload)
+                .opacity(canDownload ? 1 : 0.45)
         }
     }
 
     private var line: String {
         [suggestion.bytes.map(ModelsCopy.size), suggestion.rating, suggestion.note]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-}
-
-private struct Badge: View {
-    let text: String
-    var tint: Color = .accentColor
-
-    var body: some View {
-        Text(text)
-            .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(tint.opacity(0.16), in: Capsule())
-            .foregroundStyle(tint)
     }
 }
 #endif

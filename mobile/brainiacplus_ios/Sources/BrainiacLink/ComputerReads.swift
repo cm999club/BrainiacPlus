@@ -91,6 +91,8 @@ public enum ComputerCopy {
     public static let otherAnswer = "Altro… scrivi la tua risposta"
     public static let readOnlyAnswers = "Da questo \(ThisDevice.name) le domande si leggono soltanto: per rispondere, accendi «Può far lavorare l'agente» nel pannello Telefoni del computer."
 
+    public static let readOnlyThreads = "Da questo \(ThisDevice.name) i lavori si guardano soltanto: per accettarli o fermarli, accendi «Può far lavorare l'agente» nel pannello Telefoni del computer."
+
     /// L'ultima parte di un percorso di progetto, o nil.
     public static func projectName(_ path: String?) -> String? {
         guard let path, let last = path.split(separator: "/").last, !last.isEmpty else { return nil }
@@ -134,6 +136,9 @@ public enum ComputerCopy {
     }
 
     public static let approvalOnComputer = "Le approvazioni si danno sul computer."
+
+    public static let oldComputer =
+        "Il computer non manda ancora questa pagina: aggiorna BrainiacPlus sul computer."
 
     public static let noSession =
         "Il computer non risponde alla sessione dati: aggiorna BrainiacPlus sul computer, o riprova fra poco."

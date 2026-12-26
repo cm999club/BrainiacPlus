@@ -25,7 +25,9 @@ let package = Package(
         .target(name: "BrainiacLink"),
         .target(
             name: "BrainiacPlus",
-            dependencies: ["BrainiacLink"]
+            dependencies: ["BrainiacLink"],
+            // Le copertine, «lei» e i loghi dei modelli.
+            resources: [.process("Art")]
         ),
         .testTarget(
             name: "BrainiacLinkTests",

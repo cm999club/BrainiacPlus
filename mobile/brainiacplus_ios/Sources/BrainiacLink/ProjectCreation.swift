@@ -318,6 +318,7 @@ public enum PhoneProjectCreation: Equatable, Sendable {
 public enum CreationCopy {
     public static let title = "Nuovo progetto"
     public static let question = "Cosa vuoi creare?"
+    public static let how = "Scrivilo con parole tue, oppure scegli una scheda."
     public static let searchPrompt = "Un reel su come faccio il pane"
     public static let noMatch =
         "Da queste parole non capisco da che scheda partire: scegline una qui sotto, o parti da un'idea libera."

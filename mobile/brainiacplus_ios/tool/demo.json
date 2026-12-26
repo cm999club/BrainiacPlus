@@ -1,0 +1,714 @@
+{
+ "status.get": {
+  "core": {
+   "busy": true,
+   "project": "/work/bot-prenotazioni"
+  },
+  "agents": [
+   {
+    "id": "a1",
+    "status": "running",
+    "prompt": "Scrivi il messaggio di conferma dell'ordine",
+    "project": "/work/bot-prenotazioni",
+    "steps": 3,
+    "startedAt": "2026-12-26T14:30:00.000Z",
+    "subagents": [
+     {
+      "title": "Rilegge i testi",
+      "status": "running"
+     },
+     {
+      "title": "Prova il bot",
+      "status": "queued"
+     }
+    ]
+   },
+   {
+    "id": "a2",
+    "status": "queued",
+    "prompt": "Tre varianti di copertina per il reel",
+    "project": "/work/colazione",
+    "steps": 0,
+    "subagents": []
+   }
+  ],
+  "services": [
+   {
+    "name": "Motore principale",
+    "up": true
+   },
+   {
+    "name": "Ricerca web",
+    "up": true
+   },
+   {
+    "name": "Riserva",
+    "up": false
+   }
+  ],
+  "machine": {
+   "cpu": 42,
+   "memory": 67,
+   "disk": 55
+  },
+  "engine": {
+   "busy": true,
+   "model": "qwen3.8-27b",
+   "tokensPerSecond": 67.3
+  },
+  "errors": [
+   {
+    "at": "2026-12-26T11:05:00.000Z",
+    "where": "Chat",
+    "project": "/work/sito-panificio",
+    "sessionId": "s1",
+    "text": "Il motore si è fermato a metà risposta: l'ho riacceso."
+   }
+  ]
+ },
+ "projects.list": {
+  "projects": [
+   {
+    "path": "/work/colazione",
+    "name": "Reel della colazione",
+    "kind": "generic",
+    "outcome": "reel",
+    "description": "Trenta secondi: il pane che esce dal forno, il burro, il primo morso.",
+    "logo": false
+   },
+   {
+    "path": "/work/logo-panificio",
+    "name": "Logo del panificio",
+    "kind": "generic",
+    "outcome": "logo",
+    "description": "Un segno semplice, che funzioni anche sul sacchetto.",
+    "logo": false
+   },
+   {
+    "path": "/work/bot-prenotazioni",
+    "name": "Bot prenotazioni",
+    "kind": "python",
+    "outcome": "telegram-bot",
+    "description": "Prende gli ordini del sabato e avvisa quando sono pronti.",
+    "logo": false
+   },
+   {
+    "path": "/work/sito-panificio",
+    "name": "Sito del panificio",
+    "kind": "node",
+    "outcome": "site",
+    "description": "Orari, prodotti e come arrivare.",
+    "logo": false
+   },
+   {
+    "path": "/work/listino-estate",
+    "name": "Listino estate",
+    "kind": "generic",
+    "outcome": "quote",
+    "description": "Prezzi per bar e ristoranti.",
+    "logo": false
+   },
+   {
+    "path": "/work/corso-di-pane",
+    "name": "Corso di pane",
+    "kind": "generic",
+    "outcome": "deck",
+    "description": "Dodici diapositive per la prima lezione.",
+    "logo": false
+   },
+   {
+    "path": "/work/voci-dal-forno",
+    "name": "Voci dal forno",
+    "kind": "generic",
+    "outcome": "podcast",
+    "description": "Una chiacchierata al mese con chi fa il pane.",
+    "logo": false
+   },
+   {
+    "path": "/work/app-ordini",
+    "name": "App degli ordini",
+    "kind": "flutter",
+    "description": "Ordina la sera, ritira la mattina.",
+    "logo": false
+   }
+  ]
+ },
+ "focus.get": {
+  "project": "/work/colazione",
+  "sessionId": "c1",
+  "busy": false
+ },
+ "interactions.list": {
+  "canAnswer": true,
+  "interactions": [
+   {
+    "id": "q1",
+    "kind": "question",
+    "title": "Il messaggio di conferma",
+    "project": "/work/bot-prenotazioni",
+    "sessionId": "s2",
+    "questions": [
+     {
+      "header": "Tono",
+      "question": "Che tono uso con i clienti?",
+      "multiSelect": false,
+      "allowText": true,
+      "options": [
+       {
+        "label": "Amichevole",
+        "description": "Dà del tu, come al banco."
+       },
+       {
+        "label": "Formale",
+        "description": "Dà del lei."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "chats.list": {
+  "activeId": "c1",
+  "sessions": [
+   {
+    "id": "c1",
+    "title": "Il gancio dei primi tre secondi",
+    "updatedAt": "2026-12-26T14:20:00.000Z",
+    "preview": "La seconda idea è la più forte: si sente la crosta prima di vederla.",
+    "running": false
+   },
+   {
+    "id": "c2",
+    "title": "Musica per il montaggio",
+    "updatedAt": "2026-12-26T09:12:00.000Z",
+    "preview": "Ho lasciato solo i rumori veri: coltello, briciole, burro.",
+    "running": false
+   },
+   {
+    "id": "c3",
+    "title": "Didascalia e parole chiave",
+    "updatedAt": "2026-12-25T18:40:00.000Z",
+    "preview": "Ecco tre didascalie, dalla più corta alla più lunga.",
+    "running": false
+   }
+  ]
+ },
+ "chat.read": {
+  "more": false,
+  "messages": [
+   {
+    "id": "m1",
+    "role": "user",
+    "content": "Mi dai tre idee per il reel della colazione?",
+    "at": "2026-12-26T14:10:00.000Z"
+   },
+   {
+    "id": "m2",
+    "role": "assistant",
+    "content": "Ecco tre idee, tutte sotto i 30 secondi:\n\n1. **Dal barattolo al forno.** Segui il lievito per un giorno intero, un'inquadratura ogni due ore.\n2. **Il suono della crosta.** Solo rumori: coltello, briciole, burro che si scioglie.\n3. **L'errore che fanno tutti.** Mostri il pane riuscito male, poi il gesto che lo salva.",
+    "at": "2026-12-26T14:11:00.000Z"
+   },
+   {
+    "id": "m3",
+    "role": "user",
+    "content": "La seconda mi piace. Che inquadrature servono?",
+    "at": "2026-12-26T14:19:00.000Z"
+   },
+   {
+    "id": "m4",
+    "role": "assistant",
+    "content": "Quattro, tutte vicinissime: il coltello che entra nella crosta, le briciole sul tagliere, il burro che cede, il primo morso.",
+    "at": "2026-12-26T14:20:00.000Z"
+   }
+  ]
+ },
+ "project.overview": {
+  "name": "Reel della colazione",
+  "kind": "generic",
+  "description": "Trenta secondi: il pane che esce dal forno, il burro, il primo morso.",
+  "craftApps": [
+   {
+    "id": "filmcraft",
+    "name": "FilmCraft",
+    "label": "Montaggio video"
+   },
+   {
+    "id": "photocraft",
+    "name": "PhotoCraft",
+    "label": "Foto e grafica"
+   }
+  ],
+  "folders": [
+   {
+    "name": "inbox",
+    "files": 6
+   },
+   {
+    "name": "assets",
+    "files": 14
+   },
+   {
+    "name": "exports",
+    "files": 2
+   }
+  ],
+  "recent": [
+   {
+    "path": "exports/colazione-v2.mp4",
+    "name": "colazione-v2.mp4",
+    "type": "other",
+    "size": 18400000,
+    "modifiedAt": "2026-12-26T14:02:00.000Z"
+   },
+   {
+    "path": "assets/copertina.png",
+    "name": "copertina.png",
+    "type": "image",
+    "size": 842000,
+    "modifiedAt": "2026-12-26T13:40:00.000Z"
+   },
+   {
+    "path": "brief.md",
+    "name": "brief.md",
+    "type": "text",
+    "size": 1820,
+    "modifiedAt": "2026-12-25T19:05:00.000Z"
+   }
+  ],
+  "skills": 2,
+  "git": null,
+  "canRunAgent": true
+ },
+ "project.files": {
+  "dir": "",
+  "entries": [
+   {
+    "name": "assets",
+    "kind": "dir",
+    "modifiedAt": "2026-12-26T13:40:00.000Z"
+   },
+   {
+    "name": "exports",
+    "kind": "dir",
+    "modifiedAt": "2026-12-26T14:02:00.000Z"
+   },
+   {
+    "name": "inbox",
+    "kind": "dir",
+    "modifiedAt": "2026-12-25T18:00:00.000Z"
+   },
+   {
+    "name": "brief.md",
+    "kind": "file",
+    "type": "text",
+    "size": 1820,
+    "modifiedAt": "2026-12-25T19:05:00.000Z"
+   },
+   {
+    "name": "copertina.png",
+    "kind": "file",
+    "type": "image",
+    "size": 842000,
+    "modifiedAt": "2026-12-26T13:40:00.000Z"
+   },
+   {
+    "name": "scaletta.md",
+    "kind": "file",
+    "type": "text",
+    "size": 960,
+    "modifiedAt": "2026-12-26T10:00:00.000Z"
+   }
+  ],
+  "truncated": false
+ },
+ "project.file": {
+  "path": "brief.md",
+  "name": "brief.md",
+  "type": "text",
+  "size": 1820,
+  "modifiedAt": "2026-12-25T19:05:00.000Z",
+  "text": "# Reel della colazione\n\nTrenta secondi, verticale.\n\n## Cosa si vede\n- il coltello che entra nella crosta\n- le briciole sul tagliere\n- il burro che cede\n- il primo morso\n\n## Cosa si sente\nSolo rumori veri. Niente musica nei primi tre secondi.\n",
+  "truncated": false
+ },
+ "threads.list": {
+  "threads": [
+   {
+    "id": "t-1",
+    "title": "Copertina del reel",
+    "goal": "Tre copertine da scegliere, col pane in primo piano.",
+    "state": "reviewReady",
+    "rounds": 2,
+    "updatedAt": "2026-12-26T14:00:00.000Z",
+    "summary": "Ho preparato tre copertine: la seconda si legge meglio in piccolo.",
+    "canMessage": true,
+    "canAccept": true,
+    "canStop": true
+   },
+   {
+    "id": "t-2",
+    "title": "Sottotitoli",
+    "goal": "Sottotitoli in italiano, grandi e in basso.",
+    "state": "working",
+    "rounds": 1,
+    "updatedAt": "2026-12-26T14:25:00.000Z",
+    "summary": null,
+    "canMessage": false,
+    "canAccept": false,
+    "canStop": true
+   }
+  ],
+  "unreadable": false,
+  "canRunAgent": true
+ },
+ "threads.get": {
+  "thread": {
+   "id": "t-1",
+   "title": "Copertina del reel",
+   "goal": "Tre copertine da scegliere, col pane in primo piano e il titolo leggibile anche in piccolo.",
+   "state": "reviewReady",
+   "updatedAt": "2026-12-26T14:00:00.000Z",
+   "summary": "Ho preparato tre copertine: la seconda si legge meglio in piccolo.",
+   "canMessage": true,
+   "canAccept": true,
+   "canStop": true,
+   "rounds": [
+    {
+     "number": 1,
+     "status": "completed",
+     "summary": "Tre bozze: il titolo copriva il pane."
+    },
+    {
+     "number": 2,
+     "status": "completed",
+     "summary": "Ho preparato tre copertine: la seconda si legge meglio in piccolo."
+    }
+   ]
+  },
+  "canRunAgent": true
+ },
+ "machine.get": {
+  "part": "cpu",
+  "title": "Processore",
+  "takenAt": "2026-12-26T14:40:00.000Z",
+  "sections": [
+   {
+    "title": "Adesso",
+    "lines": [
+     "Carico 42 %",
+     "Temperatura 58 °C",
+     "Frequenza 4,6 GHz"
+    ]
+   },
+   {
+    "title": "Processi più pesanti",
+    "lines": [
+     "llama-server · 31 %",
+     "brainiac_plus · 6 %",
+     "blender · 3 %"
+    ]
+   }
+  ],
+  "figures": {
+   "gauges": [
+    {
+     "label": "Carico",
+     "percent": 42.0,
+     "text": "42 %"
+    },
+    {
+     "label": "Temperatura",
+     "percent": 58.0,
+     "text": "58 °C"
+    }
+   ],
+   "facts": [
+    {
+     "label": "Core",
+     "value": "16"
+    },
+    {
+     "label": "Thread",
+     "value": "32"
+    },
+    {
+     "label": "Frequenza",
+     "value": "4,6 GHz"
+    },
+    {
+     "label": "Acceso da",
+     "value": "3 giorni"
+    }
+   ],
+   "series": [
+    {
+     "label": "Carico",
+     "unit": "%",
+     "values": [
+      53.4,
+      49.5,
+      49.8,
+      44.8,
+      41.4,
+      42.2,
+      44.8,
+      41.0,
+      43.2,
+      40.4,
+      46.1,
+      46.1,
+      47.6,
+      49.5,
+      53.1,
+      57.7,
+      54.1,
+      51.4,
+      48.7,
+      40.1,
+      38.7,
+      39.3,
+      42.9,
+      46.7,
+      49.5,
+      44.2,
+      51.9,
+      55.1,
+      56.1,
+      50.2,
+      50.6,
+      44.2,
+      50.1,
+      46.8,
+      41.0,
+      36.0,
+      44.7,
+      43.9,
+      49.5,
+      51.8
+     ]
+    }
+   ]
+  }
+ },
+ "automations.list": {
+  "canCreate": true,
+  "canPause": true,
+  "canRun": true,
+  "automations": [
+   {
+    "id": "u1",
+    "name": "Rassegna del mattino",
+    "description": "Tre notizie sul pane e una ricetta da provare.",
+    "active": true,
+    "status": "success",
+    "blocked": null,
+    "cron": "0 8 * * *",
+    "when": "ogni giorno alle 08:00",
+    "nextRun": "2026-12-27T07:00:00.000Z",
+    "lastRun": "2026-12-26T07:00:00.000Z",
+    "executionCount": 12,
+    "successCount": 11,
+    "failureCount": 1
+   },
+   {
+    "id": "u2",
+    "name": "Riepilogo della settimana",
+    "description": "Cosa è cambiato nei progetti, il venerdì sera.",
+    "active": true,
+    "status": "idle",
+    "blocked": null,
+    "cron": "0 18 * * 5",
+    "when": "ogni venerdì alle 18:00",
+    "nextRun": "2027-01-01T17:00:00.000Z",
+    "lastRun": null,
+    "executionCount": 0,
+    "successCount": 0,
+    "failureCount": 0
+   },
+   {
+    "id": "u3",
+    "name": "Controlla gli ordini",
+    "description": "Legge gli ordini del sabato e prepara la lista.",
+    "active": false,
+    "status": "paused",
+    "blocked": null,
+    "cron": "0 * * * *",
+    "when": "ogni ora",
+    "nextRun": null,
+    "lastRun": "2026-12-24T16:00:00.000Z",
+    "executionCount": 40,
+    "successCount": 40,
+    "failureCount": 0
+   }
+  ]
+ },
+ "skills.list": {
+  "skills": [
+   {
+    "name": "didascalie",
+    "description": "Tre didascalie per un post, dalla più corta alla più lunga"
+   },
+   {
+    "name": "controllo-finale",
+    "description": "Le dieci cose da guardare prima di pubblicare"
+   }
+  ]
+ },
+ "skills.get": {
+  "name": "didascalie",
+  "content": "Scrivi tre didascalie per questo post: una riga, tre righe, un racconto breve.\nUsa l'italiano di tutti i giorni e chiudi con una domanda.",
+  "truncated": false
+ },
+ "project.identity": {
+  "identity": {
+   "name": "Panificio",
+   "tagline": "Il pane di oggi",
+   "primary": "#E07A3F",
+   "secondary": "#7A3E1D",
+   "accent": "#F3C98B",
+   "schemes": "both",
+   "colors": {
+    "background": {
+     "light": "#FFF8F0",
+     "dark": "#1B120C"
+    },
+    "surface": {
+     "light": "#FBEBDC",
+     "dark": "#2A1C13"
+    },
+    "text": {
+     "light": "#2A1C13",
+     "dark": "#FFF1E2"
+    }
+   },
+   "fonts": {
+    "display": "Fraunces",
+    "body": "Inter"
+   },
+   "logo": {
+    "png": false,
+    "svg": false
+   }
+  }
+ },
+ "link.info": {},
+ "models.get": {
+  "canManage": true,
+  "engines": [
+   {
+    "id": "llamacpp",
+    "name": "Qwen",
+    "up": true,
+    "inUse": true,
+    "canControl": true,
+    "model": "Normale",
+    "models": [
+     {
+      "id": "normale",
+      "title": "Normale",
+      "line": "Qwen3.8-27B · UD-Q4_K_XL · 24,2 GB VRAM · 52–67 tok/s",
+      "chosen": true,
+      "loaded": true
+     },
+     {
+      "id": "abliterated",
+      "title": "Abliterated",
+      "line": "Huihui abliterated · UD-Q5_K_XL · 26,8 GB VRAM · senza rifiuti",
+      "chosen": false,
+      "loaded": false
+     },
+     {
+      "id": "turbo",
+      "title": "Turbo",
+      "line": "DavidAU TURBO · Q6_K · 30,9 GB VRAM · pochi rifiuti",
+      "chosen": false,
+      "loaded": false
+     },
+     {
+      "id": "qwen4",
+      "title": "Qwen4",
+      "line": "Qwen4-35B-A3B · MoE 3B attivi · 28,0 GB VRAM · 78–84 tok/s",
+      "chosen": false,
+      "loaded": false
+     }
+    ]
+   },
+   {
+    "id": "ds4",
+    "name": "DS4",
+    "up": false,
+    "inUse": false,
+    "canControl": true,
+    "model": "deepseek-v4-flash",
+    "models": []
+   },
+   {
+    "id": "ollama",
+    "name": "Ollama",
+    "up": true,
+    "inUse": false,
+    "canControl": false,
+    "model": "qwen3:8b",
+    "models": []
+   }
+  ],
+  "ollama": {
+   "up": true,
+   "read": true,
+   "blocked": "Qwen tiene ~24,2 GB della GPU: un modello Ollama grande non ci sta e girerebbe in parte sulla CPU, molto più lento.",
+   "models": [
+    {
+     "name": "qwen3:8b",
+     "bytes": 5368709120,
+     "parameters": "8.2B",
+     "quantization": "Q4_K_M",
+     "context": 40960,
+     "tools": true,
+     "thinks": true,
+     "images": false,
+     "loaded": true,
+     "loadedBytes": 6442450944,
+     "roles": [
+      "Riserva"
+     ],
+     "canLoad": false,
+     "canDelete": false
+    },
+    {
+     "name": "gemma3:4b",
+     "bytes": 3221225472,
+     "tools": false,
+     "thinks": false,
+     "images": true,
+     "loaded": false,
+     "roles": [],
+     "canLoad": false,
+     "canDelete": true
+    }
+   ]
+  },
+  "suggestions": [
+   {
+    "name": "qwen3:8b",
+    "title": "Qwen3 8B",
+    "note": "Ci sta comodo",
+    "rating": "Ideale",
+    "bytes": 5368709120,
+    "installed": true
+   },
+   {
+    "name": "llama3.2:3b",
+    "title": "Llama 3.2 3B",
+    "note": "Veloce",
+    "rating": "Buono",
+    "bytes": 2147483648,
+    "installed": false
+   }
+  ],
+  "diskFree": 107374182400,
+  "gpu": {
+   "used": 26000000000,
+   "total": 34208743424
+  }
+ }
+}

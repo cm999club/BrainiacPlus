@@ -149,6 +149,24 @@ public struct PhoneAutomationItem: Equatable, Sendable, Identifiable {
     }
 }
 
+/// Le attività del computer, e cosa può farci questo dispositivo.
+public struct PhoneAutomationList: Equatable, Sendable {
+    public let automations: [PhoneAutomationItem]
+    public let canCreate: Bool
+    public let canPause: Bool
+    public let canRun: Bool
+
+    public static func parse(_ result: LinkJSON) -> PhoneAutomationList? {
+        guard let automations = result["automations"]?.array else { return nil }
+        return PhoneAutomationList(
+            automations: automations.compactMap(PhoneAutomationItem.parse),
+            canCreate: result["canCreate"]?.bool == true,
+            canPause: result["canPause"]?.bool == true,
+            canRun: result["canRun"]?.bool == true
+        )
+    }
+}
+
 // MARK: - File di un progetto
 
 /// Una voce di una cartella del progetto. Il percorso è relativo, mai
@@ -315,7 +333,4 @@ public extension SessionResults {
         PhoneMachineFigures.parse(result["figures"])
     }
 
-    static func automations(from result: LinkJSON) -> [PhoneAutomationItem] {
-        (result["automations"]?.array ?? []).compactMap(PhoneAutomationItem.parse)
-    }
 }

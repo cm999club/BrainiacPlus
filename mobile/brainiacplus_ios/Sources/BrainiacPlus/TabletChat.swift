@@ -22,6 +22,8 @@ final class TabletChat {
     @ObservationIgnored private let engine = TabletEngine()
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var loading: Task<Void, Never>?
+    /// Scritto prima che il modello fosse in memoria: parte appena c'è.
+    @ObservationIgnored private var queued: String?
 
     /// Carica il modello, se non c'è già, e riprende la conversazione. Una
     /// chiusura ancora in corso si aspetta: due modelli insieme non ci
@@ -44,11 +46,23 @@ final class TabletChat {
             do {
                 try await engine.open(directory: TabletModelFiles.directory(wanted), history: turns)
                 ready = true
+                if let text = queued {
+                    queued = nil
+                    send(text)
+                }
             } catch {
                 await engine.close()
                 failure = error.localizedDescription
             }
         }
+    }
+
+    /// Chiede qualcosa da un'altra pagina: carica il modello, e la domanda
+    /// parte appena è pronto.
+    func ask(_ text: String, _ wanted: TabletModel) {
+        if ready, model == wanted { return send(text) }
+        queued = text
+        open(wanted)
     }
 
     /// Libera la memoria. I messaggi restano finché l'app è aperta.
@@ -57,6 +71,7 @@ final class TabletChat {
         if demo { return }
         #endif
         stop()
+        queued = nil
         ready = false
         opening = false
         let last = work

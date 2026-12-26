@@ -3,66 +3,48 @@
 import BrainiacLink
 import SwiftUI
 
-/// Cosa fare quando «Nuovo progetto» si chiude: aprire il progetto, o la sua
-/// prima chat con [request] già mandata.
-struct ProjectToOpen: Equatable {
-    let project: PhoneMadeProject
-    let request: String?
-}
-
 /// «Nuovo progetto»: si sceglie cosa creare, si risponde a due domande e il
 /// computer lo crea. Lo stesso percorso del computer e del telefono Android;
 /// foto e video da qui non si mandano ancora.
 struct NewProjectView: View {
     let session: SessionClient
-    let onOpen: (ProjectToOpen) -> Void
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(Router.self) private var router
     @State private var text = ""
-    @State private var chosen: PhoneOutcome?
+    /// Lo scaffale scelto; nil = tutti.
+    @State private var shelf: String?
     @State private var locked: PhoneOutcome?
-    /// Il permesso è stato riletto dal computer ed è ancora spento.
-    @State private var stillLocked = false
-
-    init(session: SessionClient, onOpen: @escaping (ProjectToOpen) -> Void) {
-        self.session = session
-        self.onOpen = onOpen
-        #if DEBUG
-        _chosen = State(initialValue: session.demoOutcome)
-        #endif
-    }
 
     var body: some View {
-        NavigationStack {
-            content
-                .navigationTitle(CreationCopy.question)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Chiudi") { dismiss() }
+        Page(title: CreationCopy.question, subtitle: CreationCopy.how) {
+            LinkCard(session: session)
+            if let gallery = session.gallery {
+                field(gallery)
+                if searching {
+                    let found = gallery.matching(text)
+                    if found.isEmpty {
+                        Hint(text: CreationCopy.noMatch)
+                        shelves(gallery.shelves)
+                    } else {
+                        OutcomeGrid(outcomes: found, session: session, open: open)
                     }
+                } else {
+                    chips(gallery)
+                    shelves(gallery.shelves.filter { shelf == nil || $0.id == shelf })
                 }
-                .navigationDestination(item: $chosen) { outcome in
-                    NewProjectIdeaView(outcome: outcome, about: aboutFromSearch, session: session) { open in
-                        if let open { onOpen(open) }
-                        dismiss()
-                    }
-                }
+            } else if let failure = session.galleryFailure {
+                Warning(text: failure)
+                Button("Riprova") { Task { await session.refreshGallery() } }.buttonStyle(.neon(.quiet))
+            } else if session.isOpen {
+                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40)
+            }
         }
-        .alert(
-            CreationCopy.lockedTitle,
-            isPresented: Binding(get: { locked != nil }, set: { if !$0 { locked = nil } }),
-            presenting: locked
-        ) { outcome in
-            Button(CreationCopy.lockedRetry) { retry(outcome) }
-            Button("Chiudi", role: .cancel) {}
-        } message: { outcome in
-            Text(stillLocked ? CreationCopy.stillLocked : CreationCopy.locked(outcome))
-        }
-        .task { await session.refreshGallery() }
-        .onAppear { session.attach() }
-        .onDisappear { session.detach() }
+        .modifier(LockedOutcome(locked: $locked, session: session, open: open))
+        // Il permesso si accende e si spegne dal computer: si rilegge.
+        .task(id: session.isOpen) { await session.refreshGallery() }
     }
+
+    private var searching: Bool { ChatCompose.cleaned(text) != nil }
 
     /// Una frase scritta per cercare è già la risposta alla prima domanda;
     /// una parola sola («logo») no.
@@ -71,68 +53,96 @@ struct NewProjectView: View {
         return said.split(separator: " ").count >= 3 ? said : ""
     }
 
+    private func open(_ outcome: PhoneOutcome) {
+        router.open(.idea(outcome, about: aboutFromSearch))
+    }
+
     // MARK: - Galleria
 
-    @ViewBuilder private var content: some View {
-        if let gallery = session.gallery {
-            shelves(gallery)
-        } else if let failure = session.galleryFailure {
-            ContentUnavailableView {
-                Label(CreationCopy.title, systemImage: "desktopcomputer.trianglebadge.exclamationmark")
-            } description: {
-                Text(failure)
-            } actions: {
-                Button("Riprova") { Task { await session.refreshGallery() } }
+    private func field(_ gallery: PhoneProjectGallery) -> some View {
+        let best = gallery.matching(text).first
+        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        return HStack(spacing: 8) {
+            TextField(CreationCopy.example(CreationCopy.searchPrompt.lowercased()), text: $text)
+                .font(.title3)
+                .submitLabel(.go)
+                .onSubmit { if let best { choose(best, gallery) } }
+                .padding(.leading, 12)
+                .frame(minHeight: 48)
+            if searching {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Cancella")
             }
-        } else if session.state == .open {
-            ProgressView()
-        } else {
-            List { SessionStateSection(session: session) }
+            Button { if let best { choose(best, gallery) } } label: {
+                Image(systemName: "arrow.right")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background { Circle().fill(Neon.send) }
+            }
+            .buttonStyle(.plain)
+            .opacity(best == nil ? 0.45 : 1)
+            .disabled(best == nil)
+            .accessibilityLabel(best.map { "Crea: \($0.label)" } ?? "Avanti")
         }
+        .padding(8)
+        .background(.white.opacity(0.1), in: shape)
+        .overlay { shape.strokeBorder(Neon.violet.opacity(0.8), lineWidth: 1).allowsHitTesting(false) }
     }
 
-    private func shelves(_ gallery: PhoneProjectGallery) -> some View {
-        let searching = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let found = gallery.matching(text)
-        return ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
-                if !found.isEmpty {
-                    grid(found, gallery)
-                } else {
-                    if searching {
-                        Text(CreationCopy.noMatch).font(.callout).foregroundStyle(.secondary)
-                    }
-                    ForEach(gallery.shelves) { shelf in
-                        Text(shelf.label)
-                            .font(.title3.bold())
-                            .accessibilityAddTraits(.isHeader)
-                            .padding(.top, 8)
-                        grid(shelf.outcomes, gallery)
-                    }
+    private func choose(_ outcome: PhoneOutcome, _ gallery: PhoneProjectGallery) {
+        if gallery.isLocked(outcome) { locked = outcome } else { open(outcome) }
+    }
+
+    private func chips(_ gallery: PhoneProjectGallery) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ChoiceChip(title: "Tutto", selected: shelf == nil) { shelf = nil }
+                ForEach(gallery.shelves) { item in
+                    ChoiceChip(title: item.label, selected: shelf == item.id) { shelf = item.id }
                 }
             }
-            .padding()
+            .padding(.vertical, 2)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
-        .scrollDismissesKeyboard(.interactively)
-        .searchable(
-            text: $text,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: CreationCopy.searchPrompt
-        )
+        .scrollClipDisabled()
     }
 
-    private func grid(_ outcomes: [PhoneOutcome], _ gallery: PhoneProjectGallery) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+    private func shelves(_ shelves: [PhoneOutcomeShelf]) -> some View {
+        ForEach(shelves) { shelf in
+            VStack(alignment: .leading, spacing: 12) {
+                Eyebrow(text: shelf.label).accessibilityAddTraits(.isHeader)
+                OutcomeGrid(outcomes: shelf.outcomes, session: session, open: open)
+            }
+            .padding(.top, 6)
+        }
+    }
+}
+
+/// Le schede di quello che si può creare. Quelle per cui manca il permesso
+/// del computer hanno il lucchetto e lo spiegano.
+struct OutcomeGrid: View {
+    let outcomes: [PhoneOutcome]
+    let session: SessionClient
+    let open: (PhoneOutcome) -> Void
+
+    @Environment(\.horizontalSizeClass) private var width
+    @State private var locked: PhoneOutcome?
+
+    var body: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: width == .compact ? 156 : 210), spacing: 14, alignment: .top)],
+            spacing: 14
+        ) {
             ForEach(outcomes) { outcome in
-                let isLocked = gallery.isLocked(outcome)
+                let isLocked = session.gallery?.isLocked(outcome) == true
                 Button {
-                    if isLocked {
-                        stillLocked = false
-                        locked = outcome
-                    } else {
-                        chosen = outcome
-                    }
+                    if isLocked { locked = outcome } else { open(outcome) }
                 } label: {
                     OutcomeTile(outcome: outcome, locked: isLocked)
                 }
@@ -140,20 +150,7 @@ struct NewProjectView: View {
                 .accessibilityHint(isLocked ? CreationCopy.lockedTitle : "")
             }
         }
-    }
-
-    /// «L'ho acceso, riprova»: si richiede al computer, e se è vero si entra.
-    private func retry(_ outcome: PhoneOutcome) {
-        Task {
-            await session.refreshGallery()
-            guard let gallery = session.gallery else { return }
-            if gallery.isLocked(outcome) {
-                stillLocked = true
-                locked = outcome
-            } else {
-                chosen = outcome
-            }
-        }
+        .modifier(LockedOutcome(locked: $locked, session: session, open: open))
     }
 }
 
@@ -163,69 +160,97 @@ private struct OutcomeTile: View {
     let locked: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top) {
-                OutcomeSymbol(name: outcome.symbol, size: 44)
-                Spacer()
-                if locked {
-                    Image(systemName: "lock.fill").font(.footnote).foregroundStyle(.secondary)
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            Cover(art: outcome.id)
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .opacity(locked ? 0.55 : 1)
+                .overlay(alignment: .topTrailing) {
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.footnote.weight(.bold))
+                            .frame(width: 30, height: 30)
+                            .background(Neon.night.opacity(0.8), in: Circle())
+                            .padding(8)
+                    }
                 }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(outcome.label).font(.headline)
+                Text(outcome.blurb)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3, reservesSpace: false)
             }
-            Text(outcome.label).font(.headline).multilineTextAlignment(.leading)
-            Text(outcome.blurb)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.leading)
+            .multilineTextAlignment(.leading)
+            .padding(14)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
-        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass(radius: 20)
+        .clipShape(shape)
+        .contentShape(shape)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Il disegno di cosa si crea, nel suo quadrato colorato: nella galleria e
-/// accanto ai progetti.
-struct OutcomeSymbol: View {
-    let name: String
-    var size: CGFloat = 36
+/// Il permesso che manca, e «L'ho acceso, riprova»: si richiede al computer,
+/// e se è vero si entra.
+private struct LockedOutcome: ViewModifier {
+    @Binding var locked: PhoneOutcome?
+    let session: SessionClient
+    let open: (PhoneOutcome) -> Void
 
-    var body: some View {
-        Image(systemName: name)
-            .font(.system(size: size * 0.45, weight: .semibold))
-            .foregroundStyle(.tint)
-            .frame(width: size, height: size)
-            .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: size * 0.28))
-            .accessibilityHidden(true)
+    /// Il permesso è stato riletto dal computer ed è ancora spento.
+    @State private var stillLocked = false
+
+    func body(content: Content) -> some View {
+        content.alert(
+            CreationCopy.lockedTitle,
+            isPresented: Binding(get: { locked != nil }, set: { if !$0 { locked = nil } }),
+            presenting: locked
+        ) { outcome in
+            Button(CreationCopy.lockedRetry) { retry(outcome) }
+            Button("Chiudi", role: .cancel) { stillLocked = false }
+        } message: { outcome in
+            Text(stillLocked ? CreationCopy.stillLocked : CreationCopy.locked(outcome))
+        }
+    }
+
+    private func retry(_ outcome: PhoneOutcome) {
+        Task {
+            await session.refreshGallery()
+            guard let gallery = session.gallery else { return }
+            if gallery.isLocked(outcome) {
+                stillLocked = true
+                locked = outcome
+            } else {
+                stillLocked = false
+                open(outcome)
+            }
+        }
     }
 }
 
 /// Le due domande, l'attesa e il progetto pronto: una schermata sola, che
 /// cambia mentre il computer lavora.
-private struct NewProjectIdeaView: View {
+struct NewProjectIdeaView: View {
     let session: SessionClient
-    /// Si chiude «Nuovo progetto»: con cosa aprire, o nil per tornare
-    /// all'elenco.
-    let onClose: (ProjectToOpen?) -> Void
 
+    @Environment(Router.self) private var router
     @State private var idea: PhoneProjectIdea
     @State private var creation: PhoneProjectCreation?
     @State private var work: Task<Void, Never>?
+    /// Si sta aprendo la prima chat, con la richiesta scelta.
+    @State private var opening = false
 
-    init(
-        outcome: PhoneOutcome, about: String, session: SessionClient,
-        onClose: @escaping (ProjectToOpen?) -> Void
-    ) {
+    init(outcome: PhoneOutcome, about: String, session: SessionClient) {
         self.session = session
-        self.onClose = onClose
         var idea = PhoneProjectIdea(outcome)
         idea.about = about
         _idea = State(initialValue: idea)
     }
 
     var body: some View {
-        Group {
+        Page(title: idea.outcome.label, actions: actions, column: 860) {
             switch creation {
             case .running(let progress, let step, let waiting)?:
                 making(progress: progress, step: step, waiting: waiting)
@@ -237,21 +262,13 @@ private struct NewProjectIdeaView: View {
                 form(failure: nil)
             }
         }
-        .navigationTitle(idea.outcome.label)
-        .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isUnderWay)
-        .toolbar {
-            if isUnderWay {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Chiudi") { onClose(nil) }
-                }
-            }
-        }
+        .safeAreaInset(edge: .bottom) { bottom }
         .onDisappear { work?.cancel() }
     }
 
     /// Il computer lavora o ha finito: indietro non c'è più niente da
-    /// cambiare.
+    /// cambiare, si chiude.
     private var isUnderWay: Bool {
         switch creation {
         case .running?, .done?: return true
@@ -259,57 +276,84 @@ private struct NewProjectIdeaView: View {
         }
     }
 
+    private var actions: [PageAction] {
+        isUnderWay ? [PageAction(title: "Chiudi", symbol: "xmark") { router.replace(with: []) }] : []
+    }
+
+    /// Il pulsante che manda avanti, sempre sotto il pollice.
+    @ViewBuilder private var bottom: some View {
+        switch creation {
+        case .running?:
+            EmptyView()
+        case .done(let project)?:
+            forward(CreationCopy.open, "arrow.right") { router.replace(with: [.project(item(project))]) }
+        case .failed?, nil:
+            forward(CreationCopy.create, "sparkles", action: create).disabled(!session.isOpen)
+        }
+    }
+
+    private func forward(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Label(title, systemImage: symbol) }
+            .buttonStyle(.neon(.warm, .large, wide: true))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .readableColumn(520)
+    }
+
     // MARK: - Due domande
 
-    private func form(failure: String?) -> some View {
-        Form {
-            if let failure {
-                Section {
-                    Label(failure, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                }
-            }
-            Section {
-                TextField(
-                    idea.outcome.files ? CreationCopy.about : CreationCopy.aboutApp,
-                    text: $idea.about,
-                    prompt: idea.outcome.hint.isEmpty ? nil : Text(CreationCopy.example(idea.outcome.hint)),
-                    axis: .vertical
-                )
-                .lineLimit(3...8)
-            } header: {
-                Text(idea.outcome.files ? CreationCopy.about : CreationCopy.aboutApp)
-            }
-            if !idea.outcome.choices.isEmpty {
-                Section {
+    @ViewBuilder private func form(failure: String?) -> some View {
+        if let failure { Warning(text: failure) }
+        Cover(art: idea.outcome.id)
+            .frame(height: 180)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        GlassSection(title: idea.outcome.files ? CreationCopy.about : CreationCopy.aboutApp, symbol: idea.outcome.symbol) {
+            TextField(
+                idea.outcome.files ? CreationCopy.about : CreationCopy.aboutApp,
+                text: $idea.about,
+                prompt: idea.outcome.hint.isEmpty ? nil : Text(CreationCopy.example(idea.outcome.hint)),
+                axis: .vertical
+            )
+            .lineLimit(3...8)
+            .fieldGlass()
+        }
+        if !idea.outcome.choices.isEmpty {
+            GlassSection(title: "Come lo vuoi", symbol: "slider.horizontal.3") {
+                VStack(alignment: .leading, spacing: 16) {
                     ForEach(idea.outcome.choices) { choice in
-                        Picker(choice.label, selection: selection(of: choice)) {
-                            ForEach(choice.options) { Text($0.label).tag($0.id) }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(choice.label).font(.subheadline).foregroundStyle(.secondary)
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(choice.options) { option in
+                                        ChoiceChip(
+                                            title: option.label, selected: idea.option(of: choice) == option.id
+                                        ) { idea.picked[choice.id] = option.id }
+                                    }
+                                }
+                                .padding(.vertical, 2)
+                            }
+                            .scrollClipDisabled()
                         }
                     }
                 }
             }
+        }
+        GlassSection(title: CreationCopy.name, symbol: "textformat") {
+            TextField(CreationCopy.name, text: $idea.name, prompt: Text(CreationCopy.nameHint))
+                .submitLabel(.done)
+                .fieldGlass()
             if !idea.outcome.files {
-                Section {
-                    Toggle(CreationCopy.start, isOn: $idea.start)
-                } footer: {
-                    Text(CreationCopy.startHint)
+                GlassDivider()
+                Toggle(isOn: $idea.start) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(CreationCopy.start).font(.body.weight(.semibold))
+                        Text(CreationCopy.startHint).font(.subheadline).foregroundStyle(.secondary)
+                    }
                 }
-            }
-            Section {
-                TextField(CreationCopy.name, text: $idea.name)
-                    .submitLabel(.done)
-            } footer: {
-                Text(CreationCopy.nameHint)
+                .tint(Neon.coral)
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            BottomButton(title: CreationCopy.create, systemImage: "sparkles", action: create)
-                .disabled(session.state != .open)
-        }
-    }
-
-    private func selection(of choice: PhoneOutcomeChoice) -> Binding<String> {
-        Binding(get: { idea.option(of: choice) }, set: { idea.picked[choice.id] = $0 })
     }
 
     private func create() {
@@ -323,18 +367,19 @@ private struct NewProjectIdeaView: View {
     // MARK: - Attesa
 
     private func making(progress: Double?, step: String?, waiting: Bool) -> some View {
-        VStack(spacing: 16) {
-            OutcomeSymbol(name: idea.outcome.symbol, size: 96)
-            Text(CreationCopy.making).font(.title2.bold()).multilineTextAlignment(.center)
+        VStack(spacing: 18) {
+            Lei(pose: .thinking, height: 300)
+            Text(CreationCopy.making).font(.title2.weight(.heavy)).multilineTextAlignment(.center)
             if let progress {
-                ProgressView(value: progress)
+                Bar(value: progress, height: 8).frame(maxWidth: 420)
             } else {
                 ProgressView()
             }
             Text(waiting ? CreationCopy.waiting : (step ?? ""))
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if waiting, case .failed(_, retrying: false) = session.state {
-                Button("Riprova") { session.retry() }.buttonStyle(.bordered)
+                Button("Riprova") { session.retry() }.buttonStyle(.neon(.violet))
             }
             // Una cartella di file è pronta in un attimo: solo il codice dà
             // il tempo di andarsene.
@@ -345,70 +390,68 @@ private struct NewProjectIdeaView: View {
                     .multilineTextAlignment(.center)
             }
         }
-        .padding(24)
-        .readableColumn(480)
-        .frame(maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
     }
 
     // MARK: - Pronto
 
-    private func made(_ project: PhoneMadeProject) -> some View {
-        List {
-            Section {
+    @ViewBuilder private func made(_ project: PhoneMadeProject) -> some View {
+        VStack(spacing: 0) {
+            Cover(art: idea.outcome.id).frame(height: 200)
+            VStack(spacing: 8) {
+                Label(CreationCopy.onComputer(project.name), systemImage: "checkmark.circle.fill")
+                    .symbolRenderingMode(.multicolor)
+                    .font(.title2.weight(.heavy))
+                    .multilineTextAlignment(.center)
+                if project.agentStarted {
+                    Text(CreationCopy.agentStarted).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity)
+        }
+        .glass()
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        if !project.agentStarted && !idea.outcome.requests.isEmpty {
+            GlassSection(title: CreationCopy.whatNow, symbol: "sparkles") {
                 VStack(spacing: 10) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 56))
-                        .foregroundStyle(.green)
-                        .accessibilityHidden(true)
-                    Text(CreationCopy.onComputer(project.name))
-                        .font(.title2.bold())
-                        .multilineTextAlignment(.center)
-                    if project.agentStarted {
-                        Text(CreationCopy.agentStarted).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-            }
-            if !project.agentStarted && !idea.outcome.requests.isEmpty {
-                Section(CreationCopy.whatNow) {
                     ForEach(idea.outcome.requests.prefix(3), id: \.self) { request in
-                        Button {
-                            onClose(ProjectToOpen(project: project, request: request))
-                        } label: {
-                            Label(request, systemImage: "sparkles").multilineTextAlignment(.leading)
+                        Button { ask(request, in: project) } label: {
+                            HStack(spacing: 12) {
+                                Text(request).multilineTextAlignment(.leading)
+                                Spacer(minLength: 8)
+                                Image(systemName: "arrow.right").foregroundStyle(Neon.peach)
+                            }
+                            .padding(14)
+                            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                 }
-            }
-            if idea.outcome.files {
-                Section { Text(CreationCopy.materials(project.name)).font(.footnote).foregroundStyle(.secondary) }
+                .disabled(opening)
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            BottomButton(title: CreationCopy.open, systemImage: "arrow.right") {
-                onClose(ProjectToOpen(project: project, request: nil))
-            }
-        }
+        if idea.outcome.files { Hint(text: CreationCopy.materials(project.name)) }
     }
-}
 
-/// Il pulsante che manda avanti, sempre sotto il pollice.
-private struct BottomButton: View {
-    let title: String
-    let systemImage: String
-    let action: () -> Void
+    /// Il progetto come lo dice l'elenco, che è già stato riletto.
+    private func item(_ made: PhoneMadeProject) -> PhoneProjectItem {
+        session.projects.first { $0.path == made.path }
+            ?? PhoneProjectItem(path: made.path, name: made.name, kind: "", description: nil, outcome: idea.outcome.id)
+    }
 
-    var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage).frame(maxWidth: .infinity)
+    /// La prima chat del progetto, con la richiesta già mandata.
+    private func ask(_ request: String, in made: PhoneMadeProject) {
+        guard !opening else { return }
+        opening = true
+        Task {
+            defer { opening = false }
+            guard let chat = await session.newChat(in: made.path) else { return }
+            _ = await session.send(chat, text: request)
+            router.replace(with: [.project(item(made)), .chat(OpenedChat(ref: chat, title: made.name))])
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-        .readableColumn(480)
-        .padding(.horizontal)
-        .padding(.vertical, 10)
-        .background(.bar)
     }
 }
 #endif

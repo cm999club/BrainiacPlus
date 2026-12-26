@@ -47,6 +47,9 @@ targets:
     scheme: {}
     sources:
       - path: Sources/BrainiacPlus
+        excludes: [Art]
+      - path: Sources/BrainiacPlus/Art
+        buildPhase: resources
       - path: AppStore/Assets.xcassets
       - path: Resources/Licenze.txt
         buildPhase: resources
