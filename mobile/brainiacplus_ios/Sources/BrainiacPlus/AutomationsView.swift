@@ -35,7 +35,7 @@ struct AutomationsView: View {
                 LiveContent(live: live) { list in
                     if !list.canRun { Hint(text: AutomationCopy.cannotCreate) }
                     if list.automations.isEmpty { empty }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)], spacing: 16) {
+                    FullGrid(count: list.automations.count, minimum: 380) {
                         ForEach(list.automations) { item in
                             AutomationCard(
                                 item: item, acting: acting == item.id,
@@ -82,9 +82,14 @@ private struct AutomationCard: View {
             HStack(alignment: .top, spacing: 14) {
                 SymbolTile(symbol: "calendar.badge.clock", tint: tint, size: 46)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name).font(.headline)
+                    Text(item.name).font(.headline).fixedSize(horizontal: false, vertical: true)
                     let line = AutomationCopy.line(item)
-                    if !line.isEmpty { Text(line).font(.subheadline).foregroundStyle(Neon.peach) }
+                    if !line.isEmpty {
+                        Text(line)
+                            .font(.subheadline)
+                            .foregroundStyle(Neon.peach)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 8)
                 Tag(text: item.standing.word, tint: tint)
@@ -97,7 +102,8 @@ private struct AutomationCard: View {
             }
             if item.lastFailed { Warning(text: "L'ultima volta non è riuscita: il perché è nello storico, sul computer.") }
             if pause != nil || run != nil {
-                HStack(spacing: 10) {
+                Spacer(minLength: 0)
+                Flow(spacing: 10) {
                     if let run {
                         Button(action: run) { Label("Fallo adesso", systemImage: "play.fill") }
                             .buttonStyle(.neon(.violet, .small))
@@ -107,13 +113,14 @@ private struct AutomationCard: View {
                         Button(action: pause) { Label("Metti in pausa", systemImage: "pause.fill") }
                             .buttonStyle(.neon(.quiet, .small))
                     }
-                    if acting || item.isRunning { ProgressView() }
+                    if acting || item.isRunning { ProgressView().frame(height: 38) }
                 }
                 .disabled(acting)
             }
         }
         .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Le schede di una riga sono alte uguali, coi pulsanti in fondo.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glass()
     }
 
@@ -153,7 +160,7 @@ struct NewAutomationView: View {
                 .fieldGlass()
             }
             GlassSection(title: "Quando", symbol: "clock") {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 10)], alignment: .leading, spacing: 10) {
+                Flow(spacing: 10) {
                     ForEach(AutomationCopy.quick, id: \.cron) { option in
                         ChoiceChip(title: option.label, selected: !writesSchedule && schedule == option.cron) {
                             writesSchedule = false
@@ -183,6 +190,7 @@ struct NewAutomationView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .readableColumn(520)
+            .overNight()
         }
     }
 

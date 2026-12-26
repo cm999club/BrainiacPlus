@@ -75,6 +75,7 @@ struct RootView: View {
             stack(router.section)
                 .id(router.section)
                 .environment(\.sky, SkyPlace(size: window, origin: origin))
+                .environment(\.sheIsBeside, beside && Sidebar.hasRoomForHer(size.height))
         }
     }
 
@@ -135,6 +136,9 @@ private struct Sidebar: View {
     /// Tutto lo spazio che prende, margine compreso.
     static let width: CGFloat = 268
 
+    /// Su una finestra bassa «lei» lascia il posto alle sezioni.
+    static func hasRoomForHer(_ height: CGFloat) -> Bool { height >= 720 }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Brand().padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 14)
@@ -147,9 +151,8 @@ private struct Sidebar: View {
                 }
             }
             Spacer(minLength: 8)
-            // «Lei» prende lo spazio che resta sotto le sezioni; su una
-            // finestra bassa lascia il posto.
-            if height >= 720 {
+            // «Lei» prende lo spazio che resta sotto le sezioni.
+            if Self.hasRoomForHer(height) {
                 VStack(spacing: 10) {
                     Bubble(text: BoardCopy.said(session.status, waiting: session.interactions.count))
                     Lei(pose: pose, height: min(300, height - 620))

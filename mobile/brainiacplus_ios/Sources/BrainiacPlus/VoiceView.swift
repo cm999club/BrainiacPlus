@@ -37,7 +37,7 @@ struct VoiceView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if screen != .notLinked { controls }
+                if screen != .notLinked { controls.overNight() }
             }
             // La più recente in fondo, e la vista la segue.
             .onChange(of: client.conversation.entries.last?.id) { _, last in

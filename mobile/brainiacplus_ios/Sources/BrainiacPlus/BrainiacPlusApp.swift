@@ -19,7 +19,7 @@ struct BrainiacPlusApp: App {
         let session = SessionClient(store: store)
         let tablet = TabletChat()
         #if DEBUG
-        Demo.fill(session)
+        Demo.fill(session, store)
         Demo.fill(tablet)
         _router = State(initialValue: Router(section: Demo.section))
         #else
@@ -74,10 +74,13 @@ private enum Demo {
     }
 
     /// Le risposte del computer, metodo per metodo (`tool/demo.json`).
-    static func fill(_ session: SessionClient) {
+    static func fill(_ session: SessionClient, _ store: LinkStore) {
         guard let text = environment["BRAINIAC_DEMO"],
               let answers = try? JSONDecoder().decode(LinkJSON.self, from: Data(text.utf8))
         else { return }
+        store.showDemo(SavedLink(
+            host: "192.168.1.20", port: 9465, candidates: [], deviceId: "demo", token: "demo",
+            desktopName: "studio", fingerprint: String(repeating: "a", count: Fingerprint.length)))
         session.showDemo(answers)
     }
 
