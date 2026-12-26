@@ -110,9 +110,9 @@ shoot "$ipad" ipad-40-app-creative apps "" landscape
 export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=1
 settle=60 shoot "$ipad" ipad-41-photocraft apps
 said "$ipad" ipad-41-photocraft
-export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=webgl
-settle=60 shoot "$ipad" ipad-42-photocraft-webgl apps
-said "$ipad" ipad-42-photocraft-webgl
+export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=quiet
+settle=60 shoot "$ipad" ipad-42-photocraft-senza-errori apps
+said "$ipad" ipad-42-photocraft-senza-errori
 unset SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT
 answers="$linked"
 
