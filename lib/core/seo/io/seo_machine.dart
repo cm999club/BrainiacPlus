@@ -13,6 +13,7 @@ import '../seo_local.dart';
 import '../seo_services.dart';
 import 'package:brainiac_plus/core/platform/docker_locator.dart';
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
+import 'package:brainiac_plus/core/platform/npx_locator.dart';
 
 /// The outcome of a step: ok, and what to show the person.
 typedef SeoOutcome = ({bool ok, String message});
@@ -165,29 +166,9 @@ class SeoMachine {
   /// The lychee the app installed, or one from the system's folders.
   String? get lycheePath => _first(_lycheePaths);
 
-  /// How to start `npx`: the program and the arguments before npx's own.
-  /// On Linux and macOS `npx` on the person's PATH (Node is often under
-  /// `~/.nvm`). On Windows `npx` is a `.cmd`, which only a shell runs: the
-  /// app runs `node.exe` with npm's own `npx-cli.js` beside it instead,
-  /// so no shell reads the arguments.
-  ({String executable, List<String> prefix})? get npxLaunch {
-    final windows = os == HostOs.windows;
-    final style = windows ? p.windows : p.posix;
-    for (final dir in _pathEnv.split(windows ? ';' : ':')) {
-      if (dir.isEmpty || !style.isAbsolute(dir)) continue;
-      if (windows) {
-        final node = '$dir\\node.exe';
-        final cli = '$dir\\node_modules\\npm\\bin\\npx-cli.js';
-        if (_exists(node) && _exists(cli)) {
-          return (executable: node, prefix: [cli]);
-        }
-        continue;
-      }
-      final f = p.join(dir, 'npx');
-      if (_exists(f)) return (executable: f, prefix: const []);
-    }
-    return null;
-  }
+  /// How to start `npx` here ([findNpx]); null without Node.
+  NpxLaunch? get npxLaunch =>
+      findNpx(os: os, pathEnv: _pathEnv, exists: _exists);
 
   /// The program [npxLaunch] runs; null without Node.
   String? get npxPath => npxLaunch?.executable;

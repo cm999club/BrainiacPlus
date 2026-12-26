@@ -16929,6 +16929,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'emulator': '模拟器',
       'plan': '计划',
       'brand': '品牌',
+      'database': '数据库',
       'env': '环境变量',
       'engine': 'AI 引擎',
       'threads': '线程',
@@ -17168,6 +17169,116 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdSandboxHint => '为代理按项目启用 Docker';
+
+  @override
+  String get pdDatabase => '数据库';
+
+  @override
+  String get pdDatabaseHint => '应用的数据，保存在你的电脑上';
+
+  @override
+  String get pdbOnlyHere => 'Supabase 只在这台电脑上运行，不会上传到云端';
+
+  @override
+  String get pdbNeedsDocker => '数据库需要 Docker，目前还没有安装。';
+
+  @override
+  String get pdbNeedsNode => '数据库需要 Node.js，目前还没有安装。';
+
+  @override
+  String get pdbOffNew =>
+      '这个项目还没有数据库。开启后，你将通过 Supabase 获得数据表、登录和文件上传，全部在你的电脑上。';
+
+  @override
+  String get pdbOffPrepared => '数据库已关闭，数据安全地保存在你的电脑上。';
+
+  @override
+  String get pdbTurnOn => '开启';
+
+  @override
+  String get pdbTurnOff => '关闭';
+
+  @override
+  String get pdbWeight => '首次开启约需下载 2 GB。运行时约占用 1 GB 内存。';
+
+  @override
+  String get pdbStarting => '正在开启数据库。首次可能需要几分钟。';
+
+  @override
+  String get pdbStopping => '正在关闭数据库…';
+
+  @override
+  String get pdbApplying => '正在应用更改…';
+
+  @override
+  String get pdbConnecting => '正在连接应用…';
+
+  @override
+  String get pdbOpen => '网络中的其他电脑可以访问这个数据库：它不是由 BrainiacPlus 启动的。';
+
+  @override
+  String get pdbClose => '对网络关闭';
+
+  @override
+  String pdbPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项更改已就绪，尚未写入数据库。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPendingUnread => '无法读取待应用的更改。';
+
+  @override
+  String get pdbApply => '应用';
+
+  @override
+  String get pdbStudio => '打开数据';
+
+  @override
+  String get pdbConnect => '连接应用';
+
+  @override
+  String get pdbTables => '数据表';
+
+  @override
+  String get pdbTablesUnread => '无法读取数据表。请点击“重新检查”。';
+
+  @override
+  String get pdbNoTables => '还没有数据表。告诉助手你想保存什么：它来准备，你点击“应用”。';
+
+  @override
+  String pdbRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbUnprotected => '未受保护';
+
+  @override
+  String get pdbUnprotectedWhy => '打开应用的任何人都能读取和修改所有行。请让助手添加访问规则（RLS）。';
+
+  @override
+  String get pdbBack => '数据表';
+
+  @override
+  String get pdbNoRows => '没有数据行。';
+
+  @override
+  String pdbRowsShown(int count) {
+    return '最多显示 $count 行。要查看全部或修改，请“打开数据”。';
+  }
+
+  @override
+  String get pdbStaysOn => '即使关闭 BrainiacPlus，数据库也会继续运行，直到你将它关闭。';
 
   @override
   String get pdEnv => '环境变量';

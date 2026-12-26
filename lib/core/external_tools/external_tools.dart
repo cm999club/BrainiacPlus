@@ -423,6 +423,7 @@ const kTriedVersions = {
   'npm:@modelcontextprotocol/server-memory 2.2.2',
   'npm:sculta-3d 0.5.0',
   'npm:unlighthouse 0.20.0',
+  'npm:supabase 3.8.0',
   'pypi:mcp-server-git 2026.11.27',
   'pypi:mcp-server-fetch 2026.11.27',
   'pypi:mcp-server-time 2026.11.27',

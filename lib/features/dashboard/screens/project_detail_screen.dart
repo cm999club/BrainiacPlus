@@ -71,6 +71,7 @@ import '../../ai_assistant/services/project_identity_service.dart';
 import '../../settings/providers/cloud_engine_providers.dart';
 import '../../ai_assistant/widgets/project/project_engine_panel.dart';
 import '../../ai_assistant/widgets/project/project_sandbox_panel.dart';
+import '../database/project_database_panel.dart';
 import '../../ai_assistant/widgets/project/project_env_panel.dart';
 import '../../ai_assistant/widgets/project/project_description_panel.dart';
 import '../../ai_assistant/widgets/project/kit_apply_flow.dart';
@@ -251,6 +252,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pSources: 'FONTI',
     _pEmulator: 'EMULATORE',
     _pPlan: 'PIANO',
+    _pDatabase: 'DATABASE',
     _pEnv: 'VARIABILI D\'AMBIENTE',
     _pEngine: 'MOTORE AI',
     _pSandbox: 'SANDBOX DEI COMANDI',
@@ -290,6 +292,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// The old «Hub del brand»: now the «File» tab of [_pIdentity] (Brand),
   /// kept as a name the menu and old layouts may still use.
   static const _pBrand = 'brand';
+
+  /// The project's own Supabase (spec 2026-12-26-project-database-design).
+  static const _pDatabase = 'database';
 
   /// The project's `.env` (spec 2026-11-20-cloud-engine-keys, §6.3).
   static const _pEnv = 'env';
@@ -549,6 +554,16 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         HudTheme.accentGlow,
         proj,
       ),
+      if (!_madeOfFiles)
+        entry(
+          _pDatabase,
+          AppIcons.database,
+          _t.pdDatabase,
+          _t.pdDatabaseHint,
+          HudTheme.accentGlow,
+          proj,
+          live: false,
+        ),
       entry(
         _pEmulator,
         AppIcons.smartphone,
@@ -2352,6 +2367,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       AppIcons.shieldCheck,
       const Size(460, 340),
       () => ProjectSandboxPanel(projectPath: project.path),
+    ),
+    _pDatabase: (
+      _title(_pDatabase),
+      AppIcons.database,
+      const Size(520, 600),
+      () => ProjectDatabasePanel(projectPath: project.path),
     ),
     _pEnv: (
       _title(_pEnv),

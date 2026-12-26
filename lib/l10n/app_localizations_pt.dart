@@ -17713,6 +17713,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'emulator': 'EMULADOR',
       'plan': 'PLANO',
       'brand': 'MARCA',
+      'database': 'BANCO DE DADOS',
       'env': 'VARIÁVEIS DE AMBIENTE',
       'engine': 'MOTOR DE IA',
       'threads': 'THREADS',
@@ -17956,6 +17957,128 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pdSandboxHint => 'Docker para o agente, projeto a projeto';
+
+  @override
+  String get pdDatabase => 'Banco de dados';
+
+  @override
+  String get pdDatabaseHint => 'Os dados do app, no seu computador';
+
+  @override
+  String get pdbOnlyHere => 'Supabase neste computador: nada vai para a nuvem';
+
+  @override
+  String get pdbNeedsDocker =>
+      'O banco de dados precisa do Docker, que ainda não está aqui.';
+
+  @override
+  String get pdbNeedsNode =>
+      'O banco de dados precisa do Node.js, que ainda não está aqui.';
+
+  @override
+  String get pdbOffNew =>
+      'Este projeto ainda não tem banco de dados. Ao ligá-lo você terá tabelas, acessos e arquivos enviados, com Supabase, tudo no seu computador.';
+
+  @override
+  String get pdbOffPrepared =>
+      'O banco de dados está desligado. Os dados estão seguros no seu computador.';
+
+  @override
+  String get pdbTurnOn => 'Ligar';
+
+  @override
+  String get pdbTurnOff => 'Desligar';
+
+  @override
+  String get pdbWeight =>
+      'Na primeira vez baixa cerca de 2 GB. Ligado, usa cerca de 1 GB de memória.';
+
+  @override
+  String get pdbStarting =>
+      'Ligando o banco de dados. Na primeira vez pode levar alguns minutos.';
+
+  @override
+  String get pdbStopping => 'Desligando o banco de dados…';
+
+  @override
+  String get pdbApplying => 'Aplicando as mudanças…';
+
+  @override
+  String get pdbConnecting => 'Conectando o app…';
+
+  @override
+  String get pdbOpen =>
+      'Outros computadores da rede podem entrar neste banco de dados: ele foi ligado fora do BrainiacPlus.';
+
+  @override
+  String get pdbClose => 'Fechar para a rede';
+
+  @override
+  String pdbPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mudanças prontas, ainda fora do banco de dados.',
+      one: 'Uma mudança pronta, ainda fora do banco de dados.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPendingUnread => 'Não consigo ler as mudanças a aplicar.';
+
+  @override
+  String get pdbApply => 'Aplicar';
+
+  @override
+  String get pdbStudio => 'Abrir os dados';
+
+  @override
+  String get pdbConnect => 'Conectar o app';
+
+  @override
+  String get pdbTables => 'TABELAS';
+
+  @override
+  String get pdbTablesUnread =>
+      'Não consigo ler as tabelas. Clique em «Verificar de novo».';
+
+  @override
+  String get pdbNoTables =>
+      'Ainda não há tabelas. Diga ao assistente o que quer salvar: ele prepara, você clica em «Aplicar».';
+
+  @override
+  String pdbRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbUnprotected => 'Sem proteção';
+
+  @override
+  String get pdbUnprotectedWhy =>
+      'Quem abre o app pode ler e mudar todas as linhas. Peça ao assistente para adicionar as regras de acesso (RLS).';
+
+  @override
+  String get pdbBack => 'Tabelas';
+
+  @override
+  String get pdbNoRows => 'Nenhuma linha.';
+
+  @override
+  String pdbRowsShown(int count) {
+    return 'No máximo $count linhas. Para ver todas ou mudá-las, «Abrir os dados».';
+  }
+
+  @override
+  String get pdbStaysOn =>
+      'Continua ligado mesmo se você fechar o BrainiacPlus, até desligá-lo.';
 
   @override
   String get pdEnv => 'Variáveis de ambiente';

@@ -27046,7 +27046,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
+  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
   String pdPanel(String id);
 
   /// No description provided for @pdPanelName.
@@ -27462,6 +27462,192 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Docker per l\'agente, progetto per progetto'**
   String get pdSandboxHint;
+
+  /// No description provided for @pdDatabase.
+  ///
+  /// In it, this message translates to:
+  /// **'Database'**
+  String get pdDatabase;
+
+  /// No description provided for @pdDatabaseHint.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati dell\'app, sul tuo computer'**
+  String get pdDatabaseHint;
+
+  /// No description provided for @pdbOnlyHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Supabase su questo computer: niente va nel cloud'**
+  String get pdbOnlyHere;
+
+  /// No description provided for @pdbNeedsDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Per il database serve Docker, che non c\'è ancora.'**
+  String get pdbNeedsDocker;
+
+  /// No description provided for @pdbNeedsNode.
+  ///
+  /// In it, this message translates to:
+  /// **'Per il database serve Node.js, che non c\'è ancora.'**
+  String get pdbNeedsNode;
+
+  /// No description provided for @pdbOffNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non ha ancora un database. Accendendolo avrai tabelle, accessi e file caricati, con Supabase, tutto sul tuo computer.'**
+  String get pdbOffNew;
+
+  /// No description provided for @pdbOffPrepared.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database è spento. I dati sono al sicuro sul tuo computer.'**
+  String get pdbOffPrepared;
+
+  /// No description provided for @pdbTurnOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi'**
+  String get pdbTurnOn;
+
+  /// No description provided for @pdbTurnOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spegni'**
+  String get pdbTurnOff;
+
+  /// No description provided for @pdbWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'La prima volta scarica circa 2 GB. Acceso usa circa 1 GB di memoria.'**
+  String get pdbWeight;
+
+  /// No description provided for @pdbStarting.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto accendendo il database. La prima volta può volerci qualche minuto.'**
+  String get pdbStarting;
+
+  /// No description provided for @pdbStopping.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto spegnendo il database…'**
+  String get pdbStopping;
+
+  /// No description provided for @pdbApplying.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto applicando le modifiche…'**
+  String get pdbApplying;
+
+  /// No description provided for @pdbConnecting.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto collegando l\'app…'**
+  String get pdbConnecting;
+
+  /// No description provided for @pdbOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli altri computer della rete possono entrare in questo database: è stato acceso fuori da BrainiacPlus.'**
+  String get pdbOpen;
+
+  /// No description provided for @pdbClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudilo alla rete'**
+  String get pdbClose;
+
+  /// No description provided for @pdbPending.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Una modifica pronta, non ancora nel database.} other{{count} modifiche pronte, non ancora nel database.}}'**
+  String pdbPending(int count);
+
+  /// No description provided for @pdbPendingUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere le modifiche da applicare.'**
+  String get pdbPendingUnread;
+
+  /// No description provided for @pdbApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Applica'**
+  String get pdbApply;
+
+  /// No description provided for @pdbStudio.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri i dati'**
+  String get pdbStudio;
+
+  /// No description provided for @pdbConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega l\'app'**
+  String get pdbConnect;
+
+  /// No description provided for @pdbTables.
+  ///
+  /// In it, this message translates to:
+  /// **'TABELLE'**
+  String get pdbTables;
+
+  /// No description provided for @pdbTablesUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere le tabelle. Premi «Ricontrolla».'**
+  String get pdbTablesUnread;
+
+  /// No description provided for @pdbNoTables.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessuna tabella. Chiedi all\'assistente cosa vuoi salvare: le prepara lui, tu premi «Applica».'**
+  String get pdbNoTables;
+
+  /// No description provided for @pdbRows.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 riga} other{{count} righe}}'**
+  String pdbRows(int count);
+
+  /// No description provided for @pdbUnprotected.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza protezione'**
+  String get pdbUnprotected;
+
+  /// No description provided for @pdbUnprotectedWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi apre l\'app può leggere e cambiare tutte le righe. Chiedi all\'assistente di aggiungere le regole di accesso (RLS).'**
+  String get pdbUnprotectedWhy;
+
+  /// No description provided for @pdbBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Tabelle'**
+  String get pdbBack;
+
+  /// No description provided for @pdbNoRows.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna riga.'**
+  String get pdbNoRows;
+
+  /// No description provided for @pdbRowsShown.
+  ///
+  /// In it, this message translates to:
+  /// **'Al massimo {count} righe. Per vederle tutte o cambiarle, «Apri i dati».'**
+  String pdbRowsShown(int count);
+
+  /// No description provided for @pdbStaysOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta acceso anche se chiudi BrainiacPlus, finché non lo spegni.'**
+  String get pdbStaysOn;
 
   /// No description provided for @pdEnv.
   ///

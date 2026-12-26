@@ -13556,7 +13556,7 @@
   },
   "npAnyFile": "Qualsiasi file, fino a 64 GB. Se la rete cade, riprende da dove era arrivato.",
   "npAgenda": "«Che c'è in agenda domani?»",
-  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
+  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
   "@pdPanel": {
     "placeholders": {
       "id": {
@@ -13675,6 +13675,58 @@
   "pdEngineHint": "Il motore dell'app, o un cloud con chiave API",
   "pdSandbox": "Sandbox dei comandi",
   "pdSandboxHint": "Docker per l'agente, progetto per progetto",
+  "pdDatabase": "Database",
+  "pdDatabaseHint": "I dati dell'app, sul tuo computer",
+  "pdbOnlyHere": "Supabase su questo computer: niente va nel cloud",
+  "pdbNeedsDocker": "Per il database serve Docker, che non c'è ancora.",
+  "pdbNeedsNode": "Per il database serve Node.js, che non c'è ancora.",
+  "pdbOffNew": "Questo progetto non ha ancora un database. Accendendolo avrai tabelle, accessi e file caricati, con Supabase, tutto sul tuo computer.",
+  "pdbOffPrepared": "Il database è spento. I dati sono al sicuro sul tuo computer.",
+  "pdbTurnOn": "Accendi",
+  "pdbTurnOff": "Spegni",
+  "pdbWeight": "La prima volta scarica circa 2 GB. Acceso usa circa 1 GB di memoria.",
+  "pdbStarting": "Sto accendendo il database. La prima volta può volerci qualche minuto.",
+  "pdbStopping": "Sto spegnendo il database…",
+  "pdbApplying": "Sto applicando le modifiche…",
+  "pdbConnecting": "Sto collegando l'app…",
+  "pdbOpen": "Gli altri computer della rete possono entrare in questo database: è stato acceso fuori da BrainiacPlus.",
+  "pdbClose": "Chiudilo alla rete",
+  "pdbPending": "{count, plural, =1{Una modifica pronta, non ancora nel database.} other{{count} modifiche pronte, non ancora nel database.}}",
+  "@pdbPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbPendingUnread": "Non riesco a leggere le modifiche da applicare.",
+  "pdbApply": "Applica",
+  "pdbStudio": "Apri i dati",
+  "pdbConnect": "Collega l'app",
+  "pdbTables": "TABELLE",
+  "pdbTablesUnread": "Non riesco a leggere le tabelle. Premi «Ricontrolla».",
+  "pdbNoTables": "Ancora nessuna tabella. Chiedi all'assistente cosa vuoi salvare: le prepara lui, tu premi «Applica».",
+  "pdbRows": "{count, plural, =1{1 riga} other{{count} righe}}",
+  "@pdbRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbUnprotected": "Senza protezione",
+  "pdbUnprotectedWhy": "Chi apre l'app può leggere e cambiare tutte le righe. Chiedi all'assistente di aggiungere le regole di accesso (RLS).",
+  "pdbBack": "Tabelle",
+  "pdbNoRows": "Nessuna riga.",
+  "pdbRowsShown": "Al massimo {count} righe. Per vederle tutte o cambiarle, «Apri i dati».",
+  "@pdbRowsShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbStaysOn": "Resta acceso anche se chiudi BrainiacPlus, finché non lo spegni.",
   "pdEnv": "Variabili d'ambiente",
   "pdEnvHint": "Il file .env del progetto",
   "pdMemory": "Memoria del progetto",

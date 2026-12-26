@@ -12,6 +12,7 @@ import '../../../core/lophius/lophius.dart';
 import '../../../core/platform/host_os.dart';
 import '../../../core/platform/user_home.dart';
 import '../../../core/project_recipes/sculta3d_files.dart' show scultaPackage;
+import '../../../core/supabase/supabase_local.dart';
 import '../../../core/seo/seo_catalog.dart';
 import '../../../core/seo/seo_local.dart';
 import '../../../core/seo/seo_services.dart' show kSeoServices;
@@ -263,6 +264,7 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
     fixed('sculta', 'Sculta', scultaPackage),
     fixed('playwright', 'Playwright MCP', kPlaywrightMcpPackage),
     fixed('chrome-devtools', 'Chrome DevTools MCP', kChromeDevtoolsMcpPackage),
+    fixed('supabase', 'Supabase CLI', kSupabasePackage),
     pinned(
       'lychee',
       'lychee',
