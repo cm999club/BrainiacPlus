@@ -24,6 +24,7 @@ import '../../../../core/services/toolchain_probe.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/glass_chips.dart';
 import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
+import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../../../core/widgets/outcomes/outcome_brief.dart';
 import '../../../../core/widgets/outcomes/outcome_choices.dart';
 import '../../../../core/widgets/outcomes/outcome_words.dart';
@@ -628,28 +629,22 @@ class _StepPlanState extends ConsumerState<StepPlan>
   Future<void> _pickRecipe(Recipe r) async {
     if (r == _recipe) return;
     if (_briefEdited && _buildOn) {
-      final again = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: HudTheme.background,
-          title: Text(_t.nppRecomposeTitle),
-          content: Text(_t.nppRecomposeBody),
-          actions: [
-            TextButton(
-              key: const ValueKey('np.keepBrief'),
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(_t.nppKeepMine),
-            ),
-            FilledButton(
-              key: const ValueKey('np.recompose'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(_t.nppRecompose),
-            ),
-          ],
+      final again = await roomConfirm(
+        context,
+        icon: AppIcons.refresh,
+        title: _t.nppRecomposeTitle,
+        body: _t.nppRecomposeBody,
+        keepKey: const ValueKey('np.keepBrief'),
+        keepLabel: _t.nppKeepMine,
+        go: RoomAction(
+          key: const ValueKey('np.recompose'),
+          label: _t.nppRecompose,
+          tone: RoomActionTone.primary,
+          onPressed: () {},
         ),
       );
       if (!mounted) return;
-      if (again == true) _composed = _brief.text;
+      if (again) _composed = _brief.text;
     }
     setState(() {
       // Ticked by hand, or still what the old stack came with?

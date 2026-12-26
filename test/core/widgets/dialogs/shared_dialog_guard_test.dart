@@ -21,7 +21,6 @@ final _bare = RegExp(r'\b(AlertDialog|SimpleDialog|Dialog)\(');
 /// Il conto di oggi, per file. Si accorcia a ogni migrazione.
 const allowedBareDialogs = <String, int>{
   'lib/features/dashboard/history/widgets/go_back_actions.dart': 3,
-  'lib/features/dashboard/widgets/new_project/step_plan.dart': 2,
   'lib/features/dashboard/history/widgets/save_version_dialog.dart': 2,
   'lib/features/dashboard/history/widgets/branches_panel.dart': 3,
   'lib/features/dashboard/widgets/new_project/new_project_wizard.dart': 1,

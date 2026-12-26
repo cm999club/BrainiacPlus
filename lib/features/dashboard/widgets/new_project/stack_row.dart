@@ -10,6 +10,7 @@ import '../../../../core/project_recipes/catalogue.dart';
 import '../../../../core/project_recipes/recipe.dart';
 import '../../../../core/services/toolchain_probe.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../../../core/widgets/install/system_install_flow.dart';
 import '../../services/buildable_recipes.dart';
 import '../hud/hud_theme.dart';
@@ -139,42 +140,30 @@ class _StackRowState extends ConsumerState<StackRow> {
     _ => 'apt',
   };
 
-  Future<bool> _confirm(List<String> packages) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const ValueKey('np.install-dialog'),
-        backgroundColor: HudTheme.background,
-        title: Text(
-          _os == HostOs.linux
-              ? _t.nppAptTitle
-              : _t.sysInstallTitle(packages.join(', ')),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_os == HostOs.linux ? _t.nppAptBody : _t.sysInstallBody),
-            const SizedBox(height: 10),
-            for (final p in packages) Text('• $p'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('np.install-cancel'),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(_t.commonCancel),
-          ),
-          FilledButton(
-            key: const ValueKey('np.install-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(_t.commonInstall),
-          ),
-        ],
+  Future<bool> _confirm(List<String> packages) => roomConfirm(
+    context,
+    dialogKey: const ValueKey('np.install-dialog'),
+    icon: AppIcons.download,
+    title: _os == HostOs.linux
+        ? _t.nppAptTitle
+        : _t.sysInstallTitle(packages.join(', ')),
+    body: _os == HostOs.linux ? _t.nppAptBody : _t.sysInstallBody,
+    detail: Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [for (final p in packages) Text('• $p')],
       ),
-    );
-    return yes == true;
-  }
+    ),
+    keepKey: const ValueKey('np.install-cancel'),
+    keepLabel: _t.commonCancel,
+    go: RoomAction(
+      key: const ValueKey('np.install-confirm'),
+      label: _t.commonInstall,
+      tone: RoomActionTone.primary,
+      onPressed: () {},
+    ),
+  );
 
   /// Asks, installs through polkit, then looks again: the stack becomes
   /// selectable only if the probe finds the tools, never on the install's
