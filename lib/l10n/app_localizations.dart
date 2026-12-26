@@ -39931,24 +39931,6 @@ abstract class AppLocalizations {
   /// **'da configurare'**
   String get gglStatusTodo;
 
-  /// No description provided for @gglIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Gmail, Calendar, Drive, Docs, Sheets, Slides, Forms, Tasks e Contatti, per te e per l\'agente della chat. Passa tutto da un server MCP locale (workspace-mcp, MIT, senza telemetria) e dal tuo client OAuth: i dati vanno solo da questo PC a Google.'**
-  String get gglIntro;
-
-  /// No description provided for @gglStep1.
-  ///
-  /// In it, this message translates to:
-  /// **'1 · Il tuo client OAuth'**
-  String get gglStep1;
-
-  /// No description provided for @gglStep1How.
-  ///
-  /// In it, this message translates to:
-  /// **'In Google Cloud: crea un progetto e abilita le API; nella schermata di consenso scegli «Esterno» e aggiungi il tuo account fra gli utenti di prova; in Credenziali crea un «ID client OAuth» di tipo «Applicazione desktop» e scarica il JSON. Poi incollalo qui.'**
-  String get gglStep1How;
-
   /// No description provided for @gglOpenApis.
   ///
   /// In it, this message translates to:
@@ -39967,53 +39949,17 @@ abstract class AppLocalizations {
   /// **'Credenziali'**
   String get gglOpenCredentials;
 
-  /// No description provided for @gglClientField.
-  ///
-  /// In it, this message translates to:
-  /// **'Incolla il JSON scaricato, oppure solo l\'ID client'**
-  String get gglClientField;
-
-  /// No description provided for @gglSecretField.
-  ///
-  /// In it, this message translates to:
-  /// **'Client secret (se hai incollato solo l\'ID)'**
-  String get gglSecretField;
-
-  /// No description provided for @gglAccountField.
-  ///
-  /// In it, this message translates to:
-  /// **'Il tuo account Google (email)'**
-  String get gglAccountField;
-
   /// No description provided for @gglAccountBad.
   ///
   /// In it, this message translates to:
   /// **'Scrivi l\'indirizzo email dell\'account Google da collegare.'**
   String get gglAccountBad;
 
-  /// No description provided for @gglClientSaved.
-  ///
-  /// In it, this message translates to:
-  /// **'Client {id} · account {account}'**
-  String gglClientSaved(String id, String account);
-
   /// No description provided for @gglChangeClient.
   ///
   /// In it, this message translates to:
   /// **'Cambia client o account'**
   String get gglChangeClient;
-
-  /// No description provided for @gglStep2.
-  ///
-  /// In it, this message translates to:
-  /// **'2 · Servizi e permessi'**
-  String get gglStep2;
-
-  /// No description provided for @gglServicesNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Chat funziona solo con un account Google Workspace; Apps Script crea ed esegue script nel tuo account. Ogni servizio scelto chiede la sua API abilitata.'**
-  String get gglServicesNote;
 
   /// No description provided for @gglTierCore.
   ///
@@ -40045,40 +39991,16 @@ abstract class AppLocalizations {
   /// **'Chiede a Google solo i permessi per leggere: l\'agente non invia, non crea e non cancella niente.'**
   String get gglReadOnlySub;
 
-  /// No description provided for @gglStep3.
-  ///
-  /// In it, this message translates to:
-  /// **'3 · Collega e accedi'**
-  String get gglStep3;
-
-  /// No description provided for @gglNeedClient.
-  ///
-  /// In it, this message translates to:
-  /// **'Prima salva il client OAuth.'**
-  String get gglNeedClient;
-
   /// No description provided for @gglNoService.
   ///
   /// In it, this message translates to:
   /// **'Scegli almeno un servizio.'**
   String get gglNoService;
 
-  /// No description provided for @gglConnect.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi all\'agente'**
-  String get gglConnect;
-
-  /// No description provided for @gglUpdate.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiorna il server'**
-  String get gglUpdate;
-
   /// No description provided for @gglServerStarting.
   ///
   /// In it, this message translates to:
-  /// **'Il server si avvia: la prima volta uvx scarica workspace-mcp, ci vuole un minuto.'**
+  /// **'La prima volta scarica un componente: ci vuole circa un minuto.'**
   String get gglServerStarting;
 
   /// No description provided for @gglSrvOff.
@@ -40086,24 +40008,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Server MCP «google» spento (si riaccende nella pagina MCP).'**
   String get gglSrvOff;
-
-  /// No description provided for @gglSrvStarting.
-  ///
-  /// In it, this message translates to:
-  /// **'Server MCP «google»: si avvia…'**
-  String get gglSrvStarting;
-
-  /// No description provided for @gglSrvFailed.
-  ///
-  /// In it, this message translates to:
-  /// **'Server MCP «google» non parte: {reason}'**
-  String gglSrvFailed(String reason);
-
-  /// No description provided for @gglSrvOn.
-  ///
-  /// In it, this message translates to:
-  /// **'Server MCP «google» attivo · {count} strumenti'**
-  String gglSrvOn(int count);
 
   /// No description provided for @gglSignIn.
   ///
@@ -40123,12 +40027,6 @@ abstract class AppLocalizations {
   /// **'Si è aperto il browser: entra con l\'account e consenti l\'accesso, poi torna qui.'**
   String get gglSignInSent;
 
-  /// No description provided for @gglSignedIn.
-  ///
-  /// In it, this message translates to:
-  /// **'Accesso fatto. In chat l\'agente usa Gmail, Calendar, Drive e il resto; ogni azione chiede conferma finché non dai fiducia al server nella pagina MCP.'**
-  String get gglSignedIn;
-
   /// No description provided for @gglSignOut.
   ///
   /// In it, this message translates to:
@@ -40138,20 +40036,548 @@ abstract class AppLocalizations {
   /// No description provided for @gglMoreTitle.
   ///
   /// In it, this message translates to:
-  /// **'Altri servizi Google'**
+  /// **'Cloud e sviluppo'**
   String get gglMoreTitle;
 
   /// No description provided for @gglMoreIntro.
   ///
   /// In it, this message translates to:
-  /// **'I server MCP ufficiali di Google, col client del passo 1: qui non si installa niente. Abilita l\'API del servizio, poi collegalo. Ogni azione dell\'agente chiede conferma.'**
+  /// **'Servizi che Google tiene online, ognuno col suo accesso. Ogni azione dell\'agente chiede conferma.'**
   String get gglMoreIntro;
 
-  /// No description provided for @gglTestingNote.
+  /// No description provided for @gglStepPrepare.
   ///
   /// In it, this message translates to:
-  /// **'Finché la schermata di consenso è in «Test», Google fa scadere l\'accesso dopo 7 giorni: rifallo da qui.'**
-  String get gglTestingNote;
+  /// **'Prepara Google Cloud'**
+  String get gglStepPrepare;
+
+  /// No description provided for @gglStepFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica il file'**
+  String get gglStepFile;
+
+  /// No description provided for @gglStepSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi'**
+  String get gglStepSignIn;
+
+  /// No description provided for @gglHeadTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega il tuo account Google'**
+  String get gglHeadTitle;
+
+  /// No description provided for @gglHeadIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Posta, agenda e documenti nella chat. I dati vanno solo da questo computer a Google.'**
+  String get gglHeadIntro;
+
+  /// No description provided for @gglHeadReady.
+  ///
+  /// In it, this message translates to:
+  /// **'In chat l\'agente usa i servizi accesi qui sotto.'**
+  String get gglHeadReady;
+
+  /// No description provided for @gglChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedo a Google se l\'accesso funziona…'**
+  String get gglChecking;
+
+  /// No description provided for @gglCheckOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Google non risponde: riprova quando sei in rete.'**
+  String get gglCheckOffline;
+
+  /// No description provided for @gglCheckedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllato con Google alle {time}.'**
+  String gglCheckedAt(String time);
+
+  /// No description provided for @gglCheckNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla adesso'**
+  String get gglCheckNow;
+
+  /// No description provided for @gglMenu.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre azioni'**
+  String get gglMenu;
+
+  /// No description provided for @gglStatusExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'accesso scaduto'**
+  String get gglStatusExpired;
+
+  /// No description provided for @gglStatusAttention.
+  ///
+  /// In it, this message translates to:
+  /// **'da sistemare'**
+  String get gglStatusAttention;
+
+  /// No description provided for @gglPrepareTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tre cose da fare una volta sola in Google Cloud'**
+  String get gglPrepareTitle;
+
+  /// No description provided for @gglPrepareWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Il collegamento è tuo e passa da un tuo progetto, gratuito. Usa lo stesso account che vuoi collegare.'**
+  String get gglPrepareWhy;
+
+  /// No description provided for @gglTodoApis.
+  ///
+  /// In it, this message translates to:
+  /// **'Abilita i servizi'**
+  String get gglTodoApis;
+
+  /// No description provided for @gglTodoApisHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea o scegli un progetto, poi premi «Abilita»: l\'elenco è già pronto.'**
+  String get gglTodoApisHow;
+
+  /// No description provided for @gglTodoConsent.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi te come utente di prova'**
+  String get gglTodoConsent;
+
+  /// No description provided for @gglTodoConsentHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli «Esterno», poi aggiungi la tua email fra gli utenti di prova e salva.'**
+  String get gglTodoConsentHow;
+
+  /// No description provided for @gglTodoClient.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea il client e scarica il file'**
+  String get gglTodoClient;
+
+  /// No description provided for @gglTodoClientHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea un ID client OAuth di tipo «Applicazione desktop» e premi subito «Scarica JSON»: dopo, Google nasconde il segreto.'**
+  String get gglTodoClientHow;
+
+  /// No description provided for @gglHaveFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho il file, avanti'**
+  String get gglHaveFile;
+
+  /// No description provided for @gglFileTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dai a BrainiacPlus il file di Google'**
+  String get gglFileTitle;
+
+  /// No description provided for @gglFileWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo controllo subito. Resta su questo computer, leggibile solo da te, e l\'agente non lo vede.'**
+  String get gglFileWhy;
+
+  /// No description provided for @gglDropHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina qui il file JSON'**
+  String get gglDropHere;
+
+  /// No description provided for @gglDropName.
+  ///
+  /// In it, this message translates to:
+  /// **'Di solito è in Download e si chiama client_secret_….json'**
+  String get gglDropName;
+
+  /// No description provided for @gglPickFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il file'**
+  String get gglPickFile;
+
+  /// No description provided for @gglPickTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il file JSON del client Google'**
+  String get gglPickTitle;
+
+  /// No description provided for @gglByHand.
+  ///
+  /// In it, this message translates to:
+  /// **'Non hai il file? Inserisci ID e segreto a mano'**
+  String get gglByHand;
+
+  /// No description provided for @gglFieldId.
+  ///
+  /// In it, this message translates to:
+  /// **'ID client'**
+  String get gglFieldId;
+
+  /// No description provided for @gglFieldSecret.
+  ///
+  /// In it, this message translates to:
+  /// **'Client secret'**
+  String get gglFieldSecret;
+
+  /// No description provided for @gglUseThese.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla'**
+  String get gglUseThese;
+
+  /// No description provided for @gglFileGood.
+  ///
+  /// In it, this message translates to:
+  /// **'Va bene: è un client di Google valido'**
+  String get gglFileGood;
+
+  /// No description provided for @gglOtherFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Usane un altro'**
+  String get gglOtherFile;
+
+  /// No description provided for @gglFieldAccount.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo account Google'**
+  String get gglFieldAccount;
+
+  /// No description provided for @gglFieldAccountHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo stesso che hai aggiunto fra gli utenti di prova.'**
+  String get gglFieldAccountHelp;
+
+  /// No description provided for @gglContinue.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva e continua'**
+  String get gglContinue;
+
+  /// No description provided for @gglCancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get gglCancel;
+
+  /// No description provided for @gglSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a salvare il client.'**
+  String get gglSaveFailed;
+
+  /// No description provided for @gglBadFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo non è il file del client. Quello giusto è il JSON che scarichi da Google Cloud → Client.'**
+  String get gglBadFile;
+
+  /// No description provided for @gglBadUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere il file. Copialo in un\'altra cartella e riprova.'**
+  String get gglBadUnreadable;
+
+  /// No description provided for @gglBadWeb.
+  ///
+  /// In it, this message translates to:
+  /// **'È un client di tipo «Applicazione web»: qui serve «Applicazione desktop». Creane uno nuovo di quel tipo.'**
+  String get gglBadWeb;
+
+  /// No description provided for @gglBadServiceAccount.
+  ///
+  /// In it, this message translates to:
+  /// **'È la chiave di un account di servizio, che non può leggere la tua posta. Serve un ID client OAuth di tipo «Applicazione desktop».'**
+  String get gglBadServiceAccount;
+
+  /// No description provided for @gglBadSecret.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca il segreto: Google lo mostra solo quando lo crea. Apri il client, premi «Aggiungi secret» e copia quello nuovo.'**
+  String get gglBadSecret;
+
+  /// No description provided for @gglBadId.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'ID client non è completo: finisce in .apps.googleusercontent.com.'**
+  String get gglBadId;
+
+  /// No description provided for @gglSignInTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ci sei quasi: accedi'**
+  String get gglSignInTitle;
+
+  /// No description provided for @gglSignInWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Si apre il browser. Scegli qui sotto cosa può usare l\'agente: Google ti chiederà solo quei permessi.'**
+  String get gglSignInWhy;
+
+  /// No description provided for @gglUnverified.
+  ///
+  /// In it, this message translates to:
+  /// **'Se Google avvisa che l\'app non è verificata, premi «Continua»: è il tuo progetto, in modalità Test.'**
+  String get gglUnverified;
+
+  /// No description provided for @gglReopen.
+  ///
+  /// In it, this message translates to:
+  /// **'Riapri la pagina di Google'**
+  String get gglReopen;
+
+  /// No description provided for @gglUnseen.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ho visto l\'accesso'**
+  String get gglUnseen;
+
+  /// No description provided for @gglUnseenHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Se la pagina di Google ha dato un errore, controlla che la tua email sia fra gli utenti di prova, poi riprova.'**
+  String get gglUnseenHow;
+
+  /// No description provided for @gglSignInFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'accesso non è partito.'**
+  String get gglSignInFailed;
+
+  /// No description provided for @gglNoUv.
+  ///
+  /// In it, this message translates to:
+  /// **'Per parlare con Google serve uv, un programma gratuito che qui non c\'è.'**
+  String get gglNoUv;
+
+  /// No description provided for @gglSrvFailedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il collegamento con Google non parte'**
+  String get gglSrvFailedTitle;
+
+  /// No description provided for @gglRetry.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get gglRetry;
+
+  /// No description provided for @gglExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'accesso a Google è scaduto'**
+  String get gglExpired;
+
+  /// No description provided for @gglExpiredHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Finché il progetto è in «Test», Google lo fa scadere ogni 7 giorni. Basta accedere di nuovo.'**
+  String get gglExpiredHow;
+
+  /// No description provided for @gglEndsSoon.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'accesso scade: {when}'**
+  String gglEndsSoon(String when);
+
+  /// No description provided for @gglRejected.
+  ///
+  /// In it, this message translates to:
+  /// **'Google non riconosce più il client'**
+  String get gglRejected;
+
+  /// No description provided for @gglRejectedHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Il segreto è stato cambiato o il client eliminato. Carica il file nuovo.'**
+  String get gglRejectedHow;
+
+  /// No description provided for @gglApiOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Da abilitare in Google Cloud: {names}'**
+  String gglApiOff(String names);
+
+  /// No description provided for @gglApiOffHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Premi «Abilita» nella pagina che si apre, aspetta qualche minuto, poi controlla di nuovo.'**
+  String get gglApiOffHow;
+
+  /// No description provided for @gglNoPermission.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca il permesso per: {names}'**
+  String gglNoPermission(String names);
+
+  /// No description provided for @gglNoPermissionHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi di nuovo e lascia spuntate tutte le caselle.'**
+  String get gglNoPermissionHow;
+
+  /// No description provided for @gglSuiteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa può usare l\'agente'**
+  String get gglSuiteTitle;
+
+  /// No description provided for @gglSuiteSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni azione chiede conferma, finché non decidi altrimenti nella pagina MCP.'**
+  String get gglSuiteSub;
+
+  /// No description provided for @gglAdvanced.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzioni avanzate'**
+  String get gglAdvanced;
+
+  /// No description provided for @gglTierTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanti strumenti dare all\'agente'**
+  String get gglTierTitle;
+
+  /// No description provided for @gglTierSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Meno strumenti, risposte più svelte con i modelli piccoli.'**
+  String get gglTierSub;
+
+  /// No description provided for @gglChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai modifiche da applicare'**
+  String get gglChanged;
+
+  /// No description provided for @gglChangedWider.
+  ///
+  /// In it, this message translates to:
+  /// **'Servono permessi nuovi: Google te li chiede con un accesso.'**
+  String get gglChangedWider;
+
+  /// No description provided for @gglChangedSame.
+  ///
+  /// In it, this message translates to:
+  /// **'Non serve accedere di nuovo.'**
+  String get gglChangedSame;
+
+  /// No description provided for @gglApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Applica'**
+  String get gglApply;
+
+  /// No description provided for @gglTileOk.
+  ///
+  /// In it, this message translates to:
+  /// **'Funziona'**
+  String get gglTileOk;
+
+  /// No description provided for @gglTileApiOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Da abilitare'**
+  String get gglTileApiOff;
+
+  /// No description provided for @gglTileNoPermission.
+  ///
+  /// In it, this message translates to:
+  /// **'Permesso mancante'**
+  String get gglTileNoPermission;
+
+  /// No description provided for @gglAboutGmail.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge, scrive e ordina la posta'**
+  String get gglAboutGmail;
+
+  /// No description provided for @gglAboutCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Vede e crea impegni'**
+  String get gglAboutCalendar;
+
+  /// No description provided for @gglAboutDrive.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca, legge e salva file'**
+  String get gglAboutDrive;
+
+  /// No description provided for @gglAboutDocs.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge e scrive documenti'**
+  String get gglAboutDocs;
+
+  /// No description provided for @gglAboutSheets.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge e compila tabelle'**
+  String get gglAboutSheets;
+
+  /// No description provided for @gglAboutSlides.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara presentazioni'**
+  String get gglAboutSlides;
+
+  /// No description provided for @gglAboutForms.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea moduli e legge le risposte'**
+  String get gglAboutForms;
+
+  /// No description provided for @gglAboutTasks.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisce le cose da fare'**
+  String get gglAboutTasks;
+
+  /// No description provided for @gglAboutContacts.
+  ///
+  /// In it, this message translates to:
+  /// **'Trova e aggiorna i contatti'**
+  String get gglAboutContacts;
+
+  /// No description provided for @gglAboutChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo con account Google Workspace'**
+  String get gglAboutChat;
+
+  /// No description provided for @gglAboutAppscript.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea ed esegue script nell\'account'**
+  String get gglAboutAppscript;
+
+  /// No description provided for @gglMoreNeedClient.
+  ///
+  /// In it, this message translates to:
+  /// **'Si collegano dopo il passo 2. La documentazione è già disponibile.'**
+  String get gglMoreNeedClient;
+
+  /// No description provided for @gglLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Google, i nomi dei suoi prodotti e le loro icone sono marchi di Google LLC. BrainiacPlus è un progetto indipendente, non affiliato a Google né approvato da Google.'**
+  String get gglLegal;
 
   /// No description provided for @gglSvcColab.
   ///
@@ -43206,6 +43632,438 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ricerca di strumenti'**
   String get toolMcpSearch;
+
+  /// No description provided for @ggrEvents.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 impegno} other{{count} impegni}}'**
+  String ggrEvents(int count);
+
+  /// No description provided for @ggrMails.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 email} other{{count} email}}'**
+  String ggrMails(int count);
+
+  /// No description provided for @ggrFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file} other{{count} file}}'**
+  String ggrFiles(int count);
+
+  /// No description provided for @ggrRows.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 riga} other{{count} righe}}'**
+  String ggrRows(int count);
+
+  /// No description provided for @ggrSlides.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 diapositiva} other{{count} diapositive}}'**
+  String ggrSlides(int count);
+
+  /// No description provided for @ggrTasksOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 cosa da fare} other{{count} cose da fare}}'**
+  String ggrTasksOpen(int count);
+
+  /// No description provided for @ggrContacts.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 contatto} other{{count} contatti}}'**
+  String ggrContacts(int count);
+
+  /// No description provided for @ggrPlaces.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 luogo} other{{count} luoghi}}'**
+  String ggrPlaces(int count);
+
+  /// No description provided for @ggrResults.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 risultato} other{{count} risultati}}'**
+  String ggrResults(int count);
+
+  /// No description provided for @ggrGuests.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 invitato} other{{count} invitati}}'**
+  String ggrGuests(int count);
+
+  /// No description provided for @ggrTasksAllDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto fatto'**
+  String get ggrTasksAllDone;
+
+  /// No description provided for @ggrAvailability.
+  ///
+  /// In it, this message translates to:
+  /// **'Disponibilità'**
+  String get ggrAvailability;
+
+  /// No description provided for @ggrYourCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo calendario'**
+  String get ggrYourCalendar;
+
+  /// No description provided for @ggrFree.
+  ///
+  /// In it, this message translates to:
+  /// **'Libero'**
+  String get ggrFree;
+
+  /// No description provided for @ggrBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Occupato'**
+  String get ggrBusy;
+
+  /// No description provided for @ggrAllDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto il giorno'**
+  String get ggrAllDay;
+
+  /// No description provided for @ggrToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get ggrToday;
+
+  /// No description provided for @ggrTomorrow.
+  ///
+  /// In it, this message translates to:
+  /// **'Domani'**
+  String get ggrTomorrow;
+
+  /// No description provided for @ggrCancelled.
+  ///
+  /// In it, this message translates to:
+  /// **'Annullato'**
+  String get ggrCancelled;
+
+  /// No description provided for @ggrNoTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza titolo'**
+  String get ggrNoTitle;
+
+  /// No description provided for @ggrNoSubject.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza oggetto'**
+  String get ggrNoSubject;
+
+  /// No description provided for @ggrJoinMeet.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra in Meet'**
+  String get ggrJoinMeet;
+
+  /// No description provided for @ggrOpenIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri in {app}'**
+  String ggrOpenIn(String app);
+
+  /// No description provided for @ggrMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è tutto: qui c\'è solo una parte.'**
+  String get ggrMore;
+
+  /// No description provided for @ggrShowMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra altri {count}'**
+  String ggrShowMore(int count);
+
+  /// No description provided for @ggrShowLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra meno'**
+  String get ggrShowLess;
+
+  /// No description provided for @ggrShownOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{shown} righe su {total}'**
+  String ggrShownOf(int shown, int total);
+
+  /// No description provided for @ggrUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Da leggere'**
+  String get ggrUnread;
+
+  /// No description provided for @ggrMailTo.
+  ///
+  /// In it, this message translates to:
+  /// **'A {who}'**
+  String ggrMailTo(String who);
+
+  /// No description provided for @ggrAnyoneWithLink.
+  ///
+  /// In it, this message translates to:
+  /// **'aperto a chi ha il link'**
+  String get ggrAnyoneWithLink;
+
+  /// No description provided for @ggrRequired.
+  ///
+  /// In it, this message translates to:
+  /// **'Obbligatoria'**
+  String get ggrRequired;
+
+  /// No description provided for @ggrFillForm.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il modulo'**
+  String get ggrFillForm;
+
+  /// No description provided for @ggrTaskDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatta'**
+  String get ggrTaskDone;
+
+  /// No description provided for @ggrTaskOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Da fare'**
+  String get ggrTaskOpen;
+
+  /// No description provided for @ggrDue.
+  ///
+  /// In it, this message translates to:
+  /// **'Scadenza: {date}'**
+  String ggrDue(String date);
+
+  /// No description provided for @ggrLate.
+  ///
+  /// In it, this message translates to:
+  /// **'In ritardo: {date}'**
+  String ggrLate(String date);
+
+  /// No description provided for @ggrPlace.
+  ///
+  /// In it, this message translates to:
+  /// **'Luogo {number}'**
+  String ggrPlace(int number);
+
+  /// No description provided for @ggrDirections.
+  ///
+  /// In it, this message translates to:
+  /// **'Indicazioni'**
+  String get ggrDirections;
+
+  /// No description provided for @ggrRoute.
+  ///
+  /// In it, this message translates to:
+  /// **'Percorso'**
+  String get ggrRoute;
+
+  /// No description provided for @ggrRouteTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Verso {place}'**
+  String ggrRouteTo(String place);
+
+  /// No description provided for @ggrRouteFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Da {place}'**
+  String ggrRouteFrom(String place);
+
+  /// No description provided for @ggrWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Meteo'**
+  String get ggrWeather;
+
+  /// No description provided for @ggrFeels.
+  ///
+  /// In it, this message translates to:
+  /// **'Percepita {temp}'**
+  String ggrFeels(String temp);
+
+  /// No description provided for @ggrRain.
+  ///
+  /// In it, this message translates to:
+  /// **'Pioggia {percent}%'**
+  String ggrRain(int percent);
+
+  /// No description provided for @ggrHumidity.
+  ///
+  /// In it, this message translates to:
+  /// **'Umidità {percent}%'**
+  String ggrHumidity(int percent);
+
+  /// No description provided for @ggrWind.
+  ///
+  /// In it, this message translates to:
+  /// **'Vento {speed}'**
+  String ggrWind(String speed);
+
+  /// No description provided for @ggrRunOk.
+  ///
+  /// In it, this message translates to:
+  /// **'Codice eseguito'**
+  String get ggrRunOk;
+
+  /// No description provided for @ggrRunFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Il codice si è fermato su un errore'**
+  String get ggrRunFailed;
+
+  /// No description provided for @ggrColWho.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi'**
+  String get ggrColWho;
+
+  /// No description provided for @ggrColWhen.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando'**
+  String get ggrColWhen;
+
+  /// No description provided for @ggrColAnswers.
+  ///
+  /// In it, this message translates to:
+  /// **'Risposte'**
+  String get ggrColAnswers;
+
+  /// No description provided for @ggrColScore.
+  ///
+  /// In it, this message translates to:
+  /// **'Punteggio'**
+  String get ggrColScore;
+
+  /// No description provided for @ggrDoneCreated.
+  ///
+  /// In it, this message translates to:
+  /// **'Creazione riuscita'**
+  String get ggrDoneCreated;
+
+  /// No description provided for @ggrDoneChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica salvata'**
+  String get ggrDoneChanged;
+
+  /// No description provided for @ggrDoneDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminazione riuscita'**
+  String get ggrDoneDeleted;
+
+  /// No description provided for @ggrDoneSent.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio inviato'**
+  String get ggrDoneSent;
+
+  /// No description provided for @ggrDoneDraft.
+  ///
+  /// In it, this message translates to:
+  /// **'Bozza salvata'**
+  String get ggrDoneDraft;
+
+  /// No description provided for @ggrDoneShared.
+  ///
+  /// In it, this message translates to:
+  /// **'Condivisione aggiornata'**
+  String get ggrDoneShared;
+
+  /// No description provided for @ggrDoneCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia creata'**
+  String get ggrDoneCopied;
+
+  /// No description provided for @ggrDoneSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'File salvato'**
+  String get ggrDoneSaved;
+
+  /// No description provided for @ggrDoneStarted.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchina accesa'**
+  String get ggrDoneStarted;
+
+  /// No description provided for @ggrDoneStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchina spenta'**
+  String get ggrDoneStopped;
+
+  /// No description provided for @ggrStepRead.
+  ///
+  /// In it, this message translates to:
+  /// **'lettura'**
+  String get ggrStepRead;
+
+  /// No description provided for @ggrStepSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'ricerca'**
+  String get ggrStepSearch;
+
+  /// No description provided for @ggrStepSearchFor.
+  ///
+  /// In it, this message translates to:
+  /// **'ricerca «{query}»'**
+  String ggrStepSearchFor(String query);
+
+  /// No description provided for @ggrStepCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'creazione'**
+  String get ggrStepCreate;
+
+  /// No description provided for @ggrStepChange.
+  ///
+  /// In it, this message translates to:
+  /// **'modifica'**
+  String get ggrStepChange;
+
+  /// No description provided for @ggrStepDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'eliminazione'**
+  String get ggrStepDelete;
+
+  /// No description provided for @ggrStepSend.
+  ///
+  /// In it, this message translates to:
+  /// **'invio'**
+  String get ggrStepSend;
+
+  /// No description provided for @ggrStepRun.
+  ///
+  /// In it, this message translates to:
+  /// **'esecuzione del codice'**
+  String get ggrStepRun;
+
+  /// No description provided for @ggrStepSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'accesso'**
+  String get ggrStepSignIn;
+
+  /// No description provided for @ggrAnswers.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 risposta} other{{count} risposte}}'**
+  String ggrAnswers(int count);
 }
 
 class _AppLocalizationsDelegate

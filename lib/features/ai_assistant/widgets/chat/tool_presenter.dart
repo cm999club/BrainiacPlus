@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../connections/google/results/google_tool_presenter.dart';
 import '../../models/tool_outcome.dart';
 
 /// Come la chat mostra il risultato di una famiglia di strumenti: il nome e
@@ -26,7 +27,7 @@ abstract class ToolPresenter {
 }
 
 /// I presentatori, in ordine: vince il primo che riconosce il risultato.
-const List<ToolPresenter> kToolPresenters = [];
+const List<ToolPresenter> kToolPresenters = [GoogleToolPresenter()];
 
 /// Il presentatore di [outcome], fra [presenters].
 ToolPresenter? toolPresenterFor(
