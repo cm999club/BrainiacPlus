@@ -23,13 +23,27 @@ void main() {
 
   test('where the arguments are a script, the path is never part of it', () {
     const nasty = r'/tmp/"; rm -rf ~; $(x)';
-    for (final way in [
-      trashCommands(HostOs.macos, nasty, environment: const {}).last,
-      trashCommands(HostOs.windows, nasty, environment: env).single,
-    ]) {
-      expect(way.args.join(' '), isNot(contains('rm -rf')), reason: way.exe);
-      expect(way.env, {'BP_TRASH_PATH': nasty});
-    }
+    final windows = trashCommands(
+      HostOs.windows,
+      nasty,
+      environment: env,
+    ).single;
+    expect(windows.args.join(' '), isNot(contains('rm -rf')));
+    expect(windows.env, {'BP_TRASH_PATH': nasty});
+
+    final finder = trashCommands(
+      HostOs.macos,
+      nasty,
+      environment: const {},
+    ).last;
+    expect(finder.args.last, nasty);
+    final script = finder.args.sublist(0, finder.args.length - 1);
+    expect(script.join(' '), isNot(contains('rm -rf')));
+    // Every other argument is «-e»: what follows the script is the path.
+    expect([
+      for (var i = 0; i < script.length; i += 2) script[i],
+    ], everyElement('-e'));
+    expect(script.length.isEven, isTrue);
   });
 
   test('Windows: PowerShell from the system folder, to the Recycle Bin', () {

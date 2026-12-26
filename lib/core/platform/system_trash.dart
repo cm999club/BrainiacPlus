@@ -4,8 +4,9 @@ import '../services/windows_metrics.dart' show windowsPowerShellPath;
 import 'host_os_kind.dart';
 
 /// One way of moving a path to the trash: a program, its arguments and what
-/// it needs in the environment. The path goes in the environment where the
-/// arguments are a script, so no quote in a folder's name can end it.
+/// it needs in the environment. Where the arguments are a script the path is
+/// never part of it: an argument of the script on macOS, a variable of the
+/// environment on Windows. No quote in a folder's name can end it.
 typedef TrashCommand = ({
   String exe,
   List<String> args,
@@ -31,12 +32,20 @@ List<TrashCommand> trashCommands(
     (exe: '/usr/bin/trash', args: [path], env: const {}),
     (
       exe: '/usr/bin/osascript',
-      args: const [
+      // Not «system attribute»: it reads the environment in an old encoding,
+      // and a path with an accent would not be found.
+      args: [
         '-e',
-        'tell application "Finder" to delete '
-            '(POSIX file (system attribute "BP_TRASH_PATH") as alias)',
+        'on run argv',
+        '-e',
+        'set f to POSIX file (item 1 of argv) as alias',
+        '-e',
+        'tell application "Finder" to delete f',
+        '-e',
+        'end run',
+        path,
       ],
-      env: {'BP_TRASH_PATH': path},
+      env: const {},
     ),
   ],
   HostOs.windows => [
