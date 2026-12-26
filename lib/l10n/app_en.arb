@@ -7360,5 +7360,22 @@
   "ggrStepSend": "sending",
   "ggrStepRun": "running code",
   "ggrStepSignIn": "sign-in",
-  "ggrAnswers": "{count, plural, one{1 answer} other{{count} answers}}"
+  "ggrAnswers": "{count, plural, one{1 answer} other{{count} answers}}",
+  "expReceiptsPrivacy": "I read only the receipts Google Play sends to your Gmail, from this computer: no model sees them, and only what you choose is saved. This is for the connected account.",
+  "expReceiptsConnect": "With Google connected I find them by myself, from the receipts Google Play sends to your Gmail.",
+  "expReceiptsConnectButton": "Connect Google",
+  "expReceiptsFix": "Open the Google connection",
+  "expReceiptsRead": "Find my subscriptions",
+  "expReceiptsUpdate": "Update the subscriptions",
+  "expReceiptsMore": "Other ways",
+  "expReceiptsLess": "Hide the other ways",
+  "expReceiptsLooking": "Looking for the Google Play receipts…",
+  "expReceiptsReading": "Reading the Google Play receipts: {done} of {total}",
+  "expReceiptsFound": "{n, plural, =1{There is one subscription in the receipts.} other{There are {n} subscriptions in the receipts.}}",
+  "expReceiptsNone": "I find no subscription receipts from the last year in this account. If you pay with another Google account, connect that one.",
+  "expReceiptsUnread": "{n, plural, =1{I could not understand one receipt: check on Google Play if something is missing.} other{I could not understand {n} receipts: check on Google Play if something is missing.}}",
+  "expReceiptsExpired": "The Google sign-in has expired. Sign in again and come back here.",
+  "expReceiptsClient": "Google no longer recognises the client file. Load it again in the Google connection.",
+  "expReceiptsApiOff": "The Gmail API is off in your Google Cloud project. The Google connection shows how to turn it on.",
+  "expReceiptsNoPermission": "The last sign-in did not allow reading Gmail. Sign in again with Gmail turned on."
 }

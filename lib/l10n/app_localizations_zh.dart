@@ -27804,4 +27804,74 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expReceiptsPrivacy =>
+      '只在这台电脑上读取 Google Play 发到你 Gmail 的收据：任何模型都看不到，只保存你选择的内容。仅限已连接的账号。';
+
+  @override
+  String get expReceiptsConnect =>
+      '连接 Google 后，我会从 Google Play 发到你 Gmail 的收据中自动找到它们。';
+
+  @override
+  String get expReceiptsConnectButton => '连接 Google';
+
+  @override
+  String get expReceiptsFix => '打开 Google 连接';
+
+  @override
+  String get expReceiptsRead => '查找我的订阅';
+
+  @override
+  String get expReceiptsUpdate => '更新订阅';
+
+  @override
+  String get expReceiptsMore => '其他方式';
+
+  @override
+  String get expReceiptsLess => '隐藏其他方式';
+
+  @override
+  String get expReceiptsLooking => '正在查找 Google Play 收据…';
+
+  @override
+  String expReceiptsReading(int done, int total) {
+    return '正在读取 Google Play 收据：$done / $total';
+  }
+
+  @override
+  String expReceiptsFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '收据中有 $n 个订阅。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsNone => '过去一年中，此账号没有订阅收据。如果你用其他 Google 账号付款，请连接那个账号。';
+
+  @override
+  String expReceiptsUnread(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '有 $n 封收据无法识别：请在 Google Play 上查看是否有遗漏。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsExpired => 'Google 登录已过期。请重新登录后再回到这里。';
+
+  @override
+  String get expReceiptsClient => 'Google 不再识别客户端文件。请在 Google 连接中重新加载。';
+
+  @override
+  String get expReceiptsApiOff =>
+      '你的 Google Cloud 项目中 Gmail API 已关闭。Google 连接页面会说明如何开启。';
+
+  @override
+  String get expReceiptsNoPermission => '上次登录没有授予读取 Gmail 的权限。请开启 Gmail 后重新登录。';
 }

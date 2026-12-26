@@ -113,6 +113,9 @@ loro regole (`github.md`, `gateway.md`).
   tornare ai valori di serie: `0.0.0.0:8000` è aperto alla rete e sulla porta
   di DS4.
 - «Accedi con Google» chiama `start_google_auth`.
+- Lo stesso accesso serve alle spese per le ricevute di Google Play in Gmail
+  (`gmail_receipts.dart`, regole in `consumi.md`). Il token d'accesso si chiede
+  con `refreshGoogleAccess`, mai un secondo modo.
 - La pagina (rifatta il 2026-12-26) ha tre stati, `GoogleStep`: file da
   caricare, da accedere, pronta. Da pronta chiede a Google una volta per
   apertura cosa funziona (`google_health.dart`): sola lettura, il corpo delle

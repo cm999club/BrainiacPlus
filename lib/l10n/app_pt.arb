@@ -7360,5 +7360,22 @@
   "ggrStepSend": "envio",
   "ggrStepRun": "execução de código",
   "ggrStepSignIn": "login",
-  "ggrAnswers": "{count, plural, one{1 resposta} other{{count} respostas}}"
+  "ggrAnswers": "{count, plural, one{1 resposta} other{{count} respostas}}",
+  "expReceiptsPrivacy": "Leio só os recibos que o Google Play envia ao seu Gmail, deste computador: nenhum modelo os vê e só é salvo o que você escolher. Vale para a conta conectada.",
+  "expReceiptsConnect": "Com o Google conectado eu os encontro sozinho, nos recibos que o Google Play envia ao seu Gmail.",
+  "expReceiptsConnectButton": "Conectar o Google",
+  "expReceiptsFix": "Abrir a conexão com o Google",
+  "expReceiptsRead": "Procurar minhas assinaturas",
+  "expReceiptsUpdate": "Atualizar as assinaturas",
+  "expReceiptsMore": "Outras formas",
+  "expReceiptsLess": "Ocultar as outras formas",
+  "expReceiptsLooking": "Procurando os recibos do Google Play…",
+  "expReceiptsReading": "Lendo os recibos do Google Play: {done} de {total}",
+  "expReceiptsFound": "{n, plural, =1{Há uma assinatura nos recibos.} other{Há {n} assinaturas nos recibos.}}",
+  "expReceiptsNone": "No último ano não encontro recibos de assinaturas nesta conta. Se você paga com outra conta Google, conecte essa.",
+  "expReceiptsUnread": "{n, plural, =1{Não entendi um recibo: veja no Google Play se falta algo.} other{Não entendi {n} recibos: veja no Google Play se falta algo.}}",
+  "expReceiptsExpired": "O acesso ao Google expirou. Entre de novo e volte aqui.",
+  "expReceiptsClient": "O Google não reconhece mais o arquivo do cliente. Carregue-o de novo na conexão com o Google.",
+  "expReceiptsApiOff": "No seu projeto do Google Cloud a API do Gmail está desligada. A conexão com o Google mostra como ativá-la.",
+  "expReceiptsNoPermission": "No último acesso falta a permissão para ler o Gmail. Entre de novo com o Gmail ativado."
 }
