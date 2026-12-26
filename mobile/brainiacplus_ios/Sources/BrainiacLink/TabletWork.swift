@@ -25,12 +25,14 @@ public enum TabletWork {
     /// modello piccolo a volte gira in tondo.
     public static let rounds = 12
 
-    /// [ask] manda un messaggio al modello, [tell] riceve quello che succede.
+    /// [ask] manda un messaggio al modello, [script] esegue un programmino,
+    /// [tell] riceve quello che succede.
     /// Fermarsi è compito di chi ha avviato il lavoro: si guarda prima di
     /// ogni comando, così dopo «Ferma» non si scrive più niente.
     public static func run(
         _ text: String, in space: TabletWorkspace,
         isolation: isolated (any Actor)? = #isolation,
+        script: (String) async -> TabletCommand.Outcome = { _ in .init(text: "Qui JavaScript non c'è.", ok: false) },
         ask: (String) async throws -> AsyncThrowingStream<TabletReply, any Error>,
         tell: (Event) -> Void
     ) async throws {
@@ -49,7 +51,12 @@ public enum TabletWork {
             for call in calls {
                 try Task.checkCancellation()
                 if let command = TabletCommand(name: call.name, arguments: call.arguments) {
-                    let outcome = command.run(in: space)
+                    let outcome: TabletCommand.Outcome
+                    if case .script(let code) = command {
+                        outcome = await script(code)
+                    } else {
+                        outcome = command.run(in: space)
+                    }
                     tell(.step(label: command.label, changes: command.changes, ok: outcome.ok))
                     outcomes.append(outcome)
                 } else {

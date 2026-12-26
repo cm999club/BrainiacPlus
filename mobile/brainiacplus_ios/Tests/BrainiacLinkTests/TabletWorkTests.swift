@@ -121,7 +121,46 @@ final class TabletWorkTests: XCTestCase {
         XCTAssertEqual(part.total, 9)
         try space.write("l.txt", String(repeating: "a", count: 9_000))
         XCTAssertEqual(try space.read("l.txt").text.count, TabletWorkspace.letters + 1)
-        XCTAssertLessThan(TabletCopy.instructions(project: "Viaggio").count, 3_100)
+        XCTAssertLessThan(TabletCopy.instructions(project: "Viaggio").count, 3_500)
+    }
+
+    func testAScriptChangesOnlyWhatItMay() throws {
+        let space = TabletWorkspace(root: home)
+        try space.write("a.md", "uno")
+        try space.write("note/b.md", "due")
+        let given = try space.texts(limit: 100)
+        XCTAssertEqual(given, ["a.md": "uno", "note/b.md": "due"])
+        XCTAssertEqual(try space.texts(limit: 3).count, 1)
+
+        func apply(_ files: [String: String]?, ok: Bool = true, _ output: String = "") -> TabletCommand.Outcome {
+            TabletScript.apply(.init(ok: ok, output: output, files: files), to: space, given: given)
+        }
+        let done = apply(["a.md": "uno", "note/b.md": "DUE", "c.md": "tre"], "3 file")
+        XCTAssertEqual(done, .init(text: "3 file\nScritti: c.md, note/b.md.", ok: true))
+        XCTAssertEqual(try space.contents("note/b.md"), "DUE")
+        // Un percorso che non può: non si scrive nemmeno il resto.
+        XCTAssertFalse(apply(["a.md": "perso", "../x": "no"]).ok)
+        XCTAssertEqual(try space.contents("a.md"), "uno")
+        XCTAssertEqual(apply(nil, ok: false, "ReferenceError: x"), .init(text: "ReferenceError: x", ok: false))
+        XCTAssertEqual(apply(given).text, "Fatto, senza niente da mostrare.")
+    }
+
+    func testRunsAScriptWhenTheModelAsks() async throws {
+        var ran: [String] = []
+        var asked: [String] = []
+        try await TabletWork.run("conta", in: TabletWorkspace(root: home), script: { code in
+            ran.append(code)
+            return .init(text: "42", ok: true)
+        }) { message in
+            asked.append(message)
+            let first = asked.count == 1
+            return AsyncThrowingStream { out in
+                if first { out.yield(.call(name: "run_script", arguments: .object(["code": .string("return 42")]))) }
+                out.finish()
+            }
+        } tell: { _ in }
+        XCTAssertEqual(ran, ["return 42"])
+        XCTAssertEqual(asked.last, "<tool_response>\n42\n</tool_response>")
     }
 
     func testCleansNames() {

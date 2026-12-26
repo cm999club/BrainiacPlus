@@ -114,6 +114,30 @@ public struct TabletWorkspace: Sendable {
         return text
     }
 
+    /// I testi del progetto, file per file, finché ce ne stanno in [limit]
+    /// byte.
+    public func texts(limit: Int) throws -> [String: String] {
+        var all: [String: String] = [:]
+        var left = limit
+        var waiting = [""]
+        while let next = waiting.popLast() {
+            for item in try list(next) {
+                if item.isFolder {
+                    waiting.append(item.path)
+                } else if item.bytes <= left, let text = try? contents(item.path) {
+                    all[item.path] = text
+                    left -= item.bytes
+                }
+            }
+        }
+        return all
+    }
+
+    /// Dice se in un percorso si può scrivere.
+    public func check(_ path: String) throws {
+        guard !isFolder(try locate(path, writing: true)) else { throw Failure.taken(path) }
+    }
+
     /// Il posto vero di un file del progetto, per aprirlo o condividerlo.
     public func file(_ path: String) throws -> URL {
         let url = try locate(path)

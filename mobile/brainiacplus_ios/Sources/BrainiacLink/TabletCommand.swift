@@ -9,18 +9,25 @@ public enum TabletCommand: Equatable, Sendable {
     case write(path: String, text: String)
     case replace(path: String, old: String, new: String)
     case move(path: String, to: String)
+    /// Un programmino JavaScript sui testi del progetto ([TabletScript]).
+    case script(String)
 
     /// Quello che il modello legge dopo un comando.
     public struct Outcome: Equatable, Sendable {
         public let text: String
         public let ok: Bool
+
+        public init(text: String, ok: Bool) {
+            self.text = text
+            self.ok = ok
+        }
     }
 
     /// Scrive, cambia o sposta qualcosa.
     public var changes: Bool {
         switch self {
         case .list, .read, .search: return false
-        case .write, .replace, .move: return true
+        case .write, .replace, .move, .script: return true
         }
     }
 
@@ -33,6 +40,7 @@ public enum TabletCommand: Equatable, Sendable {
         case .write(let path, _): return "Scrivo \(path)"
         case .replace(let path, _, _): return "Cambio \(path)"
         case .move(let path, let target): return "Sposto \(path) in \(target)"
+        case .script: return "Eseguo un programmino sui file"
         }
     }
 
@@ -62,6 +70,9 @@ public enum TabletCommand: Equatable, Sendable {
         case "move_file":
             guard let path = word("path"), let target = word("to") else { return nil }
             self = .move(path: path, to: target)
+        case "run_script":
+            guard let code = word("code"), !code.isEmpty else { return nil }
+            self = .script(code)
         default:
             return nil
         }
@@ -75,7 +86,9 @@ public enum TabletCommand: Equatable, Sendable {
             ok: false)
     }
 
-    private static let names = ["list_files", "read_file", "search", "write_file", "replace_text", "move_file"]
+    private static let names = [
+        "list_files", "read_file", "search", "write_file", "replace_text", "move_file", "run_script",
+    ]
 
     // MARK: - Eseguire
 
@@ -111,6 +124,8 @@ public enum TabletCommand: Equatable, Sendable {
         case .move(let path, let target):
             try space.move(path, to: target)
             return "Spostato in \(target)."
+        case .script:
+            throw TabletWorkspace.Failure.missing("JavaScript")
         }
     }
 
@@ -146,6 +161,11 @@ public enum TabletCommand: Equatable, Sendable {
             "replace_text", "Cambia un pezzo di un file; «old» deve esserci una volta sola",
             ["path": "", "old": "", "new": ""], needs: ["path", "old", "new"]),
         signature("move_file", "Sposta o rinomina un file", ["path": "", "to": ""], needs: ["path", "to"]),
+        signature(
+            "run_script",
+            "Esegue JavaScript per contare o cambiare molti testi: files[percorso] è il testo di un file, "
+                + "assegnarlo lo riscrive; print() mostra",
+            ["code": ""], needs: ["code"]),
     ]
 
     private static func signature(

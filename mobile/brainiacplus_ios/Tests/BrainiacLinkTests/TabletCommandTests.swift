@@ -56,7 +56,7 @@ final class TabletCommandTests: XCTestCase {
         }
         XCTAssertTrue(TabletCommand.prompt.hasPrefix("# Tools\n\nYou may call"))
         // Le istruzioni non devono mangiarsi la conversazione.
-        XCTAssertLessThan(TabletCommand.prompt.count, 2_400)
+        XCTAssertLessThan(TabletCommand.prompt.count, 2_800)
         XCTAssertEqual(
             TabletCommand.reply([.init(text: "a", ok: true), .init(text: "b", ok: false)]),
             "<tool_response>\na\n</tool_response>\n<tool_response>\nb\n</tool_response>")

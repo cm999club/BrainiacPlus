@@ -113,17 +113,21 @@ QWEN_TOKENIZER_DIR=<cartella> swift test --filter QwenTokenizerTests
 ## Progetti dentro l'iPad
 
 In Progetti, «Questo iPad»: cartelle in `Documenti/Progetti`, che si vedono
-anche nell'app File. Il modello dell'iPad ci lavora con sei comandi diretti
-(elencare, leggere, cercare, scrivere, cambiare un pezzo, spostare), che sono
-codice dell'app: iPadOS non lascia avviare altri programmi.
+anche nell'app File. Il modello dell'iPad ci lavora con sette comandi diretti
+(elencare, leggere, cercare, scrivere, cambiare un pezzo, spostare, eseguire
+un programmino), che sono codice dell'app: iPadOS non lascia avviare altri
+programmi.
 
 - **Confine**: ogni percorso resta nella cartella del progetto
   (`TabletWorkspace`); collegamenti e nomi col punto davanti sono rifiutati.
 - **Niente si perde**: prima di riscrivere un file l'app ne tiene la versione
   di prima in `.prima/`, e la pagina del file ha «Com'era prima».
+- **I programmini** (`TabletScript`, `TabletScriptRunner`) sono JavaScript nel
+  motore di Safari: niente rete, dieci secondi al massimo, ricevono i testi e
+  li restituiscono. Sul disco scrive solo l'app.
 - **Un lavoro** (`TabletWork`) va avanti finché il modello chiede comandi, al
   massimo dodici giri; dopo «Ferma» non si scrive più niente.
-- **Dove**: `TabletWorkspace`, `TabletCommand`, `TabletWork`, `TabletProjects`
+- **Dove**: `TabletWorkspace`, `TabletCommand`, `TabletWork`, `TabletScript`, `TabletProjects`
   (solo Foundation, si provano su Linux), `TabletProjectsView`.
 - **Mai provati su un iPad vero**: quanto bene lavori un modello da 4 o 8
   miliardi di parametri è da vedere lì.

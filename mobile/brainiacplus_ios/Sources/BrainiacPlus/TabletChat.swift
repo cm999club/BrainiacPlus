@@ -33,6 +33,7 @@ final class TabletChat {
     private(set) var speed: Double?
 
     @ObservationIgnored private let engine = TabletEngine()
+    @ObservationIgnored private let scripts = TabletScriptRunner()
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var loading: Task<Void, Never>?
     /// Scritto prima che il modello fosse in memoria: parte appena c'è.
@@ -121,7 +122,9 @@ final class TabletChat {
                 if let project {
                     // Dopo un comando la frase nuova comincia a capo.
                     var paused = false
-                    try await TabletWork.run(cleaned, in: project.space) { message in
+                    try await TabletWork.run(cleaned, in: project.space, script: { code in
+                        await scripts.run(code, in: project.space)
+                    }) { message in
                         try await engine.reply(to: message)
                     } tell: { event in
                         switch event {
