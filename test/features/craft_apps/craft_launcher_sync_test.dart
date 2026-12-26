@@ -294,6 +294,16 @@ void main() {
     await c.checkNow();
     expect(c.state.checkError, contains('giù'));
     expect(c.state.latest['photocraft'], '0.23.1');
+
+    // Still true after a plain re-read of the same files…
+    await c.refresh();
+    expect(c.state.checkError, contains('giù'));
+    // …and old news once the Launcher has read newer versions itself.
+    File(
+      p.join(home.path, '.cache/artcraft-launcher/feed.json'),
+    ).setLastModifiedSync(DateTime.now().add(const Duration(minutes: 1)));
+    await c.refresh();
+    expect(c.state.checkError, isNull);
   });
 
   test('installing the Launcher: progress, then found and opened', () async {

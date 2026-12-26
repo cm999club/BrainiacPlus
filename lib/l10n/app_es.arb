@@ -3541,6 +3541,8 @@
   "cafFindingLauncher": "Buscando el Launcher…",
   "cafLauncherMissing": "No está instalado. El Launcher instala y actualiza las apps de ArtCraft; BrainiacPlus las ve llegar solo.",
   "cafAllUpToDate": "Todas las apps están actualizadas.",
+  "cafCheckFailed": "La comprobación ha fallado: en la última lista leída no había actualizaciones.",
+  "cafUpdatesUnknown": "La comprobación ha fallado: no sé si hay actualizaciones.",
   "cafVersionsRead": "Versiones leídas {ago}, sin pasar por la API de GitHub.",
   "cafVerifying": "Verificando e instalando…",
   "cafDownloadingPct": "Descargando… {pct} %",

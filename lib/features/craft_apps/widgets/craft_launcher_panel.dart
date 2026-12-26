@@ -75,8 +75,13 @@ class CraftLauncherPanel extends ConsumerWidget {
       status = context.l10n.cafFindingLauncher;
     } else if (!has) {
       status = context.l10n.cafLauncherMissing;
+    } else if (updates.isEmpty && suite.checkError != null) {
+      // «Tutte aggiornate» next to a failed check would be a guess.
+      status = suite.feedAt == null
+          ? context.l10n.cafUpdatesUnknown
+          : context.l10n.cafCheckFailed;
     } else if (updates.isEmpty) {
-      status = suite.latest.isEmpty
+      status = suite.feedAt == null
           ? context.l10n.cafVersionWord(
               version.isEmpty ? context.l10n.cafVersionUnknown : version,
             )

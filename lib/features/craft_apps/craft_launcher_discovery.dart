@@ -50,7 +50,9 @@ class CraftLauncherSnapshot {
   /// The feed itself: checksums for the files it lists.
   final Map<String, CraftLatest> feed;
 
-  /// When the Launcher last wrote the feed.
+  /// When the Launcher last wrote the feed; null when there is none, or
+  /// none that can be read ([latest] may then hold only its old GitHub
+  /// cache, which says nothing about «up to date»).
   final DateTime? feedAt;
 
   /// The native Launcher; null when there is none (a Flatpak one is seen by
@@ -117,7 +119,7 @@ class CraftLauncherDiscovery {
         ? const <String, CraftLatest>{}
         : parseLauncherFeed(feedText);
     DateTime? feedAt;
-    if (feedText != null) {
+    if (feed.isNotEmpty) {
       try {
         feedAt = File(feedPath).lastModifiedSync();
       } on FileSystemException {
