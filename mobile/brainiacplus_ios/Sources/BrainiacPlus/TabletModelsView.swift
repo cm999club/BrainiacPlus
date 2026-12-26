@@ -130,7 +130,9 @@ struct TabletChatView: View {
                     ForEach(chat.messages) { message in
                         VStack(alignment: .leading, spacing: 8) {
                             if let steps = chat.steps[message.id] { TabletSteps(steps: steps) }
-                            MessageBubble(message: message, speaker: model.title)
+                            if !message.content.isEmpty || chat.running {
+                                MessageBubble(message: message, speaker: model.title)
+                            }
                         }
                         .id(message.id)
                     }
