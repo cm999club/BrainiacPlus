@@ -18,6 +18,10 @@ I loghi in `assets/images/model_logos`, `assets/images/engine_logos` e `assets/i
 
 The logos in those folders are trademarks of their owners, shown only to identify the model, service or language in use; no affiliation or endorsement is implied.
 
+Le icone in `assets/images/google_apps` sono marchi di Google LLC, file originali presi dai suoi server, non modificati e **fuori dalla licenza Apache 2.0** del progetto ([NOTICE](NOTICE)). Fonte e data di ciascuna sono in `lib/core/google/google_product.dart`.
+
+The icons in `assets/images/google_apps` are trademarks of Google LLC, original unmodified files from its servers and **not covered by the project's Apache 2.0 licence**.
+
 ## Programmi esterni · External programs
 
 Alcuni strumenti girano come programmi separati e non sono inclusi nel codice: per esempio Ollama, llama.cpp, ComfyUI, Heretic (AGPL-3.0), Sculta (GPL-3.0), Blender, n8n, OpenWA, SearXNG. Hanno le loro licenze; BrainiacPlus li avvia o li contatta soltanto.

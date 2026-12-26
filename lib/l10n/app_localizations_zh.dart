@@ -24991,17 +24991,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gglStatusTodo => '未设置';
 
   @override
-  String get gglIntro =>
-      'Gmail、Calendar、Drive、Docs、Sheets、Slides、Forms、Tasks 和通讯录，供你和聊天中的智能体使用。一切都经过本地 MCP 服务器（workspace-mcp，MIT，无遥测）和你自己的 OAuth 客户端：数据只从这台电脑发往 Google。';
-
-  @override
-  String get gglStep1 => '1 · 你的 OAuth 客户端';
-
-  @override
-  String get gglStep1How =>
-      '在 Google Cloud 中：创建项目并启用 API；在同意屏幕选择「外部」，并把你的账号加为测试用户；在「凭据」中创建类型为「桌面应用」的「OAuth 客户端 ID」并下载 JSON。然后粘贴到这里。';
-
-  @override
   String get gglOpenApis => '启用 API';
 
   @override
@@ -25011,31 +25000,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gglOpenCredentials => '凭据';
 
   @override
-  String get gglClientField => '粘贴下载的 JSON，或只粘贴客户端 ID';
-
-  @override
-  String get gglSecretField => 'Client secret（如果只粘贴了 ID）';
-
-  @override
-  String get gglAccountField => '你的 Google 账号（邮箱）';
-
-  @override
   String get gglAccountBad => '请填写要连接的 Google 账号的邮箱地址。';
 
   @override
-  String gglClientSaved(String id, String account) {
-    return '客户端 $id · 账号 $account';
-  }
-
-  @override
   String get gglChangeClient => '更换客户端或账号';
-
-  @override
-  String get gglStep2 => '2 · 服务与权限';
-
-  @override
-  String get gglServicesNote =>
-      'Chat 仅适用于 Google Workspace 账号；Apps Script 会在你的账号中创建并运行脚本。每个所选服务都需要启用对应的 API。';
 
   @override
   String get gglTierCore => '基础';
@@ -25053,39 +25021,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gglReadOnlySub => '只向 Google 申请读取权限：智能体不会发送、创建或删除任何内容。';
 
   @override
-  String get gglStep3 => '3 · 连接并登录';
-
-  @override
-  String get gglNeedClient => '请先保存 OAuth 客户端。';
-
-  @override
   String get gglNoService => '请至少选择一项服务。';
 
   @override
-  String get gglConnect => '添加给智能体';
-
-  @override
-  String get gglUpdate => '更新服务器';
-
-  @override
-  String get gglServerStarting =>
-      '服务器正在启动：首次运行时 uvx 会下载 workspace-mcp，大约需要一分钟。';
+  String get gglServerStarting => '首次使用会下载一个组件：大约需要一分钟。';
 
   @override
   String get gglSrvOff => 'MCP 服务器「google」已关闭（可在 MCP 页面开启）。';
-
-  @override
-  String get gglSrvStarting => 'MCP 服务器「google」：正在启动…';
-
-  @override
-  String gglSrvFailed(String reason) {
-    return 'MCP 服务器「google」无法启动：$reason';
-  }
-
-  @override
-  String gglSrvOn(int count) {
-    return 'MCP 服务器「google」运行中 · $count 个工具';
-  }
 
   @override
   String get gglSignIn => '使用 Google 登录';
@@ -25097,21 +25039,291 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gglSignInSent => '浏览器已打开：用该账号登录并允许访问，然后回到这里。';
 
   @override
-  String get gglSignedIn =>
-      '已登录。在聊天中智能体可使用 Gmail、Calendar、Drive 等；在 MCP 页面信任该服务器之前，每个操作都会请求确认。';
-
-  @override
   String get gglSignOut => '退出账号';
 
   @override
-  String get gglMoreTitle => '更多 Google 服务';
+  String get gglMoreTitle => '云与开发';
 
   @override
-  String get gglMoreIntro =>
-      'Google 官方 MCP 服务器，使用第 1 步的客户端：无需在本机安装。先启用该服务的 API，再连接。代理的每个操作都会请求确认。';
+  String get gglMoreIntro => 'Google 在线提供的服务，各自单独登录。智能体的每个操作都需确认。';
 
   @override
-  String get gglTestingNote => '只要同意屏幕仍处于“测试”状态，Google 会在 7 天后使登录失效：请在此重新登录。';
+  String get gglStepPrepare => '准备 Google Cloud';
+
+  @override
+  String get gglStepFile => '添加文件';
+
+  @override
+  String get gglStepSignIn => '登录';
+
+  @override
+  String get gglHeadTitle => '连接你的 Google 账号';
+
+  @override
+  String get gglHeadIntro => '在聊天中使用邮件、日历和文档。数据只在这台电脑与 Google 之间传输。';
+
+  @override
+  String get gglHeadReady => '聊天中的智能体会使用下方已开启的服务。';
+
+  @override
+  String get gglChecking => '正在向 Google 确认访问是否有效…';
+
+  @override
+  String get gglCheckOffline => 'Google 没有响应：联网后请重试。';
+
+  @override
+  String gglCheckedAt(String time) {
+    return '已于 $time 与 Google 核对。';
+  }
+
+  @override
+  String get gglCheckNow => '立即检查';
+
+  @override
+  String get gglMenu => '更多操作';
+
+  @override
+  String get gglStatusExpired => '访问已过期';
+
+  @override
+  String get gglStatusAttention => '需要处理';
+
+  @override
+  String get gglPrepareTitle => '在 Google Cloud 中只需做一次的三件事';
+
+  @override
+  String get gglPrepareWhy => '连接属于你自己，通过你自己的免费项目进行。请使用要连接的同一个账号。';
+
+  @override
+  String get gglTodoApis => '启用服务';
+
+  @override
+  String get gglTodoApisHow => '创建或选择一个项目，然后点击“启用”：列表已经准备好。';
+
+  @override
+  String get gglTodoConsent => '将自己添加为测试用户';
+
+  @override
+  String get gglTodoConsentHow => '选择“外部”，把你的邮箱加入测试用户并保存。';
+
+  @override
+  String get gglTodoClient => '创建客户端并下载文件';
+
+  @override
+  String get gglTodoClientHow =>
+      '创建“桌面应用”类型的 OAuth 客户端 ID，并立即点击“下载 JSON”：之后 Google 会隐藏密钥。';
+
+  @override
+  String get gglHaveFile => '我有文件，继续';
+
+  @override
+  String get gglFileTitle => '把 Google 的文件交给 BrainiacPlus';
+
+  @override
+  String get gglFileWhy => '会立即检查。文件只保存在这台电脑上，仅你可读，智能体看不到。';
+
+  @override
+  String get gglDropHere => '将 JSON 文件拖到这里';
+
+  @override
+  String get gglDropName => '通常在“下载”文件夹中，名为 client_secret_….json';
+
+  @override
+  String get gglPickFile => '选择文件';
+
+  @override
+  String get gglPickTitle => '选择 Google 客户端的 JSON 文件';
+
+  @override
+  String get gglByHand => '没有文件？手动输入 ID 和密钥';
+
+  @override
+  String get gglFieldId => '客户端 ID';
+
+  @override
+  String get gglFieldSecret => '客户端密钥';
+
+  @override
+  String get gglUseThese => '检查';
+
+  @override
+  String get gglFileGood => '没问题：这是有效的 Google 客户端';
+
+  @override
+  String get gglOtherFile => '换一个';
+
+  @override
+  String get gglFieldAccount => '你的 Google 账号';
+
+  @override
+  String get gglFieldAccountHelp => '与你添加到测试用户的账号相同。';
+
+  @override
+  String get gglContinue => '保存并继续';
+
+  @override
+  String get gglCancel => '取消';
+
+  @override
+  String get gglSaveFailed => '无法保存客户端。';
+
+  @override
+  String get gglBadFile => '这不是客户端文件。正确的是从 Google Cloud → 客户端 下载的 JSON。';
+
+  @override
+  String get gglBadUnreadable => '无法读取文件。请复制到其他文件夹后重试。';
+
+  @override
+  String get gglBadWeb => '这是“Web 应用”类型的客户端：这里需要“桌面应用”。请新建一个该类型的客户端。';
+
+  @override
+  String get gglBadServiceAccount =>
+      '这是服务账号的密钥，无法读取你的邮件。需要“桌面应用”类型的 OAuth 客户端 ID。';
+
+  @override
+  String get gglBadSecret => '缺少密钥：Google 只在创建时显示。打开客户端，点击“添加密钥”并复制新的密钥。';
+
+  @override
+  String get gglBadId => '客户端 ID 不完整：应以 .apps.googleusercontent.com 结尾。';
+
+  @override
+  String get gglSignInTitle => '就差一步：登录';
+
+  @override
+  String get gglSignInWhy => '浏览器会打开。在下方选择智能体可以使用的服务：Google 只会请求这些权限。';
+
+  @override
+  String get gglUnverified => '如果 Google 提示应用未经验证，请点击“继续”：这是你自己的项目，处于测试模式。';
+
+  @override
+  String get gglReopen => '重新打开 Google 页面';
+
+  @override
+  String get gglUnseen => '未检测到登录';
+
+  @override
+  String get gglUnseenHow => '如果 Google 页面报错，请确认你的邮箱在测试用户中，然后重试。';
+
+  @override
+  String get gglSignInFailed => '登录未能开始。';
+
+  @override
+  String get gglNoUv => '与 Google 通信需要 uv，这台电脑上还没有这个免费程序。';
+
+  @override
+  String get gglSrvFailedTitle => '与 Google 的连接无法启动';
+
+  @override
+  String get gglRetry => '重试';
+
+  @override
+  String get gglExpired => 'Google 访问已过期';
+
+  @override
+  String get gglExpiredHow => '项目处于“测试”状态时，Google 每 7 天让访问过期。重新登录即可。';
+
+  @override
+  String gglEndsSoon(String when) {
+    return '访问将过期：$when';
+  }
+
+  @override
+  String get gglRejected => 'Google 不再接受此客户端';
+
+  @override
+  String get gglRejectedHow => '密钥已更改或客户端已删除。请添加新文件。';
+
+  @override
+  String gglApiOff(String names) {
+    return '需要在 Google Cloud 中启用：$names';
+  }
+
+  @override
+  String get gglApiOffHow => '在打开的页面点击“启用”，等待几分钟后再次检查。';
+
+  @override
+  String gglNoPermission(String names) {
+    return '缺少以下服务的权限：$names';
+  }
+
+  @override
+  String get gglNoPermissionHow => '请重新登录，并保持所有复选框勾选。';
+
+  @override
+  String get gglSuiteTitle => '智能体可以使用的服务';
+
+  @override
+  String get gglSuiteSub => '每个操作都需确认，除非你在 MCP 页面另行设置。';
+
+  @override
+  String get gglAdvanced => '高级选项';
+
+  @override
+  String get gglTierTitle => '给智能体多少工具';
+
+  @override
+  String get gglTierSub => '工具越少，小模型回答越快。';
+
+  @override
+  String get gglChanged => '有待应用的更改';
+
+  @override
+  String get gglChangedWider => '需要新的权限：Google 会在登录时请求。';
+
+  @override
+  String get gglChangedSame => '无需重新登录。';
+
+  @override
+  String get gglApply => '应用';
+
+  @override
+  String get gglTileOk => '正常';
+
+  @override
+  String get gglTileApiOff => '待启用';
+
+  @override
+  String get gglTileNoPermission => '缺少权限';
+
+  @override
+  String get gglAboutGmail => '阅读、撰写和整理邮件';
+
+  @override
+  String get gglAboutCalendar => '查看和创建日程';
+
+  @override
+  String get gglAboutDrive => '查找、读取和保存文件';
+
+  @override
+  String get gglAboutDocs => '阅读和编写文档';
+
+  @override
+  String get gglAboutSheets => '读取和填写表格';
+
+  @override
+  String get gglAboutSlides => '制作演示文稿';
+
+  @override
+  String get gglAboutForms => '创建表单并查看回复';
+
+  @override
+  String get gglAboutTasks => '管理待办事项';
+
+  @override
+  String get gglAboutContacts => '查找和更新联系人';
+
+  @override
+  String get gglAboutChat => '仅限 Google Workspace 账号';
+
+  @override
+  String get gglAboutAppscript => '在账号中创建并运行脚本';
+
+  @override
+  String get gglMoreNeedClient => '完成第 2 步后即可连接。文档现在就可用。';
+
+  @override
+  String get gglLegal =>
+      'Google、其产品名称及图标是 Google LLC 的商标。BrainiacPlus 是独立项目，与 Google 无关联，也未获其认可。';
 
   @override
   String get gglSvcColab => '创建带 GPU 的机器并运行 Python，无需打开浏览器。会消耗你 Colab 方案的计算单元。';
@@ -27271,4 +27483,325 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolMcpSearch => '搜索工具';
+
+  @override
+  String ggrEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个日程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrMails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 封邮件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张幻灯片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrTasksOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项待办',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrContacts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位联系人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条结果',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ggrGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位参与者',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ggrTasksAllDone => '全部完成';
+
+  @override
+  String get ggrAvailability => '空闲情况';
+
+  @override
+  String get ggrYourCalendar => '你的日历';
+
+  @override
+  String get ggrFree => '空闲';
+
+  @override
+  String get ggrBusy => '忙碌';
+
+  @override
+  String get ggrAllDay => '全天';
+
+  @override
+  String get ggrToday => '今天';
+
+  @override
+  String get ggrTomorrow => '明天';
+
+  @override
+  String get ggrCancelled => '已取消';
+
+  @override
+  String get ggrNoTitle => '无标题';
+
+  @override
+  String get ggrNoSubject => '无主题';
+
+  @override
+  String get ggrJoinMeet => '加入 Meet';
+
+  @override
+  String ggrOpenIn(String app) {
+    return '在 $app 中打开';
+  }
+
+  @override
+  String get ggrMore => '并非全部：这里只显示一部分。';
+
+  @override
+  String ggrShowMore(int count) {
+    return '再显示 $count 项';
+  }
+
+  @override
+  String get ggrShowLess => '收起';
+
+  @override
+  String ggrShownOf(int shown, int total) {
+    return '共 $total 行，显示 $shown 行';
+  }
+
+  @override
+  String get ggrUnread => '未读';
+
+  @override
+  String ggrMailTo(String who) {
+    return '发给 $who';
+  }
+
+  @override
+  String get ggrAnyoneWithLink => '知道链接的人均可打开';
+
+  @override
+  String get ggrRequired => '必填';
+
+  @override
+  String get ggrFillForm => '打开表单';
+
+  @override
+  String get ggrTaskDone => '已完成';
+
+  @override
+  String get ggrTaskOpen => '待办';
+
+  @override
+  String ggrDue(String date) {
+    return '截止：$date';
+  }
+
+  @override
+  String ggrLate(String date) {
+    return '已逾期：$date';
+  }
+
+  @override
+  String ggrPlace(int number) {
+    return '地点 $number';
+  }
+
+  @override
+  String get ggrDirections => '路线';
+
+  @override
+  String get ggrRoute => '路线';
+
+  @override
+  String ggrRouteTo(String place) {
+    return '前往 $place';
+  }
+
+  @override
+  String ggrRouteFrom(String place) {
+    return '从 $place 出发';
+  }
+
+  @override
+  String get ggrWeather => '天气';
+
+  @override
+  String ggrFeels(String temp) {
+    return '体感 $temp';
+  }
+
+  @override
+  String ggrRain(int percent) {
+    return '降雨 $percent%';
+  }
+
+  @override
+  String ggrHumidity(int percent) {
+    return '湿度 $percent%';
+  }
+
+  @override
+  String ggrWind(String speed) {
+    return '风速 $speed';
+  }
+
+  @override
+  String get ggrRunOk => '代码已运行';
+
+  @override
+  String get ggrRunFailed => '代码因错误停止';
+
+  @override
+  String get ggrColWho => '填写人';
+
+  @override
+  String get ggrColWhen => '时间';
+
+  @override
+  String get ggrColAnswers => '回答数';
+
+  @override
+  String get ggrColScore => '得分';
+
+  @override
+  String get ggrDoneCreated => '已创建';
+
+  @override
+  String get ggrDoneChanged => '更改已保存';
+
+  @override
+  String get ggrDoneDeleted => '已删除';
+
+  @override
+  String get ggrDoneSent => '消息已发送';
+
+  @override
+  String get ggrDoneDraft => '草稿已保存';
+
+  @override
+  String get ggrDoneShared => '共享设置已更新';
+
+  @override
+  String get ggrDoneCopied => '已创建副本';
+
+  @override
+  String get ggrDoneSaved => '文件已保存';
+
+  @override
+  String get ggrDoneStarted => '机器已启动';
+
+  @override
+  String get ggrDoneStopped => '机器已关闭';
+
+  @override
+  String get ggrStepRead => '读取';
+
+  @override
+  String get ggrStepSearch => '搜索';
+
+  @override
+  String ggrStepSearchFor(String query) {
+    return '搜索“$query”';
+  }
+
+  @override
+  String get ggrStepCreate => '创建';
+
+  @override
+  String get ggrStepChange => '修改';
+
+  @override
+  String get ggrStepDelete => '删除';
+
+  @override
+  String get ggrStepSend => '发送';
+
+  @override
+  String get ggrStepRun => '运行代码';
+
+  @override
+  String get ggrStepSignIn => '登录';
+
+  @override
+  String ggrAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 份回答',
+    );
+    return '$_temp0';
+  }
 }

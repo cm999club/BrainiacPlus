@@ -106,6 +106,33 @@ McpLaunch resolveMcpLaunch(
   return unchanged;
 }
 
+/// Whether a server whose command is the bare [command] can start here: the
+/// file is on PATH or in one of the folders [resolveMcpLaunch] looks in.
+bool findMcpCommand(
+  String command, {
+  Map<String, String>? env,
+  bool Function(String path)? isExecutable,
+  List<String> Function(String dir)? listDirs,
+  HostOs? os,
+}) {
+  final host = os ?? hostOsFrom(Platform.operatingSystem);
+  final exists = isExecutable ?? (p) => File(p).existsSync();
+  final launch = resolveMcpLaunch(
+    command,
+    env: env,
+    isExecutable: exists,
+    listDirs: listDirs,
+    os: host,
+  );
+  if (launch.executable != command) return true;
+  // Unchanged means «on PATH» on Linux and macOS, or nowhere.
+  if (host == HostOs.windows) return false;
+  return splitPathList(
+    launch.path,
+    windows: false,
+  ).any((dir) => exists('$dir/$command'));
+}
+
 /// PATH from [env]; on Windows the variable is `Path` as often as `PATH`.
 String _pathOf(Map<String, String> env, {required bool windows}) {
   if (!windows) return env['PATH'] ?? '';
