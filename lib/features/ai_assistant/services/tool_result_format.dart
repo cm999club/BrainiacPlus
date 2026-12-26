@@ -1,4 +1,5 @@
 import '../models/agent_tool_call.dart';
+import '../models/tool_outcome.dart';
 import '../widgets/chat/code_highlight.dart';
 
 /// Italian verb for each tool, as the step reads in the chat: «✓ legge
@@ -31,6 +32,7 @@ const _verbs = {
   ToolType.seo: 'SEO',
   ToolType.computer: 'PC',
   ToolType.generate: 'generazione',
+  ToolType.mcp: 'usa',
 };
 
 /// File extension → fence language, for the ones worth naming.
@@ -66,7 +68,12 @@ const _languages = {
 String toolResultMarkdown(ToolResult r) {
   final icon = r.ok ? '✓' : '✗';
   final verb = _verbs[r.call.tool] ?? r.call.tool.name;
-  final target = r.call.command ?? r.call.path ?? r.call.query ?? r.call.url;
+  final target =
+      r.call.command ??
+      r.call.path ??
+      r.call.query ??
+      r.call.url ??
+      _mcpTarget(r.call);
   final head = StringBuffer('**$icon $verb**');
   if (target != null && target.trim().isNotEmpty) {
     head.write(' `${target.trim().replaceAll('`', "'")}`');
@@ -91,6 +98,106 @@ String toolResultMarkdown(ToolResult r) {
   final lang = pretty != null ? 'json' : _languageFor(r);
   return '$head · $lines ${lines == 1 ? 'riga' : 'righe'}\n'
       '$fence$lang\n$body\n$fence';
+}
+
+/// «google/get_events»: il server e lo strumento, senza il prefisso con cui
+/// li chiama il modello.
+String? _mcpTarget(AgentToolCall call) {
+  final split = call.tool == ToolType.mcp
+      ? RegExp(r'^mcp__(.+?)__(.+)$').firstMatch(call.mcpTool ?? '')
+      : null;
+  return split == null ? null : '${split.group(1)}/${split.group(2)}';
+}
+
+/// Le intestazioni di [toolResultMarkdown] al contrario. «mcp» è com'era
+/// scritto prima di avere un verbo.
+final Map<String, ToolType> _toolOfVerb = {
+  for (final t in ToolType.values) t.name: t,
+  for (final e in _verbs.entries) e.value: e.key,
+};
+
+final _header = RegExp(
+  r'^\*\*([✓✗]) ([^*\n]+)\*\*(?: `([^`]*)`)?',
+  multiLine: true,
+);
+final _gate = RegExp(r'^(🛡️|⛔|📋) \*\*QA Gate([^*\n]*)\*\*', multiLine: true);
+final _fencedBody = RegExp(r'^ · \d+ (?:riga|righe)\n(`{3,})[^\n`]*\n');
+
+/// Divide il testo di un passo in ciò che il modello ha scritto e nei
+/// risultati degli strumenti: l'inverso di [toolResultMarkdown] e delle
+/// righe «QA Gate» della chat.
+(String prose, List<ToolOutcome> outcomes) splitToolResults(String content) {
+  final outcomes = <ToolOutcome>[];
+  int? proseEnd;
+  var at = 0;
+  while (at < content.length) {
+    final head = _nextHeader(content, at);
+    if (head == null) break;
+    proseEnd ??= head.start;
+    if (head.pattern == _gate) {
+      final next = _nextHeader(content, head.end);
+      final end = next?.start ?? content.length;
+      final said = head.group(2)!;
+      outcomes.add(
+        ToolOutcome(
+          tool: ToolType.verify,
+          ok: head.group(1) != '⛔',
+          output: content
+              .substring(head.end, end)
+              .replaceFirst(RegExp(r'^ — '), '')
+              .trim(),
+          target: said.contains('skipped') ? 'plan mode' : null,
+        ),
+      );
+      at = end;
+      continue;
+    }
+    final tool = _toolOfVerb[head.group(2)]!;
+    final rest = content.substring(head.end);
+    var output = '';
+    final fenced = _fencedBody.firstMatch(rest);
+    if (fenced != null) {
+      final close = rest.indexOf('\n${fenced.group(1)}', fenced.end - 1);
+      final bodyEnd = close < 0 ? rest.length : close;
+      output = bodyEnd <= fenced.end ? '' : rest.substring(fenced.end, bodyEnd);
+      at =
+          head.end +
+          (close < 0 ? rest.length : close + 1 + fenced.group(1)!.length);
+    } else {
+      final eol = rest.indexOf('\n');
+      final line = eol < 0 ? rest : rest.substring(0, eol);
+      output = line.replaceFirst(RegExp(r'^ · '), '').trim();
+      at = head.end + line.length;
+    }
+    final target = head.group(3);
+    final slash = tool == ToolType.mcp ? target?.indexOf('/') ?? -1 : -1;
+    outcomes.add(
+      ToolOutcome(
+        tool: tool,
+        ok: head.group(1) == '✓',
+        target: slash < 0 ? target : null,
+        server: slash < 0 ? null : target!.substring(0, slash),
+        name: slash < 0 ? null : target!.substring(slash + 1),
+        output: output,
+      ),
+    );
+  }
+  return (content.substring(0, proseEnd ?? content.length).trim(), outcomes);
+}
+
+/// La prima intestazione da [from] in poi. Un grassetto del modello che le
+/// somiglia ma non nomina uno strumento resta prosa.
+RegExpMatch? _nextHeader(String content, int from) {
+  RegExpMatch? tool;
+  for (final m in _header.allMatches(content, from)) {
+    if (_toolOfVerb.containsKey(m.group(2))) {
+      tool = m;
+      break;
+    }
+  }
+  final gate = _gate.allMatches(content, from).firstOrNull;
+  if (tool == null || gate == null) return tool ?? gate;
+  return tool.start < gate.start ? tool : gate;
 }
 
 String _languageFor(ToolResult r) {

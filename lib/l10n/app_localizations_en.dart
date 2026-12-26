@@ -28439,4 +28439,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdRenderVideo => 'Render the 3D video';
+
+  @override
+  String turnSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed',
+      one: '1 failed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count earlier steps',
+      one: '1 earlier step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turnWorking => 'Working';
+
+  @override
+  String get turnShowSteps => 'Show how it got there';
+
+  @override
+  String get turnHideSteps => 'Hide the steps';
+
+  @override
+  String get turnShowOutput => 'Show the raw result';
+
+  @override
+  String get turnHideOutput => 'Hide the raw result';
+
+  @override
+  String get turnTruncated => 'Result cut short: it was too long';
+
+  @override
+  String get chatThought => 'Reasoning';
+
+  @override
+  String get chatThinkingNow => 'Thinking';
+
+  @override
+  String get chatThoughtDone => 'Thought';
+
+  @override
+  String get toolReadFile => 'File read';
+
+  @override
+  String get toolWriteFile => 'File written';
+
+  @override
+  String get toolEditFile => 'File edit';
+
+  @override
+  String get toolListDir => 'Folder listing';
+
+  @override
+  String get toolCodeMap => 'Code map';
+
+  @override
+  String get toolGrep => 'File search';
+
+  @override
+  String get toolRun => 'Command';
+
+  @override
+  String get toolFetch => 'Web page';
+
+  @override
+  String get toolSearch => 'Web search';
+
+  @override
+  String get toolStatus => 'Machine status';
+
+  @override
+  String get toolVerify => 'Check';
+
+  @override
+  String get toolRemember => 'Memory';
+
+  @override
+  String get toolPropose => 'Proposal';
+
+  @override
+  String get toolSchedule => 'Automation';
+
+  @override
+  String get toolProjects => 'Projects';
+
+  @override
+  String get toolPackage => 'Package';
+
+  @override
+  String get toolApps => 'Creative apps';
+
+  @override
+  String get toolAsk => 'Question';
+
+  @override
+  String get toolSkill => 'Skill';
+
+  @override
+  String get toolPhone => 'Phone';
+
+  @override
+  String get toolThreads => 'Thread';
+
+  @override
+  String get toolRoom => '3D room';
+
+  @override
+  String get toolComputer => 'Computer';
+
+  @override
+  String get toolGenerate => 'Generation';
+
+  @override
+  String get toolDone => 'Finished';
+
+  @override
+  String get toolMcp => 'External tool';
+
+  @override
+  String get toolMcpScript => 'Tool script';
+
+  @override
+  String get toolMcpSearch => 'Tool search';
 }
