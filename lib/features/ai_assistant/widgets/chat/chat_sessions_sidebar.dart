@@ -9,6 +9,7 @@ import '../../services/chat_session_groups.dart';
 import '../../services/chat_share.dart';
 import '../../services/chat_share_files.dart';
 import '../../services/chat_sessions_store.dart';
+import '../agents/project_agents_section.dart';
 import 'chat_share_dialog.dart';
 import '../../../../core/utils/relative_time.dart';
 import 'chat_sessions_menu.dart';
@@ -112,6 +113,10 @@ class _ChatSessionsSidebarState extends ConsumerState<ChatSessionsSidebar> {
                 ),
               ),
             ),
+            // Chi lavora in background al progetto sta con le conversazioni,
+            // non dietro un'icona della testata (scelta dell'utente,
+            // 2026-12-26). Fuori da un progetto non c'è.
+            ProjectAgentsSection(roomy: widget.roomy),
             // Il campo compare solo quando c'è davvero qualcosa da
             // cercare: con tre conversazioni è un'altra riga di cromatura.
             if (all.length >= 6)

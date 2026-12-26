@@ -13556,7 +13556,7 @@
   },
   "npAnyFile": "Qualsiasi file, fino a 64 GB. Se la rete cade, riprende da dove era arrivato.",
   "npAgenda": "«Che c'è in agenda domani?»",
-  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
+  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
   "@pdPanel": {
     "placeholders": {
       "id": {
@@ -13636,7 +13636,6 @@
   "chatHideSessions": "Nascondi le conversazioni",
   "pdHideContext": "Nascondi il contesto del progetto",
   "pdShowContext": "Mostra il contesto del progetto",
-  "pdBackgroundAgents": "Agenti in background",
   "pdStop": "Ferma",
   "pdRun": "Avvia",
   "pdBuild": "Compila",
@@ -14949,7 +14948,7 @@
   },
   "jpStartOllama": "avvialo con «ollama serve»",
   "jpCheckServer": "controlla il server",
-  "jpDownReserve": "{engine} non risponde: rispondo da {reserve}",
+  "jpDownReserve": "Rispondo da {reserve}: {engine} non risponde",
   "@jpDownReserve": {
     "placeholders": {
       "engine": {
@@ -19379,5 +19378,92 @@
   "expReceiptsExpired": "L’accesso a Google è scaduto. Rifallo e torna qui.",
   "expReceiptsClient": "Google non riconosce più il file del client. Ricaricalo nel collegamento con Google.",
   "expReceiptsApiOff": "Nel tuo progetto Google Cloud l’API di Gmail è spenta. Il collegamento con Google ti dice come accenderla.",
-  "expReceiptsNoPermission": "All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso."
+  "expReceiptsNoPermission": "All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso.",
+  "bvAgentsCaps": "AGENTI IN BACKGROUND",
+  "bvNone": "Nessun agente al lavoro.",
+  "bvSeeAll": "Vedi tutti ({n})",
+  "@bvSeeAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvElsewhere": "{n, plural, =1{Un agente lavora in un altro progetto} other{{n} agenti lavorano in altri progetti}}",
+  "@bvElsewhere": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvWorking": "{n, plural, =0{Sta iniziando} other{Sta lavorando · passo {n}}}",
+  "@bvWorking": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvWaitsTurn": "In coda: parte quando tocca a lui",
+  "bvPartsLeft": "{left, plural, =1{Finito a metà: 1 parte su {total} da fare} other{Finito a metà: {left} parti su {total} da fare}}",
+  "@bvPartsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bvWatch": "Guarda cosa fa",
+  "bvResumeParts": "Riprendi le parti mancanti",
+  "baPartial": "Finito a metà",
+  "bvAtWork": "Un agente sta già lavorando a questo progetto",
+  "bvStoppedHalfway": "Il lavoro in background aspetta te",
+  "bvNothing": "Nessun agente ha ancora lavorato in background a questo progetto. Quando ne parte uno, qui vedi cosa fa.",
+  "bvOthers": "Altri compiti",
+  "bvParts": "Le parti del lavoro",
+  "bvSteps": "Cosa ha fatto",
+  "bvNoStepsYet": "Ancora nessun passo: il primo compare qui appena è fatto.",
+  "bvStepsGone": "I singoli passi si vedono finché l’app resta aperta. Il resoconto resta nello storico.",
+  "bvDropped": "{n, plural, =1{Un passo più vecchio non è mostrato.} other{{n} passi più vecchi non sono mostrati.}}",
+  "@bvDropped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvRequest": "Cosa gli è stato chiesto",
+  "bvShowAll": "Mostra tutto",
+  "bvShowLess": "Mostra meno",
+  "bvResult": "Risultato",
+  "bvNeedsFromYou": "Cosa serve da te",
+  "bvProblem": "Cosa è andato storto",
+  "bvModel": "Lavora con {model} · {engine}",
+  "@bvModel": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "bvModelReserve": "Lavora con {model} · {engine}, il motore di riserva",
+  "@bvModelReserve": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "pgAgentRun": "Agente al lavoro",
+  "pgAgentRunHint": "Cosa sta facendo un agente in background, passo per passo"
 }

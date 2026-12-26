@@ -27046,7 +27046,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
+  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
   String pdPanel(String id);
 
   /// No description provided for @pdPanelName.
@@ -27228,12 +27228,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mostra il contesto del progetto'**
   String get pdShowContext;
-
-  /// No description provided for @pdBackgroundAgents.
-  ///
-  /// In it, this message translates to:
-  /// **'Agenti in background'**
-  String get pdBackgroundAgents;
 
   /// No description provided for @pdStop.
   ///
@@ -30088,7 +30082,7 @@ abstract class AppLocalizations {
   /// No description provided for @jpDownReserve.
   ///
   /// In it, this message translates to:
-  /// **'{engine} non risponde: rispondo da {reserve}'**
+  /// **'Rispondo da {reserve}: {engine} non risponde'**
   String jpDownReserve(String engine, String reserve);
 
   /// No description provided for @jpDown.
@@ -44178,6 +44172,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso.'**
   String get expReceiptsNoPermission;
+
+  /// No description provided for @bvAgentsCaps.
+  ///
+  /// In it, this message translates to:
+  /// **'AGENTI IN BACKGROUND'**
+  String get bvAgentsCaps;
+
+  /// No description provided for @bvNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun agente al lavoro.'**
+  String get bvNone;
+
+  /// No description provided for @bvSeeAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi tutti ({n})'**
+  String bvSeeAll(int n);
+
+  /// No description provided for @bvElsewhere.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Un agente lavora in un altro progetto} other{{n} agenti lavorano in altri progetti}}'**
+  String bvElsewhere(int n);
+
+  /// No description provided for @bvWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =0{Sta iniziando} other{Sta lavorando · passo {n}}}'**
+  String bvWorking(int n);
+
+  /// No description provided for @bvWaitsTurn.
+  ///
+  /// In it, this message translates to:
+  /// **'In coda: parte quando tocca a lui'**
+  String get bvWaitsTurn;
+
+  /// No description provided for @bvPartsLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'{left, plural, =1{Finito a metà: 1 parte su {total} da fare} other{Finito a metà: {left} parti su {total} da fare}}'**
+  String bvPartsLeft(int left, int total);
+
+  /// No description provided for @bvWatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda cosa fa'**
+  String get bvWatch;
+
+  /// No description provided for @bvResumeParts.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi le parti mancanti'**
+  String get bvResumeParts;
+
+  /// No description provided for @baPartial.
+  ///
+  /// In it, this message translates to:
+  /// **'Finito a metà'**
+  String get baPartial;
+
+  /// No description provided for @bvAtWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Un agente sta già lavorando a questo progetto'**
+  String get bvAtWork;
+
+  /// No description provided for @bvStoppedHalfway.
+  ///
+  /// In it, this message translates to:
+  /// **'Il lavoro in background aspetta te'**
+  String get bvStoppedHalfway;
+
+  /// No description provided for @bvNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun agente ha ancora lavorato in background a questo progetto. Quando ne parte uno, qui vedi cosa fa.'**
+  String get bvNothing;
+
+  /// No description provided for @bvOthers.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri compiti'**
+  String get bvOthers;
+
+  /// No description provided for @bvParts.
+  ///
+  /// In it, this message translates to:
+  /// **'Le parti del lavoro'**
+  String get bvParts;
+
+  /// No description provided for @bvSteps.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa ha fatto'**
+  String get bvSteps;
+
+  /// No description provided for @bvNoStepsYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessun passo: il primo compare qui appena è fatto.'**
+  String get bvNoStepsYet;
+
+  /// No description provided for @bvStepsGone.
+  ///
+  /// In it, this message translates to:
+  /// **'I singoli passi si vedono finché l’app resta aperta. Il resoconto resta nello storico.'**
+  String get bvStepsGone;
+
+  /// No description provided for @bvDropped.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Un passo più vecchio non è mostrato.} other{{n} passi più vecchi non sono mostrati.}}'**
+  String bvDropped(int n);
+
+  /// No description provided for @bvRequest.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa gli è stato chiesto'**
+  String get bvRequest;
+
+  /// No description provided for @bvShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutto'**
+  String get bvShowAll;
+
+  /// No description provided for @bvShowLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra meno'**
+  String get bvShowLess;
+
+  /// No description provided for @bvResult.
+  ///
+  /// In it, this message translates to:
+  /// **'Risultato'**
+  String get bvResult;
+
+  /// No description provided for @bvNeedsFromYou.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa serve da te'**
+  String get bvNeedsFromYou;
+
+  /// No description provided for @bvProblem.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa è andato storto'**
+  String get bvProblem;
+
+  /// No description provided for @bvModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora con {model} · {engine}'**
+  String bvModel(String model, String engine);
+
+  /// No description provided for @bvModelReserve.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora con {model} · {engine}, il motore di riserva'**
+  String bvModelReserve(String model, String engine);
+
+  /// No description provided for @pgAgentRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Agente al lavoro'**
+  String get pgAgentRun;
+
+  /// No description provided for @pgAgentRunHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa sta facendo un agente in background, passo per passo'**
+  String get pgAgentRunHint;
 }
 
 class _AppLocalizationsDelegate

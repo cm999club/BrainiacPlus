@@ -515,6 +515,19 @@ class TeamOrchestrator {
       // Prefilter and planner both gate the expensive path; either says
       // "single" → run exactly as before this feature existed. A task
       // resumed from where it asked was a single run: it goes on as one.
+      final kept = task.teamSubtasks;
+      if (kept != null && kept.isNotEmpty) {
+        // «Riprendi le parti mancanti»: the plan is the one of before.
+        return _executeTeam(
+          task,
+          TeamPlan([for (final s in kept) _keptSubtask(task, s)]),
+          kept: kept,
+          onStep: onStep,
+          shouldContinue: shouldContinue,
+          signal: signal,
+          onTeamProgress: onTeamProgress,
+        );
+      }
       if (resume == null && TeamPlanner.worthPlanning(task.prompt)) {
         // Tasks saved before the queue scrubbed on enqueue still carry the
         // raw text: the planner reads it through the same filter.
@@ -615,17 +628,47 @@ class TeamOrchestrator {
     }
   }
 
+  /// A part of a team run already planned, to be done again: the same words
+  /// and the same agent, read now. A run saved without the words of its
+  /// parts gets the whole request and the title of the part.
+  TeamSubtask _keptSubtask(BackgroundTask task, TeamSubtaskState s) {
+    final agent = planner.projectAgents
+        .where((a) => a.recordId == s.agentId)
+        .firstOrNull;
+    return TeamSubtask(
+      title: s.title,
+      prompt:
+          s.prompt ??
+          'RICHIESTA INTERA:\n${task.prompt}\n\n'
+              'LA TUA PARTE: «${s.title}». Il progetto può contenere già un '
+              'inizio: guardalo e completa solo questa parte.',
+      agentId: s.agentId,
+      projectAgent: agent,
+      projectTeam:
+          agent != null || s.agentId == TeamPlanner.projectGeneralistId,
+    );
+  }
+
+  /// [kept]: the parts of the run before; those done are not done again.
   Future<AgentRunResult> _executeTeam(
     BackgroundTask task,
     TeamPlan plan, {
+    List<TeamSubtaskState>? kept,
     required void Function(AgentStep) onStep,
     required bool Function() shouldContinue,
     required CancellationSignal signal,
     required void Function(List<TeamSubtaskState>) onTeamProgress,
   }) async {
     final states = [
-      for (final s in plan.subtasks)
-        TeamSubtaskState(title: s.title, agentId: s.agentId),
+      if (kept != null)
+        ...kept
+      else
+        for (final s in plan.subtasks)
+          TeamSubtaskState(
+            title: s.title,
+            agentId: s.agentId,
+            prompt: s.prompt,
+          ),
     ];
     void emit() => onTeamProgress(List.unmodifiable(states));
     emit();
@@ -638,6 +681,9 @@ class TeamOrchestrator {
     int? promptTokens;
     int? completionTokens;
     var anyFailed = false;
+    // Il motivo della prima parte non riuscita, e se è stato il motore.
+    String? failedWhy;
+    var engineGone = false;
     // Un sottocompito ha chiuso in prosa, senza `done`: il contenitore lo
     // dice, così la coda non legge «ha fatto quello che le era chiesto».
     var anyAnswered = false;
@@ -654,6 +700,10 @@ class TeamOrchestrator {
         break;
       }
       final sub = plan.subtasks[i];
+      if (states[i].status == TeamSubtaskStatus.done) {
+        outcomeLines.add('- ${sub.title}: ${states[i].note ?? 'fatto'}');
+        continue;
+      }
       states[i] = states[i].copyWith(status: TeamSubtaskStatus.running);
       emit();
 
@@ -690,6 +740,8 @@ class TeamOrchestrator {
           // passo fatto.
           failed = true;
           anyFailed = true;
+          engineGone |=
+              result.transportKind != TransportKind.reasoningExhausted;
           states[i] = states[i].copyWith(status: TeamSubtaskStatus.failed);
           // Un ragionamento che ha esaurito i token lo dice com'è, con
           // cosa fare: il motore ha risposto.
@@ -720,8 +772,11 @@ class TeamOrchestrator {
         line = 'ERRORE: $e';
         debugPrint('TeamOrchestrator: subtask "${sub.title}" failed — $e');
       }
+      final short = _truncate(line, 200);
+      if (failed) failedWhy ??= short.replaceFirst('ERRORE: ', '');
+      states[i] = states[i].copyWith(note: short);
       emit();
-      outcomeLines.add('- ${sub.title}: ${_truncate(line, 200)}');
+      outcomeLines.add('- ${sub.title}: $short');
 
       onSubtaskRecorded?.call(
         '${task.id}/sub-$i',
@@ -767,13 +822,31 @@ class TeamOrchestrator {
       for (var i = 0; i < states.length; i++)
         if (states[i].status == TeamSubtaskStatus.stopped) plan.subtasks[i],
     ];
-    final askText = !cancelled && !anyFailed && stopped.isNotEmpty
+    // Una parte non riuscita: nemmeno questa squadra è completata. Prima la
+    // coda la segnava «Completato» con tre parti su quattro fallite.
+    final missing = [
+      for (var i = 0; i < states.length; i++)
+        if (states[i].status == TeamSubtaskStatus.failed) plan.subtasks[i],
+      ...stopped,
+    ];
+    const resumeNeed =
+        '**Riprendi le parti mancanti** per rifare solo quelle, oppure '
+        '**Ricomincia** per rifare tutto.';
+    final askText = cancelled || missing.isEmpty
+        ? null
+        : anyFailed
         ? askLine(
-            '${stopped.length} ${stopped.length == 1 ? 'sottocompito non è arrivato' : 'sottocompiti non sono arrivati'} '
-                'in fondo (${stopped.map((s) => s.title).join(', ')})',
-            '**Ricomincia** per rifarlo, oppure un compito più piccolo.',
+            '${missing.length} ${missing.length == 1 ? 'parte' : 'parti'} su '
+            '${states.length} non ${missing.length == 1 ? 'è riuscita' : 'sono riuscite'} '
+            '(${missing.map((s) => s.title).join(', ')}). '
+            'Motivo: ${failedWhy ?? 'errore'}',
+            resumeNeed,
           )
-        : null;
+        : askLine(
+            '${stopped.length} ${stopped.length == 1 ? 'sottocompito non è arrivato' : 'sottocompiti non sono arrivati'} '
+            'in fondo (${stopped.map((s) => s.title).join(', ')})',
+            resumeNeed,
+          );
 
     return AgentRunResult(
       steps: allSteps,
@@ -783,7 +856,13 @@ class TeamOrchestrator {
       promptTokens: promptTokens,
       completionTokens: completionTokens,
       askText: askText,
-      stopCode: askText == null ? null : StopCode.iterationLimit,
+      stopCode: askText == null
+          ? null
+          : engineGone
+          ? StopCode.transportError
+          : anyFailed
+          ? StopCode.deliverableMissing
+          : StopCode.iterationLimit,
       // Il contenitore è costruito a mano: senza questo, `completed` da solo
       // diceva «done» anche a una squadra che non l'ha mai chiamato, e la
       // coda la classificava passata. Null negli altri casi: il getter
@@ -801,6 +880,11 @@ class TeamOrchestrator {
   /// generalist, or a registry persona's.
   AgenticRunner _runnerFor(TeamSubtask sub) {
     final agent = sub.projectAgent;
+    if (agent == null && sub.agentId.startsWith(ProjectAgent.recordPrefix)) {
+      // Un sottoagente del progetto che non c'è più: la sua parte non passa
+      // a chi ha il perimetro intero.
+      throw StateError('il sottoagente «${sub.agentId}» non c\'è più');
+    }
     if (agent != null) {
       final build = buildProjectRunner;
       if (build == null) {
