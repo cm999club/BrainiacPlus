@@ -66,6 +66,15 @@ riconoscere la tecnologia di uno che c'è già. Codice in
   (`project_files_panel.dart`: `exports/`, `assets/`, `inbox/`) e negli elenchi
   ha per copertina l'ultima immagine finita (`project_face.dart`); uno di
   codice tiene mappa e git al loro posto.
+- Gli elenchi chiamano un progetto con cosa fa (`whatIn`, `whatInFullIn` in
+  `project_words.dart`), lo stack solo accanto o se non si sa altro.
+- In un progetto di soli file non compaiono Avvia, Compila, stack, grafo né
+  modifiche di git; se la ricetta sa fare il render c'è «Genera il video 3D».
+- `prova.png` e `anteprima-modello.png` in `exports/` sono prove del flusso 3D:
+  mai «Pronti», mai copertina (`work_files.dart`).
+- Il nome scritto dalla persona sta in `title` di `.brainiac/project.json`
+  (`projectTitleProvider`, `WorkspaceProject.title`): si mostra ovunque al posto
+  della cartella, e «Cambia nome» cambia solo lui.
 - Ogni tipo può partire con app ArtCraft: `CreationRequest.craftApps`, o
   l'argomento `apps` di `projects create`, finisce in `.brainiac/craft.json`.
 

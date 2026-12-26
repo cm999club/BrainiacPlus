@@ -12,6 +12,7 @@ import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
+import 'package:brainiac_plus/core/widgets/outcomes/outcome_art.dart';
 import 'package:brainiac_plus/core/widgets/project_logo.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/background_agents_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/knowledge/agent_runs_provider.dart';
@@ -30,6 +31,7 @@ import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart
 import 'package:brainiac_plus/features/dashboard/widgets/hud/projects_panel.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_button.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_wizard.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -914,5 +916,42 @@ void main() {
       expect(find.text('Cambia nome'), findsNothing);
       await _drain(tester);
     });
+  });
+
+  testWidgets('code made from the gallery is called by what it makes, with '
+      'its stack beside; an empty project by its stack only', (tester) async {
+    WorkspaceProject made(String id, String name) => WorkspaceProject(
+      name: name,
+      path: '/ws/$name',
+      hasLib: false,
+      kind: ProjectKind.node,
+      outcome: outcomeById(id),
+    );
+    await _pump(
+      tester,
+      _Runner(),
+      projects: [made('telegram-bot', 'prenotazioni'), made('blank', 'vuoto')],
+    );
+    Finder inCard(String name, Finder what) =>
+        find.descendant(of: find.byKey(ValueKey('/ws/$name')), matching: what);
+    expect(
+      inCard('prenotazioni', find.text('Bot Telegram · Node')),
+      findsOneWidget,
+    );
+    expect(inCard('prenotazioni', find.byType(OutcomeArtView)), findsOneWidget);
+    expect(inCard('vuoto', find.text('Node')), findsOneWidget);
+    expect(inCard('vuoto', find.byType(OutcomeArtView)), findsNothing);
+
+    // In the list it has a column of its own, wide enough to read it.
+    await tester.tap(find.text('Lista'));
+    await _settle(tester);
+    final what = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: inCard('prenotazioni', find.text('Bot Telegram')),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(what.didExceedMaxLines, isFalse);
+    await _drain(tester);
   });
 }

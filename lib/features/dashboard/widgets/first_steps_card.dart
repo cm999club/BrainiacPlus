@@ -180,7 +180,8 @@ class _FirstStepsCardState extends ConsumerState<FirstStepsCard> {
                               recipe?.label ?? m.recipe,
                             ),
                     ),
-                    if (verify != null)
+                    // Files have nothing to check, unless it went wrong.
+                    if (verify != null && !(verify && made?.creative == true))
                       _line(
                         verify ? AppIcons.check : AppIcons.warning,
                         verify ? HudTheme.ok : HudTheme.amber,

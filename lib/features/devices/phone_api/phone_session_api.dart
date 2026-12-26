@@ -481,7 +481,7 @@ class PhoneSessionApi {
       git = null;
     }
     return {
-      'name': scanned.name,
+      'name': scanned.title,
       'kind': scanned.kind.name,
       if (scanned.description != null) 'description': scanned.description,
       ...hub.overview(project),

@@ -419,6 +419,9 @@ class ProjectCreationController extends StateNotifier<CreationState> {
       request: req,
       startedAt: _now(),
     );
+    // The controller outlives a creation: a step the next one skips would
+    // count from the last time it ran.
+    _started.clear();
     final cancel = _cancel = ScaffoldCancel();
     final firstStep = 2;
     final filesStage = firstStep + recipe.steps.length;

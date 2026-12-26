@@ -7173,6 +7173,6 @@
   "prnFolderStays": "A pasta continua “{folder}”: só muda o nome que você vê no app.",
   "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
   "prnFailed": "Não consigo salvar o nome: o arquivo do projeto não pode ser gravado.",
-  "prnHint": "O nome que você vê no app; a pasta não muda",
+  "prnHint": "O nome no app; a pasta não muda",
   "pdRenderVideo": "Gerar o vídeo 3D"
 }

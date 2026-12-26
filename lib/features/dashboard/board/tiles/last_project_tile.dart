@@ -172,7 +172,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
     final now = ref.watch(runClockProvider).valueOrNull ?? DateTime.now();
     final activity = last.activity;
 
-    final kind = project.whatIn(context.l10n);
+    final kind = project.whatInFullIn(context.l10n);
     final when = activity == null
         ? kind
         : '$kind · ${formatLeftOffWhen(activity.at, now: now)}';
@@ -511,6 +511,7 @@ class _ProjectChip extends ConsumerWidget {
             children: [
               ProjectLogo(
                 projectPath: project.path,
+                title: project.title,
                 identity: ref
                     .watch(projectCardIdentityProvider(project.path))
                     .valueOrNull,

@@ -110,15 +110,20 @@ class _OutcomeCardState extends State<OutcomeCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          o.labelIn(t),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            height: 1.25,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                        // The longest titles shrink a little: a cut one
+                        // does not say what it is.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            o.labelIn(t),
+                            maxLines: 1,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              height: 1.25,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                         if (!widget.dense) ...[

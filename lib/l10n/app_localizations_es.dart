@@ -28566,7 +28566,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No puedo guardar el nombre: no se puede escribir el archivo del proyecto.';
 
   @override
-  String get prnHint => 'El nombre que ves en la app; la carpeta no se toca';
+  String get prnHint => 'El nombre en la app; la carpeta no cambia';
 
   @override
   String get pdRenderVideo => 'Generar el vídeo 3D';

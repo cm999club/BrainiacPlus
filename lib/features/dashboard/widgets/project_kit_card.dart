@@ -8,6 +8,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/contrast.dart';
 import '../../../core/widgets/project_logo.dart';
 import '../../ai_assistant/services/project_identity_service.dart';
+import '../providers/project_title_provider.dart';
 import '../providers/brand_apply_provider.dart' show brandApplyBusyProvider;
 import '../providers/project_kit_provider.dart';
 import 'hud/hud_panel.dart';
@@ -598,18 +599,22 @@ class _StaleDot extends StatelessWidget {
 
 /// The status could not be read: say so, and claim nothing — not that the
 /// project has no identity, nobody looked.
-class _KitError extends StatelessWidget {
+class _KitError extends ConsumerWidget {
   final String projectPath;
   final double size;
 
   const _KitError({required this.projectPath, required this.size});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       key: const ValueKey('kit-error'),
       children: [
-        ProjectLogo(projectPath: projectPath, size: size),
+        ProjectLogo(
+          projectPath: projectPath,
+          title: ref.watch(projectTitleProvider(projectPath)),
+          size: size,
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -741,10 +746,10 @@ class _IdentityBlock extends StatelessWidget {
   }
 }
 
-/// Without an identity: the monogram of the project's folder and the way to
+/// Without an identity: the monogram of the project's name and the way to
 /// make one — or, when `identity.json` is there and is not an identity, that
 /// it cannot be read (saving a new one would overwrite it).
-class _NoIdentity extends StatelessWidget {
+class _NoIdentity extends ConsumerWidget {
   final String projectPath;
   final bool corrupt;
 
@@ -766,7 +771,7 @@ class _NoIdentity extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Widget text;
     if (corrupt) {
       text = Align(
@@ -811,7 +816,11 @@ class _NoIdentity extends StatelessWidget {
     }
     return Row(
       children: [
-        ProjectLogo(projectPath: projectPath, size: size),
+        ProjectLogo(
+          projectPath: projectPath,
+          title: ref.watch(projectTitleProvider(projectPath)),
+          size: size,
+        ),
         const SizedBox(width: 10),
         Expanded(child: text),
       ],

@@ -28435,7 +28435,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'I can\'t save the name: the project\'s file can\'t be written.';
 
   @override
-  String get prnHint => 'The name shown in the app; the folder isn\'t touched';
+  String get prnHint => 'The name in the app; the folder stays';
 
   @override
   String get pdRenderVideo => 'Render the 3D video';

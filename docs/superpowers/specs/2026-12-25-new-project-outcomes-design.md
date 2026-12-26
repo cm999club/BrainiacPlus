@@ -42,10 +42,16 @@ verifica, agente) resta quella.
   `.brainiac/project.json` (`outcome`) per l'app.
 - **Il materiale va in `inbox/`**, copiato: gli originali non si toccano.
 - **Il progetto si riconosce da cosa fa**: copertina con l'ultima immagine
-  finita, o il disegno di cosa si crea; «Reel o storia», non «generic».
+  finita, o il disegno di cosa si crea; «Reel o storia», non «generic», e
+  «Bot Telegram · Node», non «Node».
 - **La pagina di un progetto di file si apre su «I tuoi file»** (finiti, in
-  lavorazione, dati da te). I progetti di codice tengono mappa e git al loro
-  posto.
+  lavorazione, dati da te), senza Avvia, stack, grafo e modifiche di git: per
+  un video resta «Genera il video 3D». Un fotogramma di prova non è un lavoro
+  finito e non fa da copertina. I progetti di codice tengono mappa e git al
+  loro posto.
+- **Il nome resta quello scritto.** La cartella ne ha uno suo
+  (`caffe_del_mattino`), l'app mostra «Caffè del mattino» ovunque, e «Cambia
+  nome» nel menu ⋯ cambia il nome senza spostare la cartella.
 - **Dal telefono si crea tutto.** I progetti di file da ogni telefono
   collegato; quelli che eseguono comandi (app, bot, codice) solo con «Può far
   lavorare l'agente». Senza, la scheda si vede col lucchetto e dice quale
@@ -68,7 +74,7 @@ scollega, il computer va avanti. Le fixture `session_project_recipes.json` e
 
 | | Provato | Non provato |
 |---|---|---|
-| Linux | logica, schermate (test e PNG), creazione vera di un progetto di file | l'app aperta a mano |
+| Linux | logica, schermate (test e PNG), app aperta e usata davvero: galleria, ricerca, creazione, pagina, elenco | il render 3D, che chiede Blender |
 | macOS, Windows | nessuna prova in locale; `test/macos/new_project_on_mac_test.dart` e `test/windows/new_project_on_windows_test.dart` creano un progetto vero e buttano nel cestino una cartella a metà, nei workflow | l'app aperta a mano |
 | Android | schermate e protocollo (test e PNG) | un telefono vero |
 | iPhone, iPad | protocollo (`swift test` su Linux); le schermate le compila e le fotografa `ios-build` | un iPhone vero |
@@ -77,4 +83,3 @@ scollega, il computer va avanti. Le fixture `session_project_recipes.json` e
 
 - Dall'iPhone non partono ancora foto e video: si mettono in `inbox/` dal
   computer, e la schermata lo dice.
-- Il nome di un progetto si cambia ancora solo dalla cartella.

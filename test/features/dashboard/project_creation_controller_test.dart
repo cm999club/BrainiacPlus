@@ -54,6 +54,7 @@ void main() {
   late ProcessRunResult verifyResult;
   late List<(String, String)> queued;
   late List<List<String>> queuedQa;
+  late DateTime clock;
   String? refusal;
   bool? gitSawBrainiac;
   bool? gitSawDescription;
@@ -64,6 +65,7 @@ void main() {
     verifyResult = _ok();
     queued = [];
     queuedQa = [];
+    clock = DateTime(2026, 10, 9, 12);
     refusal = null;
     gitSawBrainiac = null;
     gitSawDescription = null;
@@ -99,7 +101,7 @@ void main() {
       return 'task-1';
     },
     refusal: (_) => refusal,
-    now: () => DateTime(2026, 10, 9, 12),
+    now: () => clock,
   );
 
   CreationRequest request(Recipe r, {List<String> features = const []}) =>
@@ -845,5 +847,27 @@ void main() {
       expect(calls.where((a) => a.contains('commit')), hasLength(1));
       expect(c.state.log, contains('git: disk full'));
     });
+  });
+
+  test('a second creation does not count from the first one', () async {
+    final c = controller();
+    await c.start(
+      request(
+        _recipe(
+          steps: const [
+            RecipeStep(['mkdir', '{dir}']),
+          ],
+        ),
+      ),
+    );
+    clock = clock.add(const Duration(minutes: 5));
+    await c.start(
+      CreationRequest(recipe: _recipe(), name: 'Altra', root: root.path),
+    );
+    expect(c.state.phase, CreationPhase.done, reason: c.state.message);
+    expect(
+      c.state.stages.map((s) => s.took).nonNulls,
+      everyElement(Duration.zero),
+    );
   });
 }

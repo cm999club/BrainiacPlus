@@ -28522,7 +28522,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non riesco a salvare il nome: il file del progetto non si lascia scrivere.';
 
   @override
-  String get prnHint => 'Il nome che leggi nell\'app; la cartella non si tocca';
+  String get prnHint => 'Il nome nell\'app; la cartella resta com\'è';
 
   @override
   String get pdRenderVideo => 'Genera il video 3D';

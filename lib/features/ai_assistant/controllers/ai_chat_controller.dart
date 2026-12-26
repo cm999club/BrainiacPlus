@@ -3683,6 +3683,14 @@ class AiChatController extends StateNotifier<AiChatState> {
   /// conversation from one the user has actually started.
   static const String greetingId = 'system';
 
+  /// Says the greeting again, for a project whose name has changed. Only
+  /// while nothing else was said: a conversation is never touched.
+  void refreshGreeting() {
+    if (state.messages.length == 1 && state.messages.single.id == greetingId) {
+      _initialize();
+    }
+  }
+
   void _initialize() {
     final project = activeProject?.call();
     final name = project == null ? null : projectTitleOf(project);

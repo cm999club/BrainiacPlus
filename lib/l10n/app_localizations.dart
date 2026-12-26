@@ -42958,7 +42958,7 @@ abstract class AppLocalizations {
   /// No description provided for @prnHint.
   ///
   /// In it, this message translates to:
-  /// **'Il nome che leggi nell\'app; la cartella non si tocca'**
+  /// **'Il nome nell\'app; la cartella resta com\'è'**
   String get prnHint;
 
   /// No description provided for @pdRenderVideo.

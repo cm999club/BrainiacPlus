@@ -1814,6 +1814,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_horiz).first);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Compila il progetto'), findsNothing);
     await tester.tap(find.text('Cambia nome'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -1929,7 +1930,11 @@ void main() {
           overrides: _fakeGit,
           child: MaterialApp(
             home: ProjectDetailScreen(
-              project: WorkspaceProject(name: 'p', path: path, hasLib: true),
+              project: WorkspaceProject(
+                name: path.split('/').last,
+                path: path,
+                hasLib: true,
+              ),
             ),
           ),
         ),

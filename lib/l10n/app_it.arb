@@ -19123,6 +19123,6 @@
   "prnFolderStays": "La cartella resta «{folder}»: cambia solo il nome che leggi nell'app.",
   "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
   "prnFailed": "Non riesco a salvare il nome: il file del progetto non si lascia scrivere.",
-  "prnHint": "Il nome che leggi nell'app; la cartella non si tocca",
+  "prnHint": "Il nome nell'app; la cartella resta com'è",
   "pdRenderVideo": "Genera il video 3D"
 }

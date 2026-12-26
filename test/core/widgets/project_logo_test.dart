@@ -57,12 +57,14 @@ void main() {
     ProjectIdentity? identity,
     double size = 22,
     String? path,
+    String? title,
   }) => tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
         body: Center(
           child: ProjectLogo(
             projectPath: path ?? project,
+            title: title,
             size: size,
             identity: identity,
           ),
@@ -93,6 +95,17 @@ void main() {
     expect(letter.style!.color, onColor(HudTheme.accent));
     // It is a square of the asked size.
     expect(tester.getSize(find.byType(ProjectLogo)), const Size(22, 22));
+  });
+
+  testWidgets('the letter is of the name the project goes by', (tester) async {
+    await pump(tester, title: 'Colazione da Marta');
+    expect(find.text('C'), findsOneWidget);
+    await pump(
+      tester,
+      title: 'Colazione da Marta',
+      identity: _identity(name: 'zeta', primary: '#FFEE00'),
+    );
+    expect(find.text('Z'), findsOneWidget);
   });
 
   testWidgets('with an identity and no logo: the name\'s letter on the '

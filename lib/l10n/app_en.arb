@@ -7173,6 +7173,6 @@
   "prnFolderStays": "The folder stays “{folder}”: only the name shown in the app changes.",
   "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
   "prnFailed": "I can't save the name: the project's file can't be written.",
-  "prnHint": "The name shown in the app; the folder isn't touched",
+  "prnHint": "The name in the app; the folder stays",
   "pdRenderVideo": "Render the 3D video"
 }

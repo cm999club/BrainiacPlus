@@ -3,14 +3,17 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/graph/source_changes.dart';
 import 'package:brainiac_plus/core/graph/source_changes_provider.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/platform/shell_service.dart';
 import 'package:brainiac_plus/core/project_recipes/recipe.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
+import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_service.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/project_run_controller.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_identity_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/first_steps_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +35,13 @@ class _HangingShell extends ShellService {
 
   @override
   void dispose() {}
+}
+
+class _Created extends ProjectCreationController {
+  _Created(CreationState created)
+    : super(probe: ToolchainProbe(env: const {})) {
+    state = created;
+  }
 }
 
 void main() {
@@ -66,6 +76,7 @@ void main() {
     WidgetTester tester, {
     BackgroundTask? task,
     bool withPanels = false,
+    bool? verifyOk,
   }) async {
     tester.view.physicalSize = const Size(1400, 400);
     tester.view.devicePixelRatio = 1.0;
@@ -75,6 +86,11 @@ void main() {
       ProviderScope(
         key: UniqueKey(),
         overrides: [
+          projectCreationProvider.overrideWith(
+            (ref) => _Created(
+              CreationState(projectPath: dir.path, verifyOk: verifyOk),
+            ),
+          ),
           latestProjectTaskProvider.overrideWith((ref, path) => task),
           portListeningProvider.overrideWithValue((port) async => listening),
           openUrlProvider.overrideWithValue((url) async => opened.add(url)),
@@ -121,9 +137,13 @@ void main() {
       kind: ProjectKind.generic,
       outcome: 'reel',
     ).save(dir.path);
-    await pump(tester);
+    await pump(tester, verifyOk: true);
     expect(find.text('Progetto creato: Reel o storia'), findsOneWidget);
     expect(find.byKey(const ValueKey('firstSteps.run')), findsNothing);
+    // Files have no check to pass; one that failed is said.
+    expect(find.text(italianL10n.fsVerifyOk), findsNothing);
+    await pump(tester, verifyOk: false);
+    expect(find.text(italianL10n.fsVerifyFail), findsOneWidget);
     // What to ask is on the empty chat, not twice.
     expect(find.byType(ActionChip), findsNothing);
   });

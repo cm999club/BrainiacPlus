@@ -8,11 +8,12 @@ import '../../../core/widgets/outcomes/outcome_art.dart';
 import '../../../core/widgets/project_logo.dart';
 import '../providers/project_card_identity_provider.dart';
 import '../providers/project_cover_provider.dart';
+import '../services/project_words.dart';
 import '../services/workspace_scanner.dart';
 
-/// How a project shows itself in the lists: its logo when it has one, else,
-/// for a project of files, the last picture it finished or the drawing of
-/// what it makes; a letter for the rest.
+/// How a project shows itself in the lists: its logo when it has one, else
+/// the last picture a project of files finished, else the drawing of what it
+/// makes; a letter for the rest.
 class ProjectFace extends ConsumerWidget {
   final WorkspaceProject project;
   final double size;
@@ -26,12 +27,20 @@ class ProjectFace extends ConsumerWidget {
         .valueOrNull;
     final logo = ProjectLogo(
       projectPath: project.path,
+      title: project.title,
       identity: identity,
       size: size,
     );
-    if (!project.madeOfFiles || identity?.logo?.png != null) return logo;
-    final cover = ref.watch(projectCoverProvider(project.path)).valueOrNull;
-    final outcome = project.outcome;
+    // Code with an identity has its letter and its colour already.
+    if (project.madeOfFiles
+        ? identity?.logo?.png != null
+        : identity != null || project.makes == null) {
+      return logo;
+    }
+    final cover = project.madeOfFiles
+        ? ref.watch(projectCoverProvider(project.path)).valueOrNull
+        : null;
+    final outcome = project.makes;
     final Widget drawn = outcome == null
         ? logo
         : ColoredBox(

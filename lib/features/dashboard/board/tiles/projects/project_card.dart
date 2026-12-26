@@ -189,8 +189,8 @@ class _NameAndKind extends StatelessWidget {
 
   final WorkspaceProject project;
 
-  /// Dove c'è l'altezza (la scheda comoda), cosa fa un progetto di file sta
-  /// sotto il nome: «Reel o storia» accanto lo ridurrebbe a tre lettere.
+  /// Dove c'è l'altezza (la scheda comoda), cosa fa il progetto sta sotto il
+  /// nome: «Reel o storia» accanto lo ridurrebbe a tre lettere.
   final bool stacked;
 
   static const double _gap = 6;
@@ -198,7 +198,7 @@ class _NameAndKind extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (stacked && project.madeOfFiles) {
+    if (stacked && (project.madeOfFiles || project.makes != null)) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,7 +210,7 @@ class _NameAndKind extends StatelessWidget {
             style: _name.copyWith(height: 1.15),
           ),
           Text(
-            project.whatIn(context.l10n),
+            project.whatInFullIn(context.l10n),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: _secondary.copyWith(height: 1.15),
@@ -682,15 +682,16 @@ class _VerdictChip extends StatelessWidget {
   double width, {
   required bool detachable,
 }) => (
-  kind: width >= 640,
+  kind: width >= 732,
   activity: detachable && width >= 520,
   changes: width >= 400,
-  verdict: detachable && width >= 760,
+  verdict: detachable && width >= 852,
 );
 
-const double _kindWidth = 88;
+/// «Estensione del browser» intero, e un po' d'aria prima dell'attività.
+const double _kindWidth = 168;
 const double _activityWidth = 112;
-const double _changesWidth = 72;
+const double _changesWidth = 84;
 const double _sizeWidth = 80;
 const double _verdictWidth = 120;
 
@@ -751,9 +752,12 @@ class ProjectRow extends ConsumerWidget {
                 if (columns.kind)
                   SizedBox(
                     width: _kindWidth,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: _KindBadge(what: project.whatIn(context.l10n)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _KindBadge(what: project.whatIn(context.l10n)),
+                      ),
                     ),
                   ),
                 if (columns.activity)

@@ -2681,7 +2681,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           SizedBox(
             height: 48,
             child: Center(
-              child: ProjectLogo(projectPath: project.path, identity: identity),
+              child: ProjectLogo(
+                projectPath: project.path,
+                title: _projectTitle,
+                identity: identity,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -3056,7 +3060,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 ),
               // Toolchain actions — shown only when the project's kind
               // actually has the command (asm has no tests, etc.).
-              if (ProjectRunner.buildCommandFor(project.path) != null)
+              // For a project of files the render does it all.
+              if (!_madeOfFiles &&
+                  ProjectRunner.buildCommandFor(project.path) != null)
                 _menuItem(
                   'build',
                   Icons.construction_outlined,

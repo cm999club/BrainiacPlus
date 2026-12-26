@@ -60,14 +60,21 @@ const _skip = {
   'lanciare', 'gestire', 'gestisce', 'piccolo', 'piccola', 'semplice',
   'nuovo', 'nuova', 'faccio', 'facciamo', 'spiega', 'spiego', 'racconta',
   'perche',
+  // What a bot or an app does, before what it does it with: «che prende le
+  // prenotazioni» is about bookings.
+  'prende', 'raccoglie', 'manda', 'invia', 'risponde', 'avvisa', 'aiuta', //
+  'mostra', 'calcola', 'controlla', 'salva', 'segna',
   // English
   'the', 'and', 'for', 'with', 'that', 'this', 'your', 'our', 'from',
   'into', 'want', 'make', 'build', 'create', 'simple', 'small', 'new',
-  'keeps', 'reminds', 'which', 'who', 'about',
+  'keeps', 'reminds', 'which', 'who', 'about', 'takes', 'sends', 'shows',
+  'helps', 'answers', 'tracks', 'collects',
   // Español / Português
   'unos', 'unas', 'los', 'las', 'para', 'por', 'que', 'mis',
   'tus', 'sus', 'uma', 'umas', 'uns', 'dos', 'das', 'nos', 'nas', 'meu',
   'minha', 'seu', 'pelo', 'pela', 'quiero', 'quero',
+  'toma', 'envia', 'avisa', 'ayuda', 'ajuda', 'muestra', 'recuerda',
+  'lembra', 'responde', 'recibe', 'recebe',
   // Kinds of project: the type says them already.
   'app', 'apps', 'applicazione', 'aplicacion', 'aplicativo', 'application',
   'sito', 'site', 'sitio', 'website', 'web', 'pagina', 'page', 'landing',
@@ -88,4 +95,11 @@ const _skip = {
   'mobile', 'desktop', 'browser', 'terminale', 'terminal', 'cli',
   'dashboard', 'pannello', 'reel', 'reels', 'post', 'tiktok', 'instagram',
   'youtube', 'linkedin',
+  // Kinds of work, in the words of the gallery.
+  'locandina', 'volantino', 'poster', 'flyer', 'cartel', 'folleto', 'cartaz',
+  'logo', 'marchio', 'spot', 'tutorial', 'carosello', 'carrusel', 'carousel',
+  'presentazione', 'presentation', 'presentacion', 'apresentacao', 'slide',
+  'slides', 'preventivo', 'quote', 'presupuesto', 'orcamento', 'report',
+  'articolo', 'article', 'articulo', 'artigo', 'podcast', 'jingle', 'kit',
+  'social',
 };

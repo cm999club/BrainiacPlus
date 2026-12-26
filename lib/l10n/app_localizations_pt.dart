@@ -28487,7 +28487,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não consigo salvar o nome: o arquivo do projeto não pode ser gravado.';
 
   @override
-  String get prnHint => 'O nome que você vê no app; a pasta não muda';
+  String get prnHint => 'O nome no app; a pasta não muda';
 
   @override
   String get pdRenderVideo => 'Gerar o vídeo 3D';

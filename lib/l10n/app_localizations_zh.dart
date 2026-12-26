@@ -27126,7 +27126,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prnFailed => '无法保存名称：项目文件无法写入。';
 
   @override
-  String get prnHint => '应用中显示的名称；文件夹不变';
+  String get prnHint => '应用中的名称；文件夹不变';
 
   @override
   String get pdRenderVideo => '渲染 3D 视频';

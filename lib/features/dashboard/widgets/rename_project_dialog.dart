@@ -7,6 +7,7 @@ import '../../../core/graph/source_changes_provider.dart';
 import '../../../core/services/project_manifest.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/dialogs/room_dialog.dart';
+import '../../ai_assistant/controllers/ai_chat_controller.dart';
 import '../providers/project_title_provider.dart';
 import 'hud/projects_panel.dart' show rescanProjects;
 
@@ -41,6 +42,9 @@ Future<bool> renameProject(
     return false;
   }
   ref.invalidate(projectTitleProvider(path));
+  if (ref.read(activeProjectProvider) == path) {
+    ref.read(aiChatControllerProvider.notifier).refreshGreeting();
+  }
   // The page of the project reads its manifest again.
   ref.read(sourceChangesProvider).wroteFile(ProjectManifest.fileFor(path).path);
   rescanProjects(ref);

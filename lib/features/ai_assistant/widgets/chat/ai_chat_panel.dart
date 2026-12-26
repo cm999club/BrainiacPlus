@@ -1434,7 +1434,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
         ? chatSuggestions(l10n: context.l10n)
         : chatSuggestions(
             l10n: context.l10n,
-            projectName: project.split('/').where((s) => s.isNotEmpty).last,
+            projectName: ref.watch(projectTitleProvider(project)),
             kind: detectProjectKind(project),
             skills: const ProjectSkillsService()
                 .list(project)
