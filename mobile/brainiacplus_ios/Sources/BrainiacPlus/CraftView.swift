@@ -177,10 +177,7 @@ final class CraftPage: NSObject {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         CraftGraphics.listen(configuration.userContentController) { [weak self] in
-            switch labVariant {
-            case "later": Task { @MainActor [weak self] in try? await Task.sleep(for: .seconds(2)); self?.failure = CraftCopy.graphicsLost }
-            default: self?.failure = CraftCopy.graphicsLost
-            }
+            self?.graphicsLost()
         }
         #if DEBUG
         if CraftNotes.wanted { CraftNotes.listen(configuration.userContentController) }
@@ -199,6 +196,17 @@ final class CraftPage: NSObject {
         #endif
         return view
     }()
+
+    private func graphicsLost() {
+        guard labVariant == "later" else {
+            failure = CraftCopy.graphicsLost
+            return
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            failure = CraftCopy.graphicsLost
+        }
+    }
 
     func open(_ app: CraftWebApp) async {
         failure = nil
