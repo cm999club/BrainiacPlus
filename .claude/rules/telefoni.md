@@ -137,6 +137,10 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 | Android | app completa, senza la sezione Modelli |
 | iPhone, iPad | le stesse sezioni del computer (`Router.swift`): Plancia, Progetti, Chat, Agenti, Automazioni, Modelli, Macchina, Voce, nuovo progetto, fuori casa. Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore; su un dispositivo vero l'ha aperta solo l'utente (iPad M4, 2026-12-26, versione di prima) |
 
+- **App creative dentro l'iPad** (`CraftWeb.swift`, `Craft*.swift`): solo la
+  versione per il web di chi le fa, a versione e SHA-256 fissati, servita
+  dall'app su `127.0.0.1:9470`. iPadOS non lascia avviare altri programmi:
+  niente Docker, npm né terminale.
 - **Aspetto di iPhone e iPad** (scelta dell'utente del 2026-12-26): l'identità
   di BrainiacPlus si sente sempre (notte, vetro, «lei», copertine), un po' di
   stile Apple resta in navigazione, tastiera e gesti; mai schermate bianche di

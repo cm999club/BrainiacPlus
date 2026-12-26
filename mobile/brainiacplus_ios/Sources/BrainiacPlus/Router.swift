@@ -6,10 +6,14 @@ import SwiftUI
 
 /// Le sezioni dell'app, le stesse della barra del computer.
 enum AppSection: String, CaseIterable, Identifiable {
-    case dashboard, projects, chat, agents, automations, models, machine, voice
+    case dashboard, projects, chat, agents, automations, models, apps, machine, voice
 
     /// Le schede in basso su iPhone; le altre si aprono dalla Plancia.
     static let tabs: [AppSection] = [.dashboard, .projects, .chat, .models, .voice]
+
+    /// Quelle che ci sono su questo dispositivo: le app creative chiedono lo
+    /// schermo di un iPad.
+    static let here = allCases.filter { $0 != .apps || ThisDevice.name == "iPad" }
 
     var id: String { rawValue }
 
@@ -21,6 +25,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .agents: return "Agenti"
         case .automations: return AutomationCopy.title
         case .models: return "Modelli"
+        case .apps: return CraftCopy.title
         case .machine: return "Macchina"
         case .voice: return "Voce"
         }
@@ -34,6 +39,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .agents: return "person.2"
         case .automations: return "calendar.badge.clock"
         case .models: return "cpu"
+        case .apps: return "square.stack.3d.up"
         case .machine: return "gauge.with.dots.needle.50percent"
         case .voice: return "mic"
         }

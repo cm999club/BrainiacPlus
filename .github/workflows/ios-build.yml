@@ -21,6 +21,10 @@ on:
   pull_request:
     paths: ['mobile/brainiacplus_ios/**', '.github/workflows/ios-build.yml']
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only the screenshots whose name matches (regular expression)'
+        default: ''
 
 permissions:
   contents: read
@@ -71,6 +75,8 @@ jobs:
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 60
           exit "${PIPESTATUS[0]}"
       - name: Take the screenshots
+        env:
+          ONLY: ${{ inputs.only }}
         run: tool/screens.sh build/Build/Products/Debug-iphonesimulator/BrainiacPlus.app screens
       - uses: actions/upload-artifact@v4
         if: always()
