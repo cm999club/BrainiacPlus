@@ -228,10 +228,13 @@ struct Lei: View {
 
     var body: some View {
         let width = height * 0.42
+        let room = height * 0.7
         ZStack {
+            // L'alone si spegne prima del bordo: più grande, si vedrebbe il
+            // rettangolo che lo taglia.
             RadialGradient(
-                colors: [Neon.coral.opacity(0.32), .clear], center: .center,
-                startRadius: 0, endRadius: height * 0.42)
+                colors: [Neon.coral.opacity(0.36), .clear], center: .center,
+                startRadius: 0, endRadius: room / 2)
             orbit(from: 0.5, to: 1, width: width)
             if let image = Art.image(pose.rawValue) {
                 Image(uiImage: image).resizable().scaledToFit().frame(height: height)
@@ -244,7 +247,7 @@ struct Lei: View {
                     .offset(x: side * width * 0.72, y: -height * 0.09)
             }
         }
-        .frame(width: height * 0.7, height: height)
+        .frame(width: room, height: height)
         .accessibilityHidden(true)
     }
 

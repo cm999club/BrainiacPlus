@@ -136,6 +136,7 @@ private struct ProjectCard: View {
     let session: SessionClient
 
     @Environment(Router.self) private var router
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         VStack(spacing: 0) {
@@ -143,12 +144,15 @@ private struct ProjectCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ProjectCoverView(project: project, session: session)
                         .aspectRatio(16.0 / 9.0, contentMode: .fit)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(project.name).font(.headline).lineLimit(1)
-                        Text(ProjectCover.label(project, in: session.gallery) ?? "Progetto")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                    ZStack(alignment: .topLeading) {
+                        // Su iPhone il nome ha due righe: lo spazio c'è
+                        // sempre, così le schede vicine sono alte uguali.
+                        if width == .compact {
+                            words(name: "A\nA", kind: "A").hidden()
+                        }
+                        words(
+                            name: project.name,
+                            kind: ProjectCover.label(project, in: session.gallery) ?? "Progetto")
                     }
                     .padding(.leading, 14)
                     .padding(.trailing, 44)
@@ -162,6 +166,13 @@ private struct ProjectCard: View {
         .overlay(alignment: .bottomTrailing) { menu.padding(6) }
         .glass(radius: 20)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func words(name: String, kind: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(name).font(.headline).lineLimit(width == .compact ? 2 : 1)
+            Text(kind).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+        }
     }
 
     private var menu: some View {
