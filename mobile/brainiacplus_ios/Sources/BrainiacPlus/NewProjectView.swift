@@ -92,7 +92,7 @@ struct NewProjectView: View {
             .accessibilityLabel(best.map { "Crea: \($0.label)" } ?? "Avanti")
         }
         .padding(8)
-        .background(.white.opacity(0.1), in: shape)
+        .background(Neon.night.opacity(0.72), in: shape)
         .overlay { shape.strokeBorder(Neon.violet.opacity(0.8), lineWidth: 1).allowsHitTesting(false) }
     }
 
@@ -159,6 +159,8 @@ private struct OutcomeTile: View {
     let outcome: PhoneOutcome
     let locked: Bool
 
+    @Environment(\.horizontalSizeClass) private var width
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
@@ -179,8 +181,10 @@ private struct OutcomeTile: View {
                 Text(outcome.blurb)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(3, reservesSpace: false)
+                    // Schede alte uguali, qualunque sia la frase.
+                    .lineLimit(width == .compact ? 3 : 2, reservesSpace: true)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
             .padding(14)
         }
@@ -236,6 +240,7 @@ struct NewProjectIdeaView: View {
     let session: SessionClient
 
     @Environment(Router.self) private var router
+    @Environment(\.horizontalSizeClass) private var width
     @State private var idea: PhoneProjectIdea
     @State private var creation: PhoneProjectCreation?
     @State private var work: Task<Void, Never>?
@@ -298,15 +303,14 @@ struct NewProjectIdeaView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .readableColumn(520)
+            .overNight()
     }
 
     // MARK: - Due domande
 
     @ViewBuilder private func form(failure: String?) -> some View {
         if let failure { Warning(text: failure) }
-        Cover(art: idea.outcome.id)
-            .frame(height: 180)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        hero
         GlassSection(title: idea.outcome.files ? CreationCopy.about : CreationCopy.aboutApp, symbol: idea.outcome.symbol) {
             TextField(
                 idea.outcome.files ? CreationCopy.about : CreationCopy.aboutApp,
@@ -323,17 +327,13 @@ struct NewProjectIdeaView: View {
                     ForEach(idea.outcome.choices) { choice in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(choice.label).font(.subheadline).foregroundStyle(.secondary)
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(choice.options) { option in
-                                        ChoiceChip(
-                                            title: option.label, selected: idea.option(of: choice) == option.id
-                                        ) { idea.picked[choice.id] = option.id }
-                                    }
+                            Flow(spacing: 8) {
+                                ForEach(choice.options) { option in
+                                    ChoiceChip(
+                                        title: option.label, selected: idea.option(of: choice) == option.id
+                                    ) { idea.picked[choice.id] = option.id }
                                 }
-                                .padding(.vertical, 2)
                             }
-                            .scrollClipDisabled()
                         }
                     }
                 }
@@ -354,6 +354,30 @@ struct NewProjectIdeaView: View {
                 .tint(Neon.coral)
             }
         }
+    }
+
+    /// Quello che si sta per creare: il disegno e, dove c'è posto, cos'è.
+    private var hero: some View {
+        Group {
+            if width == .compact {
+                Cover(art: idea.outcome.id, whole: true).frame(height: 170)
+            } else {
+                HStack(spacing: 0) {
+                    Cover(art: idea.outcome.id, whole: true).frame(width: 300)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Eyebrow(text: CreationCopy.title)
+                        Text(idea.outcome.label).font(.title.weight(.heavy))
+                        Text(idea.outcome.blurb).foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(22)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(height: 188)
+            }
+        }
+        .glass()
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func create() {
@@ -398,7 +422,7 @@ struct NewProjectIdeaView: View {
 
     @ViewBuilder private func made(_ project: PhoneMadeProject) -> some View {
         VStack(spacing: 0) {
-            Cover(art: idea.outcome.id).frame(height: 200)
+            Cover(art: idea.outcome.id, whole: true).frame(height: 220)
             VStack(spacing: 8) {
                 Label(CreationCopy.onComputer(project.name), systemImage: "checkmark.circle.fill")
                     .symbolRenderingMode(.multicolor)

@@ -14,6 +14,9 @@ enum Neon {
     static let night = Color(hex: 0x0B0717)
     static let deep = Color(hex: 0x140A2E)
     static let nebula = Color(hex: 0x2A1258)
+    /// Il fondo del vetro: ferma le stelle, che dietro a una scritta
+    /// sembrano polvere, e lascia passare la luce della nebulosa.
+    static let pane = Color(hex: 0x1D0F3C).opacity(0.84)
     static let violet = Color(hex: 0x7D44F1)
     static let magenta = Color(hex: 0xE040FB)
     static let orange = Color(hex: 0xFF7A1A)
@@ -76,24 +79,79 @@ enum Art {
         loaded[name] = image
         return image
     }
+
+    /// Il bordo di un disegno, pochi punti: stirato, ne continua lo sfondo.
+    static func edge(_ name: String, _ side: Edge) -> UIImage? {
+        let key = "\(name)#\(side.rawValue)"
+        if let known = loaded[key] { return known }
+        guard let drawing = image(name)?.cgImage else { return nil }
+        let thin = 4
+        let box: CGRect
+        switch side {
+        case .leading: box = CGRect(x: 0, y: 0, width: thin, height: drawing.height)
+        case .trailing: box = CGRect(x: drawing.width - thin, y: 0, width: thin, height: drawing.height)
+        case .top: box = CGRect(x: 0, y: 0, width: drawing.width, height: thin)
+        case .bottom: box = CGRect(x: 0, y: drawing.height - thin, width: drawing.width, height: thin)
+        }
+        guard let strip = drawing.cropping(to: box) else { return nil }
+        let image = UIImage(cgImage: strip)
+        loaded[key] = image
+        return image
+    }
 }
 
 /// La copertina di quello che si crea. Riempie lo spazio che le si dà.
 struct Cover: View {
     /// L'id della galleria (`reel`, `site`…).
     let art: String
+    /// Il disegno si vede tutto e il suo sfondo arriva fino ai bordi: per
+    /// uno spazio molto più largo, o più alto, del disegno.
+    var whole = false
+
+    private var file: String {
+        Art.image("outcome-\(art)") == nil ? "outcome-blank" : "outcome-\(art)"
+    }
 
     var body: some View {
         Color.clear
             .overlay {
-                if let image = Art.image("outcome-\(art)") ?? Art.image("outcome-blank") {
-                    Image(uiImage: image).resizable().scaledToFill()
+                if let image = Art.image(file) {
+                    if whole {
+                        GeometryReader { proxy in fitted(image, in: proxy.size) }
+                    } else {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    }
                 } else {
                     Neon.cool
                 }
             }
             .clipped()
             .accessibilityHidden(true)
+    }
+
+    private func fitted(_ image: UIImage, in space: CGSize) -> some View {
+        let scale = min(space.width / image.size.width, space.height / image.size.height)
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        return ZStack {
+            // Ogni metà continua il suo bordo; il disegno copre l'incontro.
+            if space.width > size.width {
+                HStack(spacing: 0) {
+                    edge(.leading)
+                    edge(.trailing)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    edge(.top)
+                    edge(.bottom)
+                }
+            }
+            Image(uiImage: image).resizable().frame(width: size.width, height: size.height)
+        }
+        .frame(width: space.width, height: space.height)
+    }
+
+    @ViewBuilder private func edge(_ side: Edge) -> some View {
+        if let strip = Art.edge(file, side) { Image(uiImage: strip).resizable() }
     }
 }
 
@@ -236,6 +294,14 @@ private struct PageIsRootKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct SheIsBesideKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+private struct OnGlassKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     var sky: SkyPlace {
         get { self[SkyPlaceKey.self] }
@@ -247,6 +313,18 @@ extension EnvironmentValues {
     var pageIsRoot: Bool {
         get { self[PageIsRootKey.self] }
         set { self[PageIsRootKey.self] = newValue }
+    }
+
+    /// «Lei» è già nella barra accanto: la pagina non la ripete.
+    var sheIsBeside: Bool {
+        get { self[SheIsBesideKey.self] }
+        set { self[SheIsBesideKey.self] = newValue }
+    }
+
+    /// Dentro una scheda di vetro: il fondo che ferma le stelle c'è già.
+    var onGlass: Bool {
+        get { self[OnGlassKey.self] }
+        set { self[OnGlassKey.self] = newValue }
     }
 }
 
@@ -270,7 +348,7 @@ struct CosmicBackdrop: View {
             return Double(seed >> 33) / Double(UInt64(1) << 31)
         }
         return (0..<90).map { index in
-            Star(x: next(), y: next(), radius: 0.5 + next() * 0.9, light: 0.25 + next() * 0.6, tint: index % 5)
+            Star(x: next(), y: next(), radius: 0.5 + next() * 0.9, light: 0.2 + next() * 0.5, tint: index % 5)
         }
     }()
 
@@ -300,12 +378,14 @@ struct CosmicBackdrop: View {
                 startRadius: 0, endRadius: short * 1.3))
         glow(context, Neon.orange.opacity(0.34), at: CGPoint(x: 0, y: whole.height * 0.78), radius: 190)
         glow(context, Neon.magenta.opacity(0.3), at: CGPoint(x: whole.width, y: whole.height * 0.2), radius: 190)
-        for star in stars {
+        // Su uno schermo piccolo tutte insieme sarebbero una nevicata.
+        let count = Int(whole.width * whole.height / 11_000)
+        for star in stars.prefix(max(30, count)) {
             let center = CGPoint(x: star.x * whole.width, y: star.y * whole.height)
             guard visible.contains(center) else { continue }
             let tint = star.tint == 1 ? Neon.periwinkle : (star.tint == 3 ? Neon.peach : .white)
-            if star.light > 0.78 {
-                glow(context, tint.opacity(0.28), at: center, radius: star.radius * 5)
+            if star.light > 0.64 {
+                glow(context, tint.opacity(0.24), at: center, radius: star.radius * 5)
             }
             let dot = CGRect(
                 x: center.x - star.radius, y: center.y - star.radius,
@@ -328,13 +408,7 @@ struct CosmicBackdrop: View {
 extension View {
     /// Il vetro di una scheda.
     func glass(radius: CGFloat = 24, stroke: Color = .white.opacity(0.18)) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return background {
-            shape.fill(LinearGradient(
-                colors: [.white.opacity(0.15), .white.opacity(0.07)],
-                startPoint: .topLeading, endPoint: .bottomTrailing))
-        }
-        .overlay { shape.strokeBorder(stroke, lineWidth: 1).allowsHitTesting(false) }
+        modifier(Glass(radius: radius, stroke: stroke))
     }
 
     /// Un campo in cui si scrive.
@@ -342,7 +416,7 @@ extension View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Neon.night.opacity(0.55), in: shape)
+            .background(Neon.night.opacity(0.72), in: shape)
             .overlay { shape.strokeBorder(Neon.violet.opacity(0.55), lineWidth: 1).allowsHitTesting(false) }
     }
 
@@ -350,6 +424,59 @@ extension View {
     /// colonna si ferma a [width] e sta al centro.
     func readableColumn(_ width: CGFloat = 640) -> some View {
         frame(maxWidth: width).frame(maxWidth: .infinity)
+    }
+
+    /// Una barra ferma in fondo: quello che scorre sotto sfuma nella notte
+    /// invece di spuntarle intorno.
+    func overNight() -> some View {
+        background {
+            LinearGradient(
+                stops: [
+                    .init(color: Neon.night.opacity(0), location: 0),
+                    .init(color: Neon.night.opacity(0.94), location: 0.4),
+                    .init(color: Neon.night, location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .padding(.top, -26)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
+    }
+
+    /// La larghezza che la vista ha adesso.
+    func readWidth(_ width: Binding<CGFloat>) -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { width.wrappedValue = proxy.size.width }
+                    .onChange(of: proxy.size.width) { width.wrappedValue = proxy.size.width }
+            }
+        }
+    }
+}
+
+/// Il vetro: un fondo che ferma le stelle e la luce che scende da sinistra.
+/// Una scheda dentro un'altra prende solo la luce.
+private struct Glass: ViewModifier {
+    let radius: CGFloat
+    let stroke: Color
+
+    @Environment(\.onGlass) private var onGlass
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .environment(\.onGlass, true)
+            .background {
+                ZStack {
+                    if !onGlass { shape.fill(Neon.pane) }
+                    shape.fill(LinearGradient(
+                        colors: [.white.opacity(0.15), .white.opacity(0.07)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
+            }
+            .overlay { shape.strokeBorder(stroke, lineWidth: 1).allowsHitTesting(false) }
     }
 }
 
@@ -612,6 +739,8 @@ struct ChoiceChip: View {
     let selected: Bool
     let action: () -> Void
 
+    @Environment(\.onGlass) private var onGlass
+
     var body: some View {
         Button(action: action) {
             Text(title)
@@ -620,7 +749,10 @@ struct ChoiceChip: View {
                 .padding(.horizontal, 16)
                 .frame(minHeight: 40)
                 .background {
-                    Capsule().fill(selected ? AnyShapeStyle(Neon.coral.opacity(0.5)) : AnyShapeStyle(.white.opacity(0.1)))
+                    ZStack {
+                        if !onGlass { Capsule().fill(Neon.pane) }
+                        Capsule().fill(selected ? Neon.coral.opacity(0.5) : .white.opacity(0.1))
+                    }
                 }
                 .overlay {
                     Capsule().strokeBorder(selected ? Neon.coral : .white.opacity(0.18), lineWidth: 1)
@@ -646,8 +778,8 @@ struct GlassPicker<Value: Hashable>: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(selected ? Color.white : Color.white.opacity(0.7))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .padding(.horizontal, 12)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 6)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background {
                             if selected { Capsule().fill(.white.opacity(0.22)) }
@@ -659,7 +791,7 @@ struct GlassPicker<Value: Hashable>: View {
             }
         }
         .padding(4)
-        .background(Neon.night.opacity(0.5), in: Capsule())
+        .background(Neon.night.opacity(0.72), in: Capsule())
         .overlay { Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1).allowsHitTesting(false) }
     }
 }
@@ -838,13 +970,67 @@ struct Columns<Leading: View, Trailing: View>: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .background {
-            GeometryReader { proxy in
-                Color.clear
-                    .onAppear { width = proxy.size.width }
-                    .onChange(of: proxy.size.width) { width = proxy.size.width }
-            }
+        .readWidth($width)
+    }
+}
+
+/// Schede affiancate che si dividono tutta la larghezza, anche quando sono
+/// meno dei posti che ci starebbero.
+struct FullGrid<Content: View>: View {
+    let count: Int
+    /// Quanto dev'essere larga almeno una scheda.
+    let minimum: CGFloat
+    @ViewBuilder var content: Content
+
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        let places = max(1, min(count, Int((width + 16) / (minimum + 16))))
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: places),
+            spacing: 16
+        ) { content }
+            .readWidth($width)
+    }
+}
+
+/// Pezzi piccoli uno dopo l'altro, che vanno a capo dove non ci stanno.
+struct Flow: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(subviews, width: proposal.width ?? .infinity).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let places = arrange(subviews, width: bounds.width).places
+        for (subview, place) in zip(subviews, places) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + place.minX, y: bounds.minY + place.minY),
+                proposal: ProposedViewSize(place.size))
         }
+    }
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> (places: [CGRect], size: CGSize) {
+        var places: [CGRect] = []
+        var size = CGSize.zero
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var tallest: CGFloat = 0
+        for subview in subviews {
+            let own = subview.sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
+            if x > 0 && x + own.width > width {
+                x = 0
+                y += tallest + spacing
+                tallest = 0
+            }
+            places.append(CGRect(origin: CGPoint(x: x, y: y), size: own))
+            size.width = max(size.width, x + own.width)
+            tallest = max(tallest, own.height)
+            x += own.width + spacing
+        }
+        size.height = y + tallest
+        return (places, size)
     }
 }
 #endif

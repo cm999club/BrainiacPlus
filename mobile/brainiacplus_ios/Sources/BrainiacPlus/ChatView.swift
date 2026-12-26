@@ -376,7 +376,7 @@ struct ChatView: View {
                 withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(last.id, anchor: .bottom) }
             }
         }
-        .safeAreaInset(edge: .bottom) { composer }
+        .safeAreaInset(edge: .bottom) { composer.overNight() }
         .background { CosmicBackdrop() }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -564,11 +564,11 @@ struct MessageBubble: View {
 
     private var bubble: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        return shape
-            .fill(fill)
-            .overlay {
-                if !message.isUser { shape.strokeBorder(.white.opacity(0.14), lineWidth: 1) }
-            }
+        return ZStack {
+            if !message.isUser { shape.fill(Neon.pane) }
+            shape.fill(fill)
+            if !message.isUser { shape.strokeBorder(.white.opacity(0.14), lineWidth: 1) }
+        }
     }
 
     private var fill: AnyShapeStyle {

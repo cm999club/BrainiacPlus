@@ -90,12 +90,14 @@ struct SearchField: View {
 struct ProjectGrid: View {
     let projects: [PhoneProjectItem]
     let session: SessionClient
+    /// Quanto è larga almeno una scheda, su uno schermo largo.
+    var minimum: CGFloat = 230
 
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: width == .compact ? 156 : 230), spacing: 14, alignment: .top)],
+            columns: [GridItem(.adaptive(minimum: width == .compact ? 156 : minimum), spacing: 14, alignment: .top)],
             spacing: 14
         ) {
             ForEach(projects, id: \.path) { ProjectCard(project: $0, session: session) }
@@ -159,9 +161,11 @@ private struct ProjectCard: View {
 struct ProjectCoverView: View {
     let project: PhoneProjectItem
     let session: SessionClient
+    /// Il disegno intero, in uno spazio che non ha la sua forma.
+    var whole = false
 
     var body: some View {
-        Cover(art: ProjectCover.art(project))
+        Cover(art: ProjectCover.art(project), whole: whole)
             .overlay(alignment: .topLeading) {
                 if let logo = session.logos[project.path] ?? nil, let image = UIImage(data: logo.bytes) {
                     Image(uiImage: image)
@@ -235,12 +239,12 @@ struct ProjectView: View {
         Group {
             if width == .compact {
                 VStack(spacing: 0) {
-                    ProjectCoverView(project: project, session: session).frame(height: 170)
+                    ProjectCoverView(project: project, session: session, whole: true).frame(height: 180)
                     words
                 }
             } else {
                 HStack(spacing: 0) {
-                    ProjectCoverView(project: project, session: session).frame(width: 300)
+                    ProjectCoverView(project: project, session: session, whole: true).frame(width: 320)
                     words
                 }
                 .frame(minHeight: 220)
@@ -497,6 +501,7 @@ struct ThreadView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .readableColumn(900)
+                .overNight()
             }
         }
         .confirmationDialog("Fermare questo lavoro?", isPresented: $confirmingStop, titleVisibility: .visible) {

@@ -12,6 +12,7 @@ struct DashboardView: View {
 
     @Environment(Router.self) private var router
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.sheIsBeside) private var sheIsBeside
 
     var body: some View {
         Page(
@@ -38,6 +39,8 @@ struct DashboardView: View {
                     NowCard(session: session, tablet: tablet)
                 }
                 if session.projects.count > 1 { projects }
+            } else if sheIsBeside {
+                NowCard(session: session, tablet: tablet)
             } else {
                 HStack(alignment: .center, spacing: 20) {
                     Lei(pose: .hello, height: width == .compact ? 220 : 320)
@@ -52,7 +55,7 @@ struct DashboardView: View {
         }
         .safeAreaInset(edge: .bottom) {
             if session.isLinked || tablet.store.firstReady != nil {
-                AskBar(session: session, tablet: tablet)
+                AskBar(session: session, tablet: tablet).overNight()
             }
         }
     }
@@ -87,7 +90,7 @@ struct DashboardView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Neon.peach)
         } content: {
-            ProjectGrid(projects: Array(session.projects.prefix(6)), session: session)
+            ProjectGrid(projects: Array(session.projects.prefix(6)), session: session, minimum: 260)
         }
     }
 
@@ -158,12 +161,12 @@ private struct ResumeCard: View {
         Group {
             if width == .compact {
                 VStack(spacing: 0) {
-                    ProjectCoverView(project: project, session: session).frame(height: 150)
+                    ProjectCoverView(project: project, session: session, whole: true).frame(height: 170)
                     words
                 }
             } else {
                 HStack(spacing: 0) {
-                    ProjectCoverView(project: project, session: session).frame(width: 220)
+                    ProjectCoverView(project: project, session: session, whole: true).frame(width: 260)
                     words
                 }
                 .frame(minHeight: 250)
@@ -298,18 +301,19 @@ private struct NowCard: View {
     }
 
     private func dots(_ services: [(name: String, up: Bool?)]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             GlassDivider()
-            ForEach(Array(services.enumerated()), id: \.offset) { _, service in
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(service.up == true ? Neon.green : .white.opacity(0.3))
-                        .frame(width: 8, height: 8)
-                    Text(service.name).font(.subheadline).foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
+            Flow(spacing: 12) {
+                ForEach(Array(services.enumerated()), id: \.offset) { _, service in
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(service.up == true ? Neon.green : .white.opacity(0.3))
+                            .frame(width: 8, height: 8)
+                        Text(service.name).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(service.name), \(service.up == true ? "acceso" : "spento")")
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(service.name), \(service.up == true ? "acceso" : "spento")")
             }
         }
     }

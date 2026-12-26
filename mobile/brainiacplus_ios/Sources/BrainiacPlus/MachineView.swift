@@ -40,6 +40,7 @@ private struct MachinePartView: View {
         let figures: PhoneMachineFigures?
     }
 
+    @Environment(\.horizontalSizeClass) private var width
     @State private var live: Live<Reading>
 
     init(part: PhoneMachinePart, session: SessionClient) {
@@ -61,7 +62,7 @@ private struct MachinePartView: View {
                     if let figures = reading.figures { numbers(figures) }
                     // Le righe del computer dicono anche quello che i numeri
                     // non portano: i processi, gli avvisi.
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 16, alignment: .top)], spacing: 16) {
+                    FullGrid(count: reading.sections.count, minimum: 300) {
                         ForEach(Array(reading.sections.enumerated()), id: \.offset) { _, section in
                             GlassSection(title: section.title) {
                                 VStack(alignment: .leading, spacing: 8) {
@@ -81,27 +82,46 @@ private struct MachinePartView: View {
     @ViewBuilder private func numbers(_ figures: PhoneMachineFigures) -> some View {
         if !figures.gauges.isEmpty || !figures.facts.isEmpty {
             GlassSection(title: part.title, symbol: AppSection.machine.icon) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 16)], spacing: 18) {
-                    ForEach(Array(figures.gauges.enumerated()), id: \.offset) { _, gauge in Ring(gauge: gauge) }
-                }
-                if !figures.facts.isEmpty {
-                    GlassDivider()
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 16, alignment: .topLeading)], spacing: 14) {
-                        ForEach(Array(figures.facts.enumerated()), id: \.offset) { _, fact in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(fact.label).font(.caption).foregroundStyle(.secondary)
-                                Text(fact.value).font(.body.weight(.semibold))
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityElement(children: .combine)
+                if width == .compact || figures.gauges.isEmpty {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 16)], spacing: 18) {
+                        gauges(figures)
+                    }
+                    if !figures.facts.isEmpty {
+                        GlassDivider()
+                        facts(figures)
+                    }
+                } else {
+                    // Dove c'è posto gli anelli e i numeri stanno accanto.
+                    HStack(spacing: 28) {
+                        HStack(spacing: 24) { gauges(figures) }.fixedSize()
+                        if !figures.facts.isEmpty {
+                            Rectangle().fill(.white.opacity(0.1)).frame(width: 1, height: 112).accessibilityHidden(true)
                         }
+                        facts(figures)
                     }
                 }
             }
         }
         // Misure diverse, un grafico ciascuna: mai due scale insieme.
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 340), spacing: 16, alignment: .top)], spacing: 16) {
+        FullGrid(count: figures.series.count, minimum: 340) {
             ForEach(Array(figures.series.enumerated()), id: \.offset) { _, series in TrendCard(series: series) }
+        }
+    }
+
+    private func gauges(_ figures: PhoneMachineFigures) -> some View {
+        ForEach(Array(figures.gauges.enumerated()), id: \.offset) { _, gauge in Ring(gauge: gauge) }
+    }
+
+    private func facts(_ figures: PhoneMachineFigures) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 16, alignment: .topLeading)], spacing: 14) {
+            ForEach(Array(figures.facts.enumerated()), id: \.offset) { _, fact in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(fact.label).font(.caption).foregroundStyle(.secondary)
+                    Text(fact.value).font(.body.weight(.semibold))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 }
