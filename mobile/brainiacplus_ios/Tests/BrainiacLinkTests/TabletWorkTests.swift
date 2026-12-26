@@ -86,6 +86,44 @@ final class TabletWorkTests: XCTestCase {
         XCTAssertEqual(projects.all(), [])
     }
 
+    func testKeepsTheVersionBefore() throws {
+        let space = TabletWorkspace(root: home)
+        try space.write("testi/a.md", "prima")
+        XCTAssertFalse(space.before("testi/a.md"))
+        XCTAssertThrowsError(try space.putBack("testi/a.md"))
+        try space.write("testi/a.md", "dopo")
+        XCTAssertTrue(space.before("testi/a.md"))
+        try space.putBack("testi/a.md")
+        XCTAssertEqual(try space.contents("testi/a.md"), "prima")
+        try space.putBack("testi/a.md")
+        XCTAssertEqual(try space.contents("testi/a.md"), "dopo")
+        XCTAssertEqual(try space.list().map(\.path), ["testi"])
+    }
+
+    func testBringsFilesIn() throws {
+        let space = TabletWorkspace(root: home)
+        let outside = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).txt")
+        try Data("x".utf8).write(to: outside)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        let name = outside.lastPathComponent
+        XCTAssertEqual(try space.bring(outside), name)
+        XCTAssertEqual(try space.bring(outside), name.replacingOccurrences(of: ".txt", with: " 2.txt"))
+        XCTAssertEqual(try space.file(name).lastPathComponent, name)
+        XCTAssertThrowsError(try space.file("../\(name)"))
+    }
+
+    func testALongFileIsReadInParts() throws {
+        let space = TabletWorkspace(root: home)
+        let line = String(repeating: "a", count: 999)
+        try space.write("l.txt", Array(repeating: line, count: 9).joined(separator: "\n"))
+        let part = try space.read("l.txt")
+        XCTAssertEqual(part.text.components(separatedBy: "\n").count, 5)
+        XCTAssertEqual(part.total, 9)
+        try space.write("l.txt", String(repeating: "a", count: 9_000))
+        XCTAssertEqual(try space.read("l.txt").text.count, TabletWorkspace.letters + 1)
+        XCTAssertLessThan(TabletCopy.instructions(project: "Viaggio").count, 3_100)
+    }
+
     func testCleansNames() {
         XCTAssertEqual(TabletProjects.cleaned("  Idee:  2027/estate \n"), "Idee 2027 estate")
         XCTAssertEqual(TabletProjects.cleaned("../.nascosto"), "nascosto")

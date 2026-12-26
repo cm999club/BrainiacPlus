@@ -8,13 +8,6 @@ import MLXLLM
 import MLXLMCommon
 #endif
 
-/// Quello che arriva mentre il modello risponde.
-enum TabletReply: Sendable {
-    case text(String)
-    /// Token al secondo, alla fine.
-    case speed(Double)
-}
-
 /// Il modello dentro l'iPad: lo carica in memoria e lo fa rispondere con MLX,
 /// la libreria di Apple. MLX arriva solo dal progetto Xcode (`project.yml`):
 /// senza, `isBuilt` è falso e la sezione non compare.
@@ -26,7 +19,7 @@ actor TabletEngine {
     private var session: ChatSession?
 
     /// [history] sono i messaggi già sullo schermo.
-    func open(directory: URL, history: [QwenTokenizer.Turn]) async throws {
+    func open(directory: URL, instructions: String, history: [QwenTokenizer.Turn]) async throws {
         #if targetEnvironment(simulator)
         // Il Simulatore non ha la GPU che serve a MLX: ci cadrebbe l'app.
         throw TabletEngineError.notHere
@@ -35,16 +28,16 @@ actor TabletEngine {
             Memory.cacheLimit = 64 << 20
             model = try await LLMModelFactory.shared.loadContainer(from: directory, using: QwenLoader())
         }
-        restart(history: history)
+        restart(instructions: instructions, history: history)
         #endif
     }
 
     /// Una conversazione da capo, col modello già in memoria.
-    func restart(history: [QwenTokenizer.Turn]) {
+    func restart(instructions: String, history: [QwenTokenizer.Turn]) {
         guard let model else { return }
         session = ChatSession(
             model,
-            instructions: TabletCopy.instructions,
+            instructions: instructions,
             history: history.map { $0.role == "user" ? .user($0.content) : .assistant($0.content) },
             // I valori che Qwen consiglia per Qwen3 senza ragionamento.
             generateParameters: GenerateParameters(
@@ -69,6 +62,11 @@ actor TabletEngine {
                         switch item {
                         case .chunk(let chunk): continuation.yield(.text(chunk))
                         case .info(let info): continuation.yield(.speed(info.tokensPerSecond))
+                        case .toolCall(let call):
+                            let arguments = try JSONEncoder().encode(call.function.arguments)
+                            continuation.yield(.call(
+                                name: call.function.name,
+                                arguments: try JSONDecoder().decode(LinkJSON.self, from: arguments)))
                         default: break
                         }
                     }
@@ -83,8 +81,8 @@ actor TabletEngine {
     #else
     static let isBuilt = false
 
-    func open(directory: URL, history: [QwenTokenizer.Turn]) async throws { throw TabletEngineError.notHere }
-    func restart(history: [QwenTokenizer.Turn]) {}
+    func open(directory: URL, instructions: String, history: [QwenTokenizer.Turn]) async throws { throw TabletEngineError.notHere }
+    func restart(instructions: String, history: [QwenTokenizer.Turn]) {}
     func close() {}
     func reply(to text: String) throws -> AsyncThrowingStream<TabletReply, Error> { throw TabletEngineError.notHere }
     #endif

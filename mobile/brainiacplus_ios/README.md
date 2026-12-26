@@ -110,6 +110,24 @@ modello, `expected.json` e `expected_chats.json` (testi e numeri attesi):
 QWEN_TOKENIZER_DIR=<cartella> swift test --filter QwenTokenizerTests
 ```
 
+## Progetti dentro l'iPad
+
+In Progetti, «Questo iPad»: cartelle in `Documenti/Progetti`, che si vedono
+anche nell'app File. Il modello dell'iPad ci lavora con sei comandi diretti
+(elencare, leggere, cercare, scrivere, cambiare un pezzo, spostare), che sono
+codice dell'app: iPadOS non lascia avviare altri programmi.
+
+- **Confine**: ogni percorso resta nella cartella del progetto
+  (`TabletWorkspace`); collegamenti e nomi col punto davanti sono rifiutati.
+- **Niente si perde**: prima di riscrivere un file l'app ne tiene la versione
+  di prima in `.prima/`, e la pagina del file ha «Com'era prima».
+- **Un lavoro** (`TabletWork`) va avanti finché il modello chiede comandi, al
+  massimo dodici giri; dopo «Ferma» non si scrive più niente.
+- **Dove**: `TabletWorkspace`, `TabletCommand`, `TabletWork`, `TabletProjects`
+  (solo Foundation, si provano su Linux), `TabletProjectsView`.
+- **Mai provati su un iPad vero**: quanto bene lavori un modello da 4 o 8
+  miliardi di parametri è da vedere lì.
+
 ## App creative dentro l'iPad
 
 PhotoCraft 0.24.6 (33 MB, MIT o Apache 2.0) nella versione per il web di chi

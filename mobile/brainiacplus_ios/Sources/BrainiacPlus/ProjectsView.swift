@@ -7,9 +7,17 @@ import UIKit
 /// I progetti del computer, con la copertina di quello che si sta creando.
 struct ProjectsView: View {
     let session: SessionClient
+    let tablet: TabletChat
 
     @Environment(Router.self) private var router
     @State private var search = ""
+    @State private var place: Brain
+
+    init(session: SessionClient, tablet: TabletChat) {
+        self.session = session
+        self.tablet = tablet
+        _place = State(initialValue: Router.hasTabletBrain && !session.isLinked ? .tablet : .computer)
+    }
 
     private var found: [PhoneProjectItem] {
         guard let said = ChatCompose.cleaned(search) else { return session.projects }
@@ -22,25 +30,43 @@ struct ProjectsView: View {
     var body: some View {
         Page(
             title: AppSection.projects.title,
-            subtitle: count,
-            actions: [PageAction(title: CreationCopy.title, symbol: "plus", warm: true, disabled: !session.isOpen) {
-                router.open(.newProject)
+            subtitle: place == .tablet ? "Quelli che stanno dentro l'iPad" : count,
+            actions: [PageAction(
+                title: CreationCopy.title, symbol: "plus", warm: true, disabled: place == .computer && !session.isOpen
+            ) {
+                router.open(place == .tablet ? .newTabletProject : .newProject)
             }],
-            refresh: { await session.refresh() }
-        ) {
-            LinkCard(session: session)
-            if session.projects.isEmpty {
-                if session.isOpen {
-                    InviteCard(session: session)
-                    if let gallery = session.gallery { starts(gallery) }
-                }
-            } else {
-                if session.projects.count > 6 {
-                    SearchField(prompt: "Cerca fra i progetti", text: $search)
-                }
-                if found.isEmpty { Hint(text: "Nessun progetto con queste parole.") }
-                ProjectGrid(projects: found, session: session)
+            refresh: {
+                tablet.projects.reload()
+                await session.refresh()
             }
+        ) {
+            if Router.hasTabletBrain {
+                GlassPicker(options: [(Brain.computer, "Computer"), (.tablet, "Questo iPad")], selection: $place)
+                    .frame(maxWidth: 280)
+            }
+        } content: {
+            if place == .tablet {
+                TabletProjectList(store: tablet.projects)
+            } else {
+                onComputer
+            }
+        }
+    }
+
+    @ViewBuilder private var onComputer: some View {
+        LinkCard(session: session)
+        if session.projects.isEmpty {
+            if session.isOpen {
+                InviteCard(session: session)
+                if let gallery = session.gallery { starts(gallery) }
+            }
+        } else {
+            if session.projects.count > 6 {
+                SearchField(prompt: "Cerca fra i progetti", text: $search)
+            }
+            if found.isEmpty { Hint(text: "Nessun progetto con queste parole.") }
+            ProjectGrid(projects: found, session: session)
         }
     }
 

@@ -33,5 +33,10 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<!-- I progetti dell'iPad si vedono nell'app File, cartella BrainiacPlus. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 </dict>
 </plist>

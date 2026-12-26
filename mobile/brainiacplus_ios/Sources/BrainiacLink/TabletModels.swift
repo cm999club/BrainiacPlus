@@ -127,14 +127,18 @@ public enum TabletCopy {
     public static let intro =
         "Un modello che gira dentro l'iPad: risponde anche senza computer e senza rete, e quello che scrivi non esce di qui."
     public static let trial =
-        "È una prova. Il modello conversa e basta: non vede i tuoi file, il computer né internet, e può sbagliare."
+        "È una prova. Nella chat conversa e basta; in un progetto dell'iPad legge e scrive i suoi file. Non vede il computer né internet, e può sbagliare."
     public static let download =
         "Si scarica da Hugging Face una volta sola, solo in Wi-Fi, e continua anche se esci dall'app."
     public static let checking = "Controllo che sia arrivato intero…"
     public static let opening = "Carico il modello in memoria…"
     public static let empty = "Scrivi qui sotto. Risponde il modello dentro l'iPad."
+    public static let emptyWork = "Chiedi una cosa sui file di questo progetto: li legge e li scrive qui, sull'iPad."
+    public static let projects =
+        "Vivono dentro l'iPad: ci lavori anche senza computer e senza rete. Li trovi pure nell'app File."
     public static let placeholder = "Scrivi al modello dell'iPad"
     public static let deleted = "Lo potrai scaricare di nuovo quando vuoi."
+    public static let tooLong = "Girava in tondo e l'ho fermato. Chiedi una cosa più piccola."
     public static let notHere = "Qui il modello non gira: serve un iPad vero."
 
     public static func size(_ model: TabletModel) -> String { ModelsCopy.size(model.bytes) }
@@ -169,4 +173,18 @@ public enum TabletCopy {
         Non hai strumenti: non puoi leggere file, usare il computer, cercare su internet né sapere \
         la data di oggi. Se serve una di queste cose dillo, invece di inventare.
         """
+
+    /// Come [instructions], per un progetto che sta nell'iPad.
+    public static func instructions(project name: String) -> String {
+        """
+        Sei BrainiacPlus, un assistente che gira dentro l'iPad della persona, senza rete. \
+        Rispondi nella lingua in cui ti scrive, in modo chiaro e diretto. \
+        Lavorate al progetto «\(name)», una cartella di file. Per vedere o cambiare i file usa le \
+        funzioni qui sotto: non dire di averlo fatto se non le hai usate. Leggi un file prima di \
+        cambiarlo. Quando hai finito, dì in una frase cosa hai fatto. \
+        Non puoi usare internet, il computer o altri programmi, e non sai la data di oggi.
+
+        \(TabletCommand.prompt)
+        """
+    }
 }

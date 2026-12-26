@@ -88,6 +88,9 @@ answers=""
 shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link
 shoot "$ipad" ipad-32-modelli-dentro models
+shoot "$ipad" ipad-33-progetto-dentro projects tablet-project landscape
+shoot "$ipad" ipad-34-file-dentro projects tablet-project-file landscape
+shoot "$ipad" ipad-35-lavoro-dentro projects tablet-project-chat landscape
 shoot "$ipad" ipad-40-app-creative apps "" landscape
 # La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre.
 export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=1

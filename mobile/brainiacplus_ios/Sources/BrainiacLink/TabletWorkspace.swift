@@ -45,6 +45,8 @@ public struct TabletWorkspace: Sendable {
     /// Le righe di una lettura e i risultati di una ricerca: la memoria del
     /// modello è corta.
     public static let lines = 200
+    /// Le lettere di una lettura, circa un quinto della conversazione.
+    public static let letters = 5_000
     public static let hits = 40
     /// Una riga più lunga si taglia.
     static let longestLine = 400
@@ -70,9 +72,15 @@ public struct TabletWorkspace: Sendable {
 
     /// Le righe di un file, da [first] (la prima è 1), e quante sono in tutto.
     public func read(_ path: String, from first: Int = 1) throws -> (text: String, first: Int, total: Int) {
-        let all = try text(path).components(separatedBy: "\n")
+        let all = try contents(path).components(separatedBy: "\n")
         let start = min(max(1, first), all.count)
-        let part = all[(start - 1)..<min(all.count, start - 1 + Self.lines)]
+        var part: [String] = []
+        var left = Self.letters
+        for line in all[(start - 1)...].prefix(Self.lines) {
+            guard part.isEmpty || line.count < left else { break }
+            part.append(line.count > Self.letters ? line.prefix(Self.letters) + "…" : line)
+            left -= line.count + 1
+        }
         return (part.joined(separator: "\n"), start, all.count)
     }
 
@@ -84,7 +92,7 @@ public struct TabletWorkspace: Sendable {
         while let next = waiting.popLast() {
             for item in try list(next).reversed() where item.isFolder { waiting.append(item.path) }
             for item in try list(next) where !item.isFolder {
-                guard let text = try? text(item.path) else { continue }
+                guard let text = try? contents(item.path) else { continue }
                 for (index, line) in text.components(separatedBy: "\n").enumerated()
                 where line.range(of: wanted, options: .caseInsensitive) != nil {
                     let shown = line.trimmingCharacters(in: .whitespaces).prefix(Self.longestLine)
@@ -96,20 +104,76 @@ public struct TabletWorkspace: Sendable {
         return found
     }
 
+    /// Il testo intero di un file.
+    public func contents(_ path: String) throws -> String {
+        let url = try locate(path)
+        guard FileManager.default.fileExists(atPath: url.path), !isFolder(url) else { throw Failure.missing(path) }
+        guard size(url) <= Self.biggestText else { throw Failure.tooBig(path) }
+        let data = try Data(contentsOf: url)
+        guard !data.contains(0), let text = String(data: data, encoding: .utf8) else { throw Failure.notText(path) }
+        return text
+    }
+
+    /// Il posto vero di un file del progetto, per aprirlo o condividerlo.
+    public func file(_ path: String) throws -> URL {
+        let url = try locate(path)
+        guard FileManager.default.fileExists(atPath: url.path) else { throw Failure.missing(path) }
+        return url
+    }
+
     // MARK: - Scrivere
 
-    /// Scrive un file intero, con le cartelle che gli servono.
+    /// Scrive un file intero, con le cartelle che gli servono. Quello che
+    /// c'era resta da parte: un modello piccolo può rovinare un testo.
     public func write(_ path: String, _ text: String) throws {
         let url = try locate(path, writing: true)
         guard !isFolder(url) else { throw Failure.taken(path) }
+        if FileManager.default.fileExists(atPath: url.path) { try setAside(url) }
+        try put(Data(text.utf8), at: url)
+    }
+
+    /// Com'era un file prima dell'ultima scrittura.
+    public func before(_ path: String) -> Bool {
+        guard let url = try? locate(path) else { return false }
+        return FileManager.default.fileExists(atPath: aside(url).path)
+    }
+
+    /// Rimette un file com'era; rifarlo riporta la versione di adesso.
+    public func putBack(_ path: String) throws {
+        let url = try locate(path, writing: true)
+        guard let old = try? Data(contentsOf: aside(url)) else { throw Failure.missing(path) }
+        if FileManager.default.fileExists(atPath: url.path) { try setAside(url) }
+        try put(old, at: url)
+    }
+
+    /// Copia nel progetto un file di fuori, mai sopra uno che c'è già.
+    public func bring(_ source: URL) throws -> String {
+        let name = source.lastPathComponent
+        let stem = (name as NSString).deletingPathExtension, type = (name as NSString).pathExtension
+        for number in 1...99 {
+            let tried = number == 1 ? name : "\(stem) \(number)" + (type.isEmpty ? "" : ".\(type)")
+            let target = try locate(tried, writing: true)
+            if FileManager.default.fileExists(atPath: target.path) { continue }
+            try FileManager.default.copyItem(at: source, to: target)
+            return tried
+        }
+        throw Failure.taken(name)
+    }
+
+    /// Le versioni di prima, una per file, in una cartella che non si vede.
+    private func aside(_ url: URL) -> URL { root.appendingPathComponent(".prima/\(relative(url))") }
+
+    private func setAside(_ url: URL) throws { try put(Data(contentsOf: url), at: aside(url)) }
+
+    private func put(_ data: Data, at url: URL) throws {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(text.utf8).write(to: url, options: .atomic)
+        try data.write(to: url, options: .atomic)
     }
 
     /// Cambia un pezzo di un file, che deve esserci una volta sola.
     public func replace(_ path: String, _ old: String, with new: String) throws {
-        let before = try text(path)
+        let before = try contents(path)
         let pieces = old.isEmpty ? [before] : before.components(separatedBy: old)
         guard pieces.count == 2 else { throw Failure.notOnce(path, found: pieces.count - 1) }
         try write(path, pieces.joined(separator: new))
@@ -148,15 +212,6 @@ public struct TabletWorkspace: Sendable {
 
     private func relative(_ url: URL) -> String {
         String(url.path.dropFirst(root.path.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-    }
-
-    private func text(_ path: String) throws -> String {
-        let url = try locate(path)
-        guard FileManager.default.fileExists(atPath: url.path), !isFolder(url) else { throw Failure.missing(path) }
-        guard size(url) <= Self.biggestText else { throw Failure.tooBig(path) }
-        let data = try Data(contentsOf: url)
-        guard !data.contains(0), let text = String(data: data, encoding: .utf8) else { throw Failure.notText(path) }
-        return text
     }
 
     private func isLink(_ url: URL) -> Bool {
