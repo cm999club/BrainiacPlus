@@ -24,6 +24,6 @@ http.createServer((q, r) => {
   fs.readFile(path.join(root, file), (e, data) => {
     if (e) { r.statusCode = 404; return r.end(); }
     r.setHeader('content-type', kinds[path.extname(file)] ?? 'application/octet-stream');
-    r.end(file === '/index.html' ? String(data).replace('<head>', `<head>${tell(who)}<script>${notes}</script>`) : data);
+    r.end(file === '/index.html' ? String(data).replace('<head>', who.endsWith('plain') ? '<head>' : `<head>${tell(who)}<script>${notes}</script>`) : data);
   });
 }).listen(9471, '127.0.0.1');
