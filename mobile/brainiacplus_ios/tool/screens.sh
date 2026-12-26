@@ -50,6 +50,10 @@ shoot() {
 prepare() {
   xcrun simctl bootstatus "$1" -b
   xcrun simctl install "$1" "$app"
+  # Il primo avvio dopo l'accensione è lento: senza questo la prima foto può
+  # venire nera.
+  xcrun simctl launch "$1" "$bundle"
+  sleep 20
 }
 
 ipad="$(udid_of 'iPad Pro 13-inch')"
