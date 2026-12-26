@@ -350,6 +350,30 @@ class GoogleStore {
   /// Se il server ha già i token di un accesso.
   bool get signedIn => _tokenFiles().isNotEmpty;
 
+  /// Il token che rinnova l'accesso: quello dell'account scelto, o il primo
+  /// che c'è. null se il server non l'ha avuto.
+  String? readRefreshToken() {
+    final account = readAccount();
+    final files = _tokenFiles();
+    String nameOf(File f) => f.uri.pathSegments.last;
+    final mine = files.where(
+      (f) => account != null && nameOf(f) == '$account.json',
+    );
+    for (final f in [...mine, ...files]) {
+      try {
+        if (f.lengthSync() > 65536) continue;
+        final data = jsonDecode(f.readAsStringSync());
+        if (data is Map && data['refresh_token'] is String) {
+          final token = data['refresh_token'] as String;
+          if (token.isNotEmpty) return token;
+        }
+      } catch (_) {
+        // Un file che non si legge non dà accesso.
+      }
+    }
+    return null;
+  }
+
   /// «Esci dall'account»: toglie i token, il client resta. Solo i file
   /// `.json` della cartella dei token, mai attraverso un link.
   void signOut() {
