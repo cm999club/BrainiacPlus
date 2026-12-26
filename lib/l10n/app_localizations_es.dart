@@ -2408,11 +2408,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatNoModel => 'ningún modelo elegido';
 
   @override
-  String chatAssistantLabel(String model) {
-    return 'Asistente  ·  $model';
-  }
-
-  @override
   String get chatAssistant => 'Asistente';
 
   @override
@@ -2426,16 +2421,58 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatVoiceOff => 'Voz del Core: desactivada';
 
   @override
-  String get chatBackgroundOn =>
-      'En segundo plano: la tarea se ejecuta en el panel Agentes';
+  String get chatModeChat => 'Chat';
 
   @override
-  String get chatBackgroundOff =>
-      'En primer plano: la tarea se ejecuta aquí en el chat';
+  String get chatModePlan => 'Plan';
 
   @override
-  String get chatBackgroundNA =>
-      'El segundo plano vale para las tareas Plan/Agente';
+  String get chatModeAgent => 'Agente';
+
+  @override
+  String get chatModeTitle => 'Modo';
+
+  @override
+  String get chatSendHow => 'Dónde trabaja el agente';
+
+  @override
+  String get chatSendHere => 'Ejecutar aquí en el chat';
+
+  @override
+  String get chatSendHereSub =>
+      'Ves cada paso; el chat está ocupado hasta que termina';
+
+  @override
+  String get chatSendBackground => 'Ejecutar en segundo plano';
+
+  @override
+  String get chatSendBackgroundSub => 'Pasa a la cola y el chat queda libre';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return 'Motor: $engine, modelo $model, $state';
+  }
+
+  @override
+  String get chatEngineOn => 'encendido';
+
+  @override
+  String get chatEngineOff => 'apagado';
+
+  @override
+  String get chatEngineChecking => 'comprobando…';
+
+  @override
+  String get chatEngineReserveAnswers => 'apagado, responde la reserva';
+
+  @override
+  String get chatEngineUnknownFile => 'modelo no reconocido';
+
+  @override
+  String get chatReserveTitle => 'Reserva';
+
+  @override
+  String get chatEngineTitle => 'Motor en uso';
 
   @override
   String get chatHeldTip =>
@@ -2504,11 +2541,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatNewAnswer => 'nueva respuesta';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · reserva';
-  }
 
   @override
   String get chatFallbackOff => 'motor de reserva desactivado';

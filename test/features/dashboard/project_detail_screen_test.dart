@@ -12,6 +12,7 @@ import 'package:brainiac_plus/features/ai_assistant/controllers/code_map_provide
     show codeMapFeaturesProvider;
 import 'package:brainiac_plus/features/ai_assistant/services/code_map_features.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/ai_chat_panel.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_engine_pill.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_sessions_sidebar.dart';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
 import 'package:brainiac_plus/core/providers/linux_window_lifecycle_provider.dart';
@@ -414,7 +415,7 @@ void main() {
     await tester.pump();
 
     // The assistant panel is on screen, and the old floating button is gone.
-    expect(find.textContaining('Assistente  ·'), findsOneWidget);
+    expect(find.byType(ChatEnginePill), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
@@ -4043,8 +4044,7 @@ void main() {
 
       // Every other way off the page that takes it away at once asks too:
       // they go through NavigationService, which asks the leave guards.
-      // The button opens the Motore tab: its tooltip says so («Impostazioni
-      // AI» named a tab that is gone).
+      // The way to the Motore tab is in the menu of the engine's pill.
       testWidgets('the chat header\'s «Impostazioni del motore» asks as well: '
           '«Annulla» stays, «Scarta» goes', (tester) async {
         // Low on the window: off the chat header.
@@ -4055,9 +4055,14 @@ void main() {
         await openPushed(tester);
         await type(tester, 'rules', 'Rispondi in italiano');
 
-        expect(findTooltip('Impostazioni AI'), findsNothing);
-        await tester.tap(findTooltip('Impostazioni del motore'));
-        await settle(tester);
+        Future<void> openEngineSettings() async {
+          await tester.tap(find.byKey(const ValueKey('chat.engine')));
+          await settle(tester);
+          await tester.tap(find.byKey(const ValueKey('chat.engine.settings')));
+          await settle(tester);
+        }
+
+        await openEngineSettings();
         expect(question(), findsOneWidget);
         await tester.tap(find.byKey(const Key('discard-cancel')));
         await settle(tester);
@@ -4071,8 +4076,7 @@ void main() {
           'Rispondi in italiano',
         );
 
-        await tester.tap(findTooltip('Impostazioni del motore'));
-        await settle(tester);
+        await openEngineSettings();
         await tester.tap(find.byKey(const Key('discard-confirm')));
         await settle(tester);
         expect(shellCalls, ['tab:${NavigationService.tabSettings}']);

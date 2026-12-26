@@ -32,6 +32,7 @@ import '../services/autopilot_policy.dart' show autopilotActivityLine, meterOf;
 import '../services/inference_gate.dart';
 import '../../settings/providers/autopilot_limits_provider.dart';
 import '../../settings/providers/extended_settings_provider.dart';
+import '../../settings/providers/model_namer_provider.dart';
 import '../../settings/providers/model_params_provider.dart';
 import '../services/team_orchestrator.dart';
 import 'ai_chat_controller.dart'
@@ -325,6 +326,7 @@ final backgroundAgentQueueProvider =
                     contextChars: contextChars,
                     use: ModelUse.backgroundStep,
                     modelParams: source,
+                    modelName: ref.read(modelNamerProvider),
                     subagent: subagent,
                     projectPath: task.projectPath,
                     planMode: task.planMode,

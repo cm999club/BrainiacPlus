@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/find_model_logo.dart';
+import '../../support/find_tooltip.dart';
 import 'chat_send_harness.dart';
 
 class _Seed extends ExtendedSettingsController {
@@ -18,13 +19,13 @@ class _Seed extends ExtendedSettingsController {
 }
 
 /// The chat's header names the model that answers, with its maker's logo
-/// (spec 2026-11-20-model-logos-everywhere-design.md); what Orca reads of
-/// the title does not change.
+/// (spec 2026-11-20-model-logos-everywhere-design.md), and fits every width
+/// with the composer under it.
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('the header shows the logo before the model, and Orca reads '
-      'the title as before', (tester) async {
+      'the engine, the model and its state', (tester) async {
     tester.view.physicalSize = const Size(1400, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -46,20 +47,22 @@ void main() {
     );
     await tester.pump();
 
-    final title = find.textContaining('Assistente  ·');
-    expect(title, findsOneWidget);
-    // Inside the title's one line, before the model's name.
+    final pill = find.byKey(const ValueKey('chat.engine'));
     expect(
       find.descendant(
-        of: title,
+        of: pill,
         matching: findModelLogo(ModelMaker.deepseek, size: 14),
       ),
       findsOneWidget,
     );
-    // The header is one node for Orca: the title is its first line, read
-    // as before, and the logo adds nothing to it.
     expect(
-      find.bySemanticsLabel(RegExp(r'^Assistente  ·  deepseek-v4-flash\n')),
+      find.descendant(of: pill, matching: find.text('deepseek-v4-flash')),
+      findsOneWidget,
+    );
+    // Orca hears the engine, the model and how it goes; the logo adds
+    // nothing to it.
+    expect(
+      findTooltip('Motore: DwarfStar (DS4), modello deepseek-v4-flash, acceso'),
       findsOneWidget,
     );
 
@@ -67,14 +70,20 @@ void main() {
     await tearDownPanel(tester, h);
   });
 
-  // The engine dots' logos add 36 px to the one-row header: between 640 and
-  // 700 px of layout the title column had nothing left and the row
-  // overflowed (review, 2026-11-20). Layout width = view width - 48.
-  for (final layoutWidth in [650.0, 670.0, 690.0]) {
-    testWidgets('the header does not overflow at $layoutWidth px', (
+  // Narrow panels, and short ones where the composer keeps one row.
+  for (final (layoutWidth, height) in [
+    (272.0, 900.0),
+    (330.0, 900.0),
+    (440.0, 900.0),
+    (610.0, 900.0),
+    (650.0, 420.0),
+    (690.0, 420.0),
+    (1300.0, 420.0),
+  ]) {
+    testWidgets('the header does not overflow at $layoutWidth x $height', (
       tester,
     ) async {
-      tester.view.physicalSize = Size(layoutWidth + 48, 1800);
+      tester.view.physicalSize = Size(layoutWidth + 48, height);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       final h = ChatHarness.create(

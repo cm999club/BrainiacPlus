@@ -50,6 +50,19 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
   conferme di MCP, comandi rischiosi e pacchetti passano dal broker, e l'esito
   resta nella conversazione. Senza una chat sullo schermo si apre un dialogo.
 
+## Le barre della chat
+
+- In testata sta solo ciò che si guarda spesso: motore e modello caricato
+  (`ChatEnginePill`, il resto nel suo menu), browser, voce, conversazioni.
+- La modalità Chat · Piano · Agente sta nel riquadro di scrittura
+  (`ChatComposerTools`), accanto a dove si scrive (scelta dell'utente,
+  2026-12-26).
+- «In background» si sceglie per ogni messaggio, dalla freccia accanto a
+  Invia: l'interruttore in testata restava acceso senza che si capisse
+  (utente, 2026-12-26). Non rimetterlo.
+- PNG: `CHAT_BARS_PNG=<cartella> flutter test
+  test/features/ai_assistant/chat_bars_png_test.dart`.
+
 ## La card del compito
 
 - Dice cosa succede, a che punto è e da quanto (`runCardNow` in

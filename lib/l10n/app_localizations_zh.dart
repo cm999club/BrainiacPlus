@@ -2322,11 +2322,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatNoModel => '未选择模型';
 
   @override
-  String chatAssistantLabel(String model) {
-    return '助手  ·  $model';
-  }
-
-  @override
   String get chatAssistant => '助手';
 
   @override
@@ -2339,13 +2334,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatVoiceOff => 'Core 语音：已关闭';
 
   @override
-  String get chatBackgroundOn => '后台：任务在“代理”面板中运行';
+  String get chatModeChat => '聊天';
 
   @override
-  String get chatBackgroundOff => '前台：任务在这个聊天中运行';
+  String get chatModePlan => '计划';
 
   @override
-  String get chatBackgroundNA => '后台仅适用于“计划/代理”任务';
+  String get chatModeAgent => '代理';
+
+  @override
+  String get chatModeTitle => '模式';
+
+  @override
+  String get chatSendHow => '代理在哪里工作';
+
+  @override
+  String get chatSendHere => '在此聊天中运行';
+
+  @override
+  String get chatSendHereSub => '可以看到每一步；完成前聊天会被占用';
+
+  @override
+  String get chatSendBackground => '在后台运行';
+
+  @override
+  String get chatSendBackgroundSub => '加入队列，聊天保持空闲';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return '引擎：$engine，模型 $model，$state';
+  }
+
+  @override
+  String get chatEngineOn => '已启动';
+
+  @override
+  String get chatEngineOff => '已关闭';
+
+  @override
+  String get chatEngineChecking => '正在检查…';
+
+  @override
+  String get chatEngineReserveAnswers => '已关闭，由备用引擎回答';
+
+  @override
+  String get chatEngineUnknownFile => '无法识别的模型';
+
+  @override
+  String get chatReserveTitle => '备用';
+
+  @override
+  String get chatEngineTitle => '正在使用的引擎';
 
   @override
   String get chatHeldTip => '此聊天中有任务正在进行：按“停止”后才能切换。';
@@ -2410,11 +2449,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatNewAnswer => '新回答';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · 备用';
-  }
 
   @override
   String get chatFallbackOff => '备用引擎已关闭';

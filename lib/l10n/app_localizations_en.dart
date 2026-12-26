@@ -2394,11 +2394,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNoModel => 'no model chosen';
 
   @override
-  String chatAssistantLabel(String model) {
-    return 'Assistant  ·  $model';
-  }
-
-  @override
   String get chatAssistant => 'Assistant';
 
   @override
@@ -2411,15 +2406,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatVoiceOff => 'Core voice: off';
 
   @override
-  String get chatBackgroundOn =>
-      'In the background: the task runs in the Agents panel';
+  String get chatModeChat => 'Chat';
 
   @override
-  String get chatBackgroundOff =>
-      'In the foreground: the task runs here in the chat';
+  String get chatModePlan => 'Plan';
 
   @override
-  String get chatBackgroundNA => 'Background applies to Plan/Agent tasks';
+  String get chatModeAgent => 'Agent';
+
+  @override
+  String get chatModeTitle => 'Mode';
+
+  @override
+  String get chatSendHow => 'Where the agent works';
+
+  @override
+  String get chatSendHere => 'Run here in the chat';
+
+  @override
+  String get chatSendHereSub =>
+      'You see every step; the chat is busy until it ends';
+
+  @override
+  String get chatSendBackground => 'Run in the background';
+
+  @override
+  String get chatSendBackgroundSub => 'It is queued and the chat stays free';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return 'Engine: $engine, model $model, $state';
+  }
+
+  @override
+  String get chatEngineOn => 'on';
+
+  @override
+  String get chatEngineOff => 'off';
+
+  @override
+  String get chatEngineChecking => 'checking…';
+
+  @override
+  String get chatEngineReserveAnswers => 'off, the fallback answers';
+
+  @override
+  String get chatEngineUnknownFile => 'model not recognised';
+
+  @override
+  String get chatReserveTitle => 'Fallback';
+
+  @override
+  String get chatEngineTitle => 'Engine in use';
 
   @override
   String get chatHeldTip =>
@@ -2487,11 +2525,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatNewAnswer => 'new answer';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · fallback';
-  }
 
   @override
   String get chatFallbackOff => 'fallback engine off';

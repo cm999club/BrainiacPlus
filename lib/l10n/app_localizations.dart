@@ -3777,12 +3777,6 @@ abstract class AppLocalizations {
   /// **'nessun modello scelto'**
   String get chatNoModel;
 
-  /// No description provided for @chatAssistantLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Assistente  ·  {model}'**
-  String chatAssistantLabel(String model);
-
   /// No description provided for @chatAssistant.
   ///
   /// In it, this message translates to:
@@ -3807,23 +3801,107 @@ abstract class AppLocalizations {
   /// **'Voce del Core: spenta'**
   String get chatVoiceOff;
 
-  /// No description provided for @chatBackgroundOn.
+  /// No description provided for @chatModeChat.
   ///
   /// In it, this message translates to:
-  /// **'In background: il compito gira nel pannello Agenti'**
-  String get chatBackgroundOn;
+  /// **'Chat'**
+  String get chatModeChat;
 
-  /// No description provided for @chatBackgroundOff.
+  /// No description provided for @chatModePlan.
   ///
   /// In it, this message translates to:
-  /// **'In primo piano: il compito gira qui nella chat'**
-  String get chatBackgroundOff;
+  /// **'Piano'**
+  String get chatModePlan;
 
-  /// No description provided for @chatBackgroundNA.
+  /// No description provided for @chatModeAgent.
   ///
   /// In it, this message translates to:
-  /// **'Il background vale per i compiti Piano/Agente'**
-  String get chatBackgroundNA;
+  /// **'Agente'**
+  String get chatModeAgent;
+
+  /// No description provided for @chatModeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità'**
+  String get chatModeTitle;
+
+  /// No description provided for @chatSendHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove far lavorare l\'agente'**
+  String get chatSendHow;
+
+  /// No description provided for @chatSendHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui qui nella chat'**
+  String get chatSendHere;
+
+  /// No description provided for @chatSendHereSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi ogni passo; la chat è occupata finché non finisce'**
+  String get chatSendHereSub;
+
+  /// No description provided for @chatSendBackground.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui in background'**
+  String get chatSendBackground;
+
+  /// No description provided for @chatSendBackgroundSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Va in coda e la chat resta libera'**
+  String get chatSendBackgroundSub;
+
+  /// No description provided for @chatEnginePill.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore: {engine}, modello {model}, {state}'**
+  String chatEnginePill(String engine, String model, String state);
+
+  /// No description provided for @chatEngineOn.
+  ///
+  /// In it, this message translates to:
+  /// **'acceso'**
+  String get chatEngineOn;
+
+  /// No description provided for @chatEngineOff.
+  ///
+  /// In it, this message translates to:
+  /// **'spento'**
+  String get chatEngineOff;
+
+  /// No description provided for @chatEngineChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'verifico…'**
+  String get chatEngineChecking;
+
+  /// No description provided for @chatEngineReserveAnswers.
+  ///
+  /// In it, this message translates to:
+  /// **'spento, risponde la riserva'**
+  String get chatEngineReserveAnswers;
+
+  /// No description provided for @chatEngineUnknownFile.
+  ///
+  /// In it, this message translates to:
+  /// **'modello non riconosciuto'**
+  String get chatEngineUnknownFile;
+
+  /// No description provided for @chatReserveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riserva'**
+  String get chatReserveTitle;
+
+  /// No description provided for @chatEngineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore in uso'**
+  String get chatEngineTitle;
 
   /// No description provided for @chatHeldTip.
   ///
@@ -3932,12 +4010,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'nuova risposta'**
   String get chatNewAnswer;
-
-  /// No description provided for @chatFallbackLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{engine} · riserva'**
-  String chatFallbackLabel(String engine);
 
   /// No description provided for @chatFallbackOff.
   ///
