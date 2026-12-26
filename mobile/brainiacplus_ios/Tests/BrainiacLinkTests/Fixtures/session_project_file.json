@@ -1,0 +1,17 @@
+{
+  "description": "La risposta del computer a project.file {project, path}: un testo con i suoi primi 16 KB (truncated se il file è più lungo). Un'immagine ha «image» {contentType, width, height, base64} al posto di «text»; un file di altro tipo ha solo i suoi dati; tooLarge o unreadable dicono perché l'anteprima manca.",
+  "message": {"id": 22, "ok": true, "result": {
+    "path": "brief.md",
+    "name": "brief.md",
+    "type": "text",
+    "size": 20480,
+    "modifiedAt": "2026-12-02T09:00:00.000Z",
+    "text": "# Poster\nIl festival di fine estate.",
+    "truncated": true
+  }},
+  "expect": {
+    "path": "brief.md",
+    "text": "# Poster\nIl festival di fine estate.",
+    "truncated": true
+  }
+}

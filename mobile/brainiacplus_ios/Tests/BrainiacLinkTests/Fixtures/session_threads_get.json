@@ -1,0 +1,21 @@
+{
+  "description": "La risposta del computer a threads.get {project, thread}, threads.message e threads.resolve: il lavoro con l'obiettivo intero e i suoi giri. Qui «rounds» è l'elenco dei giri, non il loro numero; un giro che la coda non ricorda ha status e summary null.",
+  "message": {"id": 24, "ok": true, "result": {
+    "thread": {
+      "id": "t-1", "title": "Copertina del reel", "goal": "Tre copertine da scegliere, stile minimale", "state": "reviewReady", "updatedAt": "2026-12-20T18:00:00.000Z",
+      "summary": "Ho preparato tre copertine.", "canMessage": true, "canAccept": true, "canStop": true,
+      "rounds": [
+        {"number": 1, "status": null, "summary": null},
+        {"number": 2, "status": "done", "summary": "Ho preparato tre copertine."}
+      ]
+    },
+    "canRunAgent": true
+  }},
+  "expect": {
+    "id": "t-1",
+    "goal": "Tre copertine da scegliere, stile minimale",
+    "rounds": [1, 2],
+    "summaries": [null, "Ho preparato tre copertine."],
+    "canRunAgent": true
+  }
+}
