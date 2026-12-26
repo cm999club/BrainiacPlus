@@ -84,6 +84,7 @@ shoot "$ipad" ipad-22-identita-verticale projects identity
 shoot "$ipad" ipad-23-skill-verticale projects skills
 shoot "$ipad" ipad-24-nuova-attivita-verticale automations new-automation
 shoot "$ipad" ipad-25-modelli-verticale models
+shoot "$ipad" ipad-26-computer-verticale dashboard link
 answers=""
 shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link

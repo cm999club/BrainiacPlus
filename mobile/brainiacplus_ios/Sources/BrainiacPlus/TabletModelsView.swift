@@ -147,7 +147,7 @@ struct TabletChatView: View {
                 proxy.scrollTo(last.id, anchor: .bottom)
             }
         }
-        .safeAreaInset(edge: .bottom) { composer }
+        .safeAreaInset(edge: .bottom) { composer.overNight() }
         .background { CosmicBackdrop() }
         .navigationTitle(project?.name ?? model.title)
         .navigationBarTitleDisplayMode(.inline)

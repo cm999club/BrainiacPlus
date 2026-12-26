@@ -238,10 +238,17 @@ private struct EngineRow: View {
 
     private var acting: Bool { engine.activity != nil }
 
+    /// Di chi è il logo: del modello, o del motore quando il modello ha un
+    /// nome che non lo dice («Normale»). Ollama tiene il suo.
+    private var maker: String? {
+        guard engine.id != "ollama" else { return nil }
+        return ModelBrand.logo(of: engine.model) == nil ? engine.name : engine.model
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                ModelMark(model: engine.id == "ollama" ? nil : engine.model ?? engine.name, engine: engine.id, size: 44)
+                ModelMark(model: maker, engine: engine.id, size: 44)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Circle()

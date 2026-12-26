@@ -38,6 +38,12 @@ final class LinkStore {
         defaults.set(deviceName, forKey: Self.nameKey)
     }
 
+    #if DEBUG
+    /// Un computer d'esempio per le foto della CI: non si scrive da nessuna
+    /// parte.
+    func showDemo(_ link: SavedLink) { saved = link }
+    #endif
+
     func save(_ link: SavedLink) {
         saved = link
         PhoneRelay.shared.endpoint = link.hasFingerprint ? link.relay : nil
