@@ -196,6 +196,12 @@ final class CraftPage: NSObject {
         do {
             let address = try await site.open()
             self.address = address
+            #if DEBUG
+            if CraftNotes.losing {
+                view.loadHTMLString(CraftNotes.losingPage, baseURL: address)
+                return
+            }
+            #endif
             view.load(URLRequest(url: address))
         } catch {
             failure = error.localizedDescription
@@ -327,7 +333,19 @@ extension CraftPage: WKDownloadDelegate {
 /// da uno schermo vuoto non si capisce cosa è andato storto.
 @MainActor
 private final class CraftNotes: NSObject, WKScriptMessageHandler {
-    static let wanted = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"] != nil
+    private static let demo = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"]
+    static let wanted = demo != nil
+
+    /// Al posto dell'app, una pagina che perde subito la grafica.
+    static let losing = demo == "lost"
+    static let losingPage = """
+        <canvas></canvas>
+        <script>
+          const graphics = document.querySelector('canvas').getContext('webgl2');
+          graphics.getExtension('WEBGL_lose_context').loseContext();
+        </script>
+        """
+
     private let file = URL.documentsDirectory.appending(path: "app-creativa.txt")
 
     static func listen(_ controller: WKUserContentController) {
