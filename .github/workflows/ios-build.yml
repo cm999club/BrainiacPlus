@@ -56,7 +56,28 @@ jobs:
         working-directory: mobile/brainiacplus_ios
     steps:
       - uses: actions/checkout@v4
-      - run: bash tool/lab/run.sh screens
+      - run: xcodebuild -version
+      - run: >-
+          xcodebuild build
+          -scheme BrainiacPlus
+          -destination 'generic/platform=iOS Simulator'
+          -skipPackagePluginValidation
+          CODE_SIGNING_ALLOWED=NO
+      - run: brew install xcodegen
+      - run: xcodegen generate --spec project.yml
+      # Xcode 26 ships without the Metal compiler; MLX needs it.
+      - name: Install the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+      - name: Build for the simulator (debug)
+        run: |
+          xcodebuild -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 60
+          exit "${PIPESTATUS[0]}"
+      - name: Take the screenshots
+        env:
+          ONLY: ${{ inputs.only }}
+        run: tool/screens.sh build/Build/Products/Debug-iphonesimulator/BrainiacPlus.app screens
       - uses: actions/upload-artifact@v4
         if: always()
         with:

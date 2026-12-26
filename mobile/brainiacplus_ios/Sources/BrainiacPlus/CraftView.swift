@@ -5,6 +5,8 @@ import SwiftUI
 import UIKit
 import WebKit
 
+private let labVariant = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"] ?? ""
+
 /// «App creative»: quelle che girano dentro l'iPad.
 struct CraftAppsView: View {
     let store: CraftStore
@@ -34,8 +36,7 @@ struct CraftAppsView: View {
         #if DEBUG
         // Per la foto della CI: scarica e apre da sola.
         .task {
-            guard ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"] != nil, let app = CraftWebApp.all.first
-            else { return }
+            guard CraftNotes.wanted, let app = CraftWebApp.all.first else { return }
             store.download(app)
             while store.phase(app) != .ready {
                 do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
@@ -119,7 +120,14 @@ struct CraftAppView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
-            if let failure = page.failure {
+            if labVariant == "overlay" {
+                CraftWebView(page: page).ignoresSafeArea(edges: .bottom)
+                    .overlay {
+                        if let failure = page.failure {
+                            Warning(text: failure).padding(24).background(Neon.night)
+                        }
+                    }
+            } else if let failure = page.failure {
                 VStack(spacing: 16) {
                     Warning(text: failure)
                     Button("Riprova") { Task { await page.open(app) } }.buttonStyle(.neon(.warm))
@@ -168,8 +176,14 @@ final class CraftPage: NSObject {
     @ObservationIgnored private(set) lazy var view: WKWebView = {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
+        CraftGraphics.listen(configuration.userContentController) { [weak self] in
+            switch labVariant {
+            case "later": Task { @MainActor [weak self] in try? await Task.sleep(for: .seconds(2)); self?.failure = CraftCopy.graphicsLost }
+            default: self?.failure = CraftCopy.graphicsLost
+            }
+        }
         #if DEBUG
-        if CraftNotes.wanted != nil { CraftNotes.listen(configuration.userContentController) }
+        if CraftNotes.wanted { CraftNotes.listen(configuration.userContentController) }
         #endif
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = self
@@ -223,6 +237,27 @@ final class CraftPage: NSObject {
         guard let url, url.scheme == "https" else { return }
         UIApplication.shared.open(url)
     }
+}
+
+/// Quando il sistema toglie la grafica a una pagina, la pagina resta ferma o
+/// vuota senza dirlo: lo dice l'app.
+@MainActor
+private final class CraftGraphics: NSObject, WKScriptMessageHandler {
+    private let lost: () -> Void
+
+    private init(lost: @escaping () -> Void) { self.lost = lost }
+
+    static func listen(_ controller: WKUserContentController, lost: @escaping () -> Void) {
+        controller.add(CraftGraphics(lost: lost), name: "graphics")
+        controller.addUserScript(
+            WKUserScript(
+                source: """
+                    addEventListener('webglcontextlost', () => webkit.messageHandlers.graphics.postMessage('lost'), true);
+                    """,
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { lost() }
 }
 
 extension CraftPage: WKNavigationDelegate, WKUIDelegate {
@@ -304,15 +339,13 @@ extension CraftPage: WKDownloadDelegate {
 /// da uno schermo vuoto non si capisce cosa è andato storto.
 @MainActor
 private final class CraftNotes: NSObject, WKScriptMessageHandler {
-    static let wanted = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"]
+    static let wanted = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"] != nil
     private let file = URL.documentsDirectory.appending(path: "app-creativa.txt")
 
     static func listen(_ controller: WKUserContentController) {
         controller.add(CraftNotes(), name: "notes")
         controller.addUserScript(
-            WKUserScript(
-                source: script.replacing("QUIET", with: wanted == "quiet" ? "true" : "false"),
-                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -336,52 +369,11 @@ private final class CraftNotes: NSObject, WKScriptMessageHandler {
           }
           addEventListener('error', (e) => say('broken', e.message ?? e.target?.src ?? e.target?.href), true);
           addEventListener('unhandledrejection', (e) => say('rejected', e.reason));
-          const adapter = navigator.gpu?.requestAdapter;
-          if (adapter) {
-            GPU.prototype.requestAdapter = async function (...rest) {
-              const found = await adapter.apply(this, rest);
-              say('adapter', found, found?.info?.vendor, found?.info?.architecture);
-              return found;
-            };
-          }
           const open = HTMLCanvasElement.prototype.getContext;
           HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
             const context = open.call(this, kind, ...rest);
             say('context', kind, context);
-            if (context?.getParameter) {
-              for (const name of ['RENDERER', 'VERSION', 'MAX_TEXTURE_SIZE', 'MAX_SAMPLES', 'MAX_ARRAY_TEXTURE_LAYERS']) {
-                say('graphics', name, context.getParameter(context[name]));
-              }
-              say('graphics', context.getSupportedExtensions());
-            }
             return context;
-          };
-          // Quale comando della grafica fallisce: dopo ognuno si chiede
-          // l'errore, che poi la pagina ritrova quando lo chiede lei.
-          const quiet = QUIET;
-          const graphics = WebGL2RenderingContext.prototype;
-          const error = graphics.getError;
-          let kept = 0;
-          let told = 0;
-          const brief = (value) => ArrayBuffer.isView(value) ? value.constructor.name + value.length : String(value);
-          for (const name of Object.getOwnPropertyNames(graphics)) {
-            const usual = Object.getOwnPropertyDescriptor(graphics, name).value;
-            if (typeof usual !== 'function' || name === 'getError' || name === 'constructor') { continue; }
-            graphics[name] = function (...rest) {
-              const answer = usual.apply(this, rest);
-              const wrong = error.call(this);
-              if (wrong) {
-                kept ||= wrong;
-                told += 1;
-                if (told <= 40) { say('gl', '0x' + wrong.toString(16), name, rest.map(brief).join(',')); }
-              }
-              return answer;
-            };
-          }
-          graphics.getError = function () {
-            const wrong = kept;
-            kept = 0;
-            return quiet ? 0 : wrong;
           };
           let frames = 0;
           const count = () => { frames += 1; requestAnimationFrame(count); };

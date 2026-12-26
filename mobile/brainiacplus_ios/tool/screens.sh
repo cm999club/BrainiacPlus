@@ -44,9 +44,16 @@ shoot() {
   else
     unset SIMCTL_CHILD_BRAINIAC_DEMO_LANDSCAPE
   fi
-  xcrun simctl launch "$udid" "$bundle"
+  local pid
+  pid="$(xcrun simctl launch "$udid" "$bundle" | awk '{ print $NF }')"
   sleep "${settle:-5}"
   xcrun simctl io "$udid" screenshot "$file"
+  # Nel simulatore l'app è un processo del Mac: se non c'è più si è chiusa da
+  # sola, e la foto da sola non lo farebbe diventare un errore.
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "::error::l'app si è chiusa da sola: $2"
+    closed="$closed $2"
+  fi
   # Lo schermo si fotografa sempre in verticale: si raddrizza il file.
   if [ -n "$side" ]; then sips -r 270 "$file" >/dev/null; fi
 }
@@ -63,6 +70,7 @@ prepare() {
 
 # Quello che la pagina di un'app creativa ha detto finché era aperta.
 said() {
+  if [ "$ready" != "$1" ]; then return 0; fi
   local notes
   notes="$(xcrun simctl get_app_container "$1" "$bundle" data)/Documents/app-creativa.txt"
   if [ -f "$notes" ]; then cp "$notes" "$out/$2.txt" && cat "$notes" && rm "$notes"; fi
@@ -78,6 +86,7 @@ fi
 
 linked="$answers"
 ready=""
+closed=""
 
 shoot "$ipad" ipad-01-plancia dashboard "" landscape
 shoot "$ipad" ipad-02-progetti projects "" landscape
@@ -106,13 +115,19 @@ shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link
 shoot "$ipad" ipad-32-modelli-dentro models
 shoot "$ipad" ipad-40-app-creative apps "" landscape
-# La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre.
+# La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre. Nei Mac
+# di GitHub il simulatore perde la grafica al primo disegno (WebGL dice
+# «memoria finita»), quindi la foto mostra l'avviso dell'app, non l'editor.
 export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=1
 settle=60 shoot "$ipad" ipad-41-photocraft apps
 said "$ipad" ipad-41-photocraft
-export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=quiet
-settle=60 shoot "$ipad" ipad-42-photocraft-senza-errori apps
-said "$ipad" ipad-42-photocraft-senza-errori
+for variant in overlay later; do
+  export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT="$variant"
+  settle=60 shoot "$ipad" "ipad-42-$variant" apps
+  said "$ipad" "ipad-42-$variant"
+done
+xcrun simctl spawn "$ipad" log show --last 6m --style compact --predicate 'process == "BrainiacPlus" AND (messageType == fault OR messageType == error)' > "$out/log.txt" 2>&1 || true
+tail -c 6000 "$out/log.txt"
 unset SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT
 answers="$linked"
 
@@ -130,3 +145,10 @@ shoot "$iphone" iphone-11-macchina machine
 answers=""
 shoot "$iphone" iphone-20-da-collegare dashboard
 ls -la "$out"
+
+# Un'app che si chiude da sola è un difetto: i rapporti del Mac dicono dove.
+if [ -n "$closed" ]; then
+  find "$HOME/Library/Logs/DiagnosticReports" -name 'BrainiacPlus*' -exec cp {} "$out" \;
+  echo "error: l'app si è chiusa da sola in:$closed" >&2
+  exit 1
+fi
