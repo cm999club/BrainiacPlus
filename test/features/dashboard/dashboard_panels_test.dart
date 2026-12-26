@@ -101,7 +101,7 @@ void main() {
     await tester.tap(find.text('Progetti'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Nessun progetto ancora'), findsOneWidget);
+    expect(find.textContaining('Cosa vuoi creare?'), findsOneWidget);
     // Header actions are real touch targets, not 28px dots.
     for (final tip in [
       'Nuovo progetto · Ctrl+N',
@@ -111,11 +111,10 @@ void main() {
       final size = tester.getSize(findTooltip(tip).first);
       expect(size.width, greaterThanOrEqualTo(40), reason: tip);
     }
-    // The empty state offers the way out, not only a sentence: the large
-    // button, besides the one of the toolbar.
-    expect(
-      find.byWidgetPredicate((w) => w is NewProjectButton && w.large),
-      findsOneWidget,
-    );
+    // The empty state offers the way out, not only a sentence: a few things
+    // to make, and the button in the place it keeps.
+    expect(find.byType(NewProjectButton), findsOneWidget);
+    expect(find.byKey(const ValueKey('projects.start.reel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('projects.start.free')), findsOneWidget);
   });
 }

@@ -200,6 +200,8 @@ final Recipe _sculta3d = Recipe(
 );
 
 String _brief(RecipeContext c) {
+  final written = c.brief?.trim() ?? '';
+  if (written.isNotEmpty) return '$written\n';
   final desc = c.description.trim();
   return '${desc.isEmpty ? _emptyBrief : desc}\n';
 }
@@ -209,10 +211,11 @@ Map<String, String> _creativeFiles(
   required String label,
   required List<String> apps,
 }) {
+  final what = c.made ?? label;
   return {
     'README.md':
         '# ${c.name}\n\n'
-        '${apps.isEmpty ? '$label.' : '$label, fatto con ${apps.map((a) => '`$a`').join(', ')}.'}\n\n'
+        '${apps.isEmpty ? '$what.' : '$what, fatto con ${apps.map((a) => '`$a`').join(', ')}.'}\n\n'
         '- `brief.md`: cosa deve venire fuori.\n'
         '- `assets/<app>/`: i file sorgente di ogni app.\n'
         '- `exports/`: i file finiti.\n',

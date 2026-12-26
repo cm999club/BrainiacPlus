@@ -103,23 +103,31 @@ class ProjectsViewConfig {
 
 /// Whether [p] answers [query]: the query, trimmed, inside its name, its
 /// description or the name of its stack, ignoring case. A blank query
-/// matches every project.
-bool matchesQuery(WorkspaceProject p, String query) {
+/// matches every project. [what]: what the project is, in words.
+bool matchesQuery(
+  WorkspaceProject p,
+  String query, {
+  String Function(WorkspaceProject p) what = _stackOf,
+}) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return true;
   return [
+    p.title,
     p.name,
     p.description ?? '',
     p.kind.displayName,
+    what(p),
   ].any((field) => field.toLowerCase().contains(q));
 }
+
+String _stackOf(WorkspaceProject p) => p.kind.displayName;
 
 /// [projects] that match [query] ([matchesQuery]), in the order of [sort].
 ///
 /// - `recent`: the latest [activity] first, then the projects without
 ///   activity by name;
 /// - `name`: A to Z, ignoring case;
-/// - `kind`: by the name of the stack, then by name;
+/// - `kind`: by [what] it is (the name of the stack), then by name;
 /// - `size` and `changes`: the largest of [sizes] or [changes] first, the
 ///   unknown ones (null or absent) last, by name.
 ///
@@ -132,9 +140,10 @@ List<WorkspaceProject> arrangeProjects(
   required Map<String, DateTime> activity,
   required Map<String, int?> sizes,
   required Map<String, int?> changes,
+  String Function(WorkspaceProject p) what = _stackOf,
 }) {
   int byName(WorkspaceProject a, WorkspaceProject b) {
-    final c = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    final c = a.title.toLowerCase().compareTo(b.title.toLowerCase());
     if (c != 0) return c;
     final exact = a.name.compareTo(b.name);
     return exact != 0 ? exact : a.path.compareTo(b.path);
@@ -156,9 +165,9 @@ List<WorkspaceProject> arrangeProjects(
         (x, y) => y.compareTo(x),
       ),
       ProjectsSort.name => 0,
-      ProjectsSort.kind => a.kind.displayName.toLowerCase().compareTo(
-        b.kind.displayName.toLowerCase(),
-      ),
+      ProjectsSort.kind => what(
+        a,
+      ).toLowerCase().compareTo(what(b).toLowerCase()),
       ProjectsSort.size => knownFirst(
         sizes[a.path],
         sizes[b.path],
@@ -175,6 +184,6 @@ List<WorkspaceProject> arrangeProjects(
 
   return [
     for (final p in projects)
-      if (matchesQuery(p, query)) p,
+      if (matchesQuery(p, query, what: what)) p,
   ]..sort(compare);
 }

@@ -89,10 +89,12 @@ final phoneUploadClientProvider = Provider<PhoneUploadClient>(
   (ref) => PhoneUploadClient(l10n: () => ref.read(appL10nProvider)),
 );
 
-/// Chi sceglie i file sul telefono: path e peso di ognuno. Sostituibile nei
-/// test.
+/// Un file scelto sul telefono: dov'è, come si chiama, quanto pesa.
+typedef PhonePickedFile = ({String path, String name, int size});
+
+/// Chi sceglie i file sul telefono. Sostituibile nei test.
 final phoneFilePickerProvider =
-    Provider<Future<List<({String path, String name, int size})>> Function()>(
+    Provider<Future<List<PhonePickedFile>> Function()>(
       (_) => () async {
         final result = await FilePicker.platform.pickFiles(
           allowMultiple: true,
@@ -129,11 +131,7 @@ class PhoneUploadsController extends StateNotifier<List<PhoneUploadItem>> {
   ];
 
   /// Mette in fila [files] per il progetto [project].
-  void add(
-    String project,
-    String projectName,
-    List<({String path, String name, int size})> files,
-  ) {
+  void add(String project, String projectName, List<PhonePickedFile> files) {
     state = [
       ...state,
       for (final f in files)

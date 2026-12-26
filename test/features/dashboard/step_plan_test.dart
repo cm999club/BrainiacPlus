@@ -8,7 +8,10 @@ import 'dart:io';
 import 'package:brainiac_plus/core/project_recipes/app_type.dart';
 import 'package:brainiac_plus/core/platform/package_service.dart';
 import 'package:brainiac_plus/core/services/ollama_service.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/project_recipes/catalogue.dart';
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
+import 'package:brainiac_plus/core/widgets/outcomes/outcome_words.dart';
 import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_suite.dart';
@@ -16,6 +19,7 @@ import 'package:brainiac_plus/features/craft_apps/craft_suite_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/last_creation.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:brainiac_plus/features/dashboard/services/buildable_recipes.dart';
+import 'package:brainiac_plus/features/dashboard/services/free_project_name.dart';
 import 'package:brainiac_plus/features/dashboard/services/project_architect.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/plan_draft.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/step_idea.dart';
@@ -102,6 +106,9 @@ void main() {
     bool realRoots = false,
     // What flatpak says about the ArtCraft suite: never the real one.
     FakeCraftSuiteService? craftSuite,
+    // «Altre opzioni» opened: folder, type, stack, instructions, summary.
+    bool options = true,
+    Proposer? proposer,
   }) async {
     probe = {for (final t in missingTools) t: ToolState.missing};
     tester.view.physicalSize = size;
@@ -162,6 +169,7 @@ void main() {
               onDraftChanged: onDraftChanged,
               focusName: focusName,
               createFolder: createFolder,
+              proposer: proposer,
               onBack: () {},
               onCreate: created.add,
             ),
@@ -169,11 +177,17 @@ void main() {
         ),
       ),
     );
-    if (settle) {
-      await tester.pumpAndSettle();
-    } else {
-      await tester.pump();
-    }
+    Future<void> frame() => settle ? tester.pumpAndSettle() : tester.pump();
+    await frame();
+    if (!options) return;
+    final toggle = find.byKey(const ValueKey('np.options'));
+    await tester.ensureVisible(toggle);
+    await frame();
+    await tester.tap(toggle);
+    await frame();
+    // Back to the top, where the step opens.
+    await tester.ensureVisible(find.byKey(const ValueKey('np.description')));
+    await frame();
   }
 
   FilledButton createButton(WidgetTester tester) =>
@@ -208,87 +222,289 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('the name comes first', () {
-    String nameText(WidgetTester tester) => tester
-        .widget<TextField>(find.byKey(const ValueKey('np.name')))
-        .controller!
-        .text;
+  group('the name writes itself', () {
+    TextField nameField(WidgetTester tester) =>
+        tester.widget<TextField>(find.byKey(const ValueKey('np.name')));
+    String nameText(WidgetTester tester) => nameField(tester).controller!.text;
+    final auto = find.byKey(const ValueKey('np.nameAuto'));
 
-    testWidgets('without the assistant, a name from the idea, selected, and '
-        'a line that says where it came from', (tester) async {
+    testWidgets('from the words, and it follows them until it is edited', (
+      tester,
+    ) async {
       await pump(
         tester,
-        const IdeaResult(
-          intent: 'Un sito per la mia pasticceria',
-          type: AppType.site,
-        ),
-        roots: [root.path],
+        const IdeaResult(intent: 'Un sito per la mia pasticceria'),
+        options: false,
       );
-      expect(nameText(tester), 'pasticceria');
-      expect(find.byKey(const ValueKey('np.nameFromIdea')), findsOneWidget);
-      final field = tester.widget<TextField>(
-        find.byKey(const ValueKey('np.name')),
-      );
-      expect(field.focusNode!.hasFocus, isTrue);
+      expect(nameText(tester), 'Pasticceria');
+      expect(auto, findsOneWidget);
+      // The words come first: the cursor is there.
       expect(
-        field.controller!.selection.textInside(nameText(tester)),
-        'pasticceria',
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('np.description')))
+            .focusNode!
+            .hasFocus,
+        isTrue,
       );
+      await tester.enterText(
+        find.byKey(const ValueKey('np.description')),
+        'un sito per il mio studio di tatuaggi',
+      );
+      await tester.pump();
+      expect(nameText(tester), 'Studio di tatuaggi');
 
-      await tester.enterText(find.byKey(const ValueKey('np.name')), 'dolci');
+      await tester.enterText(find.byKey(const ValueKey('np.name')), 'Aghi');
+      await tester.enterText(
+        find.byKey(const ValueKey('np.description')),
+        'un sito per la mia palestra',
+      );
       await tester.pump(const Duration(milliseconds: 250));
-      expect(find.byKey(const ValueKey('np.nameFromIdea')), findsNothing);
+      expect(nameText(tester), 'Aghi');
+      expect(auto, findsNothing);
     });
 
     testWidgets('the assistant\'s name stays as it wrote it', (tester) async {
       await pump(
         tester,
         IdeaResult(intent: 'bollette di casa', proposal: proposal()),
-        roots: [root.path],
+        options: false,
       );
       expect(nameText(tester), 'bollette');
-      expect(find.byKey(const ValueKey('np.nameFromIdea')), findsNothing);
+      expect(auto, findsNothing);
     });
 
-    testWidgets('no words: an empty name, and the cursor in it', (
+    testWidgets('no words: what it is, so «Crea progetto» is ready at once', (
       tester,
     ) async {
       await pump(
         tester,
-        const IdeaResult(type: AppType.api),
-        roots: [root.path],
+        IdeaResult(outcome: outcomeById('reel')),
+        options: false,
       );
-      expect(nameText(tester), isEmpty);
-      final field = tester.widget<TextField>(
-        find.byKey(const ValueKey('np.name')),
-      );
-      expect(field.focusNode!.hasFocus, isTrue);
+      expect(nameText(tester), 'Reel');
+      expect(createButton(tester).onPressed, isNotNull);
     });
 
-    testWidgets('the name sits above the type, the folder and the stack', (
-      tester,
-    ) async {
-      await pump(tester, const IdeaResult(type: AppType.api));
-      final name = tester.getTopLeft(find.byKey(const ValueKey('np.name'))).dy;
-      for (final key in ['np.planType.api', 'np.rootPick']) {
-        expect(
-          name,
-          lessThan(tester.getTopLeft(find.byKey(ValueKey(key))).dy),
-          reason: key,
-        );
+    testWidgets('never a folder that is already there', (tester) async {
+      Directory('${root.path}/reel').createSync();
+      Directory('${root.path}/pane_in_casa').createSync();
+      await pump(
+        tester,
+        IdeaResult(outcome: outcomeById('reel')),
+        options: false,
+      );
+      expect(nameText(tester), 'Reel 2');
+      await tester.enterText(
+        find.byKey(const ValueKey('np.description')),
+        'come faccio il pane in casa',
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(nameText(tester), 'Pane in casa 2');
+      expect(find.byKey(const ValueKey('np.nameIssue')), findsNothing);
+      expect(createButton(tester).onPressed, isNotNull);
+    });
+  });
+
+  group('the second screen asks only what matters', () {
+    testWidgets('folder, type, stack, instructions and summary wait under '
+        '«Altre opzioni»', (tester) async {
+      await pump(
+        tester,
+        IdeaResult(intent: 'x', proposal: proposal()),
+        options: false,
+      );
+      const folded = [
+        'np.rootPick',
+        'np.planType.api',
+        'np.stack.api.fastapi',
+        'np.postgres',
+        'np.brief',
+        'np.summary',
+      ];
+      for (final key in folded) {
+        expect(find.byKey(ValueKey(key)), findsNothing, reason: key);
       }
+      await tapVisible(tester, find.byKey(const ValueKey('np.options')));
+      for (final key in folded) {
+        expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+      }
+      await tapVisible(tester, find.byKey(const ValueKey('np.options')));
+      expect(find.byKey(const ValueKey('np.summary')), findsNothing);
     });
 
-    testWidgets('the types fold to the chosen one until «Cambia tipo»', (
+    testWidgets('a missing tool is not hidden there: its row is in sight', (
       tester,
     ) async {
-      await pump(tester, const IdeaResult(type: AppType.api));
-      expect(find.byKey(const ValueKey('np.planType.api')), findsOneWidget);
-      expect(find.byKey(const ValueKey('np.planType.web')), findsNothing);
-      await showTypes(tester);
-      expect(find.byKey(const ValueKey('np.planType.web')), findsOneWidget);
-      expect(find.byKey(const ValueKey('np.typeChange')), findsNothing);
+      await pump(
+        tester,
+        IdeaResult(intent: 'x', proposal: proposal()),
+        missingTools: {'uv'},
+        options: false,
+      );
+      expect(
+        find.byKey(const ValueKey('np.stack.api.fastapi')),
+        findsOneWidget,
+      );
+      expect(find.text('Manca uv. installa uv'), findsOneWidget);
     });
+
+    testWidgets('the choices of a reel, one tap each, shape the preview, the '
+        'brief and the request', (tester) async {
+      await pump(
+        tester,
+        IdeaResult(intent: 'il pane', outcome: outcomeById('reel')),
+        options: false,
+      );
+      Finder choice(String of) => find.byKey(ValueKey('np.choice.$of'));
+      expect(tester.widget<ChoiceChip>(choice('format.9x16')).selected, isTrue);
+      await tapVisible(tester, choice('format.4x5'));
+      await tapVisible(tester, choice('tone.fun'));
+      expect(
+        tester.widget<ChoiceChip>(choice('format.9x16')).selected,
+        isFalse,
+      );
+      // What a reel usually has is already in: one is taken away.
+      final points = outcomeById('reel')!.pointsIn(italianL10n);
+      await tapVisible(tester, find.byKey(const ValueKey('np.point.0')));
+      await tapVisible(tester, find.byKey(const ValueKey('np.create')));
+
+      final r = created.single;
+      expect(r.outcome, 'reel');
+      expect(r.choices, containsPair('format', '4x5'));
+      expect(r.choices, containsPair('tone', 'fun'));
+      expect(r.features, points.skip(1));
+      expect(r.brief, contains('4:5'));
+      expect(r.brief, contains('Divertente'));
+      expect(r.brief, isNot(contains(points.first)));
+      // Files only: nothing starts on its own.
+      expect(r.agentBrief, isEmpty);
+    });
+
+    testWidgets('software starts on its own once it is told what to do, and '
+        'the switch turns it off', (tester) async {
+      await pump(
+        tester,
+        IdeaResult(intent: 'le bollette', outcome: outcomeById('telegram-bot')),
+        options: false,
+      );
+      SwitchListTile build() =>
+          tester.widget<SwitchListTile>(find.byKey(const ValueKey('np.build')));
+      expect(build().value, isFalse);
+      await tapVisible(tester, find.byKey(const ValueKey('np.point.0')));
+      expect(build().value, isTrue);
+      await tapVisible(tester, find.byKey(const ValueKey('np.create')));
+      final first = outcomeById('telegram-bot')!.pointsIn(italianL10n).first;
+      expect(created.last.agentBrief, contains(first));
+
+      await tapVisible(tester, find.byKey(const ValueKey('np.build')));
+      await tapVisible(tester, find.byKey(const ValueKey('np.create')));
+      expect(created.last.agentBrief, isEmpty);
+      expect(created.last.features, [first]);
+    });
+
+    testWidgets('«Fatti aiutare»: the assistant adds, what was written stays', (
+      tester,
+    ) async {
+      AppType? asked;
+      await pump(
+        tester,
+        IdeaResult(
+          intent: 'le bollette di casa',
+          outcome: outcomeById('telegram-bot'),
+        ),
+        options: false,
+        extraOverrides: [
+          buildableRecipesProvider.overrideWith((ref) async => offeredRecipes),
+        ],
+        proposer: (intent, {recipes, pinned, cancel}) async {
+          asked = pinned;
+          return ProposeOutcome.ok(
+            ProjectProposal(
+              name: 'bollette_bot',
+              type: AppType.bot,
+              recipe: defaultRecipeFor(AppType.bot)!,
+              recipeWasDefaulted: true,
+              description: 'altro',
+              features: const ['Avvisa tre giorni prima', 'mia funzione'],
+            ),
+          );
+        },
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('np.addFeatures')));
+      await tester.enterText(
+        find.byKey(const ValueKey('np.feature.0')),
+        'Mia funzione',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('np.ask')));
+
+      String text(String key) =>
+          tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
+      expect(asked, AppType.bot);
+      expect(text('np.description'), 'le bollette di casa');
+      expect(text('np.feature.0'), 'Mia funzione');
+      // Said twice, once with another case: only the new one is added.
+      expect(text('np.feature.1'), 'Avvisa tre giorni prima');
+      expect(find.byKey(const ValueKey('np.feature.2')), findsNothing);
+      expect(text('np.name'), 'bollette_bot');
+    });
+
+    testWidgets(
+      'no engine: no «Fatti aiutare», and nothing starts on its own',
+      (tester) async {
+        await pump(
+          tester,
+          IdeaResult(
+            intent: 'le bollette',
+            outcome: outcomeById('telegram-bot'),
+          ),
+          aiUp: false,
+          options: false,
+        );
+        expect(find.byKey(const ValueKey('np.ask')), findsNothing);
+        await tapVisible(tester, find.byKey(const ValueKey('np.point.0')));
+        expect(
+          tester
+              .widget<SwitchListTile>(find.byKey(const ValueKey('np.build')))
+              .value,
+          isFalse,
+        );
+      },
+    );
+
+    testWidgets('another type is another thing: its own points, the words '
+        'and the name stay', (tester) async {
+      await pump(
+        tester,
+        IdeaResult(intent: 'le bollette', outcome: outcomeById('telegram-bot')),
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('np.point.0')));
+      await showTypes(tester);
+      await tapVisible(tester, find.byKey(const ValueKey('np.planType.cli')));
+      expect(
+        tester
+            .widget<FilterChip>(find.byKey(const ValueKey('np.point.0')))
+            .selected,
+        isFalse,
+      );
+      expect(
+        find.text(outcomeById('terminal-tool')!.pointsIn(italianL10n).first),
+        findsOneWidget,
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('np.create')));
+      expect(created.single.outcome, 'terminal-tool');
+      expect(created.single.name, 'Bollette');
+    });
+  });
+
+  testWidgets('the types fold to the chosen one until «Cambia tipo»', (
+    tester,
+  ) async {
+    await pump(tester, const IdeaResult(type: AppType.api));
+    expect(find.byKey(const ValueKey('np.planType.api')), findsOneWidget);
+    expect(find.byKey(const ValueKey('np.planType.web')), findsNothing);
+    await showTypes(tester);
+    expect(find.byKey(const ValueKey('np.planType.web')), findsOneWidget);
+    expect(find.byKey(const ValueKey('np.typeChange')), findsNothing);
   });
 
   for (final size in const [Size(400, 800), Size(900, 700), Size(1400, 900)]) {
@@ -378,7 +594,7 @@ void main() {
           .widget<TextField>(find.byKey(const ValueKey('np.name')))
           .controller!
           .text,
-      'bollette_2',
+      'bollette 2',
     );
     expect(createButton(tester).onPressed, isNotNull);
   });
@@ -703,6 +919,9 @@ void main() {
       tester,
     ) async {
       await pump(tester, const IdeaResult(type: AppType.other));
+      // The one that was there, taken away by hand.
+      await tester.enterText(find.byKey(const ValueKey('np.name')), '');
+      await tester.pump(const Duration(milliseconds: 250));
       expect(createButton(tester).onPressed, isNull);
       expect(blockedText(tester), 'Scrivi il nome del progetto');
       await tester.enterText(find.byKey(const ValueKey('np.name')), 'Note');
@@ -1605,7 +1824,7 @@ void main() {
       expect(drafts.last.root, other.path);
       await tapVisible(tester, find.byKey(const ValueKey('np.postgres')));
       expect(drafts.last.postgres, isTrue);
-      await tapVisible(tester, find.byKey(const ValueKey('np.moreFeatures')));
+      await tapVisible(tester, find.byKey(const ValueKey('np.addFeatures')));
       expect(drafts.last.features, hasLength(3));
       // ...and the stack, with its type.
       await showTypes(tester);
@@ -1969,7 +2188,7 @@ void main() {
       await showIdea(tester, next);
       expect(
         find.text(
-          'Come l\'ultima volta: ${vite.type.label} · ${vite.label} in '
+          'Come l\'ultima volta: ${outcomeForRecipe(vite)!.label} in '
           '/old/place',
         ),
         findsOneWidget,
@@ -2055,7 +2274,7 @@ void main() {
       await showIdea(tester, container);
       expect(
         find.text(
-          'Come l\'ultima volta: ${blank.type.label} · ${blank.label} in '
+          'Come l\'ultima volta: ${outcomeForRecipe(blank)!.label} in '
           '${tildePath(other.path)}',
         ),
         findsOneWidget,

@@ -1,10 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
+import 'package:brainiac_plus/features/devices/phone_api/phone_project_create.dart';
 import 'package:brainiac_plus/features/phone/home/phone_status_models.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_project_gallery.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_hub.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_session_models.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'projects/phone_session_fakes.dart';
 
 /// Le fixture del protocollo di sessione sono condivise con Swift: qui il
 /// telefono Android le legge come le leggerebbe l'app iPhone.
@@ -115,6 +120,75 @@ void main() {
     expect(bytes, isNotNull);
     expect(bytes!.length, expected['byteCount']);
     expect(bytes.take(4).toList(), [0x89, 0x50, 0x4E, 0x47]);
+  });
+
+  group('creare un progetto', () {
+    test('session_project_recipes.json: è la galleria che manda il '
+        'computer', () {
+      final fixture = _read('session_project_recipes.json');
+      final result =
+          (fixture['message'] as Map<String, Object?>)['result']
+              as Map<String, Object?>;
+      // Passato dal JSON, come arriva al telefono.
+      final sent =
+          jsonDecode(jsonEncode(phoneProjectRecipesJson()))
+              as Map<String, Object?>;
+      expect(result['canRunAgent'], sent['canRunAgent']);
+      expect(result['groups'], sent['groups']);
+      final of = {for (final o in sent['outcomes'] as List) o['id']: o};
+      for (final o in result['outcomes'] as List) {
+        expect(o, of[o['id']], reason: 'aggiorna la fixture: ${o['id']}');
+      }
+
+      final gallery = PhoneGallery.fromJson(result);
+      final expected = fixture['expect'] as Map<String, Object?>;
+      expect([
+        for (final i in gallery.items) i.outcome.id,
+      ], expected['outcomes']);
+      expect([
+        for (final i in gallery.items)
+          if (i.locked) i.outcome.id,
+      ], expected['locked']);
+    });
+
+    test('session_project_creation.json: il computer la legge, e il telefono '
+        'la segue coi parametri che il computer aspetta', () async {
+      final fixture = _read('session_project_creation.json');
+      final ask = readPhoneProjectCreate(
+        fixture['create'] as Map<String, Object?>,
+      );
+      expect(ask.outcome?.id, 'reel');
+      expect(ask.name, isNotEmpty);
+      expect(ask.autoName, isTrue);
+      expect(ask.choices['length'], '60s');
+
+      final asked = <Map<String, Object?>>[];
+      final client = FakeSessionClient();
+      client.handlers['project.create'] = (_) async =>
+          fixture['begun'] as Map<String, Object?>;
+      client.handlers['project.creation'] = (params) async {
+        asked.add(params);
+        return (fixture['answers'] as Map<String, Object?>)['done']
+            as Map<String, Object?>;
+      };
+      final seen = await createOnComputer(client, const {}).toList();
+      expect(asked, [fixture['follow']]);
+      expect((seen.last as PhoneCreationDone).name, 'come-faccio-il-pane');
+    });
+
+    test('l\'app iPhone ha un disegno per ogni cosa della galleria', () {
+      final swift = File(
+        'mobile/brainiacplus_ios/Sources/BrainiacLink/ProjectCreation.swift',
+      ).readAsStringSync();
+      final drawn = {
+        for (final m in RegExp(
+          r'^        "([a-z0-9-]+)": "',
+          multiLine: true,
+        ).allMatches(swift))
+          m.group(1),
+      };
+      expect(drawn, {for (final o in projectOutcomes) o.id});
+    });
   });
 
   test('session_chat_rename.json: il titolo salvato dal PC', () {

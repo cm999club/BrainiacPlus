@@ -10,11 +10,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/platform/panel_windows.dart';
+import '../../../../../core/project_recipes/project_outcome.dart';
 import '../../../../../core/theme/app_icons.dart';
+import '../../../../../core/widgets/outcomes/outcome_card.dart';
 import '../../../controllers/projects_provider.dart';
 import '../../../providers/last_project.dart';
 import '../../../providers/project_git_facts_provider.dart';
 import '../../../providers/project_size_provider.dart';
+import '../../../services/project_words.dart';
 import '../../../services/workspace_scanner.dart';
 import '../../../widgets/detach_button.dart';
 import '../../../widgets/hud/hud_theme.dart';
@@ -95,6 +98,7 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
       list,
       sort: sort,
       query: _query,
+      what: (p) => p.whatIn(context.l10n),
       activity: sort == ProjectsSort.recent && widget.detachable
           ? {
               for (final e in ref.watch(projectActivityProvider).entries)
@@ -203,10 +207,12 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(context.l10n.projectsNoneYet.withKeys, style: _body),
-        if (widget.detachable) ...[
+        if (!widget.detachable)
+          Text(context.l10n.projectsNoneYet.withKeys, style: _body)
+        else ...[
+          Text(context.l10n.projectsStartWith, style: _body),
           const SizedBox(height: 12),
-          const NewProjectButton(large: true),
+          const _StartWith(),
         ],
       ],
     ),
@@ -284,8 +290,7 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
       children: [
         // The main action of the tile comes first, lit; the view choices
         // after it. Not in the detached window: it writes settings there.
-        // With no project the empty state has the large one: not two.
-        if (widget.detachable && count != 0) const NewProjectButton(),
+        if (widget.detachable) const NewProjectButton(),
         _Segments<ProjectsLayout>(
           values: ProjectsLayout.values,
           selected: _config.layout,
@@ -601,4 +606,37 @@ extension ProjectsSortLabel on ProjectsSort {
 extension ProjectsDensityLabel on ProjectsDensity {
   String labelIn(BuildContext context) =>
       context.l10n.projectsDensity(name, label);
+}
+
+/// Qualche cosa da creare, una per scaffale: un tocco apre il percorso già
+/// su quella. Il resto della galleria è dietro «Nuovo progetto».
+class _StartWith extends StatelessWidget {
+  const _StartWith();
+
+  static const _ids = ['reel', 'post', 'logo', 'site', 'telegram-bot', 'free'];
+  static const double _card = 158, _gap = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = OutcomeCard.heightOf(context, dense: true);
+    return Wrap(
+      spacing: _gap,
+      runSpacing: _gap,
+      children: [
+        for (final id in _ids)
+          if (outcomeById(id) case final outcome?)
+            SizedBox(
+              width: _card,
+              height: height,
+              child: OutcomeCard(
+                key: ValueKey('projects.start.$id'),
+                outcome: outcome,
+                dense: true,
+                onTap: () =>
+                    unawaited(NewProjectWizard.show(context, outcome: outcome)),
+              ),
+            ),
+      ],
+    );
+  }
 }

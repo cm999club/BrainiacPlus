@@ -248,14 +248,19 @@ String composeBuildBrief({
     for (final f in features)
       if (f.trim().isNotEmpty) f.trim(),
   ];
-  if (items.isEmpty) return '';
   final what = description.trim();
+  if (items.isEmpty && what.isEmpty) return '';
   return [
     'Costruisci ${what.isEmpty ? 'questo progetto' : what} '
         '(stack: ${recipe.label}).',
     '',
-    'Funzioni, in quest\'ordine:',
-    for (var i = 0; i < items.length; i++) '${i + 1}. ${items[i]}',
+    if (items.isEmpty)
+      'Comincia da una prima versione piccola che funziona, poi aggiungi il '
+          'resto.'
+    else ...[
+      'Funzioni, in quest\'ordine:',
+      for (var i = 0; i < items.length; i++) '${i + 1}. ${items[i]}',
+    ],
     '',
     if (recipe.agentNotes.isNotEmpty) ...[
       'Note sullo stack: ${recipe.agentNotes}',
@@ -263,6 +268,40 @@ String composeBuildBrief({
     ],
     'Spunta ogni funzione finita in .brainiac/plan.md. Prima di dire che '
         'hai finito, la verifica del progetto deve passare.',
+  ].join('\n');
+}
+
+/// The agent's instructions for a project made of files (a reel, a deck):
+/// the brief is where the choices are, so it is read first; the drafts and
+/// what is ready have their folders. [made]: what it is, in the words the
+/// user chose from («Reel o storia»).
+String composeDraftBrief({
+  required String made,
+  required List<String> points,
+  String description = '',
+  bool hasMaterials = false,
+}) {
+  final items = [
+    for (final p in points)
+      if (p.trim().isNotEmpty) p.trim(),
+  ];
+  final what = description.trim();
+  return [
+    'Prepara la prima bozza: $made${what.isEmpty ? '' : '. $what'}'
+        '${what.endsWith('.') ? '' : '.'}',
+    '',
+    'Prima leggi `brief.md`: dice formato, tono e cosa ci vuole.'
+        '${hasMaterials ? ' Guarda anche il materiale in `inbox/`.' : ''}',
+    if (items.isNotEmpty) ...[
+      '',
+      'Poi, in quest\'ordine:',
+      for (var i = 0; i < items.length; i++) '${i + 1}. ${items[i]}',
+    ],
+    '',
+    'Le bozze vanno in `assets/`, quello che è pronto in `exports/`. Se manca '
+        'una scelta prendine una ragionevole e scrivila in `brief.md`.'
+        '${items.isEmpty ? '' : ' Spunta ogni punto finito in '
+                  '.brainiac/plan.md.'}',
   ].join('\n');
 }
 

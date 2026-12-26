@@ -39,6 +39,15 @@ class ProjectManifest {
   /// it has none.
   final int? postgresPort;
 
+  /// What the person set out to make: a `ProjectOutcome` id (`reel`,
+  /// `site`…). Null for a project made without choosing one, or by a
+  /// version that did not have them.
+  final String? outcome;
+
+  /// The project's name in the person's words («Caffè del mattino»), where
+  /// the folder's is `caffe_del_mattino`. Null = the folder's name.
+  final String? title;
+
   const ProjectManifest({
     required this.type,
     required this.recipe,
@@ -54,10 +63,16 @@ class ProjectManifest {
     this.open,
     this.onboarded = false,
     this.postgresPort,
+    this.outcome,
+    this.title,
   });
 
   /// The snapshot for a project just created from [plan].
-  factory ProjectManifest.fromPlan(RecipePlan plan) {
+  factory ProjectManifest.fromPlan(
+    RecipePlan plan, {
+    String? outcome,
+    String? title,
+  }) {
     final r = plan.recipe;
     return ProjectManifest(
       type: r.type.name,
@@ -74,7 +89,32 @@ class ProjectManifest {
       open: r.openPath == null || plan.port == null
           ? null
           : 'http://127.0.0.1:${plan.port}${r.openPath}',
+      outcome: outcome,
+      title: cleanTitle(title),
     );
+  }
+
+  /// The longest name a project is shown with.
+  static const maxTitle = 80;
+
+  /// What a name never shows: controls, and the characters that turn or hide
+  /// text. The joiner stays, it holds emoji together.
+  static final _unseen = RegExp(r'(?!\u200D)[\p{Cc}\p{Cf}]', unicode: true);
+
+  /// [raw] as a project's name: one line, only what can be seen, at most
+  /// [maxTitle] characters. Null when nothing is left. The file travels with
+  /// the project, and a project can come from anyone.
+  static String? cleanTitle(String? raw) {
+    if (raw == null) return null;
+    final line = raw
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(_unseen, '')
+        .trim();
+    if (line.isEmpty) return null;
+    final runes = line.runes;
+    return runes.length <= maxTitle
+        ? line
+        : String.fromCharCodes(runes.take(maxTitle)).trim();
   }
 
   /// The snapshot for an existing project the user adopted («Usa questi
@@ -119,6 +159,8 @@ class ProjectManifest {
     String? open,
     bool? onboarded,
     int? postgresPort,
+    String? outcome,
+    String? title,
     bool clearPort = false,
     bool clearRun = false,
     bool clearBuild = false,
@@ -142,6 +184,8 @@ class ProjectManifest {
     open: clearOpen ? null : open ?? this.open,
     onboarded: onboarded ?? this.onboarded,
     postgresPort: clearPostgresPort ? null : postgresPort ?? this.postgresPort,
+    outcome: outcome ?? this.outcome,
+    title: title ?? this.title,
   );
 
   Map<String, dynamic> toJson() => {
@@ -160,6 +204,8 @@ class ProjectManifest {
     'open': open,
     'onboarded': onboarded,
     'postgresPort': ?postgresPort,
+    'outcome': ?outcome,
+    'title': ?title,
   };
 
   /// Null for anything that isn't a manifest this version understands: the
@@ -193,6 +239,8 @@ class ProjectManifest {
       postgresPort: json['postgresPort'] is int
           ? json['postgresPort'] as int
           : null,
+      outcome: str('outcome'),
+      title: cleanTitle(str('title')),
     );
   }
 

@@ -6,8 +6,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
+import 'package:brainiac_plus/core/project_recipes/recipe.dart' show RunShape;
+import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
+import 'package:brainiac_plus/core/widgets/outcomes/outcome_art.dart';
 import 'package:brainiac_plus/core/widgets/project_logo.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/background_agents_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/knowledge/agent_runs_provider.dart';
@@ -20,9 +25,13 @@ import 'package:brainiac_plus/features/dashboard/controllers/project_detail_prov
 import 'package:brainiac_plus/features/dashboard/dashboard_screen.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/projects_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_can_run_provider.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_cover_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/recent_projects.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/projects_panel.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_button.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_wizard.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -748,4 +757,201 @@ void main() {
       });
     }
   }, skip: _realFonts ? null : 'needs the Ubuntu and DejaVu Sans Mono fonts');
+
+  testWidgets('with no project yet, a card opens the way already on it', (
+    tester,
+  ) async {
+    await _pump(tester, _Runner(), projects: const []);
+
+    expect(find.text('Cosa vuoi creare? Scegli da dove partire.'), findsOne);
+    expect(find.byType(NewProjectButton), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('projects.start.reel')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final wizard = tester.widget<NewProjectWizard>(
+      find.byType(NewProjectWizard),
+    );
+    expect(wizard.outcome?.id, 'reel');
+  });
+
+  testWidgets('a project of files shows what it makes, and its last picture', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('cover');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picture = File('${dir.path}/uno.png')
+      ..writeAsBytesSync(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9Q'
+          'DwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+      );
+    final reel = WorkspaceProject(
+      name: 'colazione',
+      path: '/ws/colazione',
+      hasLib: false,
+      kind: ProjectKind.generic,
+      outcome: outcomeById('reel'),
+      madeOfFiles: true,
+    );
+    await _pump(
+      tester,
+      _Runner(),
+      projects: [reel, ...kFakeProjects],
+      more: [
+        projectCoverProvider.overrideWith(
+          (ref, path) async => path == reel.path
+              ? (path: picture.path, modified: DateTime(2026, 10, 26))
+              : null,
+        ),
+      ],
+    );
+
+    final card = find.byKey(const ValueKey('/ws/colazione'));
+    expect(
+      find.descendant(of: card, matching: find.text('Reel o storia')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is ResizeImage &&
+              ((w.image as ResizeImage).imageProvider as FileImage).file.path ==
+                  picture.path,
+        ),
+      ),
+      findsOneWidget,
+    );
+    // One of code keeps its stack, and never looks for a picture.
+    expect(find.text('Flutter'), findsOneWidget);
+  });
+
+  group('the card of a project of files', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('reel_card'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    WorkspaceProject reel() => WorkspaceProject(
+      name: 'caffe_del_mattino',
+      givenTitle: ProjectManifest.load(dir.path)?.title,
+      path: dir.path,
+      hasLib: false,
+      kind: ProjectKind.generic,
+      outcome: outcomeById('reel'),
+      madeOfFiles: true,
+    );
+
+    Finder inCard(Finder what) =>
+        find.descendant(of: find.byKey(ValueKey(dir.path)), matching: what);
+
+    void manifest() => const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      shape: RunShape.oneShot,
+      run: 'node flusso3d.mjs video',
+      outcome: 'reel',
+      title: 'Caffè del mattino',
+    ).save(dir.path);
+
+    testWidgets('the whole name over what it makes; no start, no changes', (
+      tester,
+    ) async {
+      manifest();
+      await _pump(tester, _Runner(), projects: [reel()], width: 330);
+      final name = tester.getRect(inCard(find.text('Caffè del mattino')));
+      final what = tester.getRect(inCard(find.text('Reel o storia')));
+      expect(what.top, greaterThanOrEqualTo(name.bottom - 1));
+      // Not cut: as wide as the words are.
+      expect(name.width, greaterThan(100));
+      expect(inCard(find.byIcon(AppIcons.play)), findsNothing);
+      expect(inCard(find.textContaining('modific')), findsNothing);
+      await _drain(tester);
+    });
+
+    testWidgets('«Cambia nome» changes the name, not the folder', (
+      tester,
+    ) async {
+      manifest();
+      await _pump(tester, _Runner(), projects: [reel()]);
+      await tester.tap(inCard(find.byIcon(AppIcons.moreHorizontal)));
+      await tester.pumpAndSettle();
+      expect(find.text('Grafo del codice'), findsNothing);
+      await tester.tap(find.text('Cambia nome'));
+      await tester.pumpAndSettle();
+      final field = find.byKey(const ValueKey('project.rename.name'));
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'Caffè del mattino',
+      );
+      FilledButton save() => tester.widget<FilledButton>(
+        find.descendant(
+          of: find.byKey(const ValueKey('project.rename.save')),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.enterText(field, '   ');
+      await tester.pump();
+      expect(save().onPressed, isNull);
+      await tester.enterText(field, 'Buongiorno');
+      await tester.pump();
+      save().onPressed!();
+      await tester.pumpAndSettle();
+      final saved = ProjectManifest.load(dir.path)!;
+      expect(saved.title, 'Buongiorno');
+      expect(saved.run, 'node flusso3d.mjs video');
+      expect(dir.existsSync(), isTrue);
+      await _drain(tester);
+    });
+
+    testWidgets('no manifest, no place for a name', (tester) async {
+      await _pump(tester, _Runner(), projects: [reel()]);
+      await tester.tap(inCard(find.byIcon(AppIcons.moreHorizontal)));
+      await tester.pumpAndSettle();
+      expect(find.text('Cambia nome'), findsNothing);
+      await _drain(tester);
+    });
+  });
+
+  testWidgets('code made from the gallery is called by what it makes, with '
+      'its stack beside; an empty project by its stack only', (tester) async {
+    WorkspaceProject made(String id, String name) => WorkspaceProject(
+      name: name,
+      path: '/ws/$name',
+      hasLib: false,
+      kind: ProjectKind.node,
+      outcome: outcomeById(id),
+    );
+    await _pump(
+      tester,
+      _Runner(),
+      projects: [made('telegram-bot', 'prenotazioni'), made('blank', 'vuoto')],
+    );
+    Finder inCard(String name, Finder what) =>
+        find.descendant(of: find.byKey(ValueKey('/ws/$name')), matching: what);
+    expect(
+      inCard('prenotazioni', find.text('Bot Telegram · Node')),
+      findsOneWidget,
+    );
+    expect(inCard('prenotazioni', find.byType(OutcomeArtView)), findsOneWidget);
+    expect(inCard('vuoto', find.text('Node')), findsOneWidget);
+    expect(inCard('vuoto', find.byType(OutcomeArtView)), findsNothing);
+
+    // In the list it has a column of its own, wide enough to read it.
+    await tester.tap(find.text('Lista'));
+    await _settle(tester);
+    final what = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: inCard('prenotazioni', find.text('Bot Telegram')),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(what.didExceedMaxLines, isFalse);
+    await _drain(tester);
+  });
 }

@@ -481,7 +481,7 @@ class PhoneSessionApi {
       git = null;
     }
     return {
-      'name': scanned.name,
+      'name': scanned.title,
       'kind': scanned.kind.name,
       if (scanned.description != null) 'description': scanned.description,
       ...hub.overview(project),
@@ -513,8 +513,10 @@ class PhoneSessionApi {
       for (final p in await projects())
         {
           'path': p.path,
-          'name': p.name,
+          'name': p.title,
           'kind': p.kind.name,
+          // Cosa si sta creando, per un progetto nato dalla galleria.
+          if (p.outcome != null) 'outcome': p.outcome!.id,
           if (p.description != null) 'description': p.description,
           // Il logo del progetto c'è? La miniatura si chiede a parte (project.logo).
           'logo': _hasLogo(p.path),

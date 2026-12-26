@@ -331,6 +331,9 @@ class AppIcons {
   /// Paste icon
   static const paste = LucideIcons.clipboard;
 
+  /// Something this device needs a permission for.
+  static const lock = LucideIcons.lock;
+
   /// Key icon (for API keys)
   static const key = LucideIcons.key;
 

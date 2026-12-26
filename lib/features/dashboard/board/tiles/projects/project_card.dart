@@ -10,22 +10,22 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../core/services/project_kind.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/theme/contrast.dart';
-import '../../../../../core/widgets/project_logo.dart';
 import '../../../../ai_assistant/knowledge/agent_runs_provider.dart';
 import '../../../../ai_assistant/models/run_verdict.dart';
 import '../../../controllers/run_overlay_providers.dart';
 import '../../../providers/last_project.dart';
 import '../../../providers/project_can_run_provider.dart';
-import '../../../providers/project_card_identity_provider.dart';
 import '../../../providers/project_git_facts_provider.dart';
 import '../../../providers/project_size_provider.dart';
+import '../../../services/project_words.dart';
 import '../../../services/workspace_scanner.dart';
 import '../../../widgets/hud/hud_theme.dart';
 import '../../../widgets/hud/projects_panel.dart'
     show remoteProjectOpenerProvider;
+import '../../../widgets/project_face.dart';
+import '../../../widgets/rename_project_dialog.dart';
 import '../project_actions.dart';
 import 'projects_view_config.dart';
 
@@ -148,9 +148,11 @@ class ProjectCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                _Logo(project: project, size: compact ? 24 : 34),
+                ProjectFace(project: project, size: compact ? 24 : 34),
                 const SizedBox(width: 10),
-                Expanded(child: _NameAndKind(project: project)),
+                Expanded(
+                  child: _NameAndKind(project: project, stacked: !compact),
+                ),
                 _RunSlot(project: project, keepWidth: false),
                 _ProjectMenu(project: project, detachable: detachable),
               ],
@@ -180,40 +182,48 @@ class ProjectCard extends ConsumerWidget {
   }
 }
 
-/// Il logo del progetto, dall'identità letta una volta per percorso fuori
-/// dalla build; l'iniziale finché non arriva.
-class _Logo extends ConsumerWidget {
-  const _Logo({required this.project, required this.size});
-
-  final WorkspaceProject project;
-  final double size;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => ProjectLogo(
-    projectPath: project.path,
-    identity: ref.watch(projectCardIdentityProvider(project.path)).valueOrNull,
-    size: size,
-  );
-}
-
 /// Il nome e il distintivo del tipo: il distintivo resta sempre (al più
 /// largo 96), il nome si accorcia coi puntini prima di lui.
 class _NameAndKind extends StatelessWidget {
-  const _NameAndKind({required this.project});
+  const _NameAndKind({required this.project, required this.stacked});
 
   final WorkspaceProject project;
+
+  /// Dove c'è l'altezza (la scheda comoda), cosa fa il progetto sta sotto il
+  /// nome: «Reel o storia» accanto lo ridurrebbe a tre lettere.
+  final bool stacked;
 
   static const double _gap = 6;
   static const double _badgeMax = 96;
 
   @override
   Widget build(BuildContext context) {
+    if (stacked && (project.madeOfFiles || project.makes != null)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            project.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _name.copyWith(height: 1.15),
+          ),
+          Text(
+            project.whatInFullIn(context.l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _secondary.copyWith(height: 1.15),
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) => Row(
         children: [
           Flexible(
             child: Text(
-              project.name,
+              project.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: _name,
@@ -224,7 +234,7 @@ class _NameAndKind extends StatelessWidget {
             constraints: BoxConstraints(
               maxWidth: math.max(0, math.min(_badgeMax, box.maxWidth - _gap)),
             ),
-            child: _KindBadge(kind: project.kind),
+            child: _KindBadge(what: project.whatIn(context.l10n)),
           ),
         ],
       ),
@@ -233,9 +243,10 @@ class _NameAndKind extends StatelessWidget {
 }
 
 class _KindBadge extends StatelessWidget {
-  const _KindBadge({required this.kind});
+  const _KindBadge({required this.what});
 
-  final ProjectKind kind;
+  /// Cosa fa il progetto, o la sua tecnologia ([WorkspaceProjectWords]).
+  final String what;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +257,7 @@ class _KindBadge extends StatelessWidget {
         border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
       child: Text(
-        kind.displayName,
+        what,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -282,6 +293,9 @@ class _RunSlot extends ConsumerWidget {
         ? const SizedBox(width: size)
         : const SizedBox.shrink();
     if (ref.watch(remoteProjectOpenerProvider) != null) return empty;
+    // Un progetto di file si apre: quello che sa eseguire è un passo del
+    // lavoro, e sta nella sua pagina.
+    if (project.madeOfFiles) return empty;
     final check = ref.watch(projectCanRunProvider(project.path));
     Widget button({required bool enabled}) => IconButton(
       onPressed: enabled ? () => _run(context, ref, project) : null,
@@ -308,9 +322,10 @@ class _RunSlot extends ConsumerWidget {
   }
 }
 
-enum _CardAction { open, chat, folder, graph }
+enum _CardAction { open, chat, rename, folder, graph }
 
-/// ⋯: «Apri», «Chat nel progetto», «Apri la cartella», «Grafo del codice».
+/// ⋯: «Apri», «Chat nel progetto», «Cambia nome», «Apri la cartella»,
+/// «Grafo del codice».
 /// Nella finestra staccata restano «Apri» (lo chiede alla plancia) e «Apri
 /// la cartella»: chat e grafo vivono nella finestra principale.
 class _ProjectMenu extends ConsumerWidget {
@@ -327,6 +342,9 @@ class _ProjectMenu extends ConsumerWidget {
         _CardAction.open => _open(context, ref, project),
         _CardAction.chat => unawaited(
           ProjectActions.chat(context, ref, project),
+        ),
+        _CardAction.rename => unawaited(
+          renameProject(context, ref, project.path),
         ),
         _CardAction.folder => unawaited(
           ProjectActions.openFolder(context, ref, project),
@@ -345,11 +363,16 @@ class _ProjectMenu extends ConsumerWidget {
             value: _CardAction.chat,
             child: Text(context.l10n.projectChatIn),
           ),
+        if (detachable && canRenameProject(project.path))
+          PopupMenuItem(
+            value: _CardAction.rename,
+            child: Text(context.l10n.prnTitle),
+          ),
         PopupMenuItem(
           value: _CardAction.folder,
           child: Text(context.l10n.projectOpenFolder),
         ),
-        if (detachable)
+        if (detachable && !project.madeOfFiles)
           PopupMenuItem(
             value: _CardAction.graph,
             child: Text(context.l10n.projectCodeGraph),
@@ -390,7 +413,10 @@ class _Facts extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final path = project.path;
     final activity = detachable ? _activityOf(ref, path) : null;
-    final git = ref.watch(projectGitFactsProvider(path)).valueOrNull;
+    // Le modifiche da salvare parlano a chi scrive codice.
+    final git = project.madeOfFiles
+        ? null
+        : ref.watch(projectGitFactsProvider(path)).valueOrNull;
     final changes = git?.changes;
     final ahead = git?.ahead;
     final verdict = detachable ? _verdictOf(ref, path) : null;
@@ -656,15 +682,16 @@ class _VerdictChip extends StatelessWidget {
   double width, {
   required bool detachable,
 }) => (
-  kind: width >= 640,
+  kind: width >= 732,
   activity: detachable && width >= 520,
   changes: width >= 400,
-  verdict: detachable && width >= 760,
+  verdict: detachable && width >= 852,
 );
 
-const double _kindWidth = 88;
+/// «Estensione del browser» intero, e un po' d'aria prima dell'attività.
+const double _kindWidth = 168;
 const double _activityWidth = 112;
-const double _changesWidth = 72;
+const double _changesWidth = 84;
 const double _sizeWidth = 80;
 const double _verdictWidth = 120;
 
@@ -699,7 +726,7 @@ class ProjectRow extends ConsumerWidget {
             padding: _rowPadding,
             child: Row(
               children: [
-                _Logo(project: project, size: compact ? 20 : 24),
+                ProjectFace(project: project, size: compact ? 20 : 24),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -707,7 +734,7 @@ class ProjectRow extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        project.name,
+                        project.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: _name,
@@ -725,9 +752,12 @@ class ProjectRow extends ConsumerWidget {
                 if (columns.kind)
                   SizedBox(
                     width: _kindWidth,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: _KindBadge(kind: project.kind),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _KindBadge(what: project.whatIn(context.l10n)),
+                      ),
                     ),
                   ),
                 if (columns.activity)
@@ -738,7 +768,9 @@ class ProjectRow extends ConsumerWidget {
                 if (columns.changes)
                   SizedBox(
                     width: _changesWidth,
-                    child: _ChangesCell(path: project.path),
+                    child: project.madeOfFiles
+                        ? null
+                        : _ChangesCell(path: project.path),
                   ),
                 SizedBox(
                   width: _sizeWidth,

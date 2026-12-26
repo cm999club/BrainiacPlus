@@ -19,6 +19,14 @@ basso su iPhone, barra laterale su iPad, che ne ha una in più):
   cresce dal vivo, si scrive, si apre una chat nuova e si ferma una
   risposta. Scrivere porta il computer su quella chat; in modalità Agente
   l'agente lavora solo col permesso del pannello, altrimenti conversa.
+- **Nuovo progetto** (il «+» della sezione Computer): la galleria di cosa si
+  può creare, la stessa del computer, con la ricerca; due domande (di cosa
+  parla, il formato o il tono), poi il computer crea e l'app racconta a che
+  punto è. Alla fine si apre il progetto, o la sua prima chat con una
+  richiesta già scritta. Quello che esegue comandi (app, bot, codice) chiede
+  «Può far lavorare l'agente»: senza, la scheda ha un lucchetto e dice come
+  accenderlo. Foto e video dall'iPhone non si mandano ancora: vanno nella
+  cartella `inbox` del progetto, dal computer.
 - **Modelli**: i motori AI del computer e i modelli di Ollama. Si guarda
   cosa c'è, cosa è in memoria, quanto spazio resta; col permesso «Può far
   lavorare l'agente» si accende e si spegne un motore, si cambia modello, si
@@ -51,8 +59,8 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 
 | Parte | Cosa fa | Dove si verifica |
 |---|---|---|
-| `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, elenco e tokenizer dei modelli per iPad, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
-| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati, sezioni Computer e Modelli, barra laterale per iPad (`RootView`), modello dentro l'iPad (`Tablet*.swift`), voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
+| `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, creazione di un progetto (`ProjectCreation`), elenco e tokenizer dei modelli per iPad, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
+| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati, sezioni Computer e Modelli, «Nuovo progetto» (`NewProjectView`), barra laterale per iPad (`RootView`), modello dentro l'iPad (`Tablet*.swift`), voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
 | `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |
 
 > **Stato**: il target app (`BrainiacPlus`) **non è mai stato provato su un

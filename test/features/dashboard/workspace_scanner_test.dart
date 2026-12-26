@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,6 +64,40 @@ void main() {
     expect(projects.firstWhere((p) => p.name == 'stock').description, isNull);
   });
 
+  test(
+    'a project says what it makes, and whether it is made of files',
+    () async {
+      void write(String name, Map<String, Object?> says) =>
+          ProjectManifest.fileFor('${root.path}/$name')
+            ..createSync(recursive: true)
+            ..writeAsStringSync(
+              jsonEncode({
+                'schema': ProjectManifest.schemaVersion,
+                'kind': 'generic',
+                ...says,
+              }),
+            );
+      write('reel', {
+        'type': 'creative',
+        'recipe': 'creative.video',
+        'outcome': 'reel',
+      });
+      write('bot', {'type': 'bot', 'recipe': 'bot.telegram'});
+      makeApp('by_hand');
+
+      final projects = {
+        for (final p in await WorkspaceScanner(root.path).scan()) p.name: p,
+      };
+
+      expect(projects['reel']!.outcome?.id, 'reel');
+      expect(projects['reel']!.madeOfFiles, isTrue);
+      expect(projects['bot']!.outcome?.id, 'telegram-bot');
+      expect(projects['bot']!.madeOfFiles, isFalse);
+      expect(projects['by_hand']!.outcome, isNull);
+      expect(projects['by_hand']!.madeOfFiles, isFalse);
+    },
+  );
+
   test('ignores plain folders without a pubspec', () async {
     Directory('${root.path}/not_an_app').createSync();
     makeApp('real_app');
@@ -117,5 +154,23 @@ void main() {
       projects.map((p) => p.name),
       containsAll(['sandbox_app', 'sideproject']),
     );
+  });
+
+  test('the name the person gave, else the folder\'s', () async {
+    makeApp('caffe_del_mattino');
+    makeApp('senza_nome');
+    const ProjectManifest(
+      type: 'app',
+      recipe: 'app.flutter',
+      kind: ProjectKind.flutter,
+      title: 'Caffè del mattino',
+    ).save('${root.path}/caffe_del_mattino');
+
+    final projects = await WorkspaceScanner(root.path).scan();
+
+    expect(projects.map((p) => (p.name, p.title)), [
+      ('caffe_del_mattino', 'Caffè del mattino'),
+      ('senza_nome', 'senza_nome'),
+    ]);
   });
 }

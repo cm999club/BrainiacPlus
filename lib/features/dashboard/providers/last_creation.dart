@@ -15,7 +15,10 @@ class LastCreation {
   final Recipe recipe;
   final String root;
 
-  const LastCreation(this.recipe, this.root);
+  /// What was made with it (a `ProjectOutcome` id), when it was chosen.
+  final String? outcome;
+
+  const LastCreation(this.recipe, this.root, {this.outcome});
 
   /// Null for anything unreadable or a recipe the catalogue no longer has.
   static LastCreation? tryParse(String? raw) {
@@ -26,13 +29,19 @@ class LastCreation {
       final recipe = recipeById('${m['recipe']}');
       final root = m['root'];
       if (recipe == null || recipe.hidden || root is! String) return null;
-      return LastCreation(recipe, root);
+      final outcome = m['outcome'];
+      return LastCreation(
+        recipe,
+        root,
+        outcome: outcome is String ? outcome : null,
+      );
     } on FormatException {
       return null;
     }
   }
 
-  String encode() => jsonEncode({'recipe': recipe.id, 'root': root});
+  String encode() =>
+      jsonEncode({'recipe': recipe.id, 'root': root, 'outcome': ?outcome});
 
   static Future<LastCreation?> load() async =>
       tryParse((await SharedPreferences.getInstance()).getString(prefsKey));

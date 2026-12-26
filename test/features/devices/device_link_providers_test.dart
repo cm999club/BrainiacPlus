@@ -17,6 +17,8 @@ import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart
 import 'package:brainiac_plus/features/devices/phone_api/phone_chat_actions.dart';
 import 'package:brainiac_plus/features/devices/target/device_target.dart';
 import 'package:brainiac_plus/features/devices/phone_api/phone_session_api.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/projects_tool.dart';
+import 'package:brainiac_plus/features/devices/phone_api/phone_project_creations.dart';
 import 'package:brainiac_plus/features/devices/providers/device_link_providers.dart';
 import 'package:brainiac_plus/features/settings/models/autonomy_level.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
@@ -185,6 +187,7 @@ void main() {
     /// [canRunAgent]: il permesso del telefono nel pannello.
     Future<ProviderContainer> sessionContainer({
       bool canRunAgent = false,
+      List<Override> more = const [],
     }) async {
       actions = _FakeActions();
       created = [];
@@ -243,6 +246,7 @@ void main() {
               cancel: (_) {},
             ),
           ),
+          ...more,
         ],
       );
       c.read(extendedSettingsProvider);
@@ -252,6 +256,42 @@ void main() {
       await _settle();
       return c;
     }
+
+    test('un progetto che esegue comandi si crea solo col permesso', () async {
+      for (final (allowed, code) in [(false, 'refused'), (true, null)]) {
+        final c = await sessionContainer(
+          canRunAgent: allowed,
+          more: [
+            phoneProjectCreatorProvider.overrideWithValue(
+              (ask, {onState}) async => ScaffoldResult(
+                ok: true,
+                message: '',
+                projectPath: '/work/${ask.name}',
+              ),
+            ),
+          ],
+        );
+        final (ws, messages) = await _openSession(c, _old);
+        ws.add(jsonEncode({'id': 1, 'method': 'project.recipes'}));
+        ws.add(
+          jsonEncode({
+            'id': 2,
+            'method': 'project.create',
+            'params': {'outcome': 'telegram-bot', 'name': 'promemoria'},
+          }),
+        );
+        for (var i = 0; i < 40 && messages.length < 3; i++) {
+          await _settle(50);
+        }
+        final gallery = messages.firstWhere((m) => m['id'] == 1)['result'];
+        expect((gallery as Map)['canRunAgent'], allowed);
+        final create = messages.firstWhere((m) => m['id'] == 2);
+        expect(create['error'], code);
+        expect(create['result'] != null, allowed);
+        await ws.close();
+        c.dispose();
+      }
+    });
 
     test('projects.list passa dall\'API del PC', () async {
       final c = await sessionContainer();

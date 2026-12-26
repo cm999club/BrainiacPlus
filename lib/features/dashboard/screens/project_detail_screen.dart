@@ -96,10 +96,13 @@ import '../providers/project_kit_provider.dart';
 import '../providers/recent_projects.dart';
 import '../services/code_map_builder.dart';
 import '../services/project_run_overlay.dart';
+import '../../../core/project_recipes/app_type.dart';
 import '../../../core/project_recipes/catalogue.dart';
+import '../../../core/project_recipes/project_outcome.dart';
 import '../../../core/services/project_kind.dart';
 import '../../../core/services/project_manifest.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/outcomes/outcome_words.dart';
 import '../../../core/widgets/project_logo.dart';
 import '../widgets/code_map_overlay.dart';
 import '../widgets/impact_chip.dart';
@@ -107,6 +110,8 @@ import '../widgets/run_history_chip.dart';
 import '../widgets/runs_sheet.dart';
 import 'code_graph_screen.dart';
 import '../widgets/first_steps_card.dart';
+import '../widgets/project_files_panel.dart';
+import '../widgets/rename_project_dialog.dart';
 import '../widgets/project_kit_card.dart';
 import '../widgets/adopt_stack_card.dart';
 import '../services/project_runner.dart';
@@ -229,6 +234,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
 
   /// Titles the menu uses to reopen a closed panel, as its window shows them.
   static const _panelTitles = {
+    _pFiles: 'I TUOI FILE',
     _pSourceMap: 'MAPPA DEL CODICE',
     _pGit: 'GIT',
     _pAgents: 'AGENTI',
@@ -257,6 +263,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// True when panel [id] is off the rail: floating, or closed.
   bool _away(String id) => _floating.contains(id) || _closed.contains(id);
 
+  /// What is finished, what is being worked on, what the person brought.
+  static const _pFiles = 'files';
   static const _pSourceMap = 'sourcemap';
   static const _pGit = 'git';
   static const _pAgents = 'agents';
@@ -300,7 +308,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// Every other panel's floating window has a pin that, on a wide page,
   /// makes it a tile of its own (spec 2026-12-16-project-layout-custom-panels,
   /// §1).
-  static const _railPanels = {_pSourceMap, _pGit, _pKit, _pCraft, _pEngine};
+  Set<String> get _railPanels => {
+    if (_madeOfFiles) _pFiles else ...[_pSourceMap, _pGit],
+    _pKit,
+    _pCraft,
+    _pEngine,
+  };
 
   /// The tile that is always on the wide page, and the code column.
   static const _tChat = 'chat', _tCode = 'code';
@@ -309,8 +322,49 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// that still has it gets its panels as tiles of their own instead.
   static const _tOldContext = 'context';
 
-  /// What the old context column held, top to bottom, now as tiles.
-  static const _contextTiles = [_pKit, _pSourceMap, _pGit];
+  /// What stands beside the assistant on a page nobody has arranged yet,
+  /// top to bottom: a project made of files opens on those files, one made
+  /// of code on its map.
+  List<String> get _contextTiles =>
+      _madeOfFiles ? const [_pFiles, _pKit] : const [_pKit, _pSourceMap, _pGit];
+
+  /// What the project is, from its manifest: the thing the person chose to
+  /// make, or the only one its recipe makes. Read again when the manifest is
+  /// written ([_manifestEpoch]).
+  ProjectOutcome? get _outcome {
+    if (_outcomeEpoch != _manifestEpoch) {
+      _outcomeEpoch = _manifestEpoch;
+      final m = ProjectManifest.load(project.path);
+      _madeOfFilesCache = m?.type == AppType.creative.name;
+      _titleCache = m?.title;
+      _outcomeCache = m == null
+          ? null
+          : outcomeOfProject(outcome: m.outcome, recipe: m.recipe);
+    }
+    return _outcomeCache;
+  }
+
+  int? _outcomeEpoch;
+  ProjectOutcome? _outcomeCache;
+  bool _madeOfFilesCache = false;
+  String? _titleCache;
+
+  /// The name the page shows: the person's own, else the folder's.
+  String get _projectTitle {
+    _outcome;
+    return _titleCache ?? project.name;
+  }
+
+  /// «Cambia nome», from ⋯.
+  Future<void> _rename() async {
+    if (await renameProject(context, ref, project.path)) _settingsChanged();
+  }
+
+  /// True for a project of files only — a video, a logo, a document.
+  bool get _madeOfFiles {
+    _outcome;
+    return _madeOfFilesCache;
+  }
 
   /// The size a layout is planned in before the page has measured itself:
   /// tiles are saved as fractions, so it is scaled to the real area.
@@ -460,6 +514,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         Icons.forum_outlined,
         _t.pgChats,
         _t.pgChatsHint,
+        HudTheme.accentGlow,
+        proj,
+      ),
+      entry(
+        _pFiles,
+        AppIcons.fileImage,
+        _t.pgFiles,
+        _t.pgFilesHint,
         HudTheme.accentGlow,
         proj,
       ),
@@ -668,7 +730,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       t.replacedByStack(_tOldContext, [
         for (final id in _contextTiles)
           if (!_away(id)) id,
-      ]);
+      ], first: _madeOfFiles && !_away(_pFiles) ? 0.66 : null);
 
   /// [_tiles] with the code column when a file is open: split off the
   /// widest column that has room for two (as it took half of the old
@@ -951,7 +1013,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   ];
 
   List<VoiceAction> _projectVoiceActions() => projectVoiceActions(
-    name: project.name,
+    name: _projectTitle,
     // Read when spoken, like the buttons hide and show (review P5, I5).
     isRunning: () =>
         mounted && ref.read(projectRunProvider(project.path)).running,
@@ -1021,7 +1083,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     if (d.isNotEmpty) return d.split('\n').first;
     final manifest = ProjectManifest.load(project.path);
     final recipe = recipeById(manifest?.recipe ?? '');
-    if (recipe != null) return '${recipe.type.label} · ${recipe.label}';
+    final made = _outcome?.labelIn(_t);
+    // A project of files is what it makes («Reel o storia»); the recipe
+    // («Video») would only say it again.
+    if (made != null && _madeOfFiles) return made;
+    if (recipe != null) {
+      return '${made ?? recipe.type.label} · ${recipe.label}';
+    }
     // Senza ricetta (un progetto adottato, o senza manifest) lo dice lo
     // stack riconosciuto: «Full-stack · Next.js · pnpm», non «Progetto NODE».
     final stack = ProjectRunner.stackOf(project.path);
@@ -1247,7 +1315,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                     Positioned.fill(
                       child: ProjectBrainiac(
                         projectPath: project.path,
-                        projectName: project.name,
+                        projectName: _projectTitle,
                         onFix: _resolveWithAi,
                       ),
                     ),
@@ -1453,8 +1521,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   null => null,
                 },
                 builder: (_) => _TileRoom(
-                  // The map pans and zooms: it fits any height itself.
-                  height: p.id == _pSourceMap ? 0 : size.height,
+                  // The map pans and zooms, the files scroll: they fit any
+                  // height themselves.
+                  height: p.id == _pSourceMap || p.id == _pFiles
+                      ? 0
+                      : size.height,
                   child: KeyedSubtree(key: _keyFor(p.id), child: build()),
                 ),
                 actions: [
@@ -1490,8 +1561,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// own column, so pass false. Popped-out panels drop out and float.
   Widget _dockedContext({bool includeCode = true}) {
     final side = <Widget>[];
-    if (!_away(_pSourceMap)) side.add(_sourceMapCard());
-    if (!_away(_pGit)) side.add(_gitCard());
+    if (_madeOfFiles) {
+      if (!_away(_pFiles)) side.add(_filesCard());
+    } else {
+      if (!_away(_pSourceMap)) side.add(_sourceMapCard());
+      if (!_away(_pGit)) side.add(_gitCard());
+    }
     Widget? body = side.isEmpty ? null : _verticalStack(side);
     // Le app ArtCraft del progetto (spec 2026-11-05, D6), sotto il Kit, solo
     // quando il progetto ne ha collegate: un progetto che non le usa non
@@ -1759,6 +1834,20 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       second: _verticalStack(panels.sublist(1)),
     );
   }
+
+  Widget _filesCard() => HudPanel(
+    title: _title(_pFiles),
+    icon: AppIcons.fileImage,
+    expandChild: true,
+    trailing: _popOutButton(_pFiles),
+    child: _filesPanel(),
+  );
+
+  Widget _filesPanel() => ProjectFilesPanel(
+    projectPath: project.path,
+    outcome: _outcome,
+    onOpenText: _openInCode,
+  );
 
   Widget _sourceMapCard() => HudPanel(
     title: _title(_pSourceMap),
@@ -2103,6 +2192,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         lockScope: true,
         panelWidth: double.infinity,
       ),
+    ),
+    _pFiles: (
+      _title(_pFiles),
+      AppIcons.fileImage,
+      const Size(460, 480),
+      _filesPanel,
     ),
     _pSourceMap: (
       _title(_pSourceMap),
@@ -2586,7 +2681,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           SizedBox(
             height: 48,
             child: Center(
-              child: ProjectLogo(projectPath: project.path, identity: identity),
+              child: ProjectLogo(
+                projectPath: project.path,
+                title: _projectTitle,
+                identity: identity,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -2598,7 +2697,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 children: [
                   PageTitle(
                     child: Text(
-                      project.name,
+                      _projectTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -2706,7 +2805,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     return [
       // Run target selector — a Flutter concept. Other toolchains show
       // their badge instead: one project, one honest identity.
-      if (_kind != ProjectKind.flutter)
+      // A project of files says it once, under the name.
+      if (_madeOfFiles && _kind == ProjectKind.generic)
+        const SizedBox.shrink()
+      else if (_kind != ProjectKind.flutter)
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
@@ -2771,7 +2873,21 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       if (running)
         OpenServerButton(projectPath: project.path)
       else ...[
-        if (ProjectRunner.canRun(project.path))
+        if (_madeOfFiles && ProjectRunner.canRun(project.path))
+          // Files are made in the chat and in the apps: what a video
+          // project can run is one step of it, not its way in.
+          OutlinedButton.icon(
+            key: const ValueKey('project.render'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white70,
+              side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: _run,
+            icon: const Icon(AppIcons.fileVideo, size: 15),
+            label: Text(_t.pdRenderVideo, style: const TextStyle(fontSize: 12)),
+          )
+        else if (ProjectRunner.canRun(project.path))
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: HudTheme.ok,
@@ -2783,7 +2899,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           ),
         // Toolchain actions in plain sight — the ⋯ menu keeps them too,
         // but Build/Test are daily drivers, not settings.
-        if (ProjectRunner.buildCommandFor(project.path) != null)
+        if (!_madeOfFiles &&
+            ProjectRunner.buildCommandFor(project.path) != null)
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white70,
@@ -2868,6 +2985,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             switch (value) {
               case 'folder':
                 openWithSystem(project.path);
+              case 'rename':
+                unawaited(_rename());
               case 'clean':
                 ref
                     .read(projectRunProvider(project.path).notifier)
@@ -2921,6 +3040,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 _t.pdOpenFolderHint,
                 _kMenuActionColor,
               ),
+              if (canRenameProject(project.path))
+                _menuItem(
+                  'rename',
+                  AppIcons.edit,
+                  _t.prnTitle,
+                  _t.prnHint,
+                  _kMenuActionColor,
+                ),
               // `flutter clean` is a Flutter command: offered elsewhere it
               // failed, or (dart) did something the user didn't ask for.
               if (ProjectRunner.canClean(project.path, _kind))
@@ -2933,7 +3060,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 ),
               // Toolchain actions — shown only when the project's kind
               // actually has the command (asm has no tests, etc.).
-              if (ProjectRunner.buildCommandFor(project.path) != null)
+              // For a project of files the render does it all.
+              if (!_madeOfFiles &&
+                  ProjectRunner.buildCommandFor(project.path) != null)
                 _menuItem(
                   'build',
                   Icons.construction_outlined,

@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/project_recipes/project_outcome.dart';
 import '../../../core/project_recipes/recipe.dart';
 import '../../../core/services/toolchain_probe.dart';
 import '../../ai_assistant/services/projects_tool.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../controllers/projects_provider.dart';
+import '../services/free_project_name.dart';
 import 'project_creation_controller.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
@@ -17,6 +19,12 @@ import 'package:brainiac_plus/core/platform/user_home.dart';
 /// (`project.create`). [root] è una delle cartelle dei progetti (null = la
 /// prima); un'altra cartella è rifiutata. [description] diventa il brief
 /// (e la descrizione) del progetto.
+///
+/// Il telefono dice anche cosa si crea, come nel wizard: [outcome] con le
+/// sue [choices], il nome che ha per la persona ([made]) e il `brief.md`
+/// già composto ([brief]). [autoName]: il nome l'ha proposto l'app, quindi
+/// se la cartella c'è già se ne prende uno libero. [agentBrief] mette in
+/// coda l'agente appena il progetto c'è. [onState] segue la creazione.
 Future<ScaffoldResult> createProjectUnattended(
   Ref ref, {
   required String name,
@@ -24,6 +32,13 @@ Future<ScaffoldResult> createProjectUnattended(
   String? root,
   String description = '',
   List<String> craftApps = const [],
+  ProjectOutcome? outcome,
+  Map<String, String> choices = const {},
+  String? made,
+  String brief = '',
+  bool autoName = false,
+  String agentBrief = '',
+  void Function(CreationState state)? onState,
 }) async {
   final home = userHomeDir() ?? Directory.current.path;
   final roots = effectiveProjectRoots(
@@ -44,14 +59,24 @@ Future<ScaffoldResult> createProjectUnattended(
   final creation = ProjectCreationController(
     probe: ref.read(toolchainProbeProvider),
     usedPorts: () => ref.read(usedProjectPortsProvider),
+    enqueue: agentEnqueuer(ref),
+    refusal: agentRefusal(ref),
   );
+  if (onState != null) {
+    creation.addListener(onState, fireImmediately: false);
+  }
   await creation.start(
     CreationRequest(
       recipe: recipe,
-      name: name,
+      name: autoName ? freeTitle(where, name) : name,
       root: where,
       description: description,
       craftApps: craftApps,
+      outcome: outcome?.id,
+      choices: choices,
+      made: made,
+      brief: brief,
+      agentBrief: agentBrief,
     ),
   );
   final s = creation.snapshot;

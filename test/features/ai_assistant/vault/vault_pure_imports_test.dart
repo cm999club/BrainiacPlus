@@ -35,19 +35,33 @@ bool isForbidden(String uri) {
       package.startsWith('shared_preferences_');
 }
 
-final RegExp _directive = RegExp(
-  r'^\s*(?:import|export|part)\s+([^;]*);',
-  multiLine: true,
+/// One piece of the head of a file: a comment, an annotation, `library`, or
+/// a directive (its text in the group).
+final RegExp _head = RegExp(
+  r'\s*(?:#![^\n]*|//[^\n]*|/\*[\s\S]*?\*/|@\w+(?:\([^)]*\))?|'
+  r'library\b[^;]*;|(?:import|export|part)\s+([^;]*);)',
 );
 final RegExp _quoted = RegExp(r'''['"]([^'"]+)['"]''');
 
 /// The URIs [source] imports, exports or includes, conditional ones too;
-/// `part of` is not one.
-List<String> directivesOf(String source) => [
-  for (final m in _directive.allMatches(source))
-    if (!m[1]!.trimLeft().startsWith('of '))
-      for (final q in _quoted.allMatches(m[1]!)) q[1]!,
-];
+/// `part of` is not one. Read down to the first declaration, where Dart wants
+/// them to end: an `import` further on is text, like the files of a new
+/// project in the recipes.
+List<String> directivesOf(String source) {
+  final out = <String>[];
+  var at = 0;
+  for (
+    Match? m = _head.matchAsPrefix(source);
+    m != null;
+    m = _head.matchAsPrefix(source, at)
+  ) {
+    at = m.end;
+    final directive = m[1];
+    if (directive == null || directive.trimLeft().startsWith('of ')) continue;
+    out.addAll([for (final q in _quoted.allMatches(directive)) q[1]!]);
+  }
+  return out;
+}
 
 /// Where each package's `package:` URIs live, from [packageConfig].
 Map<String, String> packageDirs(File packageConfig) {
@@ -136,6 +150,27 @@ void main() {
     for (final uri in ['dart:io', 'dart:isolate', 'package:path/path.dart']) {
       expect(isForbidden(uri), isFalse, reason: uri);
     }
+  });
+
+  test('the guard reads the head of a file, not the text further on', () {
+    expect(
+      directivesOf('''
+// A comment; with a semicolon.
+/* Another
+   one */
+library;
+
+import 'dart:io';
+@Deprecated('old')
+export 'b.dart'
+    show B;
+
+const template = """
+import 'package:flutter/widgets.dart';
+""";
+'''),
+      ['dart:io', 'b.dart'],
+    );
   });
 
   test('no file of vault/ but vault_sync.dart, vault_settings.dart, '

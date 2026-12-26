@@ -25,6 +25,9 @@ import 'package:brainiac_plus/features/ai_assistant/services/composition_dispatc
 import 'package:brainiac_plus/features/ai_assistant/services/chat_suggestions.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_skills_service.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
+import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
+import 'package:brainiac_plus/core/widgets/outcomes/outcome_words.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_sessions_menu.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_scope_selector.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_scope.dart';
@@ -43,6 +46,7 @@ import 'package:brainiac_plus/features/ai_assistant/models/agent_task.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/suggested_actions_bar.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_provider.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_title_provider.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../services/agent_turn.dart';
@@ -1102,7 +1106,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     final path = ref.watch(activeProjectProvider);
     final where = path == null
         ? context.l10n.chatFreeChat
-        : ChatScopeSelector.nameOf(path);
+        : ref.watch(projectTitleProvider(path));
     const base = TextStyle(color: Colors.white70, fontSize: 12, height: 1.35);
     const bold = TextStyle(fontWeight: FontWeight.w700, color: Colors.white);
     return Container(
@@ -1429,6 +1433,17 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     return messages.first.content.replaceAll('**', '');
   }
 
+  /// What to ask first for the thing [project] makes. A project of files has
+  /// them on every empty chat; one of code only while it is new («Primi
+  /// passi» still there), then its toolchain says more.
+  List<String> _firstRequests(String project) {
+    final m = ProjectManifest.load(project);
+    if (m == null) return const [];
+    final made = outcomeOfProject(outcome: m.outcome, recipe: m.recipe);
+    if (made == null || (!made.creative && m.onboarded)) return const [];
+    return made.firstRequestsIn(context.l10n);
+  }
+
   Widget _buildSuggestionChips(bool canSend) {
     final project = ref.watch(activeProjectProvider);
     // Derived from the project actually open: its toolchain and the user's
@@ -1438,7 +1453,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
         ? chatSuggestions(l10n: context.l10n)
         : chatSuggestions(
             l10n: context.l10n,
-            projectName: project.split('/').where((s) => s.isNotEmpty).last,
+            projectName: ref.watch(projectTitleProvider(project)),
             kind: detectProjectKind(project),
             skills: const ProjectSkillsService()
                 .list(project)
@@ -1447,6 +1462,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
             hasTests:
                 commandsForKind(detectProjectKind(project), project).test !=
                 null,
+            firstRequests: _firstRequests(project),
           );
 
     final chatController = ref.read(aiChatControllerProvider.notifier);

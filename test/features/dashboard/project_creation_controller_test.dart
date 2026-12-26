@@ -18,6 +18,8 @@ import 'package:brainiac_plus/features/craft_apps/project_craft_link.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/new_project_check.dart';
+
 Recipe _recipe({
   List<RecipeStep> steps = const [],
   ProjectKind kind = ProjectKind.generic,
@@ -52,6 +54,7 @@ void main() {
   late ProcessRunResult verifyResult;
   late List<(String, String)> queued;
   late List<List<String>> queuedQa;
+  late DateTime clock;
   String? refusal;
   bool? gitSawBrainiac;
   bool? gitSawDescription;
@@ -62,6 +65,7 @@ void main() {
     verifyResult = _ok();
     queued = [];
     queuedQa = [];
+    clock = DateTime(2026, 10, 9, 12);
     refusal = null;
     gitSawBrainiac = null;
     gitSawDescription = null;
@@ -97,7 +101,7 @@ void main() {
       return 'task-1';
     },
     refusal: (_) => refusal,
-    now: () => DateTime(2026, 10, 9, 12),
+    now: () => clock,
   );
 
   CreationRequest request(Recipe r, {List<String> features = const []}) =>
@@ -482,6 +486,51 @@ void main() {
     },
   );
 
+  test('a real creation with the user\'s files in it', () async {
+    if (!Platform.isLinux) return;
+    await checkNewProject(trash: false);
+  });
+
+  group('the material goes in inbox/', () {
+    test(
+      'two files with the same name both get in, the first untouched',
+      () async {
+        final a = File('${root.path}/a/foto.png')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('a');
+        final b = File('${root.path}/b/foto.png')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('b');
+        final project = Directory('${root.path}/p')..createSync();
+        expect(await copyMaterials([a.path, b.path], project.path), isEmpty);
+        expect(File('${project.path}/inbox/foto.png').readAsStringSync(), 'a');
+        expect(
+          File('${project.path}/inbox/foto (2).png').readAsStringSync(),
+          'b',
+        );
+      },
+    );
+
+    test('a file that is gone is named, the others are copied', () async {
+      final a = File('${root.path}/foto.png')..writeAsStringSync('a');
+      final project = Directory('${root.path}/p')..createSync();
+      expect(
+        await copyMaterials(['${root.path}/sparito.mov', a.path], project.path),
+        ['sparito.mov'],
+      );
+      expect(File('${project.path}/inbox/foto.png').existsSync(), isTrue);
+    });
+
+    test('never through an inbox that is a link', () async {
+      final a = File('${root.path}/foto.png')..writeAsStringSync('a');
+      final away = Directory('${root.path}/altrove')..createSync();
+      final project = Directory('${root.path}/p')..createSync();
+      Link('${project.path}/inbox').createSync(away.path);
+      expect(await copyMaterials([a.path], project.path), ['foto.png']);
+      expect(away.listSync(), isEmpty);
+    });
+  });
+
   test('a missing tool stops before anything is created', () async {
     final c = controller();
     await c.start(
@@ -738,5 +787,95 @@ void main() {
     expect(stepLabel(['uv', 'init', '.']), 'Preparo il progetto Python');
     expect(stepLabel(['cargo', 'fetch']), 'Scarico le dipendenze');
     expect(stepLabel(['make', 'all', 'x']), 'Eseguo make all');
+  });
+
+  test('the project keeps the name as it was written', () async {
+    final r = _recipe();
+    final c = controller();
+    await c.start(
+      CreationRequest(recipe: r, name: 'Caffè del mattino', root: root.path),
+    );
+    final path = c.state.projectPath!;
+    expect(path, endsWith('caffe_del_mattino'));
+    expect(ProjectManifest.load(path)!.title, 'Caffè del mattino');
+  });
+
+  group('the first commit, without a name in git', () {
+    late List<List<String>> calls;
+
+    ProjectCreationController withGit(
+      ProcessRunResult onCommit, {
+      required bool named,
+    }) {
+      calls = [];
+      return ProjectCreationController(
+        probe: ToolchainProbe(env: {'PATH': '/usr/bin:/bin'}),
+        shell: (_) async => _ok(),
+        git: (args) async {
+          calls.add(args);
+          if (args.contains('var')) {
+            return named ? _ok() : const ProcessRunResult.failed('chi sei?');
+          }
+          final signed = args.contains('user.name=BrainiacPlus');
+          return args.contains('commit') && !signed ? onCommit : _ok();
+        },
+      );
+    }
+
+    CreationRequest ask() =>
+        CreationRequest(recipe: _recipe(), name: 'Demo', root: root.path);
+
+    test('is signed by the app, whatever language git speaks', () async {
+      final c = withGit(
+        const ProcessRunResult.failed('*** Per favore dimmi chi sei.'),
+        named: false,
+      );
+      await c.start(ask());
+      final commits = calls.where((a) => a.contains('commit')).toList();
+      expect(commits, hasLength(2));
+      expect(
+        commits.last,
+        containsAllInOrder([
+          '-c',
+          'user.name=BrainiacPlus',
+          '-c',
+          'user.email=brainiacplus@local',
+          'commit',
+        ]),
+      );
+      expect(c.state.log.where((l) => l.startsWith('git:')), isEmpty);
+    });
+
+    test('any other refusal is told, not worked around', () async {
+      final c = withGit(
+        const ProcessRunResult.failed('disk full'),
+        named: true,
+      );
+      await c.start(ask());
+      expect(calls.where((a) => a.contains('commit')), hasLength(1));
+      expect(c.state.log, contains('git: disk full'));
+    });
+  });
+
+  test('a second creation does not count from the first one', () async {
+    final c = controller();
+    await c.start(
+      request(
+        _recipe(
+          steps: const [
+            RecipeStep(['mkdir', '{dir}']),
+          ],
+        ),
+      ),
+    );
+    clock = clock.add(const Duration(minutes: 5));
+    await c.start(
+      CreationRequest(recipe: _recipe(), name: 'Altra', root: root.path),
+    );
+    expect(c.state.phase, CreationPhase.done, reason: c.state.message);
+    expect(
+      c.state.stages.map((s) => s.took).nonNulls,
+      everyElement(Duration.zero),
+    );
   });
 }

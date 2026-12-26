@@ -1,64 +1,69 @@
-import 'dart:async';
-
-import 'package:dio/dio.dart' show CancelToken;
-import 'package:material_ui/material_ui.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:brainiac_plus/core/platform/user_home.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/model_params/model_profile.dart' show ModelUse;
+import '../../../../core/platform/primary_shortcut.dart';
 import '../../../../core/project_recipes/app_type.dart';
-import '../../../../core/project_recipes/catalogue.dart';
+import '../../../../core/project_recipes/project_outcome.dart';
 import '../../../../core/project_recipes/recipe.dart';
 import '../../../../core/services/local_ai_presets.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../ai_assistant/controllers/background_agents_provider.dart';
+import '../../../../core/theme/glass_chips.dart';
+import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
+import '../../../../core/widgets/outcomes/outcome_card.dart';
+import '../../../../core/widgets/outcomes/outcome_choices.dart';
+import '../../../../core/widgets/outcomes/outcome_words.dart';
 import '../../../settings/providers/llm_client_provider.dart';
-import '../../../settings/providers/model_params_provider.dart';
 import '../../providers/last_creation.dart';
 import '../../services/buildable_recipes.dart';
 import '../../services/project_architect.dart';
-import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
-import '../hud/hud_theme.dart';
-import 'recipe_l10n.dart';
-import 'type_families.dart';
-import '../../../../core/platform/primary_shortcut.dart';
-import 'package:brainiac_plus/core/l10n/l10n.dart';
-import 'package:brainiac_plus/core/platform/user_home.dart';
+import 'assistant_ask.dart';
 
-/// Asks the local model for a plan. [ProjectArchitect.propose] in the app;
-/// a fake in tests.
-typedef Proposer =
-    Future<ProposeOutcome> Function(
-      String intent, {
-      List<Recipe>? recipes,
-      AppType? pinned,
-      CancelToken? cancel,
-    });
+export 'assistant_ask.dart' show Proposer, modelBusyProvider;
 
-/// What «Idea» hands to «Piano»: the words, the type, and — when the
-/// assistant answered — its proposal. [recipe]/[root] come from «Come
-/// l'ultima volta».
+/// What the first screen hands to the second: the words, what to make, and,
+/// when the assistant answered, its proposal. [recipe]/[root] come from
+/// «Come l'ultima volta»; [name] and [materials] from a plan already begun
+/// for something else.
 class IdeaResult {
   final String intent;
   final AppType? type;
+  final ProjectOutcome? outcome;
   final ProjectProposal? proposal;
   final Recipe? recipe;
   final String? root;
+  final String? name;
+  final List<String> materials;
 
   const IdeaResult({
     this.intent = '',
     this.type,
+    this.outcome,
     this.proposal,
     this.recipe,
     this.root,
+    this.name,
+    this.materials = const [],
   });
-}
 
-/// The background queue is using the model: a proposal waits its turn.
-final modelBusyProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(backgroundAgentQueueProvider.select((s) => s.activeId != null)),
-);
+  /// The same idea with what the user had already put in another plan.
+  IdeaResult keeping({
+    String? name,
+    String? root,
+    List<String> materials = const [],
+  }) => IdeaResult(
+    intent: intent,
+    type: type,
+    outcome: outcome,
+    proposal: proposal,
+    recipe: recipe,
+    root: this.root ?? root,
+    name: name,
+    materials: materials,
+  );
+}
 
 IconData appTypeIcon(AppType type) => switch (type) {
   AppType.mobile => AppIcons.typeMobile,
@@ -86,17 +91,16 @@ String tildePath(String path, {String? home}) {
       : path;
 }
 
-/// «1 · Idea: Cosa costruiamo?» — a sentence for the assistant, or a type
-/// card and straight on, no LLM. The gallery stays usable while the model
-/// thinks.
+/// The first screen, «Cosa vuoi creare?»: say it in your own words, or pick
+/// a card. A card goes straight on, no question asked; the words bring the
+/// cards that answer them to the top, and Enter picks the first. The
+/// assistant is asked only when no card fits.
 class StepIdea extends ConsumerStatefulWidget {
   final IdeaResult initial;
 
-  /// The idea «Piano» was already made from, when the user is coming back
-  /// to this step. With its words and type unchanged «Continua» hands it
-  /// back as it is, without asking the model again: the plan it led to is
-  /// the user's, and a second answer would only differ from it. To get a
-  /// new proposal, change the text or the type.
+  /// The idea the second screen was already made from, when the user is
+  /// coming back. With its words and its card unchanged it is handed back as
+  /// it is, and the plan it led to is still there.
   final IdeaResult? draftIdea;
   final Proposer? proposer;
 
@@ -115,753 +119,420 @@ class StepIdea extends ConsumerStatefulWidget {
   ConsumerState<StepIdea> createState() => _StepIdeaState();
 }
 
-class _StepIdeaState extends ConsumerState<StepIdea> {
+class _StepIdeaState extends ConsumerState<StepIdea>
+    with AssistantAsk<StepIdea> {
   late final _intent = TextEditingController(text: widget.initial.intent);
-  late AppType? _pinned = widget.initial.type;
-  CancelToken? _cancel;
-  Timer? _ticker;
-  Duration _elapsed = Duration.zero;
-  String? _error;
+  final _intentFocus = FocusNode();
+  String _said = '';
 
-  bool get _thinking => _cancel != null;
+  /// The shelf on show; null = all of them.
+  OutcomeGroup? _group;
+
+  /// How many of the cards the words point to stand on top.
+  static const _maxMatches = 5;
+
+  @override
+  Proposer? get proposer => widget.proposer;
 
   @override
   void initState() {
     super.initState();
-    _intent.addListener(() => setState(() {}));
+    _said = _intent.text;
+    _intent.addListener(() {
+      if (_intent.text == _said) return;
+      setState(() => _said = _intent.text);
+    });
   }
 
   @override
   void dispose() {
-    _cancel?.cancel();
-    _ticker?.cancel();
+    dropAsk();
     _intent.dispose();
+    _intentFocus.dispose();
     super.dispose();
   }
 
-  List<AppType> get _types => [
-    for (final t in AppType.values)
-      if (defaultRecipeFor(t) != null) t,
-  ];
+  String get _words => _intent.text.trim();
 
-  /// What the model may choose from: visible recipes whose every tool is
-  /// here (version minimum included, the same probe «Piano» runs) — a
-  /// proposal the user can't build is no proposal. Until the probe has
-  /// answered there is no filter: [build] watches it, so it is ready long
-  /// before anyone has typed an idea, and «Piano» still shows what is
-  /// missing for whatever the model picked.
-  List<Recipe> _offer() =>
-      ref.read(buildableRecipesProvider).valueOrNull ?? offeredRecipes;
-
-  Future<void> _propose() async {
-    final intent = _intent.text.trim();
-    if (intent.isEmpty || _thinking) return;
-    final proposer =
-        widget.proposer ??
-        ProjectArchitect(
-          ollama: ref.read(llmClientProvider),
-          // The «Strumenti rapidi» profile's «Proponi un piano», read when
-          // the call starts: a length or a time limit changed in Impostazioni
-          // counts from the next proposal.
-          params: () => ref.read(modelParamsSourceProvider)(ModelUse.architect),
-        ).propose;
-    final cancel = CancelToken();
-    setState(() {
-      _cancel = cancel;
-      _error = null;
-      _elapsed = Duration.zero;
-    });
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _elapsed += const Duration(seconds: 1));
-    });
-    final out = await proposer(
-      intent,
-      recipes: _offer(),
-      pinned: _pinned,
-      cancel: cancel,
+  /// The cards the words point to, best first. The card of the plan already
+  /// begun leads while its words are still the ones on screen.
+  List<ProjectOutcome> get _matches {
+    if (_words.isEmpty) return const [];
+    final ranked = rankOutcomes(
+      _words,
+      words: (o) => o.searchWordsIn(context.l10n),
     );
-    _ticker?.cancel();
-    if (!mounted) return;
-    setState(() => _cancel = null);
-    final p = out.proposal;
-    if (p != null) {
-      widget.onNext(IdeaResult(intent: intent, type: p.type, proposal: p));
-      return;
-    }
-    final client = ref.read(llmClientProvider);
-    final where = Uri.tryParse(client.baseUrl);
-    setState(
-      () => _error = switch (out.failure!) {
-        ProposeFailure.noAnswer => context.l10n.npiNoAnswer(
-          LocalAiPresets.labelForUrl(client.baseUrl),
-          '${where?.host}:${where?.port}',
-        ),
-        ProposeFailure.unreadable => context.l10n.npiUnreadable,
-        ProposeFailure.cancelled => null,
-      },
-    );
+    final kept = _sameWords ? widget.draftIdea?.outcome : null;
+    return [
+      ?kept,
+      for (final o in ranked)
+        if (o != kept) o,
+    ].take(_maxMatches).toList();
   }
 
-  /// [StepIdea.draftIdea] when the words and the type on screen are still
-  /// its own.
-  IdeaResult? get _kept {
+  bool get _sameWords => widget.draftIdea?.intent.trim() == _words;
+
+  void _choose(ProjectOutcome o) {
+    if (thinking) dropAsk();
     final d = widget.draftIdea;
-    return d != null &&
-            d.intent.trim() == _intent.text.trim() &&
-            d.type == _pinned
-        ? d
-        : null;
+    widget.onNext(
+      d != null && _sameWords && d.outcome == o
+          ? d
+          : IdeaResult(intent: _words, type: o.type, outcome: o),
+    );
   }
 
-  void _skip() => widget.onNext(
-    _kept ??
-        IdeaResult(
-          intent: _intent.text.trim(),
-          type: _pinned ?? matchAppType(_intent.text),
-        ),
-  );
+  Future<void> _ask() async {
+    final intent = _words;
+    final p = await ask(intent);
+    if (p == null || !mounted) return;
+    widget.onNext(
+      IdeaResult(
+        intent: intent,
+        type: p.type,
+        outcome: outcomeForRecipe(p.recipe, said: intent),
+        proposal: p,
+      ),
+    );
+  }
 
-  /// The engine is known not to answer: a proposal could only time out, so
-  /// the main button goes on without the assistant. Unknown (still probing)
-  /// counts as up: the proposal says why if it fails.
-  bool get _modelDown => ref.read(llmAvailabilityProvider).valueOrNull == false;
-
-  void _primary() {
-    final hasText = _intent.text.trim().isNotEmpty;
-    if (!hasText && _pinned == null) return;
-    final kept = _kept;
-    if (kept != null) {
-      if (!_thinking) widget.onNext(kept);
-    } else if (hasText && _modelDown) {
-      _skip();
-    } else if (hasText) {
-      _propose();
+  /// Enter, or the arrow in the box: the first card the words point to, else
+  /// the assistant, else a blank page — words always lead somewhere.
+  void _go() {
+    if (_words.isEmpty || thinking) return;
+    final best = _matches.firstOrNull;
+    if (best != null) {
+      _choose(best);
+    } else if (!modelDown) {
+      _ask();
     } else {
-      widget.onNext(IdeaResult(type: _pinned));
+      _choose(outcomeById('blank')!);
     }
   }
 
-  String _clock(Duration d) =>
-      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+  void _again(LastCreation last) {
+    final d = widget.draftIdea;
+    final outcome =
+        (last.outcome == null ? null : outcomeById(last.outcome!)) ??
+        outcomeForRecipe(last.recipe);
+    final same =
+        d != null &&
+        _sameWords &&
+        d.recipe?.id == last.recipe.id &&
+        d.root == last.root;
+    widget.onNext(
+      same
+          ? d
+          : IdeaResult(
+              intent: _words,
+              type: last.recipe.type,
+              outcome: outcome,
+              recipe: last.recipe,
+              root: last.root,
+            ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final hasText = _intent.text.trim().isNotEmpty;
-    // The types the words point to, best first: the first is «Sembra: X»,
-    // all of them stay clear in the gallery.
-    final ranked = hasText ? rankTypes(_intent.text) : const <AppType>[];
-    final match = ranked.firstOrNull;
+    final t = context.l10n;
     final last = ref.watch(lastCreationProvider).valueOrNull;
-    final busy = ref.watch(modelBusyProvider);
-    // Watched so the probe has run by the time [_offer] reads it.
+    // Watched so the probe has run by the time the assistant is asked.
     ref.watch(buildableRecipesProvider);
-    final client = ref.watch(llmClientProvider);
-    final modelDown = ref.watch(llmAvailabilityProvider).valueOrNull == false;
+    ref.watch(llmAvailabilityProvider);
+    final matches = _matches;
+    final status = askStatus();
+    final typed = _words.isNotEmpty;
 
     return CallbackShortcuts(
-      bindings: {primaryActivator(LogicalKeyboardKey.enter): _primary},
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.npiTitle,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                    ),
+      bindings: {primaryActivator(LogicalKeyboardKey.enter): _go},
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final side = c.maxWidth < 600 ? 16.0 : 28.0;
+          final grid = _Grid.of(context, c.maxWidth - side * 2);
+          Widget padded(Widget child) => SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: side),
+            sliver: SliverToBoxAdapter(child: child),
+          );
+          return CustomScrollView(
+            key: const ValueKey('np.idea'),
+            slivers: [
+              padded(_title(t, big: c.maxWidth >= 600)),
+              padded(_box(t)),
+              if (last != null && !thinking) padded(_lastChip(t, last)),
+              if (status != null)
+                padded(
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: status,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    context.l10n.npiLead,
-                    key: const ValueKey('np.lead'),
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+              if (typed) ...[
+                padded(_matchesTitle(t, matches.isEmpty)),
+                if (matches.isNotEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: side),
+                    sliver: _cards(grid, matches, lit: matches.first),
                   ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    key: const ValueKey('np.intent'),
-                    controller: _intent,
-                    autofocus: true,
-                    minLines: 2,
-                    maxLines: 4,
-                    style: const TextStyle(color: Colors.white, fontSize: 15),
-                    decoration: InputDecoration(
-                      hintText: context.l10n.npiHint,
-                      hintStyle: const TextStyle(color: Colors.white60),
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                if (!thinking) padded(_askRow(t, matches.isEmpty)),
+              ],
+              padded(_shelfBar(t, typed, oneLine: c.maxWidth < 600)),
+              for (final group in OutcomeGroup.values)
+                if (_group == null || _group == group) ...[
+                  if (_group == null)
+                    padded(
+                      Padding(
+                        key: ValueKey('np.shelf.${group.name}'),
+                        padding: const EdgeInsets.only(top: 6, bottom: 8),
+                        child: NeonEyebrow(group.labelIn(t)),
                       ),
                     ),
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(side, 0, side, 18),
+                    sliver: _cards(grid, [
+                      for (final o in projectOutcomes)
+                        if (o.group == group && !matches.contains(o)) o,
+                    ]),
                   ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (_pinned != null)
-                        InputChip(
-                          key: const ValueKey('np.pin'),
-                          label: Text(
-                            context.l10n.npiPinned(
-                              _pinned!.labelIn(context.l10n),
-                            ),
-                          ),
-                          avatar: Icon(appTypeIcon(_pinned!), size: 16),
-                          onDeleted: () => setState(() => _pinned = null),
-                        ),
-                      if (last != null && !_thinking)
-                        ActionChip(
-                          key: const ValueKey('np.last'),
-                          avatar: const Icon(AppIcons.history, size: 16),
-                          label: Text(
-                            context.l10n.npiLast(
-                              last.recipe.type.labelIn(context.l10n),
-                              last.recipe.labelIn(context.l10n),
-                              tildePath(last.root),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onPressed: () {
-                            final d = widget.draftIdea;
-                            final same =
-                                d != null &&
-                                d.intent.trim() == _intent.text.trim() &&
-                                d.type == last.recipe.type &&
-                                d.recipe?.id == last.recipe.id &&
-                                d.root == last.root;
-                            widget.onNext(
-                              same
-                                  ? d
-                                  : IdeaResult(
-                                      intent: _intent.text.trim(),
-                                      type: last.recipe.type,
-                                      recipe: last.recipe,
-                                      root: last.root,
-                                    ),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                  if (!hasText && !_thinking) ...[
-                    const SizedBox(height: 10),
-                    _examples(),
-                  ],
-                  if (modelDown && hasText && !_thinking) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      key: const ValueKey('np.modelDown'),
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          AppIcons.info,
-                          size: 16,
-                          color: Colors.white70,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            context.l10n.npiModelDown(
-                              LocalAiPresets.labelForUrl(client.baseUrl),
-                            ),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (_thinking) ...[
-                    const SizedBox(height: 12),
-                    _thinkingRow(client.model, client.baseUrl, busy),
-                  ],
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          AppIcons.warning,
-                          size: 16,
-                          color: HudTheme.amber,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _error!,
-                            key: const ValueKey('np.error'),
-                            style: const TextStyle(color: HudTheme.amber),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 22),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.l10n.npiOrPick,
-                          key: const ValueKey('np.orPick'),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      if (match != null && match != _pinned)
-                        Flexible(
-                          child: Text(
-                            context.l10n.npiLooks(match.labelIn(context.l10n)),
-                            key: const ValueKey('np.match'),
-                            textAlign: TextAlign.end,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: HudTheme.accent,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _gallery(match, ranked.toSet()),
                 ],
-              ),
-            ),
-          ),
-          _footer(hasText),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _thinkingRow(String model, String baseUrl, bool busy) => Container(
-    key: const ValueKey('np.thinking'),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.05),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Row(
-      children: [
-        const SizedBox(
-          width: 14,
-          height: 14,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: HudTheme.accent,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            busy
-                ? context.l10n.npiWaiting(_clock(_elapsed))
-                : context.l10n.npiThinking(
-                    model,
-                    LocalAiPresets.labelForUrl(baseUrl),
-                    _clock(_elapsed),
-                  ),
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
-          ),
-        ),
-        TextButton(
-          key: const ValueKey('np.cancel'),
-          onPressed: () => _cancel?.cancel(),
-          child: Text(context.l10n.commonCancel),
-        ),
-      ],
-    ),
-  );
-
-  /// «Prova con»: a tap writes the example in the box, ready to edit or to
-  /// send. Only while the box is empty, so they never cover the user's words.
-  Widget _examples() => Wrap(
-    key: const ValueKey('np.examples'),
-    spacing: 8,
-    runSpacing: 8,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      Text(
-        context.l10n.npiTryWith,
-        style: const TextStyle(color: Colors.white70, fontSize: 12),
-      ),
-      for (final (i, example) in ideaExamplesIn(context.l10n).indexed)
-        _ExampleChip(
-          key: ValueKey('np.example.$i'),
-          text: example,
-          onTap: () {
-            _intent.value = TextEditingValue(
-              text: example,
-              selection: TextSelection.collapsed(offset: example.length),
-            );
-          },
-        ),
-    ],
-  );
-
-  /// The cards. When the words point to some types, the other cards fade —
-  /// they stay where they are and stay tappable, so nothing jumps under the
-  /// cursor. The pinned type is the user's own choice and is never faded.
-  Widget _gallery(AppType? match, Set<AppType> matching) => LayoutBuilder(
-    builder: (context, c) {
-      final columns = c.maxWidth < 560
-          ? 2
-          : c.maxWidth < 840
-          ? 3
-          : 4;
-      const gap = 10.0;
-      final width = (c.maxWidth - gap * (columns - 1)) / columns;
-      final offered = _types.toSet();
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final family in TypeFamily.values)
-            if (family.types.any(offered.contains))
-              _familyShelf(
-                family,
-                [
-                  for (final t in family.types)
-                    if (offered.contains(t)) t,
-                ],
-                match: match,
-                matching: matching,
-                // A family of one card takes two columns: a lone narrow
-                // card on a wide shelf reads as something missing.
-                width: (t, alone) =>
-                    alone && columns > 2 ? width * 2 + gap : width,
-                gap: gap,
-              ),
-        ],
-      );
-    },
-  );
-
-  Widget _familyShelf(
-    TypeFamily family,
-    List<AppType> types, {
-    required AppType? match,
-    required Set<AppType> matching,
-    required double Function(AppType, bool alone) width,
-    required double gap,
-  }) => Padding(
-    key: ValueKey('np.family.${family.name}'),
-    padding: const EdgeInsets.only(bottom: 16),
+  Widget _title(AppLocalizations t, {required bool big}) => Padding(
+    padding: const EdgeInsets.only(top: 4, bottom: 14),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            NeonEyebrow(family.labelIn(context.l10n)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                family.blurbIn(context.l10n),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ),
-          ],
+        Text(
+          t.npiTitle,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: big ? 28 : 24,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final t in types)
-              SizedBox(
-                width: width(t, types.length == 1),
-                child: _TypeCard(
-                  type: t,
-                  stack: defaultRecipeFor(t)!,
-                  pinned: _pinned == t,
-                  suggested: match == t,
-                  faded:
-                      matching.isNotEmpty &&
-                      !matching.contains(t) &&
-                      _pinned != t,
-                  onTap: () =>
-                      setState(() => _pinned = _pinned == t ? null : t),
+        const SizedBox(height: 4),
+        Text(
+          t.npiLead,
+          key: const ValueKey('np.lead'),
+          style: const TextStyle(color: Colors.white70, fontSize: 14),
+        ),
+      ],
+    ),
+  );
+
+  /// The box where the idea is written, with its own way on.
+  Widget _box(AppLocalizations t) {
+    final typed = _words.isNotEmpty;
+    return TextField(
+      key: const ValueKey('np.intent'),
+      controller: _intent,
+      focusNode: _intentFocus,
+      autofocus: true,
+      minLines: 1,
+      maxLines: 3,
+      // Enter goes on: a longer text belongs to the next screen.
+      keyboardType: TextInputType.text,
+      textInputAction: TextInputAction.go,
+      onSubmitted: (_) {
+        _go();
+        // The box keeps the cursor while the assistant thinks.
+        if (mounted) _intentFocus.requestFocus();
+      },
+      style: const TextStyle(color: Colors.white, fontSize: 16),
+      decoration: InputDecoration(
+        hintText: t.npiHint,
+        hintMaxLines: 1,
+        hintStyle: const TextStyle(color: Colors.white60, fontSize: 15),
+        filled: true,
+        // Opaque: no star of the sky behind the words.
+        fillColor: Color.alphaBlend(
+          Neon.lilac.withValues(alpha: 0.13),
+          Neon.night,
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(18, 18, 8, 18),
+        suffixIcon: Padding(
+          padding: const EdgeInsets.all(8),
+          // One node: half scrolled away, the button would be an invisible
+          // child of its own tooltip.
+          child: MergeSemantics(
+            child: Tooltip(
+              message: t.npoGo,
+              child: IconButton.filled(
+                key: const ValueKey('np.primary'),
+                onPressed: typed && !thinking ? _go : null,
+                style: IconButton.styleFrom(
+                  backgroundColor: Neon.orange,
+                  foregroundColor: Neon.night,
+                  disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),
+                  disabledForegroundColor: Colors.white54,
                 ),
-              ),
-          ],
-        ),
-      ],
-    ),
-  );
-
-  /// «Proponi un piano», unless the words and type are those a plan was
-  /// already made from: then there is nothing to propose again, only
-  /// «Continua».
-  bool _proposes(bool hasText) {
-    if (_modelDown) return false;
-    final goOn = (hasText || _pinned != null) && _kept != null;
-    return !goOn && (hasText || _pinned == null);
-  }
-
-  Widget _footer(bool hasText) => Container(
-    padding: const EdgeInsets.fromLTRB(16, 10, 24, 14),
-    decoration: BoxDecoration(
-      border: Border(
-        top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: TextButton(
-            key: const ValueKey('np.skip'),
-            onPressed: _thinking ? null : _skip,
-            child: Text(context.l10n.npiSkip, overflow: TextOverflow.ellipsis),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Tooltip(
-            message: context.l10n.npKeysEnter(
-              primaryLabel(key: LogicalKeyboardKey.enter),
-            ),
-            child: FilledButton.icon(
-              key: const ValueKey('np.primary'),
-              onPressed: _thinking || (!hasText && _pinned == null)
-                  ? null
-                  : _primary,
-              icon: Icon(
-                _proposes(hasText) ? AppIcons.propose : AppIcons.play,
-                size: 16,
-              ),
-              label: Text(
-                _proposes(hasText)
-                    ? context.l10n.npiPropose
-                    : context.l10n.npiContinue,
-                overflow: TextOverflow.ellipsis,
+                icon: const Icon(AppIcons.arrowRight, size: 18),
               ),
             ),
           ),
         ),
-      ],
-    ),
-  );
-}
-
-class _TypeCard extends StatelessWidget {
-  // How a card the words do not point to is drawn. The attenuation is carried
-  // by what is not text: the surface with its border, and the icon. Text is
-  // what the user reads to choose, so the title and the stack line stay at
-  // full strength, and the blurb keeps enough to hold 4.5:1 on the HUD
-  // surfaces (white70 × 0.75 ≥ 4.8:1; the wizard test computes it).
-  static const surfaceFade = 0.6;
-  static const iconFade = 0.75;
-  static const blurbFade = 0.75;
-
-  final AppType type;
-  final Recipe stack;
-  final bool pinned;
-  final bool suggested;
-  final bool faded;
-  final VoidCallback onTap;
-
-  const _TypeCard({
-    required this.type,
-    required this.stack,
-    required this.pinned,
-    required this.suggested,
-    required this.faded,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final accented = pinned || suggested;
-    // Three layers, so that the surface fades without the text: the surface,
-    // the content, and the tap target above both (the ripple on top of the
-    // text, as on any card). One control to a screen reader: a button named
-    // after the type, which says what it is about and whether it is chosen;
-    // the visible texts only repeat that, so they are left out.
-    return MergeSemantics(
-      key: ValueKey('np.typeCard.${type.name}'),
-      child: Semantics(
-        button: true,
-        selected: pinned,
-        label: type.labelIn(context.l10n),
-        hint: type.blurbIn(context.l10n),
-        child: _layers(context, accented),
+        enabledBorder: _edge(Colors.white.withValues(alpha: 0.22)),
+        focusedBorder: _edge(Neon.lilac, 1.5),
       ),
     );
   }
 
-  Widget _layers(BuildContext context, bool accented) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Opacity(
-            // Always there, so a card keeps its state as the words change.
-            key: ValueKey('np.typeDim.${type.name}'),
-            opacity: faded ? surfaceFade : 1.0,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: pinned
-                    ? Neon.orange.withValues(alpha: 0.16)
-                    : suggested
-                    ? Neon.orange.withValues(alpha: 0.08)
-                    : Colors.white.withValues(alpha: 0.05),
-                shadows: [
-                  if (pinned)
-                    BoxShadow(
-                      color: Neon.orange.withValues(alpha: 0.45),
-                      blurRadius: 18,
-                    ),
-                ],
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(
-                    color: accented
-                        ? Neon.orange
-                        : Colors.white.withValues(alpha: 0.12),
-                    width: accented ? 1.5 : 1,
-                  ),
-                ),
+  static OutlineInputBorder _edge(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  Widget _lastChip(AppLocalizations t, LastCreation last) {
+    final outcome =
+        (last.outcome == null ? null : outcomeById(last.outcome!)) ??
+        outcomeForRecipe(last.recipe);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: GlassChipTheme(
+          child: ActionChip(
+            key: const ValueKey('np.last'),
+            avatar: const Icon(AppIcons.history, size: 15),
+            iconTheme: GlassChips.avatar(),
+            label: Text(
+              t.npoLast(
+                outcome?.labelIn(t) ?? last.recipe.label,
+                tildePath(last.root),
               ),
+              overflow: TextOverflow.ellipsis,
             ),
+            onPressed: () => _again(last),
           ),
         ),
-        ExcludeSemantics(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Opacity(
-                      key: ValueKey('np.typeDimIcon.${type.name}'),
-                      opacity: faded ? iconFade : 1.0,
-                      child: NeonIconBadge(
-                        icon: appTypeIcon(type),
-                        color: Neon.accents[type.index % Neon.accents.length],
-                        size: 30,
-                      ),
-                    ),
-                    const Spacer(),
-                    if (pinned)
-                      const Icon(AppIcons.check, size: 16, color: Neon.orange),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  type.labelIn(context.l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _matchesTitle(AppLocalizations t, bool none) => Padding(
+    padding: const EdgeInsets.only(top: 18, bottom: 10),
+    child: Text(
+      none ? t.npoNoMatch : t.npoMatches,
+      key: ValueKey(none ? 'np.noMatch' : 'np.matches'),
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+
+  /// «Lascia scegliere all'assistente», or why it can't.
+  Widget _askRow(AppLocalizations t, bool main) {
+    if (modelDown) {
+      if (!main) return const SizedBox.shrink();
+      return Row(
+        key: const ValueKey('np.modelDown'),
+        children: [
+          const Icon(AppIcons.info, size: 16, color: Colors.white70),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              t.npiModelDown(
+                LocalAiPresets.labelForUrl(ref.read(llmClientProvider).baseUrl),
+              ),
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+          ),
+        ],
+      );
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: EdgeInsets.only(top: main ? 0 : 10),
+        child: main
+            ? FilledButton.icon(
+                key: const ValueKey('np.propose'),
+                onPressed: _ask,
+                icon: const Icon(AppIcons.sparkles, size: 16),
+                label: Text(t.npoAsk),
+              )
+            : TextButton.icon(
+                key: const ValueKey('np.propose'),
+                onPressed: _ask,
+                icon: const Icon(AppIcons.sparkles, size: 15),
+                label: Text('${t.npoNone} ${t.npoAsk}'),
+              ),
+      ),
+    );
+  }
+
+  /// The shelves as chips: everything, or one kind of thing.
+  Widget _shelfBar(AppLocalizations t, bool typed, {required bool oneLine}) =>
+      Padding(
+        padding: const EdgeInsets.only(top: 18, bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (typed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  t.npoRest,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Opacity(
-                  key: ValueKey('np.typeDimBlurb.${type.name}'),
-                  opacity: faded ? blurbFade : 1.0,
-                  child: SizedBox(
-                    height: 34,
-                    child: Text(
-                      type.blurbIn(context.l10n),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  stack.labelIn(context.l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              key: ValueKey('np.type.${type.name}'),
-              borderRadius: BorderRadius.circular(14),
-              onTap: onTap,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// One «Prova con» idea: a small glass pill, the words in quotes.
-class _ExampleChip extends StatelessWidget {
-  final String text;
-  final VoidCallback onTap;
-
-  const _ExampleChip({super.key, required this.text, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: context.l10n.npiTryWithA11y(text),
-    excludeSemantics: true,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Neon.violet.withValues(alpha: 0.14),
-            border: Border.all(color: Neon.lilac.withValues(alpha: 0.35)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(AppIcons.sparkles, size: 14, color: Neon.lilac),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '«$text»',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
                 ),
               ),
-            ],
-          ),
+            QuietChips(
+              oneLine: oneLine,
+              children: [
+                for (final group in <OutcomeGroup?>[
+                  null,
+                  ...OutcomeGroup.values,
+                ])
+                  ChoiceChip(
+                    key: ValueKey('np.group.${group?.name ?? 'all'}'),
+                    showCheckmark: false,
+                    label: Text(group?.labelIn(t) ?? t.npoAll),
+                    selected: _group == group,
+                    onSelected: (_) => setState(() => _group = group),
+                  ),
+              ],
+            ),
+          ],
         ),
-      ),
-    ),
+      );
+
+  Widget _cards(
+    SliverGridDelegate grid,
+    List<ProjectOutcome> outcomes, {
+    ProjectOutcome? lit,
+  }) => SliverGrid(
+    gridDelegate: grid,
+    delegate: SliverChildListDelegate([
+      for (final o in outcomes)
+        OutcomeCard(
+          key: ValueKey('np.outcome.${o.id}'),
+          outcome: o,
+          lit: o == lit,
+          onTap: () => _choose(o),
+        ),
+    ]),
   );
+}
+
+/// As many columns as cards of a readable width fit, all of one height.
+abstract final class _Grid {
+  static SliverGridDelegate of(BuildContext context, double width) =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: (width / 196).floor().clamp(2, 6),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        mainAxisExtent: OutcomeCard.heightOf(context),
+      );
 }

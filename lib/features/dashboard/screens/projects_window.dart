@@ -45,7 +45,7 @@ class _ProjectsWindowState extends State<ProjectsWindow> {
           _bus.send(WindowActions.openProject, {'path': project.path});
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
             SnackBar(
-              content: Text('«${project.name}» aperto nella plancia'),
+              content: Text('«${project.title}» aperto nella plancia'),
               duration: const Duration(seconds: 2),
             ),
           );

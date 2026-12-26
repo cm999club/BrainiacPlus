@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../core/services/bookkeeping_io.dart';
 import '../../../core/platform/shell_service.dart';
+import '../../../core/platform/system_trash.dart';
 import '../../../core/project_recipes/plan_recipe.dart';
 import '../../../core/project_recipes/recipe.dart';
+import '../../../core/services/device_link/phone_inbox.dart';
 import '../../../core/services/git/safe_git.dart';
 import '../../../core/services/github/project_repo.dart' show GitRunner;
 import '../../../core/services/port_allocator.dart';
@@ -17,6 +20,8 @@ import '../../../core/services/scaffold_runner.dart';
 import '../../../core/services/toolchain_probe.dart';
 import '../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../ai_assistant/models/background_task.dart';
+import '../../ai_assistant/services/agent_git_identity.dart'
+    show kAgentAuthorEmail;
 import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
 import '../../craft_apps/project_craft_link.dart';
@@ -46,6 +51,26 @@ class CreationRequest {
   /// any other id is dropped). Empty = no file.
   final List<String> craftApps;
 
+  /// What is being made: a `ProjectOutcome` id, kept in the manifest.
+  final String? outcome;
+
+  /// The quick choices it was made with (format, length, tone), choice id →
+  /// option id: they are in [brief] as words, and here so that «Cambia nome
+  /// e riprova» finds them.
+  final Map<String, String> choices;
+
+  /// The outcome's name in the app's language («Reel o storia»), for the
+  /// README and the rules. Null = the recipe's own words.
+  final String? made;
+
+  /// The `brief.md` of a creative project, composed by the wizard. Empty =
+  /// the recipe writes one from [description].
+  final String brief;
+
+  /// Files to copy in the project's `inbox/`, absolute paths on this
+  /// computer.
+  final List<String> materials;
+
   const CreationRequest({
     required this.recipe,
     required this.name,
@@ -55,6 +80,11 @@ class CreationRequest {
     this.agentBrief = '',
     this.postgres = false,
     this.craftApps = const [],
+    this.outcome,
+    this.choices = const {},
+    this.made,
+    this.brief = '',
+    this.materials = const [],
   });
 }
 
@@ -69,6 +99,24 @@ ProjectCraftLink craftLinkFor(List<String> ids) {
     }
   }
   return link;
+}
+
+/// Copies [files] in `<project>/inbox/` (the folder the phone's files land
+/// in, kept out of git), each under a safe name that takes no one's place.
+/// Answers the names of those that could not be copied.
+Future<List<String>> copyMaterials(List<String> files, String project) async {
+  final missed = <String>[];
+  String? inbox;
+  for (final path in files) {
+    try {
+      inbox ??= resolveProjectInbox(project);
+      final name = freeNameIn(inbox, safeUploadName(p.basename(path)));
+      await File(path).copy(p.join(inbox, name));
+    } on Exception {
+      missed.add(p.basename(path));
+    }
+  }
+  return missed;
 }
 
 enum StageState { pending, running, done, failed, skipped }
@@ -127,6 +175,10 @@ class CreationState {
   /// the chat says so instead of claiming them linked.
   final bool craftLinkFailed;
 
+  /// The names of the materials that could not be copied in `inbox/`: the
+  /// project is fine without them, and the end says which to add by hand.
+  final List<String> materialsMissed;
+
   const CreationState({
     this.phase = CreationPhase.idle,
     this.projectName,
@@ -142,6 +194,7 @@ class CreationState {
     this.startedAt,
     this.craftLinked = const [],
     this.craftLinkFailed = false,
+    this.materialsMissed = const [],
   });
 
   bool get isRunning => phase == CreationPhase.running;
@@ -158,6 +211,7 @@ class CreationState {
     List<String>? missingTools,
     List<String>? craftLinked,
     bool? craftLinkFailed,
+    List<String>? materialsMissed,
   }) => CreationState(
     phase: phase ?? this.phase,
     projectName: projectName,
@@ -173,6 +227,7 @@ class CreationState {
     startedAt: startedAt,
     craftLinked: craftLinked ?? this.craftLinked,
     craftLinkFailed: craftLinkFailed ?? this.craftLinkFailed,
+    materialsMissed: materialsMissed ?? this.materialsMissed,
   );
 }
 
@@ -260,7 +315,21 @@ class ProjectCreationController extends StateNotifier<CreationState> {
       ['commit', '-q', '-m', 'Progetto creato da BrainiacPlus ($recipeId)'],
     ]) {
       try {
-        final r = await _git(['-C', dir, ...args]);
+        var r = await _git(['-C', dir, ...args]);
+        if (!r.ok && args.first == 'commit' && await _noGitIdentity(dir)) {
+          // Someone who never used git has no name there. The project still
+          // gets its first version, signed by the app; the next ones are
+          // theirs as soon as they set a name.
+          r = await _git([
+            '-C',
+            dir,
+            '-c',
+            'user.name=BrainiacPlus',
+            '-c',
+            'user.email=$kAgentAuthorEmail',
+            ...args,
+          ]);
+        }
         if (!r.ok) return r;
       } catch (e) {
         return ProcessRunResult.failed('$e');
@@ -268,6 +337,11 @@ class ProjectCreationController extends StateNotifier<CreationState> {
     }
     return const ProcessRunResult.ok('');
   }
+
+  /// Whether git does not know who is committing. Asked, never read from
+  /// what the commit said: git speaks the language of the system.
+  Future<bool> _noGitIdentity(String dir) async =>
+      !(await _git(['-C', dir, 'var', 'GIT_AUTHOR_IDENT'])).ok;
 
   static String? _guard(String command) {
     final check = CommandGuard().assess(command);
@@ -328,7 +402,9 @@ class ProjectCreationController extends StateNotifier<CreationState> {
       for (final s in recipe.steps) stepLabel(s.argv),
       postgres
           ? 'Scrivo i file del progetto e PostgreSQL (compose, .env)'
-          : 'Scrivo i file del progetto',
+          : req.materials.isEmpty
+          ? 'Scrivo i file del progetto'
+          : 'Scrivo i file del progetto e copio il materiale',
       'Scrivo .brainiac (regole, manifest, piano)',
       'Tipo di progetto',
       'Git e primo commit',
@@ -342,6 +418,9 @@ class ProjectCreationController extends StateNotifier<CreationState> {
       request: req,
       startedAt: _now(),
     );
+    // The controller outlives a creation: a step the next one skips would
+    // count from the last time it ran.
+    _started.clear();
     final cancel = _cancel = ScaffoldCancel();
     final firstStep = 2;
     final filesStage = firstStep + recipe.steps.length;
@@ -385,8 +464,11 @@ class ProjectCreationController extends StateNotifier<CreationState> {
     if (!Directory(req.root).existsSync()) {
       return _fail(1, 'La cartella ${req.root} non esiste.');
     }
-    if (Directory('${req.root}/$slug').existsSync()) {
-      return _fail(1, 'Esiste già ${req.root}/$slug: non la sovrascrivo.');
+    if (Directory(p.join(req.root, slug)).existsSync()) {
+      return _fail(
+        1,
+        'Esiste già ${p.join(req.root, slug)}: non la sovrascrivo.',
+      );
     }
     int? port;
     if (recipe.needsPort) {
@@ -412,6 +494,8 @@ class ProjectCreationController extends StateNotifier<CreationState> {
         description: req.description,
         port: port,
         craftApps: craftLinkFor(req.craftApps).apps,
+        made: req.made,
+        brief: req.brief,
       );
     } on RecipePlanError catch (e) {
       return _fail(1, e.message);
@@ -459,6 +543,14 @@ class ProjectCreationController extends StateNotifier<CreationState> {
         );
       }
     }
+    if (req.materials.isNotEmpty) {
+      _stage(filesStage, StageState.running);
+      final missed = await copyMaterials(req.materials, plan.targetPath);
+      if (missed.isNotEmpty) {
+        state = state.copyWith(materialsMissed: List.unmodifiable(missed));
+        _log('Non riesco a copiare in inbox/: ${missed.join(', ')}.');
+      }
+    }
     _stage(filesStage, StageState.done);
 
     final q = shellQuote(plan.targetPath);
@@ -472,6 +564,7 @@ class ProjectCreationController extends StateNotifier<CreationState> {
         rules.path,
         '# ${req.name.trim().isEmpty ? slug : req.name.trim()}\n\n'
         '${req.description.trim().isEmpty ? '' : '${req.description.trim()}\n\n'}'
+        '${req.made == null ? '' : '- Cosa: ${req.made}\n'}'
         '- Tipo: ${recipe.type.label}\n'
         '- Stack: ${recipe.label}\n'
         '- Creato da BrainiacPlus il $date\n'
@@ -498,7 +591,11 @@ class ProjectCreationController extends StateNotifier<CreationState> {
           );
         }
       }
-      final manifest = ProjectManifest.fromPlan(plan);
+      final manifest = ProjectManifest.fromPlan(
+        plan,
+        outcome: req.outcome,
+        title: req.name,
+      );
       final run = manifest.run;
       (dbPort == null || run == null
               ? manifest
@@ -619,14 +716,7 @@ final newProjectWizardOpenProvider = StateProvider<bool>((ref) => false);
 /// Moves a folder to the desktop trash (never a permanent delete). False
 /// when the trash refused it.
 final moveToTrashProvider = Provider<Future<bool> Function(String path)>(
-  (ref) => (path) async {
-    try {
-      final r = await Process.run('gio', ['trash', path]);
-      return r.exitCode == 0;
-    } on ProcessException {
-      return false;
-    }
-  },
+  (ref) => moveToSystemTrash,
 );
 
 /// Ports the projects already on disk claim in their manifests.
@@ -650,6 +740,24 @@ final portsClaimedByOthersProvider = Provider.family<Set<int>, String>(
   ),
 );
 
+/// Queues the agent of a creation in the app's one background queue.
+EnqueueAgent agentEnqueuer(Ref ref) =>
+    (brief, path, qa) => ref
+        .read(backgroundAgentQueueProvider.notifier)
+        .enqueue(brief, projectPath: path, requiredQa: qa);
+
+/// What that queue says of a task just queued: see [TaskRefusal].
+TaskRefusal agentRefusal(Ref ref) => (id) {
+  final task = ref
+      .read(backgroundAgentQueueProvider)
+      .tasks
+      .where((t) => t.id == id)
+      .firstOrNull;
+  return task != null && task.status == TaskStatus.failed
+      ? (task.error ?? 'rifiutato')
+      : null;
+};
+
 /// One creation at a time, app-wide, surviving the wizard's dialog.
 final projectCreationProvider =
     StateNotifierProvider<ProjectCreationController, CreationState>((ref) {
@@ -658,21 +766,10 @@ final projectCreationProvider =
         usedPorts: () => ref.read(usedProjectPortsProvider),
         onDone: (req, path) async {
           ref.invalidate(workspaceProjectsProvider);
-          await LastCreation(req.recipe, req.root).save();
+          await LastCreation(req.recipe, req.root, outcome: req.outcome).save();
           ref.invalidate(lastCreationProvider);
         },
-        enqueue: (brief, path, qa) => ref
-            .read(backgroundAgentQueueProvider.notifier)
-            .enqueue(brief, projectPath: path, requiredQa: qa),
-        refusal: (id) {
-          final task = ref
-              .read(backgroundAgentQueueProvider)
-              .tasks
-              .where((t) => t.id == id)
-              .firstOrNull;
-          return task != null && task.status == TaskStatus.failed
-              ? (task.error ?? 'rifiutato')
-              : null;
-        },
+        enqueue: agentEnqueuer(ref),
+        refusal: agentRefusal(ref),
       );
     });

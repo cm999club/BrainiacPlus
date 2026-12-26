@@ -54,8 +54,8 @@ telefono (features/phone) ──TLS :9465──► core/services/device_link (De
 - `phone_project_hub.dart` — l'«Hub del progetto»: riepilogo, file in sola lettura, anteprime.
 - `phone_models.dart` — i modelli AI del computer: elenco, scaricare, caricare, eliminare, motori accesi e spenti (`models.*`, `engine.*`).
 - `phone_threads.dart` — i thread di un progetto (`threads.list|get|message|resolve`).
-- `phone_project_create.dart` — la richiesta di creare un progetto creativo.
-- `phone_project_templates.dart` — i modelli d'esempio che diventano `brief.md`.
+- `phone_project_create.dart` — la galleria per il telefono e la richiesta di creare un progetto, letta e controllata.
+- `phone_project_creations.dart` — la creazione in corso, una per volta: chi crea davvero e a che punto è.
 - `phone_project_engine.dart` — il motore del progetto, in sola lettura e senza chiavi.
 - `automation_rows.dart` — le righe di «Attività» con lo stato derivato del PC.
 - `machine_figures.dart` — i numeri di una parte della macchina per i grafici del telefono.

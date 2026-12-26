@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_scope.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_scope_selector.dart';
@@ -166,6 +170,21 @@ void main() {
       await pump(tester);
       expect(find.text('Chat libera'), findsOneWidget);
       expect(find.textContaining('cartella dell\'agente'), findsOneWidget);
+    });
+
+    testWidgets('a project is called by the name the person gave', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('scope_title');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      const ProjectManifest(
+        type: 'creative',
+        recipe: 'creative.video',
+        kind: ProjectKind.generic,
+        title: 'Caffè del mattino',
+      ).save(dir.path);
+      await pump(tester, active: dir.path);
+      expect(find.text('Caffè del mattino'), findsOneWidget);
     });
 
     testWidgets('choosing «Chat libera» from a project scope switches it', (

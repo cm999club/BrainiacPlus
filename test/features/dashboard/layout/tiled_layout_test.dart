@@ -213,6 +213,24 @@ void main() {
       expect(r(l, 'git').bottom, 816);
     });
 
+    test('replacedByStack can give the first one the larger part', () {
+      final l = page.replacedByStack('context', ['files', 'kit'], first: 0.66);
+      expect(r(l, 'files').y, 0);
+      expect(r(l, 'files').h, closeTo(800 * 0.66, TiledLayout.step));
+      expect(r(l, 'kit').y, r(l, 'files').bottom + TiledLayout.gap);
+      expect(r(l, 'kit').bottom, 816);
+      // Never at the price of the others: each keeps its least height.
+      final greedy = page.replacedByStack('context', [
+        'files',
+        'kit',
+      ], first: 0.98);
+      expect(
+        r(greedy, 'kit').h,
+        greaterThanOrEqualTo(TiledLayout.minH - TiledLayout.step),
+      );
+      expect(page.replacedByStack('context', ['kit'], first: 0.66), isNotNull);
+    });
+
     test('replacedByStack leaves out what does not fit, and what is already '
         'on the page', () {
       final short = TiledLayout(area, const [

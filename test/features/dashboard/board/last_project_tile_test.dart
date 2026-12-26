@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:brainiac_plus/core/graph/source_graph_scanner.dart';
+import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_view_settings_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
@@ -844,5 +845,36 @@ void main() {
       recentlyModifiedProjectsProvider.future,
     );
     expect([for (final p in modified) p.name], ['d', 'c', 'b']);
+  });
+
+  testWidgets('a project of files: its own name, nothing to start, no graph', (
+    tester,
+  ) async {
+    const reel = WorkspaceProject(
+      name: 'caffe_del_mattino',
+      givenTitle: 'Caffè del mattino',
+      path: '/ws/caffe_del_mattino',
+      hasLib: false,
+      kind: ProjectKind.generic,
+      madeOfFiles: true,
+    );
+    await _pumpTile(
+      tester,
+      projects: const [reel],
+      last: const LastProject(
+        project: reel,
+        working: false,
+        lit: false,
+        recents: [],
+      ),
+      overrides: [projectCanRunProvider.overrideWith((ref, path) => true)],
+    );
+    expect(find.text('Caffè del mattino'), findsOneWidget);
+    expect(find.text('caffe_del_mattino'), findsNothing);
+    expect(find.text('Apri'), findsOneWidget);
+    expect(find.text('Chat'), findsOneWidget);
+    expect(find.text('Cartella'), findsOneWidget);
+    expect(find.text('Avvia'), findsNothing);
+    expect(find.text('Grafo'), findsNothing);
   });
 }

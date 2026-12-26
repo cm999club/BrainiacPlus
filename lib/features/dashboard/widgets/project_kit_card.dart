@@ -8,6 +8,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/contrast.dart';
 import '../../../core/widgets/project_logo.dart';
 import '../../ai_assistant/services/project_identity_service.dart';
+import '../providers/project_title_provider.dart';
 import '../providers/brand_apply_provider.dart' show brandApplyBusyProvider;
 import '../providers/project_kit_provider.dart';
 import 'hud/hud_panel.dart';
@@ -131,14 +132,17 @@ class KitCardLayout {
     if (status != null) {
       final items = [
         if (identity != null) _swatchesWidth + 3 * (t(11) - 11),
-        _runIcon +
-            _text(kitRunText(status, l10n: l), t(11)) +
-            (status.kind == ProjectKind.unknown
-                ? 0
-                : 8 + _text(status.kind.label, t(11)) + 18),
+        if (!status.madeOfFiles)
+          _runIcon +
+              _text(kitRunText(status, l10n: l), t(11)) +
+              (status.kind == ProjectKind.unknown
+                  ? 0
+                  : 8 + _text(status.kind.label, t(11)) + 18),
       ];
-      final rows = _rows(items, w);
-      h += 6 + rows * math.max(24.0, t(11) + 14) + (rows - 1) * 6;
+      if (items.isNotEmpty) {
+        final rows = _rows(items, w);
+        h += 6 + rows * math.max(24.0, t(11) + 14) + (rows - 1) * 6;
+      }
     }
     return h;
   }
@@ -445,7 +449,7 @@ class ProjectKitContent extends ConsumerWidget {
           children: _sectionChips(onOpen, status, context.l10n, stale: stale),
         ),
         // An error leaves the files unread: nothing is claimed about them.
-        if (status != null) ...[
+        if (status != null && (identity != null || !status.madeOfFiles)) ...[
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -453,7 +457,8 @@ class ProjectKitContent extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (identity != null) _Swatches(identity: identity),
-              _RunLine(status: status, onOpen: () => onOpen('settings')),
+              if (!status.madeOfFiles)
+                _RunLine(status: status, onOpen: () => onOpen('settings')),
             ],
           ),
         ],
@@ -594,18 +599,22 @@ class _StaleDot extends StatelessWidget {
 
 /// The status could not be read: say so, and claim nothing — not that the
 /// project has no identity, nobody looked.
-class _KitError extends StatelessWidget {
+class _KitError extends ConsumerWidget {
   final String projectPath;
   final double size;
 
   const _KitError({required this.projectPath, required this.size});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       key: const ValueKey('kit-error'),
       children: [
-        ProjectLogo(projectPath: projectPath, size: size),
+        ProjectLogo(
+          projectPath: projectPath,
+          title: ref.watch(projectTitleProvider(projectPath)),
+          size: size,
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -737,10 +746,10 @@ class _IdentityBlock extends StatelessWidget {
   }
 }
 
-/// Without an identity: the monogram of the project's folder and the way to
+/// Without an identity: the monogram of the project's name and the way to
 /// make one — or, when `identity.json` is there and is not an identity, that
 /// it cannot be read (saving a new one would overwrite it).
-class _NoIdentity extends StatelessWidget {
+class _NoIdentity extends ConsumerWidget {
   final String projectPath;
   final bool corrupt;
 
@@ -762,7 +771,7 @@ class _NoIdentity extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Widget text;
     if (corrupt) {
       text = Align(
@@ -807,7 +816,11 @@ class _NoIdentity extends StatelessWidget {
     }
     return Row(
       children: [
-        ProjectLogo(projectPath: projectPath, size: size),
+        ProjectLogo(
+          projectPath: projectPath,
+          title: ref.watch(projectTitleProvider(projectPath)),
+          size: size,
+        ),
         const SizedBox(width: 10),
         Expanded(child: text),
       ],

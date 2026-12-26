@@ -14154,79 +14154,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The computer cannot create projects from the phone yet: update BrainiacPlus on the computer.';
 
   @override
-  String get pnpNoPath => 'The computer did not say where it created it.';
-
-  @override
   String get pnpReady => 'Project ready';
 
   @override
   String get pnpWhatYouCanDo => 'What you can do';
 
   @override
-  String get pnpWhatProject => 'What kind of project is it?';
-
-  @override
   String get pnpName => 'Project name';
-
-  @override
-  String get pnpNameHint => 'For example: December campaign video';
-
-  @override
-  String get pnpDesktopOnly =>
-      'These are created from the computer (Ctrl+N), where you can see what they install. Then you find them here, with the chat and the files.';
-
-  @override
-  String pnpDesktopOnlyOne(String label) {
-    return '“$label” is created from the computer, where you can see what it installs. Then you find it here among the projects.';
-  }
 
   @override
   String get pnpCreating => 'The computer is creating it…';
 
   @override
-  String get pnpChooseTemplate => 'Choose a template';
-
-  @override
   String get pnpCreate => 'Create';
-
-  @override
-  String get pnpWhichApps => 'With which apps?';
-
-  @override
-  String get pnpStartFromTemplate => 'Start from a template';
-
-  @override
-  String get pnpComputerPrepares => 'The computer prepares folders and brief.';
-
-  @override
-  String get pnpTemplateBrief =>
-      'The template becomes the project brief: change it whenever you like.';
-
-  @override
-  String get pnpYouWriteBrief => 'You write the brief';
-
-  @override
-  String get pnpEmpty => 'Empty';
-
-  @override
-  String get pnpInside => 'What you find inside';
-
-  @override
-  String get pnpFromPhone => 'the files from the phone';
-
-  @override
-  String get pnpFromTemplate => 'from the template';
-
-  @override
-  String get pnpFinished => 'the finished work';
-
-  @override
-  String get pnpAiApps => 'Apps the AI will use';
-
-  @override
-  String pnpCreateNamed(String name) {
-    return 'Create “$name”';
-  }
 
   @override
   String pnpOnComputer(String name) {
@@ -14234,88 +14174,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pnpSendFiles =>
-      'Send it files: they end up in its inbox folder, where the AI finds them. Any type is fine, up to 64 GB.';
-
-  @override
-  String pnpSendKind(String kind) {
-    return 'Send $kind';
-  }
-
-  @override
-  String get pnpPickFiles => 'Choose the files';
-
-  @override
-  String pnpTopBar(String step, String label) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'kind': 'New project · 1 of 2',
-      'done': 'Project ready',
-      'other': '$label · 2 of 2',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get pnpProject => 'Project';
-
-  @override
   String get pnpBack => 'Back';
-
-  @override
-  String pnpFamily(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'creative': 'Creative',
-      'app': 'Apps and sites',
-      'other': 'Data and bots',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpDesktopType(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'mobile': 'Mobile app',
-      'web': 'Web app',
-      'site': 'Site / landing',
-      'game': '2D game',
-      'bot': 'Bot',
-      'data': 'Data',
-      'api': 'API / backend',
-      'other': 'Command line',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpDesktopTypeNote(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'mobile': 'Android and iPhone',
-      'web': 'In the browser',
-      'site': 'A page that sells',
-      'game': 'Small and playable',
-      'bot': 'Telegram, Discord',
-      'data': 'Charts and analysis',
-      'api': 'Services and databases',
-      'other': 'Quick commands',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String pnpFileKind(String id) {
-    String _temp0 = intl.Intl.selectLogic(id, {
-      'video': 'Video',
-      'photo': 'Photos',
-      'pdf': 'PDF',
-      'md': 'MD texts',
-      'audio': 'Audio',
-      'other': 'Other',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get pnpToWrite => 'to be written';
 
   @override
   String get phdNoStatus => 'The computer’s status cannot be read right now.';
@@ -17794,6 +17653,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String pdPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'files': 'YOUR FILES',
       'sourcemap': 'CODE MAP',
       'git': 'GIT',
       'agents': 'AGENTS',
@@ -21851,21 +21711,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String npStepLabel(String step) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'idea': 'Idea',
-      'plan': 'Plan',
-      'other': 'Creation',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npStepOf(String label, int n, int total) {
-    return 'STEP $n OF $total · $label';
-  }
-
-  @override
   String npTypeLabel(String type, String fallback) {
     String _temp0 = intl.Intl.selectLogic(type, {
       'mobile': 'Mobile app',
@@ -21981,46 +21826,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get npiTitle => 'What are we building?';
+  String get npiTitle => 'What do you want to create?';
 
   @override
-  String get npiHint =>
-      'Say it in one sentence: \"a Telegram bot that reminds me of my bills\"';
-
-  @override
-  String get npiOrPick => 'Or choose a type';
-
-  @override
-  String get npiSkip => 'Skip the assistant';
-
-  @override
-  String get npiPropose => 'Propose a plan';
-
-  @override
-  String get npiContinue => 'Continue';
+  String get npiHint => 'For example: a reel on how I bake bread at home';
 
   @override
   String get npiUnreadable =>
-      'I got an answer I cannot read. Try again, or choose a type.';
+      'I got an answer I cannot read. Try again, or go on without it.';
 
   @override
   String npiNoAnswer(String engine, String address) {
-    return 'The local assistant did not answer ($engine · $address). Choose a type below: you fill in the plan.';
-  }
-
-  @override
-  String npiPinned(String type) {
-    return 'Type: $type';
-  }
-
-  @override
-  String npiLast(String type, String recipe, String root) {
-    return 'Like last time: $type · $recipe in $root';
-  }
-
-  @override
-  String npiLooks(String type) {
-    return 'Looks like: $type';
+    return 'The local assistant did not answer ($engine · $address). You can go on without it.';
   }
 
   @override
@@ -22070,9 +21887,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Link the apps you will use: the chat and the agent will know them.';
 
   @override
-  String get nppPlan => 'The plan';
-
-  @override
   String get nppType => 'Type';
 
   @override
@@ -22087,9 +21901,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nppChangeType => 'Change type';
-
-  @override
-  String get nppNameFromIdea => 'Taken from your idea: change it as you like';
 
   @override
   String get nppStack => 'Stack';
@@ -22117,12 +21928,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nppCreateIt => 'Create it';
 
   @override
-  String get nppDescription => 'Description';
-
-  @override
-  String get nppDescriptionHint => 'What it does, in one sentence';
-
-  @override
   String get nppOptions => 'Options';
 
   @override
@@ -22132,26 +21937,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nppWhatItDoes => 'What it will do';
 
   @override
-  String get nppAddFeatures => 'Add features (optional)';
-
-  @override
-  String get nppFeatureHint => 'Something you will be able to do';
-
-  @override
   String get nppRemove => 'Remove';
-
-  @override
-  String get nppAnother => 'Another one';
-
-  @override
-  String get nppBuild => 'Build';
-
-  @override
-  String get nppAgentBuilds => 'Have the agent build these features';
-
-  @override
-  String get nppAgentBuildsHint =>
-      'It starts after the creation, in the queue: one thing at a time on the GPU.';
 
   @override
   String get nppAgentInstructions => 'Instructions for the agent';
@@ -22415,67 +22201,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pmLinkWithNumbers => 'Link with these numbers';
 
   @override
-  String npStepHint(String step) {
-    String _temp0 = intl.Intl.selectLogic(step, {
-      'idea': 'What you want to do',
-      'plan': 'Check and change',
-      'other': 'I set it up',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npStepA11y(String label, int n, int total) {
-    return 'Step $n of $total: $label';
-  }
-
-  @override
-  String get npiLead =>
-      'Tell me the idea: I\'ll suggest a plan you check before anything is created. If you already know what you want, pick a type below.';
-
-  @override
-  String get npiTryWith => 'Try:';
-
-  @override
-  String npiTryWithA11y(String text) {
-    return 'Try: $text';
-  }
-
-  @override
-  String get npiExample0 => 'a vertical video to launch my podcast';
-
-  @override
-  String get npiExample1 => 'a showcase site for my tattoo studio';
-
-  @override
-  String get npiExample2 => 'a Telegram bot that reminds me of my bills';
-
-  @override
-  String get npiExample3 => 'a phone app that keeps the household accounts';
-
-  @override
-  String npFamilyLabel(String family, String fallback) {
-    String _temp0 = intl.Intl.selectLogic(family, {
-      'creative': 'Creative',
-      'apps': 'Apps and sites',
-      'services': 'Services, data and bots',
-      'tools': 'For developers',
-      'other': '$fallback',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String npFamilyBlurb(String family, String fallback) {
-    String _temp0 = intl.Intl.selectLogic(family, {
-      'creative': 'Just files and ArtCraft apps: no code to write.',
-      'apps': 'Something to open: on the phone, in the browser, on the PC.',
-      'services': 'They work behind the scenes, or for you.',
-      'tools': 'Reusable pieces, extensions, native code.',
-      'other': '$fallback',
-    });
-    return '$_temp0';
-  }
+  String get npiLead => 'Write it in your own words, or pick a card.';
 
   @override
   String phhNeedsYou(int count) {
@@ -22556,10 +22282,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pptFirstTitle => 'Your first project';
 
   @override
-  String get pptFirstStep1 => 'Pick the type and an example template.';
+  String get pptFirstStep1 => 'Pick what to create: a reel, a logo, a bot…';
 
   @override
-  String get pptFirstStep2 => 'The computer prepares the folder and the brief.';
+  String get pptFirstStep2 =>
+      'Say what it\'s about: the computer prepares everything.';
 
   @override
   String get pptFirstStep3 =>
@@ -28291,6 +28018,662 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get extImageMoves =>
       'Your data moves to the new format: make a copy first.';
+
+  @override
+  String outcomeLabel(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'Reel or story',
+      'spot': 'Ad',
+      'tutorial': 'Tutorial',
+      'vlog': 'YouTube video',
+      'post': 'Post or carousel',
+      'logo': 'Logo and brand',
+      'social_kit': 'Social kit',
+      'launch': 'Product launch',
+      'poster': 'Poster or flyer',
+      'free': 'Something else',
+      'shoot': 'Photo shoot',
+      'product': 'Product photos',
+      'deck': 'Presentation',
+      'report': 'Report',
+      'quote': 'Quote',
+      'article': 'Text or article',
+      'podcast': 'Podcast',
+      'music': 'Song or jingle',
+      'scene_3d': '3D scene or animation',
+      'floor_plan': 'Floor plan',
+      'part': 'Part to make',
+      'phone_app': 'Phone app',
+      'site': 'Website',
+      'web_app': 'Web app',
+      'account_app': 'App with accounts and data',
+      'desktop_app': 'Computer program',
+      'game': '2D game',
+      'telegram_bot': 'Telegram bot',
+      'data': 'Data analysis',
+      'extension': 'Browser extension',
+      'terminal_tool': 'Terminal tool',
+      'api': 'API',
+      'library': 'Library',
+      'native': 'C++ program',
+      'blank': 'Empty project',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeBlurb(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'A vertical video for social media.',
+      'spot': 'A short ad with a single message.',
+      'tutorial': 'A step-by-step explanation.',
+      'vlog': 'A longer story, fully edited.',
+      'post': 'One or more images to swipe through.',
+      'logo': 'The mark, the colours and the fonts.',
+      'social_kit': 'Covers, posts and stories in one style.',
+      'launch': 'Everything to introduce something new.',
+      'poster': 'One page to print or to share.',
+      'free': 'Anything else you want to make.',
+      'shoot': 'From picking the shots to the delivery.',
+      'product': 'Clean products for a shop or a catalogue.',
+      'deck': 'Slides to tell an idea or a result.',
+      'report': 'A tidy document, from data and notes.',
+      'quote': 'A clear offer for a client.',
+      'article': 'An article, a newsletter, a script.',
+      'podcast': 'Outline, voice, music and clean-up.',
+      'music': 'Music, backing tracks and sound effects.',
+      'scene_3d': 'Models, light and movement.',
+      'floor_plan': 'A room or a home, with its measures.',
+      'part': 'A dimensioned drawing, to print or to have made.',
+      'phone_app': 'Runs on the phone and on the computer.',
+      'site': 'A showcase, a portfolio, a blog.',
+      'web_app': 'A tool to use in the browser.',
+      'account_app': 'People sign in and save their things.',
+      'desktop_app': 'A window of its own, even offline.',
+      'game': 'A game for phone, computer and browser.',
+      'telegram_bot': 'It answers, remembers and alerts, in a chat.',
+      'data': 'From a table to charts and answers.',
+      'extension': 'One more button for Chrome or Firefox.',
+      'terminal_tool': 'A command for a repetitive job.',
+      'api': 'A service other apps talk to.',
+      'library': 'Code to reuse in other projects.',
+      'native': 'Compiled, fast, close to the system.',
+      'blank': 'A folder and the assistant, start here.',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeHint(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'how I bake bread at home, in three steps',
+      'spot': 'my pastry shop, now open on Sundays',
+      'tutorial': 'how to book a visit on our site',
+      'vlog': 'the train trip from Naples to Berlin',
+      'post': 'five mistakes to avoid when planting an olive tree',
+      'logo': 'a neighbourhood bakery called Farina',
+      'social_kit': 'my gym\'s profile',
+      'launch': 'our new line of handmade soap',
+      'poster': 'the village fair, July 12 in the square',
+      'free': 'a tattoo with waves and a compass',
+      'shoot': 'my niece\'s christening',
+      'product': 'the ceramic mugs of our online shop',
+      'deck': 'the quarter\'s results for our partners',
+      'report': '2026 sales and what to change',
+      'quote': 'redoing the bathroom of a flat',
+      'article': 'why I stopped driving in the city',
+      'podcast': 'two friends talk about simple home cooking',
+      'music': 'a cheerful theme for my channel',
+      'scene_3d': 'a cup filling with coffee, in slow motion',
+      'floor_plan': 'my 35-square-metre studio flat',
+      'part': 'a phone stand for the desk',
+      'phone_app': 'family recipes, with the shopping list',
+      'site': 'my pastry shop, with the menu and opening hours',
+      'web_app': 'a quote calculator for house painters',
+      'account_app': 'bookings for the tennis courts',
+      'desktop_app': 'the office\'s invoice archive',
+      'game': 'a cat jumping from roof to roof',
+      'telegram_bot': 'reminds me of the bills three days ahead',
+      'data': 'household spending over the last two years',
+      'extension': 'saves the house listings I like',
+      'terminal_tool': 'renames photos with the date they were taken',
+      'api': 'the price list for the site and the app',
+      'library': 'works out holidays and working days',
+      'native': 'a viewer for very large images',
+      'blank': 'an idea to bring into focus',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomePoints(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel':
+          'A hook in the first 2 seconds\nCaptions you can always read\nA call to action at the end',
+      'spot':
+          'The message in one sentence\nThe brand in the last 3 seconds\nA shorter version',
+      'tutorial':
+          'One step per scene, in order\nClean voice, no background noise\nCaptions',
+      'vlog':
+          'An outline from the footage\nNo dead time\nMusic, titles and chapters',
+      'post':
+          'A first image that stops the scroll\nOne idea per image\nThe post\'s text, ready to paste',
+      'logo':
+          'Three logo proposals\nLight, dark and symbol-only versions\nBrand colours and fonts',
+      'social_kit':
+          'A post template and a story template\nProfile picture and cover\nAlways the same colours and fonts',
+      'launch':
+          'A sentence that says what it is and who it is for\nImages for social media\nA flyer to print',
+      'poster':
+          'Clear from two metres away\nDate, place and contacts stand out\nMargins ready for print',
+      'free':
+          'Three proposals to choose from\nA version to print\nA version to share',
+      'shoot':
+          'The best shots, picked together\nThe same look across the series\nA light retouch of the faces',
+      'product':
+          'A clean background, the same for all\nColours true to the product\nThe same crop for every photo',
+      'deck':
+          'One idea per slide\nNumbers as charts\nA last slide with the request',
+      'report':
+          'A summary at the top\nData in tables and charts\nSources at the end',
+      'quote':
+          'What is included and what is not\nTiming and price\nTerms and validity',
+      'article':
+          'An opening that pulls you in\nA clear structure\nA final edit',
+      'podcast':
+          'A short intro theme\nClean voice, no noise\nChapters and description',
+      'music':
+          'The right rhythm and mood\nA version without vocals\nLoudness ready to publish',
+      'scene_3d':
+          'Clean shapes and believable materials\nSoft light and shadows\nA camera move',
+      'floor_plan':
+          'Measures and areas\nDoors, windows and furniture\nA scale that suits the print',
+      'part':
+          'The views of the part\nDimensions and tolerances\nMaterial and machining',
+      'phone_app':
+          'A list to add to and remove from\nSearch\nReminders\nLight and dark theme',
+      'site':
+          'A first screen that says who you are\nPhoto gallery\nPrices or menu\nContacts and map',
+      'web_app':
+          'A form to fill in\nResults in real time\nCharts\nExport to PDF',
+      'account_app':
+          'Sign-up and sign-in\nA personal area\nA panel for whoever runs it\nEmail notifications',
+      'desktop_app':
+          'A list with search\nImport and export files\nPrint\nBackup',
+      'game':
+          'Score\nLevels that get harder\nSounds\nTouch and keyboard controls',
+      'telegram_bot':
+          'Reminders at a set time\nAnswers to common questions\nButtons in the chat\nA summary every morning',
+      'data':
+          'Data clean-up\nThe charts that matter most\nAnswers in a few lines\nA comparison between periods',
+      'extension':
+          'A panel that opens from the button\nAn action on the open page\nSettings',
+      'terminal_tool':
+          'Clear options and help\nA dry run that changes nothing\nA summary at the end',
+      'api':
+          'Read, create, edit, delete\nAccess with a key\nDocumentation\nA database',
+      'library': 'A few clear functions\nUsage examples\nTests',
+      'native': 'A first version that runs\nTests\nSpeed measurements',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeFirst(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel':
+          'Write three ideas for this reel, each with its hook\nWrite the outline second by second\nWrite the voice-over and the captions',
+      'spot':
+          'Pitch three ideas for the ad, one sentence each\nWrite the script, scene by scene\nTell me which shots we need',
+      'tutorial':
+          'Split the explanation into steps\nWrite the voice-over\nList the screens to record',
+      'vlog':
+          'Help me find the thread of the story\nWrite the outline with chapters\nSuggest title, description and thumbnail',
+      'post':
+          'Write the text of each image\nSuggest three different styles\nWrite the caption with hashtags',
+      'logo':
+          'Ask me five questions about the brand\nSuggest three directions for the logo\nPick colours and fonts with me',
+      'social_kit':
+          'Ask me a few questions about the style\nMake the post template\nWrite a week of content',
+      'launch':
+          'Find the launch line with me\nPlan the first ten days\nList the materials to prepare',
+      'poster':
+          'Write the text, short\nSuggest two different layouts\nTell me which images we need',
+      'free':
+          'Ask me a few questions about the idea\nSuggest three directions\nTell me which apps to make it with',
+      'shoot':
+          'Help me pick the best shots\nSuggest a look for the edit\nPrepare the delivery folder',
+      'product':
+          'Tell me how to shoot them with a phone\nClean the background of the first photo\nWrite the product descriptions',
+      'deck':
+          'Outline the slides\nWrite the titles and points of each slide\nWrite the speaker notes',
+      'report':
+          'Suggest the table of contents\nRead the files in inbox and summarise them\nWrite the first page',
+      'quote':
+          'Ask me what you need for the quote\nWrite the items with their prices\nWrite the cover letter',
+      'article':
+          'Suggest three different angles\nWrite the outline\nWrite the first draft',
+      'podcast':
+          'Outline the episode\nWrite the intro to read\nPrepare the questions for the guest',
+      'music':
+          'Describe three musical directions\nWrite the lyrics\nLay out the structure of the song',
+      'scene_3d':
+          'Model the first object with me\nRender a test frame\nAnimate the camera around the subject',
+      'floor_plan':
+          'Tell me which measures to take\nDraw the walls\nSuggest two furniture layouts',
+      'part':
+          'Tell me which measures you need\nDraw the first version\nCheck that it can be made',
+      'phone_app':
+          'Run the app and show me what it looks like\nDesign the main screen\nAdd the first feature',
+      'site':
+          'Write the page\'s texts\nSuggest colours and fonts\nOpen the site and show me',
+      'web_app':
+          'Run it and show me what it looks like\nDesign the main screen\nAdd the first feature',
+      'account_app':
+          'Sketch the data to store\nSet up sign-in\nRun it and show me what it looks like',
+      'desktop_app':
+          'Run it and show me what it looks like\nDesign the main window\nAdd the first feature',
+      'game': 'Run the game and show me\nDesign the first level\nAdd the score',
+      'telegram_bot':
+          'Tell me how to get the token from BotFather\nWrite the welcome message\nAdd the first command',
+      'data':
+          'Read the files in inbox and tell me what is in them\nMake the three most useful charts\nWrite what you found',
+      'extension':
+          'Explain how to try it in Chrome\nDesign the panel\nAdd the first action',
+      'terminal_tool':
+          'Run it and show me the help\nAdd the first option\nWrite the tests',
+      'api':
+          'Design the API\'s endpoints\nRun it and try the first call\nAdd the database',
+      'library':
+          'Design the public functions\nWrite the first example\nWrite the tests',
+      'native':
+          'Build it and run it\nDesign the code\'s structure\nAdd the first feature',
+      'blank':
+          'Ask me a few questions about the idea\nSuggest where to start\nMake a plan in five steps',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeDelivery(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reel': 'A vertical MP4, 1080×1920.',
+      'spot': 'An MP4 of the long version and one of the short.',
+      'tutorial': 'A 1920×1080 MP4, with the captions apart.',
+      'vlog': 'A 1920×1080 MP4, with title and description.',
+      'post': 'PNGs ready to publish and the post\'s text.',
+      'logo': 'SVG, transparent PNGs and a one-page guide.',
+      'social_kit': 'Ready PNGs and the files to edit.',
+      'launch': 'PNGs for social media and a print PDF.',
+      'poster': 'A print PDF and a PNG to share.',
+      'free': 'The finished files, in a format that is easy to open.',
+      'shoot': 'High-resolution JPGs and a version for the web.',
+      'product': '2000×2000 JPGs on a clean background.',
+      'deck': 'A PDF and the slides file.',
+      'report': 'An A4 PDF.',
+      'quote': 'An A4 PDF ready to sign.',
+      'article': 'The finished document and a PDF.',
+      'podcast': 'An MP3 with chapters and the description.',
+      'music': 'WAV and MP3, also without vocals.',
+      'scene_3d': 'An image or an MP4, and the scene files.',
+      'floor_plan': 'A PDF to scale and the drawing file.',
+      'part': 'A dimensioned PDF and the drawing file.',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeGroup(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'video': 'Video',
+      'graphics': 'Images and graphics',
+      'docs': 'Documents',
+      'sound3d': 'Audio and 3D',
+      'apps': 'Apps and sites',
+      'bots': 'Bots and data',
+      'code': 'For programmers',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeChoice(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'format': 'Format',
+      'length': 'Length',
+      'tone': 'Tone',
+      'style': 'Style',
+      'images': 'Images',
+      'slides': 'Slides',
+      'pages': 'Pages',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String outcomeOption(String id, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'direct': 'Direct',
+      'fun': 'Fun',
+      'elegant': 'Elegant',
+      'moving': 'Moving',
+      'minimal': 'Minimal',
+      'bold': 'Bold',
+      'classic': 'Classic',
+      'playful': 'Playful',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get npoAll => 'All';
+
+  @override
+  String get npoMatches => 'For what you wrote';
+
+  @override
+  String get npoRest => 'Or pick one yourself';
+
+  @override
+  String get npoNoMatch =>
+      'From these words I cannot tell which card to start from. Pick one, or let the assistant do it.';
+
+  @override
+  String get npoAsk => 'Let the assistant choose';
+
+  @override
+  String get npoGo => 'Go on';
+
+  @override
+  String npoLast(String what, String root) {
+    return 'Like last time: $what in $root';
+  }
+
+  @override
+  String get npoNew => 'New project';
+
+  @override
+  String get npoAbout => 'What is it about?';
+
+  @override
+  String get npoAboutApp => 'What should it do?';
+
+  @override
+  String npoExample(String text) {
+    return 'For example: $text';
+  }
+
+  @override
+  String get npoPoints => 'What goes in it';
+
+  @override
+  String get npoPointsHint =>
+      'Remove what you do not need, add what is missing.';
+
+  @override
+  String get npoPointsPick => 'Tap what you need: it becomes the work plan.';
+
+  @override
+  String get npoAddPoint => 'Add more';
+
+  @override
+  String get npoPointHint => 'Write it in a few words';
+
+  @override
+  String get npoMaterials => 'Do you already have material?';
+
+  @override
+  String get npoMaterialsHint =>
+      'Drop photos, videos, texts or logos here: I copy them into the project.';
+
+  @override
+  String get npoMaterialsDrop => 'Drop them here';
+
+  @override
+  String get npoAddFiles => 'Choose files…';
+
+  @override
+  String npoRemoveFile(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get npoFilesFailed => 'I cannot open the file picker: drop them here.';
+
+  @override
+  String npoMaterialsMissed(String names) {
+    return 'I could not copy $names. Add them by hand to the project\'s inbox folder.';
+  }
+
+  @override
+  String get npoNameAuto =>
+      'Taken from what you wrote: change it whenever you like.';
+
+  @override
+  String get npoStart => 'The assistant starts right away';
+
+  @override
+  String get npoStartHint =>
+      'As soon as it is created, it reads what you wrote and prepares the first draft.';
+
+  @override
+  String get npoStartAppHint =>
+      'As soon as it is created, it builds what you chose, one thing at a time.';
+
+  @override
+  String get npoOptions => 'More options';
+
+  @override
+  String get npoComplete => 'Get help from the assistant';
+
+  @override
+  String get npoCompleteHint => 'It suggests a name and what to put in it.';
+
+  @override
+  String get npoDelivery => 'In the end you get';
+
+  @override
+  String get npoChange => 'Change';
+
+  @override
+  String get npoNeedsTool =>
+      'Something is missing on this computer to create it';
+
+  @override
+  String get npoBriefMust => 'What it needs';
+
+  @override
+  String get npoBriefMaterials => 'Material';
+
+  @override
+  String get npoBriefDelivery => 'To deliver';
+
+  @override
+  String npoBriefWhere(String what) {
+    return 'In `exports/`: $what';
+  }
+
+  @override
+  String get npoBriefEmpty =>
+      'Write here what it is about, who it is for and when you need it.';
+
+  @override
+  String get npoNone => 'None of these?';
+
+  @override
+  String get pfDone => 'Finished';
+
+  @override
+  String get pfWork => 'In progress';
+
+  @override
+  String get pfGiven => 'Your material';
+
+  @override
+  String get pfAdd => 'Add files';
+
+  @override
+  String get pfBrief => 'Brief';
+
+  @override
+  String get pfFolder => 'Folder';
+
+  @override
+  String get pfEmpty =>
+      'The finished files appear here. Ask the assistant for a first draft, or drop here what you want to start from.';
+
+  @override
+  String pfNotCopied(String names) {
+    return 'Could not copy: $names';
+  }
+
+  @override
+  String pfAll(int n) {
+    return 'Show all ($n)';
+  }
+
+  @override
+  String get pfOpenOutside => 'Open';
+
+  @override
+  String get pgFiles => 'Your files';
+
+  @override
+  String get pgFilesHint => 'What is finished, and your material';
+
+  @override
+  String fsMade(String what) {
+    return 'Project created: $what';
+  }
+
+  @override
+  String get projectsStartWith =>
+      'What do you want to make? Pick a starting point.';
+
+  @override
+  String get pnpNoMatch =>
+      'I can\'t tell which card these words point to: pick one below, or start from a free idea.';
+
+  @override
+  String get pnpLockedShelf =>
+      'Apps, bots and code need a permission from the computer: tap a card to see how to give it.';
+
+  @override
+  String get pnpLockedTitle => 'It needs a permission from the computer';
+
+  @override
+  String get pnpLockedRetry => 'It\'s on, try again';
+
+  @override
+  String get pnpStillLocked => 'The computer says the permission is still off.';
+
+  @override
+  String get pnpOldNote =>
+      'With an up-to-date BrainiacPlus on the computer you can also say what it\'s about and which format you want.';
+
+  @override
+  String get pnpMaterialsHint =>
+      'Photos, videos, texts or logos: they\'re sent as soon as the project is ready.';
+
+  @override
+  String get pnpStartHint =>
+      'As soon as the project exists, it builds what you wrote above.';
+
+  @override
+  String get pnpCanLeave =>
+      'It can take a few minutes. If you close this, the computer carries on and you\'ll find it among your projects.';
+
+  @override
+  String get pnpWaitingLink =>
+      'The computer isn\'t answering: I\'ll keep trying.';
+
+  @override
+  String get pnpLost =>
+      'I don\'t know how it ended: look among your projects, it may already be there.';
+
+  @override
+  String get pnpAgentStarted =>
+      'The assistant has already started building it on the computer.';
+
+  @override
+  String get pnpWhatNow => 'Where do we start?';
+
+  @override
+  String get pnpOpenProject => 'Open the project';
+
+  @override
+  String get pnpSendMore => 'Send it photos, videos or other files';
+
+  @override
+  String pnpFilesGoing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files are on their way to the computer',
+      one: 'One file is on its way to the computer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpFilesThere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files are on the computer',
+      one: 'The file is on the computer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpFilesStopped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files didn\'t arrive: tap to try again',
+      one: 'One file didn\'t arrive: tap to try again',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pnpLockedBody(String what, String where, String permission) {
+    return 'To create “$what” the computer runs some commands. On the computer open $where and turn on “$permission” for this phone.';
+  }
+
+  @override
+  String get pnpWordsHint => 'A reel on how I bake bread';
+
+  @override
+  String get prnTitle => 'Rename';
+
+  @override
+  String get prnName => 'Project name';
+
+  @override
+  String prnFolderStays(String folder) {
+    return 'The folder stays “$folder”: only the name shown in the app changes.';
+  }
+
+  @override
+  String get prnFailed =>
+      'I can\'t save the name: the project\'s file can\'t be written.';
+
+  @override
+  String get prnHint => 'The name in the app; the folder stays';
+
+  @override
+  String get pdRenderVideo => 'Render the 3D video';
 
   @override
   String turnSteps(int count) {

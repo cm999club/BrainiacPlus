@@ -68,6 +68,14 @@ class RecipeContext {
   /// already checked). Null = the recipe's own [Recipe.craftApps].
   final List<String>? craftApps;
 
+  /// What the person set out to make, in their words («Reel o storia»):
+  /// the README says this instead of the recipe's label. Null = the label.
+  final String? made;
+
+  /// The whole `brief.md` of a creative project, already composed. Null =
+  /// the recipe writes one from [description].
+  final String? brief;
+
   const RecipeContext({
     required this.slug,
     required this.name,
@@ -75,6 +83,8 @@ class RecipeContext {
     required this.dir,
     this.port,
     this.craftApps,
+    this.made,
+    this.brief,
   });
 }
 

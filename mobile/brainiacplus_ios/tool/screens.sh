@@ -15,7 +15,12 @@ demo="$(jq -cn \
   --slurpfile models "$fixtures/session_models_get.json" \
   --slurpfile status "$fixtures/session_status.json" \
   --slurpfile projects "$fixtures/session_projects_list.json" \
-  '{models: $models[0].message.result, status: $status[0].message.result, projects: $projects[0].message.result}')"
+  --slurpfile recipes "$fixtures/session_project_recipes.json" \
+  '{models: $models[0].message.result, status: $status[0].message.result, projects: $projects[0].message.result, recipes: $recipes[0].message.result}')"
+# «Nuovo progetto» aperto: la galleria, e le due domande per un reel.
+demo_new="$(jq -c '. + {new: true}' <<<"$demo")"
+demo_idea="$(jq -c '. + {new: true, outcome: "reel"}' <<<"$demo")"
+answers="$demo"
 
 # Il primo simulatore disponibile il cui nome comincia così.
 udid_of() {
@@ -27,7 +32,7 @@ udid_of() {
 shoot() {
   local udid="$1" file="$out/$2.png" section="$3" side="${4:-}"
   xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
-  export SIMCTL_CHILD_BRAINIAC_DEMO="$demo"
+  export SIMCTL_CHILD_BRAINIAC_DEMO="$answers"
   export SIMCTL_CHILD_BRAINIAC_DEMO_SECTION="$section"
   if [ -n "$side" ]; then
     export SIMCTL_CHILD_BRAINIAC_DEMO_LANDSCAPE=1
@@ -64,8 +69,15 @@ shoot "$ipad" ipad-dentro-chat tablet landscape
 unset SIMCTL_CHILD_BRAINIAC_DEMO_CHAT
 shoot "$ipad" ipad-modelli-orizzontale models landscape
 shoot "$ipad" ipad-computer-orizzontale computer landscape
+answers="$demo_new"
+shoot "$ipad" ipad-nuovo-progetto computer
+answers="$demo"
 
 prepare "$iphone"
 shoot "$iphone" iphone-modelli models
 shoot "$iphone" iphone-computer computer
+answers="$demo_new"
+shoot "$iphone" iphone-nuovo-progetto computer
+answers="$demo_idea"
+shoot "$iphone" iphone-nuovo-progetto-domande computer
 ls -la "$out"

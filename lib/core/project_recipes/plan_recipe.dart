@@ -1,3 +1,5 @@
+import 'package:path/path.dart' as p;
+
 import 'recipe.dart';
 
 /// One step ready to run: argv with placeholders filled, absolute cwd.
@@ -45,7 +47,7 @@ class RecipePlan {
   /// The recipe's command templates with `{port}` filled.
   /// The project's folder name: [a-z0-9_] by construction, so safe to put
   /// in a shell command as is.
-  String get slug => targetPath.split('/').last;
+  String get slug => p.basename(targetPath);
 
   /// A recipe's run/build/test/verify/clean with its placeholders filled.
   String? command(String? template) => template
@@ -80,6 +82,8 @@ RecipePlan planRecipe(
   String description = '',
   int? port,
   List<String>? craftApps,
+  String? made,
+  String? brief,
 }) {
   if (!isValidRecipeSlug(slug)) {
     throw RecipePlanError('nome di cartella non valido: «$slug»');
@@ -87,7 +91,9 @@ RecipePlan planRecipe(
   if (recipe.needsPort && port == null) {
     throw RecipePlanError('${recipe.id} ha bisogno di una porta');
   }
-  final dir = '$root/$slug';
+  // Joined as the system does when it lists [root]: the project's chats and
+  // threads are found by this path, and the project list opens it with that.
+  final dir = p.join(root, slug);
   final values = {
     '{slug}': slug,
     '{dir}': dir,
@@ -127,6 +133,8 @@ RecipePlan planRecipe(
       dir: dir,
       port: port,
       craftApps: craftApps,
+      made: made,
+      brief: brief,
     ),
   );
   for (final path in [...files.keys, ...recipe.removeAfter]) {

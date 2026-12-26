@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/project_recipes/app_type.dart';
 import '../../../core/services/brand_apply/generators.dart';
 import '../../../core/services/project_kind.dart';
 import '../../../core/services/project_manifest.dart';
@@ -42,6 +43,10 @@ class KitStatus {
   /// The manifest's kind, else the one the folder's files say.
   final ProjectKind kind;
 
+  /// A project of files only, with nothing to start: the card leaves out the
+  /// line about the command («Nessun comando di avvio» says nothing there).
+  final bool madeOfFiles;
+
   /// Ids of the generators in the identity's ledger whose fingerprint is not
   /// the one the identity has now, among those that apply to the project:
   /// what «Riapplica» would write again.
@@ -58,6 +63,7 @@ class KitStatus {
     this.runCommand,
     this.port,
     this.kind = ProjectKind.unknown,
+    this.madeOfFiles = false,
     this.staleGenerators = const [],
   });
 }
@@ -144,6 +150,7 @@ final kitStatusProvider = FutureProvider.autoDispose.family<KitStatus, String>((
     runCommand: manifest?.run,
     port: manifest?.port,
     kind: manifest?.kind ?? sources.kindOf(path),
+    madeOfFiles: manifest?.type == AppType.creative.name,
     staleGenerators: identity == null || identity.applied.isEmpty
         ? const []
         : staleGeneratorsOf(identity, applicable: sources.generatorIds(path)),

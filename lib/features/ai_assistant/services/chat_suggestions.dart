@@ -27,11 +27,16 @@ class ChatSuggestion {
 /// user's own skills. A generic "Add battery widget" offered inside a Python
 /// repo is the kind of thing that makes an assistant look like it is not
 /// paying attention. Pure: the panel just renders what this returns.
+///
+/// [firstRequests]: what to ask for the thing this project makes («Scrivi la
+/// scaletta secondo per secondo» for a reel). They take the place of the
+/// questions about code, which mean nothing there.
 List<ChatSuggestion> chatSuggestions({
   String? projectName,
   ProjectKind kind = ProjectKind.unknown,
   List<String> skills = const [],
   bool hasTests = false,
+  List<String> firstRequests = const [],
   int max = 4,
   AppLocalizations? l10n,
 }) {
@@ -48,9 +53,12 @@ List<ChatSuggestion> chatSuggestions({
     ];
   }
 
-  // The user's own playbooks come first: they are the most specific thing
-  // this project has, and one tap should reach them.
-  for (final skill in skills.take(2)) {
+  // What to ask for the thing being made comes first; then the playbooks,
+  // the most specific thing a project has.
+  for (final ask in firstRequests) {
+    out.add(ChatSuggestion(label: ask, prompt: ask));
+  }
+  for (final skill in skills.take(firstRequests.isEmpty ? 2 : 1)) {
     out.add(
       ChatSuggestion(
         label: skill,
@@ -59,6 +67,8 @@ List<ChatSuggestion> chatSuggestions({
       ),
     );
   }
+
+  if (firstRequests.isNotEmpty) return out.take(max).toList();
 
   out.add(
     ChatSuggestion(

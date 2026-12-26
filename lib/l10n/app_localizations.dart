@@ -22177,12 +22177,6 @@ abstract class AppLocalizations {
   /// **'Il computer non crea ancora progetti dal telefono: aggiorna BrainiacPlus sul computer.'**
   String get pnpOldDesktop;
 
-  /// No description provided for @pnpNoPath.
-  ///
-  /// In it, this message translates to:
-  /// **'Il computer non ha detto dove l\'ha creato.'**
-  String get pnpNoPath;
-
   /// No description provided for @pnpReady.
   ///
   /// In it, this message translates to:
@@ -22195,35 +22189,11 @@ abstract class AppLocalizations {
   /// **'Cosa puoi fare'**
   String get pnpWhatYouCanDo;
 
-  /// No description provided for @pnpWhatProject.
-  ///
-  /// In it, this message translates to:
-  /// **'Che progetto è?'**
-  String get pnpWhatProject;
-
   /// No description provided for @pnpName.
   ///
   /// In it, this message translates to:
   /// **'Nome del progetto'**
   String get pnpName;
-
-  /// No description provided for @pnpNameHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Per esempio: Video campagna dicembre'**
-  String get pnpNameHint;
-
-  /// No description provided for @pnpDesktopOnly.
-  ///
-  /// In it, this message translates to:
-  /// **'Questi si creano dal computer (Ctrl+N), dove si vede cosa installano. Poi li ritrovi qui, con la chat e i file.'**
-  String get pnpDesktopOnly;
-
-  /// No description provided for @pnpDesktopOnlyOne.
-  ///
-  /// In it, this message translates to:
-  /// **'«{label}» si crea dal computer, dove si vede cosa installa. Poi lo trovi qui fra i progetti.'**
-  String pnpDesktopOnlyOne(String label);
 
   /// No description provided for @pnpCreating.
   ///
@@ -22231,89 +22201,11 @@ abstract class AppLocalizations {
   /// **'Il computer lo sta creando…'**
   String get pnpCreating;
 
-  /// No description provided for @pnpChooseTemplate.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli un modello'**
-  String get pnpChooseTemplate;
-
   /// No description provided for @pnpCreate.
   ///
   /// In it, this message translates to:
   /// **'Crea'**
   String get pnpCreate;
-
-  /// No description provided for @pnpWhichApps.
-  ///
-  /// In it, this message translates to:
-  /// **'Con quali app?'**
-  String get pnpWhichApps;
-
-  /// No description provided for @pnpStartFromTemplate.
-  ///
-  /// In it, this message translates to:
-  /// **'Parti da un modello'**
-  String get pnpStartFromTemplate;
-
-  /// No description provided for @pnpComputerPrepares.
-  ///
-  /// In it, this message translates to:
-  /// **'Cartelle e brief li prepara il computer.'**
-  String get pnpComputerPrepares;
-
-  /// No description provided for @pnpTemplateBrief.
-  ///
-  /// In it, this message translates to:
-  /// **'Il modello diventa il brief del progetto: lo cambi quando vuoi.'**
-  String get pnpTemplateBrief;
-
-  /// No description provided for @pnpYouWriteBrief.
-  ///
-  /// In it, this message translates to:
-  /// **'Il brief lo scrivi tu'**
-  String get pnpYouWriteBrief;
-
-  /// No description provided for @pnpEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Vuoto'**
-  String get pnpEmpty;
-
-  /// No description provided for @pnpInside.
-  ///
-  /// In it, this message translates to:
-  /// **'Cosa trovi dentro'**
-  String get pnpInside;
-
-  /// No description provided for @pnpFromPhone.
-  ///
-  /// In it, this message translates to:
-  /// **'i file dal telefono'**
-  String get pnpFromPhone;
-
-  /// No description provided for @pnpFromTemplate.
-  ///
-  /// In it, this message translates to:
-  /// **'dal modello'**
-  String get pnpFromTemplate;
-
-  /// No description provided for @pnpFinished.
-  ///
-  /// In it, this message translates to:
-  /// **'il lavoro finito'**
-  String get pnpFinished;
-
-  /// No description provided for @pnpAiApps.
-  ///
-  /// In it, this message translates to:
-  /// **'App che userà l\'AI'**
-  String get pnpAiApps;
-
-  /// No description provided for @pnpCreateNamed.
-  ///
-  /// In it, this message translates to:
-  /// **'Crea «{name}»'**
-  String pnpCreateNamed(String name);
 
   /// No description provided for @pnpOnComputer.
   ///
@@ -22321,71 +22213,11 @@ abstract class AppLocalizations {
   /// **'«{name}» è sul computer.'**
   String pnpOnComputer(String name);
 
-  /// No description provided for @pnpSendFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'Mandagli i file: finiscono nella sua cartella inbox, dove l\'AI li trova. Va bene qualsiasi tipo, fino a 64 GB.'**
-  String get pnpSendFiles;
-
-  /// No description provided for @pnpSendKind.
-  ///
-  /// In it, this message translates to:
-  /// **'Manda {kind}'**
-  String pnpSendKind(String kind);
-
-  /// No description provided for @pnpPickFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli i file'**
-  String get pnpPickFiles;
-
-  /// No description provided for @pnpTopBar.
-  ///
-  /// In it, this message translates to:
-  /// **'{step, select, kind{Nuovo progetto · 1 di 2} done{Progetto pronto} other{{label} · 2 di 2}}'**
-  String pnpTopBar(String step, String label);
-
-  /// No description provided for @pnpProject.
-  ///
-  /// In it, this message translates to:
-  /// **'Progetto'**
-  String get pnpProject;
-
   /// No description provided for @pnpBack.
   ///
   /// In it, this message translates to:
   /// **'Indietro'**
   String get pnpBack;
-
-  /// No description provided for @pnpFamily.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, creative{Creativi} app{App e siti} other{Dati e bot}}'**
-  String pnpFamily(String id);
-
-  /// No description provided for @pnpDesktopType.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, mobile{App mobile} web{Web app} site{Sito / landing} game{Gioco 2D} bot{Bot} data{Dati} api{API / backend} other{Da terminale}}'**
-  String pnpDesktopType(String id);
-
-  /// No description provided for @pnpDesktopTypeNote.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, mobile{Android e iPhone} web{Nel browser} site{Una pagina che vende} game{Piccolo e giocabile} bot{Telegram, Discord} data{Grafici e analisi} api{Servizi e database} other{Comandi veloci}}'**
-  String pnpDesktopTypeNote(String id);
-
-  /// No description provided for @pnpFileKind.
-  ///
-  /// In it, this message translates to:
-  /// **'{id, select, video{Video} photo{Foto} pdf{PDF} md{Testi MD} audio{Audio} other{Altro}}'**
-  String pnpFileKind(String id);
-
-  /// No description provided for @pnpToWrite.
-  ///
-  /// In it, this message translates to:
-  /// **'da scrivere'**
-  String get pnpToWrite;
 
   /// No description provided for @phdNoStatus.
   ///
@@ -27202,7 +27034,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
+  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
   String pdPanel(String id);
 
   /// No description provided for @pdPanelName.
@@ -33127,18 +32959,6 @@ abstract class AppLocalizations {
   /// **'{name} · creazione {step}/{total}'**
   String npcGhost(String name, int step, int total);
 
-  /// No description provided for @npStepLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{step, select, idea{Idea} plan{Piano} other{Creazione}}'**
-  String npStepLabel(String step);
-
-  /// No description provided for @npStepOf.
-  ///
-  /// In it, this message translates to:
-  /// **'PASSO {n} DI {total} · {label}'**
-  String npStepOf(String label, int n, int total);
-
   /// No description provided for @npTypeLabel.
   ///
   /// In it, this message translates to:
@@ -33166,68 +32986,26 @@ abstract class AppLocalizations {
   /// No description provided for @npiTitle.
   ///
   /// In it, this message translates to:
-  /// **'Cosa costruiamo?'**
+  /// **'Cosa vuoi creare?'**
   String get npiTitle;
 
   /// No description provided for @npiHint.
   ///
   /// In it, this message translates to:
-  /// **'Raccontalo in una frase: \"un bot Telegram che mi ricorda le bollette\"'**
+  /// **'Per esempio: un reel su come faccio il pane in casa'**
   String get npiHint;
-
-  /// No description provided for @npiOrPick.
-  ///
-  /// In it, this message translates to:
-  /// **'Oppure scegli un tipo'**
-  String get npiOrPick;
-
-  /// No description provided for @npiSkip.
-  ///
-  /// In it, this message translates to:
-  /// **'Salta l\'assistente'**
-  String get npiSkip;
-
-  /// No description provided for @npiPropose.
-  ///
-  /// In it, this message translates to:
-  /// **'Proponi un piano'**
-  String get npiPropose;
-
-  /// No description provided for @npiContinue.
-  ///
-  /// In it, this message translates to:
-  /// **'Continua'**
-  String get npiContinue;
 
   /// No description provided for @npiUnreadable.
   ///
   /// In it, this message translates to:
-  /// **'Ho ricevuto una risposta che non so leggere. Riprova, o scegli un tipo.'**
+  /// **'Ho ricevuto una risposta che non so leggere. Riprova, o vai avanti senza.'**
   String get npiUnreadable;
 
   /// No description provided for @npiNoAnswer.
   ///
   /// In it, this message translates to:
-  /// **'L\'assistente locale non ha risposto ({engine} · {address}). Scegli un tipo qui sotto: il piano lo compili tu.'**
+  /// **'L\'assistente locale non ha risposto ({engine} · {address}). Puoi andare avanti anche senza.'**
   String npiNoAnswer(String engine, String address);
-
-  /// No description provided for @npiPinned.
-  ///
-  /// In it, this message translates to:
-  /// **'Tipo: {type}'**
-  String npiPinned(String type);
-
-  /// No description provided for @npiLast.
-  ///
-  /// In it, this message translates to:
-  /// **'Come l\'ultima volta: {type} · {recipe} in {root}'**
-  String npiLast(String type, String recipe, String root);
-
-  /// No description provided for @npiLooks.
-  ///
-  /// In it, this message translates to:
-  /// **'Sembra: {type}'**
-  String npiLooks(String type);
 
   /// No description provided for @npiWaiting.
   ///
@@ -33307,12 +33085,6 @@ abstract class AppLocalizations {
   /// **'Collega le app che userai: la chat e l\'agente le conosceranno.'**
   String get nppLinkHint;
 
-  /// No description provided for @nppPlan.
-  ///
-  /// In it, this message translates to:
-  /// **'Il piano'**
-  String get nppPlan;
-
   /// No description provided for @nppType.
   ///
   /// In it, this message translates to:
@@ -33336,12 +33108,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cambia tipo'**
   String get nppChangeType;
-
-  /// No description provided for @nppNameFromIdea.
-  ///
-  /// In it, this message translates to:
-  /// **'Preso dalla tua idea: cambialo come vuoi'**
-  String get nppNameFromIdea;
 
   /// No description provided for @nppStack.
   ///
@@ -33391,18 +33157,6 @@ abstract class AppLocalizations {
   /// **'Creala'**
   String get nppCreateIt;
 
-  /// No description provided for @nppDescription.
-  ///
-  /// In it, this message translates to:
-  /// **'Descrizione'**
-  String get nppDescription;
-
-  /// No description provided for @nppDescriptionHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Cosa fa, in una frase'**
-  String get nppDescriptionHint;
-
   /// No description provided for @nppOptions.
   ///
   /// In it, this message translates to:
@@ -33421,47 +33175,11 @@ abstract class AppLocalizations {
   /// **'Cosa farà'**
   String get nppWhatItDoes;
 
-  /// No description provided for @nppAddFeatures.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi funzioni (facoltativo)'**
-  String get nppAddFeatures;
-
-  /// No description provided for @nppFeatureHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Una cosa che potrai fare'**
-  String get nppFeatureHint;
-
   /// No description provided for @nppRemove.
   ///
   /// In it, this message translates to:
   /// **'Togli'**
   String get nppRemove;
-
-  /// No description provided for @nppAnother.
-  ///
-  /// In it, this message translates to:
-  /// **'Un\'altra'**
-  String get nppAnother;
-
-  /// No description provided for @nppBuild.
-  ///
-  /// In it, this message translates to:
-  /// **'Costruzione'**
-  String get nppBuild;
-
-  /// No description provided for @nppAgentBuilds.
-  ///
-  /// In it, this message translates to:
-  /// **'Fai costruire queste funzioni all\'agente'**
-  String get nppAgentBuilds;
-
-  /// No description provided for @nppAgentBuildsHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Parte dopo la creazione, in coda: una cosa alla volta sulla GPU.'**
-  String get nppAgentBuildsHint;
 
   /// No description provided for @nppAgentInstructions.
   ///
@@ -33883,71 +33601,11 @@ abstract class AppLocalizations {
   /// **'Collega con questi numeri'**
   String get pmLinkWithNumbers;
 
-  /// No description provided for @npStepHint.
-  ///
-  /// In it, this message translates to:
-  /// **'{step, select, idea{Cosa vuoi fare} plan{Controlla e cambia} other{Lo preparo io}}'**
-  String npStepHint(String step);
-
-  /// No description provided for @npStepA11y.
-  ///
-  /// In it, this message translates to:
-  /// **'Passo {n} di {total}: {label}'**
-  String npStepA11y(String label, int n, int total);
-
   /// No description provided for @npiLead.
   ///
   /// In it, this message translates to:
-  /// **'Raccontami l\'idea: ti propongo un piano che controlli prima di creare. Se sai già cosa vuoi, scegli un tipo qui sotto.'**
+  /// **'Scrivilo con parole tue, oppure scegli una scheda.'**
   String get npiLead;
-
-  /// No description provided for @npiTryWith.
-  ///
-  /// In it, this message translates to:
-  /// **'Prova con:'**
-  String get npiTryWith;
-
-  /// No description provided for @npiTryWithA11y.
-  ///
-  /// In it, this message translates to:
-  /// **'Prova con: {text}'**
-  String npiTryWithA11y(String text);
-
-  /// No description provided for @npiExample0.
-  ///
-  /// In it, this message translates to:
-  /// **'un video verticale per lanciare il mio podcast'**
-  String get npiExample0;
-
-  /// No description provided for @npiExample1.
-  ///
-  /// In it, this message translates to:
-  /// **'un sito vetrina per il mio studio di tatuaggi'**
-  String get npiExample1;
-
-  /// No description provided for @npiExample2.
-  ///
-  /// In it, this message translates to:
-  /// **'un bot Telegram che mi ricorda le bollette'**
-  String get npiExample2;
-
-  /// No description provided for @npiExample3.
-  ///
-  /// In it, this message translates to:
-  /// **'un\'app per il telefono che tiene i conti di casa'**
-  String get npiExample3;
-
-  /// No description provided for @npFamilyLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{family, select, creative{Creativi} apps{App e siti} services{Servizi, dati e bot} tools{Per chi programma} other{{fallback}}}'**
-  String npFamilyLabel(String family, String fallback);
-
-  /// No description provided for @npFamilyBlurb.
-  ///
-  /// In it, this message translates to:
-  /// **'{family, select, creative{Solo file e app ArtCraft: nessun codice da scrivere.} apps{Qualcosa da aprire: sul telefono, nel browser, sul PC.} services{Lavorano dietro le quinte, o per te.} tools{Pezzi da riusare, estensioni, codice nativo.} other{{fallback}}}'**
-  String npFamilyBlurb(String family, String fallback);
 
   /// No description provided for @phhNeedsYou.
   ///
@@ -34054,13 +33712,13 @@ abstract class AppLocalizations {
   /// No description provided for @pptFirstStep1.
   ///
   /// In it, this message translates to:
-  /// **'Scegli il tipo e un modello d\'esempio.'**
+  /// **'Scegli cosa creare: un reel, un logo, un bot…'**
   String get pptFirstStep1;
 
   /// No description provided for @pptFirstStep2.
   ///
   /// In it, this message translates to:
-  /// **'Il computer prepara la cartella e il brief.'**
+  /// **'Scrivi di cosa parla: il computer prepara tutto.'**
   String get pptFirstStep2;
 
   /// No description provided for @pptFirstStep3.
@@ -43206,6 +42864,534 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I dati passano al formato nuovo: fai prima una copia.'**
   String get extImageMoves;
+
+  /// No description provided for @outcomeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, reel{Reel o storia} spot{Spot} tutorial{Tutorial} vlog{Video per YouTube} post{Post o carosello} logo{Logo e marchio} social_kit{Kit social} launch{Lancio di un prodotto} poster{Locandina o volantino} free{Idea libera} shoot{Servizio fotografico} product{Foto di prodotto} deck{Presentazione} report{Report} quote{Preventivo} article{Testo o articolo} podcast{Podcast} music{Brano o jingle} scene_3d{Scena o animazione 3D} floor_plan{Pianta di casa} part{Pezzo da produrre} phone_app{App per il telefono} site{Sito} web_app{Web app} account_app{App con accesso e dati} desktop_app{Programma per computer} game{Gioco 2D} telegram_bot{Bot Telegram} data{Analisi di dati} extension{Estensione del browser} terminal_tool{Strumento da terminale} api{API} library{Libreria} native{Programma in C++} blank{Progetto vuoto} other{{fallback}}}'**
+  String outcomeLabel(String id, String fallback);
+
+  /// No description provided for @outcomeBlurb.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, reel{Un video verticale per i social.} spot{Una pubblicità breve con un messaggio solo.} tutorial{Una spiegazione passo per passo.} vlog{Un racconto più lungo, già montato.} post{Una o più immagini da sfogliare sui social.} logo{Il segno, i colori e i caratteri.} social_kit{Copertine, post e storie con lo stesso stile.} launch{Tutto per far conoscere una novità.} poster{Una pagina da stampare o condividere.} free{Un\'altra cosa da creare: scegli tu cosa esce.} shoot{Dalla scelta degli scatti alla consegna.} product{Prodotti puliti per un negozio o un catalogo.} deck{Slide per raccontare un\'idea o un risultato.} report{Un documento ordinato, da dati e appunti.} quote{Un\'offerta chiara per un cliente.} article{Un articolo, una newsletter, un copione.} podcast{Scaletta, voce, musica e pulizia.} music{Musica, basi ed effetti sonori.} scene_3d{Modelli, luci e movimento.} floor_plan{Una stanza o una casa, con le misure.} part{Un disegno quotato, da stampare o da far fare.} phone_app{Gira sul telefono e anche sul computer.} site{Una vetrina, un portfolio, un blog.} web_app{Uno strumento da usare nel browser.} account_app{Le persone entrano e salvano le loro cose.} desktop_app{Una finestra tutta sua, anche senza Internet.} game{Un gioco per telefono, computer e browser.} telegram_bot{Risponde, ricorda e avvisa, in una chat.} data{Da una tabella a grafici e risposte.} extension{Un pulsante in più per Chrome o Firefox.} terminal_tool{Un comando per una cosa ripetitiva.} api{Un servizio a cui parlano altre app.} library{Codice da riusare in altri progetti.} native{Compilato, veloce, vicino al sistema.} blank{Una cartella e l\'assistente, si parte da qui.} other{{fallback}}}'**
+  String outcomeBlurb(String id, String fallback);
+
+  /// No description provided for @outcomeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, reel{come faccio il pane in casa, in tre passaggi} spot{la mia pasticceria che apre anche la domenica} tutorial{come si prenota una visita dal nostro sito} vlog{il viaggio in treno da Napoli a Berlino} post{cinque errori da evitare quando si pianta un olivo} logo{un forno di quartiere che si chiama Farina} social_kit{il profilo della mia palestra} launch{la nuova linea di sapone fatto a mano} poster{la sagra del paese, il 12 luglio in piazza} free{un tatuaggio con le onde e una bussola} shoot{il battesimo di mia nipote} product{le tazze di ceramica del negozio online} deck{i risultati del trimestre per i soci} report{le vendite del 2026 e cosa cambiare} quote{rifare il bagno di un appartamento} article{perché ho smesso di usare l\'auto in città} podcast{due amici parlano di cucina povera} music{una sigla allegra per il mio canale} scene_3d{una tazza che si riempie di caffè, al rallentatore} floor_plan{il mio monolocale di 35 metri quadri} part{un supporto per il telefono da scrivania} phone_app{le ricette di casa, con la lista della spesa} site{la mia pasticceria, con il menù e gli orari} web_app{un calcolatore di preventivi per imbianchini} account_app{le prenotazioni dei campi da tennis} desktop_app{l\'archivio delle fatture dello studio} game{un gatto che salta da un tetto all\'altro} telegram_bot{mi ricorda le bollette tre giorni prima} data{le spese di casa degli ultimi due anni} extension{salva gli annunci di case che mi piacciono} terminal_tool{rinomina le foto con la data dello scatto} api{il listino prezzi per il sito e per l\'app} library{calcola festività e giorni lavorativi} native{un visualizzatore di immagini molto grandi} blank{un\'idea da mettere a fuoco} other{{fallback}}}'**
+  String outcomeHint(String id, String fallback);
+
+  /// No description provided for @outcomePoints.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, reel{Un gancio nei primi 2 secondi\nSottotitoli sempre leggibili\nUn invito all\'azione alla fine} spot{Il messaggio in una frase\nIl marchio negli ultimi 3 secondi\nUna versione più corta} tutorial{Un passo per scena, in ordine\nVoce pulita, senza rumore di fondo\nSottotitoli} vlog{Una scaletta dal girato\nVia i tempi morti\nMusica, titoli e capitoli} post{Una prima immagine che fa fermare\nUn\'idea sola per immagine\nIl testo del post, pronto da incollare} logo{Tre proposte di logo\nVersione chiara, scura e solo simbolo\nColori e caratteri del marchio} social_kit{Un modello di post e uno di storia\nImmagine del profilo e copertina\nColori e caratteri sempre uguali} launch{Una frase che dice cos\'è e a chi serve\nImmagini per i social\nUn volantino da stampare} poster{Si capisce da due metri di distanza\nData, luogo e contatti in evidenza\nMargini pronti per la stampa} free{Tre proposte tra cui scegliere\nUna versione da stampare\nUna versione da condividere} shoot{I migliori scatti, scelti insieme\nLo stesso sviluppo su tutta la serie\nUn ritocco leggero dei volti} product{Fondo pulito e uguale per tutte\nColori fedeli al prodotto\nLo stesso taglio per tutte le foto} deck{Un\'idea per slide\nI numeri in grafici\nUna slide finale con la richiesta} report{Un riassunto in testa\nI dati in tabelle e grafici\nLe fonti in fondo} quote{Cosa è compreso e cosa no\nTempi e prezzo\nCondizioni e validità} article{Un inizio che fa andare avanti\nUna struttura chiara\nUna revisione finale} podcast{Una sigla corta\nVoce pulita, senza rumori\nCapitoli e descrizione} music{Il ritmo e l\'umore giusti\nUna versione senza voce\nIl volume pronto da pubblicare} scene_3d{Forme pulite e materiali credibili\nLuce e ombre morbide\nUn movimento di camera} floor_plan{Misure e superfici\nPorte, finestre e arredi\nUna scala adatta alla stampa} part{Le viste del pezzo\nQuote e tolleranze\nMateriale e lavorazione} phone_app{Un elenco da cui aggiungere e togliere\nRicerca\nPromemoria\nTema chiaro e scuro} site{Una prima schermata che dice chi sei\nGalleria di foto\nPrezzi o menù\nContatti e mappa} web_app{Un modulo da compilare\nRisultati in tempo reale\nGrafici\nEsportazione in PDF} account_app{Registrazione e accesso\nUn\'area personale\nUn pannello per chi gestisce\nAvvisi via email} desktop_app{Un elenco con la ricerca\nImporta ed esporta file\nStampa\nCopia di sicurezza} game{Punteggio\nLivelli sempre più difficili\nSuoni\nComandi al tocco e da tastiera} telegram_bot{Promemoria a un\'ora precisa\nRisposte alle domande più comuni\nPulsanti nella chat\nUn riassunto ogni mattina} data{Pulizia dei dati\nI grafici più importanti\nLe risposte in poche righe\nUn confronto fra periodi} extension{Un pannello che si apre dal pulsante\nUn\'azione sulla pagina aperta\nImpostazioni} terminal_tool{Opzioni chiare e un aiuto\nUna prova che non cambia niente\nUn riepilogo alla fine} api{Leggere, creare, modificare, cancellare\nAccesso con chiave\nDocumentazione\nUn database} library{Poche funzioni, chiare\nEsempi d\'uso\nTest} native{Una prima versione che parte\nTest\nMisure di velocità} other{{fallback}}}'**
+  String outcomePoints(String id, String fallback);
+
+  /// No description provided for @outcomeFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, reel{Scrivi tre idee per questo reel, ognuna col suo gancio\nScrivi la scaletta secondo per secondo\nScrivi il testo da leggere e i sottotitoli} spot{Proponi tre idee per lo spot, in una frase ognuna\nScrivi la sceneggiatura, scena per scena\nDimmi quali riprese servono} tutorial{Dividi la spiegazione in passi\nScrivi il testo della voce\nPrepara l\'elenco delle schermate da registrare} vlog{Aiutami a scegliere il filo del racconto\nScrivi la scaletta con i capitoli\nProponi titolo, descrizione e copertina} post{Scrivi il testo di ogni immagine\nProponi tre stili diversi\nScrivi il testo del post con gli hashtag} logo{Fammi cinque domande sul marchio\nProponi tre direzioni per il logo\nScegli con me colori e caratteri} social_kit{Fammi qualche domanda sullo stile\nPrepara il modello del post\nScrivi una settimana di contenuti} launch{Trova la frase del lancio insieme a me\nFai il calendario dei primi dieci giorni\nElenca i materiali da preparare} poster{Scrivi il testo, corto\nProponi due composizioni diverse\nDimmi quali immagini servono} free{Fammi qualche domanda per capire l\'idea\nProponi tre direzioni\nDimmi con quali app farlo} shoot{Aiutami a scegliere gli scatti migliori\nProponi uno stile di sviluppo\nPrepara la cartella della consegna} product{Dimmi come scattare le foto col telefono\nPulisci lo sfondo della prima foto\nScrivi le descrizioni dei prodotti} deck{Fai la scaletta delle slide\nScrivi i titoli e i punti di ogni slide\nPrepara le note per chi parla} report{Proponi l\'indice\nLeggi i file in inbox e fai il riassunto\nScrivi la prima pagina} quote{Fammi le domande che servono per il preventivo\nScrivi le voci con i prezzi\nScrivi la lettera che lo accompagna} article{Proponi tre tagli diversi\nFai la scaletta\nScrivi la prima bozza} podcast{Fai la scaletta dell\'episodio\nScrivi l\'introduzione da leggere\nPrepara le domande per l\'ospite} music{Descrivi tre direzioni musicali\nScrivi il testo\nPrepara la struttura del brano} scene_3d{Modella con me il primo oggetto\nRendi un fotogramma di prova\nAnima la camera attorno al soggetto} floor_plan{Dimmi quali misure prendere\nDisegna i muri\nProponi due disposizioni degli arredi} part{Dimmi quali misure servono\nDisegna la prima versione\nControlla che si possa produrre} phone_app{Avvia l\'app e fammi vedere com\'è\nDisegna la schermata principale\nAggiungi la prima funzione} site{Scrivi i testi della pagina\nProponi colori e caratteri\nApri il sito e fammelo vedere} web_app{Avviala e fammi vedere com\'è\nDisegna la schermata principale\nAggiungi la prima funzione} account_app{Disegna i dati da salvare\nPrepara l\'accesso\nAvviala e fammi vedere com\'è} desktop_app{Avvialo e fammi vedere com\'è\nDisegna la finestra principale\nAggiungi la prima funzione} game{Avvia il gioco e fammelo vedere\nDisegna il primo livello\nAggiungi il punteggio} telegram_bot{Dimmi come avere il token da BotFather\nPrepara il messaggio di benvenuto\nAggiungi il primo comando} data{Leggi i file in inbox e dimmi cosa c\'è dentro\nFai i tre grafici più utili\nScrivi cosa hai scoperto} extension{Spiegami come provarla in Chrome\nDisegna il pannello\nAggiungi la prima azione} terminal_tool{Avvialo e fammi vedere l\'aiuto\nAggiungi la prima opzione\nScrivi i test} api{Disegna gli indirizzi dell\'API\nAvviala e prova la prima chiamata\nAggiungi il database} library{Disegna le funzioni pubbliche\nScrivi il primo esempio\nScrivi i test} native{Compilalo e avvialo\nDisegna la struttura del codice\nAggiungi la prima funzione} blank{Fammi qualche domanda per capire l\'idea\nProponi da dove partire\nFai un piano in cinque passi} other{{fallback}}}'**
+  String outcomeFirst(String id, String fallback);
+
+  /// No description provided for @outcomeDelivery.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, reel{Un MP4 verticale, 1080×1920.} spot{Un MP4 della versione lunga e uno di quella corta.} tutorial{Un MP4 1920×1080 e i sottotitoli a parte.} vlog{Un MP4 1920×1080, con titolo e descrizione.} post{PNG pronti da pubblicare e il testo del post.} logo{SVG, PNG trasparenti e una pagina di guida.} social_kit{PNG pronti e i file da modificare.} launch{PNG per i social e un PDF di stampa.} poster{Un PDF di stampa e un PNG da condividere.} free{I file finiti, in un formato facile da aprire.} shoot{JPG ad alta risoluzione e una versione per il web.} product{JPG 2000×2000 su fondo pulito.} deck{Un PDF e il file delle slide.} report{Un PDF A4.} quote{Un PDF A4 da firmare.} article{Il documento finito e un PDF.} podcast{Un MP3 con i capitoli e la descrizione.} music{WAV e MP3, anche senza voce.} scene_3d{Un\'immagine o un MP4, e i file della scena.} floor_plan{Un PDF in scala e il file di disegno.} part{Un PDF quotato e il file di disegno.} other{{fallback}}}'**
+  String outcomeDelivery(String id, String fallback);
+
+  /// No description provided for @outcomeGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, video{Video} graphics{Immagini e grafica} docs{Documenti} sound3d{Audio e 3D} apps{App e siti} bots{Bot e dati} code{Per chi programma} other{{fallback}}}'**
+  String outcomeGroup(String id, String fallback);
+
+  /// No description provided for @outcomeChoice.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, format{Formato} length{Durata} tone{Tono} style{Stile} images{Immagini} slides{Slide} pages{Pagine} other{{fallback}}}'**
+  String outcomeChoice(String id, String fallback);
+
+  /// No description provided for @outcomeOption.
+  ///
+  /// In it, this message translates to:
+  /// **'{id, select, direct{Diretto} fun{Divertente} elegant{Elegante} moving{Emozionante} minimal{Essenziale} bold{Deciso} classic{Classico} playful{Giocoso} other{{fallback}}}'**
+  String outcomeOption(String id, String fallback);
+
+  /// No description provided for @npoAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto'**
+  String get npoAll;
+
+  /// No description provided for @npoMatches.
+  ///
+  /// In it, this message translates to:
+  /// **'Per quello che hai scritto'**
+  String get npoMatches;
+
+  /// No description provided for @npoRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure scegli tu'**
+  String get npoRest;
+
+  /// No description provided for @npoNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Da queste parole non capisco da che scheda partire. Sceglila tu, o lascia fare all\'assistente.'**
+  String get npoNoMatch;
+
+  /// No description provided for @npoAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Lascia scegliere all\'assistente'**
+  String get npoAsk;
+
+  /// No description provided for @npoGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai avanti'**
+  String get npoGo;
+
+  /// No description provided for @npoLast.
+  ///
+  /// In it, this message translates to:
+  /// **'Come l\'ultima volta: {what} in {root}'**
+  String npoLast(String what, String root);
+
+  /// No description provided for @npoNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo progetto'**
+  String get npoNew;
+
+  /// No description provided for @npoAbout.
+  ///
+  /// In it, this message translates to:
+  /// **'Di cosa parla?'**
+  String get npoAbout;
+
+  /// No description provided for @npoAboutApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa deve fare?'**
+  String get npoAboutApp;
+
+  /// No description provided for @npoExample.
+  ///
+  /// In it, this message translates to:
+  /// **'Per esempio: {text}'**
+  String npoExample(String text);
+
+  /// No description provided for @npoPoints.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa ci vuole dentro'**
+  String get npoPoints;
+
+  /// No description provided for @npoPointsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli quello che non serve, aggiungi quello che manca.'**
+  String get npoPointsHint;
+
+  /// No description provided for @npoPointsPick.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca quello che ti serve: diventa il piano di lavoro.'**
+  String get npoPointsPick;
+
+  /// No description provided for @npoAddPoint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi altro'**
+  String get npoAddPoint;
+
+  /// No description provided for @npoPointHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivilo in poche parole'**
+  String get npoPointHint;
+
+  /// No description provided for @npoMaterials.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai già del materiale?'**
+  String get npoMaterials;
+
+  /// No description provided for @npoMaterialsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina qui foto, video, testi o loghi: li copio nel progetto.'**
+  String get npoMaterialsHint;
+
+  /// No description provided for @npoMaterialsDrop.
+  ///
+  /// In it, this message translates to:
+  /// **'Lasciali qui'**
+  String get npoMaterialsDrop;
+
+  /// No description provided for @npoAddFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli i file…'**
+  String get npoAddFiles;
+
+  /// No description provided for @npoRemoveFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli {name}'**
+  String npoRemoveFile(String name);
+
+  /// No description provided for @npoFilesFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire la scelta dei file: trascinali qui.'**
+  String get npoFilesFailed;
+
+  /// No description provided for @npoMaterialsMissed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a copiare {names}. Aggiungili a mano nella cartella inbox del progetto.'**
+  String npoMaterialsMissed(String names);
+
+  /// No description provided for @npoNameAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Scelto da quello che hai scritto: cambialo quando vuoi.'**
+  String get npoNameAuto;
+
+  /// No description provided for @npoStart.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'assistente comincia subito'**
+  String get npoStart;
+
+  /// No description provided for @npoStartHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Appena creato, legge quello che hai scritto e prepara la prima bozza.'**
+  String get npoStartHint;
+
+  /// No description provided for @npoStartAppHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Appena creato, costruisce quello che hai scelto, una cosa alla volta.'**
+  String get npoStartAppHint;
+
+  /// No description provided for @npoOptions.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre opzioni'**
+  String get npoOptions;
+
+  /// No description provided for @npoComplete.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatti aiutare dall\'assistente'**
+  String get npoComplete;
+
+  /// No description provided for @npoCompleteHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Propone un nome e cosa metterci dentro.'**
+  String get npoCompleteHint;
+
+  /// No description provided for @npoDelivery.
+  ///
+  /// In it, this message translates to:
+  /// **'Alla fine avrai'**
+  String get npoDelivery;
+
+  /// No description provided for @npoChange.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia'**
+  String get npoChange;
+
+  /// No description provided for @npoNeedsTool.
+  ///
+  /// In it, this message translates to:
+  /// **'Per crearlo manca qualcosa su questo computer'**
+  String get npoNeedsTool;
+
+  /// No description provided for @npoBriefMust.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa ci vuole'**
+  String get npoBriefMust;
+
+  /// No description provided for @npoBriefMaterials.
+  ///
+  /// In it, this message translates to:
+  /// **'Materiale'**
+  String get npoBriefMaterials;
+
+  /// No description provided for @npoBriefDelivery.
+  ///
+  /// In it, this message translates to:
+  /// **'Da consegnare'**
+  String get npoBriefDelivery;
+
+  /// No description provided for @npoBriefWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'In `exports/`: {what}'**
+  String npoBriefWhere(String what);
+
+  /// No description provided for @npoBriefEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi qui di cosa parla, per chi è e per quando serve.'**
+  String get npoBriefEmpty;
+
+  /// No description provided for @npoNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna di queste?'**
+  String get npoNone;
+
+  /// No description provided for @pfDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronti'**
+  String get pfDone;
+
+  /// No description provided for @pfWork.
+  ///
+  /// In it, this message translates to:
+  /// **'In lavorazione'**
+  String get pfWork;
+
+  /// No description provided for @pfGiven.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo materiale'**
+  String get pfGiven;
+
+  /// No description provided for @pfAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi file'**
+  String get pfAdd;
+
+  /// No description provided for @pfBrief.
+  ///
+  /// In it, this message translates to:
+  /// **'Brief'**
+  String get pfBrief;
+
+  /// No description provided for @pfFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella'**
+  String get pfFolder;
+
+  /// No description provided for @pfEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui trovi i file finiti. Chiedi la prima bozza all\'assistente, o trascina qui il materiale da cui partire.'**
+  String get pfEmpty;
+
+  /// No description provided for @pfNotCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a copiare: {names}'**
+  String pfNotCopied(String names);
+
+  /// No description provided for @pfAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({n})'**
+  String pfAll(int n);
+
+  /// No description provided for @pfOpenOutside.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri'**
+  String get pfOpenOutside;
+
+  /// No description provided for @pgFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi file'**
+  String get pgFiles;
+
+  /// No description provided for @pgFilesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che è pronto e il tuo materiale'**
+  String get pgFilesHint;
+
+  /// No description provided for @fsMade.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetto creato: {what}'**
+  String fsMade(String what);
+
+  /// No description provided for @projectsStartWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa vuoi creare? Scegli da dove partire.'**
+  String get projectsStartWith;
+
+  /// No description provided for @pnpNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Da queste parole non capisco da che scheda partire: scegline una qui sotto, o parti da un\'idea libera.'**
+  String get pnpNoMatch;
+
+  /// No description provided for @pnpLockedShelf.
+  ///
+  /// In it, this message translates to:
+  /// **'Per app, bot e codice serve un permesso dal computer: tocca una scheda e ti dico come darlo.'**
+  String get pnpLockedShelf;
+
+  /// No description provided for @pnpLockedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve un permesso dal computer'**
+  String get pnpLockedTitle;
+
+  /// No description provided for @pnpLockedRetry.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'ho acceso, riprova'**
+  String get pnpLockedRetry;
+
+  /// No description provided for @pnpStillLocked.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer dice che il permesso è ancora spento.'**
+  String get pnpStillLocked;
+
+  /// No description provided for @pnpOldNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Con BrainiacPlus aggiornato sul computer puoi dire anche di cosa parla e in che formato lo vuoi.'**
+  String get pnpOldNote;
+
+  /// No description provided for @pnpMaterialsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto, video, testi o loghi: partono da soli appena il progetto è pronto.'**
+  String get pnpMaterialsHint;
+
+  /// No description provided for @pnpStartHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Appena il progetto c\'è, costruisce quello che hai scritto qui sopra.'**
+  String get pnpStartHint;
+
+  /// No description provided for @pnpCanLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Ci può volere qualche minuto. Se chiudi, il computer va avanti e lo ritrovi fra i progetti.'**
+  String get pnpCanLeave;
+
+  /// No description provided for @pnpWaitingLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer non risponde: riprovo da solo.'**
+  String get pnpWaitingLink;
+
+  /// No description provided for @pnpLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Non so com\'è finita: guarda fra i progetti, potrebbe esserci già.'**
+  String get pnpLost;
+
+  /// No description provided for @pnpAgentStarted.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'assistente ha già cominciato a costruirlo sul computer.'**
+  String get pnpAgentStarted;
+
+  /// No description provided for @pnpWhatNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Da dove cominciamo?'**
+  String get pnpWhatNow;
+
+  /// No description provided for @pnpOpenProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il progetto'**
+  String get pnpOpenProject;
+
+  /// No description provided for @pnpSendMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Mandagli foto, video o altri file'**
+  String get pnpSendMore;
+
+  /// No description provided for @pnpFilesGoing.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Un file sta andando al computer} other{{n} file stanno andando al computer}}'**
+  String pnpFilesGoing(int n);
+
+  /// No description provided for @pnpFilesThere.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Il file è sul computer} other{{n} file sono sul computer}}'**
+  String pnpFilesThere(int n);
+
+  /// No description provided for @pnpFilesStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Un file non è arrivato: tocca per riprovare} other{{n} file non sono arrivati: tocca per riprovare}}'**
+  String pnpFilesStopped(int n);
+
+  /// No description provided for @pnpLockedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Per creare «{what}» il computer esegue dei comandi. Sul computer apri {where} e accendi «{permission}» per questo telefono.'**
+  String pnpLockedBody(String what, String where, String permission);
+
+  /// No description provided for @pnpWordsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un reel su come faccio il pane'**
+  String get pnpWordsHint;
+
+  /// No description provided for @prnTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia nome'**
+  String get prnTitle;
+
+  /// No description provided for @prnName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del progetto'**
+  String get prnName;
+
+  /// No description provided for @prnFolderStays.
+  ///
+  /// In it, this message translates to:
+  /// **'La cartella resta «{folder}»: cambia solo il nome che leggi nell\'app.'**
+  String prnFolderStays(String folder);
+
+  /// No description provided for @prnFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a salvare il nome: il file del progetto non si lascia scrivere.'**
+  String get prnFailed;
+
+  /// No description provided for @prnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome nell\'app; la cartella resta com\'è'**
+  String get prnHint;
+
+  /// No description provided for @pdRenderVideo.
+  ///
+  /// In it, this message translates to:
+  /// **'Genera il video 3D'**
+  String get pdRenderVideo;
 
   /// No description provided for @turnSteps.
   ///

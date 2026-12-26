@@ -5,10 +5,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Shown on the phone about the computer's keyboard, which the phone does
-/// not know: it stays as written.
-const _otherKeyboard = {'pnpDesktopOnly'};
-
 void main() {
   test('every text with a shortcut goes through withKeys', () {
     final keys = <String>{};
@@ -19,7 +15,6 @@ void main() {
         if (value is String && value.contains('Ctrl+')) keys.add(key);
       });
     }
-    keys.removeAll(_otherKeyboard);
     expect(keys, isNotEmpty);
 
     // `l10n.key`, or `t.key(…)` with one level of nested parentheses.

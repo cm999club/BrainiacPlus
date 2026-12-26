@@ -27,9 +27,14 @@ class ProjectLogo extends StatefulWidget {
   /// The project's identity; null while it has none (or is not known).
   final ProjectIdentity? identity;
 
+  /// What the project is called, for the letter of one without an identity;
+  /// null = its folder's name.
+  final String? title;
+
   const ProjectLogo({
     super.key,
     required this.projectPath,
+    this.title,
     this.size = 22,
     this.identity,
   });
@@ -88,7 +93,10 @@ class _ProjectLogoState extends State<ProjectLogo> {
     final size = widget.size;
     final fill = identity?.primary.color ?? HudTheme.accent;
     final radius = BorderRadius.circular(size * 0.22);
-    final letter = ProjectLogo.monogram(identity?.name, widget.projectPath);
+    final letter = ProjectLogo.monogram(
+      identity?.name ?? widget.title,
+      widget.projectPath,
+    );
 
     Widget monogram() => DecoratedBox(
       decoration: BoxDecoration(color: fill, borderRadius: radius),
@@ -132,7 +140,7 @@ class _ProjectLogoState extends State<ProjectLogo> {
     return Semantics(
       image: true,
       label: context.l10n.ctLogoOf(
-        identity?.name ?? p.basename(widget.projectPath),
+        identity?.name ?? widget.title ?? p.basename(widget.projectPath),
       ),
       child: ExcludeSemantics(
         child: SizedBox.square(dimension: size, child: mark),

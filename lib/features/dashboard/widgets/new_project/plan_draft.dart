@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 
 import '../../../../core/project_recipes/app_type.dart';
 import '../../providers/project_creation_controller.dart';
@@ -16,8 +16,28 @@ class PlanDraft {
   final String root;
   final String description;
 
-  /// Every feature field, blank ones too: the form comes back as it was.
+  /// What it is: a `ProjectOutcome` id. Null for a plan made before they
+  /// were there, or by hand: the form finds it from the stack.
+  final String? outcome;
+
+  /// The quick choices, choice id → option id.
+  final Map<String, String> choices;
+
+  /// The ready points ticked, by their place in the outcome's list. Null =
+  /// the draft does not know (a plan made again from a request): the form
+  /// finds them among [features].
+  final Set<int>? points;
+
+  /// The points written by hand, blank fields too: the form comes back as
+  /// it was.
   final List<String> features;
+
+  /// Files to copy in the project, absolute paths.
+  final List<String> materials;
+
+  /// The name is the user's (or the assistant's): it no longer follows the
+  /// description.
+  final bool nameFixed;
 
   /// The agent's instructions as they stand in the field. Empty = none yet:
   /// the form composes them.
@@ -50,6 +70,11 @@ class PlanDraft {
     required this.postgres,
     this.craftApps = const [],
     this.settledRecipeId,
+    this.outcome,
+    this.choices = const {},
+    this.points,
+    this.materials = const [],
+    this.nameFixed = true,
   });
 
   /// The plan a [CreationRequest] was made from. [brief] defaults to the
@@ -77,6 +102,9 @@ class PlanDraft {
           : null,
       postgres: r.postgres,
       craftApps: List.unmodifiable(r.craftApps),
+      outcome: r.outcome,
+      choices: Map.unmodifiable(r.choices),
+      materials: List.unmodifiable(r.materials),
     );
   }
 
@@ -93,7 +121,12 @@ class PlanDraft {
       build == other.build &&
       postgres == other.postgres &&
       listEquals(craftApps, other.craftApps) &&
-      settledRecipeId == other.settledRecipeId;
+      settledRecipeId == other.settledRecipeId &&
+      outcome == other.outcome &&
+      mapEquals(choices, other.choices) &&
+      setEquals(points, other.points) &&
+      listEquals(materials, other.materials) &&
+      nameFixed == other.nameFixed;
 
   @override
   int get hashCode => Object.hash(
@@ -108,5 +141,10 @@ class PlanDraft {
     postgres,
     Object.hashAll(craftApps),
     settledRecipeId,
+    outcome,
+    Object.hashAllUnordered(choices.values),
+    points == null ? null : Object.hashAllUnordered(points!),
+    Object.hashAll(materials),
+    nameFixed,
   );
 }

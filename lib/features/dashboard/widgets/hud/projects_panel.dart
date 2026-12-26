@@ -10,6 +10,7 @@ import '../../board/tiles/projects/projects_view_config.dart';
 import '../../controllers/projects_provider.dart';
 import '../../providers/project_can_run_provider.dart';
 import '../../providers/project_card_identity_provider.dart';
+import '../../providers/project_cover_provider.dart';
 import '../../providers/project_git_facts_provider.dart';
 import '../../providers/project_size_provider.dart';
 import '../../screens/project_detail_screen.dart';
@@ -113,7 +114,8 @@ void rescanProjects(WidgetRef ref) => ref.invalidate(workspaceProjectsProvider);
 /// Le cache per scheda si ripuliscono qui e mai in [rescanProjects], che
 /// gira a ogni ritorno nella finestra: l'avviabilità
 /// ([projectCanRunProvider]), l'identità da cui la scheda prende il logo
-/// ([projectCardIdentityProvider]), la dimensione della cartella
+/// ([projectCardIdentityProvider]), la sua copertina
+/// ([projectCoverProvider]), la dimensione della cartella
 /// ([projectSizeProvider]: un `du`, in coda) e il suo stato git
 /// ([projectGitFactsProvider]: un `git status`, nella sua coda). Le code non
 /// rilanciano un comando che sta già girando.
@@ -121,6 +123,7 @@ void refreshProjects(WidgetRef ref) {
   rescanProjects(ref);
   ref.invalidate(projectCanRunProvider);
   ref.invalidate(projectCardIdentityProvider);
+  ref.invalidate(projectCoverProvider);
   ref.invalidate(projectSizeProvider);
   ref.invalidate(projectGitFactsProvider);
 }
@@ -165,6 +168,7 @@ void openProjectDetail(
       // cache fino a «Rileggi».
       .then((_) {
         container.invalidate(projectCardIdentityProvider(project.path));
+        container.invalidate(projectCoverProvider(project.path));
         container.invalidate(projectGitFactsProvider(project.path));
         container.invalidate(projectCanRunProvider(project.path));
       });

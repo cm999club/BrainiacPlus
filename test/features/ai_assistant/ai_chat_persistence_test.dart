@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/core/services/ollama_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/ai_message.dart';
@@ -34,15 +38,17 @@ class OfflineOllama extends OllamaService {
 }
 
 void main() {
-  AiChatController controller(ChatHistoryStore store) => AiChatController(
-    OfflineOllama(),
-    AiOrchestratorService(
-      registry: AgentRegistry(),
-      guardrails: AiGuardrailsService(),
-    ),
-    AgentResponseParser(),
-    historyStore: store,
-  );
+  AiChatController controller(ChatHistoryStore store, {String? project}) =>
+      AiChatController(
+        OfflineOllama(),
+        AiOrchestratorService(
+          registry: AgentRegistry(),
+          guardrails: AiGuardrailsService(),
+        ),
+        AgentResponseParser(),
+        historyStore: store,
+        activeProject: project == null ? null : () => project,
+      );
 
   test('restores a persisted conversation in place of the greeting', () async {
     final store = FakeChatHistoryStore([
@@ -73,6 +79,32 @@ void main() {
     final c = controller(FakeChatHistoryStore());
     await Future<void>.delayed(Duration.zero);
     expect(c.state.messages, hasLength(1)); // just the greeting
+  });
+
+  test('the greeting is said again for a new name, and a conversation is '
+      'left as it is', () async {
+    final dir = Directory.systemTemp.createTempSync('greeting');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    void name(String title) => ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      title: title,
+    ).save(dir.path);
+    name('Bar di Marta');
+    final c = controller(FakeChatHistoryStore(), project: dir.path);
+    await Future<void>.delayed(Duration.zero);
+    expect(c.state.messages.single.content, contains('Bar di Marta'));
+
+    name('Colazione da Marta');
+    c.refreshGreeting();
+    expect(c.state.messages.single.content, contains('Colazione da Marta'));
+
+    await c.sendMessage('ciao');
+    final said = [...c.state.messages];
+    name('Cena da Marta');
+    c.refreshGreeting();
+    expect(c.state.messages, said);
   });
 
   test('a settled chat turn is written to the store', () async {

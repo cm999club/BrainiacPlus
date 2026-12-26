@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import '../../../core/project_recipes/app_type.dart';
+import '../../../core/project_recipes/project_outcome.dart';
 import '../../../core/services/project_kind.dart';
+import '../../../core/services/project_manifest.dart';
 import '../../ai_assistant/services/project_description_service.dart';
 
 /// A project the assistant has built (or the user has placed) in one of the
@@ -8,7 +11,11 @@ import '../../ai_assistant/services/project_description_service.dart';
 /// package.json, pom/gradle, pyproject/requirements, CMake/Makefile, go.mod,
 /// Cargo.toml, or bare .asm sources.
 class WorkspaceProject {
+  /// The folder's name: what paths, commands and `@name/…` use.
   final String name;
+
+  /// What the person called it (`.brainiac/project.json`), when it says so.
+  final String? givenTitle;
   final String path;
   final String? description;
   final bool hasLib;
@@ -17,12 +24,24 @@ class WorkspaceProject {
   /// verify gate, and the HUD badge.
   final ProjectKind kind;
 
+  /// What it makes, when it says so (`.brainiac/project.json`).
+  final ProjectOutcome? outcome;
+
+  /// Files only — a video, a logo, a document — and no toolchain.
+  final bool madeOfFiles;
+
+  /// The name to show: the person's own, else the folder's.
+  String get title => givenTitle ?? name;
+
   const WorkspaceProject({
     required this.name,
+    this.givenTitle,
     required this.path,
     this.description,
     required this.hasLib,
     this.kind = ProjectKind.dart,
+    this.outcome,
+    this.madeOfFiles = false,
   });
 }
 
@@ -70,12 +89,21 @@ class WorkspaceScanner {
         final description = const ProjectDescriptionService()
             .read(entity.path)
             .trim();
+        final manifest = ProjectManifest.load(entity.path);
         projects[real] = WorkspaceProject(
           name: name,
+          givenTitle: manifest?.title,
           path: entity.path,
           description: description.isEmpty ? null : description,
           hasLib: Directory('${entity.path}/lib').existsSync(),
           kind: kind,
+          outcome: manifest == null
+              ? null
+              : outcomeOfProject(
+                  outcome: manifest.outcome,
+                  recipe: manifest.recipe,
+                ),
+          madeOfFiles: manifest?.type == AppType.creative.name,
         );
       }
     }

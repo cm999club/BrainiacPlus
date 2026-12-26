@@ -25,6 +25,7 @@ void main() {
       projects: () async => [
         WorkspaceProject(
           name: 'manifesto',
+          givenTitle: 'Manifesto del festival',
           path: project.path,
           description: 'Poster per il festival',
           hasLib: false,
@@ -60,7 +61,7 @@ void main() {
     write('.env', 'KEY=1');
     write('node_modules/pkg/index.js', 'x');
     final r = await api.handle('project.overview', {'project': project.path});
-    expect(r['name'], 'manifesto');
+    expect(r['name'], 'Manifesto del festival');
     expect(r['kind'], 'flutter');
     expect(r['description'], 'Poster per il festival');
     expect(r['craftApps'], [

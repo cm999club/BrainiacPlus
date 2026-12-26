@@ -7,7 +7,7 @@ void main() {
     test('rende il nome valido come cartella e pacchetto', () {
       expect(slugifyProjectName('Il Mio Progetto!'), 'il_mio_progetto');
       expect(slugifyProjectName('  app-web 2.0  '), 'app_web_2_0');
-      expect(slugifyProjectName('già_pronto'), 'gi_pronto');
+      expect(slugifyProjectName('già_pronto'), 'gia_pronto');
     });
 
     test('un nome che inizia per cifra viene prefissato', () {

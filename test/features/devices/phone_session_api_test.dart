@@ -108,6 +108,19 @@ void main() {
     },
   );
 
+  test('projects.list: il nome dato dalla persona, non la cartella', () async {
+    projects = const [
+      WorkspaceProject(
+        name: 'caffe_del_mattino',
+        givenTitle: 'Caffè del mattino',
+        path: '/work/caffe_del_mattino',
+        hasLib: false,
+      ),
+    ];
+    final result = await api.handle('projects.list', {});
+    expect((result['projects'] as List).single['name'], 'Caffè del mattino');
+  });
+
   group('chats.list', () {
     test('senza indice c\'è la chat di partenza', () async {
       final result = await api.handle('chats.list', {'project': null});

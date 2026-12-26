@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/services/project_kind.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/contrast.dart';
 import '../../../../core/widgets/project_logo.dart';
@@ -22,10 +21,12 @@ import '../../providers/last_project.dart';
 import '../../providers/project_can_run_provider.dart';
 import '../../providers/project_card_identity_provider.dart';
 import '../../providers/recent_projects.dart';
+import '../../services/project_words.dart';
 import '../../services/workspace_scanner.dart';
 import '../../widgets/hud/hud_theme.dart';
 import '../../widgets/hud/projects_panel.dart' show rescanProjects;
 import '../../widgets/new_project/new_project_button.dart';
+import '../../widgets/project_face.dart';
 import '../tile_frame.dart';
 import 'project_actions.dart';
 
@@ -115,7 +116,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
     final id = await ProjectActions.enqueueAgent(context, ref, project, text);
     if (id == null) return;
     messenger?.showSnackBar(
-      SnackBar(content: Text(l10n.lastProjectQueued(project.name))),
+      SnackBar(content: Text(l10n.lastProjectQueued(project.title))),
     );
     if (mounted) _closeField();
   }
@@ -159,7 +160,11 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
     final identity = ref
         .watch(projectCardIdentityProvider(project.path))
         .valueOrNull;
-    final canRunCheck = ref.watch(projectCanRunProvider(project.path));
+    // Un progetto di file si apre: niente da avviare, niente grafo.
+    final files = project.madeOfFiles;
+    final canRunCheck = files
+        ? const AsyncData(false)
+        : ref.watch(projectCanRunProvider(project.path));
     final canRun = canRunCheck.valueOrNull == true;
     // Finché il controllo non risponde il posto di «Avvia» resta tenuto:
     // gli altri bottoni non si spostano quando la risposta arriva.
@@ -167,7 +172,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
     final now = ref.watch(runClockProvider).valueOrNull ?? DateTime.now();
     final activity = last.activity;
 
-    final kind = project.kind.displayName;
+    final kind = project.whatInFullIn(context.l10n);
     final when = activity == null
         ? kind
         : '$kind · ${formatLeftOffWhen(activity.at, now: now)}';
@@ -194,7 +199,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          project.name,
+                          project.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -329,11 +334,12 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
         context.l10n.lastProjectFolder,
         () => ProjectActions.openFolder(context, ref, project),
       ),
-      (
-        AppIcons.network,
-        context.l10n.lastProjectGraph,
-        () => ProjectActions.openGraph(context, ref, project),
-      ),
+      if (!project.madeOfFiles)
+        (
+          AppIcons.network,
+          context.l10n.lastProjectGraph,
+          () => ProjectActions.openGraph(context, ref, project),
+        ),
     ];
     return Wrap(
       spacing: labels ? 4 : 0,
@@ -394,7 +400,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
       cursorColor: HudTheme.accent,
       decoration: InputDecoration(
         isDense: true,
-        hintText: context.l10n.lastProjectAskHint(project.name),
+        hintText: context.l10n.lastProjectAskHint(project.title),
         hintStyle: _secondary,
         prefixIcon: Icon(
           AppIcons.ai,
@@ -447,11 +453,7 @@ class _LogoWash extends StatelessWidget {
         color: wash,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: ProjectLogo(
-        projectPath: project.path,
-        identity: identity,
-        size: 48,
-      ),
+      child: ProjectFace(project: project, size: 48),
     );
   }
 }
@@ -509,6 +511,7 @@ class _ProjectChip extends ConsumerWidget {
             children: [
               ProjectLogo(
                 projectPath: project.path,
+                title: project.title,
                 identity: ref
                     .watch(projectCardIdentityProvider(project.path))
                     .valueOrNull,
@@ -517,7 +520,7 @@ class _ProjectChip extends ConsumerWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  project.name,
+                  project.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: _body.copyWith(fontSize: 12, height: 1.2),

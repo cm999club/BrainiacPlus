@@ -3,14 +3,17 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/graph/source_changes.dart';
 import 'package:brainiac_plus/core/graph/source_changes_provider.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/platform/shell_service.dart';
 import 'package:brainiac_plus/core/project_recipes/recipe.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
+import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_service.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/project_run_controller.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_identity_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/first_steps_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +35,13 @@ class _HangingShell extends ShellService {
 
   @override
   void dispose() {}
+}
+
+class _Created extends ProjectCreationController {
+  _Created(CreationState created)
+    : super(probe: ToolchainProbe(env: const {})) {
+    state = created;
+  }
 }
 
 void main() {
@@ -66,6 +76,7 @@ void main() {
     WidgetTester tester, {
     BackgroundTask? task,
     bool withPanels = false,
+    bool? verifyOk,
   }) async {
     tester.view.physicalSize = const Size(1400, 400);
     tester.view.devicePixelRatio = 1.0;
@@ -75,6 +86,11 @@ void main() {
       ProviderScope(
         key: UniqueKey(),
         overrides: [
+          projectCreationProvider.overrideWith(
+            (ref) => _Created(
+              CreationState(projectPath: dir.path, verifyOk: verifyOk),
+            ),
+          ),
           latestProjectTaskProvider.overrideWith((ref, path) => task),
           portListeningProvider.overrideWithValue((port) async => listening),
           openUrlProvider.overrideWithValue((url) async => opened.add(url)),
@@ -112,6 +128,24 @@ void main() {
     manifest(onboarded: true);
     await pump(tester);
     expect(find.byKey(const ValueKey('firstSteps')), findsNothing);
+  });
+
+  testWidgets('a project with a known thing to make names it', (tester) async {
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      outcome: 'reel',
+    ).save(dir.path);
+    await pump(tester, verifyOk: true);
+    expect(find.text('Progetto creato: Reel o storia'), findsOneWidget);
+    expect(find.byKey(const ValueKey('firstSteps.run')), findsNothing);
+    // Files have no check to pass; one that failed is said.
+    expect(find.text(italianL10n.fsVerifyOk), findsNothing);
+    await pump(tester, verifyOk: false);
+    expect(find.text(italianL10n.fsVerifyFail), findsOneWidget);
+    // What to ask is on the empty chat, not twice.
+    expect(find.byType(ActionChip), findsNothing);
   });
 
   testWidgets('a server: start it, see it listening, open it', (tester) async {
@@ -152,8 +186,15 @@ void main() {
   testWidgets('a suggestion fills the composer; dismissing remembers', (
     tester,
   ) async {
-    manifest(shape: RunShape.none);
+    // Made before the projects said what they make: its recipe has the
+    // suggestions.
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+    ).save(dir.path);
     final c = await pump(tester);
+    expect(find.text('Creato con Video'), findsOneWidget);
     await tester.tap(find.byType(ActionChip).first);
     expect(c.read(composerPrefillProvider), isNotNull);
 
@@ -227,5 +268,21 @@ void main() {
       await pump(tester);
       expect(find.byKey(row), findsNothing);
     });
+  });
+
+  testWidgets('a video that can also render does not start from there', (
+    tester,
+  ) async {
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      shape: RunShape.oneShot,
+      run: 'node flusso3d.mjs video',
+      outcome: 'reel',
+    ).save(dir.path);
+    await pump(tester);
+    expect(find.text('Progetto creato: Reel o storia'), findsOneWidget);
+    expect(find.byKey(const ValueKey('firstSteps.run')), findsNothing);
   });
 }

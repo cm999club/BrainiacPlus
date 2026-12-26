@@ -39,6 +39,25 @@ void main() {
     expect(s.map((e) => e.label).join(), contains('C/C++'));
   });
 
+  test('cosa chiedere per primo prende il posto delle domande sul codice', () {
+    const asks = ['Scrivi tre idee', 'Scrivi la scaletta', 'Scrivi il testo'];
+    final s = chatSuggestions(
+      projectName: 'estate',
+      kind: ProjectKind.generic,
+      firstRequests: asks,
+      hasTests: true,
+    );
+    expect(s.map((e) => e.label), asks);
+    // Il chip manda la richiesta com'è scritta.
+    expect(s.map((e) => e.prompt), asks);
+    final withSkills = chatSuggestions(
+      projectName: 'estate',
+      skills: ['tono-di-voce', 'altra'],
+      firstRequests: asks,
+    );
+    expect(withSkills.map((e) => e.label), [...asks, 'tono-di-voce']);
+  });
+
   test('"Esegui i test" appare solo dove i test esistono', () {
     final withTests = chatSuggestions(
       projectName: 'x',

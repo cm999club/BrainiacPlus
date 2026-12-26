@@ -212,7 +212,7 @@ Future<void> showMoveChatDialog(
   final destinations = <(String?, String)>[
     if (fromProject != null) (null, context.l10n.chatFreeChat),
     for (final p in projects)
-      if (p.path != fromProject) (p.path, p.name),
+      if (p.path != fromProject) (p.path, p.title),
   ];
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
