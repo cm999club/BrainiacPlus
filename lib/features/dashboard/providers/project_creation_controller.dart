@@ -316,7 +316,7 @@ class ProjectCreationController extends StateNotifier<CreationState> {
     ]) {
       try {
         var r = await _git(['-C', dir, ...args]);
-        if (!r.ok && args.first == 'commit' && _noGitIdentity(r.combined)) {
+        if (!r.ok && args.first == 'commit' && await _noGitIdentity(dir)) {
           // Someone who never used git has no name there. The project still
           // gets its first version, signed by the app; the next ones are
           // theirs as soon as they set a name.
@@ -338,11 +338,10 @@ class ProjectCreationController extends StateNotifier<CreationState> {
     return const ProcessRunResult.ok('');
   }
 
-  /// What git says when it does not know who is committing.
-  static bool _noGitIdentity(String said) => RegExp(
-    'tell me who you are|empty ident|auto-detect email|useConfigOnly',
-    caseSensitive: false,
-  ).hasMatch(said);
+  /// Whether git does not know who is committing. Asked, never read from
+  /// what the commit said: git speaks the language of the system.
+  Future<bool> _noGitIdentity(String dir) async =>
+      !(await _git(['-C', dir, 'var', 'GIT_AUTHOR_IDENT'])).ok;
 
   static String? _guard(String command) {
     final check = CommandGuard().assess(command);

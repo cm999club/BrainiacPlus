@@ -803,13 +803,19 @@ void main() {
   group('the first commit, without a name in git', () {
     late List<List<String>> calls;
 
-    ProjectCreationController withGit(ProcessRunResult onCommit) {
+    ProjectCreationController withGit(
+      ProcessRunResult onCommit, {
+      required bool named,
+    }) {
       calls = [];
       return ProjectCreationController(
         probe: ToolchainProbe(env: {'PATH': '/usr/bin:/bin'}),
         shell: (_) async => _ok(),
         git: (args) async {
           calls.add(args);
+          if (args.contains('var')) {
+            return named ? _ok() : const ProcessRunResult.failed('chi sei?');
+          }
           final signed = args.contains('user.name=BrainiacPlus');
           return args.contains('commit') && !signed ? onCommit : _ok();
         },
@@ -819,11 +825,10 @@ void main() {
     CreationRequest ask() =>
         CreationRequest(recipe: _recipe(), name: 'Demo', root: root.path);
 
-    test('is signed by the app', () async {
+    test('is signed by the app, whatever language git speaks', () async {
       final c = withGit(
-        const ProcessRunResult.failed(
-          'Author identity unknown\n*** Please tell me who you are.',
-        ),
+        const ProcessRunResult.failed('*** Per favore dimmi chi sei.'),
+        named: false,
       );
       await c.start(ask());
       final commits = calls.where((a) => a.contains('commit')).toList();
@@ -842,7 +847,10 @@ void main() {
     });
 
     test('any other refusal is told, not worked around', () async {
-      final c = withGit(const ProcessRunResult.failed('disk full'));
+      final c = withGit(
+        const ProcessRunResult.failed('disk full'),
+        named: true,
+      );
       await c.start(ask());
       expect(calls.where((a) => a.contains('commit')), hasLength(1));
       expect(c.state.log, contains('git: disk full'));
