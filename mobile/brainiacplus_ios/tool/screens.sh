@@ -24,6 +24,7 @@ udid_of() {
 
 # shoot <udid> <file> <sezione> [pagina] [landscape]
 # Senza risposte ($answers vuoto) l'app è ancora da collegare a un computer.
+# $settle: quanti secondi aspettare prima della foto.
 shoot() {
   local udid="$1" file="$out/$2.png" section="$3" page="${4:-}" side="${5:-}"
   xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
@@ -40,7 +41,7 @@ shoot() {
     unset SIMCTL_CHILD_BRAINIAC_DEMO_LANDSCAPE
   fi
   xcrun simctl launch "$udid" "$bundle"
-  sleep 5
+  sleep "${settle:-5}"
   xcrun simctl io "$udid" screenshot "$file"
   # Lo schermo si fotografa sempre in verticale: si raddrizza il file.
   if [ -n "$side" ]; then sips -r 270 "$file" >/dev/null; fi
@@ -87,6 +88,11 @@ answers=""
 shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link
 shoot "$ipad" ipad-32-modelli-dentro models
+shoot "$ipad" ipad-40-app-creative apps "" landscape
+# La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre.
+export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=1
+settle=60 shoot "$ipad" ipad-41-photocraft apps
+unset SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT
 answers="$linked"
 
 prepare "$iphone"

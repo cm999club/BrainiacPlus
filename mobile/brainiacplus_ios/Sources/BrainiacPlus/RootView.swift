@@ -10,6 +10,7 @@ struct RootView: View {
     @Bindable var client: LinkClient
     @Bindable var session: SessionClient
     let tablet: TabletChat
+    let craft: CraftStore
     let router: Router
 
     @Environment(\.horizontalSizeClass) private var width
@@ -96,6 +97,7 @@ struct RootView: View {
         case .agents: AgentsView(session: session)
         case .automations: AutomationsView(session: session)
         case .models: ModelsView(session: session, tablet: tablet)
+        case .apps: CraftAppsView(store: craft)
         case .machine: MachineView(session: session)
         case .voice: VoiceView(client: client)
         }
@@ -139,7 +141,7 @@ private struct Sidebar: View {
         VStack(alignment: .leading, spacing: 0) {
             Brand().padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 14)
             VStack(spacing: 2) {
-                ForEach(AppSection.allCases) { section in
+                ForEach(AppSection.here) { section in
                     SidebarRow(
                         section: section, selected: router.section == section,
                         badge: section == .agents ? session.interactions.count : 0
@@ -266,7 +268,7 @@ private struct TopBar: View {
     static let height: CGFloat = 68
 
     private static let pill: [AppSection] = [.dashboard, .projects, .chat, .agents, .models]
-    private static let icons: [AppSection] = [.automations, .machine, .voice]
+    private static let icons: [AppSection] = [.automations, .apps, .machine, .voice].filter(AppSection.here.contains)
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
