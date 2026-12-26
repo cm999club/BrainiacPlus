@@ -114,6 +114,12 @@ void writeBookkeepingFile(String path, String content) =>
 void writeBookkeepingBytes(String path, List<int> bytes) =>
     _writeBookkeeping(path, bytes);
 
+/// [path] with `/` between its folders, the only separator the checks below
+/// read. Windows opens both, and answers with `\`: compared as it comes, no
+/// folder there would ever be the expected one.
+String _slashes(String path) =>
+    Platform.isWindows ? path.replaceAll(r'\', '/') : path;
+
 /// The nearest folder named `.brainiac` that is [dirPath] or holds it, by
 /// its path's names; null when there is none.
 String? _brainiacFolder(String dirPath) {
@@ -153,9 +159,11 @@ String? _expectedRealDir(String dirPath) {
   final project = switch (cut) {
     -1 => '.',
     0 => '/',
+    // `C:` alone is the current folder of that drive, not its root.
+    2 when Platform.isWindows => top.substring(0, 3),
     _ => top.substring(0, cut),
   };
-  final real = Directory(project).resolveSymbolicLinksSync();
+  final real = _slashes(Directory(project).resolveSymbolicLinksSync());
   final rest = dirPath.substring(cut + 1);
   return real.endsWith('/') ? '$real$rest' : '$real/$rest';
 }
@@ -179,7 +187,8 @@ void _refuseUnsafe(String path, String dirPath) {
   }
 }
 
-void _writeBookkeeping(String path, List<int> bytes) {
+void _writeBookkeeping(String asked, List<int> bytes) {
+  final path = _slashes(asked);
   // A NUL would cut the path short for the system: another file.
   if (path.contains('\u0000')) {
     throw ProjectFileWriteRefused('Percorso non valido: $path');
@@ -194,7 +203,7 @@ void _writeBookkeeping(String path, List<int> bytes) {
   // The folder's real place, taken first: everything below is judged
   // against it, and the checks run again on it. It is the project's real
   // folder followed by the same names, or a link came in after the check.
-  final pinnedDir = dir.resolveSymbolicLinksSync();
+  final pinnedDir = _slashes(dir.resolveSymbolicLinksSync());
   final expected = _expectedRealDir(dir.path);
   if (expected != null && pinnedDir != expected) {
     throw ProjectFileWriteRefused(

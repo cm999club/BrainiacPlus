@@ -93,6 +93,9 @@ comandi c'è `run-sandbox.md`.
   semplice: i controlli dei link restano, la corsa fra controllo e scrittura
   resta aperta. Su macOS i descrittori valgono già per SafeGit e il `.env`
   (`posixFdCalls`).
+- Su Windows i percorsi arrivano con `/`, con `\` o con tutte e due: i
+  controlli di `bookkeeping_io.dart` li leggono con `/` (`_slashes`), sennò
+  rifiutano ogni scrittura (prova: `test/windows/bookkeeping_on_windows_test.dart`).
 
 ## Prove
 
