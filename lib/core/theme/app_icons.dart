@@ -17,6 +17,9 @@ class AppIcons {
   /// Disk/Storage icon
   static const disk = LucideIcons.hardDrive;
 
+  /// A project's database.
+  static const database = LucideIcons.database;
+
   /// GPU/Graphics card icon
   static const gpu = LucideIcons.gpu;
 

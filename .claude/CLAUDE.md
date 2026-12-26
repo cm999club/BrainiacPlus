@@ -108,8 +108,8 @@ dart run tool/docs_map.dart                                # se hai toccato un .
   sola: lì il gate è in locale.
 - Coverage: codice critico (auth, JWT, OAuth social, pagamenti) **≥ 90%**,
   resto ≥ 80%, prototipi esenti ma dichiarati tali.
-- Per output non-codice il gate è aprire e verificare il file prodotto.
-- Mai marcare un task completato con test rossi o lavoro parziale.
+- Per output non-codice il gate è aprire e verificare il file prodotto. Mai
+  marcare un task completato con test rossi o lavoro parziale.
 
 ## Comandi
 
@@ -153,8 +153,7 @@ Chiedi prima di sistemare. Aperti:
   `tool/instagram_cli_runner.dart`.
 - Token vecchi: possibili voci nel portachiavi di sistema (prima di maggio) e
   nell'Auto Backup di Android (`android/app` è locked).
-- Automazioni: il vecchio «Connect X» è codice morto, elencato in
-  `rules/automazioni.md`. Toglierlo chiede l'ok dell'utente.
+- Automazioni: il vecchio «Connect X» è codice morto (`rules/automazioni.md`).
 
 ## Mappa
 
@@ -185,6 +184,7 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Cronologia del progetto** | `cronologia.md` | `lib/core/git_history/` |
 | **Nuovo progetto** | `nuovo-progetto.md` | `lib/core/project_recipes/` |
 | **Kit del progetto** | `kit-progetto.md` | `lib/core/{brand_hub,services/brand_apply}/` |
+| **Database del progetto** (Supabase) | `database.md` | `lib/core/supabase/`, `lib/features/dashboard/database/` |
 | **Plancia a widget**, pagine della macchina | `plancia.md` | `lib/features/dashboard/{board,machine}/` |
 | **Grafi** | `grafi.md` | `lib/core/graph/` |
 | **Connessioni**: WhatsApp, n8n, SEO, servizi locali, strumenti esterni, Google, Echo, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |

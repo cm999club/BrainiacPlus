@@ -17678,6 +17678,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'emulator': 'EMULATOR',
       'plan': 'PLAN',
       'brand': 'BRAND',
+      'database': 'DATABASE',
       'env': 'ENVIRONMENT VARIABLES',
       'engine': 'AI ENGINE',
       'threads': 'THREADS',
@@ -17922,6 +17923,129 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdSandboxHint => 'Docker for the agent, project by project';
+
+  @override
+  String get pdDatabase => 'Database';
+
+  @override
+  String get pdDatabaseHint => 'The app\'s data, on your computer';
+
+  @override
+  String get pdbOnlyHere =>
+      'Supabase on this computer: nothing goes to the cloud';
+
+  @override
+  String get pdbNeedsDocker =>
+      'The database needs Docker, which is not here yet.';
+
+  @override
+  String get pdbNeedsNode =>
+      'The database needs Node.js, which is not here yet.';
+
+  @override
+  String get pdbOffNew =>
+      'This project has no database yet. Turn it on to get tables, sign-in and file uploads, with Supabase, all on your computer.';
+
+  @override
+  String get pdbOffPrepared =>
+      'The database is off. Its data are safe on your computer.';
+
+  @override
+  String get pdbTurnOn => 'Turn on';
+
+  @override
+  String get pdbTurnOff => 'Turn off';
+
+  @override
+  String get pdbWeight =>
+      'The first time it downloads about 2 GB. While on it uses about 1 GB of memory.';
+
+  @override
+  String get pdbStarting =>
+      'Turning the database on. The first time can take a few minutes.';
+
+  @override
+  String get pdbStopping => 'Turning the database off…';
+
+  @override
+  String get pdbApplying => 'Applying the changes…';
+
+  @override
+  String get pdbConnecting => 'Connecting the app…';
+
+  @override
+  String get pdbOpen =>
+      'Other computers on the network can reach this database: it was started outside BrainiacPlus.';
+
+  @override
+  String get pdbClose => 'Close it to the network';
+
+  @override
+  String pdbPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are ready, not in the database yet.',
+      one: 'One change is ready, not in the database yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPendingUnread => 'I can\'t read the changes to apply.';
+
+  @override
+  String get pdbApply => 'Apply';
+
+  @override
+  String get pdbStudio => 'Open the data';
+
+  @override
+  String get pdbConnect => 'Connect the app';
+
+  @override
+  String get pdbTables => 'TABLES';
+
+  @override
+  String get pdbTablesUnread =>
+      'I can\'t read the tables. Press “Check again”.';
+
+  @override
+  String get pdbNoTables =>
+      'No tables yet. Tell the assistant what you want to save: it prepares them, you press “Apply”.';
+
+  @override
+  String pdbRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows',
+      one: '1 row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbUnprotected => 'Not protected';
+
+  @override
+  String get pdbUnprotectedWhy =>
+      'Whoever opens the app can read and change every row. Ask the assistant to add the access rules (RLS).';
+
+  @override
+  String get pdbBack => 'Tables';
+
+  @override
+  String get pdbNoRows => 'No rows.';
+
+  @override
+  String pdbRowsShown(int count) {
+    return 'At most $count rows. To see them all or change them, “Open the data”.';
+  }
+
+  @override
+  String get pdbStaysOn =>
+      'It stays on even if you close BrainiacPlus, until you turn it off.';
 
   @override
   String get pdEnv => 'Environment variables';

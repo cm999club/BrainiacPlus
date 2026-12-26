@@ -94,25 +94,28 @@ class _SystemInstallBannerState extends ConsumerState<SystemInstallBanner> {
                   style: const TextStyle(color: amber, fontSize: 11.5),
                 )
               else
-                TextButton.icon(
-                  key: ValueKey('sys-install.banner.${widget.id}'),
-                  onPressed: _busy || anyRunning ? null : _go,
-                  icon: _busy
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          recipe.via == InstallVia.page
-                              ? AppIcons.externalLink
-                              : AppIcons.download,
-                          size: 14,
-                        ),
-                  label: Text(
-                    recipe.via == InstallVia.page
-                        ? t.sysInstallOpenPage
-                        : t.sysInstallVia(installManagerName(recipe.via)),
+                // A narrow panel wraps the label instead of cutting it.
+                Flexible(
+                  child: TextButton.icon(
+                    key: ValueKey('sys-install.banner.${widget.id}'),
+                    onPressed: _busy || anyRunning ? null : _go,
+                    icon: _busy
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            recipe.via == InstallVia.page
+                                ? AppIcons.externalLink
+                                : AppIcons.download,
+                            size: 14,
+                          ),
+                    label: Text(
+                      recipe.via == InstallVia.page
+                          ? t.sysInstallOpenPage
+                          : t.sysInstallVia(installManagerName(recipe.via)),
+                    ),
                   ),
                 ),
             ],

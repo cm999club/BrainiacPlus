@@ -14,6 +14,7 @@ import '../../../core/project_recipes/recipe.dart';
 import '../../../core/services/port_allocator.dart';
 import '../../../core/services/project_manifest.dart';
 import '../../../core/services/stack_detector.dart';
+import '../../../core/supabase/supabase_context.dart';
 import 'project_file_io.dart';
 
 /// The user-authored context of a project, composed for injection into a
@@ -52,6 +53,7 @@ String projectAssistantContext(
           : SkillIndexReader.chat,
     ),
     craftContextBlockFor(projectPath),
+    supabaseContextBlock(projectPath),
     const ProjectPlanService().planBlock(projectPath),
     projectStackBlock(projectPath),
   ].where((b) => b.isNotEmpty);

@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (336 documenti)
+## Catalogo (338 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -36,7 +36,7 @@ del codice nominino ogni file della loro cartella.
 | [`docs/MAPPA.md`](MAPPA.md) | Mappa dei documenti |
 | [`docs/README.md`](README.md) | BrainiacPlus — Documentation |
 
-### Regole per area (30)
+### Regole per area (31)
 
 Claude Code le carica quando legge un file della loro area; le elenca la «Mappa» di `.claude/CLAUDE.md`.
 
@@ -51,6 +51,7 @@ Claude Code le carica quando legge un file della loro area; le elenca la «Mappa
 | [`.claude/rules/core-sullo-schermo.md`](../.claude/rules/core-sullo-schermo.md) | Core sullo schermo e mani |
 | [`.claude/rules/craft-apps.md`](../.claude/rules/craft-apps.md) | App ArtCraft di un progetto |
 | [`.claude/rules/cronologia.md`](../.claude/rules/cronologia.md) | Cronologia del progetto |
+| [`.claude/rules/database.md`](../.claude/rules/database.md) | Database del progetto |
 | [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra, centro di controllo, estensione GNOME |
 | [`.claude/rules/flutter-ui.md`](../.claude/rules/flutter-ui.md) | Flutter 3.50 e Material |
 | [`.claude/rules/gateway.md`](../.claude/rules/gateway.md) | Gateway |
@@ -161,7 +162,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (122)
+## Spec (design) per area (123)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -307,7 +308,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-12-08 | [`chat-bars-undo-design.md`](superpowers/specs/2026-12-08-chat-bars-undo-design.md) | Chat: barre, menu ⋯ del progetto, Ctrl+Z (2026-12-08) |
 | ● | 2026-12-17 | [`background-team-design.md`](superpowers/specs/2026-12-17-background-team-design.md) | Agenti in background come squadra del progetto |
 
-### Progetti e plancia (13)
+### Progetti e plancia (14)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -324,6 +325,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 | ● | 2026-12-25 | [`new-project-outcomes-design.md`](superpowers/specs/2026-12-25-new-project-outcomes-design.md) | Nuovo progetto: scegli cosa creare, due domande, parti |
+| ● | 2026-12-26 | [`project-database-design.md`](superpowers/specs/2026-12-26-project-database-design.md) | Database del progetto: Supabase sul computer e nel cloud |
 
 ### Altro (12)
 

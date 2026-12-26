@@ -17724,6 +17724,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'emulator': 'EMULATORE',
       'plan': 'PIANO',
       'brand': 'BRAND',
+      'database': 'DATABASE',
       'env': 'VARIABILI D\'AMBIENTE',
       'engine': 'MOTORE AI',
       'threads': 'THREAD',
@@ -17968,6 +17969,129 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pdSandboxHint => 'Docker per l\'agente, progetto per progetto';
+
+  @override
+  String get pdDatabase => 'Database';
+
+  @override
+  String get pdDatabaseHint => 'I dati dell\'app, sul tuo computer';
+
+  @override
+  String get pdbOnlyHere => 'Supabase su questo computer: niente va nel cloud';
+
+  @override
+  String get pdbNeedsDocker =>
+      'Per il database serve Docker, che non c\'è ancora.';
+
+  @override
+  String get pdbNeedsNode =>
+      'Per il database serve Node.js, che non c\'è ancora.';
+
+  @override
+  String get pdbOffNew =>
+      'Questo progetto non ha ancora un database. Accendendolo avrai tabelle, accessi e file caricati, con Supabase, tutto sul tuo computer.';
+
+  @override
+  String get pdbOffPrepared =>
+      'Il database è spento. I dati sono al sicuro sul tuo computer.';
+
+  @override
+  String get pdbTurnOn => 'Accendi';
+
+  @override
+  String get pdbTurnOff => 'Spegni';
+
+  @override
+  String get pdbWeight =>
+      'La prima volta scarica circa 2 GB. Acceso usa circa 1 GB di memoria.';
+
+  @override
+  String get pdbStarting =>
+      'Sto accendendo il database. La prima volta può volerci qualche minuto.';
+
+  @override
+  String get pdbStopping => 'Sto spegnendo il database…';
+
+  @override
+  String get pdbApplying => 'Sto applicando le modifiche…';
+
+  @override
+  String get pdbConnecting => 'Sto collegando l\'app…';
+
+  @override
+  String get pdbOpen =>
+      'Gli altri computer della rete possono entrare in questo database: è stato acceso fuori da BrainiacPlus.';
+
+  @override
+  String get pdbClose => 'Chiudilo alla rete';
+
+  @override
+  String pdbPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiche pronte, non ancora nel database.',
+      one: 'Una modifica pronta, non ancora nel database.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPendingUnread =>
+      'Non riesco a leggere le modifiche da applicare.';
+
+  @override
+  String get pdbApply => 'Applica';
+
+  @override
+  String get pdbStudio => 'Apri i dati';
+
+  @override
+  String get pdbConnect => 'Collega l\'app';
+
+  @override
+  String get pdbTables => 'TABELLE';
+
+  @override
+  String get pdbTablesUnread =>
+      'Non riesco a leggere le tabelle. Premi «Ricontrolla».';
+
+  @override
+  String get pdbNoTables =>
+      'Ancora nessuna tabella. Chiedi all\'assistente cosa vuoi salvare: le prepara lui, tu premi «Applica».';
+
+  @override
+  String pdbRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count righe',
+      one: '1 riga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbUnprotected => 'Senza protezione';
+
+  @override
+  String get pdbUnprotectedWhy =>
+      'Chi apre l\'app può leggere e cambiare tutte le righe. Chiedi all\'assistente di aggiungere le regole di accesso (RLS).';
+
+  @override
+  String get pdbBack => 'Tabelle';
+
+  @override
+  String get pdbNoRows => 'Nessuna riga.';
+
+  @override
+  String pdbRowsShown(int count) {
+    return 'Al massimo $count righe. Per vederle tutte o cambiarle, «Apri i dati».';
+  }
+
+  @override
+  String get pdbStaysOn =>
+      'Resta acceso anche se chiudi BrainiacPlus, finché non lo spegni.';
 
   @override
   String get pdEnv => 'Variabili d\'ambiente';
