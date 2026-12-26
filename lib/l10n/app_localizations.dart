@@ -42966,6 +42966,246 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Genera il video 3D'**
   String get pdRenderVideo;
+
+  /// No description provided for @turnSteps.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 passaggio} other{{count} passaggi}}'**
+  String turnSteps(int count);
+
+  /// No description provided for @turnFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non riuscito} other{{count} non riusciti}}'**
+  String turnFailed(int count);
+
+  /// No description provided for @turnEarlier.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 passaggio prima} other{{count} passaggi prima}}'**
+  String turnEarlier(int count);
+
+  /// No description provided for @turnWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'Al lavoro'**
+  String get turnWorking;
+
+  /// No description provided for @turnShowSteps.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra come ci è arrivato'**
+  String get turnShowSteps;
+
+  /// No description provided for @turnHideSteps.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi i passaggi'**
+  String get turnHideSteps;
+
+  /// No description provided for @turnShowOutput.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra il risultato grezzo'**
+  String get turnShowOutput;
+
+  /// No description provided for @turnHideOutput.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi il risultato grezzo'**
+  String get turnHideOutput;
+
+  /// No description provided for @turnTruncated.
+  ///
+  /// In it, this message translates to:
+  /// **'Risposta tagliata: era troppo lunga'**
+  String get turnTruncated;
+
+  /// No description provided for @chatThought.
+  ///
+  /// In it, this message translates to:
+  /// **'Ragionamento'**
+  String get chatThought;
+
+  /// No description provided for @chatThinkingNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Sta ragionando'**
+  String get chatThinkingNow;
+
+  /// No description provided for @chatThoughtDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Ha ragionato'**
+  String get chatThoughtDone;
+
+  /// No description provided for @toolReadFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Lettura file'**
+  String get toolReadFile;
+
+  /// No description provided for @toolWriteFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrittura file'**
+  String get toolWriteFile;
+
+  /// No description provided for @toolEditFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica file'**
+  String get toolEditFile;
+
+  /// No description provided for @toolListDir.
+  ///
+  /// In it, this message translates to:
+  /// **'Elenco cartella'**
+  String get toolListDir;
+
+  /// No description provided for @toolCodeMap.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa del codice'**
+  String get toolCodeMap;
+
+  /// No description provided for @toolGrep.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca nei file'**
+  String get toolGrep;
+
+  /// No description provided for @toolRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Comando'**
+  String get toolRun;
+
+  /// No description provided for @toolFetch.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina web'**
+  String get toolFetch;
+
+  /// No description provided for @toolSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca web'**
+  String get toolSearch;
+
+  /// No description provided for @toolStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'Stato della macchina'**
+  String get toolStatus;
+
+  /// No description provided for @toolVerify.
+  ///
+  /// In it, this message translates to:
+  /// **'Verifica'**
+  String get toolVerify;
+
+  /// No description provided for @toolRemember.
+  ///
+  /// In it, this message translates to:
+  /// **'Memoria'**
+  String get toolRemember;
+
+  /// No description provided for @toolPropose.
+  ///
+  /// In it, this message translates to:
+  /// **'Proposta'**
+  String get toolPropose;
+
+  /// No description provided for @toolSchedule.
+  ///
+  /// In it, this message translates to:
+  /// **'Automazione'**
+  String get toolSchedule;
+
+  /// No description provided for @toolProjects.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti'**
+  String get toolProjects;
+
+  /// No description provided for @toolPackage.
+  ///
+  /// In it, this message translates to:
+  /// **'Pacchetto'**
+  String get toolPackage;
+
+  /// No description provided for @toolApps.
+  ///
+  /// In it, this message translates to:
+  /// **'App creative'**
+  String get toolApps;
+
+  /// No description provided for @toolAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Domanda'**
+  String get toolAsk;
+
+  /// No description provided for @toolSkill.
+  ///
+  /// In it, this message translates to:
+  /// **'Skill'**
+  String get toolSkill;
+
+  /// No description provided for @toolPhone.
+  ///
+  /// In it, this message translates to:
+  /// **'Telefono'**
+  String get toolPhone;
+
+  /// No description provided for @toolThreads.
+  ///
+  /// In it, this message translates to:
+  /// **'Thread'**
+  String get toolThreads;
+
+  /// No description provided for @toolRoom.
+  ///
+  /// In it, this message translates to:
+  /// **'Stanza 3D'**
+  String get toolRoom;
+
+  /// No description provided for @toolComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Computer'**
+  String get toolComputer;
+
+  /// No description provided for @toolGenerate.
+  ///
+  /// In it, this message translates to:
+  /// **'Generazione'**
+  String get toolGenerate;
+
+  /// No description provided for @toolDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fine'**
+  String get toolDone;
+
+  /// No description provided for @toolMcp.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumento esterno'**
+  String get toolMcp;
+
+  /// No description provided for @toolMcpScript.
+  ///
+  /// In it, this message translates to:
+  /// **'Script di strumenti'**
+  String get toolMcpScript;
+
+  /// No description provided for @toolMcpSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca di strumenti'**
+  String get toolMcpSearch;
 }
 
 class _AppLocalizationsDelegate

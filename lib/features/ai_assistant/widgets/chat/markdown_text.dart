@@ -22,12 +22,20 @@ class MarkdownText extends StatelessWidget {
   /// documento resta testo, non apre una card dentro la card.
   final bool artifacts;
 
+  /// Il primo paragrafo, se è breve, si scrive più grande: è la risposta,
+  /// il resto la spiega.
+  final bool lead;
+
+  /// Oltre, il primo paragrafo è già la spiegazione.
+  static const maxLeadChars = 220;
+
   const MarkdownText(
     this.data, {
     super.key,
     this.color = Colors.white,
     this.fontSize = 15,
     this.artifacts = true,
+    this.lead = false,
   });
 
   @override
@@ -47,7 +55,23 @@ class MarkdownText extends StatelessWidget {
                 SizedBox(height: _gapBefore(blocks[i], blocks[i - 1])),
               );
             }
-            children.add(_block(context, blocks[i]));
+            final leads =
+                lead &&
+                children.isEmpty &&
+                blocks[i].kind == MdBlockKind.paragraph &&
+                blocks[i].text.length <= maxLeadChars;
+            children.add(
+              leads
+                  ? Text.rich(
+                      _inline(blocks[i].text),
+                      style: _base.copyWith(
+                        fontSize: fontSize + 3,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
+                  : _block(context, blocks[i]),
+            );
           }
         case ArtifactSegment(:final artifact):
           children.add(ArtifactCard(artifact: artifact));
