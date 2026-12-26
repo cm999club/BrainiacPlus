@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../../core/project_recipes/sculta3d_files.dart' show scultaScene;
+
 /// One file of the person's work.
 class WorkFile {
   final String path;
@@ -51,9 +53,19 @@ const _budget = 1500, _depth = 4;
 Future<WorkFiles> readWorkFiles(String root) async {
   final brief = p.join(root, WorkFiles.briefName);
   final briefType = await FileSystemEntity.type(brief, followLinks: false);
+  final exported = await readShelf(p.join(root, WorkFiles.doneDir));
+  final sample = await _sceneIsSample(root);
+  final drafts = [
+    for (final f in exported)
+      if (isDraft(f.name) && !(sample && f.name == _modelPreview)) f,
+  ];
   return WorkFiles(
-    done: await readShelf(p.join(root, WorkFiles.doneDir)),
-    inProgress: await readShelf(p.join(root, WorkFiles.workDir)),
+    done: [
+      for (final f in exported)
+        if (!isDraft(f.name)) f,
+    ],
+    inProgress: [...await readShelf(p.join(root, WorkFiles.workDir)), ...drafts]
+      ..sort(_newestFirst),
     given: await readShelf(p.join(root, WorkFiles.givenDir)),
     brief: briefType == FileSystemEntityType.file ? brief : null,
   );
@@ -89,8 +101,30 @@ Future<List<WorkFile>> readShelf(String dir) async {
     }
     level = seen > _budget ? const [] : next;
   }
-  return out..sort((a, b) {
-    final byDate = b.modified.compareTo(a.modified);
-    return byDate != 0 ? byDate : a.path.compareTo(b.path);
-  });
+  return out..sort(_newestFirst);
+}
+
+int _newestFirst(WorkFile a, WorkFile b) {
+  final byDate = b.modified.compareTo(a.modified);
+  return byDate != 0 ? byDate : a.path.compareTo(b.path);
+}
+
+/// What the 3D flow writes in `exports/` on the way to the video: the model
+/// seen from its sides and one trial frame (`flusso3d.mjs`).
+const _modelPreview = 'anteprima-modello.png';
+const _drafts = {_modelPreview, 'prova.png'};
+
+/// True for a file of `exports/` that is a step of the work, not its end.
+bool isDraft(String name) => _drafts.contains(name);
+
+/// The model in the project is still the one it was created with: its
+/// preview shows nothing the person made.
+Future<bool> _sceneIsSample(String root) async {
+  try {
+    final scene = File(p.join(root, 'modelli', 'scena.sculta'));
+    if (await scene.length() > scultaScene.length * 4) return false;
+    return await scene.readAsString() == scultaScene;
+  } on FileSystemException {
+    return false;
+  }
 }

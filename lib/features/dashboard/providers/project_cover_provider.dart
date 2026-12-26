@@ -26,6 +26,7 @@ Future<ProjectCover?> coverOf(
 }) async {
   final done = await readShelf(p.join(projectPath, WorkFiles.doneDir));
   for (final f in done) {
+    if (isDraft(f.name)) continue;
     switch (previewKindFor(f.path)) {
       // A drawing (.svg) is not a picture the lists can show: the next one.
       case CraftPreviewKind.image

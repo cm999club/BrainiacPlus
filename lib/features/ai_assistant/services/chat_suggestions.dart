@@ -53,8 +53,11 @@ List<ChatSuggestion> chatSuggestions({
     ];
   }
 
-  // The user's own playbooks come first: they are the most specific thing
-  // this project has, and one tap should reach them.
+  // What to ask for the thing being made comes first; then the playbooks,
+  // the most specific thing a project has.
+  for (final ask in firstRequests) {
+    out.add(ChatSuggestion(label: ask, prompt: ask));
+  }
   for (final skill in skills.take(firstRequests.isEmpty ? 2 : 1)) {
     out.add(
       ChatSuggestion(
@@ -65,12 +68,7 @@ List<ChatSuggestion> chatSuggestions({
     );
   }
 
-  if (firstRequests.isNotEmpty) {
-    for (final ask in firstRequests) {
-      out.add(ChatSuggestion(label: ask, prompt: ask));
-    }
-    return out.take(max).toList();
-  }
+  if (firstRequests.isNotEmpty) return out.take(max).toList();
 
   out.add(
     ChatSuggestion(

@@ -188,7 +188,10 @@ class _FirstStepsCardState extends ConsumerState<FirstStepsCard> {
                             ? context.l10n.fsVerifyOk
                             : context.l10n.fsVerifyFail,
                       ),
-                    if (m.shape != RunShape.none) _runPart(m, running),
+                    // A project of files starts from the chat below, not
+                    // from a command.
+                    if (m.shape != RunShape.none && made?.creative != true)
+                      _runPart(m, running),
                     if (task != null) _agentPart(task, plan),
                     if (noIdentity && openPanel != null)
                       TextButton.icon(

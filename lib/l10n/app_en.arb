@@ -7167,5 +7167,12 @@
   "@pnpFilesStopped": {"placeholders": {"n": {"type": "int"}}},
   "pnpLockedBody": "To create “{what}” the computer runs some commands. On the computer open {where} and turn on “{permission}” for this phone.",
   "@pnpLockedBody": {"placeholders": {"what": {"type": "String"}, "where": {"type": "String"}, "permission": {"type": "String"}}},
-  "pnpWordsHint": "A reel on how I bake bread"
+  "pnpWordsHint": "A reel on how I bake bread",
+  "prnTitle": "Rename",
+  "prnName": "Project name",
+  "prnFolderStays": "The folder stays “{folder}”: only the name shown in the app changes.",
+  "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
+  "prnFailed": "I can't save the name: the project's file can't be written.",
+  "prnHint": "The name shown in the app; the folder isn't touched",
+  "pdRenderVideo": "Render the 3D video"
 }

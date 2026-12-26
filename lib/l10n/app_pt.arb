@@ -7167,5 +7167,12 @@
   "@pnpFilesStopped": {"placeholders": {"n": {"type": "int"}}},
   "pnpLockedBody": "Para criar “{what}” o computador executa comandos. No computador, abra {where} e ative “{permission}” para este celular.",
   "@pnpLockedBody": {"placeholders": {"what": {"type": "String"}, "where": {"type": "String"}, "permission": {"type": "String"}}},
-  "pnpWordsHint": "Um reel sobre como faço pão"
+  "pnpWordsHint": "Um reel sobre como faço pão",
+  "prnTitle": "Mudar o nome",
+  "prnName": "Nome do projeto",
+  "prnFolderStays": "A pasta continua “{folder}”: só muda o nome que você vê no app.",
+  "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
+  "prnFailed": "Não consigo salvar o nome: o arquivo do projeto não pode ser gravado.",
+  "prnHint": "O nome que você vê no app; a pasta não muda",
+  "pdRenderVideo": "Gerar o vídeo 3D"
 }

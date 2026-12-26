@@ -96,6 +96,7 @@ import '../../../core/platform/package_service.dart';
 import '../models/package_intent.dart';
 import '../widgets/package_confirmation_dialog.dart';
 import '../../automation/controllers/automation_controller.dart';
+import '../../dashboard/providers/project_title_provider.dart';
 import '../../dashboard/providers/unattended_project_creation.dart';
 import '../../craft_apps/craft_suite_provider.dart';
 import '../../dashboard/controllers/projects_provider.dart';
@@ -1218,8 +1219,10 @@ Future<String> _systemStatus([InferenceActivity? meter]) async {
 /// three lines, each ending in a newline.
 String _projectHeader(String path) {
   final name = path.split('/').where((s) => s.isNotEmpty).last;
+  final title = projectTitleOf(path);
+  final called = title == name ? name : '$title (folder $name)';
   final kind = detectProjectKind(path);
-  return 'Project: $name\nLocation: $path\nToolchain: ${kind.label}\n';
+  return 'Project: $called\nLocation: $path\nToolchain: ${kind.label}\n';
 }
 
 /// Up to 60 of the project's source files, a `- path` line each, in the
@@ -3682,7 +3685,7 @@ class AiChatController extends StateNotifier<AiChatState> {
 
   void _initialize() {
     final project = activeProject?.call();
-    final name = project?.split('/').where((s) => s.isNotEmpty).last;
+    final name = project == null ? null : projectTitleOf(project);
     final systemMsg = AiMessage(
       id: greetingId,
       role: 'assistant',

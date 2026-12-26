@@ -7167,5 +7167,12 @@
   "@pnpFilesStopped": {"placeholders": {"n": {"type": "int"}}},
   "pnpLockedBody": "Para crear «{what}» el ordenador ejecuta comandos. En el ordenador abre {where} y activa «{permission}» para este teléfono.",
   "@pnpLockedBody": {"placeholders": {"what": {"type": "String"}, "where": {"type": "String"}, "permission": {"type": "String"}}},
-  "pnpWordsHint": "Un reel sobre cómo hago el pan"
+  "pnpWordsHint": "Un reel sobre cómo hago el pan",
+  "prnTitle": "Cambiar nombre",
+  "prnName": "Nombre del proyecto",
+  "prnFolderStays": "La carpeta sigue siendo «{folder}»: solo cambia el nombre que ves en la app.",
+  "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
+  "prnFailed": "No puedo guardar el nombre: no se puede escribir el archivo del proyecto.",
+  "prnHint": "El nombre que ves en la app; la carpeta no se toca",
+  "pdRenderVideo": "Generar el vídeo 3D"
 }

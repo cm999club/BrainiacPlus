@@ -111,6 +111,7 @@ import '../widgets/runs_sheet.dart';
 import 'code_graph_screen.dart';
 import '../widgets/first_steps_card.dart';
 import '../widgets/project_files_panel.dart';
+import '../widgets/rename_project_dialog.dart';
 import '../widgets/project_kit_card.dart';
 import '../widgets/adopt_stack_card.dart';
 import '../services/project_runner.dart';
@@ -335,6 +336,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       _outcomeEpoch = _manifestEpoch;
       final m = ProjectManifest.load(project.path);
       _madeOfFilesCache = m?.type == AppType.creative.name;
+      _titleCache = m?.title;
       _outcomeCache = m == null
           ? null
           : outcomeOfProject(outcome: m.outcome, recipe: m.recipe);
@@ -345,6 +347,18 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   int? _outcomeEpoch;
   ProjectOutcome? _outcomeCache;
   bool _madeOfFilesCache = false;
+  String? _titleCache;
+
+  /// The name the page shows: the person's own, else the folder's.
+  String get _projectTitle {
+    _outcome;
+    return _titleCache ?? project.name;
+  }
+
+  /// «Cambia nome», from ⋯.
+  Future<void> _rename() async {
+    if (await renameProject(context, ref, project.path)) _settingsChanged();
+  }
 
   /// True for a project of files only — a video, a logo, a document.
   bool get _madeOfFiles {
@@ -999,7 +1013,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   ];
 
   List<VoiceAction> _projectVoiceActions() => projectVoiceActions(
-    name: project.name,
+    name: _projectTitle,
     // Read when spoken, like the buttons hide and show (review P5, I5).
     isRunning: () =>
         mounted && ref.read(projectRunProvider(project.path)).running,
@@ -1301,7 +1315,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                     Positioned.fill(
                       child: ProjectBrainiac(
                         projectPath: project.path,
-                        projectName: project.name,
+                        projectName: _projectTitle,
                         onFix: _resolveWithAi,
                       ),
                     ),
@@ -2679,7 +2693,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 children: [
                   PageTitle(
                     child: Text(
-                      project.name,
+                      _projectTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -2855,7 +2869,21 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       if (running)
         OpenServerButton(projectPath: project.path)
       else ...[
-        if (ProjectRunner.canRun(project.path))
+        if (_madeOfFiles && ProjectRunner.canRun(project.path))
+          // Files are made in the chat and in the apps: what a video
+          // project can run is one step of it, not its way in.
+          OutlinedButton.icon(
+            key: const ValueKey('project.render'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white70,
+              side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: _run,
+            icon: const Icon(AppIcons.fileVideo, size: 15),
+            label: Text(_t.pdRenderVideo, style: const TextStyle(fontSize: 12)),
+          )
+        else if (ProjectRunner.canRun(project.path))
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: HudTheme.ok,
@@ -2867,7 +2895,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           ),
         // Toolchain actions in plain sight — the ⋯ menu keeps them too,
         // but Build/Test are daily drivers, not settings.
-        if (ProjectRunner.buildCommandFor(project.path) != null)
+        if (!_madeOfFiles &&
+            ProjectRunner.buildCommandFor(project.path) != null)
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white70,
@@ -2952,6 +2981,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             switch (value) {
               case 'folder':
                 openWithSystem(project.path);
+              case 'rename':
+                unawaited(_rename());
               case 'clean':
                 ref
                     .read(projectRunProvider(project.path).notifier)
@@ -3005,6 +3036,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 _t.pdOpenFolderHint,
                 _kMenuActionColor,
               ),
+              if (canRenameProject(project.path))
+                _menuItem(
+                  'rename',
+                  AppIcons.edit,
+                  _t.prnTitle,
+                  _t.prnHint,
+                  _kMenuActionColor,
+                ),
               // `flutter clean` is a Flutter command: offered elsewhere it
               // failed, or (dart) did something the user didn't ask for.
               if (ProjectRunner.canClean(project.path, _kind))

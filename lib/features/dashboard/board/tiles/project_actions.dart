@@ -102,7 +102,7 @@ abstract final class ProjectActions {
     if (exists) return true;
     if (context.mounted) rescanProjects(ref);
     messenger?.showSnackBar(
-      SnackBar(content: Text(l10n.projectFolderGone(p.name))),
+      SnackBar(content: Text(l10n.projectFolderGone(p.title))),
     );
     return false;
   }
@@ -186,7 +186,7 @@ abstract final class ProjectActions {
     final file = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) =>
-            CodeGraphScreen(projectPath: p.path, projectName: p.name),
+            CodeGraphScreen(projectPath: p.path, projectName: p.title),
       ),
     );
     if (file == null || !context.mounted) return;

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -153,5 +154,23 @@ void main() {
       projects.map((p) => p.name),
       containsAll(['sandbox_app', 'sideproject']),
     );
+  });
+
+  test('the name the person gave, else the folder\'s', () async {
+    makeApp('caffe_del_mattino');
+    makeApp('senza_nome');
+    const ProjectManifest(
+      type: 'app',
+      recipe: 'app.flutter',
+      kind: ProjectKind.flutter,
+      title: 'Caffè del mattino',
+    ).save('${root.path}/caffe_del_mattino');
+
+    final projects = await WorkspaceScanner(root.path).scan();
+
+    expect(projects.map((p) => (p.name, p.title)), [
+      ('caffe_del_mattino', 'Caffè del mattino'),
+      ('senza_nome', 'senza_nome'),
+    ]);
   });
 }

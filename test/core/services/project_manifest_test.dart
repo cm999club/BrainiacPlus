@@ -233,4 +233,31 @@ void main() {
     );
     expect(ok.allowed, isTrue);
   });
+
+  group('the name people read', () {
+    test('kept, and read again; none for a project made before', () {
+      fastapi().copyWith(title: 'Caffè del mattino').save(project.path);
+      expect(ProjectManifest.load(project.path)!.title, 'Caffè del mattino');
+      fastapi().save(project.path);
+      expect(ProjectManifest.load(project.path)!.title, isNull);
+      expect(fastapi().toJson().containsKey('title'), isFalse);
+    });
+
+    test('one line, only what can be seen, never endless', () {
+      expect(ProjectManifest.cleanTitle(null), isNull);
+      expect(ProjectManifest.cleanTitle(' \n\t '), isNull);
+      expect(ProjectManifest.cleanTitle('\u202E\u200B'), isNull);
+      expect(
+        ProjectManifest.cleanTitle('  Il\nmio \u202Ereel\u0007 '),
+        'Il mio reel',
+      );
+      expect(ProjectManifest.cleanTitle('Caffè ☕ 早安'), 'Caffè ☕ 早安');
+      // The joiner holds an emoji together.
+      expect(ProjectManifest.cleanTitle('👨\u200D💻 bot'), '👨\u200D💻 bot');
+      expect(
+        ProjectManifest.cleanTitle('😀' * 200)!.runes.length,
+        ProjectManifest.maxTitle,
+      );
+    });
+  });
 }

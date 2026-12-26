@@ -7167,5 +7167,12 @@
   "@pnpFilesStopped": {"placeholders": {"n": {"type": "int"}}},
   "pnpLockedBody": "创建“{what}”时，电脑需要运行一些命令。请在电脑上打开 {where}，为这部手机打开“{permission}”。",
   "@pnpLockedBody": {"placeholders": {"what": {"type": "String"}, "where": {"type": "String"}, "permission": {"type": "String"}}},
-  "pnpWordsHint": "一条我做面包的短视频"
+  "pnpWordsHint": "一条我做面包的短视频",
+  "prnTitle": "重命名",
+  "prnName": "项目名称",
+  "prnFolderStays": "文件夹仍为“{folder}”：只会更改应用中显示的名称。",
+  "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
+  "prnFailed": "无法保存名称：项目文件无法写入。",
+  "prnHint": "应用中显示的名称；文件夹不变",
+  "pdRenderVideo": "渲染 3D 视频"
 }

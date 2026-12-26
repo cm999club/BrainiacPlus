@@ -116,7 +116,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
     final id = await ProjectActions.enqueueAgent(context, ref, project, text);
     if (id == null) return;
     messenger?.showSnackBar(
-      SnackBar(content: Text(l10n.lastProjectQueued(project.name))),
+      SnackBar(content: Text(l10n.lastProjectQueued(project.title))),
     );
     if (mounted) _closeField();
   }
@@ -160,7 +160,11 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
     final identity = ref
         .watch(projectCardIdentityProvider(project.path))
         .valueOrNull;
-    final canRunCheck = ref.watch(projectCanRunProvider(project.path));
+    // Un progetto di file si apre: niente da avviare, niente grafo.
+    final files = project.madeOfFiles;
+    final canRunCheck = files
+        ? const AsyncData(false)
+        : ref.watch(projectCanRunProvider(project.path));
     final canRun = canRunCheck.valueOrNull == true;
     // Finché il controllo non risponde il posto di «Avvia» resta tenuto:
     // gli altri bottoni non si spostano quando la risposta arriva.
@@ -195,7 +199,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          project.name,
+                          project.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -330,11 +334,12 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
         context.l10n.lastProjectFolder,
         () => ProjectActions.openFolder(context, ref, project),
       ),
-      (
-        AppIcons.network,
-        context.l10n.lastProjectGraph,
-        () => ProjectActions.openGraph(context, ref, project),
-      ),
+      if (!project.madeOfFiles)
+        (
+          AppIcons.network,
+          context.l10n.lastProjectGraph,
+          () => ProjectActions.openGraph(context, ref, project),
+        ),
     ];
     return Wrap(
       spacing: labels ? 4 : 0,
@@ -395,7 +400,7 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
       cursorColor: HudTheme.accent,
       decoration: InputDecoration(
         isDense: true,
-        hintText: context.l10n.lastProjectAskHint(project.name),
+        hintText: context.l10n.lastProjectAskHint(project.title),
         hintStyle: _secondary,
         prefixIcon: Icon(
           AppIcons.ai,
@@ -514,7 +519,7 @@ class _ProjectChip extends ConsumerWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  project.name,
+                  project.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: _body.copyWith(fontSize: 12, height: 1.2),

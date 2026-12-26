@@ -249,4 +249,20 @@ void main() {
       expect(find.byKey(row), findsNothing);
     });
   });
+
+  testWidgets('a video that can also render does not start from there', (
+    tester,
+  ) async {
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      shape: RunShape.oneShot,
+      run: 'node flusso3d.mjs video',
+      outcome: 'reel',
+    ).save(dir.path);
+    await pump(tester);
+    expect(find.text('Progetto creato: Reel o storia'), findsOneWidget);
+    expect(find.byKey(const ValueKey('firstSteps.run')), findsNothing);
+  });
 }

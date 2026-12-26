@@ -112,6 +112,7 @@ bool matchesQuery(
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return true;
   return [
+    p.title,
     p.name,
     p.description ?? '',
     p.kind.displayName,
@@ -142,7 +143,7 @@ List<WorkspaceProject> arrangeProjects(
   String Function(WorkspaceProject p) what = _stackOf,
 }) {
   int byName(WorkspaceProject a, WorkspaceProject b) {
-    final c = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    final c = a.title.toLowerCase().compareTo(b.title.toLowerCase());
     if (c != 0) return c;
     final exact = a.name.compareTo(b.name);
     return exact != 0 ? exact : a.path.compareTo(b.path);

@@ -11,7 +11,11 @@ import '../../ai_assistant/services/project_description_service.dart';
 /// package.json, pom/gradle, pyproject/requirements, CMake/Makefile, go.mod,
 /// Cargo.toml, or bare .asm sources.
 class WorkspaceProject {
+  /// The folder's name: what paths, commands and `@name/…` use.
   final String name;
+
+  /// What the person called it (`.brainiac/project.json`), when it says so.
+  final String? givenTitle;
   final String path;
   final String? description;
   final bool hasLib;
@@ -26,8 +30,12 @@ class WorkspaceProject {
   /// Files only — a video, a logo, a document — and no toolchain.
   final bool madeOfFiles;
 
+  /// The name to show: the person's own, else the folder's.
+  String get title => givenTitle ?? name;
+
   const WorkspaceProject({
     required this.name,
+    this.givenTitle,
     required this.path,
     this.description,
     required this.hasLib,
@@ -84,6 +92,7 @@ class WorkspaceScanner {
         final manifest = ProjectManifest.load(entity.path);
         projects[real] = WorkspaceProject(
           name: name,
+          givenTitle: manifest?.title,
           path: entity.path,
           description: description.isEmpty ? null : description,
           hasLib: Directory('${entity.path}/lib').existsSync(),

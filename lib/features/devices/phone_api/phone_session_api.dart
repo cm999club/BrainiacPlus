@@ -513,7 +513,7 @@ class PhoneSessionApi {
       for (final p in await projects())
         {
           'path': p.path,
-          'name': p.name,
+          'name': p.title,
           'kind': p.kind.name,
           // Cosa si sta creando, per un progetto nato dalla galleria.
           if (p.outcome != null) 'outcome': p.outcome!.id,

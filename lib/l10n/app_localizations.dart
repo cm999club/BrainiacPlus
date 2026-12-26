@@ -42930,6 +42930,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Un reel su come faccio il pane'**
   String get pnpWordsHint;
+
+  /// No description provided for @prnTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia nome'**
+  String get prnTitle;
+
+  /// No description provided for @prnName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del progetto'**
+  String get prnName;
+
+  /// No description provided for @prnFolderStays.
+  ///
+  /// In it, this message translates to:
+  /// **'La cartella resta «{folder}»: cambia solo il nome che leggi nell\'app.'**
+  String prnFolderStays(String folder);
+
+  /// No description provided for @prnFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a salvare il nome: il file del progetto non si lascia scrivere.'**
+  String get prnFailed;
+
+  /// No description provided for @prnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome che leggi nell\'app; la cartella non si tocca'**
+  String get prnHint;
+
+  /// No description provided for @pdRenderVideo.
+  ///
+  /// In it, this message translates to:
+  /// **'Genera il video 3D'**
+  String get pdRenderVideo;
 }
 
 class _AppLocalizationsDelegate

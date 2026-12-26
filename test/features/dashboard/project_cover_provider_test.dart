@@ -47,4 +47,11 @@ void main() {
       expect((await coverOf(root.path, stillOf: noStill))?.path, picture);
     },
   );
+
+  test('a trial of the 3D flow is not the cover', () async {
+    final picture = done('uno.png', 1);
+    done('prova.png', 3);
+    done('anteprima-modello.png', 4);
+    expect((await coverOf(root.path, stillOf: noStill))?.path, picture);
+  });
 }

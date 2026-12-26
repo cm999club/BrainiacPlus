@@ -25,6 +25,7 @@ import '../../../widgets/hud/hud_theme.dart';
 import '../../../widgets/hud/projects_panel.dart'
     show remoteProjectOpenerProvider;
 import '../../../widgets/project_face.dart';
+import '../../../widgets/rename_project_dialog.dart';
 import '../project_actions.dart';
 import 'projects_view_config.dart';
 
@@ -149,7 +150,9 @@ class ProjectCard extends ConsumerWidget {
               children: [
                 ProjectFace(project: project, size: compact ? 24 : 34),
                 const SizedBox(width: 10),
-                Expanded(child: _NameAndKind(project: project)),
+                Expanded(
+                  child: _NameAndKind(project: project, stacked: !compact),
+                ),
                 _RunSlot(project: project, keepWidth: false),
                 _ProjectMenu(project: project, detachable: detachable),
               ],
@@ -182,21 +185,45 @@ class ProjectCard extends ConsumerWidget {
 /// Il nome e il distintivo del tipo: il distintivo resta sempre (al più
 /// largo 96), il nome si accorcia coi puntini prima di lui.
 class _NameAndKind extends StatelessWidget {
-  const _NameAndKind({required this.project});
+  const _NameAndKind({required this.project, required this.stacked});
 
   final WorkspaceProject project;
+
+  /// Dove c'è l'altezza (la scheda comoda), cosa fa un progetto di file sta
+  /// sotto il nome: «Reel o storia» accanto lo ridurrebbe a tre lettere.
+  final bool stacked;
 
   static const double _gap = 6;
   static const double _badgeMax = 96;
 
   @override
   Widget build(BuildContext context) {
+    if (stacked && project.madeOfFiles) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            project.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _name.copyWith(height: 1.15),
+          ),
+          Text(
+            project.whatIn(context.l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _secondary.copyWith(height: 1.15),
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) => Row(
         children: [
           Flexible(
             child: Text(
-              project.name,
+              project.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: _name,
@@ -266,6 +293,9 @@ class _RunSlot extends ConsumerWidget {
         ? const SizedBox(width: size)
         : const SizedBox.shrink();
     if (ref.watch(remoteProjectOpenerProvider) != null) return empty;
+    // Un progetto di file si apre: quello che sa eseguire è un passo del
+    // lavoro, e sta nella sua pagina.
+    if (project.madeOfFiles) return empty;
     final check = ref.watch(projectCanRunProvider(project.path));
     Widget button({required bool enabled}) => IconButton(
       onPressed: enabled ? () => _run(context, ref, project) : null,
@@ -292,9 +322,10 @@ class _RunSlot extends ConsumerWidget {
   }
 }
 
-enum _CardAction { open, chat, folder, graph }
+enum _CardAction { open, chat, rename, folder, graph }
 
-/// ⋯: «Apri», «Chat nel progetto», «Apri la cartella», «Grafo del codice».
+/// ⋯: «Apri», «Chat nel progetto», «Cambia nome», «Apri la cartella»,
+/// «Grafo del codice».
 /// Nella finestra staccata restano «Apri» (lo chiede alla plancia) e «Apri
 /// la cartella»: chat e grafo vivono nella finestra principale.
 class _ProjectMenu extends ConsumerWidget {
@@ -311,6 +342,9 @@ class _ProjectMenu extends ConsumerWidget {
         _CardAction.open => _open(context, ref, project),
         _CardAction.chat => unawaited(
           ProjectActions.chat(context, ref, project),
+        ),
+        _CardAction.rename => unawaited(
+          renameProject(context, ref, project.path),
         ),
         _CardAction.folder => unawaited(
           ProjectActions.openFolder(context, ref, project),
@@ -329,11 +363,16 @@ class _ProjectMenu extends ConsumerWidget {
             value: _CardAction.chat,
             child: Text(context.l10n.projectChatIn),
           ),
+        if (detachable && canRenameProject(project.path))
+          PopupMenuItem(
+            value: _CardAction.rename,
+            child: Text(context.l10n.prnTitle),
+          ),
         PopupMenuItem(
           value: _CardAction.folder,
           child: Text(context.l10n.projectOpenFolder),
         ),
-        if (detachable)
+        if (detachable && !project.madeOfFiles)
           PopupMenuItem(
             value: _CardAction.graph,
             child: Text(context.l10n.projectCodeGraph),
@@ -374,7 +413,10 @@ class _Facts extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final path = project.path;
     final activity = detachable ? _activityOf(ref, path) : null;
-    final git = ref.watch(projectGitFactsProvider(path)).valueOrNull;
+    // Le modifiche da salvare parlano a chi scrive codice.
+    final git = project.madeOfFiles
+        ? null
+        : ref.watch(projectGitFactsProvider(path)).valueOrNull;
     final changes = git?.changes;
     final ahead = git?.ahead;
     final verdict = detachable ? _verdictOf(ref, path) : null;
@@ -691,7 +733,7 @@ class ProjectRow extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        project.name,
+                        project.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: _name,
@@ -722,7 +764,9 @@ class ProjectRow extends ConsumerWidget {
                 if (columns.changes)
                   SizedBox(
                     width: _changesWidth,
-                    child: _ChangesCell(path: project.path),
+                    child: project.madeOfFiles
+                        ? null
+                        : _ChangesCell(path: project.path),
                   ),
                 SizedBox(
                   width: _sizeWidth,

@@ -28549,4 +28549,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pnpWordsHint => 'Un reel sobre cómo hago el pan';
+
+  @override
+  String get prnTitle => 'Cambiar nombre';
+
+  @override
+  String get prnName => 'Nombre del proyecto';
+
+  @override
+  String prnFolderStays(String folder) {
+    return 'La carpeta sigue siendo «$folder»: solo cambia el nombre que ves en la app.';
+  }
+
+  @override
+  String get prnFailed =>
+      'No puedo guardar el nombre: no se puede escribir el archivo del proyecto.';
+
+  @override
+  String get prnHint => 'El nombre que ves en la app; la carpeta no se toca';
+
+  @override
+  String get pdRenderVideo => 'Generar el vídeo 3D';
 }

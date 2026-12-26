@@ -23,6 +23,7 @@ import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/theme/contrast.dart';
 import 'package:brainiac_plus/core/project_recipes/catalogue.dart';
 import 'package:brainiac_plus/core/project_recipes/plan_recipe.dart';
+import 'package:brainiac_plus/core/project_recipes/recipe.dart' show RunShape;
 import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/core/services/stack_detector.dart';
@@ -1761,6 +1762,71 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('tile-code')), findsOneWidget);
     expect(find.textContaining('Il mio brief'), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a video shows its own name and a quiet «Genera il video 3D»; '
+      '«Cambia nome» changes the name on the page', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final reel = Directory.systemTemp.createTempSync('detail_reel');
+    addTearDown(() => reel.deleteSync(recursive: true));
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      shape: RunShape.oneShot,
+      run: 'node flusso3d.mjs video',
+      build: 'node flusso3d.mjs modella',
+      outcome: 'reel',
+      onboarded: true,
+      title: 'Caffè del mattino',
+    ).save(reel.path);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ..._fakeGit,
+          workFilesReaderProvider.overrideWithValue(
+            (_) async => const WorkFiles(),
+          ),
+        ],
+        child: MaterialApp(
+          home: ProjectDetailScreen(
+            project: WorkspaceProject(
+              name: 'caffe_del_mattino',
+              path: reel.path,
+              hasLib: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Caffè del mattino'), findsWidgets);
+    expect(find.text('caffe_del_mattino'), findsNothing);
+    expect(find.text('Genera il video 3D'), findsOneWidget);
+    expect(find.text('Avvia'), findsNothing);
+    expect(find.text('Compila'), findsNothing);
+    expect(find.byKey(const ValueKey('kit.run')), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.more_horiz).first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Cambia nome'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(
+      find.byKey(const ValueKey('project.rename.name')),
+      'Buongiorno',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(ProjectManifest.load(reel.path)!.title, 'Buongiorno');
+    expect(find.text('Buongiorno'), findsWidgets);
+    expect(find.text('Caffè del mattino'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

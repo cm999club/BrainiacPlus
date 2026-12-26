@@ -3,6 +3,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dashboard/controllers/projects_provider.dart';
+import '../../../dashboard/providers/project_title_provider.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../controllers/ai_chat_controller.dart';
 import '../../controllers/chat_scope.dart';
@@ -26,7 +27,9 @@ class ChatScopeSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final path = ref.watch(activeProjectProvider);
     final free = path == null;
-    final label = free ? context.l10n.chatFreeChat : nameOf(path);
+    final label = free
+        ? context.l10n.chatFreeChat
+        : ref.watch(projectTitleProvider(path));
     final meaning = free
         ? context.l10n.scopeFreeMeaning
         : context.l10n.scopeProjectMeaning;
@@ -89,7 +92,7 @@ class ChatScopeSelector extends ConsumerWidget {
                     CheckedPopupMenuItem(
                       value: p.path,
                       checked: p.path == path,
-                      child: Text(p.name),
+                      child: Text(p.title),
                     ),
                 ];
               },

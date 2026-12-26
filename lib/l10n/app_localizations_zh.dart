@@ -27110,4 +27110,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pnpWordsHint => '一条我做面包的短视频';
+
+  @override
+  String get prnTitle => '重命名';
+
+  @override
+  String get prnName => '项目名称';
+
+  @override
+  String prnFolderStays(String folder) {
+    return '文件夹仍为“$folder”：只会更改应用中显示的名称。';
+  }
+
+  @override
+  String get prnFailed => '无法保存名称：项目文件无法写入。';
+
+  @override
+  String get prnHint => '应用中显示的名称；文件夹不变';
+
+  @override
+  String get pdRenderVideo => '渲染 3D 视频';
 }

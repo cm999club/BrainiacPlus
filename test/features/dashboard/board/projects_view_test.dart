@@ -7,7 +7,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
+import 'package:brainiac_plus/core/project_recipes/recipe.dart' show RunShape;
 import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/widgets/project_logo.dart';
@@ -825,5 +827,92 @@ void main() {
     );
     // One of code keeps its stack, and never looks for a picture.
     expect(find.text('Flutter'), findsOneWidget);
+  });
+
+  group('the card of a project of files', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('reel_card'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    WorkspaceProject reel() => WorkspaceProject(
+      name: 'caffe_del_mattino',
+      givenTitle: ProjectManifest.load(dir.path)?.title,
+      path: dir.path,
+      hasLib: false,
+      kind: ProjectKind.generic,
+      outcome: outcomeById('reel'),
+      madeOfFiles: true,
+    );
+
+    Finder inCard(Finder what) =>
+        find.descendant(of: find.byKey(ValueKey(dir.path)), matching: what);
+
+    void manifest() => const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      shape: RunShape.oneShot,
+      run: 'node flusso3d.mjs video',
+      outcome: 'reel',
+      title: 'Caffè del mattino',
+    ).save(dir.path);
+
+    testWidgets('the whole name over what it makes; no start, no changes', (
+      tester,
+    ) async {
+      manifest();
+      await _pump(tester, _Runner(), projects: [reel()], width: 330);
+      final name = tester.getRect(inCard(find.text('Caffè del mattino')));
+      final what = tester.getRect(inCard(find.text('Reel o storia')));
+      expect(what.top, greaterThanOrEqualTo(name.bottom - 1));
+      // Not cut: as wide as the words are.
+      expect(name.width, greaterThan(100));
+      expect(inCard(find.byIcon(AppIcons.play)), findsNothing);
+      expect(inCard(find.textContaining('modific')), findsNothing);
+      await _drain(tester);
+    });
+
+    testWidgets('«Cambia nome» changes the name, not the folder', (
+      tester,
+    ) async {
+      manifest();
+      await _pump(tester, _Runner(), projects: [reel()]);
+      await tester.tap(inCard(find.byIcon(AppIcons.moreHorizontal)));
+      await tester.pumpAndSettle();
+      expect(find.text('Grafo del codice'), findsNothing);
+      await tester.tap(find.text('Cambia nome'));
+      await tester.pumpAndSettle();
+      final field = find.byKey(const ValueKey('project.rename.name'));
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'Caffè del mattino',
+      );
+      FilledButton save() => tester.widget<FilledButton>(
+        find.descendant(
+          of: find.byKey(const ValueKey('project.rename.save')),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.enterText(field, '   ');
+      await tester.pump();
+      expect(save().onPressed, isNull);
+      await tester.enterText(field, 'Buongiorno');
+      await tester.pump();
+      save().onPressed!();
+      await tester.pumpAndSettle();
+      final saved = ProjectManifest.load(dir.path)!;
+      expect(saved.title, 'Buongiorno');
+      expect(saved.run, 'node flusso3d.mjs video');
+      expect(dir.existsSync(), isTrue);
+      await _drain(tester);
+    });
+
+    testWidgets('no manifest, no place for a name', (tester) async {
+      await _pump(tester, _Runner(), projects: [reel()]);
+      await tester.tap(inCard(find.byIcon(AppIcons.moreHorizontal)));
+      await tester.pumpAndSettle();
+      expect(find.text('Cambia nome'), findsNothing);
+      await _drain(tester);
+    });
   });
 }

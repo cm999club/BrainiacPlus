@@ -786,4 +786,64 @@ void main() {
     expect(stepLabel(['cargo', 'fetch']), 'Scarico le dipendenze');
     expect(stepLabel(['make', 'all', 'x']), 'Eseguo make all');
   });
+
+  test('the project keeps the name as it was written', () async {
+    final r = _recipe();
+    final c = controller();
+    await c.start(
+      CreationRequest(recipe: r, name: 'Caffè del mattino', root: root.path),
+    );
+    final path = c.state.projectPath!;
+    expect(path, endsWith('caffe_del_mattino'));
+    expect(ProjectManifest.load(path)!.title, 'Caffè del mattino');
+  });
+
+  group('the first commit, without a name in git', () {
+    late List<List<String>> calls;
+
+    ProjectCreationController withGit(ProcessRunResult onCommit) {
+      calls = [];
+      return ProjectCreationController(
+        probe: ToolchainProbe(env: {'PATH': '/usr/bin:/bin'}),
+        shell: (_) async => _ok(),
+        git: (args) async {
+          calls.add(args);
+          final signed = args.contains('user.name=BrainiacPlus');
+          return args.contains('commit') && !signed ? onCommit : _ok();
+        },
+      );
+    }
+
+    CreationRequest ask() =>
+        CreationRequest(recipe: _recipe(), name: 'Demo', root: root.path);
+
+    test('is signed by the app', () async {
+      final c = withGit(
+        const ProcessRunResult.failed(
+          'Author identity unknown\n*** Please tell me who you are.',
+        ),
+      );
+      await c.start(ask());
+      final commits = calls.where((a) => a.contains('commit')).toList();
+      expect(commits, hasLength(2));
+      expect(
+        commits.last,
+        containsAllInOrder([
+          '-c',
+          'user.name=BrainiacPlus',
+          '-c',
+          'user.email=brainiacplus@local',
+          'commit',
+        ]),
+      );
+      expect(c.state.log.where((l) => l.startsWith('git:')), isEmpty);
+    });
+
+    test('any other refusal is told, not worked around', () async {
+      final c = withGit(const ProcessRunResult.failed('disk full'));
+      await c.start(ask());
+      expect(calls.where((a) => a.contains('commit')), hasLength(1));
+      expect(c.state.log, contains('git: disk full'));
+    });
+  });
 }

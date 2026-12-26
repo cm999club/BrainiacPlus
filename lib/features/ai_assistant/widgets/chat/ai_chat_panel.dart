@@ -46,6 +46,7 @@ import 'package:brainiac_plus/features/ai_assistant/models/agent_task.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/suggested_actions_bar.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_provider.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_title_provider.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
@@ -1086,7 +1087,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     final path = ref.watch(activeProjectProvider);
     final where = path == null
         ? context.l10n.chatFreeChat
-        : ChatScopeSelector.nameOf(path);
+        : ref.watch(projectTitleProvider(path));
     const base = TextStyle(color: Colors.white70, fontSize: 12, height: 1.35);
     const bold = TextStyle(fontWeight: FontWeight.w700, color: Colors.white);
     return Container(

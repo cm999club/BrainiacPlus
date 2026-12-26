@@ -55,7 +55,7 @@ void main() {
       skills: ['tono-di-voce', 'altra'],
       firstRequests: asks,
     );
-    expect(withSkills.map((e) => e.label), ['tono-di-voce', ...asks]);
+    expect(withSkills.map((e) => e.label), [...asks, 'tono-di-voce']);
   });
 
   test('"Esegui i test" appare solo dove i test esistono', () {

@@ -150,8 +150,7 @@ final kitStatusProvider = FutureProvider.autoDispose.family<KitStatus, String>((
     runCommand: manifest?.run,
     port: manifest?.port,
     kind: manifest?.kind ?? sources.kindOf(path),
-    madeOfFiles:
-        manifest?.type == AppType.creative.name && manifest?.run == null,
+    madeOfFiles: manifest?.type == AppType.creative.name,
     staleGenerators: identity == null || identity.applied.isEmpty
         ? const []
         : staleGeneratorsOf(identity, applicable: sources.generatorIds(path)),

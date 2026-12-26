@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/project_recipes/catalogue.dart';
@@ -10,6 +9,7 @@ import '../../../core/services/toolchain_probe.dart';
 import '../../../core/widgets/outcomes/outcome_words.dart';
 import '../../ai_assistant/services/projects_tool.dart' show ScaffoldResult;
 import '../../dashboard/providers/project_creation_controller.dart';
+import '../../dashboard/providers/project_title_provider.dart';
 import '../../dashboard/providers/unattended_project_creation.dart';
 import '../../dashboard/services/buildable_recipes.dart';
 import '../../dashboard/services/project_architect.dart' show composeBuildBrief;
@@ -90,7 +90,11 @@ class PhoneProjectCreations {
     if (!result.ok || path == null) {
       throw PhoneApiError('refused', result.message);
     }
-    return {'path': path, 'name': p.basename(path), 'message': result.message};
+    return {
+      'path': path,
+      'name': projectTitleOf(path),
+      'message': result.message,
+    };
   }
 
   /// Comincia e torna l'id da seguire.
@@ -142,7 +146,7 @@ class PhoneProjectCreations {
       return {
         'phase': 'done',
         'path': path,
-        'name': p.basename(path),
+        'name': projectTitleOf(path),
         'message': result.message,
         'agent': _agentStarted,
       };

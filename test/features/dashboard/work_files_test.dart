@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/project_recipes/sculta3d_files.dart'
+    show scultaScene;
 import 'package:brainiac_plus/features/dashboard/services/work_files.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -71,5 +73,28 @@ void main() {
     expect(second, isNot(first));
     write('inbox/b.png');
     expect((await readWorkFiles(dir.path)).signature, isNot(second));
+  });
+
+  group('what the 3D flow leaves in exports/', () {
+    test('a trial is in progress, the video is finished', () async {
+      write('exports/anteprima-modello.png', DateTime(2026, 1, 1));
+      write('exports/prova.png', DateTime(2026, 1, 3));
+      write('exports/video.mp4', DateTime(2026, 1, 2));
+      write('assets/filmcraft/montaggio.fcraft', DateTime(2026, 1, 2));
+      write('modelli/scena.sculta');
+      final files = await readWorkFiles(dir.path);
+      expect(names(files.done), ['video.mp4']);
+      expect(names(files.inProgress), [
+        'prova.png',
+        'montaggio.fcraft',
+        'anteprima-modello.png',
+      ]);
+    });
+
+    test('the model a project is born with is nobody\'s work', () async {
+      write('exports/anteprima-modello.png');
+      write('modelli/scena.sculta').writeAsStringSync(scultaScene);
+      expect((await readWorkFiles(dir.path)).isEmpty, isTrue);
+    });
   });
 }

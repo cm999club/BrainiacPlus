@@ -19117,5 +19117,12 @@
   "@pnpFilesStopped": {"placeholders": {"n": {"type": "int"}}},
   "pnpLockedBody": "Per creare «{what}» il computer esegue dei comandi. Sul computer apri {where} e accendi «{permission}» per questo telefono.",
   "@pnpLockedBody": {"placeholders": {"what": {"type": "String"}, "where": {"type": "String"}, "permission": {"type": "String"}}},
-  "pnpWordsHint": "Un reel su come faccio il pane"
+  "pnpWordsHint": "Un reel su come faccio il pane",
+  "prnTitle": "Cambia nome",
+  "prnName": "Nome del progetto",
+  "prnFolderStays": "La cartella resta «{folder}»: cambia solo il nome che leggi nell'app.",
+  "@prnFolderStays": {"placeholders": {"folder": {"type": "String"}}},
+  "prnFailed": "Non riesco a salvare il nome: il file del progetto non si lascia scrivere.",
+  "prnHint": "Il nome che leggi nell'app; la cartella non si tocca",
+  "pdRenderVideo": "Genera il video 3D"
 }

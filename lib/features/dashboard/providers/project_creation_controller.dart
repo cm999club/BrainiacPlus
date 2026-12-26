@@ -20,6 +20,8 @@ import '../../../core/services/scaffold_runner.dart';
 import '../../../core/services/toolchain_probe.dart';
 import '../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../ai_assistant/models/background_task.dart';
+import '../../ai_assistant/services/agent_git_identity.dart'
+    show kAgentAuthorEmail;
 import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
 import '../../craft_apps/project_craft_link.dart';
@@ -313,7 +315,21 @@ class ProjectCreationController extends StateNotifier<CreationState> {
       ['commit', '-q', '-m', 'Progetto creato da BrainiacPlus ($recipeId)'],
     ]) {
       try {
-        final r = await _git(['-C', dir, ...args]);
+        var r = await _git(['-C', dir, ...args]);
+        if (!r.ok && args.first == 'commit' && _noGitIdentity(r.combined)) {
+          // Someone who never used git has no name there. The project still
+          // gets its first version, signed by the app; the next ones are
+          // theirs as soon as they set a name.
+          r = await _git([
+            '-C',
+            dir,
+            '-c',
+            'user.name=BrainiacPlus',
+            '-c',
+            'user.email=$kAgentAuthorEmail',
+            ...args,
+          ]);
+        }
         if (!r.ok) return r;
       } catch (e) {
         return ProcessRunResult.failed('$e');
@@ -321,6 +337,12 @@ class ProjectCreationController extends StateNotifier<CreationState> {
     }
     return const ProcessRunResult.ok('');
   }
+
+  /// What git says when it does not know who is committing.
+  static bool _noGitIdentity(String said) => RegExp(
+    'tell me who you are|empty ident|auto-detect email|useConfigOnly',
+    caseSensitive: false,
+  ).hasMatch(said);
 
   static String? _guard(String command) {
     final check = CommandGuard().assess(command);
@@ -564,7 +586,11 @@ class ProjectCreationController extends StateNotifier<CreationState> {
           );
         }
       }
-      final manifest = ProjectManifest.fromPlan(plan, outcome: req.outcome);
+      final manifest = ProjectManifest.fromPlan(
+        plan,
+        outcome: req.outcome,
+        title: req.name,
+      );
       final run = manifest.run;
       (dbPort == null || run == null
               ? manifest
