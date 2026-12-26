@@ -26892,7 +26892,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gglLegal =>
-      'Google, Gmail, Google Calendar y Google Drive son marcas de Google LLC. BrainiacPlus es un proyecto independiente, sin afiliación ni aprobación de Google.';
+      'Google, los nombres de sus productos y sus iconos son marcas de Google LLC. BrainiacPlus es un proyecto independiente, sin afiliación ni aprobación de Google.';
 
   @override
   String get gglSvcColab =>

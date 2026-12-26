@@ -1,14 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/google/google_health.dart';
-import '../../../core/google/google_remote_mcp.dart';
+import '../../../core/google/google_product.dart';
 import '../../../core/google/google_workspace.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/services/service_logo.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/colors.dart';
-import '../../../core/widgets/logo_tile.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import 'google_providers.dart' show GoogleStep;
 
@@ -284,11 +282,12 @@ class GoogleSignInButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LogoTile(
-            asset: ServiceLogo.google.asset,
-            label: ServiceLogo.google.label,
-            size: 20,
-            radius: BorderRadius.zero,
+          Image.asset(
+            kGoogleG,
+            width: 20,
+            height: 20,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
           ),
           const SizedBox(width: 10),
           Flexible(child: Text(label)),
@@ -298,55 +297,35 @@ class GoogleSignInButton extends StatelessWidget {
   );
 }
 
-/// Our own neutral sign for a Google product, on a small tile. Never the
-/// product's icon, which is Google's trademark.
-class GoogleGlyph extends StatelessWidget {
-  const GoogleGlyph(this.icon, {super.key, this.lit = true});
+/// A Google image as Google made it, whole, on a white tile: its guidelines
+/// want a plain white or black ground and no change to the artwork.
+class GoogleArt extends StatelessWidget {
+  const GoogleArt(this.asset, {super.key, this.size = 36});
 
-  final IconData icon;
-  final bool lit;
+  GoogleArt.product(GoogleProduct product, {super.key, this.size = 36})
+    : asset = product.asset;
+
+  final String asset;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 36,
-    height: 36,
+    width: size,
+    height: size,
+    padding: EdgeInsets.all(size * 0.1),
     decoration: BoxDecoration(
-      color: lit
-          ? HudTheme.violetSoft.withValues(alpha: 0.18)
-          : Colors.white.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(10),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(size * 0.27),
     ),
-    child: Icon(
-      icon,
-      size: 19,
-      color: lit ? HudTheme.violetSoft : Colors.white.withValues(alpha: 0.55),
+    // The name is always written beside it.
+    child: Image.asset(
+      asset,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
     ),
   );
 }
-
-IconData googleServiceIcon(GoogleService s) => switch (s) {
-  GoogleService.gmail => AppIcons.googleMail,
-  GoogleService.calendar => AppIcons.googleCalendar,
-  GoogleService.drive => AppIcons.googleDrive,
-  GoogleService.docs => AppIcons.googleDocs,
-  GoogleService.sheets => AppIcons.googleSheets,
-  GoogleService.slides => AppIcons.googleSlides,
-  GoogleService.forms => AppIcons.googleForms,
-  GoogleService.tasks => AppIcons.googleTasks,
-  GoogleService.contacts => AppIcons.googleContacts,
-  GoogleService.chat => AppIcons.googleChat,
-  GoogleService.appscript => AppIcons.googleScript,
-};
-
-IconData googleRemoteIcon(GoogleRemoteService s) => switch (s) {
-  GoogleRemoteService.colab => AppIcons.googleColab,
-  GoogleRemoteService.maps => AppIcons.googleMaps,
-  GoogleRemoteService.analytics => AppIcons.googleAnalytics,
-  GoogleRemoteService.bigquery => AppIcons.googleBigQuery,
-  GoogleRemoteService.cloudRun => AppIcons.googleCloudRun,
-  GoogleRemoteService.cloudStorage => AppIcons.googleStorage,
-  GoogleRemoteService.developerDocs => AppIcons.bookOpen,
-};
 
 /// What the agent does with [s], in a few words.
 String googleServiceAbout(BuildContext context, GoogleService s) {
@@ -414,7 +393,7 @@ class GoogleServiceTile extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                GoogleGlyph(googleServiceIcon(service), lit: on),
+                GoogleArt.product(GoogleProduct.ofService(service)),
                 const SizedBox(width: 11),
                 Expanded(
                   child: Column(

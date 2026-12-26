@@ -40918,7 +40918,7 @@ abstract class AppLocalizations {
   /// No description provided for @gglLegal.
   ///
   /// In it, this message translates to:
-  /// **'Google, Gmail, Google Calendar e Google Drive sono marchi di Google LLC. BrainiacPlus è un progetto indipendente, non affiliato a Google né approvato da Google.'**
+  /// **'Google, i nomi dei suoi prodotti e le loro icone sono marchi di Google LLC. BrainiacPlus è un progetto indipendente, non affiliato a Google né approvato da Google.'**
   String get gglLegal;
 
   /// No description provided for @gglSvcColab.

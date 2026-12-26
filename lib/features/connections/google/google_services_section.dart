@@ -4,6 +4,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/google/google_product.dart';
 import '../../../core/google/google_remote_mcp.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../ai_assistant/mcp/mcp_providers.dart' show mcpConnectionProvider;
@@ -209,7 +210,7 @@ class _GoogleServicesSectionState extends ConsumerState<GoogleServicesSection> {
                 children: [
                   Row(
                     children: [
-                      GoogleGlyph(googleRemoteIcon(s), lit: on),
+                      GoogleArt.product(GoogleProduct.ofRemote(s)),
                       const SizedBox(width: 12),
                       Expanded(child: words),
                       if (wide) ...[const SizedBox(width: 14), actions],

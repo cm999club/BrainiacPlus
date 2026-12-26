@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/google/google_product.dart';
 import '../../../../core/google/google_remote_mcp.dart';
 import '../../../../core/google/google_workspace.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -22,7 +23,7 @@ sealed class GoogleSource {
 
   /// The product's name, not translated.
   String get name;
-  IconData get icon;
+  GoogleProduct get product;
 }
 
 class GoogleSuiteSource extends GoogleSource {
@@ -37,7 +38,7 @@ class GoogleSuiteSource extends GoogleSource {
   };
 
   @override
-  IconData get icon => googleServiceIcon(service);
+  GoogleProduct get product => GoogleProduct.ofService(service);
 }
 
 class GoogleHostedSource extends GoogleSource {
@@ -54,7 +55,7 @@ class GoogleHostedSource extends GoogleSource {
   };
 
   @override
-  IconData get icon => googleRemoteIcon(service);
+  GoogleProduct get product => GoogleProduct.ofRemote(service);
 }
 
 const boxTitle = TextStyle(
@@ -76,18 +77,20 @@ class GoogleBoxFrame extends StatelessWidget {
     required this.child,
     this.link,
     this.more = false,
-    this.tone = HudTheme.violetSoft,
-    this.icon,
+    this.product,
+    this.status,
   });
 
   final GoogleSource source;
   final String headline;
   final Uri? link;
   final bool more;
-  final Color tone;
 
-  /// In place of the service's own.
-  final IconData? icon;
+  /// In place of the service's own: Drive that hands over a sheet.
+  final GoogleProduct? product;
+
+  /// How it went, before the headline.
+  final (IconData, Color)? status;
   final Widget? child;
 
   @override
@@ -121,15 +124,7 @@ class GoogleBoxFrame extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
                   child: Row(
                     children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: tone.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(icon ?? source.icon, size: 18, color: tone),
-                      ),
+                      GoogleArt.product(product ?? source.product, size: 34),
                       const SizedBox(width: 11),
                       Expanded(
                         child: ExcludeSemantics(
@@ -137,11 +132,25 @@ class GoogleBoxFrame extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(source.name, style: boxQuiet(11.5)),
-                              Text(
-                                headline,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: boxTitle.copyWith(fontSize: 15),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (status case (final sign, final tone)) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Icon(sign, size: 16, color: tone),
+                                    ),
+                                    const SizedBox(width: 6),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      headline,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: boxTitle.copyWith(fontSize: 15),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

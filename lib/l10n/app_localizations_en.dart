@@ -26754,7 +26754,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gglLegal =>
-      'Google, Gmail, Google Calendar and Google Drive are trademarks of Google LLC. BrainiacPlus is an independent project, not affiliated with or endorsed by Google.';
+      'Google, its product names and their icons are trademarks of Google LLC. BrainiacPlus is an independent project, not affiliated with or endorsed by Google.';
 
   @override
   String get gglSvcColab =>

@@ -6797,7 +6797,7 @@
   "gglAboutChat": "Só com conta Google Workspace",
   "gglAboutAppscript": "Cria e executa scripts na conta",
   "gglMoreNeedClient": "Conectam-se após o passo 2. A documentação já está disponível.",
-  "gglLegal": "Google, Gmail, Google Calendar e Google Drive são marcas da Google LLC. O BrainiacPlus é um projeto independente, sem afiliação nem aprovação do Google.",
+  "gglLegal": "Google, os nomes dos seus produtos e os seus ícones são marcas da Google LLC. O BrainiacPlus é um projeto independente, sem afiliação nem aprovação do Google.",
   "gglSvcColab": "Cria máquinas com GPU e executa Python, sem o navegador aberto. Consome as unidades de computação do seu plano do Colab.",
   "gglSvcMaps": "Busca lugares, rotas e clima. Exige o faturamento ativo no projeto do Google Cloud.",
   "gglSvcAnalytics": "Lê as visitas e os eventos dos seus sites e apps. Somente leitura.",

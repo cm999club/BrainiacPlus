@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/google/google_product.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
+import '../google_parts.dart';
 import 'google_box_parts.dart';
 import 'google_box_table.dart';
 import 'google_result.dart';
@@ -25,16 +27,16 @@ class GoogleResultBox extends StatelessWidget {
     Widget frame(
       String headline,
       Widget? child, {
-      IconData? icon,
-      Color tone = HudTheme.violetSoft,
+      GoogleProduct? product,
+      (IconData, Color)? status,
       Uri? link,
     }) => GoogleBoxFrame(
       source: source,
       headline: headline,
       link: link ?? result.link,
       more: result.more,
-      icon: icon,
-      tone: tone,
+      product: product,
+      status: status,
       child: child,
     );
 
@@ -64,7 +66,7 @@ class GoogleResultBox extends StatelessWidget {
       final GoogleDocument r => frame(
         r.name,
         r.text.isEmpty ? null : _Paper(r.text),
-        icon: googleFileIcon(r.kind),
+        product: googleFileProduct(r.kind),
       ),
       final GoogleTable r => frame(
         r.title ??
@@ -103,7 +105,7 @@ class GoogleResultBox extends StatelessWidget {
       final GoogleRun r => frame(
         r.error == null ? t.ggrRunOk : t.ggrRunFailed,
         _Run(r),
-        tone: r.error == null ? HudTheme.violetSoft : HudTheme.amber,
+        status: r.error == null ? null : (AppIcons.warning, HudTheme.amber),
       ),
       final GoogleRows r => frame(
         t.ggrResults(r.rows.length),
@@ -128,8 +130,8 @@ class GoogleResultBox extends StatelessWidget {
     Widget Function(
       String headline,
       Widget? child, {
-      IconData? icon,
-      Color tone,
+      GoogleProduct? product,
+      (IconData, Color)? status,
       Uri? link,
     })
     frame,
@@ -170,8 +172,7 @@ class GoogleResultBox extends StatelessWidget {
                 ],
               ),
             ),
-      icon: AppIcons.check,
-      tone: HudTheme.ok,
+      status: (AppIcons.check, HudTheme.ok),
     );
   }
 }
@@ -558,13 +559,22 @@ class _Letter extends StatelessWidget {
 
 // ------------------------------------------------- Drive, Docs and Slides
 
+/// The app a file belongs to; none for what is not Google's own format.
+GoogleProduct? googleFileProduct(GoogleFileKind kind) => switch (kind) {
+  GoogleFileKind.doc => GoogleProduct.docs,
+  GoogleFileKind.sheet => GoogleProduct.sheets,
+  GoogleFileKind.slides => GoogleProduct.slides,
+  GoogleFileKind.form => GoogleProduct.forms,
+  _ => null,
+};
+
 IconData googleFileIcon(GoogleFileKind kind) => switch (kind) {
   GoogleFileKind.folder => AppIcons.folder,
-  GoogleFileKind.doc => AppIcons.googleDocs,
-  GoogleFileKind.sheet => AppIcons.googleSheets,
-  GoogleFileKind.slides => AppIcons.googleSlides,
-  GoogleFileKind.form => AppIcons.googleForms,
-  GoogleFileKind.pdf => AppIcons.googleDocs,
+  GoogleFileKind.pdf ||
+  GoogleFileKind.doc ||
+  GoogleFileKind.sheet ||
+  GoogleFileKind.slides ||
+  GoogleFileKind.form => AppIcons.fileText,
   GoogleFileKind.image => AppIcons.fileImage,
   GoogleFileKind.video => AppIcons.fileVideo,
   GoogleFileKind.audio => AppIcons.fileAudio,
@@ -573,9 +583,6 @@ IconData googleFileIcon(GoogleFileKind kind) => switch (kind) {
 
 Color _fileInk(GoogleFileKind kind) => switch (kind) {
   GoogleFileKind.folder => Colors.white.withValues(alpha: 0.75),
-  GoogleFileKind.doc => const Color(0xFF93C5FD),
-  GoogleFileKind.sheet => HudTheme.ok,
-  GoogleFileKind.slides => HudTheme.amber,
   GoogleFileKind.pdf => const Color(0xFFFCA5A5),
   _ => HudTheme.violetSoft,
 };
@@ -596,19 +603,22 @@ class _FileLine extends StatelessWidget {
       link: file.link,
       child: Row(
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: _fileInk(file.kind).withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(9),
+          if (googleFileProduct(file.kind) case final app?)
+            GoogleArt.product(app, size: 34)
+          else
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: _fileInk(file.kind).withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
+                googleFileIcon(file.kind),
+                size: 17,
+                color: _fileInk(file.kind),
+              ),
             ),
-            child: Icon(
-              googleFileIcon(file.kind),
-              size: 17,
-              color: _fileInk(file.kind),
-            ),
-          ),
           const SizedBox(width: 11),
           Expanded(
             child: _TwoLines(
@@ -771,7 +781,7 @@ class _Form extends StatelessWidget {
               child: BoxButton(
                 url: url,
                 label: t.ggrFillForm,
-                icon: AppIcons.googleForms,
+                icon: AppIcons.externalLink,
               ),
             ),
           ),
@@ -802,7 +812,7 @@ class _TaskLine extends StatelessWidget {
           Semantics(
             label: task.done ? t.ggrTaskDone : t.ggrTaskOpen,
             child: Icon(
-              task.done ? AppIcons.googleTasks : AppIcons.circle,
+              task.done ? AppIcons.checkCircle : AppIcons.circle,
               size: 18,
               color: task.done
                   ? HudTheme.ok

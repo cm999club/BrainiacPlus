@@ -7,6 +7,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../ai_assistant/models/tool_outcome.dart';
 import '../../../ai_assistant/widgets/chat/tool_presenter.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
+import '../google_parts.dart';
 import 'google_box.dart';
 import 'google_box_parts.dart';
 import 'google_result.dart';
@@ -85,11 +86,11 @@ class GoogleToolPresenter extends ToolPresenter {
   }
 
   @override
-  Widget? icon(BuildContext context, ToolOutcome outcome, double size) => Icon(
-    sourceOf(outcome)?.icon ?? AppIcons.info,
-    size: size,
-    color: HudTheme.violetSoft,
-  );
+  Widget? icon(BuildContext context, ToolOutcome outcome, double size) =>
+      switch (sourceOf(outcome)) {
+        final source? => GoogleArt.product(source.product, size: size),
+        null => Icon(AppIcons.info, size: size, color: HudTheme.violetSoft),
+      };
 
   @override
   Widget? card(BuildContext context, ToolOutcome outcome) {

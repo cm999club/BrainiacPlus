@@ -25593,7 +25593,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gglLegal =>
-      'Google、Gmail、Google Calendar 和 Google Drive 是 Google LLC 的商标。BrainiacPlus 是独立项目，与 Google 无关联，也未获其认可。';
+      'Google、其产品名称及图标是 Google LLC 的商标。BrainiacPlus 是独立项目，与 Google 无关联，也未获其认可。';
 
   @override
   String get gglSvcColab => '创建带 GPU 的机器并运行 Python，无需打开浏览器。会消耗你 Colab 方案的计算单元。';

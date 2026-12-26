@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/google/google_product.dart';
+import 'google/google_parts.dart' show GoogleArt;
+
 import '../../core/l10n/l10n.dart';
 import '../../core/local_services/local_services.dart' show kLocalServices;
 import '../../core/services/github/gh_client.dart';
@@ -46,7 +49,7 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       subtitle: l10n.waWhere,
     ),
     ConnectionsSection.google => (
-      mark: ServiceMark(logos: const [ServiceLogo.google], size: 28 * scale),
+      mark: GoogleArt(kGoogleG, size: 28 * scale),
       title: l10n.gglTitle,
       subtitle: l10n.gglSub,
     ),

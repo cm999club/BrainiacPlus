@@ -6,11 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/google/google_health.dart';
+import '../../../core/google/google_product.dart';
 import '../../../core/google/google_workspace.dart';
-import '../../../core/services/service_logo.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/install/system_install_banner.dart';
-import '../../../core/widgets/logo_tile.dart';
 import '../../ai_assistant/mcp/mcp_providers.dart' show mcpConnectionProvider;
 import '../../ai_assistant/mcp/mcp_registry.dart';
 import '../../ai_assistant/mcp/mcp_server_config.dart';
@@ -338,12 +337,7 @@ class _GoogleCardState extends ConsumerState<GoogleCard> {
         if (step != GoogleStep.noClient && !_editClient) _menu(step),
       ],
     );
-    final mark = LogoTile(
-      asset: ServiceLogo.google.asset,
-      label: ServiceLogo.google.label,
-      size: 48,
-      radius: BorderRadius.circular(13),
-    );
+    const mark = GoogleArt(kGoogleG, size: 48);
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 560;

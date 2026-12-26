@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../support/png_fonts.dart';
+import '../../../../support/precache_images.dart';
 import 'hosted_answers.dart';
 
 final _suite =
@@ -121,6 +122,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(GoogleResultBox), findsOneWidget);
       if (folder == null) return;
+      await precacheShownImages(tester);
       await tester.runAsync(() async {
         final box =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

@@ -73,5 +73,9 @@ Regole:
 
 ## Aperto
 
-- Le icone sono nostre e neutre, il logo G è quello già nell'app: le icone
-  ufficiali dei prodotti e la G nuova aspettano una scelta dell'utente.
+- Icone ufficiali e G nuova: scelte dall'utente il 2026-12-26, prese dai
+  server di Google (`google_product.dart`). La pagina di Google sulla
+  compatibilità ammette le icone dei prodotti nell'interfaccia quando servono
+  («only when necessary»); la pagina generale chiede però di domandare il
+  permesso col modulo del Partner Marketing Hub. La richiesta la fa il
+  titolare: finché non c'è risposta, resta aperto.

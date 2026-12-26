@@ -6797,7 +6797,7 @@
   "gglAboutChat": "仅限 Google Workspace 账号",
   "gglAboutAppscript": "在账号中创建并运行脚本",
   "gglMoreNeedClient": "完成第 2 步后即可连接。文档现在就可用。",
-  "gglLegal": "Google、Gmail、Google Calendar 和 Google Drive 是 Google LLC 的商标。BrainiacPlus 是独立项目，与 Google 无关联，也未获其认可。",
+  "gglLegal": "Google、其产品名称及图标是 Google LLC 的商标。BrainiacPlus 是独立项目，与 Google 无关联，也未获其认可。",
   "gglSvcColab": "创建带 GPU 的机器并运行 Python，无需打开浏览器。会消耗你 Colab 方案的计算单元。",
   "gglSvcMaps": "查询地点、路线和天气。需要在 Google Cloud 项目中启用结算。",
   "gglSvcAnalytics": "读取你的网站和应用的访问量与事件。只读。",

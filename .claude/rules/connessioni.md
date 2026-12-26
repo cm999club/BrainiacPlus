@@ -119,6 +119,11 @@ loro regole (`github.md`, `gateway.md`).
   risposte non si tiene.
 - È un progetto indipendente: la riga sui marchi in fondo alla pagina resta, e
   nessun testo dice «partner» o «ufficiale».
+- Icone dei prodotti Google: quelle ufficiali (scelta dell'utente,
+  2026-12-26), da `GoogleProduct` e `GoogleArt`: file originali, mai
+  ridisegnati, tinti o attenuati, sempre accanto al nome del prodotto. I
+  colori di Google restano dentro le icone: Google chiede di non usarli nel
+  resto dell'interfaccia.
 - **Box in chat** (`features/connections/google/results/`): ogni risposta di
   Google ha il suo box (`GoogleToolPresenter`). Il testo di `workspace-mcp` si
   legge in `suite_results.dart`, il JSON dei server online in

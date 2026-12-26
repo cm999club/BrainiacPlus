@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../support/png_fonts.dart';
+import '../../../../support/precache_images.dart';
 import 'hosted_answers.dart';
 
 const _presenter = GoogleToolPresenter();
@@ -286,6 +287,7 @@ void main() {
       for (final width in [320.0, 620.0]) {
         await _pump(tester, _boxes, width: width, light: light, height: 9000);
         await tester.pump(const Duration(seconds: 1));
+        await precacheShownImages(tester);
         await tester.runAsync(() async {
           final box = tester.renderObject<RenderRepaintBoundary>(
             find.byKey(const ValueKey('boxes')),
