@@ -3,6 +3,8 @@
 # delle fixture al posto di un computer. Solo su un Mac con Xcode.
 #
 #   tool/screens.sh <BrainiacPlus.app (Debug, simulatore)> <cartella>
+#
+# Con ONLY=<espressione> solo le foto col nome che le somiglia.
 set -euo pipefail
 
 app="$1"
@@ -27,6 +29,8 @@ udid_of() {
 # $settle: quanti secondi aspettare prima della foto.
 shoot() {
   local udid="$1" file="$out/$2.png" section="$3" page="${4:-}" side="${5:-}"
+  if [ -n "${ONLY:-}" ] && ! [[ "$2" =~ $ONLY ]]; then return; fi
+  if [ "$ready" != "$udid" ]; then prepare "$udid"; fi
   xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
   export SIMCTL_CHILD_BRAINIAC_DEMO="$answers"
   export SIMCTL_CHILD_BRAINIAC_DEMO_SECTION="$section"
@@ -54,6 +58,15 @@ prepare() {
   # venire nera.
   xcrun simctl launch "$1" "$bundle"
   sleep 20
+  ready="$1"
+}
+
+# Quello che la pagina di un'app creativa ha detto finché era aperta.
+said() {
+  if [ "$ready" != "$1" ]; then return 0; fi
+  local notes
+  notes="$(xcrun simctl get_app_container "$1" "$bundle" data)/Documents/app-creativa.txt"
+  if [ -f "$notes" ]; then cp "$notes" "$out/$2.txt" && cat "$notes" && rm "$notes"; fi
 }
 
 ipad="$(udid_of 'iPad Pro 13-inch')"
@@ -65,8 +78,8 @@ if [ -z "$ipad" ] || [ -z "$iphone" ]; then
 fi
 
 linked="$answers"
+ready=""
 
-prepare "$ipad"
 shoot "$ipad" ipad-01-plancia dashboard "" landscape
 shoot "$ipad" ipad-02-progetti projects "" landscape
 shoot "$ipad" ipad-03-nuovo-progetto projects new landscape
@@ -97,13 +110,15 @@ shoot "$ipad" ipad-33-progetto-dentro projects tablet-project landscape
 shoot "$ipad" ipad-34-file-dentro projects tablet-project-file landscape
 shoot "$ipad" ipad-35-lavoro-dentro projects tablet-project-chat landscape
 shoot "$ipad" ipad-40-app-creative apps "" landscape
-# La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre.
+# La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre. Nei Mac
+# di GitHub il simulatore perde la grafica al primo disegno (WebGL dice
+# «memoria finita»), quindi la foto mostra l'avviso dell'app, non l'editor.
 export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=1
 settle=60 shoot "$ipad" ipad-41-photocraft apps
+said "$ipad" ipad-41-photocraft
 unset SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT
 answers="$linked"
 
-prepare "$iphone"
 shoot "$iphone" iphone-01-plancia dashboard
 shoot "$iphone" iphone-02-progetti projects
 shoot "$iphone" iphone-03-nuovo-progetto projects new
