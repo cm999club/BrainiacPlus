@@ -1,19 +1,21 @@
 // The Core of BrainiacPlus on the screen, outside the app's window (spec
-// docs/superpowers/specs/2026-12-16-core-companion-design.md).
+// docs/superpowers/specs/2026-12-16-core-companion-design.md, look and
+// states: 2026-12-26-core-screen-look-design.md).
 //
-// A sphere above every window and on every workspace: on Wayland only the
-// shell can keep something there. It breathes, its rings open with the
-// voice it hears, it changes colour with what it is doing, and a bubble
-// shows what was said. A click talks to it, the right button opens its
-// menu, a drag moves it; Super+Esc stops everything.
+// It stays above every window and on every workspace: on Wayland only the
+// shell can keep something there. Closed it is the brain of the logo; a
+// click opens it and she stands there, with the name of what she is doing
+// and her buttons. A click on her talks to her, the right button opens the
+// menu, a drag moves her; Super+Esc stops everything. When she is spoken to
+// or speaks she opens by herself, and closes again when the words are gone.
 //
-// Like the rest of the extension it draws and nothing else: the mood, how
-// loud the voice is, the words in the bubble and in the menu arrive from
-// the app (lib/features/companion/companion_frame.dart) as the state of the
-// `core-state` action of its GtkApplication. What the person asks for goes
-// back through `panel-action`.
+// Like the rest of the extension it draws and nothing else: the mood, its
+// name, how loud the voice is, the words in the bubble and in the menu
+// arrive from the app (lib/features/companion/companion_frame.dart) as the
+// state of the `core-state` action of its GtkApplication. What the person
+// asks for goes back through `panel-action`. How each state is painted is
+// in core_paint.js.
 
-import Cairo from 'gi://cairo';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -24,38 +26,47 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {
+    CANVAS, HEAD, Sprites, accentOf, moodOf, paintCore, paintGlyph,
+} from './core_paint.js';
+
 const APP_NAME = 'com.cm999club.brainiac_plus';
 const APP_PATH = '/com/cm999club/brainiac_plus';
 const CORE_ACTION = 'core-state';
 const ACTION_ACTION = 'panel-action';
+const SHOW_ACTION = 'panel-show';
 
 // The version of the frame this file knows how to draw.
 const CORE_VERSION = 1;
 
+// The closed Core: the square that answers the pointer, centred on HEAD.
 const SIZE = 112;
+// The open one: the strip around her that does. The rest of the canvas is
+// only light, and a click there goes to the window below.
+const BODY = {x: 74, y: 40, width: 112, height: 262};
+// The bar is as wide as its words, within these.
+const BAR_MIN = 200;
+const BAR_MAX = 320;
 const BUBBLE_WIDTH = 300;
+const EDGE = 8;
 const STOP_KEY = '<Super>Escape';
 
 // Below this a press that moved is still a click.
 const DRAG_SLOP = 5;
 
-// One colour per mood, the app's own: indigo at rest, coral is the voice.
-const MOODS = {
-    idle: '#6c63ff',
-    listening: '#ff7a59',
-    speaking: '#ff5f8f',
-    thinking: '#9d8cff',
-    working: '#e040fb',
-    ask: '#f5a524',
-};
-const HANDS = '#22d3ee';
+const OPENING_S = 0.45;
+const FADE_S = 0.4;
+const WAKING_S = 1.2;
+// Opened by a voice, she closes this long after the bubble is gone.
+const LINGER_MS = 4000;
 
-function rgb(hex) {
-    const n = parseInt(hex.slice(1), 16);
-    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-}
+// Moods in which there is something for «stop» to stop.
+const STOPPABLE = ['listening', 'thinking', 'speaking'];
 
 const text = value => (typeof value === 'string' ? value : '');
+
+const monitorAt = (x, y) => Main.layoutManager.monitors.find(m =>
+    x >= m.x && y >= m.y && x < m.x + m.width && y < m.y + m.height);
 
 function configFile() {
     return Gio.File.new_for_path(GLib.build_filenamev([
@@ -63,27 +74,44 @@ function configFile() {
 }
 
 export class CoreCompanion {
-    constructor(onStop) {
+    constructor(onStop, dir) {
         this._onStop = onStop;
+        this._sprites = new Sprites(dir);
         this._frame = null;
         this._group = null;
         this._groupIds = [];
-        this._phase = 0;
-        this._shown = 0;
-        this._level = 0;
         this._tick = 0;
+        this._linger = 0;
         this._press = null;
+        this._look = {
+            mood: 'idle', before: 'idle', mix: 1, openness: 0, wake: 0,
+            phase: 0, spin: 0, level: 0, agents: 0, hands: false, hover: false,
+        };
+        this._level = 0;
+        this._caption = '';
 
+        // The canvas holds the light and never answers the pointer.
         this._actor = new St.Widget({
-            reactive: true,
-            track_hover: true,
-            width: SIZE,
-            height: SIZE,
+            reactive: false,
+            width: CANVAS.width,
+            height: CANVAS.height,
             visible: false,
         });
-        this._sphere = new St.DrawingArea({width: SIZE, height: SIZE});
-        this._sphere.connect('repaint', area => this._paint(area));
-        this._actor.add_child(this._sphere);
+        this._canvas = new St.DrawingArea({
+            width: CANVAS.width, height: CANVAS.height,
+        });
+        this._canvas.connect('repaint', area => this._paint(area));
+        this._actor.add_child(this._canvas);
+        // A plain widget, not a button: its press may become a drag, and the
+        // button's own gesture would compete for it.
+        this._body = new St.Widget({
+            reactive: true,
+            can_focus: true,
+            track_hover: true,
+            style_class: 'bp-core-body',
+        });
+        this._actor.add_child(this._body);
+        this._bar = this._buildBar();
 
         this._bubble = new St.Label({
             style_class: 'bp-core-bubble',
@@ -93,28 +121,94 @@ export class CoreCompanion {
         this._bubble.clutter_text.ellipsize = 0;
         this._bubble.set_width(BUBBLE_WIDTH);
 
-        Main.layoutManager.addTopChrome(this._actor);
+        Main.layoutManager.addTopChrome(
+            this._actor, {affectsInputRegion: false});
+        Main.layoutManager.trackChrome(this._body);
+        Main.layoutManager.addTopChrome(this._bar);
         Main.layoutManager.addTopChrome(this._bubble);
 
-        this._actor.connect('button-press-event', (_a, event) =>
+        this._body.connect('button-press-event', (_a, event) =>
             this._pressed(event));
-        this._actor.connect('motion-event', (_a, event) => this._moved(event));
-        this._actor.connect('button-release-event', (_a, event) =>
+        this._body.connect('motion-event', (_a, event) => this._moved(event));
+        this._body.connect('button-release-event', (_a, event) =>
             this._released(event));
+        this._body.connect('key-press-event', (_a, event) => {
+            const key = event.get_key_symbol();
+            if (key !== Clutter.KEY_Return && key !== Clutter.KEY_KP_Enter &&
+                key !== Clutter.KEY_space)
+                return Clutter.EVENT_PROPAGATE;
+            this._clicked();
+            return Clutter.EVENT_STOP;
+        });
+        this._body.connect('notify::hover', () => {
+            this._look.hover = this._body.hover;
+            this._canvas.queue_repaint();
+        });
 
-        this._menu = new PopupMenu.PopupMenu(this._actor, 0.5, St.Side.TOP);
+        this._menu = new PopupMenu.PopupMenu(this._body, 0.5, St.Side.TOP);
         Main.uiGroup.add_child(this._menu.actor);
         this._menu.actor.hide();
-        this._menuManager = new PopupMenu.PopupMenuManager(this._actor);
+        this._menuManager = new PopupMenu.PopupMenuManager(this._body);
         this._menuManager.addMenu(this._menu);
 
-        this._place(this._load());
+        const saved = this._load();
+        // What the person chose, and whether a voice opened her for now.
+        this._open = saved?.open === true;
+        this._byVoice = false;
+        this._look.openness = this._open ? 1 : 0;
+        this._place(saved);
         this._grabStopKey();
 
         this._watchId = Gio.bus_watch_name(
             Gio.BusType.SESSION, APP_NAME, Gio.BusNameWatcherFlags.NONE,
             connection => this._attach(connection),
             () => this._detach());
+    }
+
+    // The glass under her feet: the state in words, then the buttons.
+    _buildBar() {
+        const bar = new St.BoxLayout({
+            style_class: 'bp-core-bar',
+            visible: false,
+            reactive: true,
+        });
+        this._dot = new St.Widget({
+            style_class: 'bp-dot',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._state = new St.Label({
+            style_class: 'bp-core-state',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        bar.add_child(this._dot);
+        bar.add_child(this._state);
+        this._buttons = {};
+        for (const [id, run] of [
+            ['talk', () => this._send('coreTalk')],
+            ['stop', () => this._stop()],
+            ['agents', () => this._show()],
+            ['chat', () => this._send('coreOpenChat')],
+            ['close', () => this._setOpen(false)],
+        ]) {
+            const button = new St.Button({
+                style_class: 'bp-core-button',
+                can_focus: true,
+                track_hover: true,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            const glyph = new St.DrawingArea({width: 16, height: 16});
+            glyph.connect('repaint', area => {
+                const cr = area.get_context();
+                paintGlyph(cr, id, [0.957, 0.949, 0.984, 0.92]);
+                cr.$dispose();
+            });
+            button.set_child(glyph);
+            button.connect('clicked', run);
+            bar.add_child(button);
+            this._buttons[id] = button;
+        }
+        return bar;
     }
 
     // ── the app ──────────────────────────────────────────────────────────
@@ -166,76 +260,186 @@ export class CoreCompanion {
         this._setFrame(frame);
     }
 
-    _send(name) {
+    _send(name, args = {}) {
         if (!this._group)
             return;
-        this._group.activate_action(
-            ACTION_ACTION, GLib.Variant.new_string(JSON.stringify({name})));
+        this._group.activate_action(ACTION_ACTION,
+            GLib.Variant.new_string(JSON.stringify({name, ...args})));
+    }
+
+    _stop() {
+        this._onStop();
+        this._send('coreStop');
+    }
+
+    // Where the answer she waits for, or the work she tells of, is.
+    _show() {
+        const route = text(this._frame?.route);
+        if (route.length === 0)
+            return;
+        this._send('openRoute', {route});
+        this._group?.activate_action(SHOW_ACTION, null);
     }
 
     // ── what it shows ────────────────────────────────────────────────────
 
     _setFrame(frame) {
+        const appearing = this._frame === null && frame !== null;
         this._frame = frame;
-        const on = frame !== null;
-        this._actor.visible = on;
-        if (!on) {
+        if (frame === null) {
+            this._actor.visible = false;
+            this._bar.visible = false;
             this._bubble.visible = false;
             this._menu.close();
+            this._byVoice = false;
+            this._stopLinger();
             this._stopTick();
             return;
         }
+        const look = this._look;
+        if (appearing) {
+            look.wake = 0;
+            this._last = 0;
+        }
+        this._actor.visible = true;
         const level = Number(frame.level);
         this._level = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;
+        look.agents = Number.isInteger(frame.agents) ? frame.agents : 0;
+        look.hands = frame.hands === true;
+        const mood = text(frame.mood);
+        if (mood !== look.mood) {
+            look.before = look.mood;
+            look.mood = mood;
+            look.mix = 0;
+        }
 
         const caption = text(frame.caption);
+        if (caption.length > 0) {
+            this._stopLinger();
+            // Only new words open her: closed while she speaks, she stays so.
+            if (!this._isOpen() && caption !== this._caption)
+                this._byVoice = true;
+        } else if (this._byVoice && !this._linger) {
+            this._linger = GLib.timeout_add(
+                GLib.PRIORITY_DEFAULT, LINGER_MS, () => {
+                    this._linger = 0;
+                    this._byVoice = false;
+                    this._buildMenu(this._frame?.menu);
+                    this._startTick();
+                    return GLib.SOURCE_REMOVE;
+                });
+        }
+        this._caption = caption;
         this._bubble.text = caption;
         this._bubble.style = frame.from === 'you'
             ? 'border-color: rgba(255,255,255,0.35);'
-            : `border-color: ${MOODS[frame.mood] ?? MOODS.idle};`;
+            : `border-color: ${accentOf(mood)};`;
         this._bubble.visible = caption.length > 0;
-        this._placeBubble();
+
+        this._fillBar(frame, mood);
         this._buildMenu(frame.menu);
+        this._layout();
         this._startTick();
-        this._sphere.queue_repaint();
+    }
+
+    _fillBar(frame, mood) {
+        const words = frame.menu && typeof frame.menu === 'object' ? frame.menu : {};
+        const label = text(frame.label);
+        this._state.text = label;
+        this._dot.style = `background-color: ${accentOf(mood)};`;
+        this._body.accessible_name = label;
+        const stoppable = STOPPABLE.includes(mood);
+        const shown = {
+            talk: !stoppable,
+            stop: stoppable,
+            agents: text(frame.route).length > 0,
+            chat: text(frame.route).length === 0,
+            close: true,
+        };
+        for (const [id, button] of Object.entries(this._buttons)) {
+            button.visible = shown[id];
+            button.accessible_name = text(words[id]);
+        }
     }
 
     _buildMenu(menu) {
         const labels = menu && typeof menu === 'object' ? menu : {};
-        const key = JSON.stringify(labels);
+        const key = JSON.stringify([labels, this._isOpen()]);
         if (key === this._menuKey)
             return;
         this._menuKey = key;
         this._menu.removeAll();
-        for (const [id, name] of [
-            ['talk', 'coreTalk'], ['chat', 'coreOpenChat'], ['stop', 'coreStop'],
+        for (const [id, run] of [
+            ['talk', () => this._send('coreTalk')],
+            ['chat', () => this._send('coreOpenChat')],
+            [this._isOpen() ? 'close' : 'open',
+                () => this._setOpen(!this._isOpen())],
+            ['stop', () => this._stop()],
         ]) {
             const label = text(labels[id]);
-            if (label.length === 0)
-                continue;
-            this._menu.addAction(label, () => {
-                if (name === 'coreStop')
-                    this._onStop();
-                this._send(name);
-            });
+            if (label.length > 0)
+                this._menu.addAction(label, run);
         }
     }
 
-    // A quiet Core breathes slowly; one that listens or talks moves at the
-    // speed of a voice. Nothing runs while it is hidden.
+    // ── open and closed ──────────────────────────────────────────────────
+
+    _isOpen() {
+        return this._open || this._byVoice;
+    }
+
+    // The person's choice: it is remembered, and it ends a voice's.
+    _setOpen(open) {
+        this._open = open;
+        this._byVoice = false;
+        this._stopLinger();
+        this._save();
+        this._buildMenu(this._frame?.menu);
+        this._startTick();
+    }
+
+    _stopLinger() {
+        if (this._linger)
+            GLib.source_remove(this._linger);
+        this._linger = 0;
+    }
+
+    // ── time ─────────────────────────────────────────────────────────────
+
+    // A quiet Core moves slowly; one that listens, talks or opens moves at
+    // the speed of a hand. Nothing runs while it is hidden, and with the
+    // desktop's animations off it is drawn only when something changes.
     _startTick() {
-        const mood = this._frame?.mood ?? 'idle';
-        const fps = mood === 'idle' ? 12 : 30;
+        if (!this._frame)
+            return;
+        if (!St.Settings.get().enable_animations) {
+            this._stopTick();
+            const look = this._look;
+            look.openness = this._isOpen() ? 1 : 0;
+            look.mix = 1;
+            look.wake = 1;
+            look.level = this._level;
+            this._layout();
+            this._canvas.queue_repaint();
+            return;
+        }
+        const fps = this._settling() ? 60 : this._look.mood === 'idle' ? 15 : 30;
         if (this._tick && this._fps === fps)
             return;
         this._stopTick();
         this._fps = fps;
         this._tick = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000 / fps, () => {
-            this._phase += 1 / this._fps;
-            // The rings follow the voice and fall back slowly.
-            this._shown += (this._level - this._shown) * 0.35;
-            this._sphere.queue_repaint();
-            return GLib.SOURCE_CONTINUE;
+            const settling = this._settling();
+            this._advance();
+            if (settling)
+                this._layout();
+            this._canvas.queue_repaint();
+            if (this._settling() === settling)
+                return GLib.SOURCE_CONTINUE;
+            // Another pace from here: this timer ends and a new one starts.
+            this._tick = 0;
+            this._startTick();
+            return GLib.SOURCE_REMOVE;
         });
     }
 
@@ -243,60 +447,40 @@ export class CoreCompanion {
         if (this._tick)
             GLib.source_remove(this._tick);
         this._tick = 0;
+        this._last = 0;
+    }
+
+    _settling() {
+        const target = this._isOpen() ? 1 : 0;
+        return this._look.openness !== target || this._look.mix < 1;
+    }
+
+    _advance() {
+        const now = GLib.get_monotonic_time();
+        // A shell that was busy for a second does not make her jump.
+        const dt = this._last ? Math.min(0.1, (now - this._last) / 1e6) : 1 / 60;
+        this._last = now;
+        const look = this._look;
+        look.phase += dt;
+        look.spin = (look.spin + dt * moodOf(look.mood).turns) % 1000;
+        look.wake = Math.min(1, look.wake + dt / WAKING_S);
+        look.mix = Math.min(1, look.mix + dt / FADE_S);
+        const step = dt / OPENING_S;
+        look.openness = this._isOpen()
+            ? Math.min(1, look.openness + step)
+            : Math.max(0, look.openness - step);
+        // The rings follow the voice and fall back slowly.
+        look.level += (this._level - look.level) * Math.min(1, dt * 10);
     }
 
     _paint(area) {
         const cr = area.get_context();
-        const [w, h] = area.get_surface_size();
-        const cx = w / 2;
-        const cy = h / 2;
-        const mood = this._frame?.mood ?? 'idle';
-        const [r, g, b] = rgb(MOODS[mood] ?? MOODS.idle);
-        const breath = 0.5 + 0.5 * Math.sin(this._phase * (mood === 'idle' ? 1.2 : 3.2));
-        const core = w * 0.26 * (1 + 0.04 * breath + 0.12 * this._shown);
-
-        // The glow.
-        const glow = new Cairo.RadialGradient(cx, cy, core * 0.6, cx, cy, w / 2);
-        glow.addColorStopRGBA(0, r, g, b, 0.45 + 0.25 * this._shown);
-        glow.addColorStopRGBA(1, r, g, b, 0);
-        cr.setSource(glow);
-        cr.arc(cx, cy, w / 2, 0, 2 * Math.PI);
-        cr.fill();
-
-        // The rings: they leave the sphere and fade, wider with the voice.
-        if (mood !== 'idle') {
-            for (let i = 0; i < 3; i++) {
-                const t = (this._phase * 0.6 + i / 3) % 1;
-                const radius = core * (1 + t * (0.5 + 0.9 * this._shown));
-                cr.setSourceRGBA(r, g, b, (1 - t) * 0.55);
-                cr.setLineWidth(2);
-                cr.arc(cx, cy, Math.min(radius, w / 2 - 2), 0, 2 * Math.PI);
-                cr.stroke();
-            }
-        }
-
-        // The sphere: a small sun at dusk, lit from above.
-        const body = new Cairo.RadialGradient(
-            cx - core * 0.35, cy - core * 0.4, core * 0.1, cx, cy, core);
-        body.addColorStopRGBA(0, 1, 1, 1, 0.95);
-        body.addColorStopRGBA(0.35, r, g, b, 1);
-        body.addColorStopRGBA(1, r * 0.25, g * 0.2, b * 0.45, 1);
-        cr.setSource(body);
-        cr.arc(cx, cy, core, 0, 2 * Math.PI);
-        cr.fill();
-
-        // Free hands: a thin turning ring of their own colour.
-        if (this._frame?.hands === true) {
-            const [hr, hg, hb] = rgb(HANDS);
-            cr.setSourceRGBA(hr, hg, hb, 0.85);
-            cr.setLineWidth(1.6);
-            const start = this._phase * 0.8;
-            for (let i = 0; i < 6; i++) {
-                const a = start + i * Math.PI / 3;
-                cr.arc(cx, cy, core + 7, a, a + Math.PI / 6);
-                cr.stroke();
-            }
-        }
+        const [w] = area.get_surface_size();
+        const o = this._look.openness;
+        const eased = o * o * (3 - 2 * o);
+        cr.scale(w / CANVAS.width, w / CANVAS.width);
+        paintCore(cr, {...this._look, openness: eased}, this._sprites,
+            area.get_resource_scale() * w / CANVAS.width);
         cr.$dispose();
     }
 
@@ -316,15 +500,18 @@ export class CoreCompanion {
         return null;
     }
 
+    // The corner of the closed Core, as it always was in this file, and
+    // whether the person keeps it open.
     _save() {
         try {
             const file = configFile();
             const dir = file.get_parent();
             if (!dir.query_exists(null))
                 dir.make_directory_with_parents(null);
-            const [x, y] = this._actor.get_position();
+            const {x, y} = this._home;
             file.replace_contents(
-                new TextEncoder().encode(JSON.stringify({x, y})),
+                new TextEncoder().encode(
+                    JSON.stringify({x, y, open: this._open})),
                 null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
         } catch (_e) {
             // A Core that cannot remember its place still works.
@@ -333,40 +520,85 @@ export class CoreCompanion {
 
     _place(saved) {
         const monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor)
+        if (!monitor) {
+            this._home = {x: 0, y: 0};
             return;
+        }
         let x = monitor.x + monitor.width - SIZE - 32;
         let y = monitor.y + monitor.height - SIZE - 72;
-        if (saved) {
-            x = saved.x;
-            y = saved.y;
-        }
         // Never off every screen: a monitor unplugged leaves it in reach.
-        const inside = Main.layoutManager.monitors.some(m =>
-            x >= m.x && y >= m.y && x + SIZE <= m.x + m.width &&
-            y + SIZE <= m.y + m.height);
-        if (!inside) {
-            x = monitor.x + monitor.width - SIZE - 32;
-            y = monitor.y + monitor.height - SIZE - 72;
-        }
-        this._actor.set_position(Math.round(x), Math.round(y));
-        this._placeBubble();
+        if (saved && this._reachable(saved.x, saved.y))
+            ({x, y} = saved);
+        this._home = {x: Math.round(x), y: Math.round(y)};
+        this._layout();
     }
 
-    // Above the sphere, or below it near the top of the screen.
-    _placeBubble() {
-        const [x, y] = this._actor.get_position();
-        const [, height] = this._bubble.get_preferred_height(BUBBLE_WIDTH);
-        const monitor = Main.layoutManager.findMonitorForActor(this._actor) ??
+    _monitor() {
+        return monitorAt(this._home.x + SIZE / 2, this._home.y + SIZE / 2) ??
             Main.layoutManager.primaryMonitor;
-        let bx = x + SIZE / 2 - BUBBLE_WIDTH / 2;
-        if (monitor) {
-            bx = Math.max(monitor.x + 8,
-                Math.min(bx, monitor.x + monitor.width - BUBBLE_WIDTH - 8));
+    }
+
+    // Everything follows the closed Core's place (`_home`). Open she is
+    // taller: near an edge she steps inside, and goes back when she closes.
+    _layout() {
+        const index = this._monitor()?.index;
+        if (index === undefined)
+            return;
+        // Open, she and her words keep off the top bar and the dock.
+        const area = Main.layoutManager.getWorkAreaForMonitor(index);
+        const o = this._look.openness;
+        const ease = o * o * (3 - 2 * o);
+        const closedX = this._home.x + SIZE / 2 - HEAD.x;
+        const closedY = this._home.y + SIZE / 2 - HEAD.y;
+        // Shown before it is measured: hidden, its words have no style yet.
+        this._bar.visible = this._frame !== null && ease > 0.5;
+        this._bar.set_size(-1, -1);
+        const [, natural] = this._bar.get_preferred_width(-1);
+        const barWidth = Math.ceil(
+            Math.max(BAR_MIN, Math.min(natural, BAR_MAX)));
+        const [, barHeight] = this._bar.get_preferred_height(barWidth);
+        const clamp = (v, from, to) => Math.max(from, Math.min(v, to));
+        const side = Math.round((CANVAS.width - barWidth) / 2);
+        const openX = clamp(closedX, area.x + EDGE - side,
+            area.x + area.width - EDGE - CANVAS.width + side);
+        const openY = clamp(closedY, area.y + EDGE,
+            area.y + area.height - EDGE - CANVAS.height - barHeight);
+        const x = Math.round(closedX + (openX - closedX) * ease);
+        const y = Math.round(closedY + (openY - closedY) * ease);
+        this._actor.set_position(x, y);
+
+        const open = this._isOpen();
+        const body = open ? BODY : {
+            x: HEAD.x - SIZE / 2, y: HEAD.y - SIZE / 2,
+            width: SIZE, height: SIZE,
+        };
+        this._body.set_position(body.x, body.y);
+        this._body.set_size(body.width, body.height);
+
+        this._bar.opacity = Math.round(255 * Math.max(0, ease * 2 - 1));
+        this._bar.set_position(x + side, y + CANVAS.height);
+        this._bar.set_size(barWidth, barHeight);
+        this._placeBubble(area, x, y, ease);
+    }
+
+    // Above the head; without room there, below the brain or beside her.
+    _placeBubble(area, x, y, ease) {
+        const [, height] = this._bubble.get_preferred_height(BUBBLE_WIDTH);
+        const right = area.x + area.width - BUBBLE_WIDTH - EDGE;
+        const centre = x + HEAD.x;
+        let bx = Math.max(area.x + EDGE,
+            Math.min(centre - BUBBLE_WIDTH / 2, right));
+        let by = y + HEAD.y - 66 - height;
+        if (by < area.y + EDGE) {
+            if (ease < 0.5) {
+                by = y + HEAD.y + SIZE / 2 + 6;
+            } else {
+                bx = centre - 84 - BUBBLE_WIDTH;
+                if (bx < area.x + EDGE)
+                    bx = centre + 84;
+                by = area.y + EDGE;
+            }
         }
-        let by = y - height - 6;
-        if (monitor && by < monitor.y + 8)
-            by = y + SIZE + 6;
         this._bubble.set_position(Math.round(bx), Math.round(by));
     }
 
@@ -381,9 +613,9 @@ export class CoreCompanion {
         if (button !== Clutter.BUTTON_PRIMARY)
             return Clutter.EVENT_PROPAGATE;
         const [px, py] = event.get_coords();
-        const [ax, ay] = this._actor.get_position();
-        this._press = {px, py, ax, ay, dragging: false};
-        this._grab = global.stage.grab(this._actor);
+        const {x, y} = this._home;
+        this._press = {px, py, x, y, dragging: false};
+        this._grab = global.stage.grab(this._body);
         return Clutter.EVENT_STOP;
     }
 
@@ -396,9 +628,12 @@ export class CoreCompanion {
         if (!this._press.dragging && Math.hypot(dx, dy) < DRAG_SLOP)
             return Clutter.EVENT_STOP;
         this._press.dragging = true;
-        this._actor.set_position(
-            Math.round(this._press.ax + dx), Math.round(this._press.ay + dy));
-        this._placeBubble();
+        const x = Math.round(this._press.x + dx);
+        const y = Math.round(this._press.y + dy);
+        if (this._reachable(x, y)) {
+            this._home = {x, y};
+            this._layout();
+        }
         return Clutter.EVENT_STOP;
     }
 
@@ -412,8 +647,26 @@ export class CoreCompanion {
         if (dragged)
             this._save();
         else
-            this._send('coreTalk');
+            this._clicked();
         return Clutter.EVENT_STOP;
+    }
+
+    // Its centre always stays on a screen, however far it is dragged.
+    _reachable(x, y) {
+        return monitorAt(x + SIZE / 2, y + SIZE / 2) !== undefined;
+    }
+
+    // Closed, a click opens it. Open, it talks to her; when she waits for
+    // an answer or something broke, it goes where that is.
+    _clicked() {
+        const mood = this._look.mood;
+        if (!this._isOpen())
+            this._setOpen(true);
+        else if ((mood === 'ask' || mood === 'failed') &&
+            text(this._frame?.route).length > 0)
+            this._show();
+        else
+            this._send('coreTalk');
     }
 
     // Super+Esc, everywhere: the hands let go at once and the app stops.
@@ -437,6 +690,7 @@ export class CoreCompanion {
     }
 
     destroy() {
+        this._stopLinger();
         this._stopTick();
         if (this._acceleratorId)
             global.display.disconnect(this._acceleratorId);
@@ -450,8 +704,11 @@ export class CoreCompanion {
         this._menuManager?.removeMenu(this._menu);
         this._menu?.destroy();
         Main.layoutManager.removeChrome(this._bubble);
+        Main.layoutManager.removeChrome(this._bar);
+        Main.layoutManager.untrackChrome(this._body);
         Main.layoutManager.removeChrome(this._actor);
         this._bubble.destroy();
+        this._bar.destroy();
         this._actor.destroy();
     }
 }

@@ -38389,6 +38389,72 @@ abstract class AppLocalizations {
   /// **'Ferma tutto (Super+Esc)'**
   String get companionMenuStop;
 
+  /// No description provided for @companionMenuAgents.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi gli agenti'**
+  String get companionMenuAgents;
+
+  /// No description provided for @companionMenuOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il Core'**
+  String get companionMenuOpen;
+
+  /// No description provided for @companionMenuClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi il Core'**
+  String get companionMenuClose;
+
+  /// No description provided for @companionStateIdle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sono qui'**
+  String get companionStateIdle;
+
+  /// No description provided for @companionStateListening.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti ascolto'**
+  String get companionStateListening;
+
+  /// No description provided for @companionStateThinking.
+  ///
+  /// In it, this message translates to:
+  /// **'Ci penso'**
+  String get companionStateThinking;
+
+  /// No description provided for @companionStateSpeaking.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti rispondo'**
+  String get companionStateSpeaking;
+
+  /// No description provided for @companionStateWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Un agente lavora} other{{count} agenti lavorano}}'**
+  String companionStateWorking(int count);
+
+  /// No description provided for @companionStateAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve una risposta'**
+  String get companionStateAsk;
+
+  /// No description provided for @companionStateDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get companionStateDone;
+
+  /// No description provided for @companionStateFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualcosa non va'**
+  String get companionStateFailed;
+
   /// No description provided for @coreOnScreenTitle.
   ///
   /// In it, this message translates to:
@@ -38398,7 +38464,7 @@ abstract class AppLocalizations {
   /// No description provided for @coreOnScreenSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Il Core vive fuori dalla finestra, sopra tutte le app: un clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l\'estensione accesa.'**
+  /// **'Il Core vive fuori dalla finestra, sopra tutte le app. Chiuso è il cervello: un clic lo apre, un altro clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l\'estensione accesa.'**
   String get coreOnScreenSubtitle;
 
   /// No description provided for @computerControlTitle.
