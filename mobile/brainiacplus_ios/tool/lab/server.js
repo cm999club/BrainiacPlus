@@ -15,6 +15,15 @@ http.createServer((q, r) => {
     });
     return;
   }
+  if (url.pathname === '/shot') {
+    const parts = [];
+    q.on('data', (d) => parts.push(d)).on('end', () => {
+      const name = url.search.slice(1).replace(/[^\w-]/g, '');
+      if (process.argv[3]) { fs.writeFileSync(path.join(process.argv[3], `page-${name}.png`), Buffer.concat(parts)); }
+      r.end();
+    });
+    return;
+  }
   const who = url.searchParams.get('who') ?? 'someone';
   let file = url.pathname === '/' ? '/index.html' : url.pathname.replace('/app/snippets', '/snippets');
   if (file === '/test') {

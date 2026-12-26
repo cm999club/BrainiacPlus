@@ -36,6 +36,37 @@
   let told = 0;
   const brief = (value) => ArrayBuffer.isView(value) ? value.constructor.name + value.length : String(value);
   const raw = { read: graphics.readPixels, bind: graphics.bindFramebuffer, get: graphics.getParameter, status: graphics.checkFramebufferStatus };
+let shot = null;
+const at = (type, x, y, buttons) => {
+  if (type === 'pointermove') {
+    document.querySelector('canvas').dispatchEvent(new MouseEvent('mousemove', {
+      bubbles: true, cancelable: true, clientX: x, clientY: y, buttons }));
+  }
+  document.querySelector('canvas').dispatchEvent(new PointerEvent(type, {
+  bubbles: true, cancelable: true, clientX: x, clientY: y, button: type === 'pointermove' ? -1 : 0, buttons,
+  pointerId: 1, pointerType: 'mouse', isPrimary: true, pressure: buttons ? 0.5 : 0 }));
+};
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const press = async (x, y) => {
+  at('pointermove', x, y, 0); await pause(300);
+  at('pointerdown', x, y, 1); await pause(150);
+  at('pointerup', x, y, 0); await pause(1500);
+};
+const keep = async (name) => { shot = name; for (let i = 0; i < 12 && shot; i += 1) { at('pointermove', 50 + (i % 6) * 42, 16, 0); await pause(500); } say('kept', name, shot ? 'NO' : 'yes'); };
+setTimeout(async () => {
+  await keep('1-home');
+  await press(120, 106);
+  await keep('2-new');
+  await press(884, 540);
+  await pause(2000);
+  await keep('3-document');
+  await press(20, 363);
+  at('pointermove', 350, 250, 0); await pause(300);
+  at('pointerdown', 350, 250, 1); await pause(100);
+  for (let i = 1; i <= 14; i += 1) { at("pointermove", 350 + i * 15, 250 + Math.sin(i / 2) * 60, 1); await pause(40); }
+  at('pointerup', 560, 250, 0); await pause(1500);
+  await keep('4-stroke');
+}, 12000);
 const counts = {};
 let steps = 0;
 let looks = 0;
@@ -56,6 +87,21 @@ const look = (g, name) => {
   const target = raw.get.call(g, g.DRAW_FRAMEBUFFER_BINDING);
   steps += 1;
   if (steps <= 60) { say('step', steps, name, target ? 'inside 0x' + raw.status.call(g, g.DRAW_FRAMEBUFFER).toString(16) : 'SCREEN'); }
+  if (!target && shot) {
+    const label = shot;
+    shot = null;
+    const w = g.drawingBufferWidth, h = g.drawingBufferHeight;
+    const from = raw.get.call(g, g.READ_FRAMEBUFFER_BINDING);
+    raw.bind.call(g, g.READ_FRAMEBUFFER, null);
+    const bytes = new Uint8Array(w * h * 4);
+    raw.read.call(g, 0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, bytes);
+    raw.bind.call(g, g.READ_FRAMEBUFFER, from);
+    const paper = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const image = new ImageData(w, h);
+    for (let y = 0; y < h; y += 1) { image.data.set(bytes.subarray(y * w * 4, (y + 1) * w * 4), (h - 1 - y) * w * 4); }
+    paper.getContext('2d').putImageData(image, 0, 0);
+    paper.toBlob((blob) => fetch('/shot?' + label, { method: 'POST', body: blob }));
+  }
   if (target || looks >= 12) { return; }
   looks += 1;
   const from = raw.get.call(g, g.READ_FRAMEBUFFER_BINDING);
