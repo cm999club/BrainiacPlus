@@ -168,6 +168,9 @@ final class CraftPage: NSObject {
     @ObservationIgnored private(set) lazy var view: WKWebView = {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
+        #if DEBUG
+        if CraftNotes.wanted != nil { CraftNotes.listen(configuration.userContentController) }
+        #endif
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = self
         view.uiDelegate = self
@@ -189,7 +192,10 @@ final class CraftPage: NSObject {
         let site = CraftSite(folder: CraftFiles.site(app), moved: app.moved)
         self.site = site
         do {
-            let address = try await site.open()
+            var address = try await site.open()
+            #if DEBUG
+            if CraftNotes.wanted == "webgl" { address.append(queryItems: [URLQueryItem(name: "webgl", value: nil)]) }
+            #endif
             self.address = address
             view.load(URLRequest(url: address))
         } catch {
@@ -295,4 +301,59 @@ extension CraftPage: WKDownloadDelegate {
         try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
     }
 }
+
+#if DEBUG
+/// Per la foto della CI: scrive in un file quello che la pagina dice, perché
+/// da uno schermo vuoto non si capisce cosa è andato storto.
+@MainActor
+private final class CraftNotes: NSObject, WKScriptMessageHandler {
+    static let wanted = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"]
+    private let file = URL.documentsDirectory.appending(path: "app-creativa.txt")
+
+    static func listen(_ controller: WKUserContentController) {
+        controller.add(CraftNotes(), name: "notes")
+        controller.addUserScript(
+            WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        let line = Data("\(Date.now.ISO8601Format()) \(message.body)\n".utf8)
+        guard let handle = try? FileHandle(forWritingTo: file) else {
+            try? line.write(to: file)
+            return
+        }
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: line)
+    }
+
+    private static let script = """
+        (() => {
+          const say = (kind, ...words) =>
+            webkit.messageHandlers.notes.postMessage(kind + ': ' + words.map(String).join(' '));
+          for (const kind of ['log', 'info', 'warn', 'error']) {
+            const usual = console[kind];
+            console[kind] = (...words) => { say(kind, ...words); usual.apply(console, words); };
+          }
+          addEventListener('error', (e) => say('broken', e.message ?? e.target?.src ?? e.target?.href), true);
+          addEventListener('unhandledrejection', (e) => say('rejected', e.reason));
+          const open = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+            const context = open.call(this, kind, ...rest);
+            say('context', kind, context);
+            return context;
+          };
+          let frames = 0;
+          const count = () => { frames += 1; requestAnimationFrame(count); };
+          count();
+          setInterval(() => {
+            const canvas = document.querySelector('canvas');
+            say('state', navigator.gpu ? 'webgpu' : 'no webgpu', 'frames', frames, 'canvas',
+              canvas?.width, canvas?.height, canvas?.clientWidth, canvas?.clientHeight,
+              document.querySelector('[id$=_loading]') ? 'loading' : 'started');
+          }, 5000);
+        })();
+        """
+}
+#endif
 #endif
