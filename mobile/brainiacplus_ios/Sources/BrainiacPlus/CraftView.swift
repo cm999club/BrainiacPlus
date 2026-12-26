@@ -34,8 +34,7 @@ struct CraftAppsView: View {
         #if DEBUG
         // Per la foto della CI: scarica e apre da sola.
         .task {
-            guard ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"] != nil, let app = CraftWebApp.all.first
-            else { return }
+            guard CraftNotes.wanted, let app = CraftWebApp.all.first else { return }
             store.download(app)
             while store.phase(app) != .ready {
                 do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
@@ -168,8 +167,11 @@ final class CraftPage: NSObject {
     @ObservationIgnored private(set) lazy var view: WKWebView = {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
+        CraftGraphics.listen(configuration.userContentController) { [weak self] in
+            self?.failure = CraftCopy.graphicsLost
+        }
         #if DEBUG
-        if CraftNotes.wanted != nil { CraftNotes.listen(configuration.userContentController) }
+        if CraftNotes.wanted { CraftNotes.listen(configuration.userContentController) }
         #endif
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = self
@@ -192,10 +194,7 @@ final class CraftPage: NSObject {
         let site = CraftSite(folder: CraftFiles.site(app), moved: app.moved)
         self.site = site
         do {
-            var address = try await site.open()
-            #if DEBUG
-            if CraftNotes.wanted == "webgl" { address.append(queryItems: [URLQueryItem(name: "webgl", value: nil)]) }
-            #endif
+            let address = try await site.open()
             self.address = address
             view.load(URLRequest(url: address))
         } catch {
@@ -226,6 +225,27 @@ final class CraftPage: NSObject {
         guard let url, url.scheme == "https" else { return }
         UIApplication.shared.open(url)
     }
+}
+
+/// Quando il sistema toglie la grafica a una pagina, la pagina resta ferma o
+/// vuota senza dirlo: lo dice l'app.
+@MainActor
+private final class CraftGraphics: NSObject, WKScriptMessageHandler {
+    private let lost: () -> Void
+
+    private init(lost: @escaping () -> Void) { self.lost = lost }
+
+    static func listen(_ controller: WKUserContentController, lost: @escaping () -> Void) {
+        controller.add(CraftGraphics(lost: lost), name: "graphics")
+        controller.addUserScript(
+            WKUserScript(
+                source: """
+                    addEventListener('webglcontextlost', () => webkit.messageHandlers.graphics.postMessage('lost'), true);
+                    """,
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { lost() }
 }
 
 extension CraftPage: WKNavigationDelegate, WKUIDelegate {
@@ -307,7 +327,7 @@ extension CraftPage: WKDownloadDelegate {
 /// da uno schermo vuoto non si capisce cosa è andato storto.
 @MainActor
 private final class CraftNotes: NSObject, WKScriptMessageHandler {
-    static let wanted = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"]
+    static let wanted = ProcessInfo.processInfo.environment["BRAINIAC_DEMO_CRAFT"] != nil
     private let file = URL.documentsDirectory.appending(path: "app-creativa.txt")
 
     static func listen(_ controller: WKUserContentController) {

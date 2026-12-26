@@ -47,6 +47,8 @@ public enum CraftCopy {
     public static let download = "Si scarica una volta sola dal sito di chi la fa."
     public static let checking = "Controllo che sia arrivata intera…"
     public static let leaving = "Quello che non hai salvato si perde."
+    public static let graphicsLost =
+        "L'iPad ha tolto la grafica a quest'app. Riaprila: quello che non era salvato può andare perso."
 
     public static func about(_ app: CraftWebApp) -> String {
         "Versione \(app.version) · \(ModelsCopy.size(app.bytes)) · Licenza \(app.licence)"

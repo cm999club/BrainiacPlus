@@ -63,6 +63,7 @@ prepare() {
 
 # Quello che la pagina di un'app creativa ha detto finché era aperta.
 said() {
+  if [ "$ready" != "$1" ]; then return 0; fi
   local notes
   notes="$(xcrun simctl get_app_container "$1" "$bundle" data)/Documents/app-creativa.txt"
   if [ -f "$notes" ]; then cp "$notes" "$out/$2.txt" && cat "$notes" && rm "$notes"; fi
@@ -106,13 +107,12 @@ shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link
 shoot "$ipad" ipad-32-modelli-dentro models
 shoot "$ipad" ipad-40-app-creative apps "" landscape
-# La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre.
+# La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre. Nei Mac
+# di GitHub il simulatore perde la grafica al primo disegno (WebGL dice
+# «memoria finita»), quindi la foto mostra l'avviso dell'app, non l'editor.
 export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=1
 settle=60 shoot "$ipad" ipad-41-photocraft apps
 said "$ipad" ipad-41-photocraft
-export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=webgl
-settle=60 shoot "$ipad" ipad-42-photocraft-webgl apps
-said "$ipad" ipad-42-photocraft-webgl
 unset SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT
 answers="$linked"
 
