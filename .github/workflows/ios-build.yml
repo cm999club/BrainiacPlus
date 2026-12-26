@@ -1,15 +1,17 @@
-# The iPhone and iPad app (mobile/brainiacplus_ios). Three jobs:
+# The iPhone and iPad app (mobile/brainiacplus_ios). Two jobs:
 # - protocol: `swift test` of BrainiacLink on Linux, against the fixtures
 #   shared with the desktop (cheap, runs on every change of the folder);
-# - app: compiles the SwiftUI target for the iOS Simulator on a Mac, from
-#   Package.swift, so without MLX (the build xtool makes). It only
-#   proves the app compiles, not that it works on an iPhone. macOS minutes
-#   are free on public repositories only, so on a private copy this job runs
-#   when started by hand.
-# - screens: builds the Xcode project (with MLX, which `ios-testflight` also
-#   compiles for a real device) and runs the app in the iPad and iPhone simulators with the example
+# - app: on a Mac, compiles the SwiftUI target for the iOS Simulator from
+#   Package.swift, so without MLX (the build xtool makes). Then builds the
+#   Xcode project (with MLX, which `ios-testflight` also compiles for a real
+#   device), runs it in the iPad and iPhone simulators with the example
 #   answers of the protocol fixtures and keeps the screenshots (artifact
-#   `ios-screens`), so a layout can be looked at without a device.
+#   `ios-screens`), so a layout can be looked at without a device. It does
+#   not prove that the app works on an iPhone. macOS minutes are free on
+#   public repositories only, so on a private copy this job runs when
+#   started by hand.
+#   One job, not two: when GitHub is short of Macs it cancels a job that
+#   waited 15 minutes, and every job asks for a Mac of its own.
 name: ios-build
 
 on:
@@ -22,6 +24,12 @@ on:
 
 permissions:
   contents: read
+
+# A newer commit of the same branch makes the older run useless: its Mac is
+# for someone else.
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   protocol:
@@ -38,7 +46,7 @@ jobs:
   app:
     if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: mobile/brainiacplus_ios
@@ -51,16 +59,6 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           -skipPackagePluginValidation
           CODE_SIGNING_ALLOWED=NO
-
-  screens:
-    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
-    runs-on: macos-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: mobile/brainiacplus_ios
-    steps:
-      - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: xcodegen generate --spec project.yml
       # Xcode 26 ships without the Metal compiler; MLX needs it.
