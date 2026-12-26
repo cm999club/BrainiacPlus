@@ -78,7 +78,10 @@ void main() {
     tester,
   ) async {
     final container = await pump(tester, hasClient: false);
-    expect(tester.widget<FilledButton>(key('colab.connect')).onPressed, isNull);
+    expect(
+      tester.widget<OutlinedButton>(key('colab.connect')).onPressed,
+      isNull,
+    );
     await tester.tap(key('developerDocs.connect'));
     await tester.pumpAndSettle();
     expect(key('developerDocs.on'), findsOne);

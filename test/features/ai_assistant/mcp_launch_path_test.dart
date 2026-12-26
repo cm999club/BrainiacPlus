@@ -135,4 +135,47 @@ void main() {
     expect(l.path, r'C:\Users\u\AppData\Roaming\npm;C:\Windows');
     expect(l.shell, isTrue);
   });
+
+  group('findMcpCommand: can uvx start here', () {
+    bool find(HostOs os, Map<String, String> env, Set<String> files) =>
+        findMcpCommand(
+          'uvx',
+          env: env,
+          isExecutable: files.contains,
+          listDirs: (_) => const [],
+          os: os,
+        );
+
+    test('Linux and macOS: on PATH, or in the folders of uv', () {
+      for (final (os, home) in [
+        (HostOs.linux, '/home/u'),
+        (HostOs.macos, '/Users/u'),
+      ]) {
+        final env = {'PATH': '/usr/bin:/bin', 'HOME': home};
+        expect(find(os, env, {'/usr/bin/uvx'}), isTrue, reason: '$os');
+        expect(find(os, env, {'$home/.local/bin/uvx'}), isTrue, reason: '$os');
+        expect(find(os, env, {'/altrove/uvx'}), isFalse, reason: '$os');
+      }
+      expect(
+        find(
+          HostOs.macos,
+          {'PATH': '/usr/bin:/bin', 'HOME': '/Users/u'},
+          {'/opt/homebrew/bin/uvx'},
+        ),
+        isTrue,
+        reason: 'Homebrew',
+      );
+    });
+
+    test('Windows: with its extension, on Path or under the profile', () {
+      const env = {'Path': r'C:\Windows', 'USERPROFILE': r'C:\Users\u'};
+      expect(find(HostOs.windows, env, {r'C:\Windows\uvx.exe'}), isTrue);
+      expect(
+        find(HostOs.windows, env, {r'C:\Users\u\.local\bin\uvx.exe'}),
+        isTrue,
+      );
+      expect(find(HostOs.windows, env, {r'C:\Windows\uvx'}), isFalse);
+      expect(find(HostOs.windows, env, const {}), isFalse);
+    });
+  });
 }

@@ -4,6 +4,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/google/google_product.dart';
 import '../../../core/google/google_remote_mcp.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../ai_assistant/mcp/mcp_providers.dart' show mcpConnectionProvider;
@@ -13,8 +14,10 @@ import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/providers/mcp_login_provider.dart';
 import '../../settings/providers/mcp_servers_controller.dart';
 import '../github_app_login.dart' show githubOpenUrlProvider;
+import 'google_parts.dart';
+import 'google_setup.dart' show googleQuietButton;
 
-/// «Altri servizi Google» at the bottom of the Google card: one row per
+/// «Cloud e sviluppo» at the bottom of the Google card: one row per
 /// server Google hosts ([GoogleRemoteService]), each connected on its own.
 /// A server answers its tool list without a login, so the row looks at the
 /// saved login, not at the connection, before it says «collegato».
@@ -87,25 +90,22 @@ class _GoogleServicesSectionState extends ConsumerState<GoogleServicesSection> {
     final servers = ref.watch(
       extendedSettingsProvider.select((s) => s.mcpServers),
     );
-    final muted = TextStyle(
-      color: Colors.white.withValues(alpha: 0.6),
-      fontSize: 12.5,
-      height: 1.45,
-    );
     return Column(
       key: const ValueKey('google.services'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(t.gglMoreIntro, style: muted),
-        const SizedBox(height: 4),
-        Text(t.gglTestingNote, style: muted),
+        if (!widget.hasClient)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(t.gglMoreNeedClient, style: googleMuted()),
+          ),
         for (final s in GoogleRemoteService.values)
-          _row(s, servers.where((m) => m.url == s.url).firstOrNull, muted),
+          _row(s, servers.where((m) => m.url == s.url).firstOrNull),
       ],
     );
   }
 
-  Widget _row(GoogleRemoteService s, McpServerConfig? server, TextStyle muted) {
+  Widget _row(GoogleRemoteService s, McpServerConfig? server) {
     final t = context.l10n;
     final about = switch (s) {
       GoogleRemoteService.colab => t.gglSvcColab,
@@ -123,81 +123,111 @@ class _GoogleServicesSectionState extends ConsumerState<GoogleServicesSection> {
     final busy = _busy.contains(s);
     final canLogin = !busy && (widget.hasClient || !s.needsLogin);
     final api = googleEnableRemoteApiUrl(s);
-    return Padding(
+    final quiet = TextButton.styleFrom(foregroundColor: Colors.white);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              s.label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (on)
+              Text(
+                server.enabled ? t.gglSvcOn : t.gglSvcOff,
+                key: ValueKey('$id.on'),
+                style: TextStyle(
+                  color: server.enabled ? HudTheme.ok : HudTheme.amber,
+                  fontSize: 12,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 1),
+        Text(about, style: googleMuted(12)),
+        if (busy) Text(t.gglSignInSent, style: googleMuted(12)),
+      ],
+    );
+    final actions = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (!on && api != null)
+          TextButton.icon(
+            key: ValueKey('$id.api'),
+            style: quiet,
+            onPressed: () => unawaited(ref.read(githubOpenUrlProvider)(api)),
+            icon: const Icon(AppIcons.externalLink, size: 14),
+            label: Text(t.gglSvcEnableApi),
+          ),
+        if (!on)
+          OutlinedButton(
+            key: ValueKey('$id.connect'),
+            style: googleQuietButton,
+            onPressed: canLogin ? () => _connect(s) : null,
+            child: Text(server == null ? t.gglSvcConnect : t.gglSvcSignIn),
+          ),
+        if (on && s.needsLogin)
+          TextButton(
+            key: ValueKey('$id.again'),
+            style: quiet,
+            onPressed: canLogin ? () => _connect(s) : null,
+            child: Text(t.gglSvcSignInAgain),
+          ),
+        if (server != null)
+          TextButton(
+            key: ValueKey('$id.remove'),
+            style: quiet,
+            onPressed: busy ? null : () => _disconnect(s),
+            child: Text(t.gglSvcRemove),
+          ),
+      ],
+    );
+    return Container(
       key: ValueKey(id),
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                s.label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (on)
-                Text(
-                  server.enabled ? t.gglSvcOn : t.gglSvcOff,
-                  key: ValueKey('$id.on'),
-                  style: TextStyle(
-                    color: server.enabled ? HudTheme.ok : HudTheme.amber,
-                    fontSize: 12,
+          LayoutBuilder(
+            builder: (context, box) {
+              final wide = box.maxWidth >= 600;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      GoogleArt.product(GoogleProduct.ofRemote(s)),
+                      const SizedBox(width: 12),
+                      Expanded(child: words),
+                      if (wide) ...[const SizedBox(width: 14), actions],
+                    ],
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(about, style: muted),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (!on && api != null)
-                OutlinedButton.icon(
-                  key: ValueKey('$id.api'),
-                  onPressed: () =>
-                      unawaited(ref.read(githubOpenUrlProvider)(api)),
-                  icon: const Icon(AppIcons.externalLink, size: 15),
-                  label: Text(t.gglSvcEnableApi),
-                ),
-              if (!on)
-                FilledButton(
-                  key: ValueKey('$id.connect'),
-                  onPressed: canLogin ? () => _connect(s) : null,
-                  child: Text(
-                    server == null ? t.gglSvcConnect : t.gglSvcSignIn,
-                  ),
-                ),
-              if (on && s.needsLogin)
-                TextButton(
-                  key: ValueKey('$id.again'),
-                  onPressed: canLogin ? () => _connect(s) : null,
-                  child: Text(t.gglSvcSignInAgain),
-                ),
-              if (server != null)
-                TextButton(
-                  key: ValueKey('$id.remove'),
-                  onPressed: busy ? null : () => _disconnect(s),
-                  child: Text(t.gglSvcRemove),
-                ),
-              if (busy) Text(t.gglSignInSent, style: muted),
-            ],
+                  if (!wide) ...[const SizedBox(height: 8), actions],
+                ],
+              );
+            },
           ),
           if (_errors[s] case final e?)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                e,
+              padding: const EdgeInsets.only(top: 8),
+              child: GoogleNotice(
                 key: ValueKey('$id.error'),
-                style: const TextStyle(color: HudTheme.danger, fontSize: 12.5),
+                tone: HudTheme.danger,
+                title: e,
               ),
             ),
         ],
