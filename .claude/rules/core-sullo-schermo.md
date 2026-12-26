@@ -3,14 +3,15 @@ paths:
   - "lib/features/companion/**"
   - "lib/features/ai_assistant/services/computer_tool.dart"
   - "linux/hands/**"
-  - "linux/gnome-extension/**/{core,hands}.js"
+  - "linux/gnome-extension/**/{core,core_paint,hands}.js"
+  - "linux/gnome-extension/**/core-*.png"
 ---
 
 # Core sullo schermo e mani
 
 Il Core disegnato fuori dalla finestra e lo strumento con cui l'agente usa le
 app del computer. Codice in `lib/features/companion/`, `linux/hands/` e
-nell'estensione GNOME (`core.js`, `hands.js`).
+nell'estensione GNOME (`core.js`, `core_paint.js`, `hands.js`).
 
 ## Da non rompere
 
@@ -28,8 +29,19 @@ nell'estensione GNOME (`core.js`, `hands.js`).
 ## Come funziona
 
 - **Core**: l'app manda un fotogramma (`companion_frame.dart`, azione
-  `core-state` del runner) e `core.js` lo disegna: sfera che reagisce alla
-  voce, fumetto, menu col destro.
+  `core-state` del runner) e `core.js` lo mostra. **Chiuso** è il cervello del
+  logo con l'orbita, **aperto** è «lei» con lo stato in parole e i pulsanti
+  (scelta dell'utente, 2026-12-26: lo stesso Core dell'app, mai più la sfera).
+- **Aprire e chiudere** lo decide la persona (clic, menu, freccia della barra)
+  e resta in `~/.config/brainiacplus/core.json`; una frase nuova nel fumetto
+  la apre da sola e, finita, la richiude.
+- **Stati**: `CompanionMood`, otto, ognuno con una riga in `MOODS` di
+  `core_paint.js` (alone, orbita, posa) e, salvo la calma, un segno accanto
+  alla testa: uno stato non si riconosce mai dal solo colore. Le parole vengono
+  dall'app (`companionLabelOf`), nell'estensione non ce ne sono.
+- **Immagini** `core-*.png`: le pose di `assets/images/brainiac/` e il logo 3D
+  v3 senza orbita. Un file nuovo va in `kGnomeExtensionFiles`, in
+  `linux/CMakeLists.txt` e in `tool/install_gnome_extension.sh`.
 - **Mani**: canale `brainiac/hands` → D-Bus
   `com.cm999club.BrainiacPlus.Hands.Do`. Azioni di `computer_tool.dart`:
   look/focus/open/click/type/key/scroll/shell. Legge le app con l'aiuto AT-SPI
@@ -44,12 +56,19 @@ nell'estensione GNOME (`core.js`, `hands.js`).
 ## Sistemi
 
 - Solo Linux con GNOME e la nostra estensione. Altrove non c'è.
-- Non ancora provato sul GNOME vero.
+- L'aspetto nuovo è provato su GNOME Shell 46 senza schermo (clic, trascinamento,
+  apertura con la voce); sulla 50 del PC va provato a mano, dopo essere usciti
+  e rientrati nella sessione.
 
 ## Prove
 
-- `test/features/companion/`.
+- `test/features/companion/`, `test/linux/runner_shell_panel_test.dart`.
+- Tutti gli stati su un PNG, senza desktop:
+  `gjs -m linux/gnome-extension/dev/core_sheet.js <file.png>`.
+- L'estensione senza app: `gjs -m linux/gnome-extension/dev/fake_app.js
+  <status.json> <core.json>`; riscrivere `core.json` cambia lo stato dal vivo.
 
 ## Perché
 
-- `docs/superpowers/specs/2026-12-16-core-companion-design.md`.
+- `docs/superpowers/specs/2026-12-16-core-companion-design.md`; l'aspetto:
+  `docs/superpowers/specs/2026-12-26-core-screen-look-design.md`.

@@ -8,14 +8,20 @@ import 'package:path/path.dart' as p;
 ///
 /// The app installs it for the person and nobody else: only inside
 /// `~/.local/share/gnome-shell/extensions/<uuid>`, never as root. It copies
-/// the four files it knows and removes only those.
+/// the files it knows and removes only those.
 const kGnomeExtensionUuid = 'brainiacplus@cm999club.com';
 
-/// What the shell loads, and the icon the extension draws.
+/// What the shell loads, and the pictures the extension draws.
 const kGnomeExtensionFiles = [
   'metadata.json',
   'extension.js',
   'core.js',
+  'core_paint.js',
+  'core-brain.png',
+  'core-idle.png',
+  'core-greet.png',
+  'core-think.png',
+  'core-divine.png',
   'hands.js',
   'stylesheet.css',
   'icon.png',
