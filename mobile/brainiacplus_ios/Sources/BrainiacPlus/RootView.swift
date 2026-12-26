@@ -93,7 +93,7 @@ struct RootView: View {
     @ViewBuilder private func root(_ section: AppSection) -> some View {
         switch section {
         case .dashboard: DashboardView(session: session, client: client, tablet: tablet)
-        case .projects: ProjectsView(session: session)
+        case .projects: ProjectsView(session: session, tablet: tablet)
         case .chat: ChatHomeView(session: session, tablet: tablet)
         case .agents: AgentsView(session: session)
         case .automations: AutomationsView(session: session)
@@ -119,6 +119,11 @@ struct RootView: View {
         case .chats(let project): ChatsListView(project: project, session: session)
         case .chat(let chat): ChatView(chat: chat.ref, title: chat.title, draft: chat.draft, session: session)
         case .tabletChat(let model): TabletChatView(chat: tablet, model: model)
+        case .newTabletProject: NewTabletProjectView(store: tablet.projects)
+        case .tabletProject(let project): TabletProjectView(project: project, chat: tablet)
+        case .tabletFolder(let project, let dir): TabletFolderView(project: project, dir: dir)
+        case .tabletFile(let project, let path): TabletFileView(project: project, path: path)
+        case .tabletWork(let project, let model): TabletChatView(chat: tablet, model: model, project: project)
         case .newAutomation: NewAutomationView(session: session)
         case .link: LinkView(client: client)
         case .licences: LicencesView()

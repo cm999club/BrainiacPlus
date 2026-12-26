@@ -141,6 +141,10 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   versione per il web di chi le fa, a versione e SHA-256 fissati, servita
   dall'app su `127.0.0.1:9470`. iPadOS non lascia avviare altri programmi:
   niente Docker, npm né terminale.
+- **Progetti dentro l'iPad** (`Tablet{Workspace,Command,Work,Projects}.swift`):
+  il modello locale ci lavora coi comandi dell'app, solo nella cartella del
+  progetto; ogni riscrittura passa da `TabletWorkspace.write`, che tiene la
+  versione di prima.
 - **Aspetto di iPhone e iPad** (scelta dell'utente del 2026-12-26): l'identità
   di BrainiacPlus si sente sempre (notte, vetro, «lei», copertine), un po' di
   stile Apple resta in navigazione, tastiera e gesti; mai schermate bianche di
