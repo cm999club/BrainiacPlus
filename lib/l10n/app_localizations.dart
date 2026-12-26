@@ -21373,6 +21373,18 @@ abstract class AppLocalizations {
   /// **'Tutte le app sono aggiornate.'**
   String get cafAllUpToDate;
 
+  /// No description provided for @cafCheckFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo non riuscito: nell\'ultimo elenco letto non c\'erano aggiornamenti.'**
+  String get cafCheckFailed;
+
+  /// No description provided for @cafUpdatesUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo non riuscito: non so se ci sono aggiornamenti.'**
+  String get cafUpdatesUnknown;
+
   /// No description provided for @cafVersionsRead.
   ///
   /// In it, this message translates to:

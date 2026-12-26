@@ -13703,6 +13703,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cafAllUpToDate => 'Todas las apps están actualizadas.';
 
   @override
+  String get cafCheckFailed =>
+      'La comprobación ha fallado: en la última lista leída no había actualizaciones.';
+
+  @override
+  String get cafUpdatesUnknown =>
+      'La comprobación ha fallado: no sé si hay actualizaciones.';
+
+  @override
   String cafVersionsRead(String ago) {
     return 'Versiones leídas $ago, sin pasar por la API de GitHub.';
   }

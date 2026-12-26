@@ -13035,6 +13035,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cafAllUpToDate => '所有应用都是最新的。';
 
   @override
+  String get cafCheckFailed => '检查失败：上次读取的列表中没有更新。';
+
+  @override
+  String get cafUpdatesUnknown => '检查失败：不知道是否有更新。';
+
+  @override
   String cafVersionsRead(String ago) {
     return '版本读取于$ago,未经过 GitHub API。';
   }

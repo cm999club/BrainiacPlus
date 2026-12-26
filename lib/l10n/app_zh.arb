@@ -3541,6 +3541,8 @@
   "cafFindingLauncher": "正在查找 Launcher…",
   "cafLauncherMissing": "尚未安装。Launcher 负责安装和更新 ArtCraft 应用;BrainiacPlus 会自动看到它们。",
   "cafAllUpToDate": "所有应用都是最新的。",
+  "cafCheckFailed": "检查失败：上次读取的列表中没有更新。",
+  "cafUpdatesUnknown": "检查失败：不知道是否有更新。",
   "cafVersionsRead": "版本读取于{ago},未经过 GitHub API。",
   "cafVerifying": "正在验证并安装…",
   "cafDownloadingPct": "正在下载… {pct}%",

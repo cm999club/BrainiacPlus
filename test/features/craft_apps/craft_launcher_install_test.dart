@@ -152,7 +152,7 @@ void main() {
       },
     );
     expect((await client.fetch())['photocraft']!.version, '0.23.1');
-    expect(asked.single.host, 'api.storyteller.ai');
+    expect(asked.single.host, 'getartcraft.com');
     expect(asked.single.host, isNot(contains('github')));
     final empty = CraftFeedClient(getText: (_) async => '{}');
     expect(empty.fetch, throwsA(isA<CraftNetworkException>()));

@@ -13633,6 +13633,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cafAllUpToDate => 'All apps are up to date.';
 
   @override
+  String get cafCheckFailed =>
+      'Check failed: the last list read had no updates.';
+
+  @override
+  String get cafUpdatesUnknown =>
+      'Check failed: I don\'t know whether there are updates.';
+
+  @override
   String cafVersionsRead(String ago) {
     return 'Versions read $ago, without going through the GitHub API.';
   }
