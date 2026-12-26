@@ -15,6 +15,7 @@
 ///   project's path ([ownConfig]), so several stay on together.
 /// - **Never the cloud from here.** No argument list of this file carries
 ///   `--remote`: since CLI 3 the commands work on this computer without it.
+///   The cloud's are in supabase_cloud.dart.
 library;
 
 import 'dart:convert';
@@ -43,6 +44,8 @@ const kSupabaseEnv = {
 };
 
 /// The arguments after `npx`: [command] on the project at [projectPath].
+/// `--agent no`: left to guess, the program answers `db query` in one shape
+/// to a person and in another to an assistant.
 List<String> supabaseArgs(String projectPath, List<String> command) => [
   '-y',
   kSupabasePackage,
@@ -51,6 +54,8 @@ List<String> supabaseArgs(String projectPath, List<String> command) => [
   projectPath,
   '--output-format',
   'json',
+  '--agent',
+  'no',
 ];
 
 const supabaseInit = ['init', '--yes'];
@@ -215,8 +220,17 @@ bool usesExperimentalStack(String config) {
 
 // ── What it answers ──────────────────────────────────────────────────
 
-/// Its last JSON object: the program also prints notes around it.
+/// Its JSON object: the program also prints notes around it. The rows of a
+/// query come as a bare list, and are given back under `rows`.
 Map<String, Object?>? supabaseJson(String stdout) {
+  if (stdout.trimLeft().startsWith('[')) {
+    try {
+      final v = jsonDecode(stdout);
+      if (v is List) return {'rows': v};
+    } on FormatException {
+      // A note that starts with a bracket: the object is after it.
+    }
+  }
   final from = stdout.indexOf('{');
   final to = stdout.lastIndexOf('}');
   if (from < 0 || to < from) return null;

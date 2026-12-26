@@ -62,6 +62,8 @@ void main() {
       'gho_${_fill(_b62, 36)}': ph,
       'ghs_${_fill(_b62, 36)}': ph,
       'github_pat_${_fill(_b62, 30)}': ph,
+      'sbp_${_fill('0123456789abcdef', 40)}': ph,
+      'sb_secret_${_fill(_b62, 31)}': ph,
       'xoxb-123456789012-abcdefghij': ph,
       'xoxp-123456789012-abcdefghij': ph,
       'xoxa-123456789012-abcdefghij': ph,

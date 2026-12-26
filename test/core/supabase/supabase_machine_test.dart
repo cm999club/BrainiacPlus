@@ -76,7 +76,7 @@ class _World implements ProcessRunner {
         );
       case 'db':
         return const ProcessRunResult.ok(
-          '{"rows":[{"name":"rooms","rows":2,"protected":false}]}',
+          '[\n  {"name": "rooms", "rows": 2, "protected": false}\n]',
         );
       case 'migration':
         return const ProcessRunResult.ok(

@@ -17,7 +17,7 @@ File? supabaseConfigFile(String projectPath) {
 /// Supabase; empty otherwise.
 ///
 /// Its commands run where Docker is out of reach: it writes the changes,
-/// and the person applies them from the «Database» panel.
+/// and the person applies them from the «Database» page.
 String supabaseContextBlock(String projectPath) {
   if (supabaseConfigFile(projectPath) == null) return '';
   final package = File(p.join(projectPath, 'package.json'));
@@ -30,13 +30,14 @@ String supabaseContextBlock(String projectPath) {
   final names = supabaseEnvNames(json);
   return 'PROJECT DATABASE: Supabase (PostgreSQL, sign-in, storage), running '
       'on this computer; the person turns it on and off from the project\'s '
-      '«Database» panel.\n'
+      '«Database» page, which can also publish to their Supabase cloud.\n'
       '- Change the schema only with a new file '
       'supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql (UTC time). Never edit '
       'one that already exists: write another.\n'
       '- Do not run `supabase` or `docker`: they are out of your reach. When '
-      'the file is ready, tell the person to press «Applica» in the '
-      '«Database» panel.\n'
+      'the file is ready, tell the person to open «Database» → «Modifiche», '
+      'try it with «Applica in locale» and, when it works, put it in '
+      'production there. Only the person does either.\n'
       '- Every table: `alter table … enable row level security` and the '
       'policies that say who reads and writes, in the same file.\n'
       '- The app reads ${names.url} and ${names.key}. The secret key '

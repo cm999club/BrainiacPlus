@@ -4556,8 +4556,7 @@
   "pdSandbox": "Command sandbox",
   "pdSandboxHint": "Docker for the agent, project by project",
   "pdDatabase": "Database",
-  "pdDatabaseHint": "The app's data, on your computer",
-  "pdbOnlyHere": "Supabase on this computer: nothing goes to the cloud",
+  "pdDatabaseHint": "Supabase, on your computer and in the cloud",
   "pdbNeedsDocker": "The database needs Docker, which is not here yet.",
   "pdbNeedsNode": "The database needs Node.js, which is not here yet.",
   "pdbOffNew": "This project has no database yet. Turn it on to get tables, sign-in and file uploads, with Supabase, all on your computer.",
@@ -4574,17 +4573,130 @@
   "pdbPending": "{count, plural, =1{One change is ready, not in the database yet.} other{{count} changes are ready, not in the database yet.}}",
   "pdbPendingUnread": "I can't read the changes to apply.",
   "pdbApply": "Apply",
-  "pdbStudio": "Open the data",
   "pdbConnect": "Connect the app",
   "pdbTables": "TABLES",
   "pdbTablesUnread": "I can't read the tables. Press “Check again”.",
-  "pdbNoTables": "No tables yet. Tell the assistant what you want to save: it prepares them, you press “Apply”.",
+  "pdbNoTables": "No tables yet. Tell the assistant what you want to save: it prepares them, you apply them from “Changes”.",
   "pdbRows": "{count, plural, =1{1 row} other{{count} rows}}",
   "pdbUnprotected": "Not protected",
   "pdbUnprotectedWhy": "Whoever opens the app can read and change every row. Ask the assistant to add the access rules (RLS).",
   "pdbBack": "Tables",
   "pdbNoRows": "No rows.",
-  "pdbRowsShown": "At most {count} rows. To see them all or change them, “Open the data”.",
+  "pdbRowsShown": "At most {count} rows.",
+  "pdbLocal": "Local",
+  "pdbCloud": "Cloud",
+  "pdbLocalHint": "On this computer: to work and try things",
+  "pdbCloudHint": "On Supabase Cloud: what your customers use",
+  "pdbProduction": "PRODUCTION",
+  "pdbTabHome": "Overview",
+  "pdbTabTables": "Tables",
+  "pdbTabUsers": "Users",
+  "pdbTabFiles": "Files",
+  "pdbTabChanges": "Changes",
+  "pdbOn": "On",
+  "pdbOff": "Off",
+  "pdbCloudNone": "Not connected",
+  "pdbOpenPage": "Open Supabase",
+  "pdbStepWork": "Work here",
+  "pdbStepChanges": "Prepare the changes",
+  "pdbStepPublish": "Go to production",
+  "pdbTableCount": "{count, plural, =0{No tables} =1{1 table} other{{count} tables}}",
+  "@pdbTableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbToApply": "{count, plural, =0{All applied here} =1{1 to apply here} other{{count} to apply here}}",
+  "@pdbToApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbToPublish": "{count, plural, =0{Everything is in production} =1{1 change to publish} other{{count} changes to publish}}",
+  "@pdbToPublish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbConnectLocalWhy": "While you work on it, the app reads and writes the database on this computer.",
+  "pdbConnectCloudWhy": "Once published, the app uses this cloud project. On your computer it stays connected to the local database.",
+  "pdbCopyAddress": "Copy the address",
+  "pdbCopyKey": "Copy the public key",
+  "pdbCopied": "Copied",
+  "pdbSignInTitle": "Sign in with your Supabase account",
+  "pdbSignInStep1": "Sign in on Supabase's page: it is the real one, and your password is typed only there.",
+  "pdbSignInStep2": "Create an access token (“Generate new token”) and copy it.",
+  "pdbSignInStep3": "Paste it below.",
+  "pdbToken": "Access token",
+  "pdbSignIn": "Connect the account",
+  "pdbTokenKept": "Supabase's official program keeps it on this computer. The assistant does not see it.",
+  "pdbTokensPage": "Open Supabase's page",
+  "pdbChooseTitle": "Choose the cloud project",
+  "pdbChooseWhy": "It is where “{project}” will go to production. Choosing it changes nothing there.",
+  "@pdbChooseWhy": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbNoProjects": "Your account has no projects yet.",
+  "pdbNewProject": "Create a new project",
+  "pdbNewProjectWhy": "It is created on Supabase's page, which also shows the price. For customers in Europe choose a European region. Then press “Check again”.",
+  "pdbAsleep": "This project is paused: wake it from Supabase's page.",
+  "pdbDashboard": "Open the project's page",
+  "pdbChangeProject": "Change cloud project",
+  "pdbSignOut": "Sign out of Supabase",
+  "pdbChangesWhy": "Every change to the database is a file of the project. First you try it here, then the same one goes to production.",
+  "pdbNoChanges": "No changes yet. Tell the assistant what you want to save: it writes them, you try and publish them.",
+  "pdbDone": "Applied",
+  "pdbWaiting": "To apply",
+  "pdbUnknown": "Not known",
+  "pdbLosesData": "Can delete data",
+  "pdbApplyHere": "Apply locally",
+  "pdbPublish": "Go to production…",
+  "pdbPublishTitle": "Go to production on “{name}”?",
+  "@pdbPublishTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbPublishBody": "{count, plural, =1{This change alters the real database, your customers' one, right away:} other{These {count} changes alter the real database, your customers' one, right away:}}",
+  "@pdbPublishBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbPublishUntried": "Some do not appear to have been tried on this computer's database.",
+  "pdbPublishLoses": "At least one can delete data, and it cannot be undone from here. Check you have a copy first: Supabase's free plan does not make one by itself.",
+  "pdbPublishGo": "Go to production",
+  "pdbNothingToPublish": "There is nothing to publish: the cloud already has everything.",
+  "pdbInBrowser": "This Supabase page opens in the browser.",
+  "pdbNeedsOn": "Turn the database on to see this page.",
+  "pdbNeedsCloud": "Connect a cloud project to see this page.",
+  "pdbPageTrouble": "The page does not open: {why}",
+  "@pdbPageTrouble": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbSigningIn": "Connecting the account…",
+  "pdbSigningOut": "Signing out…",
+  "pdbChoosing": "Connecting the project…",
+  "pdbChecking": "Checking what would change in the cloud. Nothing is touched yet…",
+  "pdbPublishing": "Going to production. Do not close BrainiacPlus…",
   "pdbStaysOn": "It stays on even if you close BrainiacPlus, until you turn it off.",
   "pdEnv": "Environment variables",
   "pdEnvHint": "The project's .env file",

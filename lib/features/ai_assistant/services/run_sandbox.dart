@@ -1272,6 +1272,9 @@ class RunSandbox {
     '$home/.config/gh',
     '$xdgConfigHome/gh',
     if (ghConfigDir.startsWith('/')) ghConfigDir,
+    // L'accesso all'account Supabase della persona: con quello un comando
+    // cambierebbe il database in produzione senza passare dalla conferma.
+    '$home/.supabase',
     '$home/.git-credential-cache',
     '$home/.cache/git/credential',
     '$xdgCacheHome/git/credential',
@@ -1579,6 +1582,7 @@ class RunSandbox {
       'GITHUB_TOKEN',
       'GH_ENTERPRISE_TOKEN',
       'GITHUB_ENTERPRISE_TOKEN',
+      'SUPABASE_ACCESS_TOKEN',
       'SSH_AUTH_SOCK',
       'GIT_ASKPASS',
       'SSH_ASKPASS',

@@ -17974,10 +17974,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pdDatabase => 'Database';
 
   @override
-  String get pdDatabaseHint => 'I dati dell\'app, sul tuo computer';
-
-  @override
-  String get pdbOnlyHere => 'Supabase su questo computer: niente va nel cloud';
+  String get pdDatabaseHint => 'Supabase, sul tuo computer e nel cloud';
 
   @override
   String get pdbNeedsDocker =>
@@ -18044,9 +18041,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pdbApply => 'Applica';
 
   @override
-  String get pdbStudio => 'Apri i dati';
-
-  @override
   String get pdbConnect => 'Collega l\'app';
 
   @override
@@ -18058,7 +18052,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pdbNoTables =>
-      'Ancora nessuna tabella. Chiedi all\'assistente cosa vuoi salvare: le prepara lui, tu premi «Applica».';
+      'Ancora nessuna tabella. Chiedi all\'assistente cosa vuoi salvare: le prepara lui, tu le applichi da «Modifiche».';
 
   @override
   String pdbRows(int count) {
@@ -18086,8 +18080,262 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pdbRowsShown(int count) {
-    return 'Al massimo $count righe. Per vederle tutte o cambiarle, «Apri i dati».';
+    return 'Al massimo $count righe.';
   }
+
+  @override
+  String get pdbLocal => 'Locale';
+
+  @override
+  String get pdbCloud => 'Cloud';
+
+  @override
+  String get pdbLocalHint => 'Su questo computer: per lavorare e provare';
+
+  @override
+  String get pdbCloudHint =>
+      'Su Supabase Cloud: quello che usano i tuoi clienti';
+
+  @override
+  String get pdbProduction => 'PRODUZIONE';
+
+  @override
+  String get pdbTabHome => 'Panoramica';
+
+  @override
+  String get pdbTabTables => 'Tabelle';
+
+  @override
+  String get pdbTabUsers => 'Utenti';
+
+  @override
+  String get pdbTabFiles => 'File';
+
+  @override
+  String get pdbTabChanges => 'Modifiche';
+
+  @override
+  String get pdbOn => 'Acceso';
+
+  @override
+  String get pdbOff => 'Spento';
+
+  @override
+  String get pdbCloudNone => 'Non collegato';
+
+  @override
+  String get pdbOpenPage => 'Apri Supabase';
+
+  @override
+  String get pdbStepWork => 'Lavora qui';
+
+  @override
+  String get pdbStepChanges => 'Prepara le modifiche';
+
+  @override
+  String get pdbStepPublish => 'Metti in produzione';
+
+  @override
+  String pdbTableCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tabelle',
+      one: '1 tabella',
+      zero: 'Nessuna tabella',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count da applicare qui',
+      one: '1 da applicare qui',
+      zero: 'Tutte applicate qui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToPublish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiche da pubblicare',
+      one: '1 modifica da pubblicare',
+      zero: 'Tutto in produzione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbConnectLocalWhy =>
+      'Mentre ci lavori, l\'app legge e scrive nel database di questo computer.';
+
+  @override
+  String get pdbConnectCloudWhy =>
+      'Quando la pubblichi, l\'app usa questo progetto cloud. Sul tuo computer resta collegata al database locale.';
+
+  @override
+  String get pdbCopyAddress => 'Copia l\'indirizzo';
+
+  @override
+  String get pdbCopyKey => 'Copia la chiave pubblica';
+
+  @override
+  String get pdbCopied => 'Copiato';
+
+  @override
+  String get pdbSignInTitle => 'Entra con il tuo account Supabase';
+
+  @override
+  String get pdbSignInStep1 =>
+      'Accedi alla pagina di Supabase: è quella vera, la password la scrivi solo lì.';
+
+  @override
+  String get pdbSignInStep2 =>
+      'Crea una chiave di accesso («Generate new token») e copiala.';
+
+  @override
+  String get pdbSignInStep3 => 'Incollala qui sotto.';
+
+  @override
+  String get pdbToken => 'Chiave di accesso';
+
+  @override
+  String get pdbSignIn => 'Collega l\'account';
+
+  @override
+  String get pdbTokenKept =>
+      'La conserva il programma ufficiale di Supabase su questo computer. L\'assistente non la vede.';
+
+  @override
+  String get pdbTokensPage => 'Apri la pagina di Supabase';
+
+  @override
+  String get pdbChooseTitle => 'Scegli il progetto cloud';
+
+  @override
+  String pdbChooseWhy(String project) {
+    return 'È dove «$project» andrà in produzione. Sceglierlo non cambia niente là.';
+  }
+
+  @override
+  String get pdbNoProjects => 'Il tuo account non ha ancora progetti.';
+
+  @override
+  String get pdbNewProject => 'Crea un progetto nuovo';
+
+  @override
+  String get pdbNewProjectWhy =>
+      'Si crea sulla pagina di Supabase, che mostra anche il prezzo. Per clienti in Europa scegli una zona europea. Poi premi «Ricontrolla».';
+
+  @override
+  String get pdbAsleep =>
+      'Questo progetto è in pausa: riaccendilo dalla pagina di Supabase.';
+
+  @override
+  String get pdbDashboard => 'Apri la pagina del progetto';
+
+  @override
+  String get pdbChangeProject => 'Cambia progetto cloud';
+
+  @override
+  String get pdbSignOut => 'Esci da Supabase';
+
+  @override
+  String get pdbChangesWhy =>
+      'Ogni modifica al database è un file del progetto. Prima la provi qui, poi la stessa va in produzione.';
+
+  @override
+  String get pdbNoChanges =>
+      'Ancora nessuna modifica. Chiedi all\'assistente cosa vuoi salvare: le scrive lui, tu le provi e le pubblichi.';
+
+  @override
+  String get pdbDone => 'Applicata';
+
+  @override
+  String get pdbWaiting => 'Da applicare';
+
+  @override
+  String get pdbUnknown => 'Non si sa';
+
+  @override
+  String get pdbLosesData => 'Può cancellare dati';
+
+  @override
+  String get pdbApplyHere => 'Applica in locale';
+
+  @override
+  String get pdbPublish => 'Metti in produzione…';
+
+  @override
+  String pdbPublishTitle(String name) {
+    return 'Mettere in produzione su «$name»?';
+  }
+
+  @override
+  String pdbPublishBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Queste $count modifiche cambiano subito il database vero, quello dei tuoi clienti:',
+      one:
+          'Questa modifica cambia subito il database vero, quello dei tuoi clienti:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPublishUntried =>
+      'Alcune non risultano provate sul database di questo computer.';
+
+  @override
+  String get pdbPublishLoses =>
+      'Almeno una può cancellare dati, e non si torna indietro da qui. Prima controlla di avere una copia: il piano gratuito di Supabase non la fa da solo.';
+
+  @override
+  String get pdbPublishGo => 'Metti in produzione';
+
+  @override
+  String get pdbNothingToPublish =>
+      'Non c\'è niente da pubblicare: il cloud ha già tutto.';
+
+  @override
+  String get pdbInBrowser => 'Questa pagina di Supabase si apre nel browser.';
+
+  @override
+  String get pdbNeedsOn => 'Accendi il database per vedere questa pagina.';
+
+  @override
+  String get pdbNeedsCloud =>
+      'Collega un progetto cloud per vedere questa pagina.';
+
+  @override
+  String pdbPageTrouble(String why) {
+    return 'La pagina non si apre: $why';
+  }
+
+  @override
+  String get pdbSigningIn => 'Sto collegando l\'account…';
+
+  @override
+  String get pdbSigningOut => 'Sto uscendo…';
+
+  @override
+  String get pdbChoosing => 'Sto collegando il progetto…';
+
+  @override
+  String get pdbChecking =>
+      'Sto controllando cosa cambierebbe nel cloud. Per ora non tocco niente…';
+
+  @override
+  String get pdbPublishing =>
+      'Sto mettendo in produzione. Non chiudere BrainiacPlus…';
 
   @override
   String get pdbStaysOn =>

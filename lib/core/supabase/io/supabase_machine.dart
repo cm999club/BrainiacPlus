@@ -98,10 +98,13 @@ class SupabaseMachine {
     return '';
   }
 
-  Future<ProcessRunResult> _supabase(
+  /// Runs Supabase's program on [project]. [environment] is added to the
+  /// one every run has.
+  Future<ProcessRunResult> command(
     String project,
     List<String> command, {
     Duration timeout = const Duration(minutes: 2),
+    Map<String, String> environment = const {},
   }) async {
     final n = npx;
     if (n == null) {
@@ -112,7 +115,7 @@ class SupabaseMachine {
         n.executable,
         [...n.prefix, ...supabaseArgs(project, command)],
         timeout: timeout,
-        environment: kSupabaseEnv,
+        environment: {...kSupabaseEnv, ...environment},
       );
     } catch (e) {
       return ProcessRunResult.failed('$e');
@@ -162,12 +165,12 @@ class SupabaseMachine {
     if (ports.stdout.trim().isEmpty) {
       return DbOff(prepared: supabaseConfigFile(project) != null);
     }
-    final status = await _supabase(project, supabaseStatus);
+    final status = await command(project, supabaseStatus);
     final addresses = SupabaseAddresses.tryParse(supabaseJson(status.stdout));
-    if (addresses == null) return DbTrouble(_why(status));
+    if (addresses == null) return DbTrouble(why(status));
     final (tables, migrations) = await (
-      _supabase(project, supabaseRead(kTablesSql)),
-      _supabase(project, supabaseMigrations),
+      command(project, supabaseRead(kTablesSql)),
+      command(project, supabaseMigrations),
     ).wait;
     return DbOn(
       addresses: addresses,
@@ -207,12 +210,12 @@ class SupabaseMachine {
     if (!net.ok) return net;
     final before = await _portsOf(project);
     if (!before.ok) return (ok: false, message: _dockerOff);
-    final started = await _supabase(
+    final started = await command(
       project,
       supabaseStart,
       timeout: const Duration(minutes: 30),
     );
-    if (!started.ok) return (ok: false, message: _why(started));
+    if (!started.ok) return (ok: false, message: why(started));
     // Trusting the network's option is not enough: look at the ports. When
     // Docker does not answer, it is not known to be safe.
     final ports = await _portsOf(project);
@@ -220,7 +223,7 @@ class SupabaseMachine {
       // One the person had already started their way is theirs: the panel
       // warns about it, and its button brings it back closed.
       if (before.stdout.trim().isEmpty) {
-        await _supabase(project, supabaseStop);
+        await command(project, supabaseStop);
         return (
           ok: false,
           message:
@@ -234,10 +237,10 @@ class SupabaseMachine {
 
   /// Turns it off. The data stay.
   Future<DbOutcome> stop(String project) async {
-    final r = await _supabase(project, supabaseStop);
+    final r = await command(project, supabaseStop);
     return (
       ok: r.ok,
-      message: r.ok ? 'Database spento. I dati restano.' : _why(r),
+      message: r.ok ? 'Database spento. I dati restano.' : why(r),
     );
   }
 
@@ -250,17 +253,17 @@ class SupabaseMachine {
 
   /// Applies the changes written in `supabase/migrations`.
   Future<DbOutcome> applyChanges(String project) async {
-    final r = await _supabase(
+    final r = await command(
       project,
       supabaseMigrate,
       timeout: const Duration(minutes: 10),
     );
-    return (ok: r.ok, message: r.ok ? 'Modifiche applicate.' : _why(r));
+    return (ok: r.ok, message: r.ok ? 'Modifiche applicate.' : why(r));
   }
 
   /// The first rows of [table]; null when they could not be read.
   Future<List<Map<String, Object?>>?> rows(String project, String table) async {
-    final r = await _supabase(project, supabaseRead(rowsSql(table)));
+    final r = await command(project, supabaseRead(rowsSql(table)));
     return parseRows(supabaseJson(r.stdout));
   }
 
@@ -269,10 +272,7 @@ class SupabaseMachine {
   /// replaced.
   Future<DbOutcome> connectApp(String project, SupabaseAddresses a) async {
     try {
-      final package = File(p.join(project, 'package.json'));
-      final names = supabaseEnvNames(
-        package.existsSync() ? package.readAsStringSync() : null,
-      );
+      final names = supabaseEnvNamesOf(project);
       final env = readProjectEnvForWrite(project);
       final now = env.valueOf(names.url)?.trim() ?? '';
       final host = Uri.tryParse(now)?.host ?? '';
@@ -317,9 +317,9 @@ class SupabaseMachine {
     if (base == null) {
       return (ok: false, message: 'Non trovo porte libere per il database.');
     }
-    final r = await _supabase(project, supabaseInit);
+    final r = await command(project, supabaseInit);
     final file = File(p.join(folder, 'config.jsonc'));
-    if (!r.ok || !file.existsSync()) return (ok: false, message: _why(r));
+    if (!r.ok || !file.existsSync()) return (ok: false, message: why(r));
     if (FileSystemEntity.isLinkSync(file.path)) {
       return (ok: false, message: 'config.jsonc è un link: non ci scrivo.');
     }
@@ -370,7 +370,7 @@ class SupabaseMachine {
   }
 
   /// The program's own reason, short.
-  static String _why(ProcessRunResult r) {
+  static String why(ProcessRunResult r) {
     final json = supabaseJson(r.stdout);
     if (json?['error'] case {'message': final String m} when m.isNotEmpty) {
       return m;
@@ -380,4 +380,12 @@ class SupabaseMachine {
     final text = tail.join('\n').trim();
     return text.isEmpty ? 'Supabase non ha risposto.' : text;
   }
+}
+
+/// [supabaseEnvNames] of the project at [project].
+({String url, String key}) supabaseEnvNamesOf(String project) {
+  final package = File(p.join(project, 'package.json'));
+  return supabaseEnvNames(
+    package.existsSync() ? package.readAsStringSync() : null,
+  );
 }

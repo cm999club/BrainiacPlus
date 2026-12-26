@@ -72,6 +72,7 @@ import '../../settings/providers/cloud_engine_providers.dart';
 import '../../ai_assistant/widgets/project/project_engine_panel.dart';
 import '../../ai_assistant/widgets/project/project_sandbox_panel.dart';
 import '../database/project_database_panel.dart';
+import '../database/project_database_screen.dart';
 import '../../ai_assistant/widgets/project/project_env_panel.dart';
 import '../../ai_assistant/widgets/project/project_description_panel.dart';
 import '../../ai_assistant/widgets/project/kit_apply_flow.dart';
@@ -3037,6 +3038,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 _float(_pMemory);
               case 'skills':
                 _float(_pSkills);
+              case 'database':
+                unawaited(openProjectDatabase(context, project.path));
               case 'subagents':
                 _float(_pSubagents);
               case 'threads':
@@ -3097,6 +3100,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   Icons.fact_check_outlined,
                   _t.pdRunTests,
                   _t.pdRunTestsHint,
+                  _kMenuActionColor,
+                ),
+              if (!_madeOfFiles)
+                _menuItem(
+                  'database',
+                  AppIcons.database,
+                  _t.pdDatabase,
+                  _t.pdDatabaseHint,
                   _kMenuActionColor,
                 ),
               const PopupMenuDivider(),

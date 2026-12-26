@@ -27472,14 +27472,8 @@ abstract class AppLocalizations {
   /// No description provided for @pdDatabaseHint.
   ///
   /// In it, this message translates to:
-  /// **'I dati dell\'app, sul tuo computer'**
+  /// **'Supabase, sul tuo computer e nel cloud'**
   String get pdDatabaseHint;
-
-  /// No description provided for @pdbOnlyHere.
-  ///
-  /// In it, this message translates to:
-  /// **'Supabase su questo computer: niente va nel cloud'**
-  String get pdbOnlyHere;
 
   /// No description provided for @pdbNeedsDocker.
   ///
@@ -27577,12 +27571,6 @@ abstract class AppLocalizations {
   /// **'Applica'**
   String get pdbApply;
 
-  /// No description provided for @pdbStudio.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri i dati'**
-  String get pdbStudio;
-
   /// No description provided for @pdbConnect.
   ///
   /// In it, this message translates to:
@@ -27604,7 +27592,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdbNoTables.
   ///
   /// In it, this message translates to:
-  /// **'Ancora nessuna tabella. Chiedi all\'assistente cosa vuoi salvare: le prepara lui, tu premi «Applica».'**
+  /// **'Ancora nessuna tabella. Chiedi all\'assistente cosa vuoi salvare: le prepara lui, tu le applichi da «Modifiche».'**
   String get pdbNoTables;
 
   /// No description provided for @pdbRows.
@@ -27640,8 +27628,398 @@ abstract class AppLocalizations {
   /// No description provided for @pdbRowsShown.
   ///
   /// In it, this message translates to:
-  /// **'Al massimo {count} righe. Per vederle tutte o cambiarle, «Apri i dati».'**
+  /// **'Al massimo {count} righe.'**
   String pdbRowsShown(int count);
+
+  /// No description provided for @pdbLocal.
+  ///
+  /// In it, this message translates to:
+  /// **'Locale'**
+  String get pdbLocal;
+
+  /// No description provided for @pdbCloud.
+  ///
+  /// In it, this message translates to:
+  /// **'Cloud'**
+  String get pdbCloud;
+
+  /// No description provided for @pdbLocalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Su questo computer: per lavorare e provare'**
+  String get pdbLocalHint;
+
+  /// No description provided for @pdbCloudHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Su Supabase Cloud: quello che usano i tuoi clienti'**
+  String get pdbCloudHint;
+
+  /// No description provided for @pdbProduction.
+  ///
+  /// In it, this message translates to:
+  /// **'PRODUZIONE'**
+  String get pdbProduction;
+
+  /// No description provided for @pdbTabHome.
+  ///
+  /// In it, this message translates to:
+  /// **'Panoramica'**
+  String get pdbTabHome;
+
+  /// No description provided for @pdbTabTables.
+  ///
+  /// In it, this message translates to:
+  /// **'Tabelle'**
+  String get pdbTabTables;
+
+  /// No description provided for @pdbTabUsers.
+  ///
+  /// In it, this message translates to:
+  /// **'Utenti'**
+  String get pdbTabUsers;
+
+  /// No description provided for @pdbTabFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'File'**
+  String get pdbTabFiles;
+
+  /// No description provided for @pdbTabChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche'**
+  String get pdbTabChanges;
+
+  /// No description provided for @pdbOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso'**
+  String get pdbOn;
+
+  /// No description provided for @pdbOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento'**
+  String get pdbOff;
+
+  /// No description provided for @pdbCloudNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non collegato'**
+  String get pdbCloudNone;
+
+  /// No description provided for @pdbOpenPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Supabase'**
+  String get pdbOpenPage;
+
+  /// No description provided for @pdbStepWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora qui'**
+  String get pdbStepWork;
+
+  /// No description provided for @pdbStepChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara le modifiche'**
+  String get pdbStepChanges;
+
+  /// No description provided for @pdbStepPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in produzione'**
+  String get pdbStepPublish;
+
+  /// No description provided for @pdbTableCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna tabella} =1{1 tabella} other{{count} tabelle}}'**
+  String pdbTableCount(int count);
+
+  /// No description provided for @pdbToApply.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Tutte applicate qui} =1{1 da applicare qui} other{{count} da applicare qui}}'**
+  String pdbToApply(int count);
+
+  /// No description provided for @pdbToPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Tutto in produzione} =1{1 modifica da pubblicare} other{{count} modifiche da pubblicare}}'**
+  String pdbToPublish(int count);
+
+  /// No description provided for @pdbConnectLocalWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Mentre ci lavori, l\'app legge e scrive nel database di questo computer.'**
+  String get pdbConnectLocalWhy;
+
+  /// No description provided for @pdbConnectCloudWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando la pubblichi, l\'app usa questo progetto cloud. Sul tuo computer resta collegata al database locale.'**
+  String get pdbConnectCloudWhy;
+
+  /// No description provided for @pdbCopyAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia l\'indirizzo'**
+  String get pdbCopyAddress;
+
+  /// No description provided for @pdbCopyKey.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la chiave pubblica'**
+  String get pdbCopyKey;
+
+  /// No description provided for @pdbCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get pdbCopied;
+
+  /// No description provided for @pdbSignInTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra con il tuo account Supabase'**
+  String get pdbSignInTitle;
+
+  /// No description provided for @pdbSignInStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi alla pagina di Supabase: è quella vera, la password la scrivi solo lì.'**
+  String get pdbSignInStep1;
+
+  /// No description provided for @pdbSignInStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea una chiave di accesso («Generate new token») e copiala.'**
+  String get pdbSignInStep2;
+
+  /// No description provided for @pdbSignInStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Incollala qui sotto.'**
+  String get pdbSignInStep3;
+
+  /// No description provided for @pdbToken.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave di accesso'**
+  String get pdbToken;
+
+  /// No description provided for @pdbSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega l\'account'**
+  String get pdbSignIn;
+
+  /// No description provided for @pdbTokenKept.
+  ///
+  /// In it, this message translates to:
+  /// **'La conserva il programma ufficiale di Supabase su questo computer. L\'assistente non la vede.'**
+  String get pdbTokenKept;
+
+  /// No description provided for @pdbTokensPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina di Supabase'**
+  String get pdbTokensPage;
+
+  /// No description provided for @pdbChooseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il progetto cloud'**
+  String get pdbChooseTitle;
+
+  /// No description provided for @pdbChooseWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'È dove «{project}» andrà in produzione. Sceglierlo non cambia niente là.'**
+  String pdbChooseWhy(String project);
+
+  /// No description provided for @pdbNoProjects.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo account non ha ancora progetti.'**
+  String get pdbNoProjects;
+
+  /// No description provided for @pdbNewProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea un progetto nuovo'**
+  String get pdbNewProject;
+
+  /// No description provided for @pdbNewProjectWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Si crea sulla pagina di Supabase, che mostra anche il prezzo. Per clienti in Europa scegli una zona europea. Poi premi «Ricontrolla».'**
+  String get pdbNewProjectWhy;
+
+  /// No description provided for @pdbAsleep.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto è in pausa: riaccendilo dalla pagina di Supabase.'**
+  String get pdbAsleep;
+
+  /// No description provided for @pdbDashboard.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina del progetto'**
+  String get pdbDashboard;
+
+  /// No description provided for @pdbChangeProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia progetto cloud'**
+  String get pdbChangeProject;
+
+  /// No description provided for @pdbSignOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci da Supabase'**
+  String get pdbSignOut;
+
+  /// No description provided for @pdbChangesWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni modifica al database è un file del progetto. Prima la provi qui, poi la stessa va in produzione.'**
+  String get pdbChangesWhy;
+
+  /// No description provided for @pdbNoChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessuna modifica. Chiedi all\'assistente cosa vuoi salvare: le scrive lui, tu le provi e le pubblichi.'**
+  String get pdbNoChanges;
+
+  /// No description provided for @pdbDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Applicata'**
+  String get pdbDone;
+
+  /// No description provided for @pdbWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Da applicare'**
+  String get pdbWaiting;
+
+  /// No description provided for @pdbUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si sa'**
+  String get pdbUnknown;
+
+  /// No description provided for @pdbLosesData.
+  ///
+  /// In it, this message translates to:
+  /// **'Può cancellare dati'**
+  String get pdbLosesData;
+
+  /// No description provided for @pdbApplyHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Applica in locale'**
+  String get pdbApplyHere;
+
+  /// No description provided for @pdbPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in produzione…'**
+  String get pdbPublish;
+
+  /// No description provided for @pdbPublishTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Mettere in produzione su «{name}»?'**
+  String pdbPublishTitle(String name);
+
+  /// No description provided for @pdbPublishBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Questa modifica cambia subito il database vero, quello dei tuoi clienti:} other{Queste {count} modifiche cambiano subito il database vero, quello dei tuoi clienti:}}'**
+  String pdbPublishBody(int count);
+
+  /// No description provided for @pdbPublishUntried.
+  ///
+  /// In it, this message translates to:
+  /// **'Alcune non risultano provate sul database di questo computer.'**
+  String get pdbPublishUntried;
+
+  /// No description provided for @pdbPublishLoses.
+  ///
+  /// In it, this message translates to:
+  /// **'Almeno una può cancellare dati, e non si torna indietro da qui. Prima controlla di avere una copia: il piano gratuito di Supabase non la fa da solo.'**
+  String get pdbPublishLoses;
+
+  /// No description provided for @pdbPublishGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in produzione'**
+  String get pdbPublishGo;
+
+  /// No description provided for @pdbNothingToPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è niente da pubblicare: il cloud ha già tutto.'**
+  String get pdbNothingToPublish;
+
+  /// No description provided for @pdbInBrowser.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa pagina di Supabase si apre nel browser.'**
+  String get pdbInBrowser;
+
+  /// No description provided for @pdbNeedsOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi il database per vedere questa pagina.'**
+  String get pdbNeedsOn;
+
+  /// No description provided for @pdbNeedsCloud.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega un progetto cloud per vedere questa pagina.'**
+  String get pdbNeedsCloud;
+
+  /// No description provided for @pdbPageTrouble.
+  ///
+  /// In it, this message translates to:
+  /// **'La pagina non si apre: {why}'**
+  String pdbPageTrouble(String why);
+
+  /// No description provided for @pdbSigningIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto collegando l\'account…'**
+  String get pdbSigningIn;
+
+  /// No description provided for @pdbSigningOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto uscendo…'**
+  String get pdbSigningOut;
+
+  /// No description provided for @pdbChoosing.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto collegando il progetto…'**
+  String get pdbChoosing;
+
+  /// No description provided for @pdbChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto controllando cosa cambierebbe nel cloud. Per ora non tocco niente…'**
+  String get pdbChecking;
+
+  /// No description provided for @pdbPublishing.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto mettendo in produzione. Non chiudere BrainiacPlus…'**
+  String get pdbPublishing;
 
   /// No description provided for @pdbStaysOn.
   ///
