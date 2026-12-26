@@ -581,6 +581,49 @@ void main() {
     expect(r.agentBrief, contains('2. Promemoria via email'));
   });
 
+  testWidgets('the team is there from the start and can be changed; another '
+      'stack brings its own', (tester) async {
+    final drafts = <PlanDraft>[];
+    await pump(
+      tester,
+      IdeaResult(intent: 'pane', outcome: outcomeById('reel')),
+      onDraftChanged: drafts.add,
+    );
+    Finder says(String names) => find.textContaining(names, findRichText: true);
+    expect(
+      says('Sceneggiatura · Grafica · Montaggio · Controllo finale'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('np.team.montaggio')), findsNothing);
+    expect(find.text('.brainiac/agents/montaggio.md'), findsOneWidget);
+
+    Future<void> tapKey(String key) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    await tapKey('np.teamChange');
+    await tapKey('np.team.grafica');
+    await tapKey('np.team.audio');
+    expect(
+      says('Sceneggiatura · Montaggio · Controllo finale · Audio'),
+      findsOneWidget,
+    );
+    expect(drafts.last.team, [
+      'sceneggiatura',
+      'montaggio',
+      'controllo-finale',
+      'audio',
+    ]);
+    expect(find.text('.brainiac/agents/grafica.md'), findsNothing);
+
+    await tapKey('np.row.creative.photo');
+    expect(says('Fotografia · Controllo finale'), findsOneWidget);
+    expect(drafts.last.team, isNull);
+  });
+
   testWidgets('a taken name says so and offers a free one', (tester) async {
     Directory('${root.path}/bollette').createSync();
     await pump(tester, IdeaResult(intent: 'x', proposal: proposal()));

@@ -4161,7 +4161,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get agentsHint =>
-      'La squadra del progetto (.brainiac/agents/): i compiti in background la usano al posto degli agenti dell\'app. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.';
+      'La squadra del progetto (.brainiac/agents/): i compiti in background si dividono il lavoro fra loro, un pezzo alla volta. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.';
 
   @override
   String get agentsWholeProject => 'tutto il progetto';
@@ -4185,7 +4185,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get agentsNone =>
-      'Nessun sottoagente.\nSenza, i compiti in background usano gli agenti dell\'app.';
+      'Nessun sottoagente.\nSenza, i compiti in background li fa tutti il Generalista.';
 
   @override
   String agentsIgnored(String names) {
@@ -4200,7 +4200,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String agentsPlusHint(int max) {
-    return 'Sottoagenti pronti, ognuno già specializzato: sei ruoli (revisione, test, sicurezza, documentazione, interfaccia, architettura) e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più $max: scegli quelli dei linguaggi del progetto.';
+    return 'Sottoagenti pronti, ognuno già specializzato: ruoli per il codice, mestieri per i contenuti e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più $max e lavorano a turno: scegli quelli che servono al progetto.';
   }
 
   @override
@@ -25420,13 +25420,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get baTeamHint =>
-      'Dai al progetto la sua squadra: specialisti già pronti per revisione, test, sicurezza e il tuo linguaggio.';
+      'Dai al progetto la sua squadra: gli specialisti giusti per quello che è, già pronti.';
 
   @override
   String get agentsRolesSection => 'Specialisti di ruolo';
 
   @override
   String get agentsLanguagesSection => 'Esperti di linguaggio';
+
+  @override
+  String get nptTeam => 'Squadra';
+
+  @override
+  String get nptNobody => 'solo il Generalista';
+
+  @override
+  String get nptChange => 'Cambia';
+
+  @override
+  String get nptDone => 'Fatto';
+
+  @override
+  String get nptHint =>
+      'Si dividono i compiti in background e si passano il lavoro, uno alla volta: pochi e giusti è meglio di tanti. Il Generalista c\'è sempre.';
+
+  @override
+  String get agentsContentSection => 'Mestieri dei contenuti';
 
   @override
   String get agentsStarter => 'Squadra base';
@@ -25436,7 +25455,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get agentsStarterHint =>
-      'Revisore, Tester e gli esperti dei linguaggi che il progetto usa, in un clic.';
+      'Gli specialisti giusti per questo progetto, in un clic.';
 
   @override
   String get agentsStarterDone => 'La squadra base c\'è già.';

@@ -28,6 +28,7 @@ import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../../../core/widgets/outcomes/outcome_brief.dart';
 import '../../../../core/widgets/outcomes/outcome_choices.dart';
 import '../../../../core/widgets/outcomes/outcome_words.dart';
+import '../../../ai_assistant/models/project_squad.dart';
 import '../../../settings/providers/extended_settings_provider.dart';
 import '../../../settings/providers/llm_client_provider.dart';
 import '../../controllers/projects_provider.dart';
@@ -46,6 +47,7 @@ import 'plan_summary.dart';
 import 'recipe_l10n.dart';
 import 'stack_row.dart';
 import 'step_idea.dart';
+import 'team_field.dart';
 
 export 'stack_row.dart'
     show
@@ -196,6 +198,11 @@ class _StepPlanState extends ConsumerState<StepPlan>
   /// recipe; for the others once asked, or when apps are chosen).
   List<String> _craftApps = const [];
   bool _showCraft = false;
+
+  /// The subagents picked by hand; null while the squad follows what is
+  /// being made. [_teamOpen]: its chips are shown («Cambia»).
+  List<String>? _team;
+  bool _teamOpen = false;
   String? _root;
 
   /// Why the last «Creala» didn't make the folder; gone once another folder
@@ -318,6 +325,7 @@ class _StepPlanState extends ConsumerState<StepPlan>
     _root = d.root;
     _postgres = d.postgres;
     _craftApps = [...d.craftApps];
+    _team = d.team == null ? null : [...d.team!];
     _showCraft = _craftApps.isNotEmpty;
     _build = d.build;
     _settledRecipeId = d.settledRecipeId;
@@ -442,6 +450,7 @@ class _StepPlanState extends ConsumerState<StepPlan>
     points: _points,
     materials: _materials,
     nameFixed: _nameFixed,
+    team: _team,
   );
 
   /// Hands the owner the form as it stands, to keep across «Indietro»,
@@ -596,6 +605,10 @@ class _StepPlanState extends ConsumerState<StepPlan>
   List<String> _presetOf(Recipe r) =>
       r.id == _outcome.recipe.id ? _outcome.craftApps : r.craftApps;
 
+  /// The squad the project will be created with.
+  List<String> get _teamIds =>
+      _team ?? squadFor(recipe: _recipe.id, outcome: _outcome.id) ?? const [];
+
   /// The type or the stack was changed by hand: what is being made follows,
   /// with its own choices and points. What the user wrote stays.
   void _landOn(ProjectOutcome outcome) {
@@ -655,6 +668,8 @@ class _StepPlanState extends ConsumerState<StepPlan>
         _landOn(outcomeForRecipe(r, said: _description.text) ?? _outcome);
       }
       _recipe = r;
+      // Another stack, another trade: the squad follows again.
+      _team = null;
       if (preset) _craftApps = [..._presetOf(r)];
       if (_craftApps.isNotEmpty) _showCraft = true;
     });
@@ -798,6 +813,7 @@ class _StepPlanState extends ConsumerState<StepPlan>
           made: _outcome.labelIn(_t),
           brief: _briefFile(),
           materials: _materials,
+          team: _team,
         ),
       );
     }
@@ -838,6 +854,18 @@ class _StepPlanState extends ConsumerState<StepPlan>
               onTap: () {},
             ),
           ]),
+        TeamField(
+          recipe: _recipe.id,
+          outcome: _outcome.id,
+          creative: _outcome.creative,
+          team: _teamIds,
+          open: _teamOpen,
+          onOpen: () => setState(() => _teamOpen = !_teamOpen),
+          onChanged: (team) {
+            setState(() => _team = team);
+            _emit();
+          },
+        ),
         _startSwitch(build),
         const SizedBox(height: 6),
         _optionsToggle(),
@@ -1271,6 +1299,7 @@ class _StepPlanState extends ConsumerState<StepPlan>
         postgres: _dbOn,
         hasFeatures: _wanted.isNotEmpty,
         materials: _materials.length,
+        team: _teamIds,
       ),
     ];
   }

@@ -35,14 +35,4 @@ void main() {
     }
     expect(teamRoleFor('tester')!.tools, contains(ToolType.run));
   });
-
-  test('the starter team is Revisore and Tester', () {
-    expect(
-      [
-        for (final r in kTeamRoles)
-          if (r.starter) r.id,
-      ],
-      ['revisore', 'tester'],
-    );
-  });
 }

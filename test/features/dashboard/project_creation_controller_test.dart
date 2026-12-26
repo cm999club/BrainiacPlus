@@ -11,6 +11,7 @@ import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/core/services/scaffold_runner.dart';
 import 'package:brainiac_plus/core/services/toolchain_probe.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/project_agents_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_description_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_file_io.dart'
     show appHomeDir;
@@ -163,6 +164,48 @@ void main() {
       ['check-it'],
     ]);
     expect(s.agentNote, 'In coda');
+  });
+
+  group('the team', () {
+    List<String> agentsIn(String dir) => [
+      for (final a in const ProjectAgentsService().list(dir)) a.id,
+    ];
+
+    Future<CreationState> make({List<String>? team, String? recipe}) async {
+      final c = controller();
+      await c.start(
+        CreationRequest(
+          recipe: recipe == null ? _recipe() : recipeById(recipe)!,
+          name: 'Demo App',
+          root: root.path,
+          team: team,
+        ),
+      );
+      expect(c.state.phase, CreationPhase.done, reason: c.state.message);
+      return c.state;
+    }
+
+    test('nobody chose: the one that fits what is made, written before the '
+        'first commit', () async {
+      final s = await make(recipe: 'creative.photo');
+      expect(agentsIn(s.projectPath!), ['controllo-finale', 'fotografia']);
+      expect(s.team, ['Controllo finale', 'Fotografia']);
+      expect(gitSawBrainiac, isTrue);
+    });
+
+    test('the one the person chose, unknown names dropped', () async {
+      final s = await make(
+        recipe: 'creative.photo',
+        team: ['grafica', 'nessuno'],
+      );
+      expect(agentsIn(s.projectPath!), ['grafica']);
+    });
+
+    test('nobody, when the person took everyone away', () async {
+      final s = await make(recipe: 'creative.photo', team: const []);
+      expect(agentsIn(s.projectPath!), isEmpty);
+      expect(s.team, isEmpty);
+    });
   });
 
   group('.brainiac/craft.json', () {
@@ -690,7 +733,7 @@ void main() {
     final stages = {for (final s in c.state.stages) s.label: s.state};
     expect(stages['Tipo di progetto'], StageState.failed);
     expect(
-      stages['Scrivo .brainiac (regole, manifest, piano)'],
+      stages['Scrivo .brainiac (regole, manifest, piano, squadra)'],
       StageState.done,
     );
     // Nothing after the check ran.

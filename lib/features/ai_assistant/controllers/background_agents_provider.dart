@@ -21,6 +21,7 @@ import '../models/agent_task.dart' show AgentVerdict;
 import '../models/background_task.dart';
 import '../models/project_agent.dart';
 import '../observability/metrics_providers.dart';
+import '../services/agent_registry.dart';
 import '../services/background_agent_queue.dart';
 import '../services/background_task_store.dart';
 import '../services/suspended_run_store.dart';
@@ -301,11 +302,15 @@ final backgroundAgentQueueProvider =
               final registry = ref.read(agentRegistryProvider);
               // The project's own team (spec 2026-10-20), read at every task
               // like the rest: a change in the Sottoagenti panel counts from
-              // the next task. Empty: the registry, as before.
+              // the next task. Empty: its generalist alone. The registry is
+              // for a task without a project, and for BrainiacPlus's own
+              // code, whose folders it knows.
               final projectPath = task.projectPath;
               final projectAgents = projectPath == null
                   ? const <ProjectAgent>[]
                   : const ProjectAgentsService().teamFor(projectPath);
+              final inProject =
+                  projectPath != null && !AgentRegistry.knows(projectPath);
               // One worker of this task: every subtask, and the single run,
               // is built here. [subagent] narrows it to a subagent's folders
               // and tools; the task's Plan mode is never its to change.
@@ -381,6 +386,7 @@ final backgroundAgentQueueProvider =
                         synthesisChat: synthesisChat,
                         registry: registry,
                         projectAgents: projectAgents,
+                        inProject: inProject,
                         map: () =>
                             plannerCodeMapFor(codeGraph, task.projectPath),
                       )
@@ -389,6 +395,7 @@ final backgroundAgentQueueProvider =
                         synthesisChat: synthesisChat,
                         registry: registry,
                         projectAgents: projectAgents,
+                        inProject: inProject,
                       ),
                 registry: ref.read(agentRegistryProvider),
                 // Each worker gets the client its persona is assigned to;
@@ -526,6 +533,7 @@ class _MappedPlanner extends TeamPlanner {
     super.synthesisChat,
     required super.registry,
     super.projectAgents,
+    super.inProject,
     required this.map,
   });
 

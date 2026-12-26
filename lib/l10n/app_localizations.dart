@@ -6484,7 +6484,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsHint.
   ///
   /// In it, this message translates to:
-  /// **'La squadra del progetto (.brainiac/agents/): i compiti in background la usano al posto degli agenti dell\'app. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.'**
+  /// **'La squadra del progetto (.brainiac/agents/): i compiti in background si dividono il lavoro fra loro, un pezzo alla volta. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.'**
   String get agentsHint;
 
   /// No description provided for @agentsWholeProject.
@@ -6514,7 +6514,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun sottoagente.\nSenza, i compiti in background usano gli agenti dell\'app.'**
+  /// **'Nessun sottoagente.\nSenza, i compiti in background li fa tutti il Generalista.'**
   String get agentsNone;
 
   /// No description provided for @agentsIgnored.
@@ -6538,7 +6538,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsPlusHint.
   ///
   /// In it, this message translates to:
-  /// **'Sottoagenti pronti, ognuno già specializzato: sei ruoli (revisione, test, sicurezza, documentazione, interfaccia, architettura) e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max}: scegli quelli dei linguaggi del progetto.'**
+  /// **'Sottoagenti pronti, ognuno già specializzato: ruoli per il codice, mestieri per i contenuti e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max} e lavorano a turno: scegli quelli che servono al progetto.'**
   String agentsPlusHint(int max);
 
   /// No description provided for @agentsPlusRecommended.
@@ -38590,7 +38590,7 @@ abstract class AppLocalizations {
   /// No description provided for @baTeamHint.
   ///
   /// In it, this message translates to:
-  /// **'Dai al progetto la sua squadra: specialisti già pronti per revisione, test, sicurezza e il tuo linguaggio.'**
+  /// **'Dai al progetto la sua squadra: gli specialisti giusti per quello che è, già pronti.'**
   String get baTeamHint;
 
   /// No description provided for @agentsRolesSection.
@@ -38604,6 +38604,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Esperti di linguaggio'**
   String get agentsLanguagesSection;
+
+  /// No description provided for @nptTeam.
+  ///
+  /// In it, this message translates to:
+  /// **'Squadra'**
+  String get nptTeam;
+
+  /// No description provided for @nptNobody.
+  ///
+  /// In it, this message translates to:
+  /// **'solo il Generalista'**
+  String get nptNobody;
+
+  /// No description provided for @nptChange.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia'**
+  String get nptChange;
+
+  /// No description provided for @nptDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get nptDone;
+
+  /// No description provided for @nptHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Si dividono i compiti in background e si passano il lavoro, uno alla volta: pochi e giusti è meglio di tanti. Il Generalista c\'è sempre.'**
+  String get nptHint;
+
+  /// No description provided for @agentsContentSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Mestieri dei contenuti'**
+  String get agentsContentSection;
 
   /// No description provided for @agentsStarter.
   ///
@@ -38620,7 +38656,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsStarterHint.
   ///
   /// In it, this message translates to:
-  /// **'Revisore, Tester e gli esperti dei linguaggi che il progetto usa, in un clic.'**
+  /// **'Gli specialisti giusti per questo progetto, in un clic.'**
   String get agentsStarterHint;
 
   /// No description provided for @agentsStarterDone.

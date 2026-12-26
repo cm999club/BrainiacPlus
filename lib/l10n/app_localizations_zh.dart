@@ -4012,7 +4012,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get agentsHint =>
-      '项目团队（.brainiac/agents/）：后台任务用它代替应用的代理。每个子代理只在自己的文件夹中写入、只用自己的工具，绝不超过本次运行的范围。';
+      '项目团队（.brainiac/agents/）：后台任务由他们分工，一次完成一部分。每个子代理只在自己的文件夹中写入、只用自己的工具，绝不超过本次运行的范围。';
 
   @override
   String get agentsWholeProject => '整个项目';
@@ -4034,7 +4034,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agentsNone => '没有子代理。\n没有子代理时，后台任务使用应用的代理。';
+  String get agentsNone => '没有子代理。\n没有子代理时，所有后台任务都由通才完成。';
 
   @override
   String agentsIgnored(String names) {
@@ -4049,7 +4049,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String agentsPlusHint(int max) {
-    return '现成的子代理，各有专长：六个角色（审查、测试、安全、文档、界面、架构）和十种语言。添加后它就是项目里的一个文件，可以像其他子代理一样编辑。后台任务最多使用 $max 个：请选择项目所用语言的助手。';
+    return '现成的子代理，各有专长：代码角色、内容工种和十种语言。添加后它就是项目里的一个文件，可以像其他子代理一样编辑。后台任务最多使用 $max 个，轮流工作：请选择项目需要的。';
   }
 
   @override
@@ -24243,7 +24243,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get baTeamHint => '为项目组建团队：现成的审查、测试、安全和你所用语言的专家。';
+  String get baTeamHint => '为项目组建团队：适合这个项目的专家，随时可用。';
 
   @override
   String get agentsRolesSection => '角色专家';
@@ -24252,13 +24252,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agentsLanguagesSection => '语言专家';
 
   @override
+  String get nptTeam => '团队';
+
+  @override
+  String get nptNobody => '只有通才';
+
+  @override
+  String get nptChange => '更改';
+
+  @override
+  String get nptDone => '完成';
+
+  @override
+  String get nptHint => '他们分担后台任务并依次交接工作，一次一个：少而合适胜过人多。通才始终在。';
+
+  @override
+  String get agentsContentSection => '内容工种';
+
+  @override
   String get agentsStarter => '基础团队';
 
   @override
   String get agentsAddStarter => '添加基础团队';
 
   @override
-  String get agentsStarterHint => '一键添加审查员、测试员以及项目所用语言的专家。';
+  String get agentsStarterHint => '一键添加适合这个项目的专家。';
 
   @override
   String get agentsStarterDone => '基础团队已就位。';
