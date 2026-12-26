@@ -63,6 +63,22 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - PNG di ogni stato: `RUN_CARD_PNG=<cartella> flutter test
   test/features/ai_assistant/run_card_png_test.dart`.
 
+## La risposta di una run
+
+- Una run è **una voce sola** nella chat (`groupChat` in
+  `services/agent_turn.dart`, Dart puro): riga dei passaggi, risposta, box dei
+  risultati. Prima ogni passo era un messaggio col testo grezzo dello
+  strumento, e la risposta ci finiva in mezzo (utente, 2026-12-26).
+- I messaggi salvati restano quelli di prima: `splitToolResults` rilegge ciò
+  che scrive `toolResultMarkdown`. Chi cambia un formato cambia l'altro
+  (`agent_turn_test.dart` li tiene insieme).
+- Il grezzo si vede solo a richiesta, dentro il suo passaggio.
+- Un box per uno strumento è un `ToolPresenter` in `kToolPresenters`
+  (`widgets/chat/tool_presenter.dart`): niente rete mentre disegna, null se
+  non sa leggere il risultato.
+- PNG: `CHAT_TURN_PNG=<cartella> flutter test
+  test/features/ai_assistant/chat_turn_png_test.dart`.
+
 ## Sottoagenti e squadra
 
 - Quelli del progetto stanno in `.brainiac/agents/<id>.md` (pannello

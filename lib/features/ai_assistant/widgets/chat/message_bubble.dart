@@ -20,6 +20,9 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'interaction_record_tile.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import '../../services/agent_turn.dart';
+import 'agent_turn_steps.dart';
+import 'tool_presenter.dart';
 
 class MessageBubble extends StatelessWidget {
   final AiMessage message;
@@ -54,9 +57,22 @@ class MessageBubble extends StatelessWidget {
   /// nella vista compatta.
   final bool searchHit;
 
+  /// La run che finisce in questo messaggio: i passaggi stanno in una riga
+  /// sopra e il testo mostrato è la sua risposta ([AgentTurn.answer]).
+  final AgentTurn? turn;
+
+  /// Il passo di [turn] trovato dalla ricerca nella chat.
+  final String? searchHitId;
+
+  /// Chi disegna i box dei risultati sotto la risposta.
+  final List<ToolPresenter> presenters;
+
   const MessageBubble({
     super.key,
     required this.message,
+    this.turn,
+    this.searchHitId,
+    this.presenters = kToolPresenters,
     this.onDelete,
     this.onSpeak,
     this.onRetry,
@@ -74,7 +90,9 @@ class MessageBubble extends StatelessWidget {
     if (interaction != null) return InteractionRecordTile(interaction);
     final isUser = message.role == 'user';
     final compact = viewMode == ChatViewMode.compact;
-    final thinking = message.content.trim().isEmpty;
+    final turn = this.turn;
+    final content = turn?.answer ?? message.content;
+    final thinking = content.trim().isEmpty;
     // Come negli assistenti desktop: la tua domanda in una bolla a destra,
     // la risposta a tutta larghezza, come testo di una pagina — niente
     // bolla, avatar o sfocatura (una BackdropFilter per ogni messaggio
@@ -125,13 +143,23 @@ class MessageBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!isUser && message.agentId != null && !compact) ...[
+          if (turn != null) ...[
+            AgentTurnSteps(
+              turn: turn,
+              viewMode: viewMode,
+              searchHitId: searchHitId,
+              stats: message.stats,
+              presenters: presenters,
+            ),
+            if (!thinking) const SizedBox(height: 10),
+          ] else if (!isUser && message.agentId != null && !compact) ...[
             _buildAgentBadge(context, message.agentId!),
             const SizedBox(height: 8),
           ],
           // Compatta: il ragionamento si vede solo mentre arriva.
           // Ragionamento: aperto in ogni risposta.
-          if (!isUser &&
+          if (turn == null &&
+              !isUser &&
               message.reasoning != null &&
               message.reasoning!.isNotEmpty &&
               (!compact || thinking)) ...[
@@ -150,16 +178,16 @@ class MessageBubble extends StatelessWidget {
           // risposta: mostrarla come prosa è un fallimento silenzioso
           // travestito da risposta. Il controllo sta prima del Markdown.
           if (!isUser &&
-              message.content.isNotEmpty &&
-              looksLikeUnconsumedToolCall(message.content))
-            UnparsedToolCallNotice(raw: message.content, onRetry: onRegenerate)
-          else if (message.content.isNotEmpty)
+              content.isNotEmpty &&
+              looksLikeUnconsumedToolCall(content))
+            UnparsedToolCallNotice(raw: content, onRetry: onRegenerate)
+          else if (content.isNotEmpty)
             // Le risposte dell'assistente sono Markdown: grassetti, elenchi
             // e blocchi di codice si leggono come tali, non come asterischi.
             // Ciò che scrive l'utente resta testo com'è stato scritto.
             isUser
                 ? SelectableText(
-                    message.content,
+                    content,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 15,
@@ -174,14 +202,19 @@ class MessageBubble extends StatelessWidget {
                         compact &&
                         !searchHit &&
                         !message.isError &&
-                        ClampedAnswer.isLong(message.content),
-                    child: MarkdownText(
-                      message.content,
-                      color: message.isError
-                          ? Colors.red.shade300
-                          : Colors.white,
+                        ClampedAnswer.isLong(content),
+                    child: _AnswerSurface(
+                      framed: turn != null && !message.isError,
+                      child: MarkdownText(
+                        content,
+                        lead: !message.isError,
+                        color: message.isError
+                            ? Colors.red.shade300
+                            : Colors.white,
+                      ),
                     ),
                   ),
+          if (turn != null) ..._turnExtras(context, turn),
           // Chi dipende dai file che l'esecuzione ha scritto o proposto:
           // dai metadati del resoconto, mai dal testo (spec F4 §5.5). Solo
           // per i resoconti che sanno dove ha lavorato.
@@ -322,7 +355,7 @@ class MessageBubble extends StatelessWidget {
                 // ogni risposta, e una riga completa anche attorno a un
                 // messaggio ancora vuoto in streaming. Ora si costruisce
                 // solo se c'è davvero qualcosa su cui agire.
-                if (message.content.isNotEmpty) ...[
+                if (content.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   // L'ora vive qui, come tooltip della riga: un'icona
                   // dell'orologio su ogni messaggio costava 13px per dire
@@ -336,7 +369,7 @@ class MessageBubble extends StatelessWidget {
                         if (!isUser)
                           // Era un'icona decorativa che sembrava un bottone e
                           // non faceva niente.
-                          _CopyButton(text: message.content),
+                          _CopyButton(text: content),
                         // L'ora non ha più un'icona sua: è il tooltip della
                         // riga, che c'è comunque.
                         if (!isUser && onSpeak != null)
@@ -405,6 +438,31 @@ class MessageBubble extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Sotto la risposta di una run: i box dei risultati e, in piccolo, cosa
+  /// è stato fatto.
+  List<Widget> _turnExtras(BuildContext context, AgentTurn turn) {
+    final cards = turn.running
+        ? const <Widget>[]
+        : [
+            for (final o in turn.cardOutcomes)
+              ?toolPresenterFor(o, presenters)?.card(context, o),
+          ];
+    return [
+      for (final card in cards) ...[const SizedBox(height: 10), card],
+      if (turn.footnote case final note?) ...[
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: MarkdownText(
+            note,
+            color: Colors.white.withValues(alpha: 0.6),
+            fontSize: 12.5,
+          ),
+        ),
+      ],
+    ];
   }
 
   Widget _buildCodeSnippet(BuildContext context, String code) {
@@ -615,6 +673,37 @@ class _UnreadImageChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Il posto della risposta di una run: un vetro leggero col bordo di neon,
+/// che la stacca dai passaggi sopra. Niente sfocatura: una per messaggio
+/// costava un ridisegno a ogni frame di scorrimento.
+class _AnswerSurface extends StatelessWidget {
+  const _AnswerSurface({required this.framed, required this.child});
+
+  final bool framed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => !framed
+      ? child
+      : Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Neon.violet.withValues(alpha: 0.20),
+                Neon.magenta.withValues(alpha: 0.06),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Neon.lilac.withValues(alpha: 0.24)),
+          ),
+          child: child,
+        );
 }
 
 /// Copies a reply and says so on the icon itself — a check for two

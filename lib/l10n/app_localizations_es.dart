@@ -28188,4 +28188,148 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get extImageMoves =>
       'Los datos pasan al formato nuevo: haz antes una copia.';
+
+  @override
+  String turnSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasos',
+      one: '1 paso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallidos',
+      one: '1 fallido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasos anteriores',
+      one: '1 paso anterior',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turnWorking => 'Trabajando';
+
+  @override
+  String get turnShowSteps => 'Mostrar cómo llegó';
+
+  @override
+  String get turnHideSteps => 'Ocultar los pasos';
+
+  @override
+  String get turnShowOutput => 'Mostrar el resultado en bruto';
+
+  @override
+  String get turnHideOutput => 'Ocultar el resultado en bruto';
+
+  @override
+  String get turnTruncated => 'Resultado recortado: era demasiado largo';
+
+  @override
+  String get chatThought => 'Razonamiento';
+
+  @override
+  String get chatThinkingNow => 'Razonando';
+
+  @override
+  String get chatThoughtDone => 'Ha razonado';
+
+  @override
+  String get toolReadFile => 'Lectura de archivo';
+
+  @override
+  String get toolWriteFile => 'Escritura de archivo';
+
+  @override
+  String get toolEditFile => 'Edición de archivo';
+
+  @override
+  String get toolListDir => 'Lista de carpeta';
+
+  @override
+  String get toolCodeMap => 'Mapa del código';
+
+  @override
+  String get toolGrep => 'Búsqueda en archivos';
+
+  @override
+  String get toolRun => 'Comando';
+
+  @override
+  String get toolFetch => 'Página web';
+
+  @override
+  String get toolSearch => 'Búsqueda web';
+
+  @override
+  String get toolStatus => 'Estado del equipo';
+
+  @override
+  String get toolVerify => 'Verificación';
+
+  @override
+  String get toolRemember => 'Memoria';
+
+  @override
+  String get toolPropose => 'Propuesta';
+
+  @override
+  String get toolSchedule => 'Automatización';
+
+  @override
+  String get toolProjects => 'Proyectos';
+
+  @override
+  String get toolPackage => 'Paquete';
+
+  @override
+  String get toolApps => 'Apps creativas';
+
+  @override
+  String get toolAsk => 'Pregunta';
+
+  @override
+  String get toolSkill => 'Skill';
+
+  @override
+  String get toolPhone => 'Teléfono';
+
+  @override
+  String get toolThreads => 'Hilo';
+
+  @override
+  String get toolRoom => 'Sala 3D';
+
+  @override
+  String get toolComputer => 'Ordenador';
+
+  @override
+  String get toolGenerate => 'Generación';
+
+  @override
+  String get toolDone => 'Fin';
+
+  @override
+  String get toolMcp => 'Herramienta externa';
+
+  @override
+  String get toolMcpScript => 'Script de herramientas';
+
+  @override
+  String get toolMcpSearch => 'Búsqueda de herramientas';
 }

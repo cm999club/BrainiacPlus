@@ -26833,4 +26833,145 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get extImageMoves => '数据将转换为新格式：请先备份。';
+
+  @override
+  String turnSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个步骤',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '之前的 $count 个步骤',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turnWorking => '正在处理';
+
+  @override
+  String get turnShowSteps => '显示过程';
+
+  @override
+  String get turnHideSteps => '隐藏步骤';
+
+  @override
+  String get turnShowOutput => '显示原始结果';
+
+  @override
+  String get turnHideOutput => '隐藏原始结果';
+
+  @override
+  String get turnTruncated => '结果过长，已截断';
+
+  @override
+  String get chatThought => '推理';
+
+  @override
+  String get chatThinkingNow => '正在推理';
+
+  @override
+  String get chatThoughtDone => '已推理';
+
+  @override
+  String get toolReadFile => '读取文件';
+
+  @override
+  String get toolWriteFile => '写入文件';
+
+  @override
+  String get toolEditFile => '编辑文件';
+
+  @override
+  String get toolListDir => '列出文件夹';
+
+  @override
+  String get toolCodeMap => '代码地图';
+
+  @override
+  String get toolGrep => '搜索文件';
+
+  @override
+  String get toolRun => '命令';
+
+  @override
+  String get toolFetch => '网页';
+
+  @override
+  String get toolSearch => '网页搜索';
+
+  @override
+  String get toolStatus => '系统状态';
+
+  @override
+  String get toolVerify => '验证';
+
+  @override
+  String get toolRemember => '记忆';
+
+  @override
+  String get toolPropose => '提议';
+
+  @override
+  String get toolSchedule => '自动化';
+
+  @override
+  String get toolProjects => '项目';
+
+  @override
+  String get toolPackage => '软件包';
+
+  @override
+  String get toolApps => '创意应用';
+
+  @override
+  String get toolAsk => '提问';
+
+  @override
+  String get toolSkill => '技能';
+
+  @override
+  String get toolPhone => '手机';
+
+  @override
+  String get toolThreads => '话题';
+
+  @override
+  String get toolRoom => '3D 房间';
+
+  @override
+  String get toolComputer => '电脑';
+
+  @override
+  String get toolGenerate => '生成';
+
+  @override
+  String get toolDone => '完成';
+
+  @override
+  String get toolMcp => '外部工具';
+
+  @override
+  String get toolMcpScript => '工具脚本';
+
+  @override
+  String get toolMcpSearch => '搜索工具';
 }

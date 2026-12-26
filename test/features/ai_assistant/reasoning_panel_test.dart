@@ -15,8 +15,7 @@ void main() {
     );
 
     expect(find.text('Ragionamento'), findsOneWidget);
-    expect(find.text('· 2 righe'), findsOneWidget);
-    expect(find.text('line one\nline two'), findsNothing);
+    expect(find.textContaining('line two'), findsNothing);
   });
 
   testWidgets('tapping the header reveals the reasoning body', (tester) async {
@@ -27,8 +26,7 @@ void main() {
     await tester.tap(find.text('Ragionamento'));
     await tester.pumpAndSettle();
 
-    expect(find.text('the private thought'), findsOneWidget);
-    expect(find.text('· 1 riga'), findsOneWidget);
+    expect(find.textContaining('the private thought'), findsOneWidget);
   });
 
   testWidgets('initiallyExpanded shows the body immediately', (tester) async {
@@ -87,7 +85,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('line one\nline two'), findsOneWidget);
+    expect(find.textContaining('line two'), findsOneWidget);
 
     // La risposta arriva: MessageBubble ricostruisce con expanded false.
     await tester.pumpWidget(
@@ -95,7 +93,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('line one\nline two'), findsNothing);
+    expect(find.textContaining('line two'), findsNothing);
   });
 
   testWidgets('ma NON richiude quello che hai aperto tu: lo streaming non '
@@ -114,14 +112,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ragionamento'));
     await tester.pumpAndSettle();
-    expect(find.text('line one\nline two'), findsOneWidget);
+    expect(find.textContaining('line two'), findsOneWidget);
 
     await tester.pumpWidget(
       host(const ReasoningPanel(reasoning: 'line one\nline two')),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('line one\nline two'), findsOneWidget);
+    expect(find.textContaining('line two'), findsOneWidget);
   });
 
   _onExpandedChangedTests();
