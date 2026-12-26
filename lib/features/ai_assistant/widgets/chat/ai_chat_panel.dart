@@ -49,6 +49,7 @@ import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_prov
 import 'package:brainiac_plus/features/dashboard/providers/project_title_provider.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../services/agent_turn.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -161,12 +162,19 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     _reveal(index);
   }
 
+  /// I messaggi come li mostra la lista: ogni run è una voce sola.
+  static List<ChatEntry> _entriesOf(AiChatState chat) =>
+      groupChat(chat.messages, running: chat.isLoading);
+
   /// Porta in vista il messaggio [index]: la lista costruisce solo quelli
   /// vicini, quindi prima un salto stimato, poi il messaggio vero.
   Future<void> _reveal(int index) async {
     final messages = ref.read(aiChatControllerProvider).messages;
     if (index >= messages.length) return;
-    final id = messages[index].id;
+    // Il messaggio può stare dentro una run: la lista ha una voce per run.
+    final entries = _entriesOf(ref.read(aiChatControllerProvider));
+    final at = entries.indexWhere((e) => index < e.end);
+    final id = entries[at].id;
     for (var attempt = 0; attempt < 5; attempt++) {
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return;
@@ -182,9 +190,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
       }
       if (!_scrollController.hasClients) return;
       final pos = _scrollController.position;
-      final fraction = messages.length <= 1
-          ? 0.0
-          : index / (messages.length - 1);
+      final fraction = entries.length <= 1 ? 0.0 : at / (entries.length - 1);
       pos.jumpTo(
         (pos.maxScrollExtent * fraction).clamp(0, pos.maxScrollExtent),
       );
@@ -392,7 +398,9 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
         isLoading: next.isLoading,
         lastMessageRole: next.messages.isEmpty ? null : next.messages.last.role,
       )) {
-        ref.read(voiceOutputServiceProvider).speak(next.messages.last.content);
+        ref
+            .read(voiceOutputServiceProvider)
+            .speak(spokenAnswerOf(next.messages));
       }
     });
     final chatState = ref.watch(aiChatControllerProvider);
@@ -453,6 +461,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     // Ctrl+M is the app's voice key now, in every section (VoiceKeyHost,
     // P5 v2): the chat no longer binds it itself.
     final viewMode = ref.watch(chatViewModeProvider);
+    final entries = _entriesOf(chatState);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -535,24 +544,32 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                                       16,
                                     ),
                                     // In coda, le domande che aspettano te.
-                                    itemCount:
-                                        chatState.messages.length +
-                                        pending.length,
+                                    itemCount: entries.length + pending.length,
                                     itemBuilder: (context, index) {
-                                      if (index >= chatState.messages.length) {
+                                      if (index >= entries.length) {
                                         final request =
-                                            pending[index -
-                                                chatState.messages.length];
+                                            pending[index - entries.length];
                                         return InteractionCard(
                                           key: ValueKey(request.id),
                                           request: request,
                                         );
                                       }
-                                      final message = chatState.messages[index];
+                                      final entry = entries[index];
+                                      final turn = entry.turn;
+                                      // Di una run conta il resoconto: le
+                                      // azioni sotto la risposta sono sue.
+                                      final message =
+                                          entry.message ??
+                                          turn!.report ??
+                                          turn!.steps.last.message;
                                       return KeyedSubtree(
-                                        key: _keyOf(message.id),
+                                        key: _keyOf(entry.id),
                                         child: MessageBubble(
                                           message: message,
+                                          turn: turn,
+                                          searchHitId: _searchOpen
+                                              ? _hitId
+                                              : null,
                                           viewMode: viewMode,
                                           searchHit:
                                               _searchOpen &&
@@ -561,7 +578,9 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                                               .deleteMessage(message.id),
                                           onSpeak: () => ref
                                               .read(voiceOutputServiceProvider)
-                                              .speak(message.content),
+                                              .speak(
+                                                turn?.answer ?? message.content,
+                                              ),
                                           // «Riprova» solo sull'ultimo errore: è
                                           // quello che si può ancora rifare.
                                           onRetry:
