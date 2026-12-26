@@ -54,6 +54,7 @@ String? finishedWithoutFilesStatus(
           tool == ToolType.writeFile ||
           tool == ToolType.editFile ||
           tool == ToolType.generate ||
+          tool == ToolType.images ||
           tool == ToolType.verify ||
           _isReadOnlyAction(r.call) ||
           _isReadOnlyMcp(r.call, readOnlyMcp) ||

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/agent_mandate.dart';
 import '../models/agent_ref.dart';
+import '../models/execution_policy.dart' show kImagesReadActions;
 import '../models/agent_tool_call.dart';
 import '../models/autopilot_meter.dart';
 import '../models/background_task.dart';
@@ -1150,10 +1151,12 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
 /// che scrivono di uno strumento che per il resto legge. Un `click` o un
 /// `type` del browser possono inviare un modulo o un messaggio su un sito:
 /// una run fatta solo di quelli non è «non ha fatto niente».
-bool isChangingCall(AgentToolCall call) =>
-    isChangingTool(call.tool) ||
-    (call.tool == ToolType.browser &&
-        kBrowserWriteActions.contains(call.action?.trim().toLowerCase()));
+bool isChangingCall(AgentToolCall call) => call.tool == ToolType.images
+    // Cercare e controllare immagini guarda soltanto.
+    ? !kImagesReadActions.contains(call.action?.trim().toLowerCase())
+    : isChangingTool(call.tool) ||
+          (call.tool == ToolType.browser &&
+              kBrowserWriteActions.contains(call.action?.trim().toLowerCase()));
 
 /// Quali strumenti lasciano una traccia nel mondo.
 ///
@@ -1165,6 +1168,7 @@ bool isChangingTool(ToolType tool) => switch (tool) {
   ToolType.writeFile ||
   ToolType.editFile ||
   ToolType.generate ||
+  ToolType.images ||
   ToolType.run ||
   ToolType.verify ||
   ToolType.remember ||

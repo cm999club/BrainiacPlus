@@ -92,6 +92,7 @@ class ProjectAgent {
     ToolType.github,
     ToolType.browser,
     ToolType.generate,
+    ToolType.images,
     ToolType.mcp,
   ];
 

@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (336 documenti)
+## Catalogo (338 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -36,7 +36,7 @@ del codice nominino ogni file della loro cartella.
 | [`docs/MAPPA.md`](MAPPA.md) | Mappa dei documenti |
 | [`docs/README.md`](README.md) | BrainiacPlus — Documentation |
 
-### Regole per area (30)
+### Regole per area (31)
 
 Claude Code le carica quando legge un file della loro area; le elenca la «Mappa» di `.claude/CLAUDE.md`.
 
@@ -57,6 +57,7 @@ Claude Code le carica quando legge un file della loro area; le elenca la «Mappa
 | [`.claude/rules/github.md`](../.claude/rules/github.md) | GitHub, SafeGit e variabili |
 | [`.claude/rules/grafi.md`](../.claude/rules/grafi.md) | Grafi |
 | [`.claude/rules/heretic.md`](../.claude/rules/heretic.md) | Heretic |
+| [`.claude/rules/immagini-web.md`](../.claude/rules/immagini-web.md) | Immagini dal web |
 | [`.claude/rules/immagini.md`](../.claude/rules/immagini.md) | Immagini |
 | [`.claude/rules/kit-progetto.md`](../.claude/rules/kit-progetto.md) | Kit del progetto e brand |
 | [`.claude/rules/lingue.md`](../.claude/rules/lingue.md) | Lingue |
@@ -161,7 +162,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (122)
+## Spec (design) per area (123)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -243,7 +244,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |---|---|---|---|
 | ● | 2026-11-03 | [`automations-redesign-design.md`](superpowers/specs/2026-11-03-automations-redesign-design.md) | Automazioni — redesign |
 
-### Motori AI e modelli (21)
+### Motori AI e modelli (22)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -268,6 +269,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-23 | [`image-engine-deck-design.md`](superpowers/specs/2026-11-23-image-engine-deck-design.md) | Motore delle immagini: ComfyUI nella scheda Motore — design |
 | ● | 2026-12-05 | [`heretic-design.md`](superpowers/specs/2026-12-05-heretic-design.md) | Heretic in BrainiacPlus — design |
 | ● | 2026-12-22 | [`lophius-design.md`](superpowers/specs/2026-12-22-lophius-design.md) | Lophius in BrainiacPlus — design |
+| ● | 2026-12-26 | [`web-images-design.md`](superpowers/specs/2026-12-26-web-images-design.md) | Immagini dal web nei progetti (2026-12-26) |
 
 ### Impostazioni e finestra (5)
 

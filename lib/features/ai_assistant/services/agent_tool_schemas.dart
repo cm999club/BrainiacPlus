@@ -88,6 +88,9 @@ class AgentToolSchemas {
     // `generate` in ogni run, anche in coda e nei thread, ma solo con
     // ComfyUI come motore delle immagini (spec 2026-12-21).
     bool generate = false,
+    // `images` in ogni run che può scrivere file, anche in coda (spec
+    // 2026-12-26-web-images).
+    bool images = false,
   }) {
     final base = sandbox
         ? _inSandbox
@@ -104,6 +107,7 @@ class AgentToolSchemas {
             (seo || (t['function'] as Map)['name'] != 'seo') &&
             (computer || (t['function'] as Map)['name'] != 'computer') &&
             (generate || (t['function'] as Map)['name'] != 'generate') &&
+            (images || (t['function'] as Map)['name'] != 'images') &&
             ((github && !sandbox) ||
                 (t['function'] as Map)['name'] != 'github'))
           t,
@@ -447,6 +451,44 @@ class AgentToolSchemas {
         ),
       },
       required: ['action', 'text', 'path'],
+    ),
+    _tool(
+      'images',
+      'Real pictures from the web, saved INTO the project so the pages always '
+          'show them. Whenever a site or an app needs photos use this: never '
+          'link a picture on another site, never invent an address. action '
+          '"search": free pictures for "query" (English works best), with '
+          'author and licence. action "page": the pictures of the web page '
+          'at "url" that the user named; do not refuse it, they are saved as '
+          'draft placeholders for this local version. If a site does not '
+          'open to programs, say so and never go around it. action "save": '
+          'downloads "ref" (the numbers of a list, such as "1,3"), or one '
+          'picture at "url", or takes "source" (a picture or a folder of the '
+          'project), checks and shrinks it, and writes it at "path". action '
+          '"check": which pictures named in the pages do not show; use it '
+          'before you say a page is ready. action "clear": the user says the '
+          'draft at "path" is authorised. '
+          '${example('{"action": "save", "ref": "2,5", '
+          '"path": "public/img/room"}')}',
+      {
+        'action': _string(
+          'One of: "search", "page", "save", "check", "clear".',
+        ),
+        'query': _string('search: what the picture shows, two to four words.'),
+        'url': _string(
+          'page: the address of the page. save: the address of one picture; '
+          'with "source", the page the user took it from.',
+        ),
+        'ref': _string('save: numbers from the last lists, such as "1,3".'),
+        'source': _string(
+          'save: a picture, or a folder of pictures, already in the project.',
+        ),
+        'path': _string(
+          'save: where in the project, without extension; several pictures '
+          'get -1, -2…; an existing file is never replaced. clear: the file.',
+        ),
+      },
+      required: ['action'],
     ),
     _tool(
       'computer',

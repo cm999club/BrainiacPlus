@@ -102,6 +102,10 @@ enum ToolType {
   /// (spec 2026-12-21-generation-priority).
   generate,
 
+  /// Immagini dal web nel progetto: cerca quelle libere, legge quelle di una
+  /// pagina, le scarica e controlla che si vedano (spec 2026-12-26-web-images).
+  images,
+
   done,
 
   /// A tool exposed by a configured MCP server, addressed as
@@ -339,6 +343,8 @@ class AgentToolCall {
         return ToolType.computer;
       case 'generate':
         return ToolType.generate;
+      case 'images':
+        return ToolType.images;
       case 'done':
         return ToolType.done;
       case 'mcp_script':
@@ -382,6 +388,7 @@ class AgentToolCall {
     ToolType.seo => 'seo',
     ToolType.computer => 'computer',
     ToolType.generate => 'generate',
+    ToolType.images => 'images',
     ToolType.done => 'done',
     ToolType.mcp => 'mcp',
     ToolType.mcpScript => 'mcp_script',
@@ -407,7 +414,8 @@ class ToolResult {
   /// [unchangedPrefix]): chi conta i file modificati la salta.
   bool get unchanged => ok && output.startsWith(unchangedPrefix);
 
-  /// Come [output] nomina ogni file di una generazione, uno per riga.
+  /// Come [output] nomina ogni file di una generazione o di un salvataggio
+  /// di immagini, uno per riga.
   static const generatedPrefix = 'Wrote ';
 
   /// I file del progetto che la chiamata ha scritto: una generazione ne fa
@@ -416,7 +424,7 @@ class ToolResult {
       ? const []
       : switch (call.tool) {
           ToolType.writeFile || ToolType.editFile => [?call.path],
-          ToolType.generate => [
+          ToolType.generate || ToolType.images => [
             for (final line in output.split('\n'))
               if (line.startsWith(generatedPrefix))
                 line.substring(generatedPrefix.length),
