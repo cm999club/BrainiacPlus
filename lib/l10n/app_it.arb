@@ -19336,5 +19336,46 @@
   "ggrStepRun": "esecuzione del codice",
   "ggrStepSignIn": "accesso",
   "ggrAnswers": "{count, plural, one{1 risposta} other{{count} risposte}}",
-  "@ggrAnswers": {"placeholders": {"count": {"type": "int"}}}
+  "@ggrAnswers": {"placeholders": {"count": {"type": "int"}}},
+  "expReceiptsPrivacy": "Leggo solo le ricevute che Google Play ti manda su Gmail, da questo computer: nessun modello le vede e si salva solo quello che scegli. Vale per l’account collegato.",
+  "expReceiptsConnect": "Con Google collegato li trovo da solo, dalle ricevute che Google Play ti manda su Gmail.",
+  "expReceiptsConnectButton": "Collega Google",
+  "expReceiptsFix": "Apri il collegamento con Google",
+  "expReceiptsRead": "Cerca i miei abbonamenti",
+  "expReceiptsUpdate": "Aggiorna gli abbonamenti",
+  "expReceiptsMore": "Altri modi",
+  "expReceiptsLess": "Nascondi gli altri modi",
+  "expReceiptsLooking": "Cerco le ricevute di Google Play…",
+  "expReceiptsReading": "Leggo le ricevute di Google Play: {done} di {total}",
+  "@expReceiptsReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "expReceiptsFound": "{n, plural, =1{Nelle ricevute c’è un abbonamento.} other{Nelle ricevute ci sono {n} abbonamenti.}}",
+  "@expReceiptsFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expReceiptsNone": "Nell’ultimo anno non trovo ricevute di abbonamenti in questo account. Se li paghi con un altro account Google, collega quello.",
+  "expReceiptsUnread": "{n, plural, =1{Una ricevuta non l’ho capita: controlla su Google Play se manca qualcosa.} other{{n} ricevute non le ho capite: controlla su Google Play se manca qualcosa.}}",
+  "@expReceiptsUnread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expReceiptsExpired": "L’accesso a Google è scaduto. Rifallo e torna qui.",
+  "expReceiptsClient": "Google non riconosce più il file del client. Ricaricalo nel collegamento con Google.",
+  "expReceiptsApiOff": "Nel tuo progetto Google Cloud l’API di Gmail è spenta. Il collegamento con Google ti dice come accenderla.",
+  "expReceiptsNoPermission": "All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso."
 }

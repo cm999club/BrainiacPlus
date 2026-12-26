@@ -29150,4 +29150,82 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expReceiptsPrivacy =>
+      'I read only the receipts Google Play sends to your Gmail, from this computer: no model sees them, and only what you choose is saved. This is for the connected account.';
+
+  @override
+  String get expReceiptsConnect =>
+      'With Google connected I find them by myself, from the receipts Google Play sends to your Gmail.';
+
+  @override
+  String get expReceiptsConnectButton => 'Connect Google';
+
+  @override
+  String get expReceiptsFix => 'Open the Google connection';
+
+  @override
+  String get expReceiptsRead => 'Find my subscriptions';
+
+  @override
+  String get expReceiptsUpdate => 'Update the subscriptions';
+
+  @override
+  String get expReceiptsMore => 'Other ways';
+
+  @override
+  String get expReceiptsLess => 'Hide the other ways';
+
+  @override
+  String get expReceiptsLooking => 'Looking for the Google Play receipts…';
+
+  @override
+  String expReceiptsReading(int done, int total) {
+    return 'Reading the Google Play receipts: $done of $total';
+  }
+
+  @override
+  String expReceiptsFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'There are $n subscriptions in the receipts.',
+      one: 'There is one subscription in the receipts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsNone =>
+      'I find no subscription receipts from the last year in this account. If you pay with another Google account, connect that one.';
+
+  @override
+  String expReceiptsUnread(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'I could not understand $n receipts: check on Google Play if something is missing.',
+      one:
+          'I could not understand one receipt: check on Google Play if something is missing.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsExpired =>
+      'The Google sign-in has expired. Sign in again and come back here.';
+
+  @override
+  String get expReceiptsClient =>
+      'Google no longer recognises the client file. Load it again in the Google connection.';
+
+  @override
+  String get expReceiptsApiOff =>
+      'The Gmail API is off in your Google Cloud project. The Google connection shows how to turn it on.';
+
+  @override
+  String get expReceiptsNoPermission =>
+      'The last sign-in did not allow reading Gmail. Sign in again with Gmail turned on.';
 }

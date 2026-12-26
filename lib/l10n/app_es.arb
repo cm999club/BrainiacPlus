@@ -7360,5 +7360,22 @@
   "ggrStepSend": "envío",
   "ggrStepRun": "ejecución de código",
   "ggrStepSignIn": "acceso",
-  "ggrAnswers": "{count, plural, one{1 respuesta} other{{count} respuestas}}"
+  "ggrAnswers": "{count, plural, one{1 respuesta} other{{count} respuestas}}",
+  "expReceiptsPrivacy": "Leo solo los recibos que Google Play te envía a Gmail, desde este ordenador: ningún modelo los ve y solo se guarda lo que elijas. Vale para la cuenta conectada.",
+  "expReceiptsConnect": "Con Google conectado los encuentro solo, en los recibos que Google Play te envía a Gmail.",
+  "expReceiptsConnectButton": "Conectar Google",
+  "expReceiptsFix": "Abrir la conexión con Google",
+  "expReceiptsRead": "Buscar mis suscripciones",
+  "expReceiptsUpdate": "Actualizar las suscripciones",
+  "expReceiptsMore": "Otras formas",
+  "expReceiptsLess": "Ocultar las otras formas",
+  "expReceiptsLooking": "Busco los recibos de Google Play…",
+  "expReceiptsReading": "Leo los recibos de Google Play: {done} de {total}",
+  "expReceiptsFound": "{n, plural, =1{En los recibos hay una suscripción.} other{En los recibos hay {n} suscripciones.}}",
+  "expReceiptsNone": "En el último año no encuentro recibos de suscripciones en esta cuenta. Si las pagas con otra cuenta de Google, conecta esa.",
+  "expReceiptsUnread": "{n, plural, =1{No he entendido un recibo: comprueba en Google Play si falta algo.} other{No he entendido {n} recibos: comprueba en Google Play si falta algo.}}",
+  "expReceiptsExpired": "El acceso a Google ha caducado. Vuelve a entrar y regresa aquí.",
+  "expReceiptsClient": "Google ya no reconoce el archivo del cliente. Vuelve a cargarlo en la conexión con Google.",
+  "expReceiptsApiOff": "En tu proyecto de Google Cloud la API de Gmail está apagada. La conexión con Google te dice cómo activarla.",
+  "expReceiptsNoPermission": "En el último acceso falta el permiso para leer Gmail. Vuelve a entrar con Gmail activado."
 }

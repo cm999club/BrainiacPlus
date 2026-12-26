@@ -25,8 +25,32 @@ collegare servizi come Google per vedere i propri abbonamenti.
   di Google Play. Client OAuth della persona (quello della card Google),
   accesso a parte, un solo permesso, condiviso una volta. Chi non vuole un
   progetto Google Cloud carica il file di Takeout: lo legge lo stesso lettore.
-- **Niente Gmail**: cercare ricevute nella posta darebbe più abbonamenti, ma
-  chiede di leggere le mail. Da fare solo se l'utente lo chiede.
+- **Niente Gmail**, all'inizio: chiede di leggere le mail. L'utente l'ha
+  chiesto il 2026-12-26: vedi «Dalle ricevute di Gmail».
+
+## Dalle ricevute di Gmail
+
+Terza richiesta (2026-12-26): ora che Google è collegato, aggiornare da qui
+gli abbonamenti di Google.
+
+- **È la strada principale**: niente secondo accesso, niente account di
+  fatturazione, niente attesa. File di Takeout e Data Portability API restano
+  sotto «Altri modi».
+- **L'app parla con Gmail da sé**, col permesso di lettura che la suite ha già.
+  Scartato lo strumento MCP: il testo delle mail passerebbe dalla chat e dal
+  modello, e la pagina promette il contrario.
+- **Solo un mittente**, ultimi 400 giorni (un abbonamento annuale ha così la sua
+  ultima ricevuta), al più 400 messaggi.
+- **Cosa si cerca**: numero d'ordine `GPA.`, «nome (app)», prezzo con periodo.
+  Sono le parti che non cambiano con la lingua. Il resto si conta come «non
+  capito» e si dice.
+- **Rinnovo** = ultima ricevuta + periodo. Oltre cinque giorni senza ricevuta,
+  o con una disdetta, l'abbonamento è finito.
+- **Rileggere non sposta il passato**: la data della spesa resta la prima che
+  porta al prossimo rinnovo, così i mesi pagati restano nei totali.
+- **Niente disdetta dall'app**: Google non ha un'API per chi paga; c'è il link.
+- **Niente promemoria nel calendario**: i rinnovi sono già in «In scadenza», e
+  scrivere nel calendario della persona va chiesto.
 
 ## Le entrate
 
@@ -47,6 +71,9 @@ entrate (contratti, gestione, altro).
 - Cambiare l'importo di qualcosa che si ripete cambia anche i mesi passati: il
   modulo dell'entrata lo dice e consiglia di chiuderla e aprirne una nuova.
 
+- Le ricevute arrivano all'account che paga: se non è quello collegato, non si
+  trovano. L'impaginazione viene da esempi pubblici in inglese; nelle altre
+  lingue è dedotta.
 - Google elenca solo ciò che si paga con Google Play; un abbonamento preso sul
   sito di un servizio non c'è.
 - La forma esatta dell'esportazione viene dalla documentazione di Google, non

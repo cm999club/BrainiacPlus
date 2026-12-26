@@ -18,6 +18,7 @@ class GoogleSubscription {
     this.renews,
     this.expires,
     this.state,
+    this.since,
   });
 
   final String title;
@@ -29,6 +30,9 @@ class GoogleSubscription {
   final DateTime? renews;
   final DateTime? expires;
   final String? state;
+
+  /// The first payment known, when there is more than the last one to read.
+  final DateTime? since;
 
   String get source => 'google:$title';
 
@@ -55,11 +59,7 @@ class GoogleSubscription {
       amount: amount ?? old?.amount ?? 0,
       currency: amount == null ? old?.currency ?? currency : currency,
       category: old?.category ?? _category(title),
-      date:
-          renews ??
-          expires ??
-          old?.date ??
-          DateTime(now.year, now.month, now.day),
+      date: _first(old) ?? DateTime(now.year, now.month, now.day),
       every: every ?? old?.every ?? Recurrence.monthly,
       ended: active(now)
           ? null
@@ -69,6 +69,23 @@ class GoogleSubscription {
       note: old?.note ?? '',
       source: source,
     );
+  }
+
+  /// The oldest payment that leads to the next one: starting from it, the
+  /// months already paid stay in the totals when the list is read again.
+  DateTime? _first(Expense? old) {
+    final next = renews ?? since;
+    final every = this.every;
+    if (next != null && every != null) {
+      for (final day in [if (old?.every == every) ?old?.date, ?since]) {
+        for (var n = 0; n <= 400; n++) {
+          final d = every.occurrence(day, n);
+          if (d == next) return day;
+          if (d.isAfter(next)) break;
+        }
+      }
+    }
+    return next ?? expires ?? old?.date;
   }
 
   static ExpenseCategory _category(String title) =>
@@ -214,16 +231,37 @@ Recurrence? _period(Object? period) {
   final v = double.tryParse('$whole.${cents?[1] ?? '0'}');
   if (v == null) return null;
   final code = RegExp(r'\b[A-Z]{3}\b').firstMatch(text)?[0];
-  final currency = text.contains('€')
-      ? 'EUR'
-      : code ??
-            (text.contains(r'$')
-                ? 'USD'
-                : text.contains('£')
-                ? 'GBP'
-                : 'EUR');
+  final sign = _signs.entries.where((e) => text.contains(e.key)).firstOrNull;
+  final currency = sign?.value == 'EUR' ? 'EUR' : code ?? sign?.value ?? 'EUR';
   return (v, currency);
 }
+
+/// The longer ones first: «R$» is not a dollar.
+const _signs = {
+  '€': 'EUR',
+  r'R$': 'BRL',
+  r'CA$': 'CAD',
+  r'MX$': 'MXN',
+  r'A$': 'AUD',
+  r'$': 'USD',
+  '£': 'GBP',
+  '₹': 'INR',
+  '¥': 'JPY',
+  '￥': 'JPY',
+  '₩': 'KRW',
+  '₺': 'TRY',
+  '₽': 'RUB',
+  '₴': 'UAH',
+  '₫': 'VND',
+  '₱': 'PHP',
+  '฿': 'THB',
+  'Rp': 'IDR',
+  'zł': 'PLN',
+};
+
+/// Whether [text] says a currency that [parseGooglePrice] knows.
+bool hasGoogleCurrency(String text) =>
+    RegExp(r'\b[A-Z]{3}\b').hasMatch(text) || _signs.keys.any(text.contains);
 
 DateTime? _day(Object? text) {
   final d = text is String ? DateTime.tryParse(text)?.toLocal() : null;

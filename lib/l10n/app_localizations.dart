@@ -44064,6 +44064,108 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 risposta} other{{count} risposte}}'**
   String ggrAnswers(int count);
+
+  /// No description provided for @expReceiptsPrivacy.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo solo le ricevute che Google Play ti manda su Gmail, da questo computer: nessun modello le vede e si salva solo quello che scegli. Vale per l’account collegato.'**
+  String get expReceiptsPrivacy;
+
+  /// No description provided for @expReceiptsConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Con Google collegato li trovo da solo, dalle ricevute che Google Play ti manda su Gmail.'**
+  String get expReceiptsConnect;
+
+  /// No description provided for @expReceiptsConnectButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega Google'**
+  String get expReceiptsConnectButton;
+
+  /// No description provided for @expReceiptsFix.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il collegamento con Google'**
+  String get expReceiptsFix;
+
+  /// No description provided for @expReceiptsRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca i miei abbonamenti'**
+  String get expReceiptsRead;
+
+  /// No description provided for @expReceiptsUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna gli abbonamenti'**
+  String get expReceiptsUpdate;
+
+  /// No description provided for @expReceiptsMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri modi'**
+  String get expReceiptsMore;
+
+  /// No description provided for @expReceiptsLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi gli altri modi'**
+  String get expReceiptsLess;
+
+  /// No description provided for @expReceiptsLooking.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco le ricevute di Google Play…'**
+  String get expReceiptsLooking;
+
+  /// No description provided for @expReceiptsReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo le ricevute di Google Play: {done} di {total}'**
+  String expReceiptsReading(int done, int total);
+
+  /// No description provided for @expReceiptsFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Nelle ricevute c’è un abbonamento.} other{Nelle ricevute ci sono {n} abbonamenti.}}'**
+  String expReceiptsFound(int n);
+
+  /// No description provided for @expReceiptsNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nell’ultimo anno non trovo ricevute di abbonamenti in questo account. Se li paghi con un altro account Google, collega quello.'**
+  String get expReceiptsNone;
+
+  /// No description provided for @expReceiptsUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Una ricevuta non l’ho capita: controlla su Google Play se manca qualcosa.} other{{n} ricevute non le ho capite: controlla su Google Play se manca qualcosa.}}'**
+  String expReceiptsUnread(int n);
+
+  /// No description provided for @expReceiptsExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'L’accesso a Google è scaduto. Rifallo e torna qui.'**
+  String get expReceiptsExpired;
+
+  /// No description provided for @expReceiptsClient.
+  ///
+  /// In it, this message translates to:
+  /// **'Google non riconosce più il file del client. Ricaricalo nel collegamento con Google.'**
+  String get expReceiptsClient;
+
+  /// No description provided for @expReceiptsApiOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel tuo progetto Google Cloud l’API di Gmail è spenta. Il collegamento con Google ti dice come accenderla.'**
+  String get expReceiptsApiOff;
+
+  /// No description provided for @expReceiptsNoPermission.
+  ///
+  /// In it, this message translates to:
+  /// **'All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso.'**
+  String get expReceiptsNoPermission;
 }
 
 class _AppLocalizationsDelegate
