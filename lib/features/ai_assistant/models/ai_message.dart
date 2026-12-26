@@ -30,6 +30,11 @@ class AiMessage {
   /// after a restart. Null everywhere else.
   final AgentTaskRecord? task;
 
+  /// On an agent step: the arguments of its MCP calls, one entry per tool
+  /// result in the order of [content] (empty for the app's own tools). The
+  /// boxes under the answer read them. Null when no call has any.
+  final List<Map<String, Object?>>? toolArgs;
+
   /// Una domanda o un'approvazione dell'agente, con com'è finita. Null su
   /// ogni altro messaggio.
   final InteractionRecord? interaction;
@@ -63,6 +68,7 @@ class AiMessage {
     this.reasoning,
     this.stats,
     this.task,
+    this.toolArgs,
     this.interaction,
     this.unreadImages,
   });
@@ -81,6 +87,7 @@ class AiMessage {
     'reasoning': reasoning,
     if (stats != null) 'stats': stats!.toJson(),
     if (task != null) 'task': task!.toJson(),
+    if (toolArgs != null) 'toolArgs': toolArgs,
     if (interaction != null) 'interaction': interaction!.toJson(),
     if (unreadImages != null)
       'unreadImages': {
@@ -102,9 +109,16 @@ class AiMessage {
     reasoning: json['reasoning'] as String?,
     stats: AnswerStats.tryFromJson(json['stats']),
     task: AgentTaskRecord.tryFromJson(json['task']),
+    toolArgs: _toolArgsFromJson(json['toolArgs']),
     interaction: InteractionRecord.fromJson(json['interaction']),
     unreadImages: _unreadImagesFromJson(json['unreadImages']),
   );
+}
+
+/// A damaged list is none: its entries match the results by position.
+List<Map<String, Object?>>? _toolArgsFromJson(Object? raw) {
+  if (raw is! List || raw.any((e) => e is! Map<String, Object?>)) return null;
+  return raw.cast<Map<String, Object?>>();
 }
 
 /// The reasons of a saved question: a reason this build does not know is
@@ -187,6 +201,7 @@ AiMessage assistantMessage(
   String? reasoning,
   AnswerStats? stats,
   AgentTaskRecord? task,
+  List<Map<String, Object?>>? toolArgs,
 }) => AiMessage(
   id: newMessageId(),
   role: 'assistant',
@@ -200,6 +215,7 @@ AiMessage assistantMessage(
   reasoning: reasoning,
   stats: stats,
   task: task,
+  toolArgs: toolArgs,
 );
 
 /// Error message. [task]: on the report of an agent run that failed.
