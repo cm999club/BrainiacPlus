@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/google/google_product.dart';
 import 'package:brainiac_plus/core/layout/breakpoints.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_link.dart';
 import 'package:brainiac_plus/core/widgets/service_mark.dart';
 import 'package:brainiac_plus/features/connections/github_app_login.dart';
+import 'package:brainiac_plus/features/connections/google/google_parts.dart';
 import 'package:brainiac_plus/features/connections/local_services/local_services_section.dart';
 import 'package:brainiac_plus/features/connections/seo/seo_providers.dart';
 import 'package:brainiac_plus/features/connections/whatsapp/whatsapp_providers.dart';
@@ -261,10 +263,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('collegato'), findsOneWidget);
-    expect(
-      find.byType(ServiceMark),
-      findsNWidgets(3),
-    ); // GitHub, WhatsApp, Google
+    expect(find.byType(ServiceMark), findsNWidgets(2)); // GitHub, WhatsApp
+    expect(tester.widget<GoogleArt>(find.byType(GoogleArt)).asset, kGoogleG);
   });
 
   // Il vault Obsidian stava in fondo a Generali: è uno dei posti dove
