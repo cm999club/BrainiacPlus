@@ -88,6 +88,24 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
   strumenti del loro mestiere (`models/team_roles.dart`).
 - La squadra che mostrano pannello e stanza 3D: `models/project_team.dart`.
 
+## Agenti in background di un progetto
+
+- Stanno nella colonna delle conversazioni della sua pagina, non più nella
+  barra in alto (scelta dell'utente, 2026-12-26):
+  `widgets/agents/project_agents_section.dart`, e a pagina stretta nel menu delle
+  conversazioni.
+- Un clic apre la scheda «Agente al lavoro» (`project_agent_run_panel.dart`).
+  La pagina la offre con `ProjectAgentsScope`: senza, nessuno di quei widget
+  si vede, e la chat fuori da un progetto resta com'era.
+- I passi dal vivo stanno solo in memoria (`controllers/background_run_log.dart`,
+  150 per run, 12 run): chiusa l'app resta il resoconto nella storia.
+- Un compito con parti non riuscite **non è mai «Completato»**: si ferma,
+  dice quali e perché, e «Riprendi le parti mancanti» (`resumeParts`) rifà
+  solo quelle. Prima un motore spento a metà sembrava un lavoro finito
+  (2026-12-26).
+- PNG: `PROJECT_AGENTS_PNG=<cartella> flutter test
+  test/features/dashboard/project_agents_page_test.dart`.
+
 ## Thread del progetto (`threads/`)
 
 - La chat di un progetto è il coordinatore e apre thread con lo strumento
@@ -158,5 +176,6 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
   `2026-12-05-ide-editor-chat-views-design.md`,
   `2026-12-17-plus-assistants-design.md`,
   `2026-12-17-background-team-design.md`,
+  `2026-12-26-agents-in-conversations-design.md`,
   `2026-12-14-mcp-library-design.md`, skill in
   `2026-11-05-craft-projects-chat-design.md`.
