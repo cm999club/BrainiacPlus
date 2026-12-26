@@ -135,10 +135,14 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 | Linux | riferimento |
 | macOS, Windows | il collegamento c'è, non provato su macchine vere; senza gateway nel bundle manca la strada diretta |
 | Android | app completa, senza la sezione Modelli |
-| iPhone, iPad | voce, chat col PC, sezioni Computer e Modelli, nuovo progetto, fuori casa; su iPad barra laterale e ogni orientamento (`RootView`). Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore, mai provata su un dispositivo vero |
+| iPhone, iPad | le stesse sezioni del computer (`Router.swift`): Plancia, Progetti, Chat, Agenti, Automazioni, Modelli, Macchina, Voce, nuovo progetto, fuori casa. Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore; su un dispositivo vero l'ha aperta solo l'utente (iPad M4, 2026-12-26, versione di prima) |
 
+- **Aspetto di iPhone e iPad** (scelta dell'utente del 2026-12-26): l'identità
+  di BrainiacPlus si sente sempre (notte, vetro, «lei», copertine), un po' di
+  stile Apple resta in navigazione, tastiera e gesti; mai schermate bianche di
+  sistema. Una pagina nuova parte da `Page` e dai pezzi di `Look.swift`.
 - **Modello dentro l'iPad** (scelta dell'utente del 2026-12-23, in prova):
-  sezione «Su questo iPad», Qwen3 con MLX di Apple. MLX sta solo in
+  «Questo iPad» in Chat e Modelli, Qwen3 con MLX di Apple. MLX sta solo in
   `project.yml` (in `Package.swift` romperebbe Linux e xtool: il codice è
   dietro `#if canImport(MLXLLM)`), a versioni fisse; l'elenco dei modelli è
   chiuso, con revisione e SHA-256 (`TabletModels.swift`); fuori dal primo

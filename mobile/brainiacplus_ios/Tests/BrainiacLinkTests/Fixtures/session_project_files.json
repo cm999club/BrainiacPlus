@@ -1,0 +1,19 @@
+{
+  "description": "La risposta del computer a project.files {project, dir}: una cartella del progetto, prima le cartelle e poi i file. Ogni voce ha solo il nome: il percorso è dir più il nome, sempre relativo al progetto. Una voce senza nome si scarta. truncated: ce n'erano di più.",
+  "message": {"id": 21, "ok": true, "result": {
+    "dir": "exports",
+    "entries": [
+      {"name": "bozze", "kind": "dir", "modifiedAt": "2026-12-02T10:00:00.000Z"},
+      {"name": "poster.png", "kind": "file", "type": "image", "size": 2048, "modifiedAt": "2026-12-02T09:00:00.000Z"},
+      {"name": "testo.md", "kind": "file", "type": "text", "size": 512, "modifiedAt": "2026-12-01T09:00:00.000Z"},
+      {"kind": "file", "type": "other"}
+    ],
+    "truncated": false
+  }},
+  "expect": {
+    "dir": "exports",
+    "folders": ["exports/bozze"],
+    "files": ["exports/poster.png", "exports/testo.md"],
+    "truncated": false
+  }
+}

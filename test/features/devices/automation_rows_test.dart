@@ -46,6 +46,15 @@ void main() {
     },
   );
 
+  test('la pianificazione arriva anche in parole', () {
+    final row = phoneAutomationRow(
+      _auto(),
+      gate: AutomationGate.open,
+      now: now,
+    );
+    expect(row['when'], 'ogni giorno alle 08:00');
+  });
+
   test(
     'in pausa come sul PC: spenta se isActive è falso o lo stato è paused',
     () {

@@ -6,6 +6,7 @@ import 'package:brainiac_plus/features/devices/phone_api/phone_project_create.da
 import 'package:brainiac_plus/features/phone/home/phone_status_models.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_gallery.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_hub.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_project_threads.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_session_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,6 +108,48 @@ void main() {
     expect(o.recent.every((r) => !r.path.startsWith('/')), isTrue);
     expect(o.gitChanges, expected['gitChanges']);
     expect(o.canRunAgent, expected['canRunAgent']);
+  });
+
+  test('session_project_files.json: il percorso è la cartella più il nome', () {
+    final fixture = _read('session_project_files.json');
+    final result =
+        (fixture['message'] as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    final expected = fixture['expect'] as Map<String, Object?>;
+    final entries = [
+      for (final e in result['entries'] as List)
+        ?PhoneHubEntry.fromJson(e, dir: result['dir'] as String),
+    ];
+    expect([
+      for (final e in entries)
+        if (e.isDir) e.path,
+    ], expected['folders']);
+    expect([
+      for (final e in entries)
+        if (!e.isDir) e.path,
+    ], expected['files']);
+  });
+
+  test('session_threads_list.json e session_threads_get.json: i lavori del '
+      'progetto e i loro giri', () {
+    final list = _read('session_threads_list.json');
+    final rows =
+        ((list['message'] as Map<String, Object?>)['result'] as Map)['threads']
+            as List;
+    final threads = [for (final t in rows) ?PhoneThread.fromJson(t)];
+    final expected = list['expect'] as Map<String, Object?>;
+    expect([for (final t in threads) t.id], expected['ids']);
+    expect([for (final t in threads) t.state.name], expected['states']);
+    expect([for (final t in threads) t.canAccept], expected['canAccept']);
+
+    final get = _read('session_threads_get.json');
+    final thread = PhoneThread.fromJson(
+      ((get['message'] as Map<String, Object?>)['result'] as Map)['thread'],
+    )!;
+    final wanted = get['expect'] as Map<String, Object?>;
+    expect(thread.goal, wanted['goal']);
+    expect([for (final r in thread.roundList) r.number], wanted['rounds']);
+    expect([for (final r in thread.roundList) r.summary], wanted['summaries']);
   });
 
   test('session_project_logo.json: PNG in base64, con la sua proporzione', () {

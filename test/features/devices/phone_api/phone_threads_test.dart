@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _project = '/home/u/progetto';
 const _other = '/home/u/altro';
+const _fixtures = 'mobile/brainiacplus_ios/Tests/BrainiacLinkTests/Fixtures';
 
 void main() {
   late Directory data;
@@ -71,6 +73,36 @@ void main() {
     expect(row['canAccept'], isTrue);
     expect(row['canMessage'], isTrue);
     expect(row['canStop'], isTrue);
+  });
+
+  test('the iPhone fixtures have the fields the computer sends', () async {
+    Map result(String name) =>
+        ((jsonDecode(File('$_fixtures/$name.json').readAsStringSync())
+                as Map)['message']
+            as Map)['result'];
+    final t = await controller.open(
+      projectPath: _project,
+      title: 'Logo',
+      goal: 'Disegna il logo',
+    );
+    tasks = [task('bgtask:1', TaskStatus.completed, summary: 'Fatto')];
+    // `canRunAgent` is added by the router, per device.
+    final list = await api.list(_project);
+    final wantedList = result('session_threads_list');
+    expect([...list.keys, 'canRunAgent'], unorderedEquals(wantedList.keys));
+    expect(
+      ((list['threads']! as List).single as Map).keys,
+      unorderedEquals((wantedList['threads'][0] as Map).keys),
+    );
+
+    final get = await api.get(_project, t.id);
+    final wanted = result('session_threads_get')['thread'] as Map;
+    final thread = get['thread']! as Map;
+    expect(thread.keys, unorderedEquals(wanted.keys));
+    expect(
+      ((thread['rounds'] as List).single as Map).keys,
+      unorderedEquals((wanted['rounds'][0] as Map).keys),
+    );
   });
 
   test('a summary with a secret reaches the phone hidden', () async {

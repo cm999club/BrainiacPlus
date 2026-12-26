@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:brainiac_plus/core/services/model_brand.dart';
 import 'package:brainiac_plus/core/services/model_maker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,5 +155,27 @@ void main() {
         expect(modelBrandOf(name)?.maker, maker, reason: name);
       });
     });
+  });
+
+  test('the iPhone app gives the same logos', () {
+    const root = 'mobile/brainiacplus_ios';
+    final fixture =
+        jsonDecode(
+              File(
+                '$root/Tests/BrainiacLinkTests/Fixtures/model_logos.json',
+              ).readAsStringSync(),
+            )
+            as Map;
+    for (final item in (fixture['logos'] as List).cast<Map>()) {
+      final asset = modelBrandOf(item['model'] as String)?.maker.asset;
+      final logo = asset?.split('/').last.split('.').first;
+      expect(logo, item['logo'], reason: '${item['model']}');
+      if (logo == null) continue;
+      expect(
+        File('$root/Sources/BrainiacPlus/Art/model-$logo.webp').existsSync(),
+        isTrue,
+        reason: logo,
+      );
+    }
   });
 }

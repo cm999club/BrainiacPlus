@@ -1,0 +1,18 @@
+{
+  "description": "La risposta del computer a threads.list {project}: i lavori aperti dal coordinatore del progetto, prima quelli aperti. Lo stato è uno fra working, blocked, reviewReady, done, failed, stopped. canRunAgent: da questo telefono si può scrivere, accettare e fermare. Un lavoro senza id si scarta.",
+  "message": {"id": 23, "ok": true, "result": {
+    "threads": [
+      {"id": "t-1", "title": "Copertina del reel", "goal": "Tre copertine da scegliere", "state": "reviewReady", "rounds": 2, "updatedAt": "2026-12-20T18:00:00.000Z", "summary": "Ho preparato tre copertine.", "canMessage": true, "canAccept": true, "canStop": true},
+      {"id": "t-2", "title": "Sottotitoli", "goal": "Sottotitoli in italiano", "state": "working", "rounds": 1, "updatedAt": "2026-12-20T17:00:00.000Z", "summary": null, "canMessage": false, "canAccept": false, "canStop": true},
+      {"title": "senza id", "state": "done"}
+    ],
+    "unreadable": false,
+    "canRunAgent": true
+  }},
+  "expect": {
+    "ids": ["t-1", "t-2"],
+    "states": ["reviewReady", "working"],
+    "canAccept": [true, false],
+    "canRunAgent": true
+  }
+}

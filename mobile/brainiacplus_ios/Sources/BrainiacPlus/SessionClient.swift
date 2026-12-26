@@ -4,11 +4,52 @@ import BrainiacLink
 import Foundation
 import Observation
 
-/// La sessione dati col computer, per la scheda «Computer»: sullo stesso
-/// :9465 TLS della voce, col token del dispositivo, ma senza audio.
-/// Richieste `{id, method, params}`, risposte per id. Come su Android si
-/// legge a intervalli mentre la scheda è aperta; si chiude quando la si
-/// lascia (nessun socket acceso in background).
+/// Perché una pagina non si è letta, con le parole per la persona.
+struct ReadFailure: Error {
+    let reason: String
+}
+
+/// Quello che una pagina legge dal computer: l'ultima lettura buona, e il
+/// motivo finché non ce n'è una.
+@MainActor
+@Observable
+final class Live<Value> {
+    private(set) var value: Value?
+    private(set) var failure: String?
+    @ObservationIgnored private let read: @MainActor () async throws -> Value
+
+    init(_ read: @escaping @MainActor () async throws -> Value) {
+        self.read = read
+    }
+
+    func refresh() async {
+        do {
+            value = try await read()
+            failure = nil
+        } catch let error as ReadFailure {
+            failure = error.reason
+        } catch {
+            failure = LinkCopy.lostLink
+        }
+    }
+
+    /// Rilegge finché la pagina si vede.
+    func follow(every pause: Duration = SessionClient.refreshEvery) async {
+        while !Task.isCancelled {
+            await refresh()
+            do { try await Task.sleep(for: pause) } catch { return }
+        }
+    }
+
+    /// Il computer ha risposto a un'azione con lo stato nuovo.
+    func set(_ value: Value) { self.value = value }
+}
+
+/// La sessione dati col computer, per tutte le pagine: sullo stesso :9465 TLS
+/// della voce, col token del dispositivo, ma senza audio. Richieste
+/// `{id, method, params}`, risposte per id. Si apre quando l'app è davanti
+/// alla persona, legge a intervalli e si chiude quando va dietro (nessun
+/// socket acceso in background).
 @MainActor
 @Observable
 final class SessionClient {
@@ -23,6 +64,8 @@ final class SessionClient {
     let store: LinkStore
 
     private(set) var state: State = .idle
+    /// I loghi dei progetti già chiesti; nil = il computer non l'ha mandato.
+    private(set) var logos: [String: PhoneLogoItem?] = [:]
     private(set) var status: PhoneStatusItem?
     private(set) var interactions: [PhoneInteractionItem] = []
     private(set) var projects: [PhoneProjectItem] = []
@@ -48,8 +91,8 @@ final class SessionClient {
     @ObservationIgnored private var connection: LinkConnection?
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var nextId = 1
-    /// Quante sezioni sullo schermo usano la sessione.
-    @ObservationIgnored private var viewers = 0
+    /// L'app è davanti alla persona.
+    @ObservationIgnored private var isShown = false
     /// L'esito già visto: quello di un'azione di prima non si annuncia.
     @ObservationIgnored private var seenOutcome: Int?
     @ObservationIgnored private var pending: [Int: CheckedContinuation<LinkJSON, Error>] = [:]
@@ -71,23 +114,32 @@ final class SessionClient {
         let error: SessionError
     }
 
+    /// C'è un computer da cui leggere: collegato con un QR, anche se adesso
+    /// non risponde.
+    var isLinked: Bool {
+        #if DEBUG
+        if demo != nil { return true }
+        #endif
+        return store.saved?.canStream == true
+    }
+
+    var isOpen: Bool { state == .open }
+
     // MARK: - Ciclo di vita
 
-    /// Una sezione che usa la sessione è comparsa.
+    /// L'app è davanti: si apre la sessione.
     func attach() {
-        viewers += 1
+        isShown = true
         start()
     }
 
-    /// Una sezione è sparita. Passando da una all'altra SwiftUI può dire
-    /// prima «sparita» e poi «comparsa»: si aspetta un attimo, così il
-    /// collegamento resta lo stesso invece di chiudersi e rifarsi.
+    /// L'app è andata dietro. Un attimo di pazienza: chi passa a un'altra
+    /// app e torna subito ritrova il collegamento com'era.
     func detach() {
-        viewers = max(0, viewers - 1)
-        guard viewers == 0 else { return }
+        isShown = false
         Task {
             try? await Task.sleep(for: .seconds(1))
-            if self.viewers == 0 { self.stop() }
+            if !self.isShown { self.stop() }
         }
     }
 
@@ -97,12 +149,35 @@ final class SessionClient {
         start()
     }
 
+    /// Il computer collegato è un altro, o non c'è più: quello che si vede
+    /// non è più suo.
+    func relink() {
+        stop()
+        status = nil
+        interactions = []
+        projects = []
+        canAnswer = false
+        focus = nil
+        models = nil
+        modelsFailure = nil
+        modelsOutcome = nil
+        seenOutcome = nil
+        gallery = nil
+        galleryFailure = nil
+        logos = [:]
+        if isShown { start() }
+    }
+
     /// Apre la sessione, se non lo è già.
     private func start() {
-        #if DEBUG
-        guard !isDemo else { return }
-        #endif
         guard runTask == nil else { return }
+        #if DEBUG
+        if demo != nil {
+            state = .open
+            runTask = Task { await self.refreshLoop() }
+            return
+        }
+        #endif
         guard store.saved?.canStream == true else {
             state = .failed(LinkCopy.notLinked, retrying: false)
             return
@@ -114,35 +189,16 @@ final class SessionClient {
         runTask?.cancel()
         runTask = nil
         drop()
-        // Il prossimo collegamento può essere con un altro computer.
-        models = nil
-        modelsFailure = nil
-        modelsOutcome = nil
-        seenOutcome = nil
-        gallery = nil
-        galleryFailure = nil
         state = .idle
     }
 
     #if DEBUG
-    @ObservationIgnored private var isDemo = false
-    /// La foto di «Nuovo progetto»: la galleria, o una sua scheda già aperta.
-    @ObservationIgnored private(set) var demoNewProject = false
-    @ObservationIgnored private(set) var demoOutcome: PhoneOutcome?
+    /// Le risposte d'esempio, metodo per metodo (`tool/demo.json`): la CI ci
+    /// fotografa le schermate nel Simulatore senza un computer. Non esiste
+    /// nell'app pubblicata.
+    @ObservationIgnored private var demo: LinkJSON?
 
-    /// Riempie la sessione con le risposte di esempio del protocollo, senza
-    /// un computer: serve alla CI per fotografare le schermate nel
-    /// Simulatore (workflow `ios-build`). Non esiste nell'app pubblicata.
-    func showDemo(_ answers: LinkJSON) {
-        isDemo = true
-        state = .open
-        if let raw = answers["models"] { models = PhoneModelsState.parse(raw) }
-        if let raw = answers["status"] { status = SessionResults.status(from: raw) }
-        if let raw = answers["projects"] { projects = SessionResults.projects(from: raw) }
-        if let raw = answers["recipes"] { gallery = PhoneProjectGallery.parse(raw) }
-        demoNewProject = answers["new"]?.bool == true
-        demoOutcome = gallery?.outcome(answers["outcome"]?.string)
-    }
+    func showDemo(_ answers: LinkJSON) { demo = answers }
     #endif
 
     private func run() async {
@@ -286,7 +342,7 @@ final class SessionClient {
     /// Motori e modelli del computer. Li chiede solo la sezione «Modelli»:
     /// la lettura interroga Ollama, le altre schede non ne hanno bisogno.
     func refreshModels() async {
-        guard connection != nil else { return }
+        guard isOpen else { return }
         do {
             let read = PhoneModelsState.parse(try await call("models.get"))
             let first = models == nil
@@ -335,7 +391,7 @@ final class SessionClient {
     /// Cosa si può creare. Si rilegge ogni volta che si apre «Nuovo
     /// progetto»: il permesso si accende e si spegne dal computer.
     func refreshGallery() async {
-        guard connection != nil else { return }
+        guard isOpen else { return }
         do {
             gallery = PhoneProjectGallery.parse(try await call("project.recipes"))
             galleryFailure = gallery == nil ? CreationCopy.oldComputer : nil
@@ -350,7 +406,7 @@ final class SessionClient {
     /// Crea il progetto sul computer e racconta com'è messo, fino alla fine.
     /// Annullarla non ferma il computer: il progetto si ritrova nell'elenco.
     func create(_ idea: PhoneProjectIdea, telling: @MainActor (PhoneProjectCreation) -> Void) async {
-        guard connection != nil else { return telling(.failed(LinkCopy.lostLink)) }
+        guard isOpen else { return telling(.failed(LinkCopy.lostLink)) }
         telling(.begun)
         let id: String
         do {
@@ -475,17 +531,65 @@ final class SessionClient {
         }
     }
 
-    /// L'Hub del progetto, in sola lettura.
-    func overview(of project: PhoneProjectItem) async -> PhoneProjectOverview? {
-        guard let result = try? await call("project.overview", ["project": .string(project.path)]) else {
-            return nil
+    // MARK: - Letture delle sottopagine
+
+    /// Una lettura per una pagina: quello che c'è, o il motivo per la
+    /// persona.
+    func read<Value>(
+        _ method: String, _ params: [String: LinkJSON] = [:], as parse: (LinkJSON) -> Value?
+    ) async throws -> Value {
+        let result: LinkJSON
+        do {
+            result = try await call(method, params)
+        } catch let failure as CallFailure {
+            let old = failure.error.code == "unknownMethod"
+            throw ReadFailure(reason: old ? ComputerCopy.oldComputer : failure.error.reason)
+        } catch {
+            throw ReadFailure(reason: LinkCopy.lostLink)
         }
-        return SessionResults.overview(from: result)
+        guard let value = parse(result) else { throw ReadFailure(reason: ComputerCopy.oldComputer) }
+        return value
+    }
+
+    /// Una lettura che appartiene a un progetto.
+    func read<Value>(
+        _ method: String, of project: PhoneProjectItem, _ more: [String: LinkJSON] = [:],
+        as parse: (LinkJSON) -> Value?
+    ) async throws -> Value {
+        try await read(
+            method, more.merging(["project": .string(project.path)]) { mine, _ in mine }, as: parse)
+    }
+
+    /// Il logo di un progetto, chiesto una volta sola.
+    func loadLogo(of project: PhoneProjectItem) async {
+        guard project.hasLogo, isOpen, logos[project.path] == nil else { return }
+        guard let result = try? await call("project.logo", ["project": .string(project.path)]) else { return }
+        logos[project.path] = .some(SessionResults.logo(from: result))
+    }
+
+    /// Scrive a un lavoro del progetto, lo accetta o lo ferma: torna com'è
+    /// adesso, o nil col motivo in [notice].
+    func thread(
+        _ method: String, _ id: String, of project: PhoneProjectItem, _ more: [String: LinkJSON]
+    ) async -> PhoneThreadItem? {
+        let params = more.merging(["project": .string(project.path), "thread": .string(id)]) { mine, _ in mine }
+        return await perform(method, params).flatMap { PhoneThreadItem.parse($0["thread"]) }
+    }
+
+    /// Un'azione su un'attività pianificata. Vero se il computer l'ha presa.
+    func automation(_ method: String, _ params: [String: LinkJSON]) async -> Bool {
+        await perform(method, params) != nil
     }
 
     // MARK: - Richieste
 
     func call(_ method: String, _ params: [String: LinkJSON] = [:]) async throws -> LinkJSON {
+        #if DEBUG
+        if let demo {
+            if let answer = demo[method] { return answer }
+            throw CallFailure(error: SessionError(code: "unknownMethod", reason: nil))
+        }
+        #endif
         guard let socket = connection?.socket else {
             throw CallFailure(error: SessionError(code: "internal", reason: ComputerCopy.noSession))
         }

@@ -1,0 +1,30 @@
+{
+  "description": "Il logo accanto al nome di un modello: la regola è una sola, il computer (model_brand.dart) e questa app (ModelBrand.swift) devono dare lo stesso. null: nessun logo, il nome è dubbio.",
+  "logos": [
+    {"model": "qwen3.8-27b", "logo": "qwen"},
+    {"model": "Qwen3 4B", "logo": "qwen"},
+    {"model": "hf.co/unsloth/Qwen3-32B-GGUF", "logo": "qwen"},
+    {"model": "Qwen-Image", "logo": "qwen"},
+    {"model": "deepseek-r1-distill-qwen", "logo": "deepseek"},
+    {"model": "devstral:24b", "logo": "mistral"},
+    {"model": "gemma3:12b", "logo": "google"},
+    {"model": "phi4", "logo": "microsoft"},
+    {"model": "glm-4.6", "logo": "zai"},
+    {"model": "granite4", "logo": "ibm"},
+    {"model": "gpt-oss:20b", "logo": "openai"},
+    {"model": "FLUX.1-dev", "logo": "blackforestlabs"},
+    {"model": "Stable Diffusion 3.5", "logo": "stabilityai"},
+    {"model": "Z-Image-Turbo", "logo": "tongyi"},
+    {"model": "Wan2.2", "logo": "wanai"},
+    {"model": "ltxv-13b", "logo": "lightricks"},
+    {"model": "HunyuanVideo", "logo": "tencent"},
+    {"model": "MiniMax-M2", "logo": "minimax"},
+    {"model": "Krea-2", "logo": "krea"},
+    {"model": "llama3.3:70b", "logo": "meta"},
+    {"model": "nemotron-llama", "logo": "nvidia"},
+    {"model": "dolphin", "logo": null},
+    {"model": "tinyllama", "logo": null},
+    {"model": "claude-3-5-sonnet-latest", "logo": null},
+    {"model": "", "logo": null}
+  ]
+}

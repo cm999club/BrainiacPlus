@@ -11,16 +11,10 @@ bundle="com.cm999club.brainiacplus"
 fixtures="Tests/BrainiacLinkTests/Fixtures"
 mkdir -p "$out"
 
-demo="$(jq -cn \
-  --slurpfile models "$fixtures/session_models_get.json" \
-  --slurpfile status "$fixtures/session_status.json" \
-  --slurpfile projects "$fixtures/session_projects_list.json" \
-  --slurpfile recipes "$fixtures/session_project_recipes.json" \
-  '{models: $models[0].message.result, status: $status[0].message.result, projects: $projects[0].message.result, recipes: $recipes[0].message.result}')"
-# «Nuovo progetto» aperto: la galleria, e le due domande per un reel.
-demo_new="$(jq -c '. + {new: true}' <<<"$demo")"
-demo_idea="$(jq -c '. + {new: true, outcome: "reel"}' <<<"$demo")"
-answers="$demo"
+# Le risposte di un computer d'esempio, metodo per metodo; la galleria di
+# «Nuovo progetto» è la fixture, che è quella vera.
+answers="$(jq -c --slurpfile recipes "$fixtures/session_project_recipes.json" \
+  '. + {"project.recipes": $recipes[0].message.result}' tool/demo.json)"
 
 # Il primo simulatore disponibile il cui nome comincia così.
 udid_of() {
@@ -28,19 +22,25 @@ udid_of() {
     jq -r --arg name "$1" '[.devices[][] | select(.name | startswith($name))][0].udid // empty'
 }
 
-# shoot <udid> <file> <sezione> [landscape]
+# shoot <udid> <file> <sezione> [pagina] [landscape]
+# Senza risposte ($answers vuoto) l'app è ancora da collegare a un computer.
 shoot() {
-  local udid="$1" file="$out/$2.png" section="$3" side="${4:-}"
+  local udid="$1" file="$out/$2.png" section="$3" page="${4:-}" side="${5:-}"
   xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
   export SIMCTL_CHILD_BRAINIAC_DEMO="$answers"
   export SIMCTL_CHILD_BRAINIAC_DEMO_SECTION="$section"
+  if [ -n "$page" ]; then
+    export SIMCTL_CHILD_BRAINIAC_DEMO_ROUTE="$page"
+  else
+    unset SIMCTL_CHILD_BRAINIAC_DEMO_ROUTE
+  fi
   if [ -n "$side" ]; then
     export SIMCTL_CHILD_BRAINIAC_DEMO_LANDSCAPE=1
   else
     unset SIMCTL_CHILD_BRAINIAC_DEMO_LANDSCAPE
   fi
   xcrun simctl launch "$udid" "$bundle"
-  sleep 6
+  sleep 5
   xcrun simctl io "$udid" screenshot "$file"
   # Lo schermo si fotografa sempre in verticale: si raddrizza il file.
   if [ -n "$side" ]; then sips -r 270 "$file" >/dev/null; fi
@@ -59,25 +59,49 @@ if [ -z "$ipad" ] || [ -z "$iphone" ]; then
   exit 1
 fi
 
+linked="$answers"
+
 prepare "$ipad"
-shoot "$ipad" ipad-modelli-verticale models
-shoot "$ipad" ipad-voce-verticale voice
-shoot "$ipad" ipad-computer-verticale computer
-shoot "$ipad" ipad-dentro-verticale tablet
-export SIMCTL_CHILD_BRAINIAC_DEMO_CHAT=1
-shoot "$ipad" ipad-dentro-chat tablet landscape
-unset SIMCTL_CHILD_BRAINIAC_DEMO_CHAT
-shoot "$ipad" ipad-modelli-orizzontale models landscape
-shoot "$ipad" ipad-computer-orizzontale computer landscape
-answers="$demo_new"
-shoot "$ipad" ipad-nuovo-progetto computer
-answers="$demo"
+shoot "$ipad" ipad-01-plancia dashboard "" landscape
+shoot "$ipad" ipad-02-progetti projects "" landscape
+shoot "$ipad" ipad-03-nuovo-progetto projects new landscape
+shoot "$ipad" ipad-04-idea projects idea landscape
+shoot "$ipad" ipad-05-progetto projects project landscape
+shoot "$ipad" ipad-06-file projects files landscape
+shoot "$ipad" ipad-07-lavoro projects thread landscape
+shoot "$ipad" ipad-08-chat chat "" landscape
+shoot "$ipad" ipad-09-chat-aperta chat chat landscape
+shoot "$ipad" ipad-10-chat-ipad chat tablet-chat landscape
+shoot "$ipad" ipad-11-agenti agents "" landscape
+shoot "$ipad" ipad-12-automazioni automations "" landscape
+shoot "$ipad" ipad-13-modelli models "" landscape
+shoot "$ipad" ipad-14-macchina machine "" landscape
+shoot "$ipad" ipad-15-voce voice "" landscape
+shoot "$ipad" ipad-20-plancia-verticale dashboard
+shoot "$ipad" ipad-21-anteprima-verticale projects file
+shoot "$ipad" ipad-22-identita-verticale projects identity
+shoot "$ipad" ipad-23-skill-verticale projects skills
+shoot "$ipad" ipad-24-nuova-attivita-verticale automations new-automation
+shoot "$ipad" ipad-25-modelli-verticale models
+shoot "$ipad" ipad-26-computer-verticale dashboard link
+answers=""
+shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
+shoot "$ipad" ipad-31-collegamento dashboard link
+shoot "$ipad" ipad-32-modelli-dentro models
+answers="$linked"
 
 prepare "$iphone"
-shoot "$iphone" iphone-modelli models
-shoot "$iphone" iphone-computer computer
-answers="$demo_new"
-shoot "$iphone" iphone-nuovo-progetto computer
-answers="$demo_idea"
-shoot "$iphone" iphone-nuovo-progetto-domande computer
+shoot "$iphone" iphone-01-plancia dashboard
+shoot "$iphone" iphone-02-progetti projects
+shoot "$iphone" iphone-03-nuovo-progetto projects new
+shoot "$iphone" iphone-04-idea projects idea
+shoot "$iphone" iphone-05-progetto projects project
+shoot "$iphone" iphone-06-chat chat
+shoot "$iphone" iphone-07-chat-aperta chat chat
+shoot "$iphone" iphone-08-modelli models
+shoot "$iphone" iphone-09-voce voice
+shoot "$iphone" iphone-10-agenti agents
+shoot "$iphone" iphone-11-macchina machine
+answers=""
+shoot "$iphone" iphone-20-da-collegare dashboard
 ls -la "$out"

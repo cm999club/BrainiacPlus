@@ -11,6 +11,8 @@ final _png1x1 = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
 );
 
+const _fixtures = 'mobile/brainiacplus_ios/Tests/BrainiacLinkTests/Fixtures';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -102,6 +104,30 @@ void main() {
     });
     expect(r['dir'], 'assets/logo');
     expect((r['entries'] as List).single, containsPair('type', 'text'));
+  });
+
+  test('le fixture dell\'iPhone hanno i campi che il computer manda', () async {
+    Map result(String name) =>
+        ((jsonDecode(File('$_fixtures/$name.json').readAsStringSync())
+                as Map)['message']
+            as Map)['result'];
+    write('exports/bozze/a.txt', 'x');
+    write('exports/poster.md', '# Poster');
+    final files = await api.handle('project.files', {
+      'project': project.path,
+      'dir': 'exports',
+    });
+    final wanted = result('session_project_files');
+    expect(files.keys, unorderedEquals(wanted.keys));
+    for (final (i, e) in (files['entries'] as List).indexed) {
+      expect((e as Map).keys, (wanted['entries'][i] as Map).keys);
+    }
+
+    final file = await api.handle('project.file', {
+      'project': project.path,
+      'path': 'exports/poster.md',
+    });
+    expect(file.keys, unorderedEquals(result('session_project_file').keys));
   });
 
   for (final bad in [

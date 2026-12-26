@@ -1,7 +1,7 @@
 import Foundation
 
 /// Un file di un modello, com'è su Hugging Face alla revisione fissata.
-public struct TabletModelFile: Equatable, Sendable {
+public struct TabletModelFile: Hashable, Sendable {
     public let name: String
     public let bytes: Int
     public let sha256: String
@@ -10,7 +10,7 @@ public struct TabletModelFile: Equatable, Sendable {
 /// Un modello che gira dentro l'iPad, senza computer. L'elenco è chiuso:
 /// revisione, pesi e impronte sono scritti qui, quindi si scarica solo
 /// quello che è stato controllato.
-public struct TabletModel: Equatable, Sendable, Identifiable {
+public struct TabletModel: Hashable, Sendable, Identifiable {
     /// Anche il nome della cartella sul dispositivo.
     public let id: String
     public let title: String

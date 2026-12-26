@@ -7,6 +7,7 @@ import '../../automation/services/automation_draft.dart';
 import '../../automation/services/automation_gate.dart';
 import '../../automation/services/automation_origin.dart';
 import '../../automation/services/automation_run_state.dart';
+import '../../automation/services/cron_schedule.dart';
 
 /// Una riga di «Attività» come la mostra il PC: lo stato derivato, non il
 /// record grezzo. La prossima esecuzione è quella che il cron dà adesso; in
@@ -28,6 +29,9 @@ Map<String, Object?> phoneAutomationRow(
     'status': paused ? 'paused' : (state.block?.name ?? a.status.name),
     'blocked': state.block?.name,
     'cron': a.cronSchedule ?? '',
+    // La pianificazione in parole: l'app per iPhone e iPad non sa leggere un
+    // cron, e la frase giusta la sa già dire il computer.
+    'when': describeCron(a.cronSchedule ?? ''),
     'nextRun': state.nextRun?.toUtc().toIso8601String(),
     'lastRun': a.lastRun?.toUtc().toIso8601String(),
     'executionCount': a.executionCount,

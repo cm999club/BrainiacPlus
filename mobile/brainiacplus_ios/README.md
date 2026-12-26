@@ -1,43 +1,48 @@
 # BrainiacPlus per iPhone e iPad
 
-L'iPhone come porta d'ingresso di BrainiacPlus, in tre sezioni (schede in
-basso su iPhone, barra laterale su iPad, che ne ha una in più):
+L'app del telefono e del tablet, con l'aspetto del computer: la notte con le
+stelle, il vetro, «lei». Su un iPad in orizzontale le sezioni stanno in una
+barra accanto, in verticale in una barra in alto, su iPhone nelle schede in
+basso (Agenti, Automazioni e Macchina si aprono dalla Plancia).
 
-- **Voce**: parli al telefono da un'altra stanza, il computer ascolta,
-  capisce e risponde — la risposta compare sull'iPhone e (se vuoi) te la
-  legge ad alta voce.
-- **Computer**: cosa fa il PC adesso (Core, motore, CPU · memoria · disco,
-  agenti, errori recenti), le domande del Core che aspettano te (si
-  risponde scegliendo fra le opzioni o scrivendo in «Altro…», solo se il
-  pannello Telefoni del computer dà a questo iPhone «Può far lavorare
-  l'agente»), gli invii WhatsApp che hai chiesto («Invia» / «Non
-  inviare»), le **chat** e i progetti, con il loro riepilogo in sola
-  lettura. Le altre approvazioni si danno sempre sul computer, come dal
-  telefono Android.
-- **Chat col computer**: la chat aperta sul PC, le chat libere e quelle di
-  ogni progetto (dall'Hub). Si leggono i messaggi, la risposta del Core
-  cresce dal vivo, si scrive, si apre una chat nuova e si ferma una
-  risposta. Scrivere porta il computer su quella chat; in modalità Agente
-  l'agente lavora solo col permesso del pannello, altrimenti conversa.
-- **Nuovo progetto** (il «+» della sezione Computer): la galleria di cosa si
-  può creare, la stessa del computer, con la ricerca; due domande (di cosa
-  parla, il formato o il tono), poi il computer crea e l'app racconta a che
-  punto è. Alla fine si apre il progetto, o la sua prima chat con una
-  richiesta già scritta. Quello che esegue comandi (app, bot, codice) chiede
-  «Può far lavorare l'agente»: senza, la scheda ha un lucchetto e dice come
-  accenderlo. Foto e video dall'iPhone non si mandano ancora: vanno nella
-  cartella `inbox` del progetto, dal computer.
-- **Modelli**: i motori AI del computer e i modelli di Ollama. Si guarda
-  cosa c'è, cosa è in memoria, quanto spazio resta; col permesso «Può far
-  lavorare l'agente» si accende e si spegne un motore, si cambia modello, si
-  scarica, si carica in memoria, si elimina. I modelli girano **sul
-  computer**, non sull'iPhone o sull'iPad. Ollama si accende solo dal
-  computer (lì chiede la password).
-- **Su questo iPad** (solo iPad, in prova): un modello che gira dentro
-  l'iPad, senza computer e senza rete. Vedi «Un modello dentro l'iPad».
+- **Plancia**: cosa ti aspetta, il progetto da cui ripartire, cosa succede
+  adesso, i progetti. In fondo il campo per chiedere: apre una chat col
+  computer o col modello dell'iPad («Chi risponde»).
+- **Progetti**: le copertine di quello che stai creando. Dentro un progetto
+  la chat, i file (cartelle, immagini, testi in sola lettura), i lavori degli
+  agenti (si scrive, si accetta, si ferma), le skill e l'identità.
+- **Nuovo progetto**: la galleria di cosa si può creare, la stessa del
+  computer, con la ricerca; due domande (di cosa parla, il formato o il
+  tono), poi il computer crea e l'app racconta a che punto è. Alla fine si
+  apre il progetto, o la sua prima chat con una richiesta già scritta. Quello
+  che esegue comandi (app, bot, codice) chiede «Può far lavorare l'agente»:
+  senza, la scheda ha un lucchetto e dice come accenderlo. Foto e video da
+  qui non si mandano ancora: vanno nella cartella `inbox` del progetto, dal
+  computer.
+- **Chat**: la chat aperta sul PC, quelle libere e quelle di ogni progetto.
+  La risposta del Core cresce dal vivo, si scrive e si ferma. Scrivere porta
+  il computer su quella chat; in modalità Agente l'agente lavora solo col
+  permesso del pannello, altrimenti conversa. Su iPad anche la chat col
+  modello che gira lì dentro.
+- **Agenti**: le domande del Core che aspettano te (si risponde scegliendo
+  fra le opzioni o scrivendo in «Altro…», solo col permesso «Può far lavorare
+  l'agente»), gli invii WhatsApp che hai chiesto («Invia» / «Non inviare»),
+  chi lavora e gli errori recenti. Le altre approvazioni si danno sempre sul
+  computer, come dal telefono Android.
+- **Automazioni**: quello che il computer fa da solo; si mette in pausa, si
+  fa partire, se ne crea una (nasce in pausa: la accende il computer).
+- **Modelli**: i motori AI del computer e i modelli di Ollama. Col permesso
+  «Può far lavorare l'agente» si accende e si spegne un motore, si cambia
+  modello, si scarica, si carica in memoria, si elimina. Ollama si accende
+  solo dal computer (lì chiede la password). Su iPad, «Questo iPad» ha i
+  modelli che girano dentro: vedi «Un modello dentro l'iPad».
+- **Macchina**: processore, memoria, scheda grafica e disco del computer, coi
+  numeri di adesso e l'andamento.
+- **Voce**: parli da un'altra stanza, il computer ascolta, capisce e
+  risponde: la risposta compare qui e, se vuoi, te la legge ad alta voce.
 
-Su iPad l'app usa tutto lo schermo, in verticale e in orizzontale, e regge
-le finestre strette; dove questa guida dice iPhone vale anche per l'iPad.
+L'app regge ogni orientamento e le finestre strette dell'iPad; dove questa
+guida dice iPhone vale anche per l'iPad.
 
 Salvo il modello dentro l'iPad, il telefono non fa niente di intelligente: cattura la voce e la manda al
 computer (PCM 16 kHz mono) su un WebSocket della rete di casa o, fuori
@@ -60,11 +65,13 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 | Parte | Cosa fa | Dove si verifica |
 |---|---|---|
 | `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, creazione di un progetto (`ProjectCreation`), elenco e tokenizer dei modelli per iPad, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
-| `Sources/BrainiacPlus` | App SwiftUI: scanner QR, microfono, socket `wss://` col pinning dell'impronta, ponte locale verso il punto d'incontro (`RelayBridge`), sessione dati, sezioni Computer e Modelli, «Nuovo progetto» (`NewProjectView`), barra laterale per iPad (`RootView`), modello dentro l'iPad (`Tablet*.swift`), voce delle risposte, Portachiavi | Solo con l'SDK iOS (vedi sotto) |
+| `Sources/BrainiacPlus` | App SwiftUI. Cornice: `RootView` (barra accanto, barra in alto, schede), `Router` (sezioni e pagine), `Look` (colori, cielo, vetro, pulsanti, `Page`: ogni pagina nasce da qui). Una vista per sezione (`DashboardView`, `ProjectsView`, `ChatView`…). Collegamento: `SessionClient` (sessione dati), `LinkClient` (voce), scanner QR, socket `wss://` col pinning dell'impronta, `RelayBridge`, Portachiavi. Modello dentro l'iPad: `Tablet*.swift` | Solo con l'SDK iOS (vedi sotto) |
+| `Sources/BrainiacPlus/Art` | Le copertine della galleria, «lei» e i loghi dei modelli, copiati dagli asset del computer | `test/core/widgets/outcomes/ios_covers_test.dart` |
+| `tool/screens.sh`, `tool/demo.json` | Le foto della CI: un computer d'esempio, risposta per risposta | `swift test` legge `demo.json` |
 | `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |
 
 > **Stato**: il target app (`BrainiacPlus`) **non è mai stato provato su un
-> iPhone**. Su Linux i suoi file sono dentro `#if canImport(UIKit)` e il
+> iPhone**, e su un iPad vero è stata aperta solo una versione precedente. Su Linux i suoi file sono dentro `#if canImport(UIKit)` e il
 > modulo risulta vuoto. Lo compila il workflow `ios-build` su un Mac
 > (Simulatore iOS) e ne fotografa le schermate con dati d'esempio su iPad e
 > iPhone: prova che compila e come appare, non che funziona; il primo
@@ -87,8 +94,8 @@ sparisce chiudendo l'app.
   legge quanta memoria ha davvero e, se non basta, lo dice prima di
   scaricare.
 - **Dove c'è MLX.** Solo nel progetto Xcode (`project.yml`, TestFlight). La
-  build di `xtool` parte da `Package.swift`, che non lo ha: lì la sezione non
-  compare. Serve Xcode 26.4 o più nuovo.
+  build di `xtool` parte da `Package.swift`, che non lo ha: lì «Questo iPad»
+  non compare. Serve Xcode 26.4 o più nuovo.
 - **Solo in primo piano.** iOS vieta la GPU alle app in secondo piano: se esci
   mentre risponde, la risposta si ferma. Il modello lascia la memoria quando
   chiudi la chat.
@@ -175,8 +182,8 @@ Cloudflare che inoltra solo byte già cifrati. L'iPhone lo prova per
 ultimo, dopo gli indirizzi di casa, con un ponte sul proprio `127.0.0.1`:
 la cifratura e il controllo dell'impronta restano da capo a capo, il
 punto d'incontro non legge niente. Niente Tailscale. Se il computer
-cambia punto d'incontro, l'iPhone lo impara alla prima sessione della
-scheda Computer (`link.info`); un iPhone collegato prima va ricollegato
+cambia punto d'incontro, l'iPhone lo impara alla prima sessione dati
+(`link.info`); un iPhone collegato prima va ricollegato
 una volta col QR nuovo per conoscerlo.
 
 La strada diretta (WebRTC) che usa Android sull'iPhone non c'è ancora.

@@ -3,114 +3,102 @@
 import BrainiacLink
 import SwiftUI
 
-/// La sezione «Su questo iPad»: i modelli che girano qui dentro, da
-/// scaricare, tenere o eliminare, e la chat con quello scelto.
-struct TabletModelsView: View {
+/// I modelli che girano dentro l'iPad: scaricarli, tenerli, eliminarli.
+struct TabletModelCards: View {
     let chat: TabletChat
 
-    @State private var path: [String]
+    @Environment(Router.self) private var router
     @State private var deleting: TabletModel?
 
-    init(chat: TabletChat) {
-        self.chat = chat
-        // Il modello è già in memoria (o nelle foto della CI): dritti in chat.
-        _path = State(initialValue: chat.ready ? [chat.model?.id].compactMap { $0 } : [])
-    }
-
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                Section {
-                    ForEach(TabletModel.all) { model in
-                        TabletModelRow(
-                            model: model, store: chat.store,
-                            open: { path = [model.id] }, delete: { deleting = model })
-                    }
-                } header: {
-                    Text(TabletCopy.intro).textCase(nil).font(.subheadline)
-                } footer: {
-                    Text(TabletCopy.download)
-                }
-                Section {
-                    NavigationLink("Licenze dei componenti") { LicencesView() }
-                } footer: {
-                    Text(TabletCopy.trial)
+        VStack(alignment: .leading, spacing: 16) {
+            Hint(text: TabletCopy.intro)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)], spacing: 16) {
+                ForEach(TabletModel.all) { model in
+                    TabletModelCard(
+                        model: model, store: chat.store,
+                        open: { router.open(.tabletChat(model)) }, delete: { deleting = model })
                 }
             }
-            .navigationTitle(TabletCopy.title)
-            .navigationDestination(for: String.self) { id in
-                if let model = TabletModel.all.first(where: { $0.id == id }) {
-                    TabletChatView(chat: chat, model: model)
-                }
-            }
-            .alert(
-                "Eliminare il modello dall'iPad?",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                presenting: deleting
-            ) { model in
-                Button("Elimina", role: .destructive) { chat.store.delete(model) }
-                Button("Annulla", role: .cancel) {}
-            } message: { model in
-                Text("Liberi \(TabletCopy.size(model)). \(TabletCopy.deleted)")
-            }
+            Hint(text: "\(TabletCopy.download) \(TabletCopy.trial)")
+            Button("Licenze dei componenti") { router.open(.licences) }
+                .buttonStyle(.neon(.quiet, .small))
+        }
+        .alert(
+            "Eliminare il modello dall'iPad?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { model in
+            Button("Elimina", role: .destructive) { chat.store.delete(model) }
+            Button("Annulla", role: .cancel) {}
+        } message: { model in
+            Text("Liberi \(TabletCopy.size(model)). \(TabletCopy.deleted)")
         }
     }
 }
 
-private struct TabletModelRow: View {
+private struct TabletModelCard: View {
     let model: TabletModel
     let store: TabletModelStore
     let open: () -> Void
     let delete: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.title).font(.headline)
-                Text("\(TabletCopy.size(model)) · \(model.note)").font(.subheadline).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 14) {
+                ModelMark(model: model.title, size: 48)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(model.title).font(.title3.bold())
+                    Text("\(TabletCopy.size(model)) · \(model.note)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
             }
             switch store.phase(model) {
             case .ready:
-                if let obstacle { warning(obstacle) }
-                HStack {
-                    Button("Apri la chat", action: open)
-                        .buttonStyle(.borderedProminent)
+                if let obstacle { Warning(text: obstacle) }
+                HStack(spacing: 10) {
+                    Button(action: open) { Label("Apri la chat", systemImage: "bubble.left") }
+                        .buttonStyle(.neon(.warm))
                         .disabled(obstacle != nil)
                     deleteButton
                 }
             case .downloading(let received):
-                ProgressView(value: Double(received), total: Double(model.bytes))
+                Bar(value: Double(received) / Double(model.bytes))
                 HStack {
                     Text(TabletCopy.progress(received, of: model))
-                        .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
                     Spacer()
-                    Button("Ferma") { Task { await store.stop(model) } }.buttonStyle(.bordered)
+                    Button("Ferma") { Task { await store.stop(model) } }.buttonStyle(.neon(.quiet, .small))
                 }
             case .checking:
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
                     ProgressView()
                     Text(TabletCopy.checking).font(.subheadline).foregroundStyle(.secondary)
                 }
             case .failed(let reason):
-                warning(reason)
+                Warning(text: reason)
                 download
             case .absent:
                 download
             }
         }
-        .padding(.vertical, 6)
-        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass()
     }
 
     private var obstacle: String? { TabletCopy.obstacle(store.fit(model)) }
 
     @ViewBuilder private var download: some View {
-        if let obstacle { warning(obstacle) }
-        HStack {
+        if let obstacle { Warning(text: obstacle) }
+        HStack(spacing: 10) {
             Button { store.download(model) } label: {
                 Label("Scarica sull'iPad", systemImage: "arrow.down.circle")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.neon(.violet))
             .disabled(obstacle != nil)
             // Quello che è rimasto di uno scaricamento a metà occupa spazio.
             if FileManager.default.fileExists(atPath: TabletModelFiles.directory(model).path) { deleteButton }
@@ -118,11 +106,7 @@ private struct TabletModelRow: View {
     }
 
     private var deleteButton: some View {
-        Button("Elimina", role: .destructive, action: delete).buttonStyle(.bordered)
-    }
-
-    private func warning(_ text: String) -> some View {
-        Label(text, systemImage: "exclamationmark.triangle").font(.subheadline).foregroundStyle(.orange)
+        Button("Elimina", role: .destructive, action: delete).buttonStyle(.neon(.danger))
     }
 }
 
@@ -139,18 +123,15 @@ struct TabletChatView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if chat.messages.isEmpty {
-                        Text(TabletCopy.empty)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 40)
+                        EmptyChat(text: TabletCopy.empty)
                     }
                     ForEach(chat.messages) { message in
                         MessageBubble(message: message, speaker: model.title).id(message.id)
                     }
                 }
-                .padding()
-                .readableColumn(760)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+                .readableColumn(900)
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: chat.messages.last) {
@@ -158,10 +139,18 @@ struct TabletChatView: View {
                 proxy.scrollTo(last.id, anchor: .bottom)
             }
         }
-        .safeAreaInset(edge: .bottom) { composer }
+        .safeAreaInset(edge: .bottom) { composer.overNight() }
+        .background { CosmicBackdrop() }
         .navigationTitle(model.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 8) {
+                    ModelMark(model: model.title, size: 28)
+                    Text(model.title).font(.headline)
+                    Text("su questo iPad").font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 if chat.running {
                     Button { chat.stop() } label: { Label("Ferma", systemImage: "stop.circle") }
@@ -180,7 +169,7 @@ struct TabletChatView: View {
     private var composer: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let failure = chat.failure {
-                Label(failure, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                Warning(text: failure)
             } else if chat.opening {
                 HStack(spacing: 8) {
                     ProgressView()
@@ -193,32 +182,30 @@ struct TabletChatView: View {
                 placeholder: TabletCopy.placeholder, draft: $draft, sending: chat.running,
                 canSend: chat.ready && !chat.running && ChatCompose.cleaned(draft) != nil
             ) {
+                EmptyView()
+            } send: {
                 chat.send(draft)
                 draft = ""
             }
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .readableColumn(760)
-        .background(.bar)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .readableColumn(940)
     }
 }
 
 /// Le licenze di MLX e delle librerie che porta con sé: chiedono di viaggiare
 /// con l'app.
-private struct LicencesView: View {
+struct LicencesView: View {
     private let text = Bundle.main.url(forResource: "Licenze", withExtension: "txt")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
 
     var body: some View {
-        ScrollView {
+        Page(title: "Licenze", column: 860) {
             Text(text)
                 .font(.footnote.monospaced())
                 .textSelection(.enabled)
-                .padding()
-                .readableColumn(760)
         }
-        .navigationTitle("Licenze")
     }
 }
 #endif
