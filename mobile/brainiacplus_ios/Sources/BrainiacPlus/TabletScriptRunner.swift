@@ -20,6 +20,8 @@ final class TabletScriptRunner: NSObject, WKNavigationDelegate {
             let clock = Task {
                 try await Task.sleep(for: .seconds(TabletScript.seconds + 5))
                 self.page = nil
+                // La fine di questa pagina non dice niente alla prossima.
+                page.navigationDelegate = nil
                 page.loadHTMLString("", baseURL: nil)
             }
             defer { clock.cancel() }
