@@ -50,12 +50,25 @@ shoot() {
   # Nel simulatore l'app è un processo del Mac: se non c'è più si è chiusa da
   # sola, e la foto mostrerebbe la schermata Home senza dirlo a nessuno.
   if ! kill -0 "$pid" 2>/dev/null; then
-    closed+=("$2")
+    if lost_simulator "$udid" "$pid"; then
+      echo "$2: è caduta la grafica del simulatore, niente foto"
+    else
+      closed+=("$2")
+    fi
     return
   fi
   xcrun simctl io "$udid" screenshot "$file"
   # Lo schermo si fotografa sempre in verticale: si raddrizza il file.
   if [ -n "$side" ]; then sips -r 270 "$file" >/dev/null; fi
+}
+
+# L'app si è chiusa perché è caduto SimMetalHost, il programma del Mac che
+# presta la grafica al simulatore? Su un iPad vero non c'è.
+lost_simulator() {
+  local log
+  log="$(xcrun simctl spawn "$1" log show --last 5m --style compact \
+    --predicate 'process == "BrainiacPlus" AND messageType == error' | grep -F "[$2:")"
+  [[ "$log" == *"Connection to SimMetalHost"*"was lost"* ]]
 }
 
 prepare() {
@@ -141,23 +154,11 @@ shoot "$iphone" iphone-10-agenti agents
 shoot "$iphone" iphone-11-macchina machine
 answers=""
 shoot "$iphone" iphone-20-da-collegare dashboard
-
-# Un'app che si chiude da sola è un difetto, salvo quando è caduta la grafica
-# del simulatore, che su un iPad vero non c'è. Lo dice il rapporto del Mac,
-# che arriva anche due minuti dopo.
-if [ "${#closed[@]}" -gt 0 ]; then
-  echo "si è chiusa da sola in: ${closed[*]}"
-  mkdir -p "$HOME/Library/Logs/DiagnosticReports"
-  for _ in $(seq 1 18); do
-    find "$HOME/Library/Logs/DiagnosticReports" -name 'BrainiacPlus*.ips' -exec cp {} "$out" \;
-    reports="$(find "$out" -name 'BrainiacPlus*.ips' | wc -l)"
-    if [ "$reports" -ge "${#closed[@]}" ]; then break; fi
-    sleep 10
-  done
-  ours="$(find "$out" -name 'BrainiacPlus*.ips' ! -exec grep -q 'Connection to SimMetalHost' {} \; -print)"
-  if [ "$reports" -lt "${#closed[@]}" ] || [ -n "$ours" ]; then
-    echo "error: l'app si è chiusa per un difetto suo: guarda i rapporti .ips" >&2
-    exit 1
-  fi
-fi
 ls -la "$out"
+
+# Un'app che si chiude da sola è un difetto: i rapporti del Mac dicono dove.
+if [ "${#closed[@]}" -gt 0 ]; then
+  find "$HOME/Library/Logs" -name 'BrainiacPlus*.ips' -exec cp {} "$out" \;
+  echo "error: l'app si è chiusa da sola in: ${closed[*]}" >&2
+  exit 1
+fi
