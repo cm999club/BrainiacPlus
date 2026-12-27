@@ -50,6 +50,19 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
   conferme di MCP, comandi rischiosi e pacchetti passano dal broker, e l'esito
   resta nella conversazione. Senza una chat sullo schermo si apre un dialogo.
 
+## Le barre della chat
+
+- In testata sta solo ciò che si guarda spesso: motore e modello caricato
+  (`ChatEnginePill`, il resto nel suo menu), browser, voce, conversazioni.
+- La modalità Chat · Piano · Agente sta nel riquadro di scrittura
+  (`ChatComposerTools`), accanto a dove si scrive (scelta dell'utente,
+  2026-12-26).
+- «In background» si sceglie per ogni messaggio, dalla freccia accanto a
+  Invia: l'interruttore in testata restava acceso senza che si capisse
+  (utente, 2026-12-26). Non rimetterlo.
+- PNG: `CHAT_BARS_PNG=<cartella> flutter test
+  test/features/ai_assistant/chat_bars_png_test.dart`.
+
 ## La card del compito
 
 - Dice cosa succede, a che punto è e da quanto (`runCardNow` in
@@ -84,8 +97,18 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - Quelli del progetto stanno in `.brainiac/agents/<id>.md` (pannello
   «Sottoagenti», `models/project_agent.dart`); il planner usa quelli.
 - Pronti all'uso: dieci «Assistenti Plus», uno per linguaggio
-  (`models/plus_assistants.dart`), e sei specialisti di ruolo con solo gli
-  strumenti del loro mestiere (`models/team_roles.dart`).
+  (`models/plus_assistants.dart`), e gli specialisti con solo gli strumenti
+  del loro mestiere, di ruolo, per costruire e per i contenuti
+  (`models/team_roles.dart`).
+- La squadra di serie per ogni tipo di progetto sta in
+  `models/project_squad.dart`, al massimo quattro: la GPU fa una inferenza per
+  volta e i membri lavorano a turno. Perché:
+  `docs/superpowers/specs/2026-12-26-project-squad-design.md`.
+- Gli agenti interni di `AgentRegistry` valgono solo nel codice di
+  BrainiacPlus: in un progetto della persona il planner offre i suoi
+  sottoagenti o nessuno (`TeamPlanner.inProject`).
+- Ogni passo della squadra riceve la richiesta intera e, dai passi prima, chi,
+  resoconto e file toccati (`TeamSubtaskState.files`).
 - La squadra che mostrano pannello e stanza 3D: `models/project_team.dart`.
 
 ## Agenti in background di un progetto

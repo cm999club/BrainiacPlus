@@ -195,6 +195,26 @@ void main() {
         );
       });
 
+      // «Cambia» on the squad: who is in, who else could help.
+      testWidgets('plan team ${size.width.toInt()}', (tester) async {
+        await draw(
+          tester,
+          scene: 'plan-team',
+          size: size,
+          prepare: (tester) async {
+            await tester.tap(find.byKey(const ValueKey('np.outcome.reel')));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+            final change = find.byKey(const ValueKey('np.teamChange'));
+            await tester.ensureVisible(change);
+            await tester.pump();
+            await tester.tap(change);
+            await tester.pump();
+            await tester.ensureVisible(change);
+          },
+        );
+      });
+
       testWidgets('plan app ${size.width.toInt()}', (tester) async {
         await draw(
           tester,

@@ -1,7 +1,10 @@
 import 'dart:io';
 
-import '../models/project_agent.dart';
 import '../../../core/services/bookkeeping_io.dart';
+import '../../../core/services/project_kind.dart';
+import '../../../core/services/project_manifest.dart';
+import '../models/project_agent.dart';
+import '../models/project_squad.dart';
 
 /// How saving a subagent ended.
 enum AgentSaveOutcome {
@@ -92,12 +95,65 @@ class ProjectAgentsService {
   }
 
   /// The team the planner may use for a task in [projectPath]: the readable
-  /// subagents, at most [maxTeam]. Empty: the planner keeps the app's
-  /// registry, as before subagents existed.
+  /// subagents, at most [maxTeam]. Empty: the project's generalist works
+  /// alone.
   List<ProjectAgent> teamFor(String projectPath) => [
     for (final a in list(projectPath))
       if (a.readable) a,
   ].take(maxTeam).toList(growable: false);
+
+  /// The ready-made squad that fits [projectPath] (`project_squad.dart`),
+  /// from its manifest or from its top folder.
+  List<ProjectAgent> squadOf(String projectPath) {
+    final manifest = ProjectManifest.load(projectPath);
+    return [
+      for (final id in squadForProject(
+        recipe: manifest?.recipe,
+        outcome: manifest?.outcome,
+        kind: detectProjectKind(projectPath),
+        names: _topNames(projectPath),
+      ))
+        ?readyAgentFor(id),
+    ];
+  }
+
+  /// The members of [squadOf] the project does not have, within [maxTeam];
+  /// none for a folder that is gone, which adding them would bring back.
+  List<ProjectAgent> missingSquad(String projectPath) {
+    if (!Directory(projectPath).existsSync()) return const [];
+    final have = {for (final a in list(projectPath)) a.id};
+    final room = maxTeam - have.length;
+    if (room <= 0) return const [];
+    return [
+      for (final a in squadOf(projectPath))
+        if (!have.contains(a.id)) a,
+    ].take(room).toList(growable: false);
+  }
+
+  /// Writes [agents], leaving alone the ones already there; answers the
+  /// files that could not be written.
+  List<String> addAll(String projectPath, Iterable<ProjectAgent> agents) {
+    final failed = <String>[];
+    for (final a in agents) {
+      if (_file(projectPath, a.id).existsSync()) continue;
+      if (save(projectPath, a) != AgentSaveOutcome.saved) {
+        failed.add('.brainiac/agents/${a.id}.md');
+      }
+    }
+    return failed;
+  }
+
+  /// The entries of the project's top folder, by name. Unreadable: none.
+  Set<String> _topNames(String projectPath) {
+    try {
+      return {
+        for (final e in Directory(projectPath).listSync(followLinks: false))
+          e.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
 
   /// One subagent by id; null when it is not there, or when the file or the
   /// folder is a symbolic link — like [list], which shows neither.

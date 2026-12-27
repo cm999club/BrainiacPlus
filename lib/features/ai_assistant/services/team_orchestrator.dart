@@ -2,6 +2,7 @@ import 'outgoing_scrub.dart' show scrubSecretValues;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../core/graph/blast_radius.dart';
 import '../../../core/graph/source_graph.dart';
@@ -10,6 +11,7 @@ import '../knowledge/graph_recorder.dart';
 import '../models/agent_mandate.dart';
 import '../models/agent_profile.dart';
 import '../models/agent_ref.dart';
+import '../models/agent_tool_call.dart' show ToolType;
 import '../models/ai_message.dart' show splitReasoning;
 import '../models/background_task.dart';
 import '../models/project_agent.dart';
@@ -72,16 +74,25 @@ class TeamPlanner {
   final AgentChat? synthesisChat;
   final AgentRegistry registry;
 
-  /// The task's project's own subagents (spec 2026-10-20). Not empty: they
-  /// and the [generalistName] are the whole roster. Empty: the registry, as
-  /// before subagents existed.
+  /// The task's project's own subagents (spec 2026-10-20): they and the
+  /// [generalistName] are the whole roster.
   final List<ProjectAgent> projectAgents;
+
+  /// The task works on a project of the person's: without subagents of its
+  /// own the roster is the [generalistName] alone, never the registry —
+  /// those personas look after BrainiacPlus's own folders and send the work
+  /// where the project has nothing (seen on 2026-12-26).
+  final bool inProject;
+
+  /// The roster is the project's, not the registry's.
+  bool get ownTeam => inProject || projectAgents.isNotEmpty;
 
   TeamPlanner({
     required this.chat,
     this.synthesisChat,
     required this.registry,
     this.projectAgents = const [],
+    this.inProject = false,
   });
 
   /// The call the synthesis makes.
@@ -108,12 +119,12 @@ class TeamPlanner {
   /// from a planner round-trip (minutes on a local model), so skip it. A
   /// "sentence separator" is `.`/`;` or a step connective in Italian/English.
   static bool worthPlanning(String prompt) {
-    final p = prompt.trim();
-    if (p.length >= 120) return true;
-    if (p.contains('\n')) return true;
-    final lower = p.toLowerCase();
+    final text = prompt.trim();
+    if (text.length >= 120) return true;
+    if (text.contains('\n')) return true;
+    final lower = text.toLowerCase();
     var separators = 0;
-    for (final code in p.codeUnits) {
+    for (final code in text.codeUnits) {
       if (code == 0x2E || code == 0x3B) separators++; // '.' ';'
     }
     for (final conn in const [' e poi ', ' then ', ' and ', ' dopo ']) {
@@ -147,11 +158,11 @@ class TeamPlanner {
   }
 
   String _plannerSystemPrompt([PlannerCodeMap? codeMap]) {
-    final roster = projectAgents.isEmpty
-        ? registry.agents
+    final roster = ownTeam
+        ? _projectRoster()
+        : registry.agents
               .map((a) => '- ${a.id}: ${a.name} — ${a.description}')
-              .join('\n')
-        : _projectRoster();
+              .join('\n');
     final base =
         'You are a task planner for a team of specialized agents.\n'
         'Available agents:\n$roster\n\n'
@@ -161,9 +172,31 @@ class TeamPlanner {
         '- a team is better: {"mode":"team","subtasks":[{"title":"short label",'
         '"prompt":"full self-contained instruction","agentId":"<agent id>"}]}\n'
         'Rules: 2 to $maxSubtasks subtasks, in execution order, each prompt '
-        'self-contained (workers do not see the original task).';
+        'self-contained. If the user wants to see a plan, answer or approve '
+        'something before the work starts, reply single.'
+        '${projectAgents.isEmpty ? '' : _teamRules}';
     return codeMap == null ? base : '$base$_mapSeparator${_mapBlock(codeMap)}';
   }
+
+  /// How work is shared inside a project's team.
+  static const _teamRules =
+      '\nTeam rules: give each subtask to the agent whose role fits it, the '
+      'generalist only what nobody owns; use only the agents the task needs; '
+      'who makes something comes before who checks it; an agent marked '
+      '(reads only) checks and reports, never changes files; say in each '
+      'prompt which files or results it hands to the next one.';
+
+  /// The tools that change something: an agent without any only reads.
+  static const _changing = {
+    ToolType.editFile,
+    ToolType.writeFile,
+    ToolType.run,
+    ToolType.generate,
+    ToolType.mcp,
+  };
+
+  static bool _readsOnly(ProjectAgent a) =>
+      a.tools != null && !a.tools!.any(_changing.contains);
 
   /// The project's team, one line each: id, name, role and the folders it
   /// writes in — all of them one line and capped by [ProjectAgent.parse] —
@@ -173,7 +206,8 @@ class TeamPlanner {
       for (final a in projectAgents)
         '- ${a.id}: ${a.name}'
             '${a.role.isEmpty ? '' : ' — ${a.role}'}'
-            '${a.folders.isEmpty ? '' : ' (writes in ${a.folders.map((f) => f == '.' ? './' : '$f/').join(', ')})'}',
+            '${a.folders.isEmpty ? '' : ' (writes in ${a.folders.map((f) => f == '.' ? './' : '$f/').join(', ')})'}'
+            '${_readsOnly(a) ? ' (reads only)' : ''}',
       if (!projectAgents.any((a) => a.id == generalistName))
         '- $generalistName: Project generalist — anything no other agent '
             'owns, on the whole project',
@@ -240,7 +274,7 @@ class TeamPlanner {
       final text = codeMap == null
           ? prompt
           : markUnknownPaths(prompt, codeMap.source);
-      if (team.isNotEmpty) {
+      if (ownTeam) {
         // The project's team: a subagent by its id; the generalist, or an
         // id the model made up, goes to the generalist — never to a
         // registry persona with BrainiacPlus's folders.
@@ -673,6 +707,10 @@ class TeamOrchestrator {
     void emit() => onTeamProgress(List.unmodifiable(states));
     emit();
 
+    final request = _truncate(
+      scrubSecretValues(task.prompt, projectPath: task.projectPath).trim(),
+      maxRequest,
+    );
     final allSteps = <AgentStep>[];
     // One outcome line per finished subtask — both the next worker's carried
     // context and the synthesis input.
@@ -701,7 +739,9 @@ class TeamOrchestrator {
       }
       final sub = plan.subtasks[i];
       if (states[i].status == TeamSubtaskStatus.done) {
-        outcomeLines.add('- ${sub.title}: ${states[i].note ?? 'fatto'}');
+        outcomeLines.add(
+          _outcomeLine(sub, states[i].note ?? 'fatto', states[i].files),
+        );
         continue;
       }
       states[i] = states[i].copyWith(status: TeamSubtaskStatus.running);
@@ -720,7 +760,7 @@ class TeamOrchestrator {
         root = runner.executor.workspaceRoot;
         teamRoot ??= root;
         result = await runner.run(
-          _subtaskPrompt(sub, outcomeLines),
+          _subtaskPrompt(sub, outcomeLines, request: request),
           onStep: onStep,
           shouldContinue: shouldContinue,
           signal: signal,
@@ -772,11 +812,12 @@ class TeamOrchestrator {
         line = 'ERRORE: $e';
         debugPrint('TeamOrchestrator: subtask "${sub.title}" failed — $e');
       }
-      final short = _truncate(line, 200);
+      final short = _truncate(line, sub.projectTeam ? maxHandover : 200);
+      final files = sub.projectTeam ? _filesOf(steps, root) : const <String>[];
       if (failed) failedWhy ??= short.replaceFirst('ERRORE: ', '');
-      states[i] = states[i].copyWith(note: short);
+      states[i] = states[i].copyWith(note: short, files: files);
       emit();
-      outcomeLines.add('- ${sub.title}: $short');
+      outcomeLines.add(_outcomeLine(sub, short, files));
 
       onSubtaskRecorded?.call(
         '${task.id}/sub-$i',
@@ -913,13 +954,67 @@ class TeamOrchestrator {
         'Stay within: ${profile.allowedPaths.join(', ')}';
   }
 
-  /// From the second subtask on, prepend the prior outcome lines so each
-  /// worker knows what the team already did (or failed to do).
-  static String _subtaskPrompt(TeamSubtask sub, List<String> outcomeLines) {
-    if (outcomeLines.isEmpty) return sub.prompt;
-    return 'CONTESTO DAI PASSI PRECEDENTI:\n${outcomeLines.join('\n')}'
-        '\n\nTASK:\n${sub.prompt}';
+  /// How much of a member's report reaches the next ones: enough for what it
+  /// did, where, and what is left ([TeamRole.reportRule]).
+  static const maxHandover = 700;
+
+  /// How much of the person's request every worker sees.
+  static const maxRequest = 3000;
+
+  /// The files one handover names.
+  static const _maxHandoverFiles = 12;
+
+  /// What a finished part leaves to the next ones: its report and, in a
+  /// project's team, who wrote it and the files it touched.
+  static String _outcomeLine(TeamSubtask sub, String note, List<String> files) {
+    if (!sub.projectTeam) return '- ${sub.title}: $note';
+    final who = sub.projectAgent?.name ?? 'Generalista';
+    return '- ${sub.title} ($who): $note'
+        '${files.isEmpty ? '' : '\n  File: ${files.join(', ')}'}';
   }
+
+  /// The project files [steps] changed, relative to [root], in the order
+  /// they were written, at most [_maxHandoverFiles].
+  static List<String> _filesOf(List<AgentStep> steps, String? root) {
+    final files = <String>{};
+    for (final step in steps) {
+      for (final r in step.results) {
+        if (r.unchanged) continue;
+        for (final path in r.writtenPaths) {
+          final at = path.trim();
+          if (at.isEmpty) continue;
+          files.add(
+            root != null && p.isAbsolute(at) && p.isWithin(root, at)
+                ? p.relative(at, from: root)
+                : at,
+          );
+        }
+      }
+    }
+    return files.take(_maxHandoverFiles).toList(growable: false);
+  }
+
+  /// What a worker reads: the person's own [request], so a condition the
+  /// planner left out is not lost, then what the parts before it did (or
+  /// failed to do), then its own part.
+  static String _subtaskPrompt(
+    TeamSubtask sub,
+    List<String> outcomeLines, {
+    required String request,
+  }) {
+    final own = sub.prompt.startsWith(_requestHeader) || request.isEmpty;
+    return [
+      if (!own)
+        '$_requestHeader\n$request\n\n'
+            'Il lavoro è diviso fra più agenti: tu fai solo la parte in TASK, '
+            'rispettando le condizioni della richiesta.\n',
+      if (outcomeLines.isNotEmpty)
+        'CONTESTO DAI PASSI PRECEDENTI:\n${outcomeLines.join('\n')}\n',
+      if (own && outcomeLines.isEmpty) sub.prompt else 'TASK:\n${sub.prompt}',
+    ].join('\n');
+  }
+
+  static const _requestHeader = 'RICHIESTA INTERA:';
 
   /// Final short no-tools call turning the outcome lines into the parent
   /// run's summary; a synthesis failure falls back to the raw lines.

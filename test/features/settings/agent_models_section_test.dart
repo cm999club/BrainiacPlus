@@ -3,6 +3,7 @@ import 'package:brainiac_plus/core/services/local_ai_presets.dart';
 import 'package:brainiac_plus/core/services/ollama_service.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
+import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/agent_models_section.dart';
 import 'package:brainiac_plus/core/services/model_maker.dart';
 import 'package:brainiac_plus/core/widgets/model_logo.dart';
@@ -26,6 +27,10 @@ void main() {
   }) async {
     final container = ProviderContainer(
       overrides: [
+        // The engine's 15 s poll: no socket and no timer left behind.
+        backendStatusProvider.overrideWith(
+          (ref) async => (primary: false, fallback: null),
+        ),
         ollamaAvailableModelsProvider.overrideWith(
           (ref, url) async => [
             for (final name in installed)

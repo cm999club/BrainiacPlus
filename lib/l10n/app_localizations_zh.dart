@@ -2322,11 +2322,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatNoModel => '未选择模型';
 
   @override
-  String chatAssistantLabel(String model) {
-    return '助手  ·  $model';
-  }
-
-  @override
   String get chatAssistant => '助手';
 
   @override
@@ -2339,13 +2334,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatVoiceOff => 'Core 语音：已关闭';
 
   @override
-  String get chatBackgroundOn => '后台：任务在“代理”面板中运行';
+  String get chatModeChat => '聊天';
 
   @override
-  String get chatBackgroundOff => '前台：任务在这个聊天中运行';
+  String get chatModePlan => '计划';
 
   @override
-  String get chatBackgroundNA => '后台仅适用于“计划/代理”任务';
+  String get chatModeAgent => '代理';
+
+  @override
+  String get chatModeTitle => '模式';
+
+  @override
+  String get chatSendHow => '代理在哪里工作';
+
+  @override
+  String get chatSendHere => '在此聊天中运行';
+
+  @override
+  String get chatSendHereSub => '可以看到每一步；完成前聊天会被占用';
+
+  @override
+  String get chatSendBackground => '在后台运行';
+
+  @override
+  String get chatSendBackgroundSub => '加入队列，聊天保持空闲';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return '引擎：$engine，模型 $model，$state';
+  }
+
+  @override
+  String get chatEngineOn => '已启动';
+
+  @override
+  String get chatEngineOff => '已关闭';
+
+  @override
+  String get chatEngineChecking => '正在检查…';
+
+  @override
+  String get chatEngineReserveAnswers => '已关闭，由备用引擎回答';
+
+  @override
+  String get chatEngineUnknownFile => '无法识别的模型';
+
+  @override
+  String get chatReserveTitle => '备用';
+
+  @override
+  String get chatEngineTitle => '正在使用的引擎';
 
   @override
   String get chatHeldTip => '此聊天中有任务正在进行：按“停止”后才能切换。';
@@ -2410,11 +2449,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatNewAnswer => '新回答';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · 备用';
-  }
 
   @override
   String get chatFallbackOff => '备用引擎已关闭';
@@ -4012,7 +4046,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get agentsHint =>
-      '项目团队（.brainiac/agents/）：后台任务用它代替应用的代理。每个子代理只在自己的文件夹中写入、只用自己的工具，绝不超过本次运行的范围。';
+      '项目团队（.brainiac/agents/）：后台任务由他们分工，一次完成一部分。每个子代理只在自己的文件夹中写入、只用自己的工具，绝不超过本次运行的范围。';
 
   @override
   String get agentsWholeProject => '整个项目';
@@ -4034,7 +4068,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agentsNone => '没有子代理。\n没有子代理时，后台任务使用应用的代理。';
+  String get agentsNone => '没有子代理。\n没有子代理时，所有后台任务都由通才完成。';
 
   @override
   String agentsIgnored(String names) {
@@ -4049,7 +4083,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String agentsPlusHint(int max) {
-    return '现成的子代理，各有专长：六个角色（审查、测试、安全、文档、界面、架构）和十种语言。添加后它就是项目里的一个文件，可以像其他子代理一样编辑。后台任务最多使用 $max 个：请选择项目所用语言的助手。';
+    return '现成的子代理，各有专长：代码角色、内容工种和十种语言。添加后它就是项目里的一个文件，可以像其他子代理一样编辑。后台任务最多使用 $max 个，轮流工作：请选择项目需要的。';
   }
 
   @override
@@ -24580,7 +24614,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get baTeamHint => '为项目组建团队：现成的审查、测试、安全和你所用语言的专家。';
+  String get baTeamHint => '为项目组建团队：适合这个项目的专家，随时可用。';
 
   @override
   String get agentsRolesSection => '角色专家';
@@ -24589,13 +24623,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agentsLanguagesSection => '语言专家';
 
   @override
+  String get nptTeam => '团队';
+
+  @override
+  String get nptNobody => '只有通才';
+
+  @override
+  String get nptChange => '更改';
+
+  @override
+  String get nptDone => '完成';
+
+  @override
+  String get nptHint => '他们分担后台任务并依次交接工作，一次一个：少而合适胜过人多。通才始终在。';
+
+  @override
+  String get agentsContentSection => '内容工种';
+
+  @override
   String get agentsStarter => '基础团队';
 
   @override
   String get agentsAddStarter => '添加基础团队';
 
   @override
-  String get agentsStarterHint => '一键添加审查员、测试员以及项目所用语言的专家。';
+  String get agentsStarterHint => '一键添加适合这个项目的专家。';
 
   @override
   String get agentsStarterDone => '基础团队已就位。';

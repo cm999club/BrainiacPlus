@@ -575,7 +575,6 @@ void _roundTwo() {
         AgentResponseParser(),
         agentRunner: RecordingAgent(proj).runner(),
         agentMode: () => AgentMode.agent,
-        backgroundMode: () => true,
         activeProject: () => proj.path,
         enqueueBackground: (prompt, {required planMode}) {
           queued.add(prompt);
@@ -585,7 +584,7 @@ void _roundTwo() {
       );
       addTearDown(chat.dispose);
       await chat.restored;
-      await chat.sendComposed('usa $token e $_cloudValue');
+      await chat.sendComposed('usa $token e $_cloudValue', background: true);
       expect(queued.single, isNot(contains(token)));
       expect(queued.single, isNot(contains(_cloudValue)));
     });

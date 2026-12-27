@@ -2394,11 +2394,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNoModel => 'no model chosen';
 
   @override
-  String chatAssistantLabel(String model) {
-    return 'Assistant  ·  $model';
-  }
-
-  @override
   String get chatAssistant => 'Assistant';
 
   @override
@@ -2411,15 +2406,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatVoiceOff => 'Core voice: off';
 
   @override
-  String get chatBackgroundOn =>
-      'In the background: the task runs in the Agents panel';
+  String get chatModeChat => 'Chat';
 
   @override
-  String get chatBackgroundOff =>
-      'In the foreground: the task runs here in the chat';
+  String get chatModePlan => 'Plan';
 
   @override
-  String get chatBackgroundNA => 'Background applies to Plan/Agent tasks';
+  String get chatModeAgent => 'Agent';
+
+  @override
+  String get chatModeTitle => 'Mode';
+
+  @override
+  String get chatSendHow => 'Where the agent works';
+
+  @override
+  String get chatSendHere => 'Run here in the chat';
+
+  @override
+  String get chatSendHereSub =>
+      'You see every step; the chat is busy until it ends';
+
+  @override
+  String get chatSendBackground => 'Run in the background';
+
+  @override
+  String get chatSendBackgroundSub => 'It is queued and the chat stays free';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return 'Engine: $engine, model $model, $state';
+  }
+
+  @override
+  String get chatEngineOn => 'on';
+
+  @override
+  String get chatEngineOff => 'off';
+
+  @override
+  String get chatEngineChecking => 'checking…';
+
+  @override
+  String get chatEngineReserveAnswers => 'off, the fallback answers';
+
+  @override
+  String get chatEngineUnknownFile => 'model not recognised';
+
+  @override
+  String get chatReserveTitle => 'Fallback';
+
+  @override
+  String get chatEngineTitle => 'Engine in use';
 
   @override
   String get chatHeldTip =>
@@ -2487,11 +2525,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatNewAnswer => 'new answer';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · fallback';
-  }
 
   @override
   String get chatFallbackOff => 'fallback engine off';
@@ -4146,7 +4179,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agentsHint =>
-      'The project\'s team (.brainiac/agents/): background tasks use it instead of the app\'s agents. Each one writes only in its own folders and uses only its own tools, never more than the run\'s.';
+      'The project\'s team (.brainiac/agents/): background tasks share the work among them, one piece at a time. Each one writes only in its own folders and uses only its own tools, never more than the run\'s.';
 
   @override
   String get agentsWholeProject => 'the whole project';
@@ -4170,7 +4203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agentsNone =>
-      'No subagents.\nWithout them, background tasks use the app\'s agents.';
+      'No subagents.\nWithout them, the Generalist does every background task.';
 
   @override
   String agentsIgnored(String names) {
@@ -4185,7 +4218,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String agentsPlusHint(int max) {
-    return 'Ready-made subagents, each already specialised: six roles (review, tests, security, docs, interface, architecture) and ten languages. Once added it is a file of the project you edit like the others. Background tasks get at most $max: pick the ones for the project\'s languages.';
+    return 'Ready-made subagents, each already specialised: roles for code, crafts for content and ten languages. Once added it is a file of the project you edit like the others. Background tasks get at most $max, and they work in turns: pick the ones the project needs.';
   }
 
   @override
@@ -25705,13 +25738,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get baTeamHint =>
-      'Give the project its team: ready-made specialists for review, tests, security and your language.';
+      'Give the project its team: the right specialists for what it is, ready to go.';
 
   @override
   String get agentsRolesSection => 'Role specialists';
 
   @override
   String get agentsLanguagesSection => 'Language experts';
+
+  @override
+  String get nptTeam => 'Team';
+
+  @override
+  String get nptNobody => 'only the Generalist';
+
+  @override
+  String get nptChange => 'Change';
+
+  @override
+  String get nptDone => 'Done';
+
+  @override
+  String get nptHint =>
+      'They share the background tasks and hand the work on, one at a time: a few right ones beat many. The Generalist is always there.';
+
+  @override
+  String get agentsContentSection => 'Content crafts';
 
   @override
   String get agentsStarter => 'Starter team';
@@ -25721,7 +25773,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agentsStarterHint =>
-      'Reviewer, Tester and the experts in the languages the project uses, in one click.';
+      'The right specialists for this project, in one click.';
 
   @override
   String get agentsStarterDone => 'The starter team is already here.';

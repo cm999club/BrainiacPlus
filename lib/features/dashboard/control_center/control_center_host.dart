@@ -18,6 +18,10 @@ import '../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../ai_assistant/models/background_task.dart';
 import '../../connections/gateway/gateway_providers.dart';
 import '../../settings/providers/extended_settings_provider.dart';
+import '../../settings/providers/loaded_model_provider.dart';
+import '../../settings/providers/llm_client_provider.dart'
+    show backendStatusProvider;
+import '../../settings/providers/model_namer_provider.dart';
 import '../../settings/widgets/ai/model_params/model_params_text.dart'
     show engineShortName;
 import '../controllers/gpu_metrics_provider.dart';
@@ -364,7 +368,16 @@ ControlPulse buildControlPulse(Ref ref, {DateTime? now}) {
       LocalAiPresets.parse(settings.aiBackendPreset),
       l10n,
     ),
-    model: live?.model ?? settings.aiTarget.model ?? '',
+    model: live != null
+        ? ref.read(modelNamerProvider)(live.backendUrl, live.model)
+        : engineModelName(
+                settings,
+                qwen: ref.read(loadedQwenModelProvider),
+                up:
+                    ref.read(backendStatusProvider).valueOrNull?.primary ??
+                    false,
+              ) ??
+              '',
     speed: live?.tokensPerSecond,
     vitals: controlVitalsOf(
       ref.read(systemMetricsProvider),

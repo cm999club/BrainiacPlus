@@ -186,10 +186,12 @@ String createdProjectMessage({
   bool? verifyOk,
   List<String> craftLinked = const [],
   bool craftLinkFailed = false,
+  List<String> team = const [],
 }) {
   final names = [for (final id in craftLinked) craftAppById(id)?.name ?? id];
   return 'Creato $name ($recipeLabel) in $path.'
       '${verifyOk == false ? ' Attenzione: la sua verifica iniziale non passa.' : ''}'
+      '${team.isEmpty ? '' : ' Squadra di sottoagenti: ${team.join(', ')}.'}'
       '${names.isEmpty ? '' : ' App collegate: ${names.join(', ')}.'}'
       '${craftLinkFailed ? ' Attenzione: non ho potuto scrivere '
                 '.brainiac/craft.json, le app non sono collegate: si collegano '

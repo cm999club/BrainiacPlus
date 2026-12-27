@@ -3777,12 +3777,6 @@ abstract class AppLocalizations {
   /// **'nessun modello scelto'**
   String get chatNoModel;
 
-  /// No description provided for @chatAssistantLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Assistente  ·  {model}'**
-  String chatAssistantLabel(String model);
-
   /// No description provided for @chatAssistant.
   ///
   /// In it, this message translates to:
@@ -3807,23 +3801,107 @@ abstract class AppLocalizations {
   /// **'Voce del Core: spenta'**
   String get chatVoiceOff;
 
-  /// No description provided for @chatBackgroundOn.
+  /// No description provided for @chatModeChat.
   ///
   /// In it, this message translates to:
-  /// **'In background: il compito gira nel pannello Agenti'**
-  String get chatBackgroundOn;
+  /// **'Chat'**
+  String get chatModeChat;
 
-  /// No description provided for @chatBackgroundOff.
+  /// No description provided for @chatModePlan.
   ///
   /// In it, this message translates to:
-  /// **'In primo piano: il compito gira qui nella chat'**
-  String get chatBackgroundOff;
+  /// **'Piano'**
+  String get chatModePlan;
 
-  /// No description provided for @chatBackgroundNA.
+  /// No description provided for @chatModeAgent.
   ///
   /// In it, this message translates to:
-  /// **'Il background vale per i compiti Piano/Agente'**
-  String get chatBackgroundNA;
+  /// **'Agente'**
+  String get chatModeAgent;
+
+  /// No description provided for @chatModeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità'**
+  String get chatModeTitle;
+
+  /// No description provided for @chatSendHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove far lavorare l\'agente'**
+  String get chatSendHow;
+
+  /// No description provided for @chatSendHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui qui nella chat'**
+  String get chatSendHere;
+
+  /// No description provided for @chatSendHereSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi ogni passo; la chat è occupata finché non finisce'**
+  String get chatSendHereSub;
+
+  /// No description provided for @chatSendBackground.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui in background'**
+  String get chatSendBackground;
+
+  /// No description provided for @chatSendBackgroundSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Va in coda e la chat resta libera'**
+  String get chatSendBackgroundSub;
+
+  /// No description provided for @chatEnginePill.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore: {engine}, modello {model}, {state}'**
+  String chatEnginePill(String engine, String model, String state);
+
+  /// No description provided for @chatEngineOn.
+  ///
+  /// In it, this message translates to:
+  /// **'acceso'**
+  String get chatEngineOn;
+
+  /// No description provided for @chatEngineOff.
+  ///
+  /// In it, this message translates to:
+  /// **'spento'**
+  String get chatEngineOff;
+
+  /// No description provided for @chatEngineChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'verifico…'**
+  String get chatEngineChecking;
+
+  /// No description provided for @chatEngineReserveAnswers.
+  ///
+  /// In it, this message translates to:
+  /// **'spento, risponde la riserva'**
+  String get chatEngineReserveAnswers;
+
+  /// No description provided for @chatEngineUnknownFile.
+  ///
+  /// In it, this message translates to:
+  /// **'modello non riconosciuto'**
+  String get chatEngineUnknownFile;
+
+  /// No description provided for @chatReserveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riserva'**
+  String get chatReserveTitle;
+
+  /// No description provided for @chatEngineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore in uso'**
+  String get chatEngineTitle;
 
   /// No description provided for @chatHeldTip.
   ///
@@ -3932,12 +4010,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'nuova risposta'**
   String get chatNewAnswer;
-
-  /// No description provided for @chatFallbackLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{engine} · riserva'**
-  String chatFallbackLabel(String engine);
 
   /// No description provided for @chatFallbackOff.
   ///
@@ -6484,7 +6556,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsHint.
   ///
   /// In it, this message translates to:
-  /// **'La squadra del progetto (.brainiac/agents/): i compiti in background la usano al posto degli agenti dell\'app. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.'**
+  /// **'La squadra del progetto (.brainiac/agents/): i compiti in background si dividono il lavoro fra loro, un pezzo alla volta. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.'**
   String get agentsHint;
 
   /// No description provided for @agentsWholeProject.
@@ -6514,7 +6586,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun sottoagente.\nSenza, i compiti in background usano gli agenti dell\'app.'**
+  /// **'Nessun sottoagente.\nSenza, i compiti in background li fa tutti il Generalista.'**
   String get agentsNone;
 
   /// No description provided for @agentsIgnored.
@@ -6538,7 +6610,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsPlusHint.
   ///
   /// In it, this message translates to:
-  /// **'Sottoagenti pronti, ognuno già specializzato: sei ruoli (revisione, test, sicurezza, documentazione, interfaccia, architettura) e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max}: scegli quelli dei linguaggi del progetto.'**
+  /// **'Sottoagenti pronti, ognuno già specializzato: ruoli per il codice, mestieri per i contenuti e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max} e lavorano a turno: scegli quelli che servono al progetto.'**
   String agentsPlusHint(int max);
 
   /// No description provided for @agentsPlusRecommended.
@@ -39154,7 +39226,7 @@ abstract class AppLocalizations {
   /// No description provided for @baTeamHint.
   ///
   /// In it, this message translates to:
-  /// **'Dai al progetto la sua squadra: specialisti già pronti per revisione, test, sicurezza e il tuo linguaggio.'**
+  /// **'Dai al progetto la sua squadra: gli specialisti giusti per quello che è, già pronti.'**
   String get baTeamHint;
 
   /// No description provided for @agentsRolesSection.
@@ -39168,6 +39240,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Esperti di linguaggio'**
   String get agentsLanguagesSection;
+
+  /// No description provided for @nptTeam.
+  ///
+  /// In it, this message translates to:
+  /// **'Squadra'**
+  String get nptTeam;
+
+  /// No description provided for @nptNobody.
+  ///
+  /// In it, this message translates to:
+  /// **'solo il Generalista'**
+  String get nptNobody;
+
+  /// No description provided for @nptChange.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia'**
+  String get nptChange;
+
+  /// No description provided for @nptDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get nptDone;
+
+  /// No description provided for @nptHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Si dividono i compiti in background e si passano il lavoro, uno alla volta: pochi e giusti è meglio di tanti. Il Generalista c\'è sempre.'**
+  String get nptHint;
+
+  /// No description provided for @agentsContentSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Mestieri dei contenuti'**
+  String get agentsContentSection;
 
   /// No description provided for @agentsStarter.
   ///
@@ -39184,7 +39292,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsStarterHint.
   ///
   /// In it, this message translates to:
-  /// **'Revisore, Tester e gli esperti dei linguaggi che il progetto usa, in un clic.'**
+  /// **'Gli specialisti giusti per questo progetto, in un clic.'**
   String get agentsStarterHint;
 
   /// No description provided for @agentsStarterDone.
