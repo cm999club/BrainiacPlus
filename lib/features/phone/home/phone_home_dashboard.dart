@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/cosmic/cosmic_backdrop.dart';
+import '../../../core/widgets/model_logo.dart';
+import '../models/phone_models_screen.dart';
 import '../../dashboard/widgets/hud/hud_contrast.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../phone_messages.dart';
@@ -217,33 +219,11 @@ class _Dashboard extends StatelessWidget {
                 ),
               ),
               if (engine != null) ...[
-                const SizedBox(height: 10),
-                Row(
-                  key: const ValueKey('phone.home.engine'),
-                  children: [
-                    Icon(
-                      AppIcons.zap,
-                      size: 16,
-                      color: engine.busy ? Neon.peach : Neon.lilac,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${t.phdEngine}: ',
-                      style: TextStyle(
-                        color: hudMuted(context, 0.75),
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        _engineLine(status, t),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 6),
+                _EngineRow(
+                  model: engine.model,
+                  busy: engine.busy,
+                  line: _engineLine(status, t),
                 ),
               ],
             ],
@@ -390,7 +370,80 @@ class _Dashboard extends StatelessWidget {
   }
 }
 
-/// Le scorciatoie: la voce e le altre tre schede, a un tocco dalla Home.
+/// Il motore, col logo del modello: un tocco apre «Modelli».
+class _EngineRow extends StatelessWidget {
+  final String? model;
+  final bool busy;
+  final String line;
+
+  const _EngineRow({
+    required this.model,
+    required this.busy,
+    required this.line,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return Semantics(
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const ValueKey('phone.home.engine'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => openPhoneModels(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                ModelMark(
+                  model: model,
+                  size: 24,
+                  fallback: Icon(
+                    AppIcons.zap,
+                    size: 18,
+                    color: busy ? Neon.peach : Neon.lilac,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        t.phdEngine,
+                        style: TextStyle(
+                          color: hudMuted(context, 0.75),
+                          fontSize: 12.5,
+                        ),
+                      ),
+                      Text(
+                        line,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  AppIcons.chevronRight,
+                  size: 18,
+                  color: Colors.white54,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Le scorciatoie: la voce, le altre schede e i modelli, a un tocco dalla Home.
 class _Shortcuts extends StatelessWidget {
   final ValueChanged<int>? onOpenTab;
   final VoidCallback? onOpenVoice;
@@ -417,6 +470,13 @@ class _Shortcuts extends StatelessWidget {
           t.pmTabActivity,
           Neon.magenta,
           () => onOpenTab!(3),
+        ),
+        (
+          'models',
+          AppIcons.cpu,
+          t.pmdTitle,
+          Neon.blue,
+          () => openPhoneModels(context),
         ),
       ],
     ];

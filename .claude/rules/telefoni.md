@@ -67,8 +67,27 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 - **Browser** (`phone_browser.dart`, dal 2026-12-27): `browser.view` dà la foto
   della pagina, `browser.input` un tocco, un testo, un tasto; solo mentre
   l'agente ha passato il controllo (`rules/browser.md`).
+- **Chat** (dal 2026-12-27): `messageJson` dice la parte di ogni messaggio in
+  una run (`run`: `step`, `note`, `report`, `question`, `added`) e quanto è
+  durata (`ms`); mai il ragionamento né i percorsi. Android raggruppa con
+  `groupChat` del computer (`phone_chat_bubbles.dart`), l'iPhone con
+  `ChatTurns.swift` e `ChatMarkdown.swift`: cambiano insieme, il contratto è
+  `turns` in `session_chat_read.json`. Senza `run` (computer di prima) un
+  passo si riconosce dalle intestazioni di `toolResultMarkdown`.
 - `focus.get` dice `readsWhileWorking`: un messaggio mandato mentre l'agente
   lavora in quella chat entra nel compito.
+- **Box e domande in chat** (utente, 2026-12-27: la chat del telefono allineata
+  a quella del computer): Android disegna i box con gli stessi widget del
+  computer e riceve solo gli argomenti che servono (`args`); l'iPhone riceve i
+  box già letti (`boxes`, `phone_api/phone_boxes.dart`) e li mette in parole
+  (`ChatBoxes.swift`, `ChatBoxView.swift`). Un box nuovo sul computer vuole il
+  suo ramo in `phone_boxes.dart`, una scena in `test/support/box_answers.dart`
+  e la fixture `session_chat_boxes.json` rifatta. Gli argomenti di uno
+  strumento senza box non lasciano il computer.
+- Una domanda dell'agente sta in fondo alla conversazione, un passo per volta
+  (`InteractionQuestionsForm(touch: true)`; `QuestionCards.swift`); `skipped`
+  lascia decidere l'agente, mai per un'approvazione. Di un'approvazione chiusa
+  escono solo titolo ed esito (`interactionRecordJson`).
 
 ## Le strade, in ordine
 
@@ -140,7 +159,7 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 |---|---|
 | Linux | riferimento |
 | macOS, Windows | il collegamento c'è, non provato su macchine vere; senza gateway nel bundle manca la strada diretta |
-| Android | app completa, senza la sezione Modelli |
+| Android | app completa; «Modelli» si apre dalla Home (`phone/models/`), con le stesse azioni dell'iPhone |
 | iPhone, iPad | le stesse sezioni del computer (`Router.swift`): Plancia, Progetti, Chat, Agenti, Automazioni, Modelli, Macchina, Voce, nuovo progetto, fuori casa. Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore; su un dispositivo vero l'ha aperta solo l'utente (iPad M4, 2026-12-26, versione di prima) |
 
 - **Aspetto di iPhone e iPad** (scelta dell'utente del 2026-12-26): l'identità

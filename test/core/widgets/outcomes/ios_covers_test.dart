@@ -28,6 +28,22 @@ void main() {
     expect(missing, isEmpty);
   });
 
+  test('l\'app per iPhone e iPad ha le stesse icone ufficiali di Google', () {
+    for (final f in Directory(
+      'assets/images/google_apps',
+    ).listSync().whereType<File>()) {
+      final name = f.uri.pathSegments.last;
+      expect(
+        File('$_art/app-$name').readAsBytesSync(),
+        f.readAsBytesSync(),
+        reason: name,
+      );
+    }
+    for (final name in ['whatsapp', 'supabase', 'github']) {
+      expect(File('$_art/app-$name.png').existsSync(), isTrue, reason: name);
+    }
+  });
+
   final out = Platform.environment['IOS_COVERS'];
   testWidgets('disegna le copertine', skip: out == null, (tester) async {
     await tester.runAsync(loadDashboardPngFonts);

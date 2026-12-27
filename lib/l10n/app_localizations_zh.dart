@@ -29550,4 +29550,361 @@ class AppLocalizationsZh extends AppLocalizations {
   String saveVUnexpected(String why) {
     return '出现问题：$why';
   }
+
+  @override
+  String get pcvCopied => '已复制';
+
+  @override
+  String get pcvCopyAnswer => '复制回答';
+
+  @override
+  String get pcvToLatest => '跳到最新消息';
+
+  @override
+  String get pcvAddedMidRun => '在工作期间添加';
+
+  @override
+  String get pcvEmptyTitle => '我们做点什么？';
+
+  @override
+  String get pcvStarterStatus => '这个项目进展到哪里了？';
+
+  @override
+  String get pcvStarterNext => '接下来最值得做什么？';
+
+  @override
+  String get pcvStarterFiles => '给我讲讲主要文件';
+
+  @override
+  String get pcvStarterDay => '帮我安排今天';
+
+  @override
+  String get pcvStarterWrite => '我们一起写一条消息';
+
+  @override
+  String get pcvStarterExplain => '用简单的话给我解释一件事';
+
+  @override
+  String get mdCode => '代码';
+
+  @override
+  String get mdCollapse => '收起';
+
+  @override
+  String mdShowAll(int count) {
+    return '显示全部（$count 行）';
+  }
+
+  @override
+  String get pmdTitle => '模型';
+
+  @override
+  String pmdMachineGpu(String used, String total) {
+    return '显卡：已用 $used，共 $total';
+  }
+
+  @override
+  String pmdMachineDisk(String free) {
+    return '可用磁盘：$free';
+  }
+
+  @override
+  String get pmdReadOnly => '在这部手机上只能查看模型：要管理模型，请在电脑的“手机”面板中打开“可让智能体工作”。';
+
+  @override
+  String get pmdOldComputer => '电脑还不支持从这里管理模型：请更新电脑上的 BrainiacPlus。';
+
+  @override
+  String get pmdEngines => '引擎';
+
+  @override
+  String get pmdInUse => '使用中';
+
+  @override
+  String get pmdOn => '已开启';
+
+  @override
+  String get pmdOff => '已关闭';
+
+  @override
+  String get pmdUseThis => '使用此引擎';
+
+  @override
+  String get pmdTurnOn => '开启';
+
+  @override
+  String get pmdTurnOff => '关闭';
+
+  @override
+  String get pmdModel => '模型';
+
+  @override
+  String get pmdPickModel => '选择哪个模型？';
+
+  @override
+  String get pmdInstalled => '电脑上的模型';
+
+  @override
+  String get pmdOllamaOff => '电脑上的 Ollama 已关闭。请在电脑的“设置 → 引擎”中开启。';
+
+  @override
+  String get pmdOllamaUnread => 'Ollama 已开启，但还没有发来模型列表。';
+
+  @override
+  String get pmdNoModels => '尚未安装模型：请在下方下载一个。';
+
+  @override
+  String pmdContext(int size) {
+    return '${size}k 上下文';
+  }
+
+  @override
+  String get pmdTools => '工具';
+
+  @override
+  String get pmdThinks => '推理';
+
+  @override
+  String get pmdImages => '可看图片';
+
+  @override
+  String get pmdLoaded => '已载入内存';
+
+  @override
+  String get pmdLoad => '载入内存';
+
+  @override
+  String get pmdUnload => '从内存移除';
+
+  @override
+  String get pmdUseFor => '用于';
+
+  @override
+  String get pmdRoleChat => 'Ollama 聊天模型';
+
+  @override
+  String get pmdRoleReserve => '引擎停止时的备用';
+
+  @override
+  String get pmdRoleImages => '读取图片';
+
+  @override
+  String get pmdDelete => '从电脑删除';
+
+  @override
+  String get pmdDeleteAsk => '删除该模型？';
+
+  @override
+  String pmdDeleteText(String name) {
+    return '$name 将从电脑中删除。要恢复需重新下载。';
+  }
+
+  @override
+  String pmdDeleteFrees(String size) {
+    return '可释放 $size 磁盘空间。';
+  }
+
+  @override
+  String pmdActionsFor(String name) {
+    return '$name 的操作';
+  }
+
+  @override
+  String get pmdSuggested => '推荐给你的电脑';
+
+  @override
+  String pmdDownloadOn(String name) {
+    return '在电脑上下载 $name';
+  }
+
+  @override
+  String get pmdByName => '按名称下载';
+
+  @override
+  String get pmdNameField => '其他模型，例如 qwen3:8b';
+
+  @override
+  String get pmdNameHint => '使用 Ollama 模型库中的名称。由电脑下载，而不是这部手机。';
+
+  @override
+  String get pmdDownload => '下载';
+
+  @override
+  String get pmdDownloading => '电脑正在下载';
+
+  @override
+  String get pmdInterruptAsk => '中断正在进行的工作？';
+
+  @override
+  String get pmdGoOn => '仍然继续';
+
+  @override
+  String get pmdDone => '完成。';
+
+  @override
+  String get pmdNotDone => '未成功。';
+
+  @override
+  String get pmdOpenHint => '电脑的 AI 引擎：哪些已开启、由哪个模型回答、可下载什么。';
+
+  @override
+  String abxChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个聊天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxGroup => '群组';
+
+  @override
+  String abxSentTo(String name) {
+    return '消息已发送给 $name';
+  }
+
+  @override
+  String abxScheduledTo(String name) {
+    return '已为 $name 安排消息';
+  }
+
+  @override
+  String abxDraftTo(String name) {
+    return '给 $name 的草稿';
+  }
+
+  @override
+  String abxLeaves(String when) {
+    return '发送时间：$when';
+  }
+
+  @override
+  String get abxDraftWhere => '尚未发送：可在电脑的 WhatsApp 页面发送。';
+
+  @override
+  String get abxOpenWhatsapp => '在 WhatsApp 中打开';
+
+  @override
+  String get abxMe => '你';
+
+  @override
+  String get abxDatabase => '数据库';
+
+  @override
+  String abxDbTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个表',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 列',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxDbApply => '数据库尚未更改：请在电脑的“数据库 → 更改”中试用并应用。';
+
+  @override
+  String get abxDbLoses => '会删除数据：应用前请仔细阅读。';
+
+  @override
+  String abxDbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 处更改',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbDoes(String does) {
+    String _temp0 = intl.Intl.selectLogic(does, {
+      'add': '添加',
+      'change': '更改',
+      'remove': '移除',
+      'protect': '保护',
+      'other': '改写',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbWhat(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'table': '表',
+      'column': '列',
+      'index': '索引',
+      'view': '视图',
+      'function': '函数',
+      'trigger': '触发器',
+      'type': '类型',
+      'policy': '访问规则',
+      'rls': '受保护访问',
+      'rows': '行',
+      'other': '对象',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbOf(String table) {
+    return '位于 $table';
+  }
+
+  @override
+  String get abxWeb => '网页搜索';
+
+  @override
+  String abxPublished(String repo) {
+    return '已发布：$repo';
+  }
+
+  @override
+  String abxPushed(String repo) {
+    return '已推送到 $repo';
+  }
+
+  @override
+  String abxCommits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个提交',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxPublic => '公开：所有人可见';
+
+  @override
+  String get abxPrivate => '私有';
+
+  @override
+  String get pcvAskWaiting => 'Core 正在等你';
+
+  @override
+  String get tableOpen => '打开完整表格';
 }

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -16,6 +17,8 @@ import 'artifact_scope.dart';
 import 'chat_artifact.dart';
 import '../../../core/widgets/code_editor/code_editor.dart';
 import 'doc_editor.dart';
+
+final bool _onPhone = Platform.isAndroid || Platform.isIOS;
 
 /// Un artefatto aperto: testata col titolo e le azioni, poi Anteprima o
 /// Sorgente. Sta nel pannello accanto alla chat o in una pagina sua.
@@ -115,9 +118,12 @@ class _ArtifactViewState extends State<ArtifactView> {
       final path = await FilePicker.platform.saveFile(
         dialogTitle: _a.title,
         fileName: _a.fileName,
+        // Sul telefono il file lo scrive il sistema, dove la persona ha
+        // scelto: il percorso che torna non si apre in scrittura.
+        bytes: _onPhone ? utf8.encode(_content) : null,
       );
       if (path == null) return;
-      await File(path).writeAsString(_content, flush: true);
+      if (!_onPhone) await File(path).writeAsString(_content, flush: true);
       if (mounted) setState(() => _notice = l10n.artifactSaved(path));
     } catch (e) {
       if (mounted) setState(() => _notice = l10n.artifactSaveFailed('$e'));
@@ -288,7 +294,10 @@ class _ArtifactViewState extends State<ArtifactView> {
                   label: l10n.artifactOpenInWindow,
                   onPressed: _a.complete ? _openInWindow : null,
                 ),
-              if (_a.type == ArtifactType.html || _a.type == ArtifactType.svg)
+              // Android non lascia aprire a un'altra app un file privato di
+              // questa: sul telefono si copia o si salva.
+              if (!_onPhone &&
+                  (_a.type == ArtifactType.html || _a.type == ArtifactType.svg))
                 _action(
                   key: 'artifact.browser',
                   icon: AppIcons.externalLink,

@@ -31139,4 +31139,375 @@ class AppLocalizationsEs extends AppLocalizations {
   String saveVUnexpected(String why) {
     return 'Algo ha salido mal: $why';
   }
+
+  @override
+  String get pcvCopied => 'Copiado';
+
+  @override
+  String get pcvCopyAnswer => 'Copiar la respuesta';
+
+  @override
+  String get pcvToLatest => 'Ir al último mensaje';
+
+  @override
+  String get pcvAddedMidRun => 'añadido mientras trabajaba';
+
+  @override
+  String get pcvEmptyTitle => '¿Qué hacemos?';
+
+  @override
+  String get pcvStarterStatus => '¿En qué punto está este proyecto?';
+
+  @override
+  String get pcvStarterNext => '¿Qué conviene hacer ahora?';
+
+  @override
+  String get pcvStarterFiles => 'Explícame los archivos principales';
+
+  @override
+  String get pcvStarterDay => 'Ayúdame a organizar el día';
+
+  @override
+  String get pcvStarterWrite => 'Escribamos juntos un mensaje';
+
+  @override
+  String get pcvStarterExplain => 'Explícame algo con palabras sencillas';
+
+  @override
+  String get mdCode => 'código';
+
+  @override
+  String get mdCollapse => 'Contraer';
+
+  @override
+  String mdShowAll(int count) {
+    return 'Mostrar todo ($count líneas)';
+  }
+
+  @override
+  String get pmdTitle => 'Modelos';
+
+  @override
+  String pmdMachineGpu(String used, String total) {
+    return 'Tarjeta gráfica: $used usados de $total';
+  }
+
+  @override
+  String pmdMachineDisk(String free) {
+    return 'Disco libre: $free';
+  }
+
+  @override
+  String get pmdReadOnly =>
+      'Desde este teléfono los modelos solo se ven: para gestionarlos, activa «Puede hacer trabajar al agente» en el panel Teléfonos del ordenador.';
+
+  @override
+  String get pmdOldComputer =>
+      'El ordenador aún no sabe gestionar los modelos desde aquí: actualiza BrainiacPlus en el ordenador.';
+
+  @override
+  String get pmdEngines => 'Motores';
+
+  @override
+  String get pmdInUse => 'En uso';
+
+  @override
+  String get pmdOn => 'Encendido';
+
+  @override
+  String get pmdOff => 'Apagado';
+
+  @override
+  String get pmdUseThis => 'Usar este';
+
+  @override
+  String get pmdTurnOn => 'Encender';
+
+  @override
+  String get pmdTurnOff => 'Apagar';
+
+  @override
+  String get pmdModel => 'Modelo';
+
+  @override
+  String get pmdPickModel => '¿Con qué modelo?';
+
+  @override
+  String get pmdInstalled => 'Modelos en el ordenador';
+
+  @override
+  String get pmdOllamaOff =>
+      'Ollama está apagado en el ordenador. Se enciende allí, en Ajustes → Motor.';
+
+  @override
+  String get pmdOllamaUnread =>
+      'Ollama está encendido, pero aún no ha enviado la lista de modelos.';
+
+  @override
+  String get pmdNoModels => 'Ningún modelo instalado: descarga uno aquí abajo.';
+
+  @override
+  String pmdContext(int size) {
+    return '${size}k de contexto';
+  }
+
+  @override
+  String get pmdTools => 'herramientas';
+
+  @override
+  String get pmdThinks => 'razona';
+
+  @override
+  String get pmdImages => 've las imágenes';
+
+  @override
+  String get pmdLoaded => 'En memoria';
+
+  @override
+  String get pmdLoad => 'Cargar en memoria';
+
+  @override
+  String get pmdUnload => 'Quitar de la memoria';
+
+  @override
+  String get pmdUseFor => 'Usar para';
+
+  @override
+  String get pmdRoleChat => 'Modelo de Ollama para el chat';
+
+  @override
+  String get pmdRoleReserve => 'Reserva si el motor se detiene';
+
+  @override
+  String get pmdRoleImages => 'Lectura de imágenes';
+
+  @override
+  String get pmdDelete => 'Eliminar del ordenador';
+
+  @override
+  String get pmdDeleteAsk => '¿Eliminar el modelo?';
+
+  @override
+  String pmdDeleteText(String name) {
+    return '$name se quitará del ordenador. Para recuperarlo hay que descargarlo de nuevo.';
+  }
+
+  @override
+  String pmdDeleteFrees(String size) {
+    return 'Libera $size en el disco.';
+  }
+
+  @override
+  String pmdActionsFor(String name) {
+    return 'Acciones para $name';
+  }
+
+  @override
+  String get pmdSuggested => 'Recomendados para tu ordenador';
+
+  @override
+  String pmdDownloadOn(String name) {
+    return 'Descargar $name en el ordenador';
+  }
+
+  @override
+  String get pmdByName => 'Descargar por nombre';
+
+  @override
+  String get pmdNameField => 'Otro modelo, p. ej. qwen3:8b';
+
+  @override
+  String get pmdNameHint =>
+      'El nombre tal como está en la biblioteca de Ollama. Lo descarga el ordenador, no este teléfono.';
+
+  @override
+  String get pmdDownload => 'Descargar';
+
+  @override
+  String get pmdDownloading => 'El ordenador descarga';
+
+  @override
+  String get pmdInterruptAsk => '¿Interrumpir el trabajo en curso?';
+
+  @override
+  String get pmdGoOn => 'Continuar de todos modos';
+
+  @override
+  String get pmdDone => 'Hecho.';
+
+  @override
+  String get pmdNotDone => 'No se ha podido.';
+
+  @override
+  String get pmdOpenHint =>
+      'Los motores de IA del ordenador: qué está encendido, qué modelo responde, qué descargar.';
+
+  @override
+  String abxChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats',
+      one: '1 chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin leer',
+      one: '1 sin leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxGroup => 'Grupo';
+
+  @override
+  String abxSentTo(String name) {
+    return 'Mensaje enviado a $name';
+  }
+
+  @override
+  String abxScheduledTo(String name) {
+    return 'Mensaje programado para $name';
+  }
+
+  @override
+  String abxDraftTo(String name) {
+    return 'Borrador para $name';
+  }
+
+  @override
+  String abxLeaves(String when) {
+    return 'Sale: $when';
+  }
+
+  @override
+  String get abxDraftWhere =>
+      'No se ha enviado nada: lo envías desde la página WhatsApp del ordenador.';
+
+  @override
+  String get abxOpenWhatsapp => 'Abrir en WhatsApp';
+
+  @override
+  String get abxMe => 'Tú';
+
+  @override
+  String get abxDatabase => 'Base de datos';
+
+  @override
+  String abxDbTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tablas',
+      one: '1 tabla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columnas',
+      one: '1 columna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxDbApply =>
+      'La base de datos aún no ha cambiado: pruébala y aplícala en el ordenador, en Base de datos → Cambios.';
+
+  @override
+  String get abxDbLoses => 'Borra datos: léela bien antes de aplicarla.';
+
+  @override
+  String abxDbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Y $count cambios más',
+      one: 'Y 1 cambio más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbDoes(String does) {
+    String _temp0 = intl.Intl.selectLogic(does, {
+      'add': 'Añade',
+      'change': 'Cambia',
+      'remove': 'Quita',
+      'protect': 'Protege',
+      'other': 'Reescribe',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbWhat(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'table': 'tabla',
+      'column': 'columna',
+      'index': 'índice',
+      'view': 'vista',
+      'function': 'función',
+      'trigger': 'trigger',
+      'type': 'tipo',
+      'policy': 'regla de acceso',
+      'rls': 'acceso protegido',
+      'rows': 'filas',
+      'other': 'objeto',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbOf(String table) {
+    return 'en $table';
+  }
+
+  @override
+  String get abxWeb => 'Búsqueda en la web';
+
+  @override
+  String abxPublished(String repo) {
+    return 'Publicado: $repo';
+  }
+
+  @override
+  String abxPushed(String repo) {
+    return 'Commits enviados a $repo';
+  }
+
+  @override
+  String abxCommits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commits',
+      one: '1 commit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxPublic => 'Público: lo ve todo el mundo';
+
+  @override
+  String get abxPrivate => 'Privado';
+
+  @override
+  String get pcvAskWaiting => 'El Core te espera';
+
+  @override
+  String get tableOpen => 'Abrir la tabla completa';
 }

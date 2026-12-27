@@ -10,6 +10,7 @@ import '../../ai_assistant/models/interaction.dart';
 import '../../ai_assistant/services/project_identity_model.dart';
 import '../../ai_assistant/services/project_identity_store.dart';
 import '../../ai_assistant/services/project_skills_service.dart';
+import 'phone_boxes.dart';
 import 'phone_interactions.dart';
 import 'phone_status.dart';
 import 'phone_project_engine.dart';
@@ -718,6 +719,7 @@ class PhoneSessionApi {
         params['choices'],
         params['texts'],
         rawApprove: params['approve'],
+        rawSkipped: params['skipped'],
       ),
     );
     return {'id': request.id, 'answered': true};
@@ -861,14 +863,38 @@ Map<String, Object?> sessionJson(ChatSessionMeta s) => {
 };
 
 /// Un messaggio come lo legge il telefono: solo ciò che si mostra, mai il
-/// ragionamento privato del modello né i percorsi dei file.
+/// ragionamento privato del modello né i percorsi dei file. Un passo porta
+/// ciò che serve ai suoi box (`phone_boxes.dart`), una domanda la risposta
+/// che ha avuto.
 Map<String, Object?> messageJson(AiMessage m) => {
   'id': m.id,
   'role': m.role,
   'content': m.content,
   'at': m.timestamp.toUtc().toIso8601String(),
   if (m.isError) 'error': true,
+  'run': ?messageRunPart(m),
+  'ms': ?m.stats?.totalMs,
+  'args': ?messageArgsJson(m),
+  'boxes': ?messageBoxesJson(m),
+  if (m.interaction case final r?) 'interaction': interactionRecordJson(r),
 };
+
+/// Che parte ha un messaggio in una run dell'agente, con le stesse regole
+/// della chat del computer (`groupChat`): `step` un passo, `note` una riga
+/// fra due passi, `report` il resoconto che la chiude, `question` una domanda
+/// con la sua risposta, `added` un messaggio scritto mentre lavorava. Null per
+/// un messaggio normale. Così il telefono mostra una run come una risposta
+/// sola, coi passaggi chiusi, e non una bolla per ogni comando.
+String? messageRunPart(AiMessage m) {
+  if (m.isMidRun) return 'added';
+  if (m.role != 'assistant') return null;
+  if (m.interaction != null) return 'question';
+  if (m.task != null) return 'report';
+  if (m.isError) return null;
+  if (m.agentId == 'action') return 'step';
+  if (m.agentId == 'coordinator' && m.intent == 'action') return 'note';
+  return null;
+}
 
 /// Un'identità come la legge il telefono: testo e colori, mai i file.
 Map<String, Object?> identityJson(ProjectIdentity id) => {

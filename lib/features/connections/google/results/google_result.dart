@@ -143,6 +143,14 @@ class GoogleMail {
   final List<({String name, String size})> attachments;
 }
 
+/// The name of a mail header, without the address when there is one.
+String mailName(String? header) {
+  final raw = (header ?? '').trim();
+  final m = RegExp(r'^"?(.*?)"?\s*<([^>]+)>$').firstMatch(raw);
+  final name = m?.group(1)?.trim() ?? '';
+  return name.isNotEmpty ? name : m?.group(2) ?? raw;
+}
+
 /// Mails found, or the messages of one conversation ([subject]).
 class GoogleMails extends GoogleResult {
   const GoogleMails(this.mails, {this.subject, super.more});

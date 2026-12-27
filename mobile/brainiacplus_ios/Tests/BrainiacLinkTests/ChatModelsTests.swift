@@ -21,6 +21,25 @@ final class ChatModelsTests: XCTestCase {
         for (message, row) in zip(page.messages, rows) {
             XCTAssertEqual(message.isUser, row["isUser"] == .bool(true), message.id)
             XCTAssertEqual(message.isError, row["error"] == .bool(true), message.id)
+            XCTAssertEqual(message.run?.rawValue, row["run"]?.string, message.id)
+            XCTAssertEqual(message.ms, row["ms"]?.int, message.id)
+        }
+        // Una run è una risposta sola, con le stesse voci di Android.
+        var grouper = ChatGrouper()
+        let turns = grouper.entries(page.messages).compactMap { entry -> (String, AgentTurn)? in
+            if case .turn(let id, let turn) = entry { return (id, turn) }
+            return nil
+        }
+        guard case .array(let wanted)? = expected["turns"] else { return XCTFail("turns") }
+        XCTAssertEqual(turns.count, wanted.count)
+        for ((id, turn), row) in zip(turns, wanted) {
+            XCTAssertEqual(id, row["id"]?.string)
+            XCTAssertEqual(turn.answer, row["answer"]?.string)
+            XCTAssertEqual(turn.isRunning, row["running"] == .bool(true))
+            guard case .array(let tools)? = row["tools"] else { return XCTFail("tools") }
+            XCTAssertEqual(turn.outcomes.map(\.target), tools.map { $0["target"]?.string })
+            XCTAssertEqual(turn.outcomes.map(\.isOk), tools.map { $0["ok"] == .bool(true) })
+            XCTAssertEqual(turn.outcomes.map(\.output), tools.map { $0["output"]?.string })
         }
         XCTAssertNotNil(page.messages.first?.at)
     }

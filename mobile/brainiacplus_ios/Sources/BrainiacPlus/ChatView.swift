@@ -320,6 +320,17 @@ struct ChatView: View {
     @State private var draft: String
     @State private var sending = false
     @State private var loadingOlder = false
+    /// Le voci da mostrare: si ricompongono quando cambiano i messaggi, non a
+    /// ogni lettera scritta nel campo.
+    @State private var entries: [ChatEntry] = []
+    @State private var grouper = ChatGrouper()
+    @State private var height: CGFloat = 0
+    /// Chi legge è in fondo: solo allora la chat segue la risposta che cresce.
+    @State private var isAtEnd = true
+    /// La chat è già stata portata in fondo la prima volta.
+    @State private var opened = false
+
+    private static let end = "end"
 
     init(chat: PhoneChatRef, title: String, draft: String, session: SessionClient) {
         self.chat = chat
@@ -334,6 +345,11 @@ struct ChatView: View {
     /// Il Core sta rispondendo in questa chat.
     private var isRunning: Bool { isOnComputer && session.focus?.busy == true }
 
+    /// Le domande dell'agente nate in questa chat.
+    private var waiting: [PhoneInteractionItem] {
+        session.interactions.filter { $0.project == chat.project && $0.sessionId == chat.sessionId }
+    }
+
     /// L'agente legge quello che si scrive mentre lavora: chiede lo stesso
     /// permesso di rispondere alle sue domande.
     private var adds: Bool {
@@ -346,40 +362,46 @@ struct ChatView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    if transcript.more {
-                        Button(loadingOlder ? "…" : ChatCopy.older) {
-                            Task { await loadOlder() }
-                        }
-                        .buttonStyle(.neon(.quiet, .small))
-                        .frame(maxWidth: .infinity)
-                        .disabled(loadingOlder)
-                    }
-                    if !loaded {
-                        ProgressView().frame(maxWidth: .infinity)
-                    } else if transcript.messages.isEmpty {
-                        EmptyChat(text: ChatCopy.empty)
-                    }
-                    ForEach(transcript.messages) { message in
-                        MessageBubble(message: message).id(message.id)
-                    }
-                    if isRunning {
-                        HStack(spacing: 10) {
-                            ProgressView().controlSize(.small)
-                            Text(ChatCopy.running).font(.subheadline).foregroundStyle(Neon.peach)
-                        }
-                        .padding(.leading, 4)
-                        .id("running")
-                    }
+                thread
+            }
+            .coordinateSpace(.named(Self.end))
+            .background {
+                GeometryReader { space in
+                    Color.clear.onChange(of: space.size.height, initial: true) { height = space.size.height }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-                .readableColumn(900)
             }
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: transcript.messages.last) {
-                guard let last = transcript.messages.last else { return }
-                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(last.id, anchor: .bottom) }
+            .onChange(of: transcript.messages, initial: true) { regroup() }
+            .onChange(of: isRunning) { regroup() }
+            .onChange(of: entries) { old, new in
+                // Quello che si è appena scritto si vede sempre; il resto non
+                // strappa via chi sta rileggendo più su.
+                if !opened && !new.isEmpty {
+                    opened = true
+                    toEnd(proxy)
+                } else if isAtEnd || (new.last?.id != old.last?.id && new.last?.isQuestion == true) {
+                    proxy.scrollTo(Self.end, anchor: .bottom)
+                }
+            }
+            .onChange(of: waiting.map(\.id)) {
+                if isAtEnd { toEnd(proxy) }
+            }
+            .overlay(alignment: .bottom) {
+                if !isAtEnd && !waiting.isEmpty {
+                    Button(ChatCopy.waitsForYou) {
+                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(Self.end, anchor: .bottom) }
+                    }
+                    .buttonStyle(.neon(.warm, .small))
+                    .padding(16)
+                }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if !isAtEnd && waiting.isEmpty {
+                    RoundButton(title: ChatCopy.toLatest, symbol: "arrow.down", selected: true) {
+                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(Self.end, anchor: .bottom) }
+                    }
+                    .padding(16)
+                }
             }
         }
         .safeAreaInset(edge: .bottom) { composer.overNight() }
@@ -408,6 +430,76 @@ struct ChatView: View {
             }
         }
         .onDisappear { session.chatListener = nil }
+    }
+
+    /// I messaggi, dal più vecchio, e in fondo le domande che aspettano la
+    /// persona o «Sta rispondendo…».
+    private var thread: some View {
+        LazyVStack(alignment: .leading, spacing: 12) {
+            if transcript.more {
+                Button(loadingOlder ? "…" : ChatCopy.older) {
+                    Task { await loadOlder() }
+                }
+                .buttonStyle(.neon(.quiet, .small))
+                .frame(maxWidth: .infinity)
+                .disabled(loadingOlder)
+            }
+            if !loaded {
+                ProgressView().frame(maxWidth: .infinity)
+            } else if transcript.messages.isEmpty {
+                EmptyChat(
+                    text: ChatCopy.empty, title: ChatCopy.emptyTitle,
+                    starters: ChatCopy.starters(inProject: chat.project != nil)
+                ) { draft = $0 }
+            }
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                VStack(spacing: 12) {
+                    if let day = ChatCopy.day(entry.at, after: index == 0 ? nil : entries[index - 1].at) {
+                        DayDivider(text: day)
+                    }
+                    ChatEntryView(entry: entry)
+                }
+                .id(entry.id)
+            }
+            ForEach(waiting, id: \.id) { ChatInteraction(item: $0, session: session) }
+            if isRunning && waiting.isEmpty {
+                HStack(spacing: 10) {
+                    ProgressView().controlSize(.small)
+                    Text(ChatCopy.running).font(.subheadline).foregroundStyle(Neon.peach)
+                }
+                .padding(.leading, 4)
+            }
+            Color.clear.frame(height: 1).id(Self.end).accessibilityHidden(true)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .readableColumn(900)
+        .background { endReader }
+    }
+
+    /// In fondo, e di nuovo quando le righe hanno la loro misura: appena
+    /// arrivano sono più corte di come verranno disegnate, e la chat
+    /// resterebbe aperta sui messaggi più vecchi.
+    private func toEnd(_ proxy: ScrollViewProxy) {
+        proxy.scrollTo(Self.end, anchor: .bottom)
+        Task {
+            for _ in 0..<2 {
+                try? await Task.sleep(for: .milliseconds(120))
+                proxy.scrollTo(Self.end, anchor: .bottom)
+            }
+        }
+    }
+
+    private func regroup() {
+        entries = grouper.entries(transcript.messages, running: isRunning)
+    }
+
+    /// Quanto manca al fondo: entro mezzo schermo si è ancora «in fondo».
+    private var endReader: some View {
+        GeometryReader { space in
+            let left = space.frame(in: .named(Self.end)).maxY - height
+            Color.clear.onChange(of: left < max(160, height / 2)) { _, near in isAtEnd = near }
+        }
     }
 
     // MARK: - Campo
@@ -488,14 +580,25 @@ struct ChatView: View {
 /// Una chat ancora vuota: «lei» e cosa succede quando si scrive.
 struct EmptyChat: View {
     let text: String
+    var title: String?
+    /// Frasi pronte: un tocco le mette nel campo, poi si rileggono e si mandano.
+    var starters: [String] = []
+    var pick: (String) -> Void = { _ in }
 
     var body: some View {
         VStack(spacing: 16) {
-            Lei(pose: .talking, height: 260)
+            Lei(pose: .talking, height: starters.isEmpty ? 260 : 210)
+            if let title { Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader) }
             Text(text)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
+            VStack(spacing: 10) {
+                ForEach(starters, id: \.self) { phrase in
+                    Button(phrase) { pick(phrase) }.buttonStyle(.neon(.quiet, wide: true))
+                }
+            }
+            .frame(maxWidth: 420)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 24)
@@ -541,57 +644,6 @@ struct MessageField<Leading: View>: View {
                 .strokeBorder(Neon.violet.opacity(0.8), lineWidth: 1)
                 .allowsHitTesting(false)
         }
-    }
-}
-
-/// Un messaggio: quelli della persona a destra, del Core a sinistra; un
-/// errore del computer in rosso. Il testo del Core legge il Markdown in
-/// riga (grassetto, codice, link).
-struct MessageBubble: View {
-    let message: PhoneChatMessage
-    /// Chi risponde, per VoiceOver.
-    var speaker = "Core"
-
-    var body: some View {
-        HStack {
-            if message.isUser { Spacer(minLength: 48) }
-            Text(rendered)
-                .textSelection(.enabled)
-                .foregroundStyle(.white)
-                .lineSpacing(3)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .background { bubble }
-            if !message.isUser { Spacer(minLength: 24) }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(message.isUser ? "Tu: \(message.content)" : "\(speaker): \(message.content)")
-    }
-
-    private var bubble: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        return ZStack {
-            if !message.isUser { shape.fill(Neon.pane) }
-            shape.fill(fill)
-            if !message.isUser { shape.strokeBorder(.white.opacity(0.14), lineWidth: 1) }
-        }
-    }
-
-    private var fill: AnyShapeStyle {
-        if message.isError { return AnyShapeStyle(Neon.red.opacity(0.22)) }
-        if message.isUser { return AnyShapeStyle(Neon.cool) }
-        return AnyShapeStyle(.white.opacity(0.1))
-    }
-
-    private var rendered: AttributedString {
-        let text = message.content.isEmpty ? "…" : message.content
-        guard !message.isUser,
-              let markdown = try? AttributedString(
-                  markdown: text,
-                  options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-              )
-        else { return AttributedString(text) }
-        return markdown
     }
 }
 #endif

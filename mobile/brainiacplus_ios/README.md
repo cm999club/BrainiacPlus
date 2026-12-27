@@ -20,7 +20,10 @@ basso (Agenti, Automazioni e Macchina si aprono dalla Plancia).
   qui non si mandano ancora: vanno nella cartella `inbox` del progetto, dal
   computer.
 - **Chat**: la chat aperta sul PC, quelle libere e quelle di ogni progetto.
-  La risposta del Core cresce dal vivo, si scrive e si ferma. Scrivere porta
+  La risposta del Core cresce dal vivo, si scrive e si ferma. Si legge
+  formattata (titoli, elenchi, tabelle, codice da copiare, artefatti che si
+  aprono a parte), e un lavoro dell'agente è una risposta sola coi passaggi
+  chiusi: un tocco li apre. Scrivere porta
   il computer su quella chat; in modalità Agente l'agente lavora solo col
   permesso del pannello, altrimenti conversa. Su iPad anche la chat col
   modello che gira lì dentro.
@@ -66,7 +69,7 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 |---|---|---|
 | `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, creazione di un progetto (`ProjectCreation`), elenco e tokenizer dei modelli per iPad, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
 | `Sources/BrainiacPlus` | App SwiftUI. Cornice: `RootView` (barra accanto, barra in alto, schede), `Router` (sezioni e pagine), `Look` (colori, cielo, vetro, pulsanti, `Page`: ogni pagina nasce da qui). Una vista per sezione (`DashboardView`, `ProjectsView`, `ChatView`…). Collegamento: `SessionClient` (sessione dati), `LinkClient` (voce), scanner QR, socket `wss://` col pinning dell'impronta, `RelayBridge`, Portachiavi. Modello dentro l'iPad: `Tablet*.swift` | Solo con l'SDK iOS (vedi sotto) |
-| `Sources/BrainiacPlus/Art` | Le copertine della galleria, «lei» e i loghi dei modelli, copiati dagli asset del computer | `test/core/widgets/outcomes/ios_covers_test.dart` |
+| `Sources/BrainiacPlus/Art` | Le copertine della galleria, «lei», i loghi dei modelli e i segni dei servizi (`app-*`: Google com'è, WhatsApp, Supabase e GitHub dai loro SVG), copiati dagli asset del computer | `test/core/widgets/outcomes/ios_covers_test.dart` |
 | `tool/screens.sh`, `tool/demo.json` | Le foto della CI: un computer d'esempio, risposta per risposta | `swift test` legge `demo.json` |
 | `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |
 

@@ -47028,6 +47028,528 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Qualcosa è andato storto: {why}'**
   String saveVUnexpected(String why);
+
+  /// No description provided for @pcvCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get pcvCopied;
+
+  /// No description provided for @pcvCopyAnswer.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la risposta'**
+  String get pcvCopyAnswer;
+
+  /// No description provided for @pcvToLatest.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai all\'ultimo messaggio'**
+  String get pcvToLatest;
+
+  /// No description provided for @pcvAddedMidRun.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiunto mentre lavorava'**
+  String get pcvAddedMidRun;
+
+  /// No description provided for @pcvEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa facciamo?'**
+  String get pcvEmptyTitle;
+
+  /// No description provided for @pcvStarterStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'A che punto è questo progetto?'**
+  String get pcvStarterStatus;
+
+  /// No description provided for @pcvStarterNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa conviene fare adesso?'**
+  String get pcvStarterNext;
+
+  /// No description provided for @pcvStarterFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Spiegami i file principali'**
+  String get pcvStarterFiles;
+
+  /// No description provided for @pcvStarterDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aiutami a organizzare la giornata'**
+  String get pcvStarterDay;
+
+  /// No description provided for @pcvStarterWrite.
+  ///
+  /// In it, this message translates to:
+  /// **'Scriviamo insieme un messaggio'**
+  String get pcvStarterWrite;
+
+  /// No description provided for @pcvStarterExplain.
+  ///
+  /// In it, this message translates to:
+  /// **'Spiegami una cosa in parole semplici'**
+  String get pcvStarterExplain;
+
+  /// No description provided for @mdCode.
+  ///
+  /// In it, this message translates to:
+  /// **'codice'**
+  String get mdCode;
+
+  /// No description provided for @mdCollapse.
+  ///
+  /// In it, this message translates to:
+  /// **'Comprimi'**
+  String get mdCollapse;
+
+  /// No description provided for @mdShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutto ({count} righe)'**
+  String mdShowAll(int count);
+
+  /// No description provided for @pmdTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modelli'**
+  String get pmdTitle;
+
+  /// No description provided for @pmdMachineGpu.
+  ///
+  /// In it, this message translates to:
+  /// **'Scheda grafica: {used} usati su {total}'**
+  String pmdMachineGpu(String used, String total);
+
+  /// No description provided for @pmdMachineDisk.
+  ///
+  /// In it, this message translates to:
+  /// **'Disco libero: {free}'**
+  String pmdMachineDisk(String free);
+
+  /// No description provided for @pmdReadOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Da questo telefono i modelli si guardano soltanto: per gestirli, accendi «Può far lavorare l\'agente» nel pannello Telefoni del computer.'**
+  String get pmdReadOnly;
+
+  /// No description provided for @pmdOldComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer non sa ancora gestire i modelli da qui: aggiorna BrainiacPlus sul computer.'**
+  String get pmdOldComputer;
+
+  /// No description provided for @pmdEngines.
+  ///
+  /// In it, this message translates to:
+  /// **'Motori'**
+  String get pmdEngines;
+
+  /// No description provided for @pmdInUse.
+  ///
+  /// In it, this message translates to:
+  /// **'In uso'**
+  String get pmdInUse;
+
+  /// No description provided for @pmdOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso'**
+  String get pmdOn;
+
+  /// No description provided for @pmdOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento'**
+  String get pmdOff;
+
+  /// No description provided for @pmdUseThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa questo'**
+  String get pmdUseThis;
+
+  /// No description provided for @pmdTurnOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi'**
+  String get pmdTurnOn;
+
+  /// No description provided for @pmdTurnOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spegni'**
+  String get pmdTurnOff;
+
+  /// No description provided for @pmdModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello'**
+  String get pmdModel;
+
+  /// No description provided for @pmdPickModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Con quale modello?'**
+  String get pmdPickModel;
+
+  /// No description provided for @pmdInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Modelli sul computer'**
+  String get pmdInstalled;
+
+  /// No description provided for @pmdOllamaOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Ollama è spento sul computer. Si accende da lì, in Impostazioni → Motore.'**
+  String get pmdOllamaOff;
+
+  /// No description provided for @pmdOllamaUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Ollama è acceso ma non ha ancora mandato l\'elenco dei modelli.'**
+  String get pmdOllamaUnread;
+
+  /// No description provided for @pmdNoModels.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun modello installato: scaricane uno qui sotto.'**
+  String get pmdNoModels;
+
+  /// No description provided for @pmdContext.
+  ///
+  /// In it, this message translates to:
+  /// **'{size}k di contesto'**
+  String pmdContext(int size);
+
+  /// No description provided for @pmdTools.
+  ///
+  /// In it, this message translates to:
+  /// **'strumenti'**
+  String get pmdTools;
+
+  /// No description provided for @pmdThinks.
+  ///
+  /// In it, this message translates to:
+  /// **'ragiona'**
+  String get pmdThinks;
+
+  /// No description provided for @pmdImages.
+  ///
+  /// In it, this message translates to:
+  /// **'vede le immagini'**
+  String get pmdImages;
+
+  /// No description provided for @pmdLoaded.
+  ///
+  /// In it, this message translates to:
+  /// **'In memoria'**
+  String get pmdLoaded;
+
+  /// No description provided for @pmdLoad.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica in memoria'**
+  String get pmdLoad;
+
+  /// No description provided for @pmdUnload.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli dalla memoria'**
+  String get pmdUnload;
+
+  /// No description provided for @pmdUseFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa per'**
+  String get pmdUseFor;
+
+  /// No description provided for @pmdRoleChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello di Ollama per la chat'**
+  String get pmdRoleChat;
+
+  /// No description provided for @pmdRoleReserve.
+  ///
+  /// In it, this message translates to:
+  /// **'Riserva se il motore si ferma'**
+  String get pmdRoleReserve;
+
+  /// No description provided for @pmdRoleImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Lettura delle immagini'**
+  String get pmdRoleImages;
+
+  /// No description provided for @pmdDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina dal computer'**
+  String get pmdDelete;
+
+  /// No description provided for @pmdDeleteAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il modello?'**
+  String get pmdDeleteAsk;
+
+  /// No description provided for @pmdDeleteText.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} si toglie dal computer. Per riaverlo va scaricato di nuovo.'**
+  String pmdDeleteText(String name);
+
+  /// No description provided for @pmdDeleteFrees.
+  ///
+  /// In it, this message translates to:
+  /// **'Libera {size} sul disco.'**
+  String pmdDeleteFrees(String size);
+
+  /// No description provided for @pmdActionsFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Azioni per {name}'**
+  String pmdActionsFor(String name);
+
+  /// No description provided for @pmdSuggested.
+  ///
+  /// In it, this message translates to:
+  /// **'Consigliati per il tuo computer'**
+  String get pmdSuggested;
+
+  /// No description provided for @pmdDownloadOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica {name} sul computer'**
+  String pmdDownloadOn(String name);
+
+  /// No description provided for @pmdByName.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica per nome'**
+  String get pmdByName;
+
+  /// No description provided for @pmdNameField.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro modello, es. qwen3:8b'**
+  String get pmdNameField;
+
+  /// No description provided for @pmdNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome com\'è nella libreria di Ollama. Lo scarica il computer, non questo telefono.'**
+  String get pmdNameHint;
+
+  /// No description provided for @pmdDownload.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica'**
+  String get pmdDownload;
+
+  /// No description provided for @pmdDownloading.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer scarica'**
+  String get pmdDownloading;
+
+  /// No description provided for @pmdInterruptAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Interrompere il lavoro in corso?'**
+  String get pmdInterruptAsk;
+
+  /// No description provided for @pmdGoOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua lo stesso'**
+  String get pmdGoOn;
+
+  /// No description provided for @pmdDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto.'**
+  String get pmdDone;
+
+  /// No description provided for @pmdNotDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è riuscito.'**
+  String get pmdNotDone;
+
+  /// No description provided for @pmdOpenHint.
+  ///
+  /// In it, this message translates to:
+  /// **'I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare.'**
+  String get pmdOpenHint;
+
+  /// No description provided for @abxChats.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 chat} other{{count} chat}}'**
+  String abxChats(int count);
+
+  /// No description provided for @abxUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non letto} other{{count} non letti}}'**
+  String abxUnread(int count);
+
+  /// No description provided for @abxGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Gruppo'**
+  String get abxGroup;
+
+  /// No description provided for @abxSentTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio inviato a {name}'**
+  String abxSentTo(String name);
+
+  /// No description provided for @abxScheduledTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio programmato per {name}'**
+  String abxScheduledTo(String name);
+
+  /// No description provided for @abxDraftTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Bozza per {name}'**
+  String abxDraftTo(String name);
+
+  /// No description provided for @abxLeaves.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte: {when}'**
+  String abxLeaves(String when);
+
+  /// No description provided for @abxDraftWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è partito niente: la invii dalla pagina WhatsApp del computer.'**
+  String get abxDraftWhere;
+
+  /// No description provided for @abxOpenWhatsapp.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri in WhatsApp'**
+  String get abxOpenWhatsapp;
+
+  /// No description provided for @abxMe.
+  ///
+  /// In it, this message translates to:
+  /// **'Tu'**
+  String get abxMe;
+
+  /// No description provided for @abxDatabase.
+  ///
+  /// In it, this message translates to:
+  /// **'Database'**
+  String get abxDatabase;
+
+  /// No description provided for @abxDbTables.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 tabella} other{{count} tabelle}}'**
+  String abxDbTables(int count);
+
+  /// No description provided for @abxDbColumns.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 colonna} other{{count} colonne}}'**
+  String abxDbColumns(int count);
+
+  /// No description provided for @abxDbApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non è ancora cambiato: la provi e la applichi sul computer, in Database → Modifiche.'**
+  String get abxDbApply;
+
+  /// No description provided for @abxDbLoses.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella dei dati: leggila bene prima di applicarla.'**
+  String get abxDbLoses;
+
+  /// No description provided for @abxDbMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{E un\'\'altra modifica} other{E altre {count} modifiche}}'**
+  String abxDbMore(int count);
+
+  /// No description provided for @abxDbDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'{does, select, add{Aggiunge} change{Cambia} remove{Toglie} protect{Protegge} other{Riscrive}}'**
+  String abxDbDoes(String does);
+
+  /// No description provided for @abxDbWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'{what, select, table{tabella} column{colonna} index{indice} view{vista} function{funzione} trigger{trigger} type{tipo} policy{regola di accesso} rls{accesso protetto} rows{righe} other{oggetto}}'**
+  String abxDbWhat(String what);
+
+  /// No description provided for @abxDbOf.
+  ///
+  /// In it, this message translates to:
+  /// **'in {table}'**
+  String abxDbOf(String table);
+
+  /// No description provided for @abxWeb.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca sul web'**
+  String get abxWeb;
+
+  /// No description provided for @abxPublished.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicato: {repo}'**
+  String abxPublished(String repo);
+
+  /// No description provided for @abxPushed.
+  ///
+  /// In it, this message translates to:
+  /// **'Commit inviati a {repo}'**
+  String abxPushed(String repo);
+
+  /// No description provided for @abxCommits.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 commit} other{{count} commit}}'**
+  String abxCommits(int count);
+
+  /// No description provided for @abxPublic.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblico: lo vedono tutti'**
+  String get abxPublic;
+
+  /// No description provided for @abxPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Privato'**
+  String get abxPrivate;
+
+  /// No description provided for @pcvAskWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Il Core aspetta te'**
+  String get pcvAskWaiting;
+
+  /// No description provided for @tableOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la tabella intera'**
+  String get tableOpen;
 }
 
 class _AppLocalizationsDelegate

@@ -50,6 +50,7 @@ telefono (features/phone) ──TLS :9465──► core/services/device_link (De
 - `phone_chat_actions.dart` — aprire una chat e scriverci, sopra i controller della chat del PC.
 - `phone_event_bridge.dart` — gli eventi spinti al telefono (chat in primo piano, cambi).
 - `phone_interactions.dart` — domande e approvazioni in attesa: le domande si rispondono, le approvazioni no.
+- `phone_boxes.dart` — i box di una risposta già letti (Google, WhatsApp, database, web, GitHub) per l'app di iPhone e iPad, che non ha i lettori del computer.
 - `phone_status.dart` — la Home del telefono: Core, agenti, servizi, errori recenti.
 - `phone_project_hub.dart` — l'«Hub del progetto»: riepilogo, file in sola lettura, anteprime.
 - `phone_browser.dart` — la pagina del browser che l'agente ha passato alla persona: foto, tocchi, testo (`browser.view`, `browser.input`).
