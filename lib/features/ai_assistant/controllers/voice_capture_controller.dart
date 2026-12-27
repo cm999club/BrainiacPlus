@@ -23,6 +23,20 @@ enum VoiceToggleResult {
   busy,
 }
 
+/// A capture that ended on its own, for the app to say so.
+class VoiceCaptureEnded {
+  const VoiceCaptureEnded(this.end, {required this.wordsInChat});
+
+  final VoiceCaptureEnd end;
+
+  /// Whether something was heard: it waits in the composer, never sent.
+  final bool wordsInChat;
+}
+
+final voiceCaptureEndedProvider = StateProvider<VoiceCaptureEnded?>(
+  (ref) => null,
+);
+
 /// One shared capture flow: the mic button and the Ctrl+M hotkey are the
 /// SAME action. The transcript travels through [composerPrefillProvider] —
 /// the handoff the composer already listens to — so voice lands in the
@@ -44,7 +58,40 @@ class VoiceCaptureController extends StateNotifier<VoiceCaptureState> {
   VoiceCaptureController(Ref ref)
     : _ref = ref,
       _svc = ref.read(voiceInputServiceProvider),
-      super(VoiceCaptureState.idle);
+      super(VoiceCaptureState.idle) {
+    _svc.onCaptureEnded = _endedAlone;
+  }
+
+  /// When the capture in progress began; null when there is none.
+  DateTime? get recordingSince =>
+      state == VoiceCaptureState.recording ? _since : null;
+  DateTime? _since;
+
+  /// The microphone closed and nobody asked: the state follows it, and the
+  /// words go to the composer whatever had started the capture. Nobody said
+  /// «done», so nothing leaves on its own.
+  Future<void> _endedAlone(VoiceCaptureEnd end) async {
+    if (!mounted || state != VoiceCaptureState.recording) return;
+    final text = await _finish();
+    if (!mounted) return;
+    final heard = text != null && text.isNotEmpty;
+    if (heard) _ref.read(composerPrefillProvider.notifier).state = text;
+    _ref.read(voiceCaptureEndedProvider.notifier).state = VoiceCaptureEnded(
+      end,
+      wordsInChat: heard,
+    );
+  }
+
+  /// Closes the capture and transcribes it; idle again when it returns.
+  Future<String?> _finish() async {
+    state = VoiceCaptureState.transcribing;
+    // La lingua è decisa dall'utente, non indovinata dalla clip.
+    final text = await _svc.stopAndTranscribe(
+      language: _ref.read(extendedSettingsProvider).voiceInputLanguage,
+    );
+    if (mounted) state = VoiceCaptureState.idle;
+    return text;
+  }
 
   /// Back to idle without transcribing — the capture was abandoned.
   void reset() => state = VoiceCaptureState.idle;
@@ -53,6 +100,7 @@ class VoiceCaptureController extends StateNotifier<VoiceCaptureState> {
   void dispose() {
     // Never leave the microphone open: a recorder that outlives the app
     // holds the device and grows a WAV in /tmp forever.
+    _svc.onCaptureEnded = null;
     _svc.cancel();
     super.dispose();
   }
@@ -78,13 +126,8 @@ class VoiceCaptureController extends StateNotifier<VoiceCaptureState> {
       case VoiceCaptureState.transcribing:
         return VoiceToggleResult.busy;
       case VoiceCaptureState.recording:
-        state = VoiceCaptureState.transcribing;
-        // La lingua è decisa dall'utente, non indovinata dalla clip.
-        final text = await svc.stopAndTranscribe(
-          language: _ref.read(extendedSettingsProvider).voiceInputLanguage,
-        );
+        final text = await _finish();
         if (!mounted) return VoiceToggleResult.busy;
-        state = VoiceCaptureState.idle;
         if (text == null || text.isEmpty) return VoiceToggleResult.empty;
         lastTranscript = text;
         if (toComposer) {
@@ -111,6 +154,7 @@ class VoiceCaptureController extends StateNotifier<VoiceCaptureState> {
         final started = await svc.startRecording(deviceId: target);
         if (!mounted) return VoiceToggleResult.busy;
         if (!started) return VoiceToggleResult.missingTooling;
+        _since = DateTime.now();
         state = VoiceCaptureState.recording;
         return VoiceToggleResult.started;
     }

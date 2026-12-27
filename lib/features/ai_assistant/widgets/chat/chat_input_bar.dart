@@ -176,8 +176,48 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
   Timer? _recordingTicker;
   Duration _recordingElapsed = Duration.zero;
 
-  void _startTicker() {
-    _recordingElapsed = Duration.zero;
+  @override
+  void initState() {
+    super.initState();
+    // Dictated, or still being dictated, before this bar was here.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _followCapture(ref.read(voiceCaptureProvider));
+      _takePrefill(ref.read(composerPrefillProvider));
+    });
+  }
+
+  void _takePrefill(String? text) {
+    if (text == null || text.isEmpty) return;
+    // Only the composer on the route in front takes it. The dashboard's
+    // docked composer stays mounted under the chat sheet and under a
+    // project's screen: it was mounted first, so it won the handoff and
+    // a skill, a suggestion or a dictation vanished into a hidden field.
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+    // Append, never clobber: dictating after typing must not eat the text.
+    final existing = _controller.text.trim();
+    final merged = existing.isEmpty ? text : '$existing $text';
+    _controller.text = merged;
+    _controller.selection = TextSelection.collapsed(offset: merged.length);
+    _remember();
+    _focusNode.requestFocus();
+    setState(() {});
+    ref.read(composerPrefillProvider.notifier).state = null;
+  }
+
+  /// Follows the capture, not the button: Ctrl+M and the Core start one too,
+  /// and one may be running when this bar appears.
+  void _followCapture(VoiceCaptureState state) {
+    if (state != VoiceCaptureState.recording) return _stopTicker();
+    final since = ref.read(voiceCaptureProvider.notifier).recordingSince;
+    _startTicker(
+      since == null ? Duration.zero : DateTime.now().difference(since),
+    );
+    setState(() {});
+  }
+
+  void _startTicker(Duration elapsed) {
+    _recordingElapsed = elapsed;
     _recordingTicker?.cancel();
     _recordingTicker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -192,7 +232,6 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
 
   /// Abandons the capture without transcribing — for when you misspoke.
   Future<void> _cancelVoice() async {
-    _stopTicker();
     await ref.read(voiceInputServiceProvider).cancel();
     ref.read(voiceCaptureProvider.notifier).reset();
     if (mounted) setState(() {});
@@ -270,7 +309,6 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
   Future<void> _toggleVoice() async {
     final result = await ref.read(voiceCaptureProvider.notifier).toggle();
     if (!mounted) return;
-    if (result != VoiceToggleResult.started) _stopTicker();
     switch (result) {
       case VoiceToggleResult.empty:
         ScaffoldMessenger.of(
@@ -298,10 +336,9 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
           ),
         );
       case VoiceToggleResult.started:
-        _startTicker();
       case VoiceToggleResult.transcribed:
       case VoiceToggleResult.busy:
-        _stopTicker();
+        break;
     }
   }
 
@@ -936,23 +973,14 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
       _focusNode.requestFocus();
       ref.read(composerSkillProvider.notifier).state = null;
     });
-    ref.listen<String?>(composerPrefillProvider, (_, text) {
-      if (text == null || text.isEmpty) return;
-      // Only the composer on the route in front takes it. The dashboard's
-      // docked composer stays mounted under the chat sheet and under a
-      // project's screen: it was mounted first, so it won the handoff and
-      // a skill, a suggestion or a dictation vanished into a hidden field.
-      if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
-      // Append, never clobber: dictating after typing must not eat the text.
-      final existing = _controller.text.trim();
-      final merged = existing.isEmpty ? text : '$existing $text';
-      _controller.text = merged;
-      _controller.selection = TextSelection.collapsed(offset: merged.length);
-      _remember();
-      _focusNode.requestFocus();
-      setState(() {});
-      ref.read(composerPrefillProvider.notifier).state = null;
-    });
+    ref.listen<VoiceCaptureState>(
+      voiceCaptureProvider,
+      (_, state) => _followCapture(state),
+    );
+    ref.listen<String?>(
+      composerPrefillProvider,
+      (_, text) => _takePrefill(text),
+    );
     return Focus(
       // Non prende il fuoco: ascolta i tasti che salgono dal campo, e
       // lascia passare quelli che non gli servono. CallbackShortcuts li
