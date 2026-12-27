@@ -46410,6 +46410,168 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare.'**
   String get pmdOpenHint;
+
+  /// No description provided for @abxChats.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 chat} other{{count} chat}}'**
+  String abxChats(int count);
+
+  /// No description provided for @abxUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non letto} other{{count} non letti}}'**
+  String abxUnread(int count);
+
+  /// No description provided for @abxGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Gruppo'**
+  String get abxGroup;
+
+  /// No description provided for @abxSentTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio inviato a {name}'**
+  String abxSentTo(String name);
+
+  /// No description provided for @abxScheduledTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio programmato per {name}'**
+  String abxScheduledTo(String name);
+
+  /// No description provided for @abxDraftTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Bozza per {name}'**
+  String abxDraftTo(String name);
+
+  /// No description provided for @abxLeaves.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte: {when}'**
+  String abxLeaves(String when);
+
+  /// No description provided for @abxDraftWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è partito niente: la invii dalla pagina WhatsApp del computer.'**
+  String get abxDraftWhere;
+
+  /// No description provided for @abxOpenWhatsapp.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri in WhatsApp'**
+  String get abxOpenWhatsapp;
+
+  /// No description provided for @abxMe.
+  ///
+  /// In it, this message translates to:
+  /// **'Tu'**
+  String get abxMe;
+
+  /// No description provided for @abxDatabase.
+  ///
+  /// In it, this message translates to:
+  /// **'Database'**
+  String get abxDatabase;
+
+  /// No description provided for @abxDbTables.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 tabella} other{{count} tabelle}}'**
+  String abxDbTables(int count);
+
+  /// No description provided for @abxDbColumns.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 colonna} other{{count} colonne}}'**
+  String abxDbColumns(int count);
+
+  /// No description provided for @abxDbApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non è ancora cambiato: la provi e la applichi sul computer, in Database → Modifiche.'**
+  String get abxDbApply;
+
+  /// No description provided for @abxDbLoses.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella dei dati: leggila bene prima di applicarla.'**
+  String get abxDbLoses;
+
+  /// No description provided for @abxDbMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{E un\'\'altra modifica} other{E altre {count} modifiche}}'**
+  String abxDbMore(int count);
+
+  /// No description provided for @abxDbDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'{does, select, add{Aggiunge} change{Cambia} remove{Toglie} protect{Protegge} other{Riscrive}}'**
+  String abxDbDoes(String does);
+
+  /// No description provided for @abxDbWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'{what, select, table{tabella} column{colonna} index{indice} view{vista} function{funzione} trigger{trigger} type{tipo} policy{regola di accesso} rls{accesso protetto} rows{righe} other{oggetto}}'**
+  String abxDbWhat(String what);
+
+  /// No description provided for @abxDbOf.
+  ///
+  /// In it, this message translates to:
+  /// **'in {table}'**
+  String abxDbOf(String table);
+
+  /// No description provided for @abxWeb.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca sul web'**
+  String get abxWeb;
+
+  /// No description provided for @abxPublished.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicato: {repo}'**
+  String abxPublished(String repo);
+
+  /// No description provided for @abxPushed.
+  ///
+  /// In it, this message translates to:
+  /// **'Commit inviati a {repo}'**
+  String abxPushed(String repo);
+
+  /// No description provided for @abxCommits.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 commit} other{{count} commit}}'**
+  String abxCommits(int count);
+
+  /// No description provided for @abxPublic.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblico: lo vedono tutti'**
+  String get abxPublic;
+
+  /// No description provided for @abxPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Privato'**
+  String get abxPrivate;
+
+  /// No description provided for @pcvAskWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Il Core aspetta te'**
+  String get pcvAskWaiting;
+
+  /// No description provided for @tableOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la tabella intera'**
+  String get tableOpen;
 }
 
 class _AppLocalizationsDelegate

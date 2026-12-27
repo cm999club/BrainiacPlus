@@ -44,6 +44,11 @@ class InteractionQuestionsForm extends StatefulWidget {
   /// Invio in «Altro…».
   final VoidCallback? onTextSubmitted;
 
+  /// Per un telefono: pulsanti grandi quanto un dito e parole più grandi; e
+  /// dove c'è un'anteprima una scelta non passa da sola alla domanda dopo,
+  /// perché senza puntatore l'anteprima si vede solo scegliendo.
+  final bool touch;
+
   const InteractionQuestionsForm({
     super.key,
     required this.request,
@@ -55,6 +60,7 @@ class InteractionQuestionsForm extends StatefulWidget {
     this.onStep,
     this.focusNode,
     this.onTextSubmitted,
+    this.touch = false,
   });
 
   @override
@@ -171,7 +177,8 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
     _emit(_draft.pick(q, label));
     // Una scelta singola chiude la domanda: si passa alla prossima. L'ultima
     // resta, la si manda da chi ospita il modulo.
-    if (!q.multiSelect && _stepped && !_onLast) _goTo(_step + 1);
+    final look = widget.touch && q.options.any((o) => o.preview != null);
+    if (!q.multiSelect && _stepped && !_onLast && !look) _goTo(_step + 1);
   }
 
   static const _digits = [
@@ -257,9 +264,13 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
     children: [
       Row(
         children: [
-          Flexible(child: _headerChip(_questions[_step].header)),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _headerChip(_questions[_step].header),
+            ),
+          ),
           const SizedBox(width: 8),
-          const Spacer(),
           _stepper(),
         ],
       ),
@@ -279,8 +290,8 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
       IconButton(
         key: const ValueKey('ask.prev'),
         tooltip: context.l10n.questionPrev,
-        visualDensity: VisualDensity.compact,
-        iconSize: 18,
+        visualDensity: widget.touch ? null : VisualDensity.compact,
+        iconSize: widget.touch ? 22 : 18,
         onPressed: _step > 0 ? () => _goTo(_step - 1) : null,
         icon: const Icon(Icons.chevron_left, color: Colors.white70),
       ),
@@ -291,8 +302,8 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
       IconButton(
         key: const ValueKey('ask.next'),
         tooltip: context.l10n.questionNext,
-        visualDensity: VisualDensity.compact,
-        iconSize: 18,
+        visualDensity: widget.touch ? null : VisualDensity.compact,
+        iconSize: widget.touch ? 22 : 18,
         onPressed: _onLast ? null : () => _goTo(_step + 1),
         icon: const Icon(Icons.chevron_right, color: Colors.white70),
       ),
@@ -326,8 +337,8 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
           borderRadius: BorderRadius.circular(6),
           onTap: () => _goTo(i),
           child: Container(
-            width: 26,
-            height: 26,
+            width: widget.touch ? 34 : 26,
+            height: widget.touch ? 40 : 26,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: current
@@ -362,6 +373,8 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
     ),
     child: Text(
       header,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: const TextStyle(color: Colors.white, fontSize: 12),
     ),
   );
@@ -377,15 +390,30 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (withHeader) ...[_headerChip(q.header), const SizedBox(height: 6)],
+        if (withHeader && q.header.isNotEmpty) ...[
+          _headerChip(q.header),
+          const SizedBox(height: 6),
+        ],
         Text(
           q.question,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white,
-            fontSize: 15,
+            fontSize: widget.touch ? 17 : 15,
+            height: widget.touch ? 1.35 : null,
             fontWeight: FontWeight.w600,
           ),
         ),
+        if (widget.touch && q.multiSelect)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(
+              context.l10n.pqMulti,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 13,
+              ),
+            ),
+          ),
         const SizedBox(height: 8),
         if (q.groups.isNotEmpty)
           InteractionOptionGrid(
@@ -404,10 +432,18 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
             controller: _texts[index],
             focusNode: _textFocus[index],
             enabled: widget.enabled,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: widget.touch ? 16 : null,
+            ),
+            // Quanto ne accetta il computer da un telefono.
+            maxLength: widget.touch ? 1000 : null,
+            minLines: 1,
+            maxLines: widget.touch ? 4 : 1,
             onSubmitted: (_) => widget.onTextSubmitted?.call(),
             decoration: InputDecoration(
-              isDense: true,
+              isDense: !widget.touch,
+              counterText: '',
               hintText: context.l10n.questionOther,
               hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
             ),
@@ -494,7 +530,9 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
           onPressed: widget.enabled ? () => _pick(q, option.label) : null,
           style: OutlinedButton.styleFrom(
             alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: widget.touch
+                ? const EdgeInsets.symmetric(horizontal: 14, vertical: 13)
+                : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -521,7 +559,9 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
                 ),
               const SizedBox(width: 10),
-              if (option.preview case final preview?) ...[
+              // Su un telefono la miniatura ruberebbe metà delle parole:
+              // l'anteprima intera sta subito sotto.
+              if (option.preview case final preview? when !widget.touch) ...[
                 PreviewThumb(preview: preview, selected: selected),
                 const SizedBox(width: 12),
               ],
@@ -537,6 +577,7 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
                         Text(
                           option.label,
                           style: TextStyle(
+                            fontSize: widget.touch ? 15.5 : null,
                             color: Colors.white.withValues(
                               alpha: widget.enabled ? 1 : 0.7,
                             ),
@@ -549,8 +590,10 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
                       Text(
                         option.description!,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 12,
+                          color: Colors.white.withValues(
+                            alpha: widget.touch ? 0.75 : 0.65,
+                          ),
+                          fontSize: widget.touch ? 13.5 : 12,
                         ),
                       ),
                   ],
@@ -586,12 +629,15 @@ class RecommendedBadge extends StatelessWidget {
       children: [
         const Icon(Icons.star_rounded, size: 13, color: HudTheme.ok),
         const SizedBox(width: 4),
-        Text(
-          context.l10n.interactionRecommended,
-          style: const TextStyle(
-            color: HudTheme.ok,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(
+            context.l10n.interactionRecommended,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: HudTheme.ok,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

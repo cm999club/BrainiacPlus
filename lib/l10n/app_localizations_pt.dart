@@ -30643,4 +30643,173 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pmdOpenHint =>
       'Os motores de IA do computador: o que está ligado, qual modelo responde, o que baixar.';
+
+  @override
+  String abxChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conversas',
+      one: '1 conversa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count não lidas',
+      one: '1 não lida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxGroup => 'Grupo';
+
+  @override
+  String abxSentTo(String name) {
+    return 'Mensagem enviada para $name';
+  }
+
+  @override
+  String abxScheduledTo(String name) {
+    return 'Mensagem programada para $name';
+  }
+
+  @override
+  String abxDraftTo(String name) {
+    return 'Rascunho para $name';
+  }
+
+  @override
+  String abxLeaves(String when) {
+    return 'Sai: $when';
+  }
+
+  @override
+  String get abxDraftWhere =>
+      'Nada foi enviado: você envia pela página WhatsApp do computador.';
+
+  @override
+  String get abxOpenWhatsapp => 'Abrir no WhatsApp';
+
+  @override
+  String get abxMe => 'Você';
+
+  @override
+  String get abxDatabase => 'Banco de dados';
+
+  @override
+  String abxDbTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tabelas',
+      one: '1 tabela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colunas',
+      one: '1 coluna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxDbApply =>
+      'O banco de dados ainda não mudou: teste e aplique no computador, em Banco de dados → Alterações.';
+
+  @override
+  String get abxDbLoses => 'Apaga dados: leia com atenção antes de aplicar.';
+
+  @override
+  String abxDbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'E mais $count alterações',
+      one: 'E mais 1 alteração',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbDoes(String does) {
+    String _temp0 = intl.Intl.selectLogic(does, {
+      'add': 'Adiciona',
+      'change': 'Altera',
+      'remove': 'Remove',
+      'protect': 'Protege',
+      'other': 'Reescreve',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbWhat(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'table': 'tabela',
+      'column': 'coluna',
+      'index': 'índice',
+      'view': 'visão',
+      'function': 'função',
+      'trigger': 'trigger',
+      'type': 'tipo',
+      'policy': 'regra de acesso',
+      'rls': 'acesso protegido',
+      'rows': 'linhas',
+      'other': 'objeto',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbOf(String table) {
+    return 'em $table';
+  }
+
+  @override
+  String get abxWeb => 'Pesquisa na web';
+
+  @override
+  String abxPublished(String repo) {
+    return 'Publicado: $repo';
+  }
+
+  @override
+  String abxPushed(String repo) {
+    return 'Commits enviados para $repo';
+  }
+
+  @override
+  String abxCommits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commits',
+      one: '1 commit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxPublic => 'Público: todos podem ver';
+
+  @override
+  String get abxPrivate => 'Privado';
+
+  @override
+  String get pcvAskWaiting => 'O Core está esperando você';
+
+  @override
+  String get tableOpen => 'Abrir a tabela inteira';
 }

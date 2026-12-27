@@ -229,7 +229,7 @@ void main() {
         stats: stats,
       );
       const record = AgentTaskRecord(request: 'segreta', digest: 'interno');
-      await saveHistory('/work/rete7', 's2', [
+      await saveHistory('/work/sito', 's2', [
         m('u', role: 'user'),
         m('s', agentId: 'action'),
         m('a', role: 'user', intent: kMidRunIntent),
@@ -245,7 +245,7 @@ void main() {
         m('c'),
       ]);
       final r = await api.handle('chat.read', {
-        'project': '/work/rete7',
+        'project': '/work/sito',
         'sessionId': 's2',
       });
       final rows = [

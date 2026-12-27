@@ -25,6 +25,8 @@ public struct AgentStep: Equatable, Sendable, Identifiable {
     public let id: String
     public let prose: String
     public let outcomes: [ToolOutcome]
+    /// I box che il computer ha letto dai suoi strumenti.
+    public var boxes: [ChatBox] = []
 
     /// Chiude la run invece di usare strumenti: la sua prosa è una risposta.
     var closes: Bool { outcomes.allSatisfy { $0.closes && $0.isOk } }
@@ -180,6 +182,9 @@ public struct AgentTurn: Equatable, Sendable {
     public let isError: Bool
     public let at: Date?
     public let ms: Int?
+    /// I box sotto la risposta, senza doppioni: la stessa richiesta rifatta
+    /// tiene l'ultima risposta, al suo ultimo posto.
+    public let boxes: [ChatBox]
 
     /// Gli strumenti usati, senza la chiusura.
     public var outcomes: [ToolOutcome] { steps.flatMap(\.outcomes).filter { !$0.closes } }
@@ -220,6 +225,10 @@ public struct AgentTurn: Equatable, Sendable {
         self.steps = steps.filter { !$0.prose.isEmpty || $0.outcomes.contains { !$0.closes } }
         self.isRunning = isRunning
         self.answer = answer
+        boxes = steps.flatMap(\.boxes).reduce(into: []) { kept, box in
+            kept.removeAll { $0.id == box.id }
+            kept.append(box)
+        }
         isError = report?.isError ?? false
         at = last.at
         ms = last.ms
@@ -261,7 +270,7 @@ public enum ChatEntry: Equatable, Sendable, Identifiable {
 /// Raccoglie i messaggi per la chat. Tiene i passaggi già letti: la chat si
 /// ricompone a ogni parola che arriva, e solo quello che cambia si rilegge.
 public struct ChatGrouper: Sendable {
-    private var read: [String: (content: String, step: AgentStep)] = [:]
+    private var read: [String: (message: PhoneChatMessage, step: AgentStep)] = [:]
 
     public init() {}
 
@@ -322,9 +331,10 @@ public struct ChatGrouper: Sendable {
     }
 
     private mutating func step(_ message: PhoneChatMessage) -> AgentStep {
-        if let known = read[message.id], known.content == message.content { return known.step }
-        let step = AgentStep.parse(id: message.id, message.content)
-        read[message.id] = (message.content, step)
+        if let known = read[message.id], known.message == message { return known.step }
+        var step = AgentStep.parse(id: message.id, message.content)
+        step.boxes = message.boxes
+        read[message.id] = (message, step)
         return step
     }
 }
@@ -335,6 +345,7 @@ extension ChatCopy {
     public static let copied = "Copiato"
     public static let code = "codice"
     public static let toLatest = "Vai all'ultimo messaggio"
+    public static let waitsForYou = "Il Core aspetta te"
     public static let addedMidRun = "aggiunto mentre lavorava"
     public static let emptyTitle = "Cosa facciamo?"
 

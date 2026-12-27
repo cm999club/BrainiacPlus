@@ -18,6 +18,10 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
     public let run: RunPart?
     /// Quanto ci ha messo la risposta, in millisecondi.
     public let ms: Int?
+    /// I box degli strumenti usati in un passo, già letti dal computer.
+    public let boxes: [ChatBox]
+    /// Una domanda già chiusa, con la risposta.
+    public let record: ChatRecord?
 
     /// La parte di un messaggio in una run: un passo, una riga fra due passi,
     /// il resoconto che la chiude, una domanda, un messaggio aggiunto.
@@ -25,7 +29,7 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
 
     public init(
         id: String, role: String, content: String, at: Date? = nil, isError: Bool = false,
-        run: RunPart? = nil, ms: Int? = nil
+        run: RunPart? = nil, ms: Int? = nil, boxes: [ChatBox] = [], record: ChatRecord? = nil
     ) {
         self.id = id
         self.role = role
@@ -34,13 +38,17 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
         self.isError = isError
         self.run = run
         self.ms = ms
+        self.boxes = boxes
+        self.record = record
     }
 
     /// Scritto dalla persona (dal PC o da un telefono).
     public var isUser: Bool { role == "user" }
 
     public func withContent(_ text: String) -> PhoneChatMessage {
-        PhoneChatMessage(id: id, role: role, content: text, at: at, isError: isError, run: run, ms: ms)
+        PhoneChatMessage(
+            id: id, role: role, content: text, at: at, isError: isError, run: run, ms: ms,
+            boxes: boxes, record: record)
     }
 
     /// Senza id non si aggiorna né si confronta: nil. Senza ruolo è del Core.
@@ -55,7 +63,9 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
             at: raw?["at"]?.string.flatMap(PhoneChatItem.parseISODate),
             isError: raw?["error"]?.bool == true,
             run: raw?["run"]?.string.flatMap(RunPart.init),
-            ms: raw?["ms"]?.int
+            ms: raw?["ms"]?.int,
+            boxes: (raw?["boxes"]?.array ?? []).compactMap(ChatBox.parse),
+            record: ChatRecord.parse(raw?["interaction"])
         )
     }
 }

@@ -20147,5 +20147,137 @@
   "pmdGoOn": "Continua lo stesso",
   "pmdDone": "Fatto.",
   "pmdNotDone": "Non è riuscito.",
-  "pmdOpenHint": "I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare."
+  "pmdOpenHint": "I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare.",
+  "abxChats": "{count, plural, one{1 chat} other{{count} chat}}",
+  "@abxChats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abxUnread": "{count, plural, one{1 non letto} other{{count} non letti}}",
+  "@abxUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abxGroup": "Gruppo",
+  "abxSentTo": "Messaggio inviato a {name}",
+  "@abxSentTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "abxScheduledTo": "Messaggio programmato per {name}",
+  "@abxScheduledTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "abxDraftTo": "Bozza per {name}",
+  "@abxDraftTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "abxLeaves": "Parte: {when}",
+  "@abxLeaves": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "abxDraftWhere": "Non è partito niente: la invii dalla pagina WhatsApp del computer.",
+  "abxOpenWhatsapp": "Apri in WhatsApp",
+  "abxMe": "Tu",
+  "abxDatabase": "Database",
+  "abxDbTables": "{count, plural, one{1 tabella} other{{count} tabelle}}",
+  "@abxDbTables": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abxDbColumns": "{count, plural, one{1 colonna} other{{count} colonne}}",
+  "@abxDbColumns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abxDbApply": "Il database non è ancora cambiato: la provi e la applichi sul computer, in Database → Modifiche.",
+  "abxDbLoses": "Cancella dei dati: leggila bene prima di applicarla.",
+  "abxDbMore": "{count, plural, one{E un''altra modifica} other{E altre {count} modifiche}}",
+  "@abxDbMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abxDbDoes": "{does, select, add{Aggiunge} change{Cambia} remove{Toglie} protect{Protegge} other{Riscrive}}",
+  "@abxDbDoes": {
+    "placeholders": {
+      "does": {
+        "type": "String"
+      }
+    }
+  },
+  "abxDbWhat": "{what, select, table{tabella} column{colonna} index{indice} view{vista} function{funzione} trigger{trigger} type{tipo} policy{regola di accesso} rls{accesso protetto} rows{righe} other{oggetto}}",
+  "@abxDbWhat": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "abxDbOf": "in {table}",
+  "@abxDbOf": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "abxWeb": "Ricerca sul web",
+  "abxPublished": "Pubblicato: {repo}",
+  "@abxPublished": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "abxPushed": "Commit inviati a {repo}",
+  "@abxPushed": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "abxCommits": "{count, plural, one{1 commit} other{{count} commit}}",
+  "@abxCommits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abxPublic": "Pubblico: lo vedono tutti",
+  "abxPrivate": "Privato",
+  "pcvAskWaiting": "Il Core aspetta te",
+  "tableOpen": "Apri la tabella intera"
 }

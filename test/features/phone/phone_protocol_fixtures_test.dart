@@ -90,6 +90,14 @@ void main() {
         for (final q in it.questions)
           for (final o in q.options) o.label,
       ], e['options']);
+      final best = [
+        for (final q in it.questions)
+          for (final o in q.options)
+            if (o.recommended) o,
+      ].firstOrNull;
+      expect(best?.label, e['recommended']);
+      expect(best?.preview, e['preview']);
+      expect(it.canSkip, e['canSkip'] ?? false);
     }
   });
 
@@ -370,7 +378,18 @@ void main() {
       expect(messages[i].isError, rows[i]['error'], reason: messages[i].id);
       expect(messages[i].run, rows[i]['run'], reason: messages[i].id);
       expect(messages[i].ms, rows[i]['ms'], reason: messages[i].id);
+      expect(
+        messages[i].interaction == null,
+        rows[i]['answers'] == null,
+        reason: messages[i].id,
+      );
     }
+    final said = messages
+        .firstWhere((m) => m.interaction != null)
+        .interaction!
+        .answer!;
+    expect(said.choices['Quali lingue?'], ['IT', 'EN']);
+    expect(said.texts, {'Quale tema?': 'ma scuro'});
     // Una run è una risposta sola: le stesse voci le compone l'iPhone.
     expect([
       for (final e in phoneChatEntries(messages))

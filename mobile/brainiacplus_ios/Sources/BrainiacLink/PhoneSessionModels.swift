@@ -54,17 +54,28 @@ public struct PhoneSkillBody: Equatable, Sendable {
 public struct PhoneOptionItem: Equatable, Sendable {
     public let label: String
     public let description: String?
+    /// La scelta che il Core consiglia.
+    public let isRecommended: Bool
+    /// Come viene questa scelta: un testo, un disegno di caratteri, del codice.
+    public let preview: String?
 
-    public init(label: String, description: String?) {
+    public init(label: String, description: String?, isRecommended: Bool = false, preview: String? = nil) {
         self.label = label
         self.description = description
+        self.isRecommended = isRecommended
+        self.preview = preview
     }
 
     public static func parse(_ raw: LinkJSON?) -> PhoneOptionItem? {
         guard case .object? = raw else { return nil }
         let label = raw?["label"]?.string ?? ""
         guard !label.isEmpty else { return nil }
-        return PhoneOptionItem(label: label, description: raw?["description"]?.string)
+        return PhoneOptionItem(
+            label: label,
+            description: raw?["description"]?.string,
+            isRecommended: raw?["recommended"]?.bool == true,
+            preview: raw?["preview"]?.string
+        )
     }
 }
 
@@ -122,6 +133,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
     public let detail: String?
     /// L'agente passa il browser del computer alla persona.
     public let handoff: PhoneHandoffItem?
+    /// Si può lasciar decidere all'agente («Salta»).
+    public let canSkip: Bool
 
     public init(
         id: String,
@@ -132,7 +145,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
         questions: [PhoneQuestionItem],
         phoneDecides: Bool = false,
         detail: String? = nil,
-        handoff: PhoneHandoffItem? = nil
+        handoff: PhoneHandoffItem? = nil,
+        canSkip: Bool = false
     ) {
         self.id = id
         self.isApproval = isApproval
@@ -143,6 +157,7 @@ public struct PhoneInteractionItem: Equatable, Sendable {
         self.phoneDecides = phoneDecides
         self.detail = detail
         self.handoff = handoff
+        self.canSkip = canSkip
     }
 
     /// Si risponde solo a una domanda con almeno una domanda dentro.
@@ -163,7 +178,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
             questions: (raw?["questions"]?.array ?? []).compactMap(PhoneQuestionItem.parse),
             phoneDecides: raw?["phoneDecides"]?.bool == true,
             detail: raw?["detail"]?.string,
-            handoff: PhoneHandoffItem.parse(raw?["handoff"])
+            handoff: PhoneHandoffItem.parse(raw?["handoff"]),
+            canSkip: raw?["canSkip"]?.bool == true
         )
     }
 }

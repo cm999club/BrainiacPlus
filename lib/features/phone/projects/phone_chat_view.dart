@@ -58,6 +58,10 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
 
   /// Si sta leggendo più su: c'è il pulsante per tornare in fondo.
   var _away = false;
+
+  /// Una domanda aspetta, ma si sta leggendo più su e non si vede.
+  var _askHidden = false;
+  final _askKey = GlobalKey();
   late PhoneScope _project = widget.project;
   late String _projectName = widget.projectName;
   late String _sessionId = widget.sessionId;
@@ -93,7 +97,14 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     super.initState();
     _scroll.addListener(() {
       final away = _scroll.offset > 500;
-      if (away != _away) setState(() => _away = away);
+      final ask = _askKey.currentContext?.size?.height ?? 0;
+      final hidden = _waiting.isNotEmpty && _scroll.offset > ask - 60;
+      if (away != _away || hidden != _askHidden) {
+        setState(() {
+          _away = away;
+          _askHidden = hidden;
+        });
+      }
     });
     _events = _client.events.listen(_onEvent);
     unawaited(_load());
@@ -201,10 +212,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
       final waiting = await _waitingHere();
       if (!mounted || stale()) return;
       setState(() {
-        if (waiting != null) {
-          _waiting = waiting.items;
-          _canAnswer = waiting.canAnswer;
-        }
+        if (waiting != null) _take(waiting);
         _messages = _parse(result['messages']);
         _more = result['more'] == true;
         _loaded = true;
@@ -280,10 +288,42 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   Future<void> _reloadWaiting() async {
     final waiting = await _waitingHere();
     if (!mounted || waiting == null) return;
-    setState(() {
-      _waiting = waiting.items;
-      _canAnswer = waiting.canAnswer;
-    });
+    setState(() => _take(waiting));
+  }
+
+  /// Le domande in attesa. Una nuova si porta sullo schermo dal suo inizio,
+  /// se la persona è in fondo alla chat: chi legge più su resta dov'è, e lo
+  /// avvisa il pulsante.
+  void _take(({List<PhoneInteraction> items, bool canAnswer}) waiting) {
+    final fresh = waiting.items.any((i) => _waiting.every((w) => w.id != i.id));
+    _waiting = waiting.items;
+    _canAnswer = waiting.canAnswer;
+    if (_waiting.isEmpty) _askHidden = false;
+    if (!fresh) return;
+    if (_scroll.hasClients && _scroll.offset > 80) {
+      _askHidden = true;
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showAsk());
+    }
+  }
+
+  /// Porta le domande sullo schermo dal loro inizio; se ci stanno intere,
+  /// in fondo.
+  void _showAsk() {
+    if (!mounted) return;
+    final card = _askKey.currentContext;
+    if (card != null) {
+      // La lista è rovesciata: 1 allinea le due cime.
+      unawaited(Scrollable.ensureVisible(card, alignment: 1));
+    } else if (_scroll.hasClients) {
+      _scroll.jumpTo(0);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final card = _askKey.currentContext;
+        if (mounted && card != null) {
+          unawaited(Scrollable.ensureVisible(card, alignment: 1));
+        }
+      });
+    }
   }
 
   Future<void> _reloadFocus() async {
@@ -522,40 +562,6 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
           children: [
             const PhoneLinkBanner(),
             Expanded(child: _body(canWrite)),
-            if (_waiting.isNotEmpty)
-              ConstrainedBox(
-                // Dello spazio che resta sopra la tastiera, non dello schermo.
-                constraints: BoxConstraints(
-                  maxHeight:
-                      (MediaQuery.sizeOf(context).height -
-                          MediaQuery.viewInsetsOf(context).bottom) *
-                      0.4,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final i in _waiting)
-                        PhoneQuestionCard(
-                          key: ValueKey('card.${i.id}'),
-                          interaction: i,
-                          canAnswer: _canAnswer,
-                          onAnswered: () {
-                            // Accettata: esce subito, poi si rilegge il resto.
-                            setState(() {
-                              _waiting = [
-                                for (final w in _waiting)
-                                  if (w.id != i.id) w,
-                              ];
-                            });
-                            unawaited(_load(quiet: true));
-                          },
-                          onStale: () => unawaited(_load(quiet: true)),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
             _composer(canWrite, connected),
           ],
         ),
@@ -572,6 +578,33 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     _focus.requestFocus();
   }
 
+  /// Le domande in attesa, in fondo alla conversazione: la risposta sta dove
+  /// si legge il resto.
+  Widget _asks() => Column(
+    key: _askKey,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final i in _waiting)
+        PhoneQuestionCard(
+          key: ValueKey('card.${i.id}'),
+          interaction: i,
+          canAnswer: _canAnswer,
+          onAnswered: () {
+            // Accettata: esce subito, poi si rilegge il resto.
+            setState(() {
+              _waiting = [
+                for (final w in _waiting)
+                  if (w.id != i.id) w,
+              ];
+              _askHidden = false;
+            });
+            unawaited(_load(quiet: true));
+          },
+          onStale: () => unawaited(_load(quiet: true)),
+        ),
+    ],
+  );
+
   Widget _body(bool canWrite) {
     if (!_loaded) return const Center(child: CircularProgressIndicator());
     if (_loadError != null && _messages.isEmpty) {
@@ -583,7 +616,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
         },
       );
     }
-    if (_messages.isEmpty) {
+    if (_messages.isEmpty && _waiting.isEmpty) {
       return _EmptyChat(
         inProject: _project != null,
         onPick: canWrite ? _start : null,
@@ -592,14 +625,17 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     // Rovesciata: il più recente sta in basso senza controller da inseguire.
     final entries = phoneChatEntries(_messages, running: _here);
     final last = entries.length - 1;
+    final asks = _waiting.isEmpty ? 0 : 1;
     final list = ListView.builder(
       controller: _scroll,
       reverse: true,
       // Scorrere i messaggi chiude la tastiera, come in ogni chat.
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      itemCount: entries.length + (_more ? 1 : 0),
-      itemBuilder: (context, i) {
+      itemCount: asks + entries.length + (_more ? 1 : 0),
+      itemBuilder: (context, index) {
+        final i = index - asks;
+        if (i < 0) return _asks();
         if (i == entries.length) {
           return TextButton(
             onPressed: _loadOlder,
@@ -630,7 +666,27 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     return Stack(
       children: [
         Positioned.fill(child: list),
-        if (_away)
+        if (_askHidden)
+          Positioned(
+            left: 14,
+            right: 14,
+            bottom: 8,
+            child: Center(
+              child: FilledButton.icon(
+                key: const ValueKey('phone.chat.toAsk'),
+                onPressed: _showAsk,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Neon.violet,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(48, 48),
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(AppIcons.arrowDown, size: 18),
+                label: Text(context.l10n.pcvAskWaiting),
+              ),
+            ),
+          )
+        else if (_away)
           Positioned(
             right: 14,
             bottom: 8,

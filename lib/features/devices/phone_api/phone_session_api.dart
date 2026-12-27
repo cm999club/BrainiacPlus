@@ -10,6 +10,7 @@ import '../../ai_assistant/models/interaction.dart';
 import '../../ai_assistant/services/project_identity_model.dart';
 import '../../ai_assistant/services/project_identity_store.dart';
 import '../../ai_assistant/services/project_skills_service.dart';
+import 'phone_boxes.dart';
 import 'phone_interactions.dart';
 import 'phone_status.dart';
 import 'phone_project_engine.dart';
@@ -718,6 +719,7 @@ class PhoneSessionApi {
         params['choices'],
         params['texts'],
         rawApprove: params['approve'],
+        rawSkipped: params['skipped'],
       ),
     );
     return {'id': request.id, 'answered': true};
@@ -861,7 +863,9 @@ Map<String, Object?> sessionJson(ChatSessionMeta s) => {
 };
 
 /// Un messaggio come lo legge il telefono: solo ciò che si mostra, mai il
-/// ragionamento privato del modello né i percorsi dei file.
+/// ragionamento privato del modello né i percorsi dei file. Un passo porta
+/// ciò che serve ai suoi box (`phone_boxes.dart`), una domanda la risposta
+/// che ha avuto.
 Map<String, Object?> messageJson(AiMessage m) => {
   'id': m.id,
   'role': m.role,
@@ -870,6 +874,9 @@ Map<String, Object?> messageJson(AiMessage m) => {
   if (m.isError) 'error': true,
   'run': ?messageRunPart(m),
   'ms': ?m.stats?.totalMs,
+  'args': ?messageArgsJson(m),
+  'boxes': ?messageBoxesJson(m),
+  if (m.interaction case final r?) 'interaction': interactionRecordJson(r),
 };
 
 /// Che parte ha un messaggio in una run dell'agente, con le stesse regole

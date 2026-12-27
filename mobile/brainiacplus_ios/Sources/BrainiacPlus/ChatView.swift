@@ -343,6 +343,11 @@ struct ChatView: View {
     /// Il Core sta rispondendo in questa chat.
     private var isRunning: Bool { isOnComputer && session.focus?.busy == true }
 
+    /// Le domande dell'agente nate in questa chat.
+    private var waiting: [PhoneInteractionItem] {
+        session.interactions.filter { $0.project == chat.project && $0.sessionId == chat.sessionId }
+    }
+
     /// L'agente legge quello che si scrive mentre lavora: chiede lo stesso
     /// permesso di rispondere alle sue domande.
     private var adds: Bool {
@@ -373,8 +378,20 @@ struct ChatView: View {
                     proxy.scrollTo(Self.end, anchor: .bottom)
                 }
             }
+            .onChange(of: waiting.map(\.id)) {
+                if isAtEnd { proxy.scrollTo(Self.end, anchor: .bottom) }
+            }
+            .overlay(alignment: .bottom) {
+                if !isAtEnd && !waiting.isEmpty {
+                    Button(ChatCopy.waitsForYou) {
+                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(Self.end, anchor: .bottom) }
+                    }
+                    .buttonStyle(.neon(.warm, .small))
+                    .padding(16)
+                }
+            }
             .overlay(alignment: .bottomTrailing) {
-                if !isAtEnd {
+                if !isAtEnd && waiting.isEmpty {
                     RoundButton(title: ChatCopy.toLatest, symbol: "arrow.down", selected: true) {
                         withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(Self.end, anchor: .bottom) }
                     }
@@ -410,7 +427,8 @@ struct ChatView: View {
         .onDisappear { session.chatListener = nil }
     }
 
-    /// I messaggi, dal più vecchio, e in fondo «Sta rispondendo…».
+    /// I messaggi, dal più vecchio, e in fondo le domande che aspettano la
+    /// persona o «Sta rispondendo…».
     private var thread: some View {
         LazyVStack(alignment: .leading, spacing: 12) {
             if transcript.more {
@@ -438,7 +456,8 @@ struct ChatView: View {
                 }
                 .id(entry.id)
             }
-            if isRunning {
+            ForEach(waiting, id: \.id) { ChatInteraction(item: $0, session: session) }
+            if isRunning && waiting.isEmpty {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
                     Text(ChatCopy.running).font(.subheadline).foregroundStyle(Neon.peach)

@@ -7,7 +7,9 @@ import '../../dashboard/widgets/hud/hud_contrast.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../phone_session_client.dart';
 import '../../ai_assistant/models/interaction.dart'
-    show kHandoffDecline, kHandoffReturn;
+    show InteractionQuestion, kHandoffDecline, kHandoffReturn;
+import '../../ai_assistant/models/interaction_draft.dart';
+import '../../ai_assistant/widgets/chat/interaction_questions_form.dart';
 import 'phone_browser_screen.dart';
 import 'phone_session_models.dart';
 import 'phone_session_providers.dart';
@@ -15,8 +17,9 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// Una richiesta in attesa del computer.
 ///
-/// Una **domanda** si risponde qui se il telefono può (`canAnswer`): scelte,
-/// «Altro…» dove c'è, «Invia risposta» quando ogni domanda ha la sua. Senza
+/// Una **domanda** si risponde qui se il telefono può (`canAnswer`): una alla
+/// volta col modulo della chat del computer (consigliata, anteprime, «Altro…»),
+/// «Invia risposta» quando ogni domanda ha la sua, o «Salta». Senza
 /// il permesso, o senza domande dentro, la card si legge soltanto. Una
 /// **approvazione** si legge sempre: la decide il computer.
 class PhoneQuestionCard extends ConsumerStatefulWidget {
@@ -44,66 +47,34 @@ class PhoneQuestionCard extends ConsumerStatefulWidget {
   ConsumerState<PhoneQuestionCard> createState() => _PhoneQuestionCardState();
 }
 
-class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
-  /// Scelte per indice di domanda, e testo di «Altro…».
-  final _picked = <int, Set<String>>{};
-  final _texts = <int, TextEditingController>{};
+class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard>
+    with AutomaticKeepAliveClientMixin {
+  var _draft = const InteractionDraft();
+
+  /// La domanda sullo schermo, quando sono più d'una.
+  var _step = 0;
   var _sending = false;
   String? _error;
 
+  /// Sta nella conversazione: scorrendo via, le risposte già scelte restano.
   @override
-  void dispose() {
-    for (final c in _texts.values) {
-      c.dispose();
-    }
-    super.dispose();
-  }
+  bool get wantKeepAlive => true;
 
-  TextEditingController _textOf(int qi) =>
-      _texts.putIfAbsent(qi, TextEditingController.new);
+  late final _request = widget.interaction.asRequest;
 
   bool get _answerable => widget.canAnswer && widget.interaction.answerable;
-
-  bool _answered(int qi) {
-    final hasChoice = (_picked[qi] ?? const {}).isNotEmpty;
-    final hasText = _texts[qi]?.text.trim().isNotEmpty ?? false;
-    return hasChoice || hasText;
-  }
-
-  bool get _complete {
-    final n = widget.interaction.questions.length;
-    return n > 0 && List.generate(n, (i) => i).every(_answered);
-  }
-
-  void _toggle(int qi, PhoneQuestion q, String label) {
-    setState(() {
-      final set = _picked.putIfAbsent(qi, () => <String>{});
-      if (set.contains(label)) {
-        set.remove(label);
-      } else {
-        if (!q.multiSelect) set.clear();
-        set.add(label);
-      }
-    });
-  }
+  bool get _complete => _draft.complete(_request);
+  int get _count => widget.interaction.questions.length;
 
   Future<void> _send() async {
-    if (_sending || !_complete || !_answerable) return;
-    final questions = widget.interaction.questions;
-    final choices = <String, List<String>>{};
-    final texts = <String, String>{};
-    for (var qi = 0; qi < questions.length; qi++) {
-      final q = questions[qi];
-      final picked = _picked[qi];
-      if (picked != null && picked.isNotEmpty) {
-        choices[q.question] = [
-          for (final o in q.options)
-            if (picked.contains(o.label)) o.label,
-        ];
-      }
-      final text = _texts[qi]?.text.trim() ?? '';
-      if (q.allowText && text.isNotEmpty) texts[q.question] = text;
-    }
+    if (!_complete || !_answerable) return;
+    final answer = _draft.toAnswer();
+    await _call({'choices': answer.choices, 'texts': answer.texts});
+  }
+
+  /// Manda una risposta al computer e dice com'è andata.
+  Future<void> _call(Map<String, Object?> answer) async {
+    if (_sending) return;
     setState(() {
       _sending = true;
       _error = null;
@@ -111,8 +82,7 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
     try {
       await ref.read(phoneSessionClientProvider).call('interaction.answer', {
         'id': widget.interaction.id,
-        'choices': choices,
-        'texts': texts,
+        ...answer,
       });
       if (mounted) widget.onAnswered();
     } on PhoneApiException catch (e) {
@@ -136,7 +106,7 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
   /// Il passaggio del browser: una delle sue due risposte.
   Future<void> _handBack(String label) async {
     if (_sending || !_answerable) return;
-    setState(() => _picked[0] = {label});
+    setState(() => _draft = _draft.pick(_request.questions.first, label));
     await _send();
   }
 
@@ -203,31 +173,90 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
 
   /// A WhatsApp send decided from here: «Invia» or «Non inviare».
   Future<void> _decide(bool approve) async {
-    if (_sending || !widget.canAnswer) return;
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    try {
-      await ref.read(phoneSessionClientProvider).call('interaction.answer', {
-        'id': widget.interaction.id,
-        'approve': approve,
-      });
-      if (mounted) widget.onAnswered();
-    } on PhoneApiException catch (e) {
-      if (!mounted) return;
-      if (e.code == 'gone') {
-        setState(() => _error = context.l10n.pqAlreadyAnswered);
-        widget.onStale();
-      } else if (e.code == 'timeout' || e.code == 'offline') {
-        setState(() => _error = context.l10n.pqUnsure);
-        widget.onStale();
-      } else {
-        setState(() => _error = e.reason);
-      }
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
+    if (widget.canAnswer) await _call({'approve': approve});
+  }
+
+  /// Le domande col modulo del computer, una alla volta, e sotto «Avanti» o
+  /// «Invia».
+  Widget _questions() {
+    final t = context.l10n;
+    final id = widget.interaction.id;
+    final last = _step >= _count - 1;
+    final next = !_complete && !last;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InteractionQuestionsForm(
+          request: _request,
+          draft: _draft,
+          enabled: !_sending,
+          digitKeys: false,
+          touch: true,
+          step: _step,
+          onStep: (step) => setState(() => _step = step),
+          onChanged: (draft) => setState(() => _draft = draft),
+        ),
+        if (_error case final e?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              e,
+              style: const TextStyle(color: HudTheme.amber, fontSize: 14),
+            ),
+          ),
+        const SizedBox(height: 14),
+        OverflowBar(
+          alignment: widget.interaction.canSkip
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.end,
+          overflowAlignment: OverflowBarAlignment.end,
+          children: [
+            if (widget.interaction.canSkip)
+              TextButton(
+                key: ValueKey('phone.q.$id.skip'),
+                onPressed: _sending ? null : () => _call({'skipped': true}),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white.withValues(alpha: 0.85),
+                  minimumSize: const Size(48, 48),
+                ),
+                child: Text(t.interactionSkip),
+              ),
+            FilledButton.icon(
+              key: ValueKey('phone.q.$id.${next ? 'next' : 'send'}'),
+              onPressed: _sending
+                  ? null
+                  : next
+                  ? _draft.answered(_request.questions[_step])
+                        ? () => setState(() => _step++)
+                        : null
+                  : _complete
+                  ? _send
+                  : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: HudTheme.violet,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),
+                disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
+                minimumSize: const Size(120, 48),
+                shape: const StadiumBorder(),
+              ),
+              iconAlignment: IconAlignment.end,
+              icon: _sending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      next ? AppIcons.chevronRight : AppIcons.arrowUp,
+                      size: 18,
+                    ),
+              label: Text(next ? t.commonNext : t.pqSend),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _whatsappDecision(PhoneInteraction i) => Column(
@@ -265,15 +294,16 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
             ),
           ),
         const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+        OverflowBar(
+          alignment: MainAxisAlignment.end,
+          overflowAlignment: OverflowBarAlignment.end,
+          spacing: 8,
           children: [
             TextButton(
               key: ValueKey('phone.wa.${i.id}.deny'),
               onPressed: _sending ? null : () => _decide(false),
               child: Text(context.l10n.pqWaDeny),
             ),
-            const SizedBox(width: 8),
             FilledButton(
               key: ValueKey('phone.wa.${i.id}.send'),
               onPressed: _sending ? null : () => _decide(true),
@@ -287,12 +317,14 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final i = widget.interaction;
-    final color = i.isApproval ? HudTheme.amber : HudTheme.accent;
+    final color = i.isApproval ? HudTheme.amber : HudTheme.violetSoft;
+    final asks = i.answerable && widget.canAnswer && i.handoff == null;
     return Container(
       key: ValueKey('phone.interaction.${i.id}'),
-      margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(18),
@@ -326,18 +358,20 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          HeadingSemantics(
-            level: 3,
-            child: Text(
-              i.title,
-              style: const TextStyle(
-                fontSize: 16,
-                height: 1.35,
-                color: Colors.white,
+          const SizedBox(height: 10),
+          // Il titolo di una domanda è la domanda stessa: sta nel modulo.
+          if (!asks)
+            HeadingSemantics(
+              level: 3,
+              child: Text(
+                i.title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  height: 1.35,
+                  color: Colors.white,
+                ),
               ),
             ),
-          ),
           if (i.isApproval && i.phoneDecides)
             _whatsappDecision(i)
           else if (i.isApproval)
@@ -367,33 +401,8 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
             for (final q in i.questions) _readOnlyQuestion(q),
           ] else if (i.handoff case final h?)
             _handoffBody(h)
-          else ...[
-            for (var qi = 0; qi < i.questions.length; qi++)
-              _questionBlock(qi, i.questions[qi]),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: HudTheme.amber, fontSize: 14),
-                ),
-              ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                key: ValueKey('phone.q.${i.id}.send'),
-                onPressed: _complete && !_sending ? _send : null,
-                child: _sending
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(context.l10n.pqSend),
-              ),
-            ),
-          ],
+          else
+            _questions(),
         ],
       ),
     );
@@ -401,7 +410,7 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
 
   /// Una domanda che il telefono non può compilare: si legge, con le opzioni
   /// come elenco.
-  Widget _readOnlyQuestion(PhoneQuestion q) {
+  Widget _readOnlyQuestion(InteractionQuestion q) {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
@@ -430,154 +439,6 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _questionBlock(int qi, PhoneQuestion q) {
-    final i = widget.interaction;
-    final picked = _picked[qi] ?? const <String>{};
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (q.header.isNotEmpty)
-            Text(
-              q.header,
-              style: TextStyle(fontSize: 13, color: hudMuted(context, 0.75)),
-            ),
-          Text(
-            q.question,
-            style: const TextStyle(
-              fontSize: 15,
-              height: 1.35,
-              color: Colors.white,
-            ),
-          ),
-          if (q.multiSelect)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                context.l10n.pqMulti,
-                style: TextStyle(fontSize: 12.5, color: hudMuted(context, 0.7)),
-              ),
-            ),
-          const SizedBox(height: 8),
-          for (var oi = 0; oi < q.options.length; oi++)
-            _OptionTile(
-              key: ValueKey('phone.q.${i.id}.$qi.$oi'),
-              label: q.options[oi].label,
-              description: q.options[oi].description,
-              selected: picked.contains(q.options[oi].label),
-              multi: q.multiSelect,
-              onTap: () => _toggle(qi, q, q.options[oi].label),
-            ),
-          if (q.allowText)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: TextField(
-                key: ValueKey('phone.q.${i.id}.$qi.text'),
-                controller: _textOf(qi),
-                maxLength: 1000,
-                minLines: 1,
-                maxLines: 3,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: context.l10n.questionOther,
-                  labelText: context.l10n.pqOtherLabel(
-                    q.header.isEmpty ? q.question : q.header,
-                  ),
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Un'opzione per tutta la larghezza: l'etichetta va a capo, la descrizione
-/// sta sotto. Niente chip che tagliano il testo su un telefono stretto.
-class _OptionTile extends StatelessWidget {
-  final String label;
-  final String? description;
-  final bool selected;
-  final bool multi;
-  final VoidCallback onTap;
-
-  const _OptionTile({
-    super.key,
-    required this.label,
-    required this.description,
-    required this.selected,
-    required this.multi,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      checked: selected,
-      label: description == null ? label : '$label. $description',
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: selected
-                  ? HudTheme.accent.withValues(alpha: 0.18)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? HudTheme.accent : Colors.white24,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  multi
-                      ? (selected ? AppIcons.check : AppIcons.radioOff)
-                      : (selected ? AppIcons.radioOn : AppIcons.radioOff),
-                  size: 18,
-                  color: selected ? HudTheme.accent : Colors.white70,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          height: 1.3,
-                          color: Colors.white,
-                        ),
-                      ),
-                      if (description != null && description!.isNotEmpty)
-                        Text(
-                          description!,
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.3,
-                            color: hudMuted(context, 0.75),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

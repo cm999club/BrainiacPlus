@@ -49,6 +49,21 @@ public enum InteractionAnswerParams {
         ["id": .string(id), "approve": .bool(approve)]
     }
 
+    /// «Salta»: decide l'agente.
+    public static func skip(id: String) -> [String: LinkJSON] {
+        ["id": .string(id), "skipped": .bool(true)]
+    }
+
+    /// Vero se questa domanda ha una risposta che il computer prende.
+    public static func isAnswered(_ question: PhoneQuestionItem, picks: [String], text: String?) -> Bool {
+        let labels = Set(question.options.map(\.label))
+        guard picks.allSatisfy(labels.contains), question.multiSelect || picks.count <= 1 else { return false }
+        if let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+            return question.allowText && text.count <= maxText
+        }
+        return !picks.isEmpty
+    }
+
     /// I testi senza spazi ai bordi, senza quelli vuoti.
     static func cleanedTexts(_ texts: [String: String]) -> [String: String] {
         var out: [String: String] = [:]
@@ -68,17 +83,8 @@ public enum InteractionAnswerParams {
         texts: [String: String] = [:]
     ) -> Bool {
         guard item.answerable else { return false }
-        let written = cleanedTexts(texts)
-        return item.questions.allSatisfy { question in
-            let chosen = picks[question.question] ?? []
-            let labels = Set(question.options.map(\.label))
-            guard chosen.allSatisfy(labels.contains) else { return false }
-            guard question.multiSelect || chosen.count <= 1 else { return false }
-            if let text = written[question.question] {
-                guard question.allowText, text.count <= maxText else { return false }
-                return true
-            }
-            return !chosen.isEmpty
+        return item.questions.allSatisfy {
+            isAnswered($0, picks: picks[$0.question] ?? [], text: texts[$0.question])
         }
     }
 }
@@ -87,6 +93,15 @@ public enum InteractionAnswerParams {
 public enum ComputerCopy {
     public static let chatOnComputer = "La chat aperta sul computer"
     public static let freeChats = "Chat libere"
+    public static let coreAsks = "Il Core ti chiede"
+    public static let confirmWhatsApp = "Invio WhatsApp da confermare"
+    public static let pickMany = "Puoi sceglierne più di una."
+    public static let recommended = "Consigliata"
+    public static let preview = "Anteprima"
+    public static let skip = "Salta"
+    public static let next = "Avanti"
+    public static let back = "Indietro"
+    public static let send = "Invia risposta"
     public static let otherAnswer = "Altro… scrivi la tua risposta"
     public static let readOnlyAnswers = "Da questo \(ThisDevice.name) le domande si leggono soltanto: per rispondere, accendi «Può far lavorare l'agente» nel pannello Telefoni del computer."
 

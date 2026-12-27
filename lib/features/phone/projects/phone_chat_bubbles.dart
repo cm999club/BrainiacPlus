@@ -11,7 +11,9 @@ import '../../ai_assistant/models/answer_stats.dart';
 import '../../ai_assistant/services/agent_turn.dart';
 import '../../ai_assistant/services/tool_result_format.dart';
 import '../../ai_assistant/widgets/chat/agent_turn_steps.dart';
+import '../../ai_assistant/widgets/chat/interaction_record_tile.dart';
 import '../../ai_assistant/widgets/chat/markdown_text.dart';
+import '../../ai_assistant/widgets/chat/tool_presenter.dart';
 import '../../dashboard/widgets/hud/hud_contrast.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import 'phone_session_models.dart';
@@ -54,6 +56,8 @@ AiMessage _convert(PhoneMessage m) {
         ? const AgentTaskRecord(request: '', digest: '')
         : null,
     stats: m.ms == null ? null : AnswerStats(totalMs: m.ms!),
+    toolArgs: m.args,
+    interaction: m.interaction,
   );
 }
 
@@ -132,6 +136,9 @@ class PhoneChatEntryView extends StatelessWidget {
     if (turn != null) return _TurnView(turn: turn);
     final m = entry.message!;
     if (m.role == 'user') return _Question(message: m);
+    if (m.interaction case final record?) {
+      return _BiggerWords(child: InteractionRecordTile(record));
+    }
     return _Answer(message: m, text: m.content);
   }
 }
@@ -325,10 +332,55 @@ class _TurnView extends StatelessWidget {
           AgentTurnSteps(turn: turn, stats: turn.report?.stats, touch: true),
           if (turn.answer.isNotEmpty)
             _Answer(message: last, text: turn.answer, footnote: turn.footnote),
+          if (!turn.running)
+            for (final o in turn.cardOutcomes)
+              if (toolPresenterFor(o)?.card(context, o) case final box?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 8),
+                  child: _BiggerWords(child: box),
+                ),
         ],
       ),
     );
   }
+}
+
+/// Un pezzo che nasce per il computer: sul telefono le sue righe piccole
+/// crescono un poco, insieme alla scelta di sistema.
+class _BiggerWords extends StatelessWidget {
+  const _BiggerWords({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: MediaQuery.of(
+      context,
+    ).copyWith(textScaler: _PhoneBoxText(MediaQuery.textScalerOf(context))),
+    child: child,
+  );
+}
+
+/// Le parole di un box sul telefono: un decimo più grandi, sopra la misura
+/// scelta dalla persona nel sistema.
+class _PhoneBoxText extends TextScaler {
+  const _PhoneBoxText(this.system);
+
+  final TextScaler system;
+
+  @override
+  double scale(double fontSize) => system.scale(fontSize) * 1.1;
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => system.textScaleFactor * 1.1;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PhoneBoxText && other.system == system;
+
+  @override
+  int get hashCode => system.hashCode;
 }
 
 class _Facts extends StatelessWidget {

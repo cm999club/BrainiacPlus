@@ -45,6 +45,8 @@ struct MessageBubble: View {
     var body: some View {
         if message.isUser {
             question
+        } else if let record = message.record {
+            RecordTile(record: record)
         } else {
             AnswerCard(
                 text: message.content, isError: message.isError, speaker: speaker,
@@ -80,7 +82,8 @@ struct MessageBubble: View {
     }
 }
 
-/// Una run dell'agente: i passaggi chiusi in una riga, poi la risposta.
+/// Una run dell'agente: i passaggi chiusi in una riga, la risposta, e i box
+/// di quello che ha trovato.
 private struct TurnView: View {
     let turn: AgentTurn
 
@@ -91,6 +94,9 @@ private struct TurnView: View {
                 AnswerCard(
                     text: turn.answer, isError: turn.isError, speaker: "Core",
                     note: turn.footnote, facts: turn.at.map { ChatCopy.clock($0) })
+            }
+            if !turn.isRunning {
+                ForEach(turn.boxes) { ChatBoxView(box: $0) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -325,8 +331,15 @@ struct MarkdownView: View {
         case .rule:
             GlassDivider()
         case .table(let rows):
-            TableBox(rows: rows)
+            DataTable(columns: Self.columns(rows), rows: Array(rows.dropFirst()))
         }
+    }
+
+    /// La prima riga dà i titoli; una riga più lunga ne vuole di vuoti.
+    private static func columns(_ rows: [[String]]) -> [String] {
+        let titles = rows.first ?? []
+        let count = rows.map(\.count).max() ?? 0
+        return titles + Array(repeating: "", count: count - titles.count)
     }
 
     private static func heading(_ level: Int) -> Font {
@@ -446,38 +459,6 @@ struct CodeBox: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(.white.opacity(0.12), lineWidth: 1)
                 .allowsHitTesting(false)
-        }
-    }
-}
-
-/// Una tabella: se non ci sta, scorre di lato.
-private struct TableBox: View {
-    let rows: [[String]]
-
-    var body: some View {
-        let columns = rows.map(\.count).max() ?? 0
-        ScrollView(.horizontal, showsIndicators: false) {
-            Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { row, cells in
-                    if row > 0 { Rectangle().fill(.white.opacity(0.1)).frame(height: 1) }
-                    GridRow {
-                        ForEach(0..<columns, id: \.self) { column in
-                            Text(MarkdownInk.styled(column < cells.count ? cells[column] : ""))
-                                .font(row == 0 ? Font.subheadline.bold() : Font.subheadline)
-                                .frame(maxWidth: 240, alignment: .leading)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 9)
-                        }
-                    }
-                    .background(row == 0 ? Neon.violet.opacity(0.22) : Color.clear)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(.white.opacity(0.14), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
         }
     }
 }

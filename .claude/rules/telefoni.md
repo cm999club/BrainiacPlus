@@ -76,6 +76,18 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   passo si riconosce dalle intestazioni di `toolResultMarkdown`.
 - `focus.get` dice `readsWhileWorking`: un messaggio mandato mentre l'agente
   lavora in quella chat entra nel compito.
+- **Box e domande in chat** (utente, 2026-12-27: la chat del telefono allineata
+  a quella del computer): Android disegna i box con gli stessi widget del
+  computer e riceve solo gli argomenti che servono (`args`); l'iPhone riceve i
+  box già letti (`boxes`, `phone_api/phone_boxes.dart`) e li mette in parole
+  (`ChatBoxes.swift`, `ChatBoxView.swift`). Un box nuovo sul computer vuole il
+  suo ramo in `phone_boxes.dart`, una scena in `test/support/box_answers.dart`
+  e la fixture `session_chat_boxes.json` rifatta. Gli argomenti di uno
+  strumento senza box non lasciano il computer.
+- Una domanda dell'agente sta in fondo alla conversazione, un passo per volta
+  (`InteractionQuestionsForm(touch: true)`; `QuestionCards.swift`); `skipped`
+  lascia decidere l'agente, mai per un'approvazione. Di un'approvazione chiusa
+  escono solo titolo ed esito (`interactionRecordJson`).
 
 ## Le strade, in ordine
 

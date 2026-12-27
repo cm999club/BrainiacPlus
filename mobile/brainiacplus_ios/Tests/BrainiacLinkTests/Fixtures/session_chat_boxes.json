@@ -1,0 +1,688 @@
+{
+  "description": "I box sotto una risposta dell'agente, come chat.read li manda in boxes: uno per ogni scena di test/support/box_answers.dart, già letti dal computer (kind dice che box è, icon il segno, rows le righe con i loro fatti, table una tabella). L'iPhone li mette solo in parole: headlines è il titolo che ne esce. Lo stesso key = la stessa richiesta rifatta: vale l'ultimo.",
+  "headlines": {
+    "calendario": "3 impegni",
+    "posta": "2 email",
+    "lettera": "Preventivo",
+    "drive": "3 file",
+    "fogli": "Spese!B2:D5",
+    "presentazione": "Piano 2027",
+    "modulo": "Iscrizione",
+    "attivita": "1 cosa da fare",
+    "contatti": "1 contatto",
+    "fatto": "Creazione riuscita",
+    "mappe": "2 luoghi",
+    "percorso": "Verso Torino",
+    "meteo": "Milano",
+    "analytics": "9 righe",
+    "colab": "Il codice si è fermato su un errore",
+    "whatsapp": "3 chat",
+    "conversazione": "Marco Rinaldi",
+    "whatsapp-inviato": "Messaggio inviato a Marco Rinaldi",
+    "database": "prenotazioni",
+    "righe": "3 righe",
+    "web": "regolamento torneo pallanuoto",
+    "github": "Commit inviati a esempio/rete7"
+  },
+  "boxes": {
+    "calendario": {
+      "key": "67bb435",
+      "source": "Google Calendar",
+      "icon": "calendar",
+      "kind": "events",
+      "count": 3,
+      "rows": [
+        {
+          "title": "Riunione di progetto",
+          "at": "2026-12-28T11:00",
+          "until": "2026-12-28T12:30",
+          "link": "https://www.google.com/calendar/event?eid=abc123",
+          "action": {
+            "kind": "meet",
+            "link": "https://meet.google.com/abc-defg-hij"
+          },
+          "facts": [
+            {
+              "kind": "place",
+              "value": "Via Roma 1, Milano"
+            },
+            {
+              "kind": "guests",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "title": "Cena",
+          "at": "2026-12-28T20:00",
+          "until": "2026-12-28T22:00",
+          "link": "https://www.google.com/calendar/event?eid=abc123",
+          "flags": [
+            "cancelled"
+          ]
+        },
+        {
+          "title": "Ferie",
+          "at": "2026-12-30",
+          "until": "2027-01-01",
+          "link": "https://www.google.com/calendar/event?eid=abc123"
+        }
+      ],
+      "more": true
+    },
+    "posta": {
+      "key": "87c3e113",
+      "source": "Gmail",
+      "icon": "gmail",
+      "kind": "mails",
+      "count": 2,
+      "rows": [
+        {
+          "title": "Anna Neri",
+          "detail": "Preventivo",
+          "note": "Ciao, in allegato il preventivo per l'ufficio.",
+          "at": "2026-12-26T10:12",
+          "mark": "person",
+          "link": "https://mail.google.com/mail/?authuser=nome@example.com#all/18f0a",
+          "flags": [
+            "unread"
+          ]
+        },
+        {
+          "title": "avvisi@example.org",
+          "at": "2026-12-25T18:00",
+          "mark": "person",
+          "link": "https://mail.google.com/mail/?authuser=nome@example.com#all/18f0b"
+        }
+      ],
+      "more": true
+    },
+    "lettera": {
+      "key": "10e5e50e",
+      "source": "Gmail",
+      "icon": "gmail",
+      "kind": "mail",
+      "title": "Preventivo",
+      "count": 1,
+      "rows": [
+        {
+          "title": "Anna Neri",
+          "at": "2026-12-26T10:12",
+          "mark": "person",
+          "facts": [
+            {
+              "kind": "attachment",
+              "value": "preventivo (1).pdf · 20.0 KB"
+            }
+          ],
+          "detail": "nome@example.com"
+        }
+      ],
+      "text": "Ciao,\nin allegato il preventivo.\nA presto,\nAnna"
+    },
+    "drive": {
+      "key": "a628a306",
+      "source": "Google Drive",
+      "icon": "drive",
+      "kind": "files",
+      "count": 3,
+      "rows": [
+        {
+          "title": "Preventivo (bozza), v2",
+          "at": "2026-12-20T09:30",
+          "mark": "doc",
+          "link": "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUv/edit"
+        },
+        {
+          "title": "Foto",
+          "at": "2026-12-20T09:30",
+          "mark": "folder",
+          "link": "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUv/edit"
+        },
+        {
+          "title": "casa.jpg",
+          "at": "2026-12-20T09:30",
+          "mark": "image",
+          "link": "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUv/edit",
+          "facts": [
+            {
+              "kind": "size",
+              "value": "2400000"
+            }
+          ]
+        }
+      ],
+      "more": true
+    },
+    "fogli": {
+      "key": "784d3dd2",
+      "source": "Google Sheets",
+      "icon": "sheets",
+      "kind": "table",
+      "title": "Spese!B2:D5",
+      "count": 3,
+      "table": {
+        "columns": [
+          "Voce",
+          "Mese",
+          "Euro"
+        ],
+        "rows": [
+          [
+            "Affitto",
+            "dicembre",
+            "650,00"
+          ],
+          [
+            "Luce e gas",
+            "dicembre",
+            "82,40"
+          ],
+          [
+            "Totale",
+            "",
+            "732,40"
+          ]
+        ],
+        "numeric": [
+          2
+        ]
+      },
+      "link": "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUv/edit"
+    },
+    "presentazione": {
+      "key": "cad8a308",
+      "source": "Google Slides",
+      "icon": "slides",
+      "kind": "slides",
+      "title": "Piano 2027",
+      "count": 3,
+      "rows": [
+        {
+          "title": "Dove siamo",
+          "mark": "1"
+        },
+        {
+          "title": "",
+          "mark": "2"
+        },
+        {
+          "title": "Prossimi passi",
+          "mark": "3"
+        }
+      ],
+      "link": "https://docs.google.com/presentation/d/1DeckDeckDeck/edit"
+    },
+    "modulo": {
+      "key": "a278a946",
+      "source": "Google Forms",
+      "icon": "forms",
+      "kind": "form",
+      "title": "Iscrizione",
+      "text": "Per la cena.\nDi fine anno.",
+      "count": 2,
+      "rows": [
+        {
+          "title": "Come ti chiami?",
+          "mark": "1",
+          "flags": [
+            "required"
+          ]
+        },
+        {
+          "title": "Hai allergie?",
+          "mark": "2"
+        }
+      ],
+      "action": {
+        "kind": "fill",
+        "link": "https://docs.google.com/forms/d/e/1Form/viewform"
+      },
+      "link": "https://docs.google.com/forms/d/1FormFormForm/edit"
+    },
+    "attivita": {
+      "key": "c86b11e0",
+      "source": "Google Tasks",
+      "icon": "tasks",
+      "kind": "tasks",
+      "count": 1,
+      "rows": [
+        {
+          "title": "Chiamare l'idraulico",
+          "note": "Chiedere anche del bagno",
+          "at": "2026-12-29"
+        },
+        {
+          "title": "Cercare il numero",
+          "flags": [
+            "done",
+            "sub"
+          ]
+        }
+      ]
+    },
+    "contatti": {
+      "key": "65f8c20d",
+      "source": "Google Contacts",
+      "icon": "contacts",
+      "kind": "people",
+      "count": 1,
+      "rows": [
+        {
+          "title": "Anna Neri",
+          "detail": "Architetta · Studio Esempio",
+          "note": "anna.neri@example.com\nanna@example.org\n+39 000 000000",
+          "mark": "person"
+        }
+      ]
+    },
+    "fatto": {
+      "key": "8559b5fc",
+      "source": "Google Calendar",
+      "icon": "calendar",
+      "kind": "done",
+      "change": "created",
+      "count": 1,
+      "rows": [
+        {
+          "title": "Riunione di progetto",
+          "at": "2026-12-28T11:00",
+          "until": "2026-12-28T12:30"
+        }
+      ],
+      "link": "https://www.google.com/calendar/event?eid=abc123"
+    },
+    "mappe": {
+      "key": "35a978d8",
+      "source": "Google Maps",
+      "icon": "maps",
+      "kind": "places",
+      "count": 2,
+      "rows": [
+        {
+          "title": "Trattoria Esempio",
+          "detail": "Trattoria Esempio è una cucina tipica con tavoli all’aperto.",
+          "mark": "1",
+          "link": "https://maps.google.com/?cid=1",
+          "action": {
+            "kind": "directions",
+            "link": "https://www.google.com/maps/dir//1"
+          }
+        },
+        {
+          "title": "Osteria Prova",
+          "detail": "Osteria Prova ha piatti di pesce ed è aperta la domenica.",
+          "mark": "2",
+          "link": "https://maps.google.com/?cid=2"
+        }
+      ]
+    },
+    "percorso": {
+      "key": "614f5cb3",
+      "source": "Google Maps",
+      "icon": "maps",
+      "kind": "route",
+      "title": "Torino",
+      "count": 3,
+      "rows": [
+        {
+          "facts": [
+            {
+              "kind": "from",
+              "value": "Milano"
+            }
+          ]
+        },
+        {
+          "facts": [
+            {
+              "kind": "seconds",
+              "value": "6120"
+            },
+            {
+              "kind": "meters",
+              "value": "143200"
+            }
+          ]
+        },
+        {
+          "facts": [
+            {
+              "kind": "seconds",
+              "value": "6900"
+            },
+            {
+              "kind": "meters",
+              "value": "151000"
+            }
+          ]
+        }
+      ],
+      "link": "https://www.google.com/maps/dir/?api=1&origin=Milano&destination=Torino&travelmode=driving"
+    },
+    "meteo": {
+      "key": "a7c94b01",
+      "source": "Google Maps",
+      "icon": "maps",
+      "kind": "weather",
+      "title": "Milano",
+      "text": "Pioggia debole",
+      "count": 1,
+      "rows": [
+        {
+          "facts": [
+            {
+              "kind": "now",
+              "value": "8"
+            },
+            {
+              "kind": "feels",
+              "value": "6"
+            },
+            {
+              "kind": "rain",
+              "value": "70"
+            },
+            {
+              "kind": "humidity",
+              "value": "81"
+            },
+            {
+              "kind": "wind",
+              "value": "12 km/h"
+            }
+          ]
+        }
+      ]
+    },
+    "analytics": {
+      "key": "2a4158ee",
+      "source": "Google Analytics",
+      "icon": "analytics",
+      "kind": "table",
+      "count": 9,
+      "table": {
+        "columns": [
+          "country",
+          "active users"
+        ],
+        "rows": [
+          [
+            "Italy",
+            "812"
+          ],
+          [
+            "Spain",
+            "304"
+          ],
+          [
+            "Brazil",
+            "151"
+          ],
+          [
+            "Germany",
+            "96"
+          ],
+          [
+            "France",
+            "40"
+          ]
+        ],
+        "numeric": [
+          1
+        ]
+      },
+      "more": true
+    },
+    "colab": {
+      "key": "8779631d",
+      "source": "Google Colab",
+      "icon": "colab",
+      "kind": "code",
+      "text": "epoch 1  loss 0.812\nepoch 2  loss 0.467\nepoch 3  loss 0.301",
+      "error": "NameError: name 'modello' is not defined"
+    },
+    "whatsapp": {
+      "key": "a7c5f243",
+      "source": "WhatsApp",
+      "icon": "whatsapp",
+      "kind": "chats",
+      "count": 3,
+      "rows": [
+        {
+          "title": "Marco Rinaldi",
+          "detail": "Ci vediamo alle 8?",
+          "at": "2026-12-27T18:04",
+          "mark": "person",
+          "link": "https://wa.me/390000000001",
+          "facts": [
+            {
+              "kind": "unread",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "title": "Torneo di dicembre",
+          "detail": "Portate le divise",
+          "at": "2026-12-27T17:40",
+          "mark": "person",
+          "facts": [
+            {
+              "kind": "unread",
+              "value": "14"
+            }
+          ],
+          "flags": [
+            "group"
+          ]
+        },
+        {
+          "title": "Anna Neri",
+          "detail": "Grazie!",
+          "at": "2026-12-26T21:15",
+          "mark": "person",
+          "link": "https://wa.me/390000000003"
+        }
+      ]
+    },
+    "conversazione": {
+      "key": "65fc7444",
+      "source": "WhatsApp",
+      "icon": "whatsapp",
+      "kind": "conversation",
+      "title": "Marco Rinaldi",
+      "count": 3,
+      "rows": [
+        {
+          "note": "Domani ci sei?",
+          "at": "2026-12-27T17:58"
+        },
+        {
+          "note": "Sì, arrivo in treno",
+          "at": "2026-12-27T18:01",
+          "flags": [
+            "mine"
+          ]
+        },
+        {
+          "note": "Perfetto.\nCi vediamo alle 8?",
+          "at": "2026-12-27T18:04"
+        }
+      ]
+    },
+    "whatsapp-inviato": {
+      "key": "1e449bd4",
+      "source": "WhatsApp",
+      "icon": "whatsapp",
+      "kind": "message",
+      "title": "Marco Rinaldi",
+      "change": "sent",
+      "text": "Va bene, alle 8 in stazione."
+    },
+    "database": {
+      "key": "45f93a3",
+      "source": "Supabase",
+      "icon": "supabase",
+      "kind": "migration",
+      "title": "prenotazioni",
+      "count": 5,
+      "rows": [
+        {
+          "title": "prenotazioni",
+          "mark": "add",
+          "facts": [
+            {
+              "kind": "what",
+              "value": "table"
+            },
+            {
+              "kind": "columns",
+              "value": "4"
+            }
+          ]
+        },
+        {
+          "title": "vista_mare",
+          "mark": "add",
+          "facts": [
+            {
+              "kind": "what",
+              "value": "column"
+            },
+            {
+              "kind": "table",
+              "value": "camere"
+            }
+          ]
+        },
+        {
+          "title": "prenotazioni",
+          "mark": "protect",
+          "facts": [
+            {
+              "kind": "what",
+              "value": "rls"
+            }
+          ]
+        },
+        {
+          "title": "Ognuno vede le sue",
+          "mark": "protect",
+          "facts": [
+            {
+              "kind": "what",
+              "value": "policy"
+            },
+            {
+              "kind": "table",
+              "value": "prenotazioni"
+            }
+          ]
+        },
+        {
+          "title": "note_vecchie",
+          "mark": "remove",
+          "facts": [
+            {
+              "kind": "what",
+              "value": "column"
+            },
+            {
+              "kind": "table",
+              "value": "camere"
+            }
+          ]
+        }
+      ],
+      "flags": [
+        "losesData"
+      ]
+    },
+    "righe": {
+      "key": "e3d35913",
+      "source": "Supabase",
+      "icon": "supabase",
+      "kind": "table",
+      "count": 3,
+      "table": {
+        "columns": [
+          "camera",
+          "posti",
+          "prezzo",
+          "libera"
+        ],
+        "rows": [
+          [
+            "Maestrale",
+            "2",
+            "85",
+            "true"
+          ],
+          [
+            "Scirocco",
+            "4",
+            "120",
+            "true"
+          ],
+          [
+            "Ponente",
+            "3",
+            "98.5",
+            "false"
+          ]
+        ],
+        "numeric": [
+          1,
+          2
+        ]
+      }
+    },
+    "web": {
+      "key": "7d9eef4c",
+      "source": "",
+      "icon": "web",
+      "kind": "web",
+      "title": "regolamento torneo pallanuoto",
+      "count": 2,
+      "rows": [
+        {
+          "title": "Regolamento ufficiale",
+          "detail": "example.org",
+          "note": "Le regole della stagione, in italiano.",
+          "link": "https://www.example.org/regole"
+        },
+        {
+          "title": "Come si organizza un torneo",
+          "detail": "sport.example.com",
+          "note": "Gironi, finali e orari.",
+          "link": "https://sport.example.com/torneo"
+        }
+      ]
+    },
+    "github": {
+      "key": "5eb3f647",
+      "source": "GitHub",
+      "icon": "github",
+      "kind": "github",
+      "title": "esempio/rete7",
+      "change": "pushed",
+      "link": "https://github.com/esempio/rete7",
+      "count": 1,
+      "rows": [
+        {
+          "facts": [
+            {
+              "kind": "branch",
+              "value": "main"
+            },
+            {
+              "kind": "commits",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

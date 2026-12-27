@@ -29168,4 +29168,165 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pmdOpenHint => '电脑的 AI 引擎：哪些已开启、由哪个模型回答、可下载什么。';
+
+  @override
+  String abxChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个聊天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxGroup => '群组';
+
+  @override
+  String abxSentTo(String name) {
+    return '消息已发送给 $name';
+  }
+
+  @override
+  String abxScheduledTo(String name) {
+    return '已为 $name 安排消息';
+  }
+
+  @override
+  String abxDraftTo(String name) {
+    return '给 $name 的草稿';
+  }
+
+  @override
+  String abxLeaves(String when) {
+    return '发送时间：$when';
+  }
+
+  @override
+  String get abxDraftWhere => '尚未发送：可在电脑的 WhatsApp 页面发送。';
+
+  @override
+  String get abxOpenWhatsapp => '在 WhatsApp 中打开';
+
+  @override
+  String get abxMe => '你';
+
+  @override
+  String get abxDatabase => '数据库';
+
+  @override
+  String abxDbTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个表',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 列',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxDbApply => '数据库尚未更改：请在电脑的“数据库 → 更改”中试用并应用。';
+
+  @override
+  String get abxDbLoses => '会删除数据：应用前请仔细阅读。';
+
+  @override
+  String abxDbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 处更改',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbDoes(String does) {
+    String _temp0 = intl.Intl.selectLogic(does, {
+      'add': '添加',
+      'change': '更改',
+      'remove': '移除',
+      'protect': '保护',
+      'other': '改写',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbWhat(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'table': '表',
+      'column': '列',
+      'index': '索引',
+      'view': '视图',
+      'function': '函数',
+      'trigger': '触发器',
+      'type': '类型',
+      'policy': '访问规则',
+      'rls': '受保护访问',
+      'rows': '行',
+      'other': '对象',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbOf(String table) {
+    return '位于 $table';
+  }
+
+  @override
+  String get abxWeb => '网页搜索';
+
+  @override
+  String abxPublished(String repo) {
+    return '已发布：$repo';
+  }
+
+  @override
+  String abxPushed(String repo) {
+    return '已推送到 $repo';
+  }
+
+  @override
+  String abxCommits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个提交',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxPublic => '公开：所有人可见';
+
+  @override
+  String get abxPrivate => '私有';
+
+  @override
+  String get pcvAskWaiting => 'Core 正在等你';
+
+  @override
+  String get tableOpen => '打开完整表格';
 }

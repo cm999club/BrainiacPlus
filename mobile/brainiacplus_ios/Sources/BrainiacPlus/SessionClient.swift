@@ -453,6 +453,12 @@ final class SessionClient {
         )
     }
 
+    /// «Salta»: decide l'agente.
+    func skip(_ item: PhoneInteractionItem) async -> Bool {
+        guard item.canSkip else { return false }
+        return await settleInteraction(item, InteractionAnswerParams.skip(id: item.id))
+    }
+
     /// «Invia» o «Non inviare» per un invio WhatsApp (`phoneDecides`): le
     /// altre approvazioni restano sul computer.
     func decide(_ item: PhoneInteractionItem, approve: Bool) async -> Bool {
