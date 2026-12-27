@@ -12632,6 +12632,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vkHeardNothing => '我什么也没听到。';
 
   @override
+  String vkMicLimit(int minutes) {
+    return '我在 $minutes 分钟后关闭了麦克风。';
+  }
+
+  @override
+  String get vkMicLost => '麦克风自行关闭了。';
+
+  @override
+  String get vkWordsInChat => '我听到的内容在聊天输入框里。';
+
+  @override
   String get vkListening => '正在听…';
 
   @override

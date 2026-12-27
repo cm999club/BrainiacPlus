@@ -20755,6 +20755,24 @@ abstract class AppLocalizations {
   /// **'Non ho sentito niente.'**
   String get vkHeardNothing;
 
+  /// No description provided for @vkMicLimit.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho chiuso il microfono dopo {minutes} minuti.'**
+  String vkMicLimit(int minutes);
+
+  /// No description provided for @vkMicLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Il microfono si è chiuso da solo.'**
+  String get vkMicLost;
+
+  /// No description provided for @vkWordsInChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che ho sentito è nel campo della chat.'**
+  String get vkWordsInChat;
+
   /// No description provided for @vkListening.
   ///
   /// In it, this message translates to:

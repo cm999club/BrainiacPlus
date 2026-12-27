@@ -10041,6 +10041,16 @@
   "vkConfirm": "Conferma",
   "vkNoMic": "Non trovo un microfono da ascoltare.",
   "vkHeardNothing": "Non ho sentito niente.",
+  "vkMicLimit": "Ho chiuso il microfono dopo {minutes} minuti.",
+  "@vkMicLimit": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "vkMicLost": "Il microfono si è chiuso da solo.",
+  "vkWordsInChat": "Quello che ho sentito è nel campo della chat.",
   "vkListening": "Ti ascolto…",
   "vkTranscribing": "Trascrivo…",
   "vkPillHint": "Ctrl+M per finire · Esc annulla",

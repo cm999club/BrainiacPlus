@@ -13255,6 +13255,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vkHeardNothing => 'Non ho sentito niente.';
 
   @override
+  String vkMicLimit(int minutes) {
+    return 'Ho chiuso il microfono dopo $minutes minuti.';
+  }
+
+  @override
+  String get vkMicLost => 'Il microfono si è chiuso da solo.';
+
+  @override
+  String get vkWordsInChat => 'Quello che ho sentito è nel campo della chat.';
+
+  @override
   String get vkListening => 'Ti ascolto…';
 
   @override
