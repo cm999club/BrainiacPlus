@@ -253,24 +253,33 @@ void main() {
     expect(ball.system, contains('PERSONA:'));
   });
 
-  test('no subagents: the registry roster, as before', () async {
+  test('no subagents: only the generalist, never the app\'s own agents, '
+      'whose folders the project does not have', () async {
     final llm = model(plan: '{"mode":"single"}');
     await run(app(llm));
-    expect(llm.calls.first.system, contains('- dashboard: '));
+    expect(llm.calls.first.system, isNot(contains('- dashboard: ')));
+    expect(llm.calls.first.system, contains('- generalist: '));
     expect(asked, isEmpty);
   });
 
-  test(
-    'an unreadable subagent file alone leaves the registry roster',
-    () async {
-      File('$root/.brainiac/agents/rotto.md')
-        ..createSync(recursive: true)
-        ..writeAsStringSync('---\nname: [rotto\n---\n');
-      final llm = model(plan: '{"mode":"single"}');
-      await run(app(llm));
-      expect(llm.calls.first.system, contains('- dashboard: '));
-    },
-  );
+  test('in BrainiacPlus\'s own code the registry roster is offered', () async {
+    File(
+      '$root/lib/features/ai_assistant/services/agent_registry.dart',
+    ).createSync(recursive: true);
+    final llm = model(plan: '{"mode":"single"}');
+    await run(app(llm));
+    expect(llm.calls.first.system, contains('- dashboard: '));
+  });
+
+  test('an unreadable subagent file alone leaves the generalist', () async {
+    File('$root/.brainiac/agents/rotto.md')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('---\nname: [rotto\n---\n');
+    final llm = model(plan: '{"mode":"single"}');
+    await run(app(llm));
+    expect(llm.calls.first.system, contains('- generalist: '));
+    expect(llm.calls.first.system, isNot(contains('rotto')));
+  });
 
   group('the pieces', () {
     test('AgentToolSchemas.only keeps the named tools and done', () {

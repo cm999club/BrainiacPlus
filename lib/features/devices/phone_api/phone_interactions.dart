@@ -25,6 +25,9 @@ Map<String, Object?> interactionJson(InteractionRequest r) {
         r.detail != null)
       'detail': r.detail,
     if (_phoneDecides(r)) 'phoneDecides': true,
+    // Il passaggio di controllo del browser: un telefono nuovo ne fa la sua
+    // schermata, uno di prima mostra la domanda con le sue due risposte.
+    'handoff': ?r.handoff?.toJson(),
     'project': project,
     'sessionId': sessionId,
     if (r.kind == InteractionKind.question)

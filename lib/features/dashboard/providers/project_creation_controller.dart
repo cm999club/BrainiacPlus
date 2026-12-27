@@ -20,8 +20,11 @@ import '../../../core/services/scaffold_runner.dart';
 import '../../../core/services/toolchain_probe.dart';
 import '../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../ai_assistant/models/background_task.dart';
+import '../../ai_assistant/models/project_agent.dart';
+import '../../ai_assistant/models/project_squad.dart';
 import '../../ai_assistant/services/agent_git_identity.dart'
     show kAgentAuthorEmail;
+import '../../ai_assistant/services/project_agents_service.dart';
 import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
 import '../../craft_apps/project_craft_link.dart';
@@ -71,6 +74,11 @@ class CreationRequest {
   /// computer.
   final List<String> materials;
 
+  /// The subagents it starts with, by id (`project_squad.dart`), written in
+  /// `.brainiac/agents/`. Null = the squad that fits [outcome] and [recipe];
+  /// empty = none, the person took them all away.
+  final List<String>? team;
+
   const CreationRequest({
     required this.recipe,
     required this.name,
@@ -85,7 +93,20 @@ class CreationRequest {
     this.made,
     this.brief = '',
     this.materials = const [],
+    this.team,
   });
+
+  /// [team], or the squad this project gets when nobody chose one.
+  List<ProjectAgent> get squad => [
+    for (final id
+        in team ??
+            squadForProject(
+              recipe: recipe.id,
+              outcome: outcome,
+              kind: recipe.kind,
+            ))
+      ?readyAgentFor(id),
+  ];
 }
 
 /// [ids] as a link: only apps of the suite, each once, in order.
@@ -175,6 +196,9 @@ class CreationState {
   /// the chat says so instead of claiming them linked.
   final bool craftLinkFailed;
 
+  /// The names of the subagents written in `.brainiac/agents/`.
+  final List<String> team;
+
   /// The names of the materials that could not be copied in `inbox/`: the
   /// project is fine without them, and the end says which to add by hand.
   final List<String> materialsMissed;
@@ -195,6 +219,7 @@ class CreationState {
     this.craftLinked = const [],
     this.craftLinkFailed = false,
     this.materialsMissed = const [],
+    this.team = const [],
   });
 
   bool get isRunning => phase == CreationPhase.running;
@@ -212,6 +237,7 @@ class CreationState {
     List<String>? craftLinked,
     bool? craftLinkFailed,
     List<String>? materialsMissed,
+    List<String>? team,
   }) => CreationState(
     phase: phase ?? this.phase,
     projectName: projectName,
@@ -228,6 +254,7 @@ class CreationState {
     craftLinked: craftLinked ?? this.craftLinked,
     craftLinkFailed: craftLinkFailed ?? this.craftLinkFailed,
     materialsMissed: materialsMissed ?? this.materialsMissed,
+    team: team ?? this.team,
   );
 }
 
@@ -405,7 +432,7 @@ class ProjectCreationController extends StateNotifier<CreationState> {
           : req.materials.isEmpty
           ? 'Scrivo i file del progetto'
           : 'Scrivo i file del progetto e copio il materiale',
-      'Scrivo .brainiac (regole, manifest, piano)',
+      'Scrivo .brainiac (regole, manifest, piano, squadra)',
       'Tipo di progetto',
       'Git e primo commit',
       'Verifico il progetto appena nato',
@@ -630,6 +657,23 @@ class ProjectCreationController extends StateNotifier<CreationState> {
           _log(
             'Non riesco a scrivere .brainiac/craft.json: collega le app dalla '
             'card «App creative».',
+          );
+        }
+      }
+      // The team, before the first commit and before the first task: the
+      // planner finds it already there. A refused write is a warning: the
+      // Sottoagenti panel adds it with one click.
+      final squad = req.squad;
+      if (squad.isNotEmpty) {
+        const agents = ProjectAgentsService();
+        final failed = agents.addAll(plan.targetPath, squad);
+        state = state.copyWith(
+          team: [for (final a in agents.list(plan.targetPath)) a.name],
+        );
+        if (failed.isNotEmpty) {
+          _log(
+            'Non riesco a scrivere ${failed.join(', ')}: aggiungi la squadra '
+            'dal pannello «Sottoagenti».',
           );
         }
       }

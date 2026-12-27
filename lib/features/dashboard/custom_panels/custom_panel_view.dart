@@ -14,6 +14,18 @@ import '../board/tile_registry.dart';
 import '../layout/custom_panels.dart';
 import '../widgets/hud/hud_theme.dart';
 
+/// The icon of a kind of panel, on a project's page and on the board.
+IconData customPanelIcon(CustomPanelKind k) => switch (k) {
+  CustomPanelKind.note => Icons.sticky_note_2_outlined,
+  CustomPanelKind.document => Icons.description_outlined,
+  CustomPanelKind.folder => Icons.folder_outlined,
+  CustomPanelKind.html => Icons.dashboard_customize_outlined,
+  CustomPanelKind.web => Icons.public,
+  CustomPanelKind.list => Icons.checklist,
+  CustomPanelKind.buttons => Icons.smart_button_outlined,
+  CustomPanelKind.widget => Icons.widgets_outlined,
+};
+
 /// What a person's own panel shows (spec
 /// 2026-12-16-project-layout-custom-panels-design, §2). The frame around it
 /// — title bar, handles, pin — is the page's.
@@ -170,6 +182,22 @@ class _MissingNoteState extends State<_MissingNote> {
   }
 }
 
+/// A page is a view of the system laid over the app's window: a dialog, a
+/// menu or another page would open underneath it. While something is over
+/// this route the page steps out; it keeps its place and its scroll.
+class _UnderRoute extends StatelessWidget {
+  final Widget child;
+  const _UnderRoute({required this.child});
+
+  @override
+  Widget build(BuildContext context) =>
+      ModalRoute.of(context)?.isCurrent ?? true
+      ? child
+      : const Center(
+          child: Icon(Icons.public, size: 34, color: Colors.white24),
+        );
+}
+
 /// An HTML page of the project, drawn with no address and a content
 /// security policy that forbids every connection ([isolatedPanelHtml]):
 /// the page sees only itself. Read again when the file changes, so the
@@ -272,7 +300,7 @@ class _HtmlPanelViewState extends State<HtmlPanelView> {
     if (_error != null) return _Notice(t.cpPageError(_error!));
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
-      child: _view!.view,
+      child: _UnderRoute(child: _view!.view),
     );
   }
 }
@@ -316,7 +344,7 @@ class _WebPanelState extends State<_WebPanel> {
     if (_error != null) return _Notice(context.l10n.cpPageError(_error!));
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
-      child: _view.view,
+      child: _UnderRoute(child: _view.view),
     );
   }
 }

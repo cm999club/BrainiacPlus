@@ -11,11 +11,11 @@ import 'package:brainiac_plus/core/l10n/app_language.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/expenses/expense.dart';
-import 'package:brainiac_plus/features/ai_assistant/usage/expenses/expense_providers.dart';
-import 'package:brainiac_plus/features/ai_assistant/usage/expenses/google_subscriptions.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/usage_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/usage_screen.dart';
 import 'package:brainiac_plus/features/settings/providers/cloud_engine_providers.dart';
+import 'package:brainiac_plus/features/connections/google/google_card.dart'
+    show GoogleStep;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,23 +147,17 @@ final _earned = [
   ),
 ];
 
+final _mails = [
+  playReceipt(DateTime(2026, 12, 14), 'Nuvola 100 GB (Nuvola) € 2,49/mese'),
+  playReceipt(DateTime(2026, 11, 30), 'Fiaba Premium (Fiaba) € 59,99/anno'),
+  playReceipt(DateTime(2026, 12, 21), 'Senza pubblicità (Scacchi) € 1,99/mese'),
+  playReceipt(DateTime(2026, 5, 8), 'Meteo Pro (Meteo) € 0,99/mese'),
+  playReceipt(DateTime(2026, 4, 8), 'Una ricevuta diversa'),
+];
+
 void main() {
   final dir = Platform.environment['EXPENSES_PNG'];
   final bill = File('test/fixtures/bills/luce.pdf').readAsBytesSync();
-  const google = [
-    GoogleSubscription(
-      title: 'Nuvola 100 GB',
-      amount: 1.99,
-      every: Recurrence.monthly,
-      state: 'ACTIVE',
-    ),
-    GoogleSubscription(
-      title: 'Meteo Pro',
-      amount: 9.99,
-      every: Recurrence.yearly,
-      state: 'EXPIRED',
-    ),
-  ];
   group('png', skip: dir == null ? 'EXPENSES_PNG non impostata' : null, () {
     for (final (name, size) in const [
       ('piena', Size(1440, 1500)),
@@ -173,6 +167,7 @@ void main() {
       ('bolletta', Size(1200, 900)),
       ('nuova', Size(420, 900)),
       ('google', Size(1200, 900)),
+      ('google', Size(420, 900)),
       ('entrate', Size(1440, 1300)),
       ('entrate', Size(420, 3000)),
       ('stipendio', Size(1200, 900)),
@@ -193,6 +188,10 @@ void main() {
                   _ => _made,
                 }),
                 files: [(name: 'luce-ottobre.pdf', bytes: bill)],
+                google: name == 'vuota'
+                    ? GoogleStep.noClient
+                    : GoogleStep.ready,
+                mails: (_) async => _mails,
               ),
               usageLedgerProvider.overrideWithValue(MemoryLedger([])),
               cloudSpendLedgerProvider.overrideWithValue(MemorySpend([])),
@@ -229,12 +228,7 @@ void main() {
         } else if (name == 'nuova' || name == 'stipendio') {
           await t.tap(find.byKey(const ValueKey('expenses.add')));
         } else if (name == 'google') {
-          final c = ProviderScope.containerOf(
-            t.element(find.byType(UsageScreen)),
-          );
-          (c.read(googleImportProvider.notifier) as FakeGoogle).give(google);
-          await t.pumpAndSettle();
-          final show = find.byKey(const ValueKey('expenses.google.show'));
+          final show = find.byKey(const ValueKey('expenses.google.receipts'));
           await t.ensureVisible(show);
           await t.tap(show);
         }

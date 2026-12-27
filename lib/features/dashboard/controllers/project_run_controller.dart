@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:path/path.dart' as p;
+
 import '../../../core/platform/shell_service.dart';
+import '../console/console_log.dart';
+import '../console/console_service.dart';
 
 /// Com'è finita l'ultima esecuzione. Misurata, non dedotta dal testo.
 enum RunOutcome {
@@ -36,23 +40,50 @@ class ProjectRunState {
 
   final RunOutcome outcome;
 
+  /// The output as lines, read once as it came. Null when nobody read it
+  /// ([lines] does then).
+  final List<ConsoleLine>? log;
+
+  /// What the output says about the service: address, version, troubles.
+  final ServiceFacts facts;
+
+  /// The command, and when it began and ended.
+  final String? command;
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+
   const ProjectRunState({
     this.output = '',
     this.running = false,
     this.exitCode,
     this.outcome = RunOutcome.none,
+    this.log,
+    this.facts = const ServiceFacts(),
+    this.command,
+    this.startedAt,
+    this.endedAt,
   });
+
+  List<ConsoleLine> get lines => log ?? linesOf(output);
 
   ProjectRunState copyWith({
     String? output,
     bool? running,
     int? exitCode,
     RunOutcome? outcome,
+    List<ConsoleLine>? log,
+    ServiceFacts? facts,
+    DateTime? endedAt,
   }) => ProjectRunState(
     output: output ?? this.output,
     running: running ?? this.running,
     exitCode: exitCode ?? this.exitCode,
     outcome: outcome ?? this.outcome,
+    log: log ?? this.log,
+    facts: facts ?? this.facts,
+    command: command,
+    startedAt: startedAt,
+    endedAt: endedAt ?? this.endedAt,
   );
 
   /// True solo quando il comando è finito male davvero.
@@ -122,22 +153,109 @@ class ProjectRunController extends StateNotifier<ProjectRunState> {
   final ShellService _shell;
   StreamSubscription<String>? _sub;
 
-  ProjectRunController({ShellService? shell})
+  /// The text kept for the assistant and for «Copia»: the end of it. Whole,
+  /// a chatty server copied megabytes at every line.
+  static const maxOutput = 200000;
+
+  /// At most one publication per frame of this length: a build writes
+  /// thousands of lines a second, and the screen shows a few.
+  static const _frame = Duration(milliseconds: 60);
+
+  ConsoleLogBuffer _log = ConsoleLogBuffer();
+  final StringBuffer _pending = StringBuffer();
+  Timer? _flush;
+  DateTime? _published;
+
+  /// Which start the state is about: the end of an older command, still
+  /// closing, does not end the newer one.
+  int _generation = 0;
+  Future<void>? _ending;
+
+  /// What it is called to who closes the app («demo-web»).
+  final String? label;
+
+  static final Set<ProjectRunController> _live = {};
+
+  /// What is running now in any project, by name.
+  static List<String> get runningLabels => [
+    for (final r in _live)
+      if (r.state.running) ?r.label,
+  ];
+
+  /// Before the app goes: a server left behind kept its port, and the next
+  /// «Avvia» found it taken.
+  static void stopAll() {
+    for (final r in [..._live]) {
+      if (r.state.running) r.stop();
+    }
+  }
+
+  ProjectRunController({ShellService? shell, this.label})
     : _shell = shell ?? ShellService(),
       super(const ProjectRunState()) {
-    _sub = _shell.outputStream.listen((data) {
-      state = state.copyWith(output: state.output + data);
-    });
+    _live.add(this);
+    _sub = _shell.outputStream.listen(_receive);
+  }
+
+  void _receive(String data) {
+    _pending.write(data);
+    if (_flush != null) return;
+    final since = _published == null
+        ? _frame
+        : DateTime.now().difference(_published!);
+    if (since >= _frame || since.isNegative) {
+      _publish();
+    } else {
+      _flush = Timer(_frame - since, _publish);
+    }
+  }
+
+  void _publish() {
+    _flush?.cancel();
+    _flush = null;
+    if (!mounted || _pending.isEmpty) return;
+    final data = _pending.toString();
+    _pending.clear();
+    _published = DateTime.now();
+    _log.append(data);
+    var output = state.output + stripTerminalCodes(data);
+    if (output.length > maxOutput) {
+      // From the start of a line, and a good piece at a time.
+      final from = output.indexOf('\n', output.length - maxOutput * 3 ~/ 4);
+      output = output.substring(
+        from < 0 ? output.length - maxOutput : from + 1,
+      );
+    }
+    state = state.copyWith(
+      output: output,
+      log: _log.snapshot(),
+      facts: _log.facts,
+    );
   }
 
   /// Starts [command], replacing any previous output. Returns when the process
   /// exits (or is stopped).
-  Future<void> start(String command) async {
-    state = const ProjectRunState(
-      output: '',
+  /// [echo] is written first, as a terminal shows what was typed.
+  Future<void> start(String command, {String? echo}) {
+    final run = _start(command, echo);
+    _ending = run;
+    return run;
+  }
+
+  Future<void> _start(String command, String? echo) async {
+    final generation = ++_generation;
+    _publish();
+    _log = ConsoleLogBuffer();
+    state = ProjectRunState(
       running: true,
       outcome: RunOutcome.running,
+      command: command,
+      startedAt: DateTime.now(),
     );
+    if (echo != null) {
+      _pending.write('\$ $echo\n');
+      _publish();
+    }
     int? code;
     var startFailed = false;
     try {
@@ -146,41 +264,88 @@ class ProjectRunController extends StateNotifier<ProjectRunState> {
     } catch (_) {
       startFailed = true;
     } finally {
-      if (mounted && state.outcome == RunOutcome.running) {
+      if (mounted &&
+          generation == _generation &&
+          state.outcome == RunOutcome.running) {
         // Se nel frattempo è arrivato stop(), il verdetto è già scritto:
         // una run interrotta non diventa «fallita» perché bash, ucciso,
         // restituisce 143.
-        state = ProjectRunState(
-          output: state.output,
-          running: false,
-          exitCode: startFailed ? null : code,
-          outcome: startFailed
+        _publish();
+        _end(
+          startFailed
               ? RunOutcome.unstartable
               : code == 0
               ? RunOutcome.succeeded
               : RunOutcome.failed,
+          exitCode: startFailed ? null : code,
         );
       }
     }
   }
 
-  void stop() {
-    _shell.killProcess();
-    if (mounted) {
-      state = ProjectRunState(
-        output: state.output,
-        running: false,
-        outcome: RunOutcome.stopped,
-      );
-    }
+  void _end(RunOutcome outcome, {int? exitCode}) {
+    state = ProjectRunState(
+      output: state.output,
+      running: false,
+      exitCode: exitCode,
+      outcome: outcome,
+      log: state.log,
+      facts: state.facts,
+      command: state.command,
+      startedAt: state.startedAt,
+      endedAt: DateTime.now(),
+    );
   }
 
+  void stop() {
+    final wasRunning = state.running;
+    _shell.killProcess();
+    if (!mounted) return;
+    // Nothing running: the verdict of the last command stays its own.
+    if (!wasRunning && state.outcome != RunOutcome.none) return;
+    _publish();
+    _end(RunOutcome.stopped);
+  }
+
+  /// Stops the command and starts [command] (the same one by default) once
+  /// the old one has really gone, and with it its port.
+  Future<void> restart([String? command]) async {
+    final next = command ?? state.command;
+    if (next == null) return;
+    final ending = _ending;
+    final generation = _generation;
+    if (state.running) stop();
+    if (ending != null) {
+      await ending.timeout(const Duration(seconds: 8), onTimeout: () {});
+    }
+    // Someone else started something while this one was closing.
+    if (!mounted || generation != _generation) return;
+    await start(next);
+  }
+
+  /// Sends a key to the command («r» reloads a `flutter run`).
+  void sendKey(String key) {
+    if (state.running) _shell.writeToProcess(key);
+  }
+
+  /// Empties the log. A command that is running goes on, and stays known as
+  /// running.
   void clear() {
-    state = const ProjectRunState();
+    _pending.clear();
+    if (!state.running) {
+      _log = ConsoleLogBuffer();
+      state = const ProjectRunState();
+      return;
+    }
+    final facts = state.facts;
+    _log = ConsoleLogBuffer()..facts = facts;
+    state = state.copyWith(output: '', log: const [], facts: facts);
   }
 
   @override
   void dispose() {
+    _live.remove(this);
+    _flush?.cancel();
     _sub?.cancel();
     _shell.dispose();
     super.dispose();
@@ -191,7 +356,7 @@ class ProjectRunController extends StateNotifier<ProjectRunState> {
 /// also kills any process still running).
 final projectRunProvider = StateNotifierProvider.autoDispose
     .family<ProjectRunController, ProjectRunState, String>((ref, path) {
-      final controller = ProjectRunController();
+      final controller = ProjectRunController(label: p.basename(path));
       ref.onDispose(controller.stop);
       return controller;
     });

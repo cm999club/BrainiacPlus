@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../../core/web_images/image_credits.dart' show kImageCreditsPath;
+
 import '../../terminal/services/command_guard.dart';
 
 import 'agent_tool_call.dart';
@@ -108,6 +110,13 @@ CapabilityClass capabilityOfCall(AgentToolCall call) {
     }
     if (a == 'draft') return CapabilityClass.bookkeeping;
   }
+  // Cercare e controllare immagini legge il web; togliere il segno «bozza»
+  // cambia solo il registro. Salvarle scrive file, come [capabilityOf].
+  if (call.tool == ToolType.images) {
+    final a = call.action?.trim().toLowerCase();
+    if (kImagesReadActions.contains(a)) return CapabilityClass.network;
+    if (a == 'clear') return CapabilityClass.bookkeeping;
+  }
   // `github status` guarda soltanto; publish e push pubblicano.
   if (call.tool == ToolType.github &&
       call.action?.trim().toLowerCase() == 'status') {
@@ -115,6 +124,9 @@ CapabilityClass capabilityOfCall(AgentToolCall call) {
   }
   return capabilityOf(call.tool);
 }
+
+/// Le azioni di `images` che non scrivono niente.
+const kImagesReadActions = {'search', 'page', 'check'};
 
 /// The capability a tool exercises. Total by construction: a new tool must
 /// be classified here before the policy layer can reason about it.
@@ -129,7 +141,8 @@ CapabilityClass capabilityOf(ToolType tool) => switch (tool) {
   ToolType.writeFile ||
   ToolType.editFile ||
   // Immagini e video finiscono in `path`, un file del progetto.
-  ToolType.generate => CapabilityClass.fileMutation,
+  ToolType.generate ||
+  ToolType.images => CapabilityClass.fileMutation,
   ToolType.run => CapabilityClass.shellExecution,
   ToolType.verify => CapabilityClass.shellExecution,
   ToolType.fetch => CapabilityClass.network,
@@ -347,6 +360,9 @@ class ExecutionPolicy {
     ...alwaysForbidden,
     ...identityPaths,
     craftLinkPath,
+    // Da dove viene ogni immagine presa dal web: lo scrive solo lo
+    // strumento `images`, o una bozza si potrebbe dire libera da sé.
+    kImageCreditsPath,
   ];
 
   /// Which ArtCraft apps the project uses (spec 2026-11-05, D6): written by

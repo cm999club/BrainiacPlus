@@ -56,6 +56,9 @@ class ChatInputBar extends ConsumerStatefulWidget {
   /// chi non distingue i due permessi non cambia comportamento.
   final bool? canSend;
 
+  /// Un compito dell'agente è in corso: quello che si scrive va a lui.
+  final bool steersRun;
+
   /// Lets the owner move focus into the field (a keyboard shortcut on the
   /// dashboard). Owned by the caller when given; otherwise the bar makes
   /// its own.
@@ -76,15 +79,35 @@ class ChatInputBar extends ConsumerStatefulWidget {
   /// l'ultimo compito», con la sua conferma. Null: Ctrl+Z si ferma qui.
   final VoidCallback? onUndoPastStart;
 
+  /// Sends this one message as a background task. When set, a small arrow
+  /// beside «Invia» opens the choice, in words: here in the chat, or in the
+  /// background. Null (Chat mode, the dashboard): no arrow.
+  final void Function(ChatComposition)? onSendInBackground;
+
+  /// What decides how the message is handled (the mode, the device), drawn
+  /// under the field between «+» and «Invia». Null: one row, as before.
+  final Widget? tools;
+
+  /// [tools] beside «+» on the field's own row, where the panel is too
+  /// short for two. Only from [kToolsInlineMinWidth] up: under it the field
+  /// would have nothing left.
+  final bool toolsInline;
+
+  static const double kToolsInlineMinWidth = 620;
+
   const ChatInputBar({
     super.key,
     required this.onSend,
     this.enabled = true,
     this.canSend,
+    this.steersRun = false,
     this.focusNode,
     this.onStop,
     this.answersQuestions = false,
     this.onUndoPastStart,
+    this.onSendInBackground,
+    this.tools,
+    this.toolsInline = false,
   });
 
   @override
@@ -314,7 +337,8 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     return null;
   }
 
-  void _handleSubmit() {
+  /// [send] is where the message goes: here by default, or the background.
+  void _handleSubmit({void Function(ChatComposition)? send}) {
     final question = _pendingQuestion;
     final typed = _controller.text.trim();
     if (question != null && typed.isNotEmpty) {
@@ -337,7 +361,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     }
     if (!_hasContent || !_canSendNow) return;
     _removeOverlay();
-    widget.onSend(
+    (send ?? widget.onSend)(
       ChatComposition(
         text: _controller.text.trim(),
         attachments: List.unmodifiable(_attachments),
@@ -974,25 +998,73 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                 const AttachedFoldersBar(),
                 if (_attachments.isNotEmpty) _buildAttachmentChips(),
                 _buildRecordingBar(),
-                Row(
-                  // A long text grows the field upward: the buttons stay
-                  // on its last line, where the thumb and the eye are.
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    _slot(_buildMicButton()),
-                    const SizedBox(width: 8),
-                    _slot(_buildAttachButton()),
-                    const SizedBox(width: 8),
-                    Expanded(child: _buildField(answering)),
-                    const SizedBox(width: 12),
-                    _buildSendButton(),
-                  ],
-                ),
+                _buildRows(answering),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// The field and its buttons: one row, or with [ChatInputBar.tools] the
+  /// field on top, full width, and everything else under it.
+  Widget _buildRows(bool answering) {
+    final tools = widget.tools;
+    Widget row(List<Widget> middle) => Row(
+      // A long text grows the field upward: the buttons stay on its last
+      // line, where the thumb and the eye are.
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _slot(_buildMicButton()),
+        const SizedBox(width: 8),
+        _slot(_buildAttachButton()),
+        const SizedBox(width: 8),
+        ...middle,
+        const SizedBox(width: 12),
+        _buildSendButton(),
+        if (widget.onStop == null && widget.onSendInBackground != null)
+          _slot(_buildSendMenu()),
+      ],
+    );
+    final field = _buildField(answering);
+    if (tools == null) return row([Expanded(child: field)]);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (widget.toolsInline &&
+            constraints.maxWidth >= ChatInputBar.kToolsInlineMinWidth) {
+          return row([
+            // Bounded: the tools read their room to choose what to spell.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
+              child: SizedBox(
+                height: 48,
+                child: Center(widthFactor: 1, child: tools),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: field),
+          ]);
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            field,
+            const SizedBox(height: 8),
+            row([
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: tools,
+                  ),
+                ),
+              ),
+            ]),
+          ],
+        );
+      },
     );
   }
 
@@ -1059,8 +1131,12 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
           textCapitalization: TextCapitalization.sentences,
           style: const TextStyle(color: Colors.white, fontSize: 15),
           decoration: InputDecoration(
+            // A short panel has no room for an example on three lines.
+            hintMaxLines: widget.toolsInline ? 1 : null,
             hintText: answering
                 ? context.l10n.chatAnswerOrPick
+                : widget.steersRun
+                ? context.l10n.chatSteerHint
                 : context.l10n.chatInputHint,
             // Lilac, not grey: grey 600 on the night glass read at 3:1,
             // under the 4.5:1 of body text.
@@ -1364,6 +1440,79 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
               size: 20,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Where an agent's task runs, asked at the moment it is sent. It was a
+  /// switch in the header with a cloud icon: nobody could say what it did,
+  /// and left on it sent every following task away (the person, 2026-12-26).
+  Widget _buildSendMenu() {
+    final l10n = context.l10n;
+    final active = _hasContent && _canSendNow && _pendingQuestion == null;
+    PopupMenuItem<bool> item({
+      required bool background,
+      required IconData icon,
+      required String title,
+      required String note,
+    }) => PopupMenuItem(
+      key: ValueKey(background ? 'chat.send.background' : 'chat.send.here'),
+      value: background,
+      height: 60,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: Colors.white70),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  note,
+                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return PopupMenuButton<bool>(
+      key: const ValueKey('chat.send.menu'),
+      enabled: active,
+      tooltip: l10n.chatSendHow,
+      color: HudTheme.panel,
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 340),
+      onSelected: (background) =>
+          _handleSubmit(send: background ? widget.onSendInBackground : null),
+      itemBuilder: (_) => [
+        item(
+          background: false,
+          icon: Icons.chat_bubble_outline,
+          title: l10n.chatSendHere,
+          note: l10n.chatSendHereSub,
+        ),
+        item(
+          background: true,
+          icon: Icons.layers_outlined,
+          title: l10n.chatSendBackground,
+          note: l10n.chatSendBackgroundSub,
+        ),
+      ],
+      child: SizedBox(
+        width: 28,
+        height: 44,
+        child: Icon(
+          AppIcons.chevronDown,
+          size: 18,
+          color: active ? Colors.white70 : Colors.grey.shade600,
         ),
       ),
     );

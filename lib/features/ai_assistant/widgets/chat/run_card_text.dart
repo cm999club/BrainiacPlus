@@ -192,6 +192,11 @@ RunCardPhase _toolsRunning(String? tool, AppLocalizations t) => switch (tool) {
     RunCardGlyph.hourglass,
     RunCardTone.waiting,
   ),
+  'images' => RunCardPhase(
+    t.runPhaseImages,
+    RunCardGlyph.image,
+    RunCardTone.tools,
+  ),
   'generate' => RunCardPhase(
     t.runPhaseGenerate,
     RunCardGlyph.image,

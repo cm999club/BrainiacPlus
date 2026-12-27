@@ -17,6 +17,9 @@ class AppIcons {
   /// Disk/Storage icon
   static const disk = LucideIcons.hardDrive;
 
+  /// A project's database.
+  static const database = LucideIcons.database;
+
   /// GPU/Graphics card icon
   static const gpu = LucideIcons.gpu;
 
@@ -769,6 +772,17 @@ class AppIcons {
   static const teamDocs = bookOpen;
   static const teamInterface = palette;
   static const teamArchitect = LucideIcons.compass;
+  static const teamFlutter = LucideIcons.smartphone;
+  static const teamGame = LucideIcons.gamepad2;
+  static const teamScript = LucideIcons.clapperboard;
+  static const teamWriter = LucideIcons.penLine;
+  static const teamGraphics = LucideIcons.image;
+  static const teamPhoto = LucideIcons.camera;
+  static const teamEditor = LucideIcons.scissors;
+  static const teamAudio = LucideIcons.audioLines;
+  static const team3d = LucideIcons.box;
+  static const teamResearch = LucideIcons.telescope;
+  static const teamFinalCheck = LucideIcons.listChecks;
   static const teamAdd = LucideIcons.userPlus;
   static const clearFinished = LucideIcons.eraser;
 

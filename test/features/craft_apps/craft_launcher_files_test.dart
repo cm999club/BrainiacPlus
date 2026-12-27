@@ -233,7 +233,72 @@ void main() {
       expect(a?.name, 'artcraft-launcher-0.19.2-linux-x86_64.AppImage');
     });
 
+    // The shape served at getartcraft.com/launcher-catalog.toml (26/12/2026).
+    final toml =
+        '''
+# Assets revision: 8e0b1115
+generated_at = "2026-12-26T18:16:15.633Z"
+
+[launcher]
+id = "artcraft-launcher"
+repo = "storytold/craft-launcher"
+[launcher.releases.stable]
+version = "0.21.3"
+prerelease = false
+[[launcher.releases.stable.assets]]
+name = "artcraft-launcher-0.21.3-linux-x86_64.AppImage"
+download_url = "https://github.com/x/artcraft-launcher-0.21.3-linux-x86_64.AppImage"
+size_bytes = 24345096
+sha256 = "${'c' * 64}"
+
+[[apps]]
+id = "photocraft"
+[apps.details]
+version = "9.9.9"
+[apps.releases.stable]
+version = "0.24.6"
+[[apps.releases.stable.assets]]
+name = "a.AppImage"
+download_url = "https://github.com/x/a.AppImage"
+sha256 = "${'d' * 64}"
+[[apps.releases.stable.assets]]
+name = "insecure.AppImage"
+download_url = "http://example.org/insecure.AppImage"
+sha256 = "${'d' * 64}"
+[apps.releases.nightly]
+version = "0.25.0-nightly.1"
+[[apps.releases.nightly.assets]]
+name = "n.AppImage"
+
+[[apps]]
+id = "loopcraft"
+[apps.releases.nightly]
+version = "0.1.1-nightly.1"
+''';
+
+    test('the signed TOML catalogue: stable versions and their files', () {
+      final got = parseLauncherFeed(toml);
+      expect(
+        {for (final e in got.entries) e.key: e.value.version},
+        {'artcraft-launcher': '0.21.3', 'photocraft': '0.24.6'},
+        reason: 'a nightly is not an update to offer',
+      );
+      final image = got['artcraft-launcher']!.linuxAppImage!;
+      expect(image.sha256, 'c' * 64);
+      expect(image.size, 24345096);
+      expect(got['photocraft']!.assets.map((a) => a.name), ['a.AppImage']);
+    });
+
+    test('the Launcher\'s cached copy of it, in a JSON envelope', () {
+      final got = parseLauncherFeed(
+        jsonEncode({'catalog': toml, 'signature': 's', 'etag': 'e'}),
+      );
+      expect(got['photocraft']!.version, '0.24.6');
+    });
+
     test('garbage is nothing known', () {
+      expect(parseLauncherFeed('<h1>not found</h1>'), isEmpty);
+      expect(parseLauncherFeed(jsonEncode({'catalog': 3})), isEmpty);
       expect(parseLauncherFeed('[]'), isEmpty);
       expect(parseLauncherFeed('x'), isEmpty);
     });

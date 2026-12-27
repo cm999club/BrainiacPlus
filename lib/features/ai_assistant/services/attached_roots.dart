@@ -106,6 +106,7 @@ const _credentialSegments = {
   '.azure',
   '.kube',
   '.docker',
+  '.supabase',
   '.1password',
   '.pki',
   'keyrings',

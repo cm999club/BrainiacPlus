@@ -191,7 +191,7 @@ class _TiledPanelAreaState extends State<TiledPanelArea> {
                 top: free.y,
                 width: free.w,
                 height: free.h,
-                child: _AddSpot(
+                child: PanelAddSpot(
                   label: widget.addLabel,
                   hint: widget.addHint,
                   onTap: () => widget.onAdd!(free, area),
@@ -627,20 +627,7 @@ class _EdgeHandleState extends State<_EdgeHandle> {
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 120),
               opacity: on ? 1 : 0,
-              child: Container(
-                width: widget.vertical ? 6 : 44,
-                height: widget.vertical ? 44 : 6,
-                decoration: BoxDecoration(
-                  color: HudTheme.accentGlow,
-                  borderRadius: BorderRadius.circular(3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: HudTheme.accentGlow.withValues(alpha: 0.7),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-              ),
+              child: PanelEdgePill(vertical: widget.vertical),
             ),
           ),
         ),
@@ -649,22 +636,46 @@ class _EdgeHandleState extends State<_EdgeHandle> {
   }
 }
 
+/// The lit handle at the middle of a side: the same on a project's page and
+/// on the board.
+class PanelEdgePill extends StatelessWidget {
+  final bool vertical;
+  const PanelEdgePill({super.key, required this.vertical});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: vertical ? 6 : 44,
+    height: vertical ? 44 : 6,
+    decoration: BoxDecoration(
+      color: HudTheme.accentGlow,
+      borderRadius: BorderRadius.circular(3),
+      boxShadow: [
+        BoxShadow(
+          color: HudTheme.accentGlow.withValues(alpha: 0.7),
+          blurRadius: 10,
+        ),
+      ],
+    ),
+  );
+}
+
 /// The empty space of the page, offering a tile: a quiet dashed frame that
 /// lights up under the pointer.
-class _AddSpot extends StatefulWidget {
+class PanelAddSpot extends StatefulWidget {
   final String label, hint;
   final VoidCallback onTap;
-  const _AddSpot({
+  const PanelAddSpot({
+    super.key,
     required this.label,
     required this.hint,
     required this.onTap,
   });
 
   @override
-  State<_AddSpot> createState() => _AddSpotState();
+  State<PanelAddSpot> createState() => _AddSpotState();
 }
 
-class _AddSpotState extends State<_AddSpot> {
+class _AddSpotState extends State<PanelAddSpot> {
   bool _hover = false;
 
   @override
@@ -683,33 +694,37 @@ class _AddSpotState extends State<_AddSpot> {
           child: CustomPaint(
             painter: _DashedFrame(HudTheme.violetSoft.withValues(alpha: a)),
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.add_circle_outline,
-                    size: 30,
-                    color: HudTheme.accentGlow.withValues(alpha: a + 0.1),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.label,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: a + 0.1),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+              // A low spot (the board's last row) keeps every word.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.add_circle_outline,
+                      size: 30,
+                      color: HudTheme.accentGlow.withValues(alpha: a + 0.1),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.hint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: a),
-                      fontSize: 12,
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.label,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: a + 0.1),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.hint,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: a),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

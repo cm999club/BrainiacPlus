@@ -129,7 +129,8 @@ void main() {
     await tester.tap(find.text('aiuto'));
     await tester.pumpAndSettle();
     for (final entry in dashboardShortcutList) {
-      expect(find.text(entry.keys), findsOneWidget);
+      // Ctrl+Z is there twice: on the board and in the chat.
+      expect(find.text(entry.keys), findsWidgets);
     }
     await tester.tap(find.text('Chiudi'));
     await tester.pumpAndSettle();

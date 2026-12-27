@@ -12,6 +12,7 @@ import '../../../../core/services/inference_telemetry_service.dart'
 import '../../../../core/services/local_ai_presets.dart' show LocalAiPresets;
 import '../../../../core/theme/app_icons.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
+import '../../../settings/providers/model_namer_provider.dart';
 import '../../models/answer_stats.dart' show formatDurationMs, formatTokens;
 
 /// The three fields of `/metrics` the chip and the wait line read (D10):
@@ -99,11 +100,14 @@ InferenceChipView? inferenceView(
   ChipTelemetry? telemetry,
   Object? owner, [
   AppLocalizations? l10n,
+  ModelNamer? nameOf,
 ]) {
   final t = l10n ?? italianL10n;
   final own = owner == null ? null : snapshot.ownOpen(owner);
   final call = own ?? snapshot.current;
-  if (call != null) return _openView(call, snapshot, telemetry, owner, t);
+  if (call != null) {
+    return _openView(call, snapshot, telemetry, owner, t, nameOf);
+  }
   if ((telemetry?.requestsProcessing ?? 0) > 0) {
     return InferenceChipView(
       text: t.chipEngineBusy,
@@ -115,7 +119,7 @@ InferenceChipView? inferenceView(
   final last = snapshot.lastCompleted;
   final lastRate = last?.finalTokensPerSecond;
   if (last != null && lastRate != null && lastRate >= InferenceCall.minRate) {
-    return _lastView(last, lastRate, owner, t);
+    return _lastView(last, lastRate, owner, t, nameOf);
   }
   final average = telemetry?.averagePredictedTps;
   if (average != null && average >= InferenceCall.minRate) {
@@ -136,6 +140,7 @@ InferenceChipView _openView(
   ChipTelemetry? telemetry,
   Object? owner,
   AppLocalizations t,
+  ModelNamer? nameOf,
 ) {
   final origin = originLabel(callOrigin(call.scope, owner), t);
   final elapsed = formatDurationMs(call.sinceStart.inMilliseconds);
@@ -209,7 +214,8 @@ InferenceChipView _openView(
     tooltip:
         '${t.chipLiveTooltip(call.outputExact ? t.chipCountedByServer : t.chipEstimatedFromStream, '$mark${formatTokens(call.outputTokens)}')}'
         '${firstWord == null ? '' : t.chipFirstWordAfter(formatDurationMs(firstWord.inMilliseconds))}'
-        ' · ${LocalAiPresets.labelForUrl(call.backendUrl)} · ${call.model}'
+        ' · ${LocalAiPresets.labelForUrl(call.backendUrl)} · '
+        '${nameOf?.call(call.backendUrl, call.model) ?? call.model}'
         '${call.reserve ? t.chipFallback : ''}',
     tone: ChipTone.working,
     glyph: ChipGlyph.zap,
@@ -224,6 +230,7 @@ InferenceChipView _lastView(
   double rate,
   Object? owner,
   AppLocalizations t,
+  ModelNamer? nameOf,
 ) {
   final origin = originLabel(callOrigin(last.scope, owner), t);
   final estimated = !last.finalRateFromServer && !last.outputExact;
@@ -241,7 +248,7 @@ InferenceChipView _lastView(
     tooltip: t.chipLastTooltip(
       tokens,
       formatDurationMs(last.sinceStart.inMilliseconds),
-      last.model,
+      nameOf?.call(last.backendUrl, last.model) ?? last.model,
       source,
     ),
     tone: ChipTone.quiet,
@@ -308,10 +315,17 @@ class InferenceChip extends ConsumerWidget {
     final telemetry = ref.watch(
       inferenceTelemetryProvider.select(chipTelemetryOf),
     );
+    final nameOf = ref.watch(modelNamerProvider);
     return ValueListenableBuilder<InferenceActivitySnapshot>(
       valueListenable: meter,
       builder: (context, snapshot, _) {
-        final view = inferenceView(snapshot, telemetry, owner, context.l10n);
+        final view = inferenceView(
+          snapshot,
+          telemetry,
+          owner,
+          context.l10n,
+          nameOf,
+        );
         if (view == null) return const SizedBox.shrink();
         final color = switch (view.tone) {
           ChipTone.working => HudTheme.indigo,

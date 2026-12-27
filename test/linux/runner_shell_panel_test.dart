@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/services/desktop/gnome_extension.dart';
 import 'package:brainiac_plus/features/companion/companion_frame.dart';
 import 'package:brainiac_plus/features/companion/hands/hands_client.dart';
 import 'package:brainiac_plus/features/dashboard/control_center/control_center_status.dart';
@@ -161,11 +162,67 @@ void main() {
       expect(core.contains('CORE_VERSION=$kCompanionFrameVersion;'), isTrue);
     });
 
+    test('every mood of the app has its look, and every picture travels '
+        'with the extension', () {
+      final paint = code('$extensionDir/core_paint.js');
+      for (final mood in CompanionMood.values) {
+        expect(
+          paint.contains('${mood.name}:{halo:'),
+          isTrue,
+          reason: mood.name,
+        );
+      }
+      final pictures = RegExp(
+        r"'(core-\w+\.png)'",
+      ).allMatches(paint).map((m) => m.group(1)!).toSet();
+      expect(pictures, hasLength(5));
+      final cmake = File('linux/CMakeLists.txt').readAsStringSync();
+      final script = File('tool/install_gnome_extension.sh').readAsStringSync();
+      for (final name in {
+        ...pictures,
+        'core_paint.js',
+        'core_sight.js',
+        'core.js',
+      }) {
+        expect(File('$extensionDir/$name').existsSync(), isTrue, reason: name);
+        expect(kGnomeExtensionFiles, contains(name));
+        expect(cmake.contains('/$name"'), isTrue, reason: 'CMake: $name');
+      }
+      final brace = RegExp(r'core-\{([\w,]+)\}\.png').firstMatch(script)!;
+      expect({
+        for (final n in brace.group(1)!.split(',')) 'core-$n.png',
+      }, pictures);
+      expect(script.contains('core_paint.js'), isTrue);
+      expect(script.contains('core_sight.js'), isTrue);
+    });
+
+    test('one Core at a time: the shell looks for the main window by what '
+        'only that one has', () {
+      final sight = code('$extensionDir/core_sight.js');
+      expect(sight.contains('get_gtk_application_id()'), isTrue);
+      expect(sight.contains('get_gtk_window_object_path()!==null'), isTrue);
+      expect(core.contains('newAppSight(APP_NAME,'), isTrue);
+      // The main window is a GtkApplicationWindow, and the only one.
+      final runner = Directory('linux/runner')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.cc'))
+          .map((f) => f.readAsStringSync())
+          .join();
+      expect('gtk_application_window_new('.allMatches(runner), hasLength(1));
+    });
+
+    test('nothing GNOME 50 refuses', () {
+      // Unrecognized there: the whole extension, icon included, stays off.
+      expect(core.contains('affectsInputRegion:'), isFalse);
+    });
+
     test('the Core asks only for what the app does', () {
       for (final action in [
         ControlAction.coreTalk,
         ControlAction.coreStop,
         ControlAction.coreOpenChat,
+        ControlAction.openRoute,
       ]) {
         expect(core.contains("'$action'"), isTrue, reason: action);
       }
@@ -191,7 +248,12 @@ void main() {
 
     test('no Italian word in the drawing code: the menu comes with the '
         'frame', () {
-      for (final file in ['core.js', 'hands.js']) {
+      for (final file in [
+        'core.js',
+        'core_paint.js',
+        'core_sight.js',
+        'hands.js',
+      ]) {
         final source = File('$extensionDir/$file')
             .readAsLinesSync()
             .where((l) => !l.trimLeft().startsWith('//'))

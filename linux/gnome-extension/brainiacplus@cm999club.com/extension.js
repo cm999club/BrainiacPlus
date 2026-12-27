@@ -886,7 +886,8 @@ export default class BrainiacPlusExtension extends Extension {
         // The Core on the screen and its hands (core.js, hands.js): drawn
         // and moved here, decided by the app.
         this._hands = new CoreHands();
-        this._core = new CoreCompanion(() => this._hands?.pause());
+        this._core = new CoreCompanion(
+            () => this._hands?.pause(), this.path);
     }
 
     disable() {

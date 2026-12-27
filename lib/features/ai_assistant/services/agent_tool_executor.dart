@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../core/services/agent_command_feed.dart';
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
 import '../../../core/services/github/gh_client.dart' show GhAuth;
 import '../../../core/services/github/gh_publisher.dart';
@@ -61,6 +62,7 @@ import '../../../core/graph/source_changes.dart';
 import 'code_map_tool.dart';
 import 'file_checkpoint.dart';
 import 'type_api_notes.dart';
+import 'images_tool.dart';
 import 'verify_facts.dart'
     show moreFailingTestsLine, splitTestName, testFailureLine;
 import '../models/execution_policy.dart';
@@ -68,6 +70,10 @@ import 'attached_roots.dart';
 import '../vault/vault_privacy.dart'
     show scrubSecrets, scrubSecretsInCode, secretPlaceholder;
 import 'package:path/path.dart' as p;
+import 'package:crypto/crypto.dart' show sha256;
+import '../../../core/web_images/image_credits.dart';
+import '../../../core/web_images/image_refs.dart';
+import '../../../core/web_images/web_image.dart';
 import 'project_memory_service.dart';
 import 'project_skills_service.dart';
 import 'time_travel_guard.dart';
@@ -365,6 +371,10 @@ class AgentToolExecutor {
   /// senza ComfyUI come motore: lo strumento rifiuta.
   final GenerateMedia? generateMedia;
 
+  /// Le immagini dal web, per lo strumento `images`. Null: lo strumento
+  /// rifiuta, e le pagine scritte non si controllano.
+  final ImagesDesk? images;
+
   /// Lo stop della run in corso, messo dal runner: ferma anche una
   /// generazione, che dura minuti.
   CancellationSignal? runSignal;
@@ -502,6 +512,7 @@ class AgentToolExecutor {
     this.seo,
     this.computer,
     this.generateMedia,
+    this.images,
     this.packageActor,
     this.confirmPackage,
     this.listCraftApps,
@@ -616,12 +627,22 @@ class AgentToolExecutor {
   /// [execute], with the ceiling of an MCP result: a direct call's result
   /// goes to the model and keeps the registry's cut; a call from a script
   /// goes to the script, which is where a big result belongs.
-  Future<ToolResult> _execute(
-    AgentToolCall call, {
-    int? mcpOutputLimit,
-  }) async => _hideGatewaySecrets(
-    await _executeRaw(call, mcpOutputLimit: mcpOutputLimit),
-  );
+  Future<ToolResult> _execute(AgentToolCall call, {int? mcpOutputLimit}) async {
+    final result = _hideGatewaySecrets(
+      await _executeRaw(call, mcpOutputLimit: mcpOutputLimit),
+    );
+    if (call.tool == ToolType.run && !readOnly) {
+      AgentCommandFeed.instance.tell(
+        AgentCommand(
+          root: workspaceRoot,
+          command: call.command ?? '',
+          output: result.output,
+          ok: result.ok,
+        ),
+      );
+    }
+    return result;
+  }
 
   /// Whatever path built [r] (refusals, crashes, tools), no gateway token
   /// reaches the model.
@@ -904,6 +925,8 @@ class AgentToolExecutor {
         return _computer(call);
       case ToolType.generate:
         return _generate(call);
+      case ToolType.images:
+        return _images(call);
       case ToolType.browser:
         // Plan mode: cliccare o scrivere cambia la pagina, quindi si dice
         // cosa si farebbe, senza farlo. Leggere e aprire restano vivi.
@@ -1811,6 +1834,354 @@ class AgentToolExecutor {
         return (target, rel, null);
       }
     }
+  }
+
+  /// `images` (spec 2026-12-26-web-images): the desk finds and downloads,
+  /// here the files are written, inside the run's perimeter.
+  Future<ToolResult> _images(AgentToolCall call) async {
+    ToolResult said(bool ok, String text) => ToolResult(
+      call: call,
+      ok: ok,
+      output: scrubOutgoing(text, projectPath: workspaceRoot),
+    );
+    final desk = images;
+    if (desk == null) return said(false, 'images is not available here.');
+    switch (call.action?.trim().toLowerCase()) {
+      case 'search':
+        final r = await desk.search(
+          scrubOutgoing(call.query ?? '', projectPath: workspaceRoot),
+        );
+        return said(r.ok, r.text);
+      case 'page':
+        final r = await desk.page(call.url ?? '');
+        return said(r.ok, r.text);
+      case 'check':
+        return _checkImages(call, desk);
+      case 'save':
+        return _saveImages(call, desk);
+      case 'clear':
+        return _clearImage(call);
+      default:
+        return said(
+          false,
+          'images: action must be search, page, save, check or clear.',
+        );
+    }
+  }
+
+  Future<ToolResult> _checkImages(AgentToolCall call, ImagesDesk desk) async {
+    final root = Directory(workspaceRoot).absolute.path;
+    final r = await desk.check(root, pageFiles(root));
+    final lines = <String>[
+      if (r.checked == 0)
+        'The pages name no picture.'
+      else if (r.broken.isEmpty)
+        '${r.checked - r.unsure.length} of ${r.checked} pictures checked: '
+            'none is broken.'
+      else ...[
+        '${r.broken.length} of ${r.checked} pictures do NOT show:',
+        for (final b in r.broken.take(20)) '- ${b.ref}: ${b.why}',
+      ],
+      if (r.unsure.isNotEmpty)
+        'Not checked (no answer now): '
+            '${r.unsure.take(5).map((u) => u.ref).join(', ')}.',
+      if (draftImages(root) case final drafts when drafts.isNotEmpty)
+        'Drafts to replace or get authorised before going online: '
+            '${drafts.map((d) => d.file).join(', ')}.',
+    ];
+    return ToolResult(
+      call: call,
+      ok: r.broken.isEmpty,
+      output: scrubOutgoing(lines.join('\n'), projectPath: workspaceRoot),
+    );
+  }
+
+  Future<ToolResult> _saveImages(AgentToolCall call, ImagesDesk desk) async {
+    ToolResult no(String why) => ToolResult(call: call, ok: false, output: why);
+    final root = Directory(workspaceRoot).absolute.path;
+    var path = (call.path ?? '').trim();
+    if (path.isEmpty) {
+      return no('save needs "path", such as public/img/hero.');
+    }
+    // A folder: the pictures get a plain name in it.
+    if (path.endsWith('/') ||
+        path.endsWith(r'\') ||
+        Directory(resolveWithin(workspaceRoot, path)).existsSync()) {
+      path = p.join(path, 'image');
+    }
+    // Judged before downloading, not after.
+    final asked = AgentToolCall(tool: call.tool, path: path);
+    final (target, _, refused) = _resolveWritable(asked);
+    if (target == null) return no(refused!.output);
+    if (!_isInside(root, target.path)) {
+      return no('Pictures are saved only inside the project.');
+    }
+
+    final jobs = <(String, Future<ImageObtained> Function())>[];
+    final source = call.source?.trim() ?? '';
+    if (source.isNotEmpty) {
+      final (:files, :error) = _picturesAt(call, source);
+      if (error != null) return no(error);
+      for (final f in files) {
+        jobs.add((
+          p.relative(f.path, from: root),
+          () async => desk.fromFile(await f.readAsBytes(), page: call.url),
+        ));
+      }
+    } else {
+      final (:images, :error) = desk.picks(call.ref, call.url);
+      if (error != null) return no(error);
+      for (final (label, image) in images) {
+        jobs.add((label, () => desk.obtain(image)));
+      }
+    }
+    if (readOnly) {
+      return ToolResult(
+        call: call,
+        ok: true,
+        output: 'PLAN: would save ${jobs.length} picture(s) at $path',
+      );
+    }
+
+    final lines = <String>[];
+    final failed = <String>[];
+    final credits = <ImageCredit>[];
+    final written = <File>[];
+    for (final (i, (label, get)) in jobs.indexed) {
+      // One at a time: the libraries of free pictures refuse a burst.
+      if (runSignal?.isCancelled ?? false) break;
+      final (:image, :prepared, :error) = await get();
+      if (prepared == null) {
+        failed.add('Not saved $label: $error.');
+        continue;
+      }
+      final (file, rel, denied) = _freeName(
+        asked,
+        prepared.extension,
+        jobs.length == 1 ? null : i + 1,
+      );
+      if (file == null) return no(denied!.output);
+      await checkpoint?.capture(file);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(prepared.bytes, flush: true);
+      written.add(file);
+      final name = p.split(p.relative(file.path, from: root)).join('/');
+      credits.add(
+        ImageCredit(
+          file: name,
+          sha256: '${sha256.convert(prepared.bytes)}',
+          rights: image.rights,
+          url: '${image.url}',
+          page: image.page,
+          title: image.title,
+          author: image.author,
+          license: image.license,
+          licenseUrl: image.licenseUrl,
+          savedAt: DateTime.now().toUtc().toIso8601String(),
+        ),
+      );
+      lines
+        ..add('${ToolResult.generatedPrefix}$rel')
+        ..add(
+          [
+            '  ${prepared.width}×${prepared.height}',
+            '${(prepared.bytes.length / 1024).ceil()} KB',
+            if (image.rights == ImageRights.free) 'credit: ${image.credit}',
+            if (image.rights == ImageRights.draft)
+              'DRAFT, from ${image.author}',
+          ].join(' · '),
+        );
+    }
+    if (written.isEmpty) {
+      return no(
+        [
+          ...failed,
+          'No picture was saved: pick others, or tell the user. Do not link '
+              'them from the page instead.',
+        ].join('\n'),
+      );
+    }
+    try {
+      await checkpoint?.capture(File(p.join(root, '.brainiac', 'images.json')));
+      addImageCredits(root, credits);
+    } catch (_) {
+      // Without its origin a picture could go online by mistake: no picture.
+      for (final f in written) {
+        try {
+          f.deleteSync();
+        } on FileSystemException {
+          // It stays: the answer says the saving failed.
+        }
+      }
+      return no(
+        'Nothing was saved: where the pictures come from cannot be written '
+        'in $kImageCreditsPath.',
+      );
+    }
+    for (final f in written) {
+      sourceChanges?.wroteFile(f.path);
+    }
+    lines
+      ..addAll(failed)
+      ..add(_howToShow(credits.first.file));
+    if (credits.any((c) => c.rights == ImageRights.draft)) {
+      lines.add(
+        'Tell the user: the DRAFT ones belong to the site they come from; '
+        'they are fine on this computer, to replace or get authorised before '
+        'the project goes online.',
+      );
+    }
+    return ToolResult(
+      call: call,
+      ok: true,
+      output: scrubOutgoing(lines.join('\n'), projectPath: workspaceRoot),
+    );
+  }
+
+  /// How a page names the saved [file].
+  static String _howToShow(String file) {
+    final parts = file.split('/');
+    final public = parts.indexWhere((s) => s == 'public' || s == 'static');
+    if (public >= 0 && public < parts.length - 1) {
+      return 'In the pages: "/${parts.skip(public + 1).join('/')}". Then use '
+          'action "check".';
+    }
+    return parts.contains('src')
+        ? 'In a component import the file, do not write its path as text. '
+              'Then use action "check".'
+        : 'In the pages use the path relative to the page. Then use action '
+              '"check".';
+  }
+
+  /// The pictures [source] names in the project: a file, or those of a folder.
+  ({List<File> files, String? error}) _picturesAt(
+    AgentToolCall call,
+    String source,
+  ) {
+    ({List<File> files, String? error}) no(String why) =>
+        (files: const [], error: why);
+    final root = Directory(workspaceRoot).absolute.path;
+    final path = resolveWithin(workspaceRoot, source);
+    if (!_isInside(root, path)) {
+      return no('Refused: "$source" is outside the workspace.');
+    }
+    if (_secretDenied(call, path) case final denied?) return no(denied.output);
+    final folder = Directory(path);
+    final files = folder.existsSync()
+        ? ([
+            for (final e in folder.listSync(followLinks: false))
+              if (e is File && !p.basename(e.path).startsWith('.')) e,
+          ]..sort((a, b) => a.path.compareTo(b.path)))
+        : [File(path)];
+    if (files.isEmpty) return no('No picture in "$source".');
+    if (files.length > ImagesDesk.maxPicks) {
+      return no('At most ${ImagesDesk.maxPicks} pictures in one call.');
+    }
+    for (final f in files) {
+      if (!f.existsSync()) return no('No such file: $source');
+      if (f.lengthSync() > ImagesDesk.maxImageBytes) {
+        return no('"${p.basename(f.path)}" is too large (25 MB at most).');
+      }
+    }
+    return (files: files, error: null);
+  }
+
+  /// The person says a draft may go online: only their click counts.
+  Future<ToolResult> _clearImage(AgentToolCall call) async {
+    ToolResult no(String why) => ToolResult(call: call, ok: false, output: why);
+    final root = Directory(workspaceRoot).absolute.path;
+    final file = p
+        .split(
+          p.relative(
+            resolveWithin(workspaceRoot, (call.path ?? '').trim()),
+            from: root,
+          ),
+        )
+        .join('/');
+    final credits = readImageCredits(root);
+    final draft = credits
+        .where((c) => c.file == file && c.rights == ImageRights.draft)
+        .firstOrNull;
+    if (draft == null) return no('No draft picture at "${call.path ?? ''}".');
+    if (readOnly) {
+      return ToolResult(
+        call: call,
+        ok: true,
+        output: 'PLAN: would mark $file as authorised',
+      );
+    }
+    final confirm = confirmRiskyCommand;
+    if (confirm == null) {
+      return no('Only the user can say a picture is authorised: leave it.');
+    }
+    final from = draft.page.isEmpty ? draft.url : draft.page;
+    if (!await confirm(
+      'immagine autorizzata: $file',
+      'viene da $from: conferma solo se hai il permesso di chi ha fatto la '
+          'foto, perché poi può andare online senza altri avvisi',
+    )) {
+      return no('The user did not confirm: $file stays a draft.');
+    }
+    writeImageCredits(root, [
+      for (final c in readImageCredits(root))
+        c.file == file ? c.withRights(ImageRights.cleared) : c,
+    ]);
+    return ToolResult(
+      call: call,
+      ok: true,
+      output: '$file is marked as authorised.',
+    );
+  }
+
+  /// Pages this executor wrote, by absolute path: their pictures are looked
+  /// at before a run ends.
+  final Set<String> _pagesWritten = {};
+
+  /// Broken pictures the model was already told about.
+  final Set<String> _toldPictures = {};
+
+  /// The pictures that do not show in the pages written here: a [nudge] for
+  /// the model the first time, then a [note] for the person. A site was once
+  /// called finished with every photo missing, and nobody said so. Without
+  /// network nothing is judged, and nothing blocks.
+  Future<PictureTrouble> pictureTrouble() async {
+    final desk = images;
+    if (desk == null || readOnly || _pagesWritten.isEmpty) {
+      return noPictureTrouble;
+    }
+    final List<BrokenImage> broken;
+    try {
+      final root = Directory(workspaceRoot).absolute.path;
+      broken = (await desk.check(root, _pagesWritten)).broken;
+    } catch (_) {
+      return noPictureTrouble;
+    }
+    if (broken.isEmpty) return noPictureTrouble;
+    final fresh = [
+      for (final b in broken)
+        if (_toldPictures.add('${b.ref.file}|${b.ref.ref}')) b,
+    ];
+    if (fresh.isNotEmpty) {
+      return (
+        nudge: scrubOutgoing(
+          'Not done yet: these pictures do not show in the pages you wrote:\n'
+          '${[for (final b in fresh.take(12)) '- ${b.ref}: ${b.why}'].join('\n')}\n'
+          'Fix them: use the images tool (search, then save) and put the '
+          'saved files in the pages, or correct the path. If you cannot, say '
+          'so to the user plainly.',
+          projectPath: workspaceRoot,
+        ),
+        note: null,
+      );
+    }
+    final names = broken.take(4).map((b) => b.ref.file).toSet().join(', ');
+    return (
+      nudge: null,
+      note: broken.length == 1
+          ? 'Attenzione: 1 immagine non si vede nelle pagine ($names).'
+          : 'Attenzione: ${broken.length} immagini non si vedono nelle '
+                'pagine ($names).',
+    );
   }
 
   static bool _isPicture(List<int> b) =>
@@ -3023,6 +3394,7 @@ class AgentToolExecutor {
       await checkpoint?.capture(target);
       await target.writeAsString(updated);
       sourceChanges?.wroteFile(target.path);
+      if (isPageFile(target.path)) _pagesWritten.add(target.path);
       return ToolResult(
         call: call,
         ok: true,
@@ -3099,6 +3471,7 @@ class AgentToolExecutor {
       await target.parent.create(recursive: true);
       await target.writeAsString(content);
       sourceChanges?.wroteFile(target.path);
+      if (isPageFile(target.path)) _pagesWritten.add(target.path);
       return ToolResult(
         call: call,
         ok: true,
@@ -3189,6 +3562,9 @@ class AgentToolExecutor {
     if (publishesOutward(command)) {
       final refused = await _confirmPublication(call, command);
       if (refused != null) return refused;
+    } else if (putsOnline(command)) {
+      final refused = await _confirmDrafts(call, command);
+      if (refused != null) return refused;
     }
 
     final refusal = await _secondOpinion(call, command);
@@ -3236,9 +3612,11 @@ class AgentToolExecutor {
     AgentToolCall call,
     String command,
   ) async {
-    const reason =
+    final drafts = _draftsNote();
+    final reason =
         'pubblica fuori da questa macchina a tuo nome (GitHub o un altro '
-        'remote): resta, e Annulla non lo toglie';
+        'remote): resta, e Annulla non lo toglie'
+        '${drafts.isEmpty ? '' : '. $drafts'}';
     final confirm = confirmRiskyCommand;
     if (confirm == null) {
       return ToolResult(
@@ -3256,6 +3634,27 @@ class AgentToolExecutor {
       output:
           'The user declined publishing: $command. Do not retry it; say '
           'what is ready and leave the push to them.',
+    );
+  }
+
+  String _draftsNote() =>
+      draftImagesNote(draftImages(Directory(workspaceRoot).absolute.path));
+
+  /// A deploy with pictures of someone else still marked as draft: the
+  /// person decides, and with nobody to ask it does not start.
+  Future<ToolResult?> _confirmDrafts(AgentToolCall call, String command) async {
+    final drafts = _draftsNote();
+    if (drafts.isEmpty) return null;
+    final confirm = confirmRiskyCommand;
+    if (confirm != null && await confirm(command, drafts)) return null;
+    return ToolResult(
+      call: call,
+      ok: false,
+      output:
+          'Not run: the project has draft pictures from other sites, to '
+          'replace or get authorised before it goes online '
+          '($kImageCreditsPath). Replace them with action "search" of the '
+          'images tool, or leave the publishing to the user.',
     );
   }
 

@@ -102,6 +102,8 @@ dependencies:
   flutter_webrtc: ^1.7.0
   webview_all: ^1.5.5
   dart_pdf_reader: ^2.2.0
+  # Web pictures saved into a project: decode, shrink, re-encode (pure Dart)
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

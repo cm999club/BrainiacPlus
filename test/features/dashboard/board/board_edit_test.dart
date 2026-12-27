@@ -10,11 +10,13 @@ import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/theme/contrast.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_controller.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_edit.dart';
+import 'package:brainiac_plus/features/dashboard/board/board_gallery.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_grid.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_layout.dart';
 import 'package:brainiac_plus/features/dashboard/board/tile_frame.dart';
 import 'package:brainiac_plus/features/dashboard/board/tile_registry.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/system_health_provider.dart';
+import 'package:brainiac_plus/features/dashboard/custom_panels/panel_gallery.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_dashboard.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +67,8 @@ Future<ProviderContainer> _pumpBoard(
   final container = ProviderContainer(
     overrides: [
       ...boardOverrides(registry: registry ?? registryOf(kBaseTileIds)),
+      // The Core on the board, not over the window.
+      coreFloatsProvider.overrideWithValue(false),
       systemHealthWatchProvider.overrideWith((ref) {}),
     ],
   );
@@ -103,8 +107,17 @@ Future<void> _settle(WidgetTester tester) async {
 
 Finder _tile(String id) => find.byKey(ValueKey('tile.$id'));
 
-Finder _inSheet(String text) =>
-    find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
+/// The card of [id] in the gallery.
+Finder _card(String id) => find.byKey(ValueKey('gallery.entry.$id'));
+
+/// Picks [id] in the gallery: the first click shows it, the second adds it.
+Future<void> _addFromGallery(WidgetTester tester, String id) async {
+  await tester.ensureVisible(_card(id));
+  await tester.tap(_card(id));
+  await tester.pump();
+  await tester.tap(_card(id));
+  await _settle(tester);
+}
 
 List<String> _ids(ProviderContainer container) => [
   for (final t in container.read(boardControllerProvider).tiles) t.id,
@@ -227,12 +240,19 @@ void main() {
     final container = await _pumpBoard(tester);
 
     expect(find.byType(BoardEditBar), findsOneWidget);
-    for (final label in ['Aggiungi widget', 'Elenco', 'Ripristina', 'Fine']) {
+    for (final label in [
+      'Aggiungi widget',
+      'Crea pannello',
+      'Elenco',
+      'Ripristina',
+      'Fine',
+    ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(
       find.text(
-        "Trascina l'intestazione per spostare, l'angolo per ridimensionare.",
+        'Trascina un widget dove vuoi, tira un lato o l\'angolo per la misura. '
+        'Dalla tastiera: Alt+frecce sposta, Alt+Maiusc+frecce ridimensiona.',
       ),
       findsOneWidget,
     );
@@ -247,10 +267,10 @@ void main() {
     await _drain(tester, container);
   });
 
-  testWidgets('dragging a header onto another tile moves it there', (
+  testWidgets('at 3 lanes dragging a header onto another tile moves it there', (
     tester,
   ) async {
-    final container = await _pumpBoard(tester);
+    final container = await _pumpBoard(tester, size: const Size(1100, 1600));
     expect(_ids(container), ['core', 'projects', 'autonomy', 'recap']);
 
     final handle = find.byKey(const ValueKey('board.drag.autonomy'));
@@ -267,7 +287,7 @@ void main() {
 
   testWidgets('dropping a header on the tile right after it moves it after '
       'that tile', (tester) async {
-    final container = await _pumpBoard(tester);
+    final container = await _pumpBoard(tester, size: const Size(1100, 1600));
     await tester.ensureVisible(_tile('recap'));
     await tester.pump();
 
@@ -287,7 +307,7 @@ void main() {
   testWidgets('dropping a header on a later tile puts it in that tile\'s '
       'place, as the highlight promises', (tester) async {
     // Tall enough for the Core's header and Autonomia at once.
-    final container = await _pumpBoard(tester, size: const Size(1440, 1600));
+    final container = await _pumpBoard(tester, size: const Size(1100, 1600));
 
     // Two places later: the Core lands where Autonomia was, after it.
     final handle = find.byKey(const ValueKey('board.drag.core'));
@@ -313,10 +333,10 @@ void main() {
   testWidgets('dropping a header on the slot after the last row moves it to '
       'the last place', (tester) async {
     // Tall enough for the Core's header and the trailing slot at once.
-    final container = await _pumpBoard(tester, size: const Size(1440, 1600));
+    final container = await _pumpBoard(tester, size: const Size(1100, 1600));
     final handle = find.byKey(const ValueKey('board.drag.core'));
     // The holes come first in the board, the trailing slot last.
-    final trailing = find.text('+ Aggiungi').last;
+    final trailing = find.text('Aggiungi qui').last;
 
     await tester.drag(
       handle,
@@ -548,27 +568,21 @@ void main() {
     await _drain(tester, container);
   });
 
-  testWidgets('a hole offers «+ Aggiungi», which lists what is not on the '
-      'board', (tester) async {
+  testWidgets('a hole offers «Aggiungi qui»: the gallery puts the widget '
+      'there', (tester) async {
     final container = await _pumpBoard(tester);
     container.read(boardControllerProvider.notifier).remove('autonomy');
     await tester.pump();
 
-    await tester.tap(find.text('+ Aggiungi').first);
+    await tester.tap(find.text('Aggiungi qui').first);
     await _settle(tester);
 
-    expect(_inSheet('Aggiungi widget'), findsOneWidget);
-    expect(_inSheet('Autonomia'), findsOneWidget);
-    expect(_inSheet('1×4'), findsOneWidget);
-    expect(_inSheet('Progetti'), findsNothing);
-    expect(_inSheet('Core'), findsNothing);
+    expect(find.byType(PanelGallery), findsOneWidget);
+    await _addFromGallery(tester, 'autonomy');
 
-    await tester.tap(_inSheet('Autonomia'));
-    await _settle(tester);
-
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(_ids(container), ['core', 'projects', 'recap', 'autonomy']);
-    expect(_span(container, 'autonomy'), const TileSpan(1, 4));
+    expect(find.byType(PanelGallery), findsNothing);
+    expect(_ids(container), ['core', 'autonomy', 'projects', 'recap']);
+    expect(_span(container, 'autonomy'), const TileSpan(2, 4));
 
     await _drain(tester, container);
   });
@@ -690,15 +704,15 @@ void main() {
     expect(_ids(container), ['core', 'projects', 'recap']);
 
     // 3 lanes: no holes, only the slot after the last row.
-    final slot = find.text('+ Aggiungi');
+    final slot = find.text('Aggiungi qui');
     expect(slot, findsOneWidget);
     await tester.ensureVisible(slot);
     await tester.pump();
     await tester.tap(slot);
     await _settle(tester);
 
-    expect(_inSheet('Aggiungi widget'), findsOneWidget);
-    expect(_inSheet('Autonomia'), findsOneWidget);
+    expect(find.byType(PanelGallery), findsOneWidget);
+    expect(_card('autonomy'), findsOneWidget);
 
     await _drain(tester, container);
   });
@@ -768,9 +782,11 @@ void main() {
     await _settle(tester);
 
     expect(container.read(boardEditModeProvider), isTrue);
-    expect(_inSheet('Aggiungi widget'), findsOneWidget);
+    expect(find.byType(PanelGallery), findsOneWidget);
     // Each entry says what the widget does, not only its name.
-    expect(_inSheet('Cosa hanno fatto gli agenti oggi'), findsOneWidget);
+    await tester.tap(_card('recap'));
+    await tester.pump();
+    expect(find.text('Cosa hanno fatto gli agenti oggi'), findsWidgets);
 
     await _drain(tester, container);
   });

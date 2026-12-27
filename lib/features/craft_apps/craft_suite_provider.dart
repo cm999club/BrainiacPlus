@@ -210,6 +210,10 @@ class CraftSuiteController extends StateNotifier<CraftSuiteState> {
   Map<String, CraftLatest> _fetched = const {};
   DateTime? _fetchedAt;
 
+  /// When «Controlla ora» last failed: versions read later than this make
+  /// its error old news.
+  DateTime? _checkFailedAt;
+
   /// The feed as last read from the Launcher's cache.
   Map<String, CraftLatest> _cachedFeed = const {};
 
@@ -305,6 +309,8 @@ class CraftSuiteController extends StateNotifier<CraftSuiteState> {
     final useFetched =
         _fetchedAt != null &&
         (snap.feedAt == null || _fetchedAt!.isAfter(snap.feedAt!));
+    final feedAt = useFetched ? _fetchedAt : snap.feedAt;
+    final failedAt = _checkFailedAt;
     state = state.copyWith(
       installed: installed,
       loading: false,
@@ -320,7 +326,9 @@ class CraftSuiteController extends StateNotifier<CraftSuiteState> {
       launcher: snap.launcher,
       clearLauncher: snap.launcher == null,
       icons: snap.icons,
-      feedAt: useFetched ? _fetchedAt : snap.feedAt,
+      feedAt: feedAt,
+      clearCheckError:
+          failedAt != null && feedAt != null && feedAt.isAfter(failedAt),
       flatpakKnown: state.flatpakKnown || flatpaks != null,
     );
     _startWatching();
@@ -375,10 +383,12 @@ class CraftSuiteController extends StateNotifier<CraftSuiteState> {
       );
     } on CraftNetworkException catch (e) {
       if (mounted) {
+        _checkFailedAt = _now();
         state = state.copyWith(checking: false, checkError: e.message);
       }
     } catch (e) {
       if (mounted) {
+        _checkFailedAt = _now();
         state = state.copyWith(
           checking: false,
           checkError: 'Controllo non riuscito: $e',

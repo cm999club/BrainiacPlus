@@ -72,6 +72,7 @@ void main() {
       ...coreMapLogos,
       // Connessioni's sections (WhatsApp).
       ...connectionLogos,
+      ...databaseLogos,
     };
     expect(shown, ServiceLogo.values.toSet());
   });

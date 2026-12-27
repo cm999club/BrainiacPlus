@@ -229,13 +229,46 @@
   "boardTileLitHint": "Novità da guardare",
   "boardEmpty": "La plancia è vuota: aggiungi un widget.",
   "boardCustomize": "Personalizza plancia",
+  "boardCanvasHint": "Trascina un widget dove vuoi, tira un lato o l'angolo per la misura. Dalla tastiera: Alt+frecce sposta, Alt+Maiusc+frecce ridimensiona.",
+  "boardCreatePanel": "Crea pannello",
+  "boardMoveHandle": "Sposta: Alt+frecce, Alt+Maiusc+frecce per la misura",
+  "boardAddHere": "Aggiungi qui",
+  "boardAddHereHint": "Un widget o un pannello tuo",
+  "boardAgentBuilds": "L'agente prepara il pannello in background: comparirà qui appena è pronto",
+  "boardChatBusy": "La chat sta lavorando a un altro progetto: riprova quando ha finito",
+  "boardGallerySubtitle": "Widget dal vivo e pannelli tuoi: un clic sceglie, il secondo aggiunge",
+  "boardPanelBroken": "Questo pannello non si legge più. Toglilo e ricrealo.",
+  "boardSectionWidgets": "Widget",
+  "cpPreviewWhereBoard": "Va sulla plancia; poi lo sposti e lo ridimensioni",
+  "cpSource": "Da dove prende i file",
+  "cpSourceBoard": "Plancia",
+  "boardFolderRefused": "Non riesco a creare la cartella {path}",
+  "@boardFolderRefused": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "cpSourceMore": "Altri {count}",
+  "@cpSourceMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardGalleryAdd": "Aggiungi alla plancia",
+  "cpBoardIdea1": "La settimana in sette colonne, con le cose da fare",
+  "cpBoardIdea2": "Un conto alla rovescia per una data che scelgo",
+  "cpBoardIdea3": "Le spese del mese in una tabella, con il totale",
   "boardEditHint": "Trascina l'intestazione per spostare, l'angolo per ridimensionare.",
   "boardAddWidget": "Aggiungi widget",
   "boardList": "Elenco",
   "boardReset": "Ripristina",
   "boardUndo": "Annulla",
   "boardRemoved": "«{name}» tolto dalla plancia",
-  "boardTileAbout": "{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com'è l'assistente adesso, e l'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} other{}}",
+  "boardTileAbout": "{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com'è l'assistente adesso, e l'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} custom{Un pannello tuo} other{}}",
   "@boardRemoved": {
     "placeholders": {
       "name": {
@@ -281,7 +314,7 @@
   "boardMoreLanes": "Più corsie",
   "boardFewerRows": "Meno righe",
   "boardMoreRows": "Più righe",
-  "boardTileLabel": "{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} other{{fallback}}}",
+  "boardTileLabel": "{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} custom{Pannello} other{{fallback}}}",
   "@boardTileLabel": {
     "description": "Nome di un widget della plancia per id; fallback = il nome salvato.",
     "placeholders": {
@@ -1748,21 +1781,40 @@
   "chatRetryTask": "Riprova il compito",
   "chatRegenerate": "Rigenera la risposta",
   "chatNoModel": "nessun modello scelto",
-  "chatAssistantLabel": "Assistente  ·  {model}",
-  "@chatAssistantLabel": {
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
   "chatAssistant": "Assistente",
   "chatEngineSettings": "Impostazioni del motore",
   "chatVoiceOn": "Voce del Core: attiva — le risposte vengono lette",
   "chatVoiceOff": "Voce del Core: spenta",
-  "chatBackgroundOn": "In background: il compito gira nel pannello Agenti",
-  "chatBackgroundOff": "In primo piano: il compito gira qui nella chat",
-  "chatBackgroundNA": "Il background vale per i compiti Piano/Agente",
+  "chatModeChat": "Chat",
+  "chatModePlan": "Piano",
+  "chatModeAgent": "Agente",
+  "chatModeTitle": "Modalità",
+  "chatSendHow": "Dove far lavorare l'agente",
+  "chatSendHere": "Esegui qui nella chat",
+  "chatSendHereSub": "Vedi ogni passo; la chat è occupata finché non finisce",
+  "chatSendBackground": "Esegui in background",
+  "chatSendBackgroundSub": "Va in coda e la chat resta libera",
+  "chatEnginePill": "Motore: {engine}, modello {model}, {state}",
+  "@chatEnginePill": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEngineOn": "acceso",
+  "chatEngineOff": "spento",
+  "chatEngineChecking": "verifico…",
+  "chatEngineReserveAnswers": "spento, risponde la riserva",
+  "chatEngineUnknownFile": "modello non riconosciuto",
+  "chatReserveTitle": "Riserva",
+  "chatEngineTitle": "Motore in uso",
   "chatHeldTip": "C'è un compito in corso in questa chat: premi Ferma per cambiare.",
   "chatFreeChat": "Chat libera",
   "chatHeldBefore": "L'assistente sta lavorando in ",
@@ -1816,14 +1868,6 @@
   },
   "chatSettings": "Impostazioni",
   "chatNewAnswer": "nuova risposta",
-  "chatFallbackLabel": "{engine} · riserva",
-  "@chatFallbackLabel": {
-    "placeholders": {
-      "engine": {
-        "type": "String"
-      }
-    }
-  },
   "chatFallbackOff": "motore di riserva disattivato",
   "chatHintModes": "Chat risponde · Piano propone · Agente esegue",
   "chatHintMention": "@ per citare un file, un agente o una skill",
@@ -3132,7 +3176,7 @@
     }
   },
   "agentsTitle": "Sottoagenti del progetto",
-  "agentsHint": "La squadra del progetto (.brainiac/agents/): i compiti in background la usano al posto degli agenti dell'app. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.",
+  "agentsHint": "La squadra del progetto (.brainiac/agents/): i compiti in background si dividono il lavoro fra loro, un pezzo alla volta. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.",
   "agentsWholeProject": "tutto il progetto",
   "agentsRunTools": "gli strumenti della run",
   "agentsNoTools": "nessuno strumento",
@@ -3144,7 +3188,7 @@
       }
     }
   },
-  "agentsNone": "Nessun sottoagente.\nSenza, i compiti in background usano gli agenti dell'app.",
+  "agentsNone": "Nessun sottoagente.\nSenza, i compiti in background li fa tutti il Generalista.",
   "agentsIgnored": "Ignorati: {names} — il nome del file deve essere minuscolo, senza spazi (es. gameplay.md), e non un collegamento.",
   "@agentsIgnored": {
     "placeholders": {
@@ -3155,7 +3199,7 @@
   },
   "agentsNew": "Nuovo sottoagente",
   "agentsPlus": "Assistenti Plus",
-  "agentsPlusHint": "Sottoagenti pronti, ognuno già specializzato: sei ruoli (revisione, test, sicurezza, documentazione, interfaccia, architettura) e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max}: scegli quelli dei linguaggi del progetto.",
+  "agentsPlusHint": "Sottoagenti pronti, ognuno già specializzato: ruoli per il codice, mestieri per i contenuti e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max} e lavorano a turno: scegli quelli che servono al progetto.",
   "@agentsPlusHint": {
     "placeholders": {
       "max": {
@@ -10445,6 +10489,8 @@
   "cafFindingLauncher": "Cerco il Launcher…",
   "cafLauncherMissing": "Non è installato. Il Launcher installa e aggiorna le app ArtCraft; BrainiacPlus le vede arrivare da solo.",
   "cafAllUpToDate": "Tutte le app sono aggiornate.",
+  "cafCheckFailed": "Controllo non riuscito: nell'ultimo elenco letto non c'erano aggiornamenti.",
+  "cafUpdatesUnknown": "Controllo non riuscito: non so se ci sono aggiornamenti.",
   "cafVersionsRead": "Versioni lette {ago}, senza passare dall'API di GitHub.",
   "@cafVersionsRead": {
     "placeholders": {
@@ -13554,7 +13600,7 @@
   },
   "npAnyFile": "Qualsiasi file, fino a 64 GB. Se la rete cade, riprende da dove era arrivato.",
   "npAgenda": "«Che c'è in agenda domani?»",
-  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
+  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
   "@pdPanel": {
     "placeholders": {
       "id": {
@@ -13634,7 +13680,6 @@
   "chatHideSessions": "Nascondi le conversazioni",
   "pdHideContext": "Nascondi il contesto del progetto",
   "pdShowContext": "Mostra il contesto del progetto",
-  "pdBackgroundAgents": "Agenti in background",
   "pdStop": "Ferma",
   "pdRun": "Avvia",
   "pdBuild": "Compila",
@@ -13673,6 +13718,170 @@
   "pdEngineHint": "Il motore dell'app, o un cloud con chiave API",
   "pdSandbox": "Sandbox dei comandi",
   "pdSandboxHint": "Docker per l'agente, progetto per progetto",
+  "pdDatabase": "Database",
+  "pdDatabaseHint": "Supabase, sul tuo computer e nel cloud",
+  "pdbNeedsDocker": "Per il database serve Docker, che non c'è ancora.",
+  "pdbNeedsNode": "Per il database serve Node.js, che non c'è ancora.",
+  "pdbOffNew": "Questo progetto non ha ancora un database. Accendendolo avrai tabelle, accessi e file caricati, con Supabase, tutto sul tuo computer.",
+  "pdbOffPrepared": "Il database è spento. I dati sono al sicuro sul tuo computer.",
+  "pdbTurnOn": "Accendi",
+  "pdbTurnOff": "Spegni",
+  "pdbWeight": "La prima volta scarica circa 2 GB. Acceso usa circa 1 GB di memoria.",
+  "pdbStarting": "Sto accendendo il database. La prima volta può volerci qualche minuto.",
+  "pdbStopping": "Sto spegnendo il database…",
+  "pdbApplying": "Sto applicando le modifiche…",
+  "pdbConnecting": "Sto collegando l'app…",
+  "pdbOpen": "Gli altri computer della rete possono entrare in questo database: è stato acceso fuori da BrainiacPlus.",
+  "pdbClose": "Chiudilo alla rete",
+  "pdbPending": "{count, plural, =1{Una modifica pronta, non ancora nel database.} other{{count} modifiche pronte, non ancora nel database.}}",
+  "@pdbPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbPendingUnread": "Non riesco a leggere le modifiche da applicare.",
+  "pdbApply": "Applica",
+  "pdbConnect": "Collega l'app",
+  "pdbTables": "TABELLE",
+  "pdbTablesUnread": "Non riesco a leggere le tabelle. Premi «Ricontrolla».",
+  "pdbNoTables": "Ancora nessuna tabella. Chiedi all'assistente cosa vuoi salvare: le prepara lui, tu le applichi da «Modifiche».",
+  "pdbRows": "{count, plural, =1{1 riga} other{{count} righe}}",
+  "@pdbRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbUnprotected": "Senza protezione",
+  "pdbUnprotectedWhy": "Chi apre l'app può leggere e cambiare tutte le righe. Chiedi all'assistente di aggiungere le regole di accesso (RLS).",
+  "pdbBack": "Tabelle",
+  "pdbNoRows": "Nessuna riga.",
+  "pdbRowsShown": "Al massimo {count} righe.",
+  "@pdbRowsShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbLocal": "Locale",
+  "pdbCloud": "Cloud",
+  "pdbLocalHint": "Su questo computer: per lavorare e provare",
+  "pdbCloudHint": "Su Supabase Cloud: quello che usano i tuoi clienti",
+  "pdbProduction": "PRODUZIONE",
+  "pdbTabHome": "Panoramica",
+  "pdbTabTables": "Tabelle",
+  "pdbTabUsers": "Utenti",
+  "pdbTabFiles": "File",
+  "pdbTabChanges": "Modifiche",
+  "pdbOn": "Acceso",
+  "pdbOff": "Spento",
+  "pdbCloudNone": "Non collegato",
+  "pdbOpenPage": "Apri Supabase",
+  "pdbStepWork": "Lavora qui",
+  "pdbStepChanges": "Prepara le modifiche",
+  "pdbStepPublish": "Metti in produzione",
+  "pdbTableCount": "{count, plural, =0{Nessuna tabella} =1{1 tabella} other{{count} tabelle}}",
+  "@pdbTableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbToApply": "{count, plural, =0{Tutte applicate qui} =1{1 da applicare qui} other{{count} da applicare qui}}",
+  "@pdbToApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbToPublish": "{count, plural, =0{Tutto in produzione} =1{1 modifica da pubblicare} other{{count} modifiche da pubblicare}}",
+  "@pdbToPublish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbConnectLocalWhy": "Mentre ci lavori, l'app legge e scrive nel database di questo computer.",
+  "pdbConnectCloudWhy": "Quando la pubblichi, l'app usa questo progetto cloud. Sul tuo computer resta collegata al database locale.",
+  "pdbCopyAddress": "Copia l'indirizzo",
+  "pdbCopyKey": "Copia la chiave pubblica",
+  "pdbCopied": "Copiato",
+  "pdbSignInTitle": "Entra con il tuo account Supabase",
+  "pdbSignInStep1": "Accedi alla pagina di Supabase: è quella vera, la password la scrivi solo lì.",
+  "pdbSignInStep2": "Crea una chiave di accesso («Generate new token») e copiala.",
+  "pdbSignInStep3": "Incollala qui sotto.",
+  "pdbToken": "Chiave di accesso",
+  "pdbSignIn": "Collega l'account",
+  "pdbTokenKept": "La conserva il programma ufficiale di Supabase su questo computer. L'assistente non la vede.",
+  "pdbTokensPage": "Apri la pagina di Supabase",
+  "pdbChooseTitle": "Scegli il progetto cloud",
+  "pdbChooseWhy": "È dove «{project}» andrà in produzione. Sceglierlo non cambia niente là.",
+  "@pdbChooseWhy": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbNoProjects": "Il tuo account non ha ancora progetti.",
+  "pdbNewProject": "Crea un progetto nuovo",
+  "pdbNewProjectWhy": "Si crea sulla pagina di Supabase, che mostra anche il prezzo. Per clienti in Europa scegli una zona europea. Poi premi «Ricontrolla».",
+  "pdbAsleep": "Questo progetto è in pausa: riaccendilo dalla pagina di Supabase.",
+  "pdbDashboard": "Apri la pagina del progetto",
+  "pdbChangeProject": "Cambia progetto cloud",
+  "pdbSignOut": "Esci da Supabase",
+  "pdbChangesWhy": "Ogni modifica al database è un file del progetto. Prima la provi qui, poi la stessa va in produzione.",
+  "pdbNoChanges": "Ancora nessuna modifica. Chiedi all'assistente cosa vuoi salvare: le scrive lui, tu le provi e le pubblichi.",
+  "pdbDone": "Applicata",
+  "pdbWaiting": "Da applicare",
+  "pdbUnknown": "Non si sa",
+  "pdbLosesData": "Può cancellare dati",
+  "pdbApplyHere": "Applica in locale",
+  "pdbPublish": "Metti in produzione…",
+  "pdbPublishTitle": "Mettere in produzione su «{name}»?",
+  "@pdbPublishTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbPublishBody": "{count, plural, =1{Questa modifica cambia subito il database vero, quello dei tuoi clienti:} other{Queste {count} modifiche cambiano subito il database vero, quello dei tuoi clienti:}}",
+  "@pdbPublishBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbPublishUntried": "Alcune non risultano provate sul database di questo computer.",
+  "pdbPublishLoses": "Almeno una può cancellare dati, e non si torna indietro da qui. Prima controlla di avere una copia: il piano gratuito di Supabase non la fa da solo.",
+  "pdbPublishGo": "Metti in produzione",
+  "pdbNothingToPublish": "Non c'è niente da pubblicare: il cloud ha già tutto.",
+  "pdbInBrowser": "Questa pagina di Supabase si apre nel browser.",
+  "pdbNeedsOn": "Accendi il database per vedere questa pagina.",
+  "pdbNeedsCloud": "Collega un progetto cloud per vedere questa pagina.",
+  "pdbPageTrouble": "La pagina non si apre: {why}",
+  "@pdbPageTrouble": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbSigningIn": "Sto collegando l'account…",
+  "pdbSigningOut": "Sto uscendo…",
+  "pdbChoosing": "Sto collegando il progetto…",
+  "pdbChecking": "Sto controllando cosa cambierebbe nel cloud. Per ora non tocco niente…",
+  "pdbPublishing": "Sto mettendo in produzione. Non chiudere BrainiacPlus…",
+  "pdbStaysOn": "Resta acceso anche se chiudi BrainiacPlus, finché non lo spegni.",
   "pdEnv": "Variabili d'ambiente",
   "pdEnvHint": "Il file .env del progetto",
   "pdMemory": "Memoria del progetto",
@@ -14630,7 +14839,7 @@
   "scChatMention": "Allega un file, un agente o una skill",
   "scChatSearch": "Cerca nei messaggi (in un file aperto, nel file)",
   "scChatSave": "Salva il file aperto nel pannello",
-  "scAction": "{keys, select, k{Scrivi al Core} l{Apri o chiudi la conversazione} b{Apri il menu} esc{Esci dalla modifica della plancia o dalla conversazione} a{Agenti in background} comma{Impostazioni} j{Automazioni} p{Personalizza plancia} m{Detta a voce (nella chat)} n{Nuovo progetto} slash{Queste scorciatoie} other{{keys}}}",
+  "scAction": "{keys, select, k{Scrivi al Core} l{Apri o chiudi la conversazione} b{Apri il menu} esc{Esci dalla modifica della plancia o dalla conversazione} a{Agenti in background} comma{Impostazioni} j{Automazioni} p{Personalizza plancia} m{Detta a voce (nella chat)} n{Nuovo progetto} z{Annulla una modifica della plancia} slash{Queste scorciatoie} other{{keys}}}",
   "@scAction": {
     "placeholders": {
       "keys": {
@@ -14947,7 +15156,7 @@
   },
   "jpStartOllama": "avvialo con «ollama serve»",
   "jpCheckServer": "controlla il server",
-  "jpDownReserve": "{engine} non risponde: rispondo da {reserve}",
+  "jpDownReserve": "Rispondo da {reserve}: {engine} non risponde",
   "@jpDownReserve": {
     "placeholders": {
       "engine": {
@@ -17955,8 +18164,20 @@
   "companionMenuTalk": "Parla col Core",
   "companionMenuChat": "Apri la chat",
   "companionMenuStop": "Ferma tutto (Super+Esc)",
+  "companionMenuAgents": "Vedi gli agenti",
+  "companionMenuOpen": "Apri il Core",
+  "companionMenuClose": "Chiudi il Core",
+  "companionStateIdle": "Sono qui",
+  "companionStateListening": "Ti ascolto",
+  "companionStateThinking": "Ci penso",
+  "companionStateSpeaking": "Ti rispondo",
+  "companionStateWorking": "{count, plural, =1{Un agente lavora} other{{count} agenti lavorano}}",
+  "@companionStateWorking": {"placeholders": {"count": {"type": "int"}}},
+  "companionStateAsk": "Serve una risposta",
+  "companionStateDone": "Fatto",
+  "companionStateFailed": "Qualcosa non va",
   "coreOnScreenTitle": "Core sullo schermo",
-  "coreOnScreenSubtitle": "Il Core vive fuori dalla finestra, sopra tutte le app: un clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l'estensione accesa.",
+  "coreOnScreenSubtitle": "Il Core vive fuori dalla finestra, sopra tutte le app. Chiuso è il cervello: un clic lo apre, un altro clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l'estensione accesa.",
   "computerControlTitle": "Controllo del PC, senza sandbox",
   "computerControlSubtitle": "La chat del PC muove mouse e tastiera, legge le finestre ed esegue comandi direttamente sul sistema, senza chiedere. Super+Esc la ferma subito.",
 "ghcSignInGithub": "Accedi con GitHub",
@@ -18012,12 +18233,18 @@
       }
     }
   },
-  "baTeamHint": "Dai al progetto la sua squadra: specialisti già pronti per revisione, test, sicurezza e il tuo linguaggio.",
+  "baTeamHint": "Dai al progetto la sua squadra: gli specialisti giusti per quello che è, già pronti.",
   "agentsRolesSection": "Specialisti di ruolo",
   "agentsLanguagesSection": "Esperti di linguaggio",
+  "nptTeam": "Squadra",
+  "nptNobody": "solo il Generalista",
+  "nptChange": "Cambia",
+  "nptDone": "Fatto",
+  "nptHint": "Si dividono i compiti in background e si passano il lavoro, uno alla volta: pochi e giusti è meglio di tanti. Il Generalista c'è sempre.",
+  "agentsContentSection": "Mestieri dei contenuti",
   "agentsStarter": "Squadra base",
   "agentsAddStarter": "Aggiungi la squadra base",
-  "agentsStarterHint": "Revisore, Tester e gli esperti dei linguaggi che il progetto usa, in un clic.",
+  "agentsStarterHint": "Gli specialisti giusti per questo progetto, in un clic.",
   "agentsStarterDone": "La squadra base c'è già.",
   "jpInstallOllama": "installalo da ollama.com/download",
   "@jpInstallOllama": {
@@ -18493,6 +18720,7 @@
   "runPhaseBrowser": "usa il browser",
   "runPhaseAsk": "aspetta la tua risposta",
   "runPhaseGenerate": "genera",
+  "runPhaseImages": "prende le immagini",
   "runPhaseGenImage": "genera l'immagine",
   "runPhaseGenVideo": "genera il video",
   "runPhaseGenSave": "salva il risultato",
@@ -19236,6 +19464,7 @@
   "toolRoom": "Stanza 3D",
   "toolComputer": "Computer",
   "toolGenerate": "Generazione",
+  "toolImages": "Immagini",
   "toolDone": "Fine",
   "toolMcp": "Strumento esterno",
   "toolMcpScript": "Script di strumenti",
@@ -19336,5 +19565,501 @@
   "ggrStepRun": "esecuzione del codice",
   "ggrStepSignIn": "accesso",
   "ggrAnswers": "{count, plural, one{1 risposta} other{{count} risposte}}",
-  "@ggrAnswers": {"placeholders": {"count": {"type": "int"}}}
+  "@ggrAnswers": {"placeholders": {"count": {"type": "int"}}},
+  "expReceiptsPrivacy": "Leggo solo le ricevute che Google Play ti manda su Gmail, da questo computer: nessun modello le vede e si salva solo quello che scegli. Vale per l’account collegato.",
+  "expReceiptsConnect": "Con Google collegato li trovo da solo, dalle ricevute che Google Play ti manda su Gmail.",
+  "expReceiptsConnectButton": "Collega Google",
+  "expReceiptsFix": "Apri il collegamento con Google",
+  "expReceiptsRead": "Cerca i miei abbonamenti",
+  "expReceiptsUpdate": "Aggiorna gli abbonamenti",
+  "expReceiptsMore": "Altri modi",
+  "expReceiptsLess": "Nascondi gli altri modi",
+  "expReceiptsLooking": "Cerco le ricevute di Google Play…",
+  "expReceiptsReading": "Leggo le ricevute di Google Play: {done} di {total}",
+  "@expReceiptsReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "expReceiptsFound": "{n, plural, =1{Nelle ricevute c’è un abbonamento.} other{Nelle ricevute ci sono {n} abbonamenti.}}",
+  "@expReceiptsFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expReceiptsNone": "Nell’ultimo anno non trovo ricevute di abbonamenti in questo account. Se li paghi con un altro account Google, collega quello.",
+  "expReceiptsUnread": "{n, plural, =1{Una ricevuta non l’ho capita: controlla su Google Play se manca qualcosa.} other{{n} ricevute non le ho capite: controlla su Google Play se manca qualcosa.}}",
+  "@expReceiptsUnread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expReceiptsExpired": "L’accesso a Google è scaduto. Rifallo e torna qui.",
+  "expReceiptsClient": "Google non riconosce più il file del client. Ricaricalo nel collegamento con Google.",
+  "expReceiptsApiOff": "Nel tuo progetto Google Cloud l’API di Gmail è spenta. Il collegamento con Google ti dice come accenderla.",
+  "expReceiptsNoPermission": "All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso.",
+  "bvAgentsCaps": "AGENTI IN BACKGROUND",
+  "bvNone": "Nessun agente al lavoro.",
+  "bvSeeAll": "Vedi tutti ({n})",
+  "@bvSeeAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvElsewhere": "{n, plural, =1{Un agente lavora in un altro progetto} other{{n} agenti lavorano in altri progetti}}",
+  "@bvElsewhere": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvWorking": "{n, plural, =0{Sta iniziando} other{Sta lavorando · passo {n}}}",
+  "@bvWorking": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvWaitsTurn": "In coda: parte quando tocca a lui",
+  "bvPartsLeft": "{left, plural, =1{Finito a metà: 1 parte su {total} da fare} other{Finito a metà: {left} parti su {total} da fare}}",
+  "@bvPartsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bvWatch": "Guarda cosa fa",
+  "bvResumeParts": "Riprendi le parti mancanti",
+  "baPartial": "Finito a metà",
+  "bvAtWork": "Un agente sta già lavorando a questo progetto",
+  "bvStoppedHalfway": "Il lavoro in background aspetta te",
+  "bvNothing": "Nessun agente ha ancora lavorato in background a questo progetto. Quando ne parte uno, qui vedi cosa fa.",
+  "bvOthers": "Altri compiti",
+  "bvParts": "Le parti del lavoro",
+  "bvSteps": "Cosa ha fatto",
+  "bvNoStepsYet": "Ancora nessun passo: il primo compare qui appena è fatto.",
+  "bvStepsGone": "I singoli passi si vedono finché l’app resta aperta. Il resoconto resta nello storico.",
+  "bvDropped": "{n, plural, =1{Un passo più vecchio non è mostrato.} other{{n} passi più vecchi non sono mostrati.}}",
+  "@bvDropped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bvRequest": "Cosa gli è stato chiesto",
+  "bvShowAll": "Mostra tutto",
+  "bvShowLess": "Mostra meno",
+  "bvResult": "Risultato",
+  "bvNeedsFromYou": "Cosa serve da te",
+  "bvProblem": "Cosa è andato storto",
+  "bvModel": "Lavora con {model} · {engine}",
+  "@bvModel": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "bvModelReserve": "Lavora con {model} · {engine}, il motore di riserva",
+  "@bvModelReserve": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "pgAgentRun": "Agente al lavoro",
+  "pgAgentRunHint": "Cosa sta facendo un agente in background, passo per passo",
+  "hoYourTurn": "Tocca a te",
+  "hoYourTurnOn": "Tocca a te su {site}",
+  "@hoYourTurnOn": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "hoStep1": "Prendi il controllo: la finestra del browser viene davanti.",
+  "hoStep1Windowless": "Il Chrome di BrainiacPlus gira senza finestra: prendi il controllo dal telefono collegato.",
+  "hoStep2": "Fai quello che serve nella pagina. Password e codici scrivili solo lì, mai in chat.",
+  "hoStep3": "Restituisci il controllo: l'agente riprende da dove era.",
+  "hoTake": "Prendi il controllo",
+  "hoShowWindow": "Mostra la finestra",
+  "hoReturn": "Restituisci il controllo",
+  "hoNotNow": "Non adesso",
+  "hoInHands": "Il browser è in mano tua: l'agente è fermo e aspetta.",
+  "hoPhoneToo": "Puoi farlo anche dal telefono collegato.",
+  "hoOnPcOnly": "Questa pagina si usa solo dal computer. Quando hai finito lì, puoi restituire il controllo anche da qui.",
+  "hoPrivate": "Quello che scrivi va solo nella pagina: non passa dalla chat né dall'AI.",
+  "hoTypeHint": "Scrivi nel campo scelto",
+  "hoTypeSecret": "Password o codice",
+  "hoTypeSend": "Scrivi nella pagina",
+  "hoKeyEnter": "Invio",
+  "hoKeyTab": "Campo dopo",
+  "hoKeyDelete": "Cancella",
+  "hoScrollUp": "Scorri su",
+  "hoScrollDown": "Scorri giù",
+  "hoBack": "Pagina precedente",
+  "hoPageSem": "Pagina del computer. Tocca dove vuoi cliccare.",
+  "hoNotSecure": "Pagina non cifrata: non scrivere password.",
+  "hoEnded": "Il controllo è già tornato all'agente.",
+  "chatSteerHint": "Aggiungi qualcosa: l'agente lo legge al prossimo passo",
+  "conStateRunning": "In esecuzione",
+  "conStateIdle": "Fermo",
+  "conStateDone": "Finito",
+  "conStateFailed": "Uscito con {code}",
+  "@conStateFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "conStateStopped": "Fermato",
+  "conStateUnstartable": "Non partito",
+  "conReadyIn": "pronto in {time}",
+  "@conReadyIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conSince": "acceso da {time}",
+  "@conSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conOther": "Progetto",
+  "conSite": "Sito statico",
+  "conOpenAddress": "Apri {url} nel browser",
+  "@conOpenAddress": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "conCopyAddress": "Copia l'indirizzo",
+  "conCopied": "Copiato",
+  "conHotReload": "Aggiorna l'app al volo",
+  "conHotRestart": "Riparti da capo senza ricompilare",
+  "conDevTools": "Apri DevTools",
+  "conRestart": "Riavvia",
+  "conTabOutput": "Output",
+  "conTabPackages": "Pacchetti",
+  "conTabSdk": "SDK",
+  "conAll": "Tutto",
+  "conAgent": "Agente",
+  "conSearch": "Cerca nell'output",
+  "conOnlyErrors": "Solo errori e avvisi",
+  "conNoMatch": "Nessuna riga corrisponde.",
+  "conCopyAll": "Copia le righe mostrate",
+  "conToEnd": "Vai in fondo",
+  "conNewLines": "{count} righe nuove",
+  "@conNewLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPromptHint": "Scrivi un comando per questo progetto",
+  "conRunCommand": "Esegui",
+  "conQuick": "Comandi pronti",
+  "conTabCommands": "Comandi",
+  "conCut": "Taglia",
+  "conCopy": "Copia",
+  "conPaste": "Incolla",
+  "conSelectAll": "Seleziona tutto",
+  "conCopyLine": "Copia la riga",
+  "conCutAll": "Copia tutto e svuota",
+  "conPasteHere": "Incolla nel comando",
+  "conSearchThis": "Cerca «{text}»",
+  "@conSearchThis": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "conAskAi": "Chiedi a BrainiacPlus",
+  "conAskAiPrompt": "Spiegami questo output della console del progetto e dimmi cosa fare:",
+  "conSave": "Salva in un file",
+  "conSaved": "Salvato in {path}",
+  "@conSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "conSaveFailed": "Non sono riuscito a salvare il file.",
+  "conTimes": "Orario di ogni riga",
+  "conTextBigger": "Testo più grande",
+  "conTextSmaller": "Testo più piccolo",
+  "conTextNormal": "Testo normale",
+  "conMore": "Altre operazioni",
+  "conAgain": "Esegui di nuovo",
+  "conOnlyThis": "Mostra solo questa",
+  "conCmdProject": "Del progetto",
+  "conCmdTools": "Controlli e strumenti",
+  "conCmdRecent": "Usati da poco",
+  "conCmdNone": "Qui non ci sono comandi pronti. Scrivine uno in basso: resterà in questa pagina.",
+  "conEditFirst": "Modifica prima di eseguire",
+  "conOpenFile": "Apri {file}",
+  "@conOpenFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "conStartedAt": "Avviato alle {time}",
+  "@conStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conTook": "durato {time}",
+  "@conTook": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conShow": "Apri la console",
+  "conHide": "Chiudi la console",
+  "conGestures": "Gesti e scorciatoie",
+  "conGestureBar": "Doppio clic sulla barra",
+  "conGestureBarDoes": "La console prende tutta la pagina, o la restituisce",
+  "conGestureDrag": "Trascina la barra",
+  "conGestureDragDoes": "Cambia l'altezza; con un colpo in giù si chiude",
+  "conGestureWheel": "{key} e rotella",
+  "@conGestureWheel": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "conGestureWheelDoes": "Ingrandisce o rimpicciolisce il testo",
+  "conGestureTabs": "Rotella sulle schede",
+  "conGestureTabsDoes": "Passa da una scheda all'altra",
+  "conGestureMiddle": "Tasto centrale su un'attività",
+  "conGestureMiddleDoes": "La toglie, se è finita",
+  "conGestureRight": "Tasto destro",
+  "conGestureRightDoes": "Copia, cerca, chiedi all'assistente, riesegui",
+  "conGestureDrop": "Trascina un file sul comando",
+  "conGestureDropDoes": "Scrive il suo percorso",
+  "conGestureFind": "Cerca nell'output",
+  "conFreePort": "Libera la porta",
+  "conFreePortTitle": "Chiudere il programma che usa la porta {port}?",
+  "@conFreePortTitle": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "conFreePortBody": "Se ha del lavoro non salvato, si perde. Poi il progetto riparte.",
+  "conFreePortGo": "Chiudi e riavvia",
+  "conFreePortUnknown": "Il sistema non dice chi usa la porta: può essere il programma di un altro utente.",
+  "conFreePortFailed": "La porta è ancora occupata.",
+  "conMaximize": "Ingrandisci",
+  "conShrink": "Riduci",
+  "conStopTask": "Ferma «{name}»",
+  "@conStopTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conRemoveTask": "Togli «{name}» dalla console",
+  "@conRemoveTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conTroublePackages": "Mancano dei pacchetti del progetto.",
+  "conInstallRestart": "Installa e riavvia",
+  "conTroublePort": "La porta è già usata da un altro programma.",
+  "conTroubleTool": "Su questo computer manca {tool}.",
+  "@conTroubleTool": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "conSeeSdk": "Vedi gli SDK",
+  "conPkgReading": "Leggo i file del progetto…",
+  "conPkgNone": "Questo progetto non ha un elenco di pacchetti che la console sa gestire (npm, pnpm, yarn, bun, pub, pip, uv, cargo, go).",
+  "conPkgEmpty": "Nessun pacchetto in {file}.",
+  "@conPkgEmpty": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgCount": "{count} pacchetti",
+  "@conPkgCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPkgMissing": "{count} da installare",
+  "@conPkgMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPkgOutdated": "{count} da aggiornare",
+  "@conPkgOutdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPkgInstallAll": "Installa tutto",
+  "conCheckUpdates": "Cerca aggiornamenti",
+  "conChecking": "Cerco…",
+  "conCheckFailed": "Non ho avuto risposta: controlla la rete e riprova.",
+  "conAllFresh": "Tutto aggiornato",
+  "conPkgAddHint": "Aggiungi un pacchetto: nome o nome@versione",
+  "conPkgAdd": "Aggiungi",
+  "conPkgBadName": "Non è il nome di un pacchetto di {manager}.",
+  "@conPkgBadName": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgDev": "Solo per lo sviluppo",
+  "conPkgDevTag": "sviluppo",
+  "conPkgLocalTag": "locale",
+  "conPkgMissingTag": "manca",
+  "conUpdateTo": "Aggiorna a {version}",
+  "@conUpdateTo": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgRemove": "Togli {name}",
+  "@conPkgRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgRemoveTitle": "Togliere {name}?",
+  "@conPkgRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgRemoveBody": "Il codice che lo usa smette di funzionare. Puoi rimetterlo da qui.",
+  "conRemove": "Togli",
+  "conBigStepTitle": "Portare {name} alla {version}?",
+  "@conBigStepTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "conBigStepBody": "È un salto di versione grande: può chiedere modifiche al codice del progetto.",
+  "conUpdate": "Aggiorna",
+  "conPkgVenv": "Il progetto non ha ancora un ambiente Python suo: «Installa tutto» crea la cartella .venv e mette lì i pacchetti.",
+  "conPkgBusy": "Un'altra operazione sui pacchetti è in corso",
+  "conSdkNone": "Questo progetto non chiede nessun SDK che la console conosca.",
+  "conSdkMissing": "Non è su questo computer",
+  "conSdkWants": "Il progetto chiede {range} ({file})",
+  "@conSdkWants": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "conSdkOut": "Versione non adatta",
+  "conSdkOk": "A posto",
+  "conSdkNewer": "C'è la {version}",
+  "@conSdkNewer": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "conSdkInstall": "Installa",
+  "conSdkPage": "Apri il sito",
+  "conSdkUpdateTitle": "Aggiornare {name}?",
+  "@conSdkUpdateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conSdkUpdateBody": "Vale per tutto il computer, quindi anche per gli altri progetti che lo usano.",
+  "conSdkInstallTitle": "Installare {name}?",
+  "@conSdkInstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -41,8 +41,10 @@ library;
 ///   (`NOME:` col valore sotto, `NOME=` con le virgolette sotto, una
 ///   virgoletta che si chiude righe dopo) e il valore oltre un U+2028; è
 ///   lineare; e `read_chat` filtra ogni messaggio prima di `[ruolo] `
-///   (review di 31e8935a, cks-2, cks-3, cks-4; 2026-11-29).
-const int kMcpScrubLevel = 7;
+///   (review di 31e8935a, cks-2, cks-3, cks-4; 2026-11-29);
+/// - 8 = come il 7, più le chiavi di Supabase per forma (`sbp_…` dell'account,
+///   `sb_secret_…` di un progetto; 2026-12-26).
+const int kMcpScrubLevel = 8;
 
 /// Il marcatore che il binario porta nei suoi byte e che `--version`
 /// stampa. La pagina Connessioni lo cerca nel file senza eseguirlo

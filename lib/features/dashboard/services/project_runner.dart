@@ -11,6 +11,7 @@ import '../../../core/services/port_allocator.dart';
 import '../../../core/services/project_manifest.dart';
 import '../../../core/services/stack_detector.dart';
 import '../../terminal/services/command_guard.dart';
+import '../console/project_toolbox.dart' show projectPython;
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
 /// Where to run a project. Maps to a `flutter run` device.
@@ -76,8 +77,52 @@ class ProjectRunner {
     final single = !RegExp(r'&&|\|\||[;|&]').hasMatch(command);
     // Più comandi vanno raggruppati: «cd X && a || b; c» esegue b e c nella
     // cartella sbagliata quando cd fallisce.
-    return 'cd ${shellQuote(projectPath)} && '
-        '${single ? 'exec $command' : '{ $command; }'}';
+    return withProjectTools(
+      projectPath,
+      'cd ${shellQuote(projectPath)} && '
+      '${single ? 'exec $command' : '{ $command; }'}',
+    );
+  }
+
+  /// [command] with the project's own Python first in PATH, when it has an
+  /// environment (`.venv`): without it «Avvia» started the system's Python,
+  /// which has none of the project's packages. On Windows there is no
+  /// `python3`: there it is `python`.
+  static String withProjectTools(
+    String projectPath,
+    String command, {
+    HostOs? os,
+  }) {
+    final host = os ?? hostOsFrom(Platform.operatingSystem);
+    var out = command;
+    if (host == HostOs.windows) {
+      out = out.replaceAll(
+        RegExp(r'(?<![\w./\\-])python3(?![\w.-])'),
+        'python',
+      );
+    }
+    final python = projectPython(projectPath, host);
+    if (python == null) return out;
+    final bin = python.substring(0, python.lastIndexOf(RegExp(r'[/\\]')));
+    final first =
+        'export PATH=${shellQuote(shellPath(bin, host))}:"\$PATH" && ';
+    return out.startsWith(first) ? out : '$first$out';
+  }
+
+  /// A command of the console: the project's tools, and Flutter when it can
+  /// be found, in PATH.
+  static String forConsole(String projectPath, String command) =>
+      _withFlutterPath(withProjectTools(projectPath, command));
+
+  /// [path] as Bash wants it inside PATH: Git Bash splits PATH on «:», and
+  /// `C:\flutter\bin` became two folders that do not exist.
+  static String shellPath(String path, HostOs os) {
+    if (os != HostOs.windows) return path;
+    final slashes = path.replaceAll('\\', '/');
+    final drive = RegExp(r'^([A-Za-z]):/').firstMatch(slashes);
+    return drive == null
+        ? slashes
+        : '/${drive.group(1)!.toLowerCase()}/${slashes.substring(3)}';
   }
 
   /// The detected stack of [projectPath], read at most every few seconds:
@@ -269,7 +314,9 @@ class ProjectRunner {
   /// PATH doesn't include the SDK (the cause of "command not found" / 127).
   static String _withFlutterPath(String command) {
     final dir = flutterBinDir();
-    return dir != null ? 'export PATH="$dir:\$PATH" && $command' : command;
+    if (dir == null) return command;
+    final path = shellPath(dir, hostOsFrom(Platform.operatingSystem));
+    return 'export PATH="$path:\$PATH" && $command';
   }
 
   /// Best-effort location of the Flutter SDK's bin directory, or null.

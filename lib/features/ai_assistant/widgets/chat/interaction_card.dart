@@ -11,6 +11,7 @@ import '../../models/interaction.dart';
 import '../../models/interaction_draft.dart';
 import 'approval_look_view.dart';
 import 'card_action_bar.dart';
+import 'handoff_card_body.dart';
 import 'interaction_questions_form.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
@@ -108,7 +109,11 @@ class _InteractionCardState extends ConsumerState<InteractionCard> {
   /// Esc salta e Invio va avanti o manda; le cifre e ← → le prende il
   /// modulo delle domande ([InteractionQuestionsForm]).
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent || !_isQuestion) return KeyEventResult.ignored;
+    // Il passaggio di controllo si decide coi pulsanti: un Esc di troppo
+    // direbbe «non adesso» all'agente.
+    if (event is! KeyDownEvent || !_isQuestion || _request.handoff != null) {
+      return KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.escape) {
       _answer(const InteractionAnswer(skipped: true));
@@ -150,7 +155,12 @@ class _InteractionCardState extends ConsumerState<InteractionCard> {
                       .withValues(alpha: 0.6),
             ),
           ),
-          child: _isQuestion
+          child: _isQuestion && _request.handoff != null
+              ? Focus(
+                  focusNode: _focus,
+                  child: HandoffCardBody(request: _request, onAnswer: _answer),
+                )
+              : _isQuestion
               ? _questionBody()
               : Focus(
                   focusNode: _focus,

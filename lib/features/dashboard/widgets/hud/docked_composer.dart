@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../ai_assistant/controllers/ai_chat_controller.dart';
 import '../../../ai_assistant/services/composition_dispatch.dart';
 import '../../../ai_assistant/widgets/chat/chat_input_bar.dart';
 import '../../controllers/chat_overlay_request_provider.dart';
@@ -37,6 +38,9 @@ class DockedComposer extends ConsumerWidget {
       focusNode: ref.watch(dockedComposerFocusProvider),
       enabled: canCompose,
       canSend: canSend,
+      steersRun: ref.watch(
+        aiChatControllerProvider.select((s) => s.activity != null),
+      ),
       onSend: (composition) {
         dispatchComposition(ref, composition);
         // La conversazione si apre DOPO l'invio: quello che hai scritto

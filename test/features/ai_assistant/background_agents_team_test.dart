@@ -142,6 +142,27 @@ void main() {
     expect(find.byKey(const ValueKey('bg-team-manage')), findsOneWidget);
   });
 
+  testWidgets('a project with nobody gets its squad with one tap, there and '
+      'then', (t) async {
+    const service = ProjectAgentsService();
+    service.delete(project.path, 'tester');
+    File('${project.path}/go.mod').writeAsStringSync('module x\n');
+    await pump(t, const []);
+    expect(find.byKey(const ValueKey('bg-team-hint')), findsOneWidget);
+    expect(find.text('Go Plus · Revisore · Tester'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('bg-team-add')));
+    await t.pump();
+    await t.pump();
+    expect(member('project:go-plus'), findsOneWidget);
+    expect(member('project:revisore'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bg-team-add')), findsNothing);
+  });
+
+  test('a project whose folder is gone is offered no squad', () {
+    const service = ProjectAgentsService();
+    expect(service.missingSquad('${project.path}/tolta'), isEmpty);
+  });
+
   testWidgets('filters count and narrow the tasks; «Togli i finiti» clears '
       'only the finished', (t) async {
     final queue = await pump(t, [

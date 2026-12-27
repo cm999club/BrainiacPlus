@@ -3,7 +3,7 @@ paths:
   - "lib/features/ai_assistant/usage/**"
   - "lib/features/dashboard/board/tiles/usage_tile.dart"
   - "lib/core/pdf/**"
-  - "lib/core/google/data_portability.dart"
+  - "lib/core/google/{data_portability,gmail_receipts}.dart"
   - "test/features/ai_assistant/usage/**"
 ---
 
@@ -52,7 +52,18 @@ Le mie spese e le mie entrate:
 - Con un'entrata il file passa a `schemaVersion` 2: un'app di prima lo mostra
   senza riscriverlo, così non perde le entrate.
 - La spesa dei motori cloud si dice, ma non entra nei totali (è in dollari).
-- L'accesso per gli abbonamenti di Google è separato da quello della suite:
+- **Abbonamenti di Google dalle ricevute** (richiesta dell'utente,
+  2026-12-26): la strada principale usa l'accesso della suite e legge in Gmail
+  solo i messaggi di `googleplay-noreply@google.com`, dall'app a Google, senza
+  modello né server MCP. Delle mail non si scrive niente su disco; si salva
+  solo ciò che la persona spunta.
+- Una ricevuta non capita si conta e si dice (`PlayReading.unread`), mai si
+  indovina. Per una lingua nuova bastano le parole di periodo, mesi e disdetta
+  in `play_receipts.dart`, con un caso inventato: mai una ricevuta vera in
+  codice, test o PR.
+- Disdire o cambiare un abbonamento si fa solo su Google Play: Google non dà
+  un'API a chi lo paga.
+- L'accesso della Data Portability API («Altri modi») è separato da quello della suite:
   Google non lascia unire quel permesso ad altri. Finito l'elenco si restituisce.
 
 ## Dove
@@ -69,7 +80,8 @@ Le mie spese e le mie entrate:
 | Spese: ricorrenze, totali, archivio | `expenses/expense{,_figures,_store}.dart` |
 | Parole di un PDF con la loro posizione | `lib/core/pdf/` |
 | Cosa dice una bolletta | `expenses/bill_reader.dart` |
-| Abbonamenti di Google Play: file e accesso | `expenses/google_subscriptions.dart`, `lib/core/google/data_portability.dart` |
+| Abbonamenti di Google Play: ricevute | `lib/core/google/gmail_receipts.dart`, `expenses/play_receipts.dart` |
+| Abbonamenti di Google Play: file e accesso a parte | `expenses/google_subscriptions.dart`, `lib/core/google/data_portability.dart` |
 
 ## Per aggiungere
 
@@ -93,7 +105,9 @@ Le mie spese e le mie entrate:
 - `test/features/ai_assistant/usage/`. PNG: `USAGE_PNG=<cartella> flutter test
   test/features/ai_assistant/usage/usage_png_test.dart`; per le spese
   `EXPENSES_PNG=<cartella>` e `expenses/expenses_png_test.dart`.
-- Mai provato dal vivo: l'accesso vero a Google e un'esportazione vera.
+- Mai provato dal vivo: una ricevuta vera (l'impaginazione viene da esempi
+  pubblici in inglese), l'accesso della Data Portability API e
+  un'esportazione vera.
 
 ## Perché
 

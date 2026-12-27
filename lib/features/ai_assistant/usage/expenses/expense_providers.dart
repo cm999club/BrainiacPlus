@@ -7,12 +7,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/google/data_portability.dart';
+import '../../../../core/google/gmail_receipts.dart';
 import '../../../../core/pdf/pdf_text.dart';
 import '../../../connections/github_app_login.dart' show githubOpenUrlProvider;
 import '../../../connections/google/google_card.dart' show googleHomeProvider;
 import 'expense.dart';
 import 'expense_store.dart';
 import 'google_subscriptions.dart';
+import 'play_receipts.dart';
 
 final expenseStoreProvider = Provider<ExpenseStore>(
   (ref) => ExpenseStore(ref.watch(googleHomeProvider)),
@@ -264,4 +266,77 @@ class GoogleImportNotifier extends StateNotifier<GoogleImportState> {
 final googleImportProvider =
     StateNotifierProvider<GoogleImportNotifier, GoogleImportState>(
       (ref) => GoogleImportNotifier(ref.watch(dataPortabilityProvider)),
+    );
+
+/// Reads the mails of Google Play, with its own connection. A seam for the
+/// tests.
+final gmailReceiptsProvider =
+    Provider<
+      Future<List<PlayMail>> Function(
+        void Function(int done, int total) onProgress,
+      )
+    >((ref) {
+      final home = ref.watch(googleHomeProvider);
+      return (onProgress) async {
+        final gmail = GmailReceipts(home: home);
+        try {
+          return await gmail.read(onProgress: onProgress);
+        } finally {
+          gmail.close();
+        }
+      };
+    });
+
+class PlayReceiptsState {
+  const PlayReceiptsState({
+    this.reading = false,
+    this.done = 0,
+    this.total = 0,
+    this.last,
+    this.problem,
+  });
+
+  final bool reading;
+  final int done;
+  final int total;
+
+  /// What the last reading found.
+  final PlayReading? last;
+  final GmailProblem? problem;
+}
+
+/// The receipts of Google Play, read when the person asks. In memory only:
+/// of a mail nothing is written to the disk.
+class PlayReceiptsNotifier extends StateNotifier<PlayReceiptsState> {
+  PlayReceiptsNotifier(this._read) : super(const PlayReceiptsState());
+
+  final Future<List<PlayMail>> Function(void Function(int, int)) _read;
+
+  /// What was found; null when it did not work, and [state] says why.
+  Future<PlayReading?> read(DateTime now) async {
+    if (state.reading) return null;
+    state = const PlayReceiptsState(reading: true);
+    GmailProblem problem;
+    try {
+      final mails = await _read((done, total) {
+        if (!mounted) return;
+        state = PlayReceiptsState(reading: true, done: done, total: total);
+      });
+      final reading = readPlayReceipts(mails, now);
+      if (!mounted) return null;
+      state = PlayReceiptsState(last: reading);
+      return reading;
+    } on GmailException catch (e) {
+      problem = e.problem;
+    } on Object {
+      problem = GmailProblem.offline;
+    }
+    if (mounted) state = PlayReceiptsState(problem: problem);
+    return null;
+  }
+}
+
+final playReceiptsProvider =
+    StateNotifierProvider<PlayReceiptsNotifier, PlayReceiptsState>(
+      (ref) => PlayReceiptsNotifier(ref.watch(gmailReceiptsProvider)),
     );

@@ -253,6 +253,14 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
     await _review(found);
   }
 
+  Future<void> _receipts() async {
+    final reading = await ref.read(playReceiptsProvider.notifier).read(now);
+    if (reading == null || reading.found.isEmpty || !mounted) return;
+    // Meanwhile the person may have opened something else over the page.
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    await _review(reading.found);
+  }
+
   Future<void> _review(List<GoogleSubscription> found) async {
     final chosen = await showRoomDialog<List<Expense>>(
       context,
@@ -325,6 +333,7 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
     final busy = _reading != null || state.readOnly || !state.loaded;
     final google = GoogleSubscriptionsPanel(
       imported: expenses.where((e) => e.source != null).length,
+      onReceipts: _receipts,
       onFile: _pickGoogle,
       onFound: _review,
     );

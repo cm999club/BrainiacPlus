@@ -976,6 +976,120 @@ abstract class AppLocalizations {
   /// **'Personalizza plancia'**
   String get boardCustomize;
 
+  /// No description provided for @boardCanvasHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina un widget dove vuoi, tira un lato o l\'angolo per la misura. Dalla tastiera: Alt+frecce sposta, Alt+Maiusc+frecce ridimensiona.'**
+  String get boardCanvasHint;
+
+  /// No description provided for @boardCreatePanel.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea pannello'**
+  String get boardCreatePanel;
+
+  /// No description provided for @boardMoveHandle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta: Alt+frecce, Alt+Maiusc+frecce per la misura'**
+  String get boardMoveHandle;
+
+  /// No description provided for @boardAddHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi qui'**
+  String get boardAddHere;
+
+  /// No description provided for @boardAddHereHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un widget o un pannello tuo'**
+  String get boardAddHereHint;
+
+  /// No description provided for @boardAgentBuilds.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente prepara il pannello in background: comparirà qui appena è pronto'**
+  String get boardAgentBuilds;
+
+  /// No description provided for @boardChatBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'La chat sta lavorando a un altro progetto: riprova quando ha finito'**
+  String get boardChatBusy;
+
+  /// No description provided for @boardGallerySubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Widget dal vivo e pannelli tuoi: un clic sceglie, il secondo aggiunge'**
+  String get boardGallerySubtitle;
+
+  /// No description provided for @boardPanelBroken.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo pannello non si legge più. Toglilo e ricrealo.'**
+  String get boardPanelBroken;
+
+  /// No description provided for @boardSectionWidgets.
+  ///
+  /// In it, this message translates to:
+  /// **'Widget'**
+  String get boardSectionWidgets;
+
+  /// No description provided for @cpPreviewWhereBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Va sulla plancia; poi lo sposti e lo ridimensioni'**
+  String get cpPreviewWhereBoard;
+
+  /// No description provided for @cpSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Da dove prende i file'**
+  String get cpSource;
+
+  /// No description provided for @cpSourceBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Plancia'**
+  String get cpSourceBoard;
+
+  /// No description provided for @boardFolderRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a creare la cartella {path}'**
+  String boardFolderRefused(String path);
+
+  /// No description provided for @cpSourceMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri {count}'**
+  String cpSourceMore(int count);
+
+  /// No description provided for @boardGalleryAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi alla plancia'**
+  String get boardGalleryAdd;
+
+  /// No description provided for @cpBoardIdea1.
+  ///
+  /// In it, this message translates to:
+  /// **'La settimana in sette colonne, con le cose da fare'**
+  String get cpBoardIdea1;
+
+  /// No description provided for @cpBoardIdea2.
+  ///
+  /// In it, this message translates to:
+  /// **'Un conto alla rovescia per una data che scelgo'**
+  String get cpBoardIdea2;
+
+  /// No description provided for @cpBoardIdea3.
+  ///
+  /// In it, this message translates to:
+  /// **'Le spese del mese in una tabella, con il totale'**
+  String get cpBoardIdea3;
+
   /// No description provided for @boardEditHint.
   ///
   /// In it, this message translates to:
@@ -1015,7 +1129,7 @@ abstract class AppLocalizations {
   /// Una riga su cosa fa un widget della plancia, per id (catalogo «Aggiungi widget»).
   ///
   /// In it, this message translates to:
-  /// **'{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com\'è l\'assistente adesso, e l\'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l\'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} other{}}'**
+  /// **'{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com\'è l\'assistente adesso, e l\'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l\'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} custom{Un pannello tuo} other{}}'**
   String boardTileAbout(String id);
 
   /// No description provided for @boardDone.
@@ -1117,7 +1231,7 @@ abstract class AppLocalizations {
   /// Nome di un widget della plancia per id; fallback = il nome salvato.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} other{{fallback}}}'**
+  /// **'{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} custom{Pannello} other{{fallback}}}'**
   String boardTileLabel(String id, String fallback);
 
   /// No description provided for @quickActionLabel.
@@ -3777,12 +3891,6 @@ abstract class AppLocalizations {
   /// **'nessun modello scelto'**
   String get chatNoModel;
 
-  /// No description provided for @chatAssistantLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Assistente  ·  {model}'**
-  String chatAssistantLabel(String model);
-
   /// No description provided for @chatAssistant.
   ///
   /// In it, this message translates to:
@@ -3807,23 +3915,107 @@ abstract class AppLocalizations {
   /// **'Voce del Core: spenta'**
   String get chatVoiceOff;
 
-  /// No description provided for @chatBackgroundOn.
+  /// No description provided for @chatModeChat.
   ///
   /// In it, this message translates to:
-  /// **'In background: il compito gira nel pannello Agenti'**
-  String get chatBackgroundOn;
+  /// **'Chat'**
+  String get chatModeChat;
 
-  /// No description provided for @chatBackgroundOff.
+  /// No description provided for @chatModePlan.
   ///
   /// In it, this message translates to:
-  /// **'In primo piano: il compito gira qui nella chat'**
-  String get chatBackgroundOff;
+  /// **'Piano'**
+  String get chatModePlan;
 
-  /// No description provided for @chatBackgroundNA.
+  /// No description provided for @chatModeAgent.
   ///
   /// In it, this message translates to:
-  /// **'Il background vale per i compiti Piano/Agente'**
-  String get chatBackgroundNA;
+  /// **'Agente'**
+  String get chatModeAgent;
+
+  /// No description provided for @chatModeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità'**
+  String get chatModeTitle;
+
+  /// No description provided for @chatSendHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove far lavorare l\'agente'**
+  String get chatSendHow;
+
+  /// No description provided for @chatSendHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui qui nella chat'**
+  String get chatSendHere;
+
+  /// No description provided for @chatSendHereSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi ogni passo; la chat è occupata finché non finisce'**
+  String get chatSendHereSub;
+
+  /// No description provided for @chatSendBackground.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui in background'**
+  String get chatSendBackground;
+
+  /// No description provided for @chatSendBackgroundSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Va in coda e la chat resta libera'**
+  String get chatSendBackgroundSub;
+
+  /// No description provided for @chatEnginePill.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore: {engine}, modello {model}, {state}'**
+  String chatEnginePill(String engine, String model, String state);
+
+  /// No description provided for @chatEngineOn.
+  ///
+  /// In it, this message translates to:
+  /// **'acceso'**
+  String get chatEngineOn;
+
+  /// No description provided for @chatEngineOff.
+  ///
+  /// In it, this message translates to:
+  /// **'spento'**
+  String get chatEngineOff;
+
+  /// No description provided for @chatEngineChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'verifico…'**
+  String get chatEngineChecking;
+
+  /// No description provided for @chatEngineReserveAnswers.
+  ///
+  /// In it, this message translates to:
+  /// **'spento, risponde la riserva'**
+  String get chatEngineReserveAnswers;
+
+  /// No description provided for @chatEngineUnknownFile.
+  ///
+  /// In it, this message translates to:
+  /// **'modello non riconosciuto'**
+  String get chatEngineUnknownFile;
+
+  /// No description provided for @chatReserveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riserva'**
+  String get chatReserveTitle;
+
+  /// No description provided for @chatEngineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Motore in uso'**
+  String get chatEngineTitle;
 
   /// No description provided for @chatHeldTip.
   ///
@@ -3932,12 +4124,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'nuova risposta'**
   String get chatNewAnswer;
-
-  /// No description provided for @chatFallbackLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{engine} · riserva'**
-  String chatFallbackLabel(String engine);
 
   /// No description provided for @chatFallbackOff.
   ///
@@ -6484,7 +6670,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsHint.
   ///
   /// In it, this message translates to:
-  /// **'La squadra del progetto (.brainiac/agents/): i compiti in background la usano al posto degli agenti dell\'app. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.'**
+  /// **'La squadra del progetto (.brainiac/agents/): i compiti in background si dividono il lavoro fra loro, un pezzo alla volta. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.'**
   String get agentsHint;
 
   /// No description provided for @agentsWholeProject.
@@ -6514,7 +6700,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun sottoagente.\nSenza, i compiti in background usano gli agenti dell\'app.'**
+  /// **'Nessun sottoagente.\nSenza, i compiti in background li fa tutti il Generalista.'**
   String get agentsNone;
 
   /// No description provided for @agentsIgnored.
@@ -6538,7 +6724,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsPlusHint.
   ///
   /// In it, this message translates to:
-  /// **'Sottoagenti pronti, ognuno già specializzato: sei ruoli (revisione, test, sicurezza, documentazione, interfaccia, architettura) e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max}: scegli quelli dei linguaggi del progetto.'**
+  /// **'Sottoagenti pronti, ognuno già specializzato: ruoli per il codice, mestieri per i contenuti e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max} e lavorano a turno: scegli quelli che servono al progetto.'**
   String agentsPlusHint(int max);
 
   /// No description provided for @agentsPlusRecommended.
@@ -21373,6 +21559,18 @@ abstract class AppLocalizations {
   /// **'Tutte le app sono aggiornate.'**
   String get cafAllUpToDate;
 
+  /// No description provided for @cafCheckFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo non riuscito: nell\'ultimo elenco letto non c\'erano aggiornamenti.'**
+  String get cafCheckFailed;
+
+  /// No description provided for @cafUpdatesUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo non riuscito: non so se ci sono aggiornamenti.'**
+  String get cafUpdatesUnknown;
+
   /// No description provided for @cafVersionsRead.
   ///
   /// In it, this message translates to:
@@ -27034,7 +27232,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
+  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
   String pdPanel(String id);
 
   /// No description provided for @pdPanelName.
@@ -27216,12 +27414,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mostra il contesto del progetto'**
   String get pdShowContext;
-
-  /// No description provided for @pdBackgroundAgents.
-  ///
-  /// In it, this message translates to:
-  /// **'Agenti in background'**
-  String get pdBackgroundAgents;
 
   /// No description provided for @pdStop.
   ///
@@ -27450,6 +27642,570 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Docker per l\'agente, progetto per progetto'**
   String get pdSandboxHint;
+
+  /// No description provided for @pdDatabase.
+  ///
+  /// In it, this message translates to:
+  /// **'Database'**
+  String get pdDatabase;
+
+  /// No description provided for @pdDatabaseHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Supabase, sul tuo computer e nel cloud'**
+  String get pdDatabaseHint;
+
+  /// No description provided for @pdbNeedsDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Per il database serve Docker, che non c\'è ancora.'**
+  String get pdbNeedsDocker;
+
+  /// No description provided for @pdbNeedsNode.
+  ///
+  /// In it, this message translates to:
+  /// **'Per il database serve Node.js, che non c\'è ancora.'**
+  String get pdbNeedsNode;
+
+  /// No description provided for @pdbOffNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non ha ancora un database. Accendendolo avrai tabelle, accessi e file caricati, con Supabase, tutto sul tuo computer.'**
+  String get pdbOffNew;
+
+  /// No description provided for @pdbOffPrepared.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database è spento. I dati sono al sicuro sul tuo computer.'**
+  String get pdbOffPrepared;
+
+  /// No description provided for @pdbTurnOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi'**
+  String get pdbTurnOn;
+
+  /// No description provided for @pdbTurnOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spegni'**
+  String get pdbTurnOff;
+
+  /// No description provided for @pdbWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'La prima volta scarica circa 2 GB. Acceso usa circa 1 GB di memoria.'**
+  String get pdbWeight;
+
+  /// No description provided for @pdbStarting.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto accendendo il database. La prima volta può volerci qualche minuto.'**
+  String get pdbStarting;
+
+  /// No description provided for @pdbStopping.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto spegnendo il database…'**
+  String get pdbStopping;
+
+  /// No description provided for @pdbApplying.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto applicando le modifiche…'**
+  String get pdbApplying;
+
+  /// No description provided for @pdbConnecting.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto collegando l\'app…'**
+  String get pdbConnecting;
+
+  /// No description provided for @pdbOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli altri computer della rete possono entrare in questo database: è stato acceso fuori da BrainiacPlus.'**
+  String get pdbOpen;
+
+  /// No description provided for @pdbClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudilo alla rete'**
+  String get pdbClose;
+
+  /// No description provided for @pdbPending.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Una modifica pronta, non ancora nel database.} other{{count} modifiche pronte, non ancora nel database.}}'**
+  String pdbPending(int count);
+
+  /// No description provided for @pdbPendingUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere le modifiche da applicare.'**
+  String get pdbPendingUnread;
+
+  /// No description provided for @pdbApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Applica'**
+  String get pdbApply;
+
+  /// No description provided for @pdbConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega l\'app'**
+  String get pdbConnect;
+
+  /// No description provided for @pdbTables.
+  ///
+  /// In it, this message translates to:
+  /// **'TABELLE'**
+  String get pdbTables;
+
+  /// No description provided for @pdbTablesUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere le tabelle. Premi «Ricontrolla».'**
+  String get pdbTablesUnread;
+
+  /// No description provided for @pdbNoTables.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessuna tabella. Chiedi all\'assistente cosa vuoi salvare: le prepara lui, tu le applichi da «Modifiche».'**
+  String get pdbNoTables;
+
+  /// No description provided for @pdbRows.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 riga} other{{count} righe}}'**
+  String pdbRows(int count);
+
+  /// No description provided for @pdbUnprotected.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza protezione'**
+  String get pdbUnprotected;
+
+  /// No description provided for @pdbUnprotectedWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi apre l\'app può leggere e cambiare tutte le righe. Chiedi all\'assistente di aggiungere le regole di accesso (RLS).'**
+  String get pdbUnprotectedWhy;
+
+  /// No description provided for @pdbBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Tabelle'**
+  String get pdbBack;
+
+  /// No description provided for @pdbNoRows.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna riga.'**
+  String get pdbNoRows;
+
+  /// No description provided for @pdbRowsShown.
+  ///
+  /// In it, this message translates to:
+  /// **'Al massimo {count} righe.'**
+  String pdbRowsShown(int count);
+
+  /// No description provided for @pdbLocal.
+  ///
+  /// In it, this message translates to:
+  /// **'Locale'**
+  String get pdbLocal;
+
+  /// No description provided for @pdbCloud.
+  ///
+  /// In it, this message translates to:
+  /// **'Cloud'**
+  String get pdbCloud;
+
+  /// No description provided for @pdbLocalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Su questo computer: per lavorare e provare'**
+  String get pdbLocalHint;
+
+  /// No description provided for @pdbCloudHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Su Supabase Cloud: quello che usano i tuoi clienti'**
+  String get pdbCloudHint;
+
+  /// No description provided for @pdbProduction.
+  ///
+  /// In it, this message translates to:
+  /// **'PRODUZIONE'**
+  String get pdbProduction;
+
+  /// No description provided for @pdbTabHome.
+  ///
+  /// In it, this message translates to:
+  /// **'Panoramica'**
+  String get pdbTabHome;
+
+  /// No description provided for @pdbTabTables.
+  ///
+  /// In it, this message translates to:
+  /// **'Tabelle'**
+  String get pdbTabTables;
+
+  /// No description provided for @pdbTabUsers.
+  ///
+  /// In it, this message translates to:
+  /// **'Utenti'**
+  String get pdbTabUsers;
+
+  /// No description provided for @pdbTabFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'File'**
+  String get pdbTabFiles;
+
+  /// No description provided for @pdbTabChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche'**
+  String get pdbTabChanges;
+
+  /// No description provided for @pdbOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso'**
+  String get pdbOn;
+
+  /// No description provided for @pdbOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento'**
+  String get pdbOff;
+
+  /// No description provided for @pdbCloudNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non collegato'**
+  String get pdbCloudNone;
+
+  /// No description provided for @pdbOpenPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Supabase'**
+  String get pdbOpenPage;
+
+  /// No description provided for @pdbStepWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora qui'**
+  String get pdbStepWork;
+
+  /// No description provided for @pdbStepChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara le modifiche'**
+  String get pdbStepChanges;
+
+  /// No description provided for @pdbStepPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in produzione'**
+  String get pdbStepPublish;
+
+  /// No description provided for @pdbTableCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna tabella} =1{1 tabella} other{{count} tabelle}}'**
+  String pdbTableCount(int count);
+
+  /// No description provided for @pdbToApply.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Tutte applicate qui} =1{1 da applicare qui} other{{count} da applicare qui}}'**
+  String pdbToApply(int count);
+
+  /// No description provided for @pdbToPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Tutto in produzione} =1{1 modifica da pubblicare} other{{count} modifiche da pubblicare}}'**
+  String pdbToPublish(int count);
+
+  /// No description provided for @pdbConnectLocalWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Mentre ci lavori, l\'app legge e scrive nel database di questo computer.'**
+  String get pdbConnectLocalWhy;
+
+  /// No description provided for @pdbConnectCloudWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando la pubblichi, l\'app usa questo progetto cloud. Sul tuo computer resta collegata al database locale.'**
+  String get pdbConnectCloudWhy;
+
+  /// No description provided for @pdbCopyAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia l\'indirizzo'**
+  String get pdbCopyAddress;
+
+  /// No description provided for @pdbCopyKey.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la chiave pubblica'**
+  String get pdbCopyKey;
+
+  /// No description provided for @pdbCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get pdbCopied;
+
+  /// No description provided for @pdbSignInTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra con il tuo account Supabase'**
+  String get pdbSignInTitle;
+
+  /// No description provided for @pdbSignInStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi alla pagina di Supabase: è quella vera, la password la scrivi solo lì.'**
+  String get pdbSignInStep1;
+
+  /// No description provided for @pdbSignInStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea una chiave di accesso («Generate new token») e copiala.'**
+  String get pdbSignInStep2;
+
+  /// No description provided for @pdbSignInStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Incollala qui sotto.'**
+  String get pdbSignInStep3;
+
+  /// No description provided for @pdbToken.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave di accesso'**
+  String get pdbToken;
+
+  /// No description provided for @pdbSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega l\'account'**
+  String get pdbSignIn;
+
+  /// No description provided for @pdbTokenKept.
+  ///
+  /// In it, this message translates to:
+  /// **'La conserva il programma ufficiale di Supabase su questo computer. L\'assistente non la vede.'**
+  String get pdbTokenKept;
+
+  /// No description provided for @pdbTokensPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina di Supabase'**
+  String get pdbTokensPage;
+
+  /// No description provided for @pdbChooseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il progetto cloud'**
+  String get pdbChooseTitle;
+
+  /// No description provided for @pdbChooseWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'È dove «{project}» andrà in produzione. Sceglierlo non cambia niente là.'**
+  String pdbChooseWhy(String project);
+
+  /// No description provided for @pdbNoProjects.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo account non ha ancora progetti.'**
+  String get pdbNoProjects;
+
+  /// No description provided for @pdbNewProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea un progetto nuovo'**
+  String get pdbNewProject;
+
+  /// No description provided for @pdbNewProjectWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Si crea sulla pagina di Supabase, che mostra anche il prezzo. Per clienti in Europa scegli una zona europea. Poi premi «Ricontrolla».'**
+  String get pdbNewProjectWhy;
+
+  /// No description provided for @pdbAsleep.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto è in pausa: riaccendilo dalla pagina di Supabase.'**
+  String get pdbAsleep;
+
+  /// No description provided for @pdbDashboard.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina del progetto'**
+  String get pdbDashboard;
+
+  /// No description provided for @pdbChangeProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia progetto cloud'**
+  String get pdbChangeProject;
+
+  /// No description provided for @pdbSignOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci da Supabase'**
+  String get pdbSignOut;
+
+  /// No description provided for @pdbChangesWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni modifica al database è un file del progetto. Prima la provi qui, poi la stessa va in produzione.'**
+  String get pdbChangesWhy;
+
+  /// No description provided for @pdbNoChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessuna modifica. Chiedi all\'assistente cosa vuoi salvare: le scrive lui, tu le provi e le pubblichi.'**
+  String get pdbNoChanges;
+
+  /// No description provided for @pdbDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Applicata'**
+  String get pdbDone;
+
+  /// No description provided for @pdbWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Da applicare'**
+  String get pdbWaiting;
+
+  /// No description provided for @pdbUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si sa'**
+  String get pdbUnknown;
+
+  /// No description provided for @pdbLosesData.
+  ///
+  /// In it, this message translates to:
+  /// **'Può cancellare dati'**
+  String get pdbLosesData;
+
+  /// No description provided for @pdbApplyHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Applica in locale'**
+  String get pdbApplyHere;
+
+  /// No description provided for @pdbPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in produzione…'**
+  String get pdbPublish;
+
+  /// No description provided for @pdbPublishTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Mettere in produzione su «{name}»?'**
+  String pdbPublishTitle(String name);
+
+  /// No description provided for @pdbPublishBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Questa modifica cambia subito il database vero, quello dei tuoi clienti:} other{Queste {count} modifiche cambiano subito il database vero, quello dei tuoi clienti:}}'**
+  String pdbPublishBody(int count);
+
+  /// No description provided for @pdbPublishUntried.
+  ///
+  /// In it, this message translates to:
+  /// **'Alcune non risultano provate sul database di questo computer.'**
+  String get pdbPublishUntried;
+
+  /// No description provided for @pdbPublishLoses.
+  ///
+  /// In it, this message translates to:
+  /// **'Almeno una può cancellare dati, e non si torna indietro da qui. Prima controlla di avere una copia: il piano gratuito di Supabase non la fa da solo.'**
+  String get pdbPublishLoses;
+
+  /// No description provided for @pdbPublishGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in produzione'**
+  String get pdbPublishGo;
+
+  /// No description provided for @pdbNothingToPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è niente da pubblicare: il cloud ha già tutto.'**
+  String get pdbNothingToPublish;
+
+  /// No description provided for @pdbInBrowser.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa pagina di Supabase si apre nel browser.'**
+  String get pdbInBrowser;
+
+  /// No description provided for @pdbNeedsOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi il database per vedere questa pagina.'**
+  String get pdbNeedsOn;
+
+  /// No description provided for @pdbNeedsCloud.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega un progetto cloud per vedere questa pagina.'**
+  String get pdbNeedsCloud;
+
+  /// No description provided for @pdbPageTrouble.
+  ///
+  /// In it, this message translates to:
+  /// **'La pagina non si apre: {why}'**
+  String pdbPageTrouble(String why);
+
+  /// No description provided for @pdbSigningIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto collegando l\'account…'**
+  String get pdbSigningIn;
+
+  /// No description provided for @pdbSigningOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto uscendo…'**
+  String get pdbSigningOut;
+
+  /// No description provided for @pdbChoosing.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto collegando il progetto…'**
+  String get pdbChoosing;
+
+  /// No description provided for @pdbChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto controllando cosa cambierebbe nel cloud. Per ora non tocco niente…'**
+  String get pdbChecking;
+
+  /// No description provided for @pdbPublishing.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto mettendo in produzione. Non chiudere BrainiacPlus…'**
+  String get pdbPublishing;
+
+  /// No description provided for @pdbStaysOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta acceso anche se chiudi BrainiacPlus, finché non lo spegni.'**
+  String get pdbStaysOn;
 
   /// No description provided for @pdEnv.
   ///
@@ -29380,7 +30136,7 @@ abstract class AppLocalizations {
   /// No description provided for @scAction.
   ///
   /// In it, this message translates to:
-  /// **'{keys, select, k{Scrivi al Core} l{Apri o chiudi la conversazione} b{Apri il menu} esc{Esci dalla modifica della plancia o dalla conversazione} a{Agenti in background} comma{Impostazioni} j{Automazioni} p{Personalizza plancia} m{Detta a voce (nella chat)} n{Nuovo progetto} slash{Queste scorciatoie} other{{keys}}}'**
+  /// **'{keys, select, k{Scrivi al Core} l{Apri o chiudi la conversazione} b{Apri il menu} esc{Esci dalla modifica della plancia o dalla conversazione} a{Agenti in background} comma{Impostazioni} j{Automazioni} p{Personalizza plancia} m{Detta a voce (nella chat)} n{Nuovo progetto} z{Annulla una modifica della plancia} slash{Queste scorciatoie} other{{keys}}}'**
   String scAction(String keys);
 
   /// No description provided for @kitFloat.
@@ -30076,7 +30832,7 @@ abstract class AppLocalizations {
   /// No description provided for @jpDownReserve.
   ///
   /// In it, this message translates to:
-  /// **'{engine} non risponde: rispondo da {reserve}'**
+  /// **'Rispondo da {reserve}: {engine} non risponde'**
   String jpDownReserve(String engine, String reserve);
 
   /// No description provided for @jpDown.
@@ -38383,6 +39139,72 @@ abstract class AppLocalizations {
   /// **'Ferma tutto (Super+Esc)'**
   String get companionMenuStop;
 
+  /// No description provided for @companionMenuAgents.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi gli agenti'**
+  String get companionMenuAgents;
+
+  /// No description provided for @companionMenuOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il Core'**
+  String get companionMenuOpen;
+
+  /// No description provided for @companionMenuClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi il Core'**
+  String get companionMenuClose;
+
+  /// No description provided for @companionStateIdle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sono qui'**
+  String get companionStateIdle;
+
+  /// No description provided for @companionStateListening.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti ascolto'**
+  String get companionStateListening;
+
+  /// No description provided for @companionStateThinking.
+  ///
+  /// In it, this message translates to:
+  /// **'Ci penso'**
+  String get companionStateThinking;
+
+  /// No description provided for @companionStateSpeaking.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti rispondo'**
+  String get companionStateSpeaking;
+
+  /// No description provided for @companionStateWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Un agente lavora} other{{count} agenti lavorano}}'**
+  String companionStateWorking(int count);
+
+  /// No description provided for @companionStateAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve una risposta'**
+  String get companionStateAsk;
+
+  /// No description provided for @companionStateDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get companionStateDone;
+
+  /// No description provided for @companionStateFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualcosa non va'**
+  String get companionStateFailed;
+
   /// No description provided for @coreOnScreenTitle.
   ///
   /// In it, this message translates to:
@@ -38392,7 +39214,7 @@ abstract class AppLocalizations {
   /// No description provided for @coreOnScreenSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Il Core vive fuori dalla finestra, sopra tutte le app: un clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l\'estensione accesa.'**
+  /// **'Il Core vive fuori dalla finestra, sopra tutte le app. Chiuso è il cervello: un clic lo apre, un altro clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l\'estensione accesa.'**
   String get coreOnScreenSubtitle;
 
   /// No description provided for @computerControlTitle.
@@ -38518,7 +39340,7 @@ abstract class AppLocalizations {
   /// No description provided for @baTeamHint.
   ///
   /// In it, this message translates to:
-  /// **'Dai al progetto la sua squadra: specialisti già pronti per revisione, test, sicurezza e il tuo linguaggio.'**
+  /// **'Dai al progetto la sua squadra: gli specialisti giusti per quello che è, già pronti.'**
   String get baTeamHint;
 
   /// No description provided for @agentsRolesSection.
@@ -38532,6 +39354,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Esperti di linguaggio'**
   String get agentsLanguagesSection;
+
+  /// No description provided for @nptTeam.
+  ///
+  /// In it, this message translates to:
+  /// **'Squadra'**
+  String get nptTeam;
+
+  /// No description provided for @nptNobody.
+  ///
+  /// In it, this message translates to:
+  /// **'solo il Generalista'**
+  String get nptNobody;
+
+  /// No description provided for @nptChange.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia'**
+  String get nptChange;
+
+  /// No description provided for @nptDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get nptDone;
+
+  /// No description provided for @nptHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Si dividono i compiti in background e si passano il lavoro, uno alla volta: pochi e giusti è meglio di tanti. Il Generalista c\'è sempre.'**
+  String get nptHint;
+
+  /// No description provided for @agentsContentSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Mestieri dei contenuti'**
+  String get agentsContentSection;
 
   /// No description provided for @agentsStarter.
   ///
@@ -38548,7 +39406,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentsStarterHint.
   ///
   /// In it, this message translates to:
-  /// **'Revisore, Tester e gli esperti dei linguaggi che il progetto usa, in un clic.'**
+  /// **'Gli specialisti giusti per questo progetto, in un clic.'**
   String get agentsStarterHint;
 
   /// No description provided for @agentsStarterDone.
@@ -41028,6 +41886,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'genera'**
   String get runPhaseGenerate;
+
+  /// No description provided for @runPhaseImages.
+  ///
+  /// In it, this message translates to:
+  /// **'prende le immagini'**
+  String get runPhaseImages;
 
   /// No description provided for @runPhaseGenImage.
   ///
@@ -43609,6 +44473,12 @@ abstract class AppLocalizations {
   /// **'Generazione'**
   String get toolGenerate;
 
+  /// No description provided for @toolImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagini'**
+  String get toolImages;
+
   /// No description provided for @toolDone.
   ///
   /// In it, this message translates to:
@@ -44064,6 +44934,1236 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 risposta} other{{count} risposte}}'**
   String ggrAnswers(int count);
+
+  /// No description provided for @expReceiptsPrivacy.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo solo le ricevute che Google Play ti manda su Gmail, da questo computer: nessun modello le vede e si salva solo quello che scegli. Vale per l’account collegato.'**
+  String get expReceiptsPrivacy;
+
+  /// No description provided for @expReceiptsConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Con Google collegato li trovo da solo, dalle ricevute che Google Play ti manda su Gmail.'**
+  String get expReceiptsConnect;
+
+  /// No description provided for @expReceiptsConnectButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega Google'**
+  String get expReceiptsConnectButton;
+
+  /// No description provided for @expReceiptsFix.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il collegamento con Google'**
+  String get expReceiptsFix;
+
+  /// No description provided for @expReceiptsRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca i miei abbonamenti'**
+  String get expReceiptsRead;
+
+  /// No description provided for @expReceiptsUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna gli abbonamenti'**
+  String get expReceiptsUpdate;
+
+  /// No description provided for @expReceiptsMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri modi'**
+  String get expReceiptsMore;
+
+  /// No description provided for @expReceiptsLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi gli altri modi'**
+  String get expReceiptsLess;
+
+  /// No description provided for @expReceiptsLooking.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco le ricevute di Google Play…'**
+  String get expReceiptsLooking;
+
+  /// No description provided for @expReceiptsReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo le ricevute di Google Play: {done} di {total}'**
+  String expReceiptsReading(int done, int total);
+
+  /// No description provided for @expReceiptsFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Nelle ricevute c’è un abbonamento.} other{Nelle ricevute ci sono {n} abbonamenti.}}'**
+  String expReceiptsFound(int n);
+
+  /// No description provided for @expReceiptsNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nell’ultimo anno non trovo ricevute di abbonamenti in questo account. Se li paghi con un altro account Google, collega quello.'**
+  String get expReceiptsNone;
+
+  /// No description provided for @expReceiptsUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Una ricevuta non l’ho capita: controlla su Google Play se manca qualcosa.} other{{n} ricevute non le ho capite: controlla su Google Play se manca qualcosa.}}'**
+  String expReceiptsUnread(int n);
+
+  /// No description provided for @expReceiptsExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'L’accesso a Google è scaduto. Rifallo e torna qui.'**
+  String get expReceiptsExpired;
+
+  /// No description provided for @expReceiptsClient.
+  ///
+  /// In it, this message translates to:
+  /// **'Google non riconosce più il file del client. Ricaricalo nel collegamento con Google.'**
+  String get expReceiptsClient;
+
+  /// No description provided for @expReceiptsApiOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel tuo progetto Google Cloud l’API di Gmail è spenta. Il collegamento con Google ti dice come accenderla.'**
+  String get expReceiptsApiOff;
+
+  /// No description provided for @expReceiptsNoPermission.
+  ///
+  /// In it, this message translates to:
+  /// **'All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso.'**
+  String get expReceiptsNoPermission;
+
+  /// No description provided for @bvAgentsCaps.
+  ///
+  /// In it, this message translates to:
+  /// **'AGENTI IN BACKGROUND'**
+  String get bvAgentsCaps;
+
+  /// No description provided for @bvNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun agente al lavoro.'**
+  String get bvNone;
+
+  /// No description provided for @bvSeeAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi tutti ({n})'**
+  String bvSeeAll(int n);
+
+  /// No description provided for @bvElsewhere.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Un agente lavora in un altro progetto} other{{n} agenti lavorano in altri progetti}}'**
+  String bvElsewhere(int n);
+
+  /// No description provided for @bvWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =0{Sta iniziando} other{Sta lavorando · passo {n}}}'**
+  String bvWorking(int n);
+
+  /// No description provided for @bvWaitsTurn.
+  ///
+  /// In it, this message translates to:
+  /// **'In coda: parte quando tocca a lui'**
+  String get bvWaitsTurn;
+
+  /// No description provided for @bvPartsLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'{left, plural, =1{Finito a metà: 1 parte su {total} da fare} other{Finito a metà: {left} parti su {total} da fare}}'**
+  String bvPartsLeft(int left, int total);
+
+  /// No description provided for @bvWatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda cosa fa'**
+  String get bvWatch;
+
+  /// No description provided for @bvResumeParts.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi le parti mancanti'**
+  String get bvResumeParts;
+
+  /// No description provided for @baPartial.
+  ///
+  /// In it, this message translates to:
+  /// **'Finito a metà'**
+  String get baPartial;
+
+  /// No description provided for @bvAtWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Un agente sta già lavorando a questo progetto'**
+  String get bvAtWork;
+
+  /// No description provided for @bvStoppedHalfway.
+  ///
+  /// In it, this message translates to:
+  /// **'Il lavoro in background aspetta te'**
+  String get bvStoppedHalfway;
+
+  /// No description provided for @bvNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun agente ha ancora lavorato in background a questo progetto. Quando ne parte uno, qui vedi cosa fa.'**
+  String get bvNothing;
+
+  /// No description provided for @bvOthers.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri compiti'**
+  String get bvOthers;
+
+  /// No description provided for @bvParts.
+  ///
+  /// In it, this message translates to:
+  /// **'Le parti del lavoro'**
+  String get bvParts;
+
+  /// No description provided for @bvSteps.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa ha fatto'**
+  String get bvSteps;
+
+  /// No description provided for @bvNoStepsYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessun passo: il primo compare qui appena è fatto.'**
+  String get bvNoStepsYet;
+
+  /// No description provided for @bvStepsGone.
+  ///
+  /// In it, this message translates to:
+  /// **'I singoli passi si vedono finché l’app resta aperta. Il resoconto resta nello storico.'**
+  String get bvStepsGone;
+
+  /// No description provided for @bvDropped.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Un passo più vecchio non è mostrato.} other{{n} passi più vecchi non sono mostrati.}}'**
+  String bvDropped(int n);
+
+  /// No description provided for @bvRequest.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa gli è stato chiesto'**
+  String get bvRequest;
+
+  /// No description provided for @bvShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutto'**
+  String get bvShowAll;
+
+  /// No description provided for @bvShowLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra meno'**
+  String get bvShowLess;
+
+  /// No description provided for @bvResult.
+  ///
+  /// In it, this message translates to:
+  /// **'Risultato'**
+  String get bvResult;
+
+  /// No description provided for @bvNeedsFromYou.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa serve da te'**
+  String get bvNeedsFromYou;
+
+  /// No description provided for @bvProblem.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa è andato storto'**
+  String get bvProblem;
+
+  /// No description provided for @bvModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora con {model} · {engine}'**
+  String bvModel(String model, String engine);
+
+  /// No description provided for @bvModelReserve.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora con {model} · {engine}, il motore di riserva'**
+  String bvModelReserve(String model, String engine);
+
+  /// No description provided for @pgAgentRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Agente al lavoro'**
+  String get pgAgentRun;
+
+  /// No description provided for @pgAgentRunHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa sta facendo un agente in background, passo per passo'**
+  String get pgAgentRunHint;
+
+  /// No description provided for @hoYourTurn.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a te'**
+  String get hoYourTurn;
+
+  /// No description provided for @hoYourTurnOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a te su {site}'**
+  String hoYourTurnOn(String site);
+
+  /// No description provided for @hoStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Prendi il controllo: la finestra del browser viene davanti.'**
+  String get hoStep1;
+
+  /// No description provided for @hoStep1Windowless.
+  ///
+  /// In it, this message translates to:
+  /// **'Il Chrome di BrainiacPlus gira senza finestra: prendi il controllo dal telefono collegato.'**
+  String get hoStep1Windowless;
+
+  /// No description provided for @hoStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai quello che serve nella pagina. Password e codici scrivili solo lì, mai in chat.'**
+  String get hoStep2;
+
+  /// No description provided for @hoStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Restituisci il controllo: l\'agente riprende da dove era.'**
+  String get hoStep3;
+
+  /// No description provided for @hoTake.
+  ///
+  /// In it, this message translates to:
+  /// **'Prendi il controllo'**
+  String get hoTake;
+
+  /// No description provided for @hoShowWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra la finestra'**
+  String get hoShowWindow;
+
+  /// No description provided for @hoReturn.
+  ///
+  /// In it, this message translates to:
+  /// **'Restituisci il controllo'**
+  String get hoReturn;
+
+  /// No description provided for @hoNotNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Non adesso'**
+  String get hoNotNow;
+
+  /// No description provided for @hoInHands.
+  ///
+  /// In it, this message translates to:
+  /// **'Il browser è in mano tua: l\'agente è fermo e aspetta.'**
+  String get hoInHands;
+
+  /// No description provided for @hoPhoneToo.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi farlo anche dal telefono collegato.'**
+  String get hoPhoneToo;
+
+  /// No description provided for @hoOnPcOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa pagina si usa solo dal computer. Quando hai finito lì, puoi restituire il controllo anche da qui.'**
+  String get hoOnPcOnly;
+
+  /// No description provided for @hoPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che scrivi va solo nella pagina: non passa dalla chat né dall\'AI.'**
+  String get hoPrivate;
+
+  /// No description provided for @hoTypeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi nel campo scelto'**
+  String get hoTypeHint;
+
+  /// No description provided for @hoTypeSecret.
+  ///
+  /// In it, this message translates to:
+  /// **'Password o codice'**
+  String get hoTypeSecret;
+
+  /// No description provided for @hoTypeSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi nella pagina'**
+  String get hoTypeSend;
+
+  /// No description provided for @hoKeyEnter.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio'**
+  String get hoKeyEnter;
+
+  /// No description provided for @hoKeyTab.
+  ///
+  /// In it, this message translates to:
+  /// **'Campo dopo'**
+  String get hoKeyTab;
+
+  /// No description provided for @hoKeyDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella'**
+  String get hoKeyDelete;
+
+  /// No description provided for @hoScrollUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri su'**
+  String get hoScrollUp;
+
+  /// No description provided for @hoScrollDown.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri giù'**
+  String get hoScrollDown;
+
+  /// No description provided for @hoBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina precedente'**
+  String get hoBack;
+
+  /// No description provided for @hoPageSem.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina del computer. Tocca dove vuoi cliccare.'**
+  String get hoPageSem;
+
+  /// No description provided for @hoNotSecure.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina non cifrata: non scrivere password.'**
+  String get hoNotSecure;
+
+  /// No description provided for @hoEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'Il controllo è già tornato all\'agente.'**
+  String get hoEnded;
+
+  /// No description provided for @chatSteerHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi qualcosa: l\'agente lo legge al prossimo passo'**
+  String get chatSteerHint;
+
+  /// No description provided for @conStateRunning.
+  ///
+  /// In it, this message translates to:
+  /// **'In esecuzione'**
+  String get conStateRunning;
+
+  /// No description provided for @conStateIdle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermo'**
+  String get conStateIdle;
+
+  /// No description provided for @conStateDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Finito'**
+  String get conStateDone;
+
+  /// No description provided for @conStateFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscito con {code}'**
+  String conStateFailed(String code);
+
+  /// No description provided for @conStateStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermato'**
+  String get conStateStopped;
+
+  /// No description provided for @conStateUnstartable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non partito'**
+  String get conStateUnstartable;
+
+  /// No description provided for @conReadyIn.
+  ///
+  /// In it, this message translates to:
+  /// **'pronto in {time}'**
+  String conReadyIn(String time);
+
+  /// No description provided for @conSince.
+  ///
+  /// In it, this message translates to:
+  /// **'acceso da {time}'**
+  String conSince(String time);
+
+  /// No description provided for @conOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetto'**
+  String get conOther;
+
+  /// No description provided for @conSite.
+  ///
+  /// In it, this message translates to:
+  /// **'Sito statico'**
+  String get conSite;
+
+  /// No description provided for @conOpenAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri {url} nel browser'**
+  String conOpenAddress(String url);
+
+  /// No description provided for @conCopyAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia l\'indirizzo'**
+  String get conCopyAddress;
+
+  /// No description provided for @conCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get conCopied;
+
+  /// No description provided for @conHotReload.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna l\'app al volo'**
+  String get conHotReload;
+
+  /// No description provided for @conHotRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Riparti da capo senza ricompilare'**
+  String get conHotRestart;
+
+  /// No description provided for @conDevTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri DevTools'**
+  String get conDevTools;
+
+  /// No description provided for @conRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Riavvia'**
+  String get conRestart;
+
+  /// No description provided for @conTabOutput.
+  ///
+  /// In it, this message translates to:
+  /// **'Output'**
+  String get conTabOutput;
+
+  /// No description provided for @conTabPackages.
+  ///
+  /// In it, this message translates to:
+  /// **'Pacchetti'**
+  String get conTabPackages;
+
+  /// No description provided for @conTabSdk.
+  ///
+  /// In it, this message translates to:
+  /// **'SDK'**
+  String get conTabSdk;
+
+  /// No description provided for @conAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto'**
+  String get conAll;
+
+  /// No description provided for @conAgent.
+  ///
+  /// In it, this message translates to:
+  /// **'Agente'**
+  String get conAgent;
+
+  /// No description provided for @conSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nell\'output'**
+  String get conSearch;
+
+  /// No description provided for @conOnlyErrors.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo errori e avvisi'**
+  String get conOnlyErrors;
+
+  /// No description provided for @conNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna riga corrisponde.'**
+  String get conNoMatch;
+
+  /// No description provided for @conCopyAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia le righe mostrate'**
+  String get conCopyAll;
+
+  /// No description provided for @conToEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai in fondo'**
+  String get conToEnd;
+
+  /// No description provided for @conNewLines.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} righe nuove'**
+  String conNewLines(int count);
+
+  /// No description provided for @conPromptHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un comando per questo progetto'**
+  String get conPromptHint;
+
+  /// No description provided for @conRunCommand.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui'**
+  String get conRunCommand;
+
+  /// No description provided for @conQuick.
+  ///
+  /// In it, this message translates to:
+  /// **'Comandi pronti'**
+  String get conQuick;
+
+  /// No description provided for @conTabCommands.
+  ///
+  /// In it, this message translates to:
+  /// **'Comandi'**
+  String get conTabCommands;
+
+  /// No description provided for @conCut.
+  ///
+  /// In it, this message translates to:
+  /// **'Taglia'**
+  String get conCut;
+
+  /// No description provided for @conCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia'**
+  String get conCopy;
+
+  /// No description provided for @conPaste.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla'**
+  String get conPaste;
+
+  /// No description provided for @conSelectAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona tutto'**
+  String get conSelectAll;
+
+  /// No description provided for @conCopyLine.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la riga'**
+  String get conCopyLine;
+
+  /// No description provided for @conCutAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia tutto e svuota'**
+  String get conCutAll;
+
+  /// No description provided for @conPasteHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla nel comando'**
+  String get conPasteHere;
+
+  /// No description provided for @conSearchThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca «{text}»'**
+  String conSearchThis(String text);
+
+  /// No description provided for @conAskAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi a BrainiacPlus'**
+  String get conAskAi;
+
+  /// No description provided for @conAskAiPrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Spiegami questo output della console del progetto e dimmi cosa fare:'**
+  String get conAskAiPrompt;
+
+  /// No description provided for @conSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva in un file'**
+  String get conSave;
+
+  /// No description provided for @conSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato in {path}'**
+  String conSaved(String path);
+
+  /// No description provided for @conSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a salvare il file.'**
+  String get conSaveFailed;
+
+  /// No description provided for @conTimes.
+  ///
+  /// In it, this message translates to:
+  /// **'Orario di ogni riga'**
+  String get conTimes;
+
+  /// No description provided for @conTextBigger.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo più grande'**
+  String get conTextBigger;
+
+  /// No description provided for @conTextSmaller.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo più piccolo'**
+  String get conTextSmaller;
+
+  /// No description provided for @conTextNormal.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo normale'**
+  String get conTextNormal;
+
+  /// No description provided for @conMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre operazioni'**
+  String get conMore;
+
+  /// No description provided for @conAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui di nuovo'**
+  String get conAgain;
+
+  /// No description provided for @conOnlyThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra solo questa'**
+  String get conOnlyThis;
+
+  /// No description provided for @conCmdProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Del progetto'**
+  String get conCmdProject;
+
+  /// No description provided for @conCmdTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlli e strumenti'**
+  String get conCmdTools;
+
+  /// No description provided for @conCmdRecent.
+  ///
+  /// In it, this message translates to:
+  /// **'Usati da poco'**
+  String get conCmdRecent;
+
+  /// No description provided for @conCmdNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui non ci sono comandi pronti. Scrivine uno in basso: resterà in questa pagina.'**
+  String get conCmdNone;
+
+  /// No description provided for @conEditFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica prima di eseguire'**
+  String get conEditFirst;
+
+  /// No description provided for @conOpenFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri {file}'**
+  String conOpenFile(String file);
+
+  /// No description provided for @conStartedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviato alle {time}'**
+  String conStartedAt(String time);
+
+  /// No description provided for @conTook.
+  ///
+  /// In it, this message translates to:
+  /// **'durato {time}'**
+  String conTook(String time);
+
+  /// No description provided for @conShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la console'**
+  String get conShow;
+
+  /// No description provided for @conHide.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi la console'**
+  String get conHide;
+
+  /// No description provided for @conGestures.
+  ///
+  /// In it, this message translates to:
+  /// **'Gesti e scorciatoie'**
+  String get conGestures;
+
+  /// No description provided for @conGestureBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Doppio clic sulla barra'**
+  String get conGestureBar;
+
+  /// No description provided for @conGestureBarDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'La console prende tutta la pagina, o la restituisce'**
+  String get conGestureBarDoes;
+
+  /// No description provided for @conGestureDrag.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina la barra'**
+  String get conGestureDrag;
+
+  /// No description provided for @conGestureDragDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia l\'altezza; con un colpo in giù si chiude'**
+  String get conGestureDragDoes;
+
+  /// No description provided for @conGestureWheel.
+  ///
+  /// In it, this message translates to:
+  /// **'{key} e rotella'**
+  String conGestureWheel(String key);
+
+  /// No description provided for @conGestureWheelDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Ingrandisce o rimpicciolisce il testo'**
+  String get conGestureWheelDoes;
+
+  /// No description provided for @conGestureTabs.
+  ///
+  /// In it, this message translates to:
+  /// **'Rotella sulle schede'**
+  String get conGestureTabs;
+
+  /// No description provided for @conGestureTabsDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa da una scheda all\'altra'**
+  String get conGestureTabsDoes;
+
+  /// No description provided for @conGestureMiddle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tasto centrale su un\'attività'**
+  String get conGestureMiddle;
+
+  /// No description provided for @conGestureMiddleDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'La toglie, se è finita'**
+  String get conGestureMiddleDoes;
+
+  /// No description provided for @conGestureRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Tasto destro'**
+  String get conGestureRight;
+
+  /// No description provided for @conGestureRightDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia, cerca, chiedi all\'assistente, riesegui'**
+  String get conGestureRightDoes;
+
+  /// No description provided for @conGestureDrop.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina un file sul comando'**
+  String get conGestureDrop;
+
+  /// No description provided for @conGestureDropDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrive il suo percorso'**
+  String get conGestureDropDoes;
+
+  /// No description provided for @conGestureFind.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nell\'output'**
+  String get conGestureFind;
+
+  /// No description provided for @conFreePort.
+  ///
+  /// In it, this message translates to:
+  /// **'Libera la porta'**
+  String get conFreePort;
+
+  /// No description provided for @conFreePortTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudere il programma che usa la porta {port}?'**
+  String conFreePortTitle(String port);
+
+  /// No description provided for @conFreePortBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Se ha del lavoro non salvato, si perde. Poi il progetto riparte.'**
+  String get conFreePortBody;
+
+  /// No description provided for @conFreePortGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi e riavvia'**
+  String get conFreePortGo;
+
+  /// No description provided for @conFreePortUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Il sistema non dice chi usa la porta: può essere il programma di un altro utente.'**
+  String get conFreePortUnknown;
+
+  /// No description provided for @conFreePortFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'La porta è ancora occupata.'**
+  String get conFreePortFailed;
+
+  /// No description provided for @conMaximize.
+  ///
+  /// In it, this message translates to:
+  /// **'Ingrandisci'**
+  String get conMaximize;
+
+  /// No description provided for @conShrink.
+  ///
+  /// In it, this message translates to:
+  /// **'Riduci'**
+  String get conShrink;
+
+  /// No description provided for @conStopTask.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma «{name}»'**
+  String conStopTask(String name);
+
+  /// No description provided for @conRemoveTask.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli «{name}» dalla console'**
+  String conRemoveTask(String name);
+
+  /// No description provided for @conTroublePackages.
+  ///
+  /// In it, this message translates to:
+  /// **'Mancano dei pacchetti del progetto.'**
+  String get conTroublePackages;
+
+  /// No description provided for @conInstallRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa e riavvia'**
+  String get conInstallRestart;
+
+  /// No description provided for @conTroublePort.
+  ///
+  /// In it, this message translates to:
+  /// **'La porta è già usata da un altro programma.'**
+  String get conTroublePort;
+
+  /// No description provided for @conTroubleTool.
+  ///
+  /// In it, this message translates to:
+  /// **'Su questo computer manca {tool}.'**
+  String conTroubleTool(String tool);
+
+  /// No description provided for @conSeeSdk.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi gli SDK'**
+  String get conSeeSdk;
+
+  /// No description provided for @conPkgReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo i file del progetto…'**
+  String get conPkgReading;
+
+  /// No description provided for @conPkgNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non ha un elenco di pacchetti che la console sa gestire (npm, pnpm, yarn, bun, pub, pip, uv, cargo, go).'**
+  String get conPkgNone;
+
+  /// No description provided for @conPkgEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun pacchetto in {file}.'**
+  String conPkgEmpty(String file);
+
+  /// No description provided for @conPkgCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} pacchetti'**
+  String conPkgCount(int count);
+
+  /// No description provided for @conPkgMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} da installare'**
+  String conPkgMissing(int count);
+
+  /// No description provided for @conPkgOutdated.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} da aggiornare'**
+  String conPkgOutdated(int count);
+
+  /// No description provided for @conPkgInstallAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa tutto'**
+  String get conPkgInstallAll;
+
+  /// No description provided for @conCheckUpdates.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca aggiornamenti'**
+  String get conCheckUpdates;
+
+  /// No description provided for @conChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco…'**
+  String get conChecking;
+
+  /// No description provided for @conCheckFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ho avuto risposta: controlla la rete e riprova.'**
+  String get conCheckFailed;
+
+  /// No description provided for @conAllFresh.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto aggiornato'**
+  String get conAllFresh;
+
+  /// No description provided for @conPkgAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un pacchetto: nome o nome@versione'**
+  String get conPkgAddHint;
+
+  /// No description provided for @conPkgAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi'**
+  String get conPkgAdd;
+
+  /// No description provided for @conPkgBadName.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è il nome di un pacchetto di {manager}.'**
+  String conPkgBadName(String manager);
+
+  /// No description provided for @conPkgDev.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo per lo sviluppo'**
+  String get conPkgDev;
+
+  /// No description provided for @conPkgDevTag.
+  ///
+  /// In it, this message translates to:
+  /// **'sviluppo'**
+  String get conPkgDevTag;
+
+  /// No description provided for @conPkgLocalTag.
+  ///
+  /// In it, this message translates to:
+  /// **'locale'**
+  String get conPkgLocalTag;
+
+  /// No description provided for @conPkgMissingTag.
+  ///
+  /// In it, this message translates to:
+  /// **'manca'**
+  String get conPkgMissingTag;
+
+  /// No description provided for @conUpdateTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna a {version}'**
+  String conUpdateTo(String version);
+
+  /// No description provided for @conPkgRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli {name}'**
+  String conPkgRemove(String name);
+
+  /// No description provided for @conPkgRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Togliere {name}?'**
+  String conPkgRemoveTitle(String name);
+
+  /// No description provided for @conPkgRemoveBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il codice che lo usa smette di funzionare. Puoi rimetterlo da qui.'**
+  String get conPkgRemoveBody;
+
+  /// No description provided for @conRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli'**
+  String get conRemove;
+
+  /// No description provided for @conBigStepTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Portare {name} alla {version}?'**
+  String conBigStepTitle(String name, String version);
+
+  /// No description provided for @conBigStepBody.
+  ///
+  /// In it, this message translates to:
+  /// **'È un salto di versione grande: può chiedere modifiche al codice del progetto.'**
+  String get conBigStepBody;
+
+  /// No description provided for @conUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna'**
+  String get conUpdate;
+
+  /// No description provided for @conPkgVenv.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto non ha ancora un ambiente Python suo: «Installa tutto» crea la cartella .venv e mette lì i pacchetti.'**
+  String get conPkgVenv;
+
+  /// No description provided for @conPkgBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Un\'altra operazione sui pacchetti è in corso'**
+  String get conPkgBusy;
+
+  /// No description provided for @conSdkNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non chiede nessun SDK che la console conosca.'**
+  String get conSdkNone;
+
+  /// No description provided for @conSdkMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è su questo computer'**
+  String get conSdkMissing;
+
+  /// No description provided for @conSdkWants.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto chiede {range} ({file})'**
+  String conSdkWants(String range, String file);
+
+  /// No description provided for @conSdkOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione non adatta'**
+  String get conSdkOut;
+
+  /// No description provided for @conSdkOk.
+  ///
+  /// In it, this message translates to:
+  /// **'A posto'**
+  String get conSdkOk;
+
+  /// No description provided for @conSdkNewer.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è la {version}'**
+  String conSdkNewer(String version);
+
+  /// No description provided for @conSdkInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa'**
+  String get conSdkInstall;
+
+  /// No description provided for @conSdkPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il sito'**
+  String get conSdkPage;
+
+  /// No description provided for @conSdkUpdateTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornare {name}?'**
+  String conSdkUpdateTitle(String name);
+
+  /// No description provided for @conSdkUpdateBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Vale per tutto il computer, quindi anche per gli altri progetti che lo usano.'**
+  String get conSdkUpdateBody;
+
+  /// No description provided for @conSdkInstallTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Installare {name}?'**
+  String conSdkInstallTitle(String name);
 }
 
 class _AppLocalizationsDelegate

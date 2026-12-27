@@ -363,6 +363,17 @@ void main() {
   });
 
   group('fix wave of the review of fix/app-git-hardening', () {
+    test("the Supabase account's access is an empty tmpfs", () {
+      final h = home.path;
+      File('$h/.supabase/access-token')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('FAKE');
+      expect(
+        _tmpfs(_box(h).wrap(['t'], cwd: project.path)),
+        contains('$h/.supabase'),
+      );
+    });
+
     test('~/.gnupg and ~/.password-store are empty tmpfs', () async {
       final h = home.path;
       for (final f in [

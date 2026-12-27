@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/google/data_portability.dart';
+import '../../../../../core/google/gmail_receipts.dart';
 import '../../../../../core/services/service_logo.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../../../../core/widgets/service_mark.dart';
+import '../../../../connections/connections_screen.dart';
 import '../../../../connections/github_app_login.dart'
     show githubOpenUrlProvider;
 import '../../../../connections/google/google_card.dart'
@@ -18,6 +20,7 @@ import '../../widgets/usage_panel.dart';
 import '../expense.dart';
 import '../expense_providers.dart';
 import '../google_subscriptions.dart';
+import '../play_receipts.dart';
 import 'expense_words.dart';
 
 /// Where a person sees and cancels their own.
@@ -27,29 +30,54 @@ final kPlaySubscriptionsUrl = Uri.https(
 );
 final kTakeoutUrl = Uri.https('takeout.google.com', '/');
 
-/// The subscriptions paid through Google Play: asked to Google with the
-/// person's own client, or read from a file of Google Takeout.
-class GoogleSubscriptionsPanel extends ConsumerWidget {
+/// The subscriptions paid through Google Play. The way in is the Google
+/// connection the person already has: it reads the receipts in Gmail. The
+/// export, by file or with a sign-in of its own, stays under «Altri modi».
+class GoogleSubscriptionsPanel extends ConsumerStatefulWidget {
   const GoogleSubscriptionsPanel({
     super.key,
     required this.imported,
+    required this.onReceipts,
     required this.onFile,
     required this.onFound,
   });
 
   /// How many of the expenses came from Google.
   final int imported;
+  final VoidCallback onReceipts;
   final VoidCallback onFile;
   final ValueChanged<List<GoogleSubscription>> onFound;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GoogleSubscriptionsPanel> createState() =>
+      _GoogleSubscriptionsPanelState();
+}
+
+class _GoogleSubscriptionsPanelState
+    extends ConsumerState<GoogleSubscriptionsPanel> {
+  bool _more = false;
+
+  Future<void> _connect() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ConnectionsScreen(section: ConnectionsSection.google),
+      ),
+    );
+    if (mounted) ref.invalidate(googleStepProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final state = ref.watch(googleImportProvider);
-    final google = ref.read(googleImportProvider.notifier);
-    final connected = ref.watch(googleStepProvider) != GoogleStep.noClient;
+    final step = ref.watch(googleStepProvider);
+    final ready = step == GoogleStep.ready;
+    final receipts = ref.watch(playReceiptsProvider);
+    final export = ref.watch(googleImportProvider);
     void open(Uri url) => unawaited(ref.read(githubOpenUrlProvider)(url));
-    final problem = state.problem;
+    final problem = ready ? receipts.problem : null;
+    // An export under way, or its answer, is never left behind a button.
+    final busy = export.step != GoogleImportStep.idle;
+    final more = _more || busy;
     return UsagePanel(
       title: l.expGoogle,
       icon: AppIcons.repeat,
@@ -58,90 +86,227 @@ class GoogleSubscriptionsPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            switch (state.step) {
-              GoogleImportStep.signingIn => l.expGoogleSigning,
-              GoogleImportStep.waiting => l.expGoogleWaiting,
-              GoogleImportStep.ready => l.expGoogleReady(state.found.length),
-              GoogleImportStep.error => _problem(l, problem!.problem),
-              GoogleImportStep.idle =>
-                imported > 0 ? l.expGoogleSome(imported) : l.expGoogleIntro,
-            },
-            key: const ValueKey('expenses.google.state'),
+            _state(l, ready, receipts),
+            key: const ValueKey('expenses.google.receipts.state'),
             style: UsageInk.body.copyWith(
-              color: state.step == GoogleImportStep.error
-                  ? HudTheme.amber
-                  : null,
+              color: problem == null ? null : HudTheme.amber,
             ),
           ),
-          if (problem?.detail case final d?) ...[
-            const SizedBox(height: 4),
-            Text(d, style: UsageInk.note),
-          ],
-          if (state.step == GoogleImportStep.idle) ...[
-            const SizedBox(height: 6),
-            Text(
-              connected ? l.expGoogleNeeds : l.expGoogleNoClient,
-              style: UsageInk.note,
+          if (receipts.reading) ...[
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: receipts.total == 0
+                  ? null
+                  : receipts.done / receipts.total,
+              minHeight: 3,
+              borderRadius: BorderRadius.circular(2),
             ),
           ],
+          if (receipts.last case PlayReading(
+            :final unread,
+          ) when unread > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              l.expReceiptsUnread(unread),
+              key: const ValueKey('expenses.google.receipts.unread'),
+              style: UsageInk.note.copyWith(color: HudTheme.amber),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            ready ? l.expReceiptsPrivacy : l.expReceiptsConnect,
+            style: UsageInk.note,
+          ),
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
             runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (state.step == GoogleImportStep.ready)
+              if (!ready || _needsConnections(problem))
                 FilledButton(
-                  key: const ValueKey('expenses.google.show'),
-                  onPressed: () {
-                    onFound(state.found);
-                    google.done();
-                  },
-                  child: Text(l.expGoogleShow),
+                  key: const ValueKey('expenses.google.connect'),
+                  onPressed: () => unawaited(_connect()),
+                  child: Text(
+                    ready ? l.expReceiptsFix : l.expReceiptsConnectButton,
+                  ),
+                ),
+              if (ready && !_needsConnections(problem))
+                FilledButton.icon(
+                  key: const ValueKey('expenses.google.receipts'),
+                  onPressed: receipts.reading ? null : widget.onReceipts,
+                  icon: Icon(
+                    widget.imported > 0 ? AppIcons.refresh : AppIcons.search,
+                    size: 15,
+                  ),
+                  label: Text(
+                    widget.imported > 0
+                        ? l.expReceiptsUpdate
+                        : l.expReceiptsRead,
+                  ),
                 )
-              else if (state.step == GoogleImportStep.waiting) ...[
+              else if (ready)
                 OutlinedButton(
-                  key: const ValueKey('expenses.google.look'),
-                  onPressed: google.look,
-                  child: Text(l.expGoogleLook),
-                ),
-                TextButton(
-                  key: const ValueKey('expenses.google.cancel'),
-                  onPressed: google.cancel,
-                  child: Text(l.commonCancel),
-                ),
-              ] else if (connected)
-                OutlinedButton(
-                  key: const ValueKey('expenses.google.start'),
-                  onPressed: state.step == GoogleImportStep.signingIn
-                      ? null
-                      : () => google.start(l.expGoogleBack),
-                  child: Text(l.expGoogleAsk),
-                ),
-              if (state.step != GoogleImportStep.ready &&
-                  state.step != GoogleImportStep.waiting)
-                OutlinedButton.icon(
-                  key: const ValueKey('expenses.google.file'),
-                  onPressed: onFile,
-                  icon: const Icon(AppIcons.upload, size: 15),
-                  label: Text(l.expGoogleFile),
-                ),
-              if (problem?.problem == PortabilityProblem.apiOff)
-                TextButton(
-                  onPressed: () => open(kDataPortabilityEnableUrl),
-                  child: Text(l.expGoogleEnable),
+                  key: const ValueKey('expenses.google.receipts'),
+                  onPressed: receipts.reading ? null : widget.onReceipts,
+                  child: Text(l.commonRetry),
                 ),
               TextButton(
-                onPressed: () => open(kTakeoutUrl),
-                child: Text(l.expGoogleTakeout),
-              ),
-              TextButton(
+                key: const ValueKey('expenses.google.manage'),
                 onPressed: () => open(kPlaySubscriptionsUrl),
                 child: Text(l.expGoogleManage),
               ),
+              if (!busy)
+                TextButton(
+                  key: const ValueKey('expenses.google.more'),
+                  onPressed: () => setState(() => _more = !_more),
+                  child: Text(more ? l.expReceiptsLess : l.expReceiptsMore),
+                ),
             ],
           ),
+          if (more) ...[
+            const Divider(height: 28),
+            _ExportWays(
+              connected: step != GoogleStep.noClient,
+              onFile: widget.onFile,
+              onFound: widget.onFound,
+            ),
+          ],
         ],
       ),
+    );
+  }
+
+  String _state(AppLocalizations l, bool ready, PlayReceiptsState s) {
+    if (ready) {
+      if (s.reading) {
+        return s.total == 0
+            ? l.expReceiptsLooking
+            : l.expReceiptsReading(s.done, s.total);
+      }
+      if (s.problem case final p?) {
+        return switch (p) {
+          GmailProblem.expired => l.expReceiptsExpired,
+          GmailProblem.clientRejected => l.expReceiptsClient,
+          GmailProblem.apiOff => l.expReceiptsApiOff,
+          GmailProblem.noPermission => l.expReceiptsNoPermission,
+          GmailProblem.offline => l.expGoogleNetwork,
+        };
+      }
+      if (s.last case final last?) {
+        return last.found.isEmpty
+            ? l.expReceiptsNone
+            : l.expReceiptsFound(last.found.length);
+      }
+    }
+    return widget.imported > 0
+        ? l.expGoogleSome(widget.imported)
+        : l.expGoogleIntro;
+  }
+
+  /// What is put right in Connessioni → Google, not by trying again.
+  static bool _needsConnections(GmailProblem? p) =>
+      p != null && p != GmailProblem.offline;
+}
+
+/// The list that Google exports: from a file of Google Takeout, or asked
+/// with a sign-in of its own and the person's own client.
+class _ExportWays extends ConsumerWidget {
+  const _ExportWays({
+    required this.connected,
+    required this.onFile,
+    required this.onFound,
+  });
+
+  final bool connected;
+  final VoidCallback onFile;
+  final ValueChanged<List<GoogleSubscription>> onFound;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final state = ref.watch(googleImportProvider);
+    final google = ref.read(googleImportProvider.notifier);
+    void open(Uri url) => unawaited(ref.read(githubOpenUrlProvider)(url));
+    final problem = state.problem;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          switch (state.step) {
+            GoogleImportStep.signingIn => l.expGoogleSigning,
+            GoogleImportStep.waiting => l.expGoogleWaiting,
+            GoogleImportStep.ready => l.expGoogleReady(state.found.length),
+            GoogleImportStep.error => _problem(l, problem!.problem),
+            GoogleImportStep.idle =>
+              connected ? l.expGoogleNeeds : l.expGoogleNoClient,
+          },
+          key: const ValueKey('expenses.google.state'),
+          style: switch (state.step) {
+            GoogleImportStep.idle => UsageInk.note,
+            GoogleImportStep.error => UsageInk.body.copyWith(
+              color: HudTheme.amber,
+            ),
+            _ => UsageInk.body,
+          },
+        ),
+        if (problem?.detail case final d?) ...[
+          const SizedBox(height: 4),
+          Text(d, style: UsageInk.note),
+        ],
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (state.step == GoogleImportStep.ready)
+              FilledButton(
+                key: const ValueKey('expenses.google.show'),
+                onPressed: () {
+                  onFound(state.found);
+                  google.done();
+                },
+                child: Text(l.expGoogleShow),
+              )
+            else if (state.step == GoogleImportStep.waiting) ...[
+              OutlinedButton(
+                key: const ValueKey('expenses.google.look'),
+                onPressed: google.look,
+                child: Text(l.expGoogleLook),
+              ),
+              TextButton(
+                key: const ValueKey('expenses.google.cancel'),
+                onPressed: google.cancel,
+                child: Text(l.commonCancel),
+              ),
+            ] else if (connected)
+              OutlinedButton(
+                key: const ValueKey('expenses.google.start'),
+                onPressed: state.step == GoogleImportStep.signingIn
+                    ? null
+                    : () => google.start(l.expGoogleBack),
+                child: Text(l.expGoogleAsk),
+              ),
+            if (state.step != GoogleImportStep.ready &&
+                state.step != GoogleImportStep.waiting)
+              OutlinedButton.icon(
+                key: const ValueKey('expenses.google.file'),
+                onPressed: onFile,
+                icon: const Icon(AppIcons.upload, size: 15),
+                label: Text(l.expGoogleFile),
+              ),
+            if (problem?.problem == PortabilityProblem.apiOff)
+              TextButton(
+                onPressed: () => open(kDataPortabilityEnableUrl),
+                child: Text(l.expGoogleEnable),
+              ),
+            TextButton(
+              onPressed: () => open(kTakeoutUrl),
+              child: Text(l.expGoogleTakeout),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

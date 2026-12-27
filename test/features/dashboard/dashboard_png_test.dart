@@ -18,8 +18,14 @@ import 'package:brainiac_plus/features/ai_assistant/models/run_verdict.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_controller.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_grid.dart';
+import 'package:brainiac_plus/features/dashboard/board/board_gallery.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_layout.dart';
+import 'package:brainiac_plus/features/dashboard/board/board_shown.dart';
+import 'package:brainiac_plus/features/dashboard/board/tile_registry.dart';
+import 'package:brainiac_plus/features/dashboard/board/tiles/custom_panel_tile.dart';
 import 'package:brainiac_plus/features/dashboard/board/tiles/quick_actions.dart';
+import 'package:brainiac_plus/features/dashboard/layout/custom_panels.dart';
+import 'package:flutter/gestures.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/project_detail_provider.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/projects_provider.dart';
 import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
@@ -378,25 +384,160 @@ final List<PngScenario> _scenarios = [
       await tester.ensureVisible(find.byKey(const ValueKey('tile.machine')));
     },
   ),
-  // The catalogue in edit mode: every entry says what the widget does.
+  // «Personalizza plancia» (spec 2026-12-27-dashboard-canvas).
+  // The gallery, with the live preview of a widget.
   (
-    name: 'catalogo',
+    name: 'galleria',
     overrides: [],
     prepare: (tester, container) async {
-      container.read(boardEditModeProvider.notifier).state = true;
-      await tester.pump();
-      await tester.tap(find.text('Aggiungi widget'));
+      await _edit(tester, container);
+      await tester.tap(find.byKey(const ValueKey('board.addWidget')));
+      await _open(tester);
+      final card = find.byKey(const ValueKey('gallery.entry.machine'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
     },
   ),
-  // Edit mode: the bar, a grip, a corner and a ⋯ on every tile, and
-  // «+ Aggiungi» in the holes and after the last row.
+  // Edit mode: the bar, a grip, sides, a corner and a ⋯ on every tile, and
+  // «Aggiungi qui» in the free spots and after the last row.
+  (name: 'modifica', overrides: [], prepare: _edit),
+  // A tile held in mid air: its landing place, the others making room.
   (
-    name: 'modifica',
+    name: 'sposta',
     overrides: [],
-    prepare: (tester, container) async =>
-        container.read(boardEditModeProvider.notifier).state = true,
+    prepare: (tester, container) async {
+      await _edit(tester, container);
+      final grip = find.byKey(const ValueKey('board.drag.lastProject'));
+      if (grip.evaluate().isEmpty) return;
+      final hand = await tester.startGesture(tester.getCenter(grip));
+      await hand.moveBy(const Offset(180, 40));
+      await tester.pump();
+      await hand.moveBy(const Offset(320, 60));
+    },
+  ),
+  // Outside edit mode, the mouse on a tile: grip, ⋯ and the side pulled.
+  (
+    name: 'tira-un-lato',
+    overrides: [],
+    prepare: (tester, container) async {
+      final tile = find.byKey(const ValueKey('tile.lastProject'));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(tile));
+      await tester.pump();
+      await tester.pump();
+      final side = find.byKey(const ValueKey('board.edge.lastProject.right'));
+      if (side.evaluate().isEmpty) return;
+      await mouse.moveTo(tester.getCenter(side));
+      await tester.pump();
+      await mouse.down(tester.getCenter(side));
+      await mouse.moveBy(const Offset(-170, 0));
+      await tester.pump(const Duration(milliseconds: 200));
+    },
+  ),
+  // The person's own panels beside the widgets.
+  (
+    name: 'pannelli-propri',
+    overrides: [],
+    prepare: (tester, container) async => _ownPanels(tester, container),
+  ),
+  (
+    name: 'pannelli-propri-modifica',
+    overrides: [],
+    prepare: (tester, container) async {
+      await _ownPanels(tester, container);
+      await _edit(tester, container);
+    },
+  ),
+  // «Crea pannello» from the board: a list, with the source to pick.
+  (
+    name: 'crea-pannello',
+    overrides: [],
+    prepare: (tester, container) async {
+      await _edit(tester, container);
+      await tester.tap(find.byKey(const ValueKey('board.createPanel')));
+      await _open(tester);
+    },
   ),
 ];
+
+Future<void> _edit(WidgetTester tester, ProviderContainer container) async {
+  container.read(boardEditModeProvider.notifier).state = true;
+  await tester.pump();
+  await tester.pump();
+}
+
+/// A sheet or a gallery opening.
+Future<void> _open(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+/// A note, a list and a row of buttons, placed around «Ultimo progetto».
+Future<void> _ownPanels(
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
+  final temp = Directory.systemTemp.createTempSync('board_png');
+  addTearDown(() => temp.deleteSync(recursive: true));
+  final root = Directory('${temp.path}/sito-panificio')..createSync();
+  File('${root.path}/idee.md').writeAsStringSync(
+    '# Idee per il video\n\n- **Apertura** con il forno acceso\n'
+    '- La farina che cade, al rallentatore\n- Chiusura sul logo\n\n'
+    'Durata: trenta secondi, verticale.\n',
+  );
+  File('${root.path}/oggi.md').writeAsStringSync(
+    '- [x] Rispondere al fornitore\n- [x] Foto del pane\n'
+    '- [ ] Montare il video\n- [ ] Prenotare il tavolo\n',
+  );
+  final controller = container.read(boardControllerProvider.notifier);
+  void panel(CustomPanel panel, BoardRect at) => controller.add(
+    kCustomTileType,
+    span: const TileSpan(1, 4),
+    multiInstance: true,
+    config: BoardPanel(panel, root.path).toConfig(),
+    at: at,
+    from: (board) => asShown(
+      board,
+      container.read(tileRegistryProvider),
+      coreFloats: container.read(coreFloatsProvider),
+    ),
+  );
+  panel(
+    const CustomPanel(
+      id: 'u-idee',
+      kind: CustomPanelKind.note,
+      title: 'Idee per il video',
+      color: 0xFF7D44F1,
+      path: 'idee.md',
+    ),
+    const BoardRect(0, 0, 17, 14),
+  );
+  panel(
+    const CustomPanel(
+      id: 'u-oggi',
+      kind: CustomPanelKind.list,
+      title: 'Da fare oggi',
+      color: 0xFF4ADE80,
+      path: 'oggi.md',
+    ),
+    const BoardRect(17, 0, 14, 14),
+  );
+  panel(
+    const CustomPanel(
+      id: 'u-comandi',
+      kind: CustomPanelKind.buttons,
+      title: 'Le mie frasi',
+      color: 0xFFFF7A1A,
+      buttons: [
+        PanelButton(PanelButtonAction.ask, 'Riassumi cosa è successo oggi'),
+        PanelButton(PanelButtonAction.ask, 'Scrivi la didascalia del video'),
+        PanelButton(PanelButtonAction.ask, 'Cosa resta da fare?'),
+      ],
+    ),
+    const BoardRect(31, 0, 17, 14),
+  );
+  await tester.pump();
+}
 
 /// A subagent of rete7, for the office scenario.
 AgentRef _office(String id) =>

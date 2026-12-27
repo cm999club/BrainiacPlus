@@ -334,6 +334,12 @@ struct ChatView: View {
     /// Il Core sta rispondendo in questa chat.
     private var isRunning: Bool { isOnComputer && session.focus?.busy == true }
 
+    /// L'agente legge quello che si scrive mentre lavora: chiede lo stesso
+    /// permesso di rispondere alle sue domande.
+    private var adds: Bool {
+        isRunning && session.canAnswer && session.focus?.readsWhileWorking == true
+    }
+
     /// Il Core lavora altrove: il computer rifiuterebbe l'invio.
     private var busyElsewhere: Bool { !isOnComputer && session.focus?.busy == true }
 
@@ -431,7 +437,7 @@ struct ChatView: View {
     }
 
     private var canSend: Bool {
-        !sending && !isRunning && !busyElsewhere && ChatCompose.cleaned(draft) != nil
+        !sending && (!isRunning || adds) && !busyElsewhere && ChatCompose.cleaned(draft) != nil
     }
 
     // MARK: - Azioni
