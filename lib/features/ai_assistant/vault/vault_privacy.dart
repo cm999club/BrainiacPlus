@@ -241,6 +241,9 @@ final List<RegExp> _knownForms = [
   RegExp(r'(?<![A-Za-z0-9])xox[abposr]-[A-Za-z0-9-]{10,}'),
   RegExp(r'(?<![A-Za-z0-9])(?:AKIA|ASIA)[0-9A-Z]{16}'),
   RegExp(r'(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{35}'),
+  // Supabase: the account's access token and a project's secret key.
+  RegExp(r'(?<![A-Za-z0-9])sbp_[A-Za-z0-9_]{40,}'),
+  RegExp(r'(?<![A-Za-z0-9])sb_secret_[A-Za-z0-9_-]{20,}'),
   // The age secret key of the .env vault (the vault is pure Dart: the shape
   // is spelled out here, as in env_vault/age_cli.dart).
   RegExp(

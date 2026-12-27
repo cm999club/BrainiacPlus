@@ -120,6 +120,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
     public let phoneDecides: Bool
     /// Il messaggio di quell'invio, come partirà; di una domanda, il dettaglio.
     public let detail: String?
+    /// L'agente passa il browser del computer alla persona.
+    public let handoff: PhoneHandoffItem?
 
     public init(
         id: String,
@@ -129,7 +131,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
         sessionId: String?,
         questions: [PhoneQuestionItem],
         phoneDecides: Bool = false,
-        detail: String? = nil
+        detail: String? = nil,
+        handoff: PhoneHandoffItem? = nil
     ) {
         self.id = id
         self.isApproval = isApproval
@@ -139,6 +142,7 @@ public struct PhoneInteractionItem: Equatable, Sendable {
         self.questions = questions
         self.phoneDecides = phoneDecides
         self.detail = detail
+        self.handoff = handoff
     }
 
     /// Si risponde solo a una domanda con almeno una domanda dentro.
@@ -158,7 +162,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
             sessionId: raw?["sessionId"]?.string,
             questions: (raw?["questions"]?.array ?? []).compactMap(PhoneQuestionItem.parse),
             phoneDecides: raw?["phoneDecides"]?.bool == true,
-            detail: raw?["detail"]?.string
+            detail: raw?["detail"]?.string,
+            handoff: PhoneHandoffItem.parse(raw?["handoff"])
         )
     }
 }

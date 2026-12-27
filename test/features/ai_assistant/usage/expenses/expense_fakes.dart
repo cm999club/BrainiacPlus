@@ -3,6 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:brainiac_plus/core/google/data_portability.dart';
+import 'package:brainiac_plus/core/google/gmail_receipts.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/expenses/expense.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/expenses/expense_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/expenses/expense_store.dart';
@@ -63,7 +64,11 @@ List<Override> expenseOverrides(
   MemoryExpenses store, {
   List<PickedFile> files = const [],
   List<String>? opened,
+  GoogleStep google = GoogleStep.noClient,
+  Future<List<PlayMail>> Function(void Function(int, int))? mails,
 }) => [
+  googleStepProvider.overrideWith((ref) => google),
+  gmailReceiptsProvider.overrideWithValue(mails ?? (_) async => const []),
   googleHomeProvider.overrideWithValue('/nonexistent-home'),
   expenseStoreProvider.overrideWithValue(store),
   pickFilesProvider.overrideWithValue((extensions, _) async {
@@ -78,6 +83,13 @@ List<Override> expenseOverrides(
   }),
   googleImportProvider.overrideWith((ref) => FakeGoogle()),
 ];
+
+/// A receipt of Google Play with the layout of the real ones. Made up.
+PlayMail playReceipt(DateTime day, String item) => PlayMail(
+  received: day,
+  subject: 'Your Google Play Order Receipt',
+  texts: ['Order number: GPA.0000-0000-0000-00000\n$item\nAuto-renewing'],
+);
 
 /// Taps [button] and gives the reader of the PDF, which works in an isolate,
 /// the real time it needs.

@@ -5,8 +5,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/l10n/l10n.dart' show appL10nProvider;
+import '../../core/l10n/l10n.dart' show AppLocalizations, appL10nProvider;
 import '../../core/services/voice_input_service.dart' show VoiceCaptureState;
+import '../../routes/app_routes.dart';
 import '../ai_assistant/controllers/ai_chat_controller.dart'
     show aiChatControllerProvider;
 import '../ai_assistant/controllers/ambient_listening_provider.dart';
@@ -128,6 +129,7 @@ CompanionInputs readCompanionInputs(Ref ref) {
   final settings = ref.read(extendedSettingsProvider);
   final capture = ref.read(voiceCaptureProvider);
   final tasks = ref.read(backgroundAgentQueueProvider).tasks;
+  final now = DateTime.now();
   return CompanionInputs(
     on: settings.coreOnScreen,
     hands: settings.computerControl,
@@ -138,20 +140,49 @@ CompanionInputs readCompanionInputs(Ref ref) {
     chatBusy: ref.read(aiChatControllerProvider).isLoading,
     agentsRunning: tasks.where((t) => t.status == TaskStatus.running).length,
     needsYou: tasks.any((t) => t.status == TaskStatus.needsInput),
+    justDone: tasks.any(
+      (t) =>
+          t.status == TaskStatus.completed &&
+          t.completed &&
+          companionIsNews(t.finishedAt, now),
+    ),
+    justFailed: tasks.any(
+      (t) =>
+          t.status == TaskStatus.failed && companionIsNews(t.finishedAt, now),
+    ),
     caption: ref.read(companionCaptionProvider),
   );
 }
+
+/// The name of [mood] under her feet, in the app's language.
+String companionLabelOf(AppLocalizations t, CompanionMood mood, int agents) =>
+    switch (mood) {
+      CompanionMood.idle => t.companionStateIdle,
+      CompanionMood.listening => t.companionStateListening,
+      CompanionMood.thinking => t.companionStateThinking,
+      CompanionMood.speaking => t.companionStateSpeaking,
+      CompanionMood.working => t.companionStateWorking(agents),
+      CompanionMood.ask => t.companionStateAsk,
+      CompanionMood.done => t.companionStateDone,
+      CompanionMood.failed => t.companionStateFailed,
+    };
 
 final companionHostProvider = Provider<CompanionHost>((ref) {
   final host = CompanionHost(
     readFrame: () {
       final t = ref.read(appL10nProvider);
+      final inputs = readCompanionInputs(ref);
       return companionFrameOf(
-        readCompanionInputs(ref),
+        inputs,
+        labelOf: (mood) => companionLabelOf(t, mood, inputs.agentsRunning),
+        agentsRoute: AppRoutes.agentRuns,
         menu: {
           'talk': t.companionMenuTalk,
           'chat': t.companionMenuChat,
+          'agents': t.companionMenuAgents,
           'stop': t.companionMenuStop,
+          'open': t.companionMenuOpen,
+          'close': t.companionMenuClose,
         },
       );
     },

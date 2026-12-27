@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/features/activity/controllers/activity_log_controller.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_apps_screen.dart';
+import 'package:brainiac_plus/features/craft_apps/craft_download.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_launcher_discovery.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_launcher_files.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_launcher_install.dart';
@@ -80,7 +81,7 @@ void main() {
   });
   tearDown(() => home.delete(recursive: true));
 
-  Future<_Installer> pump(WidgetTester tester) async {
+  Future<_Installer> pump(WidgetTester tester, {CraftFeedClient? feed}) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -107,6 +108,7 @@ void main() {
               service,
               discovery: discovery,
               installer: installer,
+              feed: feed,
               onActivity: (e) => ref.read(activityLogProvider.notifier).log(e),
             ),
           ),
@@ -145,6 +147,51 @@ void main() {
     await tester.pump();
     expect(started.single.$1, bin.path);
   });
+
+  for (final cached in [true, false]) {
+    testWidgets('a failed check never says «tutte aggiornate» '
+        '(${cached ? 'with' : 'without'} a cached feed)', (tester) async {
+      final bin = put('Downloads/artcraft-launcher.AppImage', 'x');
+      put(
+        '.local/share/applications/ai.storyteller.artcraft-launcher.desktop',
+        '[Desktop Entry]\nExec="${bin.path}"\n',
+      );
+      put(
+        '.cache/artcraft-launcher/feed.json',
+        cached
+            ? jsonEncode({
+                'catalog':
+                    '[[apps]]\nid = "photocraft"\n'
+                    '[apps.releases.stable]\nversion = "0.20.0"\n',
+              })
+            : '{}',
+      );
+      await pump(
+        tester,
+        feed: CraftFeedClient(
+          getText: (_) async =>
+              throw const CraftNetworkException('ha risposto 404.'),
+        ),
+      );
+      expect(
+        find.text('Tutte le app sono aggiornate.'),
+        cached ? findsOneWidget : findsNothing,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('craft-check-now')));
+      await tester.pumpAndSettle();
+      expect(find.text('ha risposto 404.'), findsOneWidget);
+      expect(find.text('Tutte le app sono aggiornate.'), findsNothing);
+      expect(
+        find.textContaining(
+          cached
+              ? 'nell\'ultimo elenco letto non c\'erano aggiornamenti'
+              : 'non so se ci sono aggiornamenti',
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('no Launcher: «Installa il Launcher» asks, installs, opens it', (
     tester,

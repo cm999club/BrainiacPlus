@@ -42,6 +42,8 @@ void main() {
     // Not under .brainiac of a project.
     'lib/core/services/git/safe_git.dart':
         'the .git file of a thread worktree, only when it is a real file',
+    'lib/features/dashboard/board/tiles/custom_panel_tile.dart':
+        '~/BrainiacPlus/plancia/.gitignore, only when nothing has that name',
     'lib/features/devices/relay_worker_kit.dart':
         '~/brainiac-relay, refuses links itself',
     'lib/features/ai_assistant/vault/vault_manifest.dart': '.brainiac-vault',

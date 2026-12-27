@@ -304,7 +304,9 @@ List<ChatEntry> groupChat(List<AiMessage> messages, {bool running = false}) {
           // la risposta arriva sotto.
           running:
               report == null &&
-              (atTail ? running : messages[i].interaction != null),
+              (atTail
+                  ? running
+                  : messages[i].interaction != null || messages[i].isMidRun),
         ),
       ),
     );

@@ -72,6 +72,10 @@ void main() {
         isNotNull,
       );
       expect(attachRootRefusal(p.join(home, '.ssh'), home: home), isNotNull);
+      expect(
+        attachRootRefusal(p.join(home, '.supabase'), home: home),
+        isNotNull,
+      );
       expect(attachRootRefusal(p.join(home, 'nope'), home: home), isNotNull);
       expect(attachRootRefusal('relativo', home: home), isNotNull);
     });

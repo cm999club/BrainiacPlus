@@ -71,6 +71,11 @@ loghi. Codice in `lib/core/services/`, pagina Impostazioni → Motore.
 
 - Il template di `qwen4` risponde 500 a `reasoning_effort: medium`: qwenctl
   lo avvia con `--reasoning-effort low`.
+- L'alias è lo stesso per ogni file: un nome a schermo, o scritto (resoconti,
+  consumi, autore dei commit), viene da `engineModelNameProvider` o
+  `modelNamerProvider` (`model_namer_provider.dart`), mai da
+  `aiTarget.model` (l'utente leggeva `qwen3.8-27b` con Qwen4 caricato,
+  2026-12-26).
 - llama.cpp è la release ROCm ufficiale in `~/ai/llama.cpp/current` (link a
   `b13046`, dal 2026-12-08). Per aggiornarlo si scarica la release nuova e si
   sposta il link; riserva la b11081 di `~/ai/rizzo-flow/runtimes`. Unsloth e

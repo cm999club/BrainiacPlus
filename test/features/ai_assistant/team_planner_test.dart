@@ -299,8 +299,9 @@ void main() {
         system,
         endsWith(
           'Rules: 2 to ${TeamPlanner.maxSubtasks} subtasks, in execution '
-          'order, each prompt self-contained (workers do not see the '
-          'original task).',
+          'order, each prompt self-contained. If the user wants to see a '
+          'plan, answer or approve something before the work starts, reply '
+          'single.',
         ),
       );
     });

@@ -1,0 +1,6 @@
+{
+  "description": "La risposta del computer a browser.view e browser.input durante un passaggio di controllo: la foto JPEG in base64, le misure in cui si mandano i tocchi, il sito, se è in https, e cosa c'è sotto il cursore (password, text o null).",
+  "message": {"id": 21, "ok": true, "result": {"jpeg": "/9j/2Q==", "width": 1280, "height": 720, "site": "negozio.example", "secure": true, "field": "password"}},
+  "expect": {"bytes": 4, "width": 1280, "height": 720, "site": "negozio.example", "secure": true, "field": "password"},
+  "input": {"id": "h1", "kind": "tap", "x": 640, "y": 360}
+}

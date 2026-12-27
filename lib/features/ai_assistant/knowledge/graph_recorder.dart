@@ -200,11 +200,13 @@ class GraphRecorder {
           case ToolType.editFile:
           case ToolType.writeFile:
           case ToolType.generate:
+          case ToolType.images:
             // Trimmed as the executor wrote it (`_resolveWritable`): a
             // model's padded path keyed a file that never joined the one
             // on disk.
             for (final written
-                in call.tool == ToolType.generate
+                in call.tool == ToolType.generate ||
+                        call.tool == ToolType.images
                     ? result.writtenPaths
                     : [?call.path]) {
               final raw = written.trim();

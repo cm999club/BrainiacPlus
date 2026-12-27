@@ -87,7 +87,7 @@ void main() {
     expect(status.state, GnomeExtensionState.unavailable);
   });
 
-  test('install copies the four files and switches it on', () async {
+  test('install copies its files and switches it on', () async {
     final shell = _FakeShell(enabled: ['other@example.org']);
     final x = ext(shell);
     expect((await x.read()).state, GnomeExtensionState.notInstalled);

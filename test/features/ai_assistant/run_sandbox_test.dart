@@ -133,6 +133,8 @@ const _credentialEnv = [
   '--unsetenv',
   'GITHUB_ENTERPRISE_TOKEN',
   '--unsetenv',
+  'SUPABASE_ACCESS_TOKEN',
+  '--unsetenv',
   'SSH_AUTH_SOCK',
   '--unsetenv',
   'GIT_ASKPASS',

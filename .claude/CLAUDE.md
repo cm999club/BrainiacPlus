@@ -108,8 +108,8 @@ dart run tool/docs_map.dart                                # se hai toccato un .
   sola: lì il gate è in locale.
 - Coverage: codice critico (auth, JWT, OAuth social, pagamenti) **≥ 90%**,
   resto ≥ 80%, prototipi esenti ma dichiarati tali.
-- Per output non-codice il gate è aprire e verificare il file prodotto.
-- Mai marcare un task completato con test rossi o lavoro parziale.
+- Per output non-codice il gate è aprire e verificare il file prodotto. Mai
+  marcare un task completato con test rossi o lavoro parziale.
 
 ## Comandi
 
@@ -149,12 +149,10 @@ Chiedi prima di sistemare. Aperti:
   `fl_chart`, `font_awesome_flutter`, `flutter_secure_storage` (plugin nativo,
   ancora linkato nel runner Linux), `xterm`, `flutter_speed_dial`,
   `glassmorphism_ui`, `supabase_flutter`.
-- `lib/core/services/instagram_cli_service.dart` è raggiungibile solo da
-  `tool/instagram_cli_runner.dart`.
+- `instagram_cli_service.dart` serve solo a `tool/instagram_cli_runner.dart`.
 - Token vecchi: possibili voci nel portachiavi di sistema (prima di maggio) e
   nell'Auto Backup di Android (`android/app` è locked).
-- Automazioni: il vecchio «Connect X» è codice morto, elencato in
-  `rules/automazioni.md`. Toglierlo chiede l'ok dell'utente.
+- Automazioni: il vecchio «Connect X» è codice morto (`rules/automazioni.md`).
 
 ## Mappa
 
@@ -162,9 +160,8 @@ Chiedi prima di sistemare. Aperti:
 connections, craft_apps, dashboard, devices, file_manager, onboarding,
 packages, phone, settings, terminal, voice, workspace3d (se aggiungi un
 dominio, aggiorna questa riga). `lib/core/` è condiviso: servizi, tema, db,
-network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
-(indice: `docs/README.md`). Domain agent e org-chart dei «reparti»:
-`.github/agents/` (`README.md`, `DEPARTMENTS.md`).
+network, providers. `test/` specchia solo `lib/`; indice di `docs/`:
+`docs/README.md`. Domain agent e «reparti»: `.github/agents/` (`README.md`).
 
 | Area | Regola in `.claude/rules/` | Dove, in breve |
 |---|---|---|
@@ -176,6 +173,7 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Motori cloud** | `motori-cloud.md` | `lib/core/services/cloud/` |
 | **Consumi e risparmio** | `consumi.md` | `lib/features/ai_assistant/usage/` |
 | **Immagini**, una generazione per volta, ComfyUI | `immagini.md` | `lib/core/{model_catalog,image_engine}/` |
+| **Immagini dal web** nei progetti | `immagini-web.md` | `lib/core/web_images/` |
 | **Heretic** | `heretic.md` | `lib/core/heretic/` |
 | **Lophius** | `lophius.md` | `lib/core/lophius/` |
 | **Voce ovunque** | `voce.md` | `lib/features/voice/` |
@@ -185,7 +183,9 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Cronologia del progetto** | `cronologia.md` | `lib/core/git_history/` |
 | **Nuovo progetto** | `nuovo-progetto.md` | `lib/core/project_recipes/` |
 | **Kit del progetto** | `kit-progetto.md` | `lib/core/{brand_hub,services/brand_apply}/` |
+| **Database del progetto** (Supabase) | `database.md` | `lib/core/supabase/`, `lib/features/dashboard/database/` |
 | **Plancia a widget**, pagine della macchina | `plancia.md` | `lib/features/dashboard/{board,machine}/` |
+| **Console dei progetti**, pacchetti e SDK | `console.md` | `lib/features/dashboard/console/` |
 | **Grafi** | `grafi.md` | `lib/core/graph/` |
 | **Connessioni**: WhatsApp, n8n, SEO, servizi locali, strumenti esterni, Google, Echo, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |
 | **Telefoni** e fuori casa | `telefoni.md` | `lib/features/{devices,phone}/`, `mobile/`, `relay/` |

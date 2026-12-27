@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/feature_flags.dart';
 import '../../ai_assistant/services/room_tool.dart';
-import '../../dashboard/board/board_controller.dart';
+import '../../dashboard/board/tile_registry.dart';
 import '../agent/agent_ops.dart';
 import '../agent/room_proposal.dart';
 import '../data/workspace_store.dart';
@@ -74,7 +74,10 @@ class ProviderRoomDesk implements RoomDesk {
     return describeRoomForAgent(
       view.scene,
       roomName: _ref.read(currentRoomProvider).name,
-      tileTypes: _ref.read(boardTileTypeIdsProvider),
+      tileTypes: {
+        for (final t in widgetTypesOf(_ref.read(tileRegistryProvider).types))
+          t.id,
+      },
       pendingProposals: _ref.read(roomProposalsProvider).length,
       maxProposals: kMaxPendingProposals,
       editable: _ref.read(workspaceSceneProvider.notifier).agentEditable,

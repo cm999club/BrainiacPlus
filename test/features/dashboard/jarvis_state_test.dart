@@ -43,7 +43,7 @@ void main() {
       backendLabel: 'DwarfStar (DS4)',
     );
     expect(presence.mood, JarvisMood.alert);
-    expect(presence.line, 'DwarfStar (DS4) non risponde: rispondo da Ollama');
+    expect(presence.line, 'Rispondo da Ollama: DwarfStar (DS4) non risponde');
   });
 
   test('primario e riserva giù: la riga dice come avviare quel motore', () {

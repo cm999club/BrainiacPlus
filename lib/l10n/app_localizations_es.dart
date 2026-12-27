@@ -538,6 +538,74 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardCustomize => 'Personalizar panel';
 
   @override
+  String get boardCanvasHint =>
+      'Arrastra un widget donde quieras y tira de un lado o de la esquina para el tamaño. Con el teclado: Alt+flechas mueve, Alt+Mayús+flechas redimensiona.';
+
+  @override
+  String get boardCreatePanel => 'Crear panel';
+
+  @override
+  String get boardMoveHandle =>
+      'Mover: Alt+flechas, Alt+Mayús+flechas para el tamaño';
+
+  @override
+  String get boardAddHere => 'Añadir aquí';
+
+  @override
+  String get boardAddHereHint => 'Un widget o un panel tuyo';
+
+  @override
+  String get boardAgentBuilds =>
+      'El agente prepara el panel en segundo plano: aparecerá aquí en cuanto esté listo';
+
+  @override
+  String get boardChatBusy =>
+      'El chat está trabajando en otro proyecto: inténtalo cuando termine';
+
+  @override
+  String get boardGallerySubtitle =>
+      'Widgets en vivo y paneles tuyos: un clic elige, el segundo añade';
+
+  @override
+  String get boardPanelBroken =>
+      'Este panel ya no se puede leer. Quítalo y vuelve a crearlo.';
+
+  @override
+  String get boardSectionWidgets => 'Widgets';
+
+  @override
+  String get cpPreviewWhereBoard =>
+      'Va al tablero; luego lo mueves y lo redimensionas';
+
+  @override
+  String get cpSource => 'De dónde toma los archivos';
+
+  @override
+  String get cpSourceBoard => 'Tablero';
+
+  @override
+  String boardFolderRefused(String path) {
+    return 'No se pudo crear la carpeta $path';
+  }
+
+  @override
+  String cpSourceMore(int count) {
+    return '$count más';
+  }
+
+  @override
+  String get boardGalleryAdd => 'Añadir al tablero';
+
+  @override
+  String get cpBoardIdea1 => 'La semana en siete columnas, con las tareas';
+
+  @override
+  String get cpBoardIdea2 => 'Una cuenta atrás hasta una fecha que elijo';
+
+  @override
+  String get cpBoardIdea3 => 'Los gastos del mes en una tabla, con el total';
+
+  @override
   String get boardEditHint =>
       'Arrastra el encabezado para mover y la esquina para cambiar el tamaño.';
 
@@ -569,6 +637,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'projects': 'Todos los proyectos, en cuadrícula o en lista',
       'machine': 'CPU, RAM, GPU y disco, con el detalle a un clic',
       'usage': 'Lo que has ahorrado hoy y el gasto del mes en la nube',
+      'custom': 'Un panel tuyo',
       'other': '',
     });
     return '$_temp0';
@@ -638,6 +707,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'projects': 'Proyectos',
       'machine': 'Máquina',
       'usage': 'Ahorro',
+      'custom': 'Panel',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -2408,11 +2478,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatNoModel => 'ningún modelo elegido';
 
   @override
-  String chatAssistantLabel(String model) {
-    return 'Asistente  ·  $model';
-  }
-
-  @override
   String get chatAssistant => 'Asistente';
 
   @override
@@ -2426,16 +2491,58 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatVoiceOff => 'Voz del Core: desactivada';
 
   @override
-  String get chatBackgroundOn =>
-      'En segundo plano: la tarea se ejecuta en el panel Agentes';
+  String get chatModeChat => 'Chat';
 
   @override
-  String get chatBackgroundOff =>
-      'En primer plano: la tarea se ejecuta aquí en el chat';
+  String get chatModePlan => 'Plan';
 
   @override
-  String get chatBackgroundNA =>
-      'El segundo plano vale para las tareas Plan/Agente';
+  String get chatModeAgent => 'Agente';
+
+  @override
+  String get chatModeTitle => 'Modo';
+
+  @override
+  String get chatSendHow => 'Dónde trabaja el agente';
+
+  @override
+  String get chatSendHere => 'Ejecutar aquí en el chat';
+
+  @override
+  String get chatSendHereSub =>
+      'Ves cada paso; el chat está ocupado hasta que termina';
+
+  @override
+  String get chatSendBackground => 'Ejecutar en segundo plano';
+
+  @override
+  String get chatSendBackgroundSub => 'Pasa a la cola y el chat queda libre';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return 'Motor: $engine, modelo $model, $state';
+  }
+
+  @override
+  String get chatEngineOn => 'encendido';
+
+  @override
+  String get chatEngineOff => 'apagado';
+
+  @override
+  String get chatEngineChecking => 'comprobando…';
+
+  @override
+  String get chatEngineReserveAnswers => 'apagado, responde la reserva';
+
+  @override
+  String get chatEngineUnknownFile => 'modelo no reconocido';
+
+  @override
+  String get chatReserveTitle => 'Reserva';
+
+  @override
+  String get chatEngineTitle => 'Motor en uso';
 
   @override
   String get chatHeldTip =>
@@ -2504,11 +2611,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatNewAnswer => 'nueva respuesta';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · reserva';
-  }
 
   @override
   String get chatFallbackOff => 'motor de reserva desactivado';
@@ -4166,7 +4268,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get agentsHint =>
-      'El equipo del proyecto (.brainiac/agents/): las tareas en segundo plano lo usan en lugar de los agentes de la app. Cada uno escribe solo en sus carpetas y usa solo sus herramientas, nunca más que las de la ejecución.';
+      'El equipo del proyecto (.brainiac/agents/): las tareas en segundo plano reparten el trabajo entre ellos, una parte cada vez. Cada uno escribe solo en sus carpetas y usa solo sus herramientas, nunca más que las de la ejecución.';
 
   @override
   String get agentsWholeProject => 'todo el proyecto';
@@ -4190,7 +4292,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get agentsNone =>
-      'Ningún subagente.\nSin ellos, las tareas en segundo plano usan los agentes de la app.';
+      'Ningún subagente.\nSin ellos, el Generalista hace todas las tareas en segundo plano.';
 
   @override
   String agentsIgnored(String names) {
@@ -4205,7 +4307,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String agentsPlusHint(int max) {
-    return 'Subagentes listos, cada uno ya especializado: seis roles (revisión, pruebas, seguridad, documentación, interfaz, arquitectura) y diez lenguajes. Una vez añadido es un archivo del proyecto que editas como los demás. Las tareas en segundo plano reciben como mucho $max: elige los de los lenguajes del proyecto.';
+    return 'Subagentes listos, cada uno ya especializado: roles para el código, oficios para los contenidos y diez lenguajes. Una vez añadido es un archivo del proyecto que editas como los demás. Las tareas en segundo plano reciben como mucho $max y trabajan por turnos: elige los que el proyecto necesita.';
   }
 
   @override
@@ -13703,6 +13805,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cafAllUpToDate => 'Todas las apps están actualizadas.';
 
   @override
+  String get cafCheckFailed =>
+      'La comprobación ha fallado: en la última lista leída no había actualizaciones.';
+
+  @override
+  String get cafUpdatesUnknown =>
+      'La comprobación ha fallado: no sé si hay actualizaciones.';
+
+  @override
   String cafVersionsRead(String ago) {
     return 'Versiones leídas $ago, sin pasar por la API de GitHub.';
   }
@@ -17734,6 +17844,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'sourcemap': 'MAPA DEL CÓDIGO',
       'git': 'GIT',
       'agents': 'AGENTES',
+      'agentrun': 'AGENTE TRABAJANDO',
       'craft': 'APPS CREATIVAS',
       'kit': 'KIT',
       'description': 'DESCRIPCIÓN',
@@ -17747,6 +17858,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'emulator': 'EMULADOR',
       'plan': 'PLAN',
       'brand': 'MARCA',
+      'database': 'BASE DE DATOS',
       'env': 'VARIABLES DE ENTORNO',
       'engine': 'MOTOR IA',
       'threads': 'HILOS',
@@ -17873,9 +17985,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pdShowContext => 'Mostrar el contexto del proyecto';
 
   @override
-  String get pdBackgroundAgents => 'Agentes en segundo plano';
-
-  @override
   String get pdStop => 'Detener';
 
   @override
@@ -17991,6 +18100,374 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdSandboxHint => 'Docker para el agente, proyecto por proyecto';
+
+  @override
+  String get pdDatabase => 'Base de datos';
+
+  @override
+  String get pdDatabaseHint => 'Supabase, en tu ordenador y en la nube';
+
+  @override
+  String get pdbNeedsDocker =>
+      'La base de datos necesita Docker, que aún no está.';
+
+  @override
+  String get pdbNeedsNode =>
+      'La base de datos necesita Node.js, que aún no está.';
+
+  @override
+  String get pdbOffNew =>
+      'Este proyecto aún no tiene base de datos. Al encenderla tendrás tablas, accesos y archivos subidos, con Supabase, todo en tu ordenador.';
+
+  @override
+  String get pdbOffPrepared =>
+      'La base de datos está apagada. Los datos están a salvo en tu ordenador.';
+
+  @override
+  String get pdbTurnOn => 'Encender';
+
+  @override
+  String get pdbTurnOff => 'Apagar';
+
+  @override
+  String get pdbWeight =>
+      'La primera vez descarga unos 2 GB. Encendida usa alrededor de 1 GB de memoria.';
+
+  @override
+  String get pdbStarting =>
+      'Encendiendo la base de datos. La primera vez puede tardar unos minutos.';
+
+  @override
+  String get pdbStopping => 'Apagando la base de datos…';
+
+  @override
+  String get pdbApplying => 'Aplicando los cambios…';
+
+  @override
+  String get pdbConnecting => 'Conectando la app…';
+
+  @override
+  String get pdbOpen =>
+      'Otros ordenadores de la red pueden entrar en esta base de datos: se encendió fuera de BrainiacPlus.';
+
+  @override
+  String get pdbClose => 'Cerrarla a la red';
+
+  @override
+  String pdbPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios listos, aún no están en la base de datos.',
+      one: 'Un cambio listo, aún no está en la base de datos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPendingUnread => 'No puedo leer los cambios por aplicar.';
+
+  @override
+  String get pdbApply => 'Aplicar';
+
+  @override
+  String get pdbConnect => 'Conectar la app';
+
+  @override
+  String get pdbTables => 'TABLAS';
+
+  @override
+  String get pdbTablesUnread =>
+      'No puedo leer las tablas. Pulsa «Volver a comprobar».';
+
+  @override
+  String get pdbNoTables =>
+      'Aún no hay tablas. Dile al asistente qué quieres guardar: él las prepara y tú las aplicas desde «Cambios».';
+
+  @override
+  String pdbRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filas',
+      one: '1 fila',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbUnprotected => 'Sin protección';
+
+  @override
+  String get pdbUnprotectedWhy =>
+      'Quien abra la app puede leer y cambiar todas las filas. Pide al asistente que añada las reglas de acceso (RLS).';
+
+  @override
+  String get pdbBack => 'Tablas';
+
+  @override
+  String get pdbNoRows => 'Ninguna fila.';
+
+  @override
+  String pdbRowsShown(int count) {
+    return 'Como máximo $count filas.';
+  }
+
+  @override
+  String get pdbLocal => 'Local';
+
+  @override
+  String get pdbCloud => 'Nube';
+
+  @override
+  String get pdbLocalHint => 'En este ordenador: para trabajar y probar';
+
+  @override
+  String get pdbCloudHint => 'En Supabase Cloud: lo que usan tus clientes';
+
+  @override
+  String get pdbProduction => 'PRODUCCIÓN';
+
+  @override
+  String get pdbTabHome => 'Resumen';
+
+  @override
+  String get pdbTabTables => 'Tablas';
+
+  @override
+  String get pdbTabUsers => 'Usuarios';
+
+  @override
+  String get pdbTabFiles => 'Archivos';
+
+  @override
+  String get pdbTabChanges => 'Cambios';
+
+  @override
+  String get pdbOn => 'Encendido';
+
+  @override
+  String get pdbOff => 'Apagado';
+
+  @override
+  String get pdbCloudNone => 'Sin conectar';
+
+  @override
+  String get pdbOpenPage => 'Abrir Supabase';
+
+  @override
+  String get pdbStepWork => 'Trabaja aquí';
+
+  @override
+  String get pdbStepChanges => 'Prepara los cambios';
+
+  @override
+  String get pdbStepPublish => 'Pasa a producción';
+
+  @override
+  String pdbTableCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tablas',
+      one: '1 tabla',
+      zero: 'Ninguna tabla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count por aplicar aquí',
+      one: '1 por aplicar aquí',
+      zero: 'Todos aplicados aquí',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToPublish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios por publicar',
+      one: '1 cambio por publicar',
+      zero: 'Todo en producción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbConnectLocalWhy =>
+      'Mientras trabajas, la app lee y escribe en la base de datos de este ordenador.';
+
+  @override
+  String get pdbConnectCloudWhy =>
+      'Al publicarla, la app usa este proyecto en la nube. En tu ordenador sigue conectada a la base de datos local.';
+
+  @override
+  String get pdbCopyAddress => 'Copiar la dirección';
+
+  @override
+  String get pdbCopyKey => 'Copiar la clave pública';
+
+  @override
+  String get pdbCopied => 'Copiado';
+
+  @override
+  String get pdbSignInTitle => 'Entra con tu cuenta de Supabase';
+
+  @override
+  String get pdbSignInStep1 =>
+      'Entra en la página de Supabase: es la auténtica y la contraseña solo se escribe ahí.';
+
+  @override
+  String get pdbSignInStep2 =>
+      'Crea una clave de acceso («Generate new token») y cópiala.';
+
+  @override
+  String get pdbSignInStep3 => 'Pégala aquí abajo.';
+
+  @override
+  String get pdbToken => 'Clave de acceso';
+
+  @override
+  String get pdbSignIn => 'Conectar la cuenta';
+
+  @override
+  String get pdbTokenKept =>
+      'La guarda el programa oficial de Supabase en este ordenador. El asistente no la ve.';
+
+  @override
+  String get pdbTokensPage => 'Abrir la página de Supabase';
+
+  @override
+  String get pdbChooseTitle => 'Elige el proyecto en la nube';
+
+  @override
+  String pdbChooseWhy(String project) {
+    return 'Es donde «$project» pasará a producción. Elegirlo no cambia nada allí.';
+  }
+
+  @override
+  String get pdbNoProjects => 'Tu cuenta aún no tiene proyectos.';
+
+  @override
+  String get pdbNewProject => 'Crear un proyecto nuevo';
+
+  @override
+  String get pdbNewProjectWhy =>
+      'Se crea en la página de Supabase, que también muestra el precio. Para clientes en Europa elige una región europea. Luego vuelve a comprobar.';
+
+  @override
+  String get pdbAsleep =>
+      'Este proyecto está en pausa: reactívalo en la página de Supabase.';
+
+  @override
+  String get pdbDashboard => 'Abrir la página del proyecto';
+
+  @override
+  String get pdbChangeProject => 'Cambiar de proyecto';
+
+  @override
+  String get pdbSignOut => 'Salir de Supabase';
+
+  @override
+  String get pdbChangesWhy =>
+      'Cada cambio de la base de datos es un archivo del proyecto. Primero lo pruebas aquí y luego el mismo pasa a producción.';
+
+  @override
+  String get pdbNoChanges =>
+      'Aún no hay cambios. Dile al asistente qué quieres guardar: él los escribe, tú los pruebas y publicas.';
+
+  @override
+  String get pdbDone => 'Aplicado';
+
+  @override
+  String get pdbWaiting => 'Por aplicar';
+
+  @override
+  String get pdbUnknown => 'No se sabe';
+
+  @override
+  String get pdbLosesData => 'Puede borrar datos';
+
+  @override
+  String get pdbApplyHere => 'Aplicar en local';
+
+  @override
+  String get pdbPublish => 'Pasar a producción…';
+
+  @override
+  String pdbPublishTitle(String name) {
+    return '¿Pasar a producción en «$name»?';
+  }
+
+  @override
+  String pdbPublishBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Estos $count cambios modifican enseguida la base de datos real, la de tus clientes:',
+      one:
+          'Este cambio modifica enseguida la base de datos real, la de tus clientes:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPublishUntried =>
+      'Algunos no constan como probados en la base de datos de este ordenador.';
+
+  @override
+  String get pdbPublishLoses =>
+      'Al menos uno puede borrar datos y no se puede deshacer desde aquí. Comprueba antes que tienes una copia: el plan gratuito de Supabase no la hace solo.';
+
+  @override
+  String get pdbPublishGo => 'Pasar a producción';
+
+  @override
+  String get pdbNothingToPublish =>
+      'No hay nada que publicar: la nube ya lo tiene todo.';
+
+  @override
+  String get pdbInBrowser => 'Esta página de Supabase se abre en el navegador.';
+
+  @override
+  String get pdbNeedsOn => 'Enciende la base de datos para ver esta página.';
+
+  @override
+  String get pdbNeedsCloud =>
+      'Conecta un proyecto en la nube para ver esta página.';
+
+  @override
+  String pdbPageTrouble(String why) {
+    return 'La página no se abre: $why';
+  }
+
+  @override
+  String get pdbSigningIn => 'Conectando la cuenta…';
+
+  @override
+  String get pdbSigningOut => 'Saliendo…';
+
+  @override
+  String get pdbChoosing => 'Conectando el proyecto…';
+
+  @override
+  String get pdbChecking =>
+      'Comprobando qué cambiaría en la nube. Aún no se toca nada…';
+
+  @override
+  String get pdbPublishing => 'Pasando a producción. No cierres BrainiacPlus…';
+
+  @override
+  String get pdbStaysOn =>
+      'Sigue encendida aunque cierres BrainiacPlus, hasta que la apagues.';
 
   @override
   String get pdEnv => 'Variables de entorno';
@@ -19266,6 +19743,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'p': 'Personalizar el tablero',
       'm': 'Dictar por voz (en el chat)',
       'n': 'Nuevo proyecto',
+      'z': 'Deshacer un cambio del tablero',
       'slash': 'Estos atajos',
       'other': '$keys',
     });
@@ -19741,7 +20219,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String jpDownReserve(String engine, String reserve) {
-    return '$engine no responde: respondo desde $reserve';
+    return 'Respondo desde $reserve: $engine no responde';
   }
 
   @override
@@ -25315,11 +25793,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companionMenuStop => 'Detener todo (Super+Esc)';
 
   @override
+  String get companionMenuAgents => 'Ver los agentes';
+
+  @override
+  String get companionMenuOpen => 'Abrir el Core';
+
+  @override
+  String get companionMenuClose => 'Cerrar el Core';
+
+  @override
+  String get companionStateIdle => 'Aquí estoy';
+
+  @override
+  String get companionStateListening => 'Te escucho';
+
+  @override
+  String get companionStateThinking => 'Pensando';
+
+  @override
+  String get companionStateSpeaking => 'Te respondo';
+
+  @override
+  String companionStateWorking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes trabajan',
+      one: 'Un agente trabaja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get companionStateAsk => 'Necesito respuesta';
+
+  @override
+  String get companionStateDone => 'Hecho';
+
+  @override
+  String get companionStateFailed => 'Algo ha fallado';
+
+  @override
   String get coreOnScreenTitle => 'Core en la pantalla';
 
   @override
   String get coreOnScreenSubtitle =>
-      'El Core vive fuera de la ventana, encima de todas las apps: un clic para hablarle, clic derecho para su menú, arrástralo donde quieras. Necesita la extensión activada.';
+      'El Core vive fuera de la ventana, encima de todas las apps. Cerrado es el cerebro: un clic lo abre, otro clic para hablarle, clic derecho para su menú, arrástralo donde quieras. Necesita la extensión activada.';
 
   @override
   String get computerControlTitle => 'Control del PC, sin sandbox';
@@ -25421,13 +25940,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get baTeamHint =>
-      'Dale al proyecto su equipo: especialistas listos para revisión, pruebas, seguridad y tu lenguaje.';
+      'Dale al proyecto su equipo: los especialistas adecuados para lo que es, ya listos.';
 
   @override
   String get agentsRolesSection => 'Especialistas de rol';
 
   @override
   String get agentsLanguagesSection => 'Expertos en lenguajes';
+
+  @override
+  String get nptTeam => 'Equipo';
+
+  @override
+  String get nptNobody => 'solo el Generalista';
+
+  @override
+  String get nptChange => 'Cambiar';
+
+  @override
+  String get nptDone => 'Listo';
+
+  @override
+  String get nptHint =>
+      'Se reparten las tareas en segundo plano y se pasan el trabajo, uno cada vez: mejor pocos y adecuados que muchos. El Generalista siempre está.';
+
+  @override
+  String get agentsContentSection => 'Oficios de contenido';
 
   @override
   String get agentsStarter => 'Equipo base';
@@ -25437,7 +25975,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get agentsStarterHint =>
-      'Revisor, Tester y los expertos en los lenguajes que usa el proyecto, en un clic.';
+      'Los especialistas adecuados para este proyecto, en un clic.';
 
   @override
   String get agentsStarterDone => 'El equipo base ya está.';
@@ -26897,6 +27435,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get runPhaseGenerate => 'genera';
+
+  @override
+  String get runPhaseImages => 'busca las imágenes';
 
   @override
   String get runPhaseGenImage => 'genera la imagen';
@@ -28944,6 +29485,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolGenerate => 'Generación';
 
   @override
+  String get toolImages => 'Imágenes';
+
+  @override
   String get toolDone => 'Fin';
 
   @override
@@ -29285,5 +29829,768 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 respuesta',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsPrivacy =>
+      'Leo solo los recibos que Google Play te envía a Gmail, desde este ordenador: ningún modelo los ve y solo se guarda lo que elijas. Vale para la cuenta conectada.';
+
+  @override
+  String get expReceiptsConnect =>
+      'Con Google conectado los encuentro solo, en los recibos que Google Play te envía a Gmail.';
+
+  @override
+  String get expReceiptsConnectButton => 'Conectar Google';
+
+  @override
+  String get expReceiptsFix => 'Abrir la conexión con Google';
+
+  @override
+  String get expReceiptsRead => 'Buscar mis suscripciones';
+
+  @override
+  String get expReceiptsUpdate => 'Actualizar las suscripciones';
+
+  @override
+  String get expReceiptsMore => 'Otras formas';
+
+  @override
+  String get expReceiptsLess => 'Ocultar las otras formas';
+
+  @override
+  String get expReceiptsLooking => 'Busco los recibos de Google Play…';
+
+  @override
+  String expReceiptsReading(int done, int total) {
+    return 'Leo los recibos de Google Play: $done de $total';
+  }
+
+  @override
+  String expReceiptsFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'En los recibos hay $n suscripciones.',
+      one: 'En los recibos hay una suscripción.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsNone =>
+      'En el último año no encuentro recibos de suscripciones en esta cuenta. Si las pagas con otra cuenta de Google, conecta esa.';
+
+  @override
+  String expReceiptsUnread(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'No he entendido $n recibos: comprueba en Google Play si falta algo.',
+      one: 'No he entendido un recibo: comprueba en Google Play si falta algo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsExpired =>
+      'El acceso a Google ha caducado. Vuelve a entrar y regresa aquí.';
+
+  @override
+  String get expReceiptsClient =>
+      'Google ya no reconoce el archivo del cliente. Vuelve a cargarlo en la conexión con Google.';
+
+  @override
+  String get expReceiptsApiOff =>
+      'En tu proyecto de Google Cloud la API de Gmail está apagada. La conexión con Google te dice cómo activarla.';
+
+  @override
+  String get expReceiptsNoPermission =>
+      'En el último acceso falta el permiso para leer Gmail. Vuelve a entrar con Gmail activado.';
+
+  @override
+  String get bvAgentsCaps => 'AGENTES EN SEGUNDO PLANO';
+
+  @override
+  String get bvNone => 'Ningún agente trabajando.';
+
+  @override
+  String bvSeeAll(int n) {
+    return 'Ver todos ($n)';
+  }
+
+  @override
+  String bvElsewhere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n agentes trabajan en otros proyectos',
+      one: 'Un agente trabaja en otro proyecto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bvWorking(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Está trabajando · paso $n',
+      zero: 'Está empezando',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWaitsTurn => 'En cola: empieza cuando le toque';
+
+  @override
+  String bvPartsLeft(int left, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'A medias: quedan $left partes de $total',
+      one: 'A medias: queda 1 parte de $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWatch => 'Mira qué hace';
+
+  @override
+  String get bvResumeParts => 'Retomar las partes que faltan';
+
+  @override
+  String get baPartial => 'A medias';
+
+  @override
+  String get bvAtWork => 'Un agente ya está trabajando en este proyecto';
+
+  @override
+  String get bvStoppedHalfway => 'El trabajo en segundo plano te espera';
+
+  @override
+  String get bvNothing =>
+      'Ningún agente ha trabajado todavía en segundo plano en este proyecto. Cuando empiece uno, aquí verás qué hace.';
+
+  @override
+  String get bvOthers => 'Otras tareas';
+
+  @override
+  String get bvParts => 'Las partes del trabajo';
+
+  @override
+  String get bvSteps => 'Qué ha hecho';
+
+  @override
+  String get bvNoStepsYet =>
+      'Todavía ningún paso: el primero aparece aquí en cuanto esté hecho.';
+
+  @override
+  String get bvStepsGone =>
+      'Los pasos se ven mientras la app siga abierta. El informe queda en el historial.';
+
+  @override
+  String bvDropped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pasos anteriores no se muestran.',
+      one: 'Un paso anterior no se muestra.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvRequest => 'Qué se le pidió';
+
+  @override
+  String get bvShowAll => 'Mostrar todo';
+
+  @override
+  String get bvShowLess => 'Mostrar menos';
+
+  @override
+  String get bvResult => 'Resultado';
+
+  @override
+  String get bvNeedsFromYou => 'Qué necesita de ti';
+
+  @override
+  String get bvProblem => 'Qué ha fallado';
+
+  @override
+  String bvModel(String model, String engine) {
+    return 'Trabaja con $model · $engine';
+  }
+
+  @override
+  String bvModelReserve(String model, String engine) {
+    return 'Trabaja con $model · $engine, el motor de reserva';
+  }
+
+  @override
+  String get pgAgentRun => 'Agente trabajando';
+
+  @override
+  String get pgAgentRunHint =>
+      'Qué hace un agente en segundo plano, paso a paso';
+
+  @override
+  String get hoYourTurn => 'Te toca a ti';
+
+  @override
+  String hoYourTurnOn(String site) {
+    return 'Te toca a ti en $site';
+  }
+
+  @override
+  String get hoStep1 =>
+      'Toma el control: la ventana del navegador pasa al frente.';
+
+  @override
+  String get hoStep1Windowless =>
+      'El Chrome de BrainiacPlus funciona sin ventana: toma el control desde el teléfono vinculado.';
+
+  @override
+  String get hoStep2 =>
+      'Haz lo necesario en la página. Escribe contraseñas y códigos solo allí, nunca en el chat.';
+
+  @override
+  String get hoStep3 => 'Devuelve el control: el agente sigue donde estaba.';
+
+  @override
+  String get hoTake => 'Tomar el control';
+
+  @override
+  String get hoShowWindow => 'Mostrar la ventana';
+
+  @override
+  String get hoReturn => 'Devolver el control';
+
+  @override
+  String get hoNotNow => 'Ahora no';
+
+  @override
+  String get hoInHands =>
+      'El navegador está en tus manos: el agente está parado y espera.';
+
+  @override
+  String get hoPhoneToo =>
+      'También puedes hacerlo desde el teléfono vinculado.';
+
+  @override
+  String get hoOnPcOnly =>
+      'Esta página solo se usa en el ordenador. Cuando termines allí, también puedes devolver el control desde aquí.';
+
+  @override
+  String get hoPrivate =>
+      'Lo que escribes va solo a la página: no pasa por el chat ni por la IA.';
+
+  @override
+  String get hoTypeHint => 'Escribe en el campo elegido';
+
+  @override
+  String get hoTypeSecret => 'Contraseña o código';
+
+  @override
+  String get hoTypeSend => 'Escribir en la página';
+
+  @override
+  String get hoKeyEnter => 'Intro';
+
+  @override
+  String get hoKeyTab => 'Campo siguiente';
+
+  @override
+  String get hoKeyDelete => 'Borrar';
+
+  @override
+  String get hoScrollUp => 'Subir';
+
+  @override
+  String get hoScrollDown => 'Bajar';
+
+  @override
+  String get hoBack => 'Página anterior';
+
+  @override
+  String get hoPageSem =>
+      'Página del ordenador. Toca donde quieras hacer clic.';
+
+  @override
+  String get hoNotSecure => 'Página sin cifrar: no escribas contraseñas.';
+
+  @override
+  String get hoEnded => 'El control ya ha vuelto al agente.';
+
+  @override
+  String get chatSteerHint => 'Añade algo: el agente lo lee en el próximo paso';
+
+  @override
+  String get conStateRunning => 'En ejecución';
+
+  @override
+  String get conStateIdle => 'Parado';
+
+  @override
+  String get conStateDone => 'Terminado';
+
+  @override
+  String conStateFailed(String code) {
+    return 'Salió con $code';
+  }
+
+  @override
+  String get conStateStopped => 'Detenido';
+
+  @override
+  String get conStateUnstartable => 'No arrancó';
+
+  @override
+  String conReadyIn(String time) {
+    return 'listo en $time';
+  }
+
+  @override
+  String conSince(String time) {
+    return 'activo desde hace $time';
+  }
+
+  @override
+  String get conOther => 'Proyecto';
+
+  @override
+  String get conSite => 'Sitio estático';
+
+  @override
+  String conOpenAddress(String url) {
+    return 'Abrir $url en el navegador';
+  }
+
+  @override
+  String get conCopyAddress => 'Copiar la dirección';
+
+  @override
+  String get conCopied => 'Copiado';
+
+  @override
+  String get conHotReload => 'Recarga en caliente';
+
+  @override
+  String get conHotRestart => 'Reinicio en caliente';
+
+  @override
+  String get conDevTools => 'Abrir DevTools';
+
+  @override
+  String get conRestart => 'Reiniciar';
+
+  @override
+  String get conTabOutput => 'Salida';
+
+  @override
+  String get conTabPackages => 'Paquetes';
+
+  @override
+  String get conTabSdk => 'SDK';
+
+  @override
+  String get conAll => 'Todo';
+
+  @override
+  String get conAgent => 'Agente';
+
+  @override
+  String get conSearch => 'Buscar en la salida';
+
+  @override
+  String get conOnlyErrors => 'Solo errores y avisos';
+
+  @override
+  String get conNoMatch => 'Ninguna línea coincide.';
+
+  @override
+  String get conCopyAll => 'Copiar las líneas mostradas';
+
+  @override
+  String get conToEnd => 'Ir al final';
+
+  @override
+  String conNewLines(int count) {
+    return '$count líneas nuevas';
+  }
+
+  @override
+  String get conPromptHint => 'Escribe un comando para este proyecto';
+
+  @override
+  String get conRunCommand => 'Ejecutar';
+
+  @override
+  String get conQuick => 'Comandos listos';
+
+  @override
+  String get conTabCommands => 'Comandos';
+
+  @override
+  String get conCut => 'Cortar';
+
+  @override
+  String get conCopy => 'Copiar';
+
+  @override
+  String get conPaste => 'Pegar';
+
+  @override
+  String get conSelectAll => 'Seleccionar todo';
+
+  @override
+  String get conCopyLine => 'Copiar la línea';
+
+  @override
+  String get conCutAll => 'Copiar todo y vaciar';
+
+  @override
+  String get conPasteHere => 'Pegar en el comando';
+
+  @override
+  String conSearchThis(String text) {
+    return 'Buscar «$text»';
+  }
+
+  @override
+  String get conAskAi => 'Preguntar a BrainiacPlus';
+
+  @override
+  String get conAskAiPrompt =>
+      'Explícame esta salida de la consola del proyecto y dime qué hacer:';
+
+  @override
+  String get conSave => 'Guardar en un archivo';
+
+  @override
+  String conSaved(String path) {
+    return 'Guardado en $path';
+  }
+
+  @override
+  String get conSaveFailed => 'No se pudo guardar el archivo.';
+
+  @override
+  String get conTimes => 'Hora de cada línea';
+
+  @override
+  String get conTextBigger => 'Texto más grande';
+
+  @override
+  String get conTextSmaller => 'Texto más pequeño';
+
+  @override
+  String get conTextNormal => 'Texto normal';
+
+  @override
+  String get conMore => 'Más acciones';
+
+  @override
+  String get conAgain => 'Ejecutar de nuevo';
+
+  @override
+  String get conOnlyThis => 'Mostrar solo esta';
+
+  @override
+  String get conCmdProject => 'Del proyecto';
+
+  @override
+  String get conCmdTools => 'Controles y herramientas';
+
+  @override
+  String get conCmdRecent => 'Usados hace poco';
+
+  @override
+  String get conCmdNone =>
+      'Aquí no hay comandos listos. Escribe uno abajo: se quedará en esta página.';
+
+  @override
+  String get conEditFirst => 'Editar antes de ejecutar';
+
+  @override
+  String conOpenFile(String file) {
+    return 'Abrir $file';
+  }
+
+  @override
+  String conStartedAt(String time) {
+    return 'Iniciado a las $time';
+  }
+
+  @override
+  String conTook(String time) {
+    return 'duró $time';
+  }
+
+  @override
+  String get conShow => 'Abrir la consola';
+
+  @override
+  String get conHide => 'Cerrar la consola';
+
+  @override
+  String get conGestures => 'Gestos y atajos';
+
+  @override
+  String get conGestureBar => 'Doble clic en la barra';
+
+  @override
+  String get conGestureBarDoes =>
+      'La consola ocupa toda la página, o la devuelve';
+
+  @override
+  String get conGestureDrag => 'Arrastra la barra';
+
+  @override
+  String get conGestureDragDoes =>
+      'Cambia la altura; un gesto rápido hacia abajo la cierra';
+
+  @override
+  String conGestureWheel(String key) {
+    return '$key y rueda';
+  }
+
+  @override
+  String get conGestureWheelDoes => 'Agranda o reduce el texto';
+
+  @override
+  String get conGestureTabs => 'Rueda sobre las pestañas';
+
+  @override
+  String get conGestureTabsDoes => 'Pasa de una pestaña a otra';
+
+  @override
+  String get conGestureMiddle => 'Botón central en una tarea';
+
+  @override
+  String get conGestureMiddleDoes => 'La quita, si ha terminado';
+
+  @override
+  String get conGestureRight => 'Botón derecho';
+
+  @override
+  String get conGestureRightDoes =>
+      'Copiar, buscar, preguntar al asistente, repetir';
+
+  @override
+  String get conGestureDrop => 'Suelta un archivo en el comando';
+
+  @override
+  String get conGestureDropDoes => 'Escribe su ruta';
+
+  @override
+  String get conGestureFind => 'Buscar en la salida';
+
+  @override
+  String get conFreePort => 'Liberar el puerto';
+
+  @override
+  String conFreePortTitle(String port) {
+    return '¿Cerrar el programa que usa el puerto $port?';
+  }
+
+  @override
+  String get conFreePortBody =>
+      'Si tiene trabajo sin guardar, se pierde. Después el proyecto se reinicia.';
+
+  @override
+  String get conFreePortGo => 'Cerrar y reiniciar';
+
+  @override
+  String get conFreePortUnknown =>
+      'El sistema no dice quién usa el puerto: puede ser el programa de otro usuario.';
+
+  @override
+  String get conFreePortFailed => 'El puerto sigue ocupado.';
+
+  @override
+  String get conMaximize => 'Ampliar';
+
+  @override
+  String get conShrink => 'Reducir';
+
+  @override
+  String conStopTask(String name) {
+    return 'Detener «$name»';
+  }
+
+  @override
+  String conRemoveTask(String name) {
+    return 'Quitar «$name» de la consola';
+  }
+
+  @override
+  String get conTroublePackages => 'Faltan paquetes del proyecto.';
+
+  @override
+  String get conInstallRestart => 'Instalar y reiniciar';
+
+  @override
+  String get conTroublePort => 'Otro programa ya usa el puerto.';
+
+  @override
+  String conTroubleTool(String tool) {
+    return 'En este equipo falta $tool.';
+  }
+
+  @override
+  String get conSeeSdk => 'Ver los SDK';
+
+  @override
+  String get conPkgReading => 'Leyendo los archivos del proyecto…';
+
+  @override
+  String get conPkgNone =>
+      'Este proyecto no tiene una lista de paquetes que la consola sepa gestionar (npm, pnpm, yarn, bun, pub, pip, uv, cargo, go).';
+
+  @override
+  String conPkgEmpty(String file) {
+    return 'Ningún paquete en $file.';
+  }
+
+  @override
+  String conPkgCount(int count) {
+    return '$count paquetes';
+  }
+
+  @override
+  String conPkgMissing(int count) {
+    return '$count por instalar';
+  }
+
+  @override
+  String conPkgOutdated(int count) {
+    return '$count por actualizar';
+  }
+
+  @override
+  String get conPkgInstallAll => 'Instalar todo';
+
+  @override
+  String get conCheckUpdates => 'Buscar actualizaciones';
+
+  @override
+  String get conChecking => 'Buscando…';
+
+  @override
+  String get conCheckFailed =>
+      'Sin respuesta: comprueba la red e inténtalo de nuevo.';
+
+  @override
+  String get conAllFresh => 'Todo actualizado';
+
+  @override
+  String get conPkgAddHint => 'Añade un paquete: nombre o nombre@versión';
+
+  @override
+  String get conPkgAdd => 'Añadir';
+
+  @override
+  String conPkgBadName(String manager) {
+    return 'No es el nombre de un paquete de $manager.';
+  }
+
+  @override
+  String get conPkgDev => 'Solo para desarrollo';
+
+  @override
+  String get conPkgDevTag => 'desarrollo';
+
+  @override
+  String get conPkgLocalTag => 'local';
+
+  @override
+  String get conPkgMissingTag => 'falta';
+
+  @override
+  String conUpdateTo(String version) {
+    return 'Actualizar a $version';
+  }
+
+  @override
+  String conPkgRemove(String name) {
+    return 'Quitar $name';
+  }
+
+  @override
+  String conPkgRemoveTitle(String name) {
+    return '¿Quitar $name?';
+  }
+
+  @override
+  String get conPkgRemoveBody =>
+      'El código que lo usa dejará de funcionar. Puedes volver a añadirlo desde aquí.';
+
+  @override
+  String get conRemove => 'Quitar';
+
+  @override
+  String conBigStepTitle(String name, String version) {
+    return '¿Pasar $name a $version?';
+  }
+
+  @override
+  String get conBigStepBody =>
+      'Es un salto de versión grande: puede exigir cambios en el código del proyecto.';
+
+  @override
+  String get conUpdate => 'Actualizar';
+
+  @override
+  String get conPkgVenv =>
+      'El proyecto aún no tiene su entorno de Python: «Instalar todo» crea la carpeta .venv y pone ahí los paquetes.';
+
+  @override
+  String get conPkgBusy => 'Hay otra operación de paquetes en curso';
+
+  @override
+  String get conSdkNone =>
+      'Este proyecto no pide ningún SDK que la consola conozca.';
+
+  @override
+  String get conSdkMissing => 'No está en este equipo';
+
+  @override
+  String conSdkWants(String range, String file) {
+    return 'El proyecto pide $range ($file)';
+  }
+
+  @override
+  String get conSdkOut => 'Versión no adecuada';
+
+  @override
+  String get conSdkOk => 'Correcto';
+
+  @override
+  String conSdkNewer(String version) {
+    return 'Hay la $version';
+  }
+
+  @override
+  String get conSdkInstall => 'Instalar';
+
+  @override
+  String get conSdkPage => 'Abrir el sitio';
+
+  @override
+  String conSdkUpdateTitle(String name) {
+    return '¿Actualizar $name?';
+  }
+
+  @override
+  String get conSdkUpdateBody =>
+      'Vale para todo el equipo, también para los demás proyectos que lo usan.';
+
+  @override
+  String conSdkInstallTitle(String name) {
+    return '¿Instalar $name?';
   }
 }

@@ -510,6 +510,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardCustomize => '自定义仪表盘';
 
   @override
+  String get boardCanvasHint =>
+      '把组件拖到任意位置，拉动边或角调整大小。键盘：Alt+方向键移动，Alt+Shift+方向键调整大小。';
+
+  @override
+  String get boardCreatePanel => '创建面板';
+
+  @override
+  String get boardMoveHandle => '移动：Alt+方向键；调整大小：Alt+Shift+方向键';
+
+  @override
+  String get boardAddHere => '添加到这里';
+
+  @override
+  String get boardAddHereHint => '组件或你自己的面板';
+
+  @override
+  String get boardAgentBuilds => '智能体正在后台制作面板，完成后会显示在这里';
+
+  @override
+  String get boardChatBusy => '聊天正在处理另一个项目，完成后再试';
+
+  @override
+  String get boardGallerySubtitle => '实时组件和你自己的面板：点击一次选择，再点一次添加';
+
+  @override
+  String get boardPanelBroken => '此面板已无法读取。请移除后重新创建。';
+
+  @override
+  String get boardSectionWidgets => '组件';
+
+  @override
+  String get cpPreviewWhereBoard => '放在主面板上；之后可移动和调整大小';
+
+  @override
+  String get cpSource => '文件来源';
+
+  @override
+  String get cpSourceBoard => '主面板';
+
+  @override
+  String boardFolderRefused(String path) {
+    return '无法创建文件夹 $path';
+  }
+
+  @override
+  String cpSourceMore(int count) {
+    return '另外 $count 个';
+  }
+
+  @override
+  String get boardGalleryAdd => '添加到主面板';
+
+  @override
+  String get cpBoardIdea1 => '一周七栏，列出待办事项';
+
+  @override
+  String get cpBoardIdea2 => '倒数到我选择的日期';
+
+  @override
+  String get cpBoardIdea3 => '本月支出表格，带合计';
+
+  @override
   String get boardEditHint => '拖动标题栏移动，拖动角落调整大小。';
 
   @override
@@ -540,6 +602,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'projects': '所有项目，网格或列表显示',
       'machine': 'CPU、内存、GPU 和磁盘，一键查看详情',
       'usage': '今天节省了多少，以及本月云端支出',
+      'custom': '你自己的面板',
       'other': '',
     });
     return '$_temp0';
@@ -608,6 +671,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'projects': '项目',
       'machine': '本机',
       'usage': '节省',
+      'custom': '面板',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -2322,11 +2386,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatNoModel => '未选择模型';
 
   @override
-  String chatAssistantLabel(String model) {
-    return '助手  ·  $model';
-  }
-
-  @override
   String get chatAssistant => '助手';
 
   @override
@@ -2339,13 +2398,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatVoiceOff => 'Core 语音：已关闭';
 
   @override
-  String get chatBackgroundOn => '后台：任务在“代理”面板中运行';
+  String get chatModeChat => '聊天';
 
   @override
-  String get chatBackgroundOff => '前台：任务在这个聊天中运行';
+  String get chatModePlan => '计划';
 
   @override
-  String get chatBackgroundNA => '后台仅适用于“计划/代理”任务';
+  String get chatModeAgent => '代理';
+
+  @override
+  String get chatModeTitle => '模式';
+
+  @override
+  String get chatSendHow => '代理在哪里工作';
+
+  @override
+  String get chatSendHere => '在此聊天中运行';
+
+  @override
+  String get chatSendHereSub => '可以看到每一步；完成前聊天会被占用';
+
+  @override
+  String get chatSendBackground => '在后台运行';
+
+  @override
+  String get chatSendBackgroundSub => '加入队列，聊天保持空闲';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return '引擎：$engine，模型 $model，$state';
+  }
+
+  @override
+  String get chatEngineOn => '已启动';
+
+  @override
+  String get chatEngineOff => '已关闭';
+
+  @override
+  String get chatEngineChecking => '正在检查…';
+
+  @override
+  String get chatEngineReserveAnswers => '已关闭，由备用引擎回答';
+
+  @override
+  String get chatEngineUnknownFile => '无法识别的模型';
+
+  @override
+  String get chatReserveTitle => '备用';
+
+  @override
+  String get chatEngineTitle => '正在使用的引擎';
 
   @override
   String get chatHeldTip => '此聊天中有任务正在进行：按“停止”后才能切换。';
@@ -2410,11 +2513,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatNewAnswer => '新回答';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · 备用';
-  }
 
   @override
   String get chatFallbackOff => '备用引擎已关闭';
@@ -4012,7 +4110,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get agentsHint =>
-      '项目团队（.brainiac/agents/）：后台任务用它代替应用的代理。每个子代理只在自己的文件夹中写入、只用自己的工具，绝不超过本次运行的范围。';
+      '项目团队（.brainiac/agents/）：后台任务由他们分工，一次完成一部分。每个子代理只在自己的文件夹中写入、只用自己的工具，绝不超过本次运行的范围。';
 
   @override
   String get agentsWholeProject => '整个项目';
@@ -4034,7 +4132,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agentsNone => '没有子代理。\n没有子代理时，后台任务使用应用的代理。';
+  String get agentsNone => '没有子代理。\n没有子代理时，所有后台任务都由通才完成。';
 
   @override
   String agentsIgnored(String names) {
@@ -4049,7 +4147,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String agentsPlusHint(int max) {
-    return '现成的子代理，各有专长：六个角色（审查、测试、安全、文档、界面、架构）和十种语言。添加后它就是项目里的一个文件，可以像其他子代理一样编辑。后台任务最多使用 $max 个：请选择项目所用语言的助手。';
+    return '现成的子代理，各有专长：代码角色、内容工种和十种语言。添加后它就是项目里的一个文件，可以像其他子代理一样编辑。后台任务最多使用 $max 个，轮流工作：请选择项目需要的。';
   }
 
   @override
@@ -13035,6 +13133,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cafAllUpToDate => '所有应用都是最新的。';
 
   @override
+  String get cafCheckFailed => '检查失败：上次读取的列表中没有更新。';
+
+  @override
+  String get cafUpdatesUnknown => '检查失败：不知道是否有更新。';
+
+  @override
   String cafVersionsRead(String ago) {
     return '版本读取于$ago,未经过 GitHub API。';
   }
@@ -16910,6 +17014,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'sourcemap': '代码地图',
       'git': 'GIT',
       'agents': '代理',
+      'agentrun': '工作中的代理',
       'craft': '创意应用',
       'kit': '工具包',
       'description': '描述',
@@ -16923,6 +17028,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'emulator': '模拟器',
       'plan': '计划',
       'brand': '品牌',
+      'database': '数据库',
       'env': '环境变量',
       'engine': 'AI 引擎',
       'threads': '线程',
@@ -17047,9 +17153,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdShowContext => '显示项目上下文';
 
   @override
-  String get pdBackgroundAgents => '后台代理';
-
-  @override
   String get pdStop => '停止';
 
   @override
@@ -17162,6 +17265,342 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdSandboxHint => '为代理按项目启用 Docker';
+
+  @override
+  String get pdDatabase => '数据库';
+
+  @override
+  String get pdDatabaseHint => 'Supabase：本地与云端';
+
+  @override
+  String get pdbNeedsDocker => '数据库需要 Docker，目前还没有安装。';
+
+  @override
+  String get pdbNeedsNode => '数据库需要 Node.js，目前还没有安装。';
+
+  @override
+  String get pdbOffNew =>
+      '这个项目还没有数据库。开启后，你将通过 Supabase 获得数据表、登录和文件上传，全部在你的电脑上。';
+
+  @override
+  String get pdbOffPrepared => '数据库已关闭，数据安全地保存在你的电脑上。';
+
+  @override
+  String get pdbTurnOn => '开启';
+
+  @override
+  String get pdbTurnOff => '关闭';
+
+  @override
+  String get pdbWeight => '首次开启约需下载 2 GB。运行时约占用 1 GB 内存。';
+
+  @override
+  String get pdbStarting => '正在开启数据库。首次可能需要几分钟。';
+
+  @override
+  String get pdbStopping => '正在关闭数据库…';
+
+  @override
+  String get pdbApplying => '正在应用更改…';
+
+  @override
+  String get pdbConnecting => '正在连接应用…';
+
+  @override
+  String get pdbOpen => '网络中的其他电脑可以访问这个数据库：它不是由 BrainiacPlus 启动的。';
+
+  @override
+  String get pdbClose => '对网络关闭';
+
+  @override
+  String pdbPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项更改已就绪，尚未写入数据库。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPendingUnread => '无法读取待应用的更改。';
+
+  @override
+  String get pdbApply => '应用';
+
+  @override
+  String get pdbConnect => '连接应用';
+
+  @override
+  String get pdbTables => '数据表';
+
+  @override
+  String get pdbTablesUnread => '无法读取数据表。请点击“重新检查”。';
+
+  @override
+  String get pdbNoTables => '还没有数据表。告诉助手您想保存什么：它来准备，您在“变更”中应用。';
+
+  @override
+  String pdbRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbUnprotected => '未受保护';
+
+  @override
+  String get pdbUnprotectedWhy => '打开应用的任何人都能读取和修改所有行。请让助手添加访问规则（RLS）。';
+
+  @override
+  String get pdbBack => '数据表';
+
+  @override
+  String get pdbNoRows => '没有数据行。';
+
+  @override
+  String pdbRowsShown(int count) {
+    return '最多 $count 行。';
+  }
+
+  @override
+  String get pdbLocal => '本地';
+
+  @override
+  String get pdbCloud => '云端';
+
+  @override
+  String get pdbLocalHint => '在这台电脑上：用于开发和测试';
+
+  @override
+  String get pdbCloudHint => '在 Supabase Cloud 上：客户使用的数据库';
+
+  @override
+  String get pdbProduction => '生产环境';
+
+  @override
+  String get pdbTabHome => '概览';
+
+  @override
+  String get pdbTabTables => '数据表';
+
+  @override
+  String get pdbTabUsers => '用户';
+
+  @override
+  String get pdbTabFiles => '文件';
+
+  @override
+  String get pdbTabChanges => '变更';
+
+  @override
+  String get pdbOn => '已开启';
+
+  @override
+  String get pdbOff => '已关闭';
+
+  @override
+  String get pdbCloudNone => '未连接';
+
+  @override
+  String get pdbOpenPage => '打开 Supabase';
+
+  @override
+  String get pdbStepWork => '在这里开发';
+
+  @override
+  String get pdbStepChanges => '准备变更';
+
+  @override
+  String get pdbStepPublish => '发布到生产环境';
+
+  @override
+  String pdbTableCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个数据表',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本地还有 $count 项待应用',
+      zero: '本地已全部应用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToPublish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项变更待发布',
+      zero: '已全部发布',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbConnectLocalWhy => '开发时，应用读写这台电脑上的数据库。';
+
+  @override
+  String get pdbConnectCloudWhy => '发布后应用使用此云端项目；在您的电脑上仍连接本地数据库。';
+
+  @override
+  String get pdbCopyAddress => '复制地址';
+
+  @override
+  String get pdbCopyKey => '复制公钥';
+
+  @override
+  String get pdbCopied => '已复制';
+
+  @override
+  String get pdbSignInTitle => '登录您的 Supabase 账户';
+
+  @override
+  String get pdbSignInStep1 => '在 Supabase 页面登录：这是官方页面，密码只在那里输入。';
+
+  @override
+  String get pdbSignInStep2 => '创建访问令牌（“Generate new token”）并复制。';
+
+  @override
+  String get pdbSignInStep3 => '粘贴到下方。';
+
+  @override
+  String get pdbToken => '访问令牌';
+
+  @override
+  String get pdbSignIn => '连接账户';
+
+  @override
+  String get pdbTokenKept => '由 Supabase 官方程序保存在这台电脑上，助手看不到。';
+
+  @override
+  String get pdbTokensPage => '打开 Supabase 页面';
+
+  @override
+  String get pdbChooseTitle => '选择云端项目';
+
+  @override
+  String pdbChooseWhy(String project) {
+    return '“$project” 将发布到此处。选择不会更改云端内容。';
+  }
+
+  @override
+  String get pdbNoProjects => '您的账户还没有项目。';
+
+  @override
+  String get pdbNewProject => '创建新项目';
+
+  @override
+  String get pdbNewProjectWhy => '在 Supabase 页面创建，页面也会显示价格。欧洲客户请选择欧洲区域，然后重新检查。';
+
+  @override
+  String get pdbAsleep => '该项目已暂停：请在 Supabase 页面恢复。';
+
+  @override
+  String get pdbDashboard => '打开项目页面';
+
+  @override
+  String get pdbChangeProject => '更换云端项目';
+
+  @override
+  String get pdbSignOut => '退出 Supabase';
+
+  @override
+  String get pdbChangesWhy => '数据库的每项变更都是项目中的一个文件：先在本地测试，再将同一变更发布到生产环境。';
+
+  @override
+  String get pdbNoChanges => '还没有变更。告诉助手您想保存什么：它来编写，您来测试和发布。';
+
+  @override
+  String get pdbDone => '已应用';
+
+  @override
+  String get pdbWaiting => '待应用';
+
+  @override
+  String get pdbUnknown => '未知';
+
+  @override
+  String get pdbLosesData => '可能删除数据';
+
+  @override
+  String get pdbApplyHere => '在本地应用';
+
+  @override
+  String get pdbPublish => '发布到生产环境…';
+
+  @override
+  String pdbPublishTitle(String name) {
+    return '发布到“$name”的生产环境？';
+  }
+
+  @override
+  String pdbPublishBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '以下 $count 项变更会立即修改客户使用的真实数据库：',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPublishUntried => '其中部分变更似乎未在这台电脑的数据库上测试过。';
+
+  @override
+  String get pdbPublishLoses =>
+      '至少有一项可能删除数据，且无法在此撤销。请先确认已有备份：Supabase 免费版不会自动备份。';
+
+  @override
+  String get pdbPublishGo => '发布到生产环境';
+
+  @override
+  String get pdbNothingToPublish => '没有可发布的内容：云端已是最新。';
+
+  @override
+  String get pdbInBrowser => '此 Supabase 页面在浏览器中打开。';
+
+  @override
+  String get pdbNeedsOn => '开启数据库后可查看此页面。';
+
+  @override
+  String get pdbNeedsCloud => '连接云端项目后可查看此页面。';
+
+  @override
+  String pdbPageTrouble(String why) {
+    return '页面无法打开：$why';
+  }
+
+  @override
+  String get pdbSigningIn => '正在连接账户…';
+
+  @override
+  String get pdbSigningOut => '正在退出…';
+
+  @override
+  String get pdbChoosing => '正在连接项目…';
+
+  @override
+  String get pdbChecking => '正在检查云端会有哪些变化，尚未做任何修改…';
+
+  @override
+  String get pdbPublishing => '正在发布到生产环境，请勿关闭 BrainiacPlus…';
+
+  @override
+  String get pdbStaysOn => '即使关闭 BrainiacPlus，数据库也会继续运行，直到你将它关闭。';
 
   @override
   String get pdEnv => '环境变量';
@@ -18385,6 +18824,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'p': '自定义面板',
       'm': '语音输入（在聊天中）',
       'n': '新建项目',
+      'z': '撤销对面板的更改',
       'slash': '这些快捷键',
       'other': '$keys',
     });
@@ -18818,7 +19258,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String jpDownReserve(String engine, String reserve) {
-    return '$engine 无响应：我正在通过 $reserve 回答';
+    return '正在通过 $reserve 回答：$engine 无响应';
   }
 
   @override
@@ -24096,11 +24536,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companionMenuStop => '全部停止（Super+Esc）';
 
   @override
+  String get companionMenuAgents => '查看智能体';
+
+  @override
+  String get companionMenuOpen => '展开 Core';
+
+  @override
+  String get companionMenuClose => '收起 Core';
+
+  @override
+  String get companionStateIdle => '我在这里';
+
+  @override
+  String get companionStateListening => '我在听';
+
+  @override
+  String get companionStateThinking => '正在思考';
+
+  @override
+  String get companionStateSpeaking => '正在回答';
+
+  @override
+  String companionStateWorking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个智能体工作中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get companionStateAsk => '需要你的回答';
+
+  @override
+  String get companionStateDone => '完成';
+
+  @override
+  String get companionStateFailed => '出错了';
+
+  @override
   String get coreOnScreenTitle => '屏幕上的 Core';
 
   @override
   String get coreOnScreenSubtitle =>
-      'Core 住在窗口之外，位于所有应用之上：单击与它说话，右键打开菜单，随意拖动。需要先启用扩展。';
+      'Core 住在窗口之外，位于所有应用之上。收起时是大脑：单击展开，再单击与它说话，右键打开菜单，随意拖动。需要先启用扩展。';
 
   @override
   String get computerControlTitle => '控制电脑（无沙箱）';
@@ -24199,7 +24679,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get baTeamHint => '为项目组建团队：现成的审查、测试、安全和你所用语言的专家。';
+  String get baTeamHint => '为项目组建团队：适合这个项目的专家，随时可用。';
 
   @override
   String get agentsRolesSection => '角色专家';
@@ -24208,13 +24688,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agentsLanguagesSection => '语言专家';
 
   @override
+  String get nptTeam => '团队';
+
+  @override
+  String get nptNobody => '只有通才';
+
+  @override
+  String get nptChange => '更改';
+
+  @override
+  String get nptDone => '完成';
+
+  @override
+  String get nptHint => '他们分担后台任务并依次交接工作，一次一个：少而合适胜过人多。通才始终在。';
+
+  @override
+  String get agentsContentSection => '内容工种';
+
+  @override
   String get agentsStarter => '基础团队';
 
   @override
   String get agentsAddStarter => '添加基础团队';
 
   @override
-  String get agentsStarterHint => '一键添加审查员、测试员以及项目所用语言的专家。';
+  String get agentsStarterHint => '一键添加适合这个项目的专家。';
 
   @override
   String get agentsStarterDone => '基础团队已就位。';
@@ -25586,6 +26084,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get runPhaseGenerate => '正在生成';
+
+  @override
+  String get runPhaseImages => '正在获取图片';
 
   @override
   String get runPhaseGenImage => '正在生成图片';
@@ -27473,6 +27974,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolGenerate => '生成';
 
   @override
+  String get toolImages => '图片';
+
+  @override
   String get toolDone => '完成';
 
   @override
@@ -27803,5 +28307,734 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '$count 份回答',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsPrivacy =>
+      '只在这台电脑上读取 Google Play 发到你 Gmail 的收据：任何模型都看不到，只保存你选择的内容。仅限已连接的账号。';
+
+  @override
+  String get expReceiptsConnect =>
+      '连接 Google 后，我会从 Google Play 发到你 Gmail 的收据中自动找到它们。';
+
+  @override
+  String get expReceiptsConnectButton => '连接 Google';
+
+  @override
+  String get expReceiptsFix => '打开 Google 连接';
+
+  @override
+  String get expReceiptsRead => '查找我的订阅';
+
+  @override
+  String get expReceiptsUpdate => '更新订阅';
+
+  @override
+  String get expReceiptsMore => '其他方式';
+
+  @override
+  String get expReceiptsLess => '隐藏其他方式';
+
+  @override
+  String get expReceiptsLooking => '正在查找 Google Play 收据…';
+
+  @override
+  String expReceiptsReading(int done, int total) {
+    return '正在读取 Google Play 收据：$done / $total';
+  }
+
+  @override
+  String expReceiptsFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '收据中有 $n 个订阅。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsNone => '过去一年中，此账号没有订阅收据。如果你用其他 Google 账号付款，请连接那个账号。';
+
+  @override
+  String expReceiptsUnread(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '有 $n 封收据无法识别：请在 Google Play 上查看是否有遗漏。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expReceiptsExpired => 'Google 登录已过期。请重新登录后再回到这里。';
+
+  @override
+  String get expReceiptsClient => 'Google 不再识别客户端文件。请在 Google 连接中重新加载。';
+
+  @override
+  String get expReceiptsApiOff =>
+      '你的 Google Cloud 项目中 Gmail API 已关闭。Google 连接页面会说明如何开启。';
+
+  @override
+  String get expReceiptsNoPermission => '上次登录没有授予读取 Gmail 的权限。请开启 Gmail 后重新登录。';
+
+  @override
+  String get bvAgentsCaps => '后台代理';
+
+  @override
+  String get bvNone => '没有正在工作的代理。';
+
+  @override
+  String bvSeeAll(int n) {
+    return '查看全部（$n）';
+  }
+
+  @override
+  String bvElsewhere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个代理正在其他项目中工作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bvWorking(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '正在工作 · 第 $n 步',
+      zero: '正在开始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWaitsTurn => '排队中：轮到它时开始';
+
+  @override
+  String bvPartsLeft(int left, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '完成了一部分：$total 部分中还有 $left 部分要做',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWatch => '看它在做什么';
+
+  @override
+  String get bvResumeParts => '继续未完成的部分';
+
+  @override
+  String get baPartial => '完成了一部分';
+
+  @override
+  String get bvAtWork => '已有代理在处理此项目';
+
+  @override
+  String get bvStoppedHalfway => '后台工作在等你';
+
+  @override
+  String get bvNothing => '还没有代理在后台处理过此项目。有代理开始时，你可以在这里看到它在做什么。';
+
+  @override
+  String get bvOthers => '其他任务';
+
+  @override
+  String get bvParts => '工作的各个部分';
+
+  @override
+  String get bvSteps => '它做了什么';
+
+  @override
+  String get bvNoStepsYet => '还没有步骤：第一步完成后会显示在这里。';
+
+  @override
+  String get bvStepsGone => '各个步骤只在应用保持打开时可见。报告保存在历史记录中。';
+
+  @override
+  String bvDropped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '有 $n 个更早的步骤未显示。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvRequest => '对它的要求';
+
+  @override
+  String get bvShowAll => '显示全部';
+
+  @override
+  String get bvShowLess => '收起';
+
+  @override
+  String get bvResult => '结果';
+
+  @override
+  String get bvNeedsFromYou => '需要你做什么';
+
+  @override
+  String get bvProblem => '出了什么问题';
+
+  @override
+  String bvModel(String model, String engine) {
+    return '正在使用 $model · $engine';
+  }
+
+  @override
+  String bvModelReserve(String model, String engine) {
+    return '正在使用 $model · $engine（备用引擎）';
+  }
+
+  @override
+  String get pgAgentRun => '工作中的代理';
+
+  @override
+  String get pgAgentRunHint => '后台代理正在做什么，逐步查看';
+
+  @override
+  String get hoYourTurn => '轮到你了';
+
+  @override
+  String hoYourTurnOn(String site) {
+    return '轮到你操作 $site';
+  }
+
+  @override
+  String get hoStep1 => '接管控制：浏览器窗口会显示在最前面。';
+
+  @override
+  String get hoStep1Windowless =>
+      'BrainiacPlus 的 Chrome 以无窗口方式运行：请用已连接的手机接管控制。';
+
+  @override
+  String get hoStep2 => '在页面上完成需要的操作。密码和验证码只在页面中输入，切勿写在聊天里。';
+
+  @override
+  String get hoStep3 => '交还控制：代理会从中断处继续。';
+
+  @override
+  String get hoTake => '接管控制';
+
+  @override
+  String get hoShowWindow => '显示窗口';
+
+  @override
+  String get hoReturn => '交还控制';
+
+  @override
+  String get hoNotNow => '暂时不要';
+
+  @override
+  String get hoInHands => '浏览器由你控制：代理已暂停并在等待。';
+
+  @override
+  String get hoPhoneToo => '也可以用已连接的手机操作。';
+
+  @override
+  String get hoOnPcOnly => '此页面只能在电脑上操作。在那里完成后，也可以从这里交还控制。';
+
+  @override
+  String get hoPrivate => '你输入的内容只会进入页面：不会经过聊天或 AI。';
+
+  @override
+  String get hoTypeHint => '在所选字段中输入';
+
+  @override
+  String get hoTypeSecret => '密码或验证码';
+
+  @override
+  String get hoTypeSend => '输入到页面';
+
+  @override
+  String get hoKeyEnter => '回车';
+
+  @override
+  String get hoKeyTab => '下一个字段';
+
+  @override
+  String get hoKeyDelete => '删除';
+
+  @override
+  String get hoScrollUp => '向上滚动';
+
+  @override
+  String get hoScrollDown => '向下滚动';
+
+  @override
+  String get hoBack => '上一页';
+
+  @override
+  String get hoPageSem => '电脑上的页面。点按你想点击的位置。';
+
+  @override
+  String get hoNotSecure => '页面未加密：请勿输入密码。';
+
+  @override
+  String get hoEnded => '控制权已交还给代理。';
+
+  @override
+  String get chatSteerHint => '补充说明：代理会在下一步读取';
+
+  @override
+  String get conStateRunning => '运行中';
+
+  @override
+  String get conStateIdle => '空闲';
+
+  @override
+  String get conStateDone => '已完成';
+
+  @override
+  String conStateFailed(String code) {
+    return '退出码 $code';
+  }
+
+  @override
+  String get conStateStopped => '已停止';
+
+  @override
+  String get conStateUnstartable => '未能启动';
+
+  @override
+  String conReadyIn(String time) {
+    return '$time 就绪';
+  }
+
+  @override
+  String conSince(String time) {
+    return '已运行 $time';
+  }
+
+  @override
+  String get conOther => '项目';
+
+  @override
+  String get conSite => '静态网站';
+
+  @override
+  String conOpenAddress(String url) {
+    return '在浏览器中打开 $url';
+  }
+
+  @override
+  String get conCopyAddress => '复制地址';
+
+  @override
+  String get conCopied => '已复制';
+
+  @override
+  String get conHotReload => '热重载';
+
+  @override
+  String get conHotRestart => '热重启';
+
+  @override
+  String get conDevTools => '打开 DevTools';
+
+  @override
+  String get conRestart => '重新启动';
+
+  @override
+  String get conTabOutput => '输出';
+
+  @override
+  String get conTabPackages => '软件包';
+
+  @override
+  String get conTabSdk => 'SDK';
+
+  @override
+  String get conAll => '全部';
+
+  @override
+  String get conAgent => '智能体';
+
+  @override
+  String get conSearch => '搜索输出';
+
+  @override
+  String get conOnlyErrors => '仅错误和警告';
+
+  @override
+  String get conNoMatch => '没有匹配的行。';
+
+  @override
+  String get conCopyAll => '复制显示的行';
+
+  @override
+  String get conToEnd => '跳到末尾';
+
+  @override
+  String conNewLines(int count) {
+    return '$count 行新输出';
+  }
+
+  @override
+  String get conPromptHint => '输入此项目的命令';
+
+  @override
+  String get conRunCommand => '执行';
+
+  @override
+  String get conQuick => '快捷命令';
+
+  @override
+  String get conTabCommands => '命令';
+
+  @override
+  String get conCut => '剪切';
+
+  @override
+  String get conCopy => '复制';
+
+  @override
+  String get conPaste => '粘贴';
+
+  @override
+  String get conSelectAll => '全选';
+
+  @override
+  String get conCopyLine => '复制此行';
+
+  @override
+  String get conCutAll => '全部复制并清空';
+
+  @override
+  String get conPasteHere => '粘贴到命令';
+
+  @override
+  String conSearchThis(String text) {
+    return '搜索“$text”';
+  }
+
+  @override
+  String get conAskAi => '询问 BrainiacPlus';
+
+  @override
+  String get conAskAiPrompt => '请解释项目控制台的这段输出，并告诉我该怎么做：';
+
+  @override
+  String get conSave => '保存到文件';
+
+  @override
+  String conSaved(String path) {
+    return '已保存到 $path';
+  }
+
+  @override
+  String get conSaveFailed => '无法保存文件。';
+
+  @override
+  String get conTimes => '每行的时间';
+
+  @override
+  String get conTextBigger => '放大文字';
+
+  @override
+  String get conTextSmaller => '缩小文字';
+
+  @override
+  String get conTextNormal => '默认文字大小';
+
+  @override
+  String get conMore => '更多操作';
+
+  @override
+  String get conAgain => '再次运行';
+
+  @override
+  String get conOnlyThis => '仅显示此项';
+
+  @override
+  String get conCmdProject => '项目命令';
+
+  @override
+  String get conCmdTools => '检查与工具';
+
+  @override
+  String get conCmdRecent => '最近使用';
+
+  @override
+  String get conCmdNone => '这里没有现成的命令。在下方输入一个，它会保留在此页面。';
+
+  @override
+  String get conEditFirst => '运行前编辑';
+
+  @override
+  String conOpenFile(String file) {
+    return '打开 $file';
+  }
+
+  @override
+  String conStartedAt(String time) {
+    return '启动于 $time';
+  }
+
+  @override
+  String conTook(String time) {
+    return '耗时 $time';
+  }
+
+  @override
+  String get conShow => '打开控制台';
+
+  @override
+  String get conHide => '关闭控制台';
+
+  @override
+  String get conGestures => '手势与快捷键';
+
+  @override
+  String get conGestureBar => '双击标题栏';
+
+  @override
+  String get conGestureBarDoes => '控制台占满整页或恢复';
+
+  @override
+  String get conGestureDrag => '拖动标题栏';
+
+  @override
+  String get conGestureDragDoes => '调整高度；快速向下拖动可关闭';
+
+  @override
+  String conGestureWheel(String key) {
+    return '$key 加滚轮';
+  }
+
+  @override
+  String get conGestureWheelDoes => '放大或缩小文字';
+
+  @override
+  String get conGestureTabs => '在标签上滚动';
+
+  @override
+  String get conGestureTabsDoes => '切换标签';
+
+  @override
+  String get conGestureMiddle => '在任务上按中键';
+
+  @override
+  String get conGestureMiddleDoes => '任务结束后将其移除';
+
+  @override
+  String get conGestureRight => '右键';
+
+  @override
+  String get conGestureRightDoes => '复制、搜索、询问助手、再次运行';
+
+  @override
+  String get conGestureDrop => '将文件拖到命令上';
+
+  @override
+  String get conGestureDropDoes => '写入其路径';
+
+  @override
+  String get conGestureFind => '搜索输出';
+
+  @override
+  String get conFreePort => '释放端口';
+
+  @override
+  String conFreePortTitle(String port) {
+    return '关闭占用端口 $port 的程序？';
+  }
+
+  @override
+  String get conFreePortBody => '其中未保存的工作将丢失，然后项目会重新启动。';
+
+  @override
+  String get conFreePortGo => '关闭并重启';
+
+  @override
+  String get conFreePortUnknown => '系统未说明谁在使用该端口：可能是其他用户的程序。';
+
+  @override
+  String get conFreePortFailed => '端口仍被占用。';
+
+  @override
+  String get conMaximize => '放大';
+
+  @override
+  String get conShrink => '缩小';
+
+  @override
+  String conStopTask(String name) {
+    return '停止“$name”';
+  }
+
+  @override
+  String conRemoveTask(String name) {
+    return '从控制台移除“$name”';
+  }
+
+  @override
+  String get conTroublePackages => '缺少项目所需的软件包。';
+
+  @override
+  String get conInstallRestart => '安装并重启';
+
+  @override
+  String get conTroublePort => '端口已被其他程序占用。';
+
+  @override
+  String conTroubleTool(String tool) {
+    return '此电脑缺少 $tool。';
+  }
+
+  @override
+  String get conSeeSdk => '查看 SDK';
+
+  @override
+  String get conPkgReading => '正在读取项目文件…';
+
+  @override
+  String get conPkgNone =>
+      '此项目没有控制台可管理的软件包清单（npm、pnpm、yarn、bun、pub、pip、uv、cargo、go）。';
+
+  @override
+  String conPkgEmpty(String file) {
+    return '$file 中没有软件包。';
+  }
+
+  @override
+  String conPkgCount(int count) {
+    return '$count 个软件包';
+  }
+
+  @override
+  String conPkgMissing(int count) {
+    return '待安装 $count 个';
+  }
+
+  @override
+  String conPkgOutdated(int count) {
+    return '$count 个可更新';
+  }
+
+  @override
+  String get conPkgInstallAll => '全部安装';
+
+  @override
+  String get conCheckUpdates => '检查更新';
+
+  @override
+  String get conChecking => '正在检查…';
+
+  @override
+  String get conCheckFailed => '没有响应：请检查网络后重试。';
+
+  @override
+  String get conAllFresh => '全部为最新';
+
+  @override
+  String get conPkgAddHint => '添加软件包：名称 或 名称@版本';
+
+  @override
+  String get conPkgAdd => '添加';
+
+  @override
+  String conPkgBadName(String manager) {
+    return '这不是 $manager 软件包的名称。';
+  }
+
+  @override
+  String get conPkgDev => '仅开发';
+
+  @override
+  String get conPkgDevTag => '开发';
+
+  @override
+  String get conPkgLocalTag => '本地';
+
+  @override
+  String get conPkgMissingTag => '缺少';
+
+  @override
+  String conUpdateTo(String version) {
+    return '更新到 $version';
+  }
+
+  @override
+  String conPkgRemove(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String conPkgRemoveTitle(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String get conPkgRemoveBody => '使用它的代码将无法工作。你可以在此重新添加。';
+
+  @override
+  String get conRemove => '移除';
+
+  @override
+  String conBigStepTitle(String name, String version) {
+    return '将 $name 升级到 $version？';
+  }
+
+  @override
+  String get conBigStepBody => '这是一次大版本升级：项目代码可能需要修改。';
+
+  @override
+  String get conUpdate => '更新';
+
+  @override
+  String get conPkgVenv => '该项目还没有自己的 Python 环境：“全部安装”会创建 .venv 文件夹并把软件包放在其中。';
+
+  @override
+  String get conPkgBusy => '另一个软件包操作正在进行';
+
+  @override
+  String get conSdkNone => '此项目不需要控制台已知的 SDK。';
+
+  @override
+  String get conSdkMissing => '此电脑上没有';
+
+  @override
+  String conSdkWants(String range, String file) {
+    return '项目要求 $range（$file）';
+  }
+
+  @override
+  String get conSdkOut => '版本不符';
+
+  @override
+  String get conSdkOk => '正常';
+
+  @override
+  String conSdkNewer(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get conSdkInstall => '安装';
+
+  @override
+  String get conSdkPage => '打开网站';
+
+  @override
+  String conSdkUpdateTitle(String name) {
+    return '更新 $name？';
+  }
+
+  @override
+  String get conSdkUpdateBody => '这会影响整台电脑，包括使用它的其他项目。';
+
+  @override
+  String conSdkInstallTitle(String name) {
+    return '安装 $name？';
   }
 }

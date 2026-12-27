@@ -85,6 +85,13 @@ import 'qwen_model.dart';
 ///   request: «aggiungi icona ufficiale»); the file carries the source.
 /// - [artCraft]: the ArtCraft Launcher's icon as it installs it,
 ///   `~/.local/share/icons/hicolor/scalable/apps/ai.storyteller.artcraft-launcher.svg`.
+/// - [supabase]: `supabase-icon-green-transparent.svg` of
+///   `https://supabase.com/brand-assets`, the canvas squared to 113
+///   (`viewBox="-2 0 113 113"`), paths unchanged, taken on 2026-12-26
+///   for the «Database» of the projects (user's request: «dobbiamo portare
+///   anche i colori aziendali di Supabase»). Beside it, for dark
+///   backgrounds, the wordmark `supabase-logo-green-white-transparent.svg`
+///   ([supabaseWordmark]).
 ///
 /// The logos are their owners' trademarks, used only to say which service
 /// it is, and never recoloured. One exception, decorative: the small engine
@@ -110,7 +117,8 @@ enum ServiceLogo {
   chrome('Google Chrome', 'assets/images/engine_logos/chrome.png'),
   openWa('OpenWA', 'assets/images/engine_logos/openwa.svg'),
   whatsApp('WhatsApp', 'assets/images/engine_logos/whatsapp.svg'),
-  artCraft('ArtCraft', 'assets/images/engine_logos/artcraft.svg');
+  artCraft('ArtCraft', 'assets/images/engine_logos/artcraft.svg'),
+  supabase('Supabase', 'assets/images/engine_logos/supabase.svg');
 
   const ServiceLogo(this.label, this.asset);
 
@@ -188,6 +196,12 @@ const codeHostLogos = [ServiceLogo.git, ServiceLogo.github];
 /// The logos of Connessioni's own sections that no engine shows: WhatsApp,
 /// in its list and on its card.
 const connectionLogos = [ServiceLogo.whatsApp];
+
+/// The logo of a project's database.
+const databaseLogos = [ServiceLogo.supabase];
+
+/// Supabase's name as Supabase draws it, for a dark background.
+const supabaseWordmark = 'assets/images/engine_logos/supabase_wordmark.svg';
 
 /// The logos of the MCP servers page: the protocol's on the overview, and
 /// the programs it recognises on their cards (`mcpBrandOf`).

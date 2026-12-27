@@ -9,6 +9,7 @@ import '../../../core/browser/browser_choice.dart';
 import '../../../core/browser/browser_job.dart';
 import '../../../core/browser/chrome_targets.dart';
 import '../../../core/browser/compact_page.dart';
+import '../../../core/browser/remote_browser.dart';
 import '../../../core/browser/snapshot_nodes.dart';
 import '../../../core/browser/dedicated_chrome.dart';
 import '../../../core/browser/everyday_chrome.dart';
@@ -17,6 +18,7 @@ import '../../settings/services/extended_settings_storage.dart';
 import '../mcp/mcp_client.dart';
 import '../mcp/mcp_server_config.dart';
 import '../models/agent_tool_call.dart';
+import 'browser_handoff.dart';
 import 'browser_interaction.dart';
 import 'browser_jobs.dart';
 import 'webview_browser.dart';
@@ -117,6 +119,17 @@ abstract interface class BrowserTargets {
   Future<TabClose> closeTarget(String id);
 }
 
+/// Un motore collegato al Chrome di BrainiacPlus, che ha una porta di
+/// controllo nostra: nel passaggio di controllo il telefono vede la pagina da
+/// lì (spec 2026-12-27-browser-handoff).
+abstract interface class OwnChrome {
+  /// La porta, o null se il Chrome non è il nostro.
+  Uri? get ownEndpoint;
+
+  /// Il Chrome gira senza finestra.
+  bool get windowless;
+}
+
 /// La risposta di [tool] da passare a un lavoro: grezza se il motore la sa
 /// dare, altrimenti già letta (i motori finti dei test). Su Chrome DevTools
 /// col `pageId` della scheda selezionata, come [callDevtoolsData].
@@ -199,6 +212,10 @@ class BrowserSession {
   /// confermare, e le schede restano aperte.
   final ConfirmCloseTabs? confirmCloseTabs;
 
+  /// Chi passa il browser alla persona e aspetta che lo restituisca (spec
+  /// 2026-12-27-browser-handoff). Null: nessuno può prenderlo.
+  final HandOverBrowser? handOver;
+
   /// Su Chrome DevTools l'invio parte poco dopo lo script (decimo giro): si
   /// aspetta tanto prima di guardare se il sito ha aperto un dialogo.
   final Duration submitSettle;
@@ -238,6 +255,7 @@ class BrowserSession {
     this.confirmClick,
     this.confirmType,
     this.confirmCloseTabs,
+    this.handOver,
     this.submitSettle = const Duration(milliseconds: 1500),
     SubmitMemory? submits,
     BrowserJobs? jobs,
@@ -254,6 +272,9 @@ class BrowserSession {
   /// Il motore collegato adesso ([kBrowserBackendPlaywright] o
   /// [kBrowserBackendChromeDevtools]); null se non è collegato.
   String? get engine => _backend?.backend;
+
+  /// Il motore collegato adesso, senza aprirne uno.
+  BrowserBackend? get live => _backend;
 
   /// Gli elementi dell'ultima lettura, per riferimento. Null finché non si
   /// legge, e dopo una navigazione o un clic (la pagina può essere un'altra).
@@ -550,6 +571,8 @@ Future<BrowserBackend> _spawnBrowserServer(
     read.backend,
     canShowPointer:
         read.backend != kBrowserBackendChromeDevtools || read.allowScripts,
+    // Senza finestra lo è solo il Chrome che avvia BrainiacPlus.
+    windowless: debugEndpoint != null && read.headless,
     debugEndpoint: debugEndpoint,
   );
 }
@@ -723,7 +746,7 @@ List<String> chromeDevtoolsArgs(Uri endpoint, {required bool allowScripts}) => [
 ];
 
 class _McpBrowserBackend
-    implements BrowserBackend, RawBrowserCalls, BrowserTargets {
+    implements BrowserBackend, RawBrowserCalls, BrowserTargets, OwnChrome {
   final McpClient _client;
   final McpTransport _transport;
 
@@ -737,11 +760,18 @@ class _McpBrowserBackend
   /// BrainiacPlus): senza, niente `/json/*` (DEV B+, 2026-11-23).
   final Uri? _debugEndpoint;
 
+  @override
+  Uri? get ownEndpoint => _debugEndpoint;
+
+  @override
+  final bool windowless;
+
   _McpBrowserBackend(
     this._client,
     this._transport,
     this.backend, {
     required this.canShowPointer,
+    required this.windowless,
     Uri? debugEndpoint,
   }) : _debugEndpoint = debugEndpoint;
 
@@ -1052,10 +1082,12 @@ Future<ToolResult> runBrowserTool(
           'dove lavorare.',
     );
   }
+  if (action == 'handoff') return _handoff(call, session, maxChars);
   if (!kBrowserReadActions.contains(action) &&
       !kBrowserWriteActions.contains(action)) {
     return fail(
-      'Azione sconosciuta: usa open, read, click, type, back, tabs o switch.',
+      'Azione sconosciuta: usa open, read, click, type, back, tabs, handoff '
+      'o switch.',
     );
   }
   if (action == 'open' && !isBrowsableUrl(call.url ?? '')) {
@@ -1239,6 +1271,139 @@ Future<ToolResult> runBrowserTool(
       '${action == 'click' ? '\n$_clickMayHaveGone' : ''}',
     );
   }
+}
+
+/// In coda a una lettura con un campo password: l'accesso è della persona. Lo
+/// scrive lo strumento, dopo la pagina.
+const kLoginNote =
+    '\n[Nota di BrainiacPlus: qui c\'è un campo password. Se per continuare '
+    'serve l\'accesso, usa handoff: entra la persona, tu riprendi da qui.]';
+
+/// [kLoginNote] se fra gli [elements] letti c'è una password, o niente.
+String loginNote(Map<String, BrowserElement> elements) =>
+    elements.values.any((e) => e.password) ? kLoginNote : '';
+
+/// Quanto spazio della risposta di `handoff` va alle righe prima della
+/// pagina, nota della persona compresa.
+const _handoffRoom = 900;
+
+/// Il passaggio di controllo (spec 2026-12-27-browser-handoff): la persona
+/// prende il browser, fa quello che spetta a lei e lo restituisce. Intanto
+/// la run aspetta qui, quindi nessun'altra azione tocca la pagina. Al ritorno
+/// i riferimenti di prima non valgono e la pagina si rilegge da sé.
+Future<ToolResult> _handoff(
+  AgentToolCall call,
+  BrowserSession session,
+  int maxChars,
+) async {
+  ToolResult fail(String why) => ToolResult(call: call, ok: false, output: why);
+  final handOver = session.handOver;
+  if (handOver == null) {
+    return fail('Qui nessuno può prendere il controllo del browser.');
+  }
+  final backend = session.live;
+  if (backend == null) {
+    return fail(
+      'Il browser non è ancora aperto: apri prima con open la pagina dove '
+      'serve la persona, poi usa handoff.',
+    );
+  }
+  final reason = oneLine(stripBidi(call.text ?? ''), kHandoffReasonMax);
+  if (reason.isEmpty) {
+    return fail(
+      'Scrivi in text cosa deve fare la persona, in poche parole (per '
+      'esempio «accedi al tuo account»).',
+    );
+  }
+  session.forgetElements();
+  final (:url, :bring) = await _forwarder(backend);
+  final own = backend is OwnChrome ? backend as OwnChrome : null;
+  final endpoint = own?.ownEndpoint;
+  final host = stripBidi(urlHost(url));
+  final result = await handOver(
+    site: host,
+    reason: reason,
+    target: HandoffTarget(
+      bringForward: bring,
+      remote: endpoint == null ? null : RemoteBrowser(endpoint, pageUrl: url),
+      windowless: own?.windowless ?? false,
+    ),
+  );
+  session.forgetElements();
+  final note = result.note == null
+      ? ''
+      : '\nLa persona ha scritto: «${oneLine(result.note!, 500)}»';
+  switch (result.end) {
+    case HandoffEnd.stopped:
+      return fail('Run fermata mentre la persona aveva il browser.');
+    case HandoffEnd.unseen:
+      return fail(
+        'Nessuno vede la chat in questo momento: la persona non può prendere '
+        'il browser. Fermati e scrivi cosa resta da fare e a che punto sei.',
+      );
+    case HandoffEnd.declined:
+      return fail(
+        'La persona non vuole farlo adesso.$note\nNon richiederlo subito e '
+        'non cercare altre strade per entrare: vai avanti con quello che si '
+        'può fare senza, e dille cosa resta.',
+      );
+    case HandoffEnd.returned:
+      final page = await runBrowserTool(
+        AgentToolCall(tool: ToolType.browser, action: 'read'),
+        session,
+        maxChars: maxChars - _handoffRoom,
+      );
+      return ToolResult(
+        call: call,
+        ok: true,
+        output:
+            'La persona ti ha restituito il browser.$note\nRiprendi da dove '
+            'eri: guarda dalla pagina qui sotto se è riuscita, e non rifare '
+            'quello che avevi già fatto prima di passarle il controllo.\n\n'
+            '${page.output}',
+      );
+  }
+}
+
+/// L'indirizzo della scheda dell'agente e come portarla davanti. Se il motore
+/// non risponde l'indirizzo è vuoto: il passaggio si fa lo stesso.
+Future<({String url, Future<void> Function() bring})> _forwarder(
+  BrowserBackend backend,
+) async {
+  if (backend is WebviewBrowserBackend) {
+    return (
+      url: (await backend.page()).state.url,
+      bring: () async => backend.windows.openBeside(),
+    );
+  }
+  Future<String> forward() async {
+    try {
+      if (backend.backend == kBrowserBackendChromeDevtools) {
+        final pages = await backend
+            .callWithData('list_pages', const {})
+            .timeout(kChromeTargetTimeout);
+        final selected = devtoolsSelectedFromData(pages.data);
+        final id = selected?.id ?? devtoolsPageId(pages.text);
+        if (id != null) {
+          await backend
+              .call('select_page', {'pageId': id, 'bringToFront': true})
+              .timeout(kChromeTargetTimeout);
+        }
+        return selected?.url ?? '';
+      }
+      final req = playwrightBringForwardRequest();
+      final r = await backend
+          .call(req.tool, req.args)
+          .timeout(const Duration(seconds: 5));
+      final url = playwrightScriptValue(r.text, req.nonce)?.value;
+      return url is String ? url : '';
+    } on Object {
+      // La persona trova la finestra da sé: la card resta.
+      return '';
+    }
+  }
+
+  return (url: await forward(), bring: () async => forward());
 }
 
 /// Le schede del Chrome di [targets], lette nell'isolate del lavoro; null
@@ -1426,7 +1591,7 @@ Future<ToolResult> _read(
         ReadJobInput(
           reply: reply,
           backend: backend.backend,
-          room: maxChars - kBrowserFrame.length,
+          room: maxChars - kBrowserFrame.length - kLoginNote.length,
           secretCheck: devtools && backend.canShowPointer,
           framesTimedOut: framesTimedOut,
         ),
@@ -1466,7 +1631,11 @@ Future<ToolResult> _read(
       if (!session.rememberRead(read, elements, page: url)) {
         return fail(_readSuperseded);
       }
-      return ToolResult(call: call, ok: true, output: '$kBrowserFrame$body');
+      return ToolResult(
+        call: call,
+        ok: true,
+        output: '$kBrowserFrame$body${loginNote(elements)}',
+      );
     // L'errore può portare testo della pagina (un alert): è un dato.
     case BrowserJobDone(value: ReadEngineError(:final dialog, :final masked)):
       return fail(dialog ? kBrowserDialogOpen : masked);
@@ -1663,8 +1832,8 @@ Future<ToolResult> _interact(
       framedError(
         'Non scritto',
         '$desc è un campo password o un dato segreto (un codice, la carta): '
-            'password, accessi e pagamenti li fa la persona. Chiedile di '
-            'scriverlo lei in Chrome, poi rileggi la pagina.',
+            'password, accessi e pagamenti li fa la persona. Passale il '
+            'browser con handoff; non chiederle dati segreti in chat.',
       ),
     );
   }

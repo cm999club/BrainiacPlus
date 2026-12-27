@@ -134,3 +134,27 @@
   color: #f4f2fb;
   font-size: 13px;
 }
+
+/* Her place on the canvas: no box, only the ring of the keyboard focus. */
+.bp-core-body { border-radius: 56px; border: 1px solid transparent; }
+.bp-core-body:focus { border-color: rgba(255, 255, 255, 0.55); }
+
+/* Open: the glass under her feet, with the state in words and the buttons. */
+.bp-core-bar {
+  spacing: 6px;
+  padding: 7px 8px 7px 14px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(20, 14, 40, 0.90);
+}
+.bp-core-state { font-size: 13px; font-weight: 700; color: #f4f2fb; }
+.bp-core-button {
+  width: 30px; height: 30px; padding: 0;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.bp-core-button:hover, .bp-core-button:focus {
+  background-color: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.30);
+}

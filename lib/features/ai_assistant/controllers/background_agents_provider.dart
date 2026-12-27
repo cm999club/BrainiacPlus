@@ -21,6 +21,8 @@ import '../models/agent_task.dart' show AgentVerdict;
 import '../models/background_task.dart';
 import '../models/project_agent.dart';
 import '../observability/metrics_providers.dart';
+import '../services/agent_registry.dart';
+import '../services/images_tool.dart';
 import '../services/background_agent_queue.dart';
 import '../services/background_task_store.dart';
 import '../services/suspended_run_store.dart';
@@ -32,6 +34,7 @@ import '../services/autopilot_policy.dart' show autopilotActivityLine, meterOf;
 import '../services/inference_gate.dart';
 import '../../settings/providers/autopilot_limits_provider.dart';
 import '../../settings/providers/extended_settings_provider.dart';
+import '../../settings/providers/model_namer_provider.dart';
 import '../../settings/providers/model_params_provider.dart';
 import '../services/team_orchestrator.dart';
 import 'ai_chat_controller.dart'
@@ -41,6 +44,7 @@ import 'ai_chat_controller.dart'
         buildAgenticRunner,
         buildOllamaChat,
         runSandboxProvider;
+import 'background_run_log.dart';
 import 'code_map_providers.dart';
 import '../../settings/providers/decision_engine_providers.dart';
 
@@ -172,6 +176,7 @@ final backgroundAgentQueueProvider =
         // A task that leaves the list takes its undo record with it: nothing
         // could reach the record any more, it would only fill the disk.
         onRemoved: (taskId) {
+          ref.read(backgroundRunLogProvider.notifier).remove(taskId);
           final dir = backgroundCheckpointDir(
             ref.read(backgroundCheckpointRootProvider)(),
             taskId,
@@ -299,11 +304,15 @@ final backgroundAgentQueueProvider =
               final registry = ref.read(agentRegistryProvider);
               // The project's own team (spec 2026-10-20), read at every task
               // like the rest: a change in the Sottoagenti panel counts from
-              // the next task. Empty: the registry, as before.
+              // the next task. Empty: its generalist alone. The registry is
+              // for a task without a project, and for BrainiacPlus's own
+              // code, whose folders it knows.
               final projectPath = task.projectPath;
               final projectAgents = projectPath == null
                   ? const <ProjectAgent>[]
                   : const ProjectAgentsService().teamFor(projectPath);
+              final inProject =
+                  projectPath != null && !AgentRegistry.knows(projectPath);
               // One worker of this task: every subtask, and the single run,
               // is built here. [subagent] narrows it to a subagent's folders
               // and tools; the task's Plan mode is never its to change.
@@ -321,10 +330,12 @@ final backgroundAgentQueueProvider =
                     // Un passo creativo del piano vale anche in coda: aspetta
                     // che la chat abbia finito.
                     generateMedia: ref.read(generateMediaProvider(false)),
+                    images: ImagesDesk(),
                     ollama: ollama,
                     contextChars: contextChars,
                     use: ModelUse.backgroundStep,
                     modelParams: source,
+                    modelName: ref.read(modelNamerProvider),
                     subagent: subagent,
                     projectPath: task.projectPath,
                     planMode: task.planMode,
@@ -379,6 +390,7 @@ final backgroundAgentQueueProvider =
                         synthesisChat: synthesisChat,
                         registry: registry,
                         projectAgents: projectAgents,
+                        inProject: inProject,
                         map: () =>
                             plannerCodeMapFor(codeGraph, task.projectPath),
                       )
@@ -387,6 +399,7 @@ final backgroundAgentQueueProvider =
                         synthesisChat: synthesisChat,
                         registry: registry,
                         projectAgents: projectAgents,
+                        inProject: inProject,
                       ),
                 registry: ref.read(agentRegistryProvider),
                 // Each worker gets the client its persona is assigned to;
@@ -439,13 +452,21 @@ final backgroundAgentQueueProvider =
               // chat le vede come «· in background», mai come sue. L'owner
               // è il gettone del compito: l'ufficio trova la chiamata
               // aperta di *questo* compito, e la chat non la scambia per sua.
-              return InferenceScope(
+              final scope = InferenceScope(
                 ScopeKind.background,
                 owner: queue.inferenceOwnerOf(task.id),
-              ).run(
+              );
+              // Cosa sta facendo, passo per passo, per la scheda del
+              // progetto: solo in memoria.
+              final log = ref.read(backgroundRunLogProvider.notifier)
+                ..start(task.id, scope);
+              return scope.run(
                 () => orchestrator.execute(
                   task,
-                  onStep: onStep,
+                  onStep: (step) {
+                    log.step(task.id, step);
+                    onStep(step);
+                  },
                   shouldContinue: shouldContinue,
                   signal: signal,
                   onTeamProgress: onTeamProgress,
@@ -516,6 +537,7 @@ class _MappedPlanner extends TeamPlanner {
     super.synthesisChat,
     required super.registry,
     super.projectAgents,
+    super.inProject,
     required this.map,
   });
 

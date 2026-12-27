@@ -19,6 +19,7 @@ void main() {
       'projects': ('Progetti', '4×5', '2×4', '4×10'),
       'machine': ('Macchina', '1×4', '1×3', '2×5'),
       'usage': ('Risparmio', '1×4', '1×3', '2×5'),
+      'custom': ('Pannello', '1×4', '1×2', '4×10'),
     };
 
     expect(builtInTileTypes.map((t) => t.id), expected.keys);
@@ -79,7 +80,7 @@ void main() {
       for (final t in builtInTileTypes)
         if (t.settingsBuilder != null) t.id,
     };
-    expect(withSettings, {'quickActions'});
+    expect(withSettings, {'quickActions', 'custom'});
   });
 
   test('the registry finds a type by id and lists its ids', () {

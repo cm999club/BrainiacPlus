@@ -460,6 +460,31 @@ final class SessionClient {
         return await settleInteraction(item, InteractionAnswerParams.decide(id: item.id, approve: approve))
     }
 
+    /// Una delle due risposte del passaggio del browser
+    /// (`HandoffCopy.giveBack`, `HandoffCopy.notNow`).
+    func handBack(_ item: PhoneInteractionItem, _ label: String) async -> Bool {
+        guard let question = item.questions.first?.question else { return false }
+        return await answer(item, picks: [question: [label]])
+    }
+
+    /// La pagina del computer durante un passaggio, dopo [touch] se c'è.
+    func browserPage(_ id: String, _ touch: BrowserTouch? = nil) async -> BrowserAnswer {
+        do {
+            let result: LinkJSON
+            if let touch {
+                result = try await call("browser.input", touch.params(id: id))
+            } else {
+                result = try await call("browser.view", ["id": .string(id)])
+            }
+            guard let page = PhoneBrowserPage.parse(result) else { return .failed(LinkCopy.lostLink) }
+            return .page(page)
+        } catch let failure as CallFailure {
+            return failure.error.code == "gone" ? .over : .failed(failure.error.reason)
+        } catch {
+            return .failed(LinkCopy.lostLink)
+        }
+    }
+
     private func settleInteraction(_ item: PhoneInteractionItem, _ params: [String: LinkJSON]) async -> Bool {
         do {
             _ = try await call("interaction.answer", params)

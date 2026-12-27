@@ -434,6 +434,10 @@ void main() {
       'the parent none; tokens counted once; no ledger row for the parent; '
       'three runs', () async {
     final project = Directory.systemTemp.createTempSync('team_project');
+    // The plan names two of the app's own agents, which only its own code has.
+    File(
+      '${project.path}/lib/features/ai_assistant/services/agent_registry.dart',
+    ).createSync(recursive: true);
     final checkpoints = Directory.systemTemp.createTempSync('team_checkpoints');
     addTearDown(() {
       project.deleteSync(recursive: true);

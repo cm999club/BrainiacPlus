@@ -248,13 +248,21 @@ public enum ChatCopy {
 public struct PhoneFocus: Equatable, Sendable {
     public let chat: PhoneChatRef?
     public let busy: Bool
+    /// Il compito in corso legge i messaggi che arrivano mentre lavora. Un
+    /// computer di prima non lo dice: si aspetta che finisca.
+    public let readsWhileWorking: Bool
 
-    public init(chat: PhoneChatRef?, busy: Bool) {
+    public init(chat: PhoneChatRef?, busy: Bool, readsWhileWorking: Bool = false) {
         self.chat = chat
         self.busy = busy
+        self.readsWhileWorking = readsWhileWorking
     }
 
     public static func parse(_ result: LinkJSON) -> PhoneFocus {
-        PhoneFocus(chat: PhoneChatRef(event: result), busy: result["busy"]?.bool == true)
+        PhoneFocus(
+            chat: PhoneChatRef(event: result),
+            busy: result["busy"]?.bool == true,
+            readsWhileWorking: result["readsWhileWorking"]?.bool == true
+        )
     }
 }
