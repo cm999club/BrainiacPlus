@@ -568,7 +568,7 @@ struct ChatView: View {
 
     /// Rimanda l'ultima richiesta della persona, senza toccare il campo; nil
     /// se non ce n'è una o adesso non si può mandare.
-    private var resendable: (() -> Void)? {
+    private var resendable: (@MainActor () -> Void)? {
         guard !sending, !isRunning, !busyElsewhere,
               let asked = transcript.messages.last(where: \.isUser).flatMap({ ChatCompose.cleaned($0.content) })
         else { return nil }
