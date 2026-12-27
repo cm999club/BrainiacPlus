@@ -3,7 +3,7 @@ paths:
   - "lib/features/companion/**"
   - "lib/features/ai_assistant/services/computer_tool.dart"
   - "linux/hands/**"
-  - "linux/gnome-extension/**/{core,core_paint,hands}.js"
+  - "linux/gnome-extension/**/{core,core_paint,core_sight,hands}.js"
   - "linux/gnome-extension/**/core-*.png"
 ---
 
@@ -11,7 +11,8 @@ paths:
 
 Il Core disegnato fuori dalla finestra e lo strumento con cui l'agente usa le
 app del computer. Codice in `lib/features/companion/`, `linux/hands/` e
-nell'estensione GNOME (`core.js`, `core_paint.js`, `hands.js`).
+nell'estensione GNOME (`core.js`, `core_paint.js`, `core_sight.js`,
+`hands.js`).
 
 ## Da non rompere
 
@@ -32,6 +33,13 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `hands.js`).
   `core-state` del runner) e `core.js` lo mostra. **Chiuso** è il cervello del
   logo con l'orbita, **aperto** è «lei» con lo stato in parole e i pulsanti
   (scelta dell'utente, 2026-12-26: lo stesso Core dell'app, mai più la sfera).
+- **Uno solo alla volta** (scelta dell'utente, 2026-12-27): finché la finestra
+  dell'app si vede, «lei» è lì dentro e il Core sullo schermo sfuma via; torna
+  quando la finestra è minimizzata, nella tray, su un altro spazio di lavoro o
+  coperta per più di due terzi. Lo decide `core_sight.js`, perché su Wayland
+  un'app non sa di essere coperta; la finestra principale si riconosce perché è
+  l'unica `GtkApplicationWindow` del runner. Chi è nascosto continua a leggere
+  lo stato, così al ritorno è già quello giusto.
 - **Aprire e chiudere** lo decide la persona (clic, menu, freccia della barra)
   e resta in `~/.config/brainiacplus/core.json`; una frase nuova nel fumetto
   la apre da sola e, finita, la richiude.
@@ -56,9 +64,11 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `hands.js`).
 ## Sistemi
 
 - Solo Linux con GNOME e la nostra estensione. Altrove non c'è.
-- L'aspetto nuovo è provato su GNOME Shell 46 senza schermo (clic, trascinamento,
-  apertura con la voce); sulla 50 del PC va provato a mano, dopo essere usciti
-  e rientrati nella sessione.
+- macOS, Windows e gli altri desktop Linux: resta sempre e solo quello dentro
+  l'app, che non sa niente di questo e non si nasconde mai.
+- Provato su GNOME Shell 46 senza schermo, anche con l'app vera. La 50 rifiuta
+  `affectsInputRegion` di `addTopChrome`, e un errore lì spegne l'intera
+  estensione, icona compresa: ogni parametro della shell va provato sulla 50.
 
 ## Prove
 
@@ -70,5 +80,6 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `hands.js`).
 
 ## Perché
 
-- `docs/superpowers/specs/2026-12-16-core-companion-design.md`; l'aspetto:
+- `docs/superpowers/specs/2026-12-16-core-companion-design.md`; l'aspetto
+  e la regola «uno solo»:
   `docs/superpowers/specs/2026-12-26-core-screen-look-design.md`.

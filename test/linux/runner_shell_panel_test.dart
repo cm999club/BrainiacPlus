@@ -178,7 +178,12 @@ void main() {
       expect(pictures, hasLength(5));
       final cmake = File('linux/CMakeLists.txt').readAsStringSync();
       final script = File('tool/install_gnome_extension.sh').readAsStringSync();
-      for (final name in {...pictures, 'core_paint.js', 'core.js'}) {
+      for (final name in {
+        ...pictures,
+        'core_paint.js',
+        'core_sight.js',
+        'core.js',
+      }) {
         expect(File('$extensionDir/$name').existsSync(), isTrue, reason: name);
         expect(kGnomeExtensionFiles, contains(name));
         expect(cmake.contains('/$name"'), isTrue, reason: 'CMake: $name');
@@ -188,6 +193,28 @@ void main() {
         for (final n in brace.group(1)!.split(',')) 'core-$n.png',
       }, pictures);
       expect(script.contains('core_paint.js'), isTrue);
+      expect(script.contains('core_sight.js'), isTrue);
+    });
+
+    test('one Core at a time: the shell looks for the main window by what '
+        'only that one has', () {
+      final sight = code('$extensionDir/core_sight.js');
+      expect(sight.contains('get_gtk_application_id()'), isTrue);
+      expect(sight.contains('get_gtk_window_object_path()!==null'), isTrue);
+      expect(core.contains('newAppSight(APP_NAME,'), isTrue);
+      // The main window is a GtkApplicationWindow, and the only one.
+      final runner = Directory('linux/runner')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.cc'))
+          .map((f) => f.readAsStringSync())
+          .join();
+      expect('gtk_application_window_new('.allMatches(runner), hasLength(1));
+    });
+
+    test('nothing GNOME 50 refuses', () {
+      // Unrecognized there: the whole extension, icon included, stays off.
+      expect(core.contains('affectsInputRegion:'), isFalse);
     });
 
     test('the Core asks only for what the app does', () {
@@ -221,7 +248,12 @@ void main() {
 
     test('no Italian word in the drawing code: the menu comes with the '
         'frame', () {
-      for (final file in ['core.js', 'core_paint.js', 'hands.js']) {
+      for (final file in [
+        'core.js',
+        'core_paint.js',
+        'core_sight.js',
+        'hands.js',
+      ]) {
         final source = File('$extensionDir/$file')
             .readAsLinesSync()
             .where((l) => !l.trimLeft().startsWith('//'))
