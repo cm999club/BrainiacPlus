@@ -16,11 +16,14 @@ import '../../../core/git_history/time_travel.dart';
 import '../../../core/git_history/time_travel_state.dart';
 import '../../../core/model_params/model_profile.dart';
 import '../../../core/services/git/safe_git.dart';
+import '../../../core/services/github/gh_client.dart';
 import '../../../core/services/github/gh_process.dart';
 import '../../../core/services/github/gh_publisher.dart';
+import '../../../core/services/github/github_destination.dart';
 import '../../../core/services/github/project_repo.dart';
 import '../../../core/services/process_runner.dart';
 import '../../ai_assistant/services/inference_gate.dart';
+import '../../connections/github_app_login.dart' show githubAppTokenProvider;
 import '../../settings/providers/llm_client_provider.dart';
 import '../../settings/providers/model_params_provider.dart';
 import 'history_explainer.dart';
@@ -88,6 +91,7 @@ const Set<String> _changesRepo = {
   'commit',
   'add',
   'branch',
+  'rm',
 };
 
 /// How long a git call of the history may take before it is killed:
@@ -375,3 +379,18 @@ void refreshHistory(WidgetRef ref, String path) {
 final historyGateProvider = Provider<InferenceGate>(
   (ref) => ref.watch(inferenceGateProvider),
 );
+
+/// Where a publish of the project at a path would go, asked of GitHub each
+/// time the dialog opens. Read again after a login, and whenever someone
+/// invalidates it.
+final githubDestinationProvider = FutureProvider.autoDispose
+    .family<GithubDestination, String>((ref, path) {
+      final token = ref.watch(githubAppTokenProvider);
+      return readGithubDestination(
+        path,
+        git: ref.watch(historyGitProvider),
+        gh: ref.watch(ghClientProvider),
+        auth: () => ref.watch(ghAuthProvider.future),
+        viaApp: token != null && !token.expiredAt(DateTime.now()),
+      );
+    });

@@ -327,6 +327,8 @@ struct ChatView: View {
     @State private var height: CGFloat = 0
     /// Chi legge è in fondo: solo allora la chat segue la risposta che cresce.
     @State private var isAtEnd = true
+    /// La chat è già stata portata in fondo la prima volta.
+    @State private var opened = false
 
     private static let end = "end"
 
@@ -374,12 +376,15 @@ struct ChatView: View {
             .onChange(of: entries) { old, new in
                 // Quello che si è appena scritto si vede sempre; il resto non
                 // strappa via chi sta rileggendo più su.
-                if isAtEnd || (new.last?.id != old.last?.id && new.last?.isQuestion == true) {
+                if !opened && !new.isEmpty {
+                    opened = true
+                    toEnd(proxy)
+                } else if isAtEnd || (new.last?.id != old.last?.id && new.last?.isQuestion == true) {
                     proxy.scrollTo(Self.end, anchor: .bottom)
                 }
             }
             .onChange(of: waiting.map(\.id)) {
-                if isAtEnd { proxy.scrollTo(Self.end, anchor: .bottom) }
+                if isAtEnd { toEnd(proxy) }
             }
             .overlay(alignment: .bottom) {
                 if !isAtEnd && !waiting.isEmpty {
@@ -470,6 +475,19 @@ struct ChatView: View {
         .padding(.vertical, 16)
         .readableColumn(900)
         .background { endReader }
+    }
+
+    /// In fondo, e di nuovo quando le righe hanno la loro misura: appena
+    /// arrivano sono più corte di come verranno disegnate, e la chat
+    /// resterebbe aperta sui messaggi più vecchi.
+    private func toEnd(_ proxy: ScrollViewProxy) {
+        proxy.scrollTo(Self.end, anchor: .bottom)
+        Task {
+            for _ in 0..<2 {
+                try? await Task.sleep(for: .milliseconds(120))
+                proxy.scrollTo(Self.end, anchor: .bottom)
+            }
+        }
     }
 
     private func regroup() {

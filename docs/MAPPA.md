@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (347 documenti)
+## Catalogo (348 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -164,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (130)
+## Spec (design) per area (131)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -335,7 +335,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-27 | [`dashboard-canvas-design.md`](superpowers/specs/2026-12-27-dashboard-canvas-design.md) | Personalizza plancia: widget liberi e pannelli propri |
 | ● | 2026-12-27 | [`project-console-design.md`](superpowers/specs/2026-12-27-project-console-design.md) | Console dei progetti (2026-12-27) |
 
-### Altro (13)
+### Altro (14)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -352,6 +352,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`core-screen-look-design.md`](superpowers/specs/2026-12-26-core-screen-look-design.md) | Il Core sullo schermo ha il volto dell'app |
 | ● | 2026-12-26 | [`google-section-redesign-design.md`](superpowers/specs/2026-12-26-google-section-redesign-design.md) | La sezione Google e i box dei risultati (2026-12-26) |
 | ● | 2026-12-27 | [`android-tester-updates-design.md`](superpowers/specs/2026-12-27-android-tester-updates-design.md) | Aggiornamenti dell'app Android per i tester |
+| ● | 2026-12-27 | [`save-version-design.md`](superpowers/specs/2026-12-27-save-version-design.md) | «Salva versione»: file, messaggio, GitHub |
 
 ## Piani per area (73)
 

@@ -206,7 +206,7 @@ private struct AnswerCard: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(isError ? "Errore" : speaker)
             if let note {
-                Text(note).font(.footnote).foregroundStyle(.white.opacity(0.7)).padding(.horizontal, 8)
+                Text(MarkdownInk.styled(note)).font(.footnote).foregroundStyle(.white.opacity(0.7)).padding(.horizontal, 8)
             }
             HStack {
                 if let facts { FactsLine(text: facts) }

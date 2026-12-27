@@ -35,6 +35,13 @@ controllo e l'icona nella barra di GNOME. Codice in `lib/core/window/`,
   senza, su X11 la finestra resta nera.
 - L'estensione si installa solo nella cartella della persona, mai da root, mai
   attraverso un link; si tolgono solo i file di `kGnomeExtensionFiles`.
+- `linux/runner/frame_watchdog.cc` resta: su X11 GTK non disegna più niente
+  finché GNOME non conferma l'ultimo fotogramma, e GNOME può perdere la
+  conferma (27/12/2026, GNOME 50.1: finestra ferma, app viva). Dopo circa due
+  secondi il runner la manda da sé. I tempi del fotogramma non bastano a
+  capirlo: arrivano anche senza la conferma.
+- X11 è una scelta (`backendPrefix` in `linux_desktop_integration.dart`): su
+  Wayland nessun agente può vedere né guidare la finestra.
 
 ## Barra del titolo
 
