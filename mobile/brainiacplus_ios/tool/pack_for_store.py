@@ -12,7 +12,7 @@ It signs nothing and talks to nobody: it writes `Payload/<app>` and
 first thing that is missing.
 
     pack_for_store.py --app <built.app> --parts <artifact>/app \
-        --platform <iPhoneOS.platform> --xcode <Xcode Info.plist> \
+        --platform <iPhoneOS.platform> --xcode <Xcode.app> \
         --profile <app store.mobileprovision> \
         --version 1.0 --build 32.1 --out <new folder>
 """
@@ -133,24 +133,31 @@ def main():
         stop("the Mac's half has no Metal shaders")
     shutil.copytree(shaders, app / shaders.name, dirs_exist_ok=True)
 
-    platform = load(args.platform / "Info.plist")
-    extra = platform["AdditionalInfo"]
-    xcode = load(args.xcode)
+    # Which SDK the app was compiled with, read from the SDK itself. The
+    # build machine is left out: there was no Mac.
+    sdk = load(args.platform / "Info.plist")["Version"]
+    sdk_build = load(args.platform / "version.plist")["ProductBuildVersion"]
+    xcode = load(args.xcode / "Contents" / "Info.plist")
+    xcode_build = load(args.xcode / "Contents" / "version.plist")["ProductBuildVersion"]
     for key in [k for k in info if k.startswith("DT")] + ["BuildMachineOSBuild"]:
         info.pop(key, None)
-    info.update({k: v for k, v in extra.items() if k.startswith("DT")})
-    sdk = platform["Version"]
     info.update({
         "CFBundleExecutable": built["CFBundleExecutable"],
         "CFBundleShortVersionString": args.version,
         "CFBundleVersion": args.build,
         "CFBundleSupportedPlatforms": ["iPhoneOS"],
+        "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+        "DTPlatformBuild": sdk_build,
         "DTPlatformName": "iphoneos",
         "DTPlatformVersion": sdk,
+        "DTSDKBuild": sdk_build,
         "DTSDKName": f"iphoneos{sdk}",
         "DTXcode": xcode["DTXcode"],
-        "DTXcodeBuild": xcode["DTXcodeBuild"],
+        "DTXcodeBuild": xcode_build,
     })
+    loose = [k for k, v in info.items() if "$(" in str(v)]
+    if loose:
+        stop(f"Info.plist still has blanks to fill: {', '.join(loose)}")
     with open(app / "Info.plist", "wb") as file:
         plistlib.dump(info, file, fmt=plistlib.FMT_BINARY)
 
