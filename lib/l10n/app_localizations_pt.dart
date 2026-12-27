@@ -537,6 +537,75 @@ class AppLocalizationsPt extends AppLocalizations {
   String get boardCustomize => 'Personalizar painel';
 
   @override
+  String get boardCanvasHint =>
+      'Arraste um widget para onde quiser e puxe um lado ou o canto para o tamanho. No teclado: Alt+setas move, Alt+Shift+setas redimensiona.';
+
+  @override
+  String get boardCreatePanel => 'Criar painel';
+
+  @override
+  String get boardMoveHandle =>
+      'Mover: Alt+setas, Alt+Shift+setas para o tamanho';
+
+  @override
+  String get boardAddHere => 'Adicionar aqui';
+
+  @override
+  String get boardAddHereHint => 'Um widget ou um painel seu';
+
+  @override
+  String get boardAgentBuilds =>
+      'O agente está preparando o painel em segundo plano: ele aparece aqui assim que ficar pronto';
+
+  @override
+  String get boardChatBusy =>
+      'O chat está trabalhando em outro projeto: tente de novo quando terminar';
+
+  @override
+  String get boardGallerySubtitle =>
+      'Widgets ao vivo e painéis seus: um clique escolhe, o segundo adiciona';
+
+  @override
+  String get boardPanelBroken =>
+      'Este painel não pode mais ser lido. Remova-o e crie de novo.';
+
+  @override
+  String get boardSectionWidgets => 'Widgets';
+
+  @override
+  String get cpPreviewWhereBoard =>
+      'Vai para o painel; depois você move e redimensiona';
+
+  @override
+  String get cpSource => 'De onde vêm os arquivos';
+
+  @override
+  String get cpSourceBoard => 'Painel';
+
+  @override
+  String boardFolderRefused(String path) {
+    return 'Não foi possível criar a pasta $path';
+  }
+
+  @override
+  String cpSourceMore(int count) {
+    return 'Mais $count';
+  }
+
+  @override
+  String get boardGalleryAdd => 'Adicionar ao painel';
+
+  @override
+  String get cpBoardIdea1 => 'A semana em sete colunas, com as tarefas';
+
+  @override
+  String get cpBoardIdea2 =>
+      'Uma contagem regressiva para uma data que eu escolher';
+
+  @override
+  String get cpBoardIdea3 => 'Os gastos do mês em uma tabela, com o total';
+
+  @override
   String get boardEditHint =>
       'Arraste o cabeçalho para mover e o canto para redimensionar.';
 
@@ -568,6 +637,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'projects': 'Todos os projetos, em grade ou em lista',
       'machine': 'CPU, RAM, GPU e disco, com o detalhe a um clique',
       'usage': 'Quanto você economizou hoje e o gasto do mês na nuvem',
+      'custom': 'Um painel seu',
       'other': '',
     });
     return '$_temp0';
@@ -637,6 +707,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'projects': 'Projetos',
       'machine': 'Máquina',
       'usage': 'Economia',
+      'custom': 'Painel',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -19626,6 +19697,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'p': 'Personalizar o painel',
       'm': 'Ditar por voz (no chat)',
       'n': 'Novo projeto',
+      'z': 'Desfazer uma mudança no painel',
       'slash': 'Estes atalhos',
       'other': '$keys',
     });

@@ -17,13 +17,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/contrast.dart';
+import '../layout/tiled_panel_area.dart' show PanelAddSpot;
 import '../widgets/hud/customize_dashboard_sheet.dart';
 import '../widgets/hud/hud_theme.dart';
+import 'board_canvas.dart';
 import 'board_controller.dart';
+import 'board_gallery.dart';
+import 'board_handles.dart';
 import 'board_layout.dart';
 import 'board_packing.dart';
+import 'board_shown.dart';
 import 'tile_frame.dart';
 import 'tile_registry.dart';
+import 'tiles/custom_panel_tile.dart' show tileNameIn;
 
 /// Bianco al 60 %: il testo secondario della plancia.
 final Color _secondary = Colors.white.withValues(alpha: 0.60);
@@ -64,62 +70,130 @@ class BoardEditBar extends ConsumerWidget {
     final controller = ref.read(boardControllerProvider.notifier);
     final isDefault = layout == BoardLayout.defaults(controller.available);
 
+    final wide = MediaQuery.sizeOf(context).width >= 1180;
+
+    Widget quiet({
+      Key? key,
+      required IconData icon,
+      required String label,
+      required VoidCallback? onPressed,
+    }) => TextButton.icon(
+      key: key,
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.white.withValues(alpha: 0.85),
+        disabledForegroundColor: Colors.white.withValues(alpha: 0.35),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+      ),
+      icon: Icon(icon, size: 16),
+      label: Text(label),
+    );
+
+    Widget lit({
+      Key? key,
+      required IconData icon,
+      required String label,
+      required Color color,
+      required VoidCallback onPressed,
+    }) => OutlinedButton.icon(
+      key: key,
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white,
+        backgroundColor: color.withValues(alpha: 0.16),
+        side: BorderSide(color: color.withValues(alpha: 0.65)),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+      ),
+      icon: Icon(icon, size: 16, color: color),
+      label: Text(label),
+    );
+
     final hint = Text(
-      context.l10n.boardEditHint,
+      wide ? context.l10n.boardCanvasHint : context.l10n.boardEditHint,
       style: TextStyle(fontSize: 12, height: 1.4, color: _secondary),
     );
     final actions = Wrap(
-      spacing: 4,
-      runSpacing: 4,
+      spacing: 6,
+      runSpacing: 6,
       alignment: WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        lit(
+          key: const ValueKey('board.addWidget'),
+          icon: AppIcons.add,
+          label: context.l10n.boardAddWidget,
+          color: HudTheme.violetSoft,
+          onPressed: () => showTileCatalogue(context),
+        ),
+        lit(
+          key: const ValueKey('board.createPanel'),
+          icon: AppIcons.sparkles,
+          label: context.l10n.boardCreatePanel,
+          color: HudTheme.accentGlow,
+          onPressed: () => createBoardPanel(context),
+        ),
         // Ogni modifica scrive subito: «Annulla» è la rete. Togliere un
         // widget o ripristinare la plancia non è più un passo senza ritorno.
-        TextButton.icon(
+        quiet(
           key: const ValueKey('board.undo'),
+          icon: AppIcons.undo,
+          label: context.l10n.boardUndo,
           onPressed: controller.canUndo ? controller.undo : null,
-          icon: const Icon(AppIcons.undo, size: 16),
-          label: Text(context.l10n.boardUndo),
-        ),
-        TextButton(
-          onPressed: () => showTileCatalogue(context),
-          child: Text(context.l10n.boardAddWidget),
         ),
         // Il foglio di prima: l'elenco riordinabile, accessibile.
-        TextButton(
+        quiet(
+          icon: AppIcons.list,
+          label: context.l10n.boardList,
           onPressed: () => showCustomizeDashboardSheet(context),
-          child: Text(context.l10n.boardList),
         ),
-        TextButton(
+        quiet(
+          icon: AppIcons.refresh,
+          label: context.l10n.boardReset,
           // reset() scrive subito da sé.
           onPressed: isDefault ? null : controller.reset,
-          child: Text(context.l10n.boardReset),
         ),
-        FilledButton(
+        FilledButton.icon(
           style: FilledButton.styleFrom(
             backgroundColor: HudTheme.accent,
             foregroundColor: onColor(HudTheme.accent),
           ),
           onPressed: () =>
               ref.read(boardEditModeProvider.notifier).state = false,
-          child: Text(context.l10n.boardDone),
+          icon: const Icon(AppIcons.check, size: 16),
+          label: Text(context.l10n.boardDone),
         ),
       ],
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: TileFrame.glassColor,
+          gradient: LinearGradient(
+            colors: [
+              HudTheme.panel.withValues(alpha: 0.92),
+              Color.alphaBlend(
+                HudTheme.accentGlow.withValues(alpha: 0.08),
+                HudTheme.panel.withValues(alpha: 0.92),
+              ),
+            ],
+          ),
           borderRadius: BorderRadius.circular(TileFrame.radius),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          border: Border.all(
+            color: HudTheme.violetSoft.withValues(alpha: 0.35),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
           child: LayoutBuilder(
-            builder: (context, constraints) => constraints.maxWidth >= 720
+            builder: (context, constraints) => constraints.maxWidth >= 1100
                 ? Row(
                     children: [
                       Expanded(child: hint),
@@ -132,7 +206,7 @@ class BoardEditBar extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       hint,
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Align(alignment: Alignment.centerRight, child: actions),
                     ],
                   ),
@@ -144,7 +218,105 @@ class BoardEditBar extends ConsumerWidget {
 }
 
 /// Le azioni del menu ⋯ di un widget.
-enum _TileAction { before, after, size, settings, remove }
+enum TileAction { before, after, size, settings, remove }
+
+/// Il menu ⋯ di un widget, lo stesso in modifica e dalla pillola che compare
+/// passandoci sopra.
+class TileMenu {
+  const TileMenu({required this.tile, required this.type, required this.lanes});
+
+  final BoardTile tile;
+  final TileType? type;
+  final int lanes;
+
+  List<PopupMenuEntry<TileAction>> items(BuildContext context, WidgetRef ref) {
+    final layout = ref.read(boardControllerProvider);
+    final index = layout.indexOf(tile.id);
+    final type = this.type;
+    return [
+      PopupMenuItem(
+        value: TileAction.before,
+        enabled: index > 0,
+        child: Text(context.l10n.boardMoveBefore),
+      ),
+      PopupMenuItem(
+        value: TileAction.after,
+        enabled: index >= 0 && index < layout.tiles.length - 1,
+        child: Text(context.l10n.boardMoveAfter),
+      ),
+      if (type != null)
+        PopupMenuItem(
+          value: TileAction.size,
+          child: Text(context.l10n.boardSizeMenu),
+        ),
+      if (type?.settingsBuilder != null)
+        PopupMenuItem(
+          value: TileAction.settings,
+          child: Text(context.l10n.boardSettingsMenu),
+        ),
+      if (type?.removable ?? true)
+        PopupMenuItem(
+          value: TileAction.remove,
+          child: Text(context.l10n.boardRemove),
+        ),
+    ];
+  }
+
+  /// Ogni azione del menu scrive subito: l'app chiusa appena dopo non la
+  /// perde.
+  Future<void> run(
+    BuildContext context,
+    WidgetRef ref,
+    TileAction action,
+  ) async {
+    final controller = ref.read(boardControllerProvider.notifier);
+    switch (action) {
+      case TileAction.before:
+        controller.moveBy(tile.id, -1);
+      case TileAction.after:
+        controller.moveBy(tile.id, 1);
+      case TileAction.remove:
+        controller.remove(tile.id);
+        final label = tileNameIn(context, type, tile);
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.boardRemoved(label)),
+            action: SnackBarAction(
+              label: context.l10n.boardUndo,
+              onPressed: () {
+                if (controller.mounted) controller.undo();
+              },
+            ),
+          ),
+        );
+      case TileAction.size:
+        final span = await showTileSizeDialog(
+          context,
+          type: type!,
+          current: tile.span,
+          lanes: lanes,
+        );
+        if (span == null || !controller.mounted) return;
+        final registry = ref.read(tileRegistryProvider);
+        final floats = ref.read(coreFloatsProvider);
+        controller.resize(
+          tile.id,
+          span,
+          from: lanes == kBoardMaxLanes
+              ? (board) => asShown(board, registry, coreFloats: floats)
+              : null,
+        );
+      case TileAction.settings:
+        final config = await showDialog<Map<String, Object?>>(
+          context: context,
+          builder: (_) => _TileSettingsDialog(type: type!, tile: tile),
+        );
+        if (config == null || !controller.mounted) return;
+        controller.setConfig(tile.id, config);
+    }
+    unawaited(controller.flush());
+  }
+}
 
 /// La cornice di un widget in modifica, sopra il widget: l'intestazione da
 /// trascinare (con il menu ⋯) e l'angolo da tirare.
@@ -155,6 +327,7 @@ class TileEditChrome extends ConsumerWidget {
     required this.type,
     required this.lanes,
     required this.laneWidth,
+    this.handles,
   });
 
   static const double headerHeight = 40, cornerSize = 24;
@@ -169,8 +342,14 @@ class TileEditChrome extends ConsumerWidget {
   final int lanes;
   final double laneWidth;
 
-  String _label(BuildContext context) =>
-      type?.labelIn(context) ?? context.l10n.boardTileUnavailable;
+  /// Sulla plancia larga: il widget segue il puntatore e i vicini fanno
+  /// posto dal vivo. Null con meno di 4 corsie: l'intestazione si rilascia
+  /// sul posto di un altro widget.
+  final CanvasHandles? handles;
+
+  TileMenu get _menu => TileMenu(tile: tile, type: type, lanes: lanes);
+
+  String _label(BuildContext context) => tileNameIn(context, type, tile);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -200,7 +379,24 @@ class TileEditChrome extends ConsumerWidget {
               height: headerHeight,
               child: _header(context, ref, size),
             ),
-            if (type != null)
+            if (handles case final handles? when type != null) ...[
+              for (final edge in BoardEdge.values)
+                CanvasEdge(id: tile.id, edge: edge, handles: handles),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                width: cornerSize,
+                height: cornerSize,
+                child: PointerHandle(
+                  key: ValueKey('board.resize.${tile.id}'),
+                  onStart: (at) =>
+                      handles.begin(at, {BoardEdge.right, BoardEdge.bottom}),
+                  onMove: handles.update,
+                  onEnd: handles.end,
+                  child: const _CornerMark(),
+                ),
+              ),
+            ] else if (type != null)
               Positioned(
                 right: 0,
                 bottom: 0,
@@ -255,25 +451,42 @@ class TileEditChrome extends ConsumerWidget {
           // Il ⋯ sta fuori dal trascinabile: col mouse un trascinamento
           // parte dopo 1 px, e un clic appena mosso sul ⋯ diventerebbe uno
           // spostamento.
-          Expanded(
-            child: Draggable<String>(
-              key: ValueKey('board.drag.${tile.id}'),
-              data: tile.id,
-              hitTestBehavior: HitTestBehavior.opaque,
-              feedback: _DragFeedback(
-                label: _label(context),
-                width: handleWidth,
+          if (handles case final handles?)
+            Expanded(
+              child: CanvasGrip(
+                handles: handles,
+                child: PointerHandle(
+                  key: ValueKey('board.drag.${tile.id}'),
+                  onStart: (at) => handles.begin(at, null),
+                  onMove: handles.update,
+                  onEnd: handles.end,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.grab,
+                    child: handle,
+                  ),
+                ),
               ),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.grab,
-                child: handle,
+            )
+          else
+            Expanded(
+              child: Draggable<String>(
+                key: ValueKey('board.drag.${tile.id}'),
+                data: tile.id,
+                hitTestBehavior: HitTestBehavior.opaque,
+                feedback: _DragFeedback(
+                  label: _label(context),
+                  width: handleWidth,
+                ),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.grab,
+                  child: handle,
+                ),
               ),
             ),
-          ),
           SizedBox(
             width: headerHeight,
             height: headerHeight,
-            child: PopupMenuButton<_TileAction>(
+            child: PopupMenuButton<TileAction>(
               key: ValueKey('board.menu.${tile.id}'),
               tooltip: context.l10n.boardTileOptions,
               padding: EdgeInsets.zero,
@@ -282,96 +495,13 @@ class TileEditChrome extends ConsumerWidget {
                 size: 18,
                 color: Colors.white.withValues(alpha: 0.75),
               ),
-              onSelected: (action) => _run(context, ref, action),
-              itemBuilder: (_) => _items(context, ref),
+              onSelected: (action) => _menu.run(context, ref, action),
+              itemBuilder: (_) => _menu.items(context, ref),
             ),
           ),
         ],
       ),
     );
-  }
-
-  List<PopupMenuEntry<_TileAction>> _items(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    final layout = ref.read(boardControllerProvider);
-    final index = layout.indexOf(tile.id);
-    final type = this.type;
-    return [
-      PopupMenuItem(
-        value: _TileAction.before,
-        enabled: index > 0,
-        child: Text(context.l10n.boardMoveBefore),
-      ),
-      PopupMenuItem(
-        value: _TileAction.after,
-        enabled: index >= 0 && index < layout.tiles.length - 1,
-        child: Text(context.l10n.boardMoveAfter),
-      ),
-      if (type != null)
-        PopupMenuItem(
-          value: _TileAction.size,
-          child: Text(context.l10n.boardSizeMenu),
-        ),
-      if (type?.settingsBuilder != null)
-        PopupMenuItem(
-          value: _TileAction.settings,
-          child: Text(context.l10n.boardSettingsMenu),
-        ),
-      if (type?.removable ?? true)
-        PopupMenuItem(
-          value: _TileAction.remove,
-          child: Text(context.l10n.boardRemove),
-        ),
-    ];
-  }
-
-  /// Ogni azione del menu scrive subito: l'app chiusa appena dopo non la
-  /// perde.
-  Future<void> _run(
-    BuildContext context,
-    WidgetRef ref,
-    _TileAction action,
-  ) async {
-    final controller = ref.read(boardControllerProvider.notifier);
-    switch (action) {
-      case _TileAction.before:
-        controller.moveBy(tile.id, -1);
-      case _TileAction.after:
-        controller.moveBy(tile.id, 1);
-      case _TileAction.remove:
-        controller.remove(tile.id);
-        final label = type?.labelIn(context) ?? tile.type;
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.boardRemoved(label)),
-            action: SnackBarAction(
-              label: context.l10n.boardUndo,
-              onPressed: () {
-                if (controller.mounted) controller.undo();
-              },
-            ),
-          ),
-        );
-      case _TileAction.size:
-        final span = await showTileSizeDialog(
-          context,
-          type: type!,
-          current: tile.span,
-          lanes: lanes,
-        );
-        if (span == null || !controller.mounted) return;
-        controller.resize(tile.id, span);
-      case _TileAction.settings:
-        final config = await showDialog<Map<String, Object?>>(
-          context: context,
-          builder: (_) => _TileSettingsDialog(type: type!, tile: tile),
-        );
-        if (config == null || !controller.mounted) return;
-        controller.setConfig(tile.id, config);
-    }
-    unawaited(controller.flush());
   }
 }
 
@@ -517,22 +647,7 @@ class _ResizeCornerState extends State<_ResizeCorner> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: HudTheme.panel.withValues(alpha: 0.94),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(8),
-                        bottomRight: Radius.circular(TileFrame.radius),
-                      ),
-                    ),
-                    child: Icon(
-                      AppIcons.resize,
-                      size: 14,
-                      color: Colors.white.withValues(alpha: 0.75),
-                    ),
-                  ),
-                ),
+                const Positioned.fill(child: _CornerMark()),
                 // Mentre si tira, la dimensione che verrà salvata.
                 if (size != null)
                   Positioned(
@@ -547,6 +662,33 @@ class _ResizeCornerState extends State<_ResizeCorner> {
       ),
     );
   }
+}
+
+/// L'angolo da tirare, com'è disegnato.
+class _CornerMark extends StatelessWidget {
+  const _CornerMark();
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.resizeDownRight,
+    child: Semantics(
+      label: context.l10n.boardResizeHandle,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: HudTheme.panel.withValues(alpha: 0.94),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(8),
+            bottomRight: Radius.circular(TileFrame.radius),
+          ),
+        ),
+        child: Icon(
+          AppIcons.resize,
+          size: 14,
+          color: Colors.white.withValues(alpha: 0.75),
+        ),
+      ),
+    ),
+  );
 }
 
 class _SpanChip extends StatelessWidget {
@@ -576,175 +718,19 @@ class _SpanChip extends StatelessWidget {
   }
 }
 
-/// Un posto libero della plancia in modifica: apre il catalogo.
+/// Un posto libero della plancia in modifica: apre la galleria, e quello che
+/// si sceglie va lì ([at], sulla plancia larga).
 class AddTileSlot extends StatelessWidget {
-  const AddTileSlot({super.key});
+  const AddTileSlot({super.key, this.at});
+
+  final BoardRect? at;
 
   @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(TileFrame.radius);
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: radius,
-        onTap: () => showTileCatalogue(context),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-          ),
-          child: Center(
-            child: Text(
-              context.l10n.boardAddShort,
-              style: TextStyle(fontSize: 13, color: _secondary),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Apre il catalogo «Aggiungi widget».
-Future<void> showTileCatalogue(BuildContext context) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => const _TileCatalogue(),
+  Widget build(BuildContext context) => PanelAddSpot(
+    label: context.l10n.boardAddHere,
+    hint: context.l10n.boardAddHereHint,
+    onTap: () => showTileCatalogue(context, at: at),
   );
-}
-
-/// I tipi che non sono sulla plancia, più quelli a istanze multiple: un
-/// tocco ne aggiunge uno in fondo, lo scrive e chiude.
-class _TileCatalogue extends ConsumerWidget {
-  const _TileCatalogue();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final layout = ref.watch(boardControllerProvider);
-    final registry = ref.watch(tileRegistryProvider);
-    final controller = ref.read(boardControllerProvider.notifier);
-    final types = [
-      for (final type in registry.types)
-        if (type.multiInstance || !layout.tiles.any((t) => t.type == type.id))
-          type,
-    ];
-
-    return SafeArea(
-      child: Container(
-        margin: const EdgeInsets.all(12),
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-          maxWidth: 560,
-        ),
-        decoration: BoxDecoration(
-          color: HudTheme.background.withValues(alpha: 0.97),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 8, 4),
-                child: Row(
-                  children: [
-                    const Icon(AppIcons.add, color: HudTheme.accent, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        context.l10n.boardAddWidget,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: context.l10n.commonClose,
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(AppIcons.close, color: _secondary),
-                    ),
-                  ],
-                ),
-              ),
-              if (types.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                  child: Text(
-                    context.l10n.boardAllPlaced,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: Colors.white.withValues(alpha: 0.75),
-                    ),
-                  ),
-                )
-              else
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-                    children: [
-                      for (final type in types)
-                        ListTile(
-                          key: ValueKey('board.catalogue.${type.id}'),
-                          leading: Icon(
-                            type.icon,
-                            color: Colors.white.withValues(alpha: 0.75),
-                          ),
-                          title: Text(
-                            type.labelIn(context),
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: TileFrame.titleColor,
-                            ),
-                          ),
-                          // Cosa fa, prima di metterlo sulla plancia: il
-                          // nome da solo («Core», «Autonomia») non lo dice.
-                          subtitle: Text(
-                            context.l10n.boardTileAbout(type.id),
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.4,
-                              color: _secondary,
-                            ),
-                          ),
-                          trailing: Text(
-                            '${type.defaultSpan}',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 12,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                              color: _secondary,
-                            ),
-                          ),
-                          onTap: () {
-                            controller.add(
-                              type.id,
-                              span: type.defaultSpan,
-                              multiInstance: type.multiInstance,
-                            );
-                            unawaited(controller.flush());
-                            Navigator.of(context).pop();
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Chiede la dimensione di un widget di [type], partendo da [current]. Le

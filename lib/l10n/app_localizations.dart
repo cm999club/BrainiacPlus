@@ -976,6 +976,120 @@ abstract class AppLocalizations {
   /// **'Personalizza plancia'**
   String get boardCustomize;
 
+  /// No description provided for @boardCanvasHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina un widget dove vuoi, tira un lato o l\'angolo per la misura. Dalla tastiera: Alt+frecce sposta, Alt+Maiusc+frecce ridimensiona.'**
+  String get boardCanvasHint;
+
+  /// No description provided for @boardCreatePanel.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea pannello'**
+  String get boardCreatePanel;
+
+  /// No description provided for @boardMoveHandle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta: Alt+frecce, Alt+Maiusc+frecce per la misura'**
+  String get boardMoveHandle;
+
+  /// No description provided for @boardAddHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi qui'**
+  String get boardAddHere;
+
+  /// No description provided for @boardAddHereHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un widget o un pannello tuo'**
+  String get boardAddHereHint;
+
+  /// No description provided for @boardAgentBuilds.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente prepara il pannello in background: comparirà qui appena è pronto'**
+  String get boardAgentBuilds;
+
+  /// No description provided for @boardChatBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'La chat sta lavorando a un altro progetto: riprova quando ha finito'**
+  String get boardChatBusy;
+
+  /// No description provided for @boardGallerySubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Widget dal vivo e pannelli tuoi: un clic sceglie, il secondo aggiunge'**
+  String get boardGallerySubtitle;
+
+  /// No description provided for @boardPanelBroken.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo pannello non si legge più. Toglilo e ricrealo.'**
+  String get boardPanelBroken;
+
+  /// No description provided for @boardSectionWidgets.
+  ///
+  /// In it, this message translates to:
+  /// **'Widget'**
+  String get boardSectionWidgets;
+
+  /// No description provided for @cpPreviewWhereBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Va sulla plancia; poi lo sposti e lo ridimensioni'**
+  String get cpPreviewWhereBoard;
+
+  /// No description provided for @cpSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Da dove prende i file'**
+  String get cpSource;
+
+  /// No description provided for @cpSourceBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Plancia'**
+  String get cpSourceBoard;
+
+  /// No description provided for @boardFolderRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a creare la cartella {path}'**
+  String boardFolderRefused(String path);
+
+  /// No description provided for @cpSourceMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri {count}'**
+  String cpSourceMore(int count);
+
+  /// No description provided for @boardGalleryAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi alla plancia'**
+  String get boardGalleryAdd;
+
+  /// No description provided for @cpBoardIdea1.
+  ///
+  /// In it, this message translates to:
+  /// **'La settimana in sette colonne, con le cose da fare'**
+  String get cpBoardIdea1;
+
+  /// No description provided for @cpBoardIdea2.
+  ///
+  /// In it, this message translates to:
+  /// **'Un conto alla rovescia per una data che scelgo'**
+  String get cpBoardIdea2;
+
+  /// No description provided for @cpBoardIdea3.
+  ///
+  /// In it, this message translates to:
+  /// **'Le spese del mese in una tabella, con il totale'**
+  String get cpBoardIdea3;
+
   /// No description provided for @boardEditHint.
   ///
   /// In it, this message translates to:
@@ -1015,7 +1129,7 @@ abstract class AppLocalizations {
   /// Una riga su cosa fa un widget della plancia, per id (catalogo «Aggiungi widget»).
   ///
   /// In it, this message translates to:
-  /// **'{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com\'è l\'assistente adesso, e l\'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l\'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} other{}}'**
+  /// **'{id, select, lastProject{Il progetto su cui eri, e un clic per tornarci} core{La sfera del Core: com\'è l\'assistente adesso, e l\'orecchio} quickActions{I comandi che usi di più, con i loro tasti} autonomy{Quanto può fare da solo l\'assistente} recap{Cosa hanno fatto gli agenti oggi} projects{Tutti i progetti, in griglia o in lista} machine{CPU, RAM, GPU e disco, con il dettaglio a un clic} usage{Quanto hai risparmiato oggi e la spesa cloud del mese} custom{Un pannello tuo} other{}}'**
   String boardTileAbout(String id);
 
   /// No description provided for @boardDone.
@@ -1117,7 +1231,7 @@ abstract class AppLocalizations {
   /// Nome di un widget della plancia per id; fallback = il nome salvato.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} other{{fallback}}}'**
+  /// **'{id, select, lastProject{Ultimo progetto} core{Core} quickActions{Azioni rapide} autonomy{Autonomia} recap{Riepilogo del giorno} projects{Progetti} machine{Macchina} usage{Risparmio} custom{Pannello} other{{fallback}}}'**
   String boardTileLabel(String id, String fallback);
 
   /// No description provided for @quickActionLabel.
@@ -30022,7 +30136,7 @@ abstract class AppLocalizations {
   /// No description provided for @scAction.
   ///
   /// In it, this message translates to:
-  /// **'{keys, select, k{Scrivi al Core} l{Apri o chiudi la conversazione} b{Apri il menu} esc{Esci dalla modifica della plancia o dalla conversazione} a{Agenti in background} comma{Impostazioni} j{Automazioni} p{Personalizza plancia} m{Detta a voce (nella chat)} n{Nuovo progetto} slash{Queste scorciatoie} other{{keys}}}'**
+  /// **'{keys, select, k{Scrivi al Core} l{Apri o chiudi la conversazione} b{Apri il menu} esc{Esci dalla modifica della plancia o dalla conversazione} a{Agenti in background} comma{Impostazioni} j{Automazioni} p{Personalizza plancia} m{Detta a voce (nella chat)} n{Nuovo progetto} z{Annulla una modifica della plancia} slash{Queste scorciatoie} other{{keys}}}'**
   String scAction(String keys);
 
   /// No description provided for @kitFloat.

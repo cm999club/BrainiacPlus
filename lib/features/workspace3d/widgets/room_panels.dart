@@ -588,7 +588,9 @@ class _CatalogState extends ConsumerState<_Catalog> {
         builder: (context, _) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final type in ref.watch(tileRegistryProvider).types)
+            for (final type in widgetTypesOf(
+              ref.watch(tileRegistryProvider).types,
+            ))
               if (type.id != 'core')
                 roomRow(
                   key: ValueKey('workspace3d.catalog.panel.${type.id}'),

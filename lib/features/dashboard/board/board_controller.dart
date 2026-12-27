@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../controllers/dashboard_customization_controller.dart';
 import '../models/dashboard_layout.dart';
+import 'board_canvas.dart';
 import 'board_layout.dart';
 import 'tile_registry.dart';
 
@@ -39,6 +40,7 @@ class BoardController extends StateNotifier<BoardLayout> {
 
   BoardController({
     required this.available,
+    this.spanOf,
     Duration delay = writeDelay,
     DateTime Function() now = DateTime.now,
   }) : _delay = delay,
@@ -49,6 +51,10 @@ class BoardController extends StateNotifier<BoardLayout> {
 
   /// I tipi di widget disponibili: decidono la disposizione predefinita.
   final Set<String> available;
+
+  /// La dimensione di un widget dentro i limiti del suo tipo; null: quella
+  /// salvata.
+  final TileSpan Function(BoardTile tile)? spanOf;
 
   final Duration _delay;
   final DateTime Function() _now;
@@ -187,23 +193,54 @@ class BoardController extends StateNotifier<BoardLayout> {
     }
   }
 
-  void move(int from, int to) => _change((l) => l.move(from, to));
+  /// Una modifica qualunque: la usa la plancia larga, che dispone i widget
+  /// da sé (`BoardCanvas.applyTo`).
+  void apply(BoardLayout Function(BoardLayout layout) change) =>
+      _change(change);
 
-  void moveBy(String id, int delta) => _change((l) => l.moveBy(id, delta));
+  void move(int from, int to) => _change((l) => movedInList(l, from, to));
 
-  void moveBefore(String id, String targetId) =>
-      _change((l) => l.moveBefore(id, targetId));
+  /// Un passo avanti o indietro nell'elenco; ai bordi non fa nulla.
+  void moveBy(String id, int delta) => _change((l) {
+    final from = l.indexOf(id);
+    final to = from + delta;
+    if (from < 0 || delta == 0 || to < 0 || to >= l.tiles.length) return l;
+    return movedInList(l, from, to);
+  });
 
-  void resize(String id, TileSpan span) => _change((l) => l.resize(id, span));
+  /// Con [from] parte da quella disposizione, scritta nello stesso passo.
+  void resize(
+    String id,
+    TileSpan span, {
+    BoardLayout Function(BoardLayout layout)? from,
+  }) => _change((l) => resizedToSpan(from?.call(l) ?? l, id, span));
 
-  void remove(String id) => _change((l) => l.remove(id));
+  void remove(String id) => _change((l) {
+    final next = l.remove(id);
+    if (!l.isPlaced || identical(next, l)) return next;
+    return BoardCanvas.of(
+      l.tiles,
+      spanOf: spanOf,
+    ).removed(id).applyTo(next, spanOf: spanOf);
+  });
 
   /// Aggiunge in fondo un widget di [type] e restituisce il suo id.
   ///
   /// Di un tipo a istanza singola l'id è il tipo, e un tipo già sulla
   /// plancia non fa nulla. Per [multiInstance] l'id è il tipo più l'istante,
   /// con `-2`, `-3`, … quando è già preso.
-  String add(String type, {TileSpan? span, bool multiInstance = false}) {
+  ///
+  /// Con [at] va in quel posto della plancia larga e gli altri gli fanno
+  /// spazio; senza, su una plancia disposta a mano prende il primo spazio
+  /// libero. [from] è la disposizione da cui partire ([resize]).
+  String add(
+    String type, {
+    TileSpan? span,
+    bool multiInstance = false,
+    Map<String, Object?> config = const {},
+    BoardRect? at,
+    BoardLayout Function(BoardLayout layout)? from,
+  }) {
     var id = type;
     if (multiInstance) {
       final board = _loaded
@@ -219,8 +256,16 @@ class BoardController extends StateNotifier<BoardLayout> {
       id: id,
       type: type,
       span: span ?? designedSpan(type),
-    );
-    _change((l) => l.add(tile));
+    ).copyWith(config: config);
+    _change((was) {
+      final l = from?.call(was) ?? was;
+      final next = l.add(tile);
+      if (identical(next, l) || (at == null && !l.isPlaced)) return next;
+      final canvas = BoardCanvas.of(l.tiles, spanOf: spanOf);
+      final size = BoardCanvas.cellsOf(spanOf?.call(tile) ?? tile.span);
+      return (at == null ? canvas.added(id, size) : canvas.placed(id, at))
+          .applyTo(next, spanOf: spanOf);
+    });
     return id;
   }
 
@@ -260,8 +305,10 @@ final boardEditModeProvider = StateProvider<bool>((ref) => false);
 
 final boardControllerProvider =
     StateNotifierProvider<BoardController, BoardLayout>((ref) {
+      final registry = ref.read(tileRegistryProvider);
       final controller = BoardController(
         available: ref.read(boardTileTypeIdsProvider),
+        spanOf: registry.spanOf,
       );
       // Uscire dalla modifica («Fine», Esc, la chat che si apre) scrive
       // subito i trascinamenti ancora in differita: su Linux l'app chiusa

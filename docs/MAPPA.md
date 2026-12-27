@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (345 documenti)
+## Catalogo (346 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -164,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (128)
+## Spec (design) per area (129)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -313,7 +313,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-17 | [`background-team-design.md`](superpowers/specs/2026-12-17-background-team-design.md) | Agenti in background come squadra del progetto |
 | ● | 2026-12-26 | [`agents-in-conversations-design.md`](superpowers/specs/2026-12-26-agents-in-conversations-design.md) | Agenti in background tra le conversazioni |
 
-### Progetti e plancia (16)
+### Progetti e plancia (17)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -332,6 +332,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-25 | [`new-project-outcomes-design.md`](superpowers/specs/2026-12-25-new-project-outcomes-design.md) | Nuovo progetto: scegli cosa creare, due domande, parti |
 | ● | 2026-12-26 | [`project-database-design.md`](superpowers/specs/2026-12-26-project-database-design.md) | Database del progetto: Supabase sul computer e nel cloud |
 | ● | 2026-12-26 | [`project-squad-design.md`](superpowers/specs/2026-12-26-project-squad-design.md) | Ogni progetto nasce con la sua squadra |
+| ● | 2026-12-27 | [`dashboard-canvas-design.md`](superpowers/specs/2026-12-27-dashboard-canvas-design.md) | Personalizza plancia: widget liberi e pannelli propri |
 | ● | 2026-12-27 | [`project-console-design.md`](superpowers/specs/2026-12-27-project-console-design.md) | Console dei progetti (2026-12-27) |
 
 ### Altro (12)

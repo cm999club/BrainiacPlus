@@ -27,6 +27,7 @@ import '../../ai_assistant/services/memory_tidy.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
 import '../../ai_assistant/widgets/project_plan_panel.dart';
 import '../board/tile_registry.dart';
+import '../board/tiles/project_actions.dart';
 import '../custom_panels/create_panel_dialog.dart';
 import '../custom_panels/panel_gallery.dart';
 import '../custom_panels/custom_panel_view.dart';
@@ -416,7 +417,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       agentCanWrite: mode == AgentMode.agent,
       // The Core is the board's own heart: not a panel of a project.
       tileTypes: [
-        for (final type in ref.read(tileRegistryProvider).types)
+        for (final type in widgetTypesOf(ref.read(tileRegistryProvider).types))
           if (type.id != 'core') type,
       ],
     );
@@ -531,7 +532,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       for (final c in _custom)
         entry(
           c.id,
-          _customIcon(c.kind),
+          customPanelIcon(c.kind),
           c.title,
           c.path ?? c.url ?? '',
           Color(c.color),
@@ -1054,6 +1055,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       if (widget.autoRunTarget != null) {
         _target = widget.autoRunTarget!;
         _run();
+      }
+      // A button of a panel on the board: the command starts here, where its
+      // console is.
+      final asked = ref.read(pendingProjectButtonProvider);
+      if (asked != null && asked.path == project.path) {
+        ref.read(pendingProjectButtonProvider.notifier).state = null;
+        _panelButton(PanelButton(asked.action));
       }
     });
   }
@@ -2319,7 +2327,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     for (final c in _custom)
       c.id: (
         c.title,
-        _customIcon(c.kind),
+        customPanelIcon(c.kind),
         const Size(420, 360),
         () => CustomPanelView(
           panel: c,
@@ -2599,17 +2607,6 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         ),
       ),
     ),
-  };
-
-  static IconData _customIcon(CustomPanelKind k) => switch (k) {
-    CustomPanelKind.note => Icons.sticky_note_2_outlined,
-    CustomPanelKind.document => Icons.description_outlined,
-    CustomPanelKind.folder => Icons.folder_outlined,
-    CustomPanelKind.html => Icons.dashboard_customize_outlined,
-    CustomPanelKind.web => Icons.public,
-    CustomPanelKind.list => Icons.checklist,
-    CustomPanelKind.buttons => Icons.smart_button_outlined,
-    CustomPanelKind.widget => Icons.widgets_outlined,
   };
 
   /// The project commands a buttons panel can use here.

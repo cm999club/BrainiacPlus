@@ -16,7 +16,29 @@ class CreatedPanel {
   final CustomPanel panel;
   final String? agentRequest;
   final String? firstContent;
-  const CreatedPanel(this.panel, {this.agentRequest, this.firstContent});
+
+  /// The folder its files are in: the project, or the source picked for a
+  /// panel of the board.
+  final String root;
+  const CreatedPanel(
+    this.panel, {
+    required this.root,
+    this.agentRequest,
+    this.firstContent,
+  });
+}
+
+/// A folder a panel of the board can take its files from: the board's own
+/// ([project] false) or one of the projects.
+class PanelSource {
+  final String path;
+  final String name;
+  final bool project;
+  const PanelSource({
+    required this.path,
+    required this.name,
+    this.project = true,
+  });
 }
 
 /// The choices of the sheet: the five kinds, plus «Fatto dall'agente»,
@@ -54,6 +76,10 @@ const _groups = <(_Group, List<CreateChoice>)>[
   ),
   (_Group.live, [CreateChoice.web, CreateChoice.widget]),
 ];
+
+/// The board already is made of its widgets: no panel of one there.
+bool _offered(CreateChoice c, {required bool onBoard}) =>
+    !onBoard || c != CreateChoice.widget;
 
 IconData _iconOf(CreateChoice c) => switch (c) {
   CreateChoice.agent => Icons.auto_awesome,
@@ -122,12 +148,14 @@ Future<CreatedPanel?> showCreatePanelDialog(
   required String projectPath,
   required bool agentCanWrite,
   List<TileType> tileTypes = const [],
+  List<PanelSource> sources = const [],
 }) => showRoomDialog<CreatedPanel>(
   context,
   builder: (_) => CreatePanelDialog(
     projectPath: projectPath,
     agentCanWrite: agentCanWrite,
     tileTypes: tileTypes,
+    sources: sources,
   ),
 );
 
@@ -148,11 +176,16 @@ class CreatePanelDialog extends StatefulWidget {
   /// The board's widgets a panel can show.
   final List<TileType> tileTypes;
 
+  /// For a panel of the board, where its files can be, [projectPath] first.
+  /// Empty on a project's page: the files are the project's.
+  final List<PanelSource> sources;
+
   const CreatePanelDialog({
     super.key,
     required this.projectPath,
     required this.agentCanWrite,
     this.tileTypes = const [],
+    this.sources = const [],
   });
 
   @override
@@ -183,16 +216,42 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
   PanelLayout _layout = PanelLayout.free;
   PanelLook _look = PanelLook.app;
 
+  /// Where the panel's files are: the project, or the picked source.
+  late String _root = widget.projectPath;
+
+  /// Every project offered as a source, not only the first ones.
+  bool _allSources = false;
+  static const _fewSources = 6;
+
+  bool get _onBoard => widget.sources.isNotEmpty;
+
+  /// False only for the board's own folder, which has no commands to run
+  /// and, at first, no files to pick.
+  bool get _rootIsProject =>
+      !_onBoard || widget.sources.any((s) => s.path == _root && s.project);
+
+  void _pickRoot(String path) => setState(() {
+    if (path == _root) return;
+    _root = path;
+    _browse = '';
+    _where.clear();
+    _whereOpen = false;
+    if (!_rootIsProject) _commands.clear();
+    _installedSkills = _skillsOf(path);
+    _skillsOn
+      ..clear()
+      ..addAll(_installedSkills);
+  });
+
   /// The interface skills of the project's «Libreria skill» that are
   /// installed, and which of them the agent loads (all, at first).
-  late final List<String> _installedSkills = [
-    for (final id in kInterfaceSkillIds)
-      if (File(
-        p.join(widget.projectPath, '.brainiac', 'skills', '$id.md'),
-      ).existsSync())
-        id,
-  ];
+  late List<String> _installedSkills = _skillsOf(_root);
   late final Set<String> _skillsOn = {..._installedSkills};
+
+  static List<String> _skillsOf(String root) => [
+    for (final id in kInterfaceSkillIds)
+      if (File(p.join(root, '.brainiac', 'skills', '$id.md')).existsSync()) id,
+  ];
 
   /// The folder the project browser shows, relative ('' = the project).
   String _browse = '';
@@ -351,8 +410,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     if (relativePathRefusal(target) != null) return t.cpRefused;
     final mustExist =
         _choice == CreateChoice.document || _choice == CreateChoice.folder;
-    if (resolvePanelPath(widget.projectPath, target, mustExist: mustExist) ==
-        null) {
+    if (resolvePanelPath(_root, target, mustExist: mustExist) == null) {
       return mustExist ? t.cpMissing(target) : t.cpRefused;
     }
     return null;
@@ -366,6 +424,17 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       _browse = '';
     }
     if (!_colorPicked) _color = _hueOf(c).toARGB32();
+    // A file to pick: the board's own folder starts empty, a project has it.
+    if (!_rootIsProject &&
+        (c == CreateChoice.document ||
+            c == CreateChoice.folder ||
+            c == CreateChoice.html)) {
+      for (final s in widget.sources) {
+        if (!s.project) continue;
+        _pickRoot(s.path);
+        break;
+      }
+    }
   });
 
   /// What a note or a list starts with, or null.
@@ -416,6 +485,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     Navigator.of(context).pop(
       CreatedPanel(
         panel,
+        root: _root,
         agentRequest: brief == null
             ? null
             : agentPanelRequest(
@@ -425,6 +495,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
                 layout: _layout,
                 look: _look,
                 accent: _accentHex,
+                onBoard: _onBoard,
                 skills: [
                   for (final id in _installedSkills)
                     if (_skillsOn.contains(id)) id,
@@ -512,7 +583,8 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
           child: _sectionLabel(_groupLabel(group)),
         ),
-        for (final c in kinds) _railRow(c),
+        for (final c in kinds)
+          if (_offered(c, onBoard: _onBoard)) _railRow(c),
       ],
     ],
   );
@@ -593,14 +665,15 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     children: [
       for (final (_, kinds) in _groups)
         for (final c in kinds)
-          _pill(
-            key: 'cp.kind.${c.name}',
-            icon: _iconOf(c),
-            label: _label(c),
-            hue: _hueOf(c),
-            on: c == _choice,
-            onTap: () => _pickKind(c),
-          ),
+          if (_offered(c, onBoard: _onBoard))
+            _pill(
+              key: 'cp.kind.${c.name}',
+              icon: _iconOf(c),
+              label: _label(c),
+              hue: _hueOf(c),
+              on: c == _choice,
+              onTap: () => _pickKind(c),
+            ),
     ],
   );
 
@@ -650,6 +723,10 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
               _colors(),
             ],
           ),
+          if (_onBoard && _choice != CreateChoice.web) ...[
+            const SizedBox(height: 10),
+            _sourcePicker(color),
+          ],
           const SizedBox(height: 12),
           AnimatedContainer(
             duration: const Duration(milliseconds: 180),
@@ -690,7 +767,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  t.cpPreviewWhere,
+                  _onBoard ? t.cpPreviewWhereBoard : t.cpPreviewWhere,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.55),
                     fontSize: 11.5,
@@ -702,6 +779,42 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           ),
         ],
       ),
+    );
+  }
+
+  /// «Da dove»: the board's own folder, or one of the projects.
+  Widget _sourcePicker(Color color) {
+    final t = context.l10n;
+    return Wrap(
+      key: const ValueKey('cp.sources'),
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: _sectionLabel(t.cpSource),
+        ),
+        for (final (i, s) in widget.sources.indexed)
+          if (_allSources || i < _fewSources || s.path == _root)
+            _pill(
+              key: 'cp.source.$i',
+              icon: s.project ? Icons.folder_outlined : Icons.grid_view_rounded,
+              label: s.name,
+              hue: color,
+              on: s.path == _root,
+              onTap: () => _pickRoot(s.path),
+            ),
+        if (!_allSources && widget.sources.length > _fewSources)
+          _pill(
+            key: 'cp.source.more',
+            icon: Icons.expand_more,
+            label: t.cpSourceMore(widget.sources.length - _fewSources),
+            hue: color,
+            on: false,
+            onTap: () => setState(() => _allSources = true),
+          ),
+      ],
     );
   }
 
@@ -802,7 +915,9 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           const SizedBox(height: 10),
           _suggestions(
             t.cpIdeas,
-            [t.cpIdea1, t.cpIdea2, t.cpIdea3, t.cpIdea4],
+            _rootIsProject
+                ? [t.cpIdea1, t.cpIdea2, t.cpIdea3, t.cpIdea4]
+                : [t.cpBoardIdea1, t.cpBoardIdea2, t.cpBoardIdea3],
             (s) => _fill(_brief, s),
             key: 'cp.idea',
             icon: Icons.lightbulb_outline,
@@ -1321,28 +1436,31 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sectionLabel(t.cpCommands),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (a, label, icon) in commands)
-                _panelButton(
-                  key: 'cp.btn.${a.name}',
-                  icon: icon,
-                  label: label,
-                  color: color,
-                  on: _commands.contains(a),
-                  onTap: () => setState(
-                    () => _commands.contains(a)
-                        ? _commands.remove(a)
-                        : _commands.add(a),
+          // The board's own folder has nothing to start.
+          if (_rootIsProject) ...[
+            _sectionLabel(t.cpCommands),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (a, label, icon) in commands)
+                  _panelButton(
+                    key: 'cp.btn.${a.name}',
+                    icon: icon,
+                    label: label,
+                    color: color,
+                    on: _commands.contains(a),
+                    onTap: () => setState(
+                      () => _commands.contains(a)
+                          ? _commands.remove(a)
+                          : _commands.add(a),
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 20),
+              ],
+            ),
+            const SizedBox(height: 20),
+          ],
           _sectionLabel(t.cpPhrasesTitle),
           const SizedBox(height: 10),
           if (_phrases.isNotEmpty) ...[
@@ -1543,7 +1661,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
   /// The entries of [_browse]: folders first, hidden and build output out,
   /// only `.html` files for an HTML page and no files for a folder.
   List<({String name, String rel, bool dir})> _entries() {
-    final dir = Directory(p.join(widget.projectPath, _browse));
+    final dir = Directory(p.join(_root, _browse));
     final out = <({String name, String rel, bool dir})>[];
     List<FileSystemEntity> items;
     try {
@@ -1588,7 +1706,12 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _crumb('cp.crumb.root', t.cpProjectRoot, '', Icons.home_outlined),
+              _crumb(
+                'cp.crumb.root',
+                _rootIsProject ? t.cpProjectRoot : t.cpSourceBoard,
+                '',
+                Icons.home_outlined,
+              ),
               for (var i = 0; i < crumbs.length; i++) ...[
                 Icon(
                   Icons.chevron_right,

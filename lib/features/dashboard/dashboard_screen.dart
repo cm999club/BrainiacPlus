@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../workspace3d/providers/room_agent_provider.dart';
@@ -19,6 +20,7 @@ import 'controllers/chat_overlay_request_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/config/feature_flags.dart';
+import '../../core/platform/primary_shortcut.dart';
 import '../../core/navigation/automation_navigation_service.dart';
 import '../../core/navigation/navigation_service.dart';
 import '../terminal/terminal_screen.dart';
@@ -354,6 +356,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
           child: Focus(
             autofocus: true,
+            onKeyEvent: _undoOnBoard,
             child: Stack(
               children: [
                 // Main content based on selected tab. The switch is an HUD cut:
@@ -407,6 +410,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ),
       ),
     );
+  }
+
+  /// Ctrl+Z annulla sulla plancia in modifica. Qui e non fra i tasti della
+  /// shell: quelli vincono sempre, e un campo di testo perderebbe il suo.
+  KeyEventResult _undoOnBoard(FocusNode node, KeyEvent event) {
+    if (!ref.read(boardEditModeProvider) ||
+        !primaryActivator(
+          LogicalKeyboardKey.keyZ,
+        ).accepts(event, HardwareKeyboard.instance)) {
+      return KeyEventResult.ignored;
+    }
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused?.findAncestorStateOfType<EditableTextState>() != null) {
+      return KeyEventResult.ignored;
+    }
+    ref.read(boardControllerProvider.notifier).undo();
+    return KeyEventResult.handled;
   }
 
   bool get _coreFloats => ref.watch(

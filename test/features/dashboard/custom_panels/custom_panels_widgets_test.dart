@@ -101,6 +101,32 @@ void main() {
   }
 
   group('HtmlPanelView', () {
+    testWidgets('steps out while a dialog is open over it', (tester) async {
+      final file = File(p.join(dir.path, 'v.html'))
+        ..writeAsStringSync('<h1>Vendite</h1>');
+      await tester.pumpWidget(
+        _host(
+          HtmlPanelView(
+            path: file.path,
+            rel: 'v.html',
+            makeView: _FakeView.new,
+          ),
+        ),
+      );
+      final view = find.byKey(const ValueKey('fake.view'));
+      expect(view, findsOneWidget);
+
+      final context = tester.element(find.byType(HtmlPanelView));
+      showDialog<void>(context: context, builder: (_) => const Text('sopra'));
+      await tester.pumpAndSettle();
+      expect(find.text('sopra'), findsOneWidget);
+      expect(view, findsNothing);
+
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
+      expect(view, findsOneWidget);
+    });
+
     testWidgets('waits for the agent, then shows the page isolated', (
       tester,
     ) async {

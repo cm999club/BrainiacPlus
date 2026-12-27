@@ -538,6 +538,74 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardCustomize => 'Personalizar panel';
 
   @override
+  String get boardCanvasHint =>
+      'Arrastra un widget donde quieras y tira de un lado o de la esquina para el tamaño. Con el teclado: Alt+flechas mueve, Alt+Mayús+flechas redimensiona.';
+
+  @override
+  String get boardCreatePanel => 'Crear panel';
+
+  @override
+  String get boardMoveHandle =>
+      'Mover: Alt+flechas, Alt+Mayús+flechas para el tamaño';
+
+  @override
+  String get boardAddHere => 'Añadir aquí';
+
+  @override
+  String get boardAddHereHint => 'Un widget o un panel tuyo';
+
+  @override
+  String get boardAgentBuilds =>
+      'El agente prepara el panel en segundo plano: aparecerá aquí en cuanto esté listo';
+
+  @override
+  String get boardChatBusy =>
+      'El chat está trabajando en otro proyecto: inténtalo cuando termine';
+
+  @override
+  String get boardGallerySubtitle =>
+      'Widgets en vivo y paneles tuyos: un clic elige, el segundo añade';
+
+  @override
+  String get boardPanelBroken =>
+      'Este panel ya no se puede leer. Quítalo y vuelve a crearlo.';
+
+  @override
+  String get boardSectionWidgets => 'Widgets';
+
+  @override
+  String get cpPreviewWhereBoard =>
+      'Va al tablero; luego lo mueves y lo redimensionas';
+
+  @override
+  String get cpSource => 'De dónde toma los archivos';
+
+  @override
+  String get cpSourceBoard => 'Tablero';
+
+  @override
+  String boardFolderRefused(String path) {
+    return 'No se pudo crear la carpeta $path';
+  }
+
+  @override
+  String cpSourceMore(int count) {
+    return '$count más';
+  }
+
+  @override
+  String get boardGalleryAdd => 'Añadir al tablero';
+
+  @override
+  String get cpBoardIdea1 => 'La semana en siete columnas, con las tareas';
+
+  @override
+  String get cpBoardIdea2 => 'Una cuenta atrás hasta una fecha que elijo';
+
+  @override
+  String get cpBoardIdea3 => 'Los gastos del mes en una tabla, con el total';
+
+  @override
   String get boardEditHint =>
       'Arrastra el encabezado para mover y la esquina para cambiar el tamaño.';
 
@@ -569,6 +637,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'projects': 'Todos los proyectos, en cuadrícula o en lista',
       'machine': 'CPU, RAM, GPU y disco, con el detalle a un clic',
       'usage': 'Lo que has ahorrado hoy y el gasto del mes en la nube',
+      'custom': 'Un panel tuyo',
       'other': '',
     });
     return '$_temp0';
@@ -638,6 +707,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'projects': 'Proyectos',
       'machine': 'Máquina',
       'usage': 'Ahorro',
+      'custom': 'Panel',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -19673,6 +19743,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'p': 'Personalizar el tablero',
       'm': 'Dictar por voz (en el chat)',
       'n': 'Nuevo proyecto',
+      'z': 'Deshacer un cambio del tablero',
       'slash': 'Estos atajos',
       'other': '$keys',
     });
