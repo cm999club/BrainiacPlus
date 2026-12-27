@@ -44,6 +44,54 @@ List<ProcessRow> _rows() {
   }
 }
 
+/// Lists Git Bash's own processes with nothing but Bash itself:
+/// `pid parent group windows-pid`, one a line.
+const _gitBashRows =
+    r'for d in /proc/[0-9]*; do '
+    r'read -r p <"$d/ppid" && read -r g <"$d/pgid" && read -r w <"$d/winpid" '
+    r'&& echo "${d#/proc/} $p $g $w"; done 2>/dev/null; true';
+
+/// The Windows pids of the family of Git Bash process [root], read from the
+/// answer of [_gitBashRows].
+///
+/// `taskkill /T` alone misses them: when Bash gives its place to a program
+/// (`exec`, or the last command of a line) it starts a new Windows process
+/// and ends, and the chain from parent to child is broken there. Git Bash
+/// keeps the chain in its own numbers.
+Set<int> gitBashFamily(int root, String out) {
+  final rows = [
+    for (final line in out.split('\n'))
+      if (RegExp(r'^(\d+) (\d+) (\d+) (\d+)\s*$').firstMatch(line)
+          case final m?)
+        [for (var i = 1; i <= 4; i++) int.parse(m.group(i)!)],
+  ];
+  final family = {root};
+  for (var grown = true; grown;) {
+    grown = false;
+    for (final [pid, parent, group, _] in rows) {
+      if (group == root || family.contains(parent)) {
+        grown = family.add(pid) || grown;
+      }
+    }
+  }
+  return {
+    for (final [pid, _, _, windows] in rows)
+      if (family.contains(pid) && windows > 0) windows,
+  };
+}
+
+Set<int> _gitBashPids(String? bash, File? shellPid) {
+  if (bash == null || shellPid == null) return const {};
+  try {
+    final root = int.tryParse(shellPid.readAsStringSync().trim());
+    if (root == null) return const {};
+    final r = Process.runSync(bash, ['-c', _gitBashRows]);
+    return gitBashFamily(root, '${r.stdout}');
+  } catch (_) {
+    return const {};
+  }
+}
+
 /// Stops [process] and everything it started.
 ///
 /// Killing only the first one left the rest alive: `npm run dev` is npm, a
@@ -53,16 +101,25 @@ List<ProcessRow> _rows() {
 ///
 /// Linux and macOS ask first (SIGTERM, so `flutter run` closes its app and
 /// a server its files) and insist after [grace] with who is still there.
-/// Windows has no such request: `taskkill /T /F` ends the tree.
+/// Windows has no such request: `taskkill /T /F` ends the tree, and the
+/// family Git Bash knows ([bash], [shellPid]: see [gitBashFamily]).
 void killProcessTree(
   Process process, {
   HostOs? os,
+  String? bash,
+  File? shellPid,
   Duration grace = const Duration(seconds: 4),
 }) {
   final host = os ?? hostOsFrom(Platform.operatingSystem);
   if (host == HostOs.windows) {
     try {
-      Process.runSync('taskkill', ['/PID', '${process.pid}', '/T', '/F']);
+      // Read first: the family is known only while it is alive.
+      final pids = {process.pid, ..._gitBashPids(bash, shellPid)};
+      Process.runSync('taskkill', [
+        for (final pid in pids) ...['/PID', '$pid'],
+        '/T',
+        '/F',
+      ]);
     } catch (_) {
       // The kill below is what is left.
     }

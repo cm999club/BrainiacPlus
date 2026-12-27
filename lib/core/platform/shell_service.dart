@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../services/process_runner.dart';
+import '../services/project_kind.dart' show shellQuote;
 import '../services/tool_env.dart';
 import 'host_shell.dart';
 import 'process_tree.dart';
@@ -34,6 +35,10 @@ class ShellService {
   static const _decoder = Utf8Decoder(allowMalformed: true);
 
   Process? _currentProcess;
+
+  /// Where Git Bash writes its own number for each command (Windows only):
+  /// [killProcess] needs it to find what the command started.
+  final Map<Process, File> _shellPids = {};
 
   /// The processes [killProcess] stopped: their exit code is ours, not an
   /// error to write in the log.
@@ -80,14 +85,23 @@ class ShellService {
     }
 
     Process? started;
+    final pidFile = Platform.isWindows ? _newPidFile() : null;
     try {
       final process = started = await Process.start(
         bash,
-        ['-c', actualCommand],
+        [
+          '-c',
+          if (pidFile == null)
+            actualCommand
+          else
+            'echo \$\$ > ${shellQuote(pidFile.path.replaceAll(r'\', '/'))}; '
+                '$actualCommand',
+        ],
         mode: ProcessStartMode.normal,
         environment: environment,
       );
       _currentProcess = process;
+      if (pidFile != null) _shellPids[process] = pidFile;
 
       // Le ultime righe possono arrivare dopo l'uscita del processo: senza
       // aspettare che i due flussi si chiudano, la console perde la coda
@@ -147,6 +161,12 @@ class ShellService {
       // Another command may have started in the meantime: it stays.
       if (identical(_currentProcess, started)) _currentProcess = null;
       _killed.remove(started);
+      _shellPids.remove(started);
+      try {
+        if (pidFile?.existsSync() ?? false) pidFile!.deleteSync();
+      } on FileSystemException {
+        // A line in the temporary folder, which the system empties.
+      }
     }
   }
 
@@ -202,13 +222,23 @@ class ShellService {
     }
   }
 
+  static int _pidFiles = 0;
+
+  static File _newPidFile() => File(
+    '${Directory.systemTemp.path}/brainiac-shell-$pid-${_pidFiles++}.pid',
+  );
+
   /// Stops the current process and what it started.
   void killProcess() {
     final process = _currentProcess;
     if (process == null) return;
     _killed.add(process);
     _currentProcess = null;
-    killProcessTree(process);
+    killProcessTree(
+      process,
+      bash: shell.executable,
+      shellPid: _shellPids[process],
+    );
     _emit('\n^C Process killed\n');
   }
 

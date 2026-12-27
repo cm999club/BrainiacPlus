@@ -20,7 +20,8 @@ Il perché: `docs/superpowers/specs/2026-12-27-project-console-design.md`.
   `projectConsoleProvider`. Un test non cancella l'output del server.
 - **Fermare chiude tutto l'albero** (`killProcessTree`): `npm run dev` è npm,
   una shell e Vite, e il solo primo processo lasciava la porta occupata. Su
-  Windows passa da `taskkill /T`.
+  Windows `taskkill /T` da solo non basta: Git Bash, con `exec`, spezza la
+  catena dei padri, e la famiglia si legge dai suoi numeri (`gitBashFamily`).
 - **Chi esce ferma tutto**: `ProjectRunController.stopAll` gira prima di ogni
   uscita (dialogo, tray con `quitRequested`, `onExitRequested` su macOS e
   Windows). Un server lasciato acceso teneva la porta al lancio seguente.
