@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show AppExitResponse;
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -89,6 +90,8 @@ import '../../ai_assistant/widgets/project/unsaved_edits.dart';
 import '../controllers/project_detail_provider.dart';
 import '../controllers/window_bus_provider.dart'
     show documentDockRequestProvider;
+import '../console/console_dock.dart';
+import '../console/project_console.dart';
 import '../controllers/project_run_controller.dart';
 import '../widgets/project_brainiac.dart';
 import '../../settings/providers/extended_settings_provider.dart';
@@ -202,6 +205,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   }
 
   late double _consoleHeight = _layout.consoleHeight ?? 300;
+
+  /// The console over the whole page, until the person gives it back.
+  bool _consoleMax = false;
 
   /// Desktop: whether the context rail (source map + git) is shown inline.
   late bool _railOpen = _layout.railOpen ?? true;
@@ -1018,7 +1024,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     // every route above the shell, which the PopScope does not hear: it asks
     // here first.
     _unregisterLeave = ref.read(leaveGuardsProvider).register(_canLeave);
-    _lifecycle = AppLifecycleListener(onResume: _refreshProject);
+    _lifecycle = AppLifecycleListener(
+      onResume: _refreshProject,
+      // macOS and Windows; on Linux the window's own service does it.
+      onExitRequested: () async {
+        ProjectRunController.stopAll();
+        return AppExitResponse.exit;
+      },
+    );
     final file = widget.initialFilePath;
     if (file != null) {
       _selectedFile = CodeMapBuilder.fileNode(project.path, file);
@@ -1069,9 +1082,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     canRun: () => ProjectRunner.canRun(project.path),
     run: _run,
     buildCommand: ProjectRunner.buildCommandFor(project.path),
-    build: () => _startCmd(ProjectRunner.buildCommandFor(project.path)),
+    build: () =>
+        _startCmd(ProjectRunner.buildCommandFor(project.path), title: 'build'),
     testCommand: ProjectRunner.testCommandFor(project.path),
-    test: () => _startCmd(ProjectRunner.testCommandFor(project.path)),
+    test: () =>
+        _startCmd(ProjectRunner.testCommandFor(project.path), title: 'test'),
     stop: _stop,
     openPanel: (panel) => _float(switch (panel) {
       ProjectPanel.rules => _pRules,
@@ -1148,10 +1163,21 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         : _t.pdProjectKind(_kind.label);
   }
 
-  /// Starts [command] in the project console (no-op on null).
-  void _startCmd(String? command) {
+  /// Starts [command] in the project console (no-op on null). With a [title]
+  /// it is not the project's service: while that is running, the command
+  /// gets its own place beside it instead of taking its.
+  void _startCmd(String? command, {String? title}) {
     if (command == null) return;
-    ref.read(projectRunProvider(project.path).notifier).start(command);
+    final run = ref.read(projectRunProvider(project.path));
+    if (title != null && run.running) {
+      unawaited(
+        ref
+            .read(projectConsoleProvider(project.path).notifier)
+            .runReady(title, command),
+      );
+    } else {
+      ref.read(projectRunProvider(project.path).notifier).start(command);
+    }
     setState(() => _consoleOpen = true);
   }
 
@@ -1171,6 +1197,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// overflowed by 29 px, so it needs 302. Measured in the widget test: the
   /// panel gets 305 with this floor (the 4 + 8 px padding is already paid).
   static const _minWorkspace = 304.0;
+
+  /// Behind a console that takes the whole page the workspace is not seen:
+  /// this height only spares it a layout with no room.
+  static const _coveredWorkspace = 600.0;
 
   /// The open console's resize handle and title bar.
   static const _consoleChrome = 64.0;
@@ -1201,8 +1231,22 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// tipi che il log nomina, letta dal progetto: l'agente non spende un
   /// turno a leggere il file del tipo. Spento, il prompt è quello di prima
   /// e parte al tocco, senza attese.
-  Future<void> _resolveWithAi() async {
-    final run = ref.read(projectRunProvider(project.path));
+  /// A piece of the console, in the project's chat: the mode stays the one
+  /// the person chose.
+  void _askAboutOutput(String text) {
+    const most = 6000;
+    final tail = text.length > most ? text.substring(text.length - most) : text;
+    if (_consoleMax) setState(() => _consoleMax = false);
+    unawaited(
+      ref
+          .read(aiChatControllerProvider.notifier)
+          .sendComposed('${context.l10n.conAskAiPrompt}\n\n```\n$tail\n```'),
+    );
+  }
+
+  Future<void> _resolveWithAi([ProjectRunState? of]) async {
+    final ProjectRunState run =
+        of ?? ref.read(projectRunProvider(project.path));
     if (run.output.trim().isEmpty) return;
     String? typeApi;
     if (ref.read(codeMapFeaturesProvider(ModelProfileId.agent)).api) {
@@ -1273,7 +1317,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       (_, _) => _descriptionCache = null,
     );
 
-    final run = ref.watch(projectRunProvider(project.path));
+    // Only whether it runs: the output is the console's, and rebuilding the
+    // whole page at every line made a chatty server heavy.
+    final running = ref.watch(
+      projectRunProvider(project.path).select((r) => r.running),
+    );
     final wide = _isWide;
 
     return PopScope(
@@ -1291,7 +1339,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   children: [
                     Column(
                       children: [
-                        _titleBar(wide, run.running),
+                        _titleBar(wide, running),
                         FirstStepsCard(
                           key: ValueKey('firstSteps.$_manifestEpoch'),
                           projectPath: project.path,
@@ -1312,23 +1360,36 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                           child: LayoutBuilder(
                             builder: (context, box) => Column(
                               children: [
-                                Expanded(child: _workspace(wide)),
-                                _ConsoleDock(
+                                Expanded(
+                                  child: _behindConsole(
+                                    _workspace(wide),
+                                    box.maxHeight,
+                                  ),
+                                ),
+                                ConsoleDock(
+                                  projectPath: project.path,
                                   open: _consoleOpen,
-                                  running: run.running,
-                                  hasOutput: run.output.isNotEmpty,
-                                  exitCode: run.exitCode,
-                                  outcome: run.outcome,
-                                  height: _consoleHeight.clamp(
-                                    120.0,
-                                    math.max(
-                                      120.0,
-                                      box.maxHeight -
-                                          _minWorkspace -
-                                          _consoleChrome,
-                                    ),
+                                  height: _dockHeight(box.maxHeight),
+                                  onOpenFile: (path) {
+                                    // Behind the whole-page console it would
+                                    // open unseen.
+                                    if (_consoleMax) {
+                                      setState(() => _consoleMax = false);
+                                    }
+                                    _openInCode(path);
+                                  },
+                                  onAsk: ref.watch(chatTaskRunningProvider)
+                                      ? null
+                                      : _askAboutOutput,
+                                  maximized: _consoleMax,
+                                  onMaximize: () => setState(
+                                    () => _consoleMax = !_consoleMax,
                                   ),
                                   onResize: (dy) => setState(() {
+                                    // From the whole page the pull goes on
+                                    // from there, it does not jump.
+                                    if (_consoleMax) _consoleHeight = 620;
+                                    _consoleMax = false;
                                     _consoleHeight = (_consoleHeight - dy)
                                         .clamp(120.0, 620.0);
                                     _remember(
@@ -1338,23 +1399,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                                   onToggle: () => setState(
                                     () => _consoleOpen = !_consoleOpen,
                                   ),
-                                  onStop: _stop,
-                                  onClear: () => ref
-                                      .read(
-                                        projectRunProvider(
-                                          project.path,
-                                        ).notifier,
-                                      )
-                                      .clear(),
+                                  onOpen: () =>
+                                      setState(() => _consoleOpen = true),
                                   // Con un compito già in corso, «Risolvi»
                                   // cambiava modalità sotto di lui e lo
                                   // staccava: aspetta che finisca.
-                                  onResolve:
-                                      run.output.isEmpty ||
-                                          ref.watch(chatTaskRunningProvider)
+                                  onResolve: ref.watch(chatTaskRunningProvider)
                                       ? null
                                       : _resolveWithAi,
-                                  child: _ConsoleLog(path: project.path),
                                 ),
                               ],
                             ),
@@ -1364,7 +1416,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                     ),
                     // Brainiac, free over the project
                     // page: the voice of this project's work.
-                    if (_brainiacFloats)
+                    // Not over a console that takes the page: it hides lines.
+                    if (_brainiacFloats && !(_consoleOpen && _consoleMax))
                       Positioned.fill(
                         child: ProjectBrainiac(
                           projectPath: project.path,
@@ -1412,6 +1465,43 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
     ),
   );
+
+  /// The console's height on a page [page] high.
+  double _dockHeight(double page) =>
+      (_consoleMax ? page : _consoleHeight).clamp(
+        120.0,
+        math.max(
+          120.0,
+          page - (_consoleMax ? 0 : _minWorkspace) - _consoleChrome,
+        ),
+      );
+
+  /// The workspace keeps its state under a console that takes the whole page:
+  /// it is covered, not squeezed. While the console opens, closes or gives
+  /// the page back, it has at once the height it will have at the end.
+  Widget _behindConsole(Widget workspace, double page) {
+    final covered = _consoleOpen && _consoleMax;
+    final end = covered
+        ? _coveredWorkspace
+        : page - _consoleChrome - (_consoleOpen ? _dockHeight(page) : 0);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // A few pixels less are the console's own, not a movement.
+        final height = box.maxHeight < end - 8 ? end : box.maxHeight;
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: height,
+            maxHeight: height,
+            child: ExcludeFocus(
+              excluding: covered,
+              child: ExcludeSemantics(excluding: covered, child: workspace),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   /// The working area. On a wide screen: the assistant (primary), a context
   /// rail (source map + git), and — when a file is open — the code editor as
@@ -2539,9 +2629,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       case PanelButtonAction.run:
         _run();
       case PanelButtonAction.build:
-        _startCmd(ProjectRunner.buildCommandFor(project.path));
+        _startCmd(ProjectRunner.buildCommandFor(project.path), title: 'build');
       case PanelButtonAction.test:
-        _startCmd(ProjectRunner.testCommandFor(project.path));
+        _startCmd(ProjectRunner.testCommandFor(project.path), title: 'test');
       case PanelButtonAction.ask:
         unawaited(
           ref.read(aiChatControllerProvider.notifier).sendComposed(b.text),
@@ -2966,8 +3056,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
               visualDensity: VisualDensity.compact,
             ),
-            onPressed: () =>
-                _startCmd(ProjectRunner.buildCommandFor(project.path)),
+            onPressed: () => _startCmd(
+              ProjectRunner.buildCommandFor(project.path),
+              title: 'build',
+            ),
             icon: const Icon(Icons.construction_outlined, size: 15),
             label: Text(_t.pdBuild, style: TextStyle(fontSize: 12)),
           ),
@@ -2978,8 +3070,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
               visualDensity: VisualDensity.compact,
             ),
-            onPressed: () =>
-                _startCmd(ProjectRunner.testCommandFor(project.path)),
+            onPressed: () => _startCmd(
+              ProjectRunner.testCommandFor(project.path),
+              title: 'test',
+            ),
             icon: const Icon(Icons.fact_check_outlined, size: 15),
             label: Text(_t.pdTest, style: TextStyle(fontSize: 12)),
           ),
@@ -3047,14 +3141,20 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               case 'rename':
                 unawaited(_rename());
               case 'clean':
-                ref
-                    .read(projectRunProvider(project.path).notifier)
-                    .start(ProjectRunner.cleanCommand(project.path));
-                setState(() => _consoleOpen = true);
+                _startCmd(
+                  ProjectRunner.cleanCommand(project.path),
+                  title: 'clean',
+                );
               case 'build':
-                _startCmd(ProjectRunner.buildCommandFor(project.path));
+                _startCmd(
+                  ProjectRunner.buildCommandFor(project.path),
+                  title: 'build',
+                );
               case 'test':
-                _startCmd(ProjectRunner.testCommandFor(project.path));
+                _startCmd(
+                  ProjectRunner.testCommandFor(project.path),
+                  title: 'test',
+                );
               case 'identity':
                 _openBrand(BrandTab.identity);
               case 'description':
@@ -3684,216 +3784,6 @@ class _MenuRow extends StatelessWidget {
   }
 }
 
-/// IDE-style console dock: a slim toggle bar that expands/collapses the live
-/// run log with a click. Auto-opens when a run starts.
-class _ConsoleDock extends StatelessWidget {
-  final bool open;
-  final bool running;
-  final bool hasOutput;
-  final double height;
-
-  /// Exit code of the last finished run (null while running / never run).
-  final int? exitCode;
-
-  /// L'esito misurato dell'ultima esecuzione: guida l'etichetta, invece di
-  /// dedurla dal codice (che manca sia quando è andata bene sia quando il
-  /// processo non è mai partito).
-  final RunOutcome outcome;
-
-  final VoidCallback onToggle;
-  final VoidCallback onStop;
-  final VoidCallback onClear;
-
-  /// Called with the vertical drag delta while resizing (up = negative dy);
-  /// the parent turns it into a new [height].
-  final ValueChanged<double>? onResize;
-
-  /// Sends the console log to the assistant to diagnose + fix the error.
-  final VoidCallback? onResolve;
-  final Widget child;
-
-  const _ConsoleDock({
-    required this.open,
-    required this.running,
-    required this.hasOutput,
-    required this.height,
-    required this.onToggle,
-    required this.onStop,
-    required this.onClear,
-    required this.child,
-    this.exitCode,
-    this.outcome = RunOutcome.none,
-    this.onResize,
-    this.onResolve,
-  });
-
-  Color get _statusColor => switch (outcome) {
-    RunOutcome.running => HudTheme.accent,
-    RunOutcome.none => Colors.white24,
-    RunOutcome.succeeded => HudTheme.ok,
-    RunOutcome.failed || RunOutcome.unstartable => HudTheme.danger,
-    // Fermare è una scelta, non un guasto: ambra, non rosso.
-    RunOutcome.stopped => HudTheme.amber,
-  };
-
-  String get _statusLabel => switch (outcome) {
-    RunOutcome.running => 'running',
-    RunOutcome.none => 'idle',
-    RunOutcome.succeeded => 'success',
-    RunOutcome.failed => 'exit $exitCode',
-    RunOutcome.stopped => 'stopped',
-    RunOutcome.unstartable => 'not started',
-  };
-
-  bool get _wentWrong =>
-      outcome == RunOutcome.failed || outcome == RunOutcome.unstartable;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: HudTheme.accent.withValues(alpha: 0.18)),
-        ),
-        color: HudTheme.panel.withValues(alpha: 0.55),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Drag the top edge to resize the console (only while it's open).
-          if (open && onResize != null)
-            MouseRegion(
-              cursor: SystemMouseCursors.resizeRow,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onVerticalDragUpdate: (d) => onResize!(d.delta.dy),
-                child: Container(
-                  height: 10,
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 40,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: HudTheme.accent.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          InkWell(
-            onTap: onToggle,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.terminal,
-                    size: 15,
-                    color: HudTheme.accent.withValues(alpha: 0.85),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    context.l10n.pdConsole,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _statusColor,
-                      boxShadow: running
-                          ? [
-                              BoxShadow(
-                                color: HudTheme.accent.withValues(alpha: 0.7),
-                                blurRadius: 8,
-                              ),
-                            ]
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _statusLabel,
-                    style: TextStyle(
-                      color: _statusColor.withValues(alpha: 0.9),
-                      fontSize: 10,
-                      fontWeight: _wentWrong
-                          ? FontWeight.w700
-                          : FontWeight.normal,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (running)
-                    _barAction(
-                      Icons.stop_rounded,
-                      context.l10n.pdStop,
-                      HudTheme.danger,
-                      onStop,
-                    )
-                  else if (hasOutput) ...[
-                    if (onResolve != null)
-                      _barAction(
-                        Icons.auto_fix_high,
-                        _wentWrong
-                            ? context.l10n.pdFixWithAi
-                            : context.l10n.pdAnalyzeWithAi,
-                        _wentWrong ? HudTheme.danger : HudTheme.accentGlow,
-                        onResolve!,
-                      ),
-                    _barAction(
-                      Icons.clear_all,
-                      context.l10n.pdClear,
-                      Colors.white54,
-                      onClear,
-                    ),
-                  ],
-                  const SizedBox(width: 4),
-                  Icon(
-                    open ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
-                    color: Colors.white54,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            child: open
-                ? SizedBox(height: height, child: child)
-                : const SizedBox(width: double.infinity),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _barAction(
-    IconData icon,
-    String tooltip,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return IconButton(
-      icon: Icon(icon, size: 18, color: color),
-      tooltip: tooltip,
-      onPressed: onTap,
-      splashRadius: 16,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-    );
-  }
-}
-
 /// Fast-launch control: opens the already-built app for [target] with no
 /// rebuild. Its icon identifies the environment; disabled (with a hint) when
 /// nothing is built for that target yet.
@@ -3929,102 +3819,6 @@ class _FastLaunchButton extends StatelessWidget {
           : context.l10n.pdNoBuildYet(target.label),
       child: button,
     );
-  }
-}
-
-/// Live run log for a project. Streams the process output and auto-scrolls.
-/// The header/controls live in the [_ConsoleDock] bar; this is just the log.
-class _ConsoleLog extends ConsumerStatefulWidget {
-  final String path;
-  const _ConsoleLog({required this.path});
-
-  @override
-  ConsumerState<_ConsoleLog> createState() => _ConsoleLogState();
-}
-
-class _ConsoleLogState extends ConsumerState<_ConsoleLog> {
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final run = ref.watch(projectRunProvider(widget.path));
-
-    // Auto-scroll to the newest output.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) {
-        _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      }
-    });
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: HudTheme.accent.withValues(alpha: 0.12)),
-      ),
-      child: run.output.isEmpty
-          ? Center(
-              child: Text(
-                run.running ? context.l10n.pdStarting : context.l10n.pdPressRun,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.6),
-                  fontSize: 12,
-                  height: 1.6,
-                ),
-              ),
-            )
-          : SingleChildScrollView(
-              controller: _scroll,
-              child: SelectableText.rich(
-                TextSpan(children: _colorize(run.output)),
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-            ),
-    );
-  }
-
-  /// Splits the console output into per-line spans coloured by severity:
-  /// errors red, warnings amber, everything else the calm terminal green — so
-  /// a failed build's error jumps out instead of hiding in a wall of text.
-  static List<TextSpan> _colorize(String output) {
-    const ok = Color(0xFFB6F0C4);
-    const err = Color(0xFFFB7185);
-    const warn = Color(0xFFFBBF24);
-    final spans = <TextSpan>[];
-    for (final line in output.split('\n')) {
-      final l = line.toLowerCase();
-      final color =
-          l.contains('error') ||
-              l.contains('exception') ||
-              l.contains('exited with code') ||
-              l.contains('failed') ||
-              l.contains('fatal')
-          ? err
-          : (l.contains('warning') || l.contains('you should'))
-          ? warn
-          : ok;
-      spans.add(
-        TextSpan(
-          text: '$line\n',
-          style: TextStyle(color: color),
-        ),
-      );
-    }
-    return spans;
   }
 }
 

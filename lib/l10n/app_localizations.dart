@@ -45258,6 +45258,798 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Aggiungi qualcosa: l\'agente lo legge al prossimo passo'**
   String get chatSteerHint;
+
+  /// No description provided for @conStateRunning.
+  ///
+  /// In it, this message translates to:
+  /// **'In esecuzione'**
+  String get conStateRunning;
+
+  /// No description provided for @conStateIdle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermo'**
+  String get conStateIdle;
+
+  /// No description provided for @conStateDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Finito'**
+  String get conStateDone;
+
+  /// No description provided for @conStateFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscito con {code}'**
+  String conStateFailed(String code);
+
+  /// No description provided for @conStateStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermato'**
+  String get conStateStopped;
+
+  /// No description provided for @conStateUnstartable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non partito'**
+  String get conStateUnstartable;
+
+  /// No description provided for @conReadyIn.
+  ///
+  /// In it, this message translates to:
+  /// **'pronto in {time}'**
+  String conReadyIn(String time);
+
+  /// No description provided for @conSince.
+  ///
+  /// In it, this message translates to:
+  /// **'acceso da {time}'**
+  String conSince(String time);
+
+  /// No description provided for @conOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetto'**
+  String get conOther;
+
+  /// No description provided for @conSite.
+  ///
+  /// In it, this message translates to:
+  /// **'Sito statico'**
+  String get conSite;
+
+  /// No description provided for @conOpenAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri {url} nel browser'**
+  String conOpenAddress(String url);
+
+  /// No description provided for @conCopyAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia l\'indirizzo'**
+  String get conCopyAddress;
+
+  /// No description provided for @conCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get conCopied;
+
+  /// No description provided for @conHotReload.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna l\'app al volo'**
+  String get conHotReload;
+
+  /// No description provided for @conHotRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Riparti da capo senza ricompilare'**
+  String get conHotRestart;
+
+  /// No description provided for @conDevTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri DevTools'**
+  String get conDevTools;
+
+  /// No description provided for @conRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Riavvia'**
+  String get conRestart;
+
+  /// No description provided for @conTabOutput.
+  ///
+  /// In it, this message translates to:
+  /// **'Output'**
+  String get conTabOutput;
+
+  /// No description provided for @conTabPackages.
+  ///
+  /// In it, this message translates to:
+  /// **'Pacchetti'**
+  String get conTabPackages;
+
+  /// No description provided for @conTabSdk.
+  ///
+  /// In it, this message translates to:
+  /// **'SDK'**
+  String get conTabSdk;
+
+  /// No description provided for @conAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto'**
+  String get conAll;
+
+  /// No description provided for @conAgent.
+  ///
+  /// In it, this message translates to:
+  /// **'Agente'**
+  String get conAgent;
+
+  /// No description provided for @conSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nell\'output'**
+  String get conSearch;
+
+  /// No description provided for @conOnlyErrors.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo errori e avvisi'**
+  String get conOnlyErrors;
+
+  /// No description provided for @conNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna riga corrisponde.'**
+  String get conNoMatch;
+
+  /// No description provided for @conCopyAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia le righe mostrate'**
+  String get conCopyAll;
+
+  /// No description provided for @conToEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai in fondo'**
+  String get conToEnd;
+
+  /// No description provided for @conNewLines.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} righe nuove'**
+  String conNewLines(int count);
+
+  /// No description provided for @conPromptHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un comando per questo progetto'**
+  String get conPromptHint;
+
+  /// No description provided for @conRunCommand.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui'**
+  String get conRunCommand;
+
+  /// No description provided for @conQuick.
+  ///
+  /// In it, this message translates to:
+  /// **'Comandi pronti'**
+  String get conQuick;
+
+  /// No description provided for @conTabCommands.
+  ///
+  /// In it, this message translates to:
+  /// **'Comandi'**
+  String get conTabCommands;
+
+  /// No description provided for @conCut.
+  ///
+  /// In it, this message translates to:
+  /// **'Taglia'**
+  String get conCut;
+
+  /// No description provided for @conCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia'**
+  String get conCopy;
+
+  /// No description provided for @conPaste.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla'**
+  String get conPaste;
+
+  /// No description provided for @conSelectAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona tutto'**
+  String get conSelectAll;
+
+  /// No description provided for @conCopyLine.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la riga'**
+  String get conCopyLine;
+
+  /// No description provided for @conCutAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia tutto e svuota'**
+  String get conCutAll;
+
+  /// No description provided for @conPasteHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla nel comando'**
+  String get conPasteHere;
+
+  /// No description provided for @conSearchThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca «{text}»'**
+  String conSearchThis(String text);
+
+  /// No description provided for @conAskAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi a BrainiacPlus'**
+  String get conAskAi;
+
+  /// No description provided for @conAskAiPrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Spiegami questo output della console del progetto e dimmi cosa fare:'**
+  String get conAskAiPrompt;
+
+  /// No description provided for @conSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva in un file'**
+  String get conSave;
+
+  /// No description provided for @conSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato in {path}'**
+  String conSaved(String path);
+
+  /// No description provided for @conSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a salvare il file.'**
+  String get conSaveFailed;
+
+  /// No description provided for @conTimes.
+  ///
+  /// In it, this message translates to:
+  /// **'Orario di ogni riga'**
+  String get conTimes;
+
+  /// No description provided for @conTextBigger.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo più grande'**
+  String get conTextBigger;
+
+  /// No description provided for @conTextSmaller.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo più piccolo'**
+  String get conTextSmaller;
+
+  /// No description provided for @conTextNormal.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo normale'**
+  String get conTextNormal;
+
+  /// No description provided for @conMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre operazioni'**
+  String get conMore;
+
+  /// No description provided for @conAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui di nuovo'**
+  String get conAgain;
+
+  /// No description provided for @conOnlyThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra solo questa'**
+  String get conOnlyThis;
+
+  /// No description provided for @conCmdProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Del progetto'**
+  String get conCmdProject;
+
+  /// No description provided for @conCmdTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlli e strumenti'**
+  String get conCmdTools;
+
+  /// No description provided for @conCmdRecent.
+  ///
+  /// In it, this message translates to:
+  /// **'Usati da poco'**
+  String get conCmdRecent;
+
+  /// No description provided for @conCmdNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui non ci sono comandi pronti. Scrivine uno in basso: resterà in questa pagina.'**
+  String get conCmdNone;
+
+  /// No description provided for @conEditFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica prima di eseguire'**
+  String get conEditFirst;
+
+  /// No description provided for @conOpenFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri {file}'**
+  String conOpenFile(String file);
+
+  /// No description provided for @conStartedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviato alle {time}'**
+  String conStartedAt(String time);
+
+  /// No description provided for @conTook.
+  ///
+  /// In it, this message translates to:
+  /// **'durato {time}'**
+  String conTook(String time);
+
+  /// No description provided for @conShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la console'**
+  String get conShow;
+
+  /// No description provided for @conHide.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi la console'**
+  String get conHide;
+
+  /// No description provided for @conGestures.
+  ///
+  /// In it, this message translates to:
+  /// **'Gesti e scorciatoie'**
+  String get conGestures;
+
+  /// No description provided for @conGestureBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Doppio clic sulla barra'**
+  String get conGestureBar;
+
+  /// No description provided for @conGestureBarDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'La console prende tutta la pagina, o la restituisce'**
+  String get conGestureBarDoes;
+
+  /// No description provided for @conGestureDrag.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina la barra'**
+  String get conGestureDrag;
+
+  /// No description provided for @conGestureDragDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia l\'altezza; con un colpo in giù si chiude'**
+  String get conGestureDragDoes;
+
+  /// No description provided for @conGestureWheel.
+  ///
+  /// In it, this message translates to:
+  /// **'{key} e rotella'**
+  String conGestureWheel(String key);
+
+  /// No description provided for @conGestureWheelDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Ingrandisce o rimpicciolisce il testo'**
+  String get conGestureWheelDoes;
+
+  /// No description provided for @conGestureTabs.
+  ///
+  /// In it, this message translates to:
+  /// **'Rotella sulle schede'**
+  String get conGestureTabs;
+
+  /// No description provided for @conGestureTabsDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa da una scheda all\'altra'**
+  String get conGestureTabsDoes;
+
+  /// No description provided for @conGestureMiddle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tasto centrale su un\'attività'**
+  String get conGestureMiddle;
+
+  /// No description provided for @conGestureMiddleDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'La toglie, se è finita'**
+  String get conGestureMiddleDoes;
+
+  /// No description provided for @conGestureRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Tasto destro'**
+  String get conGestureRight;
+
+  /// No description provided for @conGestureRightDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia, cerca, chiedi all\'assistente, riesegui'**
+  String get conGestureRightDoes;
+
+  /// No description provided for @conGestureDrop.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina un file sul comando'**
+  String get conGestureDrop;
+
+  /// No description provided for @conGestureDropDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrive il suo percorso'**
+  String get conGestureDropDoes;
+
+  /// No description provided for @conGestureFind.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nell\'output'**
+  String get conGestureFind;
+
+  /// No description provided for @conFreePort.
+  ///
+  /// In it, this message translates to:
+  /// **'Libera la porta'**
+  String get conFreePort;
+
+  /// No description provided for @conFreePortTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudere il programma che usa la porta {port}?'**
+  String conFreePortTitle(String port);
+
+  /// No description provided for @conFreePortBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Se ha del lavoro non salvato, si perde. Poi il progetto riparte.'**
+  String get conFreePortBody;
+
+  /// No description provided for @conFreePortGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi e riavvia'**
+  String get conFreePortGo;
+
+  /// No description provided for @conFreePortUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Il sistema non dice chi usa la porta: può essere il programma di un altro utente.'**
+  String get conFreePortUnknown;
+
+  /// No description provided for @conFreePortFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'La porta è ancora occupata.'**
+  String get conFreePortFailed;
+
+  /// No description provided for @conMaximize.
+  ///
+  /// In it, this message translates to:
+  /// **'Ingrandisci'**
+  String get conMaximize;
+
+  /// No description provided for @conShrink.
+  ///
+  /// In it, this message translates to:
+  /// **'Riduci'**
+  String get conShrink;
+
+  /// No description provided for @conStopTask.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma «{name}»'**
+  String conStopTask(String name);
+
+  /// No description provided for @conRemoveTask.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli «{name}» dalla console'**
+  String conRemoveTask(String name);
+
+  /// No description provided for @conTroublePackages.
+  ///
+  /// In it, this message translates to:
+  /// **'Mancano dei pacchetti del progetto.'**
+  String get conTroublePackages;
+
+  /// No description provided for @conInstallRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa e riavvia'**
+  String get conInstallRestart;
+
+  /// No description provided for @conTroublePort.
+  ///
+  /// In it, this message translates to:
+  /// **'La porta è già usata da un altro programma.'**
+  String get conTroublePort;
+
+  /// No description provided for @conTroubleTool.
+  ///
+  /// In it, this message translates to:
+  /// **'Su questo computer manca {tool}.'**
+  String conTroubleTool(String tool);
+
+  /// No description provided for @conSeeSdk.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi gli SDK'**
+  String get conSeeSdk;
+
+  /// No description provided for @conPkgReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo i file del progetto…'**
+  String get conPkgReading;
+
+  /// No description provided for @conPkgNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non ha un elenco di pacchetti che la console sa gestire (npm, pnpm, yarn, bun, pub, pip, uv, cargo, go).'**
+  String get conPkgNone;
+
+  /// No description provided for @conPkgEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun pacchetto in {file}.'**
+  String conPkgEmpty(String file);
+
+  /// No description provided for @conPkgCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} pacchetti'**
+  String conPkgCount(int count);
+
+  /// No description provided for @conPkgMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} da installare'**
+  String conPkgMissing(int count);
+
+  /// No description provided for @conPkgOutdated.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} da aggiornare'**
+  String conPkgOutdated(int count);
+
+  /// No description provided for @conPkgInstallAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa tutto'**
+  String get conPkgInstallAll;
+
+  /// No description provided for @conCheckUpdates.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca aggiornamenti'**
+  String get conCheckUpdates;
+
+  /// No description provided for @conChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco…'**
+  String get conChecking;
+
+  /// No description provided for @conCheckFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ho avuto risposta: controlla la rete e riprova.'**
+  String get conCheckFailed;
+
+  /// No description provided for @conAllFresh.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto aggiornato'**
+  String get conAllFresh;
+
+  /// No description provided for @conPkgAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un pacchetto: nome o nome@versione'**
+  String get conPkgAddHint;
+
+  /// No description provided for @conPkgAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi'**
+  String get conPkgAdd;
+
+  /// No description provided for @conPkgBadName.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è il nome di un pacchetto di {manager}.'**
+  String conPkgBadName(String manager);
+
+  /// No description provided for @conPkgDev.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo per lo sviluppo'**
+  String get conPkgDev;
+
+  /// No description provided for @conPkgDevTag.
+  ///
+  /// In it, this message translates to:
+  /// **'sviluppo'**
+  String get conPkgDevTag;
+
+  /// No description provided for @conPkgLocalTag.
+  ///
+  /// In it, this message translates to:
+  /// **'locale'**
+  String get conPkgLocalTag;
+
+  /// No description provided for @conPkgMissingTag.
+  ///
+  /// In it, this message translates to:
+  /// **'manca'**
+  String get conPkgMissingTag;
+
+  /// No description provided for @conUpdateTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna a {version}'**
+  String conUpdateTo(String version);
+
+  /// No description provided for @conPkgRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli {name}'**
+  String conPkgRemove(String name);
+
+  /// No description provided for @conPkgRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Togliere {name}?'**
+  String conPkgRemoveTitle(String name);
+
+  /// No description provided for @conPkgRemoveBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il codice che lo usa smette di funzionare. Puoi rimetterlo da qui.'**
+  String get conPkgRemoveBody;
+
+  /// No description provided for @conRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli'**
+  String get conRemove;
+
+  /// No description provided for @conBigStepTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Portare {name} alla {version}?'**
+  String conBigStepTitle(String name, String version);
+
+  /// No description provided for @conBigStepBody.
+  ///
+  /// In it, this message translates to:
+  /// **'È un salto di versione grande: può chiedere modifiche al codice del progetto.'**
+  String get conBigStepBody;
+
+  /// No description provided for @conUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna'**
+  String get conUpdate;
+
+  /// No description provided for @conPkgVenv.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto non ha ancora un ambiente Python suo: «Installa tutto» crea la cartella .venv e mette lì i pacchetti.'**
+  String get conPkgVenv;
+
+  /// No description provided for @conPkgBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Un\'altra operazione sui pacchetti è in corso'**
+  String get conPkgBusy;
+
+  /// No description provided for @conSdkNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non chiede nessun SDK che la console conosca.'**
+  String get conSdkNone;
+
+  /// No description provided for @conSdkMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è su questo computer'**
+  String get conSdkMissing;
+
+  /// No description provided for @conSdkWants.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto chiede {range} ({file})'**
+  String conSdkWants(String range, String file);
+
+  /// No description provided for @conSdkOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione non adatta'**
+  String get conSdkOut;
+
+  /// No description provided for @conSdkOk.
+  ///
+  /// In it, this message translates to:
+  /// **'A posto'**
+  String get conSdkOk;
+
+  /// No description provided for @conSdkNewer.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è la {version}'**
+  String conSdkNewer(String version);
+
+  /// No description provided for @conSdkInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa'**
+  String get conSdkInstall;
+
+  /// No description provided for @conSdkPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il sito'**
+  String get conSdkPage;
+
+  /// No description provided for @conSdkUpdateTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornare {name}?'**
+  String conSdkUpdateTitle(String name);
+
+  /// No description provided for @conSdkUpdateBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Vale per tutto il computer, quindi anche per gli altri progetti che lo usano.'**
+  String get conSdkUpdateBody;
+
+  /// No description provided for @conSdkInstallTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Installare {name}?'**
+  String conSdkInstallTitle(String name);
 }
 
 class _AppLocalizationsDelegate

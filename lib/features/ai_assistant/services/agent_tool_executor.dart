@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../core/services/agent_command_feed.dart';
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
 import '../../../core/services/github/gh_client.dart' show GhAuth;
 import '../../../core/services/github/gh_publisher.dart';
@@ -626,12 +627,22 @@ class AgentToolExecutor {
   /// [execute], with the ceiling of an MCP result: a direct call's result
   /// goes to the model and keeps the registry's cut; a call from a script
   /// goes to the script, which is where a big result belongs.
-  Future<ToolResult> _execute(
-    AgentToolCall call, {
-    int? mcpOutputLimit,
-  }) async => _hideGatewaySecrets(
-    await _executeRaw(call, mcpOutputLimit: mcpOutputLimit),
-  );
+  Future<ToolResult> _execute(AgentToolCall call, {int? mcpOutputLimit}) async {
+    final result = _hideGatewaySecrets(
+      await _executeRaw(call, mcpOutputLimit: mcpOutputLimit),
+    );
+    if (call.tool == ToolType.run && !readOnly) {
+      AgentCommandFeed.instance.tell(
+        AgentCommand(
+          root: workspaceRoot,
+          command: call.command ?? '',
+          output: result.output,
+          ok: result.ok,
+        ),
+      );
+    }
+    return result;
+  }
 
   /// Whatever path built [r] (refusals, crashes, tools), no gateway token
   /// reaches the model.

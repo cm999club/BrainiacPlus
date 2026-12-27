@@ -149,8 +149,7 @@ Chiedi prima di sistemare. Aperti:
   `fl_chart`, `font_awesome_flutter`, `flutter_secure_storage` (plugin nativo,
   ancora linkato nel runner Linux), `xterm`, `flutter_speed_dial`,
   `glassmorphism_ui`, `supabase_flutter`.
-- `lib/core/services/instagram_cli_service.dart` è raggiungibile solo da
-  `tool/instagram_cli_runner.dart`.
+- `instagram_cli_service.dart` serve solo a `tool/instagram_cli_runner.dart`.
 - Token vecchi: possibili voci nel portachiavi di sistema (prima di maggio) e
   nell'Auto Backup di Android (`android/app` è locked).
 - Automazioni: il vecchio «Connect X» è codice morto (`rules/automazioni.md`).
@@ -186,6 +185,7 @@ network, providers. `test/` specchia solo `lib/`; indice di `docs/`:
 | **Kit del progetto** | `kit-progetto.md` | `lib/core/{brand_hub,services/brand_apply}/` |
 | **Database del progetto** (Supabase) | `database.md` | `lib/core/supabase/`, `lib/features/dashboard/database/` |
 | **Plancia a widget**, pagine della macchina | `plancia.md` | `lib/features/dashboard/{board,machine}/` |
+| **Console dei progetti**, pacchetti e SDK | `console.md` | `lib/features/dashboard/console/` |
 | **Grafi** | `grafi.md` | `lib/core/graph/` |
 | **Connessioni**: WhatsApp, n8n, SEO, servizi locali, strumenti esterni, Google, Echo, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |
 | **Telefoni** e fuori casa | `telefoni.md` | `lib/features/{devices,phone}/`, `mobile/`, `relay/` |

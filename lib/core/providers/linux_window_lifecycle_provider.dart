@@ -8,6 +8,7 @@ import '../../features/ai_assistant/controllers/background_agents_provider.dart'
 import '../../features/ai_assistant/controllers/chat_scope.dart';
 import '../../features/ai_assistant/models/background_task.dart';
 import '../../features/ai_assistant/research/research_controller.dart';
+import '../../features/dashboard/controllers/project_run_controller.dart';
 import '../../features/settings/providers/engine_controller.dart';
 import '../../features/connections/gateway/gateway_providers.dart';
 import '../../features/settings/providers/extended_settings_provider.dart';
@@ -136,7 +137,13 @@ final linuxWindowLifecycleServiceProvider =
           ...collectRunningWork(ref),
           ...collectEngineActions(ref),
           ...collectWorkbench(ref),
+          for (final name in ProjectRunController.runningLabels)
+            RunningWorkItem(
+              label: RunningWorkItem.shorten(name),
+              state: ref.read(appL10nProvider).clRunning,
+            ),
         ],
+        beforeQuit: ProjectRunController.stopAll,
         linkedPhones: () => collectLinkedPhones(ref),
         connectedClients: () => collectConnectedGatewayClients(ref),
         reminders: ref.read(closeReminderStoreProvider),

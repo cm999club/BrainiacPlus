@@ -85,6 +85,24 @@ static void tray_open_control_center(MyApplication* self) {
   }
 }
 
+static gboolean quit_now_cb(gpointer user_data) {
+  g_application_quit(G_APPLICATION(user_data));
+  return G_SOURCE_REMOVE;
+}
+
+// «Esci» of the tray. Dart hears it first, to stop the servers of the
+// projects (they kept running, and kept their ports), then answers with
+// "quit"; if it does not, the app closes all the same after two seconds.
+static void tray_quit_cb(MyApplication* self) {
+  if (self->window_channel == nullptr) {
+    g_application_quit(G_APPLICATION(self));
+    return;
+  }
+  fl_method_channel_invoke_method(self->window_channel, "quitRequested",
+                                  nullptr, nullptr, nullptr, nullptr);
+  g_timeout_add_seconds(2, quit_now_cb, self);
+}
+
 // "icon" (senza estensione, senza percorso) + set_icon_theme_path: GTK
 // cerca <bundle_dir>/icon.png anche senza le sottocartelle di un tema
 // hicolor vero — pattern comune per un'icona bundled singola. Se
@@ -144,8 +162,8 @@ static void create_tray_indicator(MyApplication* self,
   // Esci dalla tray non chiede conferma: è già un'azione esplicita, non
   // ambigua come la X (vedi la spec).
   GtkWidget* quit_item = gtk_menu_item_new_with_label("Esci");
-  g_signal_connect_swapped(quit_item, "activate", G_CALLBACK(g_application_quit),
-                            G_APPLICATION(self));
+  g_signal_connect_swapped(quit_item, "activate", G_CALLBACK(tray_quit_cb),
+                            self);
   gtk_menu_shell_append(GTK_MENU_SHELL(menu), quit_item);
   self->tray_quit_item = quit_item;
 

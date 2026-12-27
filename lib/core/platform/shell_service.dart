@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import '../services/process_runner.dart';
+import '../services/project_kind.dart' show shellQuote;
 import '../services/tool_env.dart';
 import 'host_shell.dart';
+import 'process_tree.dart';
 
 /// Shell execution service
 class ShellService {
@@ -26,7 +29,20 @@ class ShellService {
 
   static final Map<String, String> _sharedToolEnv = toolEnv();
 
+  /// UTF-8 on every system: it is what node, flutter, python and git write,
+  /// also on Windows, where the system's own decoder read «➜» as three
+  /// signs. A byte that is not text becomes «�» instead of ending the log.
+  static const _decoder = Utf8Decoder(allowMalformed: true);
+
   Process? _currentProcess;
+
+  /// Where Git Bash writes its own number for each command (Windows only):
+  /// [killProcess] needs it to find what the command started.
+  final Map<Process, File> _shellPids = {};
+
+  /// The processes [killProcess] stopped: their exit code is ours, not an
+  /// error to write in the log.
+  final Set<Process> _killed = {};
   final StreamController<String> _outputController =
       StreamController<String>.broadcast();
   final List<String> _history = [];
@@ -68,13 +84,24 @@ class ShellService {
       return null;
     }
 
+    Process? started;
+    final pidFile = Platform.isWindows ? _newPidFile() : null;
     try {
-      _currentProcess = await Process.start(
+      final process = started = await Process.start(
         bash,
-        ['-c', actualCommand],
+        [
+          '-c',
+          if (pidFile == null)
+            actualCommand
+          else
+            'echo \$\$ > ${shellQuote(pidFile.path.replaceAll(r'\', '/'))}; '
+                '$actualCommand',
+        ],
         mode: ProcessStartMode.normal,
         environment: environment,
       );
+      _currentProcess = process;
+      if (pidFile != null) _shellPids[process] = pidFile;
 
       // Le ultime righe possono arrivare dopo l'uscita del processo: senza
       // aspettare che i due flussi si chiudano, la console perde la coda
@@ -93,16 +120,16 @@ class ShellService {
       }
 
       late final StreamSubscription<String> outSub;
-      outSub = _currentProcess!.stdout
-          .transform(const SystemEncoding().decoder)
+      outSub = process.stdout
+          .transform(_decoder)
           .listen(
             _emit,
             onError: (error) => _emit('Error: $error\n'),
             onDone: () => drained(outSub, outDone),
           );
       late final StreamSubscription<String> errSub;
-      errSub = _currentProcess!.stderr
-          .transform(const SystemEncoding().decoder)
+      errSub = process.stderr
+          .transform(_decoder)
           .listen(
             _emit,
             onError: (_) => drained(errSub, errDone),
@@ -112,7 +139,7 @@ class ShellService {
       _pipes[errSub] = errDone;
 
       // Wait for completion
-      final exitCode = await _currentProcess!.exitCode;
+      final exitCode = await process.exitCode;
 
       // Il tetto c'è perché un nipote che tiene aperta la pipe non deve
       // poter bloccare la schermata.
@@ -123,7 +150,7 @@ class ShellService {
       // la console continua a mostrarlo finché il servizio vive, e
       // [dispose] disdice ciò che resta in [_pipes].
 
-      if (exitCode != 0) {
+      if (exitCode != 0 && !_killed.contains(process)) {
         _emit('\nProcess exited with code: $exitCode\n');
       }
       return exitCode;
@@ -131,7 +158,15 @@ class ShellService {
       _emit('Failed to execute command: $e\n');
       return null;
     } finally {
-      _currentProcess = null;
+      // Another command may have started in the meantime: it stays.
+      if (identical(_currentProcess, started)) _currentProcess = null;
+      _killed.remove(started);
+      _shellPids.remove(started);
+      try {
+        if (pidFile?.existsSync() ?? false) pidFile!.deleteSync();
+      } on FileSystemException {
+        // A line in the temporary folder, which the system empties.
+      }
     }
   }
 
@@ -187,13 +222,24 @@ class ShellService {
     }
   }
 
-  /// Kill current process
+  static int _pidFiles = 0;
+
+  static File _newPidFile() => File(
+    '${Directory.systemTemp.path}/brainiac-shell-$pid-${_pidFiles++}.pid',
+  );
+
+  /// Stops the current process and what it started.
   void killProcess() {
-    if (_currentProcess != null) {
-      _currentProcess!.kill();
-      _emit('\n^C Process killed\n');
-      _currentProcess = null;
-    }
+    final process = _currentProcess;
+    if (process == null) return;
+    _killed.add(process);
+    _currentProcess = null;
+    killProcessTree(
+      process,
+      bash: shell.executable,
+      shellPid: _shellPids[process],
+    );
+    _emit('\n^C Process killed\n');
   }
 
   /// Check if process is running

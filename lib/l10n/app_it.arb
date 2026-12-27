@@ -19694,5 +19694,339 @@
   "hoPageSem": "Pagina del computer. Tocca dove vuoi cliccare.",
   "hoNotSecure": "Pagina non cifrata: non scrivere password.",
   "hoEnded": "Il controllo è già tornato all'agente.",
-  "chatSteerHint": "Aggiungi qualcosa: l'agente lo legge al prossimo passo"
+  "chatSteerHint": "Aggiungi qualcosa: l'agente lo legge al prossimo passo",
+  "conStateRunning": "In esecuzione",
+  "conStateIdle": "Fermo",
+  "conStateDone": "Finito",
+  "conStateFailed": "Uscito con {code}",
+  "@conStateFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "conStateStopped": "Fermato",
+  "conStateUnstartable": "Non partito",
+  "conReadyIn": "pronto in {time}",
+  "@conReadyIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conSince": "acceso da {time}",
+  "@conSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conOther": "Progetto",
+  "conSite": "Sito statico",
+  "conOpenAddress": "Apri {url} nel browser",
+  "@conOpenAddress": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "conCopyAddress": "Copia l'indirizzo",
+  "conCopied": "Copiato",
+  "conHotReload": "Aggiorna l'app al volo",
+  "conHotRestart": "Riparti da capo senza ricompilare",
+  "conDevTools": "Apri DevTools",
+  "conRestart": "Riavvia",
+  "conTabOutput": "Output",
+  "conTabPackages": "Pacchetti",
+  "conTabSdk": "SDK",
+  "conAll": "Tutto",
+  "conAgent": "Agente",
+  "conSearch": "Cerca nell'output",
+  "conOnlyErrors": "Solo errori e avvisi",
+  "conNoMatch": "Nessuna riga corrisponde.",
+  "conCopyAll": "Copia le righe mostrate",
+  "conToEnd": "Vai in fondo",
+  "conNewLines": "{count} righe nuove",
+  "@conNewLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPromptHint": "Scrivi un comando per questo progetto",
+  "conRunCommand": "Esegui",
+  "conQuick": "Comandi pronti",
+  "conTabCommands": "Comandi",
+  "conCut": "Taglia",
+  "conCopy": "Copia",
+  "conPaste": "Incolla",
+  "conSelectAll": "Seleziona tutto",
+  "conCopyLine": "Copia la riga",
+  "conCutAll": "Copia tutto e svuota",
+  "conPasteHere": "Incolla nel comando",
+  "conSearchThis": "Cerca «{text}»",
+  "@conSearchThis": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "conAskAi": "Chiedi a BrainiacPlus",
+  "conAskAiPrompt": "Spiegami questo output della console del progetto e dimmi cosa fare:",
+  "conSave": "Salva in un file",
+  "conSaved": "Salvato in {path}",
+  "@conSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "conSaveFailed": "Non sono riuscito a salvare il file.",
+  "conTimes": "Orario di ogni riga",
+  "conTextBigger": "Testo più grande",
+  "conTextSmaller": "Testo più piccolo",
+  "conTextNormal": "Testo normale",
+  "conMore": "Altre operazioni",
+  "conAgain": "Esegui di nuovo",
+  "conOnlyThis": "Mostra solo questa",
+  "conCmdProject": "Del progetto",
+  "conCmdTools": "Controlli e strumenti",
+  "conCmdRecent": "Usati da poco",
+  "conCmdNone": "Qui non ci sono comandi pronti. Scrivine uno in basso: resterà in questa pagina.",
+  "conEditFirst": "Modifica prima di eseguire",
+  "conOpenFile": "Apri {file}",
+  "@conOpenFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "conStartedAt": "Avviato alle {time}",
+  "@conStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conTook": "durato {time}",
+  "@conTook": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "conShow": "Apri la console",
+  "conHide": "Chiudi la console",
+  "conGestures": "Gesti e scorciatoie",
+  "conGestureBar": "Doppio clic sulla barra",
+  "conGestureBarDoes": "La console prende tutta la pagina, o la restituisce",
+  "conGestureDrag": "Trascina la barra",
+  "conGestureDragDoes": "Cambia l'altezza; con un colpo in giù si chiude",
+  "conGestureWheel": "{key} e rotella",
+  "@conGestureWheel": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "conGestureWheelDoes": "Ingrandisce o rimpicciolisce il testo",
+  "conGestureTabs": "Rotella sulle schede",
+  "conGestureTabsDoes": "Passa da una scheda all'altra",
+  "conGestureMiddle": "Tasto centrale su un'attività",
+  "conGestureMiddleDoes": "La toglie, se è finita",
+  "conGestureRight": "Tasto destro",
+  "conGestureRightDoes": "Copia, cerca, chiedi all'assistente, riesegui",
+  "conGestureDrop": "Trascina un file sul comando",
+  "conGestureDropDoes": "Scrive il suo percorso",
+  "conGestureFind": "Cerca nell'output",
+  "conFreePort": "Libera la porta",
+  "conFreePortTitle": "Chiudere il programma che usa la porta {port}?",
+  "@conFreePortTitle": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "conFreePortBody": "Se ha del lavoro non salvato, si perde. Poi il progetto riparte.",
+  "conFreePortGo": "Chiudi e riavvia",
+  "conFreePortUnknown": "Il sistema non dice chi usa la porta: può essere il programma di un altro utente.",
+  "conFreePortFailed": "La porta è ancora occupata.",
+  "conMaximize": "Ingrandisci",
+  "conShrink": "Riduci",
+  "conStopTask": "Ferma «{name}»",
+  "@conStopTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conRemoveTask": "Togli «{name}» dalla console",
+  "@conRemoveTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conTroublePackages": "Mancano dei pacchetti del progetto.",
+  "conInstallRestart": "Installa e riavvia",
+  "conTroublePort": "La porta è già usata da un altro programma.",
+  "conTroubleTool": "Su questo computer manca {tool}.",
+  "@conTroubleTool": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "conSeeSdk": "Vedi gli SDK",
+  "conPkgReading": "Leggo i file del progetto…",
+  "conPkgNone": "Questo progetto non ha un elenco di pacchetti che la console sa gestire (npm, pnpm, yarn, bun, pub, pip, uv, cargo, go).",
+  "conPkgEmpty": "Nessun pacchetto in {file}.",
+  "@conPkgEmpty": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgCount": "{count} pacchetti",
+  "@conPkgCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPkgMissing": "{count} da installare",
+  "@conPkgMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPkgOutdated": "{count} da aggiornare",
+  "@conPkgOutdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conPkgInstallAll": "Installa tutto",
+  "conCheckUpdates": "Cerca aggiornamenti",
+  "conChecking": "Cerco…",
+  "conCheckFailed": "Non ho avuto risposta: controlla la rete e riprova.",
+  "conAllFresh": "Tutto aggiornato",
+  "conPkgAddHint": "Aggiungi un pacchetto: nome o nome@versione",
+  "conPkgAdd": "Aggiungi",
+  "conPkgBadName": "Non è il nome di un pacchetto di {manager}.",
+  "@conPkgBadName": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgDev": "Solo per lo sviluppo",
+  "conPkgDevTag": "sviluppo",
+  "conPkgLocalTag": "locale",
+  "conPkgMissingTag": "manca",
+  "conUpdateTo": "Aggiorna a {version}",
+  "@conUpdateTo": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgRemove": "Togli {name}",
+  "@conPkgRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgRemoveTitle": "Togliere {name}?",
+  "@conPkgRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conPkgRemoveBody": "Il codice che lo usa smette di funzionare. Puoi rimetterlo da qui.",
+  "conRemove": "Togli",
+  "conBigStepTitle": "Portare {name} alla {version}?",
+  "@conBigStepTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "conBigStepBody": "È un salto di versione grande: può chiedere modifiche al codice del progetto.",
+  "conUpdate": "Aggiorna",
+  "conPkgVenv": "Il progetto non ha ancora un ambiente Python suo: «Installa tutto» crea la cartella .venv e mette lì i pacchetti.",
+  "conPkgBusy": "Un'altra operazione sui pacchetti è in corso",
+  "conSdkNone": "Questo progetto non chiede nessun SDK che la console conosca.",
+  "conSdkMissing": "Non è su questo computer",
+  "conSdkWants": "Il progetto chiede {range} ({file})",
+  "@conSdkWants": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "conSdkOut": "Versione non adatta",
+  "conSdkOk": "A posto",
+  "conSdkNewer": "C'è la {version}",
+  "@conSdkNewer": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "conSdkInstall": "Installa",
+  "conSdkPage": "Apri il sito",
+  "conSdkUpdateTitle": "Aggiornare {name}?",
+  "@conSdkUpdateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conSdkUpdateBody": "Vale per tutto il computer, quindi anche per gli altri progetti che lo usano.",
+  "conSdkInstallTitle": "Installare {name}?",
+  "@conSdkInstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
