@@ -88,6 +88,29 @@ void main() {
     },
   );
 
+  testWidgets('«Esci» della tray ferma i server dei progetti, poi esce', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    LinuxWindowLifecycleService(
+      channel: channel,
+      beforeQuit: () => calls.add('stop'),
+    ).start();
+    await messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(const MethodCall('quitRequested')),
+      (_) {},
+    );
+    await tester.pump();
+    expect(calls, ['stop', 'quit']);
+  });
+
   testWidgets('«Esci davvero» richiama quit', (tester) async {
     final calls = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (

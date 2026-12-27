@@ -28519,4 +28519,457 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatSteerHint => '补充说明：代理会在下一步读取';
+
+  @override
+  String get conStateRunning => '运行中';
+
+  @override
+  String get conStateIdle => '空闲';
+
+  @override
+  String get conStateDone => '已完成';
+
+  @override
+  String conStateFailed(String code) {
+    return '退出码 $code';
+  }
+
+  @override
+  String get conStateStopped => '已停止';
+
+  @override
+  String get conStateUnstartable => '未能启动';
+
+  @override
+  String conReadyIn(String time) {
+    return '$time 就绪';
+  }
+
+  @override
+  String conSince(String time) {
+    return '已运行 $time';
+  }
+
+  @override
+  String get conOther => '项目';
+
+  @override
+  String get conSite => '静态网站';
+
+  @override
+  String conOpenAddress(String url) {
+    return '在浏览器中打开 $url';
+  }
+
+  @override
+  String get conCopyAddress => '复制地址';
+
+  @override
+  String get conCopied => '已复制';
+
+  @override
+  String get conHotReload => '热重载';
+
+  @override
+  String get conHotRestart => '热重启';
+
+  @override
+  String get conDevTools => '打开 DevTools';
+
+  @override
+  String get conRestart => '重新启动';
+
+  @override
+  String get conTabOutput => '输出';
+
+  @override
+  String get conTabPackages => '软件包';
+
+  @override
+  String get conTabSdk => 'SDK';
+
+  @override
+  String get conAll => '全部';
+
+  @override
+  String get conAgent => '智能体';
+
+  @override
+  String get conSearch => '搜索输出';
+
+  @override
+  String get conOnlyErrors => '仅错误和警告';
+
+  @override
+  String get conNoMatch => '没有匹配的行。';
+
+  @override
+  String get conCopyAll => '复制显示的行';
+
+  @override
+  String get conToEnd => '跳到末尾';
+
+  @override
+  String conNewLines(int count) {
+    return '$count 行新输出';
+  }
+
+  @override
+  String get conPromptHint => '输入此项目的命令';
+
+  @override
+  String get conRunCommand => '执行';
+
+  @override
+  String get conQuick => '快捷命令';
+
+  @override
+  String get conTabCommands => '命令';
+
+  @override
+  String get conCut => '剪切';
+
+  @override
+  String get conCopy => '复制';
+
+  @override
+  String get conPaste => '粘贴';
+
+  @override
+  String get conSelectAll => '全选';
+
+  @override
+  String get conCopyLine => '复制此行';
+
+  @override
+  String get conCutAll => '全部复制并清空';
+
+  @override
+  String get conPasteHere => '粘贴到命令';
+
+  @override
+  String conSearchThis(String text) {
+    return '搜索“$text”';
+  }
+
+  @override
+  String get conAskAi => '询问 BrainiacPlus';
+
+  @override
+  String get conAskAiPrompt => '请解释项目控制台的这段输出，并告诉我该怎么做：';
+
+  @override
+  String get conSave => '保存到文件';
+
+  @override
+  String conSaved(String path) {
+    return '已保存到 $path';
+  }
+
+  @override
+  String get conSaveFailed => '无法保存文件。';
+
+  @override
+  String get conTimes => '每行的时间';
+
+  @override
+  String get conTextBigger => '放大文字';
+
+  @override
+  String get conTextSmaller => '缩小文字';
+
+  @override
+  String get conTextNormal => '默认文字大小';
+
+  @override
+  String get conMore => '更多操作';
+
+  @override
+  String get conAgain => '再次运行';
+
+  @override
+  String get conOnlyThis => '仅显示此项';
+
+  @override
+  String get conCmdProject => '项目命令';
+
+  @override
+  String get conCmdTools => '检查与工具';
+
+  @override
+  String get conCmdRecent => '最近使用';
+
+  @override
+  String get conCmdNone => '这里没有现成的命令。在下方输入一个，它会保留在此页面。';
+
+  @override
+  String get conEditFirst => '运行前编辑';
+
+  @override
+  String conOpenFile(String file) {
+    return '打开 $file';
+  }
+
+  @override
+  String conStartedAt(String time) {
+    return '启动于 $time';
+  }
+
+  @override
+  String conTook(String time) {
+    return '耗时 $time';
+  }
+
+  @override
+  String get conShow => '打开控制台';
+
+  @override
+  String get conHide => '关闭控制台';
+
+  @override
+  String get conGestures => '手势与快捷键';
+
+  @override
+  String get conGestureBar => '双击标题栏';
+
+  @override
+  String get conGestureBarDoes => '控制台占满整页或恢复';
+
+  @override
+  String get conGestureDrag => '拖动标题栏';
+
+  @override
+  String get conGestureDragDoes => '调整高度；快速向下拖动可关闭';
+
+  @override
+  String conGestureWheel(String key) {
+    return '$key 加滚轮';
+  }
+
+  @override
+  String get conGestureWheelDoes => '放大或缩小文字';
+
+  @override
+  String get conGestureTabs => '在标签上滚动';
+
+  @override
+  String get conGestureTabsDoes => '切换标签';
+
+  @override
+  String get conGestureMiddle => '在任务上按中键';
+
+  @override
+  String get conGestureMiddleDoes => '任务结束后将其移除';
+
+  @override
+  String get conGestureRight => '右键';
+
+  @override
+  String get conGestureRightDoes => '复制、搜索、询问助手、再次运行';
+
+  @override
+  String get conGestureDrop => '将文件拖到命令上';
+
+  @override
+  String get conGestureDropDoes => '写入其路径';
+
+  @override
+  String get conGestureFind => '搜索输出';
+
+  @override
+  String get conFreePort => '释放端口';
+
+  @override
+  String conFreePortTitle(String port) {
+    return '关闭占用端口 $port 的程序？';
+  }
+
+  @override
+  String get conFreePortBody => '其中未保存的工作将丢失，然后项目会重新启动。';
+
+  @override
+  String get conFreePortGo => '关闭并重启';
+
+  @override
+  String get conFreePortUnknown => '系统未说明谁在使用该端口：可能是其他用户的程序。';
+
+  @override
+  String get conFreePortFailed => '端口仍被占用。';
+
+  @override
+  String get conMaximize => '放大';
+
+  @override
+  String get conShrink => '缩小';
+
+  @override
+  String conStopTask(String name) {
+    return '停止“$name”';
+  }
+
+  @override
+  String conRemoveTask(String name) {
+    return '从控制台移除“$name”';
+  }
+
+  @override
+  String get conTroublePackages => '缺少项目所需的软件包。';
+
+  @override
+  String get conInstallRestart => '安装并重启';
+
+  @override
+  String get conTroublePort => '端口已被其他程序占用。';
+
+  @override
+  String conTroubleTool(String tool) {
+    return '此电脑缺少 $tool。';
+  }
+
+  @override
+  String get conSeeSdk => '查看 SDK';
+
+  @override
+  String get conPkgReading => '正在读取项目文件…';
+
+  @override
+  String get conPkgNone =>
+      '此项目没有控制台可管理的软件包清单（npm、pnpm、yarn、bun、pub、pip、uv、cargo、go）。';
+
+  @override
+  String conPkgEmpty(String file) {
+    return '$file 中没有软件包。';
+  }
+
+  @override
+  String conPkgCount(int count) {
+    return '$count 个软件包';
+  }
+
+  @override
+  String conPkgMissing(int count) {
+    return '待安装 $count 个';
+  }
+
+  @override
+  String conPkgOutdated(int count) {
+    return '$count 个可更新';
+  }
+
+  @override
+  String get conPkgInstallAll => '全部安装';
+
+  @override
+  String get conCheckUpdates => '检查更新';
+
+  @override
+  String get conChecking => '正在检查…';
+
+  @override
+  String get conCheckFailed => '没有响应：请检查网络后重试。';
+
+  @override
+  String get conAllFresh => '全部为最新';
+
+  @override
+  String get conPkgAddHint => '添加软件包：名称 或 名称@版本';
+
+  @override
+  String get conPkgAdd => '添加';
+
+  @override
+  String conPkgBadName(String manager) {
+    return '这不是 $manager 软件包的名称。';
+  }
+
+  @override
+  String get conPkgDev => '仅开发';
+
+  @override
+  String get conPkgDevTag => '开发';
+
+  @override
+  String get conPkgLocalTag => '本地';
+
+  @override
+  String get conPkgMissingTag => '缺少';
+
+  @override
+  String conUpdateTo(String version) {
+    return '更新到 $version';
+  }
+
+  @override
+  String conPkgRemove(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String conPkgRemoveTitle(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String get conPkgRemoveBody => '使用它的代码将无法工作。你可以在此重新添加。';
+
+  @override
+  String get conRemove => '移除';
+
+  @override
+  String conBigStepTitle(String name, String version) {
+    return '将 $name 升级到 $version？';
+  }
+
+  @override
+  String get conBigStepBody => '这是一次大版本升级：项目代码可能需要修改。';
+
+  @override
+  String get conUpdate => '更新';
+
+  @override
+  String get conPkgVenv => '该项目还没有自己的 Python 环境：“全部安装”会创建 .venv 文件夹并把软件包放在其中。';
+
+  @override
+  String get conPkgBusy => '另一个软件包操作正在进行';
+
+  @override
+  String get conSdkNone => '此项目不需要控制台已知的 SDK。';
+
+  @override
+  String get conSdkMissing => '此电脑上没有';
+
+  @override
+  String conSdkWants(String range, String file) {
+    return '项目要求 $range（$file）';
+  }
+
+  @override
+  String get conSdkOut => '版本不符';
+
+  @override
+  String get conSdkOk => '正常';
+
+  @override
+  String conSdkNewer(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get conSdkInstall => '安装';
+
+  @override
+  String get conSdkPage => '打开网站';
+
+  @override
+  String conSdkUpdateTitle(String name) {
+    return '更新 $name？';
+  }
+
+  @override
+  String get conSdkUpdateBody => '这会影响整台电脑，包括使用它的其他项目。';
+
+  @override
+  String conSdkInstallTitle(String name) {
+    return '安装 $name？';
+  }
 }

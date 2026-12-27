@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../platform/host_os_kind.dart';
 import 'project_kind.dart';
 import 'tool_env.dart';
 
@@ -171,6 +172,7 @@ int compareVersions(String a, String b) {
 /// version is asked (3 s timeout) only when a minimum is required. Results
 /// are cached for the session; [clear] re-checks («Ricontrolla»).
 class ToolchainProbe {
+  final HostOs _os;
   final Map<String, String> _env;
   final Future<String?> Function(String exe, List<String> args) _runVersion;
   final _cache = <String, ToolCheck>{};
@@ -179,7 +181,9 @@ class ToolchainProbe {
     Map<String, String>? env,
     Future<String?> Function(String exe, List<String> args)? runVersion,
     List<String>? jdkCandidates,
-  }) : _env = toolEnv(base: env, jdkCandidates: jdkCandidates),
+    HostOs? os,
+  }) : _os = os ?? hostOsFrom(Platform.operatingSystem),
+       _env = toolEnv(base: env, jdkCandidates: jdkCandidates),
        _runVersion = runVersion ?? _defaultRunVersion;
 
   static Future<String?> _defaultRunVersion(
@@ -200,11 +204,34 @@ class ToolchainProbe {
   void clear() => _cache.clear();
 
   String? which(String binary) {
+    if (_os == HostOs.windows) return _whichOnWindows(binary);
     for (final dir in (_env['PATH'] ?? '').split(':')) {
       if (dir.isEmpty) continue;
       final f = File('$dir/$binary');
       if (f.existsSync() && f.statSync().modeString().contains('x')) {
         return f.path;
+      }
+    }
+    return null;
+  }
+
+  /// Windows: folders are separated by `;` (a `:` is part of `C:\\`), a
+  /// program is known by its extension, and Python's is `python`: `python3`
+  /// there is only the Store's placeholder, which opens a shop.
+  String? _whichOnWindows(String binary) {
+    final path = _env.entries
+        .firstWhere(
+          (e) => e.key.toUpperCase() == 'PATH',
+          orElse: () => const MapEntry('PATH', ''),
+        )
+        .value;
+    final name = binary == 'python3' ? 'python' : binary;
+    for (final dir in path.split(';')) {
+      if (dir.isEmpty) continue;
+      if (name == 'python' && dir.contains(r'Microsoft\WindowsApps')) continue;
+      for (final ext in const ['.exe', '.cmd', '.bat']) {
+        final f = '$dir\\$name$ext';
+        if (File(f).existsSync()) return f;
       }
     }
     return null;

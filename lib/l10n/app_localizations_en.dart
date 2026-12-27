@@ -29918,4 +29918,468 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatSteerHint =>
       'Add something: the agent reads it at the next step';
+
+  @override
+  String get conStateRunning => 'Running';
+
+  @override
+  String get conStateIdle => 'Idle';
+
+  @override
+  String get conStateDone => 'Done';
+
+  @override
+  String conStateFailed(String code) {
+    return 'Exited with $code';
+  }
+
+  @override
+  String get conStateStopped => 'Stopped';
+
+  @override
+  String get conStateUnstartable => 'Did not start';
+
+  @override
+  String conReadyIn(String time) {
+    return 'ready in $time';
+  }
+
+  @override
+  String conSince(String time) {
+    return 'up for $time';
+  }
+
+  @override
+  String get conOther => 'Project';
+
+  @override
+  String get conSite => 'Static site';
+
+  @override
+  String conOpenAddress(String url) {
+    return 'Open $url in the browser';
+  }
+
+  @override
+  String get conCopyAddress => 'Copy the address';
+
+  @override
+  String get conCopied => 'Copied';
+
+  @override
+  String get conHotReload => 'Hot reload';
+
+  @override
+  String get conHotRestart => 'Hot restart';
+
+  @override
+  String get conDevTools => 'Open DevTools';
+
+  @override
+  String get conRestart => 'Restart';
+
+  @override
+  String get conTabOutput => 'Output';
+
+  @override
+  String get conTabPackages => 'Packages';
+
+  @override
+  String get conTabSdk => 'SDKs';
+
+  @override
+  String get conAll => 'All';
+
+  @override
+  String get conAgent => 'Agent';
+
+  @override
+  String get conSearch => 'Search the output';
+
+  @override
+  String get conOnlyErrors => 'Errors and warnings only';
+
+  @override
+  String get conNoMatch => 'No line matches.';
+
+  @override
+  String get conCopyAll => 'Copy the lines shown';
+
+  @override
+  String get conToEnd => 'Go to the end';
+
+  @override
+  String conNewLines(int count) {
+    return '$count new lines';
+  }
+
+  @override
+  String get conPromptHint => 'Type a command for this project';
+
+  @override
+  String get conRunCommand => 'Run';
+
+  @override
+  String get conQuick => 'Ready commands';
+
+  @override
+  String get conTabCommands => 'Commands';
+
+  @override
+  String get conCut => 'Cut';
+
+  @override
+  String get conCopy => 'Copy';
+
+  @override
+  String get conPaste => 'Paste';
+
+  @override
+  String get conSelectAll => 'Select all';
+
+  @override
+  String get conCopyLine => 'Copy the line';
+
+  @override
+  String get conCutAll => 'Copy all and clear';
+
+  @override
+  String get conPasteHere => 'Paste into the command';
+
+  @override
+  String conSearchThis(String text) {
+    return 'Search for “$text”';
+  }
+
+  @override
+  String get conAskAi => 'Ask BrainiacPlus';
+
+  @override
+  String get conAskAiPrompt =>
+      'Explain this output from the project\'s console and tell me what to do:';
+
+  @override
+  String get conSave => 'Save to a file';
+
+  @override
+  String conSaved(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String get conSaveFailed => 'The file could not be saved.';
+
+  @override
+  String get conTimes => 'Time of every line';
+
+  @override
+  String get conTextBigger => 'Larger text';
+
+  @override
+  String get conTextSmaller => 'Smaller text';
+
+  @override
+  String get conTextNormal => 'Normal text';
+
+  @override
+  String get conMore => 'More actions';
+
+  @override
+  String get conAgain => 'Run again';
+
+  @override
+  String get conOnlyThis => 'Show only this one';
+
+  @override
+  String get conCmdProject => 'From the project';
+
+  @override
+  String get conCmdTools => 'Checks and tools';
+
+  @override
+  String get conCmdRecent => 'Used recently';
+
+  @override
+  String get conCmdNone =>
+      'There are no ready commands here. Type one below: it will stay on this page.';
+
+  @override
+  String get conEditFirst => 'Edit before running';
+
+  @override
+  String conOpenFile(String file) {
+    return 'Open $file';
+  }
+
+  @override
+  String conStartedAt(String time) {
+    return 'Started at $time';
+  }
+
+  @override
+  String conTook(String time) {
+    return 'took $time';
+  }
+
+  @override
+  String get conShow => 'Open the console';
+
+  @override
+  String get conHide => 'Close the console';
+
+  @override
+  String get conGestures => 'Gestures and shortcuts';
+
+  @override
+  String get conGestureBar => 'Double click on the bar';
+
+  @override
+  String get conGestureBarDoes =>
+      'The console takes the whole page, or gives it back';
+
+  @override
+  String get conGestureDrag => 'Drag the bar';
+
+  @override
+  String get conGestureDragDoes => 'Changes the height; a flick down closes it';
+
+  @override
+  String conGestureWheel(String key) {
+    return '$key and wheel';
+  }
+
+  @override
+  String get conGestureWheelDoes => 'Makes the text larger or smaller';
+
+  @override
+  String get conGestureTabs => 'Wheel over the tabs';
+
+  @override
+  String get conGestureTabsDoes => 'Moves from one tab to the next';
+
+  @override
+  String get conGestureMiddle => 'Middle button on a task';
+
+  @override
+  String get conGestureMiddleDoes => 'Removes it, once it has ended';
+
+  @override
+  String get conGestureRight => 'Right button';
+
+  @override
+  String get conGestureRightDoes =>
+      'Copy, search, ask the assistant, run again';
+
+  @override
+  String get conGestureDrop => 'Drop a file on the command';
+
+  @override
+  String get conGestureDropDoes => 'Writes its path';
+
+  @override
+  String get conGestureFind => 'Search the output';
+
+  @override
+  String get conFreePort => 'Free the port';
+
+  @override
+  String conFreePortTitle(String port) {
+    return 'Close the program using port $port?';
+  }
+
+  @override
+  String get conFreePortBody =>
+      'Unsaved work in it is lost. Then the project starts again.';
+
+  @override
+  String get conFreePortGo => 'Close and restart';
+
+  @override
+  String get conFreePortUnknown =>
+      'The system does not say who uses the port: it may be another user\'s program.';
+
+  @override
+  String get conFreePortFailed => 'The port is still taken.';
+
+  @override
+  String get conMaximize => 'Enlarge';
+
+  @override
+  String get conShrink => 'Shrink';
+
+  @override
+  String conStopTask(String name) {
+    return 'Stop “$name”';
+  }
+
+  @override
+  String conRemoveTask(String name) {
+    return 'Remove “$name” from the console';
+  }
+
+  @override
+  String get conTroublePackages =>
+      'Some of the project\'s packages are missing.';
+
+  @override
+  String get conInstallRestart => 'Install and restart';
+
+  @override
+  String get conTroublePort => 'The port is already used by another program.';
+
+  @override
+  String conTroubleTool(String tool) {
+    return '$tool is missing on this computer.';
+  }
+
+  @override
+  String get conSeeSdk => 'See the SDKs';
+
+  @override
+  String get conPkgReading => 'Reading the project\'s files…';
+
+  @override
+  String get conPkgNone =>
+      'This project has no package list the console can manage (npm, pnpm, yarn, bun, pub, pip, uv, cargo, go).';
+
+  @override
+  String conPkgEmpty(String file) {
+    return 'No packages in $file.';
+  }
+
+  @override
+  String conPkgCount(int count) {
+    return '$count packages';
+  }
+
+  @override
+  String conPkgMissing(int count) {
+    return '$count to install';
+  }
+
+  @override
+  String conPkgOutdated(int count) {
+    return '$count to update';
+  }
+
+  @override
+  String get conPkgInstallAll => 'Install all';
+
+  @override
+  String get conCheckUpdates => 'Check for updates';
+
+  @override
+  String get conChecking => 'Checking…';
+
+  @override
+  String get conCheckFailed => 'No answer: check the network and try again.';
+
+  @override
+  String get conAllFresh => 'Everything is up to date';
+
+  @override
+  String get conPkgAddHint => 'Add a package: name or name@version';
+
+  @override
+  String get conPkgAdd => 'Add';
+
+  @override
+  String conPkgBadName(String manager) {
+    return 'That is not the name of a $manager package.';
+  }
+
+  @override
+  String get conPkgDev => 'Development only';
+
+  @override
+  String get conPkgDevTag => 'dev';
+
+  @override
+  String get conPkgLocalTag => 'local';
+
+  @override
+  String get conPkgMissingTag => 'missing';
+
+  @override
+  String conUpdateTo(String version) {
+    return 'Update to $version';
+  }
+
+  @override
+  String conPkgRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String conPkgRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get conPkgRemoveBody =>
+      'Code that uses it will stop working. You can add it back from here.';
+
+  @override
+  String get conRemove => 'Remove';
+
+  @override
+  String conBigStepTitle(String name, String version) {
+    return 'Move $name to $version?';
+  }
+
+  @override
+  String get conBigStepBody =>
+      'It is a major version step: the project\'s code may need changes.';
+
+  @override
+  String get conUpdate => 'Update';
+
+  @override
+  String get conPkgVenv =>
+      'The project has no Python environment of its own yet: “Install all” creates the .venv folder and puts the packages there.';
+
+  @override
+  String get conPkgBusy => 'Another package operation is running';
+
+  @override
+  String get conSdkNone => 'This project needs no SDK the console knows.';
+
+  @override
+  String get conSdkMissing => 'Not on this computer';
+
+  @override
+  String conSdkWants(String range, String file) {
+    return 'The project wants $range ($file)';
+  }
+
+  @override
+  String get conSdkOut => 'Wrong version';
+
+  @override
+  String get conSdkOk => 'Fine';
+
+  @override
+  String conSdkNewer(String version) {
+    return '$version is out';
+  }
+
+  @override
+  String get conSdkInstall => 'Install';
+
+  @override
+  String get conSdkPage => 'Open the site';
+
+  @override
+  String conSdkUpdateTitle(String name) {
+    return 'Update $name?';
+  }
+
+  @override
+  String get conSdkUpdateBody =>
+      'It applies to the whole computer, so to the other projects that use it too.';
+
+  @override
+  String conSdkInstallTitle(String name) {
+    return 'Install $name?';
+  }
 }

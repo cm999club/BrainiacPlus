@@ -484,6 +484,60 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the console takes the whole page and gives it back, the chat '
+      'behind it keeps its state', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: _fakeGit,
+        child: MaterialApp(
+          home: ProjectDetailScreen(
+            project: WorkspaceProject(
+              name: 'demo',
+              path: proj.path,
+              hasLib: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final chat = tester.state(find.byType(AiChatPanel).first);
+    await tester.tap(find.text('CONSOLE'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final before = tester.getTopLeft(find.text('CONSOLE')).dy;
+
+    await tester.tap(findTooltip('Ingrandisci').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.text('CONSOLE')).dy, lessThan(before - 200));
+
+    await tester.tap(findTooltip('Riduci').last);
+    // Every step on the way back, not only the end of it.
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(tester.takeException(), isNull);
+    }
+    expect(tester.getTopLeft(find.text('CONSOLE')).dy, before);
+    expect(tester.state(find.byType(AiChatPanel).first), same(chat));
+
+    // Closed from the whole page: the longest way.
+    await tester.tap(findTooltip('Ingrandisci').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('console.toggle')));
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Launch (fast) is disabled without a build, enabled with one', (
     tester,
   ) async {
@@ -4357,7 +4411,8 @@ void main() {
     // Era «Progetto NODE».
     expect(find.text('Full-stack · Next.js · pnpm'), findsOneWidget);
     expect(find.text('Riconosciuto: Next.js · pnpm'), findsOneWidget);
-    expect(find.text('Next.js'), findsOneWidget);
+    // In the project's badge and in the console's.
+    expect(find.text('Next.js'), findsNWidgets(2));
     expect(find.widgetWithText(ElevatedButton, 'Avvia'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());

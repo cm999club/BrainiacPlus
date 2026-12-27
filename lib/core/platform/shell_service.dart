@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import '../services/process_runner.dart';
 import '../services/tool_env.dart';
 import 'host_shell.dart';
+import 'process_tree.dart';
 
 /// Shell execution service
 class ShellService {
@@ -26,7 +28,16 @@ class ShellService {
 
   static final Map<String, String> _sharedToolEnv = toolEnv();
 
+  /// UTF-8 on every system: it is what node, flutter, python and git write,
+  /// also on Windows, where the system's own decoder read «➜» as three
+  /// signs. A byte that is not text becomes «�» instead of ending the log.
+  static const _decoder = Utf8Decoder(allowMalformed: true);
+
   Process? _currentProcess;
+
+  /// The processes [killProcess] stopped: their exit code is ours, not an
+  /// error to write in the log.
+  final Set<Process> _killed = {};
   final StreamController<String> _outputController =
       StreamController<String>.broadcast();
   final List<String> _history = [];
@@ -68,13 +79,15 @@ class ShellService {
       return null;
     }
 
+    Process? started;
     try {
-      _currentProcess = await Process.start(
+      final process = started = await Process.start(
         bash,
         ['-c', actualCommand],
         mode: ProcessStartMode.normal,
         environment: environment,
       );
+      _currentProcess = process;
 
       // Le ultime righe possono arrivare dopo l'uscita del processo: senza
       // aspettare che i due flussi si chiudano, la console perde la coda
@@ -93,16 +106,16 @@ class ShellService {
       }
 
       late final StreamSubscription<String> outSub;
-      outSub = _currentProcess!.stdout
-          .transform(const SystemEncoding().decoder)
+      outSub = process.stdout
+          .transform(_decoder)
           .listen(
             _emit,
             onError: (error) => _emit('Error: $error\n'),
             onDone: () => drained(outSub, outDone),
           );
       late final StreamSubscription<String> errSub;
-      errSub = _currentProcess!.stderr
-          .transform(const SystemEncoding().decoder)
+      errSub = process.stderr
+          .transform(_decoder)
           .listen(
             _emit,
             onError: (_) => drained(errSub, errDone),
@@ -112,7 +125,7 @@ class ShellService {
       _pipes[errSub] = errDone;
 
       // Wait for completion
-      final exitCode = await _currentProcess!.exitCode;
+      final exitCode = await process.exitCode;
 
       // Il tetto c'è perché un nipote che tiene aperta la pipe non deve
       // poter bloccare la schermata.
@@ -123,7 +136,7 @@ class ShellService {
       // la console continua a mostrarlo finché il servizio vive, e
       // [dispose] disdice ciò che resta in [_pipes].
 
-      if (exitCode != 0) {
+      if (exitCode != 0 && !_killed.contains(process)) {
         _emit('\nProcess exited with code: $exitCode\n');
       }
       return exitCode;
@@ -131,7 +144,9 @@ class ShellService {
       _emit('Failed to execute command: $e\n');
       return null;
     } finally {
-      _currentProcess = null;
+      // Another command may have started in the meantime: it stays.
+      if (identical(_currentProcess, started)) _currentProcess = null;
+      _killed.remove(started);
     }
   }
 
@@ -187,13 +202,14 @@ class ShellService {
     }
   }
 
-  /// Kill current process
+  /// Stops the current process and what it started.
   void killProcess() {
-    if (_currentProcess != null) {
-      _currentProcess!.kill();
-      _emit('\n^C Process killed\n');
-      _currentProcess = null;
-    }
+    final process = _currentProcess;
+    if (process == null) return;
+    _killed.add(process);
+    _currentProcess = null;
+    killProcessTree(process);
+    _emit('\n^C Process killed\n');
   }
 
   /// Check if process is running
