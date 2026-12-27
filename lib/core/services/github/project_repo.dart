@@ -85,7 +85,11 @@ Future<ProjectRepo> readProjectRepo(String path, GitRunner git) async {
     }
     final top = await git(['-C', path, 'rev-parse', '--show-toplevel']);
     if (!top.ok) return ProjectRepo.none;
-    if (_trimSlash(top.stdout.trim()) != _trimSlash(resolved)) {
+    if (!sameFolderPath(
+      top.stdout.trim(),
+      resolved,
+      windows: Platform.isWindows,
+    )) {
       return ProjectRepo.none;
     }
     final origin = await git(['-C', path, 'remote', 'get-url', 'origin']);
@@ -116,8 +120,17 @@ Future<ProjectRepo> readProjectRepo(String path, GitRunner git) async {
   return (host: scp?.group(1), ssh: scp != null);
 }
 
-String _trimSlash(String s) =>
-    s.length > 1 && s.endsWith('/') ? s.substring(0, s.length - 1) : s;
+/// Whether git's path [a] and the system's path [b] name the same folder.
+/// On Windows git answers `C:/x` where Dart says `C:\x`, and case does not
+/// count; compared as they are, no project there was ever its own root.
+bool sameFolderPath(String a, String b, {required bool windows}) {
+  String clean(String s) {
+    final p = windows ? s.replaceAll(r'\', '/').toLowerCase() : s;
+    return p.length > 1 && p.endsWith('/') ? p.substring(0, p.length - 1) : p;
+  }
+
+  return clean(a) == clean(b);
+}
 
 /// The real git, through [SafeGit], cut at 5 s and killed when it
 /// overruns.
