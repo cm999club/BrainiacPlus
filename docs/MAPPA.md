@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (342 documenti)
+## Catalogo (343 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -163,7 +163,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (126)
+## Spec (design) per area (127)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -206,7 +206,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-09 | [`app-control-mcp-design.md`](superpowers/specs/2026-12-09-app-control-mcp-design.md) | Guidare BrainiacPlus da Claude via MCP — design |
 | ● | 2026-12-14 | [`mcp-library-design.md`](superpowers/specs/2026-12-14-mcp-library-design.md) | Libreria MCP e Libreria skill (2026-12-14) |
 
-### Browser e web (13)
+### Browser e web (14)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -223,6 +223,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-10 | [`whatsapp-personale-design.md`](superpowers/specs/2026-12-10-whatsapp-personale-design.md) | WhatsApp personale in BrainiacPlus, con OpenWA — design |
 | ● | 2026-12-14 | [`seo-tools-design.md`](superpowers/specs/2026-12-14-seo-tools-design.md) | Strumenti SEO in BrainiacPlus (2026-12-14) |
 | ● | 2026-12-15 | [`local-services-hub-design.md`](superpowers/specs/2026-12-15-local-services-hub-design.md) | Servizi locali dentro l'app — design |
+| ● | 2026-12-27 | [`browser-handoff-design.md`](superpowers/specs/2026-12-27-browser-handoff-design.md) | Passaggio di controllo del browser (2026-12-27) |
 
 ### Grafi e osservabilità (10)
 

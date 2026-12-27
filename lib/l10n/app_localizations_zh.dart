@@ -28435,4 +28435,88 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pgAgentRunHint => '后台代理正在做什么，逐步查看';
+
+  @override
+  String get hoYourTurn => '轮到你了';
+
+  @override
+  String hoYourTurnOn(String site) {
+    return '轮到你操作 $site';
+  }
+
+  @override
+  String get hoStep1 => '接管控制：浏览器窗口会显示在最前面。';
+
+  @override
+  String get hoStep1Windowless =>
+      'BrainiacPlus 的 Chrome 以无窗口方式运行：请用已连接的手机接管控制。';
+
+  @override
+  String get hoStep2 => '在页面上完成需要的操作。密码和验证码只在页面中输入，切勿写在聊天里。';
+
+  @override
+  String get hoStep3 => '交还控制：代理会从中断处继续。';
+
+  @override
+  String get hoTake => '接管控制';
+
+  @override
+  String get hoShowWindow => '显示窗口';
+
+  @override
+  String get hoReturn => '交还控制';
+
+  @override
+  String get hoNotNow => '暂时不要';
+
+  @override
+  String get hoInHands => '浏览器由你控制：代理已暂停并在等待。';
+
+  @override
+  String get hoPhoneToo => '也可以用已连接的手机操作。';
+
+  @override
+  String get hoOnPcOnly => '此页面只能在电脑上操作。在那里完成后，也可以从这里交还控制。';
+
+  @override
+  String get hoPrivate => '你输入的内容只会进入页面：不会经过聊天或 AI。';
+
+  @override
+  String get hoTypeHint => '在所选字段中输入';
+
+  @override
+  String get hoTypeSecret => '密码或验证码';
+
+  @override
+  String get hoTypeSend => '输入到页面';
+
+  @override
+  String get hoKeyEnter => '回车';
+
+  @override
+  String get hoKeyTab => '下一个字段';
+
+  @override
+  String get hoKeyDelete => '删除';
+
+  @override
+  String get hoScrollUp => '向上滚动';
+
+  @override
+  String get hoScrollDown => '向下滚动';
+
+  @override
+  String get hoBack => '上一页';
+
+  @override
+  String get hoPageSem => '电脑上的页面。点按你想点击的位置。';
+
+  @override
+  String get hoNotSecure => '页面未加密：请勿输入密码。';
+
+  @override
+  String get hoEnded => '控制权已交还给代理。';
+
+  @override
+  String get chatSteerHint => '补充说明：代理会在下一步读取';
 }

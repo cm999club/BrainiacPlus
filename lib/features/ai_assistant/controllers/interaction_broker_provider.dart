@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/interaction.dart';
+import '../services/browser_handoff.dart';
 import '../services/interaction_broker.dart';
 import 'ai_chat_controller.dart' show activeProjectProvider;
 import 'chat_sessions_controller.dart' show activeChatSessionIdProvider;
@@ -11,6 +12,12 @@ final interactionBrokerProvider = Provider<InteractionBroker>((ref) {
   ref.onDispose(broker.dispose);
   return broker;
 });
+
+/// I passaggi di controllo del browser aperti, uno per l'app come il broker:
+/// la card della chat e il telefono trovano la pagina da qui.
+final browserHandoffsProvider = Provider<BrowserHandoffs>(
+  (_) => BrowserHandoffs(),
+);
 
 /// Le richieste in attesa, per chi le disegna: prima quelle che ci sono già,
 /// poi ogni cambiamento.

@@ -29924,4 +29924,95 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get pgAgentRunHint =>
       'Cosa sta facendo un agente in background, passo per passo';
+
+  @override
+  String get hoYourTurn => 'Tocca a te';
+
+  @override
+  String hoYourTurnOn(String site) {
+    return 'Tocca a te su $site';
+  }
+
+  @override
+  String get hoStep1 =>
+      'Prendi il controllo: la finestra del browser viene davanti.';
+
+  @override
+  String get hoStep1Windowless =>
+      'Il Chrome di BrainiacPlus gira senza finestra: prendi il controllo dal telefono collegato.';
+
+  @override
+  String get hoStep2 =>
+      'Fai quello che serve nella pagina. Password e codici scrivili solo lì, mai in chat.';
+
+  @override
+  String get hoStep3 =>
+      'Restituisci il controllo: l\'agente riprende da dove era.';
+
+  @override
+  String get hoTake => 'Prendi il controllo';
+
+  @override
+  String get hoShowWindow => 'Mostra la finestra';
+
+  @override
+  String get hoReturn => 'Restituisci il controllo';
+
+  @override
+  String get hoNotNow => 'Non adesso';
+
+  @override
+  String get hoInHands =>
+      'Il browser è in mano tua: l\'agente è fermo e aspetta.';
+
+  @override
+  String get hoPhoneToo => 'Puoi farlo anche dal telefono collegato.';
+
+  @override
+  String get hoOnPcOnly =>
+      'Questa pagina si usa solo dal computer. Quando hai finito lì, puoi restituire il controllo anche da qui.';
+
+  @override
+  String get hoPrivate =>
+      'Quello che scrivi va solo nella pagina: non passa dalla chat né dall\'AI.';
+
+  @override
+  String get hoTypeHint => 'Scrivi nel campo scelto';
+
+  @override
+  String get hoTypeSecret => 'Password o codice';
+
+  @override
+  String get hoTypeSend => 'Scrivi nella pagina';
+
+  @override
+  String get hoKeyEnter => 'Invio';
+
+  @override
+  String get hoKeyTab => 'Campo dopo';
+
+  @override
+  String get hoKeyDelete => 'Cancella';
+
+  @override
+  String get hoScrollUp => 'Scorri su';
+
+  @override
+  String get hoScrollDown => 'Scorri giù';
+
+  @override
+  String get hoBack => 'Pagina precedente';
+
+  @override
+  String get hoPageSem => 'Pagina del computer. Tocca dove vuoi cliccare.';
+
+  @override
+  String get hoNotSecure => 'Pagina non cifrata: non scrivere password.';
+
+  @override
+  String get hoEnded => 'Il controllo è già tornato all\'agente.';
+
+  @override
+  String get chatSteerHint =>
+      'Aggiungi qualcosa: l\'agente lo legge al prossimo passo';
 }

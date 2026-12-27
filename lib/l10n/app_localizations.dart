@@ -45096,6 +45096,168 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cosa sta facendo un agente in background, passo per passo'**
   String get pgAgentRunHint;
+
+  /// No description provided for @hoYourTurn.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a te'**
+  String get hoYourTurn;
+
+  /// No description provided for @hoYourTurnOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a te su {site}'**
+  String hoYourTurnOn(String site);
+
+  /// No description provided for @hoStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Prendi il controllo: la finestra del browser viene davanti.'**
+  String get hoStep1;
+
+  /// No description provided for @hoStep1Windowless.
+  ///
+  /// In it, this message translates to:
+  /// **'Il Chrome di BrainiacPlus gira senza finestra: prendi il controllo dal telefono collegato.'**
+  String get hoStep1Windowless;
+
+  /// No description provided for @hoStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai quello che serve nella pagina. Password e codici scrivili solo lì, mai in chat.'**
+  String get hoStep2;
+
+  /// No description provided for @hoStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Restituisci il controllo: l\'agente riprende da dove era.'**
+  String get hoStep3;
+
+  /// No description provided for @hoTake.
+  ///
+  /// In it, this message translates to:
+  /// **'Prendi il controllo'**
+  String get hoTake;
+
+  /// No description provided for @hoShowWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra la finestra'**
+  String get hoShowWindow;
+
+  /// No description provided for @hoReturn.
+  ///
+  /// In it, this message translates to:
+  /// **'Restituisci il controllo'**
+  String get hoReturn;
+
+  /// No description provided for @hoNotNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Non adesso'**
+  String get hoNotNow;
+
+  /// No description provided for @hoInHands.
+  ///
+  /// In it, this message translates to:
+  /// **'Il browser è in mano tua: l\'agente è fermo e aspetta.'**
+  String get hoInHands;
+
+  /// No description provided for @hoPhoneToo.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi farlo anche dal telefono collegato.'**
+  String get hoPhoneToo;
+
+  /// No description provided for @hoOnPcOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa pagina si usa solo dal computer. Quando hai finito lì, puoi restituire il controllo anche da qui.'**
+  String get hoOnPcOnly;
+
+  /// No description provided for @hoPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che scrivi va solo nella pagina: non passa dalla chat né dall\'AI.'**
+  String get hoPrivate;
+
+  /// No description provided for @hoTypeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi nel campo scelto'**
+  String get hoTypeHint;
+
+  /// No description provided for @hoTypeSecret.
+  ///
+  /// In it, this message translates to:
+  /// **'Password o codice'**
+  String get hoTypeSecret;
+
+  /// No description provided for @hoTypeSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi nella pagina'**
+  String get hoTypeSend;
+
+  /// No description provided for @hoKeyEnter.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio'**
+  String get hoKeyEnter;
+
+  /// No description provided for @hoKeyTab.
+  ///
+  /// In it, this message translates to:
+  /// **'Campo dopo'**
+  String get hoKeyTab;
+
+  /// No description provided for @hoKeyDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella'**
+  String get hoKeyDelete;
+
+  /// No description provided for @hoScrollUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri su'**
+  String get hoScrollUp;
+
+  /// No description provided for @hoScrollDown.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri giù'**
+  String get hoScrollDown;
+
+  /// No description provided for @hoBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina precedente'**
+  String get hoBack;
+
+  /// No description provided for @hoPageSem.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina del computer. Tocca dove vuoi cliccare.'**
+  String get hoPageSem;
+
+  /// No description provided for @hoNotSecure.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina non cifrata: non scrivere password.'**
+  String get hoNotSecure;
+
+  /// No description provided for @hoEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'Il controllo è già tornato all\'agente.'**
+  String get hoEnded;
+
+  /// No description provided for @chatSteerHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi qualcosa: l\'agente lo legge al prossimo passo'**
+  String get chatSteerHint;
 }
 
 class _AppLocalizationsDelegate

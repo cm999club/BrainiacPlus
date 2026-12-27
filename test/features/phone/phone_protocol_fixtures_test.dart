@@ -48,6 +48,19 @@ void main() {
     },
   );
 
+  test('session_browser_view.json: la pagina del computer', () {
+    final fixture = _read('session_browser_view.json');
+    final view = PhoneBrowserView.fromJson(
+      (fixture['message'] as Map)['result'] as Map<String, Object?>,
+    )!;
+    final e = fixture['expect'] as Map;
+    expect(view.jpeg, hasLength(e['bytes'] as int));
+    expect((view.width, view.height), (1280, 720));
+    expect(view.site, e['site']);
+    expect(view.secure, e['secure']);
+    expect(view.field, e['field']);
+  });
+
   test('session_interactions_list.json: domande che si rispondono, '
       'approvazioni solo lette', () {
     final fixture = _read('session_interactions_list.json');
@@ -71,6 +84,7 @@ void main() {
       expect(it.project, e['project']);
       expect(it.sessionId, e['sessionId']);
       expect(it.questions, hasLength(e['questions'] as int));
+      expect(it.handoff?.site, e['handoffSite']);
       expect([
         for (final q in it.questions)
           for (final o in q.options) o.label,

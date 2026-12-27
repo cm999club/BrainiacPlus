@@ -41,7 +41,9 @@ struct AgentsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 ForEach(session.interactions, id: \.id) { item in
                     if item.id != session.interactions.first?.id { GlassDivider() }
-                    if item.answerable {
+                    if item.answerable, let handoff = item.handoff {
+                        HandoffCard(item: item, handoff: handoff, session: session)
+                    } else if item.answerable {
                         QuestionCard(item: item, session: session)
                     } else if item.phoneDecides {
                         DecisionCard(item: item, session: session)

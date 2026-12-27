@@ -726,6 +726,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                     toolsInline: panel.maxHeight < 480,
                     enabled: canCompose,
                     canSend: canSend,
+                    steersRun: chatState.activity != null,
                     // Qui sopra ci sono le card: si risponde anche scrivendo.
                     answersQuestions: true,
                     // Ctrl+Z a composer vuoto: l'ultimo compito che ha scritto

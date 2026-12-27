@@ -19660,5 +19660,39 @@
     }
   },
   "pgAgentRun": "Agente al lavoro",
-  "pgAgentRunHint": "Cosa sta facendo un agente in background, passo per passo"
+  "pgAgentRunHint": "Cosa sta facendo un agente in background, passo per passo",
+  "hoYourTurn": "Tocca a te",
+  "hoYourTurnOn": "Tocca a te su {site}",
+  "@hoYourTurnOn": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "hoStep1": "Prendi il controllo: la finestra del browser viene davanti.",
+  "hoStep1Windowless": "Il Chrome di BrainiacPlus gira senza finestra: prendi il controllo dal telefono collegato.",
+  "hoStep2": "Fai quello che serve nella pagina. Password e codici scrivili solo lì, mai in chat.",
+  "hoStep3": "Restituisci il controllo: l'agente riprende da dove era.",
+  "hoTake": "Prendi il controllo",
+  "hoShowWindow": "Mostra la finestra",
+  "hoReturn": "Restituisci il controllo",
+  "hoNotNow": "Non adesso",
+  "hoInHands": "Il browser è in mano tua: l'agente è fermo e aspetta.",
+  "hoPhoneToo": "Puoi farlo anche dal telefono collegato.",
+  "hoOnPcOnly": "Questa pagina si usa solo dal computer. Quando hai finito lì, puoi restituire il controllo anche da qui.",
+  "hoPrivate": "Quello che scrivi va solo nella pagina: non passa dalla chat né dall'AI.",
+  "hoTypeHint": "Scrivi nel campo scelto",
+  "hoTypeSecret": "Password o codice",
+  "hoTypeSend": "Scrivi nella pagina",
+  "hoKeyEnter": "Invio",
+  "hoKeyTab": "Campo dopo",
+  "hoKeyDelete": "Cancella",
+  "hoScrollUp": "Scorri su",
+  "hoScrollDown": "Scorri giù",
+  "hoBack": "Pagina precedente",
+  "hoPageSem": "Pagina del computer. Tocca dove vuoi cliccare.",
+  "hoNotSecure": "Pagina non cifrata: non scrivere password.",
+  "hoEnded": "Il controllo è già tornato all'agente.",
+  "chatSteerHint": "Aggiungi qualcosa: l'agente lo legge al prossimo passo"
 }

@@ -54,6 +54,12 @@ class AiMessage {
   /// agent: asked again from the PC (↻) it stays a conversation.
   bool get isFromPhone => role == 'user' && intent == kPhoneIntent;
 
+  /// A message added to the run in progress ([kMidRunIntent]).
+  bool get isMidRun => role == 'user' && intent == kMidRunIntent;
+
+  /// A message that opens a turn: the user's, not one added to a run.
+  bool get opensTurn => role == 'user' && !isMidRun;
+
   AiMessage({
     required this.id,
     required this.role,
@@ -166,6 +172,10 @@ const kSpokenIntent = 'voice';
 /// permission to run the agent.
 const kPhoneIntent = 'phone';
 
+/// The [AiMessage.intent] of a user message written while the agent was
+/// working: it belongs to that run, it does not open a turn of its own.
+const kMidRunIntent = 'mid-run';
+
 /// User message. [filesPaths] sono gli allegati (file e immagini) del
 /// messaggio: il bubble li mostra — un invio con allegati che appare
 /// come solo testo mentirebbe su cosa è partito. [spoken]: detto a voce.
@@ -175,6 +185,7 @@ AiMessage userMessage(
   List<String>? filesPaths,
   bool spoken = false,
   bool fromPhone = false,
+  bool midRun = false,
   Map<String, UnreadImageReason>? unreadImages,
 }) => AiMessage(
   id: newMessageId(),
@@ -182,7 +193,9 @@ AiMessage userMessage(
   content: content,
   timestamp: DateTime.now(),
   filesPaths: filesPaths,
-  intent: spoken
+  intent: midRun
+      ? kMidRunIntent
+      : spoken
       ? kSpokenIntent
       : fromPhone
       ? kPhoneIntent

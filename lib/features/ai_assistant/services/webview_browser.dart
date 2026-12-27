@@ -129,7 +129,8 @@ Future<ToolResult> runWebviewAction(
         return await _interact(call, session, backend, page, action);
     }
     return fail(
-      'Azione sconosciuta: usa open, read, click, type, back, tabs o switch.',
+      'Azione sconosciuta: usa open, read, click, type, back, tabs, '
+      'handoff o switch.',
     );
   } on _PageSilent {
     return fail(framedError('Nessuna risposta', _silent));
@@ -274,7 +275,9 @@ Future<ToolResult> _read(
   final head =
       'Titolo: ${_oneLine(r['title'] is String ? r['title'] as String : s.title)}\n'
       'Indirizzo: ${_oneLine(url)}\n\n';
-  final room = maxChars - kBrowserFrame.length - head.length - 40;
+  final login = loginNote(elements);
+  final room =
+      maxChars - kBrowserFrame.length - head.length - login.length - 40;
   final body = text.length > room ? text.substring(0, room) : text;
   final cut = body.length < text.length || r['truncated'] == true;
   return ToolResult(
@@ -282,7 +285,7 @@ Future<ToolResult> _read(
     ok: true,
     output:
         '$kBrowserFrame$head$body'
-        '${cut ? '\n[pagina troncata]' : ''}',
+        '${cut ? '\n[pagina troncata]' : ''}$login',
   );
 }
 
@@ -339,8 +342,8 @@ Future<ToolResult> _interact(
       framedError(
         'Non scritto',
         '$desc è un campo password: password e accessi li scrive la persona '
-            'nella finestra di BrainiacPlus. Chiediglielo, poi rileggi con '
-            'read.',
+            'nella finestra di BrainiacPlus. Passale il browser con handoff; '
+            'non chiederle dati segreti in chat.',
       ),
     );
   }

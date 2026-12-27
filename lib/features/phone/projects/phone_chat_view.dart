@@ -63,6 +63,10 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   var _loaded = false;
   var _more = false;
   var _busy = false;
+
+  /// Il compito in corso è in questa chat e legge i messaggi mentre lavora.
+  /// Un computer di prima non lo dice: si aspetta, come prima.
+  var _reads = false;
   var _sending = false;
 
   /// Un «Ferma» è partito e non ha ancora risposto: niente secondo tocco.
@@ -121,7 +125,12 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
       case 'interaction.changed':
         unawaited(_reloadWaiting());
       case 'busy':
-        setState(() => _busy = phoneBusyEvent(e.data));
+        final running = phoneBusyEvent(e.data);
+        setState(() {
+          _busy = running;
+          _reads = false;
+        });
+        if (running) unawaited(_reloadFocus());
       case 'focus.changed':
         if (!widget.follow) return;
         final project = e.data['project'] as String?;
@@ -148,6 +157,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
       _waiting = [];
       _canAnswer = false;
       _busy = false;
+      _reads = false;
       _loaded = false;
     });
     unawaited(_load());
@@ -180,7 +190,10 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
         _more = result['more'] == true;
         _loaded = true;
         _loadError = null;
-        if (focus != null) _busy = focus;
+        if (focus != null) {
+          _busy = focus.$1;
+          _reads = focus.$2;
+        }
       });
     } on PhoneApiException catch (e) {
       if (mounted && !quiet && !stale()) {
@@ -253,9 +266,23 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     });
   }
 
-  Future<bool?> _focusBusy() async {
+  Future<void> _reloadFocus() async {
+    final focus = await _focusBusy();
+    if (!mounted || focus == null) return;
+    // Se lavora lo dice l'evento, che può essere più nuovo di questa risposta.
+    setState(() => _reads = _busy && focus.$1 && focus.$2);
+  }
+
+  /// Se il computer lavora, e se lo fa qui leggendo i messaggi che arrivano.
+  Future<(bool, bool)?> _focusBusy() async {
     try {
-      return (await _client.call('focus.get'))['busy'] == true;
+      final focus = await _client.call('focus.get');
+      return (
+        focus['busy'] == true,
+        focus['readsWhileWorking'] == true &&
+            focus['project'] == _project &&
+            focus['sessionId'] == _sessionId,
+      );
     } on PhoneApiException {
       return null;
     }
@@ -416,7 +443,10 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     ref.listen(phoneLinkProvider.select((s) => s.connected), (was, up) {
       if (up && was != true) unawaited(_load(quiet: true));
     });
-    final canWrite = connected && !_busy && !_sending;
+    // Aggiungere a un compito è farlo lavorare: chiede lo stesso permesso
+    // di rispondere alle sue domande.
+    final adds = _busy && _reads && _canAnswer;
+    final canWrite = connected && (!_busy || adds) && !_sending;
 
     return Scaffold(
       backgroundColor: HudTheme.background,
@@ -558,6 +588,8 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   Widget _composer(bool canWrite, bool connected) {
     final hint = !connected
         ? context.l10n.pcvUnreachable
+        : _busy && canWrite
+        ? context.l10n.chatSteerHint
         : _busy
         ? context.l10n.pcvCoreWorking
         : context.l10n.pcvWriteCore;
@@ -585,7 +617,9 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        context.l10n.pcvWaitCore,
+                        canWrite
+                            ? context.l10n.pcvCoreWorking
+                            : context.l10n.pcvWaitCore,
                         style: TextStyle(
                           fontSize: 13,
                           color: hudMuted(context, 0.75),

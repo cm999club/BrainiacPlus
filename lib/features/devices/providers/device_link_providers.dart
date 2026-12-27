@@ -39,6 +39,7 @@ import '../../settings/providers/ambient_ear_toggle.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/providers/model_namer_provider.dart';
 import '../../ai_assistant/services/agent_tool_executor.dart' show PhoneTarget;
+import '../phone_api/phone_browser.dart';
 import '../phone_api/phone_chat_actions.dart';
 import 'relay_providers.dart' show p2pHostProvider, relayCredentialsProvider;
 import '../../../core/services/device_link/relay/relay_protocol.dart'
@@ -431,6 +432,20 @@ Future<Map<String, Object?>> routePhoneRequest(
         );
       }
       return ref.read(phoneSessionApiProvider).handle(method, params);
+    case 'browser.view':
+    case 'browser.input':
+      // La pagina che l'agente ha passato alla persona: vederla e toccarla
+      // chiede lo stesso permesso di rispondere alla sua card.
+      if (_linkedDeviceOf(ref, deviceId)?.canRunAgent != true) {
+        throw const PhoneApiError(
+          'refused',
+          'Da questo telefono non si può prendere il browser: il permesso è '
+              'spento nel pannello del computer.',
+        );
+      }
+      return PhoneBrowserApi(
+        ref.read(browserHandoffsProvider),
+      ).handle(method, params);
     case 'automations.list':
       // Come canAnswer: il telefono sa prima di scrivere se da lì si crea
       // un'attività, con la stessa regola di automations.create, invece di
