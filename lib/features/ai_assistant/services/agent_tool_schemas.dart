@@ -417,14 +417,18 @@ class AgentToolSchemas {
       'generate',
       'Make images or short videos with the local models of this computer '
           '(ComfyUI), for a step that needs generated pictures: photos, '
-          'illustrations, backgrounds, textures, characters, clips. The '
+          'illustrations, backgrounds, textures, characters, clips; or edit '
+          'and improve a picture of the project, given as "source". ComfyUI '
+          'needs no linking to the project. The '
           'computer picks a model and a size that fit its graphics card, '
           'pauses you while it works (minutes) and wakes you with the files '
           'in the project; the next step can use them. Put every picture of '
           'one step in one call: they run one after the other in a single '
           'pause. Not for what is better drawn as code or by hand: logos, '
           'icons, charts, diagrams, layouts, text in a picture, web pages '
-          '(write SVG or HTML, or use a design skill or a linked app). '
+          '(write SVG or HTML, or use a design skill or a linked app). For '
+          'a poster, make or improve the picture here, then lay out the '
+          'words over it with a linked design app. '
           '${example('{"action": "image", "path": "assets/hero.png", '
           '"shape": "landscape", "text": "a lighthouse at dawn, soft fog"}')}',
       {
@@ -442,8 +446,9 @@ class AgentToolSchemas {
         'shape': _string('"square", "landscape" or "portrait".'),
         'seconds': _int('video: its length, 1 to 5. Default: 3.'),
         'source': _string(
-          'video: an image of the project (PNG, JPEG, WebP) to start from, '
-          'as its first frame.',
+          'A picture of the project (PNG, JPEG, WebP) to start from. image: '
+          'the one to change, "text" says what changes and what stays; it '
+          'keeps its shape unless "shape" is given. video: the first frame.',
         ),
         'recipe': _string(
           '"best" (default), "fast" for drafts, or the id of a recipe the '

@@ -31369,4 +31369,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tableOpen => 'Open the whole table';
+
+  @override
+  String ldvPhoneAsksQ(String name) {
+    return '“$name” asks to let the agent work';
+  }
+
+  @override
+  String get ldvPhoneAsksBody => 'Open BrainiacPlus and answer the question.';
+
+  @override
+  String get pacTitle => 'From here the Core only talks';
+
+  @override
+  String get pacBody =>
+      'To use apps and create files it needs your yes on the computer.';
+
+  @override
+  String get pacAsk => 'Ask for permission';
+
+  @override
+  String get pacWaitTitle => 'Look at the computer';
+
+  @override
+  String get pacWaitBody =>
+      'There is a question on the screen: choose “Allow”.';
+
+  @override
+  String get pacNoTitle => 'No yes came from the computer';
+
+  @override
+  String get pacAskAgain => 'Ask again';
+
+  @override
+  String get pacChatTitle => 'The computer is in Chat mode';
+
+  @override
+  String get pacPlanTitle => 'The computer is in Plan mode';
+
+  @override
+  String get pacModeBody =>
+      'This way it answers or proposes, but creates nothing.';
+
+  @override
+  String get pacUseAgent => 'Switch to Agent';
+
+  @override
+  String get pacReadyTitle => 'Now the agent can work';
+
+  @override
+  String get pacReadyBody =>
+      'Send your last request again and it runs on the computer.';
+
+  @override
+  String get pacResend => 'Send it again';
 }

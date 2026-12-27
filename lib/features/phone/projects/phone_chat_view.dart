@@ -16,6 +16,7 @@ import 'phone_retry_state.dart';
 import 'phone_session_models.dart';
 import 'phone_session_providers.dart';
 import '../phone_messages.dart';
+import 'phone_agent_access.dart';
 import 'phone_question_card.dart';
 import 'phone_skills_sheet.dart';
 import '../../dashboard/widgets/hud/hud_contrast.dart';
@@ -377,8 +378,13 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     }
   }
 
-  Future<void> _send() async {
-    final text = _input.text.trim();
+  /// L'ultima cosa chiesta dalla persona in questa chat.
+  String? get _lastAsked =>
+      _messages.where((m) => m.isUser).lastOrNull?.content.trim();
+
+  /// [again]: la richiesta di prima, senza toccare quello che c'è nel campo.
+  Future<void> _send([String? again]) async {
+    final text = again ?? _input.text.trim();
     if (text.isEmpty || _sending) return;
     unawaited(phoneTapFeedback());
     setState(() {
@@ -392,7 +398,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
         'text': text,
         'follow': widget.follow,
       });
-      _input.clear();
+      if (again == null) _input.clear();
     } on PhoneApiException catch (e) {
       // Il testo resta: un invio rifiutato non si perde.
       if (e.code == 'notActive') await _followPc();
@@ -771,6 +777,13 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                     ),
                   ],
                 ),
+              ),
+            if (connected && _loaded)
+              PhoneAgentAccess(
+                dismissible: true,
+                onResend: canWrite && (_lastAsked ?? '').isNotEmpty
+                    ? () => unawaited(_send(_lastAsked))
+                    : null,
               ),
             if (_sendError != null)
               Padding(

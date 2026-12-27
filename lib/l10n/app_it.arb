@@ -20684,5 +20684,28 @@
   "abxPublic": "Pubblico: lo vedono tutti",
   "abxPrivate": "Privato",
   "pcvAskWaiting": "Il Core aspetta te",
-  "tableOpen": "Apri la tabella intera"
+  "tableOpen": "Apri la tabella intera",
+  "ldvPhoneAsksQ": "«{name}» chiede di far lavorare l'agente",
+  "@ldvPhoneAsksQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ldvPhoneAsksBody": "Apri BrainiacPlus e rispondi alla domanda.",
+  "pacTitle": "Da qui il Core parla soltanto",
+  "pacBody": "Per usare i programmi e creare file serve il tuo sì sul computer.",
+  "pacAsk": "Chiedi il permesso",
+  "pacWaitTitle": "Guarda il computer",
+  "pacWaitBody": "C'è una domanda sullo schermo: scegli «Consenti».",
+  "pacNoTitle": "Dal computer non è arrivato il sì",
+  "pacAskAgain": "Chiedi di nuovo",
+  "pacChatTitle": "Il computer è in modalità Chat",
+  "pacPlanTitle": "Il computer è in modalità Piano",
+  "pacModeBody": "Così risponde o propone, ma non crea niente.",
+  "pacUseAgent": "Passa ad Agente",
+  "pacReadyTitle": "Ora l'agente può lavorare",
+  "pacReadyBody": "Rimanda la richiesta di prima e la esegue sul computer.",
+  "pacResend": "Rimanda la richiesta"
 }

@@ -8004,5 +8004,21 @@
   "abxPublic": "公开：所有人可见",
   "abxPrivate": "私有",
   "pcvAskWaiting": "Core 正在等你",
-  "tableOpen": "打开完整表格"
+  "tableOpen": "打开完整表格",
+  "ldvPhoneAsksQ": "“{name}”请求让智能体工作",
+  "ldvPhoneAsksBody": "请打开 BrainiacPlus 并回答问题。",
+  "pacTitle": "在这里 Core 只能对话",
+  "pacBody": "要使用程序和创建文件，需要你在电脑上同意。",
+  "pacAsk": "请求许可",
+  "pacWaitTitle": "请看电脑",
+  "pacWaitBody": "屏幕上有一个问题：请选择“允许”。",
+  "pacNoTitle": "电脑上没有同意",
+  "pacAskAgain": "再次请求",
+  "pacChatTitle": "电脑处于对话模式",
+  "pacPlanTitle": "电脑处于计划模式",
+  "pacModeBody": "这样它只会回答或提出建议，不会创建任何内容。",
+  "pacUseAgent": "切换到智能体",
+  "pacReadyTitle": "智能体现在可以工作了",
+  "pacReadyBody": "重新发送刚才的请求，它会在电脑上执行。",
+  "pacResend": "重新发送请求"
 }

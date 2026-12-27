@@ -1,0 +1,6 @@
+{
+  "description": "La risposta del computer a agent.access (e ad agent.access.ask, agent.mode): se da questo telefono l'agente può lavorare, in che modalità è il computer (chat, plan, agent), se la domanda è sullo schermo del computer adesso (asking) e se l'ultima è finita senza un sì (refused). L'evento agent.access, senza dati, dice di rileggerla.",
+  "message": {"id": 21, "ok": true, "result": {"allowed": false, "mode": "agent", "asking": true, "refused": false}},
+  "event": {"event": "agent.access", "data": {}},
+  "expect": {"allowed": false, "mode": "agent", "asking": true, "refused": false, "works": false}
+}

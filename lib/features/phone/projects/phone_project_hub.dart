@@ -16,6 +16,7 @@ import 'phone_chat_view.dart';
 import 'phone_link_banner.dart';
 import 'phone_project_threads.dart';
 import 'phone_retry_state.dart';
+import 'phone_agent_access.dart';
 import 'phone_session_models.dart';
 import 'phone_session_providers.dart';
 import 'phone_uploads.dart' show phoneBytesLabel;
@@ -611,6 +612,7 @@ class PhoneHubTaskSheet extends ConsumerStatefulWidget {
 class _PhoneHubTaskSheetState extends ConsumerState<PhoneHubTaskSheet> {
   final _text = TextEditingController();
   PhoneHubApp? _app;
+  PhoneAccessState? _access;
   var _sending = false;
   String? _error;
 
@@ -665,6 +667,7 @@ class _PhoneHubTaskSheetState extends ConsumerState<PhoneHubTaskSheet> {
   Widget build(BuildContext context) {
     final t = context.l10n;
     final o = widget.overview;
+    final canRun = _access?.works ?? o.canRunAgent;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -736,14 +739,18 @@ class _PhoneHubTaskSheetState extends ConsumerState<PhoneHubTaskSheet> {
               decoration: neonFieldDecoration(label: t.phbTaskField),
             ),
             const SizedBox(height: 10),
-            Text(
-              o.canRunAgent ? t.phbTaskHint : t.phbTaskTalkOnly,
-              style: TextStyle(
-                fontSize: 12.5,
-                height: 1.35,
-                color: o.canRunAgent ? Colors.white60 : Neon.peach,
+            PhoneAgentAccess(onState: (s) => setState(() => _access = s)),
+            // Con un computer che non dice `agent.access` resta la riga di
+            // prima; se lo dice, senza permesso parla la card qui sopra.
+            if (_access?.works ?? true)
+              Text(
+                canRun ? t.phbTaskHint : t.phbTaskTalkOnly,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.35,
+                  color: canRun ? Colors.white60 : Neon.peach,
+                ),
               ),
-            ),
             if (_error != null) ...[
               const SizedBox(height: 8),
               Text(_error!, style: const TextStyle(color: Neon.coral)),
