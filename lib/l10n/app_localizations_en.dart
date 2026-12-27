@@ -30382,4 +30382,206 @@ class AppLocalizationsEn extends AppLocalizations {
   String conSdkInstallTitle(String name) {
     return 'Install $name?';
   }
+
+  @override
+  String get pcvCopied => 'Copied';
+
+  @override
+  String get pcvCopyAnswer => 'Copy the answer';
+
+  @override
+  String get pcvToLatest => 'Go to the latest message';
+
+  @override
+  String get pcvAddedMidRun => 'added while it was working';
+
+  @override
+  String get pcvEmptyTitle => 'What shall we do?';
+
+  @override
+  String get pcvStarterStatus => 'Where does this project stand?';
+
+  @override
+  String get pcvStarterNext => 'What is worth doing next?';
+
+  @override
+  String get pcvStarterFiles => 'Explain the main files to me';
+
+  @override
+  String get pcvStarterDay => 'Help me plan my day';
+
+  @override
+  String get pcvStarterWrite => 'Let\'s write a message together';
+
+  @override
+  String get pcvStarterExplain => 'Explain something to me in simple words';
+
+  @override
+  String get mdCode => 'code';
+
+  @override
+  String get mdCollapse => 'Collapse';
+
+  @override
+  String mdShowAll(int count) {
+    return 'Show all ($count lines)';
+  }
+
+  @override
+  String get pmdTitle => 'Models';
+
+  @override
+  String pmdMachineGpu(String used, String total) {
+    return 'Graphics card: $used used of $total';
+  }
+
+  @override
+  String pmdMachineDisk(String free) {
+    return 'Free disk: $free';
+  }
+
+  @override
+  String get pmdReadOnly =>
+      'From this phone you can only look at the models: to manage them, turn on \"Can run the agent\" in the Phones panel on the computer.';
+
+  @override
+  String get pmdOldComputer =>
+      'The computer cannot manage models from here yet: update BrainiacPlus on the computer.';
+
+  @override
+  String get pmdEngines => 'Engines';
+
+  @override
+  String get pmdInUse => 'In use';
+
+  @override
+  String get pmdOn => 'On';
+
+  @override
+  String get pmdOff => 'Off';
+
+  @override
+  String get pmdUseThis => 'Use this';
+
+  @override
+  String get pmdTurnOn => 'Turn on';
+
+  @override
+  String get pmdTurnOff => 'Turn off';
+
+  @override
+  String get pmdModel => 'Model';
+
+  @override
+  String get pmdPickModel => 'Which model?';
+
+  @override
+  String get pmdInstalled => 'Models on the computer';
+
+  @override
+  String get pmdOllamaOff =>
+      'Ollama is off on the computer. Turn it on there, in Settings → Engine.';
+
+  @override
+  String get pmdOllamaUnread =>
+      'Ollama is on but has not sent the list of models yet.';
+
+  @override
+  String get pmdNoModels => 'No model installed: download one below.';
+
+  @override
+  String pmdContext(int size) {
+    return '${size}k context';
+  }
+
+  @override
+  String get pmdTools => 'tools';
+
+  @override
+  String get pmdThinks => 'reasons';
+
+  @override
+  String get pmdImages => 'sees images';
+
+  @override
+  String get pmdLoaded => 'In memory';
+
+  @override
+  String get pmdLoad => 'Load into memory';
+
+  @override
+  String get pmdUnload => 'Remove from memory';
+
+  @override
+  String get pmdUseFor => 'Use for';
+
+  @override
+  String get pmdRoleChat => 'Ollama model for the chat';
+
+  @override
+  String get pmdRoleReserve => 'Backup if the engine stops';
+
+  @override
+  String get pmdRoleImages => 'Reading images';
+
+  @override
+  String get pmdDelete => 'Delete from the computer';
+
+  @override
+  String get pmdDeleteAsk => 'Delete the model?';
+
+  @override
+  String pmdDeleteText(String name) {
+    return '$name will be removed from the computer. To get it back you have to download it again.';
+  }
+
+  @override
+  String pmdDeleteFrees(String size) {
+    return 'It frees $size on the disk.';
+  }
+
+  @override
+  String pmdActionsFor(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String get pmdSuggested => 'Suggested for your computer';
+
+  @override
+  String pmdDownloadOn(String name) {
+    return 'Download $name on the computer';
+  }
+
+  @override
+  String get pmdByName => 'Download by name';
+
+  @override
+  String get pmdNameField => 'Another model, e.g. qwen3:8b';
+
+  @override
+  String get pmdNameHint =>
+      'The name as it is in the Ollama library. The computer downloads it, not this phone.';
+
+  @override
+  String get pmdDownload => 'Download';
+
+  @override
+  String get pmdDownloading => 'The computer is downloading';
+
+  @override
+  String get pmdInterruptAsk => 'Interrupt the work in progress?';
+
+  @override
+  String get pmdGoOn => 'Continue anyway';
+
+  @override
+  String get pmdDone => 'Done.';
+
+  @override
+  String get pmdNotDone => 'It did not work.';
+
+  @override
+  String get pmdOpenHint =>
+      'The computer\'s AI engines: what is on, which model answers, what to download.';
 }

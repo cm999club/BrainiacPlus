@@ -20,7 +20,10 @@ basso (Agenti, Automazioni e Macchina si aprono dalla Plancia).
   qui non si mandano ancora: vanno nella cartella `inbox` del progetto, dal
   computer.
 - **Chat**: la chat aperta sul PC, quelle libere e quelle di ogni progetto.
-  La risposta del Core cresce dal vivo, si scrive e si ferma. Scrivere porta
+  La risposta del Core cresce dal vivo, si scrive e si ferma. Si legge
+  formattata (titoli, elenchi, tabelle, codice da copiare, artefatti che si
+  aprono a parte), e un lavoro dell'agente è una risposta sola coi passaggi
+  chiusi: un tocco li apre. Scrivere porta
   il computer su quella chat; in modalità Agente l'agente lavora solo col
   permesso del pannello, altrimenti conversa. Su iPad anche la chat col
   modello che gira lì dentro.

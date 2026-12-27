@@ -28972,4 +28972,200 @@ class AppLocalizationsZh extends AppLocalizations {
   String conSdkInstallTitle(String name) {
     return '安装 $name？';
   }
+
+  @override
+  String get pcvCopied => '已复制';
+
+  @override
+  String get pcvCopyAnswer => '复制回答';
+
+  @override
+  String get pcvToLatest => '跳到最新消息';
+
+  @override
+  String get pcvAddedMidRun => '在工作期间添加';
+
+  @override
+  String get pcvEmptyTitle => '我们做点什么？';
+
+  @override
+  String get pcvStarterStatus => '这个项目进展到哪里了？';
+
+  @override
+  String get pcvStarterNext => '接下来最值得做什么？';
+
+  @override
+  String get pcvStarterFiles => '给我讲讲主要文件';
+
+  @override
+  String get pcvStarterDay => '帮我安排今天';
+
+  @override
+  String get pcvStarterWrite => '我们一起写一条消息';
+
+  @override
+  String get pcvStarterExplain => '用简单的话给我解释一件事';
+
+  @override
+  String get mdCode => '代码';
+
+  @override
+  String get mdCollapse => '收起';
+
+  @override
+  String mdShowAll(int count) {
+    return '显示全部（$count 行）';
+  }
+
+  @override
+  String get pmdTitle => '模型';
+
+  @override
+  String pmdMachineGpu(String used, String total) {
+    return '显卡：已用 $used，共 $total';
+  }
+
+  @override
+  String pmdMachineDisk(String free) {
+    return '可用磁盘：$free';
+  }
+
+  @override
+  String get pmdReadOnly => '在这部手机上只能查看模型：要管理模型，请在电脑的“手机”面板中打开“可让智能体工作”。';
+
+  @override
+  String get pmdOldComputer => '电脑还不支持从这里管理模型：请更新电脑上的 BrainiacPlus。';
+
+  @override
+  String get pmdEngines => '引擎';
+
+  @override
+  String get pmdInUse => '使用中';
+
+  @override
+  String get pmdOn => '已开启';
+
+  @override
+  String get pmdOff => '已关闭';
+
+  @override
+  String get pmdUseThis => '使用此引擎';
+
+  @override
+  String get pmdTurnOn => '开启';
+
+  @override
+  String get pmdTurnOff => '关闭';
+
+  @override
+  String get pmdModel => '模型';
+
+  @override
+  String get pmdPickModel => '选择哪个模型？';
+
+  @override
+  String get pmdInstalled => '电脑上的模型';
+
+  @override
+  String get pmdOllamaOff => '电脑上的 Ollama 已关闭。请在电脑的“设置 → 引擎”中开启。';
+
+  @override
+  String get pmdOllamaUnread => 'Ollama 已开启，但还没有发来模型列表。';
+
+  @override
+  String get pmdNoModels => '尚未安装模型：请在下方下载一个。';
+
+  @override
+  String pmdContext(int size) {
+    return '${size}k 上下文';
+  }
+
+  @override
+  String get pmdTools => '工具';
+
+  @override
+  String get pmdThinks => '推理';
+
+  @override
+  String get pmdImages => '可看图片';
+
+  @override
+  String get pmdLoaded => '已载入内存';
+
+  @override
+  String get pmdLoad => '载入内存';
+
+  @override
+  String get pmdUnload => '从内存移除';
+
+  @override
+  String get pmdUseFor => '用于';
+
+  @override
+  String get pmdRoleChat => 'Ollama 聊天模型';
+
+  @override
+  String get pmdRoleReserve => '引擎停止时的备用';
+
+  @override
+  String get pmdRoleImages => '读取图片';
+
+  @override
+  String get pmdDelete => '从电脑删除';
+
+  @override
+  String get pmdDeleteAsk => '删除该模型？';
+
+  @override
+  String pmdDeleteText(String name) {
+    return '$name 将从电脑中删除。要恢复需重新下载。';
+  }
+
+  @override
+  String pmdDeleteFrees(String size) {
+    return '可释放 $size 磁盘空间。';
+  }
+
+  @override
+  String pmdActionsFor(String name) {
+    return '$name 的操作';
+  }
+
+  @override
+  String get pmdSuggested => '推荐给你的电脑';
+
+  @override
+  String pmdDownloadOn(String name) {
+    return '在电脑上下载 $name';
+  }
+
+  @override
+  String get pmdByName => '按名称下载';
+
+  @override
+  String get pmdNameField => '其他模型，例如 qwen3:8b';
+
+  @override
+  String get pmdNameHint => '使用 Ollama 模型库中的名称。由电脑下载，而不是这部手机。';
+
+  @override
+  String get pmdDownload => '下载';
+
+  @override
+  String get pmdDownloading => '电脑正在下载';
+
+  @override
+  String get pmdInterruptAsk => '中断正在进行的工作？';
+
+  @override
+  String get pmdGoOn => '仍然继续';
+
+  @override
+  String get pmdDone => '完成。';
+
+  @override
+  String get pmdNotDone => '未成功。';
+
+  @override
+  String get pmdOpenHint => '电脑的 AI 引擎：哪些已开启、由哪个模型回答、可下载什么。';
 }

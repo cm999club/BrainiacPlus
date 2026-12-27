@@ -7,6 +7,7 @@ import 'package:brainiac_plus/features/phone/home/phone_status_models.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_gallery.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_hub.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_threads.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_chat_bubbles.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_session_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -367,7 +368,23 @@ void main() {
     for (var i = 0; i < rows.length; i++) {
       expect(messages[i].isUser, rows[i]['isUser'], reason: messages[i].id);
       expect(messages[i].isError, rows[i]['error'], reason: messages[i].id);
+      expect(messages[i].run, rows[i]['run'], reason: messages[i].id);
+      expect(messages[i].ms, rows[i]['ms'], reason: messages[i].id);
     }
+    // Una run è una risposta sola: le stesse voci le compone l'iPhone.
+    expect([
+      for (final e in phoneChatEntries(messages))
+        if (e.turn case final turn?)
+          {
+            'id': e.id,
+            'answer': turn.answer,
+            'running': turn.running,
+            'tools': [
+              for (final o in turn.outcomes)
+                {'target': o.target, 'ok': o.ok, 'output': o.output},
+            ],
+          },
+    ], expected['turns']);
   });
 
   test('session_event_chat_message.json: il messaggio spinto dal PC', () {

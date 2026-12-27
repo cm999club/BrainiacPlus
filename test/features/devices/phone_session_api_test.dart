@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/agent_task_record.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/ai_message.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/answer_stats.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/chat_history_store.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/chat_sessions_store.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
@@ -203,6 +205,68 @@ void main() {
         'content': 'messaggio 10',
         'at': '2026-11-04T10:10:00.000Z',
       });
+    });
+
+    test('una run dice la parte di ogni messaggio e quanto è durata, mai il '
+        'ragionamento', () async {
+      AiMessage m(
+        String id, {
+        String role = 'assistant',
+        String? agentId,
+        String? intent,
+        AgentTaskRecord? task,
+        bool isError = false,
+        AnswerStats? stats,
+      }) => AiMessage(
+        id: id,
+        role: role,
+        content: 'testo $id',
+        timestamp: DateTime.utc(2026, 12, 27),
+        agentId: agentId,
+        intent: intent,
+        task: task,
+        isError: isError,
+        stats: stats,
+      );
+      const record = AgentTaskRecord(request: 'segreta', digest: 'interno');
+      await saveHistory('/work/rete7', 's2', [
+        m('u', role: 'user'),
+        m('s', agentId: 'action'),
+        m('a', role: 'user', intent: kMidRunIntent),
+        m('n', agentId: 'coordinator', intent: 'action'),
+        m(
+          'r',
+          agentId: 'coordinator',
+          intent: 'action',
+          task: record,
+          stats: const AnswerStats(totalMs: 48200),
+        ),
+        m('e', agentId: 'action', isError: true),
+        m('c'),
+      ]);
+      final r = await api.handle('chat.read', {
+        'project': '/work/rete7',
+        'sessionId': 's2',
+      });
+      final rows = [
+        for (final x in r['messages'] as List) x as Map<String, Object?>,
+      ];
+      expect(
+        {for (final x in rows) x['id']: x['run']},
+        {
+          'u': null,
+          's': 'step',
+          'a': 'added',
+          'n': 'note',
+          'r': 'report',
+          'e': null,
+          'c': null,
+        },
+      );
+      expect(rows.singleWhere((x) => x['id'] == 'r')['ms'], 48200);
+      expect(rows.last.keys, ['id', 'role', 'content', 'at']);
+      expect('$rows', isNot(contains('segreta')));
+      expect('$rows', isNot(contains('interno')));
     });
 
     test('tutto in un colpo: more è falso', () async {

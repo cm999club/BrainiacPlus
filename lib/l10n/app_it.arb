@@ -20028,5 +20028,124 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pcvCopied": "Copiato",
+  "pcvCopyAnswer": "Copia la risposta",
+  "pcvToLatest": "Vai all'ultimo messaggio",
+  "pcvAddedMidRun": "aggiunto mentre lavorava",
+  "pcvEmptyTitle": "Cosa facciamo?",
+  "pcvStarterStatus": "A che punto è questo progetto?",
+  "pcvStarterNext": "Cosa conviene fare adesso?",
+  "pcvStarterFiles": "Spiegami i file principali",
+  "pcvStarterDay": "Aiutami a organizzare la giornata",
+  "pcvStarterWrite": "Scriviamo insieme un messaggio",
+  "pcvStarterExplain": "Spiegami una cosa in parole semplici",
+  "mdCode": "codice",
+  "mdCollapse": "Comprimi",
+  "mdShowAll": "Mostra tutto ({count} righe)",
+  "@mdShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pmdTitle": "Modelli",
+  "pmdMachineGpu": "Scheda grafica: {used} usati su {total}",
+  "@pmdMachineGpu": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pmdMachineDisk": "Disco libero: {free}",
+  "@pmdMachineDisk": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "pmdReadOnly": "Da questo telefono i modelli si guardano soltanto: per gestirli, accendi «Può far lavorare l'agente» nel pannello Telefoni del computer.",
+  "pmdOldComputer": "Il computer non sa ancora gestire i modelli da qui: aggiorna BrainiacPlus sul computer.",
+  "pmdEngines": "Motori",
+  "pmdInUse": "In uso",
+  "pmdOn": "Acceso",
+  "pmdOff": "Spento",
+  "pmdUseThis": "Usa questo",
+  "pmdTurnOn": "Accendi",
+  "pmdTurnOff": "Spegni",
+  "pmdModel": "Modello",
+  "pmdPickModel": "Con quale modello?",
+  "pmdInstalled": "Modelli sul computer",
+  "pmdOllamaOff": "Ollama è spento sul computer. Si accende da lì, in Impostazioni → Motore.",
+  "pmdOllamaUnread": "Ollama è acceso ma non ha ancora mandato l'elenco dei modelli.",
+  "pmdNoModels": "Nessun modello installato: scaricane uno qui sotto.",
+  "pmdContext": "{size}k di contesto",
+  "@pmdContext": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "pmdTools": "strumenti",
+  "pmdThinks": "ragiona",
+  "pmdImages": "vede le immagini",
+  "pmdLoaded": "In memoria",
+  "pmdLoad": "Carica in memoria",
+  "pmdUnload": "Togli dalla memoria",
+  "pmdUseFor": "Usa per",
+  "pmdRoleChat": "Modello di Ollama per la chat",
+  "pmdRoleReserve": "Riserva se il motore si ferma",
+  "pmdRoleImages": "Lettura delle immagini",
+  "pmdDelete": "Elimina dal computer",
+  "pmdDeleteAsk": "Eliminare il modello?",
+  "pmdDeleteText": "{name} si toglie dal computer. Per riaverlo va scaricato di nuovo.",
+  "@pmdDeleteText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pmdDeleteFrees": "Libera {size} sul disco.",
+  "@pmdDeleteFrees": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pmdActionsFor": "Azioni per {name}",
+  "@pmdActionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pmdSuggested": "Consigliati per il tuo computer",
+  "pmdDownloadOn": "Scarica {name} sul computer",
+  "@pmdDownloadOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pmdByName": "Scarica per nome",
+  "pmdNameField": "Un altro modello, es. qwen3:8b",
+  "pmdNameHint": "Il nome com'è nella libreria di Ollama. Lo scarica il computer, non questo telefono.",
+  "pmdDownload": "Scarica",
+  "pmdDownloading": "Il computer scarica",
+  "pmdInterruptAsk": "Interrompere il lavoro in corso?",
+  "pmdGoOn": "Continua lo stesso",
+  "pmdDone": "Fatto.",
+  "pmdNotDone": "Non è riuscito.",
+  "pmdOpenHint": "I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare."
 }

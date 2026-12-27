@@ -868,7 +868,26 @@ Map<String, Object?> messageJson(AiMessage m) => {
   'content': m.content,
   'at': m.timestamp.toUtc().toIso8601String(),
   if (m.isError) 'error': true,
+  'run': ?messageRunPart(m),
+  'ms': ?m.stats?.totalMs,
 };
+
+/// Che parte ha un messaggio in una run dell'agente, con le stesse regole
+/// della chat del computer (`groupChat`): `step` un passo, `note` una riga
+/// fra due passi, `report` il resoconto che la chiude, `question` una domanda
+/// con la sua risposta, `added` un messaggio scritto mentre lavorava. Null per
+/// un messaggio normale. Così il telefono mostra una run come una risposta
+/// sola, coi passaggi chiusi, e non una bolla per ogni comando.
+String? messageRunPart(AiMessage m) {
+  if (m.isMidRun) return 'added';
+  if (m.role != 'assistant') return null;
+  if (m.interaction != null) return 'question';
+  if (m.task != null) return 'report';
+  if (m.isError) return null;
+  if (m.agentId == 'action') return 'step';
+  if (m.agentId == 'coordinator' && m.intent == 'action') return 'note';
+  return null;
+}
 
 /// Un'identità come la legge il telefono: testo e colori, mai i file.
 Map<String, Object?> identityJson(ProjectIdentity id) => {

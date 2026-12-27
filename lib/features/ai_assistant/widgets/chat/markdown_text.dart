@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../artifacts/artifact_card.dart';
 import '../../artifacts/chat_artifact.dart';
@@ -234,9 +236,10 @@ class MarkdownText extends StatelessWidget {
         for (final span in parseInline(text))
           switch (span.style) {
             MdSpanStyle.plain => TextSpan(text: span.text),
+            // Dentro un grassetto può esserci altro: «**`endMatch` chiude**».
             MdSpanStyle.bold => TextSpan(
-              text: span.text,
               style: const TextStyle(fontWeight: FontWeight.w700),
+              children: [_inline(span.text)],
             ),
             MdSpanStyle.italic => TextSpan(
               text: span.text,
@@ -379,7 +382,7 @@ class _CodeBlockState extends State<_CodeBlock> {
             child: Row(
               children: [
                 Text(
-                  _language ?? 'codice',
+                  _language ?? context.l10n.mdCode,
                   style: TextStyle(
                     fontSize: 11,
                     fontFamily: 'monospace',
@@ -393,10 +396,17 @@ class _CodeBlockState extends State<_CodeBlock> {
                     _copied ? Icons.check : Icons.copy_rounded,
                     size: 14,
                   ),
-                  label: Text(_copied ? 'Copiato' : 'Copia'),
+                  label: Text(
+                    _copied
+                        ? context.l10n.pcvCopied
+                        : context.l10n.artifactCopy,
+                  ),
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.white70,
-                    textStyle: const TextStyle(fontSize: 12),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
                   ),
                 ),
               ],
@@ -424,11 +434,16 @@ class _CodeBlockState extends State<_CodeBlock> {
                   size: 16,
                 ),
                 label: Text(
-                  _expanded ? 'Comprimi' : 'Mostra tutto ($_lineCount righe)',
+                  _expanded
+                      ? context.l10n.mdCollapse
+                      : context.l10n.mdShowAll(_lineCount),
                 ),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.white70,
-                  textStyle: const TextStyle(fontSize: 12),
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontFamily: AppTheme.fontFamily,
+                  ),
                 ),
               ),
             ),

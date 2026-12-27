@@ -119,18 +119,35 @@ class PhoneMessage {
   final DateTime? at;
   final bool isError;
 
+  /// Che parte ha in una run dell'agente (`messageRunPart` sul computer):
+  /// `step`, `note`, `report`, `question`, `added`. Null per un messaggio
+  /// normale e da un computer che non lo dice ancora.
+  final String? run;
+
+  /// Quanto ci ha messo la risposta, in millisecondi.
+  final int? ms;
+
   const PhoneMessage({
     required this.id,
     required this.role,
     required this.content,
     this.at,
     this.isError = false,
+    this.run,
+    this.ms,
   });
 
   bool get isUser => role == 'user';
 
-  PhoneMessage withContent(String text) =>
-      PhoneMessage(id: id, role: role, content: text, at: at, isError: isError);
+  PhoneMessage withContent(String text) => PhoneMessage(
+    id: id,
+    role: role,
+    content: text,
+    at: at,
+    isError: isError,
+    run: run,
+    ms: ms,
+  );
 
   static PhoneMessage? fromJson(Object? raw) {
     if (raw is! Map) return null;
@@ -142,6 +159,8 @@ class PhoneMessage {
       content: raw['content']?.toString() ?? '',
       at: DateTime.tryParse(raw['at']?.toString() ?? ''),
       isError: raw['error'] == true,
+      run: raw['run'] is String ? raw['run'] as String : null,
+      ms: (raw['ms'] as num?)?.toInt(),
     );
   }
 }

@@ -40,6 +40,20 @@ void main() {
     expect(findTooltip('Copia la risposta'), findsOneWidget);
   });
 
+  testWidgets('codice dentro un grassetto: nessun accento resta scritto', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: MarkdownText('Perché **`endMatch` chiudeva**.')),
+      ),
+    );
+    expect(
+      find.text('Perché endMatch chiudeva.', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a code block copies its own code', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

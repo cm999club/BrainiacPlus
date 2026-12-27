@@ -30481,4 +30481,207 @@ class AppLocalizationsIt extends AppLocalizations {
   String conSdkInstallTitle(String name) {
     return 'Installare $name?';
   }
+
+  @override
+  String get pcvCopied => 'Copiato';
+
+  @override
+  String get pcvCopyAnswer => 'Copia la risposta';
+
+  @override
+  String get pcvToLatest => 'Vai all\'ultimo messaggio';
+
+  @override
+  String get pcvAddedMidRun => 'aggiunto mentre lavorava';
+
+  @override
+  String get pcvEmptyTitle => 'Cosa facciamo?';
+
+  @override
+  String get pcvStarterStatus => 'A che punto è questo progetto?';
+
+  @override
+  String get pcvStarterNext => 'Cosa conviene fare adesso?';
+
+  @override
+  String get pcvStarterFiles => 'Spiegami i file principali';
+
+  @override
+  String get pcvStarterDay => 'Aiutami a organizzare la giornata';
+
+  @override
+  String get pcvStarterWrite => 'Scriviamo insieme un messaggio';
+
+  @override
+  String get pcvStarterExplain => 'Spiegami una cosa in parole semplici';
+
+  @override
+  String get mdCode => 'codice';
+
+  @override
+  String get mdCollapse => 'Comprimi';
+
+  @override
+  String mdShowAll(int count) {
+    return 'Mostra tutto ($count righe)';
+  }
+
+  @override
+  String get pmdTitle => 'Modelli';
+
+  @override
+  String pmdMachineGpu(String used, String total) {
+    return 'Scheda grafica: $used usati su $total';
+  }
+
+  @override
+  String pmdMachineDisk(String free) {
+    return 'Disco libero: $free';
+  }
+
+  @override
+  String get pmdReadOnly =>
+      'Da questo telefono i modelli si guardano soltanto: per gestirli, accendi «Può far lavorare l\'agente» nel pannello Telefoni del computer.';
+
+  @override
+  String get pmdOldComputer =>
+      'Il computer non sa ancora gestire i modelli da qui: aggiorna BrainiacPlus sul computer.';
+
+  @override
+  String get pmdEngines => 'Motori';
+
+  @override
+  String get pmdInUse => 'In uso';
+
+  @override
+  String get pmdOn => 'Acceso';
+
+  @override
+  String get pmdOff => 'Spento';
+
+  @override
+  String get pmdUseThis => 'Usa questo';
+
+  @override
+  String get pmdTurnOn => 'Accendi';
+
+  @override
+  String get pmdTurnOff => 'Spegni';
+
+  @override
+  String get pmdModel => 'Modello';
+
+  @override
+  String get pmdPickModel => 'Con quale modello?';
+
+  @override
+  String get pmdInstalled => 'Modelli sul computer';
+
+  @override
+  String get pmdOllamaOff =>
+      'Ollama è spento sul computer. Si accende da lì, in Impostazioni → Motore.';
+
+  @override
+  String get pmdOllamaUnread =>
+      'Ollama è acceso ma non ha ancora mandato l\'elenco dei modelli.';
+
+  @override
+  String get pmdNoModels =>
+      'Nessun modello installato: scaricane uno qui sotto.';
+
+  @override
+  String pmdContext(int size) {
+    return '${size}k di contesto';
+  }
+
+  @override
+  String get pmdTools => 'strumenti';
+
+  @override
+  String get pmdThinks => 'ragiona';
+
+  @override
+  String get pmdImages => 'vede le immagini';
+
+  @override
+  String get pmdLoaded => 'In memoria';
+
+  @override
+  String get pmdLoad => 'Carica in memoria';
+
+  @override
+  String get pmdUnload => 'Togli dalla memoria';
+
+  @override
+  String get pmdUseFor => 'Usa per';
+
+  @override
+  String get pmdRoleChat => 'Modello di Ollama per la chat';
+
+  @override
+  String get pmdRoleReserve => 'Riserva se il motore si ferma';
+
+  @override
+  String get pmdRoleImages => 'Lettura delle immagini';
+
+  @override
+  String get pmdDelete => 'Elimina dal computer';
+
+  @override
+  String get pmdDeleteAsk => 'Eliminare il modello?';
+
+  @override
+  String pmdDeleteText(String name) {
+    return '$name si toglie dal computer. Per riaverlo va scaricato di nuovo.';
+  }
+
+  @override
+  String pmdDeleteFrees(String size) {
+    return 'Libera $size sul disco.';
+  }
+
+  @override
+  String pmdActionsFor(String name) {
+    return 'Azioni per $name';
+  }
+
+  @override
+  String get pmdSuggested => 'Consigliati per il tuo computer';
+
+  @override
+  String pmdDownloadOn(String name) {
+    return 'Scarica $name sul computer';
+  }
+
+  @override
+  String get pmdByName => 'Scarica per nome';
+
+  @override
+  String get pmdNameField => 'Un altro modello, es. qwen3:8b';
+
+  @override
+  String get pmdNameHint =>
+      'Il nome com\'è nella libreria di Ollama. Lo scarica il computer, non questo telefono.';
+
+  @override
+  String get pmdDownload => 'Scarica';
+
+  @override
+  String get pmdDownloading => 'Il computer scarica';
+
+  @override
+  String get pmdInterruptAsk => 'Interrompere il lavoro in corso?';
+
+  @override
+  String get pmdGoOn => 'Continua lo stesso';
+
+  @override
+  String get pmdDone => 'Fatto.';
+
+  @override
+  String get pmdNotDone => 'Non è riuscito.';
+
+  @override
+  String get pmdOpenHint =>
+      'I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare.';
 }

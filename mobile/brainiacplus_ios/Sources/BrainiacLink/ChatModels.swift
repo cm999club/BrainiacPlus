@@ -13,20 +13,34 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
     public let content: String
     public let at: Date?
     public let isError: Bool
+    /// Che parte ha in una run dell'agente; nil per un messaggio normale o se
+    /// il computer è di prima e non lo dice.
+    public let run: RunPart?
+    /// Quanto ci ha messo la risposta, in millisecondi.
+    public let ms: Int?
 
-    public init(id: String, role: String, content: String, at: Date? = nil, isError: Bool = false) {
+    /// La parte di un messaggio in una run: un passo, una riga fra due passi,
+    /// il resoconto che la chiude, una domanda, un messaggio aggiunto.
+    public enum RunPart: String, Sendable { case step, note, report, question, added }
+
+    public init(
+        id: String, role: String, content: String, at: Date? = nil, isError: Bool = false,
+        run: RunPart? = nil, ms: Int? = nil
+    ) {
         self.id = id
         self.role = role
         self.content = content
         self.at = at
         self.isError = isError
+        self.run = run
+        self.ms = ms
     }
 
     /// Scritto dalla persona (dal PC o da un telefono).
     public var isUser: Bool { role == "user" }
 
     public func withContent(_ text: String) -> PhoneChatMessage {
-        PhoneChatMessage(id: id, role: role, content: text, at: at, isError: isError)
+        PhoneChatMessage(id: id, role: role, content: text, at: at, isError: isError, run: run, ms: ms)
     }
 
     /// Senza id non si aggiorna né si confronta: nil. Senza ruolo è del Core.
@@ -39,7 +53,9 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
             role: raw?["role"]?.string ?? "assistant",
             content: raw?["content"]?.string ?? "",
             at: raw?["at"]?.string.flatMap(PhoneChatItem.parseISODate),
-            isError: raw?["error"]?.bool == true
+            isError: raw?["error"]?.bool == true,
+            run: raw?["run"]?.string.flatMap(RunPart.init),
+            ms: raw?["ms"]?.int
         )
     }
 }
