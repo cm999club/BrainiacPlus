@@ -2,16 +2,23 @@
 // della disposizione salvata, impaccati sulle corsie che entrano nella
 // larghezza, in uno scroll verticale. In modifica ogni widget porta la sua
 // cornice (board_edit.dart) e i posti liberi offrono «+ Aggiungi».
+import 'dart:async';
+import 'dart:math';
+
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../settings/providers/extended_settings_provider.dart';
 import '../widgets/hud/hud_theme.dart';
+import 'board_canvas.dart';
 import 'board_controller.dart';
 import 'board_edit.dart';
+import 'board_gallery.dart';
+import 'board_handles.dart';
 import 'board_layout.dart';
 import 'board_packing.dart';
+import 'board_shown.dart';
 import 'tile_frame.dart';
 import 'tile_registry.dart';
 
@@ -20,36 +27,334 @@ import 'tile_registry.dart';
 /// Non disegna nulla finché la disposizione salvata non è letta: meglio un
 /// istante vuoto che la predefinita che scivola in quella salvata. I widget
 /// non si animano mai al caricamento né a un cambio di corsie: scivolano
-/// solo in modifica, e mai a movimento ridotto o in risparmio energia.
-class BoardGrid extends ConsumerWidget {
+/// solo in modifica e sotto un gesto, e mai a movimento ridotto o in
+/// risparmio energia.
+///
+/// Con 4 corsie la plancia è larga: ogni widget sta dove la persona l'ha
+/// messo (`BoardCanvas`), si sposta e si tira dai lati anche fuori dalla
+/// modifica. Con meno corsie i widget si impaccano in ordine.
+class BoardGrid extends ConsumerStatefulWidget {
   const BoardGrid({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BoardGrid> createState() => _BoardGridState();
+}
+
+/// Un gesto in corso su un widget della plancia larga.
+class _Gesture {
+  _Gesture({
+    required this.id,
+    required this.edges,
+    required this.start,
+    required this.grab,
+    required this.pointer,
+  }) : preview = start;
+
+  final String id;
+
+  /// I lati tirati; null per uno spostamento.
+  final Set<BoardEdge>? edges;
+
+  /// La plancia di quando è cominciato: ogni passo si calcola da qui.
+  final BoardCanvas start;
+
+  /// Il punto preso, nelle coordinate della plancia.
+  final Offset grab;
+
+  /// Il puntatore adesso, globale.
+  Offset pointer;
+
+  /// Come sarebbe la plancia rilasciando adesso.
+  BoardCanvas preview;
+
+  bool get moves => edges == null;
+}
+
+class _BoardGridState extends ConsumerState<BoardGrid>
+    with SingleTickerProviderStateMixin {
+  final _scroll = ScrollController();
+  final _content = GlobalKey();
+
+  _Gesture? _gesture;
+
+  /// Di quanto il widget trascinato sta fuori dal suo posto. Un notifier: a
+  /// ogni passo del puntatore si ridisegna solo lui, non la plancia.
+  final _offset = ValueNotifier<Offset>(Offset.zero);
+
+  /// Il widget che dopo il rilascio scivola al suo posto.
+  late final AnimationController _landing;
+  String? _landingId;
+  Offset _landingFrom = Offset.zero;
+
+  /// Scorre la plancia finché il puntatore sta vicino a un bordo.
+  Timer? _autoScroll;
+
+  /// Dopo un gesto i vicini finiscono di scivolare.
+  Timer? _settling;
+
+  /// L'ultimo widget portato in vista, e quante volte: gli si accende il
+  /// bordo una volta sola.
+  String? _revealed;
+  int _reveals = 0;
+
+  /// I rettangoli disegnati, e la larghezza della plancia.
+  Map<String, Rect> _rects = const {};
+  double _width = 0;
+  BoardCanvas? _canvas;
+
+  @override
+  void initState() {
+    super.initState();
+    _landing =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 180),
+        )..addListener(() {
+          _offset.value =
+              _landingFrom *
+              (1 - Curves.easeOutCubic.transform(_landing.value));
+        });
+  }
+
+  @override
+  void dispose() {
+    _autoScroll?.cancel();
+    _settling?.cancel();
+    _landing.dispose();
+    _offset.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  bool get _still =>
+      MediaQuery.disableAnimationsOf(context) ||
+      ref.read(extendedSettingsProvider).powerSaveEnabled;
+
+  Offset _toContent(Offset global) {
+    final box = _content.currentContext?.findRenderObject();
+    return box is RenderBox ? box.globalToLocal(global) : global;
+  }
+
+  CellLimits _limitsOf(String id) {
+    final registry = ref.read(tileRegistryProvider);
+    final tile = ref.read(boardControllerProvider).byId(id);
+    final type = tile == null ? null : registry.byId(tile.type);
+    return type == null
+        ? CellLimits.any
+        : CellLimits.ofSpans(type.minSpan, type.maxSpan);
+  }
+
+  void _begin(String id, Offset at, Set<BoardEdge>? edges) {
+    final canvas = _canvas;
+    if (_gesture != null || canvas == null || !canvas.rects.containsKey(id)) {
+      return;
+    }
+    _landing.stop();
+    _landingId = null;
+    _offset.value = Offset.zero;
+    _settling?.cancel();
+    setState(
+      () => _gesture = _Gesture(
+        id: id,
+        edges: edges,
+        start: canvas,
+        grab: _toContent(at),
+        pointer: at,
+      ),
+    );
+  }
+
+  void _update(Offset pointer) {
+    final g = _gesture;
+    if (g == null) return;
+    g.pointer = pointer;
+    _follow(g);
+    _scrollNearEdges();
+  }
+
+  void _follow(_Gesture g) {
+    final delta = _toContent(g.pointer) - g.grab;
+    final dx = (delta.dx / cellColumnFor(_width)).round();
+    final dy = (delta.dy / kCellRow).round();
+    final from = g.start.rects[g.id]!;
+    final edges = g.edges;
+    final next = edges == null
+        ? g.start.moved(g.id, from.x + dx, from.y + dy)
+        : g.start.resized(g.id, edges, dx, dy, limitsOf: _limitsOf);
+    if (g.moves) _offset.value = delta;
+    if (next != g.preview) setState(() => g.preview = next);
+  }
+
+  /// Vicino al bordo alto o basso la plancia scorre, tanto più in fretta
+  /// quanto più il puntatore è in fuori.
+  void _scrollNearEdges() {
+    final speed = _edgeSpeed();
+    if (speed == 0) {
+      _autoScroll?.cancel();
+      _autoScroll = null;
+      return;
+    }
+    _autoScroll ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      final g = _gesture;
+      final speed = _edgeSpeed();
+      if (g == null || speed == 0 || !_scroll.hasClients) return;
+      final position = _scroll.position;
+      final to = (position.pixels + speed).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if (to == position.pixels) return;
+      _scroll.jumpTo(to);
+      _follow(g);
+    });
+  }
+
+  double _edgeSpeed() {
+    const zone = 56.0;
+    final box = context.findRenderObject();
+    final g = _gesture;
+    if (g == null || box is! RenderBox) return 0;
+    final y = box.globalToLocal(g.pointer).dy;
+    final over = y < zone
+        ? y - zone
+        : (y > box.size.height - zone ? y - box.size.height + zone : 0.0);
+    return (over / zone).clamp(-1.0, 1.0) * 14;
+  }
+
+  void _end({required bool commit}) {
+    final g = _gesture;
+    if (g == null || !mounted) return;
+    _autoScroll?.cancel();
+    _autoScroll = null;
+    final landed = commit ? g.preview : g.start;
+    final from = _px(g.start.rects[g.id]!).topLeft + _offset.value;
+    setState(() => _gesture = null);
+    if (commit && g.preview != g.start) _commit(g.preview);
+    if (g.moves) {
+      _landingFrom = from - _px(landed.rects[g.id]!).topLeft;
+      if (_still) {
+        _offset.value = Offset.zero;
+      } else {
+        _landingId = g.id;
+        _offset.value = _landingFrom;
+        unawaited(_landing.forward(from: 0));
+      }
+    }
+    _settle();
+  }
+
+  void _settle() {
+    _settling?.cancel();
+    _settling = Timer(const Duration(milliseconds: 260), () {
+      if (mounted) setState(() => _landingId = null);
+    });
+  }
+
+  void _nudge(String id, int dx, int dy, {required bool size}) {
+    final canvas = _canvas;
+    if (canvas == null) return;
+    final next = size
+        ? canvas.resized(
+            id,
+            {BoardEdge.right, BoardEdge.bottom},
+            dx,
+            dy,
+            limitsOf: _limitsOf,
+          )
+        : canvas.nudged(id, dx, dy);
+    if (next == canvas) return;
+    _commit(next);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(id));
+  }
+
+  /// Scrive [canvas] sulla plancia.
+  void _commit(BoardCanvas canvas) {
+    final registry = ref.read(tileRegistryProvider);
+    final controller = ref.read(boardControllerProvider.notifier);
+    controller.apply((board) => arranged(board, canvas, registry));
+    // In modifica scrive «Fine»; fuori non c'è un'uscita che lo faccia.
+    if (!ref.read(boardEditModeProvider)) unawaited(controller.flush());
+  }
+
+  Rect _px(BoardRect r) {
+    final px = canvasRectPx(r, _width);
+    return Rect.fromLTWH(px.left, px.top, px.width, px.height);
+  }
+
+  void _reveal(String id) {
+    ref.read(boardRevealProvider.notifier).state = null;
+    if (!_rects.containsKey(id)) return;
+    setState(() {
+      _revealed = id;
+      _reveals++;
+    });
+    _scrollTo(id);
+  }
+
+  /// Porta [id] in vista, se non c'è già.
+  void _scrollTo(String id) {
+    final rect = _rects[id];
+    if (!mounted || rect == null || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    final view = position.viewportDimension;
+    if (rect.top >= position.pixels &&
+        rect.bottom <= position.pixels + view - 24) {
+      return;
+    }
+    final to =
+        (rect.height > view - 48 ? rect.top - 8 : rect.center.dy - view / 2)
+            .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (_still) {
+      _scroll.jumpTo(to);
+    } else {
+      unawaited(
+        _scroll.animateTo(
+          to,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+  }
+
+  Future<void> _menu(BoardTile tile, TileType? type, Rect under) async {
+    final overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final menu = TileMenu(tile: tile, type: type, lanes: kBoardMaxLanes);
+    final action = await showMenu<TileAction>(
+      context: context,
+      position: RelativeRect.fromRect(
+        Rect.fromPoints(
+          overlay.globalToLocal(under.topLeft),
+          overlay.globalToLocal(under.bottomRight),
+        ),
+        Offset.zero & overlay.size,
+      ),
+      items: menu.items(context, ref),
+    );
+    if (action != null && mounted) await menu.run(context, ref, action);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (!ref.watch(boardReadyProvider).hasValue) return const SizedBox.shrink();
     final board = ref.watch(boardControllerProvider);
     final registry = ref.watch(tileRegistryProvider);
     final edit = ref.watch(boardEditModeProvider);
-    // With the Core in overlay its tile steps aside, except while editing:
-    // there every tile keeps its place, so moves and removals stay true.
-    final floating = ref.watch(
-      extendedSettingsProvider.select(
-        (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
-      ),
-    );
-    final layout = floating && !edit
-        ? withoutCoreTile(board, maxLanesOf: (t) => registry.byId(t)?.maxSpan.w)
-        : board;
+    final floats = ref.watch(coreFloatsProvider);
+    // Il widget nuovo è sulla plancia solo dal prossimo fotogramma.
+    if (ref.watch(boardRevealProvider) case final id?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(boardRevealProvider) == id) _reveal(id);
+      });
+    }
 
     // In modifica la plancia vuota è il suo posto «+ Aggiungi».
-    if (layout.tiles.isEmpty && !edit) return const _EmptyBoard();
+    if (board.tiles.isEmpty && !edit) return const _EmptyBoard();
 
-    final reduce =
+    final still =
         MediaQuery.disableAnimationsOf(context) ||
         ref.watch(extendedSettingsProvider.select((s) => s.powerSaveEnabled));
-    final duration = edit && !reduce
-        ? const Duration(milliseconds: 220)
-        : Duration.zero;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -60,105 +365,130 @@ class BoardGrid extends ConsumerWidget {
             ? available
             : kLaneMinWidth;
         final lanes = lanesFor(width);
-        final laneWidth = laneWidthFor(width, lanes);
-        final packing = packBoard(
-          layout.tiles,
-          lanes,
-          spanOf: (t) =>
-              registry.byId(t.type)?.clamp(t.span) ??
-              t.span.clampTo(
-                min: const TileSpan(1, 1),
-                max: const TileSpan(kBoardMaxLanes, kBoardMaxRows),
-              ),
-        );
+        final wide = lanes == kBoardMaxLanes;
+        // With the Core in overlay its tile steps aside. On the narrow board
+        // it comes back while editing: there order is what one edits, and
+        // moves and removals stay true.
+        final layout = floats && (wide || !edit)
+            ? withoutCoreTile(
+                board,
+                maxLanesOf: (t) => registry.byId(t)?.maxSpan.w,
+              )
+            : board;
+        if (layout.tiles.isEmpty && !edit) return const _EmptyBoard();
 
-        Widget cell(PackedTile placed, int index) {
+        final resized = _width != 0 && width != _width;
+        _width = width;
+        final view = wide
+            ? _wide(layout, registry, edit: edit)
+            : _narrow(layout, registry, width, lanes, edit: edit);
+        _rects = {for (final p in view.tiles) p.tile.id: p.rect};
+
+        final g = _gesture;
+        final slides =
+            !still &&
+            !resized &&
+            (edit || g != null || (_settling?.isActive ?? false));
+
+        Widget cell(_Placed placed, int index) {
           final tile = placed.tile;
           final type = registry.byId(tile.type);
-          final rect = cellRect(
-            placed.lane,
-            placed.row,
-            placed.w,
-            placed.h,
-            laneWidth,
-          );
+          final held = g?.id == tile.id;
+          final lifted = held && g!.moves;
           return AnimatedPositioned(
             key: ValueKey('tile.${tile.id}'),
-            duration: duration,
+            // Chi segue il puntatore non scivola: ci sta sotto.
+            duration: !slides || lifted || _landingId == tile.id
+                ? Duration.zero
+                : Duration(milliseconds: held ? 80 : 220),
             curve: Curves.easeOutCubic,
-            left: rect.left,
-            top: rect.top,
-            width: rect.width,
-            height: rect.height,
+            left: placed.rect.left,
+            top: placed.rect.top,
+            width: placed.rect.width,
+            height: placed.rect.height,
             child: FocusTraversalOrder(
               order: NumericFocusOrder(index.toDouble()),
-              child: _BoardCell(
-                tile: tile,
-                type: type,
-                lanes: lanes,
-                laneWidth: laneWidth,
-                edit: edit,
-                // Un rilascio sposta in differita, come gli angoli.
-                onDrop: (dragged) => _drop(ref, dragged, tile.id),
-                child: RepaintBoundary(
-                  child:
-                      type?.builder(context, tile) ??
-                      UnavailableTile(tile: tile),
+              child: ValueListenableBuilder<Offset>(
+                valueListenable: lifted || _landingId == tile.id
+                    ? _offset
+                    : _atRest,
+                builder: (_, offset, child) =>
+                    Transform.translate(offset: offset, child: child),
+                child: _BoardCell(
+                  tile: tile,
+                  type: type,
+                  lanes: lanes,
+                  laneWidth: laneWidthFor(width, lanes),
+                  edit: edit,
+                  lifted: lifted,
+                  size: held && !lifted ? placed.rect.size : null,
+                  reveal: _revealed == tile.id ? _reveals : 0,
+                  handles: wide
+                      ? CanvasHandles(
+                          begin: (at, edges) => _begin(tile.id, at, edges),
+                          update: _update,
+                          end: _end,
+                          nudge: (dx, dy, {required size}) =>
+                              _nudge(tile.id, dx, dy, size: size),
+                        )
+                      : null,
+                  busy: held,
+                  onMenu: (under) => unawaited(_menu(tile, type, under)),
+                  // Un rilascio sposta in differita, come gli angoli.
+                  onDrop: (dragged) => _drop(ref, dragged, tile.id),
+                  child: RepaintBoundary(
+                    child:
+                        type?.builder(context, tile) ??
+                        UnavailableTile(tile: tile),
+                  ),
                 ),
               ),
             ),
           );
         }
 
-        Widget slot(
-          BoardHole hole,
-          double order, {
-          Widget child = const AddTileSlot(),
-        }) {
-          final rect = cellRect(hole.lane, hole.row, hole.w, hole.h, laneWidth);
-          return Positioned(
-            key: ValueKey('board.add.${hole.row}.${hole.lane}'),
-            left: rect.left,
-            top: rect.top,
-            width: rect.width,
-            height: rect.height,
-            child: FocusTraversalOrder(
-              order: NumericFocusOrder(order),
-              child: child,
-            ),
-          );
-        }
-
-        final tiles = packing.tiles;
+        final cells = [
+          for (final (index, placed) in view.tiles.indexed)
+            (id: placed.tile.id, child: cell(placed, index)),
+        ];
+        final landing = g != null && g.moves ? g.preview.rects[g.id] : null;
         return SingleChildScrollView(
+          controller: _scroll,
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: SizedBox(
+            key: _content,
             width: width,
-            // In modifica una riga in più: il posto dopo l'ultima riga sta
-            // dentro lo Stack e prende i tocchi.
-            height: boardHeightFor(edit ? packing.rows + 1 : packing.rows),
-            // L'ordine di Tab è l'ordine della lista, come quello a
-            // schermo; un buco viene dopo l'ultimo widget della sua riga.
+            height: view.height,
+            // L'ordine di Tab è l'ordine a schermo; un buco viene dopo
+            // l'ultimo widget della sua riga.
             child: FocusTraversalGroup(
               policy: OrderedTraversalPolicy(),
               child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  for (final (index, placed) in tiles.indexed)
-                    cell(placed, index),
-                  if (edit) ...[
-                    for (final hole in packing.holes)
-                      slot(
-                        hole,
-                        tiles.lastIndexWhere((t) => t.row == hole.row) + 0.5,
-                      ),
-                    // Il posto dopo l'ultima riga prende anche un rilascio:
-                    // è l'unico modo di portare un widget in fondo.
-                    slot(
-                      (lane: 0, row: packing.rows, w: 1, h: 1),
-                      tiles.length.toDouble(),
-                      child: const _LastPlaceTarget(),
+                  if (landing != null)
+                    AnimatedPositioned.fromRect(
+                      key: const ValueKey('board.landing'),
+                      duration: still
+                          ? Duration.zero
+                          : const Duration(milliseconds: 120),
+                      rect: _px(landing),
+                      child: const _LandingSpot(),
                     ),
-                  ],
+                  for (final c in cells)
+                    if (c.id != g?.id) c.child,
+                  for (final slot in view.slots)
+                    Positioned.fromRect(
+                      key: ValueKey('board.add.${slot.name}'),
+                      rect: slot.rect,
+                      child: FocusTraversalOrder(
+                        order: NumericFocusOrder(slot.order),
+                        child: slot.child,
+                      ),
+                    ),
+                  // Quello preso sta sopra tutti.
+                  for (final c in cells)
+                    if (c.id == g?.id) c.child,
                 ],
               ),
             ),
@@ -167,6 +497,135 @@ class BoardGrid extends ConsumerWidget {
       },
     );
   }
+
+  static final _atRest = ValueNotifier<Offset>(Offset.zero);
+
+  /// La plancia larga: ognuno al suo posto, o dove lo porta il gesto.
+  _BoardView _wide(
+    BoardLayout layout,
+    TileRegistry registry, {
+    required bool edit,
+  }) {
+    final canvas = BoardCanvas.of(layout.tiles, spanOf: registry.spanOf);
+    _canvas = canvas;
+    var g = _gesture;
+    // La plancia è cambiata sotto il gesto (un widget tolto altrove): il
+    // gesto non vale più.
+    if (g != null && g.start != canvas) g = _gesture = null;
+    final shown = g?.preview ?? canvas;
+    final tiles = [
+      for (final id in shown.readingOrder)
+        if (layout.byId(id) case final tile?)
+          (
+            tile: tile,
+            // Chi è preso resta dov'era: a portarlo in giro è il puntatore.
+            rect: _px(
+              (g != null && g.moves && g.id == id ? g.start : shown).rects[id]!,
+            ),
+          ),
+    ];
+    final rows = shown.rows;
+    final last = BoardRect(0, rows, kCanvasColumns, 6);
+    final slots = [
+      if (edit && g == null) ...[
+        for (final hole in shown.holes())
+          (
+            name: '${hole.y}.${hole.x}',
+            rect: _px(hole),
+            order:
+                tiles.lastIndexWhere((t) => t.rect.top <= _px(hole).top) + 0.5,
+            child: AddTileSlot(at: hole),
+          ),
+        (
+          name: '$rows.0',
+          rect: _px(last),
+          order: tiles.length.toDouble(),
+          child: AddTileSlot(at: last),
+        ),
+      ],
+    ];
+    // Sotto un gesto c'è sempre spazio per portare un widget in fondo.
+    final deep = g != null
+        ? max(g.start.rows, rows) + 3 * kCellsPerRow
+        : (edit ? last.bottom : rows);
+    return (
+      tiles: tiles,
+      slots: slots,
+      height: max(0.0, deep * kCellRow - kBoardGap),
+    );
+  }
+
+  /// Con meno di 4 corsie: i widget impaccati in ordine.
+  _BoardView _narrow(
+    BoardLayout layout,
+    TileRegistry registry,
+    double width,
+    int lanes, {
+    required bool edit,
+  }) {
+    _canvas = null;
+    _gesture = null;
+    final laneWidth = laneWidthFor(width, lanes);
+    final packing = packBoard(layout.tiles, lanes, spanOf: registry.spanOf);
+    Rect at(int lane, int row, int w, int h) {
+      final r = cellRect(lane, row, w, h, laneWidth);
+      return Rect.fromLTWH(r.left, r.top, r.width, r.height);
+    }
+
+    return (
+      tiles: [
+        for (final p in packing.tiles)
+          (tile: p.tile, rect: at(p.lane, p.row, p.w, p.h)),
+      ],
+      slots: [
+        if (edit) ...[
+          for (final hole in packing.holes)
+            (
+              name: '${hole.row}.${hole.lane}',
+              rect: at(hole.lane, hole.row, hole.w, hole.h),
+              order:
+                  packing.tiles.lastIndexWhere((t) => t.row == hole.row) + 0.5,
+              child: const AddTileSlot(),
+            ),
+          // Il posto dopo l'ultima riga prende anche un rilascio: è l'unico
+          // modo di portare un widget in fondo.
+          (
+            name: '${packing.rows}.0',
+            rect: at(0, packing.rows, 1, 1),
+            order: packing.tiles.length.toDouble(),
+            child: const _LastPlaceTarget(),
+          ),
+        ],
+      ],
+      // In modifica una riga in più: il posto dopo l'ultima riga sta dentro
+      // lo Stack e prende i tocchi.
+      height: boardHeightFor(edit ? packing.rows + 1 : packing.rows),
+    );
+  }
+}
+
+typedef _Placed = ({BoardTile tile, Rect rect});
+typedef _BoardView = ({
+  List<_Placed> tiles,
+  List<({String name, Rect rect, double order, Widget child})> slots,
+  double height,
+});
+
+/// Dove il widget trascinato arriva rilasciandolo adesso.
+class _LandingSpot extends StatelessWidget {
+  const _LandingSpot();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: HudTheme.accentGlow.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(TileFrame.radius),
+      border: Border.all(
+        color: HudTheme.accentGlow.withValues(alpha: 0.8),
+        width: 1.5,
+      ),
+    ),
+  );
 }
 
 /// Il rilascio di [dragged] sul widget [targetId]: prende il suo posto, in
@@ -243,6 +702,12 @@ class _BoardCell extends StatelessWidget {
     required this.lanes,
     required this.laneWidth,
     required this.edit,
+    required this.lifted,
+    required this.size,
+    required this.reveal,
+    required this.handles,
+    required this.busy,
+    required this.onMenu,
     required this.onDrop,
     required this.child,
   });
@@ -252,6 +717,20 @@ class _BoardCell extends StatelessWidget {
   final int lanes;
   final double laneWidth;
   final bool edit;
+
+  /// Preso e portato dal puntatore: sta sopra gli altri, con la sua ombra.
+  final bool lifted;
+
+  /// La misura da dire mentre si tira un lato; null altrimenti.
+  final Size? size;
+
+  /// Quante volte è stato portato in vista: a ogni volta il bordo si accende.
+  final int reveal;
+
+  /// I gesti della plancia larga; null con meno di 4 corsie.
+  final CanvasHandles? handles;
+  final bool busy;
+  final ValueChanged<Rect> onMenu;
   final ValueChanged<String> onDrop;
   final Widget child;
 
@@ -260,30 +739,108 @@ class _BoardCell extends StatelessWidget {
     return DragTarget<String>(
       onWillAcceptWithDetails: (details) => edit && details.data != tile.id,
       onAcceptWithDetails: (details) => onDrop(details.data),
-      builder: (context, candidates, _) => Stack(
-        fit: StackFit.expand,
-        // La luce di un widget esce dal suo bordo: niente ritaglio.
-        clipBehavior: Clip.none,
-        children: [
-          // In modifica il widget non prende né il puntatore né la
-          // tastiera: IgnorePointer ferma solo il primo, e Tab e Invio
-          // arriverebbero ai suoi bottoni.
-          ExcludeFocus(
-            excluding: edit,
-            child: IgnorePointer(ignoring: edit, child: child),
-          ),
-          if (edit)
-            TileEditChrome(
-              tile: tile,
-              type: type,
-              lanes: lanes,
-              laneWidth: laneWidth,
+      builder: (context, candidates, _) => DecoratedBox(
+        decoration: BoxDecoration(
+          // In mano è pieno: sotto passano le parole degli altri.
+          color: lifted ? HudTheme.panel : null,
+          borderRadius: BorderRadius.circular(TileFrame.radius),
+          boxShadow: [
+            if (lifted)
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.55),
+                blurRadius: 30,
+                offset: const Offset(0, 14),
+              ),
+          ],
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          // La luce di un widget esce dal suo bordo: niente ritaglio.
+          clipBehavior: Clip.none,
+          children: [
+            // In modifica il widget non prende né il puntatore né la
+            // tastiera: IgnorePointer ferma solo il primo, e Tab e Invio
+            // arriverebbero ai suoi bottoni.
+            ExcludeFocus(
+              excluding: edit,
+              child: IgnorePointer(ignoring: edit, child: child),
             ),
-          if (candidates.isNotEmpty) const _DropHighlight(),
-        ],
+            if (edit)
+              TileEditChrome(
+                tile: tile,
+                type: type,
+                lanes: lanes,
+                laneWidth: laneWidth,
+                handles: handles,
+              )
+            else if (handles case final handles?)
+              HoverHandles(
+                id: tile.id,
+                handles: handles,
+                resizable: type != null,
+                busy: busy,
+                onMenu: onMenu,
+              ),
+            if (candidates.isNotEmpty || busy) const _DropHighlight(),
+            if (size case final size?) _SizeChip(size),
+            if (reveal > 0) _RevealGlow(key: ValueKey(reveal)),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// La misura mentre si tira un lato.
+class _SizeChip extends StatelessWidget {
+  const _SizeChip(this.size);
+
+  final Size size;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: HudTheme.panel.withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: HudTheme.accentGlow.withValues(alpha: 0.6)),
+        ),
+        child: Text(
+          '${size.width.round()} × ${size.height.round()}',
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Il bordo che si accende e si spegne una volta: «è qui».
+class _RevealGlow extends StatelessWidget {
+  const _RevealGlow({super.key});
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1, end: 0),
+      duration: const Duration(milliseconds: 1400),
+      curve: Curves.easeInQuad,
+      builder: (_, t, _) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(TileFrame.radius),
+          border: Border.all(
+            color: HudTheme.accentGlow.withValues(alpha: t),
+            width: 2,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Una plancia senza widget dice come rimetterne: il bottone apre la
@@ -323,25 +880,4 @@ class _EmptyBoard extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// The board without the Core tile, for when the Core floats over the
-/// window: its lanes go to the tile before it (or after it, if it comes
-/// first), up to that tile's widest span, so the row keeps no hole.
-BoardLayout withoutCoreTile(
-  BoardLayout board, {
-  required int? Function(String type) maxLanesOf,
-}) {
-  final tiles = [...board.tiles];
-  final i = tiles.indexWhere((t) => t.type == 'core');
-  if (i < 0) return board;
-  final core = tiles.removeAt(i);
-  final j = i > 0 ? i - 1 : (tiles.isEmpty ? -1 : 0);
-  if (j >= 0) {
-    final t = tiles[j];
-    final max = maxLanesOf(t.type) ?? t.span.w;
-    final w = (t.span.w + core.span.w).clamp(t.span.w, max);
-    tiles[j] = t.copyWith(span: TileSpan(w, t.span.h));
-  }
-  return BoardLayout(tiles);
 }

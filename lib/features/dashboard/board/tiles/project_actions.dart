@@ -18,6 +18,7 @@ import '../../../ai_assistant/widgets/agents/background_agents_panel.dart'
     show showAgentsSheet;
 import '../../controllers/chat_overlay_request_provider.dart';
 import '../../controllers/projects_provider.dart';
+import '../../layout/custom_panels.dart' show PanelButtonAction;
 import '../../screens/code_graph_screen.dart';
 import '../../services/project_runner.dart';
 import '../../services/workspace_scanner.dart';
@@ -38,6 +39,12 @@ typedef ProjectPageOpener =
 final projectPageOpenerProvider = Provider<ProjectPageOpener>(
   (ref) => openProjectDetail,
 );
+
+/// A project command asked from outside its page (a button of a panel on the
+/// board): the page takes it once it is open, because the process lives and
+/// dies with its console.
+final pendingProjectButtonProvider =
+    StateProvider<({String path, PanelButtonAction action})?>((ref) => null);
 
 /// Opens a project folder in the file manager, the quoted path never run as
 /// a command. A test records instead.
@@ -134,6 +141,21 @@ abstract final class ProjectActions {
       p,
       autoRun: RunTarget.linux,
     );
+  }
+
+  /// The project's page, with [action] (Avvia · Compila · Test) started there.
+  static Future<void> command(
+    BuildContext context,
+    WidgetRef ref,
+    WorkspaceProject p,
+    PanelButtonAction action,
+  ) async {
+    if (!await ensureExists(context, ref, p) || !context.mounted) return;
+    ref.read(pendingProjectButtonProvider.notifier).state = (
+      path: p.path,
+      action: action,
+    );
+    ref.read(projectPageOpenerProvider)(context, ref, p);
   }
 
   /// The chat, scoped to the project (through the gate: with a task at work

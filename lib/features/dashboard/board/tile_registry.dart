@@ -11,6 +11,7 @@ import '../../../core/theme/app_icons.dart';
 import 'board_layout.dart';
 import 'tiles/autonomy_tile.dart';
 import 'tiles/core_tile.dart';
+import 'tiles/custom_panel_tile.dart';
 import 'tiles/last_project_tile.dart';
 import 'tiles/machine_tile.dart';
 import 'tiles/projects_tile.dart';
@@ -77,6 +78,15 @@ class TileRegistry {
     }
     return null;
   }
+
+  /// La dimensione di [tile] dentro i limiti del suo tipo; di un tipo
+  /// sconosciuto, quella salvata.
+  TileSpan spanOf(BoardTile tile) =>
+      byId(tile.type)?.clamp(tile.span) ??
+      tile.span.clampTo(
+        min: const TileSpan(1, 1),
+        max: const TileSpan(kBoardMaxLanes, kBoardMaxRows),
+      );
 
   Set<String> get ids => {for (final t in types) t.id};
 }
@@ -168,7 +178,27 @@ final List<TileType> builtInTileTypes = List.unmodifiable([
     maxSpan: const TileSpan(2, 5),
     builder: (_, _) => const UsageTile(),
   ),
+  // I pannelli propri: quanti se ne vuole, ognuno con la sua config. Si
+  // creano da «Crea pannello», non si scelgono fra i widget.
+  TileType(
+    id: kCustomTileType,
+    label: 'Pannello',
+    icon: AppIcons.appWindow,
+    defaultSpan: const TileSpan(1, 4),
+    minSpan: const TileSpan(1, 2),
+    maxSpan: const TileSpan(4, 10),
+    multiInstance: true,
+    builder: (_, tile) => CustomPanelTile(tile: tile),
+    settingsBuilder: customPanelSettings,
+  ),
 ]);
+
+/// I widget di BrainiacPlus fra [types], senza i pannelli della persona: per
+/// chi offre un tipo e non un pannello già fatto.
+List<TileType> widgetTypesOf(Iterable<TileType> types) => [
+  for (final t in types)
+    if (t.id != kCustomTileType) t,
+];
 
 final tileRegistryProvider = Provider<TileRegistry>(
   (ref) => TileRegistry(builtInTileTypes),

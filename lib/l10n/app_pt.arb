@@ -145,13 +145,46 @@
   "boardTileLitHint": "Novidades para ver",
   "boardEmpty": "O painel está vazio: adicione um widget.",
   "boardCustomize": "Personalizar painel",
+  "boardCanvasHint": "Arraste um widget para onde quiser e puxe um lado ou o canto para o tamanho. No teclado: Alt+setas move, Alt+Shift+setas redimensiona.",
+  "boardCreatePanel": "Criar painel",
+  "boardMoveHandle": "Mover: Alt+setas, Alt+Shift+setas para o tamanho",
+  "boardAddHere": "Adicionar aqui",
+  "boardAddHereHint": "Um widget ou um painel seu",
+  "boardAgentBuilds": "O agente está preparando o painel em segundo plano: ele aparece aqui assim que ficar pronto",
+  "boardChatBusy": "O chat está trabalhando em outro projeto: tente de novo quando terminar",
+  "boardGallerySubtitle": "Widgets ao vivo e painéis seus: um clique escolhe, o segundo adiciona",
+  "boardPanelBroken": "Este painel não pode mais ser lido. Remova-o e crie de novo.",
+  "boardSectionWidgets": "Widgets",
+  "cpPreviewWhereBoard": "Vai para o painel; depois você move e redimensiona",
+  "cpSource": "De onde vêm os arquivos",
+  "cpSourceBoard": "Painel",
+  "boardFolderRefused": "Não foi possível criar a pasta {path}",
+  "@boardFolderRefused": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "cpSourceMore": "Mais {count}",
+  "@cpSourceMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardGalleryAdd": "Adicionar ao painel",
+  "cpBoardIdea1": "A semana em sete colunas, com as tarefas",
+  "cpBoardIdea2": "Uma contagem regressiva para uma data que eu escolher",
+  "cpBoardIdea3": "Os gastos do mês em uma tabela, com o total",
   "boardEditHint": "Arraste o cabeçalho para mover e o canto para redimensionar.",
   "boardAddWidget": "Adicionar widget",
   "boardList": "Lista",
   "boardReset": "Restaurar",
   "boardUndo": "Desfazer",
   "boardRemoved": "«{name}» removido do painel",
-  "boardTileAbout": "{id, select, lastProject{O projeto em que você estava, e um clique para voltar} core{A esfera do Core: como o assistente está agora, e o ouvido} quickActions{Os comandos que você mais usa, com suas teclas} autonomy{Quanto o assistente pode fazer sozinho} recap{O que os agentes fizeram hoje} projects{Todos os projetos, em grade ou em lista} machine{CPU, RAM, GPU e disco, com o detalhe a um clique} usage{Quanto você economizou hoje e o gasto do mês na nuvem} other{}}",
+  "boardTileAbout": "{id, select, lastProject{O projeto em que você estava, e um clique para voltar} core{A esfera do Core: como o assistente está agora, e o ouvido} quickActions{Os comandos que você mais usa, com suas teclas} autonomy{Quanto o assistente pode fazer sozinho} recap{O que os agentes fizeram hoje} projects{Todos os projetos, em grade ou em lista} machine{CPU, RAM, GPU e disco, com o detalhe a um clique} usage{Quanto você economizou hoje e o gasto do mês na nuvem} custom{Um painel seu} other{}}",
   "boardDone": "Concluir",
   "boardTileOptions": "Opções do widget",
   "boardMoveBefore": "Mover para antes",
@@ -168,7 +201,7 @@
   "boardMoreLanes": "Mais colunas",
   "boardFewerRows": "Menos linhas",
   "boardMoreRows": "Mais linhas",
-  "boardTileLabel": "{id, select, lastProject{Último projeto} core{Core} quickActions{Ações rápidas} autonomy{Autonomia} recap{Resumo do dia} projects{Projetos} machine{Máquina} usage{Economia} other{{fallback}}}",
+  "boardTileLabel": "{id, select, lastProject{Último projeto} core{Core} quickActions{Ações rápidas} autonomy{Autonomia} recap{Resumo do dia} projects{Projetos} machine{Máquina} usage{Economia} custom{Painel} other{{fallback}}}",
   "quickActionLabel": "{id, select, newProject{Novo projeto} askCore{Escrever ao Core} agents{Agentes em segundo plano} projectRoots{Pastas de projetos} customize{Personalizar painel} shortcuts{Atalhos} systemMonitor{Monitor do sistema} agentRuns{Execuções dos agentes} terminal{Terminal} files{Arquivos} automations{Automações} other{{fallback}}}",
   "quickActionsEmpty": "Nenhuma ação escolhida: escolha nas Configurações do widget, no modo de edição (menu ⋯).",
   "quickActionOpenFailed": "Não consegui abrir a janela: {error}",
@@ -5029,7 +5062,7 @@
   "scChatMention": "Anexa um arquivo, um agente ou uma skill",
   "scChatSearch": "Pesquisa nas mensagens (num arquivo aberto, no arquivo)",
   "scChatSave": "Salva o arquivo aberto no painel",
-  "scAction": "{keys, select, k{Escrever ao Core} l{Abrir ou fechar a conversa} b{Abrir o menu} esc{Sair da edição do painel ou da conversa} a{Agentes em segundo plano} comma{Configurações} j{Automações} p{Personalizar o painel} m{Ditar por voz (no chat)} n{Novo projeto} slash{Estes atalhos} other{{keys}}}",
+  "scAction": "{keys, select, k{Escrever ao Core} l{Abrir ou fechar a conversa} b{Abrir o menu} esc{Sair da edição do painel ou da conversa} a{Agentes em segundo plano} comma{Configurações} j{Automações} p{Personalizar o painel} m{Ditar por voz (no chat)} n{Novo projeto} z{Desfazer uma mudança no painel} slash{Estes atalhos} other{{keys}}}",
   "kitFloat": "Deixar o Kit flutuante",
   "kitUnavailable": "Kit indisponível",
   "kitLink": "identity.json: link simbólico",
