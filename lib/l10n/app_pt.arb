@@ -4497,7 +4497,7 @@
   "npLive": "Ao vivo · {scene}",
   "npAnyFile": "Qualquer arquivo, até 64 GB. Se a rede cair, continua de onde parou.",
   "npAgenda": "“O que tem na agenda amanhã?”",
-  "pdPanel": "{id, select, files{SEUS ARQUIVOS} sourcemap{MAPA DO CÓDIGO} git{GIT} agents{AGENTES} agentrun{AGENTE TRABALHANDO} craft{APPS CRIATIVOS} kit{KIT} description{DESCRIÇÃO} identity{MARCA} settings{CONFIGURAÇÕES} rules{REGRAS} memory{MEMÓRIA} skills{SKILLS} subagents{SUBAGENTES} sources{FONTES} emulator{EMULADOR} plan{PLANO} brand{MARCA} env{VARIÁVEIS DE AMBIENTE} engine{MOTOR DE IA} threads{THREADS} chats{CONVERSAS} other{SANDBOX DE COMANDOS}}",
+  "pdPanel": "{id, select, files{SEUS ARQUIVOS} sourcemap{MAPA DO CÓDIGO} git{GIT} agents{AGENTES} agentrun{AGENTE TRABALHANDO} craft{APPS CRIATIVOS} kit{KIT} description{DESCRIÇÃO} identity{MARCA} settings{CONFIGURAÇÕES} rules{REGRAS} memory{MEMÓRIA} skills{SKILLS} subagents{SUBAGENTES} sources{FONTES} emulator{EMULADOR} plan{PLANO} brand{MARCA} database{BANCO DE DADOS} env{VARIÁVEIS DE AMBIENTE} engine{MOTOR DE IA} threads{THREADS} chats{CONVERSAS} other{SANDBOX DE COMANDOS}}",
   "pdPanelName": "{id, select, identity{Identidade} description{Descrição} rules{Regras} memory{Memória} skills{Skills} subagents{Subagentes} settings{Configurações} plan{Plano} env{Variáveis de ambiente} other{Motor de IA}}",
   "pdTabClosed": "Aba fechada: {title}",
   "pdCloseTabHint": "Fecha a janela, sem perder nada",
@@ -4566,6 +4566,149 @@
   "pdEngineHint": "O motor do app, ou uma nuvem com chave de API",
   "pdSandbox": "Sandbox de comandos",
   "pdSandboxHint": "Docker para o agente, projeto a projeto",
+  "pdDatabase": "Banco de dados",
+  "pdDatabaseHint": "Supabase, no seu computador e na nuvem",
+  "pdbNeedsDocker": "O banco de dados precisa do Docker, que ainda não está aqui.",
+  "pdbNeedsNode": "O banco de dados precisa do Node.js, que ainda não está aqui.",
+  "pdbOffNew": "Este projeto ainda não tem banco de dados. Ao ligá-lo você terá tabelas, acessos e arquivos enviados, com Supabase, tudo no seu computador.",
+  "pdbOffPrepared": "O banco de dados está desligado. Os dados estão seguros no seu computador.",
+  "pdbTurnOn": "Ligar",
+  "pdbTurnOff": "Desligar",
+  "pdbWeight": "Na primeira vez baixa cerca de 2 GB. Ligado, usa cerca de 1 GB de memória.",
+  "pdbStarting": "Ligando o banco de dados. Na primeira vez pode levar alguns minutos.",
+  "pdbStopping": "Desligando o banco de dados…",
+  "pdbApplying": "Aplicando as mudanças…",
+  "pdbConnecting": "Conectando o app…",
+  "pdbOpen": "Outros computadores da rede podem entrar neste banco de dados: ele foi ligado fora do BrainiacPlus.",
+  "pdbClose": "Fechar para a rede",
+  "pdbPending": "{count, plural, =1{Uma mudança pronta, ainda fora do banco de dados.} other{{count} mudanças prontas, ainda fora do banco de dados.}}",
+  "pdbPendingUnread": "Não consigo ler as mudanças a aplicar.",
+  "pdbApply": "Aplicar",
+  "pdbConnect": "Conectar o app",
+  "pdbTables": "TABELAS",
+  "pdbTablesUnread": "Não consigo ler as tabelas. Clique em «Verificar de novo».",
+  "pdbNoTables": "Ainda não há tabelas. Diga ao assistente o que quer salvar: ele prepara, você aplica em “Alterações”.",
+  "pdbRows": "{count, plural, =1{1 linha} other{{count} linhas}}",
+  "pdbUnprotected": "Sem proteção",
+  "pdbUnprotectedWhy": "Quem abre o app pode ler e mudar todas as linhas. Peça ao assistente para adicionar as regras de acesso (RLS).",
+  "pdbBack": "Tabelas",
+  "pdbNoRows": "Nenhuma linha.",
+  "pdbRowsShown": "No máximo {count} linhas.",
+  "pdbLocal": "Local",
+  "pdbCloud": "Nuvem",
+  "pdbLocalHint": "Neste computador: para trabalhar e testar",
+  "pdbCloudHint": "No Supabase Cloud: o que seus clientes usam",
+  "pdbProduction": "PRODUÇÃO",
+  "pdbTabHome": "Visão geral",
+  "pdbTabTables": "Tabelas",
+  "pdbTabUsers": "Usuários",
+  "pdbTabFiles": "Arquivos",
+  "pdbTabChanges": "Alterações",
+  "pdbOn": "Ligado",
+  "pdbOff": "Desligado",
+  "pdbCloudNone": "Não conectado",
+  "pdbOpenPage": "Abrir o Supabase",
+  "pdbStepWork": "Trabalhe aqui",
+  "pdbStepChanges": "Prepare as alterações",
+  "pdbStepPublish": "Coloque em produção",
+  "pdbTableCount": "{count, plural, =0{Nenhuma tabela} =1{1 tabela} other{{count} tabelas}}",
+  "@pdbTableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbToApply": "{count, plural, =0{Todas aplicadas aqui} =1{1 para aplicar aqui} other{{count} para aplicar aqui}}",
+  "@pdbToApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbToPublish": "{count, plural, =0{Tudo em produção} =1{1 alteração para publicar} other{{count} alterações para publicar}}",
+  "@pdbToPublish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbConnectLocalWhy": "Enquanto você trabalha, o app lê e grava no banco de dados deste computador.",
+  "pdbConnectCloudWhy": "Depois de publicado, o app usa este projeto na nuvem. No seu computador ele continua ligado ao banco local.",
+  "pdbCopyAddress": "Copiar o endereço",
+  "pdbCopyKey": "Copiar a chave pública",
+  "pdbCopied": "Copiado",
+  "pdbSignInTitle": "Entre com sua conta do Supabase",
+  "pdbSignInStep1": "Entre na página do Supabase: é a verdadeira, e a senha só é digitada lá.",
+  "pdbSignInStep2": "Crie um token de acesso (“Generate new token”) e copie.",
+  "pdbSignInStep3": "Cole aqui embaixo.",
+  "pdbToken": "Token de acesso",
+  "pdbSignIn": "Conectar a conta",
+  "pdbTokenKept": "O programa oficial do Supabase guarda neste computador. O assistente não vê.",
+  "pdbTokensPage": "Abrir a página do Supabase",
+  "pdbChooseTitle": "Escolha o projeto na nuvem",
+  "pdbChooseWhy": "É para onde “{project}” vai em produção. Escolher não muda nada lá.",
+  "@pdbChooseWhy": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbNoProjects": "Sua conta ainda não tem projetos.",
+  "pdbNewProject": "Criar um projeto novo",
+  "pdbNewProjectWhy": "É criado na página do Supabase, que também mostra o preço. Para clientes na Europa escolha uma região europeia. Depois verifique de novo.",
+  "pdbAsleep": "Este projeto está pausado: reative na página do Supabase.",
+  "pdbDashboard": "Abrir a página do projeto",
+  "pdbChangeProject": "Trocar de projeto",
+  "pdbSignOut": "Sair do Supabase",
+  "pdbChangesWhy": "Cada alteração do banco é um arquivo do projeto. Primeiro você testa aqui, depois a mesma vai para produção.",
+  "pdbNoChanges": "Ainda não há alterações. Diga ao assistente o que quer salvar: ele escreve, você testa e publica.",
+  "pdbDone": "Aplicada",
+  "pdbWaiting": "Para aplicar",
+  "pdbUnknown": "Não se sabe",
+  "pdbLosesData": "Pode apagar dados",
+  "pdbApplyHere": "Aplicar localmente",
+  "pdbPublish": "Colocar em produção…",
+  "pdbPublishTitle": "Colocar em produção em “{name}”?",
+  "@pdbPublishTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbPublishBody": "{count, plural, =1{Esta alteração muda na hora o banco de verdade, o dos seus clientes:} other{Estas {count} alterações mudam na hora o banco de verdade, o dos seus clientes:}}",
+  "@pdbPublishBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdbPublishUntried": "Algumas não constam como testadas no banco deste computador.",
+  "pdbPublishLoses": "Pelo menos uma pode apagar dados, e não dá para desfazer daqui. Confira antes se há uma cópia: o plano grátis do Supabase não faz sozinho.",
+  "pdbPublishGo": "Colocar em produção",
+  "pdbNothingToPublish": "Não há nada para publicar: a nuvem já tem tudo.",
+  "pdbInBrowser": "Esta página do Supabase abre no navegador.",
+  "pdbNeedsOn": "Ligue o banco para ver esta página.",
+  "pdbNeedsCloud": "Conecte um projeto na nuvem para ver esta página.",
+  "pdbPageTrouble": "A página não abre: {why}",
+  "@pdbPageTrouble": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "pdbSigningIn": "Conectando a conta…",
+  "pdbSigningOut": "Saindo…",
+  "pdbChoosing": "Conectando o projeto…",
+  "pdbChecking": "Verificando o que mudaria na nuvem. Nada é alterado ainda…",
+  "pdbPublishing": "Colocando em produção. Não feche o BrainiacPlus…",
+  "pdbStaysOn": "Continua ligado mesmo se você fechar o BrainiacPlus, até desligá-lo.",
   "pdEnv": "Variáveis de ambiente",
   "pdEnvHint": "O arquivo .env do projeto",
   "pdMemory": "Memória do projeto",

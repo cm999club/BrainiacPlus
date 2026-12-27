@@ -53,6 +53,22 @@ final List<HostileForm> forms = [
     },
   ),
   (
+    name: 'sbp_',
+    sample: 'sbp_${'a1b2c3d4e5' * 4}',
+    texts: {
+      'sbp_ glued': repeated('sbp_'),
+      'one short': repeated('.sbp_${'a' * 39}'),
+    },
+  ),
+  (
+    name: 'sb_secret_',
+    sample: 'sb_secret_${'A1b2C3d4E5' * 3}',
+    texts: {
+      'sb_secret_ glued': repeated('sb_secret_'),
+      'one short': repeated('.sb_secret_${'a' * 19}'),
+    },
+  ),
+  (
     name: 'xoxb-',
     sample: 'xoxb-1234567890-abcdefghij',
     texts: {

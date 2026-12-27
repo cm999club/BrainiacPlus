@@ -16964,6 +16964,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'emulator': '模拟器',
       'plan': '计划',
       'brand': '品牌',
+      'database': '数据库',
       'env': '环境变量',
       'engine': 'AI 引擎',
       'threads': '线程',
@@ -17200,6 +17201,342 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdSandboxHint => '为代理按项目启用 Docker';
+
+  @override
+  String get pdDatabase => '数据库';
+
+  @override
+  String get pdDatabaseHint => 'Supabase：本地与云端';
+
+  @override
+  String get pdbNeedsDocker => '数据库需要 Docker，目前还没有安装。';
+
+  @override
+  String get pdbNeedsNode => '数据库需要 Node.js，目前还没有安装。';
+
+  @override
+  String get pdbOffNew =>
+      '这个项目还没有数据库。开启后，你将通过 Supabase 获得数据表、登录和文件上传，全部在你的电脑上。';
+
+  @override
+  String get pdbOffPrepared => '数据库已关闭，数据安全地保存在你的电脑上。';
+
+  @override
+  String get pdbTurnOn => '开启';
+
+  @override
+  String get pdbTurnOff => '关闭';
+
+  @override
+  String get pdbWeight => '首次开启约需下载 2 GB。运行时约占用 1 GB 内存。';
+
+  @override
+  String get pdbStarting => '正在开启数据库。首次可能需要几分钟。';
+
+  @override
+  String get pdbStopping => '正在关闭数据库…';
+
+  @override
+  String get pdbApplying => '正在应用更改…';
+
+  @override
+  String get pdbConnecting => '正在连接应用…';
+
+  @override
+  String get pdbOpen => '网络中的其他电脑可以访问这个数据库：它不是由 BrainiacPlus 启动的。';
+
+  @override
+  String get pdbClose => '对网络关闭';
+
+  @override
+  String pdbPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项更改已就绪，尚未写入数据库。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPendingUnread => '无法读取待应用的更改。';
+
+  @override
+  String get pdbApply => '应用';
+
+  @override
+  String get pdbConnect => '连接应用';
+
+  @override
+  String get pdbTables => '数据表';
+
+  @override
+  String get pdbTablesUnread => '无法读取数据表。请点击“重新检查”。';
+
+  @override
+  String get pdbNoTables => '还没有数据表。告诉助手您想保存什么：它来准备，您在“变更”中应用。';
+
+  @override
+  String pdbRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbUnprotected => '未受保护';
+
+  @override
+  String get pdbUnprotectedWhy => '打开应用的任何人都能读取和修改所有行。请让助手添加访问规则（RLS）。';
+
+  @override
+  String get pdbBack => '数据表';
+
+  @override
+  String get pdbNoRows => '没有数据行。';
+
+  @override
+  String pdbRowsShown(int count) {
+    return '最多 $count 行。';
+  }
+
+  @override
+  String get pdbLocal => '本地';
+
+  @override
+  String get pdbCloud => '云端';
+
+  @override
+  String get pdbLocalHint => '在这台电脑上：用于开发和测试';
+
+  @override
+  String get pdbCloudHint => '在 Supabase Cloud 上：客户使用的数据库';
+
+  @override
+  String get pdbProduction => '生产环境';
+
+  @override
+  String get pdbTabHome => '概览';
+
+  @override
+  String get pdbTabTables => '数据表';
+
+  @override
+  String get pdbTabUsers => '用户';
+
+  @override
+  String get pdbTabFiles => '文件';
+
+  @override
+  String get pdbTabChanges => '变更';
+
+  @override
+  String get pdbOn => '已开启';
+
+  @override
+  String get pdbOff => '已关闭';
+
+  @override
+  String get pdbCloudNone => '未连接';
+
+  @override
+  String get pdbOpenPage => '打开 Supabase';
+
+  @override
+  String get pdbStepWork => '在这里开发';
+
+  @override
+  String get pdbStepChanges => '准备变更';
+
+  @override
+  String get pdbStepPublish => '发布到生产环境';
+
+  @override
+  String pdbTableCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个数据表',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本地还有 $count 项待应用',
+      zero: '本地已全部应用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdbToPublish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项变更待发布',
+      zero: '已全部发布',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbConnectLocalWhy => '开发时，应用读写这台电脑上的数据库。';
+
+  @override
+  String get pdbConnectCloudWhy => '发布后应用使用此云端项目；在您的电脑上仍连接本地数据库。';
+
+  @override
+  String get pdbCopyAddress => '复制地址';
+
+  @override
+  String get pdbCopyKey => '复制公钥';
+
+  @override
+  String get pdbCopied => '已复制';
+
+  @override
+  String get pdbSignInTitle => '登录您的 Supabase 账户';
+
+  @override
+  String get pdbSignInStep1 => '在 Supabase 页面登录：这是官方页面，密码只在那里输入。';
+
+  @override
+  String get pdbSignInStep2 => '创建访问令牌（“Generate new token”）并复制。';
+
+  @override
+  String get pdbSignInStep3 => '粘贴到下方。';
+
+  @override
+  String get pdbToken => '访问令牌';
+
+  @override
+  String get pdbSignIn => '连接账户';
+
+  @override
+  String get pdbTokenKept => '由 Supabase 官方程序保存在这台电脑上，助手看不到。';
+
+  @override
+  String get pdbTokensPage => '打开 Supabase 页面';
+
+  @override
+  String get pdbChooseTitle => '选择云端项目';
+
+  @override
+  String pdbChooseWhy(String project) {
+    return '“$project” 将发布到此处。选择不会更改云端内容。';
+  }
+
+  @override
+  String get pdbNoProjects => '您的账户还没有项目。';
+
+  @override
+  String get pdbNewProject => '创建新项目';
+
+  @override
+  String get pdbNewProjectWhy => '在 Supabase 页面创建，页面也会显示价格。欧洲客户请选择欧洲区域，然后重新检查。';
+
+  @override
+  String get pdbAsleep => '该项目已暂停：请在 Supabase 页面恢复。';
+
+  @override
+  String get pdbDashboard => '打开项目页面';
+
+  @override
+  String get pdbChangeProject => '更换云端项目';
+
+  @override
+  String get pdbSignOut => '退出 Supabase';
+
+  @override
+  String get pdbChangesWhy => '数据库的每项变更都是项目中的一个文件：先在本地测试，再将同一变更发布到生产环境。';
+
+  @override
+  String get pdbNoChanges => '还没有变更。告诉助手您想保存什么：它来编写，您来测试和发布。';
+
+  @override
+  String get pdbDone => '已应用';
+
+  @override
+  String get pdbWaiting => '待应用';
+
+  @override
+  String get pdbUnknown => '未知';
+
+  @override
+  String get pdbLosesData => '可能删除数据';
+
+  @override
+  String get pdbApplyHere => '在本地应用';
+
+  @override
+  String get pdbPublish => '发布到生产环境…';
+
+  @override
+  String pdbPublishTitle(String name) {
+    return '发布到“$name”的生产环境？';
+  }
+
+  @override
+  String pdbPublishBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '以下 $count 项变更会立即修改客户使用的真实数据库：',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdbPublishUntried => '其中部分变更似乎未在这台电脑的数据库上测试过。';
+
+  @override
+  String get pdbPublishLoses =>
+      '至少有一项可能删除数据，且无法在此撤销。请先确认已有备份：Supabase 免费版不会自动备份。';
+
+  @override
+  String get pdbPublishGo => '发布到生产环境';
+
+  @override
+  String get pdbNothingToPublish => '没有可发布的内容：云端已是最新。';
+
+  @override
+  String get pdbInBrowser => '此 Supabase 页面在浏览器中打开。';
+
+  @override
+  String get pdbNeedsOn => '开启数据库后可查看此页面。';
+
+  @override
+  String get pdbNeedsCloud => '连接云端项目后可查看此页面。';
+
+  @override
+  String pdbPageTrouble(String why) {
+    return '页面无法打开：$why';
+  }
+
+  @override
+  String get pdbSigningIn => '正在连接账户…';
+
+  @override
+  String get pdbSigningOut => '正在退出…';
+
+  @override
+  String get pdbChoosing => '正在连接项目…';
+
+  @override
+  String get pdbChecking => '正在检查云端会有哪些变化，尚未做任何修改…';
+
+  @override
+  String get pdbPublishing => '正在发布到生产环境，请勿关闭 BrainiacPlus…';
+
+  @override
+  String get pdbStaysOn => '即使关闭 BrainiacPlus，数据库也会继续运行，直到你将它关闭。';
 
   @override
   String get pdEnv => '环境变量';
