@@ -2,6 +2,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../dashboard/widgets/hud/hud_theme.dart';
+import '../agents/project_agents_section.dart';
 
 /// The slim strip on the left of the project's chat, right under its title:
 /// its icon shows and hides the conversations beside the chat, and a swipe
@@ -49,50 +50,59 @@ class ChatSessionsRail extends StatelessWidget {
           ),
         ),
         alignment: Alignment.topCenter,
-        child: Tooltip(
-          message: label,
-          child: Semantics(
-            button: true,
-            toggled: open,
-            label: label,
-            child: InkWell(
-              key: const ValueKey('chat-sessions-toggle'),
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => onChanged(!open),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: open
-                      ? HudTheme.accentGlow.withValues(alpha: 0.16)
-                      : Colors.transparent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Tooltip(
+              message: label,
+              child: Semantics(
+                button: true,
+                toggled: open,
+                label: label,
+                child: InkWell(
+                  key: const ValueKey('chat-sessions-toggle'),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: HudTheme.accentGlow.withValues(
-                      alpha: open ? 0.55 : 0.18,
+                  onTap: () => onChanged(!open),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: open
+                          ? HudTheme.accentGlow.withValues(alpha: 0.16)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: HudTheme.accentGlow.withValues(
+                          alpha: open ? 0.55 : 0.18,
+                        ),
+                      ),
+                      boxShadow: open
+                          ? [
+                              BoxShadow(
+                                color: HudTheme.accentGlow.withValues(
+                                  alpha: 0.35,
+                                ),
+                                blurRadius: 12,
+                              ),
+                            ]
+                          : null,
                     ),
-                  ),
-                  boxShadow: open
-                      ? [
-                          BoxShadow(
-                            color: HudTheme.accentGlow.withValues(alpha: 0.35),
-                            blurRadius: 12,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Center(
-                  child: ConversationsGlyph(
-                    open: open,
-                    color: open
-                        ? HudTheme.accentGlow
-                        : Colors.white.withValues(alpha: 0.7),
+                    child: Center(
+                      child: ConversationsGlyph(
+                        open: open,
+                        color: open
+                            ? HudTheme.accentGlow
+                            : Colors.white.withValues(alpha: 0.7),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            // With the conversations hidden, their agents still show here.
+            if (!open) const ProjectAgentsRailButton(),
+          ],
         ),
       ),
     );

@@ -17,6 +17,7 @@ import '../../ai_assistant/controllers/ai_chat_controller.dart';
 import '../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../ai_assistant/models/background_task.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
+import '../../ai_assistant/widgets/agents/project_agents_section.dart';
 import '../controllers/project_run_controller.dart';
 import '../providers/project_creation_controller.dart';
 import '../providers/project_identity_provider.dart';
@@ -293,7 +294,7 @@ class _FirstStepsCardState extends ConsumerState<FirstStepsCard> {
             ? context.l10n.fsAgentBuilding
             : context.l10n.fsAgentBuildingN(plan.doneCount, plan.steps.length),
       ),
-      TaskStatus.completed => (
+      TaskStatus.completed when task.partsLeft == 0 => (
         AppIcons.check,
         HudTheme.ok,
         context.l10n.fsAgentDone,
@@ -311,7 +312,12 @@ class _FirstStepsCardState extends ConsumerState<FirstStepsCard> {
       children: [
         _line(icon, color, text),
         TextButton(
-          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.agentRuns),
+          key: const ValueKey('firstSteps.follow'),
+          onPressed: () {
+            final page = ProjectAgentsScope.maybeOf(context);
+            if (page != null) return page.openTask(task.id);
+            Navigator.of(context).pushNamed(AppRoutes.agentRuns);
+          },
           child: Text(context.l10n.rowFollow),
         ),
       ],

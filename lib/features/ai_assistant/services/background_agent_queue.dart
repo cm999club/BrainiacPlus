@@ -617,6 +617,36 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
     return true;
   }
 
+  /// Whether [resumeParts] has something to do: an ended team run with
+  /// parts that failed, stopped or never started.
+  bool canResumeParts(String id) => (_find(id)?.partsLeft ?? 0) > 0;
+
+  /// «Riprendi le parti mancanti»: puts an ended team run back in the
+  /// queue to do only the parts not done yet, with the engine of now. The
+  /// parts done stay done, and the undo record goes on from there. False,
+  /// and nothing changes, when there is nothing left to do.
+  bool resumeParts(String id) {
+    final task = _find(id);
+    if (task == null || task.partsLeft == 0) return false;
+    _replace(
+      task.copyWith(
+        status: TaskStatus.queued,
+        clearFinished: true,
+        clearAutopilotLine: true,
+        clearMeter: true,
+        clearError: true,
+        teamSubtasks: List.unmodifiable([
+          for (final s in task.teamSubtasks!)
+            s.status == TeamSubtaskStatus.done ? s : s.again(),
+        ]),
+      ),
+    );
+    _note(id, TaskEvent(TaskEventKind.resumed, _now()));
+    _persist();
+    _drain();
+    return true;
+  }
+
   /// The words a task let go with [letGo] closes its summary with.
   static const letGoNote = 'Lasciato stare dalla persona.';
 
