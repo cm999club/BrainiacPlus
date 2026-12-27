@@ -24,6 +24,7 @@ import '../../controllers/project_agents_provider.dart';
 import '../../models/project_team.dart';
 import '../project/project_agents_panel.dart';
 import 'background_agents_layout.dart';
+import 'project_agents_section.dart';
 import 'team_strip.dart';
 
 /// Apre il pannello degli agenti come foglio. Stava privata nella shell
@@ -97,10 +98,12 @@ bool _passes(AgentsFilter f, BackgroundTask t) => switch (f) {
   AgentsFilter.toReview =>
     t.status == TaskStatus.needsInput ||
         t.status == TaskStatus.failed ||
-        t.status == TaskStatus.interrupted,
+        t.status == TaskStatus.interrupted ||
+        (t.status == TaskStatus.completed && t.partsLeft > 0),
   AgentsFilter.active => t.isActive,
   AgentsFilter.finished =>
-    t.status == TaskStatus.completed || t.status == TaskStatus.cancelled,
+    (t.status == TaskStatus.completed && t.partsLeft == 0) ||
+        t.status == TaskStatus.cancelled,
 };
 
 class _BackgroundAgentsPanelState extends ConsumerState<BackgroundAgentsPanel> {
@@ -650,6 +653,15 @@ class _FilterChip extends StatelessWidget {
   }
 }
 
+/// «adesso», «3 min fa», «2 h fa», o il giorno: dall'ultima cosa che il
+/// compito ha fatto (finito, partito, dato).
+String agentTaskAgo(BuildContext context, DateTime at) {
+  final d = DateTime.now().difference(at);
+  if (d.inMinutes < 60) return context.l10n.baAgo(d.inMinutes.clamp(0, 59));
+  if (d.inHours < 24) return context.l10n.baHoursAgo(d.inHours);
+  return '${at.day}/${at.month}';
+}
+
 class _BackgroundTaskTile extends StatelessWidget {
   final BackgroundTask task;
   final BackgroundAgentQueue queue;
@@ -682,18 +694,9 @@ class _BackgroundTaskTile extends StatelessWidget {
     return null;
   }
 
-  /// «adesso», «3 min fa», «2 h fa», o il giorno: dall'ultima cosa che il
-  /// compito ha fatto (finito, partito, dato).
-  static String _ago(BuildContext context, DateTime at) {
-    final d = DateTime.now().difference(at);
-    if (d.inMinutes < 60) return context.l10n.baAgo(d.inMinutes.clamp(0, 59));
-    if (d.inHours < 24) return context.l10n.baHoursAgo(d.inHours);
-    return '${at.day}/${at.month}';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final meta = _StatusMeta.of(task.status, context.l10n);
+    final meta = _StatusMeta.of(task, context.l10n);
     final assignee = _assignee;
     final when = task.finishedAt ?? task.startedAt ?? task.createdAt;
     return Container(
@@ -751,7 +754,7 @@ class _BackgroundTaskTile extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            ..._actions(context),
+            BackgroundTaskActions(task: task, queue: queue),
           ],
         ),
         const SizedBox(height: 6),
@@ -761,6 +764,20 @@ class _BackgroundTaskTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 13),
         ),
+        // Nella pagina del progetto: la scheda con quello che sta facendo.
+        if (ProjectAgentsScope.maybeOf(context) case final scope?
+            when scope.owns(task))
+          TextButton.icon(
+            key: ValueKey('bg-task-watch-${task.id}'),
+            onPressed: () => scope.openTask(task.id),
+            icon: const Icon(Icons.visibility_outlined, size: 15),
+            label: Text(context.l10n.bvWatch),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              visualDensity: VisualDensity.compact,
+              textStyle: _buttonText(context),
+            ),
+          ),
         const SizedBox(height: 5),
         Row(
           children: [
@@ -786,7 +803,7 @@ class _BackgroundTaskTile extends StatelessWidget {
               ),
             ],
             Text(
-              _ago(context, when),
+              agentTaskAgo(context, when),
               style: const TextStyle(
                 fontSize: 11,
                 color: AppColors.textTertiary,
@@ -873,65 +890,11 @@ class _BackgroundTaskTile extends StatelessWidget {
               style: const TextStyle(fontSize: 11),
             )
           else
-            for (final sub in subs) _subtaskRow(sub),
+            for (final sub in subs) TeamPartRow(part: sub, team: team),
         ],
       ],
     );
   }
-
-  Widget _subtaskRow(TeamSubtaskState sub) => Padding(
-    padding: const EdgeInsets.only(top: 4),
-    child: Row(
-      children: [
-        SizedBox(width: 14, child: Center(child: _subtaskGlyph(sub.status))),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            // Girato ma non chiuso: lo dice, invece di passare per fatto.
-            sub.status == TeamSubtaskStatus.stopped
-                ? '${sub.title} · fermato'
-                : sub.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11),
-          ),
-        ),
-        const SizedBox(width: 6),
-        BackgroundAgentsPanel._pill(
-          memberName(team, sub.agentId),
-          AppColors.systemBlue,
-        ),
-      ],
-    ),
-  );
-
-  Widget _subtaskGlyph(TeamSubtaskStatus status) => switch (status) {
-    TeamSubtaskStatus.pending => const Icon(
-      Icons.radio_button_unchecked,
-      size: 12,
-      color: AppColors.systemGray,
-    ),
-    TeamSubtaskStatus.running => const SizedBox(
-      width: 10,
-      height: 10,
-      child: CircularProgressIndicator(strokeWidth: 1.5),
-    ),
-    TeamSubtaskStatus.done => const Icon(
-      Icons.check_circle,
-      size: 12,
-      color: AppColors.systemGreen,
-    ),
-    TeamSubtaskStatus.failed => const Icon(
-      Icons.cancel,
-      size: 12,
-      color: AppColors.systemRed,
-    ),
-    TeamSubtaskStatus.stopped => const Icon(
-      Icons.pause_circle_outline,
-      size: 12,
-      color: AppColors.systemOrange,
-    ),
-  };
 
   String _subtitle() {
     final parts = <String>[
@@ -943,6 +906,27 @@ class _BackgroundTaskTile extends StatelessWidget {
     final base = parts.join(' · ');
     return tail == null ? base : '$base — $tail';
   }
+}
+
+/// What can be done with a task now: stop, go on, start again, undo,
+/// remove. Icons on the tile of the list, words ([labelled]) in the panel
+/// of one agent.
+class BackgroundTaskActions extends StatelessWidget {
+  final BackgroundTask task;
+  final BackgroundAgentQueue queue;
+  final bool labelled;
+
+  const BackgroundTaskActions({
+    super.key,
+    required this.task,
+    required this.queue,
+    this.labelled = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => labelled
+      ? Wrap(spacing: 8, runSpacing: 8, children: _actions(context))
+      : Row(mainAxisSize: MainAxisSize.min, children: _actions(context));
 
   /// Fermare un agente al lavoro butta via quello che ha fatto finora, e il
   /// bottone stava accanto a «Togli»: chiede conferma. In coda no — non ha
@@ -973,11 +957,25 @@ class _BackgroundTaskTile extends StatelessWidget {
   }
 
   List<Widget> _actions(BuildContext context) {
+    // Una squadra finita a metà: si rifanno solo le parti che mancano.
+    final parts = [
+      if (task.partsLeft > 0)
+        _btn(
+          key: const ValueKey('agent.resumeParts'),
+          context,
+          Icons.play_arrow_rounded,
+          context.l10n.bvResumeParts,
+          () => queue.resumeParts(task.id),
+          AppColors.systemGreen,
+          primary: true,
+        ),
+    ];
     switch (task.status) {
       case TaskStatus.queued:
       case TaskStatus.running:
         return [
-          _iconBtn(
+          _btn(
+            context,
             Icons.stop_circle_outlined,
             context.l10n.baStop,
             () => _confirmCancel(context),
@@ -988,14 +986,17 @@ class _BackgroundTaskTile extends StatelessWidget {
       case TaskStatus.cancelled:
       case TaskStatus.interrupted:
         return [
-          _UndoButton(taskId: task.id),
-          _iconBtn(
+          ...parts,
+          _UndoButton(taskId: task.id, labelled: labelled),
+          _btn(
+            context,
             Icons.refresh,
             context.l10n.baRetry,
             () => queue.retry(task.id),
             AppColors.systemBlue,
           ),
-          _iconBtn(
+          _btn(
+            context,
             Icons.close,
             context.l10n.baRemove,
             () => queue.dismiss(task.id),
@@ -1004,14 +1005,16 @@ class _BackgroundTaskTile extends StatelessWidget {
         ];
       case TaskStatus.needsInput:
         return [
-          _UndoButton(taskId: task.id),
+          ...parts,
+          _UndoButton(taskId: task.id, labelled: labelled),
           // Solo finché l'app ha in memoria dove si era fermato: dopo un
           // riavvio resta «Ricomincia».
           if (queue.canResume(task.id))
             if (task.pendingAsk case final request?)
               // Le risposte si danno nella Scheda: da qui si riprende solo
               // lasciando decidere l'agente, e lo si dice.
-              _iconBtn(
+              _btn(
+                context,
                 Icons.play_arrow_rounded,
                 context.l10n.baResumeNoAnswer,
                 () => queue.resume(
@@ -1024,19 +1027,22 @@ class _BackgroundTaskTile extends StatelessWidget {
                 AppColors.systemGreen,
               )
             else
-              _iconBtn(
+              _btn(
+                context,
                 Icons.play_arrow_rounded,
                 context.l10n.baResume,
                 () => queue.resume(task.id, askId: task.pendingAsk?.id),
                 AppColors.systemGreen,
               ),
-          _iconBtn(
+          _btn(
+            context,
             Icons.refresh,
             context.l10n.baRestart,
             () => queue.retry(task.id),
             AppColors.systemBlue,
           ),
-          _iconBtn(
+          _btn(
+            context,
             Icons.close,
             context.l10n.baRemove,
             () => queue.dismiss(task.id),
@@ -1045,8 +1051,17 @@ class _BackgroundTaskTile extends StatelessWidget {
         ];
       case TaskStatus.completed:
         return [
-          _UndoButton(taskId: task.id),
-          _iconBtn(
+          ...parts,
+          _UndoButton(taskId: task.id, labelled: labelled),
+          _btn(
+            context,
+            Icons.refresh,
+            context.l10n.baRestart,
+            () => queue.retry(task.id),
+            AppColors.systemBlue,
+          ),
+          _btn(
+            context,
             Icons.close,
             context.l10n.baRemove,
             () => queue.dismiss(task.id),
@@ -1056,14 +1071,134 @@ class _BackgroundTaskTile extends StatelessWidget {
     }
   }
 
-  Widget _iconBtn(IconData icon, String tip, VoidCallback onTap, Color color) =>
-      IconButton(
-        icon: Icon(icon, size: 16, color: color),
-        tooltip: tip,
-        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-        padding: EdgeInsets.zero,
-        onPressed: onTap,
-      );
+  Widget _btn(
+    BuildContext context,
+    IconData icon,
+    String tip,
+    VoidCallback onTap,
+    Color color, {
+    Key? key,
+    bool primary = false,
+  }) => labelled
+      ? OutlinedButton.icon(
+          key: key,
+          onPressed: onTap,
+          icon: Icon(icon, size: 16, color: color),
+          label: Text(tip),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: primary ? color.withValues(alpha: 0.18) : null,
+            side: BorderSide(color: color.withValues(alpha: 0.45)),
+            textStyle: _buttonText(context),
+          ),
+        )
+      : IconButton(
+          key: key,
+          icon: Icon(icon, size: 16, color: color),
+          tooltip: tip,
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          padding: EdgeInsets.zero,
+          onPressed: onTap,
+        );
+}
+
+/// The theme's button text, a size smaller: its own font stays.
+TextStyle? _buttonText(BuildContext context) =>
+    Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 12.5);
+
+/// One part of a team's work: its state, its title, who does it. With
+/// [why] a part that failed also says the reason.
+class TeamPartRow extends StatelessWidget {
+  final TeamSubtaskState part;
+  final List<TeamMember> team;
+  final bool why;
+  const TeamPartRow({
+    super.key,
+    required this.part,
+    this.team = const [],
+    this.why = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final note = part.note;
+    final size = why ? 13.0 : 11.0;
+    return Padding(
+      padding: EdgeInsets.only(top: why ? 7 : 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SizedBox(width: 14, child: Center(child: _glyph(part.status))),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  // Girato ma non chiuso: lo dice, invece di passare per
+                  // fatto.
+                  part.status == TeamSubtaskStatus.stopped
+                      ? '${part.title} · fermato'
+                      : part.title,
+                  maxLines: why ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: size),
+                ),
+              ),
+              const SizedBox(width: 6),
+              BackgroundAgentsPanel._pill(
+                memberName(team, part.agentId),
+                AppColors.systemBlue,
+              ),
+            ],
+          ),
+          if (why &&
+              note != null &&
+              (part.status == TeamSubtaskStatus.failed ||
+                  part.status == TeamSubtaskStatus.stopped))
+            Padding(
+              padding: const EdgeInsets.only(left: 20, top: 2),
+              child: Text(
+                note,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondaryDark,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static Widget _glyph(TeamSubtaskStatus status) => switch (status) {
+    TeamSubtaskStatus.pending => const Icon(
+      Icons.radio_button_unchecked,
+      size: 12,
+      color: AppColors.systemGray,
+    ),
+    TeamSubtaskStatus.running => const SizedBox(
+      width: 10,
+      height: 10,
+      child: CircularProgressIndicator(strokeWidth: 1.5),
+    ),
+    TeamSubtaskStatus.done => const Icon(
+      Icons.check_circle,
+      size: 12,
+      color: AppColors.systemGreen,
+    ),
+    TeamSubtaskStatus.failed => const Icon(
+      Icons.cancel,
+      size: 12,
+      color: AppColors.systemRed,
+    ),
+    TeamSubtaskStatus.stopped => const Icon(
+      Icons.pause_circle_outline,
+      size: 12,
+      color: AppColors.systemOrange,
+    ),
+  };
 }
 
 /// The questions an office agent stopped on, and what the person has
@@ -1114,7 +1249,8 @@ class _PendingAskLines extends ConsumerWidget {
 /// the task (all attempts, all team workers) and deletes what it created.
 class _UndoButton extends ConsumerWidget {
   final String taskId;
-  const _UndoButton({required this.taskId});
+  final bool labelled;
+  const _UndoButton({required this.taskId, this.labelled = false});
 
   Future<void> _undo(
     BuildContext context,
@@ -1156,6 +1292,20 @@ class _UndoButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final checkpoint = ref.watch(backgroundUndoProvider(taskId)).valueOrNull;
     if (checkpoint == null) return const SizedBox.shrink();
+    if (labelled) {
+      return OutlinedButton.icon(
+        onPressed: () => _undo(context, ref, checkpoint),
+        icon: const Icon(Icons.undo, size: 16, color: AppColors.systemOrange),
+        label: Text(context.l10n.baUndo),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: BorderSide(
+            color: AppColors.systemOrange.withValues(alpha: 0.45),
+          ),
+          textStyle: _buttonText(context),
+        ),
+      );
+    }
     return IconButton(
       icon: const Icon(Icons.undo, size: 16, color: AppColors.systemOrange),
       tooltip: context.l10n.baUndo,
@@ -1214,44 +1364,51 @@ class _StatusMeta {
   final Color color;
   const _StatusMeta(this.label, this.icon, this.color);
 
-  static _StatusMeta of(TaskStatus s, AppLocalizations t) => switch (s) {
-    TaskStatus.queued => _StatusMeta(
-      t.baQueued,
-      Icons.schedule,
-      AppColors.systemGray,
-    ),
-    TaskStatus.running => _StatusMeta(
-      t.baRunning,
-      Icons.bolt,
-      AppColors.systemPurple,
-    ),
-    TaskStatus.completed => _StatusMeta(
-      t.baDone,
-      Icons.check_circle,
-      AppColors.systemGreen,
-    ),
-    TaskStatus.failed => _StatusMeta(
-      t.baFailed,
-      Icons.error_outline,
-      AppColors.systemRed,
-    ),
-    TaskStatus.cancelled => _StatusMeta(
-      t.baCancelled,
-      Icons.block,
-      AppColors.systemGray,
-    ),
-    TaskStatus.interrupted => _StatusMeta(
-      t.baInterrupted,
-      Icons.pause_circle_outline,
-      AppColors.systemOrange,
-    ),
-    // Non finito né fallito: si è fermato a chiederti qualcosa.
-    TaskStatus.needsInput => _StatusMeta(
-      t.baNeedsYou,
-      Icons.front_hand_outlined,
-      AppColors.systemOrange,
-    ),
-  };
+  static _StatusMeta of(BackgroundTask task, AppLocalizations t) =>
+      switch (task.status) {
+        // Salvato «completato» prima che l'app contasse le parti non riuscite.
+        TaskStatus.completed when task.partsLeft > 0 => _StatusMeta(
+          t.baPartial,
+          Icons.incomplete_circle,
+          AppColors.systemOrange,
+        ),
+        TaskStatus.queued => _StatusMeta(
+          t.baQueued,
+          Icons.schedule,
+          AppColors.systemGray,
+        ),
+        TaskStatus.running => _StatusMeta(
+          t.baRunning,
+          Icons.bolt,
+          AppColors.systemPurple,
+        ),
+        TaskStatus.completed => _StatusMeta(
+          t.baDone,
+          Icons.check_circle,
+          AppColors.systemGreen,
+        ),
+        TaskStatus.failed => _StatusMeta(
+          t.baFailed,
+          Icons.error_outline,
+          AppColors.systemRed,
+        ),
+        TaskStatus.cancelled => _StatusMeta(
+          t.baCancelled,
+          Icons.block,
+          AppColors.systemGray,
+        ),
+        TaskStatus.interrupted => _StatusMeta(
+          t.baInterrupted,
+          Icons.pause_circle_outline,
+          AppColors.systemOrange,
+        ),
+        // Non finito né fallito: si è fermato a chiederti qualcosa.
+        TaskStatus.needsInput => _StatusMeta(
+          t.baNeedsYou,
+          Icons.front_hand_outlined,
+          AppColors.systemOrange,
+        ),
+      };
 }
 
 Color _verdictColor(RunVerdict verdict) => switch (verdict) {
