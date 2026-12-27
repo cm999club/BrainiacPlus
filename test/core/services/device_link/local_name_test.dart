@@ -1,11 +1,63 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:brainiac_plus/core/services/device_link/local_name.dart';
 import 'package:brainiac_plus/core/services/device_link/relay/relay_address.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multicast_dns/multicast_dns.dart';
 
 /// Il nome di casa ritrova il computer quando il router gli cambia
 /// indirizzo. Non deve mai far partire una domanda per un indirizzo vero,
 /// né tenersi un «nessuno risponde».
+/// Un socket a cui il telefono vieta di mandare (rete mobile, permessi):
+/// l'errore arriva sullo stream, non a chi manda.
+class _RefusedSocket extends Stream<RawSocketEvent>
+    implements RawDatagramSocket {
+  final _events = StreamController<RawSocketEvent>();
+
+  @override
+  InternetAddress get address => InternetAddress.anyIPv4;
+  @override
+  StreamSubscription<RawSocketEvent> listen(
+    void Function(RawSocketEvent)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => _events.stream.listen(onData, onError: onError, onDone: onDone);
+  @override
+  int send(List<int> buffer, InternetAddress address, int port) {
+    _events.addError(const SocketException('Operation not permitted'));
+    return 0;
+  }
+
+  @override
+  void joinMulticast(InternetAddress group, [NetworkInterface? interface]) {}
+  @override
+  void close() => unawaited(_events.close());
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
+  test('la rete rifiuta la domanda: null, senza errori in giro', () async {
+    final client = MDnsClient(
+      rawDatagramSocketFactory:
+          (
+            host,
+            port, {
+            bool reuseAddress = true,
+            bool reusePort = true,
+            int ttl = 1,
+          }) async => _RefusedSocket(),
+    );
+    final found = await lookupLocalName(
+      'teuth.local',
+      timeout: const Duration(milliseconds: 50),
+      client: client,
+    );
+    expect(found, isNull);
+  });
+
   group('isLocalName', () {
     test('solo i nomi .local, maiuscole comprese', () {
       expect(isLocalName('nebula.local'), isTrue);
