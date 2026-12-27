@@ -2403,11 +2403,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatNoModel => 'nenhum modelo escolhido';
 
   @override
-  String chatAssistantLabel(String model) {
-    return 'Assistente  ·  $model';
-  }
-
-  @override
   String get chatAssistant => 'Assistente';
 
   @override
@@ -2421,16 +2416,58 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatVoiceOff => 'Voz do Core: desativada';
 
   @override
-  String get chatBackgroundOn =>
-      'Em segundo plano: a tarefa roda no painel Agentes';
+  String get chatModeChat => 'Chat';
 
   @override
-  String get chatBackgroundOff =>
-      'Em primeiro plano: a tarefa roda aqui no chat';
+  String get chatModePlan => 'Plano';
 
   @override
-  String get chatBackgroundNA =>
-      'O segundo plano vale para tarefas Plano/Agente';
+  String get chatModeAgent => 'Agente';
+
+  @override
+  String get chatModeTitle => 'Modo';
+
+  @override
+  String get chatSendHow => 'Onde o agente trabalha';
+
+  @override
+  String get chatSendHere => 'Executar aqui no chat';
+
+  @override
+  String get chatSendHereSub =>
+      'Você vê cada passo; o chat fica ocupado até terminar';
+
+  @override
+  String get chatSendBackground => 'Executar em segundo plano';
+
+  @override
+  String get chatSendBackgroundSub => 'Entra na fila e o chat fica livre';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return 'Motor: $engine, modelo $model, $state';
+  }
+
+  @override
+  String get chatEngineOn => 'ligado';
+
+  @override
+  String get chatEngineOff => 'desligado';
+
+  @override
+  String get chatEngineChecking => 'verificando…';
+
+  @override
+  String get chatEngineReserveAnswers => 'desligado, a reserva responde';
+
+  @override
+  String get chatEngineUnknownFile => 'modelo não reconhecido';
+
+  @override
+  String get chatReserveTitle => 'Reserva';
+
+  @override
+  String get chatEngineTitle => 'Motor em uso';
 
   @override
   String get chatHeldTip =>
@@ -2500,11 +2537,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatNewAnswer => 'nova resposta';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · reserva';
-  }
 
   @override
   String get chatFallbackOff => 'motor de reserva desativado';

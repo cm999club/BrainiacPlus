@@ -73,7 +73,6 @@ void main() {
       AgentResponseParser(),
       agentRunner: agent.runner(),
       agentMode: () => AgentMode.agent,
-      backgroundMode: () => true,
       enqueueBackground: (prompt, {required planMode}) {
         queued.add(prompt);
         return 'bgtask:${queued.length}';
@@ -82,7 +81,7 @@ void main() {
     );
     addTearDown(chat.dispose);
     await chat.restored;
-    await chat.sendComposed('usa questa chiave: $_key');
+    await chat.sendComposed('usa questa chiave: $_key', background: true);
     expect(queued, hasLength(1));
     expect(queued.single, isNot(contains(_key)));
     expect(queued.single, contains(kAgeKeyHidden));

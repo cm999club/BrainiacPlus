@@ -1748,21 +1748,40 @@
   "chatRetryTask": "Riprova il compito",
   "chatRegenerate": "Rigenera la risposta",
   "chatNoModel": "nessun modello scelto",
-  "chatAssistantLabel": "Assistente  ·  {model}",
-  "@chatAssistantLabel": {
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
   "chatAssistant": "Assistente",
   "chatEngineSettings": "Impostazioni del motore",
   "chatVoiceOn": "Voce del Core: attiva — le risposte vengono lette",
   "chatVoiceOff": "Voce del Core: spenta",
-  "chatBackgroundOn": "In background: il compito gira nel pannello Agenti",
-  "chatBackgroundOff": "In primo piano: il compito gira qui nella chat",
-  "chatBackgroundNA": "Il background vale per i compiti Piano/Agente",
+  "chatModeChat": "Chat",
+  "chatModePlan": "Piano",
+  "chatModeAgent": "Agente",
+  "chatModeTitle": "Modalità",
+  "chatSendHow": "Dove far lavorare l'agente",
+  "chatSendHere": "Esegui qui nella chat",
+  "chatSendHereSub": "Vedi ogni passo; la chat è occupata finché non finisce",
+  "chatSendBackground": "Esegui in background",
+  "chatSendBackgroundSub": "Va in coda e la chat resta libera",
+  "chatEnginePill": "Motore: {engine}, modello {model}, {state}",
+  "@chatEnginePill": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEngineOn": "acceso",
+  "chatEngineOff": "spento",
+  "chatEngineChecking": "verifico…",
+  "chatEngineReserveAnswers": "spento, risponde la riserva",
+  "chatEngineUnknownFile": "modello non riconosciuto",
+  "chatReserveTitle": "Riserva",
+  "chatEngineTitle": "Motore in uso",
   "chatHeldTip": "C'è un compito in corso in questa chat: premi Ferma per cambiare.",
   "chatFreeChat": "Chat libera",
   "chatHeldBefore": "L'assistente sta lavorando in ",
@@ -1816,14 +1835,6 @@
   },
   "chatSettings": "Impostazioni",
   "chatNewAnswer": "nuova risposta",
-  "chatFallbackLabel": "{engine} · riserva",
-  "@chatFallbackLabel": {
-    "placeholders": {
-      "engine": {
-        "type": "String"
-      }
-    }
-  },
   "chatFallbackOff": "motore di riserva disattivato",
   "chatHintModes": "Chat risponde · Piano propone · Agente esegue",
   "chatHintMention": "@ per citare un file, un agente o una skill",

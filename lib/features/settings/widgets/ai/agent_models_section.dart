@@ -12,6 +12,7 @@ import '../../../ai_assistant/services/agent_registry.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../models/extended_settings.dart';
 import '../../providers/extended_settings_provider.dart';
+import '../../providers/model_namer_provider.dart';
 import '../../services/model_catalog.dart';
 import '../settings_warning.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -48,12 +49,10 @@ class AgentModelsSection extends ConsumerWidget {
       presetId: settings.aiBackendPreset,
       ollamaModel: settings.ollamaModelName,
     );
-    final globalLabel = LocalAiPresets.describe(
-      ds4ModelId: settings.ds4ModelId,
-      presetId: settings.aiBackendPreset,
-      customEndpoint: settings.ollamaEndpoint,
-      ollamaModel: settings.ollamaModelName,
-      customModelName: settings.customModelName,
+    final globalLabel = engineAndModel(
+      settings,
+      ref.watch(engineModelNameProvider),
+      noModel: context.l10n.chatNoModel,
     );
     final global = settings.aiTarget;
     // Gli agenti senza un modello proprio ereditano quello globale: se è
