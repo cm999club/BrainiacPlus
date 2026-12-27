@@ -105,6 +105,7 @@ Future<ScaffoldResult> createProjectUnattended(
       verifyOk: s.verifyOk,
       craftLinked: s.craftLinked,
       craftLinkFailed: s.craftLinkFailed,
+      team: s.team,
     ),
   );
 }

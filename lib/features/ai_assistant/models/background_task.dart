@@ -55,22 +55,31 @@ class TeamSubtaskState {
   /// a failed one failed. Null until it ends.
   final String? note;
 
+  /// The project files it wrote, relative to the project: where the parts
+  /// after it find its work, a resumed one too.
+  final List<String> files;
+
   const TeamSubtaskState({
     required this.title,
     required this.agentId,
     this.status = TeamSubtaskStatus.pending,
     this.prompt,
     this.note,
+    this.files = const [],
   });
 
-  TeamSubtaskState copyWith({TeamSubtaskStatus? status, String? note}) =>
-      TeamSubtaskState(
-        title: title,
-        agentId: agentId,
-        status: status ?? this.status,
-        prompt: prompt,
-        note: note ?? this.note,
-      );
+  TeamSubtaskState copyWith({
+    TeamSubtaskStatus? status,
+    String? note,
+    List<String>? files,
+  }) => TeamSubtaskState(
+    title: title,
+    agentId: agentId,
+    status: status ?? this.status,
+    prompt: prompt,
+    note: note ?? this.note,
+    files: files ?? this.files,
+  );
 
   /// This part to be done again: how it ended the last time goes.
   TeamSubtaskState again() =>
@@ -82,6 +91,7 @@ class TeamSubtaskState {
     'status': status.name,
     if (prompt != null) 'prompt': prompt,
     if (note != null) 'note': note,
+    if (files.isNotEmpty) 'files': files,
   };
 
   /// Unknown/absent status → pending: a persisted checklist we can no longer
@@ -97,6 +107,11 @@ class TeamSubtaskState {
       ),
       prompt: json['prompt'] as String?,
       note: json['note'] as String?,
+      files: [
+        if (json['files'] case final List<Object?> list)
+          for (final f in list)
+            if (f is String) f,
+      ],
     );
   }
 }

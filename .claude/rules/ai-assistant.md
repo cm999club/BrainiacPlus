@@ -97,8 +97,18 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - Quelli del progetto stanno in `.brainiac/agents/<id>.md` (pannello
   «Sottoagenti», `models/project_agent.dart`); il planner usa quelli.
 - Pronti all'uso: dieci «Assistenti Plus», uno per linguaggio
-  (`models/plus_assistants.dart`), e sei specialisti di ruolo con solo gli
-  strumenti del loro mestiere (`models/team_roles.dart`).
+  (`models/plus_assistants.dart`), e gli specialisti con solo gli strumenti
+  del loro mestiere, di ruolo, per costruire e per i contenuti
+  (`models/team_roles.dart`).
+- La squadra di serie per ogni tipo di progetto sta in
+  `models/project_squad.dart`, al massimo quattro: la GPU fa una inferenza per
+  volta e i membri lavorano a turno. Perché:
+  `docs/superpowers/specs/2026-12-26-project-squad-design.md`.
+- Gli agenti interni di `AgentRegistry` valgono solo nel codice di
+  BrainiacPlus: in un progetto della persona il planner offre i suoi
+  sottoagenti o nessuno (`TeamPlanner.inProject`).
+- Ogni passo della squadra riceve la richiesta intera e, dai passi prima, chi,
+  resoconto e file toccati (`TeamSubtaskState.files`).
 - La squadra che mostrano pannello e stanza 3D: `models/project_team.dart`.
 
 ## Agenti in background di un progetto

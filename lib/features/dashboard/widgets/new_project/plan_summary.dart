@@ -32,6 +32,9 @@ class PlanSummary extends StatelessWidget {
   /// How many files go in `inbox/`.
   final int materials;
 
+  /// The subagents written in `.brainiac/agents/`, by id.
+  final List<String> team;
+
   const PlanSummary({
     super.key,
     required this.recipe,
@@ -40,6 +43,7 @@ class PlanSummary extends StatelessWidget {
     this.postgres = false,
     this.hasFeatures = false,
     this.materials = 0,
+    this.team = const [],
   });
 
   @override
@@ -56,6 +60,7 @@ class PlanSummary extends StatelessWidget {
       '.brainiac/rules.md',
       '.brainiac/project.json',
       if (hasFeatures) '.brainiac/plan.md',
+      for (final id in team) '.brainiac/agents/$id.md',
       if (postgres) ...['compose.yaml', t.nppEnvNever, '.env.example'],
       if (materials > 0) 'inbox/ ($materials)',
     ];
