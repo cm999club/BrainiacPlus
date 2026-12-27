@@ -11,6 +11,7 @@
 #include "control_center.h"
 #include "flutter/generated_plugin_registrant.h"
 #include "frame_watchdog.h"
+#include "network_state.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -40,6 +41,8 @@ struct _MyApplication {
   // brainiac/browser_logins: the web window's cookies on disk, and Chrome's
   // logins brought in site by site (linux/runner/browser_logins.cc).
   BrowserLogins* browser_logins;
+  // Whether the internet works (linux/runner/network_state.cc).
+  NetworkState* network_state;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -726,6 +729,7 @@ static void my_application_activate(GApplication* application) {
   FlEngine* engine = fl_view_get_engine(view);
   FlBinaryMessenger* messenger = fl_engine_get_binary_messenger(engine);
   self->browser_logins = browser_logins_new(messenger);
+  self->network_state = network_state_new(messenger, window);
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->window_channel = fl_method_channel_new(messenger, "brainiac/window",
                                                 FL_METHOD_CODEC(codec));
@@ -857,6 +861,7 @@ static void my_application_dispose(GObject* object) {
   g_clear_object(&self->indicator);
   g_clear_pointer(&self->control_center, control_center_free);
   g_clear_pointer(&self->browser_logins, browser_logins_free);
+  g_clear_pointer(&self->network_state, network_state_free);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

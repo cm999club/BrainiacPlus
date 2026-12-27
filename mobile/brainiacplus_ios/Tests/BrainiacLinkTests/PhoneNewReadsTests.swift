@@ -151,6 +151,8 @@ extension PhoneNewReadsTests {
         XCTAssertEqual(status.agents.first?.status, expected["agentStatus"]?.string)
         XCTAssertEqual(status.agents.first?.subagents.count, expected["subagents"]?.int)
         XCTAssertEqual(status.services.count, expected["services"]?.int)
+        XCTAssertEqual(status.internet?.rawValue, expected["internet"]?.string)
+        XCTAssertEqual(status.internet?.works, false)
         XCTAssertEqual(status.cpu, expected["cpu"]?.int)
         XCTAssertEqual(status.memory, expected["memory"]?.int)
         XCTAssertEqual(status.disk, expected["disk"]?.int)

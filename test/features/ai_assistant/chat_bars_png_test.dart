@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/core/network/internet_status.dart';
 import 'package:brainiac_plus/core/services/engine_live.dart';
 import 'package:brainiac_plus/core/services/qwen_model.dart';
 import 'package:brainiac_plus/core/services/voice_input_service.dart';
@@ -62,6 +63,17 @@ class _Qwen4Probe extends EngineProbe {
       QwenProps(modelPath: '/models/${QwenModel.qwen4.ggufFile}');
 }
 
+/// La rete che la figura vuole mostrare.
+class _Internet extends InternetStatusNotifier {
+  _Internet(this.first);
+  final InternetStatus first;
+
+  @override
+  InternetStatus build() => first;
+
+  void now(InternetStatus status) => state = status;
+}
+
 /// Un microfono finto che ascolta e basta.
 class _OpenMic extends VoiceInputService {
   _OpenMic() : super(home: '/fake');
@@ -99,6 +111,8 @@ void main() {
       String? tap,
       Duration? listening,
       bool closesAlone = false,
+      InternetStatus internet = InternetStatus.online,
+      InternetStatus? thenInternet,
     }) async {
       tester.view.physicalSize = Size(width * 2, height * 2);
       tester.view.devicePixelRatio = 2;
@@ -113,6 +127,7 @@ void main() {
             ),
           ),
           voiceInputServiceProvider.overrideWithValue(mic),
+          internetStatusProvider.overrideWith(() => _Internet(internet)),
           engineProbeProvider.overrideWithValue(_Qwen4Probe()),
           backendStatusProvider.overrideWith(
             (ref) async => (primary: true, fallback: false),
@@ -188,6 +203,13 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
+      if (thenInternet != null) {
+        (h.container.read(internetStatusProvider.notifier) as _Internet).now(
+          thenInternet,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
       expect(tester.takeException(), isNull);
       await decodeImages();
       await tester.runAsync(() async {
@@ -201,6 +223,26 @@ void main() {
       await tearDownPanel(tester, h);
     }
 
+    for (final (name, width) in [('media', 610.0), ('stretta', 380.0)]) {
+      testWidgets(
+        'la rete cade, $name',
+        (t) => shoot(
+          t,
+          'rete-cade-$name',
+          width: width,
+          thenInternet: InternetStatus.offline,
+        ),
+      );
+    }
+    testWidgets(
+      'senza rete',
+      (t) => shoot(
+        t,
+        'rete-assente',
+        width: 610,
+        internet: InternetStatus.offline,
+      ),
+    );
     testWidgets('media', (t) => shoot(t, 'media-610', width: 610));
     testWidgets('larga', (t) => shoot(t, 'larga-1180', width: 1180));
     testWidgets('stretta', (t) => shoot(t, 'stretta-380', width: 380));

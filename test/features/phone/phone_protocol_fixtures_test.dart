@@ -348,6 +348,7 @@ void main() {
         hasLength(expected['subagents'] as int),
       );
       expect(status.services, hasLength(expected['services'] as int));
+      expect(status.internet.name, expected['internet']);
       expect(status.cpu, expected['cpu']);
       expect(status.memory, expected['memory']);
       expect(status.disk, expected['disk']);

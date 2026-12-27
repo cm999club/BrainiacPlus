@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../projects/phone_session_fakes.dart';
 import 'phone_png_data.dart';
 import 'phone_png_harness.dart';
 
@@ -60,6 +61,7 @@ final _run = <Map<String, Object?>>[
 
 void main() {
   final skip = phonePngSetup();
+  late FakeSessionClient client;
 
   Future<void> chat(
     WidgetTester tester,
@@ -69,7 +71,7 @@ void main() {
     double height = 844,
     Future<void> Function(WidgetTester)? prepare,
   }) async {
-    final client = pngClient();
+    client = pngClient();
     client.handlers['chat.read'] = (_) async => {
       'messages': messages,
       'more': false,
@@ -114,6 +116,26 @@ void main() {
   testWidgets('chat-risposta', skip: skip, (tester) async {
     await chat(tester, 'chat-risposta', _run, height: 1000);
   });
+
+  for (final (name, internet) in [
+    ('chat-rete-ok', 'online'),
+    ('chat-rete-cade', 'offline'),
+  ]) {
+    testWidgets(name, skip: skip, (tester) async {
+      await chat(
+        tester,
+        name,
+        _run,
+        prepare: (tester) async {
+          for (final state in {'online', internet}) {
+            client.push('internet.changed', {'internet': state});
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+        },
+      );
+    });
+  }
 
   testWidgets('chat-passaggi', skip: skip, (tester) async {
     await chat(

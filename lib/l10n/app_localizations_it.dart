@@ -23440,6 +23440,26 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chatPanelResize => 'Trascina per cambiare la misura';
 
   @override
+  String get internetOnline => 'Internet funziona';
+
+  @override
+  String get internetConnected => 'Collegato alla rete';
+
+  @override
+  String get internetLimited => 'Collegato alla rete, ma internet non risponde';
+
+  @override
+  String get internetOffline => 'Senza rete';
+
+  @override
+  String get internetComputerOffline => 'Computer senza rete';
+
+  @override
+  String internetOnComputer(String status) {
+    return 'Computer · $status';
+  }
+
+  @override
   String get chatBrowserOpen => 'Scegli un browser e aprilo';
 
   @override

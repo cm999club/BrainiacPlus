@@ -4,6 +4,7 @@
    "busy": true,
    "project": "/work/bot-prenotazioni"
   },
+  "internet": "online",
   "agents": [
    {
     "id": "a1",

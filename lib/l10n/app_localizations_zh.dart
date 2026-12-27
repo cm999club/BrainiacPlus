@@ -22326,6 +22326,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatPanelResize => '拖动以调整大小';
 
   @override
+  String get internetOnline => '互联网正常';
+
+  @override
+  String get internetConnected => '已连接网络';
+
+  @override
+  String get internetLimited => '已连接网络，但互联网无响应';
+
+  @override
+  String get internetOffline => '无网络';
+
+  @override
+  String get internetComputerOffline => '电脑无网络';
+
+  @override
+  String internetOnComputer(String status) {
+    return '电脑 · $status';
+  }
+
+  @override
   String get chatBrowserOpen => '选择浏览器并打开';
 
   @override
