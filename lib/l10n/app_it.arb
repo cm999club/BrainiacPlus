@@ -20685,7 +20685,7 @@
   "abxPrivate": "Privato",
   "pcvAskWaiting": "Il Core aspetta te",
   "tableOpen": "Apri la tabella intera",
-  "pupTitle": "Aggiornamenti",
+  "pupPageTitle": "Aggiornamenti",
   "pupCardTitle": "C'è una versione nuova",
   "pupCardHint": "Tocca per vedere cosa cambia e aggiornare.",
   "pupFooter": "Versione {version} · Aggiornamenti",

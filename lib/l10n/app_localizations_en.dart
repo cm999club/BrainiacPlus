@@ -14887,7 +14887,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pupCantOpen => 'I could not open the files.';
 
   @override
-  String get pupTitle => 'Updates';
+  String get pupTitle => 'Files to the computer';
 
   @override
   String get pupClear => 'Clear';
@@ -31369,6 +31369,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tableOpen => 'Open the whole table';
+
+  @override
+  String get pupPageTitle => 'Updates';
 
   @override
   String get pupCardTitle => 'A new version is available';

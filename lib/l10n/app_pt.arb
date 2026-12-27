@@ -8005,7 +8005,7 @@
   "abxPrivate": "Privado",
   "pcvAskWaiting": "O Core está esperando você",
   "tableOpen": "Abrir a tabela inteira",
-  "pupTitle": "Atualizações",
+  "pupPageTitle": "Atualizações",
   "pupCardTitle": "Há uma versão nova",
   "pupCardHint": "Toque para ver o que muda e atualizar.",
   "pupFooter": "Versão {version} · Atualizações",

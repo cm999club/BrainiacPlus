@@ -14246,7 +14246,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pupCantOpen => '无法打开文件。';
 
   @override
-  String get pupTitle => '更新';
+  String get pupTitle => '发往电脑的文件';
 
   @override
   String get pupClear => '清除';
@@ -29907,6 +29907,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tableOpen => '打开完整表格';
+
+  @override
+  String get pupPageTitle => '更新';
 
   @override
   String get pupCardTitle => '有新版本';

@@ -8005,7 +8005,7 @@
   "abxPrivate": "私有",
   "pcvAskWaiting": "Core 正在等你",
   "tableOpen": "打开完整表格",
-  "pupTitle": "更新",
+  "pupPageTitle": "更新",
   "pupCardTitle": "有新版本",
   "pupCardHint": "点按查看更新内容并更新。",
   "pupFooter": "版本 {version} · 更新",

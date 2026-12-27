@@ -23362,7 +23362,7 @@ abstract class AppLocalizations {
   /// No description provided for @pupTitle.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornamenti'**
+  /// **'File al computer'**
   String get pupTitle;
 
   /// No description provided for @pupClear.
@@ -47550,6 +47550,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Apri la tabella intera'**
   String get tableOpen;
+
+  /// No description provided for @pupPageTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornamenti'**
+  String get pupPageTitle;
 
   /// No description provided for @pupCardTitle.
   ///

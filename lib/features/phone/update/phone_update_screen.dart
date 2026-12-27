@@ -112,7 +112,7 @@ class _PhoneUpdateScreenState extends ConsumerState<PhoneUpdateScreen>
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        title: PageTitle.inAppBar(child: Text(t.pupTitle)),
+        title: PageTitle.inAppBar(child: Text(t.pupPageTitle)),
       ),
       body: CosmicBackdrop(
         child: SafeArea(
