@@ -51,6 +51,10 @@ class PlanDraft {
   /// The ArtCraft apps ticked, in the order they were ticked.
   final List<String> craftApps;
 
+  /// The subagents picked by hand, by id. Null = nobody touched them: the
+  /// squad follows what is being made.
+  final List<String>? team;
+
   /// The stack the wizard settled on for a proposal that only fell back on
   /// one: the first this machine can build, whether it moved there or was
   /// already on it. Null when it settled nothing. The banner says so again
@@ -75,6 +79,7 @@ class PlanDraft {
     this.points,
     this.materials = const [],
     this.nameFixed = true,
+    this.team,
   });
 
   /// The plan a [CreationRequest] was made from. [brief] defaults to the
@@ -105,6 +110,7 @@ class PlanDraft {
       outcome: r.outcome,
       choices: Map.unmodifiable(r.choices),
       materials: List.unmodifiable(r.materials),
+      team: r.team == null ? null : List.unmodifiable(r.team!),
     );
   }
 
@@ -126,7 +132,8 @@ class PlanDraft {
       mapEquals(choices, other.choices) &&
       setEquals(points, other.points) &&
       listEquals(materials, other.materials) &&
-      nameFixed == other.nameFixed;
+      nameFixed == other.nameFixed &&
+      listEquals(team, other.team);
 
   @override
   int get hashCode => Object.hash(
@@ -146,5 +153,6 @@ class PlanDraft {
     points == null ? null : Object.hashAllUnordered(points!),
     Object.hashAll(materials),
     nameFixed,
+    team == null ? null : Object.hashAll(team!),
   );
 }

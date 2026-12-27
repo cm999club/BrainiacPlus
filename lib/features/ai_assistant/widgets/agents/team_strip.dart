@@ -8,6 +8,7 @@ import '../../../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../../../../core/widgets/logo_tile.dart';
 import '../../models/plus_assistants.dart';
 import '../../models/project_team.dart';
+import 'add_squad_button.dart';
 
 /// The colour of [s], the same in the strip, the task rows and their dots.
 Color memberStatusColor(MemberStatus s) => switch (s) {
@@ -29,6 +30,17 @@ IconData roleIconOf(String? id) => switch (id) {
   'documentazione' => AppIcons.teamDocs,
   'interfaccia' => AppIcons.teamInterface,
   'architetto' => AppIcons.teamArchitect,
+  'dart-e-flutter' => AppIcons.teamFlutter,
+  'game-design' => AppIcons.teamGame,
+  'sceneggiatura' => AppIcons.teamScript,
+  'testi' => AppIcons.teamWriter,
+  'grafica' => AppIcons.teamGraphics,
+  'fotografia' => AppIcons.teamPhoto,
+  'montaggio' => AppIcons.teamEditor,
+  'audio' => AppIcons.teamAudio,
+  'modellazione-3d' => AppIcons.team3d,
+  'ricerca' => AppIcons.teamResearch,
+  'controllo-finale' => AppIcons.teamFinalCheck,
   _ => AppIcons.agents,
 };
 
@@ -184,6 +196,8 @@ class TeamStrip extends StatelessWidget {
               color: AppColors.textTertiary,
             ),
           ),
+          const SizedBox(height: 8),
+          AddSquadButton(projectPath: team.single.ref.projectPath),
         ],
       ],
     );

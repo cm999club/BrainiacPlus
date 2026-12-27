@@ -24,8 +24,7 @@ import 'unsaved_edits.dart';
 /// The project's own team (`.brainiac/agents/<id>.md`, spec 2026-10-20):
 /// the list with Modifica/Elimina, and an inline editor with one field per
 /// line of the header — name, role, folders, tools, model — and the prompt.
-/// The team planner of background tasks uses it instead of the app's
-/// agents. What a field cannot hold (a folder outside the project, a model
+/// The team planner of background tasks shares the work among them. What a field cannot hold (a folder outside the project, a model
 /// that is an address) keeps «Salva» off and says why. Frame-less: lives
 /// inside a docked or floating panel. The only writer of those files: after
 /// a save or a delete it invalidates [projectAgentsProvider], so the office
@@ -245,6 +244,7 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
     _plus = true;
     _failedFile = null;
     _recommended = {
+      for (final a in widget.service.squadOf(widget.projectPath)) a.id,
       for (final a in recommendedPlusAssistants(_topNames())) a.id,
     };
   });
@@ -253,40 +253,26 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
   void _addPlus(PlusAssistant assistant) =>
       _addReady(assistant.toProjectAgent());
 
-  /// Writes a ready-made [agent] (a language assistant or a specialist);
-  /// false when its file could not be written.
-  bool _addReady(ProjectAgent agent, {bool refresh = true}) {
+  /// Writes a ready-made [agent] (a language assistant or a specialist).
+  void _addReady(ProjectAgent agent) {
     final outcome = widget.service.save(widget.projectPath, agent);
     if (outcome != AgentSaveOutcome.saved) {
       setState(() => _failedFile = '.brainiac/agents/${agent.id}.md');
-      return false;
+      return;
     }
     _failedFile = null;
-    if (refresh) _written();
-    return true;
+    _written();
   }
 
-  /// The starter team the project lacks: the starter specialists, then the
-  /// language assistants its top folder suggests, within
-  /// [ProjectAgentsService.maxTeam].
-  List<ProjectAgent> _missingStarter() {
-    final have = {for (final a in _agents) a.id};
-    final room = ProjectAgentsService.maxTeam - _agents.length;
-    if (room <= 0) return const [];
-    return [
-      for (final r in kTeamRoles)
-        if (r.starter && !have.contains(r.id)) r.toProjectAgent(),
-      for (final a in kPlusAssistants)
-        if (_recommended.contains(a.id) && !have.contains(a.id))
-          a.toProjectAgent(),
-    ].take(room).toList();
-  }
-
-  /// «Aggiungi la squadra base»: every missing starter member in one go.
+  /// «Aggiungi la squadra»: every missing member of the project's squad in
+  /// one go.
   void _addStarter() {
-    for (final agent in _missingStarter()) {
-      if (!_addReady(agent, refresh: false)) break;
-    }
+    final service = widget.service;
+    final failed = service.addAll(
+      widget.projectPath,
+      service.missingSquad(widget.projectPath),
+    );
+    _failedFile = failed.firstOrNull;
     _written();
   }
 
@@ -482,17 +468,28 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
         Expanded(
           child: _agents.isEmpty
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      context.l10n.agentsNone,
-                      key: const ValueKey('agents.empty'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: widget.inRoom
-                            ? Colors.white.withValues(alpha: 0.72)
-                            : AppColors.textTertiary,
-                      ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Text(
+                            context.l10n.agentsNone,
+                            key: const ValueKey('agents.empty'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: widget.inRoom
+                                  ? Colors.white.withValues(alpha: 0.72)
+                                  : AppColors.textTertiary,
+                            ),
+                          ),
+                        ),
+                        _starterCard(
+                          TextStyle(fontSize: 12, color: _muted),
+                          context.l10n,
+                        ),
+                      ],
                     ),
                   ),
                 )
@@ -543,12 +540,14 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
     );
   }
 
-  /// «Assistenti Plus»: the ten language assistants, the ones the project
-  /// seems to use marked, each with «Aggiungi» until its file is there.
+  /// «Assistenti Plus»: the ready-made members, the ones that fit the
+  /// project marked, each with «Aggiungi» until its file is there.
   Widget _plusList() {
     final t = context.l10n;
     final muted = TextStyle(fontSize: 12, color: _muted);
     final failed = _failedFile;
+    // A project of files finds its own crafts first.
+    final content = _recommended.contains('controllo-finale');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -565,10 +564,13 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
             padding: const EdgeInsets.symmetric(horizontal: 8),
             children: [
               _starterCard(muted, t),
+              if (content) ..._contentRoles(muted, t),
               _section(t.agentsRolesSection),
-              for (final r in kTeamRoles) _roleTile(r, muted, t),
+              for (final r in [...kTeamRoles, ...kBuilderRoles])
+                _roleTile(r, muted, t),
               _section(t.agentsLanguagesSection),
               for (final a in kPlusAssistants) _plusTile(a, muted, t),
+              if (!content) ..._contentRoles(muted, t),
             ],
           ),
         ),
@@ -601,6 +603,11 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
     );
   }
 
+  List<Widget> _contentRoles(TextStyle muted, AppLocalizations t) => [
+    _section(t.agentsContentSection),
+    for (final r in kContentRoles) _roleTile(r, muted, t),
+  ];
+
   Widget _section(String title) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 14, 8, 2),
     child: Text(
@@ -616,7 +623,7 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
 
   /// The starter team in one click, or a line saying it is already here.
   Widget _starterCard(TextStyle muted, AppLocalizations t) {
-    final missing = _missingStarter();
+    final missing = widget.service.missingSquad(widget.projectPath);
     return Container(
       key: const ValueKey('agents.starter'),
       margin: const EdgeInsets.fromLTRB(8, 8, 8, 4),
@@ -689,7 +696,7 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
           Flexible(
             child: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-          if (r.starter) ...[
+          if (_recommended.contains(r.id)) ...[
             const SizedBox(width: 8),
             Text(
               t.agentsPlusRecommended,

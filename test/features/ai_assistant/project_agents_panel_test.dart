@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/project_manifest.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/project_agents_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_tool_call.dart';
@@ -55,7 +57,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Sottoagenti del progetto'), findsOneWidget);
-    expect(find.textContaining('agenti dell\'app'), findsWidgets);
+    expect(find.textContaining('Generalista'), findsWidgets);
     expect(find.byKey(const ValueKey('panel-save')), findsNothing);
   });
 
@@ -319,6 +321,11 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const ValueKey('agents.plus.hint')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('plus-go-plus')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Go Plus'), findsOneWidget);
     expect(find.byKey(const ValueKey('plus-logo-go-plus')), findsOneWidget);
     expect(
@@ -350,8 +357,8 @@ void main() {
     expect(find.byKey(const ValueKey('agent-logo-go-plus')), findsOneWidget);
   });
 
-  testWidgets('«Squadra base» adds Revisore, Tester and the project\'s '
-      'language in one click; the specialists keep only their tools', (
+  testWidgets('«Squadra base» adds the project\'s language, Revisore and '
+      'Tester in one click; the specialists keep only their tools', (
     tester,
   ) async {
     File('${project.path}/go.mod').writeAsStringSync('module x\n');
@@ -360,7 +367,7 @@ void main() {
     await tester.pump();
     expect(find.text('Specialisti di ruolo'.toUpperCase()), findsOneWidget);
     expect(find.byKey(const ValueKey('role-sicurezza')), findsOneWidget);
-    expect(find.text('Revisore · Tester · Go Plus'), findsOneWidget);
+    expect(find.text('Go Plus · Revisore · Tester'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('agents.starter.add')));
     await tester.pump();
@@ -370,5 +377,28 @@ void main() {
     expect(file('revisore').readAsStringSync(), isNot(contains('edit_file')));
     expect(find.text('La squadra base c\'è già.'), findsOneWidget);
     expect(find.byKey(const ValueKey('agents.starter.add')), findsNothing);
+  });
+
+  testWidgets('a project with nobody offers its squad at once, before any '
+      'list; one made of files offers the crafts of content', (tester) async {
+    const ProjectManifest(
+      type: 'creative',
+      recipe: 'creative.video',
+      kind: ProjectKind.generic,
+      outcome: 'reel',
+    ).save(project.path);
+    await pump(tester);
+    expect(
+      find.text('Sceneggiatura · Grafica · Montaggio · Controllo finale'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('agents.starter.add')));
+    await tester.pump();
+    expect(file('montaggio').existsSync(), isTrue);
+    expect(find.byKey(const ValueKey('agent-edit-montaggio')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('agents.plus')));
+    await tester.pump();
+    expect(find.text('MESTIERI DEI CONTENUTI'), findsOneWidget);
   });
 }

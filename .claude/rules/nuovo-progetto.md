@@ -32,6 +32,11 @@ riconoscere la tecnologia di uno che c'è già. Codice in
   manda ancora. Non si rinominano.
 - Ogni progetto creato ha `.brainiac/project.json` (run/build/test/verify, e
   `outcome`: cosa si sta creando).
+- **Ogni progetto nasce con la sua squadra** di sottoagenti (scelta
+  dell'utente, 2026-12-26: senza passare da un pannello), scritta dal
+  controller prima del primo commit; il wizard la mostra in una riga con
+  «Cambia» (`team_field.dart`), mai come passo in più. `CreationRequest.team`
+  null = quella di serie, vuota = nessuno.
 - I progetti sono **poliglotti**: niente che valga solo per Flutter.
 - Le app creative stanno dietro un pulsante per i tipi non creativi: flatpak
   si legge solo se serve.
@@ -40,8 +45,8 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 
 | Cosa | Passi |
 |---|---|
-| Una cosa da creare | un `ProjectOutcome` in `projectOutcomes`, le sue parole nelle cinque lingue (`outcome_words.dart`), un disegno (`outcome_art.dart`) e il simbolo per l'iPhone (`ProjectCreation.swift`) |
-| Uno stack | una `Recipe` in `catalogue.dart`, poi `dart run tool/recipe_smoke.dart --only <id>` |
+| Una cosa da creare | un `ProjectOutcome` in `projectOutcomes`, le sue parole nelle cinque lingue (`outcome_words.dart`), un disegno (`outcome_art.dart`) il simbolo per l'iPhone (`ProjectCreation.swift`) e, se la ricetta non basta, la squadra (`kSquadByOutcome`) |
+| Uno stack | una `Recipe` in `catalogue.dart`, la sua squadra in `kSquadByRecipe` (`ai_assistant/models/project_squad.dart`), poi `dart run tool/recipe_smoke.dart --only <id>` |
 | Un linguaggio riconosciuto | una riga in `kindMarkers` + i suoi comandi (`project_kind.dart`) |
 | Un programma necessario | un `ToolSpec` coi pacchetti apt e la ricetta di `system_install.dart` per macOS e Windows |
 
@@ -97,6 +102,7 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 ## Perché
 
 - In `docs/superpowers/specs/`: `2026-12-25-new-project-outcomes-design.md`,
+  `2026-12-26-project-squad-design.md`,
   `2026-10-09-new-project-v2-design.md`,
   `2026-08-26-polyglot-projects-design.md`,
   `2026-10-18-wizard-rust-toolchains-design.md`,

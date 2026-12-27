@@ -3143,7 +3143,7 @@
     }
   },
   "agentsTitle": "Sottoagenti del progetto",
-  "agentsHint": "La squadra del progetto (.brainiac/agents/): i compiti in background la usano al posto degli agenti dell'app. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.",
+  "agentsHint": "La squadra del progetto (.brainiac/agents/): i compiti in background si dividono il lavoro fra loro, un pezzo alla volta. Ognuno scrive solo nelle sue cartelle e usa solo i suoi strumenti, mai più di quelli della run.",
   "agentsWholeProject": "tutto il progetto",
   "agentsRunTools": "gli strumenti della run",
   "agentsNoTools": "nessuno strumento",
@@ -3155,7 +3155,7 @@
       }
     }
   },
-  "agentsNone": "Nessun sottoagente.\nSenza, i compiti in background usano gli agenti dell'app.",
+  "agentsNone": "Nessun sottoagente.\nSenza, i compiti in background li fa tutti il Generalista.",
   "agentsIgnored": "Ignorati: {names} — il nome del file deve essere minuscolo, senza spazi (es. gameplay.md), e non un collegamento.",
   "@agentsIgnored": {
     "placeholders": {
@@ -3166,7 +3166,7 @@
   },
   "agentsNew": "Nuovo sottoagente",
   "agentsPlus": "Assistenti Plus",
-  "agentsPlusHint": "Sottoagenti pronti, ognuno già specializzato: sei ruoli (revisione, test, sicurezza, documentazione, interfaccia, architettura) e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max}: scegli quelli dei linguaggi del progetto.",
+  "agentsPlusHint": "Sottoagenti pronti, ognuno già specializzato: ruoli per il codice, mestieri per i contenuti e dieci linguaggi. Aggiunto, diventa un file del progetto che modifichi come gli altri. Ai compiti in background ne arrivano al più {max} e lavorano a turno: scegli quelli che servono al progetto.",
   "@agentsPlusHint": {
     "placeholders": {
       "max": {
@@ -18036,12 +18036,18 @@
       }
     }
   },
-  "baTeamHint": "Dai al progetto la sua squadra: specialisti già pronti per revisione, test, sicurezza e il tuo linguaggio.",
+  "baTeamHint": "Dai al progetto la sua squadra: gli specialisti giusti per quello che è, già pronti.",
   "agentsRolesSection": "Specialisti di ruolo",
   "agentsLanguagesSection": "Esperti di linguaggio",
+  "nptTeam": "Squadra",
+  "nptNobody": "solo il Generalista",
+  "nptChange": "Cambia",
+  "nptDone": "Fatto",
+  "nptHint": "Si dividono i compiti in background e si passano il lavoro, uno alla volta: pochi e giusti è meglio di tanti. Il Generalista c'è sempre.",
+  "agentsContentSection": "Mestieri dei contenuti",
   "agentsStarter": "Squadra base",
   "agentsAddStarter": "Aggiungi la squadra base",
-  "agentsStarterHint": "Revisore, Tester e gli esperti dei linguaggi che il progetto usa, in un clic.",
+  "agentsStarterHint": "Gli specialisti giusti per questo progetto, in un clic.",
   "agentsStarterDone": "La squadra base c'è già.",
   "jpInstallOllama": "installalo da ollama.com/download",
   "@jpInstallOllama": {
