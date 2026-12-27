@@ -26951,6 +26951,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get runPhaseGenerate => 'genera';
 
   @override
+  String get runPhaseImages => 'prende le immagini';
+
+  @override
   String get runPhaseGenImage => 'genera l\'immagine';
 
   @override
@@ -28995,6 +28998,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get toolGenerate => 'Generazione';
+
+  @override
+  String get toolImages => 'Immagini';
 
   @override
   String get toolDone => 'Fine';

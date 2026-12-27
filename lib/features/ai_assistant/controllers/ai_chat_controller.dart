@@ -19,6 +19,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/ai_message.dart';
 import '../models/answer_stats.dart';
 import '../services/generation_tool.dart';
+import '../services/images_tool.dart';
 import '../services/room_tool.dart';
 import '../services/whatsapp_tool.dart';
 import '../services/seo_tool.dart';
@@ -381,6 +382,7 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
     // quelli che la persona ha installato in Connessioni.
     seo: seoToolFor(ref.read(seoMachineProvider)),
     generateMedia: ref.watch(generateMediaProvider(true)),
+    images: ImagesDesk(),
     // Le mani del Core (spec 2026-12-16-core-companion-design): solo con
     // «Controllo del PC» acceso, senza sandbox per scelta della persona.
     computer:
@@ -540,6 +542,8 @@ AgenticRunner buildAgenticRunner({
   ComputerToolHost? computer,
   // Il motore locale delle immagini: ogni run, con ComfyUI acceso.
   GenerateMedia? generateMedia,
+  // Le immagini dal web nel progetto: ogni run.
+  ImagesDesk? images,
   ConfirmPackageAction? confirmPackage,
   // Le app creative: solo la chat le passa, come i progetti.
   CraftAppLister? listCraftApps,
@@ -654,6 +658,7 @@ AgenticRunner buildAgenticRunner({
     seo: seo != null,
     computer: computer != null,
     generate: generateMedia != null,
+    images: images != null,
   );
   // The model's catalogue is the built-in tools PLUS whatever the user's
   // MCP servers expose — one flat list, which is how the model reasons best.
@@ -827,6 +832,7 @@ AgenticRunner buildAgenticRunner({
       seo: seo,
       computer: computer,
       generateMedia: generateMedia,
+      images: images,
       roomModelLabel:
           '${LocalAiPresets.backendForUrl(ollama.baseUrl).name} · '
           '${ollama.model}',
@@ -3000,7 +3006,8 @@ class AiChatController extends StateNotifier<AiChatState> {
                     : wroteFiles)
                 .add(r.call.path!.trim());
           }
-          if (r.call.tool == ToolType.generate) {
+          if (r.call.tool == ToolType.generate ||
+              r.call.tool == ToolType.images) {
             wroteFiles.addAll(r.writtenPaths);
           }
         }
@@ -3401,7 +3408,7 @@ class AiChatController extends StateNotifier<AiChatState> {
                   !r.output.startsWith('PLAN:') &&
                   !r.unchanged:
             changed.add(path);
-          case ToolType.generate:
+          case ToolType.generate || ToolType.images:
             changed.addAll(r.writtenPaths);
           case ToolType.verify when !r.output.startsWith('PLAN:'):
             lastVerify = true;
@@ -3491,6 +3498,7 @@ class AiChatController extends StateNotifier<AiChatState> {
           case ToolType.writeFile:
             if (r.call.path != null) wrote.add(r.call.path!);
           case ToolType.generate:
+          case ToolType.images:
             wrote.addAll(r.writtenPaths);
           case ToolType.readFile:
             if (r.call.path != null) read.add(r.call.path!);

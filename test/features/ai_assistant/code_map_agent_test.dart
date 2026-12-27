@@ -293,6 +293,7 @@ void main() {
             'seo',
             'computer',
             'generate',
+            'images',
           }.contains(n))
             n,
       ], names);

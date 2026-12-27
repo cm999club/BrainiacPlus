@@ -12,6 +12,7 @@ import '../models/run_verdict.dart' show StopCode;
 import '../knowledge/agent_run_info.dart' show RunOrientation;
 import 'agent_git_identity.dart' show gitAuthorRule;
 import 'agent_tool_executor.dart';
+import 'images_tool.dart' show noPictureTrouble;
 import 'attached_roots.dart';
 import 'ask_tool.dart';
 import 'cancellation_signal.dart';
@@ -1437,6 +1438,18 @@ aggiungere altre chiamate nella stessa risposta.''';
           );
           continue;
         }
+        // Le pagine scritte non restano senza immagini in silenzio: la prima
+        // volta il modello le sistema, poi lo dice la risposta.
+        final pictures = planMode
+            ? noPictureTrouble
+            : await executor.pictureTrouble();
+        if (pictures.nudge != null && !(signal?.isCancelled ?? false)) {
+          final step = stepOf(reply, const []);
+          steps.add(step);
+          onStep?.call(step);
+          add(AgentTurn('user', pictures.nudge!));
+          continue;
+        }
         // A prose reply ends the run — but not while code is unverified: a
         // weak model's easiest escape after a refusal is exactly to "answer"
         // instead of acting. The runner checks the code itself: green, the
@@ -1464,7 +1477,7 @@ aggiungere altre chiamate nella stessa risposta.''';
           }
           completed = true;
           answered = true;
-          summary = check.unverifiedNote;
+          summary = _joined(check.unverifiedNote, pictures.note);
           break;
         }
         // Plain answer — the model chose to talk, not act. Done.
@@ -1473,6 +1486,7 @@ aggiungere altre chiamate nella stessa risposta.''';
         onStep?.call(step);
         completed = true;
         answered = true;
+        summary = pictures.note;
         break;
       }
       unreadableNudges = 0;
@@ -1549,6 +1563,15 @@ aggiungere altre chiamate nella stessa risposta.''';
               continue;
             }
             unverifiedNote = check.unverifiedNote;
+          }
+          if (!planMode && call.tool == ToolType.done) {
+            final pictures = await executor.pictureTrouble();
+            if (signal?.isCancelled ?? false) break;
+            if (pictures.nudge case final nudge?) {
+              results.add(ToolResult(call: call, ok: false, output: nudge));
+              continue;
+            }
+            unverifiedNote = _joined(unverifiedNote, pictures.note);
           }
           final reviewer = doneReviewer;
           if (reviewer != null &&
@@ -2220,6 +2243,7 @@ aggiungere altre chiamate nella stessa risposta.''';
       case ToolType.computer:
       // Un'immagine non è codice da verificare.
       case ToolType.generate:
+      case ToolType.images:
       case ToolType.browser:
         // Non sporcano il gate: non toccano il codice del progetto.
         break;
@@ -2269,6 +2293,9 @@ aggiungere altre chiamate nella stessa risposta.''';
     }
   }
 
+  static String? _joined(String? a, String? b) =>
+      a == null || b == null ? a ?? b : '$a\n$b';
+
   /// The refusal after a red auto-verify. Next to a `done` the verify
   /// result sits just above in the same turn; after a prose reply there is
   /// no results turn, so the output travels inside the nudge.
@@ -2297,7 +2324,7 @@ aggiungere altre chiamate nella stessa risposta.''';
       ToolType.writeFile || ToolType.editFile =>
         !r.output.startsWith(ToolResult.unchangedPrefix) && r.call.path != null,
       ToolType.run => isMutatingCommand(r.call.command),
-      ToolType.generate => r.writtenPaths.isNotEmpty,
+      ToolType.generate || ToolType.images => r.writtenPaths.isNotEmpty,
       _ => false,
     };
   }

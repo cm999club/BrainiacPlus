@@ -621,6 +621,7 @@ String _toolName(AppLocalizations t, ToolType tool) => switch (tool) {
   ToolType.room => t.toolRoom,
   ToolType.computer => t.toolComputer,
   ToolType.generate => t.toolGenerate,
+  ToolType.images => t.toolImages,
   ToolType.done => t.toolDone,
   ToolType.mcpScript => t.toolMcpScript,
   ToolType.mcpSearch => t.toolMcpSearch,
@@ -657,6 +658,7 @@ IconData toolIcon(ToolType tool) => switch (tool) {
   ToolType.seo => LucideIcons.chartLine,
   ToolType.computer => LucideIcons.mousePointer2,
   ToolType.generate => LucideIcons.image,
+  ToolType.images => LucideIcons.images,
   ToolType.done => LucideIcons.check,
   ToolType.mcp || ToolType.mcpScript || ToolType.unknown => LucideIcons.plug,
 };

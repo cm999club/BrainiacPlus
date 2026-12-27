@@ -22,6 +22,7 @@ import '../models/background_task.dart';
 import '../models/project_agent.dart';
 import '../observability/metrics_providers.dart';
 import '../services/agent_registry.dart';
+import '../services/images_tool.dart';
 import '../services/background_agent_queue.dart';
 import '../services/background_task_store.dart';
 import '../services/suspended_run_store.dart';
@@ -329,6 +330,7 @@ final backgroundAgentQueueProvider =
                     // Un passo creativo del piano vale anche in coda: aspetta
                     // che la chat abbia finito.
                     generateMedia: ref.read(generateMediaProvider(false)),
+                    images: ImagesDesk(),
                     ollama: ollama,
                     contextChars: contextChars,
                     use: ModelUse.backgroundStep,
