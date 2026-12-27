@@ -10,6 +10,7 @@
 #include "browser_logins.h"
 #include "control_center.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "frame_watchdog.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -635,6 +636,9 @@ static void my_application_activate(GApplication* application) {
     gtk_window_present(self->window);
     return;
   }
+
+  // Before the first window: a frame GNOME never confirms must not freeze it.
+  frame_watchdog_install();
 
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));

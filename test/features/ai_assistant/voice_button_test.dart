@@ -80,6 +80,50 @@ void main() {
     expect(sent, 0, reason: 'la voce non deve MAI auto-inviare');
   });
 
+  testWidgets('il tempo scorre anche se ad ascoltare non è stato il pulsante, '
+      'e la barra se ne va col microfono', (tester) async {
+    final voice = _FakeVoice('accendi il core');
+    await pump(tester, voice);
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(ChatInputBar)),
+    );
+    // Ctrl+M, o un clic sul Core.
+    await c.read(voiceCaptureProvider.notifier).toggle(toComposer: false);
+    await tester.pump();
+    expect(find.text('0:00'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('0:02'), findsOneWidget);
+
+    voice.onCaptureEnded!(VoiceCaptureEnd.lost);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Sto ascoltando'), findsNothing);
+    expect(find.text('accendi il core'), findsOneWidget);
+  });
+
+  testWidgets('dettato prima che il campo ci fosse: lo aspetta', (
+    tester,
+  ) async {
+    final voice = _FakeVoice('apri i conti');
+    final c = ProviderContainer(
+      overrides: [voiceInputServiceProvider.overrideWithValue(voice)],
+    );
+    addTearDown(c.dispose);
+    await c.read(voiceCaptureProvider.notifier).toggle();
+    await c.read(voiceCaptureProvider.notifier).toggle();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(
+          home: Scaffold(body: ChatInputBar(onSend: (ChatComposition _) {})),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('apri i conti'), findsOneWidget);
+  });
+
   testWidgets('trascrizione vuota: snackbar onesta, campo intatto', (
     tester,
   ) async {
