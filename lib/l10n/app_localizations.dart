@@ -47551,6 +47551,114 @@ abstract class AppLocalizations {
   /// **'Apri la tabella intera'**
   String get tableOpen;
 
+  /// No description provided for @pupPageTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornamenti'**
+  String get pupPageTitle;
+
+  /// No description provided for @pupCardTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è una versione nuova'**
+  String get pupCardTitle;
+
+  /// No description provided for @pupCardHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per vedere cosa cambia e aggiornare.'**
+  String get pupCardHint;
+
+  /// No description provided for @pupFooter.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version} · Aggiornamenti'**
+  String pupFooter(String version);
+
+  /// No description provided for @pupUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna'**
+  String get pupUpdate;
+
+  /// No description provided for @pupChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa cambia'**
+  String get pupChanges;
+
+  /// No description provided for @pupSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo scaricamento pesa {mb} MB.'**
+  String pupSize(String mb);
+
+  /// No description provided for @pupUpToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la versione più nuova'**
+  String get pupUpToDate;
+
+  /// No description provided for @pupVerifying.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo il pacchetto e la firma…'**
+  String get pupVerifying;
+
+  /// No description provided for @pupInstalling.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo: se Android chiede conferma, tocca «Aggiorna». Poi l\'app si chiude.'**
+  String get pupInstalling;
+
+  /// No description provided for @pupPermissionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Un permesso, una volta sola'**
+  String get pupPermissionTitle;
+
+  /// No description provided for @pupPermissionBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Android vuole il tuo sì prima che BrainiacPlus installi i suoi aggiornamenti. Nella pagina che si apre accendi l\'interruttore e torna qui: se l\'app si chiude, riaprila.'**
+  String get pupPermissionBody;
+
+  /// No description provided for @pupAuthorize.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorizza'**
+  String get pupAuthorize;
+
+  /// No description provided for @pupSettingsFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire le impostazioni: cerca «Installa app sconosciute» in quelle del telefono.'**
+  String get pupSettingsFailed;
+
+  /// No description provided for @pupFailedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è andata'**
+  String get pupFailedTitle;
+
+  /// No description provided for @pupAbout.
+  ///
+  /// In it, this message translates to:
+  /// **'Versioni di prova per i tester, pubblicate su GitHub. Non si scarica niente finché non tocchi «Aggiorna».'**
+  String get pupAbout;
+
+  /// No description provided for @pupDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus è aggiornata'**
+  String get pupDoneTitle;
+
+  /// No description provided for @pupDoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per riaprirla.'**
+  String get pupDoneBody;
+
   /// No description provided for @ldvPhoneAsksQ.
   ///
   /// In it, this message translates to:

@@ -39,6 +39,20 @@ void main() {
     }
   });
 
+  // `jsonDecode` tiene l'ultima di due chiavi uguali, in silenzio: la pagina
+  // che usava la prima cambia testo. Le chiavi si contano sul file.
+  for (final locale in ['it', 'en', 'es', 'pt', 'zh']) {
+    test('app_$locale.arb has no key twice', () {
+      final keys = RegExp(r'^ {0,2}"([^"]+)":', multiLine: true)
+          .allMatches(File('lib/l10n/app_$locale.arb').readAsStringSync())
+          .map((m) => m.group(1)!)
+          .toList();
+      final seen = <String>{};
+      expect(keys.where((k) => !seen.add(k)), isEmpty);
+      expect(seen, arb(locale).keys.toSet());
+    });
+  }
+
   for (final locale in ['en', 'es', 'pt', 'zh']) {
     test('app_$locale.arb matches app_it.arb', () {
       final target = messages(arb(locale));

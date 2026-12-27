@@ -1,5 +1,5 @@
 # The «beta» update channel: every merge on main becomes a pre-release
-# vX.Y.Z-beta.N with the packages of Linux, macOS and Windows. The app offers
+# vX.Y.Z-beta.N with the packages of Linux, macOS, Windows and Android. The app offers
 # it only to who chose «Beta» in Impostazioni → Sistema → AGGIORNAMENTI;
 # `releases/latest` (site, stable channel) never sees a pre-release.
 # Rules: .claude/rules/aggiornamenti.md
@@ -152,11 +152,91 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # The APK of the testers, which updates itself from these releases; never the
+  # build for Google Play (tool/packaging/android/). The key is in the
+  # environment «android-tester», which only main can read: the owner puts it
+  # there with setup_tester_key.sh. Without it there is no APK in the release,
+  # and a run by hand elsewhere only proves that the build works.
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ github.ref == 'refs/heads/main' && 'android-tester' || '' }}
+    steps:
+      - id: key
+        name: Is the testers' key here?
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_TESTER_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo 'here=yes' >> "$GITHUB_OUTPUT"
+          else
+            echo 'here=no' >> "$GITHUB_OUTPUT"
+            echo '::notice::No key for the testers: this beta has no APK. See tool/packaging/android/setup_tester_key.sh'
+          fi
+      - id: go
+        run: |
+          if [ "$HERE" = yes ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo 'build=yes' >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          HERE: ${{ steps.key.outputs.here }}
+      - uses: actions/checkout@v4
+        if: steps.go.outputs.build == 'yes'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: steps.go.outputs.build == 'yes'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        if: steps.go.outputs.build == 'yes'
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - if: steps.go.outputs.build == 'yes'
+        run: flutter pub get
+      - name: The key, for this job alone
+        if: steps.key.outputs.here == 'yes'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_TESTER_KEYSTORE_B64 }}
+          PASSWORD: ${{ secrets.ANDROID_TESTER_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          base64 -d <<<"$KEYSTORE" > "$RUNNER_TEMP/tester.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=brainiac-tester\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/tester.jks" "$PASSWORD" "$PASSWORD" > android/key.properties
+      - name: APK
+        if: steps.go.outputs.build == 'yes'
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+          BRAINIAC_COMMIT: ${{ github.sha }}
+          HERE: ${{ steps.key.outputs.here }}
+        run: |
+          if [ "$HERE" = yes ]; then
+            tool/packaging/android/build_tester_apk.sh "$NAME"
+          else
+            tool/packaging/android/build_tester_apk.sh "$NAME" --allow-debug-key
+          fi
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/tester.jks" android/key.properties
+      # An APK with the debug key never leaves this job.
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.here == 'yes'
+        with:
+          name: release-android
+          path: build/dist/brainiac-plus-android-arm64.apk
+          if-no-files-found: error
+          retention-days: 3
+
   # The only job that can write, with GitHub's own actions and gh alone. A
-  # red Mac or Windows build does not hold back Linux, the one system that
-  # updates by itself: that zip is just missing from this beta.
+  # red Mac, Windows or Android build does not hold back Linux: that file is
+  # just missing from this beta, and a phone waits for the next one.
   publish:
-    needs: [version, linux, macos, windows]
+    needs: [version, linux, macos, windows, android]
     if: >-
       !cancelled() && needs.linux.result == 'success' &&
       github.repository == 'cm999club/BrainiacPlus' &&
@@ -188,6 +268,10 @@ jobs:
             echo "Versione di prova, costruita da sola a ogni modifica del progetto. Può avere difetti: la versione finita è l'[ultima stabile](https://github.com/$GITHUB_REPOSITORY/releases/latest)."
             echo
             echo "Per riceverla dall'app: Impostazioni → Sistema → AGGIORNAMENTI → Beta. Su Linux si installa da lì; su Mac e Windows si scarica da questa pagina."
+            if [ -e release/brainiac-plus-android-arm64.apk ]; then
+              echo
+              echo "Su Android: \`brainiac-plus-android-arm64.apk\` si installa una volta da qui, poi l'app si aggiorna da sola quando tocchi «Aggiorna»."
+            fi
             echo
             echo "**Cosa cambia**"
             echo

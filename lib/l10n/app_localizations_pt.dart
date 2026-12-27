@@ -31428,6 +31428,68 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tableOpen => 'Abrir a tabela inteira';
 
   @override
+  String get pupPageTitle => 'Atualizações';
+
+  @override
+  String get pupCardTitle => 'Há uma versão nova';
+
+  @override
+  String get pupCardHint => 'Toque para ver o que muda e atualizar.';
+
+  @override
+  String pupFooter(String version) {
+    return 'Versão $version · Atualizações';
+  }
+
+  @override
+  String get pupUpdate => 'Atualizar';
+
+  @override
+  String get pupChanges => 'O que muda';
+
+  @override
+  String pupSize(String mb) {
+    return 'O download tem $mb MB.';
+  }
+
+  @override
+  String get pupUpToDate => 'Você tem a versão mais recente';
+
+  @override
+  String get pupVerifying => 'Verificando o pacote e a assinatura…';
+
+  @override
+  String get pupInstalling =>
+      'Instalando: se o Android pedir confirmação, toque em “Atualizar”. Depois o app se fecha.';
+
+  @override
+  String get pupPermissionTitle => 'Uma permissão, uma única vez';
+
+  @override
+  String get pupPermissionBody =>
+      'O Android precisa da sua autorização para que o BrainiacPlus instale as próprias atualizações. Na página que se abre, ative a chave e volte aqui. Se o app se fechar, abra-o de novo.';
+
+  @override
+  String get pupAuthorize => 'Autorizar';
+
+  @override
+  String get pupSettingsFailed =>
+      'Não consigo abrir as configurações: procure “Instalar apps desconhecidos” nas do telefone.';
+
+  @override
+  String get pupFailedTitle => 'Não deu certo';
+
+  @override
+  String get pupAbout =>
+      'Versões de teste para testers, publicadas no GitHub. Nada é baixado até você tocar em “Atualizar”.';
+
+  @override
+  String get pupDoneTitle => 'BrainiacPlus foi atualizado';
+
+  @override
+  String get pupDoneBody => 'Toque para abrir de novo.';
+
+  @override
   String ldvPhoneAsksQ(String name) {
     return '“$name” pede para o agente trabalhar';
   }
