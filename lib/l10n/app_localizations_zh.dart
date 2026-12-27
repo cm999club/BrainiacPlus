@@ -510,6 +510,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardCustomize => '自定义仪表盘';
 
   @override
+  String get boardCanvasHint =>
+      '把组件拖到任意位置，拉动边或角调整大小。键盘：Alt+方向键移动，Alt+Shift+方向键调整大小。';
+
+  @override
+  String get boardCreatePanel => '创建面板';
+
+  @override
+  String get boardMoveHandle => '移动：Alt+方向键；调整大小：Alt+Shift+方向键';
+
+  @override
+  String get boardAddHere => '添加到这里';
+
+  @override
+  String get boardAddHereHint => '组件或你自己的面板';
+
+  @override
+  String get boardAgentBuilds => '智能体正在后台制作面板，完成后会显示在这里';
+
+  @override
+  String get boardChatBusy => '聊天正在处理另一个项目，完成后再试';
+
+  @override
+  String get boardGallerySubtitle => '实时组件和你自己的面板：点击一次选择，再点一次添加';
+
+  @override
+  String get boardPanelBroken => '此面板已无法读取。请移除后重新创建。';
+
+  @override
+  String get boardSectionWidgets => '组件';
+
+  @override
+  String get cpPreviewWhereBoard => '放在主面板上；之后可移动和调整大小';
+
+  @override
+  String get cpSource => '文件来源';
+
+  @override
+  String get cpSourceBoard => '主面板';
+
+  @override
+  String boardFolderRefused(String path) {
+    return '无法创建文件夹 $path';
+  }
+
+  @override
+  String cpSourceMore(int count) {
+    return '另外 $count 个';
+  }
+
+  @override
+  String get boardGalleryAdd => '添加到主面板';
+
+  @override
+  String get cpBoardIdea1 => '一周七栏，列出待办事项';
+
+  @override
+  String get cpBoardIdea2 => '倒数到我选择的日期';
+
+  @override
+  String get cpBoardIdea3 => '本月支出表格，带合计';
+
+  @override
   String get boardEditHint => '拖动标题栏移动，拖动角落调整大小。';
 
   @override
@@ -540,6 +602,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'projects': '所有项目，网格或列表显示',
       'machine': 'CPU、内存、GPU 和磁盘，一键查看详情',
       'usage': '今天节省了多少，以及本月云端支出',
+      'custom': '你自己的面板',
       'other': '',
     });
     return '$_temp0';
@@ -608,6 +671,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'projects': '项目',
       'machine': '本机',
       'usage': '节省',
+      'custom': '面板',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -18760,6 +18824,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'p': '自定义面板',
       'm': '语音输入（在聊天中）',
       'n': '新建项目',
+      'z': '撤销对面板的更改',
       'slash': '这些快捷键',
       'other': '$keys',
     });

@@ -535,6 +535,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardCustomize => 'Customize dashboard';
 
   @override
+  String get boardCanvasHint =>
+      'Drag a widget anywhere, pull a side or the corner to size it. From the keyboard: Alt+arrows moves, Alt+Shift+arrows resizes.';
+
+  @override
+  String get boardCreatePanel => 'Create panel';
+
+  @override
+  String get boardMoveHandle => 'Move: Alt+arrows, Alt+Shift+arrows to resize';
+
+  @override
+  String get boardAddHere => 'Add here';
+
+  @override
+  String get boardAddHereHint => 'A widget or a panel of your own';
+
+  @override
+  String get boardAgentBuilds =>
+      'The agent is building the panel in the background: it will show here as soon as it is ready';
+
+  @override
+  String get boardChatBusy =>
+      'The chat is working on another project: try again when it is done';
+
+  @override
+  String get boardGallerySubtitle =>
+      'Live widgets and your own panels: one click picks, the second adds';
+
+  @override
+  String get boardPanelBroken =>
+      'This panel can no longer be read. Remove it and create it again.';
+
+  @override
+  String get boardSectionWidgets => 'Widgets';
+
+  @override
+  String get cpPreviewWhereBoard =>
+      'It goes on the board; then move and resize it';
+
+  @override
+  String get cpSource => 'Where its files come from';
+
+  @override
+  String get cpSourceBoard => 'Board';
+
+  @override
+  String boardFolderRefused(String path) {
+    return 'Could not create the folder $path';
+  }
+
+  @override
+  String cpSourceMore(int count) {
+    return '$count more';
+  }
+
+  @override
+  String get boardGalleryAdd => 'Add to the board';
+
+  @override
+  String get cpBoardIdea1 => 'The week in seven columns, with the things to do';
+
+  @override
+  String get cpBoardIdea2 => 'A countdown to a date I choose';
+
+  @override
+  String get cpBoardIdea3 => 'The month\'s expenses in a table, with the total';
+
+  @override
   String get boardEditHint => 'Drag the header to move, the corner to resize.';
 
   @override
@@ -565,6 +632,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'projects': 'All your projects, as a grid or a list',
       'machine': 'CPU, RAM, GPU and disk, with the detail one click away',
       'usage': 'What you saved today and the month\'s cloud spend',
+      'custom': 'A panel of your own',
       'other': '',
     });
     return '$_temp0';
@@ -634,6 +702,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'projects': 'Projects',
       'machine': 'Machine',
       'usage': 'Savings',
+      'custom': 'Panel',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -19590,6 +19659,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'p': 'Customize the board',
       'm': 'Dictate by voice (in the chat)',
       'n': 'New project',
+      'z': 'Undo a change to the board',
       'slash': 'These shortcuts',
       'other': '$keys',
     });

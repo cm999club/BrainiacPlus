@@ -145,13 +145,46 @@
   "boardTileLitHint": "有新内容可看",
   "boardEmpty": "仪表盘是空的：添加一个小组件。",
   "boardCustomize": "自定义仪表盘",
+  "boardCanvasHint": "把组件拖到任意位置，拉动边或角调整大小。键盘：Alt+方向键移动，Alt+Shift+方向键调整大小。",
+  "boardCreatePanel": "创建面板",
+  "boardMoveHandle": "移动：Alt+方向键；调整大小：Alt+Shift+方向键",
+  "boardAddHere": "添加到这里",
+  "boardAddHereHint": "组件或你自己的面板",
+  "boardAgentBuilds": "智能体正在后台制作面板，完成后会显示在这里",
+  "boardChatBusy": "聊天正在处理另一个项目，完成后再试",
+  "boardGallerySubtitle": "实时组件和你自己的面板：点击一次选择，再点一次添加",
+  "boardPanelBroken": "此面板已无法读取。请移除后重新创建。",
+  "boardSectionWidgets": "组件",
+  "cpPreviewWhereBoard": "放在主面板上；之后可移动和调整大小",
+  "cpSource": "文件来源",
+  "cpSourceBoard": "主面板",
+  "boardFolderRefused": "无法创建文件夹 {path}",
+  "@boardFolderRefused": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "cpSourceMore": "另外 {count} 个",
+  "@cpSourceMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardGalleryAdd": "添加到主面板",
+  "cpBoardIdea1": "一周七栏，列出待办事项",
+  "cpBoardIdea2": "倒数到我选择的日期",
+  "cpBoardIdea3": "本月支出表格，带合计",
   "boardEditHint": "拖动标题栏移动，拖动角落调整大小。",
   "boardAddWidget": "添加小组件",
   "boardList": "列表",
   "boardReset": "恢复默认",
   "boardUndo": "撤销",
   "boardRemoved": "已从面板移除「{name}」",
-  "boardTileAbout": "{id, select, lastProject{你上次所在的项目，一键回到那里} core{Core 球体：助手现在的状态，以及麦克风} quickActions{你最常用的命令及其快捷键} autonomy{助手可以自行完成多少事情} recap{智能体今天做了什么} projects{所有项目，网格或列表显示} machine{CPU、内存、GPU 和磁盘，一键查看详情} usage{今天节省了多少，以及本月云端支出} other{}}",
+  "boardTileAbout": "{id, select, lastProject{你上次所在的项目，一键回到那里} core{Core 球体：助手现在的状态，以及麦克风} quickActions{你最常用的命令及其快捷键} autonomy{助手可以自行完成多少事情} recap{智能体今天做了什么} projects{所有项目，网格或列表显示} machine{CPU、内存、GPU 和磁盘，一键查看详情} usage{今天节省了多少，以及本月云端支出} custom{你自己的面板} other{}}",
   "boardDone": "完成",
   "boardTileOptions": "小组件选项",
   "boardMoveBefore": "前移",
@@ -168,7 +201,7 @@
   "boardMoreLanes": "增加列",
   "boardFewerRows": "减少行",
   "boardMoreRows": "增加行",
-  "boardTileLabel": "{id, select, lastProject{最近的项目} core{Core} quickActions{快捷操作} autonomy{自主程度} recap{今日回顾} projects{项目} machine{本机} usage{节省} other{{fallback}}}",
+  "boardTileLabel": "{id, select, lastProject{最近的项目} core{Core} quickActions{快捷操作} autonomy{自主程度} recap{今日回顾} projects{项目} machine{本机} usage{节省} custom{面板} other{{fallback}}}",
   "quickActionLabel": "{id, select, newProject{新建项目} askCore{给 Core 发消息} agents{后台智能体} projectRoots{项目文件夹} customize{自定义仪表盘} shortcuts{快捷键} systemMonitor{系统监视器} agentRuns{智能体运行记录} terminal{终端} files{文件} automations{自动化} other{{fallback}}}",
   "quickActionsEmpty": "尚未选择操作：在编辑模式下从小组件的设置中选择（⋯ 菜单）。",
   "quickActionOpenFailed": "无法打开窗口：{error}",
@@ -5029,7 +5062,7 @@
   "scChatMention": "附加文件、智能体或技能",
   "scChatSearch": "在消息中搜索（打开文件时在文件中搜索）",
   "scChatSave": "保存面板中打开的文件",
-  "scAction": "{keys, select, k{给 Core 写消息} l{打开或关闭对话} b{打开菜单} esc{退出面板编辑或对话} a{后台代理} comma{设置} j{自动化} p{自定义面板} m{语音输入（在聊天中）} n{新建项目} slash{这些快捷键} other{{keys}}}",
+  "scAction": "{keys, select, k{给 Core 写消息} l{打开或关闭对话} b{打开菜单} esc{退出面板编辑或对话} a{后台代理} comma{设置} j{自动化} p{自定义面板} m{语音输入（在聊天中）} n{新建项目} z{撤销对面板的更改} slash{这些快捷键} other{{keys}}}",
   "kitFloat": "让 Kit 浮动",
   "kitUnavailable": "Kit 不可用",
   "kitLink": "identity.json：符号链接",

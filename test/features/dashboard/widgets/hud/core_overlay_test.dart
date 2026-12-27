@@ -1,7 +1,7 @@
 // The Core in overlay: Brainiac leaves her tile and floats over the window.
 import 'package:brainiac_plus/core/widgets/brainiac/brainiac_figure.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_controller.dart';
-import 'package:brainiac_plus/features/dashboard/board/board_grid.dart';
+import 'package:brainiac_plus/features/dashboard/board/board_shown.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_layout.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/chat_overlay_request_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/core_overlay.dart';
@@ -22,8 +22,9 @@ void main() {
     WidgetTester tester,
     Widget child, {
     ExtendedAppSettings settings = const ExtendedAppSettings(),
+    Size size = const Size(1440, 900),
   }) async {
-    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final container = ProviderContainer(
@@ -58,15 +59,22 @@ void main() {
       await drain(tester, c);
     });
 
-    testWidgets('while editing the board the Core tile is back', (
-      tester,
-    ) async {
-      final c = await pump(tester, const JarvisDashboard());
-      c.read(boardEditModeProvider.notifier).state = true;
-      await tester.pump();
-      expect(find.byKey(const ValueKey('tile.core')), findsOneWidget);
-      await drain(tester, c);
-    });
+    for (final (size, there) in const [
+      (Size(1440, 900), false),
+      (Size(1100, 900), true),
+    ]) {
+      testWidgets('while editing at ${size.width} the Core tile is '
+          '${there ? 'back in the list' : 'still away'}', (tester) async {
+        final c = await pump(tester, const JarvisDashboard(), size: size);
+        c.read(boardEditModeProvider.notifier).state = true;
+        await tester.pump();
+        expect(
+          find.byKey(const ValueKey('tile.core')),
+          there ? findsOneWidget : findsNothing,
+        );
+        await drain(tester, c);
+      });
+    }
 
     for (final settings in const [
       ExtendedAppSettings(coreOverlayEnabled: false),
@@ -115,6 +123,18 @@ void main() {
         maxLanesOf: (_) => 2,
       );
       expect(out.tiles.single.span.w, 2);
+    });
+
+    test('on a board arranged by hand nobody grows', () {
+      final out = withoutCoreTile(
+        BoardLayout([
+          a.copyWith(rect: const BoardRect(0, 0, 24, 16)),
+          core.copyWith(rect: const BoardRect(24, 0, 12, 16)),
+        ]),
+        maxLanesOf: (_) => 4,
+      );
+      expect(out.tiles.single.rect, const BoardRect(0, 0, 24, 16));
+      expect(out.tiles.single.span, const TileSpan(2, 4));
     });
 
     test('a board without the Core is the same board', () {

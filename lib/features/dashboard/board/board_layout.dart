@@ -90,6 +90,56 @@ class TileSpan {
   String toString() => '$w×$h';
 }
 
+/// Le celle fini della plancia larga: 12 colonne per corsia e 4 righe per
+/// riga, così ogni `span` vi cade esatto.
+const int kCanvasColumns = 48, kColumnsPerLane = 12, kCellsPerRow = 4;
+
+/// Il posto scelto per un widget sulla plancia larga, in celle fini.
+class BoardRect {
+  const BoardRect(this.x, this.y, this.w, this.h);
+
+  final int x, y, w, h;
+
+  int get right => x + w;
+  int get bottom => y + h;
+
+  bool overlaps(BoardRect o) =>
+      x < o.right && o.x < right && y < o.bottom && o.y < bottom;
+
+  BoardRect copyWith({int? x, int? y, int? w, int? h}) =>
+      BoardRect(x ?? this.x, y ?? this.y, w ?? this.w, h ?? this.h);
+
+  Map<String, Object?> toJson() => {'x': x, 'y': y, 'w': w, 'h': h};
+
+  /// Quattro interi, riportati dentro le 48 colonne; altrimenti null.
+  static BoardRect? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final x = json['x'], y = json['y'], w = json['w'], h = json['h'];
+    if (x is! int || y is! int || w is! int || h is! int) return null;
+    final width = w.clamp(1, kCanvasColumns);
+    return BoardRect(
+      x.clamp(0, kCanvasColumns - width),
+      y.clamp(0, 10000),
+      width,
+      h.clamp(1, kBoardMaxRows * kCellsPerRow),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BoardRect &&
+      other.x == x &&
+      other.y == y &&
+      other.w == w &&
+      other.h == h;
+
+  @override
+  int get hashCode => Object.hash(x, y, w, h);
+
+  @override
+  String toString() => '$w×$h @ $x,$y';
+}
+
 /// Un widget sulla plancia. L'[id] è unico nella plancia; il [type] dice
 /// quale widget disegnare (più istanze dello stesso tipo hanno id diversi).
 class BoardTile {
@@ -98,29 +148,45 @@ class BoardTile {
     required this.type,
     required this.span,
     this.config = const {},
+    this.rect,
   });
 
   final String id, type;
   final TileSpan span;
+
+  /// Il posto scelto sulla plancia larga (4 corsie). Null su tutti i widget:
+  /// la plancia segue ordine e [span], com'era prima che si potesse
+  /// disporre liberamente. Le versioni vecchie lo ignorano.
+  final BoardRect? rect;
 
   /// Le impostazioni del widget. Da [tryFromJson], [copyWith] e
   /// `BoardLayout.setConfig` arriva una copia profonda immutabile; il
   /// costruttore `const` tiene quella che riceve.
   final Map<String, Object?> config;
 
-  BoardTile copyWith({TileSpan? span, Map<String, Object?>? config}) =>
-      BoardTile(
-        id: id,
-        type: type,
-        span: span ?? this.span,
-        config: config == null ? this.config : _frozenConfig(config),
-      );
+  BoardTile copyWith({
+    TileSpan? span,
+    Map<String, Object?>? config,
+    BoardRect? rect,
+  }) => BoardTile(
+    id: id,
+    type: type,
+    span: span ?? this.span,
+    config: config == null ? this.config : _frozenConfig(config),
+    rect: rect ?? this.rect,
+  );
+
+  /// Lo stesso widget, senza un posto suo.
+  BoardTile withoutRect() => rect == null
+      ? this
+      : BoardTile(id: id, type: type, span: span, config: config);
 
   Map<String, Object?> toJson() => {
     'id': id,
     'type': type,
     'span': span.toJson(),
     'config': config,
+    'rect': ?rect?.toJson(),
   };
 
   /// Tollerante campo per campo: senza un `type` non vuoto è null; un id
@@ -139,6 +205,7 @@ class BoardTile {
       type: type,
       span: TileSpan.tryFromJson(json['span']) ?? const TileSpan(1, 3),
       config: config is Map ? _frozenConfig(config) : const {},
+      rect: BoardRect.tryFromJson(json['rect']),
     );
   }
 
@@ -148,10 +215,11 @@ class BoardTile {
       other.id == id &&
       other.type == type &&
       other.span == span &&
+      other.rect == rect &&
       jsonValueEquals(other.config, config);
 
   @override
-  int get hashCode => Object.hash(id, type, span, config.length);
+  int get hashCode => Object.hash(id, type, span, rect, config.length);
 
   @override
   String toString() => 'BoardTile($id, $type, $span, $config)';
@@ -194,6 +262,9 @@ class BoardLayout {
       ]),
     );
   }
+
+  /// Qualcuno ha un posto scelto: la plancia larga lo rispetta.
+  bool get isPlaced => tiles.any((t) => t.rect != null);
 
   BoardTile? byId(String id) {
     for (final t in tiles) {

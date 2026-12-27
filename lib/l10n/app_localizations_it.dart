@@ -535,6 +535,75 @@ class AppLocalizationsIt extends AppLocalizations {
   String get boardCustomize => 'Personalizza plancia';
 
   @override
+  String get boardCanvasHint =>
+      'Trascina un widget dove vuoi, tira un lato o l\'angolo per la misura. Dalla tastiera: Alt+frecce sposta, Alt+Maiusc+frecce ridimensiona.';
+
+  @override
+  String get boardCreatePanel => 'Crea pannello';
+
+  @override
+  String get boardMoveHandle =>
+      'Sposta: Alt+frecce, Alt+Maiusc+frecce per la misura';
+
+  @override
+  String get boardAddHere => 'Aggiungi qui';
+
+  @override
+  String get boardAddHereHint => 'Un widget o un pannello tuo';
+
+  @override
+  String get boardAgentBuilds =>
+      'L\'agente prepara il pannello in background: comparirà qui appena è pronto';
+
+  @override
+  String get boardChatBusy =>
+      'La chat sta lavorando a un altro progetto: riprova quando ha finito';
+
+  @override
+  String get boardGallerySubtitle =>
+      'Widget dal vivo e pannelli tuoi: un clic sceglie, il secondo aggiunge';
+
+  @override
+  String get boardPanelBroken =>
+      'Questo pannello non si legge più. Toglilo e ricrealo.';
+
+  @override
+  String get boardSectionWidgets => 'Widget';
+
+  @override
+  String get cpPreviewWhereBoard =>
+      'Va sulla plancia; poi lo sposti e lo ridimensioni';
+
+  @override
+  String get cpSource => 'Da dove prende i file';
+
+  @override
+  String get cpSourceBoard => 'Plancia';
+
+  @override
+  String boardFolderRefused(String path) {
+    return 'Non riesco a creare la cartella $path';
+  }
+
+  @override
+  String cpSourceMore(int count) {
+    return 'Altri $count';
+  }
+
+  @override
+  String get boardGalleryAdd => 'Aggiungi alla plancia';
+
+  @override
+  String get cpBoardIdea1 =>
+      'La settimana in sette colonne, con le cose da fare';
+
+  @override
+  String get cpBoardIdea2 => 'Un conto alla rovescia per una data che scelgo';
+
+  @override
+  String get cpBoardIdea3 => 'Le spese del mese in una tabella, con il totale';
+
+  @override
   String get boardEditHint =>
       'Trascina l\'intestazione per spostare, l\'angolo per ridimensionare.';
 
@@ -566,6 +635,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'projects': 'Tutti i progetti, in griglia o in lista',
       'machine': 'CPU, RAM, GPU e disco, con il dettaglio a un clic',
       'usage': 'Quanto hai risparmiato oggi e la spesa cloud del mese',
+      'custom': 'Un pannello tuo',
       'other': '',
     });
     return '$_temp0';
@@ -635,6 +705,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'projects': 'Progetti',
       'machine': 'Macchina',
       'usage': 'Risparmio',
+      'custom': 'Pannello',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -19646,6 +19717,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'p': 'Personalizza plancia',
       'm': 'Detta a voce (nella chat)',
       'n': 'Nuovo progetto',
+      'z': 'Annulla una modifica della plancia',
       'slash': 'Queste scorciatoie',
       'other': '$keys',
     });
