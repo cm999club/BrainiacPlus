@@ -119,6 +119,7 @@ install(FILES
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/extension.js"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core.js"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core_paint.js"
+  "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core_sight.js"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core-brain.png"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core-idle.png"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core-greet.png"

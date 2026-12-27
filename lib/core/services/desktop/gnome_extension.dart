@@ -17,6 +17,7 @@ const kGnomeExtensionFiles = [
   'extension.js',
   'core.js',
   'core_paint.js',
+  'core_sight.js',
   'core-brain.png',
   'core-idle.png',
   'core-greet.png',

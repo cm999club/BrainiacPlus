@@ -9,6 +9,10 @@
 // menu, a drag moves her; Super+Esc stops everything. When she is spoken to
 // or speaks she opens by herself, and closes again when the words are gone.
 //
+// There is one of her at a time: while the app's window can be seen she is
+// in there, and this one fades away (core_sight.js). It goes on reading the
+// app, so when it comes back it is already in the right state.
+//
 // Like the rest of the extension it draws and nothing else: the mood, its
 // name, how loud the voice is, the words in the bubble and in the menu
 // arrive from the app (lib/features/companion/companion_frame.dart) as the
@@ -29,6 +33,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {
     CANVAS, HEAD, Sprites, accentOf, moodOf, paintCore, paintGlyph,
 } from './core_paint.js';
+import {AppSight} from './core_sight.js';
 
 const APP_NAME = 'com.cm999club.brainiac_plus';
 const APP_PATH = '/com/cm999club/brainiac_plus';
@@ -57,6 +62,8 @@ const DRAG_SLOP = 5;
 const OPENING_S = 0.45;
 const FADE_S = 0.4;
 const WAKING_S = 1.2;
+// Between her place in the app and the one on the screen.
+const SWAP_S = 0.35;
 // Opened by a voice, she closes this long after the bubble is gone.
 const LINGER_MS = 4000;
 
@@ -88,6 +95,8 @@ export class CoreCompanion {
             phase: 0, spin: 0, level: 0, agents: 0, hands: false, hover: false,
         };
         this._level = 0;
+        // 0 while she is in the app's window, 1 out here.
+        this._presence = 0;
         this._caption = '';
 
         // The canvas holds the light and never answers the pointer.
@@ -121,8 +130,10 @@ export class CoreCompanion {
         this._bubble.clutter_text.ellipsize = 0;
         this._bubble.set_width(BUBBLE_WIDTH);
 
-        Main.layoutManager.addTopChrome(
-            this._actor, {affectsInputRegion: false});
+        // Straight into the shell's group: only the body, the bar and the
+        // bubble are chrome, so the rest of the canvas lets clicks through.
+        // `affectsInputRegion` said the same, but GNOME 50 refuses it.
+        Main.uiGroup.add_child(this._actor);
         Main.layoutManager.trackChrome(this._body);
         Main.layoutManager.addTopChrome(this._bar);
         Main.layoutManager.addTopChrome(this._bubble);
@@ -159,6 +170,7 @@ export class CoreCompanion {
         this._place(saved);
         this._grabStopKey();
 
+        this._sight = new AppSight(APP_NAME, () => this._swap());
         this._watchId = Gio.bus_watch_name(
             Gio.BusType.SESSION, APP_NAME, Gio.BusNameWatcherFlags.NONE,
             connection => this._attach(connection),
@@ -292,16 +304,19 @@ export class CoreCompanion {
             this._bubble.visible = false;
             this._menu.close();
             this._byVoice = false;
+            this._presence = 0;
             this._stopLinger();
             this._stopTick();
             return;
         }
         const look = this._look;
         if (appearing) {
+            // The window may have come with the frame: no flash of a second
+            // Core before the first look.
+            this._sight?.look();
             look.wake = 0;
             this._last = 0;
         }
-        this._actor.visible = true;
         const level = Number(frame.level);
         this._level = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;
         look.agents = Number.isInteger(frame.agents) ? frame.agents : 0;
@@ -334,8 +349,6 @@ export class CoreCompanion {
         this._bubble.style = frame.from === 'you'
             ? 'border-color: rgba(255,255,255,0.35);'
             : `border-color: ${accentOf(mood)};`;
-        this._bubble.visible = caption.length > 0;
-
         this._fillBar(frame, mood);
         this._buildMenu(frame.menu);
         this._layout();
@@ -382,6 +395,26 @@ export class CoreCompanion {
         }
     }
 
+    // ── here or in the app ───────────────────────────────────────────────
+
+    _isHere() {
+        return this._frame !== null && !this._sight?.seen;
+    }
+
+    _swap() {
+        if (!this._frame)
+            return;
+        if (!this._isHere()) {
+            this._menu.close();
+            // A drag ends where it got to.
+            this._press = null;
+            this._grab?.dismiss();
+            this._grab = null;
+        }
+        this._layout();
+        this._startTick();
+    }
+
     // ── open and closed ──────────────────────────────────────────────────
 
     _isOpen() {
@@ -419,8 +452,17 @@ export class CoreCompanion {
             look.mix = 1;
             look.wake = 1;
             look.level = this._level;
+            this._presence = this._isHere() ? 1 : 0;
             this._layout();
             this._canvas.queue_repaint();
+            return;
+        }
+        // Away in the app: nothing to draw, and it is ready for the return.
+        if (!this._isHere() && this._presence === 0) {
+            this._stopTick();
+            this._look.openness = this._isOpen() ? 1 : 0;
+            this._look.mix = 1;
+            this._layout();
             return;
         }
         const fps = this._settling() ? 60 : this._look.mood === 'idle' ? 15 : 30;
@@ -452,7 +494,8 @@ export class CoreCompanion {
 
     _settling() {
         const target = this._isOpen() ? 1 : 0;
-        return this._look.openness !== target || this._look.mix < 1;
+        return this._look.openness !== target || this._look.mix < 1 ||
+            this._presence !== (this._isHere() ? 1 : 0);
     }
 
     _advance() {
@@ -465,6 +508,9 @@ export class CoreCompanion {
         look.spin = (look.spin + dt * moodOf(look.mood).turns) % 1000;
         look.wake = Math.min(1, look.wake + dt / WAKING_S);
         look.mix = Math.min(1, look.mix + dt / FADE_S);
+        this._presence = this._isHere()
+            ? Math.min(1, this._presence + dt / SWAP_S)
+            : Math.max(0, this._presence - dt / SWAP_S);
         const step = dt / OPENING_S;
         look.openness = this._isOpen()
             ? Math.min(1, look.openness + step)
@@ -550,8 +596,15 @@ export class CoreCompanion {
         const ease = o * o * (3 - 2 * o);
         const closedX = this._home.x + SIZE / 2 - HEAD.x;
         const closedY = this._home.y + SIZE / 2 - HEAD.y;
+        const here = this._frame !== null &&
+            (this._presence > 0 || this._isHere());
+        this._actor.visible = here;
+        this._body.visible = here;
+        this._actor.opacity = Math.round(255 * this._presence);
+        this._bubble.visible = here && this._caption.length > 0;
+        this._bubble.opacity = this._actor.opacity;
         // Shown before it is measured: hidden, its words have no style yet.
-        this._bar.visible = this._frame !== null && ease > 0.5;
+        this._bar.visible = here && ease > 0.5;
         this._bar.set_size(-1, -1);
         const [, natural] = this._bar.get_preferred_width(-1);
         const barWidth = Math.ceil(
@@ -575,7 +628,8 @@ export class CoreCompanion {
         this._body.set_position(body.x, body.y);
         this._body.set_size(body.width, body.height);
 
-        this._bar.opacity = Math.round(255 * Math.max(0, ease * 2 - 1));
+        this._bar.opacity = Math.round(
+            255 * Math.max(0, ease * 2 - 1) * this._presence);
         this._bar.set_position(x + side, y + CANVAS.height);
         this._bar.set_size(barWidth, barHeight);
         this._placeBubble(area, x, y, ease);
@@ -690,6 +744,7 @@ export class CoreCompanion {
     }
 
     destroy() {
+        this._sight.destroy();
         this._stopLinger();
         this._stopTick();
         if (this._acceleratorId)
@@ -706,7 +761,6 @@ export class CoreCompanion {
         Main.layoutManager.removeChrome(this._bubble);
         Main.layoutManager.removeChrome(this._bar);
         Main.layoutManager.untrackChrome(this._body);
-        Main.layoutManager.removeChrome(this._actor);
         this._bubble.destroy();
         this._bar.destroy();
         this._actor.destroy();
