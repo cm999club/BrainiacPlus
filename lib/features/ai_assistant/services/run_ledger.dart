@@ -81,6 +81,8 @@ class RunLedger {
         case ToolType.generate:
           written.addAll(r.writtenPaths);
           if (!r.ok) actions.add('generate FAILED');
+        case ToolType.images when r.writtenPaths.isNotEmpty:
+          written.addAll(r.writtenPaths);
         case ToolType.readFile:
           if (path != null && path.isNotEmpty) read.add(path);
         case ToolType.verify:

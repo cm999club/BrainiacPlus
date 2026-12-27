@@ -39,7 +39,11 @@ AgentActivity applyAgentStep(AgentActivity? prev, AgentStep step) {
         }
         phase = AgentPhase.writing;
         verifyPending = true;
+      case ToolType.images when r.writtenPaths.isEmpty:
+        // Una ricerca o un controllo.
+        break;
       case ToolType.generate:
+      case ToolType.images:
         written.addAll(r.writtenPaths);
         currentFile = r.writtenPaths.lastOrNull ?? currentFile;
         phase = AgentPhase.writing;

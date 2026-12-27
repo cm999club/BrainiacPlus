@@ -113,7 +113,8 @@ class SegmentFacts {
               when AgenticRunner.changedDisk(result):
             if (!changed.contains(call.path)) changed.add(call.path!);
             changedSinceVerify = true;
-          case ToolType.generate when AgenticRunner.changedDisk(result):
+          case ToolType.generate || ToolType.images
+              when AgenticRunner.changedDisk(result):
             for (final path in result.writtenPaths) {
               if (!changed.contains(path)) changed.add(path);
             }

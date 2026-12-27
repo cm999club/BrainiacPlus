@@ -143,6 +143,7 @@ You are the team's technical writer.
       ToolType.writeFile,
       ToolType.run,
       ToolType.verify,
+      ToolType.images,
     },
     expertise: '''
 You are the team's UI and UX engineer.

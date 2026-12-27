@@ -392,7 +392,8 @@ void main() {
         _names(
           // La chat offre anche `phone` (il selettore PC/telefono), il
           // `browser` (spec 2026-11-18) e, in un progetto, `github` e
-          // `threads` (il coordinatore, spec 2026-12-02).
+          // `threads` (il coordinatore, spec 2026-12-02); `images` ogni run
+          // (spec 2026-12-26).
           AgentToolSchemas.forRun(
             CodeMapFeatures.shipped,
             sandbox: false,
@@ -400,6 +401,7 @@ void main() {
             github: true,
             browser: true,
             threads: true,
+            images: true,
           ),
         ),
       );

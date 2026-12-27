@@ -41773,6 +41773,12 @@ abstract class AppLocalizations {
   /// **'genera'**
   String get runPhaseGenerate;
 
+  /// No description provided for @runPhaseImages.
+  ///
+  /// In it, this message translates to:
+  /// **'prende le immagini'**
+  String get runPhaseImages;
+
   /// No description provided for @runPhaseGenImage.
   ///
   /// In it, this message translates to:
@@ -44352,6 +44358,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Generazione'**
   String get toolGenerate;
+
+  /// No description provided for @toolImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagini'**
+  String get toolImages;
 
   /// No description provided for @toolDone.
   ///

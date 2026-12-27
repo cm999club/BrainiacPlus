@@ -26021,6 +26021,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get runPhaseGenerate => '正在生成';
 
   @override
+  String get runPhaseImages => '正在获取图片';
+
+  @override
   String get runPhaseGenImage => '正在生成图片';
 
   @override
@@ -27904,6 +27907,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolGenerate => '生成';
+
+  @override
+  String get toolImages => '图片';
 
   @override
   String get toolDone => '完成';

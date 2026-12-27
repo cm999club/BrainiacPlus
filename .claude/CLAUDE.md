@@ -161,9 +161,8 @@ Chiedi prima di sistemare. Aperti:
 connections, craft_apps, dashboard, devices, file_manager, onboarding,
 packages, phone, settings, terminal, voice, workspace3d (se aggiungi un
 dominio, aggiorna questa riga). `lib/core/` è condiviso: servizi, tema, db,
-network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
-(indice: `docs/README.md`). Domain agent e org-chart dei «reparti»:
-`.github/agents/` (`README.md`, `DEPARTMENTS.md`).
+network, providers. `test/` specchia solo `lib/`; indice di `docs/`:
+`docs/README.md`. Domain agent e «reparti»: `.github/agents/` (`README.md`).
 
 | Area | Regola in `.claude/rules/` | Dove, in breve |
 |---|---|---|
@@ -175,6 +174,7 @@ network, providers. `test/` specchia solo `lib/`; `tool/`, `scripts/`, `docs/`
 | **Motori cloud** | `motori-cloud.md` | `lib/core/services/cloud/` |
 | **Consumi e risparmio** | `consumi.md` | `lib/features/ai_assistant/usage/` |
 | **Immagini**, una generazione per volta, ComfyUI | `immagini.md` | `lib/core/{model_catalog,image_engine}/` |
+| **Immagini dal web** nei progetti | `immagini-web.md` | `lib/core/web_images/` |
 | **Heretic** | `heretic.md` | `lib/core/heretic/` |
 | **Lophius** | `lophius.md` | `lib/core/lophius/` |
 | **Voce ovunque** | `voce.md` | `lib/features/voice/` |

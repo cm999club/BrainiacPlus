@@ -32,6 +32,7 @@ const _verbs = {
   ToolType.seo: 'SEO',
   ToolType.computer: 'PC',
   ToolType.generate: 'generazione',
+  ToolType.images: 'immagini',
   ToolType.mcp: 'usa',
 };
 
