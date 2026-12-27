@@ -24,6 +24,7 @@ import 'phone_screen_watch.dart';
 import 'phone_run_notice.dart';
 import 'phone_share.dart';
 import 'automations/phone_automations_tab.dart';
+import 'update/phone_update_card.dart';
 import 'projects/phone_session_providers.dart';
 import 'widgets/phone_link_hero.dart';
 import 'machine/phone_machine_tab.dart';
@@ -1344,11 +1345,13 @@ class _PhoneMicScreenState extends ConsumerState<PhoneMicScreen> {
                         }
                       : null,
                 ),
+                const PhoneUpdateCard(),
                 if (link.connected || link.paired)
                   PhoneHomeDashboard(
                     onOpenTab: _selectTab,
                     onOpenVoice: _openVoice,
                   ),
+                const PhoneUpdateFooter(),
               ],
             );
           },

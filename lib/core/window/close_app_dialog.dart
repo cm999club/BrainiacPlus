@@ -421,6 +421,7 @@ class _UpdateCard extends StatelessWidget {
       UpdatePhase.available || UpdatePhase.none => switch (state.kind) {
         InstallKind.deb => t.clUpdHowDeb(currentVersion),
         InstallKind.userTarball => t.clUpdHowTar(currentVersion),
+        InstallKind.androidApk ||
         InstallKind.manual => t.clUpdHowManual(currentVersion),
       },
     };

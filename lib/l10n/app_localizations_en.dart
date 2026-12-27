@@ -14876,7 +14876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pupCantOpen => 'I could not open the files.';
 
   @override
-  String get pupTitle => 'Files to the computer';
+  String get pupTitle => 'Updates';
 
   @override
   String get pupClear => 'Clear';
@@ -30824,4 +30824,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tableOpen => 'Open the whole table';
+
+  @override
+  String get pupCardTitle => 'A new version is available';
+
+  @override
+  String get pupCardHint => 'Tap to see what\'s new and update.';
+
+  @override
+  String pupFooter(String version) {
+    return 'Version $version · Updates';
+  }
+
+  @override
+  String get pupUpdate => 'Update';
+
+  @override
+  String get pupChanges => 'What\'s new';
+
+  @override
+  String pupSize(String mb) {
+    return 'The download is $mb MB.';
+  }
+
+  @override
+  String get pupUpToDate => 'You have the latest version';
+
+  @override
+  String get pupVerifying => 'Checking the package and its signature…';
+
+  @override
+  String get pupInstalling =>
+      'Installing: if Android asks, tap “Update”. The app then closes.';
+
+  @override
+  String get pupPermissionTitle => 'One permission, just once';
+
+  @override
+  String get pupPermissionBody =>
+      'Android needs your OK before BrainiacPlus can install its own updates. On the page that opens, turn the switch on and come back here. If the app closes, open it again.';
+
+  @override
+  String get pupAuthorize => 'Allow';
+
+  @override
+  String get pupSettingsFailed =>
+      'Couldn\'t open the settings: look for “Install unknown apps” in your phone\'s settings.';
+
+  @override
+  String get pupFailedTitle => 'It didn\'t work';
+
+  @override
+  String get pupAbout =>
+      'Test versions for testers, published on GitHub. Nothing downloads until you tap “Update”.';
+
+  @override
+  String get pupDoneTitle => 'BrainiacPlus is up to date';
+
+  @override
+  String get pupDoneBody => 'Tap to open it again.';
 }

@@ -20312,5 +20312,37 @@
   "abxPublic": "Pubblico: lo vedono tutti",
   "abxPrivate": "Privato",
   "pcvAskWaiting": "Il Core aspetta te",
-  "tableOpen": "Apri la tabella intera"
+  "tableOpen": "Apri la tabella intera",
+  "pupTitle": "Aggiornamenti",
+  "pupCardTitle": "C'è una versione nuova",
+  "pupCardHint": "Tocca per vedere cosa cambia e aggiornare.",
+  "pupFooter": "Versione {version} · Aggiornamenti",
+  "@pupFooter": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pupUpdate": "Aggiorna",
+  "pupChanges": "Cosa cambia",
+  "pupSize": "Lo scaricamento pesa {mb} MB.",
+  "@pupSize": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "pupUpToDate": "Hai la versione più nuova",
+  "pupVerifying": "Controllo il pacchetto e la firma…",
+  "pupInstalling": "Installo: se Android chiede conferma, tocca «Aggiorna». Poi l'app si chiude.",
+  "pupPermissionTitle": "Un permesso, una volta sola",
+  "pupPermissionBody": "Android vuole il tuo sì prima che BrainiacPlus installi i suoi aggiornamenti. Nella pagina che si apre accendi l'interruttore e torna qui: se l'app si chiude, riaprila.",
+  "pupAuthorize": "Autorizza",
+  "pupSettingsFailed": "Non riesco ad aprire le impostazioni: cerca «Installa app sconosciute» in quelle del telefono.",
+  "pupFailedTitle": "Non è andata",
+  "pupAbout": "Versioni di prova per i tester, pubblicate su GitHub. Non si scarica niente finché non tocchi «Aggiorna».",
+  "pupDoneTitle": "BrainiacPlus è aggiornata",
+  "pupDoneBody": "Tocca per riaprirla."
 }

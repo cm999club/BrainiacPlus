@@ -77,6 +77,7 @@ Future<void> drawPhone(
 
   /// Una pagina aperta sopra le schede: ha la freccia per tornare.
   bool pushed = false,
+  List<Override> overrides = const [],
   Future<void> Function(WidgetTester)? prepare,
 }) async {
   final page = Scaffold(
@@ -95,6 +96,7 @@ Future<void> drawPhone(
         phoneMachinePollProvider.overrideWithValue(null),
         phoneModelsPollProvider.overrideWithValue((_) => null),
         phoneVisibleTabProvider.overrideWith((_) => tab),
+        ...overrides,
       ],
       child: RepaintBoundary(
         key: frame,

@@ -17,6 +17,10 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var mic: MicStreamer? = null
 
+    // Gli aggiornamenti dell'APK dei tester; nella build per Play non può
+    // installare niente (gli manca il permesso).
+    private var updates: AppUpdateInstaller? = null
+
     // La voce del telefono per le risposte del Core: il motore TTS di
     // sistema, inizializzato pigramente e in italiano quando possibile.
     private var tts: TextToSpeech? = null
@@ -141,6 +145,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         mic = MicStreamer(this, flutterEngine.dartExecutor.binaryMessenger)
+        updates = AppUpdateInstaller(this, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "brainiac/phone")
             .setMethodCallHandler { call, result ->
@@ -272,7 +277,19 @@ class MainActivity : FlutterActivity() {
         mic?.onPermissionResult(requestCode, grantResults)
     }
 
+    override fun onResume() {
+        super.onResume()
+        updates?.onResume()
+    }
+
+    override fun onPause() {
+        updates?.onPause()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        updates?.dispose()
+        updates = null
         // The microphone must not outlive the screen that opened it.
         mic?.dispose()
         mic = null

@@ -14945,7 +14945,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pupCantOpen => 'No pude abrir los archivos.';
 
   @override
-  String get pupTitle => 'Archivos al ordenador';
+  String get pupTitle => 'Actualizaciones';
 
   @override
   String get pupClear => 'Limpiar';
@@ -30964,4 +30964,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tableOpen => 'Abrir la tabla completa';
+
+  @override
+  String get pupCardTitle => 'Hay una versión nueva';
+
+  @override
+  String get pupCardHint => 'Toca para ver qué cambia y actualizar.';
+
+  @override
+  String pupFooter(String version) {
+    return 'Versión $version · Actualizaciones';
+  }
+
+  @override
+  String get pupUpdate => 'Actualizar';
+
+  @override
+  String get pupChanges => 'Qué cambia';
+
+  @override
+  String pupSize(String mb) {
+    return 'La descarga pesa $mb MB.';
+  }
+
+  @override
+  String get pupUpToDate => 'Tienes la versión más reciente';
+
+  @override
+  String get pupVerifying => 'Compruebo el paquete y la firma…';
+
+  @override
+  String get pupInstalling =>
+      'Instalando: si Android pide confirmación, toca «Actualizar». Después la app se cierra.';
+
+  @override
+  String get pupPermissionTitle => 'Un permiso, una sola vez';
+
+  @override
+  String get pupPermissionBody =>
+      'Android necesita tu permiso para que BrainiacPlus instale sus actualizaciones. En la página que se abre, activa el interruptor y vuelve aquí. Si la app se cierra, ábrela otra vez.';
+
+  @override
+  String get pupAuthorize => 'Autorizar';
+
+  @override
+  String get pupSettingsFailed =>
+      'No puedo abrir los ajustes: busca «Instalar apps desconocidas» en los del teléfono.';
+
+  @override
+  String get pupFailedTitle => 'No ha funcionado';
+
+  @override
+  String get pupAbout =>
+      'Versiones de prueba para testers, publicadas en GitHub. Nada se descarga hasta que tocas «Actualizar».';
+
+  @override
+  String get pupDoneTitle => 'BrainiacPlus está actualizada';
+
+  @override
+  String get pupDoneBody => 'Toca para volver a abrirla.';
 }

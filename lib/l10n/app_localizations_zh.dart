@@ -14235,7 +14235,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pupCantOpen => '无法打开文件。';
 
   @override
-  String get pupTitle => '发往电脑的文件';
+  String get pupTitle => '更新';
 
   @override
   String get pupClear => '清除';
@@ -29394,4 +29394,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tableOpen => '打开完整表格';
+
+  @override
+  String get pupCardTitle => '有新版本';
+
+  @override
+  String get pupCardHint => '点按查看更新内容并更新。';
+
+  @override
+  String pupFooter(String version) {
+    return '版本 $version · 更新';
+  }
+
+  @override
+  String get pupUpdate => '更新';
+
+  @override
+  String get pupChanges => '更新内容';
+
+  @override
+  String pupSize(String mb) {
+    return '下载大小为 $mb MB。';
+  }
+
+  @override
+  String get pupUpToDate => '已是最新版本';
+
+  @override
+  String get pupVerifying => '正在检查安装包和签名…';
+
+  @override
+  String get pupInstalling => '正在安装：如果 Android 要求确认，请点按“更新”。随后应用会关闭。';
+
+  @override
+  String get pupPermissionTitle => '只需授权一次';
+
+  @override
+  String get pupPermissionBody =>
+      'BrainiacPlus 安装自己的更新前，Android 需要你的许可。在打开的页面中开启开关，然后返回这里。如果应用关闭，请重新打开。';
+
+  @override
+  String get pupAuthorize => '授权';
+
+  @override
+  String get pupSettingsFailed => '无法打开设置：请在手机设置中查找“安装未知应用”。';
+
+  @override
+  String get pupFailedTitle => '未能完成';
+
+  @override
+  String get pupAbout => '面向测试者的测试版本，发布在 GitHub 上。只有你点按“更新”才会下载。';
+
+  @override
+  String get pupDoneTitle => 'BrainiacPlus 已更新';
+
+  @override
+  String get pupDoneBody => '点按重新打开。';
 }
