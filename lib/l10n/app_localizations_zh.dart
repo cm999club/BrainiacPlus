@@ -29048,4 +29048,506 @@ class AppLocalizationsZh extends AppLocalizations {
   String conSdkInstallTitle(String name) {
     return '安装 $name？';
   }
+
+  @override
+  String get saveVKindUnfollowed => '不再跟踪';
+
+  @override
+  String get saveVKindNew => '新增';
+
+  @override
+  String get saveVKindModified => '已修改';
+
+  @override
+  String get saveVKindDeleted => '已删除';
+
+  @override
+  String get saveVKindRenamed => '已移动';
+
+  @override
+  String get saveVKindConflict => '冲突';
+
+  @override
+  String get saveVKindLeaves => '移出 git';
+
+  @override
+  String get saveVNothing => '没有可保存的内容：所有内容都已在最新版本中。';
+
+  @override
+  String get saveVNoMatch => '没有符合此名称或筛选条件的文件。';
+
+  @override
+  String get saveVFilterAll => '全部';
+
+  @override
+  String get saveVFilterModified => '已修改';
+
+  @override
+  String get saveVFilterNew => '新增';
+
+  @override
+  String get saveVFilterDeleted => '已删除';
+
+  @override
+  String get saveVSearchHint => '搜索文件';
+
+  @override
+  String get saveVSearchClear => '清除搜索';
+
+  @override
+  String get saveVSelectAll => '选择所有显示的文件';
+
+  @override
+  String saveVCount(int chosen, int total) {
+    return '版本包含 $total 个文件中的 $chosen 个';
+  }
+
+  @override
+  String get saveVRootFolder => '主文件夹';
+
+  @override
+  String get saveVMore => '更多操作';
+
+  @override
+  String get saveVIgnoreFolder => '忽略此文件夹';
+
+  @override
+  String get saveVIgnoreFolderHint => '添加到 .gitignore：保留在电脑上，但不进入任何版本。';
+
+  @override
+  String get saveVConflictWhy => '仍有未解决的冲突：请先解决再保存。';
+
+  @override
+  String saveVRenamedFrom(String from, String to) {
+    return '$from 已变为 $to';
+  }
+
+  @override
+  String get saveVPreview => '打开预览';
+
+  @override
+  String get saveVOnlyThis => '仅保存此文件';
+
+  @override
+  String get saveVCopyPath => '复制路径';
+
+  @override
+  String get saveVIgnore => '忽略此文件';
+
+  @override
+  String get saveVIgnoreHint => '添加到 .gitignore：保留在电脑上，但不进入版本。';
+
+  @override
+  String saveVIgnoredNow(String path) {
+    return '已添加到 .gitignore：$path';
+  }
+
+  @override
+  String get saveVLeftOut => '不包含在内';
+
+  @override
+  String get saveVSecretsWhy => '密钥和密码绝不会进入版本。';
+
+  @override
+  String saveVIgnoredWhy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件已被 .gitignore 覆盖，但 git 之前已在跟踪。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVStopFollowing => '随此版本将它们移出 git，文件仍保留在电脑上。';
+
+  @override
+  String get saveVFindInChanges => '在更改中搜索';
+
+  @override
+  String get saveVFindNone => '无结果';
+
+  @override
+  String saveVFindCount(int at, int total) {
+    return '第 $at 个，共 $total 个';
+  }
+
+  @override
+  String get saveVFindPrev => '上一个结果';
+
+  @override
+  String get saveVFindNext => '下一个结果';
+
+  @override
+  String get saveVSecretNotShown => '此文件包含密钥或密码：不会显示，也不会进入版本。';
+
+  @override
+  String saveVIsLink(String to) {
+    return '这是指向 $to 的链接：进入版本的是链接而非文件。';
+  }
+
+  @override
+  String get saveVDeletedNoText => '文件已删除，且不是可显示的文本。';
+
+  @override
+  String get saveVDeletedShown => '此文件已删除。下方是它在最新版本中的内容。';
+
+  @override
+  String get saveVBinary => '这不是文本文件：无法在此显示。';
+
+  @override
+  String get saveVBadPicture => '无法读取图片。';
+
+  @override
+  String saveVFileOf(int at, int total) {
+    return '第 $at 个，共 $total 个';
+  }
+
+  @override
+  String get saveVPrevFile => '上一个文件';
+
+  @override
+  String get saveVNextFile => '下一个文件';
+
+  @override
+  String get saveVBackToVersion => '返回版本';
+
+  @override
+  String get saveVTabDocument => '文档';
+
+  @override
+  String get saveVTabRendered => '排版';
+
+  @override
+  String get saveVTabChanges => '更改';
+
+  @override
+  String get saveVCopyText => '复制文本';
+
+  @override
+  String get saveVInVersion => '在此版本中';
+
+  @override
+  String get saveVNotInVersion => '不在此版本中';
+
+  @override
+  String get saveVPrivate => '私有';
+
+  @override
+  String get saveVPublic => '公开';
+
+  @override
+  String get saveVVisibilityUnknown => '可见性未知';
+
+  @override
+  String get saveVWhereLocal => '仅保存在此电脑';
+
+  @override
+  String get saveVWhereLocalHint => '不会上传到网络，可以稍后发布。';
+
+  @override
+  String get saveVWhereGithub => '同时发布到 GitHub';
+
+  @override
+  String get saveVWhereGithubHint => '发布前会显示要上传的内容。';
+
+  @override
+  String get saveVShortNoRepo => '该项目尚未在 GitHub 上。';
+
+  @override
+  String get saveVShortSignIn => '需要登录 GitHub。';
+
+  @override
+  String saveVShortElsewhere(String host) {
+    return '该项目位于 $host，不在 GitHub 上。';
+  }
+
+  @override
+  String get saveVShortNotRepo => '需要先创建 git 仓库。';
+
+  @override
+  String get saveVViaApp => '通过 BrainiacPlus 应用';
+
+  @override
+  String get saveVViaGh => '通过 gh 程序';
+
+  @override
+  String get saveVOverSsh => '该项目使用你的 ssh 密钥发布：仍可尝试。';
+
+  @override
+  String get saveVSignInWhy => '只需登录一次：打开 GitHub，输入代码后返回。密码不会经过 BrainiacPlus。';
+
+  @override
+  String get saveVGhMissing => '缺少 gh（BrainiacPlus 用来连接 GitHub 的程序），可在“连接”中安装。';
+
+  @override
+  String get saveVOpenConnections => '打开“连接”';
+
+  @override
+  String saveVAppNotAllowed(String repo) {
+    return 'BrainiacPlus 应用尚无法写入 $repo。请在 GitHub 上添加后返回。';
+  }
+
+  @override
+  String get saveVGiveAccess => '在 GitHub 上授权';
+
+  @override
+  String saveVNotFound(String repo, String login) {
+    return '使用账号 $login 在 GitHub 上找不到 $repo：可能属于其他账号或已被删除。';
+  }
+
+  @override
+  String saveVReadOnly(String login) {
+    return '账号 $login 只能读取此仓库，无法写入。';
+  }
+
+  @override
+  String get saveVArchived => '该仓库已归档：在 GitHub 上只能读取。';
+
+  @override
+  String saveVElsewhereSsh(String host) {
+    return '该项目位于 $host，将使用你的 ssh 密钥发布；谁能读取只能在该站点查看。';
+  }
+
+  @override
+  String saveVElsewhere(String host) {
+    return '该项目位于 $host：此处只能发布到 GitHub。';
+  }
+
+  @override
+  String get saveVUnreachable => 'GitHub 无响应。可以先保存到电脑，稍后再发布。';
+
+  @override
+  String get saveVNotRepo => '此文件夹不是独立的 git 仓库：请从项目的 GIT 面板创建。';
+
+  @override
+  String get saveVPublicWhy => '公开：互联网上的任何人都能查看代码和所有版本。';
+
+  @override
+  String get saveVPrivateWhy => '私有：仅你和你邀请的人可见。';
+
+  @override
+  String get saveVBranch => '分支';
+
+  @override
+  String get saveVNoBranch => '没有活动分支：请从历史记录中打开一个。';
+
+  @override
+  String saveVBranchNew(String branch) {
+    return '$branch（GitHub 上的新分支）';
+  }
+
+  @override
+  String get saveVPr => '拉取请求';
+
+  @override
+  String saveVPrUpdates(String number, String title) {
+    return '第 $number 号，将自动更新：$title';
+  }
+
+  @override
+  String saveVPrLater(String base) {
+    return '下一步可以创建一个合并到 $base 的请求。';
+  }
+
+  @override
+  String saveVPrUpdated(String number) {
+    return '第 $number 号将随这些版本更新。';
+  }
+
+  @override
+  String saveVPrFailed(String why) {
+    return '版本已上传到 GitHub，但拉取请求未创建：$why';
+  }
+
+  @override
+  String get saveVWaiting => '等待中';
+
+  @override
+  String saveVAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已保存的版本将一起上传。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveVBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'GitHub 上有 $count 个本地缺少的版本：请先更新再发布。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoWhy => '该项目尚未在 GitHub 上：请选择名称和可见范围。';
+
+  @override
+  String get saveVFindInText => '在文本中搜索';
+
+  @override
+  String get saveVRepoName => '仓库名称';
+
+  @override
+  String get saveVRepoNameBad => '请使用字母、数字、点和连字符。';
+
+  @override
+  String get saveVMakePrivate => '私有';
+
+  @override
+  String get saveVMakePublic => '公开';
+
+  @override
+  String saveVRepoFound(String repo) {
+    return '$repo 已就绪。';
+  }
+
+  @override
+  String get saveVStepCreate =>
+      '在 GitHub 上创建：名称和可见性已填好，只需点击“Create repository”。';
+
+  @override
+  String get saveVOpenNewRepo => '打开 GitHub';
+
+  @override
+  String get saveVStepAccess => '允许 BrainiacPlus 应用写入。如已授权所有仓库，可跳过此步。';
+
+  @override
+  String get saveVStepBack => '返回此处：将自动检查是否就绪。';
+
+  @override
+  String saveVNotThereYet(String repo) {
+    return '尚未找到 $repo：请创建、授权应用后重新检查。';
+  }
+
+  @override
+  String get saveVFinishRepo => '请先完成 GitHub 上的三个步骤。';
+
+  @override
+  String get saveVFinishGithub => '请先完成 GitHub 连接，或仅保存到电脑。';
+
+  @override
+  String get saveVWhere => '位置';
+
+  @override
+  String get saveVWhoReads => '谁可见';
+
+  @override
+  String get saveVReadersPrivate => '仅你和你邀请的人。';
+
+  @override
+  String get saveVReadersPublic => '互联网上的任何人。';
+
+  @override
+  String get saveVReadersUnknown => 'GitHub 未说明：发布前请确认。';
+
+  @override
+  String get saveVLeaves => '上传内容';
+
+  @override
+  String saveVVersions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个版本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoTag => '新仓库';
+
+  @override
+  String saveVOpenPr(String base) {
+    return '同时创建合并到 $base 的拉取请求';
+  }
+
+  @override
+  String saveVOpenPrHint(String base) {
+    return '请求将此分支合并到 $base，不会自动合并。';
+  }
+
+  @override
+  String get saveVSeePr => '打开拉取请求';
+
+  @override
+  String saveVPublishedOn(String repo) {
+    return '已保存并发布到 $repo。';
+  }
+
+  @override
+  String get saveVSavedNotSent => '版本已安全保存在电脑上，但未上传到 GitHub。';
+
+  @override
+  String get saveVNotSentTitle => '未发布';
+
+  @override
+  String get saveVDoneTitle => '已发布';
+
+  @override
+  String get saveVAlreadySafe => '版本已保存在电脑上。';
+
+  @override
+  String get saveVNameTitle => '更改内容';
+
+  @override
+  String get saveVWhereTitle => '保存位置';
+
+  @override
+  String get saveVName => '版本名称';
+
+  @override
+  String get saveVNameHint => '简要说明你做了什么';
+
+  @override
+  String get saveVDetails => '详细信息（可选）';
+
+  @override
+  String get saveVDetailsHint => '原因或需要记住的内容';
+
+  @override
+  String get saveVModelSilent => '模型没有响应：请自行填写名称，几个字即可。';
+
+  @override
+  String get saveVRestoreText => '恢复之前的文字';
+
+  @override
+  String get saveVWorking => '正在保存…';
+
+  @override
+  String get saveVPublishing => '正在发布…';
+
+  @override
+  String get saveVPickOne => '请至少选择一个文件。';
+
+  @override
+  String get saveVNameMissing => '请为版本命名。';
+
+  @override
+  String get saveVSaveThenPublish => '保存并查看上传内容';
+
+  @override
+  String get saveVPublishEllipsis => '发布…';
+
+  @override
+  String saveVOnBranch(String branch) {
+    return '分支 $branch';
+  }
+
+  @override
+  String get saveVDiscard => '你填写的名称和详细信息将丢失，文件保持不变。';
+
+  @override
+  String saveVCannotOpen(String url) {
+    return '无法打开浏览器。地址为 $url';
+  }
+
+  @override
+  String saveVUnexpected(String why) {
+    return '出现问题：$why';
+  }
 }

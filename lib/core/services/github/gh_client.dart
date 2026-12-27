@@ -325,6 +325,13 @@ class GhCallFailed implements Exception {
 
   final String line;
 
+  /// GitHub says it is not there. It says so also of a private repository
+  /// this login cannot see, so «missing» and «not yours to see» read alike.
+  bool get notFound => line.contains('HTTP 404');
+
+  /// The login does not count any more (expired or revoked).
+  bool get unauthorized => line.contains('HTTP 401');
+
   factory GhCallFailed.from(ProcessRunResult result) {
     final first = const LineSplitter()
         .convert(result.stderr)
@@ -359,6 +366,91 @@ final RegExp _repoName = RegExp(
 /// with `-`, so a name can never read as a flag.
 bool isGithubRepoName(String repo) =>
     _repoName.hasMatch(repo) && !repo.endsWith('/.') && !repo.endsWith('/..');
+
+/// What GitHub says of one repository to who is asking.
+class GhRepoFacts {
+  const GhRepoFacts({
+    required this.repo,
+    required this.isPrivate,
+    required this.canPush,
+    required this.archived,
+    required this.defaultBranch,
+  });
+
+  /// `owner/name` as GitHub has it today (a renamed one answers with its
+  /// new name).
+  final String repo;
+
+  /// Null when the answer does not say: never guessed, who publishes must
+  /// know who will read.
+  final bool? isPrivate;
+  final bool canPush;
+  final bool archived;
+  final String defaultBranch;
+
+  static GhRepoFacts? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final repo = json['full_name'];
+    if (repo is! String || !isGithubRepoName(repo)) return null;
+    final permissions = json['permissions'];
+    final branch = json['default_branch'];
+    return GhRepoFacts(
+      repo: repo,
+      isPrivate: json['private'] is bool ? json['private'] as bool : null,
+      canPush: permissions is Map && permissions['push'] == true,
+      archived: json['archived'] == true,
+      defaultBranch: branch is String ? branch : '',
+    );
+  }
+}
+
+/// One place where the BrainiacPlus GitHub App is installed, as its user
+/// token sees it.
+class GhInstallation {
+  const GhInstallation({
+    required this.id,
+    required this.account,
+    required this.allRepos,
+    required this.permissions,
+  });
+
+  final int id;
+
+  /// The account or organization it is installed on.
+  final String account;
+
+  /// On every repository of [account], or only on the chosen ones.
+  final bool allRepos;
+  final Map<String, String> permissions;
+
+  /// Whether the app may create a repository here: GitHub wants one of
+  /// these two permissions, and the narrow one exists since 2026-10-13.
+  bool get canCreateRepos =>
+      permissions['repository_creation'] == 'write' ||
+      permissions['administration'] == 'write';
+
+  static GhInstallation? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id'];
+    final account = json['account'];
+    final login = account is Map ? account['login'] : null;
+    if (id is! int || login is! String) return null;
+    final permissions = json['permissions'];
+    return GhInstallation(
+      id: id,
+      account: login,
+      allRepos: json['repository_selection'] == 'all',
+      permissions: {
+        if (permissions is Map)
+          for (final MapEntry(:key, :value) in permissions.entries)
+            if (key is String && value is String) key: value,
+      },
+    );
+  }
+}
+
+/// The open pull request of a branch.
+typedef GhBranchPr = ({int number, String title, String url, String base});
 
 /// Reads GitHub through the `gh` already logged in on the machine. Read
 /// only: the writes live in `GhPublisher`.
@@ -466,6 +558,79 @@ class GhClient {
     return [
       for (final e in list is List ? list : const []) ?GhIssue.tryFromJson(e),
     ];
+  }
+
+  /// [repo] as this login sees it.
+  Future<GhRepoFacts> repoFacts(String repo) async {
+    _checkRepo(repo);
+    final facts = GhRepoFacts.tryFromJson(await _json(['api', 'repos/$repo']));
+    if (facts == null) throw GhCallFailed('gh: unexpected answer');
+    return facts;
+  }
+
+  /// Where the GitHub App is installed, among what the person can reach.
+  /// Only with the app's own token: `gh`'s login gets a 403 here.
+  Future<List<GhInstallation>> appInstallations() async {
+    final json = await _json(['api', 'user/installations?per_page=100']);
+    final list = json is Map ? json['installations'] : null;
+    return [
+      for (final e in list is List ? list : const [])
+        ?GhInstallation.tryFromJson(e),
+    ];
+  }
+
+  /// Whether [installation] reaches [repo]. Asks for the list only when the
+  /// app sits on chosen repositories; at most ten pages of a hundred.
+  Future<bool> installationReaches(
+    GhInstallation installation,
+    String repo,
+  ) async {
+    _checkRepo(repo);
+    final owner = repo.split('/').first.toLowerCase();
+    if (installation.account.toLowerCase() != owner) return false;
+    if (installation.allRepos) return true;
+    for (var page = 1; page <= 10; page++) {
+      final json = await _json([
+        'api',
+        'user/installations/${installation.id}/repositories'
+            '?per_page=100&page=$page',
+      ]);
+      final list = json is Map ? json['repositories'] : null;
+      if (list is! List) return false;
+      for (final e in list) {
+        final name = e is Map ? e['full_name'] : null;
+        if (name is String && name.toLowerCase() == repo.toLowerCase()) {
+          return true;
+        }
+      }
+      if (list.length < 100) return false;
+    }
+    return false;
+  }
+
+  /// The open pull request that [branch] of [repo] already feeds, or null.
+  Future<GhBranchPr?> openPrOf(String repo, String branch) async {
+    _checkRepo(repo);
+    final owner = repo.split('/').first;
+    final query = Uri(
+      queryParameters: {'state': 'open', 'head': '$owner:$branch'},
+    ).query;
+    final json = await _json(['api', 'repos/$repo/pulls?$query']);
+    final first = json is List ? json.firstOrNull : null;
+    if (first is! Map) return null;
+    final number = first['number'];
+    final title = first['title'];
+    final url = first['html_url'];
+    final base = first['base'];
+    final into = base is Map ? base['ref'] : null;
+    if (number is! int || title is! String || url is! String) return null;
+    if (!isGithubWebUrl(url)) return null;
+    return (
+      number: number,
+      title: title,
+      url: url,
+      base: into is String ? into : '',
+    );
   }
 
   void _checkRepo(String repo) {

@@ -43,6 +43,8 @@ class ProjectRepo {
     required this.isGitRoot,
     this.repo,
     this.hasOrigin = false,
+    this.host,
+    this.overSsh = false,
   });
 
   /// Not a git folder, or a folder inside another repo.
@@ -58,6 +60,14 @@ class ProjectRepo {
 
   /// `owner/name` when `origin` is on GitHub.
   final String? repo;
+
+  /// The server `origin` is on (`gitlab.com`), without user or password;
+  /// null when it is a folder or cannot be read.
+  final String? host;
+
+  /// `origin` goes over ssh: a push uses the person's key, not the GitHub
+  /// login of the app.
+  final bool overSsh;
 }
 
 /// The repo of the project at [path], asked of git with argument lists.
@@ -80,14 +90,30 @@ Future<ProjectRepo> readProjectRepo(String path, GitRunner git) async {
     }
     final origin = await git(['-C', path, 'remote', 'get-url', 'origin']);
     if (!origin.ok) return const ProjectRepo(isGitRoot: true);
+    final (:host, :ssh) = _serverOf(origin.stdout.trim());
     return ProjectRepo(
       isGitRoot: true,
       hasOrigin: true,
       repo: parseGithubRepo(origin.stdout),
+      host: host,
+      overSsh: ssh,
     );
   } catch (_) {
     return ProjectRepo.none;
   }
+}
+
+/// The server of a remote URL and whether it is reached over ssh. Only the
+/// host comes out: a URL may carry a password.
+({String? host, bool ssh}) _serverOf(String remote) {
+  if (remote.contains('://')) {
+    final uri = Uri.tryParse(remote);
+    final host = uri?.host ?? '';
+    return (host: host.isEmpty ? null : host, ssh: uri?.scheme == 'ssh');
+  }
+  // `git@host:path`; one letter before the colon is a Windows drive.
+  final scp = RegExp(r'^(?:[^@/\\\s]+@)?([^:/\\\s]{2,}):').firstMatch(remote);
+  return (host: scp?.group(1), ssh: scp != null);
 }
 
 String _trimSlash(String s) =>

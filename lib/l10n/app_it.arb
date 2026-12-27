@@ -20071,5 +20071,367 @@
         "type": "String"
       }
     }
+  },
+  "saveVKindUnfollowed": "non più seguito",
+  "saveVKindNew": "nuovo",
+  "saveVKindModified": "modificato",
+  "saveVKindDeleted": "eliminato",
+  "saveVKindRenamed": "spostato",
+  "saveVKindConflict": "conflitto",
+  "saveVKindLeaves": "esce da git",
+  "saveVNothing": "Niente da salvare: è già tutto nell'ultima versione.",
+  "saveVNoMatch": "Nessun file con questo nome o filtro.",
+  "saveVFilterAll": "Tutti",
+  "saveVFilterModified": "Modificati",
+  "saveVFilterNew": "Nuovi",
+  "saveVFilterDeleted": "Eliminati",
+  "saveVSearchHint": "Cerca un file",
+  "saveVSearchClear": "Svuota la ricerca",
+  "saveVSelectAll": "Seleziona tutti i file mostrati",
+  "saveVCount": "{chosen} di {total} file nella versione",
+  "@saveVCount": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "saveVRootFolder": "Cartella principale",
+  "saveVMore": "Altre azioni",
+  "saveVIgnoreFolder": "Ignora la cartella",
+  "saveVIgnoreFolderHint": "La aggiunge a .gitignore: resta sul computer, fuori da ogni versione.",
+  "saveVConflictWhy": "Ha un conflitto ancora da risolvere: risolvilo prima di salvarlo.",
+  "saveVRenamedFrom": "{from} è diventato {to}",
+  "@saveVRenamedFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVPreview": "Apri l'anteprima",
+  "saveVOnlyThis": "Salva solo questo",
+  "saveVCopyPath": "Copia il percorso",
+  "saveVIgnore": "Ignora questo file",
+  "saveVIgnoreHint": "Lo aggiunge a .gitignore: resta sul computer, fuori dalle versioni.",
+  "saveVIgnoredNow": "Aggiunto a .gitignore: {path}",
+  "@saveVIgnoredNow": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVLeftOut": "Restano fuori",
+  "saveVSecretsWhy": "Chiavi e password non entrano mai in una versione.",
+  "saveVIgnoredWhy": "{count, plural, =1{1 file è coperto da .gitignore, ma git lo segue da prima.} other{{count} file sono coperti da .gitignore, ma git li segue da prima.}}",
+  "@saveVIgnoredWhy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveVStopFollowing": "Toglili da git con questa versione. Sul computer restano.",
+  "saveVFindInChanges": "Cerca nelle modifiche",
+  "saveVFindNone": "Nessun risultato",
+  "saveVFindCount": "{at} di {total}",
+  "@saveVFindCount": {
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "saveVFindPrev": "Risultato precedente",
+  "saveVFindNext": "Risultato successivo",
+  "saveVSecretNotShown": "Qui dentro ci sono chiavi o password: non lo mostro e non entra nella versione.",
+  "saveVIsLink": "È un collegamento a {to}: nella versione entra il collegamento, non il file.",
+  "@saveVIsLink": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVDeletedNoText": "Il file è stato eliminato e non era un testo da mostrare.",
+  "saveVDeletedShown": "Questo file è stato eliminato. Qui sotto c'è com'era nell'ultima versione.",
+  "saveVBinary": "Non è un file di testo: qui non si può mostrare.",
+  "saveVBadPicture": "L'immagine non si legge.",
+  "saveVFileOf": "{at} di {total}",
+  "@saveVFileOf": {
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "saveVPrevFile": "File precedente",
+  "saveVNextFile": "File successivo",
+  "saveVBackToVersion": "Torna alla versione",
+  "saveVTabDocument": "Documento",
+  "saveVTabRendered": "Impaginato",
+  "saveVTabChanges": "Modifiche",
+  "saveVCopyText": "Copia il testo",
+  "saveVInVersion": "In questa versione",
+  "saveVNotInVersion": "Fuori dalla versione",
+  "saveVPrivate": "Privato",
+  "saveVPublic": "PUBBLICO",
+  "saveVVisibilityUnknown": "Visibilità sconosciuta",
+  "saveVWhereLocal": "Solo su questo computer",
+  "saveVWhereLocalHint": "Niente va su internet. Puoi pubblicarla dopo.",
+  "saveVWhereGithub": "Anche su GitHub",
+  "saveVWhereGithubHint": "Prima di pubblicare ti mostro che cosa parte.",
+  "saveVShortNoRepo": "Il progetto non è ancora su GitHub.",
+  "saveVShortSignIn": "Serve l'accesso a GitHub.",
+  "saveVShortElsewhere": "Il progetto è su {host}, non su GitHub.",
+  "@saveVShortElsewhere": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVShortNotRepo": "Prima serve un repository git.",
+  "saveVViaApp": "con l'app BrainiacPlus",
+  "saveVViaGh": "con il programma gh",
+  "saveVOverSsh": "Il progetto pubblica con la tua chiave ssh: puoi provare lo stesso.",
+  "saveVSignInWhy": "Accedi una volta: si apre GitHub, inserisci un codice e torni qui. Nessuna password passa da BrainiacPlus.",
+  "saveVGhMissing": "Manca gh, il programma con cui BrainiacPlus parla con GitHub. Si installa da Connessioni.",
+  "saveVOpenConnections": "Apri Connessioni",
+  "saveVAppNotAllowed": "L'app BrainiacPlus non può ancora scrivere in {repo}. Aggiungilo su GitHub e torna qui.",
+  "@saveVAppNotAllowed": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVGiveAccess": "Dai l'accesso su GitHub",
+  "saveVNotFound": "GitHub non trova {repo} con l'account {login}: può essere di un altro account, o non esserci più.",
+  "@saveVNotFound": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      },
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVReadOnly": "L'account {login} può leggere questo repository, non scriverci.",
+  "@saveVReadOnly": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVArchived": "Il repository è archiviato: su GitHub si può solo leggere.",
+  "saveVElsewhereSsh": "Il progetto è su {host}. Pubblica lì con la tua chiave ssh; chi può leggerlo lo sai solo da lì.",
+  "@saveVElsewhereSsh": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVElsewhere": "Il progetto è su {host}: da qui si pubblica solo su GitHub.",
+  "@saveVElsewhere": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVUnreachable": "GitHub non risponde. Puoi salvare sul computer e pubblicare dopo.",
+  "saveVNotRepo": "Questa cartella non è un repository git suo: crealo dal pannello GIT del progetto.",
+  "saveVPublicWhy": "Pubblico: chiunque su internet legge il codice e tutte le versioni.",
+  "saveVPrivateWhy": "Privato: lo vedi solo tu e chi inviti.",
+  "saveVBranch": "Ramo",
+  "saveVNoBranch": "Nessun ramo attivo: aprine uno dalla cronologia.",
+  "saveVBranchNew": "{branch}, nuovo su GitHub",
+  "@saveVBranchNew": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVPr": "Pull request",
+  "saveVPrUpdates": "N. {number}, si aggiorna da sola: {title}",
+  "@saveVPrUpdates": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVPrLater": "Al passo dopo puoi aprirne una verso {base}.",
+  "@saveVPrLater": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVPrUpdated": "La n. {number} si aggiorna con queste versioni.",
+  "@saveVPrUpdated": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVPrFailed": "Le versioni sono su GitHub, la pull request no: {why}",
+  "@saveVPrFailed": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVWaiting": "In attesa",
+  "saveVAlready": "{count, plural, =1{1 versione già salvata parte insieme a questa.} other{{count} versioni già salvate partono insieme a questa.}}",
+  "@saveVAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveVBehind": "{count, plural, =1{Su GitHub c'è 1 versione che qui manca: aggiorna prima di pubblicare.} other{Su GitHub ci sono {count} versioni che qui mancano: aggiorna prima di pubblicare.}}",
+  "@saveVBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveVNewRepoWhy": "Il progetto non è ancora su GitHub: scegli il nome e chi può vederlo.",
+  "saveVFindInText": "Cerca nel testo",
+  "saveVRepoName": "Nome del repository",
+  "saveVRepoNameBad": "Usa lettere, numeri, punto, trattino.",
+  "saveVMakePrivate": "Privato",
+  "saveVMakePublic": "Pubblico",
+  "saveVRepoFound": "{repo} è pronto.",
+  "@saveVRepoFound": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVStepCreate": "Crealo su GitHub: nome e visibilità sono già scritti, premi solo «Create repository».",
+  "saveVOpenNewRepo": "Apri GitHub",
+  "saveVStepAccess": "Permetti all'app BrainiacPlus di scriverci. Se le hai dato tutti i repository, salta questo passo.",
+  "saveVStepBack": "Torna qui: controllo da solo che sia pronto.",
+  "saveVNotThereYet": "{repo} non si vede ancora: crealo, dai l'accesso all'app e ricontrolla.",
+  "@saveVNotThereYet": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVFinishRepo": "Prima finisci i tre passi su GitHub.",
+  "saveVFinishGithub": "Prima completa il collegamento a GitHub, o salva solo sul computer.",
+  "saveVWhere": "Dove",
+  "saveVWhoReads": "Chi lo vede",
+  "saveVReadersPrivate": "Solo tu e chi hai invitato.",
+  "saveVReadersPublic": "Chiunque su internet.",
+  "saveVReadersUnknown": "GitHub non l'ha detto: controlla prima di pubblicare.",
+  "saveVLeaves": "Che cosa parte",
+  "saveVVersions": "{count, plural, =1{1 versione} other{{count} versioni}}",
+  "@saveVVersions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveVNewRepoTag": "repository nuovo",
+  "saveVOpenPr": "Apri anche una pull request verso {base}",
+  "@saveVOpenPr": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVOpenPrHint": "Chiede di unire questo ramo a {base}. Non lo unisce da sola.",
+  "@saveVOpenPrHint": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVSeePr": "Apri la pull request",
+  "saveVPublishedOn": "Salvata e pubblicata su {repo}.",
+  "@saveVPublishedOn": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVSavedNotSent": "La versione è al sicuro sul computer, ma non è arrivata su GitHub.",
+  "saveVNotSentTitle": "Non pubblicata",
+  "saveVDoneTitle": "Pubblicata",
+  "saveVAlreadySafe": "La versione è già salvata sul computer.",
+  "saveVNameTitle": "Che cosa è cambiato",
+  "saveVWhereTitle": "Dove va",
+  "saveVName": "Nome della versione",
+  "saveVNameHint": "In poche parole, che cosa hai fatto",
+  "saveVDetails": "Dettagli (facoltativi)",
+  "saveVDetailsHint": "Il perché, o cosa ricordare",
+  "saveVModelSilent": "Il modello non ha risposto: scrivi tu il nome, bastano poche parole.",
+  "saveVRestoreText": "Rimetti il testo di prima",
+  "saveVWorking": "Salvo…",
+  "saveVPublishing": "Pubblico…",
+  "saveVPickOne": "Scegli almeno un file.",
+  "saveVNameMissing": "Dai un nome alla versione.",
+  "saveVSaveThenPublish": "Salva e rivedi cosa parte",
+  "saveVPublishEllipsis": "Pubblica…",
+  "saveVOnBranch": "ramo {branch}",
+  "@saveVOnBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVDiscard": "Il nome e i dettagli che hai scritto si perdono. I file restano come sono.",
+  "saveVCannotOpen": "Il browser non si apre. L'indirizzo è {url}",
+  "@saveVCannotOpen": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "saveVUnexpected": "Qualcosa è andato storto: {why}",
+  "@saveVUnexpected": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -30604,4 +30604,539 @@ class AppLocalizationsEs extends AppLocalizations {
   String conSdkInstallTitle(String name) {
     return '¿Instalar $name?';
   }
+
+  @override
+  String get saveVKindUnfollowed => 'ya no se sigue';
+
+  @override
+  String get saveVKindNew => 'nuevo';
+
+  @override
+  String get saveVKindModified => 'modificado';
+
+  @override
+  String get saveVKindDeleted => 'eliminado';
+
+  @override
+  String get saveVKindRenamed => 'movido';
+
+  @override
+  String get saveVKindConflict => 'conflicto';
+
+  @override
+  String get saveVKindLeaves => 'sale de git';
+
+  @override
+  String get saveVNothing =>
+      'Nada que guardar: todo está ya en la última versión.';
+
+  @override
+  String get saveVNoMatch => 'Ningún archivo con este nombre o filtro.';
+
+  @override
+  String get saveVFilterAll => 'Todos';
+
+  @override
+  String get saveVFilterModified => 'Modificados';
+
+  @override
+  String get saveVFilterNew => 'Nuevos';
+
+  @override
+  String get saveVFilterDeleted => 'Eliminados';
+
+  @override
+  String get saveVSearchHint => 'Buscar un archivo';
+
+  @override
+  String get saveVSearchClear => 'Vaciar la búsqueda';
+
+  @override
+  String get saveVSelectAll => 'Seleccionar todos los archivos mostrados';
+
+  @override
+  String saveVCount(int chosen, int total) {
+    return '$chosen de $total archivos en la versión';
+  }
+
+  @override
+  String get saveVRootFolder => 'Carpeta principal';
+
+  @override
+  String get saveVMore => 'Más acciones';
+
+  @override
+  String get saveVIgnoreFolder => 'Ignorar la carpeta';
+
+  @override
+  String get saveVIgnoreFolderHint =>
+      'La añade a .gitignore: se queda en el equipo, fuera de cada versión.';
+
+  @override
+  String get saveVConflictWhy =>
+      'Tiene un conflicto por resolver: resuélvelo antes de guardarlo.';
+
+  @override
+  String saveVRenamedFrom(String from, String to) {
+    return '$from ahora es $to';
+  }
+
+  @override
+  String get saveVPreview => 'Abrir la vista previa';
+
+  @override
+  String get saveVOnlyThis => 'Guardar solo este';
+
+  @override
+  String get saveVCopyPath => 'Copiar la ruta';
+
+  @override
+  String get saveVIgnore => 'Ignorar este archivo';
+
+  @override
+  String get saveVIgnoreHint =>
+      'Lo añade a .gitignore: se queda en el equipo, fuera de las versiones.';
+
+  @override
+  String saveVIgnoredNow(String path) {
+    return 'Añadido a .gitignore: $path';
+  }
+
+  @override
+  String get saveVLeftOut => 'Se quedan fuera';
+
+  @override
+  String get saveVSecretsWhy =>
+      'Las claves y contraseñas nunca entran en una versión.';
+
+  @override
+  String saveVIgnoredWhy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count archivos están cubiertos por .gitignore, pero git ya los seguía.',
+      one: '1 archivo está cubierto por .gitignore, pero git ya lo seguía.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVStopFollowing =>
+      'Sácalos de git con esta versión. En el equipo se quedan.';
+
+  @override
+  String get saveVFindInChanges => 'Buscar en los cambios';
+
+  @override
+  String get saveVFindNone => 'Sin resultados';
+
+  @override
+  String saveVFindCount(int at, int total) {
+    return '$at de $total';
+  }
+
+  @override
+  String get saveVFindPrev => 'Resultado anterior';
+
+  @override
+  String get saveVFindNext => 'Resultado siguiente';
+
+  @override
+  String get saveVSecretNotShown =>
+      'Aquí dentro hay claves o contraseñas: no lo muestro y no entra en la versión.';
+
+  @override
+  String saveVIsLink(String to) {
+    return 'Es un enlace a $to: en la versión entra el enlace, no el archivo.';
+  }
+
+  @override
+  String get saveVDeletedNoText =>
+      'El archivo se eliminó y no era un texto que se pueda mostrar.';
+
+  @override
+  String get saveVDeletedShown =>
+      'Este archivo se eliminó. Abajo está como era en la última versión.';
+
+  @override
+  String get saveVBinary =>
+      'No es un archivo de texto: no se puede mostrar aquí.';
+
+  @override
+  String get saveVBadPicture => 'La imagen no se puede leer.';
+
+  @override
+  String saveVFileOf(int at, int total) {
+    return '$at de $total';
+  }
+
+  @override
+  String get saveVPrevFile => 'Archivo anterior';
+
+  @override
+  String get saveVNextFile => 'Archivo siguiente';
+
+  @override
+  String get saveVBackToVersion => 'Volver a la versión';
+
+  @override
+  String get saveVTabDocument => 'Documento';
+
+  @override
+  String get saveVTabRendered => 'Con formato';
+
+  @override
+  String get saveVTabChanges => 'Cambios';
+
+  @override
+  String get saveVCopyText => 'Copiar el texto';
+
+  @override
+  String get saveVInVersion => 'En esta versión';
+
+  @override
+  String get saveVNotInVersion => 'Fuera de la versión';
+
+  @override
+  String get saveVPrivate => 'Privado';
+
+  @override
+  String get saveVPublic => 'PÚBLICO';
+
+  @override
+  String get saveVVisibilityUnknown => 'Visibilidad desconocida';
+
+  @override
+  String get saveVWhereLocal => 'Solo en este equipo';
+
+  @override
+  String get saveVWhereLocalHint =>
+      'Nada va a internet. Puedes publicarla después.';
+
+  @override
+  String get saveVWhereGithub => 'También en GitHub';
+
+  @override
+  String get saveVWhereGithubHint => 'Antes de publicar te muestro qué sale.';
+
+  @override
+  String get saveVShortNoRepo => 'El proyecto aún no está en GitHub.';
+
+  @override
+  String get saveVShortSignIn => 'Hace falta acceder a GitHub.';
+
+  @override
+  String saveVShortElsewhere(String host) {
+    return 'El proyecto está en $host, no en GitHub.';
+  }
+
+  @override
+  String get saveVShortNotRepo => 'Primero hace falta un repositorio git.';
+
+  @override
+  String get saveVViaApp => 'con la app BrainiacPlus';
+
+  @override
+  String get saveVViaGh => 'con el programa gh';
+
+  @override
+  String get saveVOverSsh =>
+      'El proyecto publica con tu clave ssh: puedes intentarlo igual.';
+
+  @override
+  String get saveVSignInWhy =>
+      'Accede una vez: se abre GitHub, escribes un código y vuelves aquí. Ninguna contraseña pasa por BrainiacPlus.';
+
+  @override
+  String get saveVGhMissing =>
+      'Falta gh, el programa con el que BrainiacPlus habla con GitHub. Se instala desde Conexiones.';
+
+  @override
+  String get saveVOpenConnections => 'Abrir Conexiones';
+
+  @override
+  String saveVAppNotAllowed(String repo) {
+    return 'La app BrainiacPlus aún no puede escribir en $repo. Añádelo en GitHub y vuelve aquí.';
+  }
+
+  @override
+  String get saveVGiveAccess => 'Dar acceso en GitHub';
+
+  @override
+  String saveVNotFound(String repo, String login) {
+    return 'GitHub no encuentra $repo con la cuenta $login: puede ser de otra cuenta o ya no existir.';
+  }
+
+  @override
+  String saveVReadOnly(String login) {
+    return 'La cuenta $login puede leer este repositorio, no escribir en él.';
+  }
+
+  @override
+  String get saveVArchived =>
+      'El repositorio está archivado: en GitHub solo se puede leer.';
+
+  @override
+  String saveVElsewhereSsh(String host) {
+    return 'El proyecto está en $host. Publica allí con tu clave ssh; solo allí se ve quién puede leerlo.';
+  }
+
+  @override
+  String saveVElsewhere(String host) {
+    return 'El proyecto está en $host: desde aquí solo se publica en GitHub.';
+  }
+
+  @override
+  String get saveVUnreachable =>
+      'GitHub no responde. Puedes guardar en el equipo y publicar después.';
+
+  @override
+  String get saveVNotRepo =>
+      'Esta carpeta no es un repositorio git propio: créalo desde el panel GIT del proyecto.';
+
+  @override
+  String get saveVPublicWhy =>
+      'Público: cualquiera en internet lee el código y todas las versiones.';
+
+  @override
+  String get saveVPrivateWhy => 'Privado: solo lo ves tú y quien invites.';
+
+  @override
+  String get saveVBranch => 'Rama';
+
+  @override
+  String get saveVNoBranch =>
+      'Ninguna rama activa: abre una desde el historial.';
+
+  @override
+  String saveVBranchNew(String branch) {
+    return '$branch, nueva en GitHub';
+  }
+
+  @override
+  String get saveVPr => 'Pull request';
+
+  @override
+  String saveVPrUpdates(String number, String title) {
+    return 'N.º $number, se actualiza sola: $title';
+  }
+
+  @override
+  String saveVPrLater(String base) {
+    return 'En el paso siguiente puedes abrir una hacia $base.';
+  }
+
+  @override
+  String saveVPrUpdated(String number) {
+    return 'La n.º $number se actualiza con estas versiones.';
+  }
+
+  @override
+  String saveVPrFailed(String why) {
+    return 'Las versiones están en GitHub, la pull request no: $why';
+  }
+
+  @override
+  String get saveVWaiting => 'En espera';
+
+  @override
+  String saveVAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count versiones ya guardadas salen junto con esta.',
+      one: '1 versión ya guardada sale junto con esta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveVBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'En GitHub hay $count versiones que faltan aquí: actualiza antes de publicar.',
+      one:
+          'En GitHub hay 1 versión que falta aquí: actualiza antes de publicar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoWhy =>
+      'El proyecto aún no está en GitHub: elige el nombre y quién puede verlo.';
+
+  @override
+  String get saveVFindInText => 'Buscar en el texto';
+
+  @override
+  String get saveVRepoName => 'Nombre del repositorio';
+
+  @override
+  String get saveVRepoNameBad => 'Usa letras, números, puntos y guiones.';
+
+  @override
+  String get saveVMakePrivate => 'Privado';
+
+  @override
+  String get saveVMakePublic => 'Público';
+
+  @override
+  String saveVRepoFound(String repo) {
+    return '$repo está listo.';
+  }
+
+  @override
+  String get saveVStepCreate =>
+      'Créalo en GitHub: el nombre y la visibilidad ya están escritos, pulsa solo «Create repository».';
+
+  @override
+  String get saveVOpenNewRepo => 'Abrir GitHub';
+
+  @override
+  String get saveVStepAccess =>
+      'Permite que la app BrainiacPlus escriba en él. Si le diste todos los repositorios, salta este paso.';
+
+  @override
+  String get saveVStepBack => 'Vuelve aquí: se comprueba solo que esté listo.';
+
+  @override
+  String saveVNotThereYet(String repo) {
+    return '$repo aún no se ve: créalo, da acceso a la app y vuelve a comprobar.';
+  }
+
+  @override
+  String get saveVFinishRepo => 'Primero termina los tres pasos en GitHub.';
+
+  @override
+  String get saveVFinishGithub =>
+      'Primero completa la conexión con GitHub, o guarda solo en el equipo.';
+
+  @override
+  String get saveVWhere => 'Dónde';
+
+  @override
+  String get saveVWhoReads => 'Quién lo ve';
+
+  @override
+  String get saveVReadersPrivate => 'Solo tú y quien hayas invitado.';
+
+  @override
+  String get saveVReadersPublic => 'Cualquiera en internet.';
+
+  @override
+  String get saveVReadersUnknown =>
+      'GitHub no lo ha dicho: compruébalo antes de publicar.';
+
+  @override
+  String get saveVLeaves => 'Qué sale';
+
+  @override
+  String saveVVersions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count versiones',
+      one: '1 versión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoTag => 'repositorio nuevo';
+
+  @override
+  String saveVOpenPr(String base) {
+    return 'Abrir también una pull request hacia $base';
+  }
+
+  @override
+  String saveVOpenPrHint(String base) {
+    return 'Pide unir esta rama a $base. No la une por sí sola.';
+  }
+
+  @override
+  String get saveVSeePr => 'Abrir la pull request';
+
+  @override
+  String saveVPublishedOn(String repo) {
+    return 'Guardada y publicada en $repo.';
+  }
+
+  @override
+  String get saveVSavedNotSent =>
+      'La versión está a salvo en el equipo, pero no llegó a GitHub.';
+
+  @override
+  String get saveVNotSentTitle => 'No publicada';
+
+  @override
+  String get saveVDoneTitle => 'Publicada';
+
+  @override
+  String get saveVAlreadySafe => 'La versión ya está guardada en el equipo.';
+
+  @override
+  String get saveVNameTitle => 'Qué ha cambiado';
+
+  @override
+  String get saveVWhereTitle => 'Dónde va';
+
+  @override
+  String get saveVName => 'Nombre de la versión';
+
+  @override
+  String get saveVNameHint => 'En pocas palabras, qué has hecho';
+
+  @override
+  String get saveVDetails => 'Detalles (opcionales)';
+
+  @override
+  String get saveVDetailsHint => 'El porqué, o qué recordar';
+
+  @override
+  String get saveVModelSilent =>
+      'El modelo no ha respondido: escribe tú el nombre, bastan pocas palabras.';
+
+  @override
+  String get saveVRestoreText => 'Recuperar el texto anterior';
+
+  @override
+  String get saveVWorking => 'Guardando…';
+
+  @override
+  String get saveVPublishing => 'Publicando…';
+
+  @override
+  String get saveVPickOne => 'Elige al menos un archivo.';
+
+  @override
+  String get saveVNameMissing => 'Pon un nombre a la versión.';
+
+  @override
+  String get saveVSaveThenPublish => 'Guardar y revisar qué sale';
+
+  @override
+  String get saveVPublishEllipsis => 'Publicar…';
+
+  @override
+  String saveVOnBranch(String branch) {
+    return 'rama $branch';
+  }
+
+  @override
+  String get saveVDiscard =>
+      'Se pierden el nombre y los detalles que has escrito. Los archivos se quedan como están.';
+
+  @override
+  String saveVCannotOpen(String url) {
+    return 'El navegador no se abre. La dirección es $url';
+  }
+
+  @override
+  String saveVUnexpected(String why) {
+    return 'Algo ha salido mal: $why';
+  }
 }
