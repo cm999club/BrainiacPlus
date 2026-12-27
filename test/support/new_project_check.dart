@@ -7,6 +7,7 @@ import 'package:brainiac_plus/core/project_recipes/project_outcome.dart';
 import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/core/widgets/outcomes/outcome_brief.dart';
 import 'package:brainiac_plus/core/widgets/outcomes/outcome_words.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/project_agents_service.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +64,11 @@ Future<void> checkNewProject({bool trash = true}) async {
   expect(
     File(p.join(project, 'brief.md')).readAsStringSync(),
     contains('9:16'),
+  );
+  expect(
+    [for (final a in const ProjectAgentsService().teamFor(project)) a.id],
+    ['controllo-finale', 'grafica', 'montaggio', 'sceneggiatura'],
+    reason: 'a reel is born with its team',
   );
   final copied = File(p.join(project, 'inbox', 'Il forno.jpg'));
   expect(copied.readAsBytesSync(), [1, 2, 3]);

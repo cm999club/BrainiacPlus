@@ -36,7 +36,8 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   in Dart e in Swift insieme.
 - Un invio dal telefono (`ComposeOrigin.phone`) in Agente **conversa
   soltanto**, salvo `LinkedDevice.canRunAgent`, l'interruttore per dispositivo.
-  Lo stesso vale per `threads.message`, `threads.resolve` e `automations.run`.
+  Lo stesso vale per `threads.message`, `threads.resolve`, `automations.run`,
+  `browser.view` e `browser.input`.
 - Dal telefono non c'è nessuna via verso la plancia
   (`phone_shell_test.dart`).
 - Il Worker vede solo byte TLS: non dargli mai il testo in chiaro.
@@ -63,6 +64,11 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   richiesta; se interrompe un lavoro il computer dice `working` e il telefono
   ripete con `force` solo dopo la conferma della persona. Ollama non si
   accende da lontano: su Linux chiede la password sul computer.
+- **Browser** (`phone_browser.dart`, dal 2026-12-27): `browser.view` dà la foto
+  della pagina, `browser.input` un tocco, un testo, un tasto; solo mentre
+  l'agente ha passato il controllo (`rules/browser.md`).
+- `focus.get` dice `readsWhileWorking`: un messaggio mandato mentre l'agente
+  lavora in quella chat entra nel compito.
 
 ## Le strade, in ordine
 
@@ -141,6 +147,10 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   versione per il web di chi le fa, a versione e SHA-256 fissati, servita
   dall'app su `127.0.0.1:9470`. iPadOS non lascia avviare altri programmi:
   niente Docker, npm né terminale.
+- **Progetti dentro l'iPad** (`Tablet{Workspace,Command,Work,Projects}.swift`):
+  il modello locale ci lavora coi comandi dell'app, solo nella cartella del
+  progetto; ogni riscrittura passa da `TabletWorkspace.write`, che tiene la
+  versione di prima.
 - **Aspetto di iPhone e iPad** (scelta dell'utente del 2026-12-26): l'identità
   di BrainiacPlus si sente sempre (notte, vetro, «lei», copertine), un po' di
   stile Apple resta in navigazione, tastiera e gesti; mai schermate bianche di

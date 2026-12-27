@@ -13,11 +13,9 @@ import 'craft_launcher_discovery.dart';
 import 'craft_launcher_files.dart';
 
 /// The feed the Launcher reads: every app's latest version and checksums in
-/// one answer. Not the GitHub API, so no 60-an-hour limit.
-final Uri craftFeedUrl = Uri.https(
-  'api.storyteller.ai',
-  '/v1/craft_apps/release_info',
-);
+/// one answer. Not the GitHub API, so no 60-an-hour limit. Its detached
+/// signature (`.sig`) is not checked: the trust is HTTPS to this host.
+final Uri craftFeedUrl = Uri.https('getartcraft.com', '/launcher-catalog.toml');
 
 class CraftFeedClient {
   CraftFeedClient({CraftHttpText? getText})

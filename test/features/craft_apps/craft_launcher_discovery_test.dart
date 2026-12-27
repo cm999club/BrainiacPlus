@@ -106,6 +106,23 @@ void main() {
     expect(s.feedAt, isNotNull);
   });
 
+  test('an unreadable feed has no date: its old GitHub cache is not news', () {
+    put('.cache/artcraft-launcher/feed.json', '{"something": "else"}');
+    put(
+      '.cache/artcraft-launcher/releases.json',
+      jsonEncode({
+        'entries': {
+          'storytold/photocraft': {
+            'release': {'version': '0.19.0'},
+          },
+        },
+      }),
+    );
+    final s = discovery().read();
+    expect(s.latest, {'photocraft': '0.19.0'});
+    expect(s.feedAt, isNull);
+  });
+
   test(
     'the native launcher from its desktop entry, version from self-update',
     () {

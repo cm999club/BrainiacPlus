@@ -89,7 +89,48 @@ void main() {
       expect(plan.subtasks.every((s) => s.projectTeam), isTrue);
     });
 
-    test('no project team: the registry roster, exactly as before', () async {
+    test('a project without subagents has its generalist alone, never the '
+        'app\'s own personas', () async {
+      final calls = <List<AgentTurn>>[];
+      final plan = await TeamPlanner(
+        chat: scripted([
+          _plan([('a', 'dashboard'), ('b', 'file_manager')]),
+        ], calls),
+        registry: registry,
+        inProject: true,
+      ).plan(_teamPrompt);
+      final system = calls.single.first.content;
+      expect(system, contains('- generalist: '));
+      expect(system, isNot(contains('- dashboard: ')));
+      expect(plan.subtasks.map((s) => s.agentId), [
+        TeamPlanner.projectGeneralistId,
+        TeamPlanner.projectGeneralistId,
+      ]);
+      expect(plan.subtasks.every((s) => s.projectTeam), isTrue);
+    });
+
+    test('the roster says who only reads, and how to share the work', () async {
+      final calls = <List<AgentTurn>>[];
+      await TeamPlanner(
+        chat: scripted(['{"mode":"single"}'], calls),
+        registry: registry,
+        projectAgents: const [
+          _gameplay,
+          ProjectAgent(
+            id: 'revisore',
+            name: 'Revisore',
+            role: 'Rilegge',
+            tools: {ToolType.readFile, ToolType.verify},
+          ),
+        ],
+      ).plan(_teamPrompt);
+      final system = calls.single.first.content;
+      expect(system, contains('- revisore: Revisore — Rilegge (reads only)'));
+      expect('(reads only)'.allMatches(system), hasLength(2));
+      expect(system, contains('Team rules:'));
+    });
+
+    test('no project: the registry roster', () async {
       final before = <List<AgentTurn>>[];
       final after = <List<AgentTurn>>[];
       await TeamPlanner(
@@ -215,6 +256,72 @@ void main() {
         'project:gameplay',
         TeamPlanner.projectGeneralistId,
       ]);
+    });
+
+    test('the next member reads the request, the report and the files of the '
+        'one before; a resumed part too', () async {
+      final report = 'Regole in un file solo. ${'x' * 400} Resta la HUD.';
+      Future<List<List<AgentTurn>>> run(
+        List<String> script,
+        BackgroundTask task,
+        void Function(List<TeamSubtaskState>) onProgress,
+      ) async {
+        final calls = <List<AgentTurn>>[];
+        final chat = scripted(script, calls);
+        await TeamOrchestrator(
+          planner: TeamPlanner(
+            chat: chat,
+            registry: registry,
+            projectAgents: const [_gameplay, _ui],
+          ),
+          registry: registry,
+          buildRunner: (persona, _) => runner(chat, persona),
+          buildProjectRunner: (persona, _) => runner(chat, persona),
+        ).execute(
+          task,
+          onStep: (_) {},
+          shouldContinue: () => true,
+          signal: CancellationSignal(),
+          onTeamProgress: onProgress,
+        );
+        return calls;
+      }
+
+      void handedOver(String prompt) {
+        expect(prompt, contains(_teamPrompt), reason: 'the whole request');
+        expect(prompt, contains('Palla (Gameplay): Regole in un file solo.'));
+        expect(prompt, contains('Resta la HUD.'), reason: 'not cut at 200');
+        expect(prompt, contains('File: lib/game/palla.dart'));
+        expect(prompt, endsWith('TASK:\ndo HUD'));
+      }
+
+      var states = <TeamSubtaskState>[];
+      final first = await run(
+        [
+          _plan([('Palla', 'gameplay'), ('HUD', 'ui')]),
+          '```tool\n{"tool":"write_file","path":"lib/game/palla.dart",'
+              '"content":"class Palla {}"}\n```',
+          _done(report),
+          _done('hud fatta'),
+          'Fatto.',
+        ],
+        task(),
+        (s) => states = s,
+      );
+      handedOver(first[3].last.content);
+      expect(states.first.files, ['lib/game/palla.dart']);
+
+      // «Riprendi le parti mancanti», after the queue was saved and read.
+      final kept = [
+        TeamSubtaskState.fromJson(states.first.toJson()),
+        states.last.again(),
+      ];
+      final second = await run(
+        [_done('hud fatta'), 'Fatto.'],
+        task().copyWith(teamSubtasks: kept),
+        (_) {},
+      );
+      handedOver(second.first.last.content);
     });
 
     test('without a runner for subagents their subtask fails closed: it never '

@@ -107,8 +107,9 @@ String formatSystemStatus({
 /// English, like the rest of the tool's text (D18).
 String inferenceStatusLine(
   InferenceActivitySnapshot snapshot,
-  InferenceTelemetry? telemetry,
-) {
+  InferenceTelemetry? telemetry, {
+  String Function(String url, String model)? nameOf,
+}) {
   final last = snapshot.lastCompleted;
   final lastRate = last?.finalTokensPerSecond;
   final average = telemetry?.averagePredictedTps;
@@ -121,7 +122,7 @@ String inferenceStatusLine(
         : 'estimated';
     head =
         'Inference: last answer ${lastRate.toStringAsFixed(1)} tok/s on '
-        '${last.model} ($source)';
+        '${nameOf?.call(last.backendUrl, last.model) ?? last.model} ($source)';
   } else if (average != null && average >= InferenceCall.minRate) {
     head =
         'Inference: llama.cpp average since server start '

@@ -6,6 +6,9 @@ import '../../../core/widgets/heading_semantics.dart';
 import '../../dashboard/widgets/hud/hud_contrast.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../phone_session_client.dart';
+import '../../ai_assistant/models/interaction.dart'
+    show kHandoffDecline, kHandoffReturn;
+import 'phone_browser_screen.dart';
 import 'phone_session_models.dart';
 import 'phone_session_providers.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -129,6 +132,74 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
       if (mounted) setState(() => _sending = false);
     }
   }
+
+  /// Il passaggio del browser: una delle sue due risposte.
+  Future<void> _handBack(String label) async {
+    if (_sending || !_answerable) return;
+    setState(() => _picked[0] = {label});
+    await _send();
+  }
+
+  Future<void> _takeBrowser() async {
+    final giveBack = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            PhoneBrowserScreen(interactionId: widget.interaction.id),
+      ),
+    );
+    if (!mounted) return;
+    // «Restituisci» nella pagina, o il passaggio finito altrove.
+    if (giveBack == true) await _handBack(kHandoffReturn);
+    if (giveBack == false) widget.onStale();
+  }
+
+  Widget _handoffBody(PhoneHandoff h) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          h.remote ? context.l10n.hoPrivate : context.l10n.hoOnPcOnly,
+          style: TextStyle(fontSize: 13.5, color: hudMuted(context, 0.8)),
+        ),
+      ),
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            _error!,
+            style: const TextStyle(color: HudTheme.amber, fontSize: 14),
+          ),
+        ),
+      const SizedBox(height: 10),
+      if (h.remote)
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: ValueKey('phone.ho.${widget.interaction.id}.take'),
+            onPressed: _sending ? null : _takeBrowser,
+            icon: const Icon(AppIcons.hand, size: 18),
+            label: Text(context.l10n.hoTake),
+          ),
+        ),
+      OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.end,
+        children: [
+          TextButton(
+            key: ValueKey('phone.ho.${widget.interaction.id}.decline'),
+            onPressed: _sending ? null : () => _handBack(kHandoffDecline),
+            child: Text(context.l10n.hoNotNow),
+          ),
+          TextButton(
+            key: ValueKey('phone.ho.${widget.interaction.id}.return'),
+            onPressed: _sending ? null : () => _handBack(kHandoffReturn),
+            child: Text(context.l10n.hoReturn),
+          ),
+        ],
+      ),
+    ],
+  );
 
   /// A WhatsApp send decided from here: «Invia» or «Non inviare».
   Future<void> _decide(bool approve) async {
@@ -294,7 +365,9 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard> {
               ),
             ),
             for (final q in i.questions) _readOnlyQuestion(q),
-          ] else ...[
+          ] else if (i.handoff case final h?)
+            _handoffBody(h)
+          else ...[
             for (var qi = 0; qi < i.questions.length; qi++)
               _questionBlock(qi, i.questions[qi]),
             if (_error != null)

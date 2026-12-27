@@ -19,7 +19,12 @@ import 'package:brainiac_plus/core/browser/browser_job.dart';
 import 'package:brainiac_plus/core/browser/chrome_targets.dart';
 import 'package:brainiac_plus/core/browser/dedicated_chrome.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_tool_call.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/browser_handoff.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/browser_interaction.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/interaction_broker.dart';
+import 'package:brainiac_plus/features/devices/phone_api/phone_browser.dart';
+import 'package:brainiac_plus/features/devices/phone_api/phone_session_api.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/browser_jobs.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/browser_tool.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -224,6 +229,147 @@ void main() {
         isTrue,
       );
     }, timeout: const Timeout(Duration(minutes: 3)));
+
+    for (final engine in [
+      kBrowserBackendPlaywright,
+      kBrowserBackendChromeDevtools,
+    ]) {
+      test(
+        'passaggio di controllo con $engine: la persona entra dal telefono '
+        'anche con la finestrella del sito, e l\'agente riprende da solo',
+        () async {
+          final chrome = DedicatedChrome(
+            home: home.path,
+            spawn: (exe, args) async {
+              final p = await Process.start(exe, [
+                if (headless) ...['--headless=new', '--no-sandbox'],
+                ...args,
+              ], mode: ProcessStartMode.detached);
+              pids.add(p.pid);
+            },
+          );
+          // Un sito finto: l'accesso sta in una finestrella che si chiude da
+          // sola, come «Accedi con…».
+          var signedIn = false;
+          final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+          addTearDown(() => server.close(force: true));
+          server.listen((req) async {
+            final body = await utf8.decoder.bind(req).join();
+            if (req.method == 'POST') signedIn = body == 'pw=prova-finta';
+            req.response.headers.contentType = ContentType.html;
+            req.response.write(switch (req.uri.path) {
+              '/accesso' when req.method == 'POST' =>
+                '<script>opener.location.reload(); close()</script>',
+              '/accesso' =>
+                '<title>Accesso</title><form method=post>'
+                    '<input name=pw type=password '
+                    'style="position:fixed;left:0;top:0;width:100vw;'
+                    'height:50vh"></form>',
+              _ when signedIn =>
+                '<title>Ordini</title><h1>I tuoi ordini</h1><p>Totale 42</p>',
+              _ =>
+                '<title>Entra</title><h1>Devi accedere</h1>'
+                    '<input type=password hidden><button '
+                    'style="position:fixed;left:0;top:0;width:100vw;'
+                    'height:90vh" onclick="open(\'/accesso\',\'a\','
+                    '\'width=500,height=400\')">Accedi con</button>',
+            });
+            await req.response.close();
+          });
+
+          final broker = InteractionBroker()..addViewer();
+          final handoffs = BrowserHandoffs();
+          final session = BrowserSession(
+            choose: () async => const BrainiacChrome(profileId: 'passaggio'),
+            forgetChoice: () {},
+            connect: (c) => connectBrowser(
+              c,
+              chrome: chrome,
+              home: home.path,
+              settings: () async => BrowserBackendSettings(backend: engine),
+            ),
+            handOver: browserHandoffVia(
+              broker,
+              handoffs,
+              sessionKey: () => '-::live',
+            ),
+          );
+          addTearDown(session.close);
+          final opened = await runBrowserTool(
+            AgentToolCall(
+              tool: ToolType.browser,
+              action: 'open',
+              url: 'http://127.0.0.1:${server.port}/',
+            ),
+            session,
+          );
+          expect(opened.ok, isTrue, reason: opened.output);
+
+          final run = runBrowserTool(
+            const AgentToolCall(
+              tool: ToolType.browser,
+              action: 'handoff',
+              text: 'accedi al tuo account',
+            ),
+            session,
+          );
+          while (broker.pending.isEmpty) {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+          }
+          final request = broker.pending.single;
+          expect(request.handoff!.remote, isTrue);
+          expect(request.handoff!.site, '127.0.0.1:${server.port}');
+
+          final phone = PhoneBrowserApi(handoffs);
+          final id = {'id': request.id};
+          Future<Map<String, Object?>> input(Map<String, Object?> what) =>
+              phone.handle('browser.input', {...id, ...what});
+          var view = await phone.handle('browser.view', id);
+          expect(base64Decode(view['jpeg']! as String).take(2), [0xff, 0xd8]);
+          expect(view['secure'], isFalse);
+          view = await input({'kind': 'tap', 'x': 100, 'y': 100});
+          for (var i = 0; i < 20 && (view['height']! as double) > 450; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 200));
+            view = await phone.handle('browser.view', id);
+          }
+          view = await input({'kind': 'tap', 'x': 50, 'y': 50});
+          expect(view['field'], 'password');
+          await input({'kind': 'text', 'text': 'prova-finta'});
+          // La finestrella si chiude da sola: la foto dopo può arrivare
+          // mentre sparisce.
+          try {
+            await input({'kind': 'key', 'key': 'Enter'});
+          } on PhoneApiError catch (e) {
+            expect(e.code, 'unavailable');
+          }
+          for (var i = 0; i < 20 && !signedIn; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+          }
+          expect(signedIn, isTrue);
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          view = await phone.handle('browser.view', id);
+          expect(view['field'], isNull);
+
+          broker.answer(
+            request.id,
+            InteractionAnswer(
+              choices: {
+                request.questions.single.question: [kHandoffReturn],
+              },
+            ),
+          );
+          final back = await run;
+          expect(back.ok, isTrue, reason: back.output);
+          expect(back.output, contains('I tuoi ordini'));
+          expect(back.output, isNot(contains('prova-finta')));
+          await expectLater(
+            phone.handle('browser.view', id),
+            throwsA(isA<PhoneApiError>().having((e) => e.code, 'code', 'gone')),
+          );
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+      );
+    }
 
     test(
       'Chrome DevTools legge dall\'albero JSON: il testo non finge righe',

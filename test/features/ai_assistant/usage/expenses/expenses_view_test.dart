@@ -1,14 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:brainiac_plus/core/google/data_portability.dart';
+import 'package:brainiac_plus/core/google/gmail_receipts.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/expenses/expense.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/expenses/expense_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/expenses/google_subscriptions.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/usage_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/usage/usage_screen.dart';
+import 'package:brainiac_plus/features/connections/google/google_card.dart'
+    show GoogleStep;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,6 +55,8 @@ Future<ProviderContainer> _pump(
   Locale locale = const Locale('it'),
   double text = 1,
   bool income = false,
+  GoogleStep google = GoogleStep.noClient,
+  Future<List<PlayMail>> Function(void Function(int, int))? mails,
 }) async {
   SharedPreferences.setMockInitialValues({});
   t.view.physicalSize = size;
@@ -60,7 +66,13 @@ Future<ProviderContainer> _pump(
     ProviderScope(
       overrides: [
         usageLedgerProvider.overrideWithValue(MemoryLedger([])),
-        ...expenseOverrides(store, files: files, opened: opened),
+        ...expenseOverrides(
+          store,
+          files: files,
+          opened: opened,
+          google: google,
+          mails: mails,
+        ),
       ],
       child: MaterialApp(
         locale: locale,
@@ -291,6 +303,89 @@ void main() {
     expect((e.id, e.name, e.amount), ('old', 'Spesa old', 1.99));
   });
 
+  testWidgets('Google connected: the receipts, then the choice', (t) async {
+    final store = MemoryExpenses([
+      _expense(
+        'old',
+        1,
+        DateTime(2026, 9, 14),
+        every: Recurrence.monthly,
+        source: 'google:Nuvola',
+      ),
+    ]);
+    final gate = Completer<void>();
+    final c = await _pump(
+      t,
+      store,
+      google: GoogleStep.ready,
+      mails: (onProgress) async {
+        onProgress(1, 3);
+        await gate.future;
+        return [
+          playReceipt(DateTime(2026, 10, 14), 'Nuvola (Nuvola) € 2,49/mese'),
+          playReceipt(DateTime(2026, 11, 2), 'Meteo (Cielo) € 9,99/anno'),
+          playReceipt(DateTime(2026, 11, 3), 'Senza prezzo'),
+        ];
+      },
+    );
+    expect(find.text('Aggiorna gli abbonamenti'), findsOneWidget);
+    expect(_key('expenses.google.connect'), findsNothing);
+    await t.tap(_key('expenses.google.receipts'));
+    await t.pump();
+    await t.pump();
+    expect(find.textContaining('1 di 3'), findsOneWidget);
+    expect(
+      t.widget<ButtonStyleButton>(_key('expenses.google.receipts')).onPressed,
+      isNull,
+    );
+    gate.complete();
+    await t.pumpAndSettle();
+    // Nothing is saved before the person has chosen.
+    expect(store.book.single.amount, 1);
+    await t.tap(_key('expenses.google.review.save'));
+    await t.pumpAndSettle();
+    final [old, added] = store.book;
+    expect(
+      (old.id, old.amount, old.date),
+      ('old', 2.49, DateTime(2026, 9, 14)),
+    );
+    expect(
+      (added.name, added.amount, added.every),
+      ('Meteo (Cielo)', 9.99, Recurrence.yearly),
+    );
+    expect(_key('expenses.google.receipts.unread'), findsOneWidget);
+    expect(c.read(playReceiptsProvider).last!.found, hasLength(2));
+  });
+
+  testWidgets('Google: every problem says what to do', (t) async {
+    var problem = GmailProblem.offline;
+    await _pump(
+      t,
+      MemoryExpenses([]),
+      google: GoogleStep.ready,
+      mails: (_) async => throw GmailException(problem),
+    );
+    for (problem in GmailProblem.values) {
+      await t.tap(_key('expenses.google.receipts'));
+      await t.pumpAndSettle();
+      expect(
+        _key('expenses.google.connect'),
+        problem == GmailProblem.offline ? findsNothing : findsOneWidget,
+        reason: problem.name,
+      );
+    }
+  });
+
+  testWidgets('Google not connected: the way there, the file too', (t) async {
+    await _pump(t, MemoryExpenses([]));
+    expect(_key('expenses.google.connect'), findsOneWidget);
+    expect(_key('expenses.google.receipts'), findsNothing);
+    expect(_key('expenses.google.file'), findsNothing);
+    await t.tap(_key('expenses.google.more'));
+    await t.pumpAndSettle();
+    expect(_key('expenses.google.file'), findsOneWidget);
+  });
+
   testWidgets('the file of Takeout', (t) async {
     final json = utf8.encode(
       jsonEncode([
@@ -314,6 +409,8 @@ void main() {
       store,
       files: [(name: 'Abbonamenti.json', bytes: Uint8List.fromList(json))],
     );
+    await t.tap(_key('expenses.google.more'));
+    await t.pumpAndSettle();
     await t.tap(_key('expenses.google.file'));
     await t.pumpAndSettle();
     await t.tap(_key('expenses.google.review.save'));

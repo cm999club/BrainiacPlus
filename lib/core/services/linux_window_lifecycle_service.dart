@@ -91,6 +91,9 @@ class LinuxWindowLifecycleService {
   /// Sceglie il canale beta («Passa alla Beta»). Null: niente pulsante.
   final Future<void> Function()? _chooseBeta;
 
+  /// Ends what would outlive the app: the servers of the projects.
+  final void Function()? _beforeQuit;
+
   LinuxWindowLifecycleService({
     AppUpdateController? updates,
     Future<void> Function(Uri url)? openUrl,
@@ -102,6 +105,7 @@ class LinuxWindowLifecycleService {
     List<String> Function()? connectedClients,
     CloseReminderStore? reminders,
     DateTime Function()? now,
+    void Function()? beforeQuit,
   }) : _channel = channel ?? const MethodChannel('brainiac/window'),
        _leaveGuards = leaveGuards,
        _runningWork = runningWork,
@@ -111,7 +115,8 @@ class LinuxWindowLifecycleService {
        _now = now ?? DateTime.now,
        _updates = updates,
        _openUrl = openUrl,
-       _chooseBeta = chooseBeta;
+       _chooseBeta = chooseBeta,
+       _beforeQuit = beforeQuit;
 
   List<RunningWorkItem> _work() {
     try {
@@ -145,9 +150,23 @@ class LinuxWindowLifecycleService {
     _channel.setMethodCallHandler(_handle);
   }
 
+  Future<void> _quit() async {
+    try {
+      _beforeQuit?.call();
+    } catch (_) {
+      // Who asked to leave leaves.
+    }
+    await _channel.invokeMethod('quit');
+  }
+
   Future<void> _handle(MethodCall call) async {
-    if (call.method != 'closeRequested') return;
-    await askToClose();
+    switch (call.method) {
+      case 'closeRequested':
+        await askToClose();
+      // «Esci» of the tray asks nothing: it is already said clearly.
+      case 'quitRequested':
+        await quitFromControlCenter();
+    }
   }
 
   /// La domanda della X. La apre anche «Aggiorna e riavvia…» di Impostazioni
@@ -156,7 +175,7 @@ class LinuxWindowLifecycleService {
   Future<void> askToClose() async {
     final context = navigatorKey.currentContext;
     if (context == null) {
-      await _channel.invokeMethod('quit');
+      await _quit();
       return;
     }
 
@@ -172,12 +191,12 @@ class LinuxWindowLifecycleService {
           // Installed inside the dialog, after the guards said yes.
           await _rememberWhatQuitCuts();
           await _updates?.relaunchAfterExit();
-          await _channel.invokeMethod('quit');
+          await _quit();
         case CloseChoice.quit:
           // A page that wants to stay is «Annulla»: the window stays as it is.
           if (await _pagesMayLeave()) {
             await _rememberWhatQuitCuts();
-            await _channel.invokeMethod('quit');
+            await _quit();
           }
         case null:
           // Annulla: the window stays as it is.
@@ -194,7 +213,7 @@ class LinuxWindowLifecycleService {
   /// row it leaves the reminder of what it cut for the next launch.
   Future<void> quitFromControlCenter() async {
     await _rememberWhatQuitCuts();
-    await _channel.invokeMethod('quit');
+    await _quit();
   }
 
   Future<void> _rememberWhatQuitCuts() async {

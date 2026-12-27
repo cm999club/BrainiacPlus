@@ -291,20 +291,21 @@ String agentPanelRequest({
   PanelLook look = PanelLook.app,
   String accent = '#FF7A1A',
   List<String> skills = const [],
+  bool onBoard = false,
 }) {
   final load = skills.isEmpty
       ? ''
       : '\nPrima di scrivere carica con lo strumento `skill` '
             '${skills.map((s) => '`$s`').join(', ')} e usale per il disegno.\n';
   return '''
-Costruisci il pannello «$title» della pagina di questo progetto.
+Costruisci il pannello «$title» ${onBoard ? 'della plancia di BrainiacPlus (la pagina iniziale)' : 'della pagina di questo progetto'}.
 
 Cosa deve mostrare: $brief
 $load
 Regole:
 - Scrivi un solo file, `$rel`, una pagina HTML completa e autonoma: CSS e JavaScript dentro il file, nessuna libreria da internet, nessuna richiesta di rete (il pannello è isolato: non andrebbero).
-- I dati che servono leggili ora dai file del progetto e scrivili dentro la pagina; metti in fondo, piccola, la data in cui li hai letti.
-- Il pannello sta nella pagina scura del progetto e deve stare bene da 300 px di larghezza in su.
+- I dati che servono leggili ora dai file ${onBoard ? 'di questa cartella' : 'del progetto'} e scrivili dentro la pagina; metti in fondo, piccola, la data in cui li hai letti.
+- Il pannello sta ${onBoard ? 'nella plancia, scura,' : 'nella pagina scura del progetto'} e deve stare bene da 300 px di larghezza in su.
 - Non toccare altri file.
 
 ${panelUiSkill(layout: layout, look: look, accent: accent)}''';

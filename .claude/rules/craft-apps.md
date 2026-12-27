@@ -30,9 +30,12 @@ Launcher. Codice in `lib/features/craft_apps/`.
   pagina.
 - Catalogo: le 12 app curate (con profilo MCP ed estensioni) più quelle del
   Launcher (senza MCP).
-- «Controlla ora» chiede una volta
-  `api.storyteller.ai/v1/craft_apps/release_info`; «Installa il Launcher» lo
-  scarica dal feed e controlla lo SHA-256.
+- «Controlla ora» chiede una volta `getartcraft.com/launcher-catalog.toml`,
+  lo stesso indirizzo del Launcher (il vecchio `api.storyteller.ai/…` risponde
+  404, visto il 26/12/2026); «Installa il Launcher» lo scarica dal feed e controlla
+  lo SHA-256.
+- `feed.json` è quel catalogo in una busta JSON; `releases.json` può essere
+  vecchio di settimane: da solo non basta per dire «tutte aggiornate».
 
 ## Nel contesto e nella pagina
 

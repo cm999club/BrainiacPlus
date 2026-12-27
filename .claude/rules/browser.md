@@ -24,6 +24,10 @@ in `lib/core/{browser,webview}/`, strumento in
 - La finestra dell'app naviga da sola solo su http/https.
 - I valori dei cookie importati da Chrome non passano mai da Dart: li decifra
   il runner.
+- Le credenziali non si chiedono **mai** in chat. Accesso, codice, captcha e
+  pagamento li fa la persona nel browser, col passaggio di controllo; quello
+  che scrive dal telefono va solo alla pagina, mai nella conversazione, nel
+  registro o al modello (`remote_browser.dart`).
 - La pagina si legge compatta in un isolate col tetto di 10 s: input ostile,
   niente letture sul thread della UI.
 - Scelte dell'utente: nessun sito bloccato, e in futuro il browser anche in
@@ -43,8 +47,22 @@ in `lib/core/{browser,webview}/`, strumento in
   `Local State`. Le tessere della card sono i gruppi di `InteractionQuestion`
   (`interaction_option_grid.dart`).
 - Azioni: `open|read|back|tabs` (`kBrowserReadActions`), `click|type`
-  (`kBrowserWriteActions`).
+  (`kBrowserWriteActions`), `handoff`.
 - Lettura: `compact_page.dart`, tetto in `browser_job.dart`.
+
+## Passaggio di controllo (`handoff`, dal 2026-12-27)
+
+- L'agente dice perché, la run si ferma su una card «Tocca a te» e riparte da
+  sola con «Restituisci il controllo», sul computer o sul telefono: rilegge la
+  pagina e non rifà i passi già fatti (`browser_handoff.dart`,
+  `handoff_card_body.dart`).
+- «Prendi il controllo» porta la pagina davanti. Dal telefono la pagina si usa
+  solo col **Chrome di BrainiacPlus**, che ha una porta nostra: `browser.view` e
+  `browser.input` (`phone_browser.dart`), solo finché il passaggio è aperto e
+  solo con `canRunAgent`. Con gli altri due posti dal telefono si può soltanto
+  restituire.
+- Limiti: un menu `<select>` non si vede nella foto (si usa la tastiera), e un
+  sito può rifiutare l'accesso in un Chrome guidato da una porta di debug.
 
 ## La finestra dell'app
 
@@ -67,7 +85,7 @@ in `lib/core/{browser,webview}/`, strumento in
 
 - **Linux**: tutti e tre. La finestra dell'app è la prima riga della card.
 - **macOS e Windows**: niente finestra dell'app (`appWebviewSupported`) né
-  import degli accessi. I percorsi dei Chrome ci sono, mai provati su macchine
+  import degli accessi. Il passaggio di controllo c'è, coi Chrome. I percorsi dei Chrome ci sono, mai provati su macchine
   vere.
 
 ## Stato
@@ -81,11 +99,15 @@ in `lib/core/{browser,webview}/`, strumento in
 
 - `test/core/browser/`; `hostile_input_timing_test.dart` per l'input ostile.
 - Dal vivo: `BROWSER_LIVE=1 flutter test
-  test/live/browser_live_check_test.dart`.
+  test/live/browser_live_check_test.dart`. Con `--plain-name "passaggio di
+  controllo"` solo il passaggio, coi due motori su un sito finto.
+- PNG della card e della pagina sul telefono: `HANDOFF_PNG=<cartella> flutter
+  test test/features/ai_assistant/browser_handoff_png_test.dart`.
 
 ## Perché
 
 - In `docs/superpowers/specs/`: `2026-11-18-browser-integrato-design.md`,
   `2026-12-04-app-webview-design.md`,
   `2026-12-05-browser-beside-chat-design.md`,
-  `2026-12-06-chrome-logins-design.md`.
+  `2026-12-06-chrome-logins-design.md`,
+  `2026-12-27-browser-handoff-design.md`.

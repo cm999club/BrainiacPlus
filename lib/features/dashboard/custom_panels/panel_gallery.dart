@@ -53,16 +53,35 @@ Future<String?> showPanelGallery(
   BuildContext context, {
   required List<PanelGalleryEntry> entries,
   required Widget Function(String id) preview,
+  String? title,
+  String? subtitle,
+  String? addLabel,
 }) => showRoomDialog<String>(
   context,
-  builder: (_) => PanelGallery(entries: entries, preview: preview),
+  builder: (_) => PanelGallery(
+    entries: entries,
+    preview: preview,
+    title: title,
+    subtitle: subtitle,
+    addLabel: addLabel,
+  ),
 );
 
 class PanelGallery extends StatefulWidget {
   final List<PanelGalleryEntry> entries;
   final Widget Function(String id) preview;
 
-  const PanelGallery({super.key, required this.entries, required this.preview});
+  /// The board's own words; null = the project page's.
+  final String? title, subtitle, addLabel;
+
+  const PanelGallery({
+    super.key,
+    required this.entries,
+    required this.preview,
+    this.title,
+    this.subtitle,
+    this.addLabel,
+  });
 
   @override
   State<PanelGallery> createState() => _PanelGalleryState();
@@ -165,8 +184,8 @@ class _PanelGalleryState extends State<PanelGallery> {
     );
 
     return RoomDialog(
-      title: t.pgTitle,
-      subtitle: t.pgSubtitle,
+      title: widget.title ?? t.pgTitle,
+      subtitle: widget.subtitle ?? t.pgSubtitle,
       icon: Icons.dashboard_customize_outlined,
       iconColor: HudTheme.accentGlow,
       size: RoomDialogSize.gallery,
@@ -206,6 +225,7 @@ class _PanelGalleryState extends State<PanelGallery> {
                     entry: _entry,
                     preview: widget.preview,
                     onAdd: () => _pick(_selected),
+                    addLabel: widget.addLabel,
                   ),
                 ),
               ],
@@ -399,11 +419,13 @@ class _PreviewPane extends StatelessWidget {
   final PanelGalleryEntry? entry;
   final Widget Function(String id) preview;
   final VoidCallback onAdd;
+  final String? addLabel;
 
   const _PreviewPane({
     required this.entry,
     required this.preview,
     required this.onAdd,
+    this.addLabel,
   });
 
   @override
@@ -490,7 +512,9 @@ class _PreviewPane extends StatelessWidget {
             onPressed: onAdd,
             icon: Icon(e == null ? Icons.add : Icons.add_to_queue, size: 18),
             label: Text(
-              e == null ? t.pdCreatePanel : (e.open ? t.pgShow : t.pgAdd),
+              e == null
+                  ? t.pdCreatePanel
+                  : (e.open ? t.pgShow : addLabel ?? t.pgAdd),
             ),
           ),
         ],

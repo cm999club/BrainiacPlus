@@ -83,7 +83,70 @@ Future<(InteractionBroker, Future<InteractionAnswer?>)> _pump(
   return (broker, future);
 }
 
+InteractionRequest _handoff({bool windowless = false}) => InteractionRequest(
+  id: 'ho-1',
+  kind: InteractionKind.question,
+  title: 'Tocca a te su negozio.example: accedi al tuo account',
+  questions: const [
+    InteractionQuestion(
+      header: 'Tocca a te',
+      question: 'Tocca a te su negozio.example: accedi al tuo account',
+      options: [
+        InteractionOption(label: kHandoffReturn),
+        InteractionOption(label: kHandoffDecline),
+      ],
+    ),
+  ],
+  handoff: InteractionHandoff(
+    site: 'negozio.example',
+    remote: true,
+    windowless: windowless,
+  ),
+);
+
 void main() {
+  group('passaggio di controllo del browser', () {
+    const asked = 'Tocca a te su negozio.example: accedi al tuo account';
+
+    testWidgets('prendi, poi restituisci', (tester) async {
+      final (_, future) = await _pump(tester, _handoff());
+      expect(find.text('accedi al tuo account'), findsOneWidget);
+      expect(find.text('Tocca a te su negozio.example'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('handoff.take')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('handoff.taken')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('handoff.return')));
+      await tester.pump();
+      expect((await future)!.choices[asked], [kHandoffReturn]);
+    });
+
+    testWidgets('si restituisce anche senza aver preso', (tester) async {
+      final (_, future) = await _pump(tester, _handoff());
+      await tester.tap(find.byKey(const ValueKey('handoff.return')));
+      await tester.pump();
+      expect((await future)!.choices[asked], [kHandoffReturn]);
+    });
+
+    testWidgets('«Non adesso»', (tester) async {
+      final (_, future) = await _pump(tester, _handoff());
+      await tester.tap(find.byKey(const ValueKey('handoff.decline')));
+      await tester.pump();
+      expect((await future)!.choices[asked], [kHandoffDecline]);
+    });
+
+    testWidgets('senza finestra manda al telefono, stretta non sborda', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(340, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, _handoff(windowless: true));
+      expect(find.byKey(const ValueKey('handoff.take')), findsNothing);
+      expect(find.textContaining('dal telefono collegato'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('question card', () {
     testWidgets('pick an option and send', (tester) async {
       final (_, future) = await _pump(tester, _question());

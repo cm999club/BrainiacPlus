@@ -47,15 +47,28 @@ shoot() {
   local pid
   pid="$(xcrun simctl launch "$udid" "$bundle" | awk '{ print $NF }')"
   sleep "${settle:-5}"
-  xcrun simctl io "$udid" screenshot "$file"
   # Nel simulatore l'app è un processo del Mac: se non c'è più si è chiusa da
-  # sola, e la foto da sola non lo farebbe diventare un errore.
+  # sola, e la foto mostrerebbe la schermata Home senza dirlo a nessuno.
   if ! kill -0 "$pid" 2>/dev/null; then
-    echo "::error::l'app si è chiusa da sola: $2"
-    closed="$closed $2"
+    if lost_simulator "$udid" "$pid"; then
+      echo "$2: è caduta la grafica del simulatore, niente foto"
+    else
+      closed+=("$2")
+    fi
+    return
   fi
+  xcrun simctl io "$udid" screenshot "$file"
   # Lo schermo si fotografa sempre in verticale: si raddrizza il file.
   if [ -n "$side" ]; then sips -r 270 "$file" >/dev/null; fi
+}
+
+# L'app si è chiusa perché è caduto SimMetalHost, il programma del Mac che
+# presta la grafica al simulatore? Su un iPad vero non c'è.
+lost_simulator() {
+  local log
+  log="$(xcrun simctl spawn "$1" log show --last 5m --style compact \
+    --predicate 'process == "BrainiacPlus" AND messageType == error' | grep -F "[$2:")"
+  [[ "$log" == *"Connection to SimMetalHost"*"was lost"* ]]
 }
 
 prepare() {
@@ -86,7 +99,7 @@ fi
 
 linked="$answers"
 ready=""
-closed=""
+closed=()
 
 shoot "$ipad" ipad-01-plancia dashboard "" landscape
 shoot "$ipad" ipad-02-progetti projects "" landscape
@@ -114,20 +127,20 @@ answers=""
 shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link
 shoot "$ipad" ipad-32-modelli-dentro models
+shoot "$ipad" ipad-33-progetto-dentro projects tablet-project landscape
+shoot "$ipad" ipad-34-file-dentro projects tablet-project-file landscape
+shoot "$ipad" ipad-35-lavoro-dentro projects tablet-project-chat landscape
 shoot "$ipad" ipad-40-app-creative apps "" landscape
+# Una pagina che perde la grafica: l'app lo dice e propone di riaprirla.
+export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=lost
+settle=60 shoot "$ipad" ipad-41-grafica-persa apps
+said "$ipad" ipad-41-grafica-persa
 # La prova vera: scarica PhotoCraft, lo serve in loopback e lo apre. Nei Mac
-# di GitHub il simulatore perde la grafica al primo disegno (WebGL dice
-# «memoria finita»), quindi la foto mostra l'avviso dell'app, non l'editor.
+# di GitHub il programma che presta la grafica al simulatore finisce la
+# memoria al primo disegno e porta giù l'app: restano le parole della pagina.
 export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT=1
-settle=60 shoot "$ipad" ipad-41-photocraft apps
-said "$ipad" ipad-41-photocraft
-for variant in overlay later; do
-  export SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT="$variant"
-  settle=60 shoot "$ipad" "ipad-42-$variant" apps
-  said "$ipad" "ipad-42-$variant"
-done
-xcrun simctl spawn "$ipad" log show --last 6m --style compact --predicate 'process == "BrainiacPlus" AND (messageType == fault OR messageType == error)' > "$out/log.txt" 2>&1 || true
-tail -c 6000 "$out/log.txt"
+settle=60 shoot "$ipad" ipad-42-photocraft apps
+said "$ipad" ipad-42-photocraft
 unset SIMCTL_CHILD_BRAINIAC_DEMO_CRAFT
 answers="$linked"
 
@@ -147,8 +160,8 @@ shoot "$iphone" iphone-20-da-collegare dashboard
 ls -la "$out"
 
 # Un'app che si chiude da sola è un difetto: i rapporti del Mac dicono dove.
-if [ -n "$closed" ]; then
-  find "$HOME/Library/Logs/DiagnosticReports" -name 'BrainiacPlus*' -exec cp {} "$out" \;
-  echo "error: l'app si è chiusa da sola in:$closed" >&2
+if [ "${#closed[@]}" -gt 0 ]; then
+  find "$HOME/Library/Logs" -name 'BrainiacPlus*.ips' -exec cp {} "$out" \;
+  echo "error: l'app si è chiusa da sola in: ${closed[*]}" >&2
   exit 1
 fi

@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/services/local_ai_presets.dart';
 import '../../../core/services/service_logo.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/model_logo.dart';
 import '../../../core/widgets/service_mark.dart';
 import '../../settings/providers/cloud_engine_providers.dart';
 import '../../settings/providers/extended_settings_provider.dart';
+import '../../settings/providers/model_namer_provider.dart';
 import '../controllers/ai_chat_controller.dart';
 import '../controllers/chat_scope.dart' show chatTaskRunningProvider;
 
@@ -32,15 +32,13 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     );
     final cloudLogo = cloud == null ? null : cloudServiceLogo(cloud.provider);
     // Preset-aware label — raw ollamaModelName may be a stale custom value.
-    final localName = LocalAiPresets.describe(
-      ds4ModelId: settings.ds4ModelId,
-      presetId: settings.aiBackendPreset,
-      customEndpoint: settings.ollamaEndpoint,
-      ollamaModel: settings.ollamaModelName,
-      customModelName: settings.customModelName,
+    final model = ref.watch(engineModelNameProvider);
+    final localName = engineAndModel(
+      settings,
+      model,
+      noModel: context.l10n.chatNoModel,
     );
     final modelName = cloud == null ? localName : '${cloud.model} · cloud';
-    final model = settings.aiTarget.model;
 
     return Scaffold(
       backgroundColor: Colors.black,

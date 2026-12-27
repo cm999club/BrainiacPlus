@@ -256,13 +256,22 @@ class CraftLatest {
   }
 }
 
-/// The ArtCraft feed (`https://api.storyteller.ai/v1/craft_apps/release_info`,
-/// cached by the Launcher in `~/.cache/artcraft-launcher/feed.json`): the
-/// latest version of every app, with the SHA-256 of every file.
+/// The ArtCraft feed: the latest stable version of every app, with the
+/// SHA-256 of every file. Three shapes, the same answer:
+///
+/// - the catalogue at `https://getartcraft.com/launcher-catalog.toml`, TOML
+///   with a `releases` table per app;
+/// - the Launcher's copy of it in `~/.cache/artcraft-launcher/feed.json`,
+///   a JSON envelope `{catalog: <TOML>, signature}`;
+/// - the JSON older Launchers cached there (`release_info.apps`), from an
+///   address that answers 404 (seen 2026-12-26).
 Map<String, CraftLatest> parseLauncherFeed(String text) {
   final json = _decode(text);
   final info = json is Map ? json['release_info'] : null;
-  final apps = info is Map ? info['apps'] : null;
+  final toml = json is Map ? json['catalog'] : (json == null ? text : null);
+  final apps = toml is String
+      ? _tomlStableReleases(toml)
+      : (info is Map ? info['apps'] : null);
   if (apps is! Map) return const {};
   final out = <String, CraftLatest>{};
   apps.forEach((id, entry) {
@@ -281,6 +290,55 @@ Map<String, CraftLatest> parseLauncherFeed(String text) {
     }
     out[id] = CraftLatest(version: version, assets: assets);
   });
+  return out;
+}
+
+/// `releases.stable` of `[launcher]` and of every `[[apps]]` block, in the
+/// shape of the old JSON feed: id → `{latest_release: {…, assets: […]}}`.
+/// Nightly and pre-release channels are not updates to offer: skipped.
+Map<String, Object?> _tomlStableReleases(String toml) {
+  final out = <String, Object?>{};
+  var app = <String, Object?>{};
+  var release = <String, Object?>{};
+  var assets = <Object?>[];
+  // The table the next `key = value` lines belong to; null = not ours.
+  Map<String, Object?>? table;
+  void close() {
+    final id = app['id'];
+    if (id is String && release.isNotEmpty) {
+      out[id] = {'latest_release': release};
+    }
+  }
+
+  for (final raw in const LineSplitter().convert(toml)) {
+    final line = raw.trim();
+    if (line.isEmpty || line.startsWith('#')) continue;
+    if (line.startsWith('[')) {
+      switch (line) {
+        case '[launcher]' || '[[apps]]':
+          close();
+          release = <String, Object?>{};
+          assets = <Object?>[];
+          table = app = <String, Object?>{};
+        case '[launcher.releases.stable]' || '[apps.releases.stable]':
+          table = release;
+        case '[[launcher.releases.stable.assets]]' ||
+            '[[apps.releases.stable.assets]]':
+          table = <String, Object?>{};
+          assets.add(table);
+          release['assets'] = assets;
+        default:
+          table = null;
+      }
+      continue;
+    }
+    if (table == null) continue;
+    final eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    final value = _tomlValue(line.substring(eq + 1).trim());
+    if (value != null) table[line.substring(0, eq).trim()] = value;
+  }
+  close();
   return out;
 }
 

@@ -12,6 +12,7 @@ import 'package:brainiac_plus/features/ai_assistant/controllers/code_map_provide
     show codeMapFeaturesProvider;
 import 'package:brainiac_plus/features/ai_assistant/services/code_map_features.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/ai_chat_panel.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_engine_pill.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_sessions_sidebar.dart';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
 import 'package:brainiac_plus/core/providers/linux_window_lifecycle_provider.dart';
@@ -414,7 +415,7 @@ void main() {
     await tester.pump();
 
     // The assistant panel is on screen, and the old floating button is gone.
-    expect(find.textContaining('Assistente  ·'), findsOneWidget);
+    expect(find.byType(ChatEnginePill), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
@@ -479,6 +480,60 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text(hint), findsOneWidget); // expanded
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the console takes the whole page and gives it back, the chat '
+      'behind it keeps its state', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: _fakeGit,
+        child: MaterialApp(
+          home: ProjectDetailScreen(
+            project: WorkspaceProject(
+              name: 'demo',
+              path: proj.path,
+              hasLib: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final chat = tester.state(find.byType(AiChatPanel).first);
+    await tester.tap(find.text('CONSOLE'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final before = tester.getTopLeft(find.text('CONSOLE')).dy;
+
+    await tester.tap(findTooltip('Ingrandisci').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.text('CONSOLE')).dy, lessThan(before - 200));
+
+    await tester.tap(findTooltip('Riduci').last);
+    // Every step on the way back, not only the end of it.
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(tester.takeException(), isNull);
+    }
+    expect(tester.getTopLeft(find.text('CONSOLE')).dy, before);
+    expect(tester.state(find.byType(AiChatPanel).first), same(chat));
+
+    // Closed from the whole page: the longest way.
+    await tester.tap(findTooltip('Ingrandisci').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('console.toggle')));
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(tester.takeException(), isNull);
+    }
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -4043,8 +4098,7 @@ void main() {
 
       // Every other way off the page that takes it away at once asks too:
       // they go through NavigationService, which asks the leave guards.
-      // The button opens the Motore tab: its tooltip says so («Impostazioni
-      // AI» named a tab that is gone).
+      // The way to the Motore tab is in the menu of the engine's pill.
       testWidgets('the chat header\'s «Impostazioni del motore» asks as well: '
           '«Annulla» stays, «Scarta» goes', (tester) async {
         // Low on the window: off the chat header.
@@ -4055,9 +4109,14 @@ void main() {
         await openPushed(tester);
         await type(tester, 'rules', 'Rispondi in italiano');
 
-        expect(findTooltip('Impostazioni AI'), findsNothing);
-        await tester.tap(findTooltip('Impostazioni del motore'));
-        await settle(tester);
+        Future<void> openEngineSettings() async {
+          await tester.tap(find.byKey(const ValueKey('chat.engine')));
+          await settle(tester);
+          await tester.tap(find.byKey(const ValueKey('chat.engine.settings')));
+          await settle(tester);
+        }
+
+        await openEngineSettings();
         expect(question(), findsOneWidget);
         await tester.tap(find.byKey(const Key('discard-cancel')));
         await settle(tester);
@@ -4071,8 +4130,7 @@ void main() {
           'Rispondi in italiano',
         );
 
-        await tester.tap(findTooltip('Impostazioni del motore'));
-        await settle(tester);
+        await openEngineSettings();
         await tester.tap(find.byKey(const Key('discard-confirm')));
         await settle(tester);
         expect(shellCalls, ['tab:${NavigationService.tabSettings}']);
@@ -4353,7 +4411,8 @@ void main() {
     // Era «Progetto NODE».
     expect(find.text('Full-stack · Next.js · pnpm'), findsOneWidget);
     expect(find.text('Riconosciuto: Next.js · pnpm'), findsOneWidget);
-    expect(find.text('Next.js'), findsOneWidget);
+    // In the project's badge and in the console's.
+    expect(find.text('Next.js'), findsNWidgets(2));
     expect(find.widgetWithText(ElevatedButton, 'Avvia'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());

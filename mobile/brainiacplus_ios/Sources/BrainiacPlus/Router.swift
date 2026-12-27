@@ -61,6 +61,12 @@ enum Route: Hashable {
     case chats(PhoneProjectItem?)
     case chat(OpenedChat)
     case tabletChat(TabletModel)
+    case newTabletProject
+    case tabletProject(TabletProject)
+    case tabletFolder(TabletProject, dir: String)
+    case tabletFile(TabletProject, path: String)
+    /// La chat di un progetto dell'iPad.
+    case tabletWork(TabletProject, TabletModel)
     case newAutomation
     case link
     case licences

@@ -1,8 +1,16 @@
+import 'dart:io' show File;
+
 import '../models/agent_profile.dart';
 import '../models/project_agent.dart';
 import 'agent_labels_it.dart';
 
 class AgentRegistry {
+  /// Whether [projectPath] is BrainiacPlus's own code, the only project
+  /// where these personas and their folders mean something.
+  static bool knows(String projectPath) => File(
+    '$projectPath/lib/features/ai_assistant/services/agent_registry.dart',
+  ).existsSync();
+
   final List<AgentProfile> _agents = [
     const AgentProfile(
       id: 'dashboard',

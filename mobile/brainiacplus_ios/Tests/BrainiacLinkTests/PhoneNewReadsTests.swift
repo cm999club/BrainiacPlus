@@ -47,7 +47,22 @@ final class PhoneNewReadsTests: XCTestCase {
             XCTAssertEqual(item.questions.count, Int(want["questions"]?.int ?? -1))
             let labels = item.questions.flatMap { $0.options.map(\.label) }
             XCTAssertEqual(labels, (want["options"]?.array ?? []).compactMap { $0.string })
+            XCTAssertEqual(item.handoff?.site, want["handoffSite"]?.string)
         }
+    }
+
+    func testBrowserPageFixtureParsesAsTheFixtureSays() throws {
+        let file = try fixture("session_browser_view")
+        let page = try XCTUnwrap(PhoneBrowserPage.parse(XCTUnwrap(file["message"]?["result"])))
+        let expected = try XCTUnwrap(file["expect"])
+        XCTAssertEqual(page.jpeg.count, Int(expected["bytes"]?.int ?? -1))
+        XCTAssertEqual(page.width, 1280)
+        XCTAssertEqual(page.height, 720)
+        XCTAssertEqual(page.site, expected["site"]?.string)
+        XCTAssertEqual(page.secure, expected["secure"]?.bool)
+        XCTAssertEqual(page.field, expected["field"]?.string)
+        XCTAssertEqual(.object(BrowserTouch.tap(x: 640, y: 360).params(id: "h1")), file["input"])
+        XCTAssertNil(PhoneBrowserPage.parse(.object(["jpeg": .string("/9j/2Q==")])))
     }
 
     func testApprovalCarriesNoDetailAndNoOptions() throws {

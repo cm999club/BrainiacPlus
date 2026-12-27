@@ -85,6 +85,8 @@ const linuxOnlySurface = <String, Set<String>>{
     // Non solo Linux: i lettori della macchina su macOS (sysctl, vm_stat,
     // ps, df del sistema base, per percorso assoluto).
     'lib/core/services/macos_metrics.dart',
+    // Only for a tool that apt installed; brew and winget have their own way.
+    'lib/features/dashboard/console/project_sdks.dart',
   },
   '/proc/': {
     // bubblewrap dei comandi `run`: `--proc /proc` nel suo namespace dei
@@ -120,6 +122,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/dashboard/machine/kernel_probe.dart',
     // Heretic: riconosce il suo processo da /proc/<pid>/cmdline.
     'lib/core/heretic/io/heretic_process.dart',
+    // The /proc of Git Bash, on Windows.
+    'lib/core/platform/process_tree.dart',
   },
   '/sys/': {
     // Le traduzioni generate da gen-l10n: solo testo delle pagine che

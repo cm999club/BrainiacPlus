@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../env_vault/age_cli.dart' show isAgeFile;
 import '../git/safe_git.dart';
+import '../../web_images/image_credits.dart';
 import '../process_runner.dart';
 import 'gh_process.dart';
 import 'project_repo.dart';
@@ -103,6 +104,7 @@ String describeOutgoing(
     if (f.unexpected.isNotEmpty)
       'Autore o committer inattesi in: '
           '${f.unexpected.map((c) => c.sha.substring(0, 7)).join(', ')}.',
+    if (f.draftImages.isNotEmpty) f.draftImages,
   ];
   return [what, ...notes].join(' ');
 }
@@ -218,6 +220,7 @@ class OutgoingFacts {
     required this.branch,
     required this.commits,
     this.refusal,
+    this.draftImages = '',
   });
 
   factory OutgoingFacts.refused(String refusal) => OutgoingFacts(
@@ -230,6 +233,10 @@ class OutgoingFacts {
   final ProjectRepo repo;
   final String branch;
   final List<OutgoingCommit> commits;
+
+  /// The warning about pictures still to authorise ([draftImagesNote]);
+  /// empty when there are none.
+  final String draftImages;
 
   /// Why it cannot go out, in words for the agent; null when it can.
   final String? refusal;
@@ -317,7 +324,12 @@ class GhPublisher {
             committerEmail: line.split('\t')[3],
           ),
     ];
-    return OutgoingFacts(repo: repo, branch: name, commits: commits);
+    return OutgoingFacts(
+      repo: repo,
+      branch: name,
+      commits: commits,
+      draftImages: draftImagesNote(draftImages(root)),
+    );
   }
 
   /// Why [root] cannot be published as [name], or null. Checks the name,

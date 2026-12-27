@@ -49,6 +49,29 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - Sono **card in chat**: lo strumento `ask` (1-4 domande, 2-4 opzioni) e le
   conferme di MCP, comandi rischiosi e pacchetti passano dal broker, e l'esito
   resta nella conversazione. Senza una chat sullo schermo si apre un dialogo.
+- La card «Tocca a te» passa il browser alla persona (`rules/browser.md`).
+
+## Messaggi mentre lavora
+
+- Un messaggio scritto durante un compito entra nel compito (`RunInbox`,
+  `services/run_inbox.dart`): il modello lo legge al passo dopo, e la run non
+  si chiude finché ce n'è uno non letto. Non apre un altro turno
+  (`AiMessage.opensTurn`).
+- Mai dalla voce ambientale né da un telefono senza `canRunAgent`. Fermato il
+  compito, un messaggio non letto non riparte da solo.
+
+## Le barre della chat
+
+- In testata sta solo ciò che si guarda spesso: motore e modello caricato
+  (`ChatEnginePill`, il resto nel suo menu), browser, voce, conversazioni.
+- La modalità Chat · Piano · Agente sta nel riquadro di scrittura
+  (`ChatComposerTools`), accanto a dove si scrive (scelta dell'utente,
+  2026-12-26).
+- «In background» si sceglie per ogni messaggio, dalla freccia accanto a
+  Invia: l'interruttore in testata restava acceso senza che si capisse
+  (utente, 2026-12-26). Non rimetterlo.
+- PNG: `CHAT_BARS_PNG=<cartella> flutter test
+  test/features/ai_assistant/chat_bars_png_test.dart`.
 
 ## La card del compito
 
@@ -84,9 +107,37 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - Quelli del progetto stanno in `.brainiac/agents/<id>.md` (pannello
   «Sottoagenti», `models/project_agent.dart`); il planner usa quelli.
 - Pronti all'uso: dieci «Assistenti Plus», uno per linguaggio
-  (`models/plus_assistants.dart`), e sei specialisti di ruolo con solo gli
-  strumenti del loro mestiere (`models/team_roles.dart`).
+  (`models/plus_assistants.dart`), e gli specialisti con solo gli strumenti
+  del loro mestiere, di ruolo, per costruire e per i contenuti
+  (`models/team_roles.dart`).
+- La squadra di serie per ogni tipo di progetto sta in
+  `models/project_squad.dart`, al massimo quattro: la GPU fa una inferenza per
+  volta e i membri lavorano a turno. Perché:
+  `docs/superpowers/specs/2026-12-26-project-squad-design.md`.
+- Gli agenti interni di `AgentRegistry` valgono solo nel codice di
+  BrainiacPlus: in un progetto della persona il planner offre i suoi
+  sottoagenti o nessuno (`TeamPlanner.inProject`).
+- Ogni passo della squadra riceve la richiesta intera e, dai passi prima, chi,
+  resoconto e file toccati (`TeamSubtaskState.files`).
 - La squadra che mostrano pannello e stanza 3D: `models/project_team.dart`.
+
+## Agenti in background di un progetto
+
+- Stanno nella colonna delle conversazioni della sua pagina, non più nella
+  barra in alto (scelta dell'utente, 2026-12-26):
+  `widgets/agents/project_agents_section.dart`, e a pagina stretta nel menu delle
+  conversazioni.
+- Un clic apre la scheda «Agente al lavoro» (`project_agent_run_panel.dart`).
+  La pagina la offre con `ProjectAgentsScope`: senza, nessuno di quei widget
+  si vede, e la chat fuori da un progetto resta com'era.
+- I passi dal vivo stanno solo in memoria (`controllers/background_run_log.dart`,
+  150 per run, 12 run): chiusa l'app resta il resoconto nella storia.
+- Un compito con parti non riuscite **non è mai «Completato»**: si ferma,
+  dice quali e perché, e «Riprendi le parti mancanti» (`resumeParts`) rifà
+  solo quelle. Prima un motore spento a metà sembrava un lavoro finito
+  (2026-12-26).
+- PNG: `PROJECT_AGENTS_PNG=<cartella> flutter test
+  test/features/dashboard/project_agents_page_test.dart`.
 
 ## Thread del progetto (`threads/`)
 
@@ -158,5 +209,6 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
   `2026-12-05-ide-editor-chat-views-design.md`,
   `2026-12-17-plus-assistants-design.md`,
   `2026-12-17-background-team-design.md`,
+  `2026-12-26-agents-in-conversations-design.md`,
   `2026-12-14-mcp-library-design.md`, skill in
   `2026-11-05-craft-projects-chat-design.md`.

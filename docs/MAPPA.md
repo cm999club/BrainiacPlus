@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (335 documenti)
+## Catalogo (346 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -36,7 +36,7 @@ del codice nominino ogni file della loro cartella.
 | [`docs/MAPPA.md`](MAPPA.md) | Mappa dei documenti |
 | [`docs/README.md`](README.md) | BrainiacPlus — Documentation |
 
-### Regole per area (30)
+### Regole per area (33)
 
 Claude Code le carica quando legge un file della loro area; le elenca la «Mappa» di `.claude/CLAUDE.md`.
 
@@ -47,16 +47,19 @@ Claude Code le carica quando legge un file della loro area; le elenca la «Mappa
 | [`.claude/rules/automazioni.md`](../.claude/rules/automazioni.md) | Automazioni |
 | [`.claude/rules/browser.md`](../.claude/rules/browser.md) | Browser |
 | [`.claude/rules/connessioni.md`](../.claude/rules/connessioni.md) | Connessioni |
+| [`.claude/rules/console.md`](../.claude/rules/console.md) | Console dei progetti |
 | [`.claude/rules/consumi.md`](../.claude/rules/consumi.md) | Consumi e risparmio |
 | [`.claude/rules/core-sullo-schermo.md`](../.claude/rules/core-sullo-schermo.md) | Core sullo schermo e mani |
 | [`.claude/rules/craft-apps.md`](../.claude/rules/craft-apps.md) | App ArtCraft di un progetto |
 | [`.claude/rules/cronologia.md`](../.claude/rules/cronologia.md) | Cronologia del progetto |
+| [`.claude/rules/database.md`](../.claude/rules/database.md) | Database del progetto |
 | [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra, centro di controllo, estensione GNOME |
 | [`.claude/rules/flutter-ui.md`](../.claude/rules/flutter-ui.md) | Flutter 3.50 e Material |
 | [`.claude/rules/gateway.md`](../.claude/rules/gateway.md) | Gateway |
 | [`.claude/rules/github.md`](../.claude/rules/github.md) | GitHub, SafeGit e variabili |
 | [`.claude/rules/grafi.md`](../.claude/rules/grafi.md) | Grafi |
 | [`.claude/rules/heretic.md`](../.claude/rules/heretic.md) | Heretic |
+| [`.claude/rules/immagini-web.md`](../.claude/rules/immagini-web.md) | Immagini dal web |
 | [`.claude/rules/immagini.md`](../.claude/rules/immagini.md) | Immagini |
 | [`.claude/rules/kit-progetto.md`](../.claude/rules/kit-progetto.md) | Kit del progetto e brand |
 | [`.claude/rules/lingue.md`](../.claude/rules/lingue.md) | Lingue |
@@ -161,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (121)
+## Spec (design) per area (129)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -204,7 +207,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-09 | [`app-control-mcp-design.md`](superpowers/specs/2026-12-09-app-control-mcp-design.md) | Guidare BrainiacPlus da Claude via MCP — design |
 | ● | 2026-12-14 | [`mcp-library-design.md`](superpowers/specs/2026-12-14-mcp-library-design.md) | Libreria MCP e Libreria skill (2026-12-14) |
 
-### Browser e web (13)
+### Browser e web (14)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -221,6 +224,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-10 | [`whatsapp-personale-design.md`](superpowers/specs/2026-12-10-whatsapp-personale-design.md) | WhatsApp personale in BrainiacPlus, con OpenWA — design |
 | ● | 2026-12-14 | [`seo-tools-design.md`](superpowers/specs/2026-12-14-seo-tools-design.md) | Strumenti SEO in BrainiacPlus (2026-12-14) |
 | ● | 2026-12-15 | [`local-services-hub-design.md`](superpowers/specs/2026-12-15-local-services-hub-design.md) | Servizi locali dentro l'app — design |
+| ● | 2026-12-27 | [`browser-handoff-design.md`](superpowers/specs/2026-12-27-browser-handoff-design.md) | Passaggio di controllo del browser (2026-12-27) |
 
 ### Grafi e osservabilità (10)
 
@@ -243,7 +247,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |---|---|---|---|
 | ● | 2026-11-03 | [`automations-redesign-design.md`](superpowers/specs/2026-11-03-automations-redesign-design.md) | Automazioni — redesign |
 
-### Motori AI e modelli (21)
+### Motori AI e modelli (22)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -268,6 +272,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-23 | [`image-engine-deck-design.md`](superpowers/specs/2026-11-23-image-engine-deck-design.md) | Motore delle immagini: ComfyUI nella scheda Motore — design |
 | ● | 2026-12-05 | [`heretic-design.md`](superpowers/specs/2026-12-05-heretic-design.md) | Heretic in BrainiacPlus — design |
 | ● | 2026-12-22 | [`lophius-design.md`](superpowers/specs/2026-12-22-lophius-design.md) | Lophius in BrainiacPlus — design |
+| ● | 2026-12-26 | [`web-images-design.md`](superpowers/specs/2026-12-26-web-images-design.md) | Immagini dal web nei progetti (2026-12-26) |
 
 ### Impostazioni e finestra (5)
 
@@ -279,7 +284,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-11-15 | [`flutter-3-50-opportunities.md`](superpowers/specs/2026-11-15-flutter-3-50-opportunities.md) | Cosa sblocca Flutter 3.50 per BrainiacPlus |
 | ● | 2026-11-19 | [`settings-ia-design.md`](superpowers/specs/2026-11-19-settings-ia-design.md) | Impostazioni: nuova architettura (macro-categorie, sottocategorie, pagine dedicate) |
 
-### Chat, agente e thread (23)
+### Chat, agente e thread (24)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -306,8 +311,9 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-05 | [`ide-editor-chat-views-design.md`](superpowers/specs/2026-12-05-ide-editor-chat-views-design.md) | Editor da IDE, viste della chat, ricerca, disposizione — design |
 |  | 2026-12-08 | [`chat-bars-undo-design.md`](superpowers/specs/2026-12-08-chat-bars-undo-design.md) | Chat: barre, menu ⋯ del progetto, Ctrl+Z (2026-12-08) |
 | ● | 2026-12-17 | [`background-team-design.md`](superpowers/specs/2026-12-17-background-team-design.md) | Agenti in background come squadra del progetto |
+| ● | 2026-12-26 | [`agents-in-conversations-design.md`](superpowers/specs/2026-12-26-agents-in-conversations-design.md) | Agenti in background tra le conversazioni |
 
-### Progetti e plancia (13)
+### Progetti e plancia (17)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -324,8 +330,12 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-15 | [`project-tabs-brand-hub-design.md`](superpowers/specs/2026-11-15-project-tabs-brand-hub-design.md) | Schede di progetto, dialog comuni e hub del brand — design |
 |  | 2026-12-16 | [`project-layout-custom-panels-design.md`](superpowers/specs/2026-12-16-project-layout-custom-panels-design.md) | Schermata del progetto su misura — design |
 | ● | 2026-12-25 | [`new-project-outcomes-design.md`](superpowers/specs/2026-12-25-new-project-outcomes-design.md) | Nuovo progetto: scegli cosa creare, due domande, parti |
+| ● | 2026-12-26 | [`project-database-design.md`](superpowers/specs/2026-12-26-project-database-design.md) | Database del progetto: Supabase sul computer e nel cloud |
+| ● | 2026-12-26 | [`project-squad-design.md`](superpowers/specs/2026-12-26-project-squad-design.md) | Ogni progetto nasce con la sua squadra |
+| ● | 2026-12-27 | [`dashboard-canvas-design.md`](superpowers/specs/2026-12-27-dashboard-canvas-design.md) | Personalizza plancia: widget liberi e pannelli propri |
+| ● | 2026-12-27 | [`project-console-design.md`](superpowers/specs/2026-12-27-project-console-design.md) | Console dei progetti (2026-12-27) |
 
-### Altro (11)
+### Altro (12)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -339,6 +349,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-24 | [`external-tools-design.md`](superpowers/specs/2026-12-24-external-tools-design.md) | Strumenti esterni: versioni e aggiornamenti |
 | ● | 2026-12-24 | [`personal-expenses-design.md`](superpowers/specs/2026-12-24-personal-expenses-design.md) | Le mie spese — design |
 | ● | 2026-12-24 | [`sculta-3d-flow-design.md`](superpowers/specs/2026-12-24-sculta-3d-flow-design.md) | Il flusso 3D: Sculta per la forma, Blender per il resto |
+| ● | 2026-12-26 | [`core-screen-look-design.md`](superpowers/specs/2026-12-26-core-screen-look-design.md) | Il Core sullo schermo ha il volto dell'app |
 | ● | 2026-12-26 | [`google-section-redesign-design.md`](superpowers/specs/2026-12-26-google-section-redesign-design.md) | La sezione Google e i box dei risultati (2026-12-26) |
 
 ## Piani per area (73)
