@@ -9,19 +9,29 @@ on:
       only:
         required: false
         default: ''
+      mac:
+        description: Which of GitHub's Macs to ask for
+        required: false
+        default: macos-latest
 
 permissions:
   contents: read
 
 jobs:
   parts:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 45
     defaults:
       run:
         working-directory: mobile/brainiacplus_ios
     steps:
       - uses: actions/checkout@v4
+      - name: Use the newest Xcode on this Mac
+        run: |
+          ls -d /Applications/Xcode*.app
+          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate the Xcode project
