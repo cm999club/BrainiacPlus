@@ -31472,4 +31472,66 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tableOpen => 'Apri la tabella intera';
+
+  @override
+  String get pupPageTitle => 'Aggiornamenti';
+
+  @override
+  String get pupCardTitle => 'C\'è una versione nuova';
+
+  @override
+  String get pupCardHint => 'Tocca per vedere cosa cambia e aggiornare.';
+
+  @override
+  String pupFooter(String version) {
+    return 'Versione $version · Aggiornamenti';
+  }
+
+  @override
+  String get pupUpdate => 'Aggiorna';
+
+  @override
+  String get pupChanges => 'Cosa cambia';
+
+  @override
+  String pupSize(String mb) {
+    return 'Lo scaricamento pesa $mb MB.';
+  }
+
+  @override
+  String get pupUpToDate => 'Hai la versione più nuova';
+
+  @override
+  String get pupVerifying => 'Controllo il pacchetto e la firma…';
+
+  @override
+  String get pupInstalling =>
+      'Installo: se Android chiede conferma, tocca «Aggiorna». Poi l\'app si chiude.';
+
+  @override
+  String get pupPermissionTitle => 'Un permesso, una volta sola';
+
+  @override
+  String get pupPermissionBody =>
+      'Android vuole il tuo sì prima che BrainiacPlus installi i suoi aggiornamenti. Nella pagina che si apre accendi l\'interruttore e torna qui: se l\'app si chiude, riaprila.';
+
+  @override
+  String get pupAuthorize => 'Autorizza';
+
+  @override
+  String get pupSettingsFailed =>
+      'Non riesco ad aprire le impostazioni: cerca «Installa app sconosciute» in quelle del telefono.';
+
+  @override
+  String get pupFailedTitle => 'Non è andata';
+
+  @override
+  String get pupAbout =>
+      'Versioni di prova per i tester, pubblicate su GitHub. Non si scarica niente finché non tocchi «Aggiorna».';
+
+  @override
+  String get pupDoneTitle => 'BrainiacPlus è aggiornata';
+
+  @override
+  String get pupDoneBody => 'Tocca per riaprirla.';
 }
