@@ -47658,6 +47658,102 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tocca per riaprirla.'**
   String get pupDoneBody;
+
+  /// No description provided for @ldvPhoneAsksQ.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» chiede di far lavorare l\'agente'**
+  String ldvPhoneAsksQ(String name);
+
+  /// No description provided for @ldvPhoneAsksBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri BrainiacPlus e rispondi alla domanda.'**
+  String get ldvPhoneAsksBody;
+
+  /// No description provided for @pacTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Da qui il Core parla soltanto'**
+  String get pacTitle;
+
+  /// No description provided for @pacBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Per usare i programmi e creare file serve il tuo sì sul computer.'**
+  String get pacBody;
+
+  /// No description provided for @pacAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi il permesso'**
+  String get pacAsk;
+
+  /// No description provided for @pacWaitTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda il computer'**
+  String get pacWaitTitle;
+
+  /// No description provided for @pacWaitBody.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è una domanda sullo schermo: scegli «Consenti».'**
+  String get pacWaitBody;
+
+  /// No description provided for @pacNoTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal computer non è arrivato il sì'**
+  String get pacNoTitle;
+
+  /// No description provided for @pacAskAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi di nuovo'**
+  String get pacAskAgain;
+
+  /// No description provided for @pacChatTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer è in modalità Chat'**
+  String get pacChatTitle;
+
+  /// No description provided for @pacPlanTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer è in modalità Piano'**
+  String get pacPlanTitle;
+
+  /// No description provided for @pacModeBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Così risponde o propone, ma non crea niente.'**
+  String get pacModeBody;
+
+  /// No description provided for @pacUseAgent.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa ad Agente'**
+  String get pacUseAgent;
+
+  /// No description provided for @pacReadyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora l\'agente può lavorare'**
+  String get pacReadyTitle;
+
+  /// No description provided for @pacReadyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimanda la richiesta di prima e la esegue sul computer.'**
+  String get pacReadyBody;
+
+  /// No description provided for @pacResend.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimanda la richiesta'**
+  String get pacResend;
 }
 
 class _AppLocalizationsDelegate

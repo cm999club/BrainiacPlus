@@ -20,7 +20,18 @@ const kTrialPrompt = 'a red apple on a wooden table, soft morning light';
 const kTrialSeed = 42;
 
 /// The pipelines a trial knows how to build.
-enum TrialKind { checkpoint, fluxGguf, zImage, flux2Klein, qwenImage, wanTi2v }
+enum TrialKind {
+  checkpoint,
+  fluxGguf,
+  zImage,
+  flux2Klein,
+  qwenImage,
+  wanTi2v;
+
+  /// It can start from a picture: the one an image is made from
+  /// (FLUX.2 klein edits it), or the first frame of a video (Wan).
+  bool get takesSource => this == flux2Klein || this == wanTi2v;
+}
 
 /// The numbers of a recipe's trial.
 class TrialSpec {
@@ -206,8 +217,11 @@ String trialPrefix(String recipeId) => 'brainiac/prova_$recipeId';
 /// negative prompt is empty, or the positive one zeroed where ComfyUI's
 /// workflow zeroes it.
 ///
-/// [startImage]: the first frame of a video, an image already in ComfyUI's
-/// input folder, as `LoadImage` names it.
+/// [startImage]: an image already in ComfyUI's input folder, as `LoadImage`
+/// names it: the first frame of a video, or the picture FLUX.2 klein edits
+/// (the chain of ComfyUI's image_flux2_klein_image_edit_4b_distilled, read
+/// on 2026-12-27). With [sizeOfSource] the edited picture keeps the shape of
+/// that one, else it takes the spec's.
 ///
 /// [mp4]: a video ends in `SaveVideo` (H.264) instead of the animated WebP.
 ///
@@ -217,8 +231,8 @@ String trialPrefix(String recipeId) => 'brainiac/prova_$recipeId';
 ///
 /// Throws an [ArgumentError] when [recipe] lacks a file [spec]'s pipeline
 /// loads, or [spec] lacks a number it needs or sets a shift its pipeline
-/// has no node for, or a [startImage] is given to a pipeline that makes no
-/// video: never for a recipe of [trialSpecs] with its own spec.
+/// has no node for, or a [startImage] is given to a pipeline that takes none
+/// ([TrialKind.takesSource]): never for a recipe of [trialSpecs] with its own spec.
 TrialGraph buildTrialGraph(
   ModelCatalogEntry recipe,
   TrialSpec spec, {
@@ -227,10 +241,11 @@ TrialGraph buildTrialGraph(
   int seed = kTrialSeed,
   String prompt = kTrialPrompt,
   String? startImage,
+  bool sizeOfSource = false,
   bool mp4 = false,
   bool tiledDecode = false,
 }) {
-  if (startImage != null && spec.kind != TrialKind.wanTi2v) {
+  if (startImage != null && !spec.kind.takesSource) {
     throw ArgumentError('${recipe.id}: takes no start image');
   }
   final g = _Graph();
@@ -313,12 +328,12 @@ TrialGraph buildTrialGraph(
   // The prompts.
   final text = _link(g.add('CLIPTextEncode', {'text': prompt, 'clip': clip}));
   final guidance = spec.guidance;
-  final positive = guidance == null
+  var positive = guidance == null
       ? text
       : _link(
           g.add('FluxGuidance', {'conditioning': text, 'guidance': guidance}),
         );
-  final negative = switch (spec.kind) {
+  var negative = switch (spec.kind) {
     TrialKind.fluxGguf || TrialKind.zImage || TrialKind.flux2Klein => _link(
       g.add('ConditioningZeroOut', {'conditioning': text}),
     ),
@@ -327,8 +342,33 @@ TrialGraph buildTrialGraph(
     ),
   };
 
+  var size = <String, Object>{'width': spec.width, 'height': spec.height};
+
+  // The picture to edit: at the pixels the model works with, seen by both
+  // prompts.
+  if (startImage != null && spec.kind == TrialKind.flux2Klein) {
+    final source = _link(
+      g.add('ImageScaleToTotalPixels', {
+        'image': _link(g.add('LoadImage', {'image': startImage})),
+        'upscale_method': 'lanczos',
+        'megapixels': 1.0,
+        'resolution_steps': 1,
+      }),
+    );
+    final seen = _link(g.add('VAEEncode', {'pixels': source, 'vae': vae}));
+    positive = _link(
+      g.add('ReferenceLatent', {'conditioning': positive, 'latent': seen}),
+    );
+    negative = _link(
+      g.add('ReferenceLatent', {'conditioning': negative, 'latent': seen}),
+    );
+    if (sizeOfSource) {
+      final read = g.add('GetImageSize', {'image': source});
+      size = {'width': _link(read), 'height': _link(read, 1)};
+    }
+  }
+
   // The empty latent: an image, or the frames of a video.
-  final size = {'width': spec.width, 'height': spec.height};
   final latent = _link(switch (spec.kind) {
     TrialKind.checkpoint => g.add('EmptyLatentImage', {
       ...size,

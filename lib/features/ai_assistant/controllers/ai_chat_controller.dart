@@ -2442,8 +2442,9 @@ class AiChatController extends StateNotifier<AiChatState> {
         assistantMessage(
           '${_toolsLead(_toolsMode)} ma dal telefono si conversa soltanto: '
           'il messaggio parte senza strumenti, posso ragionare e proporre. '
-          'Per farlo eseguire, scrivilo nella chat sul computer, o dai al '
-          'telefono il permesso di far lavorare l\'agente in Dispositivi.',
+          'Per farlo eseguire tocca «Chiedi il permesso» qui sotto, conferma '
+          'sul computer e rimanda la richiesta. Oppure accendi «Può far '
+          'lavorare l\'agente» sul computer, in Impostazioni → Telefoni.',
           agentId: 'coordinator',
           intent: 'note',
         ),

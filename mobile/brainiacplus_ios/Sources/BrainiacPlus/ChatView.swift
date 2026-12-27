@@ -506,6 +506,9 @@ struct ChatView: View {
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if loaded && session.isOpen {
+                AgentAccessCard(session: session, resend: resendable)
+            }
             if busyElsewhere {
                 note(ChatCopy.busy)
             } else if !isOnComputer {
@@ -558,6 +561,24 @@ struct ChatView: View {
             draft = ""
             // Il messaggio della persona torna come evento; se il computer
             // non mostrava la chat, la lettura subito dopo lo porta.
+            try? await Task.sleep(for: .milliseconds(400))
+            await reload()
+        }
+    }
+
+    /// Rimanda l'ultima richiesta della persona, senza toccare il campo; nil
+    /// se non ce n'è una o adesso non si può mandare.
+    private var resendable: (@MainActor () -> Void)? {
+        guard !sending, !isRunning, !busyElsewhere,
+              let asked = transcript.messages.last(where: \.isUser).flatMap({ ChatCompose.cleaned($0.content) })
+        else { return nil }
+        return { Task { await resend(asked) } }
+    }
+
+    private func resend(_ text: String) async {
+        sending = true
+        defer { sending = false }
+        if await session.send(chat, text: text) {
             try? await Task.sleep(for: .milliseconds(400))
             await reload()
         }

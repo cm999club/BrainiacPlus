@@ -8022,5 +8022,21 @@
   "pupFailedTitle": "Não deu certo",
   "pupAbout": "Versões de teste para testers, publicadas no GitHub. Nada é baixado até você tocar em “Atualizar”.",
   "pupDoneTitle": "BrainiacPlus foi atualizado",
-  "pupDoneBody": "Toque para abrir de novo."
+  "pupDoneBody": "Toque para abrir de novo.",
+  "ldvPhoneAsksQ": "“{name}” pede para o agente trabalhar",
+  "ldvPhoneAsksBody": "Abra o BrainiacPlus e responda à pergunta.",
+  "pacTitle": "Daqui o Core só conversa",
+  "pacBody": "Para usar programas e criar arquivos é preciso o seu sim no computador.",
+  "pacAsk": "Pedir permissão",
+  "pacWaitTitle": "Olhe para o computador",
+  "pacWaitBody": "Há uma pergunta na tela: escolha “Permitir”.",
+  "pacNoTitle": "O sim não veio do computador",
+  "pacAskAgain": "Pedir de novo",
+  "pacChatTitle": "O computador está no modo Chat",
+  "pacPlanTitle": "O computador está no modo Plano",
+  "pacModeBody": "Assim ele responde ou propõe, mas não cria nada.",
+  "pacUseAgent": "Mudar para Agente",
+  "pacReadyTitle": "Agora o agente pode trabalhar",
+  "pacReadyBody": "Reenvie o pedido anterior e ele o executa no computador.",
+  "pacResend": "Reenviar o pedido"
 }

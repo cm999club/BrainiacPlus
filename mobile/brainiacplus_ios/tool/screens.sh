@@ -36,6 +36,11 @@ question_here() {
       [$file[0].message.result.interactions[0] + {project: $here, sessionId: "c1"}]}' <<<"$linked"
 }
 
+# La stessa chat senza il permesso di far lavorare l'agente.
+access_here() {
+  jq -c --argjson access "$1" '. + {"agent.access": $access}' <<<"$linked"
+}
+
 # Il primo simulatore disponibile il cui nome comincia così.
 udid_of() {
   xcrun simctl list devices available --json |
@@ -110,6 +115,8 @@ answers="$(boxes_of "whatsapp database")"
 shoot "$ipad" ipad-17-box-whatsapp-database chat chat landscape
 answers="$(question_here)"
 shoot "$ipad" ipad-18-domanda chat chat landscape
+answers="$(access_here '{"allowed":false,"mode":"agent"}')"
+shoot "$ipad" ipad-19-permesso chat chat landscape
 answers=""
 shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link
@@ -134,6 +141,10 @@ for name in calendario posta drive fogli meteo analytics whatsapp conversazione 
 done
 answers="$(question_here)"
 shoot "$iphone" iphone-13-domanda chat chat
+answers="$(access_here '{"allowed":false,"mode":"agent"}')"
+shoot "$iphone" iphone-14-permesso-chiedi chat chat
+answers="$(access_here '{"allowed":false,"mode":"agent","asking":true}')"
+shoot "$iphone" iphone-15-permesso-aspetta chat chat
 answers=""
 shoot "$iphone" iphone-20-da-collegare dashboard
 ls -la "$out"

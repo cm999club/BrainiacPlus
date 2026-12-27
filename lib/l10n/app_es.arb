@@ -8022,5 +8022,21 @@
   "pupFailedTitle": "No ha funcionado",
   "pupAbout": "Versiones de prueba para testers, publicadas en GitHub. Nada se descarga hasta que tocas «Actualizar».",
   "pupDoneTitle": "BrainiacPlus está actualizada",
-  "pupDoneBody": "Toca para volver a abrirla."
+  "pupDoneBody": "Toca para volver a abrirla.",
+  "ldvPhoneAsksQ": "«{name}» pide hacer trabajar al agente",
+  "ldvPhoneAsksBody": "Abre BrainiacPlus y responde a la pregunta.",
+  "pacTitle": "Desde aquí el Core solo habla",
+  "pacBody": "Para usar programas y crear archivos hace falta tu sí en el ordenador.",
+  "pacAsk": "Pedir permiso",
+  "pacWaitTitle": "Mira el ordenador",
+  "pacWaitBody": "Hay una pregunta en la pantalla: elige «Permitir».",
+  "pacNoTitle": "No llegó el sí desde el ordenador",
+  "pacAskAgain": "Pedir otra vez",
+  "pacChatTitle": "El ordenador está en modo Chat",
+  "pacPlanTitle": "El ordenador está en modo Plan",
+  "pacModeBody": "Así responde o propone, pero no crea nada.",
+  "pacUseAgent": "Pasar a Agente",
+  "pacReadyTitle": "Ahora el agente puede trabajar",
+  "pacReadyBody": "Reenvía la petición anterior y la hará en el ordenador.",
+  "pacResend": "Reenviar la petición"
 }

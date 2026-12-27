@@ -25,7 +25,8 @@ basso (Agenti, Automazioni e Macchina si aprono dalla Plancia).
   aprono a parte), e un lavoro dell'agente è una risposta sola coi passaggi
   chiusi: un tocco li apre. Scrivere porta
   il computer su quella chat; in modalità Agente l'agente lavora solo col
-  permesso del pannello, altrimenti conversa. Su iPad anche la chat col
+  permesso del pannello, altrimenti conversa: una card sopra il campo lo dice
+  e lo chiede al computer («Chiedi il permesso»), dove si dà il sì. Su iPad anche la chat col
   modello che gira lì dentro.
 - **Agenti**: le domande del Core che aspettano te (si risponde scegliendo
   fra le opzioni o scrivendo in «Altro…», solo col permesso «Può far lavorare

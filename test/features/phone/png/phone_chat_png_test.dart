@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../projects/phone_session_fakes.dart';
 import 'phone_png_data.dart';
 import 'phone_png_harness.dart';
 
@@ -68,8 +69,14 @@ void main() {
     bool busy = false,
     double height = 844,
     Future<void> Function(WidgetTester)? prepare,
+    Map<String, Object?> Function()? access,
+    void Function(FakeSessionClient)? onClient,
   }) async {
     final client = pngClient();
+    onClient?.call(client);
+    if (access != null) {
+      client.handlers['agent.access'] = (_) async => access();
+    }
     client.handlers['chat.read'] = (_) async => {
       'messages': messages,
       'more': false,
@@ -165,4 +172,50 @@ void main() {
       },
     ]);
   });
+
+  final ask = <Map<String, Object?>>[
+    {
+      'id': 'u1',
+      'role': 'user',
+      'content':
+          'Prendi la foto che ho caricato, migliorala e fai la '
+          'locandina della festa',
+      'at': '2026-12-16T09:20:00.000Z',
+    },
+    {
+      'id': 'a1',
+      'role': 'assistant',
+      'at': '2026-12-16T09:20:20.000Z',
+      'content':
+          'Per usare la foto e DesignCraft mi serve il permesso: tocca '
+          '**Chiedi il permesso** qui sotto, conferma sul computer e rimanda '
+          'la richiesta.',
+    },
+  ];
+  final states = {
+    'permesso-1-chiedi': {'allowed': false, 'mode': 'agent'},
+    'permesso-2-aspetta': {'allowed': false, 'mode': 'agent', 'asking': true},
+    'permesso-4-no': {'allowed': false, 'mode': 'agent', 'refused': true},
+    'permesso-5-modalita': {'allowed': true, 'mode': 'chat'},
+  };
+  for (final MapEntry(key: name, value: access) in states.entries) {
+    testWidgets(name, (tester) async {
+      await chat(tester, name, ask, access: () => access);
+    }, skip: skip);
+  }
+  testWidgets('permesso-3-rimanda', (tester) async {
+    var access = <String, Object?>{'allowed': false, 'mode': 'agent'};
+    late FakeSessionClient client;
+    await chat(
+      tester,
+      'permesso-3-rimanda',
+      ask,
+      access: () => access,
+      onClient: (c) => client = c,
+      prepare: (_) async {
+        access = {'allowed': true, 'mode': 'agent'};
+        client.push('agent.access', const {});
+      },
+    );
+  }, skip: skip);
 }

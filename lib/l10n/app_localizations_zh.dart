@@ -29966,4 +29966,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pupDoneBody => '点按重新打开。';
+
+  @override
+  String ldvPhoneAsksQ(String name) {
+    return '“$name”请求让智能体工作';
+  }
+
+  @override
+  String get ldvPhoneAsksBody => '请打开 BrainiacPlus 并回答问题。';
+
+  @override
+  String get pacTitle => '在这里 Core 只能对话';
+
+  @override
+  String get pacBody => '要使用程序和创建文件，需要你在电脑上同意。';
+
+  @override
+  String get pacAsk => '请求许可';
+
+  @override
+  String get pacWaitTitle => '请看电脑';
+
+  @override
+  String get pacWaitBody => '屏幕上有一个问题：请选择“允许”。';
+
+  @override
+  String get pacNoTitle => '电脑上没有同意';
+
+  @override
+  String get pacAskAgain => '再次请求';
+
+  @override
+  String get pacChatTitle => '电脑处于对话模式';
+
+  @override
+  String get pacPlanTitle => '电脑处于计划模式';
+
+  @override
+  String get pacModeBody => '这样它只会回答或提出建议，不会创建任何内容。';
+
+  @override
+  String get pacUseAgent => '切换到智能体';
+
+  @override
+  String get pacReadyTitle => '智能体现在可以工作了';
+
+  @override
+  String get pacReadyBody => '重新发送刚才的请求，它会在电脑上执行。';
+
+  @override
+  String get pacResend => '重新发送请求';
 }

@@ -8022,5 +8022,21 @@
   "pupFailedTitle": "It didn't work",
   "pupAbout": "Test versions for testers, published on GitHub. Nothing downloads until you tap “Update”.",
   "pupDoneTitle": "BrainiacPlus is up to date",
-  "pupDoneBody": "Tap to open it again."
+  "pupDoneBody": "Tap to open it again.",
+  "ldvPhoneAsksQ": "“{name}” asks to let the agent work",
+  "ldvPhoneAsksBody": "Open BrainiacPlus and answer the question.",
+  "pacTitle": "From here the Core only talks",
+  "pacBody": "To use apps and create files it needs your yes on the computer.",
+  "pacAsk": "Ask for permission",
+  "pacWaitTitle": "Look at the computer",
+  "pacWaitBody": "There is a question on the screen: choose “Allow”.",
+  "pacNoTitle": "No yes came from the computer",
+  "pacAskAgain": "Ask again",
+  "pacChatTitle": "The computer is in Chat mode",
+  "pacPlanTitle": "The computer is in Plan mode",
+  "pacModeBody": "This way it answers or proposes, but creates nothing.",
+  "pacUseAgent": "Switch to Agent",
+  "pacReadyTitle": "Now the agent can work",
+  "pacReadyBody": "Send your last request again and it runs on the computer.",
+  "pacResend": "Send it again"
 }

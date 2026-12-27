@@ -31488,4 +31488,56 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pupDoneBody => 'Toque para abrir de novo.';
+
+  @override
+  String ldvPhoneAsksQ(String name) {
+    return '“$name” pede para o agente trabalhar';
+  }
+
+  @override
+  String get ldvPhoneAsksBody => 'Abra o BrainiacPlus e responda à pergunta.';
+
+  @override
+  String get pacTitle => 'Daqui o Core só conversa';
+
+  @override
+  String get pacBody =>
+      'Para usar programas e criar arquivos é preciso o seu sim no computador.';
+
+  @override
+  String get pacAsk => 'Pedir permissão';
+
+  @override
+  String get pacWaitTitle => 'Olhe para o computador';
+
+  @override
+  String get pacWaitBody => 'Há uma pergunta na tela: escolha “Permitir”.';
+
+  @override
+  String get pacNoTitle => 'O sim não veio do computador';
+
+  @override
+  String get pacAskAgain => 'Pedir de novo';
+
+  @override
+  String get pacChatTitle => 'O computador está no modo Chat';
+
+  @override
+  String get pacPlanTitle => 'O computador está no modo Plano';
+
+  @override
+  String get pacModeBody => 'Assim ele responde ou propõe, mas não cria nada.';
+
+  @override
+  String get pacUseAgent => 'Mudar para Agente';
+
+  @override
+  String get pacReadyTitle => 'Agora o agente pode trabalhar';
+
+  @override
+  String get pacReadyBody =>
+      'Reenvie o pedido anterior e ele o executa no computador.';
+
+  @override
+  String get pacResend => 'Reenviar o pedido';
 }

@@ -53,6 +53,9 @@ i modelli, dividere la scheda video. Codice in `lib/core/model_catalog/` e
   lo stesso. Quello in pausa sta nelle prefs `gpu_paused_text_v1`, così lo
   riaccende anche un'app chiusa a metà.
 - Più prompt separati da `---` sono una pausa sola.
+- `generate` parte anche da un'immagine del progetto (`source`): modificare
+  una foto vuole FLUX.2 klein 4B (`TrialKind.takesSource`). Se manca lo
+  strumento lo dice e si ferma: mai un'immagine inventata al posto della foto.
 
 ## Leggere le immagini e catalogo
 

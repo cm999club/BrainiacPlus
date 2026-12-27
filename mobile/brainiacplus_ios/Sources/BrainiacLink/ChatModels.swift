@@ -292,3 +292,46 @@ public struct PhoneFocus: Equatable, Sendable {
         )
     }
 }
+
+/// Cosa può fare l'agente da questo dispositivo, come lo dice il computer:
+/// `agent.access` (e le risposte ad `agent.access.ask` e `agent.mode`).
+public struct PhoneAgentAccess: Equatable, Sendable {
+    /// «Può far lavorare l'agente» è acceso per questo dispositivo.
+    public let allowed: Bool
+    /// `chat`, `plan` o `agent`: la modalità del computer.
+    public let mode: String
+    /// La domanda è sullo schermo del computer adesso.
+    public let asking: Bool
+    /// L'ultima domanda è finita senza un sì.
+    public let refused: Bool
+
+    /// Quello che si scrive da qui fa lavorare l'agente.
+    public var works: Bool { allowed && mode == "agent" }
+
+    public static func parse(_ result: LinkJSON) -> PhoneAgentAccess {
+        PhoneAgentAccess(
+            allowed: result["allowed"]?.bool == true,
+            mode: result["mode"]?.string ?? "agent",
+            asking: result["asking"]?.bool == true,
+            refused: result["refused"]?.bool == true
+        )
+    }
+}
+
+/// Le frasi del permesso, le stesse di Android (`pac…` in `app_it.arb`).
+public enum AccessCopy {
+    public static let title = "Da qui il Core parla soltanto"
+    public static let body = "Per usare i programmi e creare file serve il tuo sì sul computer."
+    public static let ask = "Chiedi il permesso"
+    public static let waitTitle = "Guarda il computer"
+    public static let waitBody = "C'è una domanda sullo schermo: scegli «Consenti»."
+    public static let noTitle = "Dal computer non è arrivato il sì"
+    public static let askAgain = "Chiedi di nuovo"
+    public static let chatTitle = "Il computer è in modalità Chat"
+    public static let planTitle = "Il computer è in modalità Piano"
+    public static let modeBody = "Così risponde o propone, ma non crea niente."
+    public static let useAgent = "Passa ad Agente"
+    public static let readyTitle = "Ora l'agente può lavorare"
+    public static let readyBody = "Rimanda la richiesta di prima e la esegue sul computer."
+    public static let resend = "Rimanda la richiesta"
+}

@@ -1722,7 +1722,7 @@ class AgentToolExecutor {
     );
   }
 
-  /// The most bytes of a video's first frame.
+  /// The most bytes of the picture a generation starts from.
   static const _maxStartImage = 32 * 1024 * 1024;
 
   Future<ToolResult> _generate(AgentToolCall call) async {
@@ -1754,7 +1754,7 @@ class AgentToolExecutor {
       if (_secretDenied(call, file.path) case final denied?) return denied;
       if (!file.existsSync()) return no('No such file: $source');
       if (file.lengthSync() > _maxStartImage) {
-        return no('"$source" is too large for a first frame (32 MB at most).');
+        return no('"$source" is too large to start from (32 MB at most).');
       }
       final bytes = await file.readAsBytes();
       if (!_isPicture(bytes)) {

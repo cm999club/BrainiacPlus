@@ -45,23 +45,31 @@ FitVerdict fitBySize(ModelCatalogEntry entry, int vramBytes) {
   return FitVerdict(fit: fit, label: fit.name, needBytes: need);
 }
 
+/// The recipe [id] can start from a picture of the person.
+bool startsFromPicture(String id) => trialSpecs[id]?.kind.takesSource ?? false;
+
 bool _makes(ModelCatalogEntry e, GenerationKind kind) =>
     (e.purpose == ModelPurpose.textToVideo) == (kind == GenerationKind.video);
 
 /// The recipe for [kind] among the [ready] ones: with [named], that one;
 /// else, of those that fit the card whole, the heaviest ([ModelTier], then
 /// memory) or the lightest when [quality] is fast. One that spills on the
-/// processor only when nothing fits, and then the lightest. Null when none
-/// suits this machine.
+/// processor only when nothing fits, and then the lightest. With
+/// [fromPicture], only those that start from one. Null when none suits this
+/// machine.
 ReadyRecipe? pickRecipe(
   List<ReadyRecipe> ready, {
   required GenerationKind kind,
   GenerationQuality quality = GenerationQuality.best,
   String? named,
+  bool fromPicture = false,
 }) {
   final able = [
     for (final r in ready)
-      if (_makes(r.entry, kind) && r.verdict.suitable) r,
+      if (_makes(r.entry, kind) &&
+          r.verdict.suitable &&
+          (!fromPicture || startsFromPicture(r.entry.id)))
+        r,
   ];
   if (named != null) {
     return able.where((r) => r.entry.id == named).firstOrNull;

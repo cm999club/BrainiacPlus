@@ -31534,4 +31534,57 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pupDoneBody => 'Tocca per riaprirla.';
+
+  @override
+  String ldvPhoneAsksQ(String name) {
+    return '«$name» chiede di far lavorare l\'agente';
+  }
+
+  @override
+  String get ldvPhoneAsksBody => 'Apri BrainiacPlus e rispondi alla domanda.';
+
+  @override
+  String get pacTitle => 'Da qui il Core parla soltanto';
+
+  @override
+  String get pacBody =>
+      'Per usare i programmi e creare file serve il tuo sì sul computer.';
+
+  @override
+  String get pacAsk => 'Chiedi il permesso';
+
+  @override
+  String get pacWaitTitle => 'Guarda il computer';
+
+  @override
+  String get pacWaitBody =>
+      'C\'è una domanda sullo schermo: scegli «Consenti».';
+
+  @override
+  String get pacNoTitle => 'Dal computer non è arrivato il sì';
+
+  @override
+  String get pacAskAgain => 'Chiedi di nuovo';
+
+  @override
+  String get pacChatTitle => 'Il computer è in modalità Chat';
+
+  @override
+  String get pacPlanTitle => 'Il computer è in modalità Piano';
+
+  @override
+  String get pacModeBody => 'Così risponde o propone, ma non crea niente.';
+
+  @override
+  String get pacUseAgent => 'Passa ad Agente';
+
+  @override
+  String get pacReadyTitle => 'Ora l\'agente può lavorare';
+
+  @override
+  String get pacReadyBody =>
+      'Rimanda la richiesta di prima e la esegue sul computer.';
+
+  @override
+  String get pacResend => 'Rimanda la richiesta';
 }
