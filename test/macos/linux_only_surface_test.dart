@@ -122,6 +122,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/dashboard/machine/kernel_probe.dart',
     // Heretic: riconosce il suo processo da /proc/<pid>/cmdline.
     'lib/core/heretic/io/heretic_process.dart',
+    // The /proc of Git Bash, on Windows.
+    'lib/core/platform/process_tree.dart',
   },
   '/sys/': {
     // Le traduzioni generate da gen-l10n: solo testo delle pagine che
