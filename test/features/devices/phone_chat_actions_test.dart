@@ -368,6 +368,35 @@ void main() {
     expect(h.llm.chatUsers, isEmpty);
   });
 
+  test('un compito in corso, con canRunAgent: quello che scrivi dal telefono '
+      'va al compito, solo nella sua chat', () async {
+    await start(mode: AgentMode.agent);
+    devices = [_phone.copyWith(canRunAgent: true)];
+    h.agent.script = [kReadReply, kDoneReply];
+    h.agent.hold = Completer<void>();
+    unawaited(h.chat.sendComposed('controlla il mio ordine'));
+    await h.until(() => h.agent.calls.isNotEmpty);
+    expect(actions.focus()['readsWhileWorking'], isTrue);
+
+    final other = await failure(
+      actions.send(_phone.id, h.project, 'un-altra', 'ciao'),
+    );
+    expect(other.code, isNotEmpty);
+    await actions.send(
+      _phone.id,
+      h.project,
+      kSessionId,
+      'guarda anche la spedizione',
+    );
+    h.agent.hold!.complete();
+    await h.settle();
+    expect(h.agent.calls, hasLength(2));
+    expect(
+      h.agent.calls[1].last.content,
+      contains('guarda anche la spedizione'),
+    );
+  });
+
   test('la chat sta già rispondendo: il secondo invio è busy', () async {
     await start();
     h.llm.gate = Completer<void>();
@@ -523,11 +552,17 @@ void main() {
       'project': h.project,
       'sessionId': kSessionId,
       'busy': false,
+      'readsWhileWorking': false,
     });
     final id = (await actions.newChat(null))['sessionId'] as String;
     await actions.send(_phone.id, null, id, 'ciao');
     await h.settle();
-    expect(actions.focus(), {'project': null, 'sessionId': id, 'busy': false});
+    expect(actions.focus(), {
+      'project': null,
+      'sessionId': id,
+      'busy': false,
+      'readsWhileWorking': false,
+    });
   });
 
   test('chat.rename: cambia solo il titolo; titolo vuoto, troppo lungo o '

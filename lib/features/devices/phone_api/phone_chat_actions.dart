@@ -4,6 +4,7 @@ import '../../../core/services/device_link/linked_device.dart';
 import '../../ai_assistant/controllers/ai_chat_controller.dart';
 import '../../ai_assistant/controllers/chat_scope.dart';
 import '../../ai_assistant/controllers/chat_sessions_controller.dart';
+import '../../ai_assistant/services/run_inbox.dart' show kMidRunMessageMax;
 import 'phone_session_api.dart';
 
 /// Quello che il telefono può **fare** sulla chat del PC: aprirne una nuova
@@ -130,6 +131,27 @@ class PhoneChatActions {
     if (text.trim().isEmpty) {
       throw const PhoneApiError('badText', 'Il messaggio è vuoto.');
     }
+    // Un compito dell'agente legge i messaggi mentre lavora: solo nella chat
+    // che il PC mostra, e solo da un telefono che può farlo lavorare.
+    if (_read(aiChatControllerProvider.notifier).readsWhileWorking &&
+        (_deviceOf(deviceId)?.canRunAgent ?? false) &&
+        project == _read(activeProjectProvider) &&
+        sessionId == _read(activeChatSessionIdProvider)) {
+      if (text.length > kMidRunMessageMax) {
+        throw const PhoneApiError(
+          'badText',
+          'Mentre l\'agente lavora un messaggio può avere al massimo '
+              '$kMidRunMessageMax caratteri.',
+        );
+      }
+      await _read(aiChatControllerProvider.notifier).sendComposed(
+        text,
+        origin: ComposeOrigin.phone,
+        allowAgent: true,
+        phoneDeviceId: deviceId,
+      );
+      return {'accepted': true};
+    }
     _requireIdle();
     if (_sending) throw _busy;
     _sending = true;
@@ -227,6 +249,10 @@ class PhoneChatActions {
     'project': _read(activeProjectProvider),
     'sessionId': _read(activeChatSessionIdProvider),
     'busy': _isBusy,
+    // Un compito in corso legge i messaggi che arrivano.
+    'readsWhileWorking': _read(
+      aiChatControllerProvider.notifier,
+    ).readsWhileWorking,
   };
 
   bool get _isBusy =>

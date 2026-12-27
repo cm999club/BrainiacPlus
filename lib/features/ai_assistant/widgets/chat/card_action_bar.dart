@@ -10,15 +10,24 @@ class CardActionBar extends StatelessWidget {
   final Widget? center;
   final Widget? end;
 
-  const CardActionBar({super.key, this.start, this.center, this.end});
+  /// Sotto questa larghezza i pulsanti vanno in colonna: di più, quando le
+  /// loro parole sono lunghe.
+  final double columnBelow;
 
-  /// Sotto questa larghezza i pulsanti vanno in colonna.
+  const CardActionBar({
+    super.key,
+    this.start,
+    this.center,
+    this.end,
+    this.columnBelow = narrow,
+  });
+
   static const narrow = 480.0;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      if (box.maxWidth < narrow) {
+      if (box.maxWidth < columnBelow) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,

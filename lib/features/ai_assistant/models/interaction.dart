@@ -310,6 +310,47 @@ class InteractionLook {
   }
 }
 
+/// Le due risposte di un passaggio di controllo del browser: le stesse parole
+/// sul computer, sul telefono e nella trascrizione.
+const kHandoffReturn = 'Restituisci il controllo';
+const kHandoffDecline = 'Non adesso';
+
+/// Il browser è in mano alla persona (spec 2026-12-27-browser-handoff): la
+/// domanda resta una domanda (un telefono di prima la mostra e risponde), e
+/// questo dice alla card di disegnarla coi pulsanti del passaggio.
+class InteractionHandoff {
+  /// L'host della pagina, o vuoto.
+  final String site;
+
+  /// Il telefono può vedere e toccare la pagina: solo il Chrome di
+  /// BrainiacPlus, che ha una porta di controllo nostra.
+  final bool remote;
+
+  /// Il Chrome gira senza finestra: dal computer non si vede niente.
+  final bool windowless;
+
+  const InteractionHandoff({
+    required this.site,
+    this.remote = false,
+    this.windowless = false,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'site': site,
+    if (remote) 'remote': true,
+    if (windowless) 'windowless': true,
+  };
+
+  static InteractionHandoff? fromJson(Object? json) =>
+      json is Map && json['site'] is String
+      ? InteractionHandoff(
+          site: json['site'] as String,
+          remote: json['remote'] == true,
+          windowless: json['windowless'] == true,
+        )
+      : null;
+}
+
 class InteractionRequest {
   final String id;
   final InteractionKind kind;
@@ -334,6 +375,9 @@ class InteractionRequest {
   /// Come disegnare un'approvazione; null = la card semplice.
   final InteractionLook? look;
 
+  /// Non null: la domanda passa il browser alla persona.
+  final InteractionHandoff? handoff;
+
   const InteractionRequest({
     required this.id,
     required this.kind,
@@ -344,6 +388,7 @@ class InteractionRequest {
     this.actionKind,
     this.sessionId,
     this.look,
+    this.handoff,
   });
 
   /// La stessa richiesta, per la chat [key] ([chatInteractionKey]).
@@ -357,6 +402,7 @@ class InteractionRequest {
     actionKind: actionKind,
     sessionId: key,
     look: look,
+    handoff: handoff,
   );
 
   Map<String, dynamic> toJson() => {
@@ -369,6 +415,7 @@ class InteractionRequest {
     'actionKind': ?actionKind,
     'sessionId': ?sessionId,
     'look': ?look?.toJson(),
+    'handoff': ?handoff?.toJson(),
   };
 
   static InteractionRequest? fromJson(Object? json) {
@@ -390,6 +437,7 @@ class InteractionRequest {
       actionKind: str('actionKind'),
       sessionId: str('sessionId'),
       look: InteractionLook.fromJson(json['look']),
+      handoff: InteractionHandoff.fromJson(json['handoff']),
     );
   }
 }

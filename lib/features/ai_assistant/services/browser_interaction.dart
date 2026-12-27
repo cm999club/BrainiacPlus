@@ -1164,6 +1164,12 @@ ScriptCall playwrightTabsRequest() => _playwrightScript(
   '[p === page, p.url(), await p.title()]))',
 );
 
+/// Playwright: porta davanti la scheda dell'agente e ne dice l'indirizzo (il
+/// passaggio di controllo, spec 2026-12-27-browser-handoff).
+ScriptCall playwrightBringForwardRequest() => _playwrightScript(
+  'async (page) => { await page.bringToFront(); return page.url(); }',
+);
+
 /// Su Chrome DevTools con gli script: quali dei campi [uids] (dello stesso
 /// riquadro) sono segreti, in un colpo solo. Risponde una lista di sì o no,
 /// nell'ordine (settima revisione: le letture di Chrome DevTools non

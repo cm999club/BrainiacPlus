@@ -504,6 +504,10 @@ class PhoneInteraction {
   /// The message of a WhatsApp send, as the person will send it.
   final String? detail;
 
+  /// L'agente passa il browser del computer alla persona; null per ogni
+  /// altra richiesta.
+  final PhoneHandoff? handoff;
+
   const PhoneInteraction({
     required this.id,
     required this.isApproval,
@@ -513,6 +517,7 @@ class PhoneInteraction {
     this.questions = const [],
     this.phoneDecides = false,
     this.detail,
+    this.handoff,
   });
 
   /// Il telefono può rispondere solo a una domanda con almeno una domanda
@@ -536,7 +541,65 @@ class PhoneInteraction {
       ],
       phoneDecides: raw['phoneDecides'] == true,
       detail: raw['detail'] is String ? raw['detail'] as String : null,
+      handoff: PhoneHandoff.fromJson(raw['handoff']),
     );
+  }
+}
+
+/// Il passaggio di controllo del browser: il sito, e se la pagina si può
+/// usare anche da qui.
+class PhoneHandoff {
+  final String site;
+  final bool remote;
+
+  const PhoneHandoff({required this.site, required this.remote});
+
+  static PhoneHandoff? fromJson(Object? raw) => raw is! Map
+      ? null
+      : PhoneHandoff(
+          site: raw['site']?.toString() ?? '',
+          remote: raw['remote'] == true,
+        );
+}
+
+/// Una foto della pagina del computer (`browser.view`): i tocchi si mandano
+/// nelle misure [width] × [height].
+class PhoneBrowserView {
+  final Uint8List jpeg;
+  final double width;
+  final double height;
+  final String site;
+  final bool secure;
+
+  /// Sotto il cursore: `password`, `text` o niente.
+  final String? field;
+
+  const PhoneBrowserView({
+    required this.jpeg,
+    required this.width,
+    required this.height,
+    required this.site,
+    required this.secure,
+    this.field,
+  });
+
+  static PhoneBrowserView? fromJson(Map<String, Object?> raw) {
+    final (jpeg, w, h) = (raw['jpeg'], raw['width'], raw['height']);
+    if (jpeg is! String || w is! num || h is! num || w <= 0 || h <= 0) {
+      return null;
+    }
+    try {
+      return PhoneBrowserView(
+        jpeg: base64Decode(jpeg),
+        width: w.toDouble(),
+        height: h.toDouble(),
+        site: raw['site']?.toString() ?? '',
+        secure: raw['secure'] == true,
+        field: raw['field'] as String?,
+      );
+    } on FormatException {
+      return null;
+    }
   }
 }
 

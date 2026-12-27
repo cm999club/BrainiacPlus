@@ -27,8 +27,10 @@ final composerGateProvider = Provider<ComposerGate>((ref) {
   // valueOrNull keeps the previous answer while the self-healing probe
   // refreshes — the composer must not flicker off every poll cycle.
   final isOnline = ref.watch(ollamaAvailabilityProvider).valueOrNull ?? false;
+  // Una risposta in chat si aspetta; un compito dell'agente no: quello che
+  // scrivi lo legge al passo dopo ([AiChatController.sendComposed]).
   final loading = ref.watch(
-    aiChatControllerProvider.select((s) => s.isLoading),
+    aiChatControllerProvider.select((s) => s.isLoading && s.activity == null),
   );
   // Off for a generation, not down: the model comes back by itself and
   // answers what was asked meanwhile.

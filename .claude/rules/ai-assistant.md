@@ -49,6 +49,16 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - Sono **card in chat**: lo strumento `ask` (1-4 domande, 2-4 opzioni) e le
   conferme di MCP, comandi rischiosi e pacchetti passano dal broker, e l'esito
   resta nella conversazione. Senza una chat sullo schermo si apre un dialogo.
+- La card «Tocca a te» passa il browser alla persona (`rules/browser.md`).
+
+## Messaggi mentre lavora
+
+- Un messaggio scritto durante un compito entra nel compito (`RunInbox`,
+  `services/run_inbox.dart`): il modello lo legge al passo dopo, e la run non
+  si chiude finché ce n'è uno non letto. Non apre un altro turno
+  (`AiMessage.opensTurn`).
+- Mai dalla voce ambientale né da un telefono senza `canRunAgent`. Fermato il
+  compito, un messaggio non letto non riparte da solo.
 
 ## Le barre della chat
 

@@ -113,8 +113,143 @@ Future<void> _tap(WidgetTester tester, Key key) async {
   await tester.pumpAndSettle();
 }
 
+Map<String, Object?> _handoff({required bool remote}) => {
+  'id': 'h1',
+  'kind': 'question',
+  'title': 'Tocca a te su negozio.example: accedi',
+  'project': '/work/rete7',
+  'sessionId': 'b',
+  'handoff': {'site': 'negozio.example', 'remote': remote},
+  'questions': [
+    {
+      'header': 'Tocca a te',
+      'question': 'Tocca a te su negozio.example: accedi',
+      'options': [
+        {'label': 'Restituisci il controllo'},
+        {'label': 'Non adesso'},
+      ],
+      'multiSelect': false,
+      'allowText': true,
+    },
+  ],
+};
+
+// Un PNG di un pixel: qui conta la misura, non il formato.
+const _pixel =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
+    'YPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+void _handoffTests() {
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('browser: prendi, tocca, scrivi la password, restituisci', (
+    tester,
+  ) async {
+    final client = _client([_handoff(remote: true)]);
+    Map<String, Object?> view(String? field) => {
+      'jpeg': _pixel,
+      'width': 1000,
+      'height': 500,
+      'site': 'negozio.example',
+      'secure': true,
+      'field': field,
+    };
+    client.handlers['browser.view'] = (_) async => view(null);
+    client.handlers['browser.input'] = (_) async => view('password');
+    await _pump(tester, client);
+
+    await tester.tap(find.byKey(const ValueKey('phone.ho.h1.take')));
+    await settle(tester);
+    expect(find.text('negozio.example'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('phone.browser.page')));
+    await settle(tester);
+    final tap = client.calls.lastWhere((c) => c.$1 == 'browser.input').$2;
+    expect(tap['kind'], 'tap');
+    expect(tap['x'], closeTo(500, 1));
+    expect(tap['y'], closeTo(250, 1));
+
+    final field = find.byKey(const ValueKey('phone.browser.text'));
+    expect(tester.widget<TextField>(field).obscureText, isTrue);
+    await tester.enterText(field, 'segreta');
+    await tester.tap(find.byKey(const ValueKey('phone.browser.type')));
+    await settle(tester);
+    final typed = client.calls.lastWhere((c) => c.$1 == 'browser.input').$2;
+    expect(typed, {'id': 'h1', 'kind': 'text', 'text': 'segreta'});
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('phone.browser.return')));
+    await settle(tester);
+    final answer = client.calls.lastWhere((c) => c.$1 == 'interaction.answer');
+    expect(answer.$2['choices'], {
+      'Tocca a te su negozio.example: accedi': ['Restituisci il controllo'],
+    });
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('browser: solo dal computer, ma si restituisce anche da qui', (
+    tester,
+  ) async {
+    final client = _client([_handoff(remote: false)]);
+    await _pump(tester, client);
+    expect(find.byKey(const ValueKey('phone.ho.h1.take')), findsNothing);
+    await _tap(tester, const ValueKey('phone.ho.h1.return'));
+    expect(client.calls.any((c) => c.$1 == 'interaction.answer'), isTrue);
+  });
+
+  testWidgets('scrivere mentre lavora: solo se il computer legge', (
+    tester,
+  ) async {
+    for (final reads in [true, false]) {
+      final client = _client([]);
+      client.handlers['focus.get'] = (_) async => {
+        'project': '/work/rete7',
+        'sessionId': 'b',
+        'busy': true,
+        'readsWhileWorking': reads,
+      };
+      await tester.pumpWidget(const SizedBox());
+      tester.view.physicalSize = const Size(1080, 2412);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(reads),
+          overrides: [
+            phoneSessionClientProvider.overrideWithValue(client),
+            phonePairingStoreProvider.overrideWithValue(FakeStore(_paired)),
+          ],
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, ref, _) {
+                unawaited(ref.read(phoneLinkProvider.notifier).refresh());
+                return const PhoneChatView(
+                  project: '/work/rete7',
+                  projectName: 'rete7',
+                  sessionId: 'b',
+                  title: 'Chat',
+                  follow: false,
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+      final input = tester.widget<TextField>(
+        find.byKey(const ValueKey('phone.chat.input')),
+      );
+      expect(input.enabled, reads);
+    }
+  });
+}
+
 void main() {
   _whatsappTests();
+  _handoffTests();
   testWidgets('domanda: scegli, invia solo quando tutte hanno risposta', (
     tester,
   ) async {

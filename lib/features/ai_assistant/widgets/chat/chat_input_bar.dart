@@ -56,6 +56,9 @@ class ChatInputBar extends ConsumerStatefulWidget {
   /// chi non distingue i due permessi non cambia comportamento.
   final bool? canSend;
 
+  /// Un compito dell'agente è in corso: quello che si scrive va a lui.
+  final bool steersRun;
+
   /// Lets the owner move focus into the field (a keyboard shortcut on the
   /// dashboard). Owned by the caller when given; otherwise the bar makes
   /// its own.
@@ -97,6 +100,7 @@ class ChatInputBar extends ConsumerStatefulWidget {
     required this.onSend,
     this.enabled = true,
     this.canSend,
+    this.steersRun = false,
     this.focusNode,
     this.onStop,
     this.answersQuestions = false,
@@ -1131,6 +1135,8 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
             hintMaxLines: widget.toolsInline ? 1 : null,
             hintText: answering
                 ? context.l10n.chatAnswerOrPick
+                : widget.steersRun
+                ? context.l10n.chatSteerHint
                 : context.l10n.chatInputHint,
             // Lilac, not grey: grey 600 on the night glass read at 3:1,
             // under the 4.5:1 of body text.

@@ -30,6 +30,8 @@ import '../../connections/whatsapp/whatsapp_providers.dart'
     show whatsappDeskProvider;
 import '../services/project_plan_service.dart';
 import '../services/browser_choice_card.dart';
+import '../services/browser_handoff.dart';
+import '../services/run_inbox.dart';
 import '../services/browser_tool.dart';
 import '../services/done_reviewer.dart';
 import '../../../core/browser/browser_choice.dart';
@@ -302,6 +304,14 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
       // risposte di Playwright (spec 2026-11-23, DEV B+).
       confirmCloseTabs: browserCloseTabsConfirmationVia(
         broker,
+        sessionKey: sessionKey,
+        onRecord: recordInChat,
+      ),
+      // Accessi, codici e pagamenti: il browser passa alla persona, e la run
+      // aspetta che torni.
+      handOver: browserHandoffVia(
+        broker,
+        container.read(browserHandoffsProvider),
         sessionKey: sessionKey,
         onRecord: recordInChat,
       ),
@@ -2015,8 +2025,8 @@ class AiChatController extends StateNotifier<AiChatState> {
   static List<AgentTurn> _agentTurnsFrom(List<AiMessage> messages) {
     final turns = <AgentTurn>[];
     for (var i = 0; i < messages.length; i++) {
-      if (messages[i].role != 'user') continue;
-      final next = messages.indexWhere((m) => m.role == 'user', i + 1);
+      if (!messages[i].opensTurn) continue;
+      final next = messages.indexWhere((m) => m.opensTurn, i + 1);
       final turn = messages.sublist(i + 1, next < 0 ? messages.length : next);
       if (!_isAgentTurn(turn)) continue;
       AgentTaskRecord? record;
@@ -2118,7 +2128,7 @@ class AiChatController extends StateNotifier<AiChatState> {
   Future<void> retryLast() async {
     if (state.isLoading) return;
     final messages = state.messages;
-    final lastUser = messages.lastIndexWhere((m) => m.role == 'user');
+    final lastUser = messages.lastIndexWhere((m) => m.opensTurn);
     if (lastUser < 0) return;
     final question = messages[lastUser];
     final conversationOnly = question.isSpoken || question.isFromPhone;
@@ -2156,7 +2166,7 @@ class AiChatController extends StateNotifier<AiChatState> {
   /// the mode executes), false when it asks for a different answer.
   bool get retryRerunsTask {
     final messages = state.messages;
-    final lastUser = messages.lastIndexWhere((m) => m.role == 'user');
+    final lastUser = messages.lastIndexWhere((m) => m.opensTurn);
     if (lastUser < 0 || !agentEnabled) return false;
     final mode = agentMode?.call() ?? AgentMode.chat;
     if (!mode.executesTools ||
@@ -2222,6 +2232,10 @@ class AiChatController extends StateNotifier<AiChatState> {
     }
     _stampSession(text);
     final mode = agentMode?.call() ?? AgentMode.chat;
+    if (!(background && mode.executesTools) &&
+        _addToRun(text, origin, allowAgent, phoneDeviceId)) {
+      return;
+    }
     final spoken = origin == ComposeOrigin.voice;
     // Senza il permesso, ciò che viene dal telefono resta segnato: ↻ dal PC
     // non gli dà strumenti nemmeno se nel frattempo la pill passa ad Agent.
@@ -2305,6 +2319,93 @@ class AiChatController extends StateNotifier<AiChatState> {
       attachments: attachments,
       reason: ConversationReason.executorUnavailable,
       mode: mode,
+    );
+  }
+
+  /// Un compito dell'agente è in corso e legge i messaggi che arrivano.
+  bool get readsWhileWorking => _inbox != null && _activeSignal != null;
+
+  /// La posta del compito in corso, e l'esecutore che lo svolge.
+  ({RunInbox box, AgentToolExecutor executor})? _inbox;
+
+  /// Aggiunge [text] al compito in corso: vero se l'ha preso. Mai dalla voce
+  /// ambientale né da un telefono senza permesso: quelli non fanno lavorare
+  /// l'agente, e aggiungere parole a un compito è farlo lavorare.
+  bool _addToRun(
+    String text,
+    ComposeOrigin origin,
+    bool allowAgent,
+    String? phoneDeviceId,
+  ) {
+    final inbox = _inbox;
+    if (inbox == null) return false;
+    if (origin != ComposeOrigin.composer && !allowAgent) return false;
+    // Si sta fermando, o è troppo lungo per un turno: un altro invio
+    // partirebbe accanto al compito.
+    if (_activeSignal?.isCancelled != false ||
+        text.length > kMidRunMessageMax) {
+      return _refusedWhileBusy(text);
+    }
+    // Lo stesso controllo di un compito nuovo: una richiesta che da sola non
+    // partirebbe non entra da qui.
+    final checked = _orchestrator.runPipeline(text);
+    _logQuery(text, checked);
+    if (checked.verdict == AgentVerdict.blocked) {
+      state = state.copyWith(
+        messages: [
+          ...state.messages,
+          errorMessage(
+            '🚫 **Bloccato dai controlli di sicurezza**\n\n${checked.summary}',
+          ),
+        ],
+      );
+      return true;
+    }
+    final phone = origin == ComposeOrigin.phone ? phoneDeviceId ?? '' : null;
+    // Da qui in poi il compito fa anche quello che ha chiesto il telefono:
+    // quello che pianifica aspetta il sì del computer.
+    if (phone != null) inbox.executor.phoneOrigin ??= phone;
+    final message = userMessage(text, midRun: true);
+    inbox.box.add((id: message.id, text: text, phone: phone));
+    state = state.copyWith(messages: [...state.messages, message]);
+    historyStore?.save(state.messages);
+    return true;
+  }
+
+  /// I messaggi che il compito non ha fatto in tempo a leggere. Dopo un
+  /// compito finito diventano il compito dopo; dopo uno fermato no (la
+  /// persona ha detto basta, o c'è un «Continua» che andrebbe perso): si
+  /// dice che non sono stati letti.
+  Future<void> _afterRun(
+    List<MidRunMessage> unread, {
+    required bool finished,
+  }) async {
+    if (!mounted) return;
+    if (finished && !state.isLoading) {
+      final ids = {for (final m in unread) m.id};
+      state = state.copyWith(
+        messages: [
+          for (final m in state.messages)
+            if (!ids.contains(m.id)) m,
+        ],
+      );
+      await _sendAgent(
+        unread.map((m) => m.text).join('\n'),
+        phone: unread.map((m) => m.phone).nonNulls.firstOrNull,
+      );
+      return;
+    }
+    state = state.copyWith(
+      messages: [
+        ...state.messages,
+        assistantMessage(
+          'Il compito si è fermato prima di leggere '
+          '«${_clip(unread.map((m) => m.text).join(' · '), 160)}». '
+          'Se serve ancora, scrivilo di nuovo.',
+          agentId: 'coordinator',
+          intent: 'note',
+        ),
+      ],
     );
   }
 
@@ -2554,7 +2655,7 @@ class AiChatController extends StateNotifier<AiChatState> {
     var end = messages.length;
     for (var i = end - 1; i >= 0; i--) {
       final asked = messages[i];
-      if (asked.role != 'user') continue;
+      if (!asked.opensTurn) continue;
       final turn = messages.sublist(i + 1, end);
       if (_isAgentTurn(turn)) {
         final stop = _stopReport(turn);
@@ -2767,6 +2868,9 @@ class AiChatController extends StateNotifier<AiChatState> {
     // corso, un'attesa del motore e il giro dopo.
     final signal = CancellationSignal();
     _activeSignal = signal;
+    final inbox = RunInbox();
+    _inbox = (box: inbox, executor: runner.executor);
+    var finished = false;
     // L'ambito di questo compito nel misuratore (D3): ogni chiamata al
     // modello fatta sotto `driver.drive` è di questa run, la card legge
     // solo quelle e il resoconto ne somma i totali (D12). Sull'attività
@@ -2815,6 +2919,7 @@ class AiChatController extends StateNotifier<AiChatState> {
           resume: resume,
           note: note,
           maxSteps: maxSteps,
+          inbox: inbox,
           onStep: (step) {
             doneSteps.add(step);
             post(
@@ -2883,6 +2988,7 @@ class AiChatController extends StateNotifier<AiChatState> {
 
       final result = outcome.result;
       final cancelled = outcome.cancelled || signal.isCancelled;
+      finished = result.completed && !cancelled;
       // Si è fermato a chiedere. Il limite della modalità Piano no: lì vale
       // la riga di sempre, col «Continua» a mano.
       final move = outcome.move;
@@ -3239,7 +3345,7 @@ class AiChatController extends StateNotifier<AiChatState> {
           checkpoint: checkpoint,
           changed: wroteFiles,
           planMode: planMode,
-          phone: phone,
+          phone: phone ?? runner.executor.phoneOrigin,
         );
       }
       state = state.copyWith(
@@ -3323,6 +3429,12 @@ class AiChatController extends StateNotifier<AiChatState> {
       // passo concatenato senza «Ferma» che lo fermasse e con i suoi file
       // fuori da «Annulla».
       if (identical(_activeSignal, signal)) _activeSignal = null;
+      if (identical(_inbox?.box, inbox)) _inbox = null;
+      final unread = inbox.take();
+      if (unread.isNotEmpty) {
+        // Dopo che questo compito ha lasciato la chat e la GPU.
+        Timer.run(() => unawaited(_afterRun(unread, finished: finished)));
+      }
       if (identical(runner.executor.checkpoint, checkpoint)) {
         runner.executor.checkpoint = null;
       }
@@ -4488,8 +4600,8 @@ String _taskRequestAt(List<AiMessage> messages, int userIndex) {
   if (!isContinueRequest(asked)) return asked;
   for (var i = userIndex - 1; i >= 0; i--) {
     final m = messages[i];
-    if (m.role != 'user') continue;
-    final next = messages.indexWhere((x) => x.role == 'user', i + 1);
+    if (!m.opensTurn) continue;
+    final next = messages.indexWhere((x) => x.opensTurn, i + 1);
     final turn = messages.sublist(i + 1, next < 0 ? messages.length : next);
     if (!_isAgentTurn(turn) || _stopReport(turn) == null) break;
     if (!isContinueRequest(m.content)) return m.content;
