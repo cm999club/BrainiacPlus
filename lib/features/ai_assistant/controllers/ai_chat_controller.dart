@@ -29,7 +29,6 @@ import '../../connections/seo/seo_providers.dart' show seoMachineProvider;
 import '../../connections/whatsapp/whatsapp_providers.dart'
     show whatsappDeskProvider;
 import '../services/project_plan_service.dart';
-import '../services/tool_result_format.dart';
 import '../services/browser_choice_card.dart';
 import '../services/browser_tool.dart';
 import '../services/done_reviewer.dart';
@@ -79,6 +78,7 @@ import '../services/agent_tool_executor.dart';
 import '../services/github_context.dart';
 import '../../devices/providers/device_link_providers.dart'
     show agentPhoneTargetProvider;
+import '../services/agent_step_feed.dart';
 import '../services/agent_workspace.dart';
 import '../services/file_checkpoint.dart';
 import '../services/agent_tool_schemas.dart';
@@ -108,13 +108,14 @@ import '../../settings/providers/engines_live_provider.dart'
 import '../../settings/providers/cloud_engine_providers.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/providers/llm_client_provider.dart';
+import '../../settings/providers/loaded_model_provider.dart';
+import '../../settings/providers/model_namer_provider.dart';
 import '../../settings/providers/project_llm_client_provider.dart';
 import '../../settings/providers/model_params_provider.dart';
 import '../../settings/providers/ollama_inventory_provider.dart'
     show ollamaAdminProvider;
 import '../../settings/settings_paths.dart';
 import '../services/agent_registry.dart';
-import '../services/agent_turn.dart' show toolArgsOf;
 import '../services/agent_coordinator.dart';
 import '../services/ai_guardrails_service.dart';
 import '../services/ai_orchestrator_service.dart';
@@ -239,6 +240,7 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
     attachedRoots: () => container.read(activeChatAttachedRootsProvider),
     runSandbox: ref.read(runSandboxProvider),
     inferenceActivity: ref.read(inferenceActivityProvider),
+    modelName: ref.read(modelNamerProvider),
     // The Agente profile: its lengths, sampling and protections are read at
     // each step from the source (a slider rebuilds nothing, R8); its tools
     // and the code map's switches are watched below, so the next task has
@@ -502,6 +504,8 @@ AgenticRunner buildAgenticRunner({
   // Where each call of the run reads its parameters, at the moment of the
   // call. Null: the defaults, for a runner built with no app around it.
   ModelParamsSource? modelParams,
+  // The model's true name for the commits' author; null: as it is served.
+  String Function(String url, String model)? modelName,
   // The meter the `status` tool reads its «Inference» line from; null is
   // the process's one.
   InferenceActivity? inferenceActivity,
@@ -747,6 +751,7 @@ AgenticRunner buildAgenticRunner({
       lastModel: ollama.lastModel,
       baseUrl: ollama.baseUrl,
       model: ollama.model,
+      nameOf: modelName,
     );
     final script = withAgentAuthor(
       'cd ${shellQuote(sandbox.path)} && $cmd',
@@ -891,7 +896,7 @@ AgenticRunner buildAgenticRunner({
         searxngEndpoint ?? () => ExtendedAppSettings.defaultSearxng,
       ),
       // Self-awareness: `status` reports live GPU / VRAM / inference speed.
-      statusProbe: () => _systemStatus(inferenceActivity),
+      statusProbe: () => _systemStatus(inferenceActivity, modelName),
       // Plan mode: writes/commands are simulated, not applied.
       readOnly: planMode,
       // Inside a user project, its own main.dart/pubspec are editable; the
@@ -1152,7 +1157,10 @@ String authoredContextFor(
 /// il misuratore ([meter], o quello del processo) e la media di `/metrics`:
 /// prima stampava il secchio dell'ultimo scrape, zero fra una risposta e
 /// l'altra.
-Future<String> _systemStatus([InferenceActivity? meter]) async {
+Future<String> _systemStatus([
+  InferenceActivity? meter,
+  String Function(String url, String model)? nameOf,
+]) async {
   final buf = StringBuffer();
 
   final gpu = await GpuMetricsService().readPrimary();
@@ -1174,6 +1182,7 @@ Future<String> _systemStatus([InferenceActivity? meter]) async {
   final inferenceLine = inferenceStatusLine(
     (meter ?? InferenceActivity.instance).value,
     await InferenceTelemetryService().read(),
+    nameOf: nameOf,
   );
 
   final metrics = SystemMetricsService();
@@ -1293,6 +1302,9 @@ final agentCheckpointRootProvider = Provider<Directory Function()>(
 final StateNotifierProvider<AiChatController, AiChatState>
 aiChatControllerProvider = StateNotifierProvider<AiChatController, AiChatState>(
   (ref) {
+    // Keeps the file Qwen holds at hand for the names the chat writes
+    // down; a change rebuilds nothing.
+    ref.listen(loadedQwenModelProvider, (_, _) {});
     // Start sampling GPU power now, so the first answer already has
     // energy to be charged with.
     ref.read(gpuEnergyMeterProvider);
@@ -1341,7 +1353,7 @@ aiChatControllerProvider = StateNotifierProvider<AiChatController, AiChatState>(
       // — il campo di testo, ↻, «Riprova» — e non solo di quello dal
       // campo, com'era prima.
       agentMode: () => ref.read(agentModeProvider),
-      backgroundMode: () => ref.read(backgroundModeProvider),
+      modelName: ref.read(modelNamerProvider),
       enqueueBackground: (prompt, {required planMode}) => ref
           .read(backgroundAgentQueueProvider.notifier)
           .enqueue(
@@ -1507,9 +1519,15 @@ class AiChatController extends StateNotifier<AiChatState> {
   /// The model [llm]'s last call answered with: what a run records in the
   /// usage ledger. The run's own client, captured when it started: reading
   /// the provider again after the chat closed would throw.
-  static String? _modelOf(OllamaService llm) {
-    final m = llm.lastModel;
+  String? _modelOf(OllamaService llm) {
+    final m = _servedModel(llm);
     return m.isEmpty ? null : m;
+  }
+
+  /// The same, as the person knows it: the file Qwen holds, not its alias.
+  String _servedModel(OllamaService llm) {
+    final m = llm.lastModel;
+    return m.isEmpty ? m : modelName?.call(llm.lastBackendUrl, m) ?? m;
   }
 
   final OllamaService Function()? _llm;
@@ -1644,8 +1662,9 @@ class AiChatController extends StateNotifier<AiChatState> {
   /// conversazione, come una chat senza modalità.
   final AgentMode Function()? agentMode;
 
-  /// Vero quando un compito va alla coda in background invece che qui.
-  final bool Function()? backgroundMode;
+  /// Il nome vero del modello servito a un indirizzo: Qwen risponde sempre
+  /// con lo stesso alias, qualunque file abbia caricato. Null = com'è.
+  final String Function(String url, String model)? modelName;
 
   /// Mette [prompt] nella coda in background e ne ritorna l'id.
   final String Function(String prompt, {required bool planMode})?
@@ -1698,7 +1717,7 @@ class AiChatController extends StateNotifier<AiChatState> {
     this.inferenceGate,
     InferenceActivity? inferenceActivity,
     this.agentMode,
-    this.backgroundMode,
+    this.modelName,
     this.enqueueBackground,
     this.onSent,
     this.sourceChanges,
@@ -2104,9 +2123,15 @@ class AiChatController extends StateNotifier<AiChatState> {
     final question = messages[lastUser];
     final conversationOnly = question.isSpoken || question.isFromPhone;
     if (!conversationOnly && _isAgentTurn(messages.skip(lastUser + 1))) {
+      final queued = _isQueuedTurn(messages.skip(lastUser + 1));
+      // A «continua» sent to the queue: the task it took up, as then.
+      final taken = queued && isContinueRequest(question.content)
+          ? _continuedTask(messages.sublist(0, lastUser))
+          : null;
       return sendComposed(
-        _taskRequestAt(messages, lastUser),
+        taken?.request ?? _taskRequestAt(messages, lastUser),
         origin: ComposeOrigin.retry,
+        background: queued,
       );
     }
     state = state.copyWith(messages: messages.sublist(0, lastUser));
@@ -2156,12 +2181,17 @@ class AiChatController extends StateNotifier<AiChatState> {
   /// agent schedules for it is saved paused, with the phone's tag, and
   /// waits for the PC to confirm it ([AgentToolExecutor.phoneOrigin]).
   /// Without the id it is a phone all the same, one that is not known.
+  ///
+  /// [background]: this one task goes to the background queue and the chat
+  /// stays free. Chosen at each send, beside «Invia»: it used to be a
+  /// switch in the header, and one left on sent the next task away too.
   Future<void> sendComposed(
     String text, {
     List<ChatAttachment> attachments = const [],
     ComposeOrigin origin = ComposeOrigin.composer,
     bool allowAgent = false,
     String? phoneDeviceId,
+    bool background = false,
   }) async {
     if (text.trim().isEmpty && attachments.isEmpty) return;
     if (_sessionsLoading != null) {
@@ -2173,6 +2203,7 @@ class AiChatController extends StateNotifier<AiChatState> {
           origin: origin,
           allowAgent: allowAgent,
           phoneDeviceId: phoneDeviceId,
+          background: background,
         );
       }
       if (!mounted) return;
@@ -2233,7 +2264,7 @@ class AiChatController extends StateNotifier<AiChatState> {
     }
     if (agentEnabled) {
       final enqueue = enqueueBackground;
-      if (enqueue != null && (backgroundMode?.call() ?? false)) {
+      if (enqueue != null && background) {
         // Dispatch off the chat thread: enqueue and keep chatting.
         // «continua» manda in coda il compito che riprende, non la parola:
         // la coda riceveva «continua» mentre ↻ diceva «Riprova il
@@ -2341,7 +2372,8 @@ class AiChatController extends StateNotifier<AiChatState> {
         ...state.messages,
         userMessage(prompt),
         assistantMessage(
-          '🛰️ Queued as a background task — track it in the Agents panel.',
+          '$_queuedLead: la chat resta libera e lo segui nel pannello degli '
+          'agenti in background.',
           agentId: 'coordinator',
           intent: 'action',
         ),
@@ -2786,8 +2818,8 @@ class AiChatController extends StateNotifier<AiChatState> {
           onStep: (step) {
             doneSteps.add(step);
             post(
-              _stepMessage(step),
-              (a) => _applyStep(
+              agentStepMessage(step),
+              (a) => applyAgentStep(
                 a,
                 step,
               ).copyWith(clearWait: true, inferenceScope: scope),
@@ -3150,7 +3182,7 @@ class AiChatController extends StateNotifier<AiChatState> {
               completionTokens: totals.exact ? totals.outputTokens : null,
               estimatedTokens: totals.outputTokens,
               measuredTokensPerSecond: totals.generationRate,
-              model: llm.lastModel,
+              model: _servedModel(llm),
             )
           : result.completionTokens == null
           ? null
@@ -3158,7 +3190,7 @@ class AiChatController extends StateNotifier<AiChatState> {
               totalMs: DateTime.now().difference(startedAt).inMilliseconds,
               promptTokens: result.promptTokens,
               completionTokens: result.completionTokens,
-              model: llm.lastModel,
+              model: _servedModel(llm),
             );
       final resultMsg = assistantMessage(
         status,
@@ -3401,157 +3433,6 @@ class AiChatController extends StateNotifier<AiChatState> {
     ];
     final text = parts.join(', ');
     return '${text[0].toUpperCase()}${text.substring(1)}.';
-  }
-
-  /// Folds one step into the live activity: updates the file sets, command
-  /// count, phase (from the last tool), verify-pending flag, current file and
-  /// live reasoning. Returns a fresh [AgentActivity] for the state.
-  AgentActivity _applyStep(AgentActivity? prev, AgentStep step) {
-    final base = prev ?? AgentActivity.start(DateTime.now());
-    final written = {...base.filesWritten};
-    final read = {...base.filesRead};
-    var commands = base.commandsRun;
-    var lookups = base.mapLookups;
-    var phase = AgentPhase.thinking;
-    var verifyPending = base.verifyPending;
-    String? currentFile = base.currentFile;
-
-    for (final r in step.results) {
-      if (!r.ok) continue;
-      switch (r.call.tool) {
-        // Read-only navigation: nothing to record here.
-        case ToolType.grep:
-        case ToolType.listDir:
-          break;
-        case ToolType.codeMap:
-          lookups++;
-        case ToolType.editFile:
-        case ToolType.writeFile:
-          if (r.call.path != null) {
-            written.add(r.call.path!);
-            currentFile = r.call.path;
-          }
-          phase = AgentPhase.writing;
-          verifyPending = true;
-        case ToolType.images when r.writtenPaths.isEmpty:
-          // Una ricerca o un controllo.
-          break;
-        case ToolType.generate:
-        case ToolType.images:
-          written.addAll(r.writtenPaths);
-          currentFile = r.writtenPaths.lastOrNull ?? currentFile;
-          phase = AgentPhase.writing;
-        case ToolType.readFile:
-          if (r.call.path != null) {
-            read.add(r.call.path!);
-            currentFile = r.call.path;
-          }
-        case ToolType.run:
-          commands++;
-          phase = AgentPhase.running;
-        case ToolType.schedule:
-        case ToolType.projects:
-        case ToolType.package:
-        case ToolType.apps:
-        case ToolType.ask:
-        case ToolType.skill:
-        case ToolType.phone:
-        case ToolType.github:
-        case ToolType.browser:
-        case ToolType.threads:
-        case ToolType.room:
-        case ToolType.whatsapp:
-        case ToolType.seo:
-        case ToolType.computer:
-          // Automazioni, progetti, pacchetti e app aperte non sono scritture
-          // di file né comandi del progetto: non muovono la fase né i
-          // contatori.
-          break;
-        case ToolType.verify:
-          phase = AgentPhase.verifying;
-          verifyPending = false;
-        case ToolType.done:
-          phase = AgentPhase.done;
-        case ToolType.fetch:
-        case ToolType.search:
-        case ToolType.status:
-        case ToolType.remember:
-        case ToolType.proposeUpdate:
-        // An MCP server's effects are its own; we cannot attribute them to a
-        // workspace file the way write_file's are attributed.
-        case ToolType.mcp:
-        case ToolType.mcpScript:
-        case ToolType.mcpSearch:
-        case ToolType.unknown:
-          break;
-      }
-    }
-
-    return base.copyWith(
-      filesWritten: written,
-      filesRead: read,
-      commandsRun: commands,
-      mapLookups: lookups,
-      stepCount: base.stepCount + 1,
-      phase: phase,
-      verifyPending: verifyPending,
-      currentFile: currentFile,
-      reasoning: splitReasoning(step.assistantText).reasoning,
-      lastStepAt: DateTime.now(),
-    );
-  }
-
-  /// Renders one agent step (the model's prose plus its tool outcomes) as a
-  /// single chat message.
-  AiMessage _stepMessage(AgentStep step) {
-    final buf = StringBuffer();
-    // Il runner dice qui cosa è cambiato per arrivare a questo passo (il
-    // ragionamento spento dopo che aveva esaurito i token): prima di tutto,
-    // perché è ciò che è successo prima della risposta.
-    if (step.note != null) buf.writeln('_${step.note}_\n');
-    // Pull the model's chain-of-thought out first, so tool-block stripping
-    // and the visible prose both operate on the answer, not the reasoning.
-    final split = splitReasoning(step.assistantText);
-    final prose = split.answer
-        // Closed tool blocks…
-        .replaceAll(RegExp(r'```tool[\s\S]*?```'), '')
-        // …and an unclosed trailing one (a local model often forgets the
-        // closing fence), which otherwise leaks raw JSON into the chat.
-        .replaceAll(RegExp(r'```tool[\s\S]*$'), '')
-        // La forma XML di Qwen, chiusa e tronca: senza questo il blocco
-        // finisce nella prosa dello step esattamente come finiva nella
-        // bolla della chat.
-        .replaceAll(RegExp(r'<tool_call>[\s\S]*?</tool_call>'), '')
-        .replaceAll(RegExp(r'<tool_call>[\s\S]*$'), '')
-        .trim();
-    if (prose.isNotEmpty) buf.writeln(prose);
-    for (final r in step.results) {
-      // The QA gate is the one moment worth a distinct visual voice in the
-      // feed: it is the difference between "wrote code" and "shipped code".
-      if (r.call.tool == ToolType.verify) {
-        // Plan mode simulates verify — don't claim the toolchain passed.
-        if (r.output.startsWith('PLAN:')) {
-          buf.writeln('\n📋 **QA Gate — skipped (plan mode)**\n${r.output}');
-          continue;
-        }
-        final shield = r.ok ? '🛡️' : '⛔';
-        final verdict = r.ok ? 'passed' : 'failed';
-        buf.writeln('\n$shield **QA Gate $verdict**\n${r.output}');
-        continue;
-      }
-      if (r.call.tool == ToolType.done && !r.ok) {
-        buf.writeln('\n⛔ **QA Gate** — ${r.output}');
-        continue;
-      }
-      buf.writeln('\n${toolResultMarkdown(r)}');
-    }
-    return assistantMessage(
-      buf.toString().trim(),
-      agentId: 'action',
-      intent: 'action',
-      reasoning: split.reasoning,
-      toolArgs: toolArgsOf(step.results),
-    );
   }
 
   /// Appends the just-finished task to the rolling agent history: the user's
@@ -4078,7 +3959,7 @@ class AiChatController extends StateNotifier<AiChatState> {
         promptTokens: usage?.promptTokens,
         completionTokens: usage?.completionTokens,
         reportedTokensPerSecond: usage?.tokensPerSecond,
-        model: llm.lastModel,
+        model: _servedModel(llm),
         done: true,
         call: _inferenceActivity.callOf(scope),
       );
@@ -4097,7 +3978,7 @@ class AiChatController extends StateNotifier<AiChatState> {
         intent: decision.intent,
         reasoning: live.reasoning,
         stats: clock.snapshot(
-          model: llm.lastModel,
+          model: _servedModel(llm),
           call: _inferenceActivity.callOf(scope),
         ),
       );
@@ -4542,6 +4423,15 @@ String _toolsLead(AgentMode mode) => 'Modalità ${mode.label} attiva,';
 /// How the «executor unavailable» note started before notes had their own
 /// intent: how such a saved note is told from a run's report.
 const _toolsUnavailableLead = 'Modalità Agent attiva,';
+
+/// How the line of a task handed to the background queue opens, now and in
+/// the chats saved before it was in Italian.
+const _queuedLead = '🛰️ Compito in coda, in background';
+
+/// Whether [turn] handed its task to the background queue: ↻ on it sends
+/// the task there again.
+bool _isQueuedTurn(Iterable<AiMessage> turn) =>
+    turn.any((m) => m.role == 'assistant' && m.content.startsWith('🛰️'));
 
 /// True when [turn] — the messages after a user message, up to the next —
 /// is an agent run: its steps, or the report it ended with.

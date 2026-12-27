@@ -30,12 +30,14 @@ String agentAuthorName({required String engine, required String model}) {
 
 /// The author name for the call that served last on [lastUrl] with
 /// [lastModel], or, before any call, the configured [baseUrl] and [model].
-/// A failover changes the url, and so the engine in the name.
+/// A failover changes the url, and so the engine in the name. [nameOf]
+/// turns Qwen's alias into the file it holds.
 String agentAuthorFor({
   required String lastUrl,
   required String lastModel,
   required String baseUrl,
   required String model,
+  String Function(String url, String model)? nameOf,
 }) {
   final url = lastUrl.isEmpty ? baseUrl : lastUrl;
   final served = lastModel.isEmpty ? model : lastModel;
@@ -44,7 +46,7 @@ String agentAuthorFor({
         ? ''
         : (CloudProviders.forUrl(url)?.id.name ??
               LocalAiPresets.backendForUrl(url).name),
-    model: served,
+    model: served.isEmpty ? served : nameOf?.call(url, served) ?? served,
   );
 }
 

@@ -44,6 +44,7 @@ import 'package:brainiac_plus/features/settings/providers/ds4_models_provider.da
 import 'package:brainiac_plus/features/settings/providers/ds4_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/engines_live_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
+import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/image_engine_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/image_models_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/image_suggestions_provider.dart';
@@ -154,6 +155,10 @@ Future<void> _pumpPage(
         ...engineMachineFakes(unit: unit),
         // No docker process, no ComfyUI.
         ...image ?? imageFakes(),
+        // The engine's 15 s poll: no socket and no timer left behind.
+        backendStatusProvider.overrideWith(
+          (ref) async => (primary: false, fallback: null),
+        ),
         ...overrides,
       ],
       child: MaterialApp(

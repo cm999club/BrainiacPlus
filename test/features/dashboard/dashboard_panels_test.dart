@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_engine_pill.dart';
 import 'package:brainiac_plus/core/providers/inference_telemetry_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/knowledge/agent_runs_provider.dart';
@@ -79,7 +80,7 @@ void main() {
     // Navigates to the rich project detail screen with the assistant embedded
     // as the primary panel and the source map in the context rail.
     expect(find.text('MAPPA DEL CODICE'), findsOneWidget);
-    expect(find.textContaining('Assistente  ·'), findsOneWidget);
+    expect(find.byType(ChatEnginePill), findsOneWidget);
   });
 
   testWidgets('ProjectsPanel shows an empty state with no apps', (

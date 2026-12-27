@@ -47,11 +47,18 @@ final composerGateProvider = Provider<ComposerGate>((ref) {
 /// dashboard got a chat reply and never ran. The routing itself now lives
 /// in [AiChatController.sendComposed], so ↻ and «Riprova» take the same
 /// road as the composer.
-void dispatchComposition(WidgetRef ref, ChatComposition composition) {
+///
+/// [background]: a task that goes to the background queue, this one only.
+void dispatchComposition(
+  WidgetRef ref,
+  ChatComposition composition, {
+  bool background = false,
+}) {
   ref
       .read(aiChatControllerProvider.notifier)
       .sendComposed(
         composition.toPrompt(),
         attachments: composition.attachments,
+        background: background,
       );
 }

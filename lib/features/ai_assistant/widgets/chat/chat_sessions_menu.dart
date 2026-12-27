@@ -1,11 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/colors.dart';
 import '../../../dashboard/controllers/projects_provider.dart';
 import '../../controllers/ai_chat_controller.dart' show activeProjectProvider;
 import '../../controllers/chat_scope.dart';
 import '../../controllers/chat_sessions_controller.dart';
+import '../../controllers/background_agents_provider.dart';
+import '../../models/background_task.dart';
 import '../../services/chat_session_move.dart';
+import '../agents/project_agents_section.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// Compact chat-session switcher for the panel header: lists the sessions of
@@ -22,6 +26,11 @@ class ChatSessionsMenu extends ConsumerWidget {
   static const _renameValue = '\u0000rename';
   static const _moveValue = '\u0000move';
   static const _deleteValue = '\u0000delete';
+  static const _agentValue = '\u0000agent:';
+  static const _allAgentsValue = '\u0000agents';
+
+  /// The agents listed here before «Vedi tutti».
+  static const _maxAgents = 4;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,14 +43,39 @@ class ChatSessionsMenu extends ConsumerWidget {
     // lavora la staccava a metà: il menu aspetta che finisca.
     final held = ref.watch(chatTaskRunningProvider);
 
+    // Gli agenti del progetto si guardano anche mentre la chat lavora.
+    final scope = ProjectAgentsScope.maybeOf(context);
+    final agents = scope == null
+        ? const <BackgroundTask>[]
+        : projectTasksOf(
+            ref.watch(backgroundAgentQueueProvider.select((s) => s.tasks)),
+            scope.projectPath,
+          );
+    final working = agents.where((t) => t.isActive).length;
+
     return PopupMenuButton<String>(
-      enabled: !held,
-      tooltip: held
+      enabled: !held || agents.isNotEmpty,
+      tooltip: held && agents.isEmpty
           ? context.l10n.chatTaskRunningSwitch
           : context.l10n.chatConversations,
-      icon: const Icon(Icons.forum_outlined, color: Colors.white70, size: 18),
+      icon: Badge(
+        isLabelVisible: working > 0,
+        label: Text('$working'),
+        backgroundColor: AppColors.systemPurple,
+        child: const Icon(
+          Icons.forum_outlined,
+          color: Colors.white70,
+          size: 18,
+        ),
+      ),
       onSelected: (value) {
+        if (value.startsWith(_agentValue)) {
+          scope?.openTask(value.substring(_agentValue.length));
+          return;
+        }
         switch (value) {
+          case _allAgentsValue:
+            scope?.openAll();
           case _newValue:
             notifier.newSession();
           case _renameValue:
@@ -72,10 +106,60 @@ class ChatSessionsMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => [
+        if (agents.isNotEmpty) ...[
+          PopupMenuItem<String>(
+            enabled: false,
+            height: 30,
+            child: Text(
+              context.l10n.baTitle,
+              style: const TextStyle(fontSize: 12, color: Colors.white70),
+            ),
+          ),
+          for (final t in agents.take(_maxAgents))
+            PopupMenuItem<String>(
+              key: ValueKey('sessions-menu-agent-${t.id}'),
+              value: '$_agentValue${t.id}',
+              child: Row(
+                children: [
+                  AgentTaskMark(t, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          agentTaskTitle(t),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          agentTaskLine(context, t),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (agents.length > _maxAgents)
+            PopupMenuItem<String>(
+              value: _allAgentsValue,
+              child: Text(context.l10n.bvSeeAll(agents.length)),
+            ),
+          const PopupMenuDivider(),
+        ],
         // byRecent, non la lista grezza: stesso ordine della sidebar.
         for (final s in state.byRecent)
           CheckedPopupMenuItem<String>(
             value: s.id,
+            enabled: !held,
             checked: s.id == state.activeId,
             child: Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -84,6 +168,7 @@ class ChatSessionsMenu extends ConsumerWidget {
         // the hit test and the item's onSelected never fires.
         PopupMenuItem<String>(
           value: _newValue,
+          enabled: !held,
           child: Row(
             children: [
               Icon(Icons.add, size: 18),
@@ -94,6 +179,7 @@ class ChatSessionsMenu extends ConsumerWidget {
         ),
         PopupMenuItem<String>(
           value: _renameValue,
+          enabled: !held,
           child: Row(
             children: [
               Icon(Icons.edit_outlined, size: 18),
@@ -104,6 +190,7 @@ class ChatSessionsMenu extends ConsumerWidget {
         ),
         PopupMenuItem<String>(
           value: _moveValue,
+          enabled: !held,
           child: Row(
             children: [
               Icon(Icons.drive_file_move_outline, size: 18),
@@ -114,6 +201,7 @@ class ChatSessionsMenu extends ConsumerWidget {
         ),
         PopupMenuItem<String>(
           value: _deleteValue,
+          enabled: !held,
           child: Row(
             children: [
               Icon(Icons.delete_outline, size: 18),

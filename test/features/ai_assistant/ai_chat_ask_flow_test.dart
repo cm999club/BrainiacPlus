@@ -9,6 +9,7 @@ import 'package:brainiac_plus/features/ai_assistant/widgets/chat/interaction_car
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/message_bubble.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'chat_send_harness.dart';
 
@@ -29,6 +30,8 @@ const _question = InteractionRequest(
 );
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('askPersonVia', () {
     test('stamps the chat, waits for the answer, records it', () async {
       final broker = InteractionBroker()..addViewer();

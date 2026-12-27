@@ -2403,11 +2403,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatNoModel => 'nenhum modelo escolhido';
 
   @override
-  String chatAssistantLabel(String model) {
-    return 'Assistente  ·  $model';
-  }
-
-  @override
   String get chatAssistant => 'Assistente';
 
   @override
@@ -2421,16 +2416,58 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatVoiceOff => 'Voz do Core: desativada';
 
   @override
-  String get chatBackgroundOn =>
-      'Em segundo plano: a tarefa roda no painel Agentes';
+  String get chatModeChat => 'Chat';
 
   @override
-  String get chatBackgroundOff =>
-      'Em primeiro plano: a tarefa roda aqui no chat';
+  String get chatModePlan => 'Plano';
 
   @override
-  String get chatBackgroundNA =>
-      'O segundo plano vale para tarefas Plano/Agente';
+  String get chatModeAgent => 'Agente';
+
+  @override
+  String get chatModeTitle => 'Modo';
+
+  @override
+  String get chatSendHow => 'Onde o agente trabalha';
+
+  @override
+  String get chatSendHere => 'Executar aqui no chat';
+
+  @override
+  String get chatSendHereSub =>
+      'Você vê cada passo; o chat fica ocupado até terminar';
+
+  @override
+  String get chatSendBackground => 'Executar em segundo plano';
+
+  @override
+  String get chatSendBackgroundSub => 'Entra na fila e o chat fica livre';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return 'Motor: $engine, modelo $model, $state';
+  }
+
+  @override
+  String get chatEngineOn => 'ligado';
+
+  @override
+  String get chatEngineOff => 'desligado';
+
+  @override
+  String get chatEngineChecking => 'verificando…';
+
+  @override
+  String get chatEngineReserveAnswers => 'desligado, a reserva responde';
+
+  @override
+  String get chatEngineUnknownFile => 'modelo não reconhecido';
+
+  @override
+  String get chatReserveTitle => 'Reserva';
+
+  @override
+  String get chatEngineTitle => 'Motor em uso';
 
   @override
   String get chatHeldTip =>
@@ -2500,11 +2537,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatNewAnswer => 'nova resposta';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · reserva';
-  }
 
   @override
   String get chatFallbackOff => 'motor de reserva desativado';
@@ -17700,6 +17732,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'sourcemap': 'MAPA DO CÓDIGO',
       'git': 'GIT',
       'agents': 'AGENTES',
+      'agentrun': 'AGENTE TRABALHANDO',
       'craft': 'APPS CRIATIVOS',
       'kit': 'KIT',
       'description': 'DESCRIÇÃO',
@@ -17837,9 +17870,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pdShowContext => 'Mostrar o contexto do projeto';
-
-  @override
-  String get pdBackgroundAgents => 'Agentes em segundo plano';
 
   @override
   String get pdStop => 'Parar';
@@ -19698,7 +19728,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String jpDownReserve(String engine, String reserve) {
-    return '$engine não responde: estou respondendo de $reserve';
+    return 'Respondo pelo $reserve: $engine não responde';
   }
 
   @override
@@ -29338,4 +29368,133 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get expReceiptsNoPermission =>
       'No último acesso falta a permissão para ler o Gmail. Entre de novo com o Gmail ativado.';
+
+  @override
+  String get bvAgentsCaps => 'AGENTES EM SEGUNDO PLANO';
+
+  @override
+  String get bvNone => 'Nenhum agente trabalhando.';
+
+  @override
+  String bvSeeAll(int n) {
+    return 'Ver todos ($n)';
+  }
+
+  @override
+  String bvElsewhere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n agentes trabalham em outros projetos',
+      one: 'Um agente trabalha em outro projeto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bvWorking(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Está trabalhando · passo $n',
+      zero: 'Está começando',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWaitsTurn => 'Na fila: começa quando chegar a vez';
+
+  @override
+  String bvPartsLeft(int left, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'Pela metade: faltam $left partes de $total',
+      one: 'Pela metade: falta 1 parte de $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWatch => 'Veja o que ele faz';
+
+  @override
+  String get bvResumeParts => 'Retomar as partes que faltam';
+
+  @override
+  String get baPartial => 'Pela metade';
+
+  @override
+  String get bvAtWork => 'Um agente já está trabalhando neste projeto';
+
+  @override
+  String get bvStoppedHalfway => 'O trabalho em segundo plano espera por você';
+
+  @override
+  String get bvNothing =>
+      'Nenhum agente trabalhou ainda em segundo plano neste projeto. Quando um começar, aqui você vê o que ele faz.';
+
+  @override
+  String get bvOthers => 'Outras tarefas';
+
+  @override
+  String get bvParts => 'As partes do trabalho';
+
+  @override
+  String get bvSteps => 'O que ele fez';
+
+  @override
+  String get bvNoStepsYet =>
+      'Ainda nenhum passo: o primeiro aparece aqui assim que estiver pronto.';
+
+  @override
+  String get bvStepsGone =>
+      'Os passos aparecem enquanto o app fica aberto. O relatório fica no histórico.';
+
+  @override
+  String bvDropped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n passos anteriores não são mostrados.',
+      one: 'Um passo anterior não é mostrado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvRequest => 'O que foi pedido a ele';
+
+  @override
+  String get bvShowAll => 'Mostrar tudo';
+
+  @override
+  String get bvShowLess => 'Mostrar menos';
+
+  @override
+  String get bvResult => 'Resultado';
+
+  @override
+  String get bvNeedsFromYou => 'O que ele precisa de você';
+
+  @override
+  String get bvProblem => 'O que deu errado';
+
+  @override
+  String bvModel(String model, String engine) {
+    return 'Trabalha com $model · $engine';
+  }
+
+  @override
+  String bvModelReserve(String model, String engine) {
+    return 'Trabalha com $model · $engine, o motor de reserva';
+  }
+
+  @override
+  String get pgAgentRun => 'Agente trabalhando';
+
+  @override
+  String get pgAgentRunHint =>
+      'O que um agente em segundo plano está fazendo, passo a passo';
 }

@@ -66,6 +66,8 @@ import '../../ai_assistant/widgets/chat/ai_chat_panel.dart';
 import '../../ai_assistant/widgets/chat/chat_sessions_sidebar.dart';
 import '../../ai_assistant/widgets/chat/chat_sessions_rail.dart';
 import '../../ai_assistant/widgets/agents/background_agents_panel.dart';
+import '../../ai_assistant/widgets/agents/project_agent_run_panel.dart';
+import '../../ai_assistant/widgets/agents/project_agents_section.dart';
 import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_identity_service.dart';
 import '../../settings/providers/cloud_engine_providers.dart';
@@ -238,6 +240,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pSourceMap: 'MAPPA DEL CODICE',
     _pGit: 'GIT',
     _pAgents: 'AGENTI',
+    _pAgentRun: 'AGENTE AL LAVORO',
     _pCraft: 'APP CREATIVE',
     _pKit: 'KIT',
     _pDescription: 'DESCRIZIONE',
@@ -268,6 +271,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   static const _pSourceMap = 'sourcemap';
   static const _pGit = 'git';
   static const _pAgents = 'agents';
+
+  /// One of those runs, seen from inside: what that agent is doing.
+  static const _pAgentRun = 'agentrun';
   static const _pDescription = 'description';
   static const _pRules = 'rules';
   static const _pMemory = 'memory';
@@ -458,6 +464,25 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     return true;
   }
 
+  /// The background task the agent's panel shows; null = the first to look
+  /// at.
+  String? _agentTask;
+
+  /// Opens the panel of what the agent of [taskId] is doing.
+  void _watchAgent(String taskId) {
+    setState(() => _agentTask = taskId);
+    _openBeside(_pAgentRun);
+  }
+
+  /// Floating, not squeezed into half a tile: a timeline needs its height.
+  /// Pinned on the page by the person, it stays where it is.
+  void _openBeside(String id) {
+    if (_floating.contains(id) || _tiles.contains(id)) return;
+    _float(id);
+  }
+
+  static const _agentRunSize = Size(480, 620);
+
   /// Every panel the page can show, as the gallery lists it: the person's
   /// own first, then the project's, the Kit, the agent and safety.
   List<PanelGalleryEntry> _galleryEntries() {
@@ -546,6 +571,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         Icons.smart_toy_outlined,
         _t.pgAgents,
         _t.pgAgentsHint,
+        HudTheme.accentGlow,
+        proj,
+      ),
+      entry(
+        _pAgentRun,
+        Icons.visibility_outlined,
+        _t.pgAgentRun,
+        _t.pgAgentRunHint,
         HudTheme.accentGlow,
         proj,
       ),
@@ -1233,117 +1266,123 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       child: PageEscapeScope(
         child: Scaffold(
           body: HudBackground(
-            child: SafeArea(
-              child: Stack(
-                children: [
-                  Column(
-                    children: [
-                      _titleBar(wide, run.running),
-                      FirstStepsCard(
-                        key: ValueKey('firstSteps.$_manifestEpoch'),
-                        projectPath: project.path,
-                        onRun: _run,
-                        onOpenPanel: _float,
-                      ),
-                      AdoptStackCard(
-                        key: ValueKey('adoptStack.$_manifestEpoch'),
-                        projectPath: project.path,
-                        onAdopted: _settingsChanged,
-                      ),
-                      // The assistant is the primary surface; project context sits
-                      // in a collapsible rail beside it, the console docks below.
-                      // Workspace and console share what's left; the console
-                      // never takes the workspace's last [_minWorkspace] (on
-                      // a 720 px window it squeezed the chat to overflowing).
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, box) => Column(
-                            children: [
-                              Expanded(child: _workspace(wide)),
-                              _ConsoleDock(
-                                open: _consoleOpen,
-                                running: run.running,
-                                hasOutput: run.output.isNotEmpty,
-                                exitCode: run.exitCode,
-                                outcome: run.outcome,
-                                height: _consoleHeight.clamp(
-                                  120.0,
-                                  math.max(
+            child: ProjectAgentsScope(
+              projectPath: project.path,
+              openTask: _watchAgent,
+              openAll: () => _openBeside(_pAgents),
+              child: SafeArea(
+                child: Stack(
+                  children: [
+                    Column(
+                      children: [
+                        _titleBar(wide, run.running),
+                        FirstStepsCard(
+                          key: ValueKey('firstSteps.$_manifestEpoch'),
+                          projectPath: project.path,
+                          onRun: _run,
+                          onOpenPanel: _float,
+                        ),
+                        AdoptStackCard(
+                          key: ValueKey('adoptStack.$_manifestEpoch'),
+                          projectPath: project.path,
+                          onAdopted: _settingsChanged,
+                        ),
+                        // The assistant is the primary surface; project context sits
+                        // in a collapsible rail beside it, the console docks below.
+                        // Workspace and console share what's left; the console
+                        // never takes the workspace's last [_minWorkspace] (on
+                        // a 720 px window it squeezed the chat to overflowing).
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, box) => Column(
+                              children: [
+                                Expanded(child: _workspace(wide)),
+                                _ConsoleDock(
+                                  open: _consoleOpen,
+                                  running: run.running,
+                                  hasOutput: run.output.isNotEmpty,
+                                  exitCode: run.exitCode,
+                                  outcome: run.outcome,
+                                  height: _consoleHeight.clamp(
                                     120.0,
-                                    box.maxHeight -
-                                        _minWorkspace -
-                                        _consoleChrome,
+                                    math.max(
+                                      120.0,
+                                      box.maxHeight -
+                                          _minWorkspace -
+                                          _consoleChrome,
+                                    ),
                                   ),
+                                  onResize: (dy) => setState(() {
+                                    _consoleHeight = (_consoleHeight - dy)
+                                        .clamp(120.0, 620.0);
+                                    _remember(
+                                      _layout.withConsoleHeight(_consoleHeight),
+                                    );
+                                  }),
+                                  onToggle: () => setState(
+                                    () => _consoleOpen = !_consoleOpen,
+                                  ),
+                                  onStop: _stop,
+                                  onClear: () => ref
+                                      .read(
+                                        projectRunProvider(
+                                          project.path,
+                                        ).notifier,
+                                      )
+                                      .clear(),
+                                  // Con un compito già in corso, «Risolvi»
+                                  // cambiava modalità sotto di lui e lo
+                                  // staccava: aspetta che finisca.
+                                  onResolve:
+                                      run.output.isEmpty ||
+                                          ref.watch(chatTaskRunningProvider)
+                                      ? null
+                                      : _resolveWithAi,
+                                  child: _ConsoleLog(path: project.path),
                                 ),
-                                onResize: (dy) => setState(() {
-                                  _consoleHeight = (_consoleHeight - dy).clamp(
-                                    120.0,
-                                    620.0,
-                                  );
-                                  _remember(
-                                    _layout.withConsoleHeight(_consoleHeight),
-                                  );
-                                }),
-                                onToggle: () => setState(
-                                  () => _consoleOpen = !_consoleOpen,
-                                ),
-                                onStop: _stop,
-                                onClear: () => ref
-                                    .read(
-                                      projectRunProvider(project.path).notifier,
-                                    )
-                                    .clear(),
-                                // Con un compito già in corso, «Risolvi»
-                                // cambiava modalità sotto di lui e lo
-                                // staccava: aspetta che finisca.
-                                onResolve:
-                                    run.output.isEmpty ||
-                                        ref.watch(chatTaskRunningProvider)
-                                    ? null
-                                    : _resolveWithAi,
-                                child: _ConsoleLog(path: project.path),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  // Brainiac, free over the project
-                  // page: the voice of this project's work.
-                  if (_brainiacFloats)
-                    Positioned.fill(
-                      child: ProjectBrainiac(
-                        projectPath: project.path,
-                        projectName: _projectTitle,
-                        onFix: _resolveWithAi,
-                      ),
+                      ],
                     ),
-                  // Narrow screens: context as a right-side overlay drawer.
-                  if (!wide && _drawerOpen)
-                    Positioned.fill(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => _drawerOpen = false),
-                              child: Container(color: Colors.black54),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 340,
-                            child: Container(
-                              color: HudTheme.background,
-                              padding: const EdgeInsets.all(12),
-                              child: _dockedContext(),
-                            ),
-                          ),
-                        ],
+                    // Brainiac, free over the project
+                    // page: the voice of this project's work.
+                    if (_brainiacFloats)
+                      Positioned.fill(
+                        child: ProjectBrainiac(
+                          projectPath: project.path,
+                          projectName: _projectTitle,
+                          onFix: _resolveWithAi,
+                        ),
                       ),
-                    ),
-                  // Panels the user popped out into floating windows.
-                  ..._floatingPanels(),
-                ],
+                    // Narrow screens: context as a right-side overlay drawer.
+                    if (!wide && _drawerOpen)
+                      Positioned.fill(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () =>
+                                    setState(() => _drawerOpen = false),
+                                child: Container(color: Colors.black54),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 340,
+                              child: Container(
+                                color: HudTheme.background,
+                                padding: const EdgeInsets.all(12),
+                                child: _dockedContext(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    // Panels the user popped out into floating windows.
+                    ..._floatingPanels(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -2217,6 +2256,16 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       const Size(420, 460),
       () => BackgroundAgentsPanel(projectPath: project.path),
     ),
+    _pAgentRun: (
+      _title(_pAgentRun),
+      Icons.visibility_outlined,
+      _agentRunSize,
+      () => ProjectAgentRunPanel(
+        projectPath: project.path,
+        taskId: _agentTask,
+        onSelect: (id) => setState(() => _agentTask = id),
+      ),
+    ),
     _pCraft: (
       _title(_pCraft),
       AppIcons.craftApps,
@@ -2502,7 +2551,15 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       final saved = _layout.floating[id];
       final size = saved?.size ?? defaultSize;
       final offset = saved == null
-          ? Offset(120.0 + i * 36, 90.0 + i * 36)
+          // An agent opens on the right: beside the conversations it was
+          // picked from, not over them.
+          ? (id == _pAgentRun || id == _pAgents
+                ? clampToBounds(
+                    Offset(bounds.width - size.width - 24, 90),
+                    size,
+                    bounds,
+                  )
+                : Offset(120.0 + i * 36, 90.0 + i * 36))
           : clampToBounds(saved.offset, size, bounds);
       i++;
       panels.add(
@@ -2743,26 +2800,6 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   : Colors.white.withValues(alpha: 0.55),
               size: 20,
             ),
-          ),
-          // Open the background-agents panel; the badge shows active runs.
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                tooltip: _t.pdBackgroundAgents,
-                onPressed: () => _float(_pAgents),
-                icon: Icon(
-                  Icons.smart_toy_outlined,
-                  color: Colors.white.withValues(alpha: 0.55),
-                  size: 20,
-                ),
-              ),
-              const Positioned(
-                right: 2,
-                top: 2,
-                child: IgnorePointer(child: BackgroundAgentsBadge()),
-              ),
-            ],
           ),
         ],
       ),

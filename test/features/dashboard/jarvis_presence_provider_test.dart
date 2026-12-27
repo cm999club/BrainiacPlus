@@ -142,7 +142,7 @@ void main() {
 
     final presence = container.read(jarvisPresenceProvider);
     expect(presence.mood, JarvisMood.alert);
-    expect(presence.line, 'DwarfStar (DS4) non risponde: rispondo da Ollama');
+    expect(presence.line, 'Rispondo da Ollama: DwarfStar (DS4) non risponde');
   });
 
   test('Ollama giù, riserva giù: il consiglio è «ollama serve»', () async {

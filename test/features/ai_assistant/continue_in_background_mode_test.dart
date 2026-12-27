@@ -13,15 +13,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'chat_send_harness.dart';
 
-/// With the background switch on, a send goes to the queue instead of
-/// running here. A bare «continua» went there as it was: the queue got
+/// Sent to the background, a task goes to the queue instead of running
+/// here. A bare «continua» went there as it was: the queue got
 /// the word «continua» while ↻ said «Riprova il compito», and the task the
 /// chat had stopped on was never taken up.
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  /// A chat with the pill on Agent and the background switch on, reopened
-  /// on [seed]: what the queue was given goes to [queued].
+  /// A chat with the pill on Agent, reopened on [seed]: what the queue was given goes to [queued].
   Future<(AiChatController, RecordingAgent)> reopen(
     List<AiMessage> seed,
     List<String> queued,
@@ -36,7 +35,6 @@ void main() {
       AgentResponseParser(),
       agentRunner: agent.runner(),
       agentMode: () => AgentMode.agent,
-      backgroundMode: () => true,
       enqueueBackground: (prompt, {required planMode}) {
         queued.add(prompt);
         return 'bgtask:${queued.length}';
@@ -59,7 +57,7 @@ void main() {
       final queued = <String>[];
       final (chat, agent) = await reopen(transcript(), queued);
 
-      await chat.sendComposed('continua');
+      await chat.sendComposed('continua', background: true);
 
       expect(queued, [kBuildLog]);
       expect(agent.calls, isEmpty);
@@ -68,21 +66,21 @@ void main() {
     });
   }
 
-  test('↻ on a chat reply to «continua» says it reruns the task, and '
-      'queues the build-log task', () async {
+  test('↻ on a «continua» sent to the background queues the build-log '
+      'task again', () async {
     final queued = <String>[];
     final (chat, _) = await reopen(chatAnsweredTranscript(), queued);
     expect(chat.retryRerunsTask, isTrue);
 
+    await chat.sendComposed('continua', background: true);
     await chat.retryLast();
 
-    expect(queued, [kBuildLog]);
+    expect(queued, [kBuildLog, kBuildLog]);
   });
 
   /// ↻ on a run queues that task again — the request it was working on,
   /// not the «continua» that took it up — and the queued line names it.
-  /// No test pressed ↻ with the switch on: the queue could get «continua»
-  /// and every test stayed green.
+  /// It goes back where it had been sent.
   for (final (name, transcript) in [
     ('a run that stopped', stoppedTaskTranscript),
     (
@@ -94,14 +92,15 @@ void main() {
       () => continuedThenFinishedTranscript(record: true),
     ),
   ]) {
-    test('↻ on $name queues the build-log task', () async {
+    test('↻ on a task queued after $name queues it again', () async {
       final queued = <String>[];
       final (chat, agent) = await reopen(transcript(), queued);
       expect(chat.retryRerunsTask, isTrue);
 
+      await chat.sendComposed(kBuildLog, background: true);
       await chat.retryLast();
 
-      expect(queued, [kBuildLog]);
+      expect(queued, [kBuildLog, kBuildLog]);
       expect(lastAsked(chat), kBuildLog);
       expect(agent.calls, isEmpty);
       expect(chat.state.messages.map((m) => m.id), contains('a3'));
@@ -130,7 +129,7 @@ void main() {
     ], queued);
     expect(chat.canResume('stop'), isTrue);
 
-    await chat.sendComposed('continua');
+    await chat.sendComposed('continua', background: true);
 
     expect(queued, [request]);
     expect(chat.canResume('stop'), isFalse);
@@ -152,7 +151,7 @@ void main() {
         ),
       ], queued);
 
-      await chat.sendComposed('continua');
+      await chat.sendComposed('continua', background: true);
 
       expect(queued, ['continua']);
     },

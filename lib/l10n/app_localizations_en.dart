@@ -2394,11 +2394,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNoModel => 'no model chosen';
 
   @override
-  String chatAssistantLabel(String model) {
-    return 'Assistant  ·  $model';
-  }
-
-  @override
   String get chatAssistant => 'Assistant';
 
   @override
@@ -2411,15 +2406,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatVoiceOff => 'Core voice: off';
 
   @override
-  String get chatBackgroundOn =>
-      'In the background: the task runs in the Agents panel';
+  String get chatModeChat => 'Chat';
 
   @override
-  String get chatBackgroundOff =>
-      'In the foreground: the task runs here in the chat';
+  String get chatModePlan => 'Plan';
 
   @override
-  String get chatBackgroundNA => 'Background applies to Plan/Agent tasks';
+  String get chatModeAgent => 'Agent';
+
+  @override
+  String get chatModeTitle => 'Mode';
+
+  @override
+  String get chatSendHow => 'Where the agent works';
+
+  @override
+  String get chatSendHere => 'Run here in the chat';
+
+  @override
+  String get chatSendHereSub =>
+      'You see every step; the chat is busy until it ends';
+
+  @override
+  String get chatSendBackground => 'Run in the background';
+
+  @override
+  String get chatSendBackgroundSub => 'It is queued and the chat stays free';
+
+  @override
+  String chatEnginePill(String engine, String model, String state) {
+    return 'Engine: $engine, model $model, $state';
+  }
+
+  @override
+  String get chatEngineOn => 'on';
+
+  @override
+  String get chatEngineOff => 'off';
+
+  @override
+  String get chatEngineChecking => 'checking…';
+
+  @override
+  String get chatEngineReserveAnswers => 'off, the fallback answers';
+
+  @override
+  String get chatEngineUnknownFile => 'model not recognised';
+
+  @override
+  String get chatReserveTitle => 'Fallback';
+
+  @override
+  String get chatEngineTitle => 'Engine in use';
 
   @override
   String get chatHeldTip =>
@@ -2487,11 +2525,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatNewAnswer => 'new answer';
-
-  @override
-  String chatFallbackLabel(String engine) {
-    return '$engine · fallback';
-  }
 
   @override
   String get chatFallbackOff => 'fallback engine off';
@@ -17665,6 +17698,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'sourcemap': 'CODE MAP',
       'git': 'GIT',
       'agents': 'AGENTS',
+      'agentrun': 'AGENT AT WORK',
       'craft': 'CREATIVE APPS',
       'kit': 'KIT',
       'description': 'DESCRIPTION',
@@ -17802,9 +17836,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdShowContext => 'Show the project context';
-
-  @override
-  String get pdBackgroundAgents => 'Background agents';
 
   @override
   String get pdStop => 'Stop';
@@ -19661,7 +19692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String jpDownReserve(String engine, String reserve) {
-    return '$engine is not answering: I am answering from $reserve';
+    return 'Answering from $reserve: $engine is not responding';
   }
 
   @override
@@ -29283,4 +29314,132 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get expReceiptsNoPermission =>
       'The last sign-in did not allow reading Gmail. Sign in again with Gmail turned on.';
+
+  @override
+  String get bvAgentsCaps => 'BACKGROUND AGENTS';
+
+  @override
+  String get bvNone => 'No agent at work.';
+
+  @override
+  String bvSeeAll(int n) {
+    return 'See all ($n)';
+  }
+
+  @override
+  String bvElsewhere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n agents are working in other projects',
+      one: 'One agent is working in another project',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bvWorking(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Working · step $n',
+      zero: 'Starting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWaitsTurn => 'Queued: it starts when its turn comes';
+
+  @override
+  String bvPartsLeft(int left, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'Half done: $left of $total parts to do',
+      one: 'Half done: 1 of $total parts to do',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWatch => 'See what it does';
+
+  @override
+  String get bvResumeParts => 'Resume the missing parts';
+
+  @override
+  String get baPartial => 'Half done';
+
+  @override
+  String get bvAtWork => 'An agent is already working on this project';
+
+  @override
+  String get bvStoppedHalfway => 'The background work is waiting for you';
+
+  @override
+  String get bvNothing =>
+      'No agent has worked on this project in the background yet. When one starts, you see here what it does.';
+
+  @override
+  String get bvOthers => 'Other tasks';
+
+  @override
+  String get bvParts => 'The parts of the work';
+
+  @override
+  String get bvSteps => 'What it has done';
+
+  @override
+  String get bvNoStepsYet =>
+      'No step yet: the first shows here as soon as it is done.';
+
+  @override
+  String get bvStepsGone =>
+      'The single steps show while the app stays open. The report stays in the history.';
+
+  @override
+  String bvDropped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n older steps are not shown.',
+      one: 'One older step is not shown.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvRequest => 'What it was asked';
+
+  @override
+  String get bvShowAll => 'Show all';
+
+  @override
+  String get bvShowLess => 'Show less';
+
+  @override
+  String get bvResult => 'Result';
+
+  @override
+  String get bvNeedsFromYou => 'What it needs from you';
+
+  @override
+  String get bvProblem => 'What went wrong';
+
+  @override
+  String bvModel(String model, String engine) {
+    return 'Working with $model · $engine';
+  }
+
+  @override
+  String bvModelReserve(String model, String engine) {
+    return 'Working with $model · $engine, the reserve engine';
+  }
+
+  @override
+  String get pgAgentRun => 'Agent at work';
+
+  @override
+  String get pgAgentRunHint => 'What a background agent is doing, step by step';
 }

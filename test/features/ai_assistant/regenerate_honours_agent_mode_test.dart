@@ -171,7 +171,6 @@ void main() {
     AiChatController controller({
       required FakeChatLlm llm,
       RecordingAgent? agent,
-      bool background = false,
       List<String>? queued,
     }) => AiChatController(
       llm,
@@ -182,27 +181,27 @@ void main() {
       AgentResponseParser(),
       agentRunner: agent?.runner(),
       agentMode: () => AgentMode.agent,
-      backgroundMode: () => background,
       enqueueBackground: (prompt, {required planMode}) {
         queued?.add(prompt);
         return 'bgtask:1';
       },
     );
 
-    test('Agent mode with the background switch on queues the task', () async {
+    test('a task sent to the background is queued, and the next one '
+        'runs here again', () async {
       final queued = <String>[];
       final agent = RecordingAgent(Directory.systemTemp);
-      final chat = controller(
-        llm: FakeChatLlm(),
-        agent: agent,
-        background: true,
-        queued: queued,
-      );
+      final chat = controller(llm: FakeChatLlm(), agent: agent, queued: queued);
       addTearDown(chat.dispose);
-      await chat.sendComposed('rifai la build');
+      await chat.sendComposed('rifai la build', background: true);
       expect(queued, ['rifai la build']);
       expect(agent.calls, isEmpty);
       expect(chat.state.messages.last.content, contains('background'));
+
+      // The choice was for that task: there is no switch to turn off.
+      await chat.sendComposed('ora i test');
+      expect(queued, ['rifai la build']);
+      expect(agent.calls, isNotEmpty);
     });
 
     test('Agent mode with no executor says so before the conversation '

@@ -37,6 +37,7 @@ import '../../dashboard/controllers/projects_provider.dart'
     show workspaceScannerProvider;
 import '../../settings/providers/ambient_ear_toggle.dart';
 import '../../settings/providers/extended_settings_provider.dart';
+import '../../settings/providers/model_namer_provider.dart';
 import '../../ai_assistant/services/agent_tool_executor.dart' show PhoneTarget;
 import '../phone_api/phone_chat_actions.dart';
 import 'relay_providers.dart' show p2pHostProvider, relayCredentialsProvider;
@@ -153,7 +154,9 @@ PhoneEngineInput _engineNow(Ref ref) {
       : snap.lastCompleted?.finalTokensPerSecond;
   return PhoneEngineInput(
     busy: busy,
-    model: call?.model,
+    model: call == null
+        ? null
+        : ref.read(modelNamerProvider)(call.backendUrl, call.model),
     // Un tasso non finito (o negativo) non esce: il telefono non lo disegna.
     tokensPerSecond: rate != null && rate.isFinite && rate >= 0 ? rate : null,
   );

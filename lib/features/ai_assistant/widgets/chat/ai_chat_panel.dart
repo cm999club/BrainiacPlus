@@ -1,23 +1,21 @@
-import 'dart:math' as math;
-
 import 'dart:async';
 
 import 'package:brainiac_plus/core/widgets/cosmic/cosmic_backdrop.dart'
     show Neon;
 import 'package:brainiac_plus/core/services/local_ai_presets.dart';
-import 'package:brainiac_plus/core/services/model_brand.dart';
 import 'package:brainiac_plus/core/services/voice_output_service.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/theme/colors.dart';
 import 'package:brainiac_plus/core/widgets/brainiac/brainiac_figure.dart';
-import 'package:brainiac_plus/core/widgets/model_logo.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_sessions_controller.dart'
-    show activeChatModeProvider, chatSessionsProvider;
+    show activeChatModeProvider;
 import 'package:brainiac_plus/features/ai_assistant/models/agent_mode.dart';
 import 'package:brainiac_plus/features/ai_assistant/observability/grafana_links.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_browser_button.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_input_bar.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_engine_pill.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_mode_selector.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/cloud_engine_chip.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/gpu_paused_notice.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/inference_chip.dart';
@@ -32,6 +30,8 @@ import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_sessions_m
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_scope_selector.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_scope.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_presence_provider.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_state.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_voice_line.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/message_bubble.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_view_prefs.dart';
@@ -47,16 +47,15 @@ import 'package:brainiac_plus/features/ai_assistant/widgets/chat/suggested_actio
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_title_provider.dart';
-import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../services/agent_turn.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:brainiac_plus/features/devices/widgets/device_target_selector.dart';
+import 'package:brainiac_plus/features/settings/providers/cloud_engine_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/generation_handover.dart';
-import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/agents/project_agents_section.dart';
 import 'package:brainiac_plus/features/settings/settings_paths.dart';
 import 'package:brainiac_plus/routes/app_routes.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -375,6 +374,11 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     });
   }
 
+  /// Read in a listener: [taskHoldsChat] is for builds.
+  bool get _held =>
+      ref.read(chatTaskRunningProvider) ||
+      ref.read(aiChatControllerProvider).isLoading;
+
   @override
   Widget build(BuildContext context) {
     // Once per run: the scope last chosen from the selector comes back.
@@ -385,7 +389,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     // to one brings its mode back. Never while a task holds the chat.
     ref.listen(activeChatModeProvider, (prev, next) {
       final mode = next.mode;
-      if (mode == null || _taskHoldsChat()) return;
+      if (mode == null || _held) return;
       if (ref.read(agentModeProvider) != mode) {
         ref.read(agentModeProvider.notifier).state = mode;
       }
@@ -500,9 +504,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
             LayoutBuilder(
               builder: (context, panel) => Column(
                 children: [
-                  // Two header rows cost ~48 px: only where the panel is tall
-                  // enough to give them.
-                  _buildHeader(settings, tall: panel.maxHeight >= 480),
+                  _buildHeader(),
                   ChatScopeSelector(locked: widget.lockScope),
                   _buildScopeHeldNotice(),
                   // Un compito in corso lo dice nella sua card, col punto a cui
@@ -704,6 +706,24 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                       dispatchComposition(ref, composition);
                       HapticFeedback.lightImpact();
                     },
+                    // Only where something runs: in Chat there is no task
+                    // to send away.
+                    onSendInBackground:
+                        ref.watch(
+                          agentModeProvider.select((m) => m.executesTools),
+                        )
+                        ? (composition) {
+                            dispatchComposition(
+                              ref,
+                              composition,
+                              background: true,
+                            );
+                            HapticFeedback.lightImpact();
+                          }
+                        : null,
+                    tools: const ChatComposerTools(),
+                    // A second row costs ~50 px: a short panel keeps one.
+                    toolsInline: panel.maxHeight < 480,
                     enabled: canCompose,
                     canSend: canSend,
                     // Qui sopra ci sono le card: si risponde anche scrivendo.
@@ -721,21 +741,18 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     );
   }
 
-  Widget _buildHeader(ExtendedAppSettings settings, {bool tall = true}) {
-    // Resolved preset values — the raw settings fields hold stale custom
-    // entries (old llama.cpp endpoint / GGUF model) the preset ignores.
-    final resolvedTarget = settings.aiTarget;
-    // Solo il MODELLO, non «backend · modello»: il nome del backend è già
-    // nella pastiglia qui accanto, quella che porta il pallino di salute,
-    // e la riga di presenza sotto lo ripete una terza volta. Diceva «Qwen
-    // (llama.cpp) · qwen3.8-27b» accanto a «● llama.cpp» e a «In ascolto ·
-    // Qwen (llama.cpp) online».
-    final model = resolvedTarget.model?.trim();
-    final modelLabel = (model == null || model.isEmpty)
-        ? context.l10n.chatNoModel
-        : model;
-    final endpointLabel = resolvedTarget.baseUrl;
-
+  /// One row: who answers (and how it goes, when there is something
+  /// to say), the engine with its model, and the buttons of the
+  /// conversation. What decides about the NEXT message — the mode, the
+  /// device, the background — is by the message, in the composer.
+  Widget _buildHeader() {
+    final project = ref.watch(activeProjectProvider);
+    final cloud = ref.watch(projectCloudEngineProvider(project)) != null;
+    // Idle it only repeated the engine and its health, which the pill says,
+    // in the coral that elsewhere means trouble.
+    final busy = ref.watch(
+      jarvisPresenceProvider.select((p) => p.mood != JarvisMood.idle),
+    );
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -744,207 +761,97 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      // Stretto (telefono, pannello incastonato): due righe. In una sola
-      // riga titolo, chip, modalità e quattro bottoni chiedono ~620px e a
-      // 360 traboccavano di 260.
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final avatar = Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [HudTheme.accent, HudTheme.violet],
-              ),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: HudTheme.accent.withValues(alpha: 0.35),
-                  blurRadius: 18,
-                ),
-              ],
-            ),
-            child: Icon(AppIcons.ai, color: Colors.white, size: 18),
-          );
-          // Due righe invece di cinque: chi e con quale modello, poi lo
-          // stato. L'indirizzo del server sta nel tooltip del modello —
-          // serve quando qualcosa non va, non a ogni messaggio.
-          final titles = Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Tooltip(
-                  message: endpointLabel,
-                  // The maker's logo sits before the model; Orca still
-                  // reads the title as the one line it was.
-                  child: Semantics(
-                    label: context.l10n.chatAssistantLabel(modelLabel),
-                    excludeSemantics: true,
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: context.l10n.chatAssistant,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          TextSpan(
-                            text: '  ·  ',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.6),
-                              fontSize: 12,
-                            ),
-                          ),
-                          // Inside the one line, so it shortens with it.
-                          if (modelBrandOf(model) != null)
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: ModelMark(model: model, size: 14, gap: 5),
-                            ),
-                          TextSpan(
-                            text: modelLabel,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.6),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                      // Single line: in tight embedded layouts a wrapped
-                      // subtitle grows the header and overflows the column.
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+          final title = Row(
+            children: [
+              Flexible(
+                child: Text(
+                  context.l10n.chatAssistant,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
-                const SizedBox(height: 3),
-                // The Core speaks here too: same presence, same entity as
-                // the dashboard instrument — with the speed beside it, read
-                // from the meter where the tokens pass (D1), never from a
-                // /metrics gauge that said «0 tok/s» between scrapes.
-                Row(
-                  children: [
-                    const Flexible(child: JarvisVoiceLine()),
-                    InferenceChip(
-                      owner: ref.read(aiChatControllerProvider.notifier),
-                    ),
-                  ],
-                ),
+              ),
+              if (busy) ...[
+                const SizedBox(width: 10),
+                const Expanded(flex: 4, child: JarvisVoiceLine()),
               ],
-            ),
-          );
-          // Apre la scheda Motore (`AppRoutes.settingsAI`): la scheda «AI»
-          // non c'è più, e il suggerimento dice dove si arriva.
-          final settingsButton = IconButton(
-            onPressed: () {
-              AppRoutes.navigateTo(context, AppRoutes.settingsAI);
-            },
-            icon: const Icon(
-              AppIcons.slidersHorizontal,
-              color: Colors.white70,
-              size: 17,
-            ),
-            tooltip: context.l10n.chatEngineSettings,
-            splashRadius: 18,
-          );
-          const backendChips = Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              CloudEngineChip(),
-              ActiveBackendChip(),
-              BackendStatusDots(),
             ],
           );
-          // 1000, not 700: the right part alone (engine chips with logos,
-          // modes, PC/phone, the buttons) needs ~720 px, more with a cloud
-          // chip; on a half screen the row ran out of the card (the person,
-          // 2026-12-19). In a short panel the second row would push the
-          // composer out instead, so there the old 700 stays.
-          if (constraints.maxWidth < (tall ? 1000 : 700)) {
+          final engine = Row(
+            children: [
+              if (cloud) ...[
+                const Flexible(child: CloudEngineChip()),
+                const SizedBox(width: 6),
+                const ChatEnginePill(compact: true),
+              ] else
+                const Flexible(flex: 3, child: ChatEnginePill()),
+              // The speed, read from the meter where the tokens pass (D1),
+              // never from a /metrics gauge that said «0 tok/s» between
+              // scrapes.
+              Flexible(
+                flex: 2,
+                child: InferenceChip(
+                  owner: ref.read(aiChatControllerProvider.notifier),
+                ),
+              ),
+            ],
+          );
+          final tools = _toolCluster([
+            ChatBrowserButton(projectPath: project),
+            _buildVoiceToggle(),
+            if (widget.showSessionsMenu)
+              ChatSessionsMenu(lockScope: widget.lockScope),
+          ]);
+          // Phone-wide: the engine takes a line of its own, or the model's
+          // name would have no room beside the buttons.
+          if (constraints.maxWidth < 440) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    avatar,
-                    const SizedBox(width: 12),
-                    titles,
-                    _toolCluster([
-                      if (widget.showSessionsMenu)
-                        ChatSessionsMenu(lockScope: widget.lockScope),
-                      settingsButton,
-                    ]),
+                    Expanded(child: title),
+                    tools,
                   ],
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    backendChips,
-                    _buildModeSelector(),
-                    const DeviceTargetSelector(compact: true),
-                    _toolCluster([
-                      _buildBackgroundToggle(),
-                      ChatBrowserButton(
-                        projectPath: ref.watch(activeProjectProvider),
-                      ),
-                      _buildVoiceToggle(),
-                    ]),
-                  ],
-                ),
+                const SizedBox(height: 4),
+                engine,
               ],
             );
           }
           return Row(
             children: [
-              avatar,
-              const SizedBox(width: 12),
-              titles,
-              const SizedBox(width: 12),
-              // Never past the card: if the right part does not fit, it
-              // shrinks a little instead of spilling out.
-              // The title keeps at least 160 px.
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: math.max(0, constraints.maxWidth - 46 - 24 - 160),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Honest backend telemetry: which backend ACTUALLY served the
-                      // last reply (chip), plus one reachability dot per configured
-                      // backend. The composer keeps gating on llmAvailabilityProvider.
-                      backendChips,
-                      const SizedBox(width: 10),
-                      _buildModeSelector(),
-                      const SizedBox(width: 6),
-                      const DeviceTargetSelector(),
-                      const SizedBox(width: 8),
-                      // Gli interruttori della conversazione in una capsula sola:
-                      // prima erano cinque icone sciolte, con forme e misure
-                      // diverse, attaccate ai chip del motore.
-                      _toolCluster([
-                        _buildBackgroundToggle(),
-                        ChatBrowserButton(
-                          projectPath: ref.watch(activeProjectProvider),
-                        ),
-                        _buildVoiceToggle(),
-                        if (widget.showSessionsMenu)
-                          ChatSessionsMenu(lockScope: widget.lockScope),
-                        settingsButton,
-                      ]),
-                    ],
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [HudTheme.accent, HudTheme.violet],
                   ),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: HudTheme.accent.withValues(alpha: 0.35),
+                      blurRadius: 18,
+                    ),
+                  ],
+                ),
+                child: const Icon(AppIcons.ai, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [title, const SizedBox(height: 4), engine],
                 ),
               ),
+              const SizedBox(width: 10),
+              tools,
             ],
           );
         },
@@ -1014,88 +921,6 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     );
   }
 
-  /// Three-way mode selector (Chat / Plan / Agent), Claude-Code style. The
-  /// selected mode shows its label; the others are compact icons. Backed by
-  /// [agentModeProvider] so it gates real execution, not just the UI.
-  Widget _buildModeSelector() {
-    final mode = ref.watch(agentModeProvider);
-    final locked = _taskHoldsChat();
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final m in AgentMode.values)
-            _modeChip(m, selected: m == mode, locked: locked),
-        ],
-      ),
-    );
-  }
-
-  /// The person picked [m]: it applies now and is remembered by the
-  /// conversation, which comes back to it.
-  void _chooseMode(AgentMode m) {
-    ref.read(agentModeProvider.notifier).state = m;
-    final chat = ref.read(activeChatModeProvider);
-    unawaited(
-      ref
-          .read(chatSessionsProvider(ref.read(activeProjectProvider)).notifier)
-          .setMode(chat.id, m),
-    );
-  }
-
-  /// Toggle that sends an executing (plan/agent) task to the background queue
-  /// instead of blocking the chat. Disabled in Chat mode, where nothing runs.
-  Widget _buildBackgroundToggle() {
-    final mode = ref.watch(agentModeProvider);
-    final on = ref.watch(backgroundModeProvider);
-    final enabled = mode.executesTools;
-    final color = on && enabled ? HudTheme.accent : Colors.white54;
-    return Tooltip(
-      message: enabled
-          ? (on
-                ? context.l10n.chatBackgroundOn
-                : context.l10n.chatBackgroundOff)
-          : context.l10n.chatBackgroundNA,
-      child: Opacity(
-        opacity: enabled ? 1 : 0.4,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(999),
-          onTap: enabled
-              ? () => ref.read(backgroundModeProvider.notifier).state = !on
-              : null,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              color: on && enabled
-                  ? color.withValues(alpha: 0.18)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: on && enabled
-                    ? color.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.1),
-              ),
-            ),
-            child: Icon(Icons.cloud_sync_outlined, size: 16, color: color),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Un compito lavora in questa chat: cambiare modalità ricostruiva il
-  /// runner e la chat, e lo staccava a metà. Vale anche per una risposta
-  /// in arrivo, che faceva la stessa fine.
-  bool _taskHoldsChat() =>
-      ref.watch(chatTaskRunningProvider) ||
-      ref.watch(aiChatControllerProvider.select((s) => s.isLoading));
-
   /// Uno scope chiesto mentre il compito lavora aspetta che finisca: la
   /// pagina di un altro progetto mostra ancora questa chat, e lo dice.
   Widget _buildScopeHeldNotice() {
@@ -1136,67 +961,6 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _modeChip(
-    AgentMode m, {
-    required bool selected,
-    required bool locked,
-  }) {
-    final color = switch (m) {
-      AgentMode.chat => Colors.white70,
-      AgentMode.plan => HudTheme.amber,
-      AgentMode.agent => HudTheme.accent,
-    };
-    final icon = switch (m) {
-      AgentMode.chat => Icons.chat_bubble_outline,
-      AgentMode.plan => Icons.map_outlined,
-      AgentMode.agent => Icons.bolt,
-    };
-    final tip = switch (m) {
-      AgentMode.chat => context.l10n.chatModeChatTip,
-      AgentMode.plan => context.l10n.chatModePlanTip,
-      AgentMode.agent => context.l10n.chatModeAgentTip,
-    };
-    return Tooltip(
-      message: locked && !selected ? context.l10n.chatHeldTip : tip,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: locked ? null : () => _chooseMode(m),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: BoxDecoration(
-            color: selected
-                ? color.withValues(alpha: 0.18)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected
-                  ? color.withValues(alpha: 0.5)
-                  : Colors.transparent,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 13, color: selected ? color : Colors.white38),
-              if (selected) ...[
-                const SizedBox(width: 4),
-                Text(
-                  m.label,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1368,6 +1132,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
+                const ProjectAgentAtWork(),
                 _buildSuggestionChips(canSend),
                 const SizedBox(height: 22),
                 // Cosa si può fare qui, detto una volta dove si guarda: le
@@ -1500,119 +1265,6 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
               : null,
         );
       }).toList(),
-    );
-  }
-}
-
-/// Pill naming the backend that ACTUALLY served the last reply. Hidden on the
-/// selected primary; amber with a `· riserva` suffix when the fallback
-/// answered. Hidden until the first reply ([activeBackendUrlProvider] still
-/// null). Public so the header telemetry is widget-testable on its own.
-class ActiveBackendChip extends ConsumerWidget {
-  const ActiveBackendChip({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final active = ref.watch(activeBackendUrlProvider);
-    if (active == null) return const SizedBox.shrink();
-    final service = ref.watch(ollamaServiceProvider);
-    final isPrimary = active == service.baseUrl;
-    // Sul primario questa pastiglia non diceva niente che i pallini
-    // accanto non dicessero già — gli stessi pallini portano il nome E la
-    // salute — e il nome del backend finiva scritto tre volte nella
-    // stessa striscia. Resta solo quando ha una notizia sua: che stai
-    // girando sul ripiego.
-    if (isPrimary) return const SizedBox.shrink();
-    const color = HudTheme.amber;
-    final label = context.l10n.chatFallbackLabel(
-      LocalAiPresets.labelForUrl(active),
-    );
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.55)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-/// One reachability dot per configured backend (primary, then fallback),
-/// replacing the old merged Online/Offline badge that couldn't say WHICH
-/// backend was up. When failover is disabled the fallback dot goes gray with
-/// a "motore di riserva disattivato" tooltip: disabled, not down.
-class BackendStatusDots extends ConsumerWidget {
-  const BackendStatusDots({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(extendedSettingsProvider);
-    final target = settings.aiTarget;
-    final status = ref.watch(backendStatusProvider).asData?.value;
-
-    Color upDown(bool? up) =>
-        up == null ? Colors.blueGrey : (up ? HudTheme.ok : HudTheme.danger);
-
-    // Compact names (spec: "● DS4  ● Ollama") — the full labelForUrl text
-    // ('DwarfStar (DS4)') squeezes the header title into wrapping.
-    String shortLabel(String url) {
-      if (url.startsWith(LocalAiPresets.ds4BaseUrl)) return 'DS4';
-      if (url.startsWith(LocalAiPresets.ollamaBaseUrl)) return 'Ollama';
-      // Mancava, ed è il preset attivo: 'Qwen (llama.cpp)' per intero è
-      // esattamente ciò che il commento qui sopra dice di evitare.
-      if (url.startsWith(LocalAiPresets.llamacppBaseUrl)) return 'llama.cpp';
-      return LocalAiPresets.labelForUrl(url);
-    }
-
-    // Each dot with the logo of the model its engine runs.
-    final dots = <Widget>[
-      _dot(shortLabel(target.baseUrl), upDown(status?.primary), target.model),
-    ];
-    final fallbackUrl = target.fallbackBaseUrl;
-    if (fallbackUrl != null) {
-      final label = shortLabel(fallbackUrl);
-      if (!settings.aiFailoverEnabled) {
-        dots.add(
-          Tooltip(
-            message: context.l10n.chatFallbackOff,
-            child: _dot(label, Colors.grey, target.fallbackModel),
-          ),
-        );
-      } else {
-        dots.add(_dot(label, upDown(status?.fallback), target.fallbackModel));
-      }
-    }
-    return Wrap(spacing: 10, children: dots);
-  }
-
-  Widget _dot(String label, Color color, String? model) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-        const SizedBox(width: 5),
-        ModelMark(model: model, size: 14, gap: 4),
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.7),
-            fontSize: 11,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -32,11 +32,6 @@ AgentMode? agentModeByName(String? name) {
   return null;
 }
 
-/// The active assistant mode — set from the chat header, read by the agent
+/// The active assistant mode — set from the chat's composer, read by the agent
 /// runner/executor (so the mode gates real execution, not just the UI).
 final agentModeProvider = StateProvider<AgentMode>((ref) => AgentMode.agent);
-
-/// When true, an executing (plan/agent) task is dispatched to the background
-/// queue instead of running inline and blocking the chat. Only meaningful in a
-/// mode where [AgentModeMeta.executesTools] is true.
-final backgroundModeProvider = StateProvider<bool>((ref) => false);
