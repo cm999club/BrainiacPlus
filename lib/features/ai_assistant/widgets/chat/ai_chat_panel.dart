@@ -57,6 +57,7 @@ import 'package:brainiac_plus/features/devices/widgets/device_target_selector.da
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/generation_handover.dart';
 import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/agents/project_agents_section.dart';
 import 'package:brainiac_plus/features/settings/settings_paths.dart';
 import 'package:brainiac_plus/routes/app_routes.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -1368,6 +1369,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
+                const ProjectAgentAtWork(),
                 _buildSuggestionChips(canSend),
                 const SizedBox(height: 22),
                 // Cosa si può fare qui, detto una volta dove si guarda: le

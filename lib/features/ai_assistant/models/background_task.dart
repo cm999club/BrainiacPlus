@@ -46,22 +46,42 @@ class TeamSubtaskState {
   final String agentId;
   final TeamSubtaskStatus status;
 
+  /// What the worker was asked, as the planner wrote it: with it «Riprendi»
+  /// does this part again without planning the whole task a second time.
+  /// Null in a task saved before 2026-12-26.
+  final String? prompt;
+
+  /// How it ended, in one line: what the parts after it are told, and why
+  /// a failed one failed. Null until it ends.
+  final String? note;
+
   const TeamSubtaskState({
     required this.title,
     required this.agentId,
     this.status = TeamSubtaskStatus.pending,
+    this.prompt,
+    this.note,
   });
 
-  TeamSubtaskState copyWith({TeamSubtaskStatus? status}) => TeamSubtaskState(
-    title: title,
-    agentId: agentId,
-    status: status ?? this.status,
-  );
+  TeamSubtaskState copyWith({TeamSubtaskStatus? status, String? note}) =>
+      TeamSubtaskState(
+        title: title,
+        agentId: agentId,
+        status: status ?? this.status,
+        prompt: prompt,
+        note: note ?? this.note,
+      );
+
+  /// This part to be done again: how it ended the last time goes.
+  TeamSubtaskState again() =>
+      TeamSubtaskState(title: title, agentId: agentId, prompt: prompt);
 
   Map<String, dynamic> toJson() => {
     'title': title,
     'agentId': agentId,
     'status': status.name,
+    if (prompt != null) 'prompt': prompt,
+    if (note != null) 'note': note,
   };
 
   /// Unknown/absent status → pending: a persisted checklist we can no longer
@@ -75,6 +95,8 @@ class TeamSubtaskState {
         (s) => s.name == name,
         orElse: () => TeamSubtaskStatus.pending,
       ),
+      prompt: json['prompt'] as String?,
+      note: json['note'] as String?,
     );
   }
 }
@@ -214,6 +236,13 @@ class BackgroundTask {
     }
   }
 
+  /// The parts of a team run not done yet, once the run has ended: what
+  /// «Riprendi» would do. 0 for a single run, or while it works.
+  int get partsLeft => isActive
+      ? 0
+      : teamSubtasks?.where((s) => s.status != TeamSubtaskStatus.done).length ??
+            0;
+
   /// Queued or running — i.e. still counts toward the "active" badge.
   bool get isActive =>
       status == TaskStatus.queued || status == TaskStatus.running;
@@ -244,6 +273,9 @@ class BackgroundTask {
     /// A task put back in the queue («Riprendi») has not finished yet.
     bool clearFinished = false,
 
+    /// The reason it stopped the last time is not this round's.
+    bool clearError = false,
+
     /// …and its new round has not said how much margin is left.
     bool clearAutopilotLine = false,
   }) {
@@ -261,7 +293,7 @@ class BackgroundTask {
       iterations: iterations ?? this.iterations,
       completed: completed ?? this.completed,
       summary: summary ?? this.summary,
-      error: error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
       teamSubtasks: teamSubtasks ?? this.teamSubtasks,
       outcome: outcome ?? this.outcome,
       autopilotLine: clearAutopilotLine

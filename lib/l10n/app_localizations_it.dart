@@ -17711,6 +17711,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'sourcemap': 'MAPPA DEL CODICE',
       'git': 'GIT',
       'agents': 'AGENTI',
+      'agentrun': 'AGENTE AL LAVORO',
       'craft': 'APP CREATIVE',
       'kit': 'KIT',
       'description': 'DESCRIZIONE',
@@ -17848,9 +17849,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pdShowContext => 'Mostra il contesto del progetto';
-
-  @override
-  String get pdBackgroundAgents => 'Agenti in background';
 
   @override
   String get pdStop => 'Ferma';
@@ -19716,7 +19714,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String jpDownReserve(String engine, String reserve) {
-    return '$engine non risponde: rispondo da $reserve';
+    return 'Rispondo da $reserve: $engine non risponde';
   }
 
   @override
@@ -29368,4 +29366,133 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get expReceiptsNoPermission =>
       'All’ultimo accesso manca il permesso di leggere Gmail. Accedi di nuovo con Gmail acceso.';
+
+  @override
+  String get bvAgentsCaps => 'AGENTI IN BACKGROUND';
+
+  @override
+  String get bvNone => 'Nessun agente al lavoro.';
+
+  @override
+  String bvSeeAll(int n) {
+    return 'Vedi tutti ($n)';
+  }
+
+  @override
+  String bvElsewhere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n agenti lavorano in altri progetti',
+      one: 'Un agente lavora in un altro progetto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bvWorking(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Sta lavorando · passo $n',
+      zero: 'Sta iniziando',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWaitsTurn => 'In coda: parte quando tocca a lui';
+
+  @override
+  String bvPartsLeft(int left, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'Finito a metà: $left parti su $total da fare',
+      one: 'Finito a metà: 1 parte su $total da fare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWatch => 'Guarda cosa fa';
+
+  @override
+  String get bvResumeParts => 'Riprendi le parti mancanti';
+
+  @override
+  String get baPartial => 'Finito a metà';
+
+  @override
+  String get bvAtWork => 'Un agente sta già lavorando a questo progetto';
+
+  @override
+  String get bvStoppedHalfway => 'Il lavoro in background aspetta te';
+
+  @override
+  String get bvNothing =>
+      'Nessun agente ha ancora lavorato in background a questo progetto. Quando ne parte uno, qui vedi cosa fa.';
+
+  @override
+  String get bvOthers => 'Altri compiti';
+
+  @override
+  String get bvParts => 'Le parti del lavoro';
+
+  @override
+  String get bvSteps => 'Cosa ha fatto';
+
+  @override
+  String get bvNoStepsYet =>
+      'Ancora nessun passo: il primo compare qui appena è fatto.';
+
+  @override
+  String get bvStepsGone =>
+      'I singoli passi si vedono finché l’app resta aperta. Il resoconto resta nello storico.';
+
+  @override
+  String bvDropped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n passi più vecchi non sono mostrati.',
+      one: 'Un passo più vecchio non è mostrato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvRequest => 'Cosa gli è stato chiesto';
+
+  @override
+  String get bvShowAll => 'Mostra tutto';
+
+  @override
+  String get bvShowLess => 'Mostra meno';
+
+  @override
+  String get bvResult => 'Risultato';
+
+  @override
+  String get bvNeedsFromYou => 'Cosa serve da te';
+
+  @override
+  String get bvProblem => 'Cosa è andato storto';
+
+  @override
+  String bvModel(String model, String engine) {
+    return 'Lavora con $model · $engine';
+  }
+
+  @override
+  String bvModelReserve(String model, String engine) {
+    return 'Lavora con $model · $engine, il motore di riserva';
+  }
+
+  @override
+  String get pgAgentRun => 'Agente al lavoro';
+
+  @override
+  String get pgAgentRunHint =>
+      'Cosa sta facendo un agente in background, passo per passo';
 }

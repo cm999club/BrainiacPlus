@@ -41,6 +41,7 @@ import 'ai_chat_controller.dart'
         buildAgenticRunner,
         buildOllamaChat,
         runSandboxProvider;
+import 'background_run_log.dart';
 import 'code_map_providers.dart';
 import '../../settings/providers/decision_engine_providers.dart';
 
@@ -172,6 +173,7 @@ final backgroundAgentQueueProvider =
         // A task that leaves the list takes its undo record with it: nothing
         // could reach the record any more, it would only fill the disk.
         onRemoved: (taskId) {
+          ref.read(backgroundRunLogProvider.notifier).remove(taskId);
           final dir = backgroundCheckpointDir(
             ref.read(backgroundCheckpointRootProvider)(),
             taskId,
@@ -439,13 +441,21 @@ final backgroundAgentQueueProvider =
               // chat le vede come «· in background», mai come sue. L'owner
               // è il gettone del compito: l'ufficio trova la chiamata
               // aperta di *questo* compito, e la chat non la scambia per sua.
-              return InferenceScope(
+              final scope = InferenceScope(
                 ScopeKind.background,
                 owner: queue.inferenceOwnerOf(task.id),
-              ).run(
+              );
+              // Cosa sta facendo, passo per passo, per la scheda del
+              // progetto: solo in memoria.
+              final log = ref.read(backgroundRunLogProvider.notifier)
+                ..start(task.id, scope);
+              return scope.run(
                 () => orchestrator.execute(
                   task,
-                  onStep: onStep,
+                  onStep: (step) {
+                    log.step(task.id, step);
+                    onStep(step);
+                  },
                   shouldContinue: shouldContinue,
                   signal: signal,
                   onTeamProgress: onTeamProgress,

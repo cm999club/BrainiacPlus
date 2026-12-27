@@ -16916,6 +16916,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'sourcemap': '代码地图',
       'git': 'GIT',
       'agents': '代理',
+      'agentrun': '工作中的代理',
       'craft': '创意应用',
       'kit': '工具包',
       'description': '描述',
@@ -17051,9 +17052,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdShowContext => '显示项目上下文';
-
-  @override
-  String get pdBackgroundAgents => '后台代理';
 
   @override
   String get pdStop => '停止';
@@ -18824,7 +18822,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String jpDownReserve(String engine, String reserve) {
-    return '$engine 无响应：我正在通过 $reserve 回答';
+    return '正在通过 $reserve 回答：$engine 无响应';
   }
 
   @override
@@ -27920,4 +27918,126 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get expReceiptsNoPermission => '上次登录没有授予读取 Gmail 的权限。请开启 Gmail 后重新登录。';
+
+  @override
+  String get bvAgentsCaps => '后台代理';
+
+  @override
+  String get bvNone => '没有正在工作的代理。';
+
+  @override
+  String bvSeeAll(int n) {
+    return '查看全部（$n）';
+  }
+
+  @override
+  String bvElsewhere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个代理正在其他项目中工作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bvWorking(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '正在工作 · 第 $n 步',
+      zero: '正在开始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWaitsTurn => '排队中：轮到它时开始';
+
+  @override
+  String bvPartsLeft(int left, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '完成了一部分：$total 部分中还有 $left 部分要做',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvWatch => '看它在做什么';
+
+  @override
+  String get bvResumeParts => '继续未完成的部分';
+
+  @override
+  String get baPartial => '完成了一部分';
+
+  @override
+  String get bvAtWork => '已有代理在处理此项目';
+
+  @override
+  String get bvStoppedHalfway => '后台工作在等你';
+
+  @override
+  String get bvNothing => '还没有代理在后台处理过此项目。有代理开始时，你可以在这里看到它在做什么。';
+
+  @override
+  String get bvOthers => '其他任务';
+
+  @override
+  String get bvParts => '工作的各个部分';
+
+  @override
+  String get bvSteps => '它做了什么';
+
+  @override
+  String get bvNoStepsYet => '还没有步骤：第一步完成后会显示在这里。';
+
+  @override
+  String get bvStepsGone => '各个步骤只在应用保持打开时可见。报告保存在历史记录中。';
+
+  @override
+  String bvDropped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '有 $n 个更早的步骤未显示。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvRequest => '对它的要求';
+
+  @override
+  String get bvShowAll => '显示全部';
+
+  @override
+  String get bvShowLess => '收起';
+
+  @override
+  String get bvResult => '结果';
+
+  @override
+  String get bvNeedsFromYou => '需要你做什么';
+
+  @override
+  String get bvProblem => '出了什么问题';
+
+  @override
+  String bvModel(String model, String engine) {
+    return '正在使用 $model · $engine';
+  }
+
+  @override
+  String bvModelReserve(String model, String engine) {
+    return '正在使用 $model · $engine（备用引擎）';
+  }
+
+  @override
+  String get pgAgentRun => '工作中的代理';
+
+  @override
+  String get pgAgentRunHint => '后台代理正在做什么，逐步查看';
 }
