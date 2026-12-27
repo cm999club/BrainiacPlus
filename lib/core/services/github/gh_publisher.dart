@@ -7,6 +7,7 @@ import '../env_vault/age_cli.dart' show isAgeFile;
 import '../git/safe_git.dart';
 import '../../web_images/image_credits.dart';
 import '../process_runner.dart';
+import 'gh_client.dart' show GhCallFailed, isGithubRepoName, isGithubWebUrl;
 import 'gh_process.dart';
 import 'project_repo.dart';
 
@@ -96,18 +97,21 @@ String describeOutgoing(
             '«${newName ?? ''}», branch ${f.branch}, $commits.'
       : 'Push su GitHub$who: ${f.repo.repo ?? 'origin'}, branch '
             '${f.branch}, $commits.';
-  final notes = <String>[
-    if (f.oldAgentCommits.isNotEmpty)
-      '${f.oldAgentCommits.length} commit hanno l\'autore vecchio '
-          '«BrainiacPlus <$kAgentCommitEmail>», senza motore né modello: '
-          'escono così.',
-    if (f.unexpected.isNotEmpty)
-      'Autore o committer inattesi in: '
-          '${f.unexpected.map((c) => c.sha.substring(0, 7)).join(', ')}.',
-    if (f.draftImages.isNotEmpty) f.draftImages,
-  ];
-  return [what, ...notes].join(' ');
+  return [what, ...outgoingNotes(f)].join(' ');
 }
+
+/// What the person should know of what leaves, beyond where it goes: old or
+/// unexpected authors, pictures still to authorise.
+List<String> outgoingNotes(OutgoingFacts f) => [
+  if (f.oldAgentCommits.isNotEmpty)
+    '${f.oldAgentCommits.length} commit hanno l\'autore vecchio '
+        '«BrainiacPlus <$kAgentCommitEmail>», senza motore né modello: '
+        'escono così.',
+  if (f.unexpected.isNotEmpty)
+    'Autore o committer inattesi in: '
+        '${f.unexpected.map((c) => c.sha.substring(0, 7)).join(', ')}.',
+  if (f.draftImages.isNotEmpty) f.draftImages,
+];
 
 /// What a `git push` adds to the environment: no terminal prompt. Without
 /// a credential helper git would otherwise ask for a username on a terminal
@@ -193,9 +197,13 @@ class OutgoingCommit {
     required this.authorName,
     required this.authorEmail,
     required this.committerEmail,
+    this.subject = '',
   });
 
   final String sha;
+
+  /// The first line of its message: the name of the version.
+  final String subject;
   final String authorName;
   final String authorEmail;
   final String committerEmail;
@@ -306,7 +314,7 @@ class GhPublisher {
       root,
       '--no-replace-objects',
       'log',
-      '--format=%H%x09%an%x09%ae%x09%ce',
+      '--format=%H%x09%an%x09%ae%x09%ce%x09%s',
       ...range,
     ]);
     if (!log.ok) {
@@ -316,12 +324,19 @@ class GhPublisher {
     }
     final commits = <OutgoingCommit>[
       for (final line in log.stdout.split('\n'))
-        if (line.split('\t').length == 4)
+        if (line.split('\t') case [
+          final sha,
+          final name,
+          final email,
+          final committer,
+          ...final subject,
+        ])
           OutgoingCommit(
-            sha: line.split('\t')[0],
-            authorName: line.split('\t')[1],
-            authorEmail: line.split('\t')[2],
-            committerEmail: line.split('\t')[3],
+            sha: sha,
+            authorName: name,
+            authorEmail: email,
+            committerEmail: committer,
+            subject: subject.join('\t'),
           ),
     ];
     return OutgoingFacts(
@@ -491,6 +506,87 @@ class GhPublisher {
       'origin',
       '--push',
     ], root);
+  }
+
+  /// `POST /user/repos`, then [connect] and the first push. For the login
+  /// of the GitHub App, whose token GitHub does not let through
+  /// `gh repo create` (GraphQL): it works only when the app may create
+  /// repositories ([GhInstallation.canCreateRepos]).
+  Future<ProcessRunResult> publishThroughApi(
+    String root,
+    String name,
+    String branch, {
+    required String owner,
+    required bool private,
+  }) async {
+    if (!isGithubNewRepoName(name)) {
+      throw ArgumentError.value(name, 'name', 'not a repo name');
+    }
+    final made = await gh([
+      'api',
+      '-X',
+      'POST',
+      'user/repos',
+      '-f',
+      'name=$name',
+      '-F',
+      'private=$private',
+    ], root);
+    if (!made.ok) return made;
+    final connected = await connect(root, '$owner/$name');
+    if (!connected.ok) return connected;
+    return push(root, branch);
+  }
+
+  /// `git remote add origin https://github.com/OWNER/NAME.git`: the project
+  /// goes there from now on. Git refuses when there is an `origin` already.
+  Future<ProcessRunResult> connect(String root, String repo) {
+    if (!isGithubRepoName(repo)) {
+      throw ArgumentError.value(repo, 'repo', 'not owner/name');
+    }
+    return git([
+      '-C',
+      root,
+      'remote',
+      'add',
+      'origin',
+      'https://github.com/$repo.git',
+    ]);
+  }
+
+  /// Opens a pull request from [head] into [base], both branches of [repo];
+  /// answers its page, or why not.
+  Future<({String? url, String? error})> openPullRequest(
+    String root,
+    String repo, {
+    required String head,
+    required String base,
+    required String title,
+    String body = '',
+  }) async {
+    if (!isGithubRepoName(repo)) {
+      throw ArgumentError.value(repo, 'repo', 'not owner/name');
+    }
+    final r = await gh([
+      'api',
+      '-X',
+      'POST',
+      'repos/$repo/pulls',
+      '-f',
+      'title=$title',
+      '-f',
+      'head=$head',
+      '-f',
+      'base=$base',
+      '-f',
+      'body=$body',
+    ], root);
+    if (!r.ok) return (url: null, error: GhCallFailed.from(r).line);
+    try {
+      final url = (jsonDecode(r.stdout) as Map)['html_url'];
+      if (url is String && isGithubWebUrl(url)) return (url: url, error: null);
+    } catch (_) {}
+    return (url: null, error: 'gh: unexpected answer');
   }
 
   /// `git -C ROOT push -u origin BRANCH`. Never `--force`.

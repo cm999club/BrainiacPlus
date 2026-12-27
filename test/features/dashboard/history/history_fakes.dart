@@ -5,6 +5,7 @@ import 'package:brainiac_plus/core/git_history/history_reader.dart';
 import 'package:brainiac_plus/core/git_history/save_and_update.dart';
 import 'package:brainiac_plus/core/git_history/time_travel.dart';
 import 'package:brainiac_plus/core/git_history/time_travel_state.dart';
+import 'package:brainiac_plus/core/services/github/github_destination.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/inference_gate.dart';
 import 'package:brainiac_plus/features/dashboard/history/history_explainer.dart';
@@ -48,7 +49,11 @@ class FakeReader extends HistoryReader {
     this.ahead,
     this.fileHits = const {},
     this.pageSize,
+    this.saved = const {},
   }) : super(_noGit);
+
+  /// The last saved text of a file, by path.
+  Map<String, String> saved;
 
   List<HistoryCommit> commits;
   List<WorkingChange> changes;
@@ -103,6 +108,9 @@ class FakeReader extends HistoryReader {
     FileStat stat, {
     int context = 3,
   }) async => diffs['$to:${stat.path}'];
+
+  @override
+  Future<String?> savedText(String root, String path) async => saved[path];
 
   @override
   Future<String> commitBody(String root, String sha) async => '';
@@ -245,9 +253,15 @@ class FakeSaveAndUpdate extends SaveAndUpdate {
   Future<TravelOutcome> save(
     String root,
     List<String> paths,
-    String message,
-  ) async {
-    calls.add('save ${paths.join(',')} | $message');
+    String message, {
+    List<String> renamedFrom = const [],
+    List<String> unfollow = const [],
+  }) async {
+    calls.add(
+      'save ${paths.join(',')} | $message'
+      '${renamedFrom.isEmpty ? '' : ' | from ${renamedFrom.join(',')}'}'
+      '${unfollow.isEmpty ? '' : ' | unfollow ${unfollow.join(',')}'}',
+    );
     return next;
   }
 
@@ -296,6 +310,17 @@ class HistoryFakes {
   TimeTravelState? trial;
   bool agentBusy = false;
 
+  /// Where a publish would go; a function, read again at each check.
+  GithubDestination Function() destination = () => const GithubDestination(
+    state: DestinationState.ready,
+    login: 'me',
+    repo: 'me/app',
+    host: 'github.com',
+    isPrivate: true,
+    branch: 'main',
+    defaultBranch: 'main',
+  );
+
   List<Override> get overrides => [
     historyReaderProvider.overrideWithValue(reader),
     timeTravelProvider.overrideWithValue(travel),
@@ -310,6 +335,7 @@ class HistoryFakes {
     ),
     historyGateProvider.overrideWithValue(gate),
     timeTravelStateProvider.overrideWith((ref, path) => trial),
+    githubDestinationProvider.overrideWith((ref, path) async => destination()),
     projectAgentBusyProvider.overrideWith((ref, path) => agentBusy),
     myEmailProvider.overrideWith((ref, path) async => 'persona@example.it'),
   ];

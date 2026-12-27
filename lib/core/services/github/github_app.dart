@@ -15,3 +15,19 @@ const String kGithubAppClientId = 'Iv23liPbminkUnLHRq43';
 /// user token needs the client secret).
 const String kGithubAppAuthorizationsUrl =
     'https://github.com/settings/apps/authorizations';
+
+/// Where the person installs the app and picks the repositories it works on.
+const String kGithubAppInstallUrl =
+    'https://github.com/apps/brainiacplus/installations/new';
+
+/// Where the person adds a repository to an app that is installed already.
+String githubInstallationUrl(int id) =>
+    'https://github.com/settings/installations/$id';
+
+/// GitHub's «new repository» page, filled in: the person looks, and creates
+/// it there (documented: «Creating a repository from a URL query»).
+Uri newRepositoryUrl(String name, {required bool private}) => Uri.https(
+  'github.com',
+  '/new',
+  {'name': name, 'visibility': private ? 'private' : 'public', 'owner': '@me'},
+);
