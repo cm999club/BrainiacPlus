@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:brainiac_plus/core/git_history/branch_ops.dart';
+import 'package:brainiac_plus/core/git_history/history_reader.dart';
 import 'package:brainiac_plus/core/git_history/save_and_update.dart';
 import 'package:brainiac_plus/core/git_history/time_travel.dart';
 import 'package:brainiac_plus/core/services/git/safe_git.dart';
@@ -108,6 +109,111 @@ void main() {
         expect(await repo.git(['log', '-1', '--format=%s']), message);
       },
     );
+
+    test('a rename is saved whole, the old name does not stay', () async {
+      await repo.commit('one', {'old.txt': 'same text\n' * 5, 'b': '1'});
+      await repo.git(['mv', 'old.txt', 'new.txt']);
+      final change = (await HistoryReader(
+        runGit,
+      ).workingChanges(repo.root))!.single;
+      expect(change.kind, ChangeKind.renamed);
+      expect(
+        await su.save(
+          repo.root,
+          [change.path],
+          'mv',
+          renamedFrom: [change.oldPath!],
+        ),
+        isA<TravelOk>(),
+      );
+      expect(await repo.git(['status', '--porcelain']), isEmpty);
+      expect(await repo.git(['ls-tree', '--name-only', 'HEAD']), 'b\nnew.txt');
+    });
+
+    test('a file already removed with git rm is saved as removed', () async {
+      await repo.commit('one', {'a': '1', 'b': '1'});
+      await repo.git(['rm', '-q', 'a']);
+      expect(await su.save(repo.root, ['a'], 'rm a'), isA<TravelOk>());
+      expect(await repo.git(['ls-tree', '--name-only', 'HEAD']), 'b');
+    });
+
+    test('an ignored file git follows leaves git, not the disk', () async {
+      await repo.commit('one', {'build/out.txt': '1', 'a': '1'});
+      repo.write('.gitignore', 'build/\n');
+      repo.write('build/out.txt', '2');
+      repo.write('build/new.txt', 'never listed');
+      repo.write('a', '2');
+      repo.write('c', 'left for later');
+      final reader = HistoryReader(runGit);
+      final before = (await reader.workingChanges(repo.root))!;
+      expect(
+        {for (final c in before) c.path: c.ignored},
+        {'a': false, 'build/out.txt': true, '.gitignore': false, 'c': false},
+      );
+      expect(
+        await su.save(
+          repo.root,
+          ['a', '.gitignore'],
+          'stop following build',
+          unfollow: ['build/out.txt'],
+        ),
+        isA<TravelOk>(),
+      );
+      expect(repo.read('build/out.txt'), '2');
+      expect(
+        await repo.git(['ls-tree', '-r', '--name-only', 'HEAD']),
+        '.gitignore\na',
+      );
+      expect(await repo.git(['status', '--porcelain']), '?? c');
+      // Changed again, it does not come back.
+      repo.write('build/out.txt', '3');
+      expect((await reader.workingChanges(repo.root))!.single.path, 'c');
+    });
+
+    test('files staged elsewhere stop an unfollowing version', () async {
+      await repo.commit('one', {'build/out.txt': '1', 'a': '1'});
+      repo.write('.gitignore', 'build/\n');
+      repo.write('build/out.txt', '2');
+      repo.write('a', '2');
+      await repo.git(['add', 'a']);
+      final head = await repo.git(['rev-parse', 'HEAD']);
+      final o = await su.save(
+        repo.root,
+        ['.gitignore'],
+        'x',
+        unfollow: ['build/out.txt'],
+      );
+      expect((o as TravelRefused).reason, contains('a'));
+      expect(await repo.git(['rev-parse', 'HEAD']), head);
+      expect(await repo.git(['ls-files', 'build']), 'build/out.txt');
+    });
+
+    test('a file taken out from the terminal is saved as taken out', () async {
+      await repo.commit('one', {'build/out.txt': '1', '.gitignore': ''});
+      repo.write('.gitignore', 'build/\n');
+      await repo.git(['rm', '-q', '--cached', 'build/out.txt']);
+      final changes = (await HistoryReader(runGit).workingChanges(repo.root))!;
+      final out = changes.singleWhere((c) => c.path == 'build/out.txt');
+      expect(out.unfollowed, isTrue);
+      expect(
+        await su.save(
+          repo.root,
+          ['.gitignore'],
+          'out',
+          unfollow: ['build/out.txt'],
+        ),
+        isA<TravelOk>(),
+      );
+      expect(await repo.git(['status', '--porcelain']), isEmpty);
+      expect(repo.read('build/out.txt'), '1');
+    });
+
+    test('out of the index and new again is one change, not two', () async {
+      await repo.commit('one', {'a': '1', 'b': '1'});
+      await repo.git(['rm', '-q', '--cached', 'a']);
+      final changes = (await HistoryReader(runGit).workingChanges(repo.root))!;
+      expect(changes.single.kind, ChangeKind.modified);
+    });
 
     test('a path with glob characters is taken literally', () async {
       await repo.commit('one', {'a1.txt': '1', 'b.md': '1'});
@@ -388,6 +494,23 @@ void main() {
         kPushBehindText,
       );
       expect(explainPushFailure('fatal: other'), contains('fatal: other'));
+      expect(
+        explainPushFailure(
+          'remote: Permission to me/app.git denied to me.\n'
+          "fatal: unable to access 'https://github.com/me/app.git/': The "
+          'requested URL returned error: 403',
+        ),
+        contains("che l'app BrainiacPlus sia accesa"),
+      );
+      expect(
+        explainPushFailure(
+          ' ! [remote rejected] main -> main (refusing to allow a GitHub App '
+          'to create or update workflow `.github/workflows/a.yml` without '
+          '`workflows` permission)',
+        ),
+        contains('«Workflows»'),
+      );
+      expect(explainPushFailure('timeout'), contains('non risponde'));
     });
   });
 

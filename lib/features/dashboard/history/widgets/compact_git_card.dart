@@ -192,6 +192,14 @@ class _CompactGitCardState extends ConsumerState<CompactGitCard> {
                   ),
                   style: TextStyle(color: kTextDim, fontSize: 12),
                 ),
+                // Saved, and never left: there is no «Salva…» to pass by.
+                if (n == 0 && ab.ahead > 0 && trial == null)
+                  TextButton(
+                    key: const ValueKey('hist.card.publish'),
+                    onPressed: () =>
+                        showSaveVersion(context, _path, publish: true),
+                    child: Text(context.l10n.saveVPublishEllipsis),
+                  ),
                 TextButton(
                   key: const ValueKey('hist.update.open'),
                   onPressed: () => showUpdate(context, _path),

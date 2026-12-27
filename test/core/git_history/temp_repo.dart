@@ -107,6 +107,12 @@ class TempRepo {
   }
 
   void dispose() {
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    if (!dir.existsSync()) return;
+    try {
+      dir.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Windows may still hold a file of git's for a moment.
+      if (!Platform.isWindows) rethrow;
+    }
   }
 }

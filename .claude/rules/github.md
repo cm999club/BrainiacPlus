@@ -38,8 +38,13 @@ da SafeGit, mandare le variabili del `.env` a GitHub. Codice in
 | Scrive (`gh repo create`, `git push`) | `GhPublisher` |
 | Lancia `gh`, col token come `GH_TOKEN` | `runGhProcess` |
 | GitHub App «BrainiacPlus»: device flow, solo Client ID, nessun secret | `github_app.dart`; token in `~/.brainiac/github/app_token.json` |
+| Dove andrebbe un progetto: account, repository, chi lo vede, che cosa manca | `readGithubDestination` in `github_destination.dart` |
 | Scheda in «Connessioni» (stato, mai il token) | `github_connection_card.dart` |
 
+- L'app crea repository solo se la sua installazione ha il permesso
+  (`GhInstallation.canCreateRepos`): non l'ha, ed è una scelta dell'utente.
+  Senza, «Salva versione» apre github.com/new già compilato.
+- Una visibilità che GitHub non dice è «sconosciuta», mai «privato».
 - I commit dell'agente hanno autore `BrainiacPlus (<motore> · <modello>)
   <brainiacplus@local>`, messo dall'ambiente di ogni `run`; il committer è
   l'utente.

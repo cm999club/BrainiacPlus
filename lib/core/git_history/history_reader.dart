@@ -35,6 +35,9 @@ class AheadBehind {
   final String? upstream;
 }
 
+/// What happened to a file since the last saved version, in one word.
+enum ChangeKind { added, modified, deleted, renamed, conflict }
+
 class WorkingChange {
   const WorkingChange({
     required this.path,
@@ -42,6 +45,8 @@ class WorkingChange {
     required this.untracked,
     required this.secret,
     this.oldPath,
+    this.ignored = false,
+    this.unfollowed = false,
   });
   final String path;
 
@@ -54,6 +59,27 @@ class WorkingChange {
 
   /// A file that must never be saved by the app (`.env`, keys…).
   final bool secret;
+
+  /// `.gitignore` covers it, but git follows it already: ignoring does not
+  /// stop git from following a file, so it keeps showing up among the
+  /// changes until someone takes it out ([SaveAndUpdate.save] with
+  /// `unfollow`).
+  final bool ignored;
+
+  /// Already taken out of git (`git rm --cached`) and still on the disk:
+  /// saving it means the next version does not hold it any more.
+  final bool unfollowed;
+
+  /// The unmerged codes of `git status`: both sides touched the file.
+  static const _conflicts = {'DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU'};
+
+  ChangeKind get kind {
+    if (_conflicts.contains(code)) return ChangeKind.conflict;
+    if (untracked || code[0] == 'A' || code == ' A') return ChangeKind.added;
+    if (oldPath != null) return ChangeKind.renamed;
+    if (code.contains('D')) return ChangeKind.deleted;
+    return ChangeKind.modified;
+  }
 }
 
 class HistoryReader {
@@ -305,7 +331,7 @@ class HistoryReader {
     ]);
     if (out == null) return null;
     final parts = out.split('\x00');
-    final changes = <WorkingChange>[];
+    final entries = <String, ({String code, String? oldPath})>{};
     for (var i = 0; i < parts.length; i++) {
       final e = parts[i];
       if (e.length < 4) continue;
@@ -314,18 +340,52 @@ class HistoryReader {
       // A rename or copy carries its old path in the next field.
       final moved = code.contains('R') || code.contains('C');
       final oldPath = moved && i + 1 < parts.length ? parts[++i] : null;
-      changes.add(
+      // Taken out of the index but still there and not ignored, git lists
+      // a file twice (`D ` and `??`): for the person it is one change.
+      entries[path] = entries.containsKey(path)
+          ? (code: ' M', oldPath: null)
+          : (code: code, oldPath: oldPath);
+    }
+    final ignored = entries.isEmpty
+        ? const <String>{}
+        : await trackedIgnored(root);
+    return [
+      for (final MapEntry(key: path, value: e) in entries.entries)
         WorkingChange(
           path: path,
-          code: code,
-          untracked: code == '??',
+          code: e.code,
+          untracked: e.code == '??',
           secret: secretsAmong(root, [path]).isNotEmpty,
-          oldPath: oldPath,
+          oldPath: e.oldPath,
+          ignored: ignored.contains(path),
+          unfollowed: e.code == 'D ' && _onDisk(root, path),
         ),
-      );
-    }
-    return changes;
+    ];
   }
+
+  /// The files git follows although `.gitignore` covers them.
+  Future<Set<String>> trackedIgnored(String root) async {
+    final out = await _out(root, [
+      'ls-files',
+      '--cached',
+      '--ignored',
+      '--exclude-standard',
+      '-z',
+    ]);
+    if (out == null) return const {};
+    return out.split('\x00').where((s) => s.isNotEmpty).toSet();
+  }
+
+  /// The text of [path] as the last saved version holds it; null when it
+  /// is not there or is not text.
+  Future<String?> savedText(String root, String path) async {
+    final out = await _out(root, ['show', 'HEAD:$path']);
+    return out == null || out.contains('\x00') ? null : out;
+  }
+
+  static bool _onDisk(String root, String path) =>
+      FileSystemEntity.typeSync(p.join(root, path), followLinks: false) !=
+      FileSystemEntityType.notFound;
 }
 
 int _lineCount(String text) {
