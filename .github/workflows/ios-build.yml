@@ -33,7 +33,13 @@ jobs:
           sudo xcode-select -s "$newest"
           xcodebuild -version
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          # Homebrew has no ready-made copy for Intel Macs: take the project's own.
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version
       - name: Generate the Xcode project
         run: xcodegen generate --spec project.yml
       - name: Install the Metal toolchain
