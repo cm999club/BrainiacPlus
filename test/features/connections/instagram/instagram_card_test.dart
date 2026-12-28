@@ -3,8 +3,14 @@ import 'dart:io';
 import 'package:brainiac_plus/core/instagram/instagram_post.dart';
 import 'package:brainiac_plus/core/instagram/instagram_store.dart';
 import 'package:brainiac_plus/core/instagram/video_facts.dart';
+import 'package:brainiac_plus/core/platform/host_os.dart';
+import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart'
+    show runSandboxProvider;
+import 'package:brainiac_plus/features/ai_assistant/services/run_sandbox.dart';
 import 'package:brainiac_plus/features/connections/instagram/instagram_card.dart';
 import 'package:brainiac_plus/features/connections/instagram/instagram_providers.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_setup.dart'
+    show instagramCommandsClosedProvider;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +19,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/fake_instagram.dart';
 import 'instagram_page_harness.dart';
+
+class _Sandbox extends Fake implements RunSandbox {
+  _Sandbox(this.starts);
+
+  final bool starts;
+
+  @override
+  Future<bool> available() async => starts;
+}
 
 void main() {
   late InstagramPageHarness page;
@@ -166,6 +181,27 @@ void main() {
       await pump(tester, connected: false);
       expect(key('limits.open'), findsOneWidget);
       expect(key('limits.closed'), findsNothing);
+    });
+
+    test('closed is only Linux, with a sandbox that starts', () async {
+      Future<bool> closed(HostOs os, {bool? starts}) async {
+        final container = ProviderContainer(
+          overrides: [
+            hostOsProvider.overrideWithValue(os),
+            runSandboxProvider.overrideWithValue(
+              starts == null ? null : _Sandbox(starts),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container.read(instagramCommandsClosedProvider.future);
+      }
+
+      expect(await closed(HostOs.linux, starts: true), isTrue);
+      expect(await closed(HostOs.linux, starts: false), isFalse);
+      expect(await closed(HostOs.linux), isFalse);
+      expect(await closed(HostOs.macos, starts: true), isFalse);
+      expect(await closed(HostOs.windows, starts: true), isFalse);
     });
   });
 
