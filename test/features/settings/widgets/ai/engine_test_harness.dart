@@ -31,6 +31,7 @@ import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart'
 import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/background_agent_queue.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/background_task_store.dart';
+import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_provider.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/ds4_models_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/ds4_providers.dart';
@@ -162,6 +163,11 @@ Future<ProviderContainer> pumpEnginePart(
       extendedSettingsProvider.overrideWith((ref) => SeededSettings(settings)),
       enginesLiveProvider.overrideWith((ref) async => liveNow?.call() ?? live),
       enginesLiveRefreshProvider.overrideWithValue(null),
+      // The machine's figures are never read: on Windows that starts a tool
+      // whose timer would outlive the test.
+      systemMetricsProvider.overrideWith(
+        (ref) => SystemMetricsNotifier.withoutPolling(SystemMetrics.initial()),
+      ),
       // The chat's own probe agrees with [live], and opens no socket.
       backendStatusProvider.overrideWith((ref) async {
         final inUse = LocalAiPresets.parse(

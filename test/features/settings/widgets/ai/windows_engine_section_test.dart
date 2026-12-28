@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/services/engine_family.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_provider.dart';
@@ -31,6 +32,11 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // The system drawn, not the one that runs the test: the install
+        // button names its package manager.
+        hostOsProvider.overrideWithValue(
+          windows ? HostOs.windows : HostOs.macos,
+        ),
         extendedSettingsProvider.overrideWith((ref) => _FixedSettings()),
         // Nessun motore risponde: è il computer appena installato.
         enginesLiveProvider.overrideWith((ref) => throw StateError('down')),
