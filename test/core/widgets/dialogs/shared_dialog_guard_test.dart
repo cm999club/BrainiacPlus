@@ -29,7 +29,7 @@ const allowedBareDialogs = <String, int>{
   'lib/features/dashboard/history/widgets/update_dialog.dart': 1,
   'lib/features/dashboard/board/board_edit.dart': 1,
   'lib/features/ai_assistant/widgets/project/proposal_review_dialog.dart': 2,
-  'lib/features/ai_assistant/widgets/project/project_sources_panel.dart': 2,
+  'lib/features/ai_assistant/widgets/project/project_sources_panel.dart': 1,
   'lib/features/ai_assistant/widgets/project/unsaved_edits.dart': 1,
   'lib/features/ai_assistant/widgets/project/research_button.dart': 1,
   'lib/features/ai_assistant/widgets/project/kit_review_dialog.dart': 1,

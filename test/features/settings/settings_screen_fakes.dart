@@ -3,7 +3,6 @@
 // keyboard walks (settings_keyboard_test.dart) and by the shell's doors to a
 // settings tab (dashboard_settings_door_test.dart).
 import 'dart:async';
-import 'dart:io';
 
 import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/providers/ai_settings_providers.dart';
@@ -155,9 +154,7 @@ List<Override> settingsScreenOverrides({
     ),
   ),
   decisionEngineAvailableProvider.overrideWith((ref) async => false),
-  notebookLmClientProvider.overrideWithValue(
-    NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-  ),
+  notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
   searxngProbeProvider.overrideWithValue((_) async => false),
   vaultSupportedProvider.overrideWithValue(false),
   hardwareInfoProvider.overrideWith(

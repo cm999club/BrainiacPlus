@@ -459,7 +459,6 @@ const kTriedVersions = {
   'pypi:mcp-server-qdrant 0.9.0',
   'pypi:mcp-server-time 2026.12.25',
   'pypi:mysql_mcp_server 0.5.1',
-  'pypi:notebooklm-mcp-cli 0.21.4',
   'pypi:postgres-mcp 0.4.0',
   'pypi:unifi-network-mcp 0.64.1',
   // Tried earlier, each by the work that brought it in.

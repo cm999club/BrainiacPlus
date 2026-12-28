@@ -2,66 +2,42 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/google/google_workspace.dart';
+import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_oauth.dart';
 import 'package:brainiac_plus/features/ai_assistant/research/notebooklm_client.dart';
 import 'package:brainiac_plus/features/ai_assistant/research/project_research_link.dart';
 import 'package:brainiac_plus/features/ai_assistant/research/project_sources_service.dart';
-import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
+import 'package:brainiac_plus/features/ai_assistant/research/research_providers.dart';
+import 'package:brainiac_plus/features/ai_assistant/widgets/project/project_notebook_section.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/project/project_sources_panel.dart';
+import 'package:brainiac_plus/features/connections/github_app_login.dart';
+import 'package:brainiac_plus/features/connections/google/google_providers.dart';
+import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
+import 'package:brainiac_plus/features/settings/providers/mcp_login_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// A NotebookLM account on a table: what `nlm` would list, create and take.
-class _FakeNb implements NotebookLmClient {
-  List<NlmNotebook> notebooks = const [
-    NlmNotebook(id: 'nb-a', title: 'Biblioteca Flutter', sourceCount: 48),
-    NlmNotebook(id: 'nb-b', title: 'Appunti Go', sourceCount: 2),
-  ];
-  NlmException? listError;
-  NlmException? createError;
-  NlmException? addError;
-  final created = <String>[];
-  final added = <List<String>>[];
-  int listCalls = 0;
+import '../../support/fake_notebook.dart';
+
+/// The sign-in, with no browser: done or refused at once.
+class _Logins implements McpLogins {
+  final urls = <String>{};
+  bool refuse = false;
 
   @override
-  Future<List<NlmNotebook>> listNotebooks({CancellationSignal? signal}) async {
-    listCalls++;
-    if (listError != null) throw listError!;
-    return notebooks;
+  bool isLoggedIn(String url) => urls.contains(url);
+
+  @override
+  Future<void> login(String url) async {
+    if (refuse) throw const McpOAuthFailure('Accesso rifiutato');
+    urls.add(url);
   }
 
   @override
-  Future<NlmNotebook> createNotebook(String title) async {
-    created.add(title);
-    if (createError != null) throw createError!;
-    return NlmNotebook(id: 'nb-new', title: title, sourceCount: 0);
-  }
-
-  @override
-  Future<void> addUrls(String notebookId, List<String> urls) async {
-    added.add(urls);
-    if (addError != null) throw addError!;
-  }
-
-  @override
-  Future<NlmAnswer> query(
-    String notebookId,
-    String question, {
-    CancellationSignal? signal,
-  }) => throw UnimplementedError();
-  @override
-  Future<void> research(
-    String notebookId,
-    String query, {
-    required bool deep,
-    CancellationSignal? signal,
-  }) => throw UnimplementedError();
-  @override
-  Future<List<NlmSource>> sources(
-    String notebookId, {
-    CancellationSignal? signal,
-  }) => throw UnimplementedError();
+  void logout(String url) => urls.remove(url);
 }
 
 void main() {
@@ -94,12 +70,14 @@ void main() {
   Widget host({
     Future<String> Function(String url)? fetchTitle,
     Future<bool> Function(Uri url)? openUrl,
-  }) => MaterialApp(
-    home: Scaffold(
-      body: ProjectSourcesPanel(
-        projectPath: dir.path,
-        fetchTitle: fetchTitle ?? (_) async => 'Fetched title',
-        openUrl: openUrl,
+  }) => ProviderScope(
+    child: MaterialApp(
+      home: Scaffold(
+        body: ProjectSourcesPanel(
+          projectPath: dir.path,
+          fetchTitle: fetchTitle ?? (_) async => 'Fetched title',
+          openUrl: openUrl,
+        ),
       ),
     ),
   );
@@ -316,152 +294,258 @@ void main() {
 
   group('NotebookLM', () {
     const links = ProjectResearchLinkService();
-    late _FakeNb nb;
+    const url = 'https://notebook.googleapis.com/mcp';
+    late FakeNotebook google;
+    late _Logins logins;
+    late Directory home;
+    late ProviderContainer app;
+    late List<String> picked;
     final opened = <Uri>[];
 
     setUp(() {
-      nb = _FakeNb();
+      SharedPreferences.setMockInitialValues({});
+      google = FakeNotebook()
+        ..notebooks.addAll({
+          'nb-a': 'Biblioteca Flutter',
+          'nb-b': 'Appunti Go',
+        });
+      logins = _Logins()..urls.add(url);
+      home = Directory.systemTemp.createTempSync('sourceshome');
+      picked = [];
       opened.clear();
     });
+    tearDown(() => home.deleteSync(recursive: true));
 
-    Widget hostNb() => MaterialApp(
-      home: Scaffold(
-        body: ProjectSourcesPanel(
-          projectPath: dir.path,
-          fetchTitle: (_) async => 'Fetched title',
-          notebookClient: nb,
-          openUrl: (u) async {
+    Future<void> open(WidgetTester t, {bool hasClient = true}) async {
+      t.view.physicalSize = const Size(1000, 1200);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      if (hasClient) {
+        GoogleStore(home.path).clientFile
+          ..createSync(recursive: true)
+          ..writeAsStringSync(
+            jsonEncode({
+              'installed': {
+                'client_id': '1-a.apps.googleusercontent.com',
+                'client_secret': 'GOCSPX-test-0000',
+              },
+            }),
+          );
+      }
+      app = ProviderContainer(
+        overrides: [
+          notebookLmClientProvider.overrideWithValue(
+            NotebookLmClient(
+              open: google.client,
+              token: () async =>
+                  logins.isLoggedIn(url) ? FakeNotebook.token : null,
+              pause: (_) async {},
+            ),
+          ),
+          mcpLoginsProvider.overrideWithValue(logins),
+          googleHomeProvider.overrideWithValue(home.path),
+          notebookPickFilesProvider.overrideWithValue((_) async => picked),
+          githubOpenUrlProvider.overrideWithValue((u) async {
             opened.add(u);
             return true;
-          },
+          }),
+        ],
+      );
+      addTearDown(app.dispose);
+      await t.pumpWidget(
+        UncontrolledProviderScope(
+          container: app,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 480,
+                  child: ProjectSourcesPanel(
+                    projectPath: dir.path,
+                    fetchTitle: (_) async => 'Fetched title',
+                    openUrl: (u) async {
+                      opened.add(u);
+                      return true;
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-    );
+      );
+    }
 
     String folderTitle() => 'BrainiacPlus · ${p.basename(dir.path)}';
 
-    Future<void> openLinkDialog(WidgetTester t) async {
-      await t.pumpWidget(hostNb());
-      await t.tap(find.byKey(const Key('nlm-link')));
+    Future<void> tap(WidgetTester t, String key) async {
+      await t.ensureVisible(find.byKey(Key(key)));
+      await t.tap(find.byKey(Key(key)));
       await t.pumpAndSettle();
     }
 
-    testWidgets('a project that is not linked offers «Collega NotebookLM» '
-        'and nothing else', (t) async {
-      await t.pumpWidget(hostNb());
+    testWidgets('a project that is not linked offers the link, and asks '
+        'nothing until the person does', (t) async {
+      await open(t);
 
-      expect(find.text('Collega NotebookLM'), findsOneWidget);
-      expect(find.byKey(const Key('nlm-send')), findsNothing);
-      expect(find.byKey(const Key('nlm-unlink')), findsNothing);
-      expect(nb.listCalls, 0, reason: 'nothing asked until the user does');
-    });
-
-    testWidgets('the dialog says what leaves the machine', (t) async {
-      await openLinkDialog(t);
-
-      expect(
-        find.text(
-          'Le domande di ricerca (generate dal modello locale da descrizione '
-          'e campo) e gli indirizzi delle fonti vanno a Google NotebookLM. '
-          'Il codice del progetto no.',
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('creating is the default: the notebook is made, named after '
-        'the folder, and research.json says so', (t) async {
-      await openLinkDialog(t);
-
-      expect(find.text('Crea "${folderTitle()}"'), findsOneWidget);
-      await t.tap(find.byKey(const Key('nlm-link-confirm')));
-      await t.pumpAndSettle();
-
-      expect(nb.created, [folderTitle()]);
-      final link = links.read(dir.path)!;
-      expect(link.notebookId, 'nb-new');
-      expect(link.notebookTitle, folderTitle());
-      expect(jsonDecode(links.file(dir.path).readAsStringSync()), {
-        'notebookId': 'nb-new',
-        'notebookTitle': folderTitle(),
-      });
-      expect(find.text('NotebookLM: ${folderTitle()}'), findsOneWidget);
-      expect(find.byKey(const Key('nlm-link')), findsNothing);
-    });
-
-    testWidgets('an existing notebook can be chosen instead, and none is '
-        'created', (t) async {
-      await openLinkDialog(t);
-
-      await t.tap(find.byKey(const Key('nlm-notebook-choice')));
-      await t.pumpAndSettle();
-      await t.tap(find.text('Appunti Go').last);
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('nlm-link-confirm')));
-      await t.pumpAndSettle();
-
-      expect(nb.created, isEmpty);
-      final link = links.read(dir.path)!;
-      expect(link.notebookId, 'nb-b');
-      expect(link.notebookTitle, 'Appunti Go');
-      expect(find.text('NotebookLM: Appunti Go'), findsOneWidget);
-    });
-
-    testWidgets('cancelling links nothing', (t) async {
-      await openLinkDialog(t);
-
-      await t.tap(find.text('Annulla'));
-      await t.pumpAndSettle();
-
-      expect(links.read(dir.path), isNull);
-      expect(nb.created, isEmpty);
       expect(find.byKey(const Key('nlm-link')), findsOneWidget);
+      expect(find.byKey(const Key('nlm-send')), findsNothing);
+      expect(google.calls, isEmpty);
     });
 
-    testWidgets('a notebook that cannot be created: the reason stays in the '
-        'dialog and nothing is written', (t) async {
-      nb.createError = const NlmException(
-        NlmFailure.failed,
-        'NotebookLM non ha risposto in tempo',
-      );
-      await openLinkDialog(t);
+    group('the link', () {
+      testWidgets('no Google client yet: it leads to Connections', (t) async {
+        logins.urls.clear();
+        await open(t, hasClient: false);
+        await tap(t, 'nlm-link');
 
-      await t.tap(find.byKey(const Key('nlm-link-confirm')));
-      await t.pumpAndSettle();
+        expect(find.byKey(const Key('nlm-open-google')), findsOneWidget);
+        expect(find.byKey(const Key('nlm-sign-in')), findsNothing);
+        expect(find.byKey(const Key('nlm-link-confirm')), findsNothing);
+      });
 
-      expect(find.text('NotebookLM non ha risposto in tempo'), findsOneWidget);
-      expect(find.byKey(const Key('nlm-link-confirm')), findsOneWidget);
-      expect(links.read(dir.path), isNull);
-    });
+      testWidgets('not signed in: the API, the sign-in, then the notebooks; '
+          'the chat gets the server too, not trusted', (t) async {
+        logins.urls.clear();
+        await open(t);
+        await tap(t, 'nlm-link');
+        expect(google.calls, isEmpty);
 
-    testWidgets('an expired login is said and nothing can be confirmed', (
-      t,
-    ) async {
-      nb.listError = const NlmException(
-        NlmFailure.authExpired,
-        'Accesso scaduto: esegui `nlm login` nel terminale',
-      );
-      await openLinkDialog(t);
+        await tap(t, 'nlm-api');
+        expect(
+          opened.single.queryParameters['apiid'],
+          'notebook.googleapis.com',
+        );
+        await tap(t, 'nlm-sign-in');
 
-      expect(
-        find.text('Accesso scaduto: esegui `nlm login` nel terminale'),
-        findsOneWidget,
-      );
-      expect(
-        t
-            .widget<FilledButton>(find.byKey(const Key('nlm-link-confirm')))
-            .onPressed,
-        isNull,
-      );
+        expect(find.text('Biblioteca Flutter'), findsOneWidget);
+        final server = app.read(extendedSettingsProvider).mcpServers.single;
+        expect(server.url, url);
+        expect(server.trusted, isFalse);
+      });
+
+      testWidgets('a refused sign-in says why and stays there', (t) async {
+        logins
+          ..urls.clear()
+          ..refuse = true;
+        await open(t);
+        await tap(t, 'nlm-link');
+        await tap(t, 'nlm-sign-in');
+
+        expect(find.text('Accesso rifiutato'), findsOneWidget);
+        expect(app.read(extendedSettingsProvider).mcpServers, isEmpty);
+      });
+
+      testWidgets('it says what goes to Google', (t) async {
+        await open(t);
+        await tap(t, 'nlm-link');
+        expect(find.textContaining('Il codice del progetto no.'), findsOne);
+      });
+
+      testWidgets('a new notebook is the default, named after the folder', (
+        t,
+      ) async {
+        await open(t);
+        await tap(t, 'nlm-link');
+        await tap(t, 'nlm-link-confirm');
+
+        expect(google.notebooks.values, contains(folderTitle()));
+        final link = links.read(dir.path)!;
+        expect(google.notebooks[link.notebookId], folderTitle());
+        expect(link.notebookTitle, folderTitle());
+        expect(find.text(folderTitle()), findsOneWidget);
+        expect(find.byKey(const Key('nlm-link')), findsNothing);
+      });
+
+      testWidgets('an existing one can be chosen, and none is made', (t) async {
+        await open(t);
+        await tap(t, 'nlm-link');
+        await tap(t, 'nlm-notebook-nb-b');
+        await tap(t, 'nlm-link-confirm');
+
+        expect(google.notebooks, hasLength(2));
+        expect(links.read(dir.path)!.notebookId, 'nb-b');
+        expect(find.text('Appunti Go'), findsOneWidget);
+      });
+
+      testWidgets('many notebooks can be searched', (t) async {
+        for (var i = 0; i < 9; i++) {
+          google.notebooks['n$i'] = 'Quaderno $i';
+        }
+        await open(t);
+        await tap(t, 'nlm-link');
+        await t.enterText(find.byKey(const Key('nlm-find')), 'flutter');
+        await t.pumpAndSettle();
+
+        expect(find.text('Biblioteca Flutter'), findsOneWidget);
+        expect(find.text('Quaderno 3'), findsNothing);
+      });
+
+      testWidgets('cancelling links nothing', (t) async {
+        await open(t);
+        await tap(t, 'nlm-link');
+        await tap(t, 'nlm-link-cancel');
+
+        expect(links.read(dir.path), isNull);
+        expect(google.notebooks, hasLength(2));
+      });
+
+      testWidgets('one that cannot be made: the reason stays there and '
+          'nothing is written', (t) async {
+        await open(t);
+        await tap(t, 'nlm-link');
+        google.refuse(500, FakeNotebook.error(500, 'INTERNAL', 'Oggi no'));
+        await tap(t, 'nlm-link-confirm');
+
+        expect(find.text('Oggi no'), findsOneWidget);
+        expect(find.byKey(const Key('nlm-link-confirm')), findsOneWidget);
+        expect(links.read(dir.path), isNull);
+      });
+
+      testWidgets('the API is off: the way to turn it on, and again', (
+        t,
+      ) async {
+        google.refuse(403, {
+          'error': {
+            'message': 'x',
+            'details': [
+              {'reason': 'SERVICE_DISABLED'},
+            ],
+          },
+        });
+        await open(t);
+        await tap(t, 'nlm-link');
+        await tap(t, 'nlm-fix-api');
+        expect(opened.single.host, 'console.cloud.google.com');
+        await tap(t, 'nlm-retry');
+        expect(find.text('Appunti Go'), findsOneWidget);
+      });
+
+      testWidgets('an access that expired: the sign-in again', (t) async {
+        google.refuse(401, FakeNotebook.error(401, 'UNAUTHENTICATED', 'x'));
+        await open(t);
+        await tap(t, 'nlm-link');
+        await tap(t, 'nlm-fix-sign-in');
+        await tap(t, 'nlm-sign-in');
+        expect(find.text('Appunti Go'), findsOneWidget);
+      });
     });
 
     group('linked', () {
       setUp(
         () => links.save(
           dir.path,
-          const ResearchLink(notebookId: 'nb-1', notebookTitle: 'Il mio'),
+          const ResearchLink(notebookId: 'nb-a', notebookTitle: 'Il mio'),
         ),
       );
+
+      String? words(WidgetTester t, String key) =>
+          t.widget<Text>(find.byKey(Key(key))).data;
+
+      void add(Map<String, String> sources) => svc.addAll(dir.path, [
+        for (final MapEntry(key: url, value: provider) in sources.entries)
+          SourceDraft(url: url, title: 'T', provider: provider),
+      ]);
 
       testWidgets('a research.json with an id that is not an id is not a '
           'link', (t) async {
@@ -470,224 +554,203 @@ void main() {
             .writeAsStringSync(
               jsonEncode({'notebookId': '--profile=x', 'notebookTitle': 'x'}),
             );
-        await t.pumpWidget(hostNb());
-
+        await open(t);
         expect(find.byKey(const Key('nlm-link')), findsOneWidget);
         expect(find.byKey(const Key('nlm-send')), findsNothing);
       });
 
-      testWidgets('shows the notebook and its three actions', (t) async {
-        await t.pumpWidget(hostNb());
-
-        expect(find.text('NotebookLM: Il mio'), findsOneWidget);
-        expect(find.text('Apri'), findsOneWidget);
-        expect(find.text('Invia fonti al notebook'), findsOneWidget);
-        expect(find.text('Scollega'), findsOneWidget);
-        expect(find.byKey(const Key('nlm-link')), findsNothing);
+      testWidgets('opening the panel asks Google nothing', (t) async {
+        await open(t);
+        expect(find.text('Il mio'), findsOneWidget);
+        expect(google.calls, isEmpty);
       });
 
       testWidgets('«Apri» opens the notebook page', (t) async {
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-open')));
-        await t.pump();
-
-        expect(opened, [Uri.parse(NotebookLmClient.notebookUrl('nb-1'))]);
+        await open(t);
+        await tap(t, 'nlm-open');
+        expect(opened, [Uri.parse(NotebookLmClient.notebookUrl('nb-a'))]);
       });
 
       testWidgets('«Scollega» removes research.json and offers the link '
           'again', (t) async {
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-unlink')));
-        await t.pumpAndSettle();
-
+        await open(t);
+        await tap(t, 'nlm-unlink');
         expect(links.file(dir.path).existsSync(), isFalse);
         expect(find.byKey(const Key('nlm-link')), findsOneWidget);
-        expect(find.text('NotebookLM: Il mio'), findsNothing);
       });
 
-      testWidgets('«Invia fonti» sends the public addresses and says how many '
-          'it left out', (t) async {
-        svc.addAll(dir.path, [
-          const SourceDraft(url: 'https://a.dev/g', title: 'A', provider: 'x'),
-          const SourceDraft(
-            url: 'http://localhost:8080/docs',
-            title: 'L',
-            provider: 'x',
-          ),
-          const SourceDraft(url: 'https://b.dev/p', title: 'B', provider: 'x'),
-          const SourceDraft(
-            url: 'http://192.168.1.5/wiki',
-            title: 'W',
-            provider: 'x',
-          ),
-          const SourceDraft(
-            url: 'http://nas.local/x',
-            title: 'N',
-            provider: 'x',
-          ),
-        ]);
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
-        await t.pumpAndSettle();
-
-        expect(nb.added, [
-          ['https://a.dev/g', 'https://b.dev/p'],
-        ]);
+      testWidgets('reading the notebook says what it holds', (t) async {
+        google.sources['nb-a'] = [
+          {'name': 'x/sources/1'},
+          {'name': 'x/sources/2', 'state': 'PROCESSING'},
+          {'name': 'x/sources/3', 'state': 'FAILED'},
+        ];
+        await open(t);
+        await tap(t, 'nlm-refresh');
         expect(
-          find.text(
-            '2 fonti inviate a NotebookLM, 3 saltate (indirizzi locali)',
-          ),
-          findsOneWidget,
+          words(t, 'nlm-held'),
+          'NotebookLM · 3 fonti, 1 in lettura, 1 non letta',
         );
       });
 
-      testWidgets('«Invia fonti» with only public addresses says the count', (
+      testWidgets('«Invia le fonti» sends the public addresses, says how many '
+          'it left out and follows the reading', (t) async {
+        add({
+          'https://a.dev/g': 'x',
+          'http://localhost:8080/docs': 'x',
+          'https://b.dev/p': 'x',
+          'http://nas.local/x': 'x',
+        });
+        await open(t);
+        await tap(t, 'nlm-send');
+
+        expect(google.sources['nb-a']!.map((s) => s['originalUrl']), [
+          'https://a.dev/g',
+          'https://b.dev/p',
+        ]);
+        expect(
+          words(t, 'nlm-done'),
+          '2 fonti inviate a NotebookLM, 2 saltate (indirizzi locali)',
+        );
+        expect(words(t, 'nlm-held'), 'NotebookLM · 2 fonti');
+
+        await tap(t, 'nlm-send');
+        expect(
+          words(t, 'nlm-done'),
+          "2 c'erano già, 2 saltate (indirizzi locali)",
+        );
+      });
+
+      testWidgets('the notebook never gets its own answers back', (t) async {
+        add({
+          'https://a.dev/g': 'searxng',
+          'https://nb.example/doc': 'notebooklm',
+          'http://localhost:1/': 'x',
+        });
+        await open(t);
+        await tap(t, 'nlm-send');
+        expect(google.sources['nb-a'], hasLength(1));
+        expect(
+          words(t, 'nlm-done'),
+          '1 fonte inviata a NotebookLM, 2 saltate (locali o del notebook)',
+        );
+      });
+
+      testWidgets('nothing to send: it says why, and asks nothing', (t) async {
+        await open(t);
+        await tap(t, 'nlm-send');
+        expect(words(t, 'nlm-done'), 'Nessuna fonte da inviare');
+
+        add({'http://127.0.0.1:8888/': 'x'});
+        await tap(t, 'nlm-send');
+        expect(
+          words(t, 'nlm-done'),
+          'Nessuna fonte da inviare: 1 è un indirizzo locale',
+        );
+        expect(google.calls, isEmpty);
+      });
+
+      testWidgets('a page Google refuses is named with the reason', (t) async {
+        add({'https://a.dev/g': 'x', 'https://b.dev/p': 'x'});
+        google
+          ..refuse(200, {})
+          ..refuse(400, FakeNotebook.error(400, 'INVALID', 'Pagina chiusa'));
+        await open(t);
+        await tap(t, 'nlm-send');
+        expect(words(t, 'nlm-done'), contains('Google non ne ha presa 1'));
+        expect(find.text('a.dev: Pagina chiusa'), findsOneWidget);
+      });
+
+      testWidgets('an access that expired: signing in again keeps the '
+          'link', (t) async {
+        add({'https://a.dev/g': 'x'});
+        google.refuse(401, FakeNotebook.error(401, 'UNAUTHENTICATED', 'x'));
+        await open(t);
+        await tap(t, 'nlm-send');
+        expect(words(t, 'nlm-problem'), contains('scaduto'));
+
+        await tap(t, 'nlm-fix-sign-in');
+        await tap(t, 'nlm-sign-in');
+        expect(find.byKey(const Key('nlm-problem')), findsNothing);
+        expect(links.read(dir.path)!.notebookId, 'nb-a');
+      });
+
+      testWidgets('files go one by one; a type it does not read is told', (
         t,
       ) async {
-        seed();
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
+        picked = [
+          for (final name in ['Tesi.pdf', 'foto.png', 'gioco.exe'])
+            (File(p.join(home.path, name))..writeAsBytesSync([1, 2])).path,
+        ];
+        await open(t);
+        await t.runAsync(() async {
+          await t.tap(find.byKey(const Key('nlm-file')));
+          for (var i = 0; i < 100 && google.sources['nb-a']?.length != 2; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        });
         await t.pumpAndSettle();
 
-        expect(find.text('2 fonti inviate a NotebookLM'), findsOneWidget);
-      });
-
-      testWidgets('«Invia fonti» does not send the notebook its own answers '
-          'back', (t) async {
-        svc.addAll(dir.path, [
-          const SourceDraft(
-            url: 'https://a.dev/g',
-            title: 'A',
-            provider: 'searxng',
-          ),
-          const SourceDraft(
-            url: 'https://nb.example/doc',
-            title: 'From the notebook',
-            provider: 'notebooklm',
-          ),
-          const SourceDraft(
-            url: 'https://notebooklm.google.com/notebook/nb-1',
-            title: 'Answer',
-            provider: 'notebooklm',
-          ),
-        ]);
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
-        await t.pumpAndSettle();
-
-        expect(nb.added, [
-          ['https://a.dev/g'],
+        expect(google.sources['nb-a']!.map((s) => s['displayName']), [
+          'Tesi.pdf',
+          'foto.png',
         ]);
         expect(
-          find.text(
-            '1 fonte inviata a NotebookLM, 2 saltate (risposte del notebook)',
-          ),
-          findsOneWidget,
+          words(t, 'nlm-done'),
+          '2 file inviati a NotebookLM, Google non ne ha presa 1',
         );
+        expect(find.textContaining('gioco.exe'), findsOneWidget);
       });
 
-      testWidgets('«Invia fonti» counts both kinds of skipped source', (
+      testWidgets('a question: the answer, its marks and its sources', (
         t,
       ) async {
-        svc.addAll(dir.path, [
-          const SourceDraft(url: 'https://a.dev/g', title: 'A', provider: 'x'),
-          const SourceDraft(
-            url: 'http://localhost:8080/docs',
-            title: 'L',
-            provider: 'x',
-          ),
-          const SourceDraft(
-            url: 'https://nb.example/doc',
-            title: 'N',
-            provider: 'notebooklm',
-          ),
-        ]);
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
+        google.answer = {
+          'answer': 'Usa Riverpod.',
+          'groundingMetadata': {
+            'groundingChunks': [
+              {
+                'sourceReference': {
+                  'source': 'notebooks/nb-a/sources/s1',
+                  'displayName': 'Una guida',
+                  'originalUrl': 'https://a.dev/g',
+                },
+              },
+            ],
+            'groundingSupports': [
+              {
+                'segment': {'endIndex': 13},
+                'groundingChunkIndices': [0],
+              },
+            ],
+          },
+        };
+        await open(t);
+        await tap(t, 'nlm-ask');
+        await t.enterText(find.byKey(const Key('nlm-question')), 'Che uso?');
+        await t.pump();
+        await t.tap(find.text('Chiedi').last);
         await t.pumpAndSettle();
 
+        expect(google.calls, ['ask notebooks/nb-a Che uso?']);
         expect(
-          find.text(
-            '1 fonte inviata a NotebookLM, 2 saltate (locali o del notebook)',
-          ),
+          find.textContaining('Usa Riverpod. [1]', findRichText: true),
           findsOneWidget,
         );
+        await tap(t, 'nlm-ref-0-0');
+        expect(opened, [Uri.parse('https://a.dev/g')]);
       });
 
-      testWidgets('«Invia fonti» with only the notebook\'s own answers sends '
-          'nothing', (t) async {
-        svc.addAll(dir.path, [
-          const SourceDraft(
-            url: 'https://nb.example/doc',
-            title: 'N',
-            provider: 'notebooklm',
-          ),
-        ]);
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
+      testWidgets('a question with no answer keeps its words', (t) async {
+        google.answer = {'noAnswerReason': 'NOT_IN_SOURCES'};
+        await open(t);
+        await tap(t, 'nlm-ask');
+        await t.enterText(find.byKey(const Key('nlm-question')), 'Boh?');
+        await t.testTextInput.receiveAction(TextInputAction.send);
         await t.pumpAndSettle();
-
-        expect(nb.added, isEmpty);
-        expect(
-          find.text('Nessuna fonte da inviare: 1 è una risposta del notebook'),
-          findsOneWidget,
-        );
-      });
-
-      testWidgets('«Invia fonti» with only local addresses sends nothing', (
-        t,
-      ) async {
-        svc.addAll(dir.path, [
-          const SourceDraft(
-            url: 'http://127.0.0.1:8888/',
-            title: 'L',
-            provider: 'x',
-          ),
-        ]);
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
-        await t.pumpAndSettle();
-
-        expect(nb.added, isEmpty);
-        expect(
-          find.text('Nessuna fonte da inviare: 1 è un indirizzo locale'),
-          findsOneWidget,
-        );
-      });
-
-      testWidgets('«Invia fonti» with no sources says so', (t) async {
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
-        await t.pumpAndSettle();
-
-        expect(nb.added, isEmpty);
-        expect(find.text('Nessuna fonte da inviare'), findsOneWidget);
-      });
-
-      testWidgets('«Invia fonti» that fails says why', (t) async {
-        seed();
-        nb.addError = const NlmException(
-          NlmFailure.authExpired,
-          'Accesso scaduto: esegui `nlm login` nel terminale',
-        );
-        await t.pumpWidget(hostNb());
-
-        await t.tap(find.byKey(const Key('nlm-send')));
-        await t.pumpAndSettle();
-
-        expect(
-          find.text('Accesso scaduto: esegui `nlm login` nel terminale'),
-          findsOneWidget,
-        );
+        expect(find.textContaining('non rispondono'), findsOneWidget);
+        expect(find.text('Boh?'), findsOneWidget);
       });
     });
   });
