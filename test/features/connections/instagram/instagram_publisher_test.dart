@@ -5,6 +5,8 @@ import 'package:brainiac_plus/core/instagram/instagram_post.dart';
 import 'package:brainiac_plus/core/instagram/instagram_publication.dart';
 import 'package:brainiac_plus/core/instagram/instagram_store.dart';
 import 'package:brainiac_plus/core/instagram/video_facts.dart';
+import 'package:brainiac_plus/core/providers/linux_window_lifecycle_provider.dart';
+import 'package:brainiac_plus/core/services/close_reminder.dart';
 import 'package:brainiac_plus/features/connections/instagram/instagram_providers.dart';
 import 'package:brainiac_plus/features/connections/instagram/instagram_publisher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -170,6 +172,21 @@ void main() {
     expect(job(), isNotNull, reason: 'something running stays in view');
     await first;
     expect(meta.public, hasLength(1));
+  });
+
+  test('is in the dialog that closes the app while it goes, and is never '
+      'built for the asking', () async {
+    // Read at each ask, as the dialog does.
+    final work = Provider<List<RunningWorkItem> Function()>(
+      (ref) =>
+          () => collectInstagram(ref),
+    );
+    expect(container.read(work)(), isEmpty);
+    expect(container.exists(instagramPublisherProvider), isFalse);
+    final going = publisher().go(post());
+    expect(container.read(work)().single.label, 'Un post per Instagram');
+    await going;
+    expect(container.read(work)(), isEmpty);
   });
 
   test('stopped in time, nothing is left', () async {
