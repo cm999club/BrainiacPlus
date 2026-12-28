@@ -69,7 +69,7 @@ porta nei file dello stack. Codice in `lib/core/services/brand_apply/` e
   le viste guidate leggono e riscrivono il testo, mai un secondo archivio, e
   ciò che non capiscono resta com'è (`description_doc.dart`,
   `memory_doc.dart`).
-- Il vetro è dipinto (`kit_glass.dart`): sfumature, ritagli e copie di uno
+- Il vetro è dipinto (`core/widgets/glass/glass_paint.dart`): sfumature, ritagli e copie di uno
   sfondo disegnato una volta. Niente `BackdropFilter` né shader: costano a
   ogni fotogramma e non sono uguali su ogni sistema.
 - `KitMetrics` è l'unica fonte delle misure: `KitCardLayout.fullHeight` e la
