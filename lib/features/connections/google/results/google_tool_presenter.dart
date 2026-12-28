@@ -68,7 +68,7 @@ class GoogleToolPresenter extends ToolPresenter {
     bool starts(List<String> words) => words.any(tool.startsWith);
     final doing = switch (tool) {
       _ when starts(['execute_', 'run_script']) => t.ggrStepRun,
-      _ when starts(['search_', 'answer_']) =>
+      _ when starts(['search_', 'answer_', 'ask_']) =>
         asked == null ? t.ggrStepSearch : t.ggrStepSearchFor(asked),
       _ when action == 'delete' || starts(['delete_']) => t.ggrStepDelete,
       _ when starts(['send_']) => t.ggrStepSend,
@@ -78,7 +78,9 @@ class GoogleToolPresenter extends ToolPresenter {
             'check_', 'lookup_', 'compute_', 'resolve_', 'render_', 'debug_',
           ]) =>
         t.ggrStepRead,
-      _ when action == 'create' || starts(['create_', 'import_', 'copy_']) =>
+      _
+          when action == 'create' ||
+              starts(['create_', 'import_', 'copy_', 'upload_']) =>
         t.ggrStepCreate,
       _ => t.ggrStepChange,
     };

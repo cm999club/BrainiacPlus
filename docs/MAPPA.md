@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (348 documenti)
+## Catalogo (353 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -164,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (131)
+## Spec (design) per area (136)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -284,7 +284,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-11-15 | [`flutter-3-50-opportunities.md`](superpowers/specs/2026-11-15-flutter-3-50-opportunities.md) | Cosa sblocca Flutter 3.50 per BrainiacPlus |
 | ● | 2026-11-19 | [`settings-ia-design.md`](superpowers/specs/2026-11-19-settings-ia-design.md) | Impostazioni: nuova architettura (macro-categorie, sottocategorie, pagine dedicate) |
 
-### Chat, agente e thread (24)
+### Chat, agente e thread (25)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -312,8 +312,9 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-12-08 | [`chat-bars-undo-design.md`](superpowers/specs/2026-12-08-chat-bars-undo-design.md) | Chat: barre, menu ⋯ del progetto, Ctrl+Z (2026-12-08) |
 | ● | 2026-12-17 | [`background-team-design.md`](superpowers/specs/2026-12-17-background-team-design.md) | Agenti in background come squadra del progetto |
 | ● | 2026-12-26 | [`agents-in-conversations-design.md`](superpowers/specs/2026-12-26-agents-in-conversations-design.md) | Agenti in background tra le conversazioni |
+| ● | 2026-12-28 | [`agents-in-other-programs-design.md`](superpowers/specs/2026-12-28-agents-in-other-programs-design.md) | Vedere cosa fanno gli agenti negli altri programmi |
 
-### Progetti e plancia (17)
+### Progetti e plancia (18)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -334,8 +335,9 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`project-squad-design.md`](superpowers/specs/2026-12-26-project-squad-design.md) | Ogni progetto nasce con la sua squadra |
 | ● | 2026-12-27 | [`dashboard-canvas-design.md`](superpowers/specs/2026-12-27-dashboard-canvas-design.md) | Personalizza plancia: widget liberi e pannelli propri |
 | ● | 2026-12-27 | [`project-console-design.md`](superpowers/specs/2026-12-27-project-console-design.md) | Console dei progetti (2026-12-27) |
+| ● | 2026-12-28 | [`kit-lens-design.md`](superpowers/specs/2026-12-28-kit-lens-design.md) | Il Kit con la Lente |
 
-### Altro (14)
+### Altro (17)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -353,6 +355,9 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`google-section-redesign-design.md`](superpowers/specs/2026-12-26-google-section-redesign-design.md) | La sezione Google e i box dei risultati (2026-12-26) |
 | ● | 2026-12-27 | [`android-tester-updates-design.md`](superpowers/specs/2026-12-27-android-tester-updates-design.md) | Aggiornamenti dell'app Android per i tester |
 | ● | 2026-12-27 | [`save-version-design.md`](superpowers/specs/2026-12-27-save-version-design.md) | «Salva versione»: file, messaggio, GitHub |
+| ● | 2026-12-28 | [`first-run-services-design.md`](superpowers/specs/2026-12-28-first-run-services-design.md) | I servizi dal primo avvio |
+| ● | 2026-12-28 | [`instagram-publishing-design.md`](superpowers/specs/2026-12-28-instagram-publishing-design.md) | Pubblicare su Instagram dall'app (2026-12-28) |
+| ● | 2026-12-28 | [`notebooklm-google-api-design.md`](superpowers/specs/2026-12-28-notebooklm-google-api-design.md) | NotebookLM con l'API di Google (2026-12-28) |
 
 ## Piani per area (73)
 

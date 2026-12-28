@@ -253,6 +253,7 @@ void main() {
         'core_paint.js',
         'core_sight.js',
         'hands.js',
+        'agent_marks.js',
       ]) {
         final source = File('$extensionDir/$file')
             .readAsLinesSync()

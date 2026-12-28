@@ -7,6 +7,7 @@ import '../../../../core/model_params/model_profile.dart';
 import '../../../../core/services/project_manifest.dart' show isLoopbackUrl;
 import '../../../../core/theme/app_icons.dart';
 import '../../../ai_assistant/research/research_providers.dart';
+import '../../../ai_assistant/widgets/project/notebook_access.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../providers/extended_settings_provider.dart';
 import '../../providers/model_params_provider.dart';
@@ -29,7 +30,7 @@ import '../settings_field_label.dart';
 
 /// «Ricerca»: where the assistant takes its sources from. The local SearXNG
 /// (its address, and whether it answers) and, optionally, NotebookLM: whether
-/// `nlm` is there and logged in, and which notebooks are shared libraries.
+/// the person signed in to it, and which notebooks are shared libraries.
 /// And one choice about the model that reads them: whether it may reason
 /// during the research.
 class ResearchSection extends ConsumerStatefulWidget {
@@ -128,6 +129,12 @@ class _ResearchSectionState extends ConsumerState<ResearchSection> {
             ),
           ),
         );
+  }
+
+  Future<void> _signIn() async {
+    if (await showNotebookSignIn(context) && mounted) {
+      await ref.read(notebookLmStatusProvider.notifier).check();
+    }
   }
 
   /// Opens «Parametri del modello» on the profile «Ricerca». The page always
@@ -299,7 +306,7 @@ class _ResearchSectionState extends ConsumerState<ResearchSection> {
         context.l10n.rsReady('${status.notebooks.length}'),
         StatusTone.ok,
       ),
-      NlmPhase.missing => (context.l10n.rsNlmMissing, StatusTone.idle),
+      NlmPhase.notConnected => (context.l10n.rsNlmMissing, StatusTone.idle),
       NlmPhase.authExpired => (context.l10n.rsAuthExpired, StatusTone.warning),
       NlmPhase.failed => (context.l10n.rsNotAnswering, StatusTone.error),
     };
@@ -355,9 +362,19 @@ class _ResearchSectionState extends ConsumerState<ResearchSection> {
             ),
           ),
         ],
-        if (phase == NlmPhase.missing) ...[
+        if (phase == NlmPhase.notConnected) ...[
           const SizedBox(height: 4),
           Text(context.l10n.rsOptional, style: SettingsText.helper),
+        ],
+        if (phase == NlmPhase.notConnected ||
+            phase == NlmPhase.authExpired) ...[
+          const SizedBox(height: 8),
+          SettingsAction(
+            key: const Key('research-nlm-sign-in'),
+            label: context.l10n.gglSignIn,
+            onPressed: _signIn,
+          ),
+          const SizedBox(height: 4),
         ],
         if (phase == NlmPhase.ready) ...[
           const SizedBox(height: 8),
@@ -367,7 +384,7 @@ class _ResearchSectionState extends ConsumerState<ResearchSection> {
             _libraryRow(
               nb.id,
               nb.title.isEmpty ? nb.id : nb.title,
-              context.l10n.rsSources(nb.sourceCount),
+              context.l10n.rsLibrary,
               chosen.contains(nb.id),
             ),
           // A library chosen once and gone since: still askable, so it must

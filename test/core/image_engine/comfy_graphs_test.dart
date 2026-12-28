@@ -843,4 +843,66 @@ void main() {
       expect(_types(wan()), isNot(contains('LoadImage')));
     });
   });
+
+  group('an image made from another', () {
+    TrialGraph klein({String? start, bool sizeOfSource = false}) {
+      final r = _recipe('flux2-klein-4b');
+      return buildTrialGraph(
+        r,
+        trialSpecs[r.id]!,
+        listed: _listedHere(r),
+        prefix: trialPrefix(r.id),
+        startImage: start,
+        sizeOfSource: sizeOfSource,
+      );
+    }
+
+    test('both prompts see it, as in ComfyUI\'s own edit workflow', () {
+      final g = klein(start: 'brainiac/x.png');
+      final load = _idsOf(g, 'LoadImage').single;
+      expect(_inputsOf(_node(g, load))['image'], 'brainiac/x.png');
+      final seen = _idsOf(g, 'VAEEncode').single;
+      final guider = _inputsOf(_node(g, _idsOf(g, 'CFGGuider').single));
+      for (final (side, from) in [
+        ('positive', 'CLIPTextEncode'),
+        ('negative', 'ConditioningZeroOut'),
+      ]) {
+        final id = (guider[side]! as List).first as String;
+        expect(_node(g, id)['class_type'], 'ReferenceLatent');
+        final inputs = _inputsOf(_node(g, id));
+        expect((inputs['latent']! as List).first, seen);
+        final text = (inputs['conditioning']! as List).first as String;
+        expect(_node(g, text)['class_type'], from);
+      }
+      final latent = _inputsOf(
+        _node(g, _idsOf(g, 'EmptyFlux2LatentImage').single),
+      );
+      expect((latent['width'], latent['height']), (1024, 1024));
+    });
+
+    test('keeps the shape of the source when none is asked', () {
+      final g = klein(start: 'brainiac/x.png', sizeOfSource: true);
+      final read = _idsOf(g, 'GetImageSize').single;
+      for (final node in ['EmptyFlux2LatentImage', 'Flux2Scheduler']) {
+        final inputs = _inputsOf(_node(g, _idsOf(g, node).single));
+        expect(inputs['width'], [read, 0]);
+        expect(inputs['height'], [read, 1]);
+      }
+    });
+
+    test('without one nothing changes, and other recipes refuse it', () {
+      expect(_types(klein()), isNot(contains('ReferenceLatent')));
+      final r = _recipe('sd15');
+      expect(
+        () => buildTrialGraph(
+          r,
+          trialSpecs[r.id]!,
+          listed: _listedHere(r),
+          prefix: 'x',
+          startImage: 'brainiac/x.png',
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
 }

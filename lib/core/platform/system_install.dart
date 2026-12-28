@@ -17,6 +17,10 @@ enum InstallVia {
   /// Windows Package Manager.
   winget,
 
+  /// Docker on Debian and Ubuntu: apt, its service, and the person's
+  /// account in its group, with one password.
+  aptDocker,
+
   /// Nothing the app can run: a page the person opens.
   page,
 }
@@ -30,6 +34,10 @@ class InstallRecipe {
       url = null;
   const InstallRecipe.winget(this.packages)
     : via = InstallVia.winget,
+      url = null;
+  const InstallRecipe.aptDocker()
+    : via = InstallVia.aptDocker,
+      packages = const ['docker.io', 'docker-compose-v2'],
       url = null;
   const InstallRecipe.page(String this.url)
     : via = InstallVia.page,
@@ -50,6 +58,9 @@ class InstallRecipe {
   /// offered to copy. Null for a page.
   String? get command => switch (via) {
     InstallVia.apt => 'sudo apt install ${packages.join(' ')}',
+    InstallVia.aptDocker =>
+      'sudo apt install ${packages.join(' ')}\n'
+          'sudo usermod -aG docker \$USER',
     InstallVia.brew => 'brew install ${packages.join(' ')}',
     InstallVia.brewCask => 'brew install --cask ${packages.join(' ')}',
     InstallVia.winget => [
@@ -215,15 +226,9 @@ const kInstallables = <String, Installable>{
     HostOs.linux: InstallRecipe.page(
       'https://docs.comfy.org/installation/manual_install',
     ),
-    HostOs.macos: InstallRecipe.page('https://www.comfy.org/download'),
-    HostOs.windows: InstallRecipe.page('https://www.comfy.org/download'),
-  }),
-  // OpenWA is built from its own repository (no published image): its
-  // guide is the procedure on every system that has Docker.
-  'openwa': Installable('openwa', 'OpenWA', {
-    HostOs.linux: InstallRecipe.page('https://github.com/rmyndharis/OpenWA'),
-    HostOs.macos: InstallRecipe.page('https://github.com/rmyndharis/OpenWA'),
-    HostOs.windows: InstallRecipe.page('https://github.com/rmyndharis/OpenWA'),
+    // Names checked on 2026-12-28 (formulae.brew.sh, winstall.app).
+    HostOs.macos: InstallRecipe.brewCask(['comfy']),
+    HostOs.windows: InstallRecipe.winget(['Comfy.ComfyUI-Desktop']),
   }),
   // The SEO link checker. On Linux x86-64 the app downloads the official
   // archive itself (SeoMachine.installLychee); elsewhere a package manager.
@@ -265,7 +270,7 @@ InstallRecipe? combinedRecipe(Iterable<String> ids, HostOs os) {
     InstallVia.brew => InstallRecipe.brew(packages),
     InstallVia.brewCask => InstallRecipe.brewCask(packages),
     InstallVia.winget => InstallRecipe.winget(packages),
-    InstallVia.page => null,
+    InstallVia.aptDocker || InstallVia.page => null,
   };
 }
 
@@ -280,7 +285,7 @@ bool recipeNamesAreSafe(InstallRecipe recipe) => switch (recipe.via) {
   InstallVia.brewCask => recipe.packages.every(_brewName.hasMatch),
   InstallVia.winget => recipe.packages.every(_wingetId.hasMatch),
   InstallVia.apt => recipe.packages.isNotEmpty,
-  InstallVia.page => false,
+  InstallVia.aptDocker || InstallVia.page => false,
 };
 
 /// Where Homebrew's own binary lives: Apple Silicon first, then Intel.
@@ -321,5 +326,5 @@ List<List<String>> installArgvs(InstallRecipe recipe, String manager) =>
             '--disable-interactivity',
           ],
       ],
-      InstallVia.apt || InstallVia.page => const [],
+      InstallVia.apt || InstallVia.aptDocker || InstallVia.page => const [],
     };

@@ -87,6 +87,30 @@ final class ChatModelsTests: XCTestCase {
         XCTAssertNil(PhoneFocus.parse(.object(["busy": .bool(true)])).chat)
     }
 
+    func testAgentAccessFixture() throws {
+        let file = try Fixtures.load("session_agent_access")
+        let access = PhoneAgentAccess.parse(try json(file["message"]?["result"]))
+        let expected = try XCTUnwrap(file["expect"])
+        XCTAssertEqual(access.allowed, expected["allowed"] == .bool(true))
+        XCTAssertEqual(access.mode, expected["mode"]?.string)
+        XCTAssertEqual(access.asking, expected["asking"] == .bool(true))
+        XCTAssertEqual(access.refused, expected["refused"] == .bool(true))
+        XCTAssertEqual(access.works, expected["works"] == .bool(true))
+        let frame = try XCTUnwrap(SessionFrame.decode(XCTUnwrap(file["event"]).jsonText))
+        guard case .event(let name, _) = frame else { return XCTFail("event") }
+        XCTAssertEqual(name, "agent.access")
+    }
+
+    func testAgentWorksOnlyWithThePermissionAndInAgentMode() {
+        func works(_ allowed: Bool, _ mode: String) -> Bool {
+            PhoneAgentAccess.parse(.object(["allowed": .bool(allowed), "mode": .string(mode)])).works
+        }
+        XCTAssertTrue(works(true, "agent"))
+        XCTAssertFalse(works(true, "chat"))
+        XCTAssertFalse(works(true, "plan"))
+        XCTAssertFalse(works(false, "agent"))
+    }
+
     func testTranscriptKeepsTheLiveReplyAcrossAReload() {
         var transcript = ChatTranscript()
         transcript.load(PhoneChatPage(messages: [

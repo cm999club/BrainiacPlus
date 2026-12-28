@@ -660,12 +660,13 @@ const kMcpLibrary = <McpLibraryEntry>[
     stars: 6728,
     category: McpLibraryCategory.research,
     license: 'MIT',
-    it: 'I taccuini di NotebookLM: fonti, domande, sintesi (lo stesso nlm del PC).',
-    en: 'NotebookLM notebooks: sources, questions, summaries (the same nlm as on the PC).',
-    name: 'notebooklm',
-    command: 'uvx',
-    args: ['--from', 'notebooklm-mcp-cli==0.19.4', 'notebooklm-mcp'],
-    install: 'nlm login',
+    it: 'I notebook di NotebookLM (oggi Gemini Notebook): fonti e domande con le citazioni, dal server ospitato da Google. L\'accesso usa il client di Connessioni → Google.',
+    en: 'NotebookLM notebooks (now Gemini Notebook): sources and questions with citations, from the server Google hosts. The login uses the client in Connections → Google.',
+    // Non il programma del repository: entra coi cookie del browser e parla
+    // con le pagine interne di Google. Dal 2026 c'è il server di Google, lo
+    // stesso delle «Fonti del progetto».
+    name: 'google-notebook',
+    url: 'https://notebook.googleapis.com/mcp',
     onDemand: true,
   ),
   McpLibraryEntry(

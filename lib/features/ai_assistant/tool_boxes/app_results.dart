@@ -8,6 +8,7 @@ import 'dart:convert';
 import '../../../core/supabase/sql_changes.dart';
 import '../models/agent_tool_call.dart';
 import '../models/tool_outcome.dart';
+import '../services/instagram_tool.dart' show InstagramAsk;
 
 sealed class AppResult {
   const AppResult();
@@ -85,11 +86,11 @@ final _bubble = RegExp(
   r'^(?:(\d{4}-\d\d-\d\d \d\d:\d\d) )?([^:]{1,60}): (.*)$',
 );
 
-/// The text between the two marks that say «written by others».
-List<String> _inside(String text) {
+/// The text between the two marks of [who] that say «written by others».
+List<String> _inside(String who, String text) {
   final lines = text.trim().split('\n');
-  final from = lines.indexWhere((l) => l.startsWith('<<<WHATSAPP'));
-  final to = lines.lastIndexWhere((l) => l.startsWith('<<<FINE WHATSAPP'));
+  final from = lines.indexWhere((l) => l.startsWith('<<<$who'));
+  final to = lines.lastIndexWhere((l) => l.startsWith('<<<FINE $who'));
   return lines.sublist(from + 1, to < 0 ? lines.length : to);
 }
 
@@ -116,7 +117,7 @@ AppResult? _whatsapp(ToolOutcome o) {
     return WaOutgoing(WaSent.draft, m[1]!, text: body);
   }
   if (!text.startsWith('<<<WHATSAPP')) return null;
-  final lines = _inside(text);
+  final lines = _inside('WHATSAPP', text);
   if (lines.isEmpty) return null;
   if (RegExp(r'^Chat: (.*) \((\w+)\)$').firstMatch(lines.first)
       case final head?) {
@@ -164,6 +165,125 @@ AppResult? _whatsapp(ToolOutcome o) {
         ),
   ];
   return chats.isEmpty ? null : WaChats(chats);
+}
+
+// --------------------------------------------------------------- Instagram
+
+/// A video that went public on the person's yes.
+class IgPublished extends AppResult {
+  const IgPublished({
+    required this.account,
+    required this.file,
+    this.story = false,
+    this.link,
+    this.text,
+    this.collaborators = const [],
+    this.captionLost = false,
+  });
+
+  /// Without the `@`.
+  final String account;
+  final String file;
+  final bool story;
+
+  /// The post itself, when Instagram gave its address.
+  final Uri? link;
+  final String? text;
+
+  /// Who was invited: theirs too once they accept.
+  final List<String> collaborators;
+
+  /// Instagram published it without its text.
+  final bool captionLost;
+
+  /// Where to look at it: the post, or the profile it is on.
+  Uri get opens => link ?? _igProfile(account);
+}
+
+Uri _igProfile(String account) => Uri.https('www.instagram.com', '/$account/');
+
+class IgPost {
+  const IgPost({
+    this.reel = false,
+    this.at,
+    this.likes,
+    this.comments,
+    this.link,
+    this.text,
+  });
+
+  final bool reel;
+  final DateTime? at;
+
+  /// Null when Instagram does not say.
+  final int? likes;
+  final int? comments;
+  final Uri? link;
+  final String? text;
+}
+
+/// The last posts of a profile, the newest first.
+class IgPosts extends AppResult {
+  const IgPosts(this.account, this.posts);
+  final String account;
+  final List<IgPost> posts;
+
+  Uri get profile => _igProfile(account);
+}
+
+final _igPublished = RegExp(
+  r'^Pubblicato su @([\w.]+): (reel|storia) «(.+)»\.$',
+);
+final _igPost = RegExp(
+  r'^- (reel|post)'
+  r'(?: · (\d{4}-\d\d-\d\d \d\d:\d\d))?'
+  r'(?: · mi piace (\d+))?'
+  r'(?: · commenti (\d+))?'
+  r'(?: · (https?://\S+))?'
+  r'(?: · «(.*)»)?$',
+);
+
+AppResult? _instagram(ToolOutcome o) {
+  final lines = o.output.trim().split('\n');
+  if (_igPublished.firstMatch(lines.first) case final m?) {
+    const link = 'Link: ';
+    final rest = lines.skip(1).where((l) => l.trim().isNotEmpty);
+    final said = o.args['text'];
+    return IgPublished(
+      account: m[1]!,
+      story: m[2] == 'storia',
+      file: m[3]!,
+      link: rest
+          .where((l) => l.startsWith(link))
+          .map((l) => webLink(l.substring(link.length)))
+          .firstOrNull,
+      // The only other thing it says of a post that is out.
+      captionLost: rest.any((l) => !l.startsWith(link)),
+      text: said is String && said.trim().isNotEmpty ? said.trim() : null,
+      collaborators: switch (o.args['with']) {
+        final List<Object?> names => names.whereType<String>().toList(),
+        _ => const [],
+      },
+    );
+  }
+  if (!lines.first.startsWith('<<<INSTAGRAM')) return null;
+  final inside = _inside('INSTAGRAM', o.output);
+  final account = inside.isEmpty
+      ? null
+      : RegExp(r'^Ultimi post di @([\w.]+) ').firstMatch(inside.first)?[1];
+  final posts = [
+    for (final line in inside.skip(1))
+      if (_igPost.firstMatch(line) case final m?)
+        IgPost(
+          reel: m[1] == 'reel',
+          at: DateTime.tryParse(m[2] ?? ''),
+          likes: int.tryParse(m[3] ?? ''),
+          comments: int.tryParse(m[4] ?? ''),
+          link: webLink(m[5] ?? ''),
+          text: m[6],
+        ),
+  ];
+  return account == null || posts.isEmpty ? null : IgPosts(account, posts);
 }
 
 // ---------------------------------------------------------------- Database
@@ -392,6 +512,7 @@ AppResult? readAppResult(ToolOutcome outcome) {
   if (!outcome.ok) return null;
   return switch (outcome.tool) {
     ToolType.whatsapp => _whatsapp(outcome),
+    ToolType.instagram => _instagram(outcome),
     ToolType.search => _web(outcome),
     ToolType.github => _gitHub(outcome),
     _ when isDatabaseOutcome(outcome) => _database(outcome),
@@ -400,8 +521,9 @@ AppResult? readAppResult(ToolOutcome outcome) {
 }
 
 /// The arguments of [call] a box needs and the answer does not say; empty
-/// for the tools without one. Of WhatsApp also what was asked and of whom:
-/// two chats read in the same run are two boxes, not one asked twice.
+/// for the tools without one. Of WhatsApp also what was asked and of whom, of
+/// Instagram on which profile: two chats read in the same run, or a video on
+/// two profiles, are two boxes, not one asked twice.
 Map<String, Object?> appToolArgs(AgentToolCall call) {
   final content = call.content?.trim() ?? '';
   return switch (call.tool) {
@@ -409,6 +531,18 @@ Map<String, Object?> appToolArgs(AgentToolCall call) {
       'action': ?call.action?.trim().toLowerCase(),
       'to': ?call.query?.trim(),
       if (content.isNotEmpty) 'text': content,
+    },
+    ToolType.instagram => switch (InstagramAsk.parse(call).ask) {
+      final ask? => {
+        'action': ask.action,
+        if (ask.account.isNotEmpty) 'account': ask.account,
+        if (ask.publishes) ...{
+          'kind': ask.kind.name,
+          if (ask.caption.isNotEmpty) 'text': ask.caption,
+          if (ask.collaborators.isNotEmpty) 'with': ask.collaborators,
+        },
+      },
+      null => const {},
     },
     ToolType.writeFile when migrationName(call.path ?? '') != null =>
       SqlChanges.read(call.content ?? '').toJson(),

@@ -1224,6 +1224,8 @@ bool isChangingTool(ToolType tool) => switch (tool) {
   ToolType.room ||
   // Un messaggio inviato o una bozza restano dopo la run.
   ToolType.whatsapp ||
+  // Un reel o una storia restano sul profilo dopo la run.
+  ToolType.instagram ||
   // Mouse, tastiera e comandi sul sistema lasciano tracce ovunque.
   ToolType.computer ||
   ToolType.mcp ||

@@ -139,12 +139,9 @@ struct ChatBoxView: View {
 
     @ViewBuilder private var notes: some View {
         if let action = box.action { LinkPill(action: action) }
+        if box.flags.contains("captionLost") { warning(BoxCopy.captionLost) }
         if box.kind == .migration {
-            if box.flags.contains("losesData") {
-                Label(BoxCopy.losesData, systemImage: "exclamationmark.triangle")
-                    .font(.subheadline)
-                    .foregroundStyle(Neon.amber)
-            }
+            if box.flags.contains("losesData") { warning(BoxCopy.losesData) }
             small(BoxCopy.applyOnComputer)
         }
         if box.kind == .message {
@@ -154,6 +151,12 @@ struct ChatBoxView: View {
             if box.change == "draft" { small(BoxCopy.draftWhere) }
         }
         if box.hasMore { small(BoxCopy.more) }
+    }
+
+    private func warning(_ text: String) -> some View {
+        Label(text, systemImage: "exclamationmark.triangle")
+            .font(.subheadline)
+            .foregroundStyle(Neon.amber)
     }
 
     private func small(_ text: String) -> some View {
@@ -312,7 +315,7 @@ private struct BoxLine: View {
 
     private var time: String? {
         switch kind {
-        case .mails, .mail, .chats: return row.at.map { BoxCopy.recent($0) }
+        case .mails, .mail, .chats, .results: return row.at.map { BoxCopy.recent($0) }
         default: return nil
         }
     }

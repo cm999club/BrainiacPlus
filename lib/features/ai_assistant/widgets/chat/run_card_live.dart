@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/instagram/instagram_publication.dart'
+    show InstagramStage;
 import '../../../../core/providers/inference_activity_provider.dart';
 import '../../../../core/services/context_window_service.dart'
     show ContextWindow;
@@ -10,6 +12,10 @@ import '../../../../core/model_catalog/image_catalog.dart';
 import '../../../../core/model_catalog/model_catalog_entry.dart';
 import '../../../../core/services/inference_activity.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../connections/instagram/instagram_publisher.dart'
+    show instagramPublisherProvider;
+import '../../../connections/instagram/instagram_words.dart'
+    show instagramStageWords;
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../../settings/providers/generation_handover.dart';
 import '../../../settings/providers/image_trial_controller.dart';
@@ -42,6 +48,7 @@ IconData runCardGlyphIcon(RunCardGlyph glyph) => switch (glyph) {
   RunCardGlyph.fileText => AppIcons.fileText,
   RunCardGlyph.activity => AppIcons.activity,
   RunCardGlyph.image => AppIcons.fileImage,
+  RunCardGlyph.send => AppIcons.upload,
   RunCardGlyph.check => AppIcons.check,
 };
 
@@ -77,6 +84,36 @@ final runCardGpuWorkProvider = Provider<RunCardGpuWork>((ref) {
     },
   );
 });
+
+/// The headline of the card, as [ref] has it now. A post on its way to
+/// Instagram is the news while it goes: a big file takes minutes. Only the
+/// chat publishes, so a background run never shows it.
+RunCardNow watchRunCardNow(
+  WidgetRef ref,
+  AgentActivity activity,
+  InferenceCallSnapshot? call,
+  AppLocalizations t,
+) {
+  if (activity.inferenceScope?.kind != ScopeKind.background) {
+    final post = ref.watch(instagramPublisherProvider);
+    if (post != null && post.running && post.fromChat) {
+      final sent = post.stage == InstagramStage.sending ? post.sent : null;
+      return RunCardNow(
+        RunCardPhase(
+          instagramStageWords(t, post.stage),
+          RunCardGlyph.send,
+          RunCardTone.tools,
+        ),
+        detail:
+            '${t.igGoing(post.post.account.username)} · '
+            '${post.post.video.name}',
+        progress: sent,
+        progressText: sent == null ? null : '${(sent * 100).floor()} %',
+      );
+    }
+  }
+  return runCardNow(activity, call, ref.watch(runCardGpuWorkProvider), t);
+}
 
 /// The live rows of the task card: a leaf on the inference meter that reads
 /// only `callOf(activity.inferenceScope)` — never a research's, the
@@ -148,12 +185,7 @@ class _RunCardLiveState extends ConsumerState<RunCardLive> {
             final engine = open ? _engineRow(ref, call, totals) : null;
             final work = open ? _workRow(a, totals) : null;
             final glance = open ? null : _glanceRow(ref, a, call, totals);
-            final now = runCardNow(
-              a,
-              call,
-              ref.watch(runCardGpuWorkProvider),
-              context.l10n,
-            );
+            final now = watchRunCardNow(ref, a, call, context.l10n);
             final thoughtRow = _thoughtRow(a, call, thought);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,

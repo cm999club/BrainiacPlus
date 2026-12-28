@@ -8,6 +8,7 @@ class GenerationAsk {
     required this.kind,
     required this.prompts,
     this.shape = FrameShape.square,
+    this.shapeAsked = false,
     this.seconds,
     this.quality = GenerationQuality.best,
     this.recipe,
@@ -20,13 +21,18 @@ class GenerationAsk {
   /// model.
   final List<String> prompts;
   final FrameShape shape;
+
+  /// The call named the [shape]: else a picture made from another keeps
+  /// the shape of that one.
+  final bool shapeAsked;
   final int? seconds;
   final GenerationQuality quality;
 
   /// A recipe by its id, when the person wants that one.
   final String? recipe;
 
-  /// The first frame of a video.
+  /// The picture to start from: the one an image is made from, or the first
+  /// frame of a video.
   final List<int>? startImage;
 
   /// The most pieces of one call.
@@ -53,12 +59,12 @@ class GenerationAsk {
     if (prompts.length > maxPieces) {
       return no('At most $maxPieces prompts in one call: split them.');
     }
-    if ((call.source ?? '').trim().isNotEmpty && kind == GenerationKind.image) {
-      return no(
-        '"source" is the first frame of a video. Local image recipes start '
-        'from text only.',
-      );
-    }
+    final shape = switch (call.shape?.trim().toLowerCase()) {
+      'landscape' => FrameShape.landscape,
+      'portrait' => FrameShape.portrait,
+      'square' => FrameShape.square,
+      _ => null,
+    };
     final wanted = call.recipe?.trim() ?? '';
     final quality = wanted.toLowerCase() == 'fast'
         ? GenerationQuality.fast
@@ -67,15 +73,12 @@ class GenerationAsk {
       ask: GenerationAsk(
         kind: kind,
         prompts: prompts,
-        shape: switch (call.shape?.trim().toLowerCase()) {
-          'landscape' => FrameShape.landscape,
-          'portrait' => FrameShape.portrait,
-          'square' => FrameShape.square,
-          _ =>
-            kind == GenerationKind.video
+        shape:
+            shape ??
+            (kind == GenerationKind.video
                 ? FrameShape.landscape
-                : FrameShape.square,
-        },
+                : FrameShape.square),
+        shapeAsked: shape != null,
         seconds: call.seconds,
         quality: quality,
         recipe: const {'', 'best', 'fast'}.contains(wanted.toLowerCase())
@@ -90,6 +93,7 @@ class GenerationAsk {
     kind: kind,
     prompts: prompts,
     shape: shape,
+    shapeAsked: shapeAsked,
     seconds: seconds,
     quality: quality,
     recipe: recipe,

@@ -35,6 +35,8 @@ bool _writes(AgentToolCall call) {
   if (call.tool == ToolType.room) return false;
   // WhatsApp lives on the phone and in the person's home, never the project.
   if (call.tool == ToolType.whatsapp) return false;
+  // Instagram takes a video from the disk and writes nothing there.
+  if (call.tool == ToolType.instagram) return false;
   // The SEO tools read sites (or a folder) and write nothing in the project.
   if (call.tool == ToolType.seo) return false;
   // Guardare il desktop non scrive niente; le altre azioni del Core

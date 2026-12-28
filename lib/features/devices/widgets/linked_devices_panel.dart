@@ -10,6 +10,7 @@ import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/widgets/settings_action.dart';
 import '../../settings/widgets/settings_text.dart';
 import '../providers/device_link_providers.dart';
+import 'allow_agent_dialog.dart';
 import 'link_device_sheet.dart';
 import 'phone_facts.dart';
 import 'phone_screen_preview.dart';
@@ -364,21 +365,7 @@ class _DeviceRow extends ConsumerWidget {
     if (on) {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(context.l10n.ldvAllowAgentQ(device.name)),
-          content: Text(context.l10n.ldvAllowAgentBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(context.l10n.commonCancel),
-            ),
-            FilledButton(
-              key: const ValueKey('devices.agent.confirm'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.ldvAllow),
-            ),
-          ],
-        ),
+        builder: (_) => AllowAgentDialog(name: device.name),
       );
       if (ok != true) return;
     }

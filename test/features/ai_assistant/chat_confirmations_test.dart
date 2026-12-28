@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/instagram/instagram_post.dart';
+import 'package:brainiac_plus/core/instagram/instagram_store.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/package_intent.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agent_tool_executor.dart'
@@ -10,6 +12,8 @@ import 'package:brainiac_plus/features/ai_assistant/services/chat_confirmations.
 import 'package:brainiac_plus/features/ai_assistant/services/interaction_broker.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_approvals.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_instagram.dart';
 
 void main() {
   late Directory project;
@@ -754,6 +758,78 @@ void main() {
         broker.removeViewer();
         expect(await confirm()(['evil.test']), isNull);
         expect(broker.pending, isEmpty);
+      },
+    );
+  });
+
+  group('a post for Instagram', () {
+    final before = InstagramRecord(
+      at: DateTime(2026, 12, 27, 19, 1),
+      username: 'casa.di.prova',
+      kind: InstagramPostKind.reel,
+      fileName: 'reel.mp4',
+    );
+
+    Future<bool> ask({InstagramRecord? before}) => instagramPostConfirmationVia(
+      broker,
+      sessionKey: () => 'p::s',
+      onRecord: records.add,
+    )(kFakeInstagramPost, before: before);
+
+    test('the card carries the very post, and asks every time', () async {
+      final answer = ask(before: before);
+      await Future<void>.delayed(Duration.zero);
+      final card = broker.pending.single;
+      expect(card.title, 'pubblicare questo reel su @casa.di.prova');
+      expect(card.offerAlways, isFalse);
+      expect(card.look!.subject, InteractionSubject.instagram);
+      expect(card.look!.label, 'Instagram · @casa.di.prova');
+      expect(card.look!.instagram, (post: kFakeInstagramPost, before: before));
+      // What stays written once it is answered.
+      for (final word in [
+        'reel.mp4 · 0:32 · 1080×1920',
+        'Tre idee per domani.',
+        '@bottega_di_prova',
+      ]) {
+        expect(card.detail, contains(word));
+      }
+      broker.answer(
+        card.id,
+        const InteractionAnswer(approval: ApprovalScope.once),
+      );
+      expect(await answer, isTrue);
+      expect(records.single.outcome, 'Consentito una volta');
+    });
+
+    test('a no, a stopped run and nobody there publish nothing', () async {
+      final no = ask();
+      await answerNext(ApprovalScope.never);
+      expect(await no, isFalse);
+      final stopped = ask();
+      await Future<void>.delayed(Duration.zero);
+      broker.cancel(broker.pending.single.id);
+      expect(await stopped, isFalse);
+      broker.removeViewer();
+      expect(await ask(), isFalse);
+      expect(broker.pending, isEmpty);
+    });
+
+    test(
+      'a phone sees that it waits, not the post, and cannot say yes',
+      () async {
+        final answer = ask();
+        await Future<void>.delayed(Duration.zero);
+        final card = broker.pending.single;
+        final sent = interactionJson(card);
+        expect(sent['waiting'], 'computer');
+        expect(sent, isNot(contains('phoneDecides')));
+        expect('$sent', isNot(contains('Tre idee')));
+        expect(
+          () => answerFromPhone(card, null, null, rawApprove: true),
+          throwsA(anything),
+        );
+        broker.cancel(card.id);
+        expect(await answer, isFalse);
       },
     );
   });

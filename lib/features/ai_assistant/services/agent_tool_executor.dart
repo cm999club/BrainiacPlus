@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../core/services/inference_scope.dart';
+import '../tool_activity/tool_activity.dart';
+import '../tool_activity/tool_watch.dart';
 import '../../../core/services/agent_command_feed.dart';
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
 import '../../../core/services/github/gh_client.dart' show GhAuth;
@@ -28,6 +31,7 @@ import 'cancellation_signal.dart';
 import 'generation_tool.dart';
 import 'computer_tool.dart';
 import 'whatsapp_tool.dart';
+import 'instagram_tool.dart';
 import '../../craft_apps/craft_tool_scope.dart';
 import '../../craft_apps/craft_suite.dart';
 import '../../craft_apps/craft_suite_service.dart' show CraftLaunchResult;
@@ -358,6 +362,11 @@ class AgentToolExecutor {
   /// chat del PC o con un motore cloud: lo strumento rifiuta.
   final WhatsappToolHost? whatsapp;
 
+  /// I profili Instagram della persona, per lo strumento `instagram`. Null
+  /// fuori dalla chat del PC o senza un profilo collegato: lo strumento
+  /// rifiuta.
+  final InstagramToolHost? instagram;
+
   /// Gli strumenti SEO sul computer, per lo strumento `seo`. Null fuori
   /// dalla chat del PC o senza uno strumento installato: lo strumento
   /// rifiuta.
@@ -509,6 +518,7 @@ class AgentToolExecutor {
     this.roomDesk,
     this.roomModelLabel = '',
     this.whatsapp,
+    this.instagram,
     this.seo,
     this.computer,
     this.generateMedia,
@@ -598,9 +608,13 @@ class AgentToolExecutor {
       (call.tool == ToolType.projects &&
           call.action?.trim().toLowerCase() == 'open');
 
+  /// The run whose operations `ToolActivity` shows.
+  int? _activityScope;
+
   /// A run (a segment of it) begins: a fresh [CodeMapSession] when there
   /// is a [codeMap]. [briefShown] is the map in the run's context, if any.
   void beginRun({String? briefShown}) {
+    _activityScope = InferenceScope.current?.id;
     _pendingAsk = null;
     _codeMapSession?.close();
     _codeMapSession = codeMap?.session(briefShown: briefShown);
@@ -608,6 +622,7 @@ class AgentToolExecutor {
 
   /// The run is over, however it ended: the session lets the scan go.
   void endRun() {
+    ToolActivity.instance.closeRun(_activityScope);
     _codeMapSession?.close();
     _codeMapSession = null;
   }
@@ -919,6 +934,8 @@ class AgentToolExecutor {
         return _room(call);
       case ToolType.whatsapp:
         return _whatsapp(call);
+      case ToolType.instagram:
+        return _instagram(call);
       case ToolType.seo:
         return _seo(call);
       case ToolType.computer:
@@ -1697,6 +1714,50 @@ class AgentToolExecutor {
     return ToolResult(call: call, ok: r.ok, output: r.text);
   }
 
+  Future<ToolResult> _instagram(AgentToolCall call) async {
+    ToolResult no(String why) => ToolResult(call: call, ok: false, output: why);
+    final host = instagram;
+    if (host == null) {
+      return no(
+        'Refused: Instagram is only reachable from the chat of the PC, with '
+        'a profile connected in Connessioni → Instagram and someone in front '
+        'of it.',
+      );
+    }
+    final (:ask, :error) = InstagramAsk.parse(call);
+    if (ask == null) return no(error!);
+    String? video;
+    if (ask.path.isNotEmpty) {
+      final attached = _attachedTarget(call);
+      if (attached is AttachedRefusal) return no(attached.message);
+      video = attached is AttachedTarget
+          ? attached.physical
+          : resolveAppFilePath(
+              ask.path,
+              workspaceRoot: workspaceRoot,
+              home: _homeDir(),
+            );
+      if (_secretDenied(call, video) case final denied?) return denied;
+    }
+    // Plan mode: leggere e controllare sì, pubblicare no.
+    if (readOnly && ask.publishes) {
+      return ToolResult(
+        call: call,
+        ok: true,
+        output:
+            '[plan mode] would publish ${ask.path} as a ${ask.kind.name}: '
+            '${ask.caption}',
+      );
+    }
+    final r = await host.run(ask, video: video, stop: runSignal);
+    // Il testo di un post arriva al modello: i valori del .env no.
+    return ToolResult(
+      call: call,
+      ok: r.ok,
+      output: scrubOutgoing(r.text, projectPath: workspaceRoot),
+    );
+  }
+
   Future<ToolResult> _seo(AgentToolCall call) async {
     final host = seo;
     if (host == null) {
@@ -1722,7 +1783,7 @@ class AgentToolExecutor {
     );
   }
 
-  /// The most bytes of a video's first frame.
+  /// The most bytes of the picture a generation starts from.
   static const _maxStartImage = 32 * 1024 * 1024;
 
   Future<ToolResult> _generate(AgentToolCall call) async {
@@ -1754,7 +1815,7 @@ class AgentToolExecutor {
       if (_secretDenied(call, file.path) case final denied?) return denied;
       if (!file.existsSync()) return no('No such file: $source');
       if (file.lengthSync() > _maxStartImage) {
-        return no('"$source" is too large for a first frame (32 MB at most).');
+        return no('"$source" is too large to start from (32 MB at most).');
       }
       final bytes = await file.readAsBytes();
       if (!_isPicture(bytes)) {
@@ -3038,9 +3099,13 @@ class AgentToolExecutor {
     // needs a human, and whether there IS a human is what [confirmMcpCall]
     // encodes — null means an unattended run, where asking would block
     // forever, so the honest answer is to refuse and say why.
-    if (!registry.isTrusted(name)) {
+    final trusted = registry.isTrusted(name);
+    final confirm = confirmMcpCall;
+    final watch = trusted || confirm != null
+        ? ToolWatch.open(registry, call, name, asks: !trusted)
+        : null;
+    if (!trusted) {
       final server = registry.serverNameFor(name);
-      final confirm = confirmMcpCall;
       if (confirm == null) {
         return ToolResult(
           call: call,
@@ -3053,6 +3118,7 @@ class AgentToolExecutor {
       }
       final approved = await confirm(server, name, call.mcpArguments ?? '');
       if (!approved) {
+        watch?.refused();
         return ToolResult(
           call: call,
           ok: false,
@@ -3061,11 +3127,10 @@ class AgentToolExecutor {
       }
     }
 
-    final result = await registry.call(
-      name,
-      call.mcpArguments ?? '',
-      maxChars: outputLimit,
-    );
+    final raw = call.mcpArguments ?? '';
+    final result = watch == null
+        ? await registry.call(name, raw, maxChars: outputLimit)
+        : await watch.run(raw, maxChars: outputLimit);
     return ToolResult(call: call, ok: result.ok, output: result.output);
   }
 
@@ -3099,6 +3164,8 @@ class AgentToolExecutor {
             'one at a time.',
       );
     }
+    // The calls it makes show in the step of the script.
+    ToolActivity.instance.tag(call);
     final code = call.content ?? '';
     if (code.trim().isEmpty) {
       return ToolResult(

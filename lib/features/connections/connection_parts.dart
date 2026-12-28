@@ -20,6 +20,9 @@ import 'external_tools/external_tools_providers.dart'
 import 'google/google_parts.dart' show googleStatus;
 import 'google/google_providers.dart'
     show googleHealthProvider, googleStepProvider;
+import 'instagram/instagram_providers.dart' show instagramLinkProvider;
+import 'instagram/instagram_publisher.dart' show instagramPublisherProvider;
+import 'instagram/instagram_words.dart' show instagramStatus;
 import 'local_services/local_services_section.dart'
     show localServicesUpCountProvider;
 import 'seo/seo_providers.dart' show seoReadyCountProvider;
@@ -47,6 +50,11 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       mark: ServiceMark(logos: const [ServiceLogo.whatsApp], size: 28 * scale),
       title: l10n.waTitle,
       subtitle: l10n.waWhere,
+    ),
+    ConnectionsSection.instagram => (
+      mark: ServiceMark(logos: const [ServiceLogo.instagram], size: 28 * scale),
+      title: l10n.igTitle,
+      subtitle: l10n.igSub,
     ),
     ConnectionsSection.google => (
       mark: GoogleArt(kGoogleG, size: 28 * scale),
@@ -106,7 +114,7 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
 Color get _quiet => Colors.white.withValues(alpha: 0.5);
 
 /// Lo stato di una parte che si legge da sola, senza la pagina di
-/// Connessioni intorno: GitHub, WhatsApp, Google, Echo, SEO e
+/// Connessioni intorno: GitHub, WhatsApp, Instagram, Google, Echo, SEO e
 /// Servizi locali. Per le
 /// altre due (Server MCP e Assistenti, che hanno bisogno del binario e
 /// delle ricette della pagina) `null`.
@@ -131,6 +139,16 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
         WhatsappStep.ready => (l10n.waStatusLinked, HudTheme.ok),
         _ => (l10n.waStatusTodo, HudTheme.amber),
       };
+    case ConnectionsSection.instagram:
+      // Quello che la pagina ha già letto: il pannello non chiede niente
+      // alla rete.
+      return instagramStatus(
+        l10n,
+        ref.watch(instagramLinkProvider),
+        leaving: ref.watch(
+          instagramPublisherProvider.select((j) => j?.leaving),
+        ),
+      );
     case ConnectionsSection.google:
       // L'ultimo controllo, se la pagina ne ha fatto uno: il pannello non
       // chiede niente alla rete.

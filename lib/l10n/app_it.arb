@@ -3125,21 +3125,13 @@
   "srcNone": "Nessuna fonte ancora.",
   "srcAddUrl": "Aggiungi URL",
   "srcLinkNotebook": "Collega NotebookLM",
-  "srcNotebook": "NotebookLM: {name}",
-  "@srcNotebook": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "srcSendToNotebook": "Invia fonti al notebook",
+  "srcSendToNotebook": "Invia le fonti",
   "srcUnlink": "Scollega",
   "srcOpenInBrowser": "Apri nel browser",
   "srcRemove": "Rimuovi la fonte",
   "srcAddTitle": "Aggiungi una fonte",
   "srcBadUrl": "Inserisci un indirizzo http:// o https://",
-  "srcPrivacy": "Le domande di ricerca (generate dal modello locale da descrizione e campo) e gli indirizzi delle fonti vanno a Google NotebookLM. Il codice del progetto no.",
+  "srcPrivacy": "A Google vanno le domande, gli indirizzi delle fonti e i file che scegli tu. Il codice del progetto no.",
   "srcReadingNotebooks": "Leggo i notebook…",
   "srcCreateNotebook": "Crea \"{title}\"",
   "@srcCreateNotebook": {
@@ -3150,6 +3142,97 @@
     }
   },
   "srcLink": "Collega",
+  "srcNbWhat": "Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.",
+  "srcNbSources": "{count, plural, =1{1 fonte} other{{count} fonti}}",
+  "@srcNbSources": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbReading": "{count, plural, =1{1 in lettura} other{{count} in lettura}}",
+  "@srcNbReading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbFailed": "{count, plural, =1{1 non letta} other{{count} non lette}}",
+  "@srcNbFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbRefresh": "Rileggi le fonti del notebook",
+  "srcAsk": "Chiedi",
+  "srcAskTitle": "Chiedi a «{name}»",
+  "@srcAskTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "srcAskHint": "Cosa vuoi sapere dalle tue fonti?",
+  "srcAskNote": "La domanda va a Google. Ognuna è a sé: il notebook non ricorda quella prima.",
+  "srcAskBusy": "Il notebook cerca nelle sue fonti…",
+  "srcAskSources": "Fonti della risposta",
+  "srcAskCopy": "Copia la risposta",
+  "srcAddFile": "Aggiungi file",
+  "srcPickFiles": "Scegli i file per NotebookLM",
+  "srcFileSending": "Invio {name} ({n} di {total})",
+  "@srcFileSending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "srcFilesSent": "{count, plural, =1{1 file inviato a NotebookLM} other{{count} file inviati a NotebookLM}}",
+  "@srcFilesSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcSending": "Invio le fonti…",
+  "srcAlready": "{count, plural, =1{1 c'era già} other{{count} c'erano già}}",
+  "@srcAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcRefused": "{count, plural, =1{Google non ne ha presa 1} other{Google non ne ha prese {count}}}",
+  "@srcRefused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNeedClient": "Serve prima il tuo accesso a Google: si prepara una volta sola, in Connessioni.",
+  "srcOpenGoogle": "Apri Connessioni → Google",
+  "srcStepApi": "1. Abilita l'API di Gemini Notebook",
+  "srcStepApiWhy": "Si apre la console di Google Cloud: scegli il tuo progetto e premi «Abilita». Basta una volta.",
+  "srcStepSignIn": "2. Accedi con il tuo account",
+  "srcStepSignInWhy": "Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.",
+  "srcSignInAgainTitle": "Accedi di nuovo a NotebookLM",
+  "srcOpenNotebookSite": "Apri NotebookLM",
+  "srcChoose": "Quale notebook usa questo progetto?",
+  "srcFind": "Cerca fra i notebook",
   "agentsBadName": "Nome non valido: servono lettere o numeri",
   "agentsNameTaken": "Un sottoagente «{id}» esiste già: scegli un altro nome",
   "@agentsNameTaken": {
@@ -3833,8 +3916,8 @@
   "resIntro": "Cerco sul web, leggo le fonti e ti propongo una versione migliorata, con le fonti citate. Niente cambia finché non accetti.",
   "resFocusHint": "Su cosa concentrarmi? (facoltativo)",
   "resUseNlm": "Usa NotebookLM",
-  "resNlmHint": "Interroga il notebook del progetto e le biblioteche condivise. La ricerca di NotebookLM aggiunge al notebook del progetto le fonti che trova: è una modifica del tuo account Google.",
-  "resDeep": "Ricerca profonda (~5 min)",
+  "resNlmHint": "Fa le domande anche al notebook del progetto e alle biblioteche condivise. Le domande vanno a Google.",
+  "resFeed": "Aggiungi al notebook le pagine utili trovate",
   "resStop": "Ferma la ricerca",
   "stkType": "Tipo",
   "stkLanguage": "Linguaggio",
@@ -7223,7 +7306,7 @@
       }
     }
   },
-  "rsNlmMissing": "nlm non trovato",
+  "rsNlmMissing": "da collegare",
   "rsAuthExpired": "accesso scaduto",
   "rsNotAnswering": "non risponde",
   "rsCheckNlm": "Controlla NotebookLM",
@@ -7237,16 +7320,9 @@
       }
     }
   },
-  "rsOptional": "Facoltativo: serve la CLI nlm (notebooklm-mcp-cli).",
+  "rsOptional": "Facoltativo. Si collega con il tuo account Google, da qui o dalle Fonti di un progetto.",
   "rsNoNotebooks": "Nessun notebook nell'account.",
-  "rsSources": "{count, plural, =1{1 fonte} other{{count} fonti}} · Biblioteca condivisa",
-  "@rsSources": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "rsLibrary": "Biblioteca condivisa",
   "rsGone": "non più nell'account",
   "rsLibrariesOnly": "Le biblioteche sono interrogate solo nei progetti collegati a NotebookLM",
   "rrVlmNote": "Il suo encoder è un modello che vede (Qwen-VL): in ComfyUI può scrivere un prompt da una foto. Per la chat usa il lettore di «Leggere le immagini».",
@@ -14861,11 +14937,9 @@
   "kitUnavailable": "Kit non disponibile",
   "kitLink": "identity.json: collegamento simbolico",
   "kitUnreadable": "identity.json illeggibile",
-  "kitNoIdentityShort": "Nessuna identità",
   "kitApplying": "Applicazione in corso…",
   "kitReapply": "Riapplica",
-  "kitRunSettings": "Impostazioni del progetto: comando di avvio e porta",
-  "kitPanel": "{id, select, identity{Brand} description{Descrizione} rules{Regole} plan{Piano} settings{Impostazioni} other{{id}}}",
+  "kitPanel": "{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Fonti} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}",
   "@kitPanel": {
     "placeholders": {
       "id": {
@@ -14873,32 +14947,142 @@
       }
     }
   },
-  "kitPillDescription": "Descrizione {mark}",
-  "@kitPillDescription": {
+  "kitWhat": "{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Le pagine web da cui l’agente prende le informazioni.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}",
+  "@kitWhat": {
     "placeholders": {
-      "mark": {
+      "id": {
         "type": "String"
       }
     }
   },
-  "kitPillRules": "Regole {mark}",
-  "@kitPillRules": {
+  "kitState": "{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} other{{state}}}",
+  "@kitState": {
     "placeholders": {
-      "mark": {
+      "state": {
         "type": "String"
       }
     }
   },
-  "kitPillPlan": "Piano {progress}",
-  "@kitPillPlan": {
+  "kitVerb": "{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} other{{verb}}}",
+  "@kitVerb": {
     "placeholders": {
-      "progress": {
+      "verb": {
         "type": "String"
       }
     }
   },
-  "kitNoRun": "Nessun comando di avvio salvato",
-  "kitNoIdentityOpen": "Nessuna identità: aprila da Identità",
+  "kitGroup": "{group, select, project{Progetto} agent{Agente} services{Servizi} other{{group}}}",
+  "@kitGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "kitPlanDone": "{done} di {total} fatti",
+  "@kitPlanDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kitRulesOn": "{count, plural, =1{1 attiva} other{{count} attive}}",
+  "@kitRulesOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitSkillsReady": "{count, plural, =1{1 pronta} other{{count} pronte}}",
+  "@kitSkillsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitMemoryNotes": "{count, plural, =1{1 nota} other{{count} note}}",
+  "@kitMemoryNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitAgents": "{count, plural, =1{1 agente} other{{count} agenti}}",
+  "@kitAgents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitPages": "{count, plural, =1{1 pagina} other{{count} pagine}}",
+  "@kitPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitVars": "{count, plural, =1{1 variabile} other{{count} variabili}}",
+  "@kitVars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitApps": "{count, plural, =1{1 app} other{{count} app}}",
+  "@kitApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitDetach": "Stacca",
+  "kitDetachHint": "Stacca come scheda sua, accanto al Kit. Puoi anche trascinarla fuori dalla barra.",
+  "kitReattach": "Riaggancia",
+  "kitFront": "Porta davanti",
+  "kitInWindow": "È staccata: sta in una finestra sua.",
+  "kitInTile": "È staccata: sta in una scheda sua, nella pagina.",
+  "kitDetachedShort": "Staccata",
+  "kitReading": "Leggo il progetto…",
+  "kitStaleHint": "Hai cambiato il brand: i file del progetto hanno ancora quello vecchio.",
+  "kitBrokenHint": "Il file del brand non si legge. Aprilo prima di salvarne uno nuovo.",
+  "kitPort": "Porta {port}",
+  "@kitPort": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "kitCap": "Fino a {usd} $ al mese",
+  "@kitCap": {
+    "placeholders": {
+      "usd": {
+        "type": "String"
+      }
+    }
+  },
+  "kitTabOf": "{name}: {state}",
+  "@kitTabOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
   "kitStaleIdentity": "Identità modificata, non applicata",
   "kitContrast": "Contrasto testo/sfondo {ratio}:1",
   "@kitContrast": {
@@ -16572,7 +16756,7 @@
     }
   },
   "wzRecheck": "Ricontrolla",
-  "wzBrainEyebrow": "TAPPA 2 · IL CERVELLO",
+  "wzBrainEyebrow": "TAPPA 3 · IL CERVELLO",
   "wzBrainTitle": "Un'AI locale, sulla tua macchina",
   "wzLocalAi": "AI LOCALE",
   "wzBackend": "Backend",
@@ -16592,7 +16776,7 @@
       }
     }
   },
-  "wzStationEyebrow": "TAPPA 6 · LA POSTAZIONE",
+  "wzStationEyebrow": "TAPPA 7 · LA POSTAZIONE",
   "wzStationTitle": "Sempre pronto, dove lavori tu",
   "wzEnterBoard": "Entra nella plancia",
   "wzStartup": "AVVIO",
@@ -16601,7 +16785,7 @@
   "wzProjects": "PROGETTI",
   "wzDefaultRoots": "Cartelle di serie: agent_workspace e ~/sviluppo.",
   "wzPickRoots": "Scegli cartelle",
-  "wzVoiceEyebrow": "TAPPA 3 · LA VOCE",
+  "wzVoiceEyebrow": "TAPPA 4 · LA VOCE",
   "wzVoiceTitle": "Parlargli, e sentirlo rispondere",
   "wzTools": "STRUMENTI",
   "wzCheckingVoice": "Controllo gli strumenti della voce…",
@@ -16623,7 +16807,7 @@
   "wzTruthChat": "Parla ed esegue: la chat lancia comandi e agenti veri, con un'AI che gira tutta in locale.",
   "wzTruthProjects": "Progetti: crea, costruisce e verifica codice in più linguaggi, dalla stessa plancia.",
   "wzTruthAutomations": "Automazioni: azioni pianificate che partono davvero, anche quando non stai guardando.",
-  "wzPhoneEyebrow": "TAPPA 4 · IL TELEFONO",
+  "wzPhoneEyebrow": "TAPPA 5 · IL TELEFONO",
   "wzPhoneTitle": "Parlargli anche da un'altra stanza",
   "wzLater": "Più tardi",
   "wzPhoneHint": "Facoltativo. Un telefono Android o un iPhone diventa il microfono del Core: parli dal divano, il telefono legge la risposta. Si può fare anche dopo, da {where}.",
@@ -17597,7 +17781,7 @@
   "giThreadsBranch": "In un progetto con git ogni thread lavora sul suo ramo thread/<titolo>-<id>, in una copia a parte (un worktree in ~/BrainiacPlus/thread): la tua cartella non cambia.",
   "giThreadsMergeH": "Rivedi e unisci",
   "giThreadsMerge": "Riepilogo e differenze, poi «Unisci» fa un merge --no-ff nel ramo di partenza; un conflitto si annulla. Dopo, copia e ramo si tolgono. Niente push: una pull request solo dallo strumento github.",
-  "wzGithubEyebrow": "TAPPA 5 · GITHUB",
+  "wzGithubEyebrow": "TAPPA 6 · GITHUB",
   "wzGithubTitle": "I tuoi progetti, anche su GitHub",
   "wzGithubHint": "Facoltativo. Con GitHub collegato l'agente pubblica i tuoi progetti, apre pull request e manda i segreti del .env alle Actions, sempre chiedendoti conferma. Si può fare anche dopo, da Connessioni.",
   "extensionsGroupTitle": "ESTENSIONI",
@@ -17820,6 +18004,7 @@
   "waNoDocker": "Docker non è installato su questo PC: senza, l'OpenWA personale non parte.",
   "waDockerUnavailable": "Docker non risponde. Controlla che sia acceso e che tu sia nel gruppo docker.",
   "waMissing": "Il container dell'OpenWA personale non c'è ancora. Crealo una volta con questo comando, poi premi Ricontrolla:",
+  "waInstallBody": "OpenWA non c'è ancora. Lo installo io con Docker: scarico circa 0,6 GB, poi ti mostro il codice da inquadrare col telefono.",
   "waNotOurs": "Il container openwa-personale non viene da ~/ai/compose/whatsapp.yml: l'app non lo comanda.",
   "waStopped": "L'OpenWA personale è spento.",
   "waStarting": "OpenWA si sta avviando…",
@@ -18267,7 +18452,6 @@
   "@jpInstallOllama": {
     "description": "Primo avvio senza Ollama installato."
   },
-  "wzInstallOllama": "Non hai ancora un motore AI? Il più semplice è Ollama: si scarica gratis da ollama.com/download, poi scegli un modello in Impostazioni → Motore.",
   "@wzInstallOllama": {
     "description": "Primo avvio senza Ollama installato."
   },
@@ -18648,6 +18832,7 @@
   "gglSvcCloudRun": "Pubblica e controlla i tuoi servizi online.",
   "gglSvcCloudStorage": "Legge, scrive e cancella i file nei tuoi bucket.",
   "gglSvcDevDocs": "La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l'accesso.",
+  "gglSvcNotebook": "NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.",
   "gglSvcEnableApi": "Abilita l'API",
   "gglSvcConnect": "Collega",
   "gglSvcSignIn": "Accedi",
@@ -18700,6 +18885,7 @@
   "sysInstallNotHere": "Su questo sistema non c'è un modo per installarlo.",
   "lsLinuxOnly": "Solo su Linux",
   "sysDockerMissing": "Docker non è installato: i servizi che girano in un container non possono partire.",
+  "sysInstallDockerGroup": "Apro Docker al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.",
   "lsKitPrepareStart": "Prepara e avvia",
   "lsKitStart": "Avvia",
   "lsKitTheirs": "File di avvio tuo: l'app non lo tocca",
@@ -20723,5 +20909,316 @@
   "pupFailedTitle": "Non è andata",
   "pupAbout": "Versioni di prova per i tester, pubblicate su GitHub. Non si scarica niente finché non tocchi «Aggiorna».",
   "pupDoneTitle": "BrainiacPlus è aggiornata",
-  "pupDoneBody": "Tocca per riaprirla."
+  "pupDoneBody": "Tocca per riaprirla.",
+  "ldvPhoneAsksQ": "«{name}» chiede di far lavorare l'agente",
+  "@ldvPhoneAsksQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ldvPhoneAsksBody": "Apri BrainiacPlus e rispondi alla domanda.",
+  "pacTitle": "Da qui il Core parla soltanto",
+  "pacBody": "Per usare i programmi e creare file serve il tuo sì sul computer.",
+  "pacAsk": "Chiedi il permesso",
+  "pacWaitTitle": "Guarda il computer",
+  "pacWaitBody": "C'è una domanda sullo schermo: scegli «Consenti».",
+  "pacNoTitle": "Dal computer non è arrivato il sì",
+  "pacAskAgain": "Chiedi di nuovo",
+  "pacChatTitle": "Il computer è in modalità Chat",
+  "pacPlanTitle": "Il computer è in modalità Piano",
+  "pacModeBody": "Così risponde o propone, ma non crea niente.",
+  "pacUseAgent": "Passa ad Agente",
+  "pacReadyTitle": "Ora l'agente può lavorare",
+  "pacReadyBody": "Rimanda la richiesta di prima e la esegue sul computer.",
+  "pacResend": "Rimanda la richiesta",
+  "igTitle": "Instagram",
+  "igSub": "Reel e storie video sui tuoi profili, dal computer.",
+  "igStatusTodo": "da collegare",
+  "igStatusKey": "chiave da rifare",
+  "igStatusReady": "{count, plural, one{un profilo} other{{count} profili}}",
+  "@igStatusReady": {"placeholders": {"count": {"type": "int"}}},
+  "igStatusBusy": "sto pubblicando",
+  "igStatusTrial": "prova in corso",
+  "igHeadTitle": "Pubblica su Instagram",
+  "igHeadIntro": "Reel e storie video dal tuo computer ai tuoi profili. Niente esce senza il tuo sì.",
+  "igChecking": "Chiedo a Instagram come stanno i profili…",
+  "igCheckedAt": "Controllato con Instagram alle {time}.",
+  "@igCheckedAt": {"placeholders": {"time": {"type": "String"}}},
+  "igOffline": "Instagram non risponde: quello che vedi è di prima.",
+  "igMenuKey": "Cambia chiave",
+  "igMenuApp": "Apri le tue app su Meta",
+  "igMenuOff": "Scollega",
+  "igOffTitle": "Scollegare Instagram?",
+  "igOffBody": "Tolgo la chiave da questo computer. I post già usciti restano dove sono. Su Meta la chiave vale ancora, finché non la revochi lì.",
+  "igFoundTitle": "C'è già una chiave di Instagram su questo computer",
+  "igFoundBody": "La usa un altro programma, instagram-mcp. Se vuoi la copio qui: prima chiedo a Meta quali profili apre.",
+  "igFoundGo": "Usa questa chiave",
+  "igNewKey": "Preferisco farne una nuova",
+  "igStepsTitle": "Tre cose da fare una volta sola su Meta",
+  "igStepsWhy": "È la strada ufficiale, gratuita: l'app e la chiave sono tue, senza altri servizi in mezzo. I nomi fra virgolette sono quelli di Meta, in inglese.",
+  "igStep1": "La tua app su Meta",
+  "igStep1How": "Crea un'app e collegala a un portfolio business: senza, la scheda che serve non compare. Tra i casi d'uso scegli «Manage messaging & content on Instagram» e premi «Customize».",
+  "igStep1Open": "Le tue app",
+  "igStep2": "I profili su cui pubblicare",
+  "igStep2How": "Nella scheda «API setup with Unified login» premi «Add account» per ogni profilo: dev'essere Creator o Business. Poi accetta l'invito su Instagram, in «Tester Invites».",
+  "igStep2Open": "Gli inviti",
+  "igStep3": "La chiave",
+  "igStep3How": "Nella stessa scheda premi «Generate token» accanto al profilo e copiala: Meta la mostra una volta sola. Poi torna qui e incollala.",
+  "igLimitsTitle": "Prima di metterla qui",
+  "igLimitsPower": "Con questa chiave si può pubblicare sui tuoi profili. La tengo in un file che apre solo il tuo utente e la nascondo a ogni modello. La togli quando vuoi, qui o su Meta.",
+  "igLimitsClosed": "I comandi dell'agente girano in una sandbox dove quella cartella non c'è. Con un'eccezione: nei progetti in cui accendi Docker, l'agente può leggere ogni file, chiave compresa.",
+  "igLimitsOpen": "Su questo computer i comandi dell'agente non girano in una sandbox: rifiuto quelli che nominano la chiave e la tolgo dalle loro risposte, ma è una difesa più debole. Un comando che la aggira potrebbe leggerla.",
+  "igPaste": "Incolla la chiave dagli appunti",
+  "igPasteHint": "Non compare mai sullo schermo.",
+  "igPasteFirst": "Prima leggi qui sopra e premi «Ho capito».",
+  "igAsking": "Chiedo a Meta quali profili apre…",
+  "igKeyEmpty": "Negli appunti non c'è testo",
+  "igKeySecret": "Questo è il segreto dell'app, non la chiave",
+  "igKeyNumber": "Questo è un numero, non la chiave",
+  "igKeyOther": "Questa non sembra una chiave di Meta",
+  "igKeyHow": "Quella giusta comincia con EAA ed è molto lunga: compare quando premi «Generate token».",
+  "igKeyOld": "Questa chiave non può mandare un file",
+  "igKeyOldHow": "È del vecchio tipo, comincia con IG. Rifalla dalla scheda «API setup with Unified login».",
+  "igNoProfiles": "La chiave è buona, ma non apre nessun profilo",
+  "igNoProfilesHow": "Su Meta premi «Generate token» proprio accanto al profilo su cui vuoi pubblicare.",
+  "igSaveFailed": "Non riesco a salvare la chiave",
+  "igNewPost": "Nuovo post",
+  "igToday": "oggi {used} su {total}",
+  "@igToday": {"placeholders": {"used": {"type": "int"}, "total": {"type": "int"}}},
+  "igNoPublish": "la chiave non può pubblicare qui",
+  "igReel": "Reel",
+  "igStory": "Storia",
+  "igReelHelp": "Fino a 15 minuti. Resta sul profilo e passa nel feed.",
+  "igStoryHelp": "Fino a 60 secondi. Sparisce dopo 24 ore, e non ha testo né collaboratori.",
+  "igDrop": "Trascina qui il video",
+  "igDropHint": "MP4 o MOV, meglio in verticale 9:16. Le foto non ancora.",
+  "igPick": "Scegli il video",
+  "igPickTitle": "Il video da pubblicare",
+  "igPickOther": "Cambia video",
+  "igReading": "Leggo {name}…",
+  "@igReading": {"placeholders": {"name": {"type": "String"}}},
+  "igUnreadable": "Non riesco a leggere {name}",
+  "@igUnreadable": {"placeholders": {"name": {"type": "String"}}},
+  "igWatch": "Guarda il video",
+  "igNoSound": "senza audio",
+  "igVidNotVideo": "Non è un video MP4 o MOV.",
+  "igVidIncomplete": "Il file è incompleto: finisce prima del video.",
+  "igVidNoPicture": "C'è solo l'audio, mancano le immagini.",
+  "igVidTooShort": "Dura {value}: il minimo è 0:03.",
+  "@igVidTooShort": {"placeholders": {"value": {"type": "String"}}},
+  "igVidTooLong": "Dura {value}: il massimo è {limit}.",
+  "@igVidTooLong": {"placeholders": {"value": {"type": "String"}, "limit": {"type": "String"}}},
+  "igVidTooBig": "Pesa {value}: il massimo è {limit}.",
+  "@igVidTooBig": {"placeholders": {"value": {"type": "String"}, "limit": {"type": "String"}}},
+  "igVidNoLength": "Il file non dice quanto dura: Instagram potrebbe rifiutarlo.",
+  "igVidCodec": "Le immagini sono in {value}: Instagram chiede H.264 o HEVC.",
+  "@igVidCodec": {"placeholders": {"value": {"type": "String"}}},
+  "igVidAudio": "L'audio è in {value}: Instagram chiede AAC.",
+  "@igVidAudio": {"placeholders": {"value": {"type": "String"}}},
+  "igVidWide": "È largo {value} pixel: Instagram ne accetta 1920.",
+  "@igVidWide": {"placeholders": {"value": {"type": "String"}}},
+  "igVidFps": "Va a {value} fotogrammi al secondo: Instagram ne chiede da 23 a 60.",
+  "@igVidFps": {"placeholders": {"value": {"type": "String"}}},
+  "igVidRate": "Ha {value} megabit al secondo: Instagram ne accetta 25.",
+  "@igVidRate": {"placeholders": {"value": {"type": "String"}}},
+  "igVidShape": "È {value}, non 9:16: si vedrà tagliato o con le bande.",
+  "@igVidShape": {"placeholders": {"value": {"type": "String"}}},
+  "igVidIndex": "Se Instagram lo rifiuta, esportalo con «fast start» acceso: l'indice è in fondo al file.",
+  "igCaption": "Testo del reel",
+  "igCaptionHint": "Scrivi quello che si leggerà sotto il video",
+  "igChars": "{used} su 2200 caratteri",
+  "@igChars": {"placeholders": {"used": {"type": "int"}}},
+  "igTags": "{used} hashtag su 30",
+  "@igTags": {"placeholders": {"used": {"type": "int"}}},
+  "igMentions": "{used} menzioni su 20",
+  "@igMentions": {"placeholders": {"used": {"type": "int"}}},
+  "igCollab": "Collaboratori, fino a 3",
+  "igCollabHelp": "Ricevono un invito: se lo accettano, il reel esce anche sul loro profilo.",
+  "igCollabMany": "Al massimo 3 collaboratori.",
+  "igCollabBad": "Solo nomi di Instagram: lettere, numeri, punti e trattini bassi.",
+  "igCover": "Copertina",
+  "igAi": "Fatto con l'AI",
+  "igNoAi": "Senza l'etichetta dell'AI",
+  "igAiHelp": "Chiede a Instagram di mettere la sua etichetta sull'AI.",
+  "igPublish": "Pubblica su @{name}…",
+  "@igPublish": {"placeholders": {"name": {"type": "String"}}},
+  "igTry": "Prova senza pubblicare",
+  "igTryWhy": "La prova manda il video a Instagram e si ferma prima dell'ultimo passo: non lo vede nessuno.",
+  "igFixFirst": "Prima sistema quello che è segnato in rosso.",
+  "igPreview": "Anteprima",
+  "igPreviewEmpty": "Qui vedrai il video",
+  "igPreviewNone": "Non riesco a ricavarne una foto",
+  "igPreviewFfmpeg": "Per vedere una foto del video serve FFmpeg. Per pubblicare no.",
+  "igPreviewNote": "Anteprima di BrainiacPlus: su Instagram avrà il suo aspetto.",
+  "igWith": "con {names}",
+  "@igWith": {"placeholders": {"names": {"type": "String"}}},
+  "igNoCaption": "Senza testo",
+  "igConfirmReel": "Pubblicare il reel su @{name}?",
+  "@igConfirmReel": {"placeholders": {"name": {"type": "String"}}},
+  "igConfirmStory": "Pubblicare la storia su @{name}?",
+  "@igConfirmStory": {"placeholders": {"name": {"type": "String"}}},
+  "igConfirmBody": "Lo vedranno tutti, subito. Da qui non si può togliere: si elimina da Instagram.",
+  "igConfirmTwice": "Questo video l'hai già pubblicato qui: {date}.",
+  "@igConfirmTwice": {"placeholders": {"date": {"type": "String"}}},
+  "igConfirmGo": "Pubblica adesso",
+  "igGoing": "Verso @{name}",
+  "@igGoing": {"placeholders": {"name": {"type": "String"}}},
+  "igTrying": "Prova su @{name}: non la vede nessuno",
+  "@igTrying": {"placeholders": {"name": {"type": "String"}}},
+  "igStageChecking": "Controllo la chiave, i limiti e il file",
+  "igStageSending": "Mando il video a Instagram",
+  "igStageProcessing": "Instagram lo prepara",
+  "igStageProcessingWait": "Può volerci qualche minuto. Intanto puoi fare altro nell'app.",
+  "igStagePublishing": "Lo rendo pubblico",
+  "igStageReady": "Mi fermo qui",
+  "igTooLate": "Non si ferma più: la richiesta è già partita.",
+  "igReadyTitle": "È pronto su Instagram, e non lo vede nessuno",
+  "igReadyBody": "Instagram lo tiene per un giorno, poi lo butta da sé.",
+  "igReadyGo": "Pubblica…",
+  "igReadyLeave": "Lascia perdere",
+  "igDone": "È su @{name}",
+  "@igDone": {"placeholders": {"name": {"type": "String"}}},
+  "igDoneBody": "Lo vedono tutti da adesso.",
+  "igCaptionLost": "Instagram l'ha pubblicato senza il testo: aggiungilo da lì.",
+  "igOpen": "Apri su Instagram",
+  "igOpenProfile": "Guarda il profilo",
+  "igAnother": "Un altro post",
+  "igBackToPost": "Torna al post",
+  "igCheckAgain": "Controlla di nuovo",
+  "igErrNetwork": "Non riesco a raggiungere Instagram",
+  "igErrNetworkHow": "Controlla la connessione e riprova.",
+  "igErrKey": "La chiave di Instagram non vale più",
+  "igErrKeyHow": "È scaduta o è stata revocata. Rifalla su Meta con «Generate token» e incollala qui.",
+  "igErrNotAllowed": "Questa chiave non può pubblicare qui",
+  "igErrNotAllowedHow": "Il profilo dev'essere Creator o Business. Se lo è, rifai la chiave scegliendo quel profilo e il permesso di pubblicare.",
+  "igErrSecret": "La tua app su Meta chiede anche il segreto",
+  "igErrSecretHow": "Nelle impostazioni avanzate della tua app spegni «Require App Secret», poi riprova.",
+  "igErrCalls": "Troppe richieste in poco tempo",
+  "igErrCallsHow": "Instagram chiede di aspettare. Riprova più tardi.",
+  "igErrDaily": "Per oggi le pubblicazioni sono finite",
+  "igErrDailyHow": "Instagram le conta sulle ultime 24 ore. Riprova domani.",
+  "igErrRestricted": "Instagram ha bloccato questa pubblicazione",
+  "igErrRestrictedHow": "Il profilo può avere un limite, o il post gli sembra spam. Apri Instagram e guarda se c'è un avviso.",
+  "igErrVideo": "Instagram non accetta questo video",
+  "igErrVideoHow": "Esportalo in MP4, con immagini H.264, audio AAC e da 23 a 60 fotogrammi al secondo.",
+  "igErrCaption": "Il testo è troppo lungo",
+  "igErrCaptionHow": "Il massimo è 2200 caratteri, con 30 hashtag.",
+  "igErrTags": "Troppi hashtag",
+  "igErrMentions": "Troppe menzioni",
+  "igErrMentionsHow": "Il massimo è 20.",
+  "igErrCover": "La copertina cade dopo la fine del video",
+  "igErrCoverHow": "Scegli un momento prima.",
+  "igErrNotReady": "Instagram non ha ancora finito col video",
+  "igErrNotReadyHow": "Riprova fra un minuto: riparto da dove eravamo.",
+  "igErrExpired": "Il post preparato è scaduto",
+  "igErrExpiredHow": "Instagram lo tiene per un giorno solo. Riprova: lo rimando dal file.",
+  "igErrTemporary": "Instagram ha un problema",
+  "igErrTemporaryHow": "Non dipende da te. Riprova fra poco.",
+  "igErrSlow": "Instagram ci sta mettendo troppo",
+  "igErrSlowHow": "Dopo dieci minuti non aveva ancora finito. Riprova più tardi, o con un file più leggero.",
+  "igErrChanged": "Il file è cambiato",
+  "igErrChangedHow": "Non è più quello che hai visto, quindi non l'ho pubblicato. Sceglilo di nuovo.",
+  "igErrFile": "Non riesco a leggere il file",
+  "igErrFileHow": "Guarda se è ancora al suo posto.",
+  "igErrUnclear": "Non so se il post è uscito",
+  "igErrUnclearHow": "La richiesta è partita e la risposta si è persa. Guarda il profilo, o fammi controllare di nuovo: non ne faccio mai un secondo.",
+  "igErrOther": "Instagram ha risposto di no",
+  "igLog": "Pubblicati dall'app",
+  "igLogAll": "Mostra tutti ({count})",
+  "@igLogAll": {"placeholders": {"count": {"type": "int"}}},
+  "igLogChat": "dalla chat",
+  "igLast": "Ultimi post di @{name}",
+  "@igLast": {"placeholders": {"name": {"type": "String"}}},
+  "igPlainPost": "Post",
+  "igLikes": "{count, plural, one{1 mi piace} other{{count} mi piace}}",
+  "@igLikes": {"placeholders": {"count": {"type": "int"}}},
+  "igComments": "{count, plural, one{1 commento} other{{count} commenti}}",
+  "@igComments": {"placeholders": {"count": {"type": "int"}}},
+  "igLegal": "Instagram e il suo logo sono marchi di Meta Platforms, Inc. BrainiacPlus è un progetto indipendente, non affiliato a Meta né approvato da Meta.",
+  "igClosing": "Un post per Instagram",
+  "taInWindow": "nella finestra aperta",
+  "taNoWindow": "senza finestra",
+  "taWaiting": "Aspetta il tuo sì",
+  "taThinking": "Pensa al prossimo passo",
+  "taStopped": "Fermato",
+  "taRefused": "Non approvato",
+  "taDone": "Fatto",
+  "taShow": "Mostra le operazioni",
+  "taHide": "Nascondi le operazioni",
+  "taPicture": "Il documento adesso, disegnato dal programma",
+  "taOperations": "{count, plural, one{1 operazione} other{{count} operazioni}}",
+  "@taOperations": {"placeholders": {"count": {"type": "int"}}},
+  "taEarlier": "{count, plural, one{1 operazione prima} other{{count} operazioni prima}}",
+  "@taEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "taFailedOne": "Non riuscita",
+  "taFailed": "{count, plural, one{1 non riuscita} other{{count} non riuscite}}",
+  "@taFailed": {"placeholders": {"count": {"type": "int"}}},
+  "suEyebrow": "TAPPA 2 · I SERVIZI",
+  "suTitle": "Cosa installo per te",
+  "suIntro": "Scegli e premi un pulsante: scarico, installo e avvio tutto io. Resta tutto sul tuo computer.",
+  "suGroupStart": "PER COMINCIARE",
+  "suGroupMore": "SE TI SERVONO",
+  "suVoiceName": "Voce (Whisper)",
+  "suOllamaWhat": "Il cervello: fa girare i modelli AI sul tuo computer.",
+  "suVoiceWhat": "Capisce quello che dici e ti risponde a voce.",
+  "suComfyWhat": "Crea immagini e video.",
+  "suDs4What": "Un cervello molto più grande, per computer con tanta memoria.",
+  "suSearxngWhat": "Cerca sul web senza account e senza profilarti.",
+  "suN8nWhat": "Collega BrainiacPlus ad altri servizi con dei flussi automatici.",
+  "suSize": "circa {size} GB",
+  "@suSize": {"placeholders": {"size": {"type": "String"}}},
+  "suWithModel": "con {model}",
+  "@suWithModel": {"placeholders": {"model": {"type": "String"}}},
+  "suPassword": "chiede la password",
+  "suReady": "Pronto",
+  "suOff": "Da completare",
+  "suStart": "Avvia",
+  "suQueued": "In coda",
+  "suStopping": "Mi fermo appena posso…",
+  "suCancelled": "Annullato. Puoi riprovare quando vuoi.",
+  "suPreparing": "Preparo…",
+  "suStepTools": "Installo gli strumenti che mancano…",
+  "suStepDocker": "Preparo Docker…",
+  "suStepDownload": "Scarico…",
+  "suStepInstall": "Installo…",
+  "suStepBuild": "Compilo: ci vuole qualche minuto…",
+  "suStepStart": "Avvio e aspetto che risponda…",
+  "suStepModel": "Scarico il modello…",
+  "suInstallChosen": "Installa · {size} GB",
+  "@suInstallChosen": {"placeholders": {"size": {"type": "String"}}},
+  "suNothingChosen": "Scegli cosa installare",
+  "suGoOn": "Puoi andare avanti col tour: l'installazione continua da sola.",
+  "suConfirmTitle": "Installo adesso?",
+  "suConfirmBody": "Scarico circa {size} GB in tutto, dai siti ufficiali. I file che hai già non li tocco.",
+  "@suConfirmBody": {"placeholders": {"size": {"type": "String"}}},
+  "suConfirmPassword": "Il sistema ti chiederà la password di amministratore per: {names}.",
+  "@suConfirmPassword": {"placeholders": {"names": {"type": "String"}}},
+  "suConfirmDocker": "Installo anche Docker e lo apro al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.",
+  "suConfirmDockerDesktop": "Installo anche Docker Desktop: alla prima apertura ti chiede di accettare le sue condizioni.",
+  "suConfirmNvidia": "Se manca il driver della scheda NVIDIA, l'installatore di Ollama aggiunge anche quello.",
+  "suConfirmDs4": "DS4 non ha versioni numerate: scarico il codice di oggi e lo compilo qui, senza averlo provato prima.",
+  "suConfirmComfy": "ComfyUI finisce di prepararsi nella sua finestra: ti dico io cosa scrivere.",
+  "suNoteDockerLogin": "Manca un passo: esci dal tuo utente e rientra (o riavvia il computer), poi torna qui e premi «Avvia». Il tour si riapre da Impostazioni → Sistema.",
+  "suNoteDockerDesktop": "Manca un passo: apri Docker Desktop e accetta le condizioni (su Windows può chiedere un riavvio), poi torna qui e premi «Avvia».",
+  "suNoteComfy": "Manca un passo, nella finestra di ComfyUI: finisci la sua preparazione, poi nelle impostazioni di avvio scrivi",
+  "suNotHere": "Non c'è per questo computer.",
+  "suNoMemory": "Serve più memoria: almeno 64 GB.",
+  "suNoGpu": "Non funziona con la scheda grafica di questo computer.",
+  "suNoToolkit": "Prima serve il kit di sviluppo della scheda grafica (CUDA per NVIDIA, ROCm per AMD).",
+  "suNoXcode": "Prima servono gli strumenti di Apple: nel Terminale scrivi xcode-select --install.",
+  "suNoNvidiaDocker": "Prima serve NVIDIA Container Toolkit, che fa vedere la scheda a Docker.",
+  "suNoApt": "L'installazione automatica usa apt, che questa versione di Linux non ha.",
+  "suNoBrew": "Prima serve Homebrew, il programma che installa le app sul Mac: si scarica da brew.sh.",
+  "suNoWinget": "Prima serve winget: aggiorna «Programma di installazione app» dal Microsoft Store.",
+  "suBusy": "Un'altra installazione è in corso: riprova quando ha finito.",
+  "suClosing": "Installazione di {name}",
+  "@suClosing": {"placeholders": {"name": {"type": "String"}}},
+  "brWzServices": "Dimmi cosa ti serve: a installarlo ci penso io.",
+  "suInstalled": "Installato",
+  "suConfirmFinish": "Completo quello che manca. Se serve ancora qualcosa, scarico fino a {size} GB dai siti ufficiali.",
+  "@suConfirmFinish": {"placeholders": {"size": {"type": "String"}}},
+  "suCopyArgs": "Copia",
+  "suCopied": "Copiato"
 }

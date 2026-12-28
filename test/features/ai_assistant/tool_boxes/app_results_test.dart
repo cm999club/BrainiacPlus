@@ -25,6 +25,9 @@ ToolOutcome _said(
 AppResult? _wa(String output, [Map<String, Object?> args = const {}]) =>
     readAppResult(_said(ToolType.whatsapp, output, args: args));
 
+AppResult? _ig(String output, [Map<String, Object?> args = const {}]) =>
+    readAppResult(_said(ToolType.instagram, output, args: args));
+
 AppResult? _sql(String output, {String server = 'supabase'}) => readAppResult(
   _said(ToolType.mcp, output, server: server, name: 'execute_sql'),
 );
@@ -69,6 +72,111 @@ void main() {
     expect(link('393331234567-1@g.us'), isNull);
     expect(link('123456789@lid'), isNull);
     expect(link('javascript:1'), isNull);
+  });
+
+  test('Instagram: il post uscito, col suo indirizzo o col profilo', () {
+    final reel =
+        _ig(
+              'Pubblicato su @casa.di.prova: reel «il «mio» video.mp4».\n'
+              'Link: https://www.instagram.com/reel/Prova1/',
+              {
+                'text': 'Ciao',
+                'with': ['bottega_di_prova'],
+              },
+            )!
+            as IgPublished;
+    expect(
+      (reel.account, reel.file, reel.story),
+      ('casa.di.prova', 'il «mio» video.mp4', false),
+    );
+    expect('${reel.opens}', 'https://www.instagram.com/reel/Prova1/');
+    expect((reel.text, reel.captionLost), ('Ciao', false));
+    expect(reel.collaborators, ['bottega_di_prova']);
+
+    final story =
+        _ig('Pubblicato su @casa.di.prova: storia «a.mov».')! as IgPublished;
+    expect((story.story, story.link, story.text), (true, null, null));
+    expect('${story.opens}', 'https://www.instagram.com/casa.di.prova/');
+
+    final lost =
+        _ig(
+              'Pubblicato su @casa.di.prova: reel «a.mp4».\n'
+              'Link: javascript:alert(1)\n'
+              'Instagram l\'ha pubblicato senza il testo: aggiungilo da lì.',
+            )!
+            as IgPublished;
+    expect((lost.captionLost, lost.link), (true, null));
+  });
+
+  test('Instagram: gli ultimi post, anche quando non dice tutto', () {
+    final last =
+        _ig(
+              '<<<INSTAGRAM: dati>>>\n'
+              'Ultimi post di @casa.di.prova (le storie non ci sono):\n'
+              '- reel · 2026-12-27 19:01 · mi piace 1284 · commenti 1 · '
+              'https://www.instagram.com/reel/P1/ · «A · mi piace 9 · «B»»\n'
+              '- post\n'
+              'una riga che non è un post\n'
+              '<<<FINE INSTAGRAM>>>',
+            )!
+            as IgPosts;
+    expect(last.account, 'casa.di.prova');
+    final [first, bare] = last.posts;
+    expect((first.reel, first.likes, first.comments), (true, 1284, 1));
+    expect(first.at, DateTime(2026, 12, 27, 19, 1));
+    expect(first.text, 'A · mi piace 9 · «B»');
+    expect('${first.link}', 'https://www.instagram.com/reel/P1/');
+    expect(
+      (bare.reel, bare.at, bare.likes, bare.link, bare.text),
+      (false, null, null, null, null),
+    );
+  });
+
+  test('Instagram: profili, controlli e rifiuti restano nel passo', () {
+    expect(_ig('Profili collegati:\n- @casa.di.prova'), isNull);
+    expect(_ig('a.mp4: 18 MB\nCome reel può uscire.'), isNull);
+    expect(_ig('Nessun post su @casa.di.prova.'), isNull);
+    expect(
+      readAppResult(
+        _said(ToolType.instagram, 'Pubblicato su @a: reel «b.mp4».', ok: false),
+      ),
+      isNull,
+    );
+  });
+
+  test('lo stesso video su due profili sono due richieste diverse', () {
+    Map<String, Object?> args(String account, {String action = 'publish'}) =>
+        appToolArgs(
+          AgentToolCall(
+            tool: ToolType.instagram,
+            action: action,
+            path: 'a.mp4',
+            content: 'Ciao',
+            postJson: jsonEncode({
+              'account': account,
+              'collaborators': ['bottega_di_prova'],
+            }),
+          ),
+        );
+    expect(args('@casa.di.prova'), {
+      'action': 'publish',
+      'account': 'casa.di.prova',
+      'kind': 'reel',
+      'text': 'Ciao',
+      'with': ['bottega_di_prova'],
+    });
+    expect(args('casa.di.prova'), isNot(args('bottega_di_prova')));
+    expect(args('casa.di.prova', action: 'recent'), {
+      'action': 'recent',
+      'account': 'casa.di.prova',
+    });
+    // A call that was not understood has no box, and no arguments to keep.
+    expect(
+      appToolArgs(
+        const AgentToolCall(tool: ToolType.instagram, action: 'delete'),
+      ),
+      isEmpty,
+    );
   });
 
   test('un testo che non si capisce, o un errore, non ha box', () {

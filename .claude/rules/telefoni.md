@@ -64,6 +64,13 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   richiesta; se interrompe un lavoro il computer dice `working` e il telefono
   ripete con `force` solo dopo la conferma della persona. Ollama non si
   accende da lontano: su Linux chiede la password sul computer.
+- **Permesso dell'agente** (`phone_agent_access.dart`, dal 2026-12-27):
+  `agent.access` dice se da quel telefono l'agente lavora; `agent.access.ask`
+  mette la domanda sullo schermo del computer e il sì si dà solo là;
+  `agent.mode` porta ad Agente, solo con `canRunAgent`. Una domanda per volta,
+  10 minuti, e dopo un no se ne aspetta uno. L'evento `agent.access` non porta
+  dati: dice di rileggere. Su Android la card è `PhoneAgentAccess`, su iPhone
+  `AgentAccessCard.swift`; le parole sono le stesse (`pac…`, `AccessCopy`).
 - **Browser** (`phone_browser.dart`, dal 2026-12-27): `browser.view` dà la foto
   della pagina, `browser.input` un tocco, un testo, un tasto; solo mentre
   l'agente ha passato il controllo (`rules/browser.md`).

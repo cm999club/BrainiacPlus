@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../tool_activity/tool_work_card.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/providers/inference_activity_provider.dart';
 import '../../../../core/services/inference_activity.dart';
@@ -92,6 +93,13 @@ class ProjectAgentRunPanel extends ConsumerWidget {
                   _ModelLine(scope: view.activity.inferenceScope),
                   NeuralDashboard(activity: view.activity),
                 ],
+                if (view?.activity.inferenceScope case final scope?)
+                  running
+                      ? ToolWorkCards.live(scope: scope.id)
+                      : ToolWorkCards.finished(
+                          messageIds: [for (final s in view!.steps) s.id],
+                          saved: const [],
+                        ),
                 ?_ending(context, task, turn),
                 if (task.teamSubtasks case final parts?
                     when parts.isNotEmpty) ...[

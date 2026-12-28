@@ -40,7 +40,12 @@ import '../../settings/providers/ambient_ear_toggle.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/providers/model_namer_provider.dart';
 import '../../ai_assistant/services/agent_tool_executor.dart' show PhoneTarget;
+import '../../ai_assistant/models/agent_mode.dart';
+import '../../../core/services/notification_service.dart'
+    show systemNotifierProvider;
+import '../phone_api/phone_agent_access.dart';
 import '../phone_api/phone_browser.dart';
+import '../widgets/allow_agent_dialog.dart';
 import '../phone_api/phone_chat_actions.dart';
 import 'relay_providers.dart' show p2pHostProvider, relayCredentialsProvider;
 import '../../../core/services/device_link/relay/relay_protocol.dart'
@@ -533,6 +538,12 @@ Future<Map<String, Object?>> routePhoneRequest(
             params,
             canManage: _linkedDeviceOf(ref, deviceId)?.canRunAgent == true,
           );
+    case 'agent.access':
+    case 'agent.access.ask':
+    case 'agent.mode':
+      return Future.sync(
+        () => ref.read(phoneAgentAccessProvider).handle(method, deviceId),
+      );
     case 'project.recipes':
       return Future.value(
         phoneProjectRecipesJson(
@@ -591,6 +602,48 @@ Future<Map<String, Object?>> _phoneThreads(
       ? await threads.message(project, params['thread'], params['text'])
       : await threads.resolve(project, params['thread'], params['accepted']);
   return {...result, 'canRunAgent': canRun};
+}
+
+/// Come il computer chiede alla persona se un telefono può far lavorare
+/// l'agente: un dialogo, e un avviso di sistema per la finestra nascosta.
+/// Sostituibile nei test.
+final askAgentAccessProvider = Provider<AskAgentAccess>(
+  (ref) => (device) {
+    if (ref.read(extendedSettingsProvider).notificationsEnabled) {
+      final t = ref.read(appL10nProvider);
+      unawaited(
+        ref
+            .read(systemNotifierProvider)
+            .show(title: t.ldvPhoneAsksQ(device.name), body: t.ldvPhoneAsksBody)
+            .catchError((Object _) {}),
+      );
+    }
+    return askAllowAgent(device.name, timeout: kAgentAccessAskTimeout);
+  },
+);
+
+/// Il permesso chiesto dal telefono: `agent.access`, `agent.access.ask`,
+/// `agent.mode`. Dei cambi avvisa [phoneEventBridgeProvider].
+final phoneAgentAccessProvider = Provider<PhoneAgentAccess>(
+  (ref) => PhoneAgentAccess(
+    device: (id) => _linkedDeviceOf(ref, id),
+    ask: (device) => ref.read(askAgentAccessProvider)(device),
+    allow: (id) => ref.read(deviceLinkActionsProvider).setCanRunAgent(id, true),
+    mode: () => ref.read(agentModeProvider),
+    setAgentMode: () =>
+        ref.read(agentModeProvider.notifier).state = AgentMode.agent,
+    changed: () => _tellAgentAccess(ref),
+    clock: ref.read(linkClockProvider),
+  ),
+);
+
+/// Il permesso o la modalità possono essere cambiati: i telefoni rileggono
+/// `agent.access`. L'evento non dice di chi: ognuno chiede del suo.
+void _tellAgentAccess(Ref ref) {
+  final server = ref.read(deviceLinkServerProvider);
+  if (server.sessionCount > 0) {
+    server.broadcast('agent.access', <String, Object?>{});
+  }
 }
 
 /// Chi risponde ai thread del telefono. Sostituibile nei test.
@@ -908,6 +961,18 @@ final phoneEventBridgeProvider = Provider<void>((ref) {
     }
   });
   ref.onDispose(questions.cancel);
+
+  // Il permesso acceso o spento dal pannello, e la modalità della chat.
+  ref.listen(
+    extendedSettingsProvider.select(
+      (s) => [
+        for (final d in s.linkedDevices)
+          if (d.canRunAgent) d.id,
+      ].join(','),
+    ),
+    (_, _) => _tellAgentAccess(ref),
+  );
+  ref.listen(agentModeProvider, (_, _) => _tellAgentAccess(ref));
 
   // Un thread che cambia (aperto, un giro finito, accettato): i telefoni
   // rileggono la sezione «Thread» del progetto che hanno davanti.

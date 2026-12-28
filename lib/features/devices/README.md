@@ -51,6 +51,7 @@ telefono (features/phone) ──TLS :9465──► core/services/device_link (De
 - `phone_event_bridge.dart` — gli eventi spinti al telefono (chat in primo piano, cambi).
 - `phone_interactions.dart` — domande e approvazioni in attesa: le domande si rispondono, le approvazioni no.
 - `phone_boxes.dart` — i box di una risposta già letti (Google, WhatsApp, database, web, GitHub) per l'app di iPhone e iPad, che non ha i lettori del computer.
+- `phone_agent_access.dart` — il permesso chiesto dal telefono: la domanda sullo schermo del computer e il passaggio ad Agente (`agent.access`, `agent.access.ask`, `agent.mode`).
 - `phone_status.dart` — la Home del telefono: Core, agenti, servizi, errori recenti.
 - `phone_project_hub.dart` — l'«Hub del progetto»: riepilogo, file in sola lettura, anteprime.
 - `phone_browser.dart` — la pagina del browser che l'agente ha passato alla persona: foto, tocchi, testo (`browser.view`, `browser.input`).
@@ -75,6 +76,7 @@ telefono (features/phone) ──TLS :9465──► core/services/device_link (De
 ### `widgets/`
 - `link_device_sheet.dart` — il foglio «Collega un telefono», per piattaforma.
 - `linked_devices_panel.dart` — il pannello dei dispositivi, con «visto 5 min fa» e `canRunAgent`.
+- `allow_agent_dialog.dart` — «Può far lavorare l'agente»: la conferma, dal pannello o quando lo chiede il telefono.
 - `device_target_selector.dart` — il selettore PC/telefono della testata e della chat.
 - `relay_card.dart` — «Fuori casa».
 - `relay_own_cloudflare.dart` — «Usa il tuo Cloudflare (gratis)» dentro «Fuori casa»: i passi, «Apri Cloudflare», «Prepara la cartella», «Copia i comandi».

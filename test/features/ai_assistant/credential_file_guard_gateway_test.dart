@@ -21,6 +21,11 @@ void main() {
       'cat ./app_secret',
       'cat ~/.brainiac/github/app_token.json',
       'ls "/home/u/.brainiac/github"',
+      'cat ~/.brainiac//social/instagram.key',
+      'cd ~/.brainiac && cat social/instagram.key',
+      r"cat 'C:\Users\u\.brainiac\social\instagram.key'",
+      r'cat ~/.brainiac\\gateway',
+      'cat ~/.config/instagram-mcp/ig_token',
     ]) {
       test('rifiutato: $command', () {
         expect(credentialFileRefusal(command), isNotNull, reason: command);
@@ -36,6 +41,8 @@ void main() {
       'echo my_ig_token_helper',
       'cat lib/social/ig_token_store.dart',
       'dart test test/social',
+      r"ls 'C:\Users\u\.brainiac\social_media'",
+      r"grep -n '\bsecret\b' lib/main.dart",
     ]) {
       test('passa: $command', () {
         expect(credentialFileRefusal(command), isNull, reason: command);
