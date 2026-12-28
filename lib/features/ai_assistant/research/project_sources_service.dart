@@ -189,6 +189,18 @@ class ProjectSourcesService {
     return _write(projectPath, kept, damaged: loaded.damaged);
   }
 
+  /// Puts back a source just removed, where it was ([at]), as it was. False
+  /// when its page is in the registry again or the write failed.
+  bool restore(String projectPath, ProjectSource source, {required int at}) {
+    final loaded = _load(projectPath);
+    if (loaded.sources.any((s) => s.id == source.id || s.url == source.url)) {
+      return false;
+    }
+    final sources = [...loaded.sources]
+      ..insert(at.clamp(0, loaded.sources.length), source);
+    return _write(projectPath, sources, damaged: loaded.damaged);
+  }
+
   /// A proposal was discarded or replaced: it stops citing its sources. The
   /// ones nobody cites any more go with it — except the user's own.
   void releaseProposal(String projectPath, String proposalId) {

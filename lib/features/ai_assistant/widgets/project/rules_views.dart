@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 import '../../../../core/theme/app_icons.dart';
-import '../../../dashboard/widgets/hud/hud_theme.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../services/project_rules_model.dart';
+import 'panel_chrome.dart';
 import '../../services/project_rules_service.dart';
 
 /// How the Regole panel shows the rules: as a list to switch on and off, as
@@ -13,25 +14,26 @@ enum RulesView { list, markdown, agent }
 /// The rules as a list, grouped by their `##` headings. Every change is
 /// written back into the Markdown text with [onChanged]: the text stays the
 /// one source of truth, so saving, proposals and «unsaved» work as before.
+///
+/// As tall as its rules: the panel scrolls.
 class RulesListView extends StatefulWidget {
   final String text;
   final ValueChanged<String> onChanged;
   final VoidCallback onOpenPacks;
 
-  /// The field of a rule being typed: the panel owns it, so a rule typed and
-  /// not yet added counts as unsaved and «Salva» adds it.
-  final TextEditingController addController;
+  /// A rule was taken away: [before] is the text that brings it back.
+  final void Function(RuleItem rule, String before)? onRemoved;
 
-  /// The group a new rule goes into changed (null: no heading).
-  final ValueChanged<String?>? onAddGroup;
+  /// «+» on a group: the next rule goes there.
+  final ValueChanged<String?>? onAddTo;
 
   const RulesListView({
     super.key,
     required this.text,
     required this.onChanged,
     required this.onOpenPacks,
-    required this.addController,
-    this.onAddGroup,
+    this.onRemoved,
+    this.onAddTo,
   });
 
   @override
@@ -39,18 +41,23 @@ class RulesListView extends StatefulWidget {
 }
 
 class _RulesListViewState extends State<RulesListView> {
-  TextEditingController get _add => widget.addController;
-  final _addFocus = FocusNode(debugLabel: 'rules.add');
-
-  /// The group a new rule goes into; null = the rules with no heading.
-  String? _addGroup;
-
   /// The rule open in the inline editor.
   int? _editing;
 
+  final _search = TextEditingController();
+
+  /// Below this the whole list is seen at a glance.
+  static const _worthSearching = 8;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+  }
+
   @override
   void dispose() {
-    _addFocus.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -60,199 +67,163 @@ class _RulesListViewState extends State<RulesListView> {
     widget.onChanged(doc.serialize());
   }
 
-  void _addRule() {
-    final text = _add.text.trim();
-    if (text.isEmpty) return;
-    _apply((d) => d.add(RuleItem(text), group: _addGroup));
-    _add.clear();
-    _addFocus.requestFocus();
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
     final doc = RulesDoc.parse(widget.text);
     final rules = doc.rules;
-    final groups = doc.groups;
-    final titles = doc.groupTitles;
-    if (_addGroup != null && !titles.contains(_addGroup)) {
-      _addGroup = null;
-      widget.onAddGroup?.call(null);
-    }
+    if (rules.isEmpty) return _EmptyRules(onOpenPacks: widget.onOpenPacks);
+    final asked = rules.length < _worthSearching
+        ? ''
+        : _search.text.trim().toLowerCase();
+    bool shown(int i) => rules[i].text.toLowerCase().contains(asked);
+    final groups = [
+      for (final g in doc.groups)
+        (
+          title: g.title,
+          rules: [
+            for (final i in g.rules)
+              if (shown(i)) i,
+          ],
+        ),
+    ];
 
-    final children = <Widget>[];
-    if (rules.isEmpty) {
-      children.add(_EmptyRules(onOpenPacks: widget.onOpenPacks));
-    } else {
-      children.add(
+    return Column(
+      key: const ValueKey('rules.list'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (rules.length >= _worthSearching)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: GlassSearch(
+              controller: _search,
+              hint: t.rlSearch,
+              clearLabel: t.panelClearSearch,
+            ),
+          ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
           child: Text(
             t.rlCount(doc.enabledCount, rules.length - doc.enabledCount),
             key: const ValueKey('rules.count'),
-            style: TextStyle(
-              fontSize: 11.5,
-              color: Colors.white.withValues(alpha: 0.6),
-            ),
+            style: TextStyle(fontSize: 12.5, color: GlassInk.soft),
           ),
         ),
-      );
-      for (final g in groups) {
-        if (g.rules.isEmpty && g.title == null) continue;
-        children.add(_GroupTitle(g.title ?? t.rlUngrouped));
-        for (final i in g.rules) {
-          children.add(
-            _editing == i
-                ? _RuleEditor(
-                    key: ValueKey('rules.editor.$i'),
-                    item: rules[i],
-                    onDone: (item) {
-                      setState(() => _editing = null);
-                      if (item.text.trim().isEmpty) return;
-                      _apply((d) => d.update(i, item));
-                    },
-                    onCancel: () => setState(() => _editing = null),
-                  )
-                : _RuleRow(
-                    key: ValueKey('rules.row.$i'),
-                    index: i,
-                    item: rules[i],
-                    onToggle: () => _apply(
-                      (d) => d.update(
-                        i,
-                        rules[i].copyWith(enabled: !rules[i].enabled),
-                      ),
-                    ),
-                    onEdit: () => setState(() => _editing = i),
-                    onDelete: () {
-                      setState(() => _editing = null);
-                      _apply((d) => d.remove(i));
-                    },
+        if (asked.isNotEmpty && groups.every((g) => g.rules.isEmpty))
+          Text(t.panelNoMatch),
+        for (final g in groups)
+          if (g.rules.isNotEmpty || (g.title != null && asked.isEmpty))
+            GlassSection(
+              title: g.title ?? t.rlUngrouped,
+              icon: AppIcons.rules,
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+              actions: [
+                if (widget.onAddTo != null)
+                  IconButton(
+                    tooltip: t.rlAddTo(g.title ?? t.rlUngrouped),
+                    onPressed: () => widget.onAddTo!(g.title),
+                    icon: const Icon(AppIcons.add, size: 18),
                   ),
-          );
-        }
-      }
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: ListView(
-            key: const ValueKey('rules.list'),
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            children: children,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('rules.add.field'),
-                  controller: _add,
-                  focusNode: _addFocus,
-                  onSubmitted: (_) => _addRule(),
-                  style: const TextStyle(fontSize: 13),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: t.rlAddHint,
-                    prefixIcon: const Icon(AppIcons.add, size: 16),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-              if (titles.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Tooltip(
-                  message: t.rlGroup,
-                  child: DropdownButton<String?>(
-                    key: const ValueKey('rules.add.group'),
-                    value: _addGroup,
-                    isDense: true,
-                    underline: const SizedBox.shrink(),
-                    dropdownColor: HudTheme.panel,
-                    style: const TextStyle(fontSize: 12.5, color: Colors.white),
-                    items: [
-                      DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text(t.rlUngrouped),
-                      ),
-                      for (final title in titles)
-                        DropdownMenuItem<String?>(
-                          value: title,
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (v) {
-                      setState(() => _addGroup = v);
-                      widget.onAddGroup?.call(v);
-                    },
-                  ),
-                ),
               ],
-              const SizedBox(width: 8),
-              TextButton(
-                key: const ValueKey('rules.add.button'),
-                onPressed: _addRule,
-                child: Text(t.rlAdd),
+              child: Column(
+                children: [for (final i in g.rules) _rule(rules[i], i)],
               ),
-            ],
-          ),
-        ),
+            ),
       ],
     );
   }
+
+  Widget _rule(RuleItem rule, int i) => _editing == i
+      ? _RuleEditor(
+          key: ValueKey('rules.editor.$i'),
+          item: rule,
+          onDone: (item) {
+            setState(() => _editing = null);
+            if (item.text.trim().isEmpty) return;
+            _apply((d) => d.update(i, item));
+          },
+          onCancel: () => setState(() => _editing = null),
+        )
+      : _RuleRow(
+          key: ValueKey('rules.row.$i'),
+          index: i,
+          item: rule,
+          onToggle: () =>
+              _apply((d) => d.update(i, rule.copyWith(enabled: !rule.enabled))),
+          onFlip: () => _apply(
+            (d) => d.update(
+              i,
+              rule.copyWith(
+                strength: rule.isMust
+                    ? RuleStrength.preference
+                    : RuleStrength.must,
+              ),
+            ),
+          ),
+          onEdit: () => setState(() => _editing = i),
+          onDelete: () {
+            final before = widget.text;
+            setState(() => _editing = null);
+            _apply((d) => d.remove(i));
+            widget.onRemoved?.call(rule, before);
+          },
+        );
 }
 
-class _GroupTitle extends StatelessWidget {
-  final String title;
-  const _GroupTitle(this.title);
+/// Where a new rule is typed, under the list: the panel owns the field, so a
+/// rule typed and not yet added counts as unsaved and «Salva» adds it.
+class RulesAddBar extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  /// The `##` headings a rule can go under, and the chosen one (null: none).
+  final List<String> groups;
+  final String? group;
+  final ValueChanged<String?> onGroup;
+  final VoidCallback onAdd;
+
+  const RulesAddBar({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.groups,
+    required this.group,
+    required this.onGroup,
+    required this.onAdd,
+  });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-    child: Text(
-      title.toUpperCase(),
-      style: TextStyle(
-        fontSize: 10.5,
-        letterSpacing: 1.6,
-        fontWeight: FontWeight.w700,
-        color: Colors.white.withValues(alpha: 0.55),
-      ),
-    ),
-  );
-}
-
-/// A small pill: strength or where the rule applies.
-class _Pill extends StatelessWidget {
-  final String label;
-  final Color color;
-  const _Pill(this.label, this.color);
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontSize: 10.5,
-        color: color,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return PanelAddField(
+      controller: controller,
+      focusNode: focusNode,
+      hint: t.rlAddHint,
+      addLabel: t.rlAdd,
+      onAdd: onAdd,
+      fieldKey: const ValueKey('rules.add.field'),
+      addKey: const ValueKey('rules.add.button'),
+      choice: groups.isEmpty
+          ? null
+          : PopupMenuButton<String>(
+              key: const ValueKey('rules.add.group'),
+              tooltip: t.rlGroup,
+              initialValue: group ?? '',
+              onSelected: (g) => onGroup(g.isEmpty ? null : g),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: '', child: Text(t.rlUngrouped)),
+                for (final g in groups) PopupMenuItem(value: g, child: Text(g)),
+              ],
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 130),
+                child: GlassPill(
+                  group ?? t.rlUngrouped,
+                  icon: AppIcons.chevronDown,
+                ),
+              ),
+            ),
+    );
+  }
 }
 
 String _scopeWords(BuildContext context, RuleItem item) {
@@ -266,13 +237,14 @@ String _scopeWords(BuildContext context, RuleItem item) {
 class _RuleRow extends StatelessWidget {
   final int index;
   final RuleItem item;
-  final VoidCallback onToggle, onEdit, onDelete;
+  final VoidCallback onToggle, onFlip, onEdit, onDelete;
 
   const _RuleRow({
     super.key,
     required this.index,
     required this.item,
     required this.onToggle,
+    required this.onFlip,
     required this.onEdit,
     required this.onDelete,
   });
@@ -281,82 +253,63 @@ class _RuleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.l10n;
     final on = item.enabled;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: on ? 0.05 : 0.02),
-        borderRadius: BorderRadius.circular(10),
-        border: Border(
-          left: BorderSide(
-            width: 3,
-            color: item.isMust && on
-                ? HudTheme.accent
-                : Colors.white.withValues(alpha: 0.12),
-          ),
-        ),
+    return GlassTile(
+      onTap: onEdit,
+      padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+      leading: Switch(
+        key: ValueKey('rules.toggle.$index'),
+        value: on,
+        onChanged: (_) => onToggle(),
       ),
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-      child: Row(
+      titleWidget: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            key: ValueKey('rules.toggle.$index'),
-            iconSize: 20,
-            visualDensity: VisualDensity.compact,
-            color: on ? HudTheme.ok : Colors.white38,
-            icon: Icon(on ? AppIcons.toggleOn : AppIcons.toggleOff),
-            onPressed: onToggle,
-          ),
-          Expanded(
-            child: InkWell(
-              onTap: onEdit,
-              borderRadius: BorderRadius.circular(6),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.text,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.35,
-                        color: Colors.white.withValues(alpha: on ? 0.92 : 0.45),
-                        decoration: on ? null : TextDecoration.lineThrough,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Wrap(
-                      spacing: 5,
-                      runSpacing: 4,
-                      children: [
-                        if (!on) _Pill(t.rlOff, Colors.white54),
-                        _Pill(
-                          item.isMust ? t.rlMust : t.rlPreference,
-                          item.isMust ? HudTheme.accent : HudTheme.violetSoft,
-                        ),
-                        _Pill(_scopeWords(context, item), Colors.white60),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+          Text(
+            item.text,
+            style: TextStyle(
+              fontSize: 13.5,
+              height: 1.4,
+              color: on ? Colors.white : GlassInk.soft,
+              decoration: on ? null : TextDecoration.lineThrough,
             ),
           ),
+          const SizedBox(height: 7),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              if (!on) GlassPill(t.rlOff),
+              Tooltip(
+                message: t.rlFlip,
+                child: InkWell(
+                  key: ValueKey('rules.strength.$index'),
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: onFlip,
+                  child: GlassPill(
+                    item.isMust ? t.rlMust : t.rlPreference,
+                    icon: item.isMust ? AppIcons.lock : AppIcons.thumbsUp,
+                    color: item.isMust ? GlassInk.warn : GlassInk.going,
+                  ),
+                ),
+              ),
+              GlassPill(_scopeWords(context, item)),
+            ],
+          ),
+        ],
+      ),
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           IconButton(
             key: ValueKey('rules.edit.$index'),
             tooltip: t.rlEdit,
-            iconSize: 16,
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(AppIcons.edit),
+            icon: const Icon(AppIcons.edit, size: 16),
             onPressed: onEdit,
           ),
           IconButton(
             key: ValueKey('rules.delete.$index'),
             tooltip: t.rlDelete,
-            iconSize: 16,
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(AppIcons.delete),
+            icon: const Icon(AppIcons.delete, size: 16),
             onPressed: onDelete,
           ),
         ],
@@ -403,19 +356,11 @@ class _RuleEditorState extends State<_RuleEditor> {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final label = TextStyle(
-      fontSize: 11,
-      color: Colors.white.withValues(alpha: 0.6),
-    );
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: HudTheme.violet.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: HudTheme.violetSoft.withValues(alpha: 0.4)),
-      ),
-      child: Column(
+    final label = TextStyle(fontSize: 12, color: GlassInk.soft);
+    return GlassTile(
+      selected: true,
+      padding: const EdgeInsets.all(14),
+      titleWidget: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
@@ -424,15 +369,14 @@ class _RuleEditorState extends State<_RuleEditor> {
             autofocus: true,
             minLines: 1,
             maxLines: 4,
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: 13.5),
             onSubmitted: (_) => _done(),
-            decoration: const InputDecoration(isDense: true),
           ),
           const SizedBox(height: 10),
           Text(t.rlStrength, style: label),
           const SizedBox(height: 4),
           Wrap(
-            spacing: 6,
+            spacing: 8,
             children: [
               for (final s in RuleStrength.values)
                 ChoiceChip(
@@ -449,8 +393,8 @@ class _RuleEditorState extends State<_RuleEditor> {
           Text(t.rlWhere, style: label),
           const SizedBox(height: 4),
           Wrap(
-            spacing: 6,
-            runSpacing: 4,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               ChoiceChip(
                 key: const ValueKey('rules.editor.scope.all'),
@@ -503,35 +447,19 @@ class _EmptyRules extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    return Padding(
+    return GlassEmpty(
       key: const ValueKey('rules.empty'),
-      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-      child: Column(
-        children: [
-          Icon(AppIcons.rules, size: 30, color: HudTheme.violetSoft),
-          const SizedBox(height: 10),
-          Text(
-            t.rlEmptyTitle,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            t.rlEmptyBody,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12.5,
-              color: Colors.white.withValues(alpha: 0.65),
-            ),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            key: const ValueKey('rules.empty.packs'),
-            onPressed: onOpenPacks,
-            icon: const Icon(AppIcons.library, size: 16),
-            label: Text(t.rlPacksTitle),
-          ),
-        ],
-      ),
+      icon: AppIcons.rules,
+      title: t.rlEmptyTitle,
+      text: t.rlEmptyBody,
+      actions: [
+        GlassButton(
+          key: const ValueKey('rules.empty.packs'),
+          label: t.rlPacksTitle,
+          icon: AppIcons.library,
+          onPressed: onOpenPacks,
+        ),
+      ],
     );
   }
 }
@@ -552,92 +480,34 @@ class RulesAgentView extends StatelessWidget {
     final used = compiled.length;
     final over = used > max;
     final share = (used / max).clamp(0.0, 1.0);
-    final color = over
-        ? HudTheme.danger
-        : (share > 0.8 ? HudTheme.amber : HudTheme.ok);
-    return Column(
+    return GlassSection(
       key: const ValueKey('rules.agent'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!compact)
-                Text(
-                  t.rlAgentTitle,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  key: const ValueKey('rules.budget'),
-                  value: share,
-                  minHeight: 6,
-                  color: color,
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Text(
-                    t.rlBudget(used, max),
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.6),
-                    ),
-                  ),
-                  const Spacer(),
-                  Flexible(
-                    child: Text(
-                      over ? t.rlBudgetOver : t.rlBudgetOk,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: color),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+      title: t.rlAgentTitle,
+      icon: AppIcons.brain,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlassMeter(
+            key: const ValueKey('rules.budget'),
+            value: share,
+            tone: over ? GlassInk.danger : (share > 0.8 ? GlassInk.warn : null),
+            label: t.rlBudget(used, max),
+            trailing: compact ? null : (over ? t.rlBudgetOver : t.rlBudgetOk),
           ),
-        ),
-        Expanded(
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          const SizedBox(height: 14),
+          if (compiled.isEmpty)
+            Text(t.rlAgentEmpty)
+          else
+            SelectableText(
+              compiled,
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 12,
+                height: 1.5,
+              ),
             ),
-            child: compiled.isEmpty
-                ? Center(
-                    child: Text(
-                      t.rlAgentEmpty,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white54),
-                    ),
-                  )
-                : SingleChildScrollView(
-                    child: SelectableText(
-                      compiled,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 11.5,
-                        height: 1.45,
-                        color: Colors.white.withValues(alpha: 0.82),
-                      ),
-                    ),
-                  ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

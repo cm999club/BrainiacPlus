@@ -4214,9 +4214,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get srcRemove => 'Remover a fonte';
 
   @override
-  String get srcAddTitle => 'Adicionar uma fonte';
-
-  @override
   String get srcBadUrl => 'Digite um endereço http:// ou https://';
 
   @override
@@ -5759,10 +5756,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String skProposedNew(String name) {
     return 'Nova skill proposta: $name';
   }
-
-  @override
-  String get skEmpty =>
-      'Nenhuma skill ainda.\nCrie o primeiro playbook do projeto.';
 
   @override
   String get skUse => 'Usar';
@@ -21847,7 +21840,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plEmpty =>
-      'Ainda não há plano. Mude o chat para o modo Plan e peça o que quer fazer: os passos aparecem aqui. Ou escreva-os você aqui embaixo.';
+      'Coloque o chat no modo Plan e peça o que quer fazer: os passos chegam aqui. Ou escreva você mesmo aqui embaixo.';
 
   @override
   String get plRunNext => 'Executar os próximos';
@@ -21859,7 +21852,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plRemoveStep => 'Remover o passo';
 
   @override
-  String get plAddStep => 'Adicionar um passo…';
+  String get plAddStep => 'Adicione um passo ou cole uma lista…';
 
   @override
   String plStepN(int n) {
@@ -23222,10 +23215,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get thrOpen => 'Abrir thread';
-
-  @override
-  String get thrEmpty =>
-      'Nenhum thread. Abra um aqui ou peça ao chat do projeto.';
 
   @override
   String get thrAccept => 'Aceitar';
@@ -32438,6 +32427,422 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get panelRevert => 'Desfazer alterações';
+
+  @override
+  String get panelUnsaved => 'Alterações não salvas';
+
+  @override
+  String panelRemoved(String name) {
+    return '“$name” removido';
+  }
+
+  @override
+  String get panelNoMatch => 'Nada com essas palavras.';
+
+  @override
+  String get panelClearSearch => 'Limpar a busca';
+
+  @override
+  String get descViewGuided => 'Guiada';
+
+  @override
+  String get descViewText => 'Texto';
+
+  @override
+  String get descWhat => 'Em uma frase';
+
+  @override
+  String get descWhatHint => 'O que faz, para quem não conhece.';
+
+  @override
+  String get descWhatExample =>
+      'ex.: Gestão de academias: alunos, planos, entradas.';
+
+  @override
+  String get descAudience => 'Para quem é';
+
+  @override
+  String get descAudienceHint => 'Quem usa, e em que momento.';
+
+  @override
+  String get descAudienceExample => 'ex.: A recepção, com o cliente na frente.';
+
+  @override
+  String get descDoes => 'O que faz';
+
+  @override
+  String get descDoesHint =>
+      'As três ou quatro coisas que importam, uma por linha.';
+
+  @override
+  String get descDoesExample =>
+      '- Cadastra um cliente em dois minutos\n- Avisa quando o plano vence';
+
+  @override
+  String get descNot => 'O que não faz';
+
+  @override
+  String get descNotHint =>
+      'Os limites: assim o agente não acrescenta o que você não quer.';
+
+  @override
+  String get descNotExample => 'ex.: Sem pagamentos online, por enquanto.';
+
+  @override
+  String get descWords => 'Palavras a usar';
+
+  @override
+  String get descWordsHint => 'Como as coisas se chamam aqui.';
+
+  @override
+  String get descWordsExample => 'ex.: “Aluno”, nunca “usuário”.';
+
+  @override
+  String descBudget(int used, int max) {
+    return '$used de $max caracteres';
+  }
+
+  @override
+  String get descOver => 'Longa demais: o agente lê só a primeira parte';
+
+  @override
+  String get descFromReadme => 'Pegar do README';
+
+  @override
+  String get plTitle => 'Plano do projeto';
+
+  @override
+  String get plSubtitle =>
+      'Os passos, do primeiro ao último. Salva sozinho em .brainiac/plan.md.';
+
+  @override
+  String plNow(int n) {
+    return 'Agora · passo $n';
+  }
+
+  @override
+  String get plRunNow => 'Executar';
+
+  @override
+  String get plMarkDone => 'Marcar como feito';
+
+  @override
+  String get plRunNextHint => 'Um após o outro: para se algo der errado';
+
+  @override
+  String get plWorking => 'O agente está trabalhando nisso';
+
+  @override
+  String get plBusy => 'O chat está ocupado: espere terminar e execute.';
+
+  @override
+  String get plAllDone => 'Todos os passos estão feitos';
+
+  @override
+  String get plAllDoneHint => 'Adicione abaixo o que vem depois.';
+
+  @override
+  String get plHideDone => 'Ocultar feitos';
+
+  @override
+  String get plShowDone => 'Mostrar feitos';
+
+  @override
+  String get plGoal => 'Objetivo';
+
+  @override
+  String get plGoalHint => 'Aonde você quer chegar, em uma linha';
+
+  @override
+  String get plMove => 'Mover o passo';
+
+  @override
+  String get plEmptyTitle => 'Ainda não há plano';
+
+  @override
+  String get setTry => 'Testar';
+
+  @override
+  String get setTrySave => 'Salve e depois teste';
+
+  @override
+  String get setWhere => 'Onde abre';
+
+  @override
+  String get rlSearch => 'Buscar nas regras';
+
+  @override
+  String rlAddTo(String name) {
+    return 'Adicionar a “$name”';
+  }
+
+  @override
+  String get rlFlip => 'Alternar entre obrigatória e preferência';
+
+  @override
+  String get memViewNotes => 'Fatos';
+
+  @override
+  String get memSearch => 'Buscar na memória';
+
+  @override
+  String get memAdd => 'Adicionar o fato';
+
+  @override
+  String get memAddHint => 'Um fato para lembrar';
+
+  @override
+  String get memEmptyTitle => 'Nenhum fato ainda';
+
+  @override
+  String get memEmptyBody =>
+      'Escreva abaixo o que o assistente deve saber sempre: onde fica o deploy, qual banco de dados você usa, as escolhas já feitas.';
+
+  @override
+  String get memNothingYet => 'Ainda vazia';
+
+  @override
+  String get memAllRead => 'O assistente lê tudo';
+
+  @override
+  String memOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Longa demais: $count fatos antigos ficam de fora',
+      one: 'Longa demais: 1 fato antigo fica de fora',
+      zero: 'Longa demais: o início fica de fora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memNotRead => 'Não lido';
+
+  @override
+  String get skEmptyTitle => 'Nenhuma skill ainda';
+
+  @override
+  String get skEmptyBody =>
+      'Uma skill é um procedimento já escrito: você a chama com um clique e o assistente a segue passo a passo.';
+
+  @override
+  String get skSearch => 'Buscar nas skills';
+
+  @override
+  String get skUseHint => 'Coloca no chat, pronta para enviar';
+
+  @override
+  String get skWhen => 'Quando usar (opcional)';
+
+  @override
+  String get skWhenHint => 'ex.: antes de cada lançamento';
+
+  @override
+  String skWhenPill(String when) {
+    return 'Quando: $when';
+  }
+
+  @override
+  String get skOnlyYou => 'Só quando você chama';
+
+  @override
+  String get skOnlyYouTitle => 'Só quando eu chamo';
+
+  @override
+  String get skOnlyYouHint =>
+      'Desligado: o assistente a usa sozinho quando for útil.';
+
+  @override
+  String get srcEmptyBody =>
+      'Cole abaixo uma página que queira guardar, ou uma lista inteira: eu leio os títulos. As pesquisas adicionam as delas.';
+
+  @override
+  String get srcSearch => 'Buscar nas fontes';
+
+  @override
+  String get srcAddHint => 'Cole um ou mais endereços https://…';
+
+  @override
+  String get srcNotebookHint =>
+      'O caderno do Google que responde a partir das suas fontes.';
+
+  @override
+  String get agentsSearch => 'Busque uma função ou linguagem';
+
+  @override
+  String get agentsWho => 'Quem é';
+
+  @override
+  String get agentsWhere => 'Onde trabalha';
+
+  @override
+  String get agentsUses => 'O que pode usar';
+
+  @override
+  String get agToolRead => 'Ler arquivos';
+
+  @override
+  String get agToolList => 'Listar pastas';
+
+  @override
+  String get agToolMap => 'Mapa do código';
+
+  @override
+  String get agToolGrep => 'Buscar no código';
+
+  @override
+  String get agToolEdit => 'Editar arquivos';
+
+  @override
+  String get agToolWrite => 'Criar arquivos';
+
+  @override
+  String get agToolRun => 'Executar comandos';
+
+  @override
+  String get agToolVerify => 'Verificar o projeto';
+
+  @override
+  String get agToolSearch => 'Pesquisar na web';
+
+  @override
+  String get agToolFetch => 'Ler páginas da web';
+
+  @override
+  String get agToolStatus => 'Estado do computador';
+
+  @override
+  String get agToolRemember => 'Lembrar fatos';
+
+  @override
+  String get agToolPropose => 'Propor regras e planos';
+
+  @override
+  String get agToolGenerate => 'Gerar imagens';
+
+  @override
+  String get agToolImages => 'Fotos da web';
+
+  @override
+  String get agToolMcp => 'Ferramentas conectadas (MCP)';
+
+  @override
+  String get envSearch => 'Busque uma variável';
+
+  @override
+  String get envPaste => 'Colar várias variáveis';
+
+  @override
+  String envPasteFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variáveis encontradas',
+      one: '1 variável encontrada',
+      zero: 'Cole aqui as linhas de um .env',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String envPasteChanges(String names) {
+    return 'Mudam de valor: $names';
+  }
+
+  @override
+  String get envCopyValue => 'Copiar o valor';
+
+  @override
+  String get envEmptyTitle => 'Nenhuma variável ainda';
+
+  @override
+  String get envEmptyBody =>
+      'Chaves, endereços e portas que o projeto lê ao iniciar. Ficam no seu computador.';
+
+  @override
+  String envMissingTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count variáveis',
+      one: 'Falta 1 variável',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get envMissingHint =>
+      'O arquivo de exemplo do projeto as pede. Um clique para escrever o valor.';
+
+  @override
+  String get engineLocalHint =>
+      'Grátis e privado: responde o motor escolhido nas Configurações.';
+
+  @override
+  String get engineCloudHint =>
+      'Mais potente, pago: usa a chave deste projeto.';
+
+  @override
+  String get engineService => 'Serviço';
+
+  @override
+  String get engineModelSection => 'Modelo';
+
+  @override
+  String enginePriceOnly(String input, String output) {
+    return '$input \$ lidos · $output \$ escritos, por milhão de tokens';
+  }
+
+  @override
+  String get engineKeySection => 'Chave de API';
+
+  @override
+  String get engineSpendSection => 'Quanto pode gastar';
+
+  @override
+  String get engineReadSection => 'Quanto lê de cada vez';
+
+  @override
+  String get engineLeavesSection => 'O que sai do computador';
+
+  @override
+  String get cafHint =>
+      'Os apps ArtCraft que abrem e modificam os arquivos deste projeto · .brainiac/craft.json';
+
+  @override
+  String get cafEmptyTitle => 'Nenhum app conectado';
+
+  @override
+  String get cafEmptyBody =>
+      'Conecte um: ele abre os arquivos com um clique e o agente pode usá-lo.';
+
+  @override
+  String cafLinkApp(String name) {
+    return 'Conectar $name';
+  }
+
+  @override
+  String cafUnlinked(String name) {
+    return '$name removido do projeto';
+  }
+
+  @override
+  String get pdbPanelHint =>
+      'Os dados do projeto: um para testar aqui, um real para os clientes';
+
+  @override
+  String get thrNewSection => 'Nova thread';
+
+  @override
+  String get thrEmptyTitle => 'Nenhuma thread';
+
+  @override
+  String get thrEmptyBody =>
+      'Dê um objetivo acima, ou peça no chat do projeto.';
 
   @override
   String bpHeroLabel(String name) {

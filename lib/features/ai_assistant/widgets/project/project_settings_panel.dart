@@ -20,8 +20,8 @@ import '../../../../core/services/project_manifest.dart';
 import '../../../../core/services/stack_detector.dart';
 import '../../../../core/services/toolchain_probe.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../dashboard/widgets/adopt_stack_card.dart';
-import 'identity_section.dart';
 import 'panel_chrome.dart';
 import 'settings_fields.dart';
 import 'settings_form.dart';
@@ -72,6 +72,10 @@ class ProjectSettingsPanel extends ConsumerStatefulWidget {
   /// [ReportsUnsavedEdits]): the screen asks before it closes the window.
   final ValueNotifier<bool>? dirty;
 
+  /// «Prova» beside a command (`run`, `build`, `test`): the screen runs it as
+  /// its own buttons do. Without it there is no «Prova».
+  final void Function(String name)? onTry;
+
   const ProjectSettingsPanel({
     super.key,
     required this.projectPath,
@@ -81,6 +85,7 @@ class ProjectSettingsPanel extends ConsumerStatefulWidget {
     this.portFree,
     this.claimedPorts = const {},
     this.dirty,
+    this.onTry,
   });
 
   @override
@@ -485,137 +490,124 @@ class _ProjectSettingsPanelState extends ConsumerState<ProjectSettingsPanel>
     reportUnsavedEdits(unsaved);
     // The notice is about edits the file moved under: gone with them.
     if (!unsaved) _fileMoved = false;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ProjectPanelHeader(
-          icon: AppIcons.settings,
-          title: context.l10n.setTitle,
-          hint: context.l10n.setSubtitle,
-          trailing: _manifest == null
+    final canSave = _manifest != null && unsaved && _evaluate().writable;
+    final adopted = recipeById(_manifest?.recipe ?? '') == null;
+    return GlassPane(
+      child: ProjectPanelSaveShortcut(
+        enabled: canSave,
+        onSave: _save,
+        child: ProjectPanelBody(
+          top: [
+            ProjectPanelHeader(
+              icon: AppIcons.settings,
+              title: context.l10n.setTitle,
+              hint: context.l10n.setSubtitle,
+              trailing: _manifest == null
+                  ? null
+                  : GlassPill(
+                      unsaved ? context.l10n.idToSave : context.l10n.idInFile,
+                      icon: unsaved ? AppIcons.edit : AppIcons.checkCircle,
+                      color: unsaved ? GlassInk.warn : GlassInk.done,
+                    ),
+            ),
+            if (_unreadable)
+              GlassNotice(
+                key: const Key('settings-unreadable'),
+                text: context.l10n.setUnreadable,
+              ),
+            if (_fileMoved)
+              SettingsFileMovedNotice(
+                key: const Key('settings-file-moved'),
+                onReload: _reload,
+              ),
+            if (_slugInvalid)
+              GlassNotice(
+                key: const Key('settings-slug-invalid'),
+                text: context.l10n.setBadSlug('{slug}'),
+              ),
+          ],
+          content: [
+            if (_manifest == null) _withoutManifest() else _form(unsaved),
+          ],
+          footer: _manifest == null
               ? null
-              : IdentitySaveChip(unsaved: unsaved),
+              : ProjectPanelSaveBar(
+                  dirty: unsaved,
+                  canSave: canSave,
+                  justSaved: _justSaved,
+                  failedFile: _saveFailed ? 'project.json' : null,
+                  onSave: _save,
+                  onRevert: _reload,
+                  leading: Tooltip(
+                    message: context.l10n.setResetTooltip,
+                    child: OutlinedButton.icon(
+                      key: const Key('settings-restore'),
+                      onPressed: adopted ? null : _restore,
+                      icon: const Icon(AppIcons.replay, size: 15),
+                      label: Text(context.l10n.setReset),
+                    ),
+                  ),
+                ),
         ),
-        if (_unreadable)
-          IdentityNotice(
-            key: Key('settings-unreadable'),
-            text: context.l10n.setUnreadable,
-          ),
-        if (_fileMoved)
-          SettingsFileMovedNotice(
-            key: const Key('settings-file-moved'),
-            onReload: _reload,
-          ),
-        if (_slugInvalid)
-          IdentityNotice(
-            key: Key('settings-slug-invalid'),
-            text: context.l10n.setBadSlug('{slug}'),
-          ),
-        Expanded(
-          child: _manifest == null ? _withoutManifest() : _withManifest(),
-        ),
-      ],
+      ),
     );
   }
 
   Widget _withoutManifest() {
     final stack = _detected;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-      child: SettingsWithoutManifest(
-        detected: stack,
-        stackCard: stack == null
-            ? null
-            : SettingsStackCard(
-                type: stack.type.label,
-                stack: stack.title,
-                kind: stack.kind.label,
-                shape: stack.shape.label,
-                requires: _requirementsOf(null),
-                checks: _tools,
-              ),
-        offer: _offer,
-        busy: _busy,
-        failed: _saveFailed,
-        onAdopt: _adopt,
-      ),
+    return SettingsWithoutManifest(
+      detected: stack,
+      stackCard: stack == null
+          ? null
+          : SettingsStackCard(
+              type: stack.type.label,
+              stack: stack.title,
+              kind: stack.kind.label,
+              shape: stack.shape.label,
+              requires: _requirementsOf(null),
+              checks: _tools,
+            ),
+      offer: _offer,
+      busy: _busy,
+      failed: _saveFailed,
+      onAdopt: _adopt,
     );
   }
 
-  Widget _withManifest() {
+  Widget _form(bool unsaved) {
     final m = _manifest!;
-    final e = _evaluate();
     final recipe = recipeById(m.recipe);
-    final adopted = recipe == null;
-    // The same two answers [hasUnsavedEdits] gives, from the evaluation this
-    // build already made.
-    final unsaved = e.manifest == null || _keyOf(e.manifest!) != _diskKey;
-    final canSave = e.writable && unsaved;
-
-    return ProjectPanelSaveShortcut(
-      enabled: canSave,
-      onSave: _save,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-              child: SettingsFormBody(
-                stackCard: SettingsStackCard(
-                  type:
-                      AppType.values
-                          .where((t) => t.name == m.type)
-                          .firstOrNull
-                          ?.label ??
-                      m.type,
-                  stack:
-                      recipe?.label ??
-                      _detected?.title ??
-                      m.recipe.replaceFirst('adopted.', ''),
-                  kind: m.kind.label,
-                  shape: m.shape.label,
-                  requires: _requirementsOf(m),
-                  checks: _tools,
-                  onRedetect: adopted ? _redetect : null,
-                  redetected: _redetectRan,
-                  found: _redetected,
-                ),
-                manifest: m,
-                fields: _fields,
-                eval: e,
-                targets: _targets,
-                onboarded: _onboarded,
-                onEdited: _edited,
-                onPortEdited: _portEdited,
-                onTarget: _toggleTarget,
-                onOnboarded: (on) => setState(() {
-                  _onboarded = on;
-                  _justSaved = false;
-                }),
-              ),
-            ),
-          ),
-          IdentityFooter(
-            child: ProjectPanelSaveBar(
-              dirty: unsaved,
-              canSave: canSave,
-              justSaved: _justSaved,
-              failedFile: _saveFailed ? 'project.json' : null,
-              onSave: _save,
-              leading: Tooltip(
-                message: context.l10n.setResetTooltip,
-                child: OutlinedButton.icon(
-                  key: const Key('settings-restore'),
-                  onPressed: adopted ? null : _restore,
-                  icon: Icon(AppIcons.replay, size: 15),
-                  label: Text(context.l10n.setReset),
-                ),
-              ),
-            ),
-          ),
-        ],
+    return SettingsFormBody(
+      stackCard: SettingsStackCard(
+        type:
+            AppType.values.where((t) => t.name == m.type).firstOrNull?.label ??
+            m.type,
+        stack:
+            recipe?.label ??
+            _detected?.title ??
+            m.recipe.replaceFirst('adopted.', ''),
+        kind: m.kind.label,
+        shape: m.shape.label,
+        requires: _requirementsOf(m),
+        checks: _tools,
+        onRedetect: recipe == null ? _redetect : null,
+        redetected: _redetectRan,
+        found: _redetected,
       ),
+      manifest: m,
+      fields: _fields,
+      eval: _evaluate(),
+      targets: _targets,
+      onboarded: _onboarded,
+      onEdited: _edited,
+      onPortEdited: _portEdited,
+      onTarget: _toggleTarget,
+      onOnboarded: (on) => setState(() {
+        _onboarded = on;
+        _justSaved = false;
+      }),
+      onTry: widget.onTry,
+      saved: !unsaved,
     );
   }
 }

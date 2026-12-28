@@ -14,8 +14,7 @@ import '../../voice/voice_action_sets.dart';
 import '../../voice/voice_actions.dart';
 import '../../craft_apps/providers/project_craft_provider.dart';
 import '../../craft_apps/widgets/project_craft_card.dart';
-import '../../craft_apps/widgets/project_craft_panel.dart';
-import '../../craft_apps/widgets/craft_file_tile.dart' show CraftSelectionBar;
+import '../../craft_apps/widgets/project_craft_page.dart';
 import '../../../core/model_params/model_profile.dart' show ModelProfileId;
 import '../../../core/emulator/emulator_controller.dart';
 import '../../../core/emulator/emulator_widgets.dart';
@@ -2474,35 +2473,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pCraft: (
       _title(_pCraft),
       AppIcons.craftApps,
-      const Size(440, 480),
-      // La barra della selezione è il piede della finestra: resta a vista
-      // mentre la lista scorre, e sale solo con almeno un file spuntato.
-      () => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Il pannello qui sotto ha già spunte e barra: la card no.
-                  ProjectCraftCard(
-                    projectPath: project.path,
-                    selectable: false,
-                  ),
-                  const SizedBox(height: 12),
-                  ProjectCraftPanel(
-                    projectPath: project.path,
-                    showSelectionBar: false,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          CraftSelectionBar(projectPath: project.path, docked: true),
-        ],
-      ),
+      const Size(560, 660),
+      () => ProjectCraftPage(projectPath: project.path),
     ),
     _pKit: (
       _title(_pKit),
@@ -2521,7 +2493,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pDescription: (
       _title(_pDescription),
       AppIcons.fileText,
-      const Size(460, 360),
+      const Size(560, 640),
       () => ProjectDescriptionPanel(
         projectPath: project.path,
         dirty: _unsaved[_pDescription],
@@ -2570,11 +2542,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pSettings: (
       _title(_pSettings),
       AppIcons.settings,
-      const Size(460, 560),
+      const Size(560, 660),
       () => ProjectSettingsPanel(
         projectPath: project.path,
         dirty: _unsaved[_pSettings],
         onSaved: _settingsChanged,
+        onTry: _tryCommand,
         // Read from the manifests on disk each time the panel is built, so
         // a port saved a moment ago (here or in another project) counts.
         claimedPorts: portsClaimedByOthers(
@@ -2591,7 +2564,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pRules: (
       _title(_pRules),
       AppIcons.rules,
-      const Size(460, 480),
+      const Size(560, 660),
       () => ProjectRulesPanel(
         projectPath: project.path,
         dirty: _unsaved[_pRules],
@@ -2601,7 +2574,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pEngine: (
       _title(_pEngine),
       AppIcons.engine,
-      const Size(480, 640),
+      const Size(560, 680),
       () => ProjectEnginePanel(
         projectPath: project.path,
         dirty: _unsaved[_pEngine],
@@ -2612,19 +2585,19 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pSandbox: (
       _title(_pSandbox),
       AppIcons.shieldCheck,
-      const Size(460, 340),
+      const Size(540, 520),
       () => ProjectSandboxPanel(projectPath: project.path),
     ),
     _pDatabase: (
       _title(_pDatabase),
       AppIcons.database,
-      const Size(520, 600),
+      const Size(540, 520),
       () => ProjectDatabasePanel(projectPath: project.path),
     ),
     _pEnv: (
       _title(_pEnv),
       AppIcons.key,
-      const Size(460, 520),
+      const Size(560, 640),
       () => ProjectEnvPanel(
         projectPath: project.path,
         dirty: _unsaved[_pEnv],
@@ -2634,7 +2607,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pMemory: (
       _title(_pMemory),
       AppIcons.brain,
-      const Size(460, 480),
+      const Size(560, 620),
       () => Consumer(
         builder: (context, ref, _) => ProjectMemoryPanel(
           projectPath: project.path,
@@ -2655,7 +2628,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pSkills: (
       _title(_pSkills),
       AppIcons.automation,
-      const Size(460, 480),
+      const Size(560, 640),
       () => ProjectSkillsPanel(
         projectPath: project.path,
         dirty: _unsaved[_pSkills],
@@ -2665,7 +2638,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pSubagents: (
       _title(_pSubagents),
       AppIcons.agents,
-      const Size(480, 620),
+      const Size(580, 680),
       () => ProjectAgentsPanel(
         projectPath: project.path,
         dirty: _unsaved[_pSubagents],
@@ -2674,13 +2647,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pThreads: (
       _title(_pThreads),
       AppIcons.threads,
-      const Size(480, 620),
+      const Size(560, 660),
       () => ProjectThreadsPanel(projectPath: project.path),
     ),
     _pSources: (
       _title(_pSources),
       AppIcons.sources,
-      const Size(480, 520),
+      const Size(560, 640),
       () => ProjectSourcesPanel(projectPath: project.path),
     ),
     _pEmulator: (
@@ -2692,22 +2665,19 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pPlan: (
       _title(_pPlan),
       AppIcons.plan,
-      const Size(480, 540),
-      () => Padding(
-        padding: const EdgeInsets.all(8),
-        child: ProjectPlanPanel(
-          projectPath: project.path,
-          runningStep: _runningStep,
-          // _runPlanStep starts nothing while the chat is busy: say it
-          // with the buttons, not with a click that does nothing.
-          chatBusy: ref.watch(
-            aiChatControllerProvider.select((s) => s.isLoading),
-          ),
-          onRunStep: _runPlanStep,
-          onRunNext: _runNextPlanSteps,
-          onSaved: _kitChanged,
-          dirty: _unsaved[_pPlan],
+      const Size(560, 640),
+      () => ProjectPlanPanel(
+        projectPath: project.path,
+        runningStep: _runningStep,
+        // _runPlanStep starts nothing while the chat is busy: say it
+        // with the buttons, not with a click that does nothing.
+        chatBusy: ref.watch(
+          aiChatControllerProvider.select((s) => s.isLoading),
         ),
+        onRunStep: _runPlanStep,
+        onRunNext: _runNextPlanSteps,
+        onSaved: _kitChanged,
+        dirty: _unsaved[_pPlan],
       ),
     ),
   };
@@ -2721,6 +2691,15 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     if (ProjectRunner.testCommandFor(project.path) != null)
       PanelButtonAction.test,
   };
+
+  /// «Prova» in the Avvio panel: the saved command, as the title bar runs it.
+  void _tryCommand(String name) => _panelButton(
+    PanelButton(switch (name) {
+      'build' => PanelButtonAction.build,
+      'test' => PanelButtonAction.test,
+      _ => PanelButtonAction.run,
+    }),
+  );
 
   /// A button of a person's panel: the command as the title bar's, or the
   /// phrase to the chat, in the chat's mode.

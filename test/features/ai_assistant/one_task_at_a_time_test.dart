@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/theme/app_icons.dart';
+import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_scope.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_mode.dart';
@@ -83,6 +85,20 @@ void main() {
   });
 
   group('the plan panel', () {
+    /// Every way to start a step is there and off: the current step's two
+    /// buttons and the play on each open row.
+    void expectNothingStarts(WidgetTester tester) {
+      for (final key in ['plan-run-now', 'plan-run-next']) {
+        final button = tester.widget<GlassButton>(find.byKey(Key(key)));
+        expect(button.onPressed, isNull, reason: key);
+      }
+      final play = find.widgetWithIcon(IconButton, AppIcons.play);
+      expect(play, findsNWidgets(2));
+      for (final button in tester.widgetList<IconButton>(play)) {
+        expect(button.onPressed, isNull);
+      }
+    }
+
     late Directory project;
     setUp(() {
       project = Directory.systemTemp.createTempSync('plan');
@@ -97,6 +113,9 @@ void main() {
     tearDown(() => project.deleteSync(recursive: true));
 
     testWidgets('starts nothing while a chat task runs', (tester) async {
+      // Tall enough for both open rows: the list builds only what shows.
+      await tester.binding.setSurfaceSize(const Size(800, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       final runs = <int>[];
       await tester.pumpWidget(
         ProviderScope(
@@ -104,7 +123,7 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: SizedBox(
-                height: 500,
+                height: 950,
                 child: ProjectPlanPanel(
                   projectPath: project.path,
                   onRunStep: runs.add,
@@ -116,25 +135,14 @@ void main() {
         ),
       );
 
-      final next = tester.widget<FilledButton>(
-        find.ancestor(
-          of: find.text('Esegui i prossimi'),
-          matching: find.byWidgetPredicate((w) => w is FilledButton),
-        ),
-      );
-      expect(next.onPressed, isNull);
-      final play = find.ancestor(
-        of: find.byIcon(Icons.play_arrow_rounded),
-        matching: find.byType(IconButton),
-      );
-      expect(play, findsNWidgets(2));
-      for (final button in tester.widgetList<IconButton>(play)) {
-        expect(button.onPressed, isNull);
-      }
+      expectNothingStarts(tester);
       expect(runs, isEmpty);
     });
 
     testWidgets('starts nothing while the chat writes a reply', (tester) async {
+      // Tall enough for both open rows: the list builds only what shows.
+      await tester.binding.setSurfaceSize(const Size(800, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       // A reply streaming is no agent task: the in-flight count is 0, but
       // a step asked now would not start (one thing at a time per chat).
       await tester.pumpWidget(
@@ -142,7 +150,7 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: SizedBox(
-                height: 500,
+                height: 950,
                 child: ProjectPlanPanel(
                   projectPath: project.path,
                   chatBusy: true,
@@ -155,25 +163,7 @@ void main() {
         ),
       );
 
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.ancestor(
-                of: find.text('Esegui i prossimi'),
-                matching: find.byWidgetPredicate((w) => w is FilledButton),
-              ),
-            )
-            .onPressed,
-        isNull,
-      );
-      for (final button in tester.widgetList<IconButton>(
-        find.ancestor(
-          of: find.byIcon(Icons.play_arrow_rounded),
-          matching: find.byType(IconButton),
-        ),
-      )) {
-        expect(button.onPressed, isNull);
-      }
+      expectNothingStarts(tester);
     });
   });
 }

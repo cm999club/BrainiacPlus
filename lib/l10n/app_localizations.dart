@@ -6595,12 +6595,6 @@ abstract class AppLocalizations {
   /// **'Rimuovi la fonte'**
   String get srcRemove;
 
-  /// No description provided for @srcAddTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi una fonte'**
-  String get srcAddTitle;
-
   /// No description provided for @srcBadUrl.
   ///
   /// In it, this message translates to:
@@ -9048,12 +9042,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nuova skill proposta: {name}'**
   String skProposedNew(String name);
-
-  /// No description provided for @skEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna skill ancora.\nCrea il primo playbook del progetto.'**
-  String get skEmpty;
 
   /// No description provided for @skUse.
   ///
@@ -32830,7 +32818,7 @@ abstract class AppLocalizations {
   /// No description provided for @plEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessun piano ancora. Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.'**
+  /// **'Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.'**
   String get plEmpty;
 
   /// No description provided for @plRunNext.
@@ -32854,7 +32842,7 @@ abstract class AppLocalizations {
   /// No description provided for @plAddStep.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi un passo…'**
+  /// **'Aggiungi un passo, o incolla un elenco…'**
   String get plAddStep;
 
   /// No description provided for @plStepN.
@@ -34854,12 +34842,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Apri thread'**
   String get thrOpen;
-
-  /// No description provided for @thrEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun thread. Aprine uno qui o chiedilo alla chat del progetto.'**
-  String get thrEmpty;
 
   /// No description provided for @thrAccept.
   ///
@@ -48942,6 +48924,714 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 non riuscita} other{{count} non riuscite}}'**
   String taFailed(int count);
+
+  /// No description provided for @panelRevert.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla modifiche'**
+  String get panelRevert;
+
+  /// No description provided for @panelUnsaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche non salvate'**
+  String get panelUnsaved;
+
+  /// No description provided for @panelRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}»: tolta'**
+  String panelRemoved(String name);
+
+  /// No description provided for @panelNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente con queste parole.'**
+  String get panelNoMatch;
+
+  /// No description provided for @panelClearSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Pulisci la ricerca'**
+  String get panelClearSearch;
+
+  /// No description provided for @descViewGuided.
+  ///
+  /// In it, this message translates to:
+  /// **'Guidata'**
+  String get descViewGuided;
+
+  /// No description provided for @descViewText.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo'**
+  String get descViewText;
+
+  /// No description provided for @descWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'In una frase'**
+  String get descWhat;
+
+  /// No description provided for @descWhatHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa fa, detto a chi non lo conosce.'**
+  String get descWhatHint;
+
+  /// No description provided for @descWhatExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. Gestionale per palestre: iscritti, abbonamenti, ingressi.'**
+  String get descWhatExample;
+
+  /// No description provided for @descAudience.
+  ///
+  /// In it, this message translates to:
+  /// **'Per chi è'**
+  String get descAudience;
+
+  /// No description provided for @descAudienceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi lo usa, e in quale momento.'**
+  String get descAudienceHint;
+
+  /// No description provided for @descAudienceExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. Chi sta in reception, col cliente davanti.'**
+  String get descAudienceExample;
+
+  /// No description provided for @descDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa fa'**
+  String get descDoes;
+
+  /// No description provided for @descDoesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tre o quattro cose che contano, una per riga.'**
+  String get descDoesHint;
+
+  /// No description provided for @descDoesExample.
+  ///
+  /// In it, this message translates to:
+  /// **'- Iscrive un cliente in due minuti\n- Avvisa quando scade l\'abbonamento'**
+  String get descDoesExample;
+
+  /// No description provided for @descNot.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa non fa'**
+  String get descNot;
+
+  /// No description provided for @descNotHint.
+  ///
+  /// In it, this message translates to:
+  /// **'I confini: così l\'agente non aggiunge ciò che non vuoi.'**
+  String get descNotHint;
+
+  /// No description provided for @descNotExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. Niente pagamenti online, per ora.'**
+  String get descNotExample;
+
+  /// No description provided for @descWords.
+  ///
+  /// In it, this message translates to:
+  /// **'Parole da usare'**
+  String get descWords;
+
+  /// No description provided for @descWordsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si chiamano le cose qui dentro.'**
+  String get descWordsHint;
+
+  /// No description provided for @descWordsExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. «Iscritto», mai «utente».'**
+  String get descWordsExample;
+
+  /// No description provided for @descBudget.
+  ///
+  /// In it, this message translates to:
+  /// **'{used} di {max} caratteri'**
+  String descBudget(int used, int max);
+
+  /// No description provided for @descOver.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppo lunga: l\'agente ne legge solo la prima parte'**
+  String get descOver;
+
+  /// No description provided for @descFromReadme.
+  ///
+  /// In it, this message translates to:
+  /// **'Prendi dal README'**
+  String get descFromReadme;
+
+  /// No description provided for @plTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Piano del progetto'**
+  String get plTitle;
+
+  /// No description provided for @plSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I passi, dal primo all\'ultimo. Si salva da solo in .brainiac/plan.md.'**
+  String get plSubtitle;
+
+  /// No description provided for @plNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso · passo {n}'**
+  String plNow(int n);
+
+  /// No description provided for @plRunNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui'**
+  String get plRunNow;
+
+  /// No description provided for @plMarkDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna fatto'**
+  String get plMarkDone;
+
+  /// No description provided for @plRunNextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Uno dopo l\'altro: si ferma se qualcosa non va'**
+  String get plRunNextHint;
+
+  /// No description provided for @plWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente ci sta lavorando'**
+  String get plWorking;
+
+  /// No description provided for @plBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'La chat è occupata: aspetta che finisca, poi esegui.'**
+  String get plBusy;
+
+  /// No description provided for @plAllDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i passi sono fatti'**
+  String get plAllDone;
+
+  /// No description provided for @plAllDoneHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi qui sotto quello che viene dopo.'**
+  String get plAllDoneHint;
+
+  /// No description provided for @plHideDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi i fatti'**
+  String get plHideDone;
+
+  /// No description provided for @plShowDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra i fatti'**
+  String get plShowDone;
+
+  /// No description provided for @plGoal.
+  ///
+  /// In it, this message translates to:
+  /// **'Obiettivo'**
+  String get plGoal;
+
+  /// No description provided for @plGoalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove vuoi arrivare, in una riga'**
+  String get plGoalHint;
+
+  /// No description provided for @plMove.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta il passo'**
+  String get plMove;
+
+  /// No description provided for @plEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessun piano'**
+  String get plEmptyTitle;
+
+  /// No description provided for @setTry.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova'**
+  String get setTry;
+
+  /// No description provided for @setTrySave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva, poi prova'**
+  String get setTrySave;
+
+  /// No description provided for @setWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove si apre'**
+  String get setWhere;
+
+  /// No description provided for @rlSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra le regole'**
+  String get rlSearch;
+
+  /// No description provided for @rlAddTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi a «{name}»'**
+  String rlAddTo(String name);
+
+  /// No description provided for @rlFlip.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa da obbligatoria a preferenza e viceversa'**
+  String get rlFlip;
+
+  /// No description provided for @memViewNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatti'**
+  String get memViewNotes;
+
+  /// No description provided for @memSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nella memoria'**
+  String get memSearch;
+
+  /// No description provided for @memAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi il fatto'**
+  String get memAdd;
+
+  /// No description provided for @memAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un fatto da ricordare'**
+  String get memAddHint;
+
+  /// No description provided for @memEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun fatto ancora'**
+  String get memEmptyTitle;
+
+  /// No description provided for @memEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi qui sotto ciò che l\'assistente deve sapere sempre: dove sta il deploy, che database usi, le scelte già fatte.'**
+  String get memEmptyBody;
+
+  /// No description provided for @memNothingYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora vuota'**
+  String get memNothingYet;
+
+  /// No description provided for @memAllRead.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'assistente la legge tutta'**
+  String get memAllRead;
+
+  /// No description provided for @memOver.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Troppo lunga: l\'inizio resta fuori} one{Troppo lunga: 1 fatto vecchio resta fuori} other{Troppo lunga: {count} fatti vecchi restano fuori}}'**
+  String memOver(int count);
+
+  /// No description provided for @memNotRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Non letto'**
+  String get memNotRead;
+
+  /// No description provided for @skEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna skill ancora'**
+  String get skEmptyTitle;
+
+  /// No description provided for @skEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Una skill è una procedura già scritta: la richiami con un clic e l\'assistente la segue passo per passo.'**
+  String get skEmptyBody;
+
+  /// No description provided for @skSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra le skill'**
+  String get skSearch;
+
+  /// No description provided for @skUseHint.
+  ///
+  /// In it, this message translates to:
+  /// **'La mette nella chat, pronta da inviare'**
+  String get skUseHint;
+
+  /// No description provided for @skWhen.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando usarla (facoltativo)'**
+  String get skWhen;
+
+  /// No description provided for @skWhenHint.
+  ///
+  /// In it, this message translates to:
+  /// **'es. prima di ogni rilascio'**
+  String get skWhenHint;
+
+  /// No description provided for @skWhenPill.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando: {when}'**
+  String skWhenPill(String when);
+
+  /// No description provided for @skOnlyYou.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo quando la chiami tu'**
+  String get skOnlyYou;
+
+  /// No description provided for @skOnlyYouTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo quando la chiamo io'**
+  String get skOnlyYouTitle;
+
+  /// No description provided for @skOnlyYouHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento: l\'assistente la usa da solo quando serve.'**
+  String get skOnlyYouHint;
+
+  /// No description provided for @srcEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla qui sotto una pagina che vuoi tenere, o un elenco intero: il titolo lo leggo io. Le ricerche aggiungono le loro da sole.'**
+  String get srcEmptyBody;
+
+  /// No description provided for @srcSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra le fonti'**
+  String get srcSearch;
+
+  /// No description provided for @srcAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla uno o più indirizzi https://…'**
+  String get srcAddHint;
+
+  /// No description provided for @srcNotebookHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il taccuino di Google che risponde partendo dalle tue fonti.'**
+  String get srcNotebookHint;
+
+  /// No description provided for @agentsSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un ruolo o un linguaggio'**
+  String get agentsSearch;
+
+  /// No description provided for @agentsWho.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi è'**
+  String get agentsWho;
+
+  /// No description provided for @agentsWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove lavora'**
+  String get agentsWhere;
+
+  /// No description provided for @agentsUses.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa può usare'**
+  String get agentsUses;
+
+  /// No description provided for @agToolRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggere i file'**
+  String get agToolRead;
+
+  /// No description provided for @agToolList.
+  ///
+  /// In it, this message translates to:
+  /// **'Elencare le cartelle'**
+  String get agToolList;
+
+  /// No description provided for @agToolMap.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa del codice'**
+  String get agToolMap;
+
+  /// No description provided for @agToolGrep.
+  ///
+  /// In it, this message translates to:
+  /// **'Cercare nel codice'**
+  String get agToolGrep;
+
+  /// No description provided for @agToolEdit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modificare i file'**
+  String get agToolEdit;
+
+  /// No description provided for @agToolWrite.
+  ///
+  /// In it, this message translates to:
+  /// **'Creare file'**
+  String get agToolWrite;
+
+  /// No description provided for @agToolRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Eseguire comandi'**
+  String get agToolRun;
+
+  /// No description provided for @agToolVerify.
+  ///
+  /// In it, this message translates to:
+  /// **'Verificare il progetto'**
+  String get agToolVerify;
+
+  /// No description provided for @agToolSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cercare sul web'**
+  String get agToolSearch;
+
+  /// No description provided for @agToolFetch.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggere pagine web'**
+  String get agToolFetch;
+
+  /// No description provided for @agToolStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'Stato del computer'**
+  String get agToolStatus;
+
+  /// No description provided for @agToolRemember.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricordare fatti'**
+  String get agToolRemember;
+
+  /// No description provided for @agToolPropose.
+  ///
+  /// In it, this message translates to:
+  /// **'Proporre regole e piani'**
+  String get agToolPropose;
+
+  /// No description provided for @agToolGenerate.
+  ///
+  /// In it, this message translates to:
+  /// **'Generare immagini'**
+  String get agToolGenerate;
+
+  /// No description provided for @agToolImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto dal web'**
+  String get agToolImages;
+
+  /// No description provided for @agToolMcp.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumenti collegati (MCP)'**
+  String get agToolMcp;
+
+  /// No description provided for @envSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca una variabile'**
+  String get envSearch;
+
+  /// No description provided for @envPaste.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla più variabili'**
+  String get envPaste;
+
+  /// No description provided for @envPasteFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Incolla qui le righe di un .env} one{Trovata 1 variabile} other{Trovate {count} variabili}}'**
+  String envPasteFound(int count);
+
+  /// No description provided for @envPasteChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambiano valore: {names}'**
+  String envPasteChanges(String names);
+
+  /// No description provided for @envCopyValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il valore'**
+  String get envCopyValue;
+
+  /// No description provided for @envEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna variabile ancora'**
+  String get envEmptyTitle;
+
+  /// No description provided for @envEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiavi, indirizzi e porte che il progetto legge quando parte. Restano sul tuo computer.'**
+  String get envEmptyBody;
+
+  /// No description provided for @envMissingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Manca 1 variabile} other{Mancano {count} variabili}}'**
+  String envMissingTitle(int count);
+
+  /// No description provided for @envMissingHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file d\'esempio del progetto le chiede. Un clic per scriverne il valore.'**
+  String get envMissingHint;
+
+  /// No description provided for @engineLocalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Gratis e privato: risponde il motore scelto nelle Impostazioni.'**
+  String get engineLocalHint;
+
+  /// No description provided for @engineCloudHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Più potente, a pagamento: usa la chiave di questo progetto.'**
+  String get engineCloudHint;
+
+  /// No description provided for @engineService.
+  ///
+  /// In it, this message translates to:
+  /// **'Servizio'**
+  String get engineService;
+
+  /// No description provided for @engineModelSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello'**
+  String get engineModelSection;
+
+  /// No description provided for @enginePriceOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'{input} \$ letti · {output} \$ scritti, per milione di token'**
+  String enginePriceOnly(String input, String output);
+
+  /// No description provided for @engineKeySection.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave API'**
+  String get engineKeySection;
+
+  /// No description provided for @engineSpendSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto può spendere'**
+  String get engineSpendSection;
+
+  /// No description provided for @engineReadSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto legge ogni volta'**
+  String get engineReadSection;
+
+  /// No description provided for @engineLeavesSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa esce dal computer'**
+  String get engineLeavesSection;
+
+  /// No description provided for @cafHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Le app ArtCraft che aprono e modificano i file di questo progetto · .brainiac/craft.json'**
+  String get cafHint;
+
+  /// No description provided for @cafEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna app collegata'**
+  String get cafEmptyTitle;
+
+  /// No description provided for @cafEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegane una: apre i file con un clic e l\'agente può usarla.'**
+  String get cafEmptyBody;
+
+  /// No description provided for @cafLinkApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega {name}'**
+  String cafLinkApp(String name);
+
+  /// No description provided for @cafUnlinked.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} tolta dal progetto'**
+  String cafUnlinked(String name);
+
+  /// No description provided for @pdbPanelHint.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati del progetto: uno per provare qui, uno vero per i clienti'**
+  String get pdbPanelHint;
+
+  /// No description provided for @thrNewSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo thread'**
+  String get thrNewSection;
+
+  /// No description provided for @thrEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun thread'**
+  String get thrEmptyTitle;
+
+  /// No description provided for @thrEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Dagli un obiettivo qui sopra, o chiedilo alla chat del progetto.'**
+  String get thrEmptyBody;
 
   /// No description provided for @bpHeroLabel.
   ///

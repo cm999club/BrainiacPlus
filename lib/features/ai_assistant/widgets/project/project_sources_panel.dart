@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../research/project_research_link.dart';
 import '../../research/project_sources_service.dart';
 import '../../research/web_fetch.dart';
+import 'panel_chrome.dart';
 import 'project_notebook_section.dart';
 
 /// The project's web sources: the ones proposals cite and the ones added by
@@ -42,12 +44,31 @@ class ProjectSourcesPanel extends StatefulWidget {
 
 class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
   late List<ProjectSource> _sources;
+  final _address = TextEditingController();
+  final _search = TextEditingController();
+  bool _invalid = false;
   bool _adding = false;
+
+  /// The source just taken away, and where it was.
+  ({ProjectSource source, int at})? _removed;
+
+  static const _worthSearching = 8;
 
   @override
   void initState() {
     super.initState();
     _sources = widget.service.list(widget.projectPath);
+    _search.addListener(() => setState(() {}));
+    _address.addListener(() {
+      if (_invalid) setState(() => _invalid = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _address.dispose();
+    _search.dispose();
+    super.dispose();
   }
 
   /// Re-reads the file: what the panel shows is what is on disk, also when
@@ -58,7 +79,18 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
   }
 
   void _remove(ProjectSource source) {
-    widget.service.remove(widget.projectPath, source.id);
+    final at = _sources.indexOf(source);
+    if (widget.service.remove(widget.projectPath, source.id)) {
+      _removed = (source: source, at: at);
+    }
+    _reload();
+  }
+
+  void _restore() {
+    final removed = _removed;
+    if (removed == null) return;
+    widget.service.restore(widget.projectPath, removed.source, at: removed.at);
+    _removed = null;
     _reload();
   }
 
@@ -102,21 +134,35 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
     }
   }
 
+  /// The web addresses in [text]: one, or a whole list pasted from
+  /// elsewhere with the words around them.
+  static List<String> _addressesIn(String text) => {
+    for (final m in RegExp(r'https?://[^\s<>"]+').allMatches(text))
+      if (m[0]!.replaceFirst(RegExp(r'[),.;]+$'), '') case final url
+          when (Uri.tryParse(url)?.host ?? '').isNotEmpty)
+        url,
+  }.toList();
+
   Future<void> _add() async {
-    final url = await showDialog<String>(
-      context: context,
-      builder: (_) => const _AddUrlDialog(),
-    );
-    if (url == null || !mounted) return;
-    setState(() => _adding = true);
-    final title = await _titleFor(url);
+    final urls = _addressesIn(_address.text);
+    if (urls.isEmpty) {
+      setState(() => _invalid = true);
+      return;
+    }
+    _address.clear();
+    setState(() {
+      _adding = true;
+      _removed = null;
+    });
+    final titles = await Future.wait(urls.map(_titleFor));
     // Saved even if the panel was closed meanwhile; only the UI is guarded.
     widget.service.addAll(widget.projectPath, [
-      SourceDraft(
-        url: url,
-        title: title,
-        provider: ProjectSourcesService.manualProvider,
-      ),
+      for (final (i, url) in urls.indexed)
+        SourceDraft(
+          url: url,
+          title: titles[i],
+          provider: ProjectSourcesService.manualProvider,
+        ),
     ]);
     if (!mounted) return;
     setState(() => _adding = false);
@@ -125,73 +171,87 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-          child: Row(
-            children: [
-              const Icon(Icons.travel_explore, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                context.l10n.srcTitle,
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const Spacer(),
-              _countBadge(),
-            ],
+    final t = context.l10n;
+    final searchable = _sources.length >= _worthSearching;
+    final asked = searchable ? _search.text.trim().toLowerCase() : '';
+    final shown = [
+      for (final s in _sources)
+        if ('${s.title} ${s.url} ${s.excerpt}'.toLowerCase().contains(asked)) s,
+    ];
+    final removed = _removed;
+    return GlassPane(
+      child: ProjectPanelBody(
+        top: [
+          ProjectPanelHeader(
+            icon: AppIcons.sources,
+            title: t.srcTitle,
+            hint: t.srcHint,
+            trailing: _sources.isEmpty ? null : GlassPill('${_sources.length}'),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Text(
-            context.l10n.srcHint,
-            style: TextStyle(color: AppColors.textTertiary, fontSize: 11),
-          ),
-        ),
-        Expanded(
-          child: _sources.isEmpty
-              ? Center(
-                  child: Text(
-                    context.l10n.srcNone,
-                    style: TextStyle(
-                      color: AppColors.textTertiary,
-                      fontSize: 12,
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: _sources.length,
-                  itemBuilder: (context, i) => _row(_sources[i]),
-                ),
-        ),
-        ProjectNotebookSection(
-          projectPath: widget.projectPath,
-          service: widget.service,
-          links: widget.links,
-          openAddress: _openAddress,
-        ),
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.icon(
-              key: const Key('sources-add'),
-              onPressed: _adding ? null : _add,
-              icon: _adding
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.add_link, size: 16),
-              label: Text(context.l10n.srcAddUrl),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: ProjectNotebookSection(
+              projectPath: widget.projectPath,
+              service: widget.service,
+              links: widget.links,
+              openAddress: _openAddress,
             ),
           ),
+        ],
+        content: [
+          if (_sources.isEmpty)
+            GlassEmpty(
+              icon: AppIcons.sources,
+              title: t.srcNone,
+              text: t.srcEmptyBody,
+            ),
+          if (searchable)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: GlassSearch(
+                controller: _search,
+                hint: t.srcSearch,
+                clearLabel: t.panelClearSearch,
+              ),
+            ),
+          if (_sources.isNotEmpty && shown.isEmpty) Text(t.panelNoMatch),
+          for (final source in shown) _row(source),
+        ],
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (removed != null)
+              GlassUndo(
+                text: t.panelRemoved(
+                  removed.source.title.isEmpty
+                      ? removed.source.url
+                      : removed.source.title,
+                ),
+                label: t.commonRestore,
+                onUndo: _restore,
+              ),
+            if (_invalid)
+              GlassNotice(
+                text: t.srcBadUrl,
+                color: GlassInk.danger,
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              ),
+            if (_adding) const LinearProgressIndicator(minHeight: 2),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: PanelAddField(
+                controller: _address,
+                hint: t.srcAddHint,
+                addLabel: t.srcAddUrl,
+                onAdd: _adding ? null : _add,
+                fieldKey: const Key('sources-add-field'),
+                addKey: const Key('sources-add-confirm'),
+                maxLines: 4,
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -206,148 +266,41 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
       if (source.provider.isNotEmpty) source.provider,
       date,
     ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  meta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textTertiary,
-                    fontSize: 11,
-                  ),
-                ),
-                if (source.excerpt.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    source.excerpt,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                ],
-              ],
+    return GlassTile(
+      icon: source.provider == ProjectSourcesService.manualProvider
+          ? AppIcons.globe
+          : AppIcons.search,
+      title: title,
+      subtitle: meta,
+      onTap: () => _open(source),
+      body: source.excerpt.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                source.excerpt,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12.5, height: 1.4),
+              ),
             ),
-          ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           IconButton(
             key: Key('source-open-${source.id}'),
             tooltip: context.l10n.srcOpenInBrowser,
-            visualDensity: VisualDensity.compact,
-            iconSize: 18,
             onPressed: () => _open(source),
-            icon: const Icon(Icons.open_in_new),
+            icon: const Icon(AppIcons.externalLink, size: 17),
           ),
           IconButton(
             key: Key('source-delete-${source.id}'),
             tooltip: context.l10n.srcRemove,
-            visualDensity: VisualDensity.compact,
-            iconSize: 18,
             onPressed: () => _remove(source),
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(AppIcons.delete, size: 17),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _countBadge() {
-    const color = AppColors.systemGray;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        '${_sources.length}',
-        style: const TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-/// Asks for one address. Pops with the trimmed URL, or null on cancel.
-class _AddUrlDialog extends StatefulWidget {
-  const _AddUrlDialog();
-
-  @override
-  State<_AddUrlDialog> createState() => _AddUrlDialogState();
-}
-
-class _AddUrlDialogState extends State<_AddUrlDialog> {
-  final _controller = TextEditingController();
-  bool _invalid = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final text = _controller.text.trim();
-    final uri = Uri.tryParse(text);
-    final ok =
-        uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty;
-    if (!ok) {
-      setState(() => _invalid = true);
-      return;
-    }
-    Navigator.of(context).pop(text);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(context.l10n.srcAddTitle),
-      content: SizedBox(
-        width: 380,
-        child: TextField(
-          key: const Key('sources-add-field'),
-          controller: _controller,
-          autofocus: true,
-          keyboardType: TextInputType.url,
-          onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            hintText: 'https://…',
-            errorText: _invalid ? context.l10n.srcBadUrl : null,
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.l10n.commonCancel),
-        ),
-        FilledButton(
-          key: const Key('sources-add-confirm'),
-          onPressed: _submit,
-          child: Text(context.l10n.envAdd),
-        ),
-      ],
     );
   }
 }

@@ -8,9 +8,8 @@ import 'package:path/path.dart' as p;
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/colors.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../connections/google/google_parts.dart'
     show GoogleNotice, googleMuted;
 import '../../../dashboard/widgets/hud/hud_theme.dart';
@@ -320,46 +319,28 @@ class _ProjectNotebookSectionState
   @override
   Widget build(BuildContext context) {
     final link = _link;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-      decoration: BoxDecoration(
-        color: HudTheme.violet.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: HudTheme.violetSoft.withValues(alpha: 0.35)),
-      ),
-      child: link == null ? _unlinked() : _linked(link),
-    );
+    return link == null ? _unlinked() : _linked(link);
   }
 
-  static const _name = TextStyle(fontSize: 13, fontWeight: FontWeight.w700);
-  static const _quiet = TextStyle(
-    color: AppColors.textTertiary,
-    fontSize: 11.5,
+  static final _quiet = TextStyle(
+    color: GlassInk.soft,
+    fontSize: 12,
     height: 1.4,
   );
 
-  Widget _unlinked() => Row(
-    children: [
-      const NotebookMark(),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('NotebookLM', style: _name),
-            Text(context.l10n.srcNbWhat, style: _quiet),
-          ],
-        ),
-      ),
-      const SizedBox(width: 8),
-      FilledButton.tonal(
+  Widget _unlinked() => GlassTile(
+    leading: const NotebookMark(),
+    title: 'NotebookLM',
+    subtitle: context.l10n.srcNbWhat,
+    body: Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: GlassButton(
         key: const Key('nlm-link'),
-        style: FilledButton.styleFrom(foregroundColor: Colors.white),
+        label: context.l10n.srcLink,
+        icon: AppIcons.plug,
         onPressed: _linkNotebook,
-        child: Text(context.l10n.srcLink),
       ),
-    ],
+    ),
   );
 
   Widget _linked(ResearchLink link) {
@@ -369,122 +350,112 @@ class _ProjectNotebookSectionState
     final fix = problem == null
         ? null
         : notebookFix(context, ref, problem.failure, signIn: _signInAgain);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const NotebookMark(),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return GlassTile(
+      leading: const NotebookMark(),
+      titleWidget: Text(
+        _nameOf(link),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            ['NotebookLM', ?_heldWords(t)].join(' · '),
+            key: const Key('nlm-held'),
+            style: _quiet,
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              GlassButton(
+                key: const Key('nlm-ask'),
+                label: t.srcAsk,
+                icon: AppIcons.chat,
+                onPressed: () => _ask(link),
+              ),
+              GlassButton(
+                key: const Key('nlm-send'),
+                label: t.srcSendToNotebook,
+                icon: AppIcons.upload,
+                onPressed: busy ? null : () => _sendSources(link),
+              ),
+              GlassButton(
+                key: const Key('nlm-file'),
+                label: t.srcAddFile,
+                icon: AppIcons.filePlus,
+                onPressed: busy ? null : () => _addFiles(link),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    _nameOf(link),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _name,
+                  IconButton(
+                    key: const Key('nlm-refresh'),
+                    tooltip: t.srcNbRefresh,
+                    onPressed: busy ? null : () => _refresh(link),
+                    icon: const Icon(AppIcons.refresh, size: 17),
                   ),
-                  Text(
-                    ['NotebookLM', ?_heldWords(t)].join(' · '),
-                    key: const Key('nlm-held'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: _quiet,
+                  IconButton(
+                    key: const Key('nlm-open'),
+                    tooltip: t.srcOpenInBrowser,
+                    onPressed: () => widget.openAddress(
+                      Uri.tryParse(
+                        NotebookLmClient.notebookUrl(link.notebookId),
+                      ),
+                    ),
+                    icon: const Icon(AppIcons.externalLink, size: 17),
+                  ),
+                  IconButton(
+                    key: const Key('nlm-unlink'),
+                    tooltip: t.srcUnlink,
+                    onPressed: _unlink,
+                    icon: const Icon(AppIcons.unlink, size: 17),
                   ),
                 ],
               ),
-            ),
-            IconButton(
-              key: const Key('nlm-refresh'),
-              tooltip: t.srcNbRefresh,
-              visualDensity: VisualDensity.compact,
-              iconSize: 16,
-              onPressed: busy ? null : () => _refresh(link),
-              icon: const Icon(AppIcons.refresh),
-            ),
-            IconButton(
-              key: const Key('nlm-open'),
-              tooltip: t.srcOpenInBrowser,
-              visualDensity: VisualDensity.compact,
-              iconSize: 16,
-              onPressed: () => widget.openAddress(
-                Uri.tryParse(NotebookLmClient.notebookUrl(link.notebookId)),
-              ),
-              icon: const Icon(AppIcons.externalLink),
-            ),
-            IconButton(
-              key: const Key('nlm-unlink'),
-              tooltip: t.srcUnlink,
-              visualDensity: VisualDensity.compact,
-              iconSize: 16,
-              onPressed: _unlink,
-              icon: const Icon(AppIcons.unlink),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            FilledButton.icon(
-              key: const Key('nlm-ask'),
-              onPressed: () => _ask(link),
-              icon: const Icon(AppIcons.chat, size: 14),
-              label: Text(t.srcAsk),
-              style: _button,
-            ),
-            TextButton.icon(
-              key: const Key('nlm-send'),
-              onPressed: busy ? null : () => _sendSources(link),
-              icon: const Icon(AppIcons.upload, size: 14),
-              label: Text(t.srcSendToNotebook),
-              style: _button,
-            ),
-            TextButton.icon(
-              key: const Key('nlm-file'),
-              onPressed: busy ? null : () => _addFiles(link),
-              icon: const Icon(AppIcons.filePlus, size: 14),
-              label: Text(t.srcAddFile),
-              style: _button,
-            ),
-          ],
-        ),
-        if (_doing case final doing?) ...[
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const SizedBox.square(
-                dimension: 12,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: Text(doing, style: _quiet)),
             ],
           ),
+          if (_doing case final doing?) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 12,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(doing, style: _quiet)),
+              ],
+            ),
+          ],
+          if (_done case final done?) ...[
+            const SizedBox(height: 8),
+            Text(
+              done,
+              key: const Key('nlm-done'),
+              style: const TextStyle(fontSize: 12),
+            ),
+            for (final line in _refused.take(3)) Text(line, style: _quiet),
+          ],
+          if (problem != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              problem.message,
+              key: const Key('nlm-problem'),
+              style: const TextStyle(color: GlassInk.warn, fontSize: 12.5),
+            ),
+            if (fix != null)
+              Padding(padding: const EdgeInsets.only(top: 6), child: fix),
+          ],
         ],
-        if (_done case final done?) ...[
-          const SizedBox(height: 8),
-          Text(
-            done,
-            key: const Key('nlm-done'),
-            style: const TextStyle(fontSize: 12),
-          ),
-          for (final line in _refused.take(3)) Text(line, style: _quiet),
-        ],
-        if (problem != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            problem.message,
-            key: const Key('nlm-problem'),
-            style: const TextStyle(color: AppColors.systemOrange, fontSize: 12),
-          ),
-          if (fix != null)
-            Padding(padding: const EdgeInsets.only(top: 6), child: fix),
-        ],
-      ],
+      ),
     );
   }
 
@@ -501,15 +472,6 @@ class _ProjectNotebookSectionState
       if (failed > 0) t.srcNbFailed(failed),
     ].join(', ');
   }
-
-  static final _button = TextButton.styleFrom(
-    visualDensity: VisualDensity.compact,
-    textStyle: const TextStyle(
-      fontFamily: AppTheme.fontFamily,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-    ),
-  );
 }
 
 /// «Collega NotebookLM»: the sign-in when it is missing, then the notebook

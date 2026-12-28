@@ -121,8 +121,6 @@ void main() {
     seed();
     await t.pumpWidget(host());
 
-    await t.tap(find.byKey(const Key('sources-add')));
-    await t.pumpAndSettle();
     await t.enterText(
       find.byKey(const Key('sources-add-field')),
       'https://n.dev',
@@ -140,8 +138,6 @@ void main() {
   testWidgets('only http(s) urls are accepted', (t) async {
     await t.pumpWidget(host());
 
-    await t.tap(find.byKey(const Key('sources-add')));
-    await t.pumpAndSettle();
     for (final bad in [
       'not a url',
       'ftp://x.dev/file',
@@ -166,8 +162,6 @@ void main() {
       host(fetchTitle: (_) async => throw const HttpException('HTTP 404')),
     );
 
-    await t.tap(find.byKey(const Key('sources-add')));
-    await t.pumpAndSettle();
     await t.enterText(
       find.byKey(const Key('sources-add-field')),
       'https://down.dev/page',
@@ -179,16 +173,33 @@ void main() {
     expect(svc.list(dir.path).single.title, 'down.dev');
   });
 
-  testWidgets('cancelling the dialog adds nothing', (t) async {
+  testWidgets('a pasted list adds every address once, without the words '
+      'around them', (t) async {
+    await t.pumpWidget(host(fetchTitle: (url) async => 'T $url'));
+    await t.enterText(
+      find.byKey(const Key('sources-add-field')),
+      'Guarda https://a.dev/uno, poi (https://b.dev/due). E https://a.dev/uno',
+    );
+    await t.tap(find.byKey(const Key('sources-add-confirm')));
+    await t.pumpAndSettle();
+    expect(svc.list(dir.path).map((s) => s.url), [
+      'https://a.dev/uno',
+      'https://b.dev/due',
+    ]);
+  });
+
+  testWidgets('a source taken away comes back where it was', (t) async {
+    seed();
+    final before = stored();
     await t.pumpWidget(host());
-
-    await t.tap(find.byKey(const Key('sources-add')));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Annulla'));
-    await t.pumpAndSettle();
-
-    expect(find.byKey(const Key('sources-add-field')), findsNothing);
-    expect(svc.list(dir.path), isEmpty);
+    final id = svc.list(dir.path).first.id;
+    await t.tap(find.byKey(Key('source-delete-$id')));
+    await t.pump();
+    expect(svc.list(dir.path), hasLength(1));
+    await t.tap(find.text('Ripristina'));
+    await t.pump();
+    expect(stored(), before);
+    expect(find.text('Alpha guide'), findsOneWidget);
   });
 
   const failureText = 'Non riesco ad aprire il link';
@@ -269,17 +280,13 @@ void main() {
     final fetch = Completer<String>();
     await t.pumpWidget(host(fetchTitle: (_) => fetch.future));
 
-    await t.tap(find.byKey(const Key('sources-add')));
-    await t.pumpAndSettle();
     await t.enterText(
       find.byKey(const Key('sources-add-field')),
       'https://late.dev',
     );
     await t.tap(find.byKey(const Key('sources-add-confirm')));
     await t.pump();
-    await t.pump(
-      const Duration(milliseconds: 400),
-    ); // dialog gone, fetch pending
+    await t.pump(const Duration(milliseconds: 400)); // fetch pending
 
     // The panel goes away while the title is still being fetched.
     await t.pumpWidget(const MaterialApp(home: SizedBox()));

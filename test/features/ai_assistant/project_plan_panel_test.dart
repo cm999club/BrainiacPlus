@@ -21,11 +21,19 @@ void main() {
   setUp(() async => project = await Directory.systemTemp.createTemp('plan'));
   tearDown(() => project.delete(recursive: true));
 
+  /// Room for the whole plan: the tests are about the steps, not the scroll.
+  void tall(WidgetTester tester) {
+    tester.view.physicalSize = const Size(900, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
   Future<List<int>> pump(
     WidgetTester tester, {
     int? running,
     List<Override> overrides = const [],
   }) async {
+    tall(tester);
     final runs = <int>[];
     await tester.pumpWidget(
       ProviderScope(
@@ -33,7 +41,7 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: SizedBox(
-              height: 500,
+              height: 1000,
               child: ProjectPlanPanel(
                 projectPath: project.path,
                 runningStep: running,
@@ -65,19 +73,24 @@ void main() {
     );
     final runs = await pump(tester);
     expect(find.text('1. uno'), findsOneWidget);
-    expect(find.text('0/2 fatti'), findsOneWidget);
+    expect(find.text('0 di 2 fatti'), findsOneWidget);
 
+    await tester.tap(find.text('Esegui i prossimi'));
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
-    expect(find.text('1/2 fatti'), findsOneWidget);
+    expect(find.text('1 di 2 fatti'), findsOneWidget);
     expect(
       const ProjectPlanService().load(project.path)!.steps.first.done,
       isTrue,
     );
 
     await tester.tap(findTooltip('Esegui questo passo').last);
-    await tester.tap(find.text('Esegui i prossimi'));
-    expect(runs, [1, -1]);
+    expect(runs, [-1, 1]);
+    expect(
+      find.text('Esegui i prossimi'),
+      findsNothing,
+      reason: 'one step left: «Esegui» does it',
+    );
   });
 
   testWidgets('while a step runs, nothing else can start', (tester) async {
@@ -89,11 +102,11 @@ void main() {
       ),
     );
     await pump(tester, running: 0);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    final next = tester.widget<FilledButton>(
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    final next = tester.widget<OutlinedButton>(
       find.ancestor(
         of: find.text('Esegui i prossimi'),
-        matching: find.byWidgetPredicate((w) => w is FilledButton),
+        matching: find.byWidgetPredicate((w) => w is OutlinedButton),
       ),
     );
     expect(next.onPressed, isNull);
@@ -112,23 +125,26 @@ void main() {
     late int saved;
     setUp(() => saved = 0);
 
-    Future<void> pumpPanel(WidgetTester tester) => tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              height: 500,
-              child: ProjectPlanPanel(
-                projectPath: project.path,
-                onRunStep: (_) {},
-                onRunNext: () {},
-                onSaved: () => saved++,
+    Future<void> pumpPanel(WidgetTester tester) {
+      tall(tester);
+      return tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                height: 1000,
+                child: ProjectPlanPanel(
+                  projectPath: project.path,
+                  onRunStep: (_) {},
+                  onRunNext: () {},
+                  onSaved: () => saved++,
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
 
     testWidgets('is called by a step added, ticked and removed', (
       tester,

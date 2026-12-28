@@ -4062,9 +4062,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcRemove => '移除来源';
 
   @override
-  String get srcAddTitle => '添加来源';
-
-  @override
   String get srcBadUrl => '请输入 http:// 或 https:// 地址';
 
   @override
@@ -5510,9 +5507,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String skProposedNew(String name) {
     return '提议的新技能：$name';
   }
-
-  @override
-  String get skEmpty => '还没有技能。\n创建项目的第一个操作手册。';
 
   @override
   String get skUse => '使用';
@@ -20840,7 +20834,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plSave => '保存';
 
   @override
-  String get plEmpty => '还没有计划。将聊天切换到 Plan 模式并说明你想做什么：步骤会显示在这里。也可以在下方自己写。';
+  String get plEmpty => '把聊天切换到 Plan 模式并说出你想做的事，步骤会出现在这里。也可以在下面自己写。';
 
   @override
   String get plRunNext => '执行接下来的步骤';
@@ -20852,7 +20846,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plRemoveStep => '移除此步骤';
 
   @override
-  String get plAddStep => '添加步骤…';
+  String get plAddStep => '添加步骤，或粘贴一个列表…';
 
   @override
   String plStepN(int n) {
@@ -22141,9 +22135,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get thrOpen => '开启线程';
-
-  @override
-  String get thrEmpty => '还没有线程。在这里开启一个，或让项目聊天开启。';
 
   @override
   String get thrAccept => '接受';
@@ -30860,6 +30851,401 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get panelRevert => '撤销更改';
+
+  @override
+  String get panelUnsaved => '有未保存的更改';
+
+  @override
+  String panelRemoved(String name) {
+    return '已移除“$name”';
+  }
+
+  @override
+  String get panelNoMatch => '没有匹配的内容。';
+
+  @override
+  String get panelClearSearch => '清除搜索';
+
+  @override
+  String get descViewGuided => '引导';
+
+  @override
+  String get descViewText => '文本';
+
+  @override
+  String get descWhat => '一句话介绍';
+
+  @override
+  String get descWhatHint => '向不了解的人说明它做什么。';
+
+  @override
+  String get descWhatExample => '例如：健身房管理：会员、套餐、进出记录。';
+
+  @override
+  String get descAudience => '面向谁';
+
+  @override
+  String get descAudienceHint => '谁在用，什么时候用。';
+
+  @override
+  String get descAudienceExample => '例如：前台人员，面对顾客时。';
+
+  @override
+  String get descDoes => '功能';
+
+  @override
+  String get descDoesHint => '最重要的三四件事，每行一件。';
+
+  @override
+  String get descDoesExample => '- 两分钟内登记一位顾客\n- 套餐到期时提醒';
+
+  @override
+  String get descNot => '不做什么';
+
+  @override
+  String get descNotHint => '边界：避免智能体添加你不想要的内容。';
+
+  @override
+  String get descNotExample => '例如：暂时没有在线支付。';
+
+  @override
+  String get descWords => '用词';
+
+  @override
+  String get descWordsHint => '这里的事物怎么称呼。';
+
+  @override
+  String get descWordsExample => '例如：用“会员”，不用“用户”。';
+
+  @override
+  String descBudget(int used, int max) {
+    return '$used / $max 字符';
+  }
+
+  @override
+  String get descOver => '太长：智能体只会读取开头部分';
+
+  @override
+  String get descFromReadme => '从 README 获取';
+
+  @override
+  String get plTitle => '项目计划';
+
+  @override
+  String get plSubtitle => '从第一步到最后一步，自动保存到 .brainiac/plan.md。';
+
+  @override
+  String plNow(int n) {
+    return '当前 · 第 $n 步';
+  }
+
+  @override
+  String get plRunNow => '执行';
+
+  @override
+  String get plMarkDone => '标记为完成';
+
+  @override
+  String get plRunNextHint => '逐个执行，出错即停';
+
+  @override
+  String get plWorking => '智能体正在处理';
+
+  @override
+  String get plBusy => '聊天正忙：等它结束后再执行。';
+
+  @override
+  String get plAllDone => '所有步骤都已完成';
+
+  @override
+  String get plAllDoneHint => '在下面添加接下来的步骤。';
+
+  @override
+  String get plHideDone => '隐藏已完成';
+
+  @override
+  String get plShowDone => '显示已完成';
+
+  @override
+  String get plGoal => '目标';
+
+  @override
+  String get plGoalHint => '用一句话说明想达到什么';
+
+  @override
+  String get plMove => '移动步骤';
+
+  @override
+  String get plEmptyTitle => '还没有计划';
+
+  @override
+  String get setTry => '试一下';
+
+  @override
+  String get setTrySave => '先保存，再试';
+
+  @override
+  String get setWhere => '打开地址';
+
+  @override
+  String get rlSearch => '搜索规则';
+
+  @override
+  String rlAddTo(String name) {
+    return '添加到“$name”';
+  }
+
+  @override
+  String get rlFlip => '在“必须”和“偏好”之间切换';
+
+  @override
+  String get memViewNotes => '事实';
+
+  @override
+  String get memSearch => '搜索记忆';
+
+  @override
+  String get memAdd => '添加事实';
+
+  @override
+  String get memAddHint => '要记住的事实';
+
+  @override
+  String get memEmptyTitle => '还没有事实';
+
+  @override
+  String get memEmptyBody => '在下面写下助手应始终知道的内容：部署在哪里、使用什么数据库、已做出的选择。';
+
+  @override
+  String get memNothingYet => '仍为空';
+
+  @override
+  String get memAllRead => '助手会读取全部内容';
+
+  @override
+  String memOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '过长：$count 条旧事实未读取',
+      zero: '过长：开头部分未读取',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memNotRead => '未读取';
+
+  @override
+  String get skEmptyTitle => '还没有技能';
+
+  @override
+  String get skEmptyBody => '技能是写好的流程：一键调用，助手会按步骤执行。';
+
+  @override
+  String get skSearch => '搜索技能';
+
+  @override
+  String get skUseHint => '放入聊天，随时可发送';
+
+  @override
+  String get skWhen => '何时使用（可选）';
+
+  @override
+  String get skWhenHint => '例如：每次发布之前';
+
+  @override
+  String skWhenPill(String when) {
+    return '时机：$when';
+  }
+
+  @override
+  String get skOnlyYou => '仅由你调用';
+
+  @override
+  String get skOnlyYouTitle => '仅由我调用';
+
+  @override
+  String get skOnlyYouHint => '关闭时：助手会在需要时自行使用。';
+
+  @override
+  String get srcEmptyBody => '在下方粘贴要保存的网页或整个列表：标题由我读取。研究会自动添加自己的来源。';
+
+  @override
+  String get srcSearch => '搜索来源';
+
+  @override
+  String get srcAddHint => '粘贴一个或多个 https://… 地址';
+
+  @override
+  String get srcNotebookHint => 'Google 笔记本，根据你的来源回答问题。';
+
+  @override
+  String get agentsSearch => '搜索角色或语言';
+
+  @override
+  String get agentsWho => '身份';
+
+  @override
+  String get agentsWhere => '工作范围';
+
+  @override
+  String get agentsUses => '可用工具';
+
+  @override
+  String get agToolRead => '读取文件';
+
+  @override
+  String get agToolList => '列出文件夹';
+
+  @override
+  String get agToolMap => '代码地图';
+
+  @override
+  String get agToolGrep => '搜索代码';
+
+  @override
+  String get agToolEdit => '修改文件';
+
+  @override
+  String get agToolWrite => '创建文件';
+
+  @override
+  String get agToolRun => '运行命令';
+
+  @override
+  String get agToolVerify => '检查项目';
+
+  @override
+  String get agToolSearch => '搜索网页';
+
+  @override
+  String get agToolFetch => '读取网页';
+
+  @override
+  String get agToolStatus => '电脑状态';
+
+  @override
+  String get agToolRemember => '记住事实';
+
+  @override
+  String get agToolPropose => '提出规则和计划';
+
+  @override
+  String get agToolGenerate => '生成图片';
+
+  @override
+  String get agToolImages => '网络图片';
+
+  @override
+  String get agToolMcp => '已连接的工具（MCP）';
+
+  @override
+  String get envSearch => '搜索变量';
+
+  @override
+  String get envPaste => '粘贴多个变量';
+
+  @override
+  String envPasteFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '找到 $count 个变量',
+      zero: '在此粘贴 .env 的内容',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String envPasteChanges(String names) {
+    return '以下变量的值将改变：$names';
+  }
+
+  @override
+  String get envCopyValue => '复制值';
+
+  @override
+  String get envEmptyTitle => '还没有变量';
+
+  @override
+  String get envEmptyBody => '项目启动时读取的密钥、地址和端口。它们只保存在你的电脑上。';
+
+  @override
+  String envMissingTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '缺少 $count 个变量',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get envMissingHint => '项目的示例文件需要它们。点击即可填写值。';
+
+  @override
+  String get engineLocalHint => '免费且私密：由设置中选择的引擎回答。';
+
+  @override
+  String get engineCloudHint => '更强大，按量付费：使用此项目的密钥。';
+
+  @override
+  String get engineService => '服务';
+
+  @override
+  String get engineModelSection => '模型';
+
+  @override
+  String enginePriceOnly(String input, String output) {
+    return '每百万词元：输入 $input \$ · 输出 $output \$';
+  }
+
+  @override
+  String get engineKeySection => 'API 密钥';
+
+  @override
+  String get engineSpendSection => '可花费多少';
+
+  @override
+  String get engineReadSection => '每次读取多少';
+
+  @override
+  String get engineLeavesSection => '哪些内容会离开电脑';
+
+  @override
+  String get cafHint => '用于打开和编辑此项目文件的 ArtCraft 应用 · .brainiac/craft.json';
+
+  @override
+  String get cafEmptyTitle => '尚未关联应用';
+
+  @override
+  String get cafEmptyBody => '关联一个应用：一键打开文件，智能体也能使用它。';
+
+  @override
+  String cafLinkApp(String name) {
+    return '关联 $name';
+  }
+
+  @override
+  String cafUnlinked(String name) {
+    return '已从项目中移除 $name';
+  }
+
+  @override
+  String get pdbPanelHint => '项目数据：一个在本机测试，一个供客户正式使用';
+
+  @override
+  String get thrNewSection => '新线程';
+
+  @override
+  String get thrEmptyTitle => '没有线程';
+
+  @override
+  String get thrEmptyBody => '在上方填写目标，或在项目聊天中提出。';
 
   @override
   String bpHeroLabel(String name) {

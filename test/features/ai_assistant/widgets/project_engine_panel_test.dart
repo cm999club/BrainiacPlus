@@ -100,9 +100,9 @@ void main() {
   testWidgets('accendere: servizio, modello, tetto e data', (tester) async {
     final container = await pump(tester);
     await chooseCloud(tester);
-    await tester.tap(find.byKey(const ValueKey('engine-model')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Claude Sonnet 5.5 · 2/10 \$ per milione').last);
+    await tester.tap(
+      find.byKey(const ValueKey('engine-model-claude-sonnet-5-5')),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('engine-cap')), '30');
     await tester.tap(find.byKey(const ValueKey('engine-understood')));
@@ -141,6 +141,20 @@ void main() {
     await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     expect(store.read(project.path), isNull);
+  });
+
+  testWidgets('un tetto pronto, e «Annulla modifiche» torna al salvato', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    await chooseCloud(tester);
+    await tester.tap(find.byKey(const ValueKey('engine-cap-50')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('/ 50,00 \$ questo mese'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('panel-revert')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('engine-cap')), findsNothing);
+    expect(container.read(cloudEnginesProvider), isEmpty);
   });
 
   testWidgets('lo stato della chiave, e «Apri Variabili d\'ambiente»', (
@@ -182,10 +196,8 @@ void main() {
       find.text('Se Claude rifiuta, riprova con un altro modello'),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('engine-model')));
-    await tester.pumpAndSettle();
     await tester.tap(
-      find.text('Claude Haiku 5.5 · 0,10/0,50 \$ per milione').last,
+      find.byKey(const ValueKey('engine-model-claude-haiku-5-5')),
     );
     await tester.pumpAndSettle();
     expect(
@@ -255,17 +267,13 @@ void main() {
   });
 
   Future<void> chooseProvider(WidgetTester tester, String label) async {
-    await tester.tap(find.byKey(const ValueKey('engine-provider')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(label).last);
+    await tester.tap(find.text(label));
     await tester.pumpAndSettle();
   }
 
   testWidgets('il menu del servizio offre i quattro servizi', (tester) async {
     await pump(tester);
     await chooseCloud(tester);
-    await tester.tap(find.byKey(const ValueKey('engine-provider')));
-    await tester.pumpAndSettle();
     for (final label in ['Anthropic', 'OpenAI', 'Gemini', 'OpenRouter']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
@@ -278,7 +286,11 @@ void main() {
     await chooseCloud(tester);
     await chooseProvider(tester, 'OpenAI');
     expect(find.text('OPENAI_API_KEY nel .env: manca'), findsOneWidget);
-    expect(find.text('GPT-6.2 Sol · 2/10 \$ per milione'), findsOneWidget);
+    expect(find.text('GPT-6.2 Sol'), findsOneWidget);
+    expect(
+      find.text('2 \$ letti · 10 \$ scritti, per milione di token'),
+      findsOneWidget,
+    );
     expect(
       find.text('Se Claude rifiuta, riprova con un altro modello'),
       findsNothing,
@@ -923,11 +935,15 @@ void main() {
       await tester.pump();
       // git is slow: the person tries another service meanwhile.
       await tester.tap(
-        find.byKey(const ValueKey('engine-provider')),
+        find.byKey(const ValueKey('engine-provider-openai')),
         warnIfMissed: false,
       );
       await tester.pumpAndSettle();
-      expect(find.text('OpenAI'), findsNothing, reason: 'the menu stays shut');
+      expect(
+        find.text('Chiave API (OPENAI_API_KEY)'),
+        findsNothing,
+        reason: 'the form is inert',
+      );
       await tester.runAsync(() async {
         git.gate!.complete();
         // Until the key is on disk, at most 3 s: a busy machine is slow.

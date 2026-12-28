@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/project_kind.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../research/context_field.dart';
 import '../../research/context_proposal.dart';
 import '../../research/proposal_reload_token.dart';
@@ -64,7 +64,11 @@ class _ProjectRulesPanelState extends ConsumerState<ProjectRulesPanel>
   /// A rule typed in the list's field and not yet added: unsaved, and
   /// «Salva» adds it to [_addGroup].
   final _addController = TextEditingController();
+  final _addFocus = FocusNode(debugLabel: 'rules.add');
   String? _addGroup;
+
+  /// The rule just taken away, and the text that brings it back.
+  ({String name, String before})? _removed;
   late RulesSource _source;
   bool _justSaved = false;
   late RulesView _view = widget.initialView;
@@ -133,6 +137,7 @@ class _ProjectRulesPanelState extends ConsumerState<ProjectRulesPanel>
   @override
   void dispose() {
     _addController.dispose();
+    _addFocus.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -141,14 +146,33 @@ class _ProjectRulesPanelState extends ConsumerState<ProjectRulesPanel>
   /// progetto è in sola lettura, la cartella è sparita.
   bool _saveFailed = false;
 
-  void _save() {
+  /// The rule in the field goes in the list.
+  void _add() {
     final typed = _addController.text.trim();
-    if (typed.isNotEmpty) {
-      final doc = RulesDoc.parse(_controller.text)
-        ..add(RuleItem(typed), group: _addGroup);
-      _addController.clear();
-      _controller.text = doc.serialize();
-    }
+    if (typed.isEmpty) return;
+    final doc = RulesDoc.parse(_controller.text);
+    doc.add(
+      RuleItem(typed),
+      group: doc.groupTitles.contains(_addGroup) ? _addGroup : null,
+    );
+    _addController.clear();
+    _controller.text = doc.serialize();
+    setState(() => _removed = null);
+  }
+
+  void _revert() {
+    _addController.clear();
+    _controller.text = _onDisk;
+    setState(() {
+      _pending = null;
+      _saveFailed = false;
+      _notice = null;
+      _removed = null;
+    });
+  }
+
+  void _save() {
+    _add();
     final ok = widget.service.save(widget.projectPath, _controller.text);
     if (ok) {
       _onDisk = _controller.text;
@@ -242,93 +266,79 @@ class _ProjectRulesPanelState extends ConsumerState<ProjectRulesPanel>
 
   Widget _viewBar(BuildContext context) {
     final t = context.l10n;
-    String label(RulesView v) => switch (v) {
-      RulesView.list => t.rlViewList,
-      RulesView.markdown => t.rlViewMarkdown,
-      RulesView.agent => t.rlViewAgent,
-    };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Row(
         children: [
           Expanded(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
+            child: GlassTabs<RulesView>(
+              selected: _view,
+              onSelect: (v) => setState(() => _view = v),
+              tabs: [
                 for (final v in RulesView.values)
-                  ChoiceChip(
+                  GlassTab(
+                    v,
+                    switch (v) {
+                      RulesView.list => t.rlViewList,
+                      RulesView.markdown => t.rlViewMarkdown,
+                      RulesView.agent => t.rlViewAgent,
+                    },
+                    switch (v) {
+                      RulesView.list => AppIcons.list,
+                      RulesView.markdown => AppIcons.fileText,
+                      RulesView.agent => AppIcons.brain,
+                    },
                     key: ValueKey('rules.view.${v.name}'),
-                    label: Text(label(v)),
-                    selected: _view == v,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => _view = v),
                   ),
               ],
             ),
           ),
-          OutlinedButton.icon(
+          const SizedBox(width: 10),
+          GlassIconButton(
             key: const ValueKey('rules.packs'),
+            icon: AppIcons.library,
+            tooltip: t.rlPacksTitle,
+            size: 50,
             onPressed: _openPacks,
-            icon: const Icon(AppIcons.library, size: 15),
-            label: Text(t.rlPacks),
           ),
         ],
       ),
     );
   }
 
-  Widget _body() {
-    switch (_view) {
-      case RulesView.agent:
-        return RulesAgentView(text: _controller.text);
-      case RulesView.list:
-        final list = RulesListView(
-          text: _controller.text,
-          onChanged: (text) {
-            _controller.text = text;
-            if (_notice != null) setState(() => _notice = null);
-          },
-          onOpenPacks: _openPacks,
-          addController: _addController,
-          onAddGroup: (g) => _addGroup = g,
-        );
-        return LayoutBuilder(
-          builder: (context, c) => c.maxWidth < 860
-              ? list
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: list),
-                    SizedBox(
-                      width: 320,
-                      child: RulesAgentView(
-                        text: _controller.text,
-                        compact: true,
-                      ),
-                    ),
-                  ],
+  Widget _list() {
+    final list = RulesListView(
+      text: _controller.text,
+      onChanged: (text) {
+        _controller.text = text;
+        setState(() {
+          _notice = null;
+          _removed = null;
+        });
+      },
+      onOpenPacks: _openPacks,
+      onRemoved: (rule, before) =>
+          setState(() => _removed = (name: rule.text, before: before)),
+      onAddTo: (group) {
+        setState(() => _addGroup = group);
+        _addFocus.requestFocus();
+      },
+    );
+    return LayoutBuilder(
+      builder: (context, c) => c.maxWidth < 828
+          ? list
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: list),
+                const SizedBox(width: 14),
+                SizedBox(
+                  width: 320,
+                  child: RulesAgentView(text: _controller.text, compact: true),
                 ),
-        );
-      case RulesView.markdown:
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: TextField(
-            controller: _controller,
-            maxLines: null,
-            expands: true,
-            textAlignVertical: TextAlignVertical.top,
-            style: const TextStyle(fontSize: 13, height: 1.4),
-            decoration: InputDecoration(
-              hintText: context.l10n.rulesHint,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              contentPadding: const EdgeInsets.all(10),
+              ],
             ),
-          ),
-        );
-    }
+    );
   }
 
   @override
@@ -347,74 +357,98 @@ class _ProjectRulesPanelState extends ConsumerState<ProjectRulesPanel>
     // Typed to what the file says, the kept draft is gone, and so is the
     // notice: a new edit is one against the file as it is.
     if (!_shownUnsaved) _draftKept = false;
-    return ProjectPanelSaveShortcut(
-      enabled: _shownUnsaved,
-      onSave: _save,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProjectPanelHeader(
-            icon: AppIcons.decisions,
-            title: context.l10n.rulesTitle,
-            hint: context.l10n.rulesSubtitle,
-            trailing: ResearchHeaderTrailing(
-              projectPath: widget.projectPath,
-              field: ContextField.rules,
-              badge: _sourceBadge(),
-            ),
-          ),
-          ResearchStatusLine(
-            projectPath: widget.projectPath,
-            field: ContextField.rules,
-          ),
-          ProposalBanner(
-            projectPath: widget.projectPath,
-            field: ContextField.rules,
-            onChanged: _proposalChanged,
-            reloadToken: (proposalsToken, _proposalsSettled),
-            onEdit: _editProposal,
-          ),
-          if (_draftKept) const ProposalDraftNotice(),
-          _viewBar(context),
-          if (_notice != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              child: Text(
-                _notice!,
-                key: const ValueKey('rules.notice'),
-                style: const TextStyle(fontSize: 12, color: Color(0xFF4ADE80)),
-              ),
-            ),
-          Expanded(child: _body()),
-          ProjectPanelSaveBar(
-            dirty: _shownUnsaved,
-            justSaved: _justSaved,
-            failedFile: _saveFailed ? '.brainiac/rules.md' : null,
-            onSave: _save,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sourceBadge() {
+    final groups = RulesDoc.parse(_controller.text).groupTitles;
+    final removed = _removed;
     final adopted =
         _source != RulesSource.canonical && _source != RulesSource.none;
-    final color = adopted ? AppColors.systemOrange : AppColors.systemGray;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        _source.label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+    return GlassPane(
+      child: ProjectPanelSaveShortcut(
+        enabled: _shownUnsaved,
+        onSave: _save,
+        child: ProjectPanelBody(
+          top: [
+            ProjectPanelHeader(
+              icon: AppIcons.decisions,
+              title: context.l10n.rulesTitle,
+              hint: context.l10n.rulesSubtitle,
+              trailing: ResearchHeaderTrailing(
+                projectPath: widget.projectPath,
+                field: ContextField.rules,
+                // Only news: «rules.md» is where they always are.
+                badge: adopted
+                    ? GlassPill(_source.label, color: GlassInk.warn)
+                    : null,
+              ),
+            ),
+            ResearchStatusLine(
+              projectPath: widget.projectPath,
+              field: ContextField.rules,
+            ),
+            ProposalBanner(
+              projectPath: widget.projectPath,
+              field: ContextField.rules,
+              onChanged: _proposalChanged,
+              reloadToken: (proposalsToken, _proposalsSettled),
+              onEdit: _editProposal,
+            ),
+            if (_draftKept) const ProposalDraftNotice(),
+            _viewBar(context),
+            if (_notice != null)
+              GlassNotice(
+                key: const ValueKey('rules.notice'),
+                text: _notice!,
+                icon: AppIcons.checkCircle,
+                color: GlassInk.done,
+              ),
+          ],
+          content: switch (_view) {
+            RulesView.list => [_list()],
+            RulesView.agent => [RulesAgentView(text: _controller.text)],
+            RulesView.markdown => const [],
+          },
+          fill: _view != RulesView.markdown
+              ? null
+              : TextField(
+                  controller: _controller,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: const TextStyle(fontSize: 13.5, height: 1.5),
+                  decoration: InputDecoration(hintText: context.l10n.rulesHint),
+                ),
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (removed != null)
+                GlassUndo(
+                  text: context.l10n.panelRemoved(removed.name),
+                  label: context.l10n.commonRestore,
+                  onUndo: () {
+                    _controller.text = removed.before;
+                    setState(() => _removed = null);
+                  },
+                ),
+              if (_view == RulesView.list)
+                RulesAddBar(
+                  controller: _addController,
+                  focusNode: _addFocus,
+                  groups: groups,
+                  group: groups.contains(_addGroup) ? _addGroup : null,
+                  onGroup: (g) => setState(() => _addGroup = g),
+                  onAdd: () {
+                    _add();
+                    _addFocus.requestFocus();
+                  },
+                ),
+              ProjectPanelSaveBar(
+                dirty: _shownUnsaved,
+                justSaved: _justSaved,
+                failedFile: _saveFailed ? '.brainiac/rules.md' : null,
+                onSave: _save,
+                onRevert: _revert,
+              ),
+            ],
+          ),
         ),
       ),
     );

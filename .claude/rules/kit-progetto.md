@@ -9,6 +9,10 @@ paths:
   - "lib/features/dashboard/widgets/brand/**"
   - "lib/features/dashboard/widgets/kit/**"
   - "lib/features/dashboard/providers/project_kit_provider.dart"
+  - "lib/core/widgets/glass/**"
+  - "lib/features/ai_assistant/widgets/project/**"
+  - "lib/features/ai_assistant/widgets/project_plan_panel.dart"
+  - "lib/features/craft_apps/widgets/project_craft_*.dart"
 ---
 
 # Kit del progetto e brand
@@ -69,7 +73,19 @@ porta nei file dello stack. Codice in `lib/core/services/brand_apply/` e
   compare solo se il progetto lo usa; gli altri stanno in «Aggiungi».
 - Ogni scheda si stacca («Stacca», o trascinata fuori) e si riaggancia.
 - Del `.env` il Kit legge solo i **nomi**, mai un valore.
-- Il vetro è dipinto (`kit_glass.dart`): sfumature, ritagli e copie di uno
+- **Le schede** (scelta dell'utente, 2026-12-28) usano solo i pezzi di
+  `core/widgets/glass/glass_kit.dart`: `GlassPane` veste di vetro anche i
+  controlli Material che contiene; `GlassButton`, `GlassTile`, `GlassSection`,
+  `GlassNotice`, `GlassUndo`, `GlassEmpty`, `GlassBar` fanno il resto. Un
+  pulsante rosso (`primary`) al massimo per scheda.
+- Una scheda dice in cima a cosa serve, a vuoto offre il primo passo, e ciò
+  che si toglie torna con «Annulla». Regge 240 px di larghezza e il testo a
+  1,5: sotto quella misura le parole vanno a capo, non si tagliano.
+- I file restano la fonte (`description.md`, `memory.md`, `plan.md`, regole):
+  le viste guidate leggono e riscrivono il testo, mai un secondo archivio, e
+  ciò che non capiscono resta com'è (`description_doc.dart`,
+  `memory_doc.dart`).
+- Il vetro è dipinto (`core/widgets/glass/glass_paint.dart`): sfumature, ritagli e copie di uno
   sfondo disegnato una volta. Niente `BackdropFilter` né shader: costano a
   ogni fotogramma e non sono uguali su ogni sistema.
 - `KitMetrics` è l'unica fonte delle misure: `KitCardLayout.fullHeight` e la
@@ -86,7 +102,10 @@ porta nei file dello stack. Codice in `lib/core/services/brand_apply/` e
   `test/features/dashboard/project_kit_{card,provider}_test.dart` (anche su
   Mac e Windows: `test/{macos,windows}/kit_on_*`). Immagini:
   `KIT_PNG=<cartella> flutter test
-  test/features/dashboard/kit_png_test.dart`; della pagina Brand
+  test/features/dashboard/kit_png_test.dart`; delle schede una per una
+  `KIT_PANELS_PNG=<cartella> flutter test
+  test/features/ai_assistant/kit_panels_png_test.dart`, coi gesti in
+  `kit_panels_gestures_test.dart` lì accanto; della pagina Brand
   `BRAND_PNG=<cartella> flutter test
   test/features/dashboard/brand_hub_png_test.dart` (Mac e Windows:
   `test/{macos,windows}/brand_on_*`). Dal vivo:
@@ -96,5 +115,6 @@ porta nei file dello stack. Codice in `lib/core/services/brand_apply/` e
 
 - `docs/superpowers/specs/2026-10-18-project-kit-design.md`,
   `2026-11-15-project-tabs-brand-hub-design.md` e, per la Lente,
-  `2026-12-28-kit-lens-design.md`; per la pagina Brand,
+  `2026-12-28-kit-lens-design.md`; per le schede,
+  `2026-12-28-kit-panels-glass-design.md`; per la pagina Brand,
   `2026-12-28-brand-page-design.md`.

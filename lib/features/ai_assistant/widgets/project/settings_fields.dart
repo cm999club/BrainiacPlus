@@ -3,9 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import '../../../../core/services/manifest_form.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../dashboard/widgets/hud/hud_theme.dart';
-import 'identity_section.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 
 /// A text controller that paints every `{port}` in the accent colour, so
 /// the user sees which parts of a command follow the project's port.
@@ -36,7 +34,7 @@ class PortHighlightController extends TextEditingController {
         TextSpan(
           text: m.group(0),
           style: const TextStyle(
-            color: HudTheme.accent,
+            color: GlassInk.going,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -65,6 +63,13 @@ class SettingsCommandField extends StatelessWidget {
   final String? blocked;
   final ValueChanged<String> onChanged;
   final TextInputType? keyboardType;
+  final IconData? icon;
+
+  /// Under the field while nothing is wrong with it.
+  final String? helper;
+
+  /// Beside the field: «Prova».
+  final Widget? action;
 
   const SettingsCommandField({
     super.key,
@@ -77,26 +82,44 @@ class SettingsCommandField extends StatelessWidget {
     this.warning,
     this.blocked,
     this.keyboardType,
+    this.icon,
+    this.helper,
+    this.action,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            key: Key('settings-$name'),
-            controller: controller,
-            onChanged: onChanged,
-            keyboardType: keyboardType,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
-            decoration: identityInputDecoration(
-              label: label,
-              hint: hint,
-              error: error,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: Key('settings-$name'),
+                  controller: controller,
+                  onChanged: onChanged,
+                  keyboardType: keyboardType,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                  decoration: InputDecoration(
+                    labelText: label,
+                    hintText: hint,
+                    errorText: error,
+                    helperText: helper,
+                    helperMaxLines: 3,
+                    prefixIcon: icon == null ? null : Icon(icon, size: 18),
+                  ),
+                ),
+              ),
+              if (action != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 8, top: 2),
+                  child: action,
+                ),
+            ],
           ),
           if (warning != null)
             SettingsHint(key: Key('settings-$name-warning'), text: warning!),
@@ -120,34 +143,12 @@ class SettingsFileMovedNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = AppColors.systemOrange;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Icon(AppIcons.warning, size: 16, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.l10n.setFileMoved,
-              style: TextStyle(fontSize: 12),
-            ),
-          ),
-          TextButton(
-            key: const Key('settings-reload'),
-            onPressed: onReload,
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              textStyle: const TextStyle(fontSize: 12),
-            ),
-            child: Text(context.l10n.setReloadFromFile),
-          ),
-        ],
+    return GlassNotice(
+      text: context.l10n.setFileMoved,
+      action: TextButton(
+        key: const Key('settings-reload'),
+        onPressed: onReload,
+        child: Text(context.l10n.setReloadFromFile),
       ),
     );
   }
@@ -167,13 +168,13 @@ class SettingsHint extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: Icon(AppIcons.warning, size: 13, color: HudTheme.amber),
+          child: Icon(AppIcons.warning, size: 13, color: GlassInk.warn),
         ),
         const SizedBox(width: 5),
         Expanded(
           child: Text(
             text,
-            style: TextStyle(color: HudTheme.amber, fontSize: 11),
+            style: TextStyle(color: GlassInk.warn, fontSize: 12),
           ),
         ),
       ],
@@ -206,14 +207,8 @@ class SettingsSwitchRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 12.5)),
-              Text(
-                hint,
-                style: const TextStyle(
-                  color: AppColors.textTertiary,
-                  fontSize: 11,
-                ),
-              ),
+              Text(title, style: const TextStyle(fontSize: 13.5)),
+              Text(hint, style: TextStyle(color: GlassInk.soft, fontSize: 12)),
             ],
           ),
         ),

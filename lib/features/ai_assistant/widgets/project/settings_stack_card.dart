@@ -5,9 +5,7 @@ import '../../../../core/project_recipes/recipe.dart';
 import '../../../../core/services/stack_detector.dart';
 import '../../../../core/services/toolchain_probe.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../dashboard/widgets/hud/hud_theme.dart';
-import 'identity_section.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 
 /// The «Stack» card of the Impostazioni panel, read-only: what the project
 /// is (type, stack, language, how it runs) and the tools it needs, each with
@@ -51,30 +49,21 @@ class SettingsStackCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    return IdentitySection(
+    return GlassSection(
       title: t.setStack,
       icon: AppIcons.layoutGrid,
       hint: t.setStackHint,
-      trailing: onRedetect == null
-          ? null
-          : TextButton.icon(
-              key: const Key('stack-redetect'),
-              onPressed: onRedetect,
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                textStyle: const TextStyle(fontSize: 12),
-              ),
-              icon: Icon(AppIcons.refresh, size: 14),
-              label: Text(t.setDetectAgain),
-            ),
-      child: Container(
+      actions: [
+        if (onRedetect != null)
+          TextButton.icon(
+            key: const Key('stack-redetect'),
+            onPressed: onRedetect,
+            icon: const Icon(AppIcons.refresh, size: 15),
+            label: Text(t.setDetectAgain),
+          ),
+      ],
+      child: KeyedSubtree(
         key: const Key('settings-stack'),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: AppColors.glassBgDark,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.glassBorderDark),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -104,7 +93,7 @@ class SettingsStackCard extends StatelessWidget {
           child: Text(
             value,
             key: key,
-            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -118,10 +107,8 @@ class _Label extends StatelessWidget {
   const _Label(this.text);
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: TextStyle(color: GlassInk.soft, fontSize: 12));
 }
 
 /// One tool the project needs: the check, its name with the version asked
@@ -143,14 +130,14 @@ class _ToolRow extends StatelessWidget {
         AppIcons.hourglass,
         key: Key('tool-$id-wait'),
         size: 14,
-        color: AppColors.textTertiary,
+        color: GlassInk.soft,
       );
     } else if (c.state == ToolState.ok) {
       icon = Icon(
         AppIcons.checkCircle,
         key: Key('tool-$id-ok'),
         size: 14,
-        color: HudTheme.ok,
+        color: GlassInk.done,
       );
       detail = c.found;
     } else {
@@ -159,7 +146,7 @@ class _ToolRow extends StatelessWidget {
         AppIcons.xCircle,
         key: Key(old ? 'tool-$id-old' : 'tool-$id-missing'),
         size: 14,
-        color: HudTheme.danger,
+        color: GlassInk.danger,
       );
       detail = old
           ? context.l10n.setToolOld(c.found ?? '', c.need ?? '')
@@ -176,7 +163,7 @@ class _ToolRow extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             req.min == null ? id : '$id ≥ ${req.min}',
-            style: const TextStyle(fontSize: 12.5, fontFamily: 'monospace'),
+            style: const TextStyle(fontSize: 13, fontFamily: 'monospace'),
           ),
           if (detail != null) ...[
             const SizedBox(width: 8),
@@ -184,10 +171,10 @@ class _ToolRow extends StatelessWidget {
               child: Text(
                 detail,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: c?.state == ToolState.ok
-                      ? AppColors.textTertiary
-                      : HudTheme.danger,
+                      ? GlassInk.soft
+                      : GlassInk.danger,
                 ),
               ),
             ),
@@ -212,11 +199,11 @@ class _Redetected extends StatelessWidget {
       key: const Key('stack-redetected'),
       width: double.infinity,
       margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: HudTheme.violet.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: HudTheme.violet.withValues(alpha: 0.4)),
+        color: GlassInk.going.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: GlassInk.going.withValues(alpha: 0.4)),
       ),
       child: s == null
           ? Text(context.l10n.setNoStack, style: TextStyle(fontSize: 12))
@@ -242,10 +229,10 @@ class _Redetected extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         '$label: $cmd',
-                        style: const TextStyle(
-                          fontSize: 11,
+                        style: TextStyle(
+                          fontSize: 12,
                           fontFamily: 'monospace',
-                          color: AppColors.textTertiary,
+                          color: GlassInk.soft,
                         ),
                       ),
                     ),
@@ -253,10 +240,7 @@ class _Redetected extends StatelessWidget {
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     context.l10n.setPutInForm,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textTertiary,
-                    ),
+                    style: TextStyle(fontSize: 12, color: GlassInk.soft),
                   ),
                 ),
               ],
