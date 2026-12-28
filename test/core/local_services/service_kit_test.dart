@@ -40,6 +40,18 @@ void main() {
     expect(localServiceById('n8n')!.port, 5678);
   });
 
+  test('inside their containers they listen without IPv6 too', () {
+    // Both default to `::`: with IPv6 off they would restart for ever.
+    expect(
+      kitFiles(KitService.searxng)['search.yml'],
+      contains('GRANIAN_HOST=0.0.0.0'),
+    );
+    expect(
+      kitFiles(KitService.n8n)['n8n.yml'],
+      contains('N8N_LISTEN_ADDRESS=0.0.0.0'),
+    );
+  });
+
   test('images are pinned by tag and digest', () {
     for (final image in [kSearxngImage, kN8nImage]) {
       expect(

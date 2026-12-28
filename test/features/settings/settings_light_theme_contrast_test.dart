@@ -3,6 +3,9 @@ import 'dart:io' show ProcessResult;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/features/onboarding/providers/setup_installs_provider.dart';
+import 'package:brainiac_plus/core/setup/setup_plan.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/model_catalog/figures.dart';
 import 'package:brainiac_plus/core/model_catalog/image_catalog.dart';
 import 'package:brainiac_plus/core/model_catalog/machine_profile.dart';
@@ -491,7 +494,13 @@ Future<void> _pumpVoice(
   t,
   dark: dark,
   child: const VoiceTab(),
-  overrides: _voiceOverrides(status),
+  overrides: [
+    ..._voiceOverrides(status),
+    // A Mac the kit does not cover: there the hints are in words.
+    setupFactsProvider.overrideWith(
+      (ref) async => const SetupFacts(os: HostOs.macos),
+    ),
+  ],
 );
 
 /// The point just left of [text]: the gap before it, the ground it is on.

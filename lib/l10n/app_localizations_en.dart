@@ -22089,7 +22089,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wzRecheck => 'Check again';
 
   @override
-  String get wzBrainEyebrow => 'STEP 2 · THE BRAIN';
+  String get wzBrainEyebrow => 'STEP 3 · THE BRAIN';
 
   @override
   String get wzBrainTitle => 'A local AI, on your machine';
@@ -22131,7 +22131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wzStationEyebrow => 'STEP 6 · THE WORKSTATION';
+  String get wzStationEyebrow => 'STEP 7 · THE WORKSTATION';
 
   @override
   String get wzStationTitle => 'Always ready, where you work';
@@ -22160,7 +22160,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wzPickRoots => 'Choose folders';
 
   @override
-  String get wzVoiceEyebrow => 'STEP 3 · THE VOICE';
+  String get wzVoiceEyebrow => 'STEP 4 · THE VOICE';
 
   @override
   String get wzVoiceTitle => 'Talk to it, and hear it answer';
@@ -22231,7 +22231,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Automations: scheduled actions that really run, even when you are not watching.';
 
   @override
-  String get wzPhoneEyebrow => 'STEP 4 · THE PHONE';
+  String get wzPhoneEyebrow => 'STEP 5 · THE PHONE';
 
   @override
   String get wzPhoneTitle => 'Talk to it from another room too';
@@ -24224,7 +24224,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Summary and differences, then «Merge» does a merge --no-ff into the starting branch; a conflict is rolled back. Then the copy and the branch are removed. No push: a pull request only from the github tool.';
 
   @override
-  String get wzGithubEyebrow => 'STEP 5 · GITHUB';
+  String get wzGithubEyebrow => 'STEP 6 · GITHUB';
 
   @override
   String get wzGithubTitle => 'Your projects, on GitHub too';
@@ -26045,10 +26045,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jpInstallOllama => 'install it from ollama.com/download';
-
-  @override
-  String get wzInstallOllama =>
-      'No AI engine yet? The easiest is Ollama: download it for free from ollama.com/download, then pick a model in Settings → Engine.';
 
   @override
   String get ghcSwitchBody =>
@@ -32383,4 +32379,216 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get suEyebrow => 'STEP 2 · THE SERVICES';
+
+  @override
+  String get suTitle => 'What I install for you';
+
+  @override
+  String get suIntro =>
+      'Choose and press one button: I download, install and start everything. It all stays on your computer.';
+
+  @override
+  String get suGroupStart => 'TO GET STARTED';
+
+  @override
+  String get suGroupMore => 'IF YOU NEED THEM';
+
+  @override
+  String get suVoiceName => 'Voice (Whisper)';
+
+  @override
+  String get suOllamaWhat => 'The brain: it runs AI models on your computer.';
+
+  @override
+  String get suVoiceWhat => 'It understands what you say and answers out loud.';
+
+  @override
+  String get suComfyWhat => 'It creates images and videos.';
+
+  @override
+  String get suDs4What =>
+      'A much bigger brain, for computers with a lot of memory.';
+
+  @override
+  String get suSearxngWhat =>
+      'Searches the web with no account and no profiling.';
+
+  @override
+  String get suN8nWhat =>
+      'Connects BrainiacPlus to other services with automatic workflows.';
+
+  @override
+  String suSize(String size) {
+    return 'about $size GB';
+  }
+
+  @override
+  String suWithModel(String model) {
+    return 'with $model';
+  }
+
+  @override
+  String get suPassword => 'asks for your password';
+
+  @override
+  String get suReady => 'Ready';
+
+  @override
+  String get suOff => 'To finish';
+
+  @override
+  String get suStart => 'Start';
+
+  @override
+  String get suQueued => 'Queued';
+
+  @override
+  String get suStopping => 'Stopping as soon as I can…';
+
+  @override
+  String get suCancelled => 'Cancelled. You can try again any time.';
+
+  @override
+  String get suPreparing => 'Preparing…';
+
+  @override
+  String get suStepTools => 'Installing the missing tools…';
+
+  @override
+  String get suStepDocker => 'Setting up Docker…';
+
+  @override
+  String get suStepDownload => 'Downloading…';
+
+  @override
+  String get suStepInstall => 'Installing…';
+
+  @override
+  String get suStepBuild => 'Building: this takes a few minutes…';
+
+  @override
+  String get suStepStart => 'Starting it and waiting for an answer…';
+
+  @override
+  String get suStepModel => 'Downloading the model…';
+
+  @override
+  String suInstallChosen(String size) {
+    return 'Install · $size GB';
+  }
+
+  @override
+  String get suNothingChosen => 'Choose what to install';
+
+  @override
+  String get suGoOn =>
+      'You can go on with the tour: the installation continues by itself.';
+
+  @override
+  String get suConfirmTitle => 'Install now?';
+
+  @override
+  String suConfirmBody(String size) {
+    return 'I download about $size GB in total, from the official sites. I leave the files you already have alone.';
+  }
+
+  @override
+  String suConfirmPassword(String names) {
+    return 'The system will ask for the administrator password for: $names.';
+  }
+
+  @override
+  String get suConfirmDocker =>
+      'I also install Docker and open it to your user: whoever uses your account can use it with the same powers as an administrator. It counts from your next login.';
+
+  @override
+  String get suConfirmDockerDesktop =>
+      'I also install Docker Desktop: the first time it opens, it asks you to accept its terms.';
+
+  @override
+  String get suConfirmNvidia =>
+      'If the NVIDIA card driver is missing, Ollama\'s installer adds it too.';
+
+  @override
+  String get suConfirmDs4 =>
+      'DS4 has no numbered versions: I download today\'s code and build it here, without having tried it first.';
+
+  @override
+  String get suConfirmComfy =>
+      'ComfyUI finishes its setup in its own window: I tell you what to type.';
+
+  @override
+  String get suNoteDockerLogin =>
+      'One step left: log out and back in (or restart the computer), then come back here and press “Start”. The tour opens again from Settings → System.';
+
+  @override
+  String get suNoteDockerDesktop =>
+      'One step left: open Docker Desktop and accept its terms (on Windows it may ask for a restart), then come back here and press “Start”.';
+
+  @override
+  String get suNoteComfy =>
+      'One step left, in ComfyUI\'s window: finish its setup, then in its startup arguments write';
+
+  @override
+  String get suNotHere => 'Not available for this computer.';
+
+  @override
+  String get suNoMemory => 'It needs more memory: at least 64 GB.';
+
+  @override
+  String get suNoGpu => 'It does not work with this computer\'s graphics card.';
+
+  @override
+  String get suNoToolkit =>
+      'It needs the graphics card\'s development kit first (CUDA for NVIDIA, ROCm for AMD).';
+
+  @override
+  String get suNoXcode =>
+      'It needs Apple\'s tools first: in Terminal type xcode-select --install.';
+
+  @override
+  String get suNoNvidiaDocker =>
+      'It needs the NVIDIA Container Toolkit first, which shows the card to Docker.';
+
+  @override
+  String get suNoApt =>
+      'The automatic installation uses apt, which this Linux does not have.';
+
+  @override
+  String get suNoBrew =>
+      'It needs Homebrew first, the program that installs apps on a Mac: get it from brew.sh.';
+
+  @override
+  String get suNoWinget =>
+      'It needs winget first: update “App Installer” from the Microsoft Store.';
+
+  @override
+  String get suBusy =>
+      'Another installation is running: try again when it ends.';
+
+  @override
+  String suClosing(String name) {
+    return 'Installing $name';
+  }
+
+  @override
+  String get brWzServices =>
+      'Tell me what you need: I take care of installing it.';
+
+  @override
+  String get suInstalled => 'Installed';
+
+  @override
+  String suConfirmFinish(String size) {
+    return 'I finish what is missing. If something is still needed, I download up to $size GB from the official sites.';
+  }
+
+  @override
+  String get suCopyArgs => 'Copy';
+
+  @override
+  String get suCopied => 'Copied';
 }

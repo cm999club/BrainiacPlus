@@ -1,3 +1,5 @@
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
+import 'package:brainiac_plus/core/setup/setup_plan.dart';
 import 'package:brainiac_plus/core/services/voice_input_service.dart';
 import 'package:brainiac_plus/core/services/voice_output_service.dart';
 import 'package:brainiac_plus/features/onboarding/widgets/voice_step.dart';
@@ -26,10 +28,12 @@ void main() {
     WidgetTester tester, {
     required VoiceStatus status,
     FixedSettings? settingsController,
+    FakeSetupMachine? machine,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...setupOverrides(machine),
           extendedSettingsProvider.overrideWith(
             (ref) => settingsController ?? FixedSettings(ExtendedAppSettings()),
           ),
@@ -61,25 +65,33 @@ void main() {
     expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 
-  testWidgets(
-    'strumenti assenti: i missingHint dei tooling compaiono verbatim, '
-    'selezionabili — mai un «non funziona» senza il perché',
-    (tester) async {
-      await pump(
-        tester,
-        status: const VoiceStatus(
-          input: VoiceTooling(),
-          output: TtsTooling(),
-          mic: MicDiagnosis(health: MicHealth.onlyMonitors, sources: []),
-        ),
-      );
-
-      expect(find.textContaining('whisper.cpp'), findsOneWidget);
-      expect(find.textContaining('piper'), findsWidgets);
-      expect(find.textContaining('solo monitor'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle), findsNothing);
-    },
+  const nothing = VoiceStatus(
+    input: VoiceTooling(),
+    output: TtsTooling(),
+    mic: MicDiagnosis(health: MicHealth.onlyMonitors, sources: []),
   );
+
+  testWidgets('strumenti assenti: un pulsante li installa, senza istruzioni '
+      'da terminale', (tester) async {
+    await pump(tester, status: nothing);
+
+    expect(find.byKey(const ValueKey('setup.install.voice')), findsOneWidget);
+    expect(find.textContaining('Per l\'ascolto manca'), findsNothing);
+    expect(find.textContaining('solo monitor'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+  });
+
+  testWidgets('dove l\'app non può installarli dice cosa manca', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      status: nothing,
+      machine: FakeSetupMachine(known: const SetupFacts(os: HostOs.macos)),
+    );
+    expect(find.byKey(const ValueKey('setup.install.voice')), findsNothing);
+    expect(find.textContaining('Per l\'ascolto manca'), findsOneWidget);
+  });
 
   testWidgets('il toggle «Il Core parla» scrive davvero l\'impostazione', (
     tester,
