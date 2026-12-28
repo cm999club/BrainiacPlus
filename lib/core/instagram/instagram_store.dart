@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../gateway/gateway_token_file.dart';
-import 'instagram_api.dart' show instagramLink;
 import 'instagram_key.dart';
 import 'instagram_post.dart';
 

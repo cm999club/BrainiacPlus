@@ -542,18 +542,6 @@ class InstagramApi {
   }
 }
 
-/// The address of a post, only when it is really Instagram's: it becomes a
-/// button that opens the browser.
-Uri? instagramLink(String text) {
-  final uri = Uri.tryParse(text);
-  if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty) {
-    return null;
-  }
-  return const {'www.instagram.com', 'instagram.com'}.contains(uri.host)
-      ? uri
-      : null;
-}
-
 /// A request whose body is read while it is sent: a video never stays whole
 /// in memory.
 class _FileRequest extends http.BaseRequest {

@@ -32,6 +32,18 @@ class InstagramAccount {
 /// post).
 bool isInstagramId(String text) => RegExp(r'^[0-9]{1,30}$').hasMatch(text);
 
+/// The address of a post, only when it is really Instagram's: it becomes a
+/// button that opens the browser.
+Uri? instagramLink(String text) {
+  final uri = Uri.tryParse(text);
+  if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  return const {'www.instagram.com', 'instagram.com'}.contains(uri.host)
+      ? uri
+      : null;
+}
+
 /// Whether [text] can be a user name of Instagram, without the `@`.
 bool isInstagramName(String text) =>
     RegExp(r'^[A-Za-z0-9._]{1,30}$').hasMatch(text);
