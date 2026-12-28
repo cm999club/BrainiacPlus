@@ -249,7 +249,12 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
                   ],
                   style: const TextStyle(fontSize: 13, fontFamily: 'monospace'),
                   decoration: InputDecoration(
-                    labelText: widget.label,
+                    // A size down: three fields side by side on a phone
+                    // leave «Secondario» barely 80 px.
+                    label: Text(
+                      widget.label,
+                      style: const TextStyle(fontSize: 13.5),
+                    ),
                     hintText: widget.nullable
                         ? context.l10n.hexNone
                         : '#RRGGBB',
