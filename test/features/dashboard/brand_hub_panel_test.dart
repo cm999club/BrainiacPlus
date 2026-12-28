@@ -53,6 +53,9 @@ void main() {
     ProjectIdentity? identity,
     BrandFilePick? pickFile,
   }) async {
+    tester.view.physicalSize = const Size(700, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -81,11 +84,11 @@ void main() {
     await pump(tester);
     expect(find.textContaining('Nessun logo'), findsOneWidget);
     expect(find.textContaining('Nessuna grafica'), findsOneWidget);
-    expect(find.textContaining('Nessun file di font caricato'), findsOneWidget);
+    expect(find.textContaining('Nessun file'), findsOneWidget);
   });
 
   testWidgets('lists the logo, the variants, the graphics and the fonts, with '
-      'the folder under each name', (tester) async {
+      'the primary one marked', (tester) async {
     touch('identity/logo.png');
     touch('identity/logos/mono.svg');
     touch('identity/graphics/banner.webp');
@@ -96,27 +99,27 @@ void main() {
     expect(find.text('mono.svg'), findsOneWidget);
     expect(find.text('banner.webp'), findsOneWidget);
     expect(find.text('Inter.woff2'), findsOneWidget);
-    expect(find.text('identity/logos'), findsOneWidget);
-    expect(find.text('PRINCIPALE'), findsOneWidget);
+    expect(find.text('Principale'), findsOneWidget);
   });
 
-  testWidgets('without an identity the site button is off', (tester) async {
+  testWidgets('without an identity there is no site to make', (tester) async {
     await pump(tester);
-    final button = find.widgetWithText(FilledButton, 'Crea sito locale');
-    expect(button, findsOneWidget);
-    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    expect(find.byKey(const ValueKey('brand.site')), findsNothing);
   });
 
   testWidgets('with an identity, the site is written and its path shown', (
     tester,
   ) async {
     await pump(tester, identity: identityNamed());
-    final site = find.widgetWithText(FilledButton, 'Crea sito locale');
+    expect(find.byKey(const ValueKey('brand.site.open')), findsNothing);
+    final site = find.byKey(const ValueKey('brand.site'));
     await tester.ensureVisible(site);
     await tester.tap(site);
     await settle(tester);
     expect(File('${project.path}/site/index.html').existsSync(), isTrue);
-    expect(find.textContaining('site/index.html'), findsOneWidget);
+    expect(find.textContaining('index.html'), findsOneWidget);
+    expect(find.byKey(const ValueKey('brand.site.open')), findsOneWidget);
+    expect(find.text('Ricrea il sito'), findsOneWidget);
   });
 
   testWidgets('a variant can be made the primary logo from its menu', (
@@ -124,7 +127,7 @@ void main() {
   ) async {
     touch('identity/logos/mono.png');
     await pump(tester);
-    expect(find.text('PRINCIPALE'), findsNothing);
+    expect(find.text('Principale'), findsNothing);
 
     await tester.tap(
       find.byKey(const ValueKey('asset.menu.identity/logos/mono.png')),
@@ -137,7 +140,7 @@ void main() {
       File('${project.path}/.brainiac/identity/logo.png').existsSync(),
       isTrue,
     );
-    expect(find.text('PRINCIPALE'), findsOneWidget);
+    expect(find.text('Principale'), findsOneWidget);
   });
 
   testWidgets('delete asks first; «Elimina» removes the file', (tester) async {
@@ -182,7 +185,7 @@ void main() {
       },
     );
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Aggiungi grafica'));
+    await tester.tap(find.text('Aggiungi grafica'));
     await settle(tester);
 
     expect(
@@ -192,15 +195,12 @@ void main() {
       [4, 5],
     );
     expect(find.text('post.png'), findsOneWidget);
-    expect(
-      find.textContaining('Aggiunto identity/graphics/post.png'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Aggiunto post.png'), findsOneWidget);
   });
 
   testWidgets('a cancelled pick changes nothing', (tester) async {
     await pump(tester, pickFile: (kind) async => null);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Aggiungi logo'));
+    await tester.tap(find.text('Aggiungi logo'));
     await settle(tester);
     expect(
       Directory('${project.path}/.brainiac/identity').existsSync(),
@@ -213,7 +213,7 @@ void main() {
   ) async {
     final wrong = outside('notes.txt');
     await pump(tester, pickFile: (kind) async => wrong);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Aggiungi grafica'));
+    await tester.tap(find.text('Aggiungi grafica'));
     await settle(tester);
     expect(find.textContaining('Non riesco'), findsOneWidget);
     expect(
@@ -238,10 +238,7 @@ void main() {
     );
     expect(find.textContaining('Inter'), findsWidgets);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('role.display')));
-    await tester.tap(find.byKey(const ValueKey('role.display')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Google Fonts'));
+    await tester.tap(find.byKey(const ValueKey('role.display.google')));
     await settle(tester);
 
     final saved = File(
@@ -259,20 +256,15 @@ void main() {
     );
     await pump(tester, identity: kit);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('role.body')));
-    await tester.tap(find.byKey(const ValueKey('role.body')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sistema'));
+    await tester.tap(find.byKey(const ValueKey('role.body.system')));
     await settle(tester);
     expect(
       File('${project.path}/.brainiac/identity/fonts.json').readAsStringSync(),
       contains('"source": "system"'),
     );
 
-    await tester.ensureVisible(find.byKey(const ValueKey('role.body')));
-    await tester.tap(find.byKey(const ValueKey('role.body')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Togli'));
+    // The chosen source, tapped again, goes.
+    await tester.tap(find.byKey(const ValueKey('role.body.system')));
     await settle(tester);
     expect(
       File('${project.path}/.brainiac/identity/fonts.json').readAsStringSync(),
@@ -285,7 +277,9 @@ void main() {
     touch('identity/logos/mono.png');
     await pump(tester);
 
-    await tester.tap(find.text('mono.png'));
+    await tester.tap(
+      find.byKey(const ValueKey('asset.thumb.identity/logos/mono.png')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('identity/logos/mono.png'), findsWidgets);
     await tester.tap(find.text('Imposta come logo principale'));
@@ -295,7 +289,7 @@ void main() {
       File('${project.path}/.brainiac/identity/logo.png').existsSync(),
       isTrue,
     );
-    expect(find.text('PRINCIPALE'), findsOneWidget);
+    expect(find.text('Principale'), findsOneWidget);
   });
 
   testWidgets('a raster file has a thumbnail in its row; an SVG has an icon', (
@@ -328,7 +322,7 @@ void main() {
         ..writeAsBytesSync(const [0]);
       await pump(tester);
       expect(find.text('logo.png'), findsOneWidget);
-      expect(find.text('PRINCIPALE'), findsOneWidget);
+      expect(find.text('Principale'), findsOneWidget);
     },
   );
 
@@ -339,7 +333,7 @@ void main() {
       ..writeAsBytesSync(const [0]);
     await pump(tester);
     expect(find.textContaining('Nessun logo'), findsOneWidget);
-    expect(find.text('PRINCIPALE'), findsNothing);
+    expect(find.text('Principale'), findsNothing);
   });
 
   testWidgets('a broken identity file is said in the hub, which still works', (
@@ -357,7 +351,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(find.textContaining('Nessuna identità salvata'), findsOneWidget);
+    expect(find.textContaining('crea prima il brand'), findsOneWidget);
     expect(find.byKey(const ValueKey('brand.identity.state')), findsOneWidget);
   });
 
@@ -383,7 +377,9 @@ void main() {
       ..writeAsBytesSync(const [1, 1]);
     await pump(tester);
 
-    await tester.tap(find.text('logo.png'));
+    await tester.tap(
+      find.byKey(const ValueKey('asset.thumb.identity/logo.png')),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('brandAsset.replace')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('brandAsset.close')));
@@ -400,7 +396,9 @@ void main() {
     touch('identity/logos/vecchio.png');
     await pump(tester, pickFile: (kind) async => outside('nuovo.png'));
 
-    await tester.tap(find.text('vecchio.png'));
+    await tester.tap(
+      find.byKey(const ValueKey('asset.thumb.identity/logos/vecchio.png')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('brandAsset.replace')));
     await tester.pumpAndSettle();
@@ -434,7 +432,9 @@ void main() {
         pickFile: (kind) async => '${elsewhere.path}/manca.png',
       );
 
-      await tester.tap(find.text('vecchio.png'));
+      await tester.tap(
+        find.byKey(const ValueKey('asset.thumb.identity/logos/vecchio.png')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('brandAsset.replace')));
       await tester.pumpAndSettle();
@@ -457,7 +457,9 @@ void main() {
     touch('identity/logos/vecchio.png');
     await pump(tester, pickFile: (kind) async => outside('nuovo.png'));
 
-    await tester.tap(find.text('vecchio.png'));
+    await tester.tap(
+      find.byKey(const ValueKey('asset.thumb.identity/logos/vecchio.png')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('brandAsset.replace')));
     await tester.pumpAndSettle();

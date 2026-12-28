@@ -58,16 +58,13 @@ class IdentityPaletteSection extends StatelessWidget {
       BrandColor? value,
       ValueChanged<BrandColor?> change, {
       bool nullable = false,
-    }) => SizedBox(
-      width: 206,
-      child: HexSwatchField(
-        key: Key('palette-$id'),
-        label: label,
-        value: value,
-        nullable: nullable,
-        onChanged: change,
-        onValidChanged: (valid) => onValidChanged(id, valid),
-      ),
+    }) => HexSwatchField(
+      key: Key('palette-$id'),
+      label: label,
+      value: value,
+      nullable: nullable,
+      onChanged: change,
+      onValidChanged: (valid) => onValidChanged(id, valid),
     );
 
     return Column(
@@ -80,9 +77,7 @@ class IdentityPaletteSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
+              _SwatchGrid(
                 children: [
                   field(
                     'primary',
@@ -118,20 +113,6 @@ class IdentityPaletteSection extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (dark)
-                    field(
-                      'background-dark',
-                      context.l10n.idBgDark,
-                      draft.background.dark,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          background: SchemePair(
-                            light: draft.background.light,
-                            dark: c!,
-                          ),
-                        ),
-                      ),
-                    ),
                   if (light)
                     field(
                       'surface-light',
@@ -142,6 +123,31 @@ class IdentityPaletteSection extends StatelessWidget {
                           surface: SchemePair(
                             light: c!,
                             dark: draft.surface.dark,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (light)
+                    field(
+                      'text-light',
+                      context.l10n.idTextLight,
+                      draft.text.light,
+                      (c) => onChanged(
+                        draft.copyWith(
+                          text: SchemePair(light: c!, dark: draft.text.dark),
+                        ),
+                      ),
+                    ),
+                  if (dark)
+                    field(
+                      'background-dark',
+                      context.l10n.idBgDark,
+                      draft.background.dark,
+                      (c) => onChanged(
+                        draft.copyWith(
+                          background: SchemePair(
+                            light: draft.background.light,
+                            dark: c!,
                           ),
                         ),
                       ),
@@ -157,17 +163,6 @@ class IdentityPaletteSection extends StatelessWidget {
                             light: draft.surface.light,
                             dark: c!,
                           ),
-                        ),
-                      ),
-                    ),
-                  if (light)
-                    field(
-                      'text-light',
-                      context.l10n.idTextLight,
-                      draft.text.light,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          text: SchemePair(light: c!, dark: draft.text.dark),
                         ),
                       ),
                     ),
@@ -240,6 +235,30 @@ class IdentityPaletteSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The colours three by three — the brand's own, the light scheme's, the dark
+/// one's — or two by two where there is little room.
+class _SwatchGrid extends StatelessWidget {
+  final List<Widget> children;
+
+  const _SwatchGrid({required this.children});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      const gap = 12.0;
+      final columns = box.maxWidth < 330 ? 2 : 3;
+      final width = (box.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: 14,
+        children: [
+          for (final child in children) SizedBox(width: width, child: child),
+        ],
+      );
+    },
+  );
 }
 
 /// The measured contrast of the pairs that carry text — text on background
