@@ -59,6 +59,9 @@ void main() {
     // Three phone pages in one file: the hub, a folder and a file preview
     // (test/features/phone/projects/phone_project_hub_test.dart).
     'lib/features/phone/projects/phone_project_hub.dart': 3,
+    // The Brand page and one of its pictures, opened large
+    // (test/features/phone/projects/phone_brand_screen_test.dart).
+    'lib/features/phone/projects/phone_brand_screen.dart': 2,
   };
 
   List<String> pages() => [

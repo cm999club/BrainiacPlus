@@ -66,7 +66,12 @@ void main() {
       answer: (_) {},
     );
     expect(find.text('mono.svg'), findsOneWidget);
-    expect(find.text('identity/logos/mono.svg'), findsOneWidget);
+    // The facts go on under the preview: the body scrolls to them.
+    await tester.dragUntilVisible(
+      find.text('identity/logos/mono.svg'),
+      find.byType(Scrollable).first,
+      const Offset(0, -80),
+    );
     expect(find.text('6 B'), findsOneWidget);
     expect(find.text('Imposta come logo principale'), findsOneWidget);
   });
@@ -119,11 +124,14 @@ void main() {
     expect(find.byKey(const ValueKey('brandAsset.delete')), findsNothing);
     // The note sits under the preview and the facts: the body scrolls to it.
     await tester.dragUntilVisible(
-      find.textContaining('Modifica identità'),
+      find.textContaining('rendi principale una variante'),
       find.byType(Scrollable).first,
       const Offset(0, -80),
     );
-    expect(find.textContaining('Modifica identità'), findsOneWidget);
+    expect(
+      find.textContaining('rendi principale una variante'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('«Sostituisci» answers replace', (tester) async {

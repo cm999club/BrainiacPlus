@@ -49,6 +49,7 @@ class IdentityPaletteSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     final light = draft.schemes != ColorSchemes.dark;
     final dark = draft.schemes != ColorSchemes.light;
 
@@ -58,17 +59,56 @@ class IdentityPaletteSection extends StatelessWidget {
       BrandColor? value,
       ValueChanged<BrandColor?> change, {
       bool nullable = false,
-    }) => SizedBox(
-      width: 206,
-      child: HexSwatchField(
-        key: Key('palette-$id'),
-        label: label,
-        value: value,
-        nullable: nullable,
-        onChanged: change,
-        onValidChanged: (valid) => onValidChanged(id, valid),
-      ),
+    }) => HexSwatchField(
+      key: Key('palette-$id'),
+      label: label,
+      value: value,
+      nullable: nullable,
+      onChanged: change,
+      onValidChanged: (valid) => onValidChanged(id, valid),
     );
+
+    // One theme's three colours, under its name.
+    List<Widget> scheme({required bool dark}) {
+      final id = dark ? 'dark' : 'light';
+      SchemePair pair(SchemePair old, BrandColor c) =>
+          SchemePair(light: dark ? old.light : c, dark: dark ? c : old.dark);
+      BrandColor of(SchemePair p) => dark ? p.dark : p.light;
+      return [
+        Padding(
+          padding: const EdgeInsets.only(top: 18, bottom: 8),
+          child: Text(
+            dark ? t.bpDark : t.bpLight,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ),
+        _SwatchGrid(
+          children: [
+            field(
+              'background-$id',
+              t.pidBackground,
+              of(draft.background),
+              (c) => onChanged(
+                draft.copyWith(background: pair(draft.background, c!)),
+              ),
+            ),
+            field(
+              'surface-$id',
+              t.pidSurface,
+              of(draft.surface),
+              (c) =>
+                  onChanged(draft.copyWith(surface: pair(draft.surface, c!))),
+            ),
+            field(
+              'text-$id',
+              t.pidText,
+              of(draft.text),
+              (c) => onChanged(draft.copyWith(text: pair(draft.text, c!))),
+            ),
+          ],
+        ),
+      ];
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,110 +120,32 @@ class IdentityPaletteSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
+              _SwatchGrid(
                 children: [
                   field(
                     'primary',
-                    context.l10n.idPrimary,
+                    t.idPrimary,
                     draft.primary,
                     (c) => onChanged(draft.copyWith(primary: c)),
                   ),
                   field(
                     'secondary',
-                    context.l10n.idSecondary,
+                    t.idSecondary,
                     draft.secondary,
                     (c) => onChanged(draft.copyWith(secondary: c)),
                     nullable: true,
                   ),
                   field(
                     'accent',
-                    context.l10n.idAccent,
+                    t.idAccent,
                     draft.accent,
                     (c) => onChanged(draft.copyWith(accent: c)),
                     nullable: true,
                   ),
-                  if (light)
-                    field(
-                      'background-light',
-                      context.l10n.idBgLight,
-                      draft.background.light,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          background: SchemePair(
-                            light: c!,
-                            dark: draft.background.dark,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (dark)
-                    field(
-                      'background-dark',
-                      context.l10n.idBgDark,
-                      draft.background.dark,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          background: SchemePair(
-                            light: draft.background.light,
-                            dark: c!,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (light)
-                    field(
-                      'surface-light',
-                      context.l10n.idSurfaceLight,
-                      draft.surface.light,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          surface: SchemePair(
-                            light: c!,
-                            dark: draft.surface.dark,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (dark)
-                    field(
-                      'surface-dark',
-                      context.l10n.idSurfaceDark,
-                      draft.surface.dark,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          surface: SchemePair(
-                            light: draft.surface.light,
-                            dark: c!,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (light)
-                    field(
-                      'text-light',
-                      context.l10n.idTextLight,
-                      draft.text.light,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          text: SchemePair(light: c!, dark: draft.text.dark),
-                        ),
-                      ),
-                    ),
-                  if (dark)
-                    field(
-                      'text-dark',
-                      context.l10n.idTextDark,
-                      draft.text.dark,
-                      (c) => onChanged(
-                        draft.copyWith(
-                          text: SchemePair(light: draft.text.light, dark: c!),
-                        ),
-                      ),
-                    ),
                 ],
               ),
+              if (light) ...scheme(dark: false),
+              if (dark) ...scheme(dark: true),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -240,6 +202,29 @@ class IdentityPaletteSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Three colours in a row, or two by two where there is little room.
+class _SwatchGrid extends StatelessWidget {
+  final List<Widget> children;
+
+  const _SwatchGrid({required this.children});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final gap = box.maxWidth < 360 ? 8.0 : 12.0;
+      final columns = box.maxWidth < 300 ? 2 : 3;
+      final width = (box.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: 14,
+        children: [
+          for (final child in children) SizedBox(width: width, child: child),
+        ],
+      );
+    },
+  );
 }
 
 /// The measured contrast of the pairs that carry text — text on background

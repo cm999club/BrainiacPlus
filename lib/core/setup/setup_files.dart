@@ -47,22 +47,27 @@ const kComfyMacZip = SetupFile(
 
 const _pypi = 'https://files.pythonhosted.org/packages';
 
+/// uv 0.14.0 for Linux, the same file for the voice and for the person's
+/// own uv (`kToolDownloads`).
+const kUvLinuxX64 = SetupFile(
+  '$_pypi/82/2e/71128f4d8235d7d82560f0c9ab305f26880a2122e4402f464dff7aae14f1/'
+  'uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl',
+  bytes: 17846710,
+  sha256: 'db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66',
+);
+const kUvLinuxArm = SetupFile(
+  '$_pypi/c0/6d/7b67b9def9b7f3fa40141c2fba461f33e88d3c55f0be90e55c77386b201d/'
+  'uv-0.14.0-py3-none-manylinux_2_28_aarch64.whl',
+  bytes: 17124948,
+  sha256: '48006965143d897c13ea391911db5611305bddbfb87cd3703ee5ffe72515a471',
+);
+
 /// uv 0.14.0 (MIT/Apache-2.0), the wheel of PyPI: a zip with one program,
 /// which makes the voice's Python environment without an administrator.
 /// Null where there is none.
 SetupFile? uvWheelFor(HostOs os, {required bool arm}) => switch ((os, arm)) {
-  (HostOs.linux, false) => const SetupFile(
-    '$_pypi/82/2e/71128f4d8235d7d82560f0c9ab305f26880a2122e4402f464dff7aae14f1/'
-    'uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl',
-    bytes: 17846710,
-    sha256: 'db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66',
-  ),
-  (HostOs.linux, true) => const SetupFile(
-    '$_pypi/c0/6d/7b67b9def9b7f3fa40141c2fba461f33e88d3c55f0be90e55c77386b201d/'
-    'uv-0.14.0-py3-none-manylinux_2_28_aarch64.whl',
-    bytes: 17124948,
-    sha256: '48006965143d897c13ea391911db5611305bddbfb87cd3703ee5ffe72515a471',
-  ),
+  (HostOs.linux, false) => kUvLinuxX64,
+  (HostOs.linux, true) => kUvLinuxArm,
   (HostOs.macos, true) => const SetupFile(
     '$_pypi/4f/b6/53273f03693939d28b735d44d37dadd578187efefab8f91e1b3fdfb5dbfe/'
     'uv-0.14.0-py3-none-macosx_11_0_arm64.whl',

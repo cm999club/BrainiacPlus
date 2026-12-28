@@ -518,7 +518,7 @@ void main() {
       await tester.pumpAndSettle();
       final s = saved(c).single;
       expect(s.command, 'npx');
-      expect(s.args, ['-y', 'sculta-3d@0.5.0', 'mcp']);
+      expect(s.args, ['-y', 'sculta-3d@0.5.1', 'mcp']);
       expect(s.trusted, isFalse);
       expect(s.allowedTools, isNull);
       expect(s.hint, contains('progetto'));
@@ -583,7 +583,7 @@ void main() {
       expect(s.command, 'npx');
       expect(s.args, [
         '-y',
-        'chrome-devtools-mcp@1.16.0',
+        'chrome-devtools-mcp@1.17.0',
         '--isolated',
         '--no-usage-statistics',
       ]);

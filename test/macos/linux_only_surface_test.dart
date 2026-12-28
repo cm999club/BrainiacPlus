@@ -8,9 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 const linuxOnlySurface = <String, Set<String>>{
   '/usr/bin/': {
-    // Docker e gli altri programmi (28/12/2026): apt solo sul ramo Linux; su
-    // macOS passa Homebrew, su Windows winget.
+    // Le dipendenze (28/12/2026): apt e systemctl, e df e tar per gli archivi
+    // scaricati, solo sul ramo Linux; su macOS passa Homebrew, su Windows
+    // winget. Il probe riconosce i finti git e python3 di macOS.
     'lib/core/platform/system_installer.dart',
+    'lib/core/platform/tool_download_installer.dart',
+    'lib/core/platform/dependency_probe.dart',
     // I servizi del primo avvio: ogni sistema ha il suo ramo (Mac: open e
     // ditto; Windows: winget), quello Linux passa da pkexec, make e docker.
     'lib/core/setup/io/setup_machine.dart',
@@ -230,6 +233,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/ai_assistant/vault/obsidian_app.dart',
   },
   'pw-record': {
+    // La mappa delle dipendenze: la riga compare solo su Linux.
+    'lib/core/platform/dependencies.dart',
     // Solo nel ramo Linux dei servizi del primo avvio.
     'lib/core/setup/io/setup_machine.dart',
     'lib/core/services/ambient_listening.dart',

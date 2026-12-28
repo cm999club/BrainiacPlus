@@ -3,14 +3,28 @@ import 'package:brainiac_plus/core/platform/system_install.dart';
 import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// What one system alone needs: MLX is Apple Silicon's engine, the others
+/// are inside a Mac and Windows already.
+const _onlyOn = {
+  'mlx': HostOs.macos,
+  'curl': HostOs.linux,
+  'openssl': HostOs.linux,
+  'unzip': HostOs.linux,
+  'bubblewrap': HostOs.linux,
+  'audio': HostOs.linux,
+  'handy': HostOs.linux,
+};
+
 void main() {
   const desktops = [HostOs.linux, HostOs.macos, HostOs.windows];
 
   test('every installable says something on Linux, macOS and Windows', () {
     for (final item in kInstallables.values) {
       for (final os in desktops) {
-        // MLX is Apple Silicon's engine: it exists on a Mac only.
-        if (item.id == 'mlx' && os != HostOs.macos) continue;
+        if (_onlyOn[item.id] case final only? when only != os) {
+          expect(item.on(os), isNull, reason: '${item.id} on $os');
+          continue;
+        }
         expect(item.on(os), isNotNull, reason: '${item.id} on $os');
       }
     }
@@ -19,10 +33,14 @@ void main() {
   test('each recipe uses the package manager of its system', () {
     for (final item in kInstallables.values) {
       for (final os in desktops) {
-        if (item.id == 'mlx' && os != HostOs.macos) continue;
+        if (item.on(os) == null) continue;
         final via = item.on(os)!.via;
         final allowed = switch (os) {
-          HostOs.linux => {InstallVia.apt, InstallVia.page},
+          HostOs.linux => {
+            InstallVia.apt,
+            InstallVia.download,
+            InstallVia.page,
+          },
           HostOs.macos => {
             InstallVia.brew,
             InstallVia.brewCask,
@@ -60,6 +78,15 @@ void main() {
       if (r == null || spec.aptPackages.isEmpty) continue;
       expect(r.packages, spec.aptPackages, reason: spec.id);
     }
+  });
+
+  test('several tools: one recipe per package manager, or none', () {
+    final r = installRecipesFor(['curl', 'uv', 'git', 'npm'], HostOs.linux)!;
+    expect([for (final x in r) x.via], [InstallVia.apt, InstallVia.download]);
+    expect(r.first.packages, ['curl', 'git']);
+    expect(r.last.packages, ['uv', 'node']);
+    // Chrome is a page on Linux: half an install helps nobody.
+    expect(installRecipesFor(['git', 'chrome'], HostOs.linux), isNull);
   });
 
   test('the command a person would type, per manager', () {
@@ -139,6 +166,9 @@ void main() {
       installRecipeFor('lmstudio', HostOs.macos)!.command,
       'brew install --cask lm-studio',
     );
-    expect(installRecipeFor('lmstudio', HostOs.windows)!.runnable, isFalse);
+    expect(
+      installRecipeFor('lmstudio', HostOs.windows)!.command,
+      'winget install --id ElementLabs.LMStudio -e',
+    );
   });
 }

@@ -1,5 +1,7 @@
 import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/platform/system_installer.dart';
+import 'package:brainiac_plus/core/platform/tool_download_installer.dart';
+import 'package:brainiac_plus/core/setup/io/setup_process.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/core/widgets/install/system_install_flow.dart';
 import 'dart:async';
@@ -33,6 +35,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../craft_apps/craft_suite_provider_test.dart'
     show FakeCraftSuiteService;
+
+/// Downloads nothing: remembers what was asked.
+class _Downloads extends ToolDownloadInstaller {
+  _Downloads() : super(home: '/home/x', arm: false);
+  final asked = <String>[];
+
+  @override
+  Future<PackageActionResult> install(
+    Iterable<String> ids, {
+    void Function(double? done)? onProgress,
+    SetupCancel? cancel,
+  }) async {
+    asked.addAll(ids);
+    return const PackageActionResult(ok: true, message: 'Installati.');
+  }
+}
 
 class _BrewRunner implements ProcessRunner {
   final calls = <List<String>>[];
@@ -1330,16 +1348,14 @@ void main() {
       await tapVisible(tester, find.byKey(const ValueKey('np.planType.site')));
 
       expect(selectedRow('site.static'), findsOneWidget);
-      // python3 comes from apt: the row offers it. node does not.
-      final install = find.byKey(const ValueKey('np.install-apt'));
-      expect(install, findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('np.stack.site.static')),
-          matching: install,
-        ),
-        findsOneWidget,
+      // python3 comes from apt, node from its official site: each row
+      // offers its own.
+      Finder inRow(String id, Finder what) => find.descendant(
+        of: find.byKey(ValueKey('np.stack.$id')),
+        matching: what,
       );
+      expect(inRow('site.static', find.text('Installa (apt)')), findsOneWidget);
+      expect(inRow('site.astro', find.text('Installa')), findsOneWidget);
       expect(createButton(tester).onPressed, isNull);
       expect(
         tester
@@ -1349,21 +1365,19 @@ void main() {
       );
     });
 
-    testWidgets('none of them can be built and the tool has no apt: the hint '
-        'is there instead', (tester) async {
+    testWidgets('none of them can be built and the tool has no apt: the app '
+        'downloads it', (tester) async {
       await pump(tester, webIdea, missingTools: {'uv', 'cargo'});
       await showTypes(tester);
       await tapVisible(tester, find.byKey(const ValueKey('np.planType.cli')));
 
       expect(selectedRow('cli.python'), findsOneWidget);
-      // uv has no apt package: the chosen row offers none (the Rust row
-      // beside it can, for cargo).
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('np.stack.cli.python')),
-          matching: find.byKey(const ValueKey('np.install-apt')),
+          matching: find.text('Installa'),
         ),
-        findsNothing,
+        findsOneWidget,
       );
       expect(find.text('Manca uv. installa uv'), findsOneWidget);
     });
@@ -1583,6 +1597,17 @@ void main() {
     ButtonStyleButton installButton(WidgetTester tester) =>
         tester.widget<ButtonStyleButton>(installKey);
 
+    Override linuxInstaller(_Downloads downloads, {bool apt = true}) =>
+        systemInstallerProvider.overrideWithValue(
+          SystemInstaller(
+            os: HostOs.linux,
+            runner: _BrewRunner(),
+            environment: const {},
+            isFile: (p) => apt && p == '/usr/bin/apt-get',
+            downloads: downloads,
+          ),
+        );
+
     Future<void> confirm(WidgetTester tester) async {
       await tapVisible(tester, installKey);
       await tester.tap(find.byKey(const ValueKey('np.install-confirm')));
@@ -1777,8 +1802,9 @@ void main() {
       expect(installButton(tester).onPressed, isNotNull);
     });
 
-    testWidgets('a tool apt cannot give (node): no install button, the '
-        'command to copy as before', (tester) async {
+    testWidgets('a tool apt cannot give (node): the app downloads it, and '
+        'says from where', (tester) async {
+      final downloads = _Downloads();
       await pump(
         tester,
         IdeaResult(
@@ -1793,22 +1819,46 @@ void main() {
           ),
         ),
         missingTools: {'node'},
+        extraOverrides: [linuxInstaller(downloads)],
       );
-      expect(find.text('Manca node. installa node'), findsOneWidget);
-      expect(installKey, findsNothing);
       expect(find.text('Copia comando'), findsOneWidget);
       expect(find.text('Ricontrolla'), findsOneWidget);
+      await tapVisible(tester, installKey);
+      expect(find.textContaining('nodejs.org'), findsWidgets);
+      expect(downloads.asked, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('np.install-confirm')));
+      await tester.pumpAndSettle();
+      expect(downloads.asked, ['node']);
+      expect(installs, isEmpty);
     });
 
-    testWidgets('one missing tool apt cannot give: no half install', (
+    testWidgets('two tools from two places: one click brings both', (
       tester,
     ) async {
-      // uv comes from its own installer, python3 from apt: offering python3
-      // alone would leave the stack just as unusable.
+      final downloads = _Downloads();
       await pump(
         tester,
         IdeaResult(intent: 'x', proposal: proposal()),
         missingTools: {'uv', 'python3'},
+        extraOverrides: [linuxInstaller(downloads)],
+      );
+      expect(find.textContaining('Manca uv'), findsOneWidget);
+      await confirm(tester);
+      await tester.pumpAndSettle();
+      expect(downloads.asked, ['uv']);
+      expect(installs, hasLength(1));
+      expect(installs.single, contains('python3'));
+    });
+
+    testWidgets('one of the two cannot come here: no half install', (
+      tester,
+    ) async {
+      final downloads = _Downloads();
+      await pump(
+        tester,
+        IdeaResult(intent: 'x', proposal: proposal()),
+        missingTools: {'uv', 'python3'},
+        extraOverrides: [linuxInstaller(downloads, apt: false)],
       );
       expect(find.textContaining('Manca uv'), findsOneWidget);
       expect(installKey, findsNothing);

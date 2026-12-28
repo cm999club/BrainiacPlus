@@ -24,6 +24,7 @@ import 'connection_parts.dart';
 import 'core_map.dart';
 import 'github_connection_card.dart';
 import 'echo/echo_card.dart';
+import 'dependencies/dependencies_section.dart';
 import 'external_tools/external_tools_section.dart';
 import 'google/google_card.dart';
 import 'instagram/instagram_card.dart';
@@ -51,6 +52,7 @@ enum ConnectionsSection {
   echo,
   seo,
   localServices,
+  dependencies,
   externalTools,
   mcpServers,
   assistants,
@@ -258,6 +260,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ConnectionsSection.echo => context.l10n.echoTitle,
         ConnectionsSection.seo => context.l10n.seoTitle,
         ConnectionsSection.localServices => context.l10n.lsTitle,
+        ConnectionsSection.dependencies => context.l10n.depTitle,
         ConnectionsSection.externalTools => context.l10n.extTitle,
         ConnectionsSection.mcpServers => context.l10n.cnSecMcp,
         ConnectionsSection.assistants when assistant != null => assistant,
@@ -288,6 +291,9 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     // Tutti i servizi sul loopback, in un posto (spec
     // 2026-12-15-local-services-hub-design).
     ConnectionsSection.localServices => [const LocalServicesSection()],
+    // I programmi che servono su questo computer, e come arrivano (spec
+    // 2026-12-28-dependencies-design).
+    ConnectionsSection.dependencies => [const DependenciesSection()],
     // I programmi di altri e la loro versione (spec
     // 2026-12-24-external-tools-design).
     ConnectionsSection.externalTools => [const ExternalToolsSection()],
@@ -363,6 +369,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ConnectionsSection.echo,
         ConnectionsSection.seo,
         ConnectionsSection.localServices,
+        ConnectionsSection.dependencies,
         ConnectionsSection.externalTools,
       ])
         part: connectionPartStatus(ref, part)!,

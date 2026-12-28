@@ -275,8 +275,8 @@ void main() {
       },
     );
 
-    test('create con un tool mancante che apt dà: il risultato nomina i '
-        'pacchetti e il tool package', () async {
+    test('create con un tool mancante che apt non dà: il risultato dice dove '
+        'si installa, mai un pacchetto apt', () async {
       // A PATH with nothing on it: the machine running the tests may well
       // have a real cargo.
       final result =
@@ -293,8 +293,8 @@ void main() {
 
       expect(result.ok, isFalse);
       expect(result.output, contains('Manca cargo'));
-      expect(result.output, contains('apt: cargo rustc rust-clippy rustfmt'));
-      expect(result.output, contains('"tool":"package"'));
+      expect(result.output, contains('Dipendenze'));
+      expect(result.output, isNot(contains('"tool":"package"')));
       expect(Directory('${ws.path}/demo_rust').existsSync(), isFalse);
     });
 

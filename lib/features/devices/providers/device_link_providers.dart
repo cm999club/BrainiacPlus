@@ -52,6 +52,8 @@ import '../../../core/services/device_link/relay/relay_protocol.dart'
     show RelayEndpoint;
 import '../phone_api/phone_event_bridge.dart';
 import '../target/device_target.dart';
+import '../../dashboard/providers/project_identity_provider.dart';
+import '../phone_api/phone_brand.dart';
 import '../phone_api/phone_session_api.dart';
 import '../phone_api/phone_status.dart';
 import '../phone_api/phone_project_engine.dart';
@@ -254,6 +256,15 @@ final phoneSessionApiProvider = Provider<PhoneSessionApi>(
         RunStart.failed => PhoneRunOutcome.failed,
       };
     },
+    brand: PhoneBrand(
+      onSaved: (project) {
+        // Solo se qualcuno la mostra: il provider si rilegge da sé quando
+        // nasce.
+        if (ref.exists(projectIdentityProvider(project))) {
+          ref.read(projectIdentityProvider(project).notifier).reload();
+        }
+      },
+    ),
     machineFigures: (part) => buildMachineFigures(
       part,
       ref.read(systemMetricsProvider),
@@ -480,6 +491,17 @@ Future<Map<String, Object?>> routePhoneRequest(
           .read(phoneSessionApiProvider)
           .handle(method, params)
           .then((r) => {...r, 'canRunAgent': hubCanRun});
+    case 'project.brand':
+      final canEdit = phoneMayEditBrand(_linkedDeviceOf(ref, deviceId));
+      return ref
+          .read(phoneSessionApiProvider)
+          .handle(method, params)
+          .then((r) => {...r, 'canEdit': canEdit});
+    case 'project.brand.set':
+      return ref
+          .read(phoneSessionApiProvider)
+          .setBrand(params, by: _linkedDeviceOf(ref, deviceId))
+          .then((r) => {...r, 'canEdit': true});
     case 'automations.pause':
       return ref
           .read(phoneSessionApiProvider)
