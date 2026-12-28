@@ -338,7 +338,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-28 | [`brand-page-design.md`](superpowers/specs/2026-12-28-brand-page-design.md) | La pagina Brand, sul computer e sui telefoni |
 | ● | 2026-12-28 | [`kit-lens-design.md`](superpowers/specs/2026-12-28-kit-lens-design.md) | Il Kit con la Lente |
 
-### Altro (17)
+### Altro (18)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -358,6 +358,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-27 | [`save-version-design.md`](superpowers/specs/2026-12-27-save-version-design.md) | «Salva versione»: file, messaggio, GitHub |
 | ● | 2026-12-28 | [`first-run-services-design.md`](superpowers/specs/2026-12-28-first-run-services-design.md) | I servizi dal primo avvio |
 | ● | 2026-12-28 | [`instagram-publishing-design.md`](superpowers/specs/2026-12-28-instagram-publishing-design.md) | Pubblicare su Instagram dall'app (2026-12-28) |
+| ● | 2026-12-28 | [`mac-signing-design.md`](superpowers/specs/2026-12-28-mac-signing-design.md) | App per Mac firmata e controllata da Apple |
 | ● | 2026-12-28 | [`notebooklm-google-api-design.md`](superpowers/specs/2026-12-28-notebooklm-google-api-design.md) | NotebookLM con l'API di Google (2026-12-28) |
 
 ## Piani per area (73)

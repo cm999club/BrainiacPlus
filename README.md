@@ -28,7 +28,7 @@ use it on a Mac, an iPhone and an iPad too**.
 | System | How to get it | How far it has been tested |
 |---|---|---|
 | **Linux** x64 | [`.deb`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus_amd64.deb) (Ubuntu 22.04+, Debian 12+) or [`.tar.gz`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-linux-x64.tar.gz) (other distros, then `./install.sh`) | Used every day; the reference system |
-| **macOS** (Apple Silicon) | `brainiac-plus-macos-unsigned.zip` from the [releases page](https://github.com/cm999club/BrainiacPlus/releases), see below | Opened on a real M1; the latest fixes only on GitHub's Macs |
+| **macOS** (Apple Silicon) | `brainiac-plus-macos.zip` from the [releases page](https://github.com/cm999club/BrainiacPlus/releases), see below | Opened on a real M1; the latest fixes only on GitHub's Macs |
 | **iPhone and iPad** (iOS / iPadOS 17+) | [Join the TestFlight beta](https://testflight.apple.com/join/eUnYjdx2), see below | Early test: we need your reports |
 | **Windows** x64 | [`.zip`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-windows-x64-unsigned.zip), unzip and run `brainiac_plus.exe` | Builds and passes its checks; not yet tried on a real PC |
 | **Android** | Not in the store yet; you can build it from source | Same app as the desktop, with the phone interface |
@@ -39,12 +39,14 @@ an engine, for example [Ollama](https://ollama.com).
 ### On a Mac
 
 1. Open the [releases page](https://github.com/cm999club/BrainiacPlus/releases)
-   and take `brainiac-plus-macos-unsigned.zip` from the **newest release that
-   lists it**, pre-releases included. Not every beta has the Mac file.
-2. Unzip it, move BrainiacPlus to Applications and open it. The app is not
-   signed with an Apple certificate yet, so macOS stops it the first time.
-3. Go to **System Settings → Privacy & Security**, press **Open Anyway** next
-   to BrainiacPlus and confirm.
+   and take `brainiac-plus-macos.zip` from the **newest release that lists it**,
+   pre-releases included. Not every beta has the Mac file.
+2. Unzip it, move BrainiacPlus to Applications and open it. The app is signed
+   and checked by Apple: macOS only asks whether you want to open it.
+
+Older releases, 2.2.1 included, have `brainiac-plus-macos-unsigned.zip`
+instead. macOS stops that one the first time: go to **System Settings →
+Privacy & Security**, press **Open Anyway** next to BrainiacPlus and confirm.
 
 With 2.2.1 the first window can stay black until you answer the notifications
 request. The betas from 24 December 2026 fix it.
