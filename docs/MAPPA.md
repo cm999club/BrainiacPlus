@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (349 documenti)
+## Catalogo (351 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -164,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (132)
+## Spec (design) per area (134)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -314,7 +314,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`agents-in-conversations-design.md`](superpowers/specs/2026-12-26-agents-in-conversations-design.md) | Agenti in background tra le conversazioni |
 | ● | 2026-12-28 | [`agents-in-other-programs-design.md`](superpowers/specs/2026-12-28-agents-in-other-programs-design.md) | Vedere cosa fanno gli agenti negli altri programmi |
 
-### Progetti e plancia (17)
+### Progetti e plancia (18)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -335,8 +335,9 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`project-squad-design.md`](superpowers/specs/2026-12-26-project-squad-design.md) | Ogni progetto nasce con la sua squadra |
 | ● | 2026-12-27 | [`dashboard-canvas-design.md`](superpowers/specs/2026-12-27-dashboard-canvas-design.md) | Personalizza plancia: widget liberi e pannelli propri |
 | ● | 2026-12-27 | [`project-console-design.md`](superpowers/specs/2026-12-27-project-console-design.md) | Console dei progetti (2026-12-27) |
+| ● | 2026-12-28 | [`kit-lens-design.md`](superpowers/specs/2026-12-28-kit-lens-design.md) | Il Kit con la Lente |
 
-### Altro (14)
+### Altro (15)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -354,6 +355,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`google-section-redesign-design.md`](superpowers/specs/2026-12-26-google-section-redesign-design.md) | La sezione Google e i box dei risultati (2026-12-26) |
 | ● | 2026-12-27 | [`android-tester-updates-design.md`](superpowers/specs/2026-12-27-android-tester-updates-design.md) | Aggiornamenti dell'app Android per i tester |
 | ● | 2026-12-27 | [`save-version-design.md`](superpowers/specs/2026-12-27-save-version-design.md) | «Salva versione»: file, messaggio, GitHub |
+| ● | 2026-12-28 | [`instagram-publishing-design.md`](superpowers/specs/2026-12-28-instagram-publishing-design.md) | Pubblicare su Instagram dall'app (2026-12-28) |
 
 ## Piani per area (73)
 

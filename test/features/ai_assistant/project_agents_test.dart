@@ -223,12 +223,13 @@ void main() {
           // mcp_script and mcp_search are not tools of their own: an agent
           // with `mcp` has both. `threads` is the coordinator's, the
           // project chat's: a subagent never opens threads. `room`
-          // (workspace3d), `whatsapp`, `seo` and `computer` are offered to the
-          // chat only.
+          // (workspace3d), `whatsapp`, `instagram`, `seo` and `computer` are
+          // offered to the chat only.
           if (t != ToolType.done &&
               t != ToolType.threads &&
               t != ToolType.room &&
               t != ToolType.whatsapp &&
+              t != ToolType.instagram &&
               t != ToolType.seo &&
               t != ToolType.computer &&
               t != ToolType.unknown &&

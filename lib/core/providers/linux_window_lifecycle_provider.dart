@@ -11,6 +11,7 @@ import '../../features/ai_assistant/research/research_controller.dart';
 import '../../features/dashboard/controllers/project_run_controller.dart';
 import '../../features/settings/providers/engine_controller.dart';
 import '../../features/connections/gateway/gateway_providers.dart';
+import '../../features/connections/instagram/instagram_publisher.dart';
 import '../../features/settings/providers/extended_settings_provider.dart';
 import '../../features/settings/providers/lophius_controller.dart';
 import '../../features/settings/widgets/ai/model_params/model_params_text.dart'
@@ -118,6 +119,18 @@ List<RunningWorkItem> collectWorkbench(Ref ref) => [
     ),
 ];
 
+/// A post on its way to Instagram: quit in the middle, the file has to go up
+/// again, and quit at the very last step nobody here learns whether it came
+/// out. Not built for the asking.
+List<RunningWorkItem> collectInstagram(Ref ref) => [
+  if (ref.exists(instagramPublisherProvider) &&
+      (ref.read(instagramPublisherProvider)?.running ?? false))
+    RunningWorkItem(
+      label: ref.read(appL10nProvider).igClosing,
+      state: ref.read(appL10nProvider).clRunning,
+    ),
+];
+
 /// The names of the linked phones, for the close dialog: the device link
 /// lives in this app, so quitting cuts them off. Every linked device counts,
 /// online or not: one that is away now comes back to a closed door. A legacy
@@ -137,6 +150,7 @@ final linuxWindowLifecycleServiceProvider =
           ...collectRunningWork(ref),
           ...collectEngineActions(ref),
           ...collectWorkbench(ref),
+          ...collectInstagram(ref),
           for (final name in ProjectRunController.runningLabels)
             RunningWorkItem(
               label: RunningWorkItem.shorten(name),

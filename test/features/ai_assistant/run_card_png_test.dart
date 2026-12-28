@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/core/instagram/instagram_publication.dart';
 import 'package:brainiac_plus/core/providers/inference_activity_provider.dart';
 import 'package:brainiac_plus/core/services/context_window_service.dart';
 import 'package:brainiac_plus/core/services/gpu_metrics_service.dart';
@@ -22,6 +23,7 @@ import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_view_prefs
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/neural_dashboard.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/run_card_live.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/run_card_text.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_publisher.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -29,6 +31,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/fake_instagram.dart';
 
 Future<void> _loadFonts() async {
   final manifest =
@@ -75,6 +79,7 @@ void main() {
       double width = 720,
       bool details = false,
       RunCardGpuWork work = const RunCardGpuWork(),
+      InstagramJob? post,
       List<Map<String, Object?>> events = const [],
       bool ended = false,
     }) async {
@@ -102,6 +107,10 @@ void main() {
               ),
             ),
             runCardGpuWorkProvider.overrideWithValue(work),
+            if (post != null)
+              instagramPublisherProvider.overrideWith(
+                (ref) => HeldInstagramPublisher(ref, post),
+              ),
             runDetailsOpenProvider.overrideWith(
               (ref) => RunDetailsNotifier(open: details),
             ),
@@ -234,6 +243,21 @@ void main() {
           width: width,
           events: writing,
           details: true,
+        );
+      });
+      testWidgets('publishes$suffix', (t) async {
+        await shoot(
+          t,
+          'instagram$suffix',
+          width: width,
+          events: writing,
+          ended: true,
+          post: InstagramJob(
+            post: kFakeInstagramPost,
+            fromChat: true,
+            stage: InstagramStage.sending,
+            sent: 0.42,
+          ),
         );
       });
       testWidgets('generates$suffix', (t) async {

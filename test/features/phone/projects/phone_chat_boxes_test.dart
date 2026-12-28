@@ -97,6 +97,30 @@ void main() {
     );
   });
 
+  test('i box dell\'iPhone: un post di Instagram e gli ultimi', () {
+    final out = box('instagram');
+    expect((out['kind'], out['change']), ('done', 'published'));
+    expect(out['link'], 'https://www.instagram.com/reel/Prova123/');
+    expect((out['rows']! as List).single, {
+      'title': '@casa.di.prova',
+      'detail': 'Tre idee per domani.\nQual è la tua?',
+      'facts': [
+        {'kind': 'reel', 'value': 'domani.mp4'},
+        {'kind': 'with', 'value': '@bottega_di_prova'},
+      ],
+    });
+    final last = box('instagram-ultimi');
+    expect((last['kind'], last['title']), ('results', '@casa.di.prova'));
+    expect((last['rows']! as List).last, {
+      'title': 'Reel',
+      'at': '2026-12-24T19:00',
+      'link': 'https://www.instagram.com/reel/Prova120/',
+      'facts': [
+        {'kind': 'comments', 'value': '4'},
+      ],
+    });
+  });
+
   test('gli argomenti escono solo per i box, e senza segreti', () {
     const token = 'ghp_0123456789abcdefghijklmnopqrstuvwxyz';
     final results = [

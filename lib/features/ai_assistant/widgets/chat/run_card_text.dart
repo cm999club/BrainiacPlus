@@ -27,6 +27,7 @@ enum RunCardGlyph {
   fileText,
   activity,
   image,
+  send,
   check,
 }
 

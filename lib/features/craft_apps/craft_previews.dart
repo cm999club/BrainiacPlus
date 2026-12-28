@@ -15,6 +15,8 @@ import 'dart:io';
 import 'package:crypto/crypto.dart' show sha1;
 import 'package:path/path.dart' as p;
 import 'package:brainiac_plus/core/platform/user_home.dart';
+import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_launch_path.dart'
+    show resolveMcpLaunch;
 
 /// Che anteprima dare a un file.
 enum CraftPreviewKind { image, video, other }
@@ -69,20 +71,31 @@ bool imagePreviewFits(String path) {
       stat.size <= kPreviewMaxImageBytes;
 }
 
-/// Gli argomenti di ffmpeg per un solo fotogramma a un secondo, scalato a
-/// 160 px di larghezza. Il comando è `ffmpeg <argomenti>`.
-List<String> ffmpegFrameArgs(String src, String dest) => [
+/// Il momento e la larghezza di una miniatura, se nessuno chiede altro.
+const Duration kFrameAt = Duration(seconds: 1);
+const int kFrameWidth = 160;
+
+/// Gli argomenti di ffmpeg per un solo fotogramma al momento [at], scalato a
+/// [width] px di larghezza. Il comando è `ffmpeg <argomenti>`.
+List<String> ffmpegFrameArgs(
+  String src,
+  String dest, {
+  Duration at = kFrameAt,
+  int width = kFrameWidth,
+}) => [
   '-y',
   '-loglevel',
   'error',
   '-ss',
-  '1',
+  at.inMilliseconds % 1000 == 0
+      ? '${at.inSeconds}'
+      : (at.inMilliseconds / 1000).toStringAsFixed(3),
   '-i',
   src,
   '-frames:v',
   '1',
   '-vf',
-  'scale=160:-2',
+  'scale=$width:-2',
   dest,
 ];
 
@@ -90,8 +103,9 @@ List<String> ffmpegFrameArgs(String src, String dest) => [
 /// estratto con ffmpeg. Null quando ffmpeg manca, fallisce, non finisce in
 /// [timeout] o il file non c'è.
 ///
-/// La chiave della cache è il percorso più la data di modifica: un video
-/// cambiato ha un fotogramma nuovo, quello vecchio resta finché il disco.
+/// La chiave della cache è il percorso più la data di modifica, e [at] e
+/// [width] quando non sono quelli di una miniatura: un video cambiato ha un
+/// fotogramma nuovo, quello vecchio resta finché il disco.
 /// [cacheDir] di default è `~/.cache/brainiac/craft_previews`.
 ///
 /// La cache ricorda due cose, entrambe con la stessa chiave:
@@ -107,6 +121,8 @@ List<String> ffmpegFrameArgs(String src, String dest) => [
 /// dopo, in coda, trova il fotogramma già scritto.
 Future<String?> videoFrame(
   String src, {
+  Duration at = kFrameAt,
+  int width = kFrameWidth,
   CraftRunProcess? run,
   Directory? cacheDir,
   Duration timeout = kVideoFrameTimeout,
@@ -117,8 +133,14 @@ Future<String?> videoFrame(
     final stat = await File(src).stat();
     if (stat.type == FileSystemEntityType.notFound) return null;
 
+    final other = at != kFrameAt || width != kFrameWidth;
     final key = sha1
-        .convert(utf8.encode('$src\n${stat.modified.millisecondsSinceEpoch}'))
+        .convert(
+          utf8.encode(
+            '$src\n${stat.modified.millisecondsSinceEpoch}'
+            '${other ? '\n${at.inMilliseconds}\n$width' : ''}',
+          ),
+        )
         .toString();
     final frame = File(p.join(cache.path, '$key.png'));
     final failed = File(p.join(cache.path, '$key.failed'));
@@ -131,7 +153,15 @@ Future<String?> videoFrame(
         run ??
         (String exe, List<String> args) => _runFfmpeg(exe, args, timeout);
     final result = await _oneAtATime(
-      () => _extract(src, cache, key, frame, failed, exec, timeout),
+      () => _extract(
+        (dest) => ffmpegFrameArgs(src, dest, at: at, width: width),
+        cache,
+        key,
+        frame,
+        failed,
+        exec,
+        timeout,
+      ),
     );
     return result;
   } on Object {
@@ -159,7 +189,7 @@ Future<bool> _isFilled(File file) async {
 /// partire: una richiesta gemella può averla riempita mentre questa aspettava
 /// il turno. Il parziale va via in ogni esito, anche con un'eccezione.
 Future<String?> _extract(
-  String src,
+  List<String> Function(String dest) args,
   Directory cache,
   String key,
   File frame,
@@ -174,10 +204,7 @@ Future<String?> _extract(
   await cache.create(recursive: true);
   final partial = File(p.join(cache.path, '$key.part.png'));
   try {
-    final result = await exec(
-      'ffmpeg',
-      ffmpegFrameArgs(src, partial.path),
-    ).timeout(timeout);
+    final result = await exec('ffmpeg', args(partial.path)).timeout(timeout);
     if (result.exitCode == 0 && await _isFilled(partial)) {
       await partial.rename(frame.path);
       return frame.path;
@@ -214,12 +241,18 @@ Future<T> _oneAtATime<T>(Future<T> Function() task) {
 
 /// Lancia ffmpeg e, allo scadere di [timeout], lo uccide: senza, un video
 /// rotto lascerebbe un processo appeso a ogni apertura del pannello.
+///
+/// Il programma si cerca anche fuori dal PATH dell'app: un Mac che la apre
+/// dal Finder non vede le cartelle di Homebrew.
 Future<ProcessResult> _runFfmpeg(
   String executable,
   List<String> args,
   Duration timeout,
 ) async {
-  final process = await Process.start(executable, args);
+  final process = await Process.start(
+    resolveMcpLaunch(executable).executable,
+    args,
+  );
   // Vanno svuotati, o ffmpeg si ferma con il pipe pieno.
   unawaited(process.stdout.drain<void>());
   unawaited(process.stderr.drain<void>());

@@ -31,6 +31,7 @@ import 'cancellation_signal.dart';
 import 'generation_tool.dart';
 import 'computer_tool.dart';
 import 'whatsapp_tool.dart';
+import 'instagram_tool.dart';
 import '../../craft_apps/craft_tool_scope.dart';
 import '../../craft_apps/craft_suite.dart';
 import '../../craft_apps/craft_suite_service.dart' show CraftLaunchResult;
@@ -361,6 +362,11 @@ class AgentToolExecutor {
   /// chat del PC o con un motore cloud: lo strumento rifiuta.
   final WhatsappToolHost? whatsapp;
 
+  /// I profili Instagram della persona, per lo strumento `instagram`. Null
+  /// fuori dalla chat del PC o senza un profilo collegato: lo strumento
+  /// rifiuta.
+  final InstagramToolHost? instagram;
+
   /// Gli strumenti SEO sul computer, per lo strumento `seo`. Null fuori
   /// dalla chat del PC o senza uno strumento installato: lo strumento
   /// rifiuta.
@@ -512,6 +518,7 @@ class AgentToolExecutor {
     this.roomDesk,
     this.roomModelLabel = '',
     this.whatsapp,
+    this.instagram,
     this.seo,
     this.computer,
     this.generateMedia,
@@ -927,6 +934,8 @@ class AgentToolExecutor {
         return _room(call);
       case ToolType.whatsapp:
         return _whatsapp(call);
+      case ToolType.instagram:
+        return _instagram(call);
       case ToolType.seo:
         return _seo(call);
       case ToolType.computer:
@@ -1703,6 +1712,50 @@ class AgentToolExecutor {
       when: call.when,
     );
     return ToolResult(call: call, ok: r.ok, output: r.text);
+  }
+
+  Future<ToolResult> _instagram(AgentToolCall call) async {
+    ToolResult no(String why) => ToolResult(call: call, ok: false, output: why);
+    final host = instagram;
+    if (host == null) {
+      return no(
+        'Refused: Instagram is only reachable from the chat of the PC, with '
+        'a profile connected in Connessioni → Instagram and someone in front '
+        'of it.',
+      );
+    }
+    final (:ask, :error) = InstagramAsk.parse(call);
+    if (ask == null) return no(error!);
+    String? video;
+    if (ask.path.isNotEmpty) {
+      final attached = _attachedTarget(call);
+      if (attached is AttachedRefusal) return no(attached.message);
+      video = attached is AttachedTarget
+          ? attached.physical
+          : resolveAppFilePath(
+              ask.path,
+              workspaceRoot: workspaceRoot,
+              home: _homeDir(),
+            );
+      if (_secretDenied(call, video) case final denied?) return denied;
+    }
+    // Plan mode: leggere e controllare sì, pubblicare no.
+    if (readOnly && ask.publishes) {
+      return ToolResult(
+        call: call,
+        ok: true,
+        output:
+            '[plan mode] would publish ${ask.path} as a ${ask.kind.name}: '
+            '${ask.caption}',
+      );
+    }
+    final r = await host.run(ask, video: video, stop: runSignal);
+    // Il testo di un post arriva al modello: i valori del .env no.
+    return ToolResult(
+      call: call,
+      ok: r.ok,
+      output: scrubOutgoing(r.text, projectPath: workspaceRoot),
+    );
   }
 
   Future<ToolResult> _seo(AgentToolCall call) async {

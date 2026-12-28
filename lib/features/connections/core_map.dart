@@ -79,6 +79,12 @@ final List<CoreMapNode> coreMapNodes = [
     CoreMapGroup.services,
   ),
   CoreMapNode(
+    ServiceLogo.instagram.label,
+    ServiceLogo.instagram.asset,
+    CoreMapGroup.services,
+    (section: ConnectionsSection.instagram, assistant: null),
+  ),
+  CoreMapNode(
     ServiceLogo.artCraft.label,
     ServiceLogo.artCraft.asset,
     CoreMapGroup.services,

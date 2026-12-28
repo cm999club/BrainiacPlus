@@ -120,6 +120,7 @@ import 'code_graph_screen.dart';
 import '../widgets/first_steps_card.dart';
 import '../widgets/project_files_panel.dart';
 import '../widgets/rename_project_dialog.dart';
+import '../widgets/kit/kit_lens.dart';
 import '../widgets/project_kit_card.dart';
 import '../widgets/adopt_stack_card.dart';
 import '../services/project_runner.dart';
@@ -782,11 +783,36 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
 
   /// [t] with the old context column turned into its panels as tiles.
   /// Panels the person floated or closed stay where they are.
-  TiledLayout _withoutOldContext(TiledLayout t) =>
-      t.replacedByStack(_tOldContext, [
-        for (final id in _contextTiles)
-          if (!_away(id)) id,
-      ], first: _madeOfFiles && !_away(_pFiles) ? 0.66 : null);
+  TiledLayout _withoutOldContext(TiledLayout t) {
+    final ids = [
+      for (final id in _contextTiles)
+        if (!_away(id)) id,
+    ];
+    return t.replacedByStack(
+      _tOldContext,
+      ids,
+      first: _madeOfFiles && !_away(_pFiles)
+          ? 0.66
+          : _kitShare(t.panel(_tOldContext)?.rect, ids),
+    );
+  }
+
+  /// The share of the column [r] that shows the Kit whole, the bar and what
+  /// the chosen tab holds: null (equal parts) when they are enough already,
+  /// or when the panels below would get too little.
+  static double? _kitShare(PanelRect? r, List<String> ids) {
+    if (r == null || ids.length < 2 || ids.first != _pKit) return null;
+    final room = r.h - TiledLayout.gap * (ids.length - 1);
+    // With the tile's own title bar and borders, and a little more: the plan
+    // is 800 px tall, the page of a 900 px window about 730.
+    final least = KitMetrics(
+      r.w - 2 * KitMetrics.pad,
+      TextScaler.noScaling,
+    ).least;
+    final kit = (least + 48) * 1.12;
+    final below = (room - kit) / (ids.length - 1);
+    return room / ids.length >= kit || below < 180 ? null : kit / room;
+  }
 
   /// [_tiles] with the code column when a file is open: split off the
   /// widest column that has room for two (as it took half of the old
@@ -1674,9 +1700,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   null => null,
                 },
                 builder: (_) => _TileRoom(
-                  // The map pans and zooms, the files scroll: they fit any
-                  // height themselves.
-                  height: p.id == _pSourceMap || p.id == _pFiles
+                  // The map pans and zooms, the files scroll, the Kit
+                  // leaves out its sheet: they fit any height themselves.
+                  height: {_pSourceMap, _pFiles, _pKit}.contains(p.id)
                       ? 0
                       : size.height,
                   child: KeyedSubtree(key: _keyFor(p.id), child: build()),
@@ -1835,9 +1861,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   Widget _kitCard({double? maxHeight, bool collapsed = false}) =>
       ProjectKitCard(
         projectPath: project.path,
-        onOpen: _float,
+        onOpen: _openFromKit,
         onPopOut: () => _float(_pKit),
         onReapply: _applyKit,
+        detached: _kitDetached,
+        windows: _floating,
+        onDetach: _detachFromKit,
+        onReattach: _reattachToKit,
         maxHeight: maxHeight,
         collapsed: collapsed,
       );
@@ -1861,6 +1891,62 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       projectPath: project.path,
       onApplied: _refreshProject,
     );
+  }
+
+  /// The panels out on the page by themselves, for the Kit's tabs.
+  Set<String> get _kitDetached => {
+    ..._floating,
+    for (final p in _tiles.panels) p.id,
+  };
+
+  /// A tab of the Kit opened: its panel in a window, in front if it was
+  /// there already.
+  void _openFromKit(String id) {
+    if (_floating.contains(id)) {
+      // The last of the windows is the one on top.
+      setState(
+        () => _floating
+          ..remove(id)
+          ..add(id),
+      );
+      return;
+    }
+    _float(id);
+  }
+
+  /// A tab of the Kit taken out: a tile beside the others on the wide page,
+  /// a window where there are no tiles, or where the pointer let it go.
+  void _detachFromKit(String id, {Offset? at}) {
+    final size = _panelSpecs()[id]?.$3 ?? const Size(460, 480);
+    if (at == null) {
+      if (_pinsAsTile(id) && _placeTile(id, size, fromKit: true)) return;
+      return _openFromKit(id);
+    }
+    // Under the pointer, by its title bar.
+    final offset = clampToBounds(
+      at - Offset(size.width / 2, 18),
+      size,
+      MediaQuery.sizeOf(context),
+    );
+    _float(id);
+    if (_floating.contains(id)) {
+      _remember(_layout.withFloating(id, PanelGeometry(offset, size)));
+    }
+  }
+
+  /// A detached tab back in the Kit alone: its window or its tile goes, after
+  /// the question about its unsaved edits. Not «closed»: a panel with a place
+  /// in the rail keeps it.
+  Future<void> _reattachToKit(String id) async {
+    if (_guarded.contains(id) && !await _canClose(id)) return;
+    if (!mounted) return;
+    setState(() {
+      if (_tiles.contains(id)) _saveTiles(_tiles.removedAndFilled(id));
+      _floating.remove(id);
+      _unsaved[id]?.value = false;
+      _remember(_layout.withoutFloating(id));
+    });
+    _kitChanged();
   }
 
   /// Something the Kit card summarises changed on disk: it reads its files
@@ -2417,15 +2503,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       _title(_pKit),
       AppIcons.palette,
       const Size(420, 260),
-      () => Padding(
-        padding: const EdgeInsets.all(12),
-        child: SingleChildScrollView(
-          child: ProjectKitContent(
-            projectPath: project.path,
-            onOpen: _float,
-            onReapply: _applyKit,
-          ),
-        ),
+      () => ProjectKitContent(
+        projectPath: project.path,
+        onOpen: _openFromKit,
+        onReapply: _applyKit,
+        detached: _kitDetached,
+        windows: _floating,
+        onDetach: _detachFromKit,
+        onReattach: _reattachToKit,
       ),
     ),
     _pDescription: (
@@ -2507,6 +2592,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       () => ProjectEnginePanel(
         projectPath: project.path,
         dirty: _unsaved[_pEngine],
+        onSaved: _kitChanged,
         onOpenEnv: () => _float(_pEnv),
       ),
     ),
@@ -2526,7 +2612,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       _title(_pEnv),
       AppIcons.key,
       const Size(460, 520),
-      () => ProjectEnvPanel(projectPath: project.path, dirty: _unsaved[_pEnv]),
+      () => ProjectEnvPanel(
+        projectPath: project.path,
+        dirty: _unsaved[_pEnv],
+        onSaved: _kitChanged,
+      ),
     ),
     _pMemory: (
       _title(_pMemory),
@@ -2722,19 +2812,24 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// [id] pinned into the page as a tile: the first free spot, else the
   /// right half of the biggest tile. False, and the page says so, when there
   /// is no room even for that; it stays where it was.
-  bool _placeTile(String id, Size size) {
+  bool _placeTile(String id, Size size, {bool fromKit = false}) {
     if (_tiles.contains(id)) return true;
     var next = _tiles.added(id, size);
     if (next.panel(id)?.pinned != true) {
       // A full page: the panel takes half of the biggest tile; the
-      // assistant gives its room last, it is the page's main panel.
+      // assistant gives its room last, it is the page's main panel. A tab
+      // taken out of the Kit leaves the Kit as it is.
       int area(TiledPanel p) => (p.rect.w * p.rect.h).round();
-      final biggest = [..._tiles.panels.where((p) => p.pinned)]
-        ..sort(
-          (a, b) => (a.id == _tChat) != (b.id == _tChat)
-              ? (a.id == _tChat ? 1 : -1)
-              : area(b).compareTo(area(a)),
-        );
+      final biggest =
+          [
+            ..._tiles.panels.where(
+              (p) => p.pinned && !(fromKit && p.id == _pKit),
+            ),
+          ]..sort(
+            (a, b) => (a.id == _tChat) != (b.id == _tChat)
+                ? (a.id == _tChat ? 1 : -1)
+                : area(b).compareTo(area(a)),
+          );
       // Along its longer side: a tall tile gives its bottom half, a wide
       // one its right half, so neither becomes a sliver.
       for (final p in biggest) {
@@ -2796,6 +2891,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _closed.add(id);
     _unsaved[id]?.value = false;
     _remember(_layout.withClosed(id));
+    // Not every panel says when it saves: what it left on disk counts now.
+    ref.invalidate(kitStatusProvider(project.path));
     if (_panelTitles.containsKey(id)) {
       SemanticsService.sendAnnouncement(
         View.of(context),

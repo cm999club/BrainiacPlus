@@ -92,6 +92,12 @@ import 'qwen_model.dart';
 ///   anche i colori aziendali di Supabase»). Beside it, for dark
 ///   backgrounds, the wordmark `supabase-logo-green-white-transparent.svg`
 ///   ([supabaseWordmark]).
+/// - [instagram]: the glyph in its own colours, from Meta's Brand Resource
+///   Center
+///   (`https://www.meta.com/brand/resources/instagram/instagram-brand/`, the
+///   file `Instagram_Glyph_Gradient.png` of `IG_brand_asset_pack_2023.zip`),
+///   only made smaller to 256×256, taken on 2026-12-28 for the page that
+///   publishes on the person's own profiles.
 ///
 /// The logos are their owners' trademarks, used only to say which service
 /// it is, and never recoloured. One exception, decorative: the small engine
@@ -118,7 +124,8 @@ enum ServiceLogo {
   openWa('OpenWA', 'assets/images/engine_logos/openwa.svg'),
   whatsApp('WhatsApp', 'assets/images/engine_logos/whatsapp.svg'),
   artCraft('ArtCraft', 'assets/images/engine_logos/artcraft.svg'),
-  supabase('Supabase', 'assets/images/engine_logos/supabase.svg');
+  supabase('Supabase', 'assets/images/engine_logos/supabase.svg'),
+  instagram('Instagram', 'assets/images/engine_logos/instagram.png');
 
   const ServiceLogo(this.label, this.asset);
 
@@ -193,9 +200,9 @@ const imageEngineLogos = [ServiceLogo.comfyUi];
 /// card in «Connessioni», publishing, Actions secrets, the onboarding).
 const codeHostLogos = [ServiceLogo.git, ServiceLogo.github];
 
-/// The logos of Connessioni's own sections that no engine shows: WhatsApp,
-/// in its list and on its card.
-const connectionLogos = [ServiceLogo.whatsApp];
+/// The logos of Connessioni's own sections that no engine shows: WhatsApp
+/// and Instagram, in its list and on their pages.
+const connectionLogos = [ServiceLogo.whatsApp, ServiceLogo.instagram];
 
 /// The logo of a project's database.
 const databaseLogos = [ServiceLogo.supabase];
