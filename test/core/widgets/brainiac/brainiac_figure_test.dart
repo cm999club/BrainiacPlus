@@ -33,15 +33,16 @@ void main() {
     expect(brainiacPoseForMood('alert'), BrainiacPose.saluto);
   });
 
-  test('the tour lines are Bram\'s words, and GitHub has its own', () {
+  test('the tour lines are Bram\'s words, services and GitHub have theirs', () {
     final t = italianL10n;
     expect(
       brainiacLineForWizardStep(t, 0),
       'Ciao! Sono BrainiacPlus. Il cervello è tuo: vivo qui, nel tuo computer.',
     );
-    expect(brainiacLineForWizardStep(t, 4), t.brWzGithub);
-    expect(brainiacLineForWizardStep(t, 5), t.brWzStation);
-    expect(brainiacPoseForWizardStep(5), BrainiacPose.divina);
+    expect(brainiacLineForWizardStep(t, 1), t.brWzServices);
+    expect(brainiacLineForWizardStep(t, 5), t.brWzGithub);
+    expect(brainiacLineForWizardStep(t, 6), t.brWzStation);
+    expect(brainiacPoseForWizardStep(6), BrainiacPose.divina);
   });
 
   test('her eyes stay lit about a reading pace, within bounds', () {

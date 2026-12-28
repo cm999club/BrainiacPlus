@@ -53,6 +53,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...setupOverrides(),
           extendedSettingsProvider.overrideWith(
             (ref) => FixedSettings(settings),
           ),
@@ -91,46 +92,52 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('il tour attraversa le sei tappe e chiude sulla plancia col flag '
-      'scritto', (tester) async {
-    await pump(tester);
+  testWidgets(
+    'il tour attraversa le sette tappe e chiude sulla plancia col flag '
+    'scritto',
+    (tester) async {
+      await pump(tester);
 
-    expect(find.text('BRAINIAC'), findsOneWidget);
-    await tester.tap(find.text('Inizia'));
-    await tester.pumpAndSettle();
-    expect(find.text('TAPPA 2 · IL CERVELLO'), findsOneWidget);
+      expect(find.text('BRAINIAC'), findsOneWidget);
+      await tester.tap(find.text('Inizia'));
+      await tester.pumpAndSettle();
+      expect(find.text('TAPPA 2 · I SERVIZI'), findsOneWidget);
+      await tester.tap(find.text('Avanti'));
+      await tester.pumpAndSettle();
+      expect(find.text('TAPPA 3 · IL CERVELLO'), findsOneWidget);
 
-    await tester.tap(find.text('Avanti'));
-    await tester.pumpAndSettle();
-    expect(find.text('TAPPA 3 · LA VOCE'), findsOneWidget);
+      await tester.tap(find.text('Avanti'));
+      await tester.pumpAndSettle();
+      expect(find.text('TAPPA 4 · LA VOCE'), findsOneWidget);
 
-    await tester.tap(find.text('Avanti'));
-    await tester.pumpAndSettle();
-    expect(find.text('TAPPA 4 · IL TELEFONO'), findsOneWidget);
-    // Facoltativa: senza telefono il pulsante dice «Più tardi».
-    expect(find.text('Collega un telefono'), findsOneWidget);
+      await tester.tap(find.text('Avanti'));
+      await tester.pumpAndSettle();
+      expect(find.text('TAPPA 5 · IL TELEFONO'), findsOneWidget);
+      // Facoltativa: senza telefono il pulsante dice «Più tardi».
+      expect(find.text('Collega un telefono'), findsOneWidget);
 
-    await tester.tap(find.text('Più tardi'));
-    await tester.pumpAndSettle();
-    expect(find.text('TAPPA 5 · GITHUB'), findsOneWidget);
-    // Facoltativa anche questa: la card di Connessioni, col suo logo.
-    expect(find.byKey(const ValueKey('gh.card')), findsOneWidget);
-    // L'accesso con l'app GitHub BrainiacPlus è la via principale; il
-    // terminale resta dietro «Altro modo».
-    expect(find.text('Accedi con GitHub'), findsOneWidget);
-    expect(find.text('gh auth login'), findsNothing);
+      await tester.tap(find.text('Più tardi'));
+      await tester.pumpAndSettle();
+      expect(find.text('TAPPA 6 · GITHUB'), findsOneWidget);
+      // Facoltativa anche questa: la card di Connessioni, col suo logo.
+      expect(find.byKey(const ValueKey('gh.card')), findsOneWidget);
+      // L'accesso con l'app GitHub BrainiacPlus è la via principale; il
+      // terminale resta dietro «Altro modo».
+      expect(find.text('Accedi con GitHub'), findsOneWidget);
+      expect(find.text('gh auth login'), findsNothing);
 
-    await tester.tap(find.text('Più tardi'));
-    await tester.pumpAndSettle();
-    expect(find.text('TAPPA 6 · LA POSTAZIONE'), findsOneWidget);
+      await tester.tap(find.text('Più tardi'));
+      await tester.pumpAndSettle();
+      expect(find.text('TAPPA 7 · LA POSTAZIONE'), findsOneWidget);
 
-    await tester.tap(find.text('Entra nella plancia'));
-    await tester.pumpAndSettle();
-    expect(find.text('PLANCIA'), findsOneWidget);
+      await tester.tap(find.text('Entra nella plancia'));
+      await tester.pumpAndSettle();
+      expect(find.text('PLANCIA'), findsOneWidget);
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('setup_completed'), isTrue);
-  });
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('setup_completed'), isTrue);
+    },
+  );
 
   testWidgets('il titolo di una tappa è l\'intestazione della pagina', (
     tester,
@@ -138,6 +145,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pump(tester);
     await tester.tap(find.text('Inizia'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Avanti'));
     await tester.pumpAndSettle();
 
     final title = tester
@@ -148,9 +157,9 @@ void main() {
     expect(title.headingLevel, 1);
     // L'occhiello sopra resta una riga sua, non un'intestazione.
     final eyebrow = tester
-        .getSemantics(find.text('TAPPA 2 · IL CERVELLO'))
+        .getSemantics(find.text('TAPPA 3 · IL CERVELLO'))
         .getSemanticsData();
-    expect(eyebrow.label, 'TAPPA 2 · IL CERVELLO');
+    expect(eyebrow.label, 'TAPPA 3 · IL CERVELLO');
     expect(eyebrow.flagsCollection.isHeader, isFalse);
     semantics.dispose();
   });
@@ -202,6 +211,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avanti'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Avanti'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Più tardi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Più tardi'));
@@ -215,7 +226,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Inizia'));
     await tester.pumpAndSettle();
-    expect(find.text('TAPPA 2 · IL CERVELLO'), findsOneWidget);
+    expect(find.text('TAPPA 2 · I SERVIZI'), findsOneWidget);
+    await tester.tap(find.text('Avanti'));
+    await tester.pumpAndSettle();
+    expect(find.text('TAPPA 3 · IL CERVELLO'), findsOneWidget);
   });
 
   testWidgets('Bram dice la frase di ogni tappa e «Fatto» entrando', (
@@ -225,6 +239,10 @@ void main() {
     expect(voice.said, ['welcome/it']);
 
     await tester.tap(find.text('Inizia'));
+    await tester.pumpAndSettle();
+    // The services have no recording: Bram waits.
+    expect(voice.said, ['welcome/it']);
+    await tester.tap(find.text('Avanti'));
     await tester.pumpAndSettle();
     expect(voice.said.last, 'brain/it');
 

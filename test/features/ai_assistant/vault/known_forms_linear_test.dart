@@ -69,6 +69,15 @@ final List<HostileForm> forms = [
     },
   ),
   (
+    name: 'Meta',
+    sample: 'EAAB${'A1b2C3d4E5' * 6}',
+    texts: {
+      'EAA glued': repeated('_EAA'),
+      'one short': repeated('.EAA${'b' * 59}'),
+      'a binary file': repeated('.EAA${'A' * 90}'),
+    },
+  ),
+  (
     name: 'xoxb-',
     sample: 'xoxb-1234567890-abcdefghij',
     texts: {

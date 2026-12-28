@@ -19,6 +19,8 @@
     "whatsapp": "3 chat",
     "conversazione": "Marco Rinaldi",
     "whatsapp-inviato": "Messaggio inviato a Marco Rinaldi",
+    "instagram": "È su Instagram",
+    "instagram-ultimi": "Ultimi post di @casa.di.prova",
     "database": "prenotazioni",
     "righe": "3 righe",
     "web": "regolamento torneo pallanuoto",
@@ -519,6 +521,85 @@
       "title": "Marco Rinaldi",
       "change": "sent",
       "text": "Va bene, alle 8 in stazione."
+    },
+    "instagram": {
+      "key": "b0cade0c",
+      "source": "Instagram",
+      "icon": "instagram",
+      "kind": "done",
+      "change": "published",
+      "link": "https://www.instagram.com/reel/Prova123/",
+      "count": 1,
+      "rows": [
+        {
+          "title": "@casa.di.prova",
+          "detail": "Tre idee per domani.\nQual è la tua?",
+          "facts": [
+            {
+              "kind": "reel",
+              "value": "domani.mp4"
+            },
+            {
+              "kind": "with",
+              "value": "@bottega_di_prova"
+            }
+          ]
+        }
+      ]
+    },
+    "instagram-ultimi": {
+      "key": "c4ba2a7f",
+      "source": "Instagram",
+      "icon": "instagram",
+      "kind": "results",
+      "title": "@casa.di.prova",
+      "link": "https://www.instagram.com/casa.di.prova/",
+      "count": 3,
+      "rows": [
+        {
+          "title": "Reel",
+          "detail": "Una sera, tre idee: la prima è «partire adesso»",
+          "at": "2026-12-27T19:01",
+          "link": "https://www.instagram.com/reel/Prova122/",
+          "facts": [
+            {
+              "kind": "likes",
+              "value": "1284"
+            },
+            {
+              "kind": "comments",
+              "value": "37"
+            }
+          ]
+        },
+        {
+          "title": "Post",
+          "detail": "Il tavolo nuovo.",
+          "at": "2026-12-26T12:30",
+          "link": "https://www.instagram.com/p/Prova121/",
+          "facts": [
+            {
+              "kind": "likes",
+              "value": "96"
+            },
+            {
+              "kind": "comments",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "title": "Reel",
+          "at": "2026-12-24T19:00",
+          "link": "https://www.instagram.com/reel/Prova120/",
+          "facts": [
+            {
+              "kind": "comments",
+              "value": "4"
+            }
+          ]
+        }
+      ]
     },
     "database": {
       "key": "45f93a3",

@@ -2,21 +2,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/local_ai_presets.dart';
+import '../../../core/setup/setup_plan.dart';
 import '../../../core/widgets/model_logo.dart';
 import '../../dashboard/widgets/hud/hud_panel.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
-import '../../dashboard/widgets/hud/jarvis_presence_provider.dart';
 import '../../settings/providers/ds4_providers.dart';
 import '../../settings/providers/engine_controller.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/providers/llm_client_provider.dart';
+import 'service_setup.dart';
 import 'wizard_step_scaffold.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// Colore «risponde» già in uso nel HUD (projects_panel).
 const _ok = HudTheme.ok;
 
-/// Seconda tappa: il probe REALE del backend AI configurato, con i rimedi
+/// Terza tappa: il probe REALE del backend AI configurato, con i rimedi
 /// che esistono davvero. Mai un verde ottimista: il pallino riflette
 /// backendStatusProvider (self-healing), non una speranza.
 class BrainStep extends ConsumerStatefulWidget {
@@ -70,12 +71,13 @@ class _BrainStepState extends ConsumerState<BrainStep> {
         ds4Available &&
         probe?.primary != true &&
         !starting;
-    // PC appena installato: nessun motore risponde e Ollama non c'è.
-    final showInstallOllama =
+    // Nessun motore risponde: la via d'uscita è installarne uno da qui.
+    final showInstall =
+        !showStartDs4 &&
+        !starting &&
         probe != null &&
         !probe.primary &&
-        probe.fallback != true &&
-        !ref.read(ollamaInstalledProbeProvider)();
+        probe.fallback != true;
 
     return WizardStepScaffold(
       eyebrow: context.l10n.wzBrainEyebrow,
@@ -118,18 +120,6 @@ class _BrainStepState extends ConsumerState<BrainStep> {
                     fontSize: 13,
                   ),
                 ),
-                if (showInstallOllama)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: SelectableText(
-                      context.l10n.wzInstallOllama,
-                      key: const ValueKey('wizard.installOllama'),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
@@ -168,6 +158,10 @@ class _BrainStepState extends ConsumerState<BrainStep> {
               ],
             ),
           ),
+          if (showInstall) ...[
+            const SizedBox(height: 14),
+            const ServiceSetupTile(SetupService.ollama),
+          ],
           const SizedBox(height: 14),
           Text(
             context.l10n.wzBrainHint(context.l10n.spEngine),

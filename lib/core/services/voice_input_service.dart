@@ -29,6 +29,10 @@ class VoiceTooling {
   /// The whisper model, or null.
   final String? model;
 
+  /// The script [whisper] runs, when that is the Python of the voice kit
+  /// the app installs (`~/ai/voice`, core/setup); null for whisper-cli.
+  final String? script;
+
   /// The system the hint speaks for; null is this machine. Tests set it.
   final HostOs? os;
 
@@ -37,6 +41,7 @@ class VoiceTooling {
     this.handy,
     this.whisper,
     this.model,
+    this.script,
     this.os,
   });
 
@@ -51,65 +56,22 @@ class VoiceTooling {
       ? 'whisper.cpp'
       : '';
 
-  /// What is missing for listening, in Italian; empty when [ready].
+  /// What is missing for listening, in Italian; empty when [ready]. The
+  /// app installs it by itself: the hint says where, not how to compile.
   String get missingHint {
     if (ready) return '';
-    final host = os ?? hostOsFrom(Platform.operatingSystem);
-    if (host == HostOs.macos) return _macMissingHint;
-    final off = voiceOffLinuxHint(os, 'L\'ascolto (Ctrl+M)');
-    if (off != null) return off;
     final missing = <String>[
-      if (recorder == null)
-        'un registratore audio PipeWire/PulseAudio (pw-record)',
+      if (recorder == null) 'il registratore del microfono',
       if (handy == null && !_whisperReady)
-        'un motore di trascrizione: Handy (github.com/cjpais/Handy, '
-            'consigliato) oppure whisper.cpp (compilalo in ~/ai/whisper.cpp '
-            'con: cmake -B build && cmake --build build, e scarica il '
-            'modello con: sh models/download-ggml-model.sh small)',
+        'whisper, che trasforma la voce in testo',
     ];
-    return 'Per l\'ascolto manca: ${missing.join('; ')}.';
-  }
-
-  /// On a Mac the pieces come from Homebrew: ffmpeg records (AVFoundation),
-  /// whisper.cpp transcribes, and its model is one file from the project's
-  /// own Hugging Face repository.
-  String get _macMissingHint {
-    final missing = <String>[
-      if (recorder == null) 'ffmpeg per registrare (brew install ffmpeg)',
-      if (whisper == null) 'whisper.cpp per trascrivere ($kMacWhisperInstall)',
-      if (model == null) 'il modello di whisper ($kMacWhisperModelCommand)',
-    ];
-    return 'Per l\'ascolto su macOS manca: ${missing.join('; ')}.';
+    return 'Per l\'ascolto manca: ${missing.join(' e ')}. $kVoiceInstallHint';
   }
 }
 
-/// Homebrew's formula for whisper.cpp (checked on formulae.brew.sh,
-/// 2026-12-20): it installs `whisper-cli`.
-const kMacWhisperInstall = 'brew install whisper.cpp';
-
-/// Fetches whisper's «small» model (about 470 MB) where the app looks.
-const kMacWhisperModelCommand =
-    'mkdir -p ~/ai/whisper.cpp/models && curl -L -o '
-    '~/ai/whisper.cpp/models/ggml-small.bin '
-    'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin';
-
-/// What to say when [what] (listening, the Core's voice) is not ready on a
-/// system that is not Linux, or null on Linux.
-///
-/// The Linux hints name pw-record, piper in `~/ai` and how to compile
-/// whisper.cpp: on a Mac or a Windows PC none of that can be followed. The
-/// voice there is simply not built yet, and the hint says so.
-String? voiceOffLinuxHint(HostOs? os, String what) {
-  final host = os ?? hostOsFrom(Platform.operatingSystem);
-  final name = switch (host) {
-    HostOs.macos => 'macOS',
-    HostOs.windows => 'Windows',
-    HostOs.linux || HostOs.android || HostOs.other => null,
-  };
-  if (name == null) return null;
-  return '$what non è ancora disponibile su $name: per ora funziona solo '
-      'su Linux. Il resto dell\'app funziona anche senza.';
-}
+/// Where the voice is installed with a click.
+const kVoiceInstallHint =
+    'Si installa con un clic da Impostazioni → Voce, senza terminale.';
 
 enum VoiceCaptureState { idle, recording, transcribing }
 
@@ -271,6 +233,16 @@ class VoiceInputService {
     '/usr/local/bin/ffmpeg',
   ];
 
+  /// The recorder the voice kit brings where the system has none.
+  String get kitRecorder =>
+      '$home/ai/voice/bin/ffmpeg${os == HostOs.windows ? '.exe' : ''}';
+
+  /// The voice kit's Python and its script (core/setup).
+  String get kitPython => os == HostOs.windows
+      ? '$home/ai/voice/venv/Scripts/python.exe'
+      : '$home/ai/voice/venv/bin/python';
+  String get kitScript => '$home/ai/voice/transcribe.py';
+
   /// whisper.cpp CLI candidates relative to [home].
   List<String> get whisperCandidates => [
     '$home/ai/whisper.cpp/build/bin/whisper-cli',
@@ -293,13 +265,23 @@ class VoiceInputService {
       return null;
     }
 
-    final mac = os == HostOs.macos;
+    // whisper-cli first: someone built it for this machine.
+    final cli = first(whisperCandidates);
+    final kit = cli == null && _isFile(kitPython) && _isFile(kitScript);
     return VoiceTooling(
       os: os,
-      recorder: first(mac ? macRecorderCandidates : recorderCandidates),
-      // Handy's command line is the Linux package's: not looked for on a Mac.
-      handy: mac ? null : first(handyCandidates),
-      whisper: first(whisperCandidates),
+      recorder: first(switch (os) {
+        HostOs.macos => [...macRecorderCandidates, kitRecorder],
+        HostOs.windows => [kitRecorder],
+        _ => recorderCandidates,
+      }),
+      // Handy's command line is the Linux package's: not looked for on a
+      // Mac or on Windows.
+      handy: os == HostOs.macos || os == HostOs.windows
+          ? null
+          : first(handyCandidates),
+      whisper: cli ?? (kit ? kitPython : null),
+      script: kit ? kitScript : null,
       model: first(modelCandidates),
     );
   }
@@ -311,6 +293,27 @@ class VoiceInputService {
     String wavPath, {
     String? deviceId,
   }) {
+    if (recorder.endsWith('ffmpeg.exe')) {
+      // DirectShow has no default microphone: [startRecording] names one.
+      // «q» on stdin makes ffmpeg close the WAV.
+      return [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-f',
+        'dshow',
+        '-audio_buffer_size',
+        '50',
+        '-i',
+        'audio=${deviceId ?? ''}',
+        '-ar',
+        '16000',
+        '-ac',
+        '1',
+        '-y',
+        wavPath,
+      ];
+    }
     if (recorder.endsWith('ffmpeg')) {
       // AVFoundation takes «video:audio»: no video, the default microphone
       // or the one picked by its index. SIGINT makes ffmpeg close the WAV.
@@ -422,28 +425,61 @@ class VoiceInputService {
     return out;
   }
 
-  Future<MicDiagnosis> _diagnoseMac() async {
+  /// Parses `ffmpeg -f dshow -list_devices true` (on stderr): each
+  /// «"Microfono (Realtek)" (audio)» with, on the next line, its alternative
+  /// name, which is unique and has no accents to lose. That is the id.
+  static List<AudioSource> parseDshowAudio(String ffmpegStderr) {
+    final out = <AudioSource>[];
+    final entry = RegExp(r'"(.+)"\s+\(([^)]*)\)\s*$');
+    final alternative = RegExp(r'Alternative name\s+"(.+)"');
+    String? label;
+    for (final raw in ffmpegStderr.split('\n')) {
+      final line = raw.trimRight();
+      final alt = alternative.firstMatch(line);
+      if (alt != null) {
+        if (label != null) {
+          out.add(
+            AudioSource(id: alt.group(1)!, label: label, isMonitor: false),
+          );
+        }
+        label = null;
+        continue;
+      }
+      final m = entry.firstMatch(line);
+      if (m != null) label = m.group(2)!.contains('audio') ? m.group(1) : null;
+    }
+    return out;
+  }
+
+  /// What ffmpeg can record from: AVFoundation on a Mac, DirectShow on
+  /// Windows.
+  Future<MicDiagnosis> _diagnoseFfmpeg() async {
+    final windows = os == HostOs.windows;
     final ffmpeg = detect().recorder;
     if (ffmpeg == null) {
       return const MicDiagnosis(health: MicHealth.none, sources: []);
     }
     try {
-      final proc = await _spawn(ffmpeg, const [
+      final proc = await _spawn(ffmpeg, [
         '-hide_banner',
         '-f',
-        'avfoundation',
+        windows ? 'dshow' : 'avfoundation',
         '-list_devices',
         'true',
         '-i',
-        '',
+        windows ? 'dummy' : '',
       ]);
       unawaited(proc.stdout.drain<void>());
-      final text = await proc.stderr.transform(utf8.decoder).join();
+      final text = await proc.stderr
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .join();
       await proc.exitCode.timeout(
         const Duration(seconds: 4),
         onTimeout: () => -9,
       );
-      final sources = parseAvfoundationAudio(text);
+      final sources = windows
+          ? parseDshowAudio(text)
+          : parseAvfoundationAudio(text);
       return MicDiagnosis(
         health: sources.isEmpty ? MicHealth.none : MicHealth.ok,
         sources: sources,
@@ -455,7 +491,7 @@ class VoiceInputService {
 
   /// Asks the audio server what it can hear. Never throws.
   Future<MicDiagnosis> diagnose() async {
-    if (os == HostOs.macos) return _diagnoseMac();
+    if (os == HostOs.macos || os == HostOs.windows) return _diagnoseFfmpeg();
     try {
       final proc = await _spawn('/usr/bin/pactl', ['list', 'short', 'sources']);
       final text = await proc.stdout.transform(utf8.decoder).join();
@@ -494,7 +530,9 @@ class VoiceInputService {
     String model,
     String wavPath, {
     String language = defaultLanguage,
+    String? script,
   }) => [
+    ?script,
     '-m', model,
     '-f', wavPath,
     '-l', language,
@@ -515,16 +553,21 @@ class VoiceInputService {
     final wav =
         '$tmpDir/brainiac_voice_${DateTime.now().millisecondsSinceEpoch}.wav';
     try {
+      var device = deviceId;
+      if (os == HostOs.windows && device == null) {
+        device = (await diagnose()).preferred?.id;
+        if (device == null) return false;
+      }
       final proc = await _spawn(
         recorder,
-        recorderArgs(recorder, wav, deviceId: deviceId),
+        recorderArgs(recorder, wav, deviceId: device),
       );
       _recording = proc;
       _wavPath = wav;
       var end = VoiceCaptureEnd.lost;
       _watchdog = Timer(maxRecording, () {
         end = VoiceCaptureEnd.limit;
-        unawaited(_closeRecorder(proc));
+        unawaited(_closeRecorder(proc, windows: os == HostOs.windows));
       });
       unawaited(
         proc.exitCode.then((_) {
@@ -545,8 +588,21 @@ class VoiceInputService {
   }
 
   /// SIGINT lets the recorder finalize the WAV header, then make sure.
-  static Future<void> _closeRecorder(Process recorder) async {
-    recorder.kill(ProcessSignal.sigint);
+  /// Windows has no SIGINT for another process: ffmpeg stops at a «q».
+  static Future<void> _closeRecorder(
+    Process recorder, {
+    bool windows = false,
+  }) async {
+    if (windows) {
+      try {
+        recorder.stdin.write('q');
+        await recorder.stdin.flush();
+      } catch (_) {
+        // Already gone: its exit code is enough.
+      }
+    } else {
+      recorder.kill(ProcessSignal.sigint);
+    }
     await recorder.exitCode.timeout(
       const Duration(seconds: 3),
       onTimeout: () {
@@ -591,7 +647,7 @@ class VoiceInputService {
     _wavPath = null;
     if (rec == null || wav == null) return null;
 
-    await _closeRecorder(rec);
+    await _closeRecorder(rec, windows: os == HostOs.windows);
 
     final tooling = detect();
     // Clean up here too: this early return used to leak the recording.
@@ -634,7 +690,12 @@ class VoiceInputService {
     if (tooling.whisper == null || tooling.model == null) return null;
     return _runForText(
       tooling.whisper!,
-      whisperArgs(tooling.model!, wav, language: language),
+      whisperArgs(
+        tooling.model!,
+        wav,
+        language: language,
+        script: tooling.script,
+      ),
       (out) {
         final t = out.trim();
         return t.isEmpty ? null : t;

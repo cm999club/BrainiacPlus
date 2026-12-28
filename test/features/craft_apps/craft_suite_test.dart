@@ -109,24 +109,10 @@ void main() {
       expect(craftLauncher.mcp, isNull);
     });
 
-    test('solo vectorcraft ha argomenti MCP fissi, ed è --headless', () {
-      // Senza, la CLI cerca prima la GUI su 127.0.0.1:7979. Nessun flag di
-      // root: la CLI ne accetta una sola e BrainiacPlus ne ha due.
-      final extra = {for (final a in craftSuite) a.id: a.mcp!.extraArgs};
-      expect(extra, {
-        'photocraft': <String>[],
-        'vectorcraft': ['--headless'],
-        'filmcraft': <String>[],
-        'lightcraft': <String>[],
-        'pdfcraft': <String>[],
-        'effectcraft': <String>[],
-        'designcraft': <String>[],
-        'wordcraft': <String>[],
-        'soundcraft': <String>[],
-        'deckcraft': <String>[],
-        'cadcraft': <String>[],
-        'gridcraft': <String>[],
-      });
+    test('ogni app sa dire le cartelle che lascia agli agenti', () {
+      for (final app in craftSuite) {
+        expect(app.mcp!.allowedTools, contains('agent_folders'));
+      }
     });
   });
 

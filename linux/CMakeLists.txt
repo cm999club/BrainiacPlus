@@ -126,6 +126,7 @@ install(FILES
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core-think.png"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/core-divine.png"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/hands.js"
+  "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/agent_marks.js"
   "${CMAKE_CURRENT_SOURCE_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}/stylesheet.css"
   "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon.png"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}/gnome-extension/${GNOME_EXTENSION_UUID}"

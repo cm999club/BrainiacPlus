@@ -39,7 +39,7 @@ void main() {
         reason: name,
       );
     }
-    for (final name in ['whatsapp', 'supabase', 'github']) {
+    for (final name in ['whatsapp', 'instagram', 'supabase', 'github']) {
       expect(File('$_art/app-$name.png').existsSync(), isTrue, reason: name);
     }
   });

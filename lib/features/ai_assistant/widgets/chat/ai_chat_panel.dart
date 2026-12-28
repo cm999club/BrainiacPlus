@@ -48,6 +48,7 @@ import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provide
 import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_title_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../tool_activity/tool_work_card.dart';
 import '../../services/agent_turn.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import 'package:flutter/services.dart';
@@ -546,11 +547,27 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                                       16,
                                     ),
                                     // In coda, le domande che aspettano te.
-                                    itemCount: entries.length + pending.length,
+                                    // Prima, il programma in cui lavora l'agente.
+                                    itemCount:
+                                        entries.length + 1 + pending.length,
                                     itemBuilder: (context, index) {
-                                      if (index >= entries.length) {
+                                      if (index == entries.length) {
+                                        final scope =
+                                            chatState.activity?.inferenceScope;
+                                        return scope == null
+                                            ? const SizedBox.shrink()
+                                            : Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 16,
+                                                ),
+                                                child: ToolWorkCards.live(
+                                                  scope: scope.id,
+                                                ),
+                                              );
+                                      }
+                                      if (index > entries.length) {
                                         final request =
-                                            pending[index - entries.length];
+                                            pending[index - entries.length - 1];
                                         return InteractionCard(
                                           key: ValueKey(request.id),
                                           request: request,

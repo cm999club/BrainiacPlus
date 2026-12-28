@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:brainiac_plus/core/theme/colors.dart';
 import 'package:brainiac_plus/core/google/google_workspace.dart';
+import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_client.dart'
+    show McpProgress;
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_registry.dart';
 import 'package:brainiac_plus/features/connections/github_app_login.dart';
@@ -38,6 +41,8 @@ class _Registry implements McpRegistry {
     String namespacedName,
     String rawArguments, {
     int? maxChars,
+    McpProgress? onProgress,
+    void Function(Uint8List)? onImage,
   }) async {
     calls.add((
       namespacedName,

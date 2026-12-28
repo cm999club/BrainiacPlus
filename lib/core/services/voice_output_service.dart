@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'voice_input_service.dart' show ProcessSpawner;
+import 'voice_input_service.dart' show ProcessSpawner, kVoiceInstallHint;
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
@@ -67,11 +67,12 @@ class TtsTooling {
         break;
     }
     final missing = <String>[
-      if (piper == null) 'piper (binario in ~/ai/piper/piper/piper)',
-      if (voice == null) 'una voce (~/ai/piper/voices/it_IT-paola-medium.onnx)',
-      if (player == null) 'un riproduttore audio (pw-play)',
+      if (piper == null) 'piper, che legge il testo',
+      if (voice == null) 'una voce',
+      if (player == null) 'il programma che riproduce l\'audio',
     ];
-    return 'Per la voce del Core manca: ${missing.join('; ')}.';
+    return 'Per la voce del Core manca: ${missing.join('; ')}. '
+        '$kVoiceInstallHint';
   }
 }
 
@@ -144,11 +145,18 @@ class VoiceOutputService {
   List<String> get piperCandidates => [
     '$home/ai/piper/piper/piper',
     '/usr/local/bin/piper',
+    // The voice kit the app installs (core/setup).
+    '$home/ai/voice/venv/bin/piper',
   ];
 
   List<String> get voiceCandidates => [
     '$home/ai/piper/voices/it_IT-paola-medium.onnx',
     '$home/ai/piper/voices/it_IT-riccardo-x_low.onnx',
+    // What the voice kit downloads for the app's other languages.
+    '$home/ai/piper/voices/en_US-lessac-medium.onnx',
+    '$home/ai/piper/voices/es_ES-davefx-medium.onnx',
+    '$home/ai/piper/voices/pt_BR-faber-medium.onnx',
+    '$home/ai/piper/voices/zh_CN-huayan-medium.onnx',
   ];
 
   static const playerCandidates = [

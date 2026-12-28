@@ -4,19 +4,23 @@ import 'package:brainiac_plus/core/services/voice_output_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('on Linux the hints keep naming what to install', () {
-    expect(
-      const VoiceTooling(os: HostOs.linux).missingHint,
-      contains('pw-record'),
-    );
-    expect(const TtsTooling(os: HostOs.linux).missingHint, contains('piper'));
+  test('a missing piece is said in plain words, with the way out', () {
+    for (final os in [HostOs.linux, HostOs.macos, HostOs.windows]) {
+      final listening = VoiceTooling(os: os).missingHint;
+      expect(listening, contains('registratore del microfono'));
+      expect(listening, contains('whisper'));
+      expect(listening, contains('Impostazioni → Voce'));
+      // Nothing to type, no path to know.
+      for (final word in ['brew', 'cmake', '~/', 'pw-record', 'curl']) {
+        expect(listening, isNot(contains(word)));
+      }
+    }
+    final speaking = const TtsTooling(os: HostOs.linux).missingHint;
+    expect(speaking, contains('piper'));
+    expect(speaking, contains('Impostazioni → Voce'));
   });
 
-  test('off Linux the hints carry no Linux instructions', () {
-    final listening = const VoiceTooling(os: HostOs.windows).missingHint;
-    expect(listening, contains('non è ancora disponibile su'));
-    // Speaking uses the voices of the system there: a missing piece is a
-    // piece of the system, not something to install.
+  test('off Linux speaking names the missing piece of the system', () {
     final mac = const TtsTooling(
       os: HostOs.macos,
       engine: TtsEngine.macSay,
@@ -27,26 +31,46 @@ void main() {
       engine: TtsEngine.windowsSapi,
     ).missingHint;
     expect(windows, contains('PowerShell'));
-    for (final hint in [listening, mac, windows]) {
-      for (final word in ['pw-record', 'pw-play', 'PipeWire', 'piper']) {
-        expect(hint, isNot(contains(word)));
-      }
+    for (final hint in [mac, windows]) {
+      expect(hint, isNot(contains('piper')));
     }
   });
 
-  test('on a Mac listening says what to install with Homebrew', () {
-    final all = const VoiceTooling(os: HostOs.macos).missingHint;
-    expect(all, contains('brew install ffmpeg'));
-    expect(all, contains('brew install whisper.cpp'));
-    expect(all, contains('ggml-small.bin'));
-    expect(all, isNot(contains('pw-record')));
-    final onlyModel = const VoiceTooling(
-      os: HostOs.macos,
-      recorder: '/opt/homebrew/bin/ffmpeg',
-      whisper: '/opt/homebrew/bin/whisper-cli',
-    ).missingHint;
-    expect(onlyModel, isNot(contains('brew install')));
-    expect(onlyModel, contains('ggml-small.bin'));
+  test('the kit is found where the first run puts it, on every system', () {
+    VoiceTooling on(HostOs os, String home, Set<String> files) =>
+        VoiceInputService(
+          os: os,
+          home: home,
+          isFile: files.contains,
+          handyCandidates: const [],
+        ).detect();
+    final mac = on(HostOs.macos, '/Users/a', {
+      '/Users/a/ai/voice/bin/ffmpeg',
+      '/Users/a/ai/voice/venv/bin/python',
+      '/Users/a/ai/voice/transcribe.py',
+      '/Users/a/ai/whisper.cpp/models/ggml-small.bin',
+    });
+    expect(mac.ready, isTrue);
+    expect(mac.script, '/Users/a/ai/voice/transcribe.py');
+  });
+
+  test('the Windows microphones are read from ffmpeg, by their id', () {
+    const listing = '''
+[in#0 @ 000001] "Integrated Camera" (video)
+[in#0 @ 000001]   Alternative name "@device_pnp_cam"
+[in#0 @ 000001] "Microphone (Realtek Audio)" (audio)
+[in#0 @ 000001]   Alternative name "@device_cm_mic"
+''';
+    final mics = VoiceInputService.parseDshowAudio(listing);
+    expect(mics, hasLength(1));
+    expect(mics.single.label, 'Microphone (Realtek Audio)');
+    final args = VoiceInputService.recorderArgs(
+      r'C:\k\ffmpeg.exe',
+      r'C:\t\a.wav',
+      deviceId: mics.single.id,
+    );
+    expect(args, containsAllInOrder(['-f', 'dshow', '-i']));
+    expect(args.join(' '), contains(mics.single.id));
   });
 
   test('a Mac finds Homebrew\'s ffmpeg and whisper-cli, never Handy', () {

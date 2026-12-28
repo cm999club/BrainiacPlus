@@ -276,6 +276,8 @@ class GraphRecorder {
           case ToolType.room:
           // Un messaggio WhatsApp vive nel telefono, non nel progetto.
           case ToolType.whatsapp:
+          // Un reel pubblicato vive su Instagram: il video c'era già.
+          case ToolType.instagram:
           // Link, velocità o testo di un sito: vivono sul web.
           case ToolType.seo:
           // Il desktop e il sistema: fuori dal progetto.

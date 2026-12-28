@@ -1,3 +1,4 @@
+import 'package:brainiac_plus/core/instagram/instagram_publication.dart';
 import 'package:brainiac_plus/core/providers/inference_activity_provider.dart';
 import 'package:brainiac_plus/core/services/context_window_service.dart';
 import 'package:brainiac_plus/core/services/gpu_metrics_service.dart';
@@ -10,12 +11,15 @@ import 'package:brainiac_plus/features/ai_assistant/widgets/chat/neural_dashboar
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/reasoning_panel.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/run_card_live.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/run_card_text.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_publisher.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/fake_instagram.dart';
 
 const _qwen = LocalAiPresets.llamacppBaseUrl;
 const _model = 'qwen3.8-27b';
@@ -102,6 +106,7 @@ class _Rig {
     VoidCallback? onGrafana,
     bool details = true,
     RunCardGpuWork work = const RunCardGpuWork(),
+    InstagramJob? post,
     Widget? stop,
   }) => tester.pumpWidget(
     ProviderScope(
@@ -109,6 +114,10 @@ class _Rig {
         inferenceActivityProvider.overrideWithValue(meter),
         contextWindowServiceProvider.overrideWithValue(windows),
         runCardGpuWorkProvider.overrideWithValue(work),
+        if (post != null)
+          instagramPublisherProvider.overrideWith(
+            (ref) => HeldInstagramPublisher(ref, post),
+          ),
         runDetailsOpenProvider.overrideWith(
           (ref) => RunDetailsNotifier(open: details),
         ),
@@ -686,6 +695,60 @@ void main() {
       expect(bar(), 0.25);
       expect(find.text("Genera l'immagine"), findsOneWidget);
       expect(find.text('5 di 20'), findsOneWidget);
+      await rig.unmount();
+    });
+  });
+
+  group('un post per Instagram', () {
+    InstagramJob job(InstagramStage stage, {bool fromChat = true}) =>
+        InstagramJob(
+          post: kFakeInstagramPost,
+          fromChat: fromChat,
+          stage: stage,
+          sent: 0.426,
+        );
+    double? bar(WidgetTester tester) => tester
+        .widget<LinearProgressIndicator>(
+          find.byKey(const ValueKey('runCard.progress')),
+        )
+        .value;
+
+    testWidgets('mentre esce, la card dice a che punto è e quanto è partito', (
+      tester,
+    ) async {
+      final rig = _Rig(tester);
+      await rig.mount(rig.activity(), post: job(InstagramStage.sending));
+      expect(find.text('Mando il video a Instagram'), findsOneWidget);
+      expect(find.text('Verso @casa.di.prova · reel.mp4'), findsOneWidget);
+      expect(find.text('42 %'), findsOneWidget);
+      expect(bar(tester), 0.426);
+      await rig.unmount();
+      await rig.mount(rig.activity(), post: job(InstagramStage.processing));
+      expect(find.text('Instagram lo prepara'), findsOneWidget);
+      expect(find.text('42 %'), findsNothing);
+      expect(bar(tester), 0);
+      await rig.unmount();
+    });
+
+    testWidgets('quello della pagina, o di un\'altra run, non è suo', (
+      tester,
+    ) async {
+      final rig = _Rig(tester);
+      final quiet = rig.activity(phase: AgentPhase.writing);
+      await rig.mount(
+        quiet,
+        post: job(InstagramStage.sending, fromChat: false),
+      );
+      expect(find.text('Ha scritto'), findsOneWidget);
+      await rig.unmount();
+      await rig.mount(
+        rig.activity(
+          phase: AgentPhase.writing,
+          scope: InferenceScope(ScopeKind.background),
+        ),
+        post: job(InstagramStage.sending),
+      );
+      expect(find.text('Ha scritto'), findsOneWidget);
       await rig.unmount();
     });
   });
