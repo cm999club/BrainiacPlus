@@ -244,7 +244,7 @@ void main() {
       await pump(tester, ProjectCraftPanel(projectPath: project.path));
       expect(find.text('logo.svg'), findsOneWidget);
       expect(find.text('hero.png'), findsOneWidget);
-      expect(findTooltip('Strumenti all\'agente'), findsNWidgets(2));
+      expect(find.text('Strumenti all\'agente'), findsNWidgets(2));
       await tester.tap(find.byKey(const ValueKey('craft.unlink.photocraft')));
       await tester.pumpAndSettle();
       expect(const ProjectCraftLinkStore().read(project.path).apps, [

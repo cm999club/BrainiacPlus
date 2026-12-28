@@ -365,7 +365,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.byKey(const ValueKey('agents.plus')));
     await tester.pump();
-    expect(find.text('Specialisti di ruolo'.toUpperCase()), findsOneWidget);
+    expect(find.text('Specialisti di ruolo'), findsOneWidget);
     expect(find.byKey(const ValueKey('role-sicurezza')), findsOneWidget);
     expect(find.text('Go Plus · Revisore · Tester'), findsOneWidget);
 
@@ -399,6 +399,6 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('agents.plus')));
     await tester.pump();
-    expect(find.text('MESTIERI DEI CONTENUTI'), findsOneWidget);
+    expect(find.text('Mestieri dei contenuti'), findsOneWidget);
   });
 }

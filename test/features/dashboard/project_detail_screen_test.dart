@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Tristate;
 
+import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/core/graph/source_graph_scanner.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_canvas.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_scene.dart';
@@ -1970,7 +1971,7 @@ void main() {
 
       final panel = find.byType(ProjectDescriptionPanel);
       await tester.enterText(
-        find.descendant(of: panel, matching: find.byType(TextField)),
+        find.descendant(of: panel, matching: find.byType(TextField)).first,
         'Un gioco 2D',
       );
       await tester.pump();
@@ -2600,6 +2601,7 @@ void main() {
 
         final toggle = find.byKey(const Key('settings-onboarded'));
         await tester.ensureVisible(toggle);
+        await tester.pump();
         await tester.tap(toggle);
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('panel-save')));
@@ -2958,7 +2960,10 @@ void main() {
       await open(tester);
       expect(_kitSays('Descrizione', 'Da scrivere'), findsOneWidget);
       await _kitOpen(tester, 'description');
-      await tester.enterText(fieldIn('description'), 'Gestionale per palestre');
+      await tester.enterText(
+        fieldIn('description').first,
+        'Gestionale per palestre',
+      );
       await tester.pump();
       await tester.tap(
         find.descendant(
@@ -3292,7 +3297,7 @@ void main() {
       floatAt(['description']);
       await open(tester);
       await tester.enterText(
-        inPanel('description', find.byType(TextField)),
+        inPanel('description', find.byType(TextField)).first,
         'Gestionale per palestre',
       );
       await tester.pump();
@@ -3336,11 +3341,11 @@ void main() {
             'Descrizione',
             (t) async {
               await t.enterText(
-                inPanel('description', find.byType(TextField)),
+                inPanel('description', find.byType(TextField)).first,
                 'Gestionale per palestre',
               );
             },
-            () => inPanel('description', find.byType(TextField)),
+            () => inPanel('description', find.byType(TextField)).first,
             'Gestionale per palestre',
           ),
           (
@@ -4519,12 +4524,8 @@ void main() {
       ),
     );
     await tester.pump();
-    IconButton play() => tester.widget<IconButton>(
-      find.ancestor(
-        of: find.byIcon(Icons.play_arrow_rounded),
-        matching: find.byType(IconButton),
-      ),
-    );
+    GlassButton play() =>
+        tester.widget<GlassButton>(find.byKey(const Key('plan-run-now')));
     expect(play().onPressed, isNotNull);
 
     final reply = chat.sendMessageStream('ciao');
