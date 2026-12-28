@@ -63,7 +63,10 @@ class OpenWaContainerControl {
   /// `openwa-personale`.
   static bool isOurs(ComfyContainerInfo info, String home) =>
       info.service == containerName &&
-      info.configFiles.contains('$home/ai/compose/whatsapp.yml');
+      // On Windows Docker writes the path with its own separators.
+      info.configFiles
+          .map((f) => f.replaceAll(r'\', '/'))
+          .contains('${home.replaceAll(r'\', '/')}/ai/compose/whatsapp.yml');
 
   Future<OpenWaContainerLookup> inspect() async {
     final docker = dockerPath;
