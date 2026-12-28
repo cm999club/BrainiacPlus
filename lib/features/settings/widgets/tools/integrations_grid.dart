@@ -31,6 +31,7 @@ class IntegrationsGrid extends StatelessWidget {
   static const parts = [
     ConnectionsSection.github,
     ConnectionsSection.whatsapp,
+    ConnectionsSection.instagram,
     ConnectionsSection.google,
     ConnectionsSection.echo,
     ConnectionsSection.seo,

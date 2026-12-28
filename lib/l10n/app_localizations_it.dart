@@ -31587,4 +31587,611 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pacResend => 'Rimanda la richiesta';
+
+  @override
+  String get igTitle => 'Instagram';
+
+  @override
+  String get igSub => 'Reel e storie video sui tuoi profili, dal computer.';
+
+  @override
+  String get igStatusTodo => 'da collegare';
+
+  @override
+  String get igStatusKey => 'chiave da rifare';
+
+  @override
+  String igStatusReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count profili',
+      one: 'un profilo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get igStatusBusy => 'sto pubblicando';
+
+  @override
+  String get igHeadTitle => 'Pubblica su Instagram';
+
+  @override
+  String get igHeadIntro =>
+      'Reel e storie video dal tuo computer ai tuoi profili. Niente esce senza il tuo sì.';
+
+  @override
+  String get igChecking => 'Chiedo a Instagram come stanno i profili…';
+
+  @override
+  String igCheckedAt(String time) {
+    return 'Controllato con Instagram alle $time.';
+  }
+
+  @override
+  String get igOffline => 'Instagram non risponde: quello che vedi è di prima.';
+
+  @override
+  String get igMenuKey => 'Cambia chiave';
+
+  @override
+  String get igMenuApp => 'Apri le tue app su Meta';
+
+  @override
+  String get igMenuOff => 'Scollega';
+
+  @override
+  String get igOffTitle => 'Scollegare Instagram?';
+
+  @override
+  String get igOffBody =>
+      'Tolgo la chiave da questo computer. I post già usciti restano dove sono. Su Meta la chiave vale ancora, finché non la revochi lì.';
+
+  @override
+  String get igFoundTitle =>
+      'C\'è già una chiave di Instagram su questo computer';
+
+  @override
+  String get igFoundBody =>
+      'La usa un altro programma, instagram-mcp. Se vuoi la copio qui: prima chiedo a Meta quali profili apre.';
+
+  @override
+  String get igFoundGo => 'Usa questa chiave';
+
+  @override
+  String get igNewKey => 'Preferisco farne una nuova';
+
+  @override
+  String get igStepsTitle => 'Tre cose da fare una volta sola su Meta';
+
+  @override
+  String get igStepsWhy =>
+      'È la strada ufficiale, gratuita: l\'app e la chiave sono tue, senza altri servizi in mezzo. I nomi fra virgolette sono quelli di Meta, in inglese.';
+
+  @override
+  String get igStep1 => 'La tua app su Meta';
+
+  @override
+  String get igStep1How =>
+      'Crea un\'app e collegala a un portfolio business: senza, la scheda che serve non compare. Tra i casi d\'uso scegli «Manage messaging & content on Instagram» e premi «Customize».';
+
+  @override
+  String get igStep1Open => 'Le tue app';
+
+  @override
+  String get igStep2 => 'I profili su cui pubblicare';
+
+  @override
+  String get igStep2How =>
+      'Nella scheda «API setup with Unified login» premi «Add account» per ogni profilo: dev\'essere Creator o Business. Poi accetta l\'invito su Instagram, in «Tester Invites».';
+
+  @override
+  String get igStep2Open => 'Gli inviti';
+
+  @override
+  String get igStep3 => 'La chiave';
+
+  @override
+  String get igStep3How =>
+      'Nella stessa scheda premi «Generate token» accanto al profilo e copiala: Meta la mostra una volta sola. Poi torna qui e incollala.';
+
+  @override
+  String get igLimitsTitle => 'Prima di metterla qui';
+
+  @override
+  String get igLimitsPower =>
+      'Con questa chiave si può pubblicare sui tuoi profili. La tengo in un file che apre solo il tuo utente e la nascondo a ogni modello. La togli quando vuoi, qui o su Meta.';
+
+  @override
+  String get igLimitsClosed =>
+      'I comandi dell\'agente girano in una sandbox dove quella cartella non c\'è. Con un\'eccezione: nei progetti in cui accendi Docker, l\'agente può leggere ogni file, chiave compresa.';
+
+  @override
+  String get igLimitsOpen =>
+      'Su questo computer i comandi dell\'agente non girano in una sandbox: rifiuto quelli che nominano la chiave e la tolgo dalle loro risposte, ma è una difesa più debole. Un comando che la aggira potrebbe leggerla.';
+
+  @override
+  String get igPaste => 'Incolla la chiave dagli appunti';
+
+  @override
+  String get igPasteHint => 'Non compare mai sullo schermo.';
+
+  @override
+  String get igPasteFirst => 'Prima leggi qui sopra e premi «Ho capito».';
+
+  @override
+  String get igAsking => 'Chiedo a Meta quali profili apre…';
+
+  @override
+  String get igKeyEmpty => 'Negli appunti non c\'è testo';
+
+  @override
+  String get igKeySecret => 'Questo è il segreto dell\'app, non la chiave';
+
+  @override
+  String get igKeyNumber => 'Questo è un numero, non la chiave';
+
+  @override
+  String get igKeyOther => 'Questa non sembra una chiave di Meta';
+
+  @override
+  String get igKeyHow =>
+      'Quella giusta comincia con EAA ed è molto lunga: compare quando premi «Generate token».';
+
+  @override
+  String get igKeyOld => 'Questa chiave non può mandare un file';
+
+  @override
+  String get igKeyOldHow =>
+      'È del vecchio tipo, comincia con IG. Rifalla dalla scheda «API setup with Unified login».';
+
+  @override
+  String get igNoProfiles => 'La chiave è buona, ma non apre nessun profilo';
+
+  @override
+  String get igNoProfilesHow =>
+      'Su Meta premi «Generate token» proprio accanto al profilo su cui vuoi pubblicare.';
+
+  @override
+  String get igSaveFailed => 'Non riesco a salvare la chiave';
+
+  @override
+  String get igNewPost => 'Nuovo post';
+
+  @override
+  String igToday(int used, int total) {
+    return 'oggi $used su $total';
+  }
+
+  @override
+  String get igNoPublish => 'la chiave non può pubblicare qui';
+
+  @override
+  String get igReel => 'Reel';
+
+  @override
+  String get igStory => 'Storia';
+
+  @override
+  String get igReelHelp =>
+      'Fino a 15 minuti. Resta sul profilo e passa nel feed.';
+
+  @override
+  String get igStoryHelp =>
+      'Fino a 60 secondi. Sparisce dopo 24 ore, e non ha testo né collaboratori.';
+
+  @override
+  String get igDrop => 'Trascina qui il video';
+
+  @override
+  String get igDropHint =>
+      'MP4 o MOV, meglio in verticale 9:16. Le foto non ancora.';
+
+  @override
+  String get igPick => 'Scegli il video';
+
+  @override
+  String get igPickTitle => 'Il video da pubblicare';
+
+  @override
+  String get igPickOther => 'Cambia video';
+
+  @override
+  String igReading(String name) {
+    return 'Leggo $name…';
+  }
+
+  @override
+  String igUnreadable(String name) {
+    return 'Non riesco a leggere $name';
+  }
+
+  @override
+  String get igWatch => 'Guarda il video';
+
+  @override
+  String get igNoSound => 'senza audio';
+
+  @override
+  String get igVidNotVideo => 'Non è un video MP4 o MOV.';
+
+  @override
+  String get igVidIncomplete =>
+      'Il file è incompleto: finisce prima del video.';
+
+  @override
+  String get igVidNoPicture => 'C\'è solo l\'audio, mancano le immagini.';
+
+  @override
+  String igVidTooShort(String value) {
+    return 'Dura $value: il minimo è 0:03.';
+  }
+
+  @override
+  String igVidTooLong(String value, String limit) {
+    return 'Dura $value: il massimo è $limit.';
+  }
+
+  @override
+  String igVidTooBig(String value, String limit) {
+    return 'Pesa $value: il massimo è $limit.';
+  }
+
+  @override
+  String get igVidNoLength =>
+      'Il file non dice quanto dura: Instagram potrebbe rifiutarlo.';
+
+  @override
+  String igVidCodec(String value) {
+    return 'Le immagini sono in $value: Instagram chiede H.264 o HEVC.';
+  }
+
+  @override
+  String igVidAudio(String value) {
+    return 'L\'audio è in $value: Instagram chiede AAC.';
+  }
+
+  @override
+  String igVidWide(String value) {
+    return 'È largo $value pixel: Instagram ne accetta 1920.';
+  }
+
+  @override
+  String igVidFps(String value) {
+    return 'Va a $value fotogrammi al secondo: Instagram ne chiede da 23 a 60.';
+  }
+
+  @override
+  String igVidRate(String value) {
+    return 'Ha $value megabit al secondo: Instagram ne accetta 25.';
+  }
+
+  @override
+  String igVidShape(String value) {
+    return 'È $value, non 9:16: si vedrà tagliato o con le bande.';
+  }
+
+  @override
+  String get igVidIndex =>
+      'Se Instagram lo rifiuta, esportalo con «fast start» acceso: l\'indice è in fondo al file.';
+
+  @override
+  String get igCaption => 'Testo del reel';
+
+  @override
+  String get igCaptionHint => 'Scrivi quello che si leggerà sotto il video';
+
+  @override
+  String igChars(int used) {
+    return '$used su 2200 caratteri';
+  }
+
+  @override
+  String igTags(int used) {
+    return '$used hashtag su 30';
+  }
+
+  @override
+  String igMentions(int used) {
+    return '$used menzioni su 20';
+  }
+
+  @override
+  String get igCollab => 'Collaboratori, fino a 3';
+
+  @override
+  String get igCollabHelp =>
+      'Ricevono un invito: se lo accettano, il reel esce anche sul loro profilo.';
+
+  @override
+  String get igCollabMany => 'Al massimo 3 collaboratori.';
+
+  @override
+  String get igCollabBad =>
+      'Solo nomi di Instagram: lettere, numeri, punti e trattini bassi.';
+
+  @override
+  String get igCover => 'Copertina';
+
+  @override
+  String get igAi => 'Fatto con l\'AI';
+
+  @override
+  String get igAiHelp =>
+      'Chiede a Instagram di mettere la sua etichetta sull\'AI.';
+
+  @override
+  String igPublish(String name) {
+    return 'Pubblica su @$name…';
+  }
+
+  @override
+  String get igTry => 'Prova senza pubblicare';
+
+  @override
+  String get igTryWhy =>
+      'La prova manda il video a Instagram e si ferma prima dell\'ultimo passo: non lo vede nessuno.';
+
+  @override
+  String get igFixFirst => 'Prima sistema quello che è segnato in rosso.';
+
+  @override
+  String get igPreview => 'Anteprima';
+
+  @override
+  String get igPreviewEmpty => 'Qui vedrai il video';
+
+  @override
+  String get igPreviewNone => 'Non riesco a ricavarne una foto';
+
+  @override
+  String get igPreviewFfmpeg =>
+      'Per vedere una foto del video serve FFmpeg. Per pubblicare no.';
+
+  @override
+  String get igPreviewNote =>
+      'Anteprima di BrainiacPlus: su Instagram avrà il suo aspetto.';
+
+  @override
+  String igWith(String names) {
+    return 'con $names';
+  }
+
+  @override
+  String get igNoCaption => 'Senza testo';
+
+  @override
+  String igConfirmReel(String name) {
+    return 'Pubblicare il reel su @$name?';
+  }
+
+  @override
+  String igConfirmStory(String name) {
+    return 'Pubblicare la storia su @$name?';
+  }
+
+  @override
+  String get igConfirmBody =>
+      'Lo vedranno tutti, subito. Da qui non si può togliere: si elimina da Instagram.';
+
+  @override
+  String igConfirmTwice(String date) {
+    return 'Questo video l\'hai già pubblicato qui: $date.';
+  }
+
+  @override
+  String get igConfirmGo => 'Pubblica adesso';
+
+  @override
+  String igGoing(String name) {
+    return 'Verso @$name';
+  }
+
+  @override
+  String igTrying(String name) {
+    return 'Prova su @$name: non la vede nessuno';
+  }
+
+  @override
+  String get igStageChecking => 'Controllo la chiave, i limiti e il file';
+
+  @override
+  String get igStageSending => 'Mando il video a Instagram';
+
+  @override
+  String get igStageProcessing => 'Instagram lo prepara';
+
+  @override
+  String get igStagePublishing => 'Lo rendo pubblico';
+
+  @override
+  String get igStageReady => 'Mi fermo qui';
+
+  @override
+  String get igTooLate => 'Non si ferma più: la richiesta è già partita.';
+
+  @override
+  String get igReadyTitle => 'È pronto su Instagram, e non lo vede nessuno';
+
+  @override
+  String get igReadyBody =>
+      'Instagram lo tiene per un giorno, poi lo butta da sé.';
+
+  @override
+  String get igReadyGo => 'Pubblica…';
+
+  @override
+  String get igReadyLeave => 'Lascia perdere';
+
+  @override
+  String igDone(String name) {
+    return 'È su @$name';
+  }
+
+  @override
+  String get igDoneBody => 'Lo vedono tutti da adesso.';
+
+  @override
+  String get igCaptionLost =>
+      'Instagram l\'ha pubblicato senza il testo: aggiungilo da lì.';
+
+  @override
+  String get igOpen => 'Apri su Instagram';
+
+  @override
+  String get igOpenProfile => 'Guarda il profilo';
+
+  @override
+  String get igAnother => 'Un altro post';
+
+  @override
+  String get igBackToPost => 'Torna al post';
+
+  @override
+  String get igCheckAgain => 'Controlla di nuovo';
+
+  @override
+  String get igErrNetwork => 'Non riesco a raggiungere Instagram';
+
+  @override
+  String get igErrNetworkHow => 'Controlla la connessione e riprova.';
+
+  @override
+  String get igErrKey => 'La chiave di Instagram non vale più';
+
+  @override
+  String get igErrKeyHow =>
+      'È scaduta o è stata revocata. Rifalla su Meta con «Generate token» e incollala qui.';
+
+  @override
+  String get igErrNotAllowed => 'Questa chiave non può pubblicare qui';
+
+  @override
+  String get igErrNotAllowedHow =>
+      'Il profilo dev\'essere Creator o Business. Se lo è, rifai la chiave scegliendo quel profilo e il permesso di pubblicare.';
+
+  @override
+  String get igErrSecret => 'La tua app su Meta chiede anche il segreto';
+
+  @override
+  String get igErrSecretHow =>
+      'Nelle impostazioni avanzate della tua app spegni «Require App Secret», poi riprova.';
+
+  @override
+  String get igErrCalls => 'Troppe richieste in poco tempo';
+
+  @override
+  String get igErrCallsHow =>
+      'Instagram chiede di aspettare. Riprova più tardi.';
+
+  @override
+  String get igErrDaily => 'Per oggi le pubblicazioni sono finite';
+
+  @override
+  String get igErrDailyHow =>
+      'Instagram le conta sulle ultime 24 ore. Riprova domani.';
+
+  @override
+  String get igErrRestricted => 'Instagram ha bloccato questa pubblicazione';
+
+  @override
+  String get igErrRestrictedHow =>
+      'Il profilo può avere un limite, o il post gli sembra spam. Apri Instagram e guarda se c\'è un avviso.';
+
+  @override
+  String get igErrVideo => 'Instagram non accetta questo video';
+
+  @override
+  String get igErrVideoHow =>
+      'Esportalo in MP4, con immagini H.264, audio AAC e da 23 a 60 fotogrammi al secondo.';
+
+  @override
+  String get igErrCaption => 'Il testo è troppo lungo';
+
+  @override
+  String get igErrCaptionHow => 'Il massimo è 2200 caratteri, con 30 hashtag.';
+
+  @override
+  String get igErrTags => 'Troppi hashtag';
+
+  @override
+  String get igErrMentions => 'Troppe menzioni';
+
+  @override
+  String get igErrMentionsHow => 'Il massimo è 20.';
+
+  @override
+  String get igErrCover => 'La copertina cade dopo la fine del video';
+
+  @override
+  String get igErrCoverHow => 'Scegli un momento prima.';
+
+  @override
+  String get igErrNotReady => 'Instagram non ha ancora finito col video';
+
+  @override
+  String get igErrNotReadyHow =>
+      'Riprova fra un minuto: riparto da dove eravamo.';
+
+  @override
+  String get igErrExpired => 'Il post preparato è scaduto';
+
+  @override
+  String get igErrExpiredHow =>
+      'Instagram lo tiene per un giorno solo. Riprova: lo rimando dal file.';
+
+  @override
+  String get igErrTemporary => 'Instagram ha un problema';
+
+  @override
+  String get igErrTemporaryHow => 'Non dipende da te. Riprova fra poco.';
+
+  @override
+  String get igErrSlow => 'Instagram ci sta mettendo troppo';
+
+  @override
+  String get igErrSlowHow =>
+      'Dopo dieci minuti non aveva ancora finito. Riprova più tardi, o con un file più leggero.';
+
+  @override
+  String get igErrChanged => 'Il file è cambiato';
+
+  @override
+  String get igErrChangedHow =>
+      'Non è più quello che hai visto, quindi non l\'ho pubblicato. Sceglilo di nuovo.';
+
+  @override
+  String get igErrFile => 'Non riesco a leggere il file';
+
+  @override
+  String get igErrFileHow => 'Guarda se è ancora al suo posto.';
+
+  @override
+  String get igErrUnclear => 'Non so se il post è uscito';
+
+  @override
+  String get igErrUnclearHow =>
+      'La richiesta è partita e la risposta si è persa. Guarda il profilo, o fammi controllare di nuovo: non ne faccio mai un secondo.';
+
+  @override
+  String get igErrOther => 'Instagram ha risposto di no';
+
+  @override
+  String get igLog => 'Pubblicati dall\'app';
+
+  @override
+  String igLogAll(int count) {
+    return 'Mostra tutti ($count)';
+  }
+
+  @override
+  String get igLogChat => 'dalla chat';
+
+  @override
+  String get igLegal =>
+      'Instagram e il suo logo sono marchi di Meta Platforms, Inc. BrainiacPlus è un progetto indipendente, non affiliato a Meta né approvato da Meta.';
+
+  @override
+  String get igClosing => 'Un post per Instagram';
 }

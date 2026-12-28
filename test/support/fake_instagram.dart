@@ -44,6 +44,9 @@ class FakeInstagram {
   /// How many bytes each upload lets through before the line drops.
   final dropAfter = <int>[];
 
+  /// The part of the file after which an upload stands still for good.
+  double? holdAt;
+
   http.Client open() => _FakeClient(this);
 
   void refuse(
@@ -206,6 +209,9 @@ class FakeInstagram {
       }
       got += piece.length;
       post.bytes.add(piece);
+      if (holdAt case final part? when post.bytes.length >= part * post.size) {
+        await Completer<void>().future;
+      }
     }
     return _json(200, {'success': true, 'message': 'Upload successful.'});
   }

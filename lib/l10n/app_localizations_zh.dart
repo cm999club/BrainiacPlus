@@ -30016,4 +30016,577 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pacResend => '重新发送请求';
+
+  @override
+  String get igTitle => 'Instagram';
+
+  @override
+  String get igSub => '从电脑把 Reels 和视频快拍发到你的主页。';
+
+  @override
+  String get igStatusTodo => '未连接';
+
+  @override
+  String get igStatusKey => '密钥需更新';
+
+  @override
+  String igStatusReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个主页',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get igStatusBusy => '正在发布';
+
+  @override
+  String get igHeadTitle => '发布到 Instagram';
+
+  @override
+  String get igHeadIntro => '把 Reels 和视频快拍从你的电脑发到你的主页。没有你的同意，什么都不会发出。';
+
+  @override
+  String get igChecking => '正在向 Instagram 查询你的主页…';
+
+  @override
+  String igCheckedAt(String time) {
+    return '已于 $time 与 Instagram 核对。';
+  }
+
+  @override
+  String get igOffline => 'Instagram 没有响应：你看到的是之前的信息。';
+
+  @override
+  String get igMenuKey => '更换密钥';
+
+  @override
+  String get igMenuApp => '打开你在 Meta 的应用';
+
+  @override
+  String get igMenuOff => '断开连接';
+
+  @override
+  String get igOffTitle => '断开 Instagram？';
+
+  @override
+  String get igOffBody => '我会从这台电脑移除密钥。已发布的内容保持不变。在 Meta 上密钥仍然有效，直到你在那里撤销它。';
+
+  @override
+  String get igFoundTitle => '这台电脑上已有一个 Instagram 密钥';
+
+  @override
+  String get igFoundBody =>
+      '另一个程序 instagram-mcp 正在使用它。需要的话我可以复制到这里：会先向 Meta 确认它能打开哪些主页。';
+
+  @override
+  String get igFoundGo => '使用此密钥';
+
+  @override
+  String get igNewKey => '我想重新生成一个';
+
+  @override
+  String get igStepsTitle => '在 Meta 上只需做一次的三件事';
+
+  @override
+  String get igStepsWhy => '这是官方且免费的方式：应用和密钥都属于你，中间没有其他服务。引号中的名称是 Meta 的英文名称。';
+
+  @override
+  String get igStep1 => '你在 Meta 的应用';
+
+  @override
+  String get igStep1How =>
+      '创建一个应用并将其关联到商务组合：否则不会出现所需的标签页。在用例中选择“Manage messaging & content on Instagram”，然后点击“Customize”。';
+
+  @override
+  String get igStep1Open => '你的应用';
+
+  @override
+  String get igStep2 => '要发布的主页';
+
+  @override
+  String get igStep2How =>
+      '在“API setup with Unified login”标签页中，为每个主页点击“Add account”：必须是创作者或商家账号。然后在 Instagram 的“Tester Invites”中接受邀请。';
+
+  @override
+  String get igStep2Open => '邀请';
+
+  @override
+  String get igStep3 => '密钥';
+
+  @override
+  String get igStep3How =>
+      '在同一标签页中，点击主页旁的“Generate token”并复制：Meta 只显示一次。然后回到这里粘贴。';
+
+  @override
+  String get igLimitsTitle => '放入之前';
+
+  @override
+  String get igLimitsPower =>
+      '此密钥可以在你的主页上发布内容。我把它保存在只有你的用户能打开的文件中，并对所有模型隐藏。你可以随时在这里或在 Meta 上移除它。';
+
+  @override
+  String get igLimitsClosed =>
+      '智能体的命令在沙盒中运行，那里没有这个文件夹。有一个例外：在你开启 Docker 的项目中，智能体可以读取所有文件，包括密钥。';
+
+  @override
+  String get igLimitsOpen =>
+      '在这台电脑上，智能体的命令不在沙盒中运行：我会拒绝提到密钥的命令，并从输出中去掉它，但这种保护较弱。绕过它的命令可能读到密钥。';
+
+  @override
+  String get igPaste => '从剪贴板粘贴密钥';
+
+  @override
+  String get igPasteHint => '它绝不会显示在屏幕上。';
+
+  @override
+  String get igPasteFirst => '请先阅读上面的说明并点击“我已了解”。';
+
+  @override
+  String get igAsking => '正在向 Meta 查询它能打开哪些主页…';
+
+  @override
+  String get igKeyEmpty => '剪贴板中没有文字';
+
+  @override
+  String get igKeySecret => '这是应用密钥（App Secret），不是访问密钥';
+
+  @override
+  String get igKeyNumber => '这是一个编号，不是密钥';
+
+  @override
+  String get igKeyOther => '这不像是 Meta 的密钥';
+
+  @override
+  String get igKeyHow => '正确的密钥以 EAA 开头且很长：点击“Generate token”时会显示。';
+
+  @override
+  String get igKeyOld => '此密钥无法发送文件';
+
+  @override
+  String get igKeyOldHow =>
+      '它是以 IG 开头的旧类型。请在“API setup with Unified login”标签页重新生成。';
+
+  @override
+  String get igNoProfiles => '密钥有效，但打不开任何主页';
+
+  @override
+  String get igNoProfilesHow => '在 Meta 上，点击要发布的主页旁边的“Generate token”。';
+
+  @override
+  String get igSaveFailed => '无法保存密钥';
+
+  @override
+  String get igNewPost => '新内容';
+
+  @override
+  String igToday(int used, int total) {
+    return '今日 $used/$total';
+  }
+
+  @override
+  String get igNoPublish => '密钥无法在此发布';
+
+  @override
+  String get igReel => 'Reels';
+
+  @override
+  String get igStory => '快拍';
+
+  @override
+  String get igReelHelp => '最长 15 分钟。会保留在主页并出现在动态中。';
+
+  @override
+  String get igStoryHelp => '最长 60 秒。24 小时后消失，没有文案和协作者。';
+
+  @override
+  String get igDrop => '将视频拖到这里';
+
+  @override
+  String get igDropHint => 'MP4 或 MOV，最好是 9:16 竖屏。暂不支持照片。';
+
+  @override
+  String get igPick => '选择视频';
+
+  @override
+  String get igPickTitle => '要发布的视频';
+
+  @override
+  String get igPickOther => '更换视频';
+
+  @override
+  String igReading(String name) {
+    return '正在读取 $name…';
+  }
+
+  @override
+  String igUnreadable(String name) {
+    return '无法读取 $name';
+  }
+
+  @override
+  String get igWatch => '观看视频';
+
+  @override
+  String get igNoSound => '无声音';
+
+  @override
+  String get igVidNotVideo => '这不是 MP4 或 MOV 视频。';
+
+  @override
+  String get igVidIncomplete => '文件不完整：在视频结束前就中断了。';
+
+  @override
+  String get igVidNoPicture => '只有声音，没有画面。';
+
+  @override
+  String igVidTooShort(String value) {
+    return '时长 $value：最短为 0:03。';
+  }
+
+  @override
+  String igVidTooLong(String value, String limit) {
+    return '时长 $value：最长为 $limit。';
+  }
+
+  @override
+  String igVidTooBig(String value, String limit) {
+    return '大小 $value：最大为 $limit。';
+  }
+
+  @override
+  String get igVidNoLength => '文件没有写明时长：Instagram 可能会拒绝。';
+
+  @override
+  String igVidCodec(String value) {
+    return '画面编码为 $value：Instagram 要求 H.264 或 HEVC。';
+  }
+
+  @override
+  String igVidAudio(String value) {
+    return '音频编码为 $value：Instagram 要求 AAC。';
+  }
+
+  @override
+  String igVidWide(String value) {
+    return '宽度为 $value 像素：Instagram 最多接受 1920。';
+  }
+
+  @override
+  String igVidFps(String value) {
+    return '帧率为每秒 $value 帧：Instagram 要求 23 到 60。';
+  }
+
+  @override
+  String igVidRate(String value) {
+    return '码率为每秒 $value 兆比特：Instagram 最多接受 25。';
+  }
+
+  @override
+  String igVidShape(String value) {
+    return '尺寸为 $value，不是 9:16：显示时会被裁剪或带黑边。';
+  }
+
+  @override
+  String get igVidIndex => '如果 Instagram 拒绝，请在导出时开启“fast start”：索引位于文件末尾。';
+
+  @override
+  String get igCaption => 'Reels 文案';
+
+  @override
+  String get igCaptionHint => '写下视频下方显示的文字';
+
+  @override
+  String igChars(int used) {
+    return '$used/2200 个字符';
+  }
+
+  @override
+  String igTags(int used) {
+    return '$used/30 个话题标签';
+  }
+
+  @override
+  String igMentions(int used) {
+    return '$used/20 次提及';
+  }
+
+  @override
+  String get igCollab => '协作者，最多 3 位';
+
+  @override
+  String get igCollabHelp => '他们会收到邀请：接受后，Reels 也会出现在他们的主页。';
+
+  @override
+  String get igCollabMany => '最多 3 位协作者。';
+
+  @override
+  String get igCollabBad => '只能填写 Instagram 用户名：字母、数字、句点和下划线。';
+
+  @override
+  String get igCover => '封面';
+
+  @override
+  String get igAi => '由 AI 制作';
+
+  @override
+  String get igAiHelp => '请 Instagram 加上它的 AI 标签。';
+
+  @override
+  String igPublish(String name) {
+    return '发布到 @$name…';
+  }
+
+  @override
+  String get igTry => '试发但不公开';
+
+  @override
+  String get igTryWhy => '试发会把视频传到 Instagram，并在最后一步前停下：没有人会看到。';
+
+  @override
+  String get igFixFirst => '请先处理标红的内容。';
+
+  @override
+  String get igPreview => '预览';
+
+  @override
+  String get igPreviewEmpty => '视频会显示在这里';
+
+  @override
+  String get igPreviewNone => '无法截取画面';
+
+  @override
+  String get igPreviewFfmpeg => '查看视频画面需要 FFmpeg，发布则不需要。';
+
+  @override
+  String get igPreviewNote => '这是 BrainiacPlus 的预览：在 Instagram 上会以其自身样式显示。';
+
+  @override
+  String igWith(String names) {
+    return '与 $names';
+  }
+
+  @override
+  String get igNoCaption => '无文案';
+
+  @override
+  String igConfirmReel(String name) {
+    return '将 Reels 发布到 @$name？';
+  }
+
+  @override
+  String igConfirmStory(String name) {
+    return '将快拍发布到 @$name？';
+  }
+
+  @override
+  String get igConfirmBody => '所有人会立即看到。无法从这里撤下：需要在 Instagram 上删除。';
+
+  @override
+  String igConfirmTwice(String date) {
+    return '你已经在这里发布过这个视频：$date。';
+  }
+
+  @override
+  String get igConfirmGo => '立即发布';
+
+  @override
+  String igGoing(String name) {
+    return '正在发往 @$name';
+  }
+
+  @override
+  String igTrying(String name) {
+    return '在 @$name 上试发：没有人会看到';
+  }
+
+  @override
+  String get igStageChecking => '检查密钥、限制和文件';
+
+  @override
+  String get igStageSending => '将视频传到 Instagram';
+
+  @override
+  String get igStageProcessing => 'Instagram 正在处理';
+
+  @override
+  String get igStagePublishing => '设为公开';
+
+  @override
+  String get igStageReady => '到此为止';
+
+  @override
+  String get igTooLate => '已无法停止：请求已经发出。';
+
+  @override
+  String get igReadyTitle => '已在 Instagram 上准备好，没有人能看到';
+
+  @override
+  String get igReadyBody => 'Instagram 会保留一天，之后自动丢弃。';
+
+  @override
+  String get igReadyGo => '发布…';
+
+  @override
+  String get igReadyLeave => '算了';
+
+  @override
+  String igDone(String name) {
+    return '已发布到 @$name';
+  }
+
+  @override
+  String get igDoneBody => '现在所有人都能看到。';
+
+  @override
+  String get igCaptionLost => 'Instagram 发布时没有带上文案：请在那里补上。';
+
+  @override
+  String get igOpen => '在 Instagram 上打开';
+
+  @override
+  String get igOpenProfile => '查看主页';
+
+  @override
+  String get igAnother => '再发一条';
+
+  @override
+  String get igBackToPost => '返回内容';
+
+  @override
+  String get igCheckAgain => '再次检查';
+
+  @override
+  String get igErrNetwork => '无法连接 Instagram';
+
+  @override
+  String get igErrNetworkHow => '请检查网络后重试。';
+
+  @override
+  String get igErrKey => 'Instagram 密钥已失效';
+
+  @override
+  String get igErrKeyHow => '它已过期或被撤销。请在 Meta 上用“Generate token”重新生成并粘贴到这里。';
+
+  @override
+  String get igErrNotAllowed => '此密钥无法在此发布';
+
+  @override
+  String get igErrNotAllowedHow => '主页必须是创作者或商家账号。如果是，请重新生成密钥，并选择该主页和发布权限。';
+
+  @override
+  String get igErrSecret => '你的 Meta 应用还要求提供密钥（App Secret）';
+
+  @override
+  String get igErrSecretHow => '在应用的高级设置中关闭“Require App Secret”，然后重试。';
+
+  @override
+  String get igErrCalls => '短时间内请求过多';
+
+  @override
+  String get igErrCallsHow => 'Instagram 要求等待。请稍后再试。';
+
+  @override
+  String get igErrDaily => '今天的发布次数已用完';
+
+  @override
+  String get igErrDailyHow => 'Instagram 按最近 24 小时计算。请明天再试。';
+
+  @override
+  String get igErrRestricted => 'Instagram 阻止了此次发布';
+
+  @override
+  String get igErrRestrictedHow => '主页可能受到限制，或内容被视为垃圾信息。请打开 Instagram 查看是否有通知。';
+
+  @override
+  String get igErrVideo => 'Instagram 不接受此视频';
+
+  @override
+  String get igErrVideoHow => '请导出为 MP4：H.264 画面、AAC 音频、每秒 23 到 60 帧。';
+
+  @override
+  String get igErrCaption => '文案过长';
+
+  @override
+  String get igErrCaptionHow => '最多 2200 个字符、30 个话题标签。';
+
+  @override
+  String get igErrTags => '话题标签过多';
+
+  @override
+  String get igErrMentions => '提及过多';
+
+  @override
+  String get igErrMentionsHow => '最多 20 次。';
+
+  @override
+  String get igErrCover => '封面位置超出视频结尾';
+
+  @override
+  String get igErrCoverHow => '请选择更早的时刻。';
+
+  @override
+  String get igErrNotReady => 'Instagram 还没有处理完视频';
+
+  @override
+  String get igErrNotReadyHow => '请一分钟后重试：我会从中断处继续。';
+
+  @override
+  String get igErrExpired => '准备好的内容已过期';
+
+  @override
+  String get igErrExpiredHow => 'Instagram 只保留一天。请重试：我会从文件重新发送。';
+
+  @override
+  String get igErrTemporary => 'Instagram 出现问题';
+
+  @override
+  String get igErrTemporaryHow => '不是你的问题。请稍后重试。';
+
+  @override
+  String get igErrSlow => 'Instagram 处理时间过长';
+
+  @override
+  String get igErrSlowHow => '十分钟后仍未完成。请稍后再试，或使用更小的文件。';
+
+  @override
+  String get igErrChanged => '文件已更改';
+
+  @override
+  String get igErrChangedHow => '它已不是你看到的那个文件，所以我没有发布。请重新选择。';
+
+  @override
+  String get igErrFile => '无法读取文件';
+
+  @override
+  String get igErrFileHow => '请查看它是否还在原处。';
+
+  @override
+  String get igErrUnclear => '不确定内容是否已发布';
+
+  @override
+  String get igErrUnclearHow => '请求已发出，但回应丢失了。请查看主页，或让我再检查一次：我绝不会重复发布。';
+
+  @override
+  String get igErrOther => 'Instagram 拒绝了';
+
+  @override
+  String get igLog => '通过应用发布的内容';
+
+  @override
+  String igLogAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String get igLogChat => '来自聊天';
+
+  @override
+  String get igLegal =>
+      'Instagram 及其标志是 Meta Platforms, Inc. 的商标。BrainiacPlus 是独立项目，与 Meta 无关联，也未获其认可。';
+
+  @override
+  String get igClosing => '一条 Instagram 内容';
 }

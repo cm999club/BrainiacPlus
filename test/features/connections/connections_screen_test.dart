@@ -336,7 +336,16 @@ void main() {
       final cursor = find.byKey(
         const ValueKey('connections.menu.assistant.Cursor'),
       );
-      await tester.ensureVisible(cursor);
+      await tester.scrollUntilVisible(
+        cursor,
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey('connections.menu')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(cursor);
       await tester.pumpAndSettle();
