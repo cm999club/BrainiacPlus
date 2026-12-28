@@ -160,6 +160,7 @@ const List<CraftApp> craftSuite = [
     },
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'command_list',
         'command_run',
         'doc_inspect',
@@ -176,16 +177,13 @@ const List<CraftApp> craftSuite = [
     extensions: {'svg', 'vectorcraft'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'command_list',
         'command_run',
         'doc_inspect',
         'open_file',
         'save_file',
       ],
-      // Senza `--headless` la CLI prova prima a collegarsi a una GUI già
-      // aperta su 127.0.0.1:7979 (vectorcraft-cli --help). Solo le root di
-      // automazione lo implicano, e qui non se ne passano.
-      extraArgs: ['--headless'],
     ),
   ),
   CraftApp(
@@ -196,6 +194,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'fcproj', 'mp4', 'mov', 'mkv', 'webm'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'command_list',
         'command_run',
         'doc_inspect',
@@ -211,6 +210,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'dng', 'arw', 'cr2', 'cr3', 'nef', 'raf', 'orf', 'rw2', 'pef'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'command_list',
         'command_run',
         'doc_inspect',
@@ -226,6 +226,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'pdf'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'doc_open',
         'doc_info',
         'text_extract',
@@ -243,6 +244,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'ecproj'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'command_list',
         'command_run',
         'doc_inspect',
@@ -258,6 +260,7 @@ const List<CraftApp> craftSuite = [
     repo: 'storytold/designcraft',
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'list_commands',
         'execute',
         'inspect_document',
@@ -285,6 +288,7 @@ const List<CraftApp> craftSuite = [
     },
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'list_commands',
         'execute',
         'inspect_document',
@@ -301,6 +305,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'wav', 'aif', 'aiff', 'flac', 'mp3', 'mid', 'midi', 'scraft'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'list_commands',
         'execute',
         'inspect_session',
@@ -317,6 +322,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'pptx', 'potx', 'ppsx', 'deckcraft'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'list_commands',
         'run_command',
         'inspect_document',
@@ -333,6 +339,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'dxf', 'dwg'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'list_commands',
         'execute',
         'inspect_drawing',
@@ -349,6 +356,7 @@ const List<CraftApp> craftSuite = [
     extensions: {'xlsx', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv'},
     mcp: CraftMcpProfile(
       allowedTools: [
+        'agent_folders',
         'list_commands',
         'execute_command',
         'inspect_workbook',

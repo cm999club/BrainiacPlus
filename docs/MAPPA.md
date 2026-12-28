@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (348 documenti)
+## Catalogo (349 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -164,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (131)
+## Spec (design) per area (132)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -284,7 +284,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-11-15 | [`flutter-3-50-opportunities.md`](superpowers/specs/2026-11-15-flutter-3-50-opportunities.md) | Cosa sblocca Flutter 3.50 per BrainiacPlus |
 | ● | 2026-11-19 | [`settings-ia-design.md`](superpowers/specs/2026-11-19-settings-ia-design.md) | Impostazioni: nuova architettura (macro-categorie, sottocategorie, pagine dedicate) |
 
-### Chat, agente e thread (24)
+### Chat, agente e thread (25)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -312,6 +312,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-12-08 | [`chat-bars-undo-design.md`](superpowers/specs/2026-12-08-chat-bars-undo-design.md) | Chat: barre, menu ⋯ del progetto, Ctrl+Z (2026-12-08) |
 | ● | 2026-12-17 | [`background-team-design.md`](superpowers/specs/2026-12-17-background-team-design.md) | Agenti in background come squadra del progetto |
 | ● | 2026-12-26 | [`agents-in-conversations-design.md`](superpowers/specs/2026-12-26-agents-in-conversations-design.md) | Agenti in background tra le conversazioni |
+| ● | 2026-12-28 | [`agents-in-other-programs-design.md`](superpowers/specs/2026-12-28-agents-in-other-programs-design.md) | Vedere cosa fanno gli agenti negli altri programmi |
 
 ### Progetti e plancia (17)
 

@@ -33,6 +33,9 @@ const _userPhoto = McpServerConfig(
 
 CraftApp _app(String id) => craftAppById(id)!;
 
+const _folders =
+    ' Se agent_folders nomina altre cartelle, valgono solo quelle.';
+
 void main() {
   group('craftMcpServer', () {
     test('photocraft: flatpak run della CLI, una --filesystem per root', () {
@@ -59,6 +62,7 @@ void main() {
       expect(
         s.allowedTools,
         orderedEquals([
+          'agent_folders',
           'command_list',
           'command_run',
           'doc_inspect',
@@ -97,15 +101,11 @@ void main() {
       }
     });
 
-    test('dopo «mcp» solo vectorcraft aggiunge un flag: --headless', () {
+    test('dopo «mcp» nessun flag: l\'app aperta che lascia entrare gli '
+        'agenti si vede lavorare', () {
       for (final app in craftSuite) {
         final args = craftMcpServer(app, _roots).args;
-        final tail = args.sublist(args.indexOf('mcp') + 1);
-        expect(
-          tail,
-          app.id == 'vectorcraft' ? orderedEquals(['--headless']) : isEmpty,
-          reason: app.id,
-        );
+        expect(args.last, 'mcp', reason: app.id);
       }
     });
 
@@ -170,7 +170,7 @@ void main() {
       expect(
         s.hint,
         'File: usa percorsi assoluti dentro /home/u/sviluppo, '
-        '/home/u/progetti; altrove il salvataggio si perde.',
+        '/home/u/progetti; altrove il salvataggio si perde.$_folders',
       );
     });
 
@@ -198,7 +198,7 @@ void main() {
         craftMcpHint(_roots),
         'File: usa percorsi assoluti dentro '
         '/home/u/BrainiacPlus/agent_workspace, /home/u/sviluppo; '
-        'altrove il salvataggio si perde.',
+        'altrove il salvataggio si perde.$_folders',
       );
       expect(
         craftMcpHint(_moreRoots),
@@ -213,7 +213,7 @@ void main() {
       );
       expect(
         craftMcpHint(const ['/a:b']),
-        'File: solo le cartelle dell\'app; altrove il salvataggio si perde.',
+        'File: solo le cartelle dell\'app; altrove il salvataggio si perde.$_folders',
       );
       expect(craftMcpHint(const []), craftMcpHint(const ['/a:b']));
     });

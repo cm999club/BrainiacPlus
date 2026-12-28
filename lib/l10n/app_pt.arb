@@ -8038,5 +8038,22 @@
   "pacUseAgent": "Mudar para Agente",
   "pacReadyTitle": "Agora o agente pode trabalhar",
   "pacReadyBody": "Reenvie o pedido anterior e ele o executa no computador.",
-  "pacResend": "Reenviar o pedido"
+  "pacResend": "Reenviar o pedido",
+  "taInWindow": "na janela aberta",
+  "taNoWindow": "sem janela",
+  "taWaiting": "Esperando o seu ok",
+  "taThinking": "Pensando no próximo passo",
+  "taStopped": "Parado",
+  "taRefused": "Não aprovado",
+  "taDone": "Feito",
+  "taShow": "Mostrar as operações",
+  "taHide": "Ocultar as operações",
+  "taPicture": "O documento agora, desenhado pelo programa",
+  "taOperations": "{count, plural, one{1 operação} other{{count} operações}}",
+  "@taOperations": {"placeholders": {"count": {"type": "int"}}},
+  "taEarlier": "{count, plural, one{1 operação anterior} other{{count} operações anteriores}}",
+  "@taEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "taFailedOne": "Falhou",
+  "taFailed": "{count, plural, one{1 falhou} other{{count} falharam}}",
+  "@taFailed": {"placeholders": {"count": {"type": "int"}}}
 }

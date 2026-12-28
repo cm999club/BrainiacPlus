@@ -31625,4 +31625,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pacResend => 'Reenviar la petición';
+
+  @override
+  String get taInWindow => 'en la ventana abierta';
+
+  @override
+  String get taNoWindow => 'sin ventana';
+
+  @override
+  String get taWaiting => 'Espera tu visto bueno';
+
+  @override
+  String get taThinking => 'Piensa en el siguiente paso';
+
+  @override
+  String get taStopped => 'Detenido';
+
+  @override
+  String get taRefused => 'No aprobado';
+
+  @override
+  String get taDone => 'Hecho';
+
+  @override
+  String get taShow => 'Mostrar las operaciones';
+
+  @override
+  String get taHide => 'Ocultar las operaciones';
+
+  @override
+  String get taPicture => 'El documento ahora, dibujado por el programa';
+
+  @override
+  String taOperations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operaciones',
+      one: '1 operación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operaciones anteriores',
+      one: '1 operación anterior',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taFailedOne => 'No lograda';
+
+  @override
+  String taFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count no logradas',
+      one: '1 no lograda',
+    );
+    return '$_temp0';
+  }
 }

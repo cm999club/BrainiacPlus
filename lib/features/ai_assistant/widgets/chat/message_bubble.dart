@@ -22,6 +22,8 @@ import 'interaction_record_tile.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import '../../services/agent_turn.dart';
 import 'agent_turn_steps.dart';
+import '../../tool_activity/tool_activity.dart';
+import '../../tool_activity/tool_work_card.dart';
 import 'tool_presenter.dart';
 
 class MessageBubble extends StatelessWidget {
@@ -440,6 +442,15 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
+  /// Un programma i cui risultati hanno già un box fatto per loro (Google,
+  /// il database) non ne ha un secondo con le operazioni.
+  bool _hasOwnBox(BuildContext context, AgentTurn turn, String server) =>
+      turn.cardOutcomes.any(
+        (o) =>
+            o.server == server &&
+            toolPresenterFor(o, presenters)?.card(context, o) != null,
+      );
+
   /// Sotto la risposta di una run: i box dei risultati e, in piccolo, cosa
   /// è stato fatto.
   List<Widget> _turnExtras(BuildContext context, AgentTurn turn) {
@@ -450,6 +461,12 @@ class MessageBubble extends StatelessWidget {
               ?toolPresenterFor(o, presenters)?.card(context, o),
           ];
     return [
+      if (!turn.running)
+        ToolWorkCards.finished(
+          messageIds: [for (final s in turn.steps) s.message.id],
+          saved: ToolWork.fromOutcomes(turn.outcomes),
+          show: (work) => !_hasOwnBox(context, turn, work.server),
+        ),
       for (final card in cards) ...[const SizedBox(height: 10), card],
       if (turn.footnote case final note?) ...[
         const SizedBox(height: 8),

@@ -8038,5 +8038,22 @@
   "pacUseAgent": "切换到智能体",
   "pacReadyTitle": "智能体现在可以工作了",
   "pacReadyBody": "重新发送刚才的请求，它会在电脑上执行。",
-  "pacResend": "重新发送请求"
+  "pacResend": "重新发送请求",
+  "taInWindow": "在已打开的窗口中",
+  "taNoWindow": "无窗口",
+  "taWaiting": "等待你的同意",
+  "taThinking": "正在思考下一步",
+  "taStopped": "已停止",
+  "taRefused": "未批准",
+  "taDone": "完成",
+  "taShow": "显示操作",
+  "taHide": "隐藏操作",
+  "taPicture": "程序绘制的文档当前画面",
+  "taOperations": "{count, plural, other{{count} 个操作}}",
+  "@taOperations": {"placeholders": {"count": {"type": "int"}}},
+  "taEarlier": "{count, plural, other{之前的 {count} 个操作}}",
+  "@taEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "taFailedOne": "失败",
+  "taFailed": "{count, plural, other{{count} 个失败}}",
+  "@taFailed": {"placeholders": {"count": {"type": "int"}}}
 }

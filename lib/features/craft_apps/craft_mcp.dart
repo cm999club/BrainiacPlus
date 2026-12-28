@@ -35,14 +35,19 @@ List<String> _grantable(List<String> roots) => [
 /// risponde «fatto» e il file non arriva mai sull'host (misurato con
 /// gridcraft). Senza il promemoria il modello salva proprio lì. Senza
 /// nessuna root concessa l'app tiene solo le sue cartelle XDG.
+///
+/// Quando la persona lascia entrare gli agenti nella finestra aperta, l'app
+/// li tiene nelle cartelle che ha scelto lei, e solo `agent_folders` le dice.
 String craftMcpHint(List<String> roots) {
   final granted = _grantable(roots);
+  const window =
+      ' Se agent_folders nomina altre cartelle, valgono solo quelle.';
   if (granted.isEmpty) {
     return 'File: solo le cartelle dell\'app; '
-        'altrove il salvataggio si perde.';
+        'altrove il salvataggio si perde.$window';
   }
   return 'File: usa percorsi assoluti dentro ${granted.join(', ')}; '
-      'altrove il salvataggio si perde.';
+      'altrove il salvataggio si perde.$window';
 }
 
 /// Il server MCP di [app], confinato alle [roots] di progetto.

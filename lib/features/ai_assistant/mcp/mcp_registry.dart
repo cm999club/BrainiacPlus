@@ -460,6 +460,8 @@ class McpRegistry {
     String namespacedName,
     String rawArguments, {
     int? maxChars,
+    McpProgress? onProgress,
+    void Function(Uint8List bytes)? onImage,
   }) async {
     final refusal = refusalFor(namespacedName);
     if (refusal != null) return (output: refusal, ok: false);
@@ -475,6 +477,8 @@ class McpRegistry {
         // Ciò che va a un server remoto lascia il computer: passa dal filtro
         // dei segreti, come ogni testo che esce dal cuore.
         entry.config.isRemote ? scrubMcpArguments(arguments) : arguments,
+        onProgress: onProgress,
+        onImage: onImage,
       );
       return (
         output: _truncate(result.text, maxChars ?? _maxOutputChars),
@@ -485,6 +489,51 @@ class McpRegistry {
     } catch (e) {
       return (output: 'MCP call failed: $e', ok: false);
     }
+  }
+
+  /// The configuration of the live server [namespacedName] belongs to.
+  McpServerConfig? configFor(String namespacedName) =>
+      _entryOf(namespacedName)?.config;
+
+  /// Whether the server says this tool changes nothing. Its word only: for a
+  /// permission there is [isReadOnly].
+  bool saysReadOnly(String namespacedName) {
+    final tool = _split(namespacedName)?.$2;
+    return _entryOf(
+          namespacedName,
+        )?.client.tools.any((t) => t.name == tool && t.readOnly) ??
+        false;
+  }
+
+  /// The picture the server of [namespacedName] gives of its document, asked
+  /// for with the call [pick] finds among all its tools. For the person's
+  /// eyes: nothing of it reaches the model. Null when there is none.
+  Future<Uint8List?> picture(
+    String namespacedName,
+    ({String tool, Map<String, dynamic> arguments})? Function(
+      List<McpTool> tools,
+    )
+    pick,
+  ) async {
+    final client = _entryOf(namespacedName)?.client;
+    final ask = client == null ? null : pick(client.tools);
+    if (client == null || ask == null) return null;
+    Uint8List? image;
+    try {
+      await client.callTool(
+        ask.tool,
+        ask.arguments,
+        onImage: (bytes) => image = bytes,
+      );
+    } on McpException {
+      return null;
+    }
+    return image;
+  }
+
+  _Connected? _entryOf(String namespacedName) {
+    final slug = _split(namespacedName)?.$1;
+    return _live.where((c) => c.config.slug == slug).firstOrNull;
   }
 
   /// Shut every server down. Nothing is reachable from the call on; the

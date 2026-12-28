@@ -18,6 +18,10 @@ Launcher. Codice in `lib/features/craft_apps/`.
   (`craft_tool_scope.dart`, filtro a ogni chiamata in `buildOllamaChat`).
   Un'altra app accesa entra solo con `apps tools`, per quella run.
 - flatpak si legge solo quando serve: costa.
+- Mai `--headless` nel server MCP di un'app: con quello la persona non vede
+  l'agente lavorare nella finestra aperta (utente, 2026-12-28). Chi lascia
+  entrare gli agenti è lei, nell'app o nel Launcher: noi non tocchiamo
+  quell'interruttore.
 - Gli **aggiornamenti li fa il Launcher** (scelta dell'utente): niente API di
   GitHub (60 chiamate l'ora).
 

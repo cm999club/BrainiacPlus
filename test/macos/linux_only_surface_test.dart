@@ -101,6 +101,10 @@ const linuxOnlySurface = <String, Set<String>>{
     // Linux il file manca e la funzione dice solo se la porta è libera.
     'lib/core/gateway/gateway_process.dart',
     'lib/core/platform/linux_platform.dart',
+    // La finestra aperta di un'app ArtCraft (2026-12-28): /proc/net/tcp dice
+    // se l'agente ci è collegato. Le app sono solo Linux; altrove il file
+    // manca e la card non dice dove sta lavorando.
+    'lib/features/craft_apps/craft_window_link.dart',
     'lib/core/services/ambient_listening.dart',
     'lib/core/services/ds4_binary_info.dart',
     'lib/core/services/system_metrics_service.dart',
@@ -165,6 +169,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/terminal/services/legacy_command_guard.dart',
   },
   'flatpak': {
+    // Dove un'app ArtCraft in Flatpak scrive la sua porta per gli agenti.
+    'lib/features/craft_apps/craft_window_link.dart',
     // Il comando del progetto 3D cerca Blender: ha i rami dei tre sistemi.
     'lib/core/project_recipes/sculta3d_files.dart',
     // Le traduzioni generate da gen-l10n: solo testo.

@@ -109,24 +109,13 @@ void main() {
       expect(craftLauncher.mcp, isNull);
     });
 
-    test('solo vectorcraft ha argomenti MCP fissi, ed è --headless', () {
-      // Senza, la CLI cerca prima la GUI su 127.0.0.1:7979. Nessun flag di
-      // root: la CLI ne accetta una sola e BrainiacPlus ne ha due.
-      final extra = {for (final a in craftSuite) a.id: a.mcp!.extraArgs};
-      expect(extra, {
-        'photocraft': <String>[],
-        'vectorcraft': ['--headless'],
-        'filmcraft': <String>[],
-        'lightcraft': <String>[],
-        'pdfcraft': <String>[],
-        'effectcraft': <String>[],
-        'designcraft': <String>[],
-        'wordcraft': <String>[],
-        'soundcraft': <String>[],
-        'deckcraft': <String>[],
-        'cadcraft': <String>[],
-        'gridcraft': <String>[],
-      });
+    test('nessuna app ha argomenti MCP fissi', () {
+      // Con `--headless` VectorCraft lavorerebbe sempre di nascosto, anche
+      // quando la persona lascia entrare gli agenti nella sua finestra.
+      expect(craftSuite.where((a) => a.mcp!.extraArgs.isNotEmpty), isEmpty);
+      for (final app in craftSuite) {
+        expect(app.mcp!.allowedTools, contains('agent_folders'));
+      }
     });
   });
 
