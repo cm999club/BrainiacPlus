@@ -27,12 +27,16 @@ enum KitService {
 
   /// Automations towards outside services (`~/ai/compose/n8n.yml`).
   n8n,
+
+  /// The personal WhatsApp's OpenWA (`~/ai/compose/whatsapp.yml`).
+  whatsapp,
 }
 
 /// The kit entry of a `LocalService` id; null when it has none.
 KitService? kitServiceFor(String localServiceId) => switch (localServiceId) {
   'searxng' => KitService.searxng,
   'n8n' => KitService.n8n,
+  'whatsapp' => KitService.whatsapp,
   _ => null,
 };
 
@@ -44,17 +48,25 @@ const kN8nImage =
     'n8nio/n8n:2.50.17'
     '@sha256:8848c925e55a12bbaef741ed0b78d05d3423da9738a5202a7e9e971142f997eb';
 
+/// OpenWA 0.42.0 (MIT), multi-arch, started and answering on 2026-12-28.
+const kOpenWaImage =
+    'rmyndharis/openwa:0.42.0'
+    '@sha256:68e2550c0af219fc8c097a22aab410f4ee818fec375561e05e3cbde91e7bf513';
+
 /// The compose file of [s], relative to `~/ai/compose`.
 String kitComposeName(KitService s) => switch (s) {
   KitService.searxng => 'search.yml',
   KitService.n8n => 'n8n.yml',
+  KitService.whatsapp => 'whatsapp.yml',
 };
 
 /// The secret file of [s], relative to `~/ai/compose` (0600 on Linux and
-/// macOS; in the person's profile, private by default, on Windows).
+/// macOS; in the person's profile, private by default, on Windows). OpenWA's
+/// is in the app's own secret folder, where no agent's command reads it.
 String kitSecretName(KitService s) => switch (s) {
   KitService.searxng => 'searxng/secret.env',
   KitService.n8n => 'n8n/secret.env',
+  KitService.whatsapp => '../../.brainiac/whatsapp/openwa.env',
 };
 
 /// The secret values [s] needs, made with [hex] (n bytes → 2n hex digits).
@@ -62,6 +74,7 @@ Map<String, String> kitSecrets(KitService s, String Function(int) hex) =>
     switch (s) {
       KitService.searxng => {'SEARXNG_SECRET': hex(32)},
       KitService.n8n => {'N8N_ENCRYPTION_KEY': hex(32)},
+      KitService.whatsapp => {'API_MASTER_KEY': hex(32)},
     };
 
 /// The text of a secret file.
@@ -144,6 +157,37 @@ services:
       - n8n_data:/home/node/.n8n
 volumes:
   n8n_data:
+''',
+  },
+  KitService.whatsapp => {
+    'whatsapp.yml':
+        '''
+$kServiceKitHeader
+# OpenWA: il WhatsApp personale di BrainiacPlus, solo su 127.0.0.1:2790.
+# Avvio: docker compose -f ~/ai/compose/whatsapp.yml up -d
+services:
+  openwa-personale:
+    image: $kOpenWaImage
+    container_name: openwa-personale
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2790:2785"
+    environment:
+      # Without it, a computer with IPv6 off may never start it.
+      - BIND_HOST=0.0.0.0
+      - ENGINE_TYPE=whatsapp-web.js
+      - DATABASE_TYPE=sqlite
+      - AUTO_START_SESSIONS=true
+      - MCP_ENABLED=true
+      - MCP_READONLY=true
+      # Its pages are read over plain http, on the loopback only.
+      - CSP_UPGRADE_INSECURE_REQUESTS=false
+    env_file:
+      - ../../.brainiac/whatsapp/openwa.env
+    volumes:
+      - openwa_data:/app/data
+volumes:
+  openwa_data:
 ''',
   },
 };

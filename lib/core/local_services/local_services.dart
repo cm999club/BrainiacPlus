@@ -305,7 +305,6 @@ final List<LocalService> kLocalServices = List.unmodifiable([
     runner: LocalServiceRunner.docker,
     runnerName: 'openwa-personale',
     pagePath: '/chats',
-    installId: 'openwa',
   ),
   const LocalService(
     id: 'n8n',

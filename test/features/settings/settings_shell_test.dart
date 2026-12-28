@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/layout/breakpoints.dart';
@@ -220,13 +219,9 @@ void main() {
             ),
           ),
           decisionEngineAvailableProvider.overrideWith((ref) async => false),
-          // Né `nlm` (account Google dell'utente) né il SearXNG veri: la
+          // Né NotebookLM (account Google dell'utente) né il SearXNG veri: la
           // sezione «Ricerca» li sonda appena nasce.
-          notebookLmClientProvider.overrideWithValue(
-            NotebookLmClient(
-              run: (_, _) async => ProcessResult(1, 0, '[]', ''),
-            ),
-          ),
+          notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
           searxngProbeProvider.overrideWithValue((_) async => false),
           hardwareInfoProvider.overrideWith(
             (ref) async => HardwareInfo(

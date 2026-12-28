@@ -44,6 +44,27 @@ void main() {
     }
   });
 
+  test('an answer of a notebook shows each source it cites once', () {
+    final r = _read<GoogleRows>(notebookAnswer);
+    expect(r.rows.map((s) => s.title), [
+      'Programma dei lavori.pdf',
+      'Avviso del comune',
+    ]);
+    expect(r.rows.last.detail, 'https://comune.example.org/avviso');
+  });
+
+  test('notebooks open on their page, a new source says its name', () {
+    final list = _read<GoogleRows>(notebookList);
+    expect(
+      list.rows.first.link,
+      Uri.parse('https://notebook.google.com/notebook/nb-1'),
+    );
+    expect(list.more, isTrue);
+    final done = _read<GoogleDone>(notebookSource);
+    expect(done.change, GoogleChange.saved);
+    expect(done.title, 'Avviso del comune');
+  });
+
   test('places with what the summary says of each', () {
     final r = _read<GooglePlaces>(mapsPlaces);
     expect(r.places.map((p) => p.name), ['Trattoria Esempio', 'Osteria Prova']);

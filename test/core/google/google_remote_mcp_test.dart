@@ -76,4 +76,14 @@ void main() {
       isTrue,
     );
   });
+
+  test('the library opens the notebook server the sources panel uses', () {
+    const notebook = GoogleRemoteService.notebook;
+    final entry = kMcpLibrary.singleWhere((e) => e.id == 'notebooklm');
+    expect(GoogleRemoteService.at(entry.url), notebook);
+    expect(entry.name, notebook.server);
+    expect(notebook.scope, 'https://www.googleapis.com/auth/notebook');
+    expect(notebook.api, 'notebook.googleapis.com');
+    expect(googleRemoteServer(notebook).trusted, isFalse);
+  });
 }

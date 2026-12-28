@@ -835,6 +835,30 @@ class SetupMachine {
 
   // ---------------------------------------------------------------- Docker
 
+  /// Docker alone, for the pages whose services need it. «ok» only when
+  /// this session can already use it: on Linux the new group counts from
+  /// the next login, and the message says so.
+  Future<PackageActionResult> installDocker() async {
+    try {
+      final docker = await _dockerReady((_, [_]) {}, SetupCancel());
+      return docker != null
+          ? const PackageActionResult(ok: true, message: 'Docker è pronto.')
+          : const PackageActionResult(
+              ok: false,
+              message:
+                  'Docker è installato. Manca un passo: esci dal tuo utente e '
+                  'rientra (o riavvia il computer), poi torna qui.',
+            );
+    } on SetupCancelled {
+      return const PackageActionResult(
+        ok: false,
+        message: 'Password non data: non ho installato niente.',
+      );
+    } on SetupFailure catch (e) {
+      return PackageActionResult(ok: false, message: e.message);
+    }
+  }
+
   /// The docker program when its engine answers; null when Docker is
   /// installed but this session can't use it yet (Linux, the new group).
   Future<String?> _dockerReady(SetupReport report, SetupCancel cancel) async {

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/local_services/io/service_kit_machine.dart';
 import 'package:brainiac_plus/core/platform/host_os.dart';
+import 'package:brainiac_plus/core/platform/package_service.dart';
 import 'package:brainiac_plus/core/platform/system_installer.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/core/widgets/install/system_install_flow.dart';
@@ -253,9 +254,51 @@ void main() {
     expect(calls.single[3], 'Docker.DockerDesktop');
   });
 
-  testWidgets('without Docker on Linux: the banner opens the page, the app '
-      'runs nothing', (tester) async {
-    await _pumpSection(tester, const {}, docker: false);
+  testWidgets('without Docker on Linux: apt installs it, or the page', (
+    tester,
+  ) async {
+    var installs = 0;
+    // The rows keep an endless animation: no pumpAndSettle here.
+    Future<void> settle() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    SystemInstaller linux({required bool apt}) => SystemInstaller(
+      os: HostOs.linux,
+      runner: _Recorder([]),
+      environment: const {},
+      isFile: (f) => apt && f == '/usr/bin/apt-get',
+      docker: () async {
+        installs++;
+        return const PackageActionResult(ok: false, message: 'esci e rientra');
+      },
+    );
+    await _pumpSection(
+      tester,
+      const {},
+      docker: false,
+      installer: linux(apt: true),
+    );
+    await tester.tap(find.text('Installa con apt'));
+    await settle();
+    // What the docker group means is said before the click.
+    expect(
+      find.byKey(const ValueKey('sys-install.docker-group')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));
+    await settle();
+    expect(installs, 1);
+    expect(find.text('esci e rientra'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pumpSection(
+      tester,
+      const {},
+      docker: false,
+      installer: linux(apt: false),
+    );
     expect(find.text('Apri la pagina di installazione'), findsOneWidget);
   });
 

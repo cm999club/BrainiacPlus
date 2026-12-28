@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/local_services/io/service_kit_machine.dart';
+import '../../../core/local_services/service_kit.dart';
 import '../../../core/services/service_logo.dart';
+import '../../../core/widgets/install/system_install_banner.dart';
 import '../../../core/widgets/service_mark.dart';
 
 import '../../../core/theme/app_icons.dart';
@@ -14,6 +17,8 @@ import '../../../core/whatsapp/openwa_client.dart';
 import '../../../core/whatsapp/whatsapp_link.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../connections_screen.dart' show CommandBox;
+import '../local_services/local_services_section.dart'
+    show localServicesUpProvider, serviceKitMachineProvider;
 import 'whatsapp_page.dart';
 import 'whatsapp_providers.dart';
 import 'whatsapp_web_screen.dart';
@@ -60,6 +65,11 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
     _poll?.cancel();
     super.dispose();
   }
+
+  /// A `whatsapp.yml` the person wrote: theirs to start.
+  bool get _ownFile =>
+      ref.read(serviceKitMachineProvider).state(KitService.whatsapp) ==
+      KitState.theirs;
 
   Future<void> _read() async {
     if (_reading) return;
@@ -118,6 +128,15 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
     return r.ok ? null : r.message;
   });
 
+  Future<void> _install() => _act((link, log) async {
+    final r = await ref
+        .read(serviceKitMachineProvider)
+        .prepareAndStart(KitService.whatsapp);
+    log('OpenWA: ${r.message.trim()}');
+    ref.invalidate(localServicesUpProvider);
+    return r.ok ? null : r.message;
+  });
+
   Future<void> _link() => _act((link, log) async {
     await link.link(onStep: log);
     return null;
@@ -172,7 +191,7 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
       null => t.cnChecking,
       WhatsappStep.noDocker => t.waNoDocker,
       WhatsappStep.dockerUnavailable => t.waDockerUnavailable,
-      WhatsappStep.containerMissing => t.waMissing,
+      WhatsappStep.containerMissing => _ownFile ? t.waMissing : t.waInstallBody,
       WhatsappStep.notOurs => t.waNotOurs,
       WhatsappStep.stopped => t.waStopped,
       WhatsappStep.starting => t.waStarting,
@@ -283,7 +302,17 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
               ),
             ),
           ],
-          if (step == WhatsappStep.containerMissing) ...[
+          if (step == WhatsappStep.noDocker) ...[
+            const SizedBox(height: 8),
+            SystemInstallBanner(
+              key: const ValueKey('wa.docker-missing'),
+              id: 'docker',
+              name: 'Docker',
+              message: t.sysDockerMissing,
+              onInstalled: _read,
+            ),
+          ],
+          if (step == WhatsappStep.containerMissing && _ownFile) ...[
             const SizedBox(height: 8),
             const CommandBox(command: OpenWaContainerControl.createCommand),
           ],
@@ -503,6 +532,12 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
   ) {
     final t = context.l10n;
     return switch (step) {
+      WhatsappStep.containerMissing when !_ownFile => (
+        id: 'install',
+        label: _busy ? t.seoInstalling : t.commonInstall,
+        icon: AppIcons.download,
+        run: _install,
+      ),
       WhatsappStep.stopped => (
         id: 'start',
         label: t.waStart,

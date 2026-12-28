@@ -10,13 +10,24 @@ import '../../platform/package_service.dart';
 import '../../platform/system_install.dart';
 import '../../platform/system_installer.dart';
 import '../../platform/system_open.dart';
+import '../../platform/user_home.dart';
+import '../../setup/io/setup_machine.dart';
 import '../../theme/app_icons.dart';
 import '../dialogs/room_dialog.dart';
 
 /// The installer of this system. Tests override it.
-final systemInstallerProvider = Provider<SystemInstaller>(
-  (ref) => SystemInstaller(os: ref.watch(hostOsProvider)),
-);
+final systemInstallerProvider = Provider<SystemInstaller>((ref) {
+  final os = ref.watch(hostOsProvider);
+  return SystemInstaller(
+    os: os,
+    docker: () => SetupMachine(
+      home: userHomeDir() ?? '',
+      os: os,
+      // Docker needs none of the first run's files.
+      asset: (_) async => '',
+    ).installDocker(),
+  );
+});
 
 /// Whether Docker's own binary is where this system keeps it. Read again
 /// after an install (`ref.invalidate`). Tests override it.
@@ -32,7 +43,7 @@ final systemInstallRunningProvider = StateProvider<bool>((ref) => false);
 
 /// The name a person knows each package manager by.
 String installManagerName(InstallVia via) => switch (via) {
-  InstallVia.apt => 'apt',
+  InstallVia.apt || InstallVia.aptDocker => 'apt',
   InstallVia.brew || InstallVia.brewCask => 'Homebrew',
   InstallVia.winget => 'winget',
   InstallVia.page => '',
@@ -95,10 +106,29 @@ Future<PackageActionResult?> runSystemInstall(
     context,
     title: l10n.sysInstallTitle(name),
     body: l10n.sysInstallBody,
-    detail: SelectableText(
-      recipe.command ?? '',
-      key: const ValueKey('sys-install.command'),
-      style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+    // Under the body, whose text starts 4 px in.
+    detail: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText(
+            recipe.command ?? '',
+            key: const ValueKey('sys-install.command'),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+          ),
+          if (recipe.via == InstallVia.aptDocker)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                l10n.sysInstallDockerGroup,
+                key: const ValueKey('sys-install.docker-group'),
+                style: const TextStyle(fontSize: 13, height: 1.4),
+              ),
+            ),
+        ],
+      ),
     ),
     icon: AppIcons.download,
     dialogKey: const ValueKey('sys-install.dialog'),

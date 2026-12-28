@@ -1,260 +1,490 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:brainiac_plus/features/ai_assistant/research/notebooklm_client.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 
-/// `test/fixtures/nlm/`: `notebook_list.json` and `source_list.json` have the
-/// shape `nlm` 0.8.4 prints with `--json`, with synthetic ids, dates, counts
-/// and titles (nothing of the real account; the second source is hand-made
-/// from the same schema, a YouTube source has `"url": null`). `query.json` is
-/// written by hand from the documented `notebook query --json` shape.
-String _fixture(String name) =>
-    File('test/fixtures/nlm/$name').readAsStringSync();
+import '../../support/fake_notebook.dart';
+import '../../support/notebook_check.dart';
 
-const _nb = '11111111-1111-4111-8111-111111111111';
+const _nb = 'nb-1';
 
-/// A fake `nlm`: records every call and answers with [reply].
-class _FakeNlm {
-  final List<List<String>> calls = [];
-  final List<Duration> timeouts = [];
-  final FutureOr<ProcessResult> Function(List<String> args) reply;
-
-  _FakeNlm(this.reply);
-
-  factory _FakeNlm.ok(String stdout) =>
-      _FakeNlm((_) => ProcessResult(1, 0, stdout, ''));
-
-  Future<ProcessResult> run(List<String> args, Duration timeout) async {
-    calls.add(args);
-    timeouts.add(timeout);
-    return reply(args);
-  }
-
-  NotebookLmClient get client => NotebookLmClient(run: run);
-}
-
-Future<NlmException> _failure(Future<void> Function() action) async {
+Future<NlmException> _failure(Future<Object?> Function() call) async {
   try {
-    await action();
+    await call();
   } on NlmException catch (e) {
     return e;
   }
-  fail('expected an NlmException');
+  fail('no NlmException');
 }
-
-/// The pid a child wrote to [file] (`echo $$ > file`).
-Future<int> _pidIn(File file) async {
-  for (var i = 0; i < 200; i++) {
-    final text = file.existsSync() ? file.readAsStringSync().trim() : '';
-    if (text.isNotEmpty) return int.parse(text);
-    await Future<void>.delayed(const Duration(milliseconds: 25));
-  }
-  fail('the child never wrote its pid');
-}
-
-bool _alive(int pid) => Process.runSync('kill', ['-0', '$pid']).exitCode == 0;
-
-/// A shell that records its pid in `$0` and then becomes `sleep 30`.
-const _sleeper = ['-c', r'echo $$ > "$0"; exec sleep 30'];
 
 void main() {
+  late FakeNotebook google;
+  late NotebookLmClient client;
+  final waits = <Duration>[];
+
+  setUp(() {
+    google = FakeNotebook()..notebooks[_nb] = 'Il mio';
+    waits.clear();
+    client = NotebookLmClient(
+      open: google.client,
+      token: () async => FakeNotebook.token,
+      pause: (d) async => waits.add(d),
+    );
+  });
+
   group('listNotebooks', () {
-    test('parses what `nlm notebook list --json` prints', () async {
-      final nlm = _FakeNlm.ok(_fixture('notebook_list.json'));
+    test('every page of the list, id and title', () async {
+      google
+        ..notebooks.addAll({'nb-2': 'Due', 'nb-3': 'Tre'})
+        ..pageSize = 2;
 
-      final notebooks = await nlm.client.listNotebooks();
+      final found = await client.listNotebooks();
 
-      expect(nlm.calls, [
-        ['notebook', 'list', '--json'],
-      ]);
-      expect(notebooks.map((n) => n.id), [
-        _nb,
-        '22222222-2222-4222-8222-222222222222',
-      ]);
-      expect(notebooks.first.title, 'Biblioteca di prova');
-      expect(notebooks.first.sourceCount, 7);
-      expect(notebooks.last.sourceCount, 2);
+      expect(found.map((n) => n.id), ['nb-1', 'nb-2', 'nb-3']);
+      expect(found.first.title, 'Il mio');
+      expect(google.calls, hasLength(2));
     });
 
-    test('skips entries without an id and tolerates a line before the '
-        'JSON', () async {
-      final nlm = _FakeNlm.ok(
-        'Update available: 0.8.5\n'
-        '[{"title": "no id"}, {"id": "abc", "title": "T", "source_count": 3}]',
-      );
-
-      final notebooks = await nlm.client.listNotebooks();
-
-      expect(notebooks.map((n) => n.id), ['abc']);
-      expect(notebooks.single.sourceCount, 3);
+    test('an account with none: Google leaves the list out', () async {
+      google.notebooks.clear();
+      expect(await client.listNotebooks(), isEmpty);
     });
 
-    test('output that is not JSON is a failure, not a crash', () async {
-      final nlm = _FakeNlm.ok('hello');
-
-      final e = await _failure(nlm.client.listNotebooks);
-
-      expect(e.failure, NlmFailure.failed);
+    test('an entry whose id is not an id is left out', () async {
+      google.notebooks['a?b'] = 'Storto';
+      expect((await client.listNotebooks()).map((n) => n.id), [_nb]);
     });
+  });
+
+  test('createNotebook makes it with its title', () async {
+    final made = await client.createNotebook('BrainiacPlus · app');
+    expect(made.title, 'BrainiacPlus · app');
+    expect(google.notebooks[made.id], 'BrainiacPlus · app');
   });
 
   group('query', () {
-    test('asks with --json and a 120 s cap, and parses the answer with its '
-        'references', () async {
-      final nlm = _FakeNlm.ok(_fixture('query.json'));
+    // «Però» has a letter of two bytes: Google counts bytes, Dart does not.
+    const answer = 'Però sì. Usa Riverpod.';
+    int bytes(String s) => utf8.encode(s).length;
 
-      final answer = await nlm.client.query(_nb, 'Come si gestisce lo stato?');
-
-      expect(nlm.calls.single, [
-        'notebook',
-        'query',
-        _nb,
-        'Come si gestisce lo stato?',
-        '--json',
-        '--timeout',
-        '120',
-      ]);
-      // The process may run a little longer than nlm's own cap, never less.
-      expect(nlm.timeouts.single, greaterThan(const Duration(seconds: 120)));
-      expect(answer.answer, startsWith('Usa Riverpod per lo stato'));
-      expect(answer.references, hasLength(2));
-      expect(
-        answer.references.first.sourceId,
-        '33333333-3333-4333-8333-333333333333',
-      );
-      expect(answer.references.first.number, 1);
-      expect(answer.references.first.citedText, contains('ConsumerWidget'));
+    setUp(() {
+      google.answer = {
+        'answer': answer,
+        'groundingMetadata': {
+          'groundingChunks': [
+            {
+              'sourceReference': {
+                'source': 'notebooks/$_nb/sources/s1',
+                'displayName': 'Una guida',
+                'originalUrl': 'https://a.dev/g',
+              },
+            },
+            {
+              'sourceReference': {
+                'source': 'notebooks/$_nb/sources/s2',
+                'displayName': 'appunti.pdf',
+              },
+            },
+            {
+              'sourceReference': {
+                'source': 'notebooks/$_nb/sources/s1',
+                'displayName': 'Una guida',
+              },
+            },
+          ],
+          'groundingSupports': [
+            {
+              'segment': {'startIndex': 0, 'endIndex': bytes('Però sì.')},
+              'groundingChunkIndices': [1],
+            },
+            {
+              'segment': {'startIndex': 0, 'endIndex': bytes(answer)},
+              'groundingChunkIndices': [0, 1, 2],
+            },
+          ],
+        },
+      };
     });
 
-    test(
-      'a question that starts with a dash is not read as an option',
-      () async {
-        final nlm = _FakeNlm.ok(_fixture('query.json'));
+    test('asks the notebook, and each source is one reference', () async {
+      final a = await client.query(_nb, '  Che uso?  ');
 
-        await nlm.client.query(_nb, '--help me with state');
-
-        final question = nlm.calls.single[3];
-        expect(question.startsWith('-'), isFalse);
-        expect(question.trim(), '--help me with state');
-      },
-    );
-
-    test('an answer with no text is a failure', () async {
-      final nlm = _FakeNlm.ok('{"answer": "", "references": []}');
-
-      final e = await _failure(() => nlm.client.query(_nb, 'q'));
-
-      expect(e.failure, NlmFailure.failed);
+      expect(google.calls, ['ask notebooks/$_nb Che uso?']);
+      expect(a.answer, answer);
+      expect(a.references.map((r) => r.title), ['Una guida', 'appunti.pdf']);
+      expect(a.references.map((r) => r.url), ['https://a.dev/g', null]);
     });
 
-    test('references that are not well formed are skipped', () async {
-      final nlm = _FakeNlm.ok(
-        '{"answer": "A", "references": ['
-        '{"source_id": "s1", "citation_number": 1, "cited_text": "t"},'
-        '{"citation_number": 2}, "junk"]}',
-      );
-
-      final answer = await nlm.client.query(_nb, 'q');
-
-      expect(answer.references.map((r) => r.sourceId), ['s1']);
-    });
-  });
-
-  group('research', () {
-    test('deep: 8 minutes, and imports what it finds', () async {
-      final nlm = _FakeNlm.ok('done');
-
-      await nlm.client.research(_nb, 'riverpod testing', deep: true);
-
-      expect(nlm.calls.single, [
-        'research',
-        'start',
-        'riverpod testing',
-        '--notebook-id',
-        _nb,
-        '--mode',
-        'deep',
-        '--auto-import',
-      ]);
-      expect(nlm.timeouts.single, const Duration(minutes: 8));
+    test('the marks fall on characters, not on bytes', () async {
+      final a = await client.query(_nb, 'Che uso?');
+      expect(a.withMarks, 'Però sì. [2] Usa Riverpod. [1][2]');
     });
 
-    test('fast: 3 minutes', () async {
-      final nlm = _FakeNlm.ok('done');
-
-      await nlm.client.research(_nb, 'riverpod testing', deep: false);
-
-      expect(nlm.calls.single[6], 'fast');
-      expect(nlm.timeouts.single, const Duration(minutes: 3));
+    test('an answer that comes as a stream of events', () async {
+      google.events = true;
+      expect((await client.query(_nb, 'Q')).answer, answer);
     });
 
-    test('a failing research throws', () async {
-      final nlm = _FakeNlm(
-        (_) => ProcessResult(1, 1, '', 'Error: research failed'),
-      );
+    test('a support outside the answer, or in the middle of a letter, marks '
+        'nothing', () async {
+      final grounding = google.answer['groundingMetadata']! as Map;
+      grounding['groundingSupports'] = [
+        for (final end in [bytes('Per') + 1, 9999, 0, 'x'])
+          {
+            'segment': {'endIndex': end},
+            'groundingChunkIndices': [0],
+          },
+      ];
+      expect((await client.query(_nb, 'Q')).withMarks, answer);
+    });
 
-      final e = await _failure(() => nlm.client.research(_nb, 'q', deep: true));
+    test('the sources do not answer: it says so', () async {
+      google.answer = {'noAnswerReason': 'NOT_IN_SOURCES'};
+      final e = await _failure(() => client.query(_nb, 'Q'));
+      expect(e.failure, NlmFailure.noAnswer);
+      expect(e.message, contains('non rispondono'));
+    });
 
-      expect(e.failure, NlmFailure.failed);
+    test('an error inside a good MCP answer is an error', () async {
+      google.refuse(200, {
+        'jsonrpc': '2.0',
+        'id': 1,
+        'result': {
+          'isError': true,
+          'content': [
+            {'type': 'text', 'text': 'Requested entity NOT_FOUND'},
+          ],
+        },
+      });
+      final e = await _failure(() => client.query(_nb, 'Q'));
+      expect(e.failure, NlmFailure.notFound);
     });
   });
 
   group('addUrls', () {
-    test('one --url per address', () async {
-      final nlm = _FakeNlm.ok('');
-
-      await nlm.client.addUrls(_nb, [
-        'https://a.example/x',
-        'https://b.example/y',
+    test('one request for each page, not twice what is there', () async {
+      await client.addUrls(_nb, ['https://a.dev/g']);
+      final sent = await client.addUrls(_nb, [
+        'https://a.dev/g',
+        'https://b.dev/p',
+        ' https://b.dev/p ',
       ]);
 
-      expect(nlm.calls.single, [
-        'source',
-        'add',
+      expect(sent.added, 1);
+      expect(sent.already, 1);
+      expect(sent.refused, isEmpty);
+      expect(google.sources[_nb]!.map((s) => s['originalUrl']), [
+        'https://a.dev/g',
+        'https://b.dev/p',
+      ]);
+    });
+
+    test('an address of this machine or of the network never goes; with only '
+        'such ones nothing is asked', () async {
+      final sent = await client.addUrls(_nb, [
+        'http://localhost:8080/',
+        'http://192.168.1.4/x',
+      ]);
+      expect(sent.added, 0);
+      expect(google.calls, isEmpty);
+    });
+
+    test('a page Google refuses does not stop the others', () async {
+      google
+        ..refuse(200, {})
+        ..refuse(
+          400,
+          FakeNotebook.error(400, 'INVALID_ARGUMENT', 'Cannot read the page.'),
+        );
+      final sent = await client.addUrls(_nb, [
+        'https://a.dev/g',
+        'https://b.dev/p',
+      ]);
+      expect(sent.added, 1);
+      expect(sent.refused.single.url, 'https://a.dev/g');
+      expect(sent.refused.single.reason, 'Cannot read the page.');
+    });
+
+    test('too many: it waits as Google says, then goes on', () async {
+      google
+        ..refuse(200, {})
+        ..refuse(
+          429,
+          FakeNotebook.error(429, 'RESOURCE_EXHAUSTED', 'Quota'),
+          headers: {'retry-after': '7'},
+        );
+      final sent = await client.addUrls(_nb, ['https://a.dev/g']);
+      expect(sent.added, 1);
+      expect(waits, [const Duration(seconds: 7)]);
+    });
+
+    test(
+      'still too many after the waits: the rest is not even tried',
+      () async {
+        google.refuse(200, {});
+        for (var i = 0; i < 5; i++) {
+          google.refuse(
+            429,
+            FakeNotebook.error(429, 'RESOURCE_EXHAUSTED', 'Quota'),
+          );
+        }
+        final sent = await client.addUrls(_nb, [
+          'https://a.dev/g',
+          'https://b.dev/p',
+        ]);
+        expect(sent.refused, hasLength(2));
+        expect(waits.map((w) => w.inSeconds), [5, 10, 20, 40]);
+        expect(google.calls, hasLength(6));
+      },
+    );
+  });
+
+  group('addFile', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('nlm-file'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    File file(String name, List<int> bytes) =>
+        File(p.join(dir.path, name))..writeAsBytesSync(bytes);
+
+    test('goes whole, with its name and its type', () async {
+      final f = file('Relazione è.pdf', [0x25, 0x50, 0x44, 0x46, 1, 2, 3]);
+      await client.addFile(_nb, f.path);
+
+      expect(google.calls, ['POST /upload/v1/notebooks/$_nb/sources:upload']);
+      expect(google.sources[_nb]!.single['displayName'], 'Relazione è.pdf');
+      expect(google.bodies.single, contains('content-type: application/pdf'));
+      expect(google.bodies.single, contains('%PDF\x01\x02\x03\r\n--'));
+    });
+
+    test('a text goes without the keys it holds', () async {
+      final key = 'ghp_${'a1B2' * 9}';
+      final f = file('note.md', utf8.encode('Però: $key fine'));
+      await client.addFile(_nb, f.path);
+      expect(google.bodies.single, isNot(contains(key)));
+      expect(google.bodies.single, contains('Però: '));
+    });
+
+    test('a refused file is sent again whole after the wait', () async {
+      google.refuse(429, FakeNotebook.error(429, 'RESOURCE_EXHAUSTED', 'Q'));
+      await client.addFile(_nb, file('a.png', [1, 2, 3]).path);
+      expect(google.bodies, hasLength(2));
+      expect(google.bodies.last, contains('\x01\x02\x03'));
+    });
+
+    test('a type it does not read, an empty one, one that is not there: '
+        'nothing leaves', () async {
+      for (final path in [
+        file('prog.exe', [1]).path,
+        file('vuoto.pdf', []).path,
+        p.join(dir.path, 'manca.pdf'),
+      ]) {
+        final e = await _failure(() => client.addFile(_nb, path));
+        expect(e.message, contains(p.basename(path)));
+      }
+      expect(google.calls, isEmpty);
+    });
+  });
+
+  group('sources', () {
+    test('title, address and how far it is', () async {
+      google.sources[_nb] = [
+        {'name': 'notebooks/$_nb/sources/a', 'displayName': 'A'},
+        {
+          'name': 'notebooks/$_nb/sources/b',
+          'displayName': 'B',
+          'originalUrl': 'https://b.dev',
+          'state': 'PROCESSING',
+        },
+        {'name': 'notebooks/$_nb/sources/c', 'state': 'FAILED'},
+        {'name': 'notebooks/$_nb/sources/d', 'state': 'DELETING'},
+      ];
+      final found = await client.sources(_nb);
+      expect(found.map((s) => s.id), ['a', 'b', 'c']);
+      expect(found.map((s) => s.state), [
+        NlmSourceState.ready,
+        NlmSourceState.reading,
+        NlmSourceState.failed,
+      ]);
+      expect(found[1].url, 'https://b.dev');
+    });
+
+    test('settle reads until all are read, telling each time', () async {
+      google.readings = 3;
+      google.sources[_nb] = [
+        {'name': 'notebooks/$_nb/sources/a', 'state': 'PROCESSING'},
+      ];
+      final seen = <NlmSourceState>[];
+      final last = await client.settle(
         _nb,
-        '--url',
-        'https://a.example/x',
-        '--url',
-        'https://b.example/y',
-      ]);
+        onRead: (now) => seen.add(now.single.state),
+      );
+      expect(last.single.state, NlmSourceState.ready);
+      expect(seen, hasLength(3));
     });
 
-    test('an address of this machine or of the local network never goes to '
-        'Google, even if asked', () async {
-      final nlm = _FakeNlm.ok('');
+    test('settle gives up after its time', () async {
+      google.sources[_nb] = [
+        {'name': 'notebooks/$_nb/sources/a', 'state': 'PROCESSING'},
+      ];
+      await client.settle(_nb, most: const Duration(seconds: 10));
+      expect(google.calls, hasLength(4));
+    });
+  });
 
-      await nlm.client.addUrls(_nb, [
-        'http://localhost:8080/x',
-        'https://a.example/x',
-        'http://192.168.1.2/',
-      ]);
+  group('errors', () {
+    final cases = <String, (int, Object, NlmFailure)>{
+      'an access that expired': (
+        401,
+        FakeNotebook.error(401, 'UNAUTHENTICATED', 'Invalid credentials'),
+        NlmFailure.authExpired,
+      ),
+      'the API is off': (
+        403,
+        {
+          'error': {
+            'code': 403,
+            'status': 'PERMISSION_DENIED',
+            'message': 'Notebook API has not been used in project 1 before',
+            'details': [
+              {'reason': 'SERVICE_DISABLED'},
+            ],
+          },
+        },
+        NlmFailure.apiOff,
+      ),
+      'a Workspace account': (
+        403,
+        {
+          'error': {
+            'message': 'No',
+            'details': [
+              {'reason': 'WORKSPACE_ACCOUNT_NOT_SUPPORTED'},
+            ],
+          },
+        },
+        NlmFailure.account,
+      ),
+      'an account that never opened it': (
+        404,
+        FakeNotebook.error(404, 'NOT_FOUND', 'Account not found for user.'),
+        NlmFailure.account,
+      ),
+      'a notebook that is gone': (
+        404,
+        FakeNotebook.error(404, 'NOT_FOUND', 'Requested entity not found.'),
+        NlmFailure.notFound,
+      ),
+      'a page of HTML': (502, '<html>Bad gateway</html>', NlmFailure.failed),
+    };
+    for (final MapEntry(key: name, value: (status, body, failure))
+        in cases.entries) {
+      test(name, () async {
+        google.refuse(status, body);
+        final e = await _failure(() => client.sources(_nb));
+        expect(e.failure, failure);
+        expect(e.message, isNot(contains('<html>')));
+      });
+    }
 
-      expect(nlm.calls.single, [
-        'source',
-        'add',
-        _nb,
-        '--url',
-        'https://a.example/x',
-      ]);
+    test('nobody signed in: nothing leaves', () async {
+      final out = NotebookLmClient(
+        open: google.client,
+        token: () async => null,
+      );
+      final e = await _failure(out.listNotebooks);
+      expect(e.failure, NlmFailure.notConnected);
+      expect(google.calls, isEmpty);
     });
 
-    test('only such addresses: nothing is run', () async {
-      final nlm = _FakeNlm.ok('');
-
-      await nlm.client.addUrls(_nb, ['http://127.0.0.1:8080/']);
-
-      expect(nlm.calls, isEmpty);
+    test('no network: a sentence, not an exception of the socket', () async {
+      final out = NotebookLmClient(
+        open: () => MockClient((_) => throw const SocketException('no route')),
+        token: () async => 't',
+      );
+      final e = await _failure(out.listNotebooks);
+      expect(e.message, contains('controlla la connessione'));
     });
 
-    test('nothing to add runs nothing', () async {
-      final nlm = _FakeNlm.ok('');
-
-      await nlm.client.addUrls(_nb, const []);
-
-      expect(nlm.calls, isEmpty);
+    test('200 with something that is not JSON', () async {
+      google.refuse(200, 'boh');
+      final e = await _failure(client.listNotebooks);
+      expect(e.message, contains('non leggibile'));
     });
+  });
+
+  group('cancelling', () {
+    test('already cancelled: nothing leaves', () async {
+      final signal = CancellationSignal()..cancel();
+      await expectLater(
+        client.query(_nb, 'Q', signal: signal),
+        throwsA(isA<AgentRunCancelled>()),
+      );
+      expect(google.calls, isEmpty);
+    });
+
+    test('a cancel ends the call in hand, and closes its connection', () async {
+      final hung = Completer<http.Response>();
+      final signal = CancellationSignal();
+      final slow = NotebookLmClient(
+        open: () => MockClient((_) => hung.future),
+        token: () async => 't',
+      );
+      final done = expectLater(
+        slow.query(_nb, 'Q', signal: signal),
+        throwsA(isA<AgentRunCancelled>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+      signal.cancel();
+      await done.timeout(const Duration(seconds: 5));
+    });
+
+    test('a cancel ends a wait too', () async {
+      final signal = CancellationSignal();
+      google.refuse(429, FakeNotebook.error(429, 'RESOURCE_EXHAUSTED', 'Q'));
+      final waiting = NotebookLmClient(
+        open: google.client,
+        token: () async => FakeNotebook.token,
+        pause: (_) {
+          scheduleMicrotask(signal.cancel);
+          return Completer<void>().future;
+        },
+      );
+      await expectLater(
+        waiting.sources(_nb, signal: signal),
+        throwsA(isA<AgentRunCancelled>()),
+      );
+    });
+  });
+
+  test('an id that is not an id never reaches an address', () async {
+    for (final id in ['', '../x', 'a/b', '-x', 'a?b', 'a' * 129]) {
+      expect(isValidNotebookId(id), isFalse, reason: id);
+      await _failure(() => client.query(id, 'Q'));
+      await _failure(() => client.sources(id));
+      await _failure(() => client.addUrls(id, ['https://a.dev']));
+      await _failure(() => client.addFile(id, '/x.pdf'));
+    }
+    expect(isValidNotebookId('0f1e2d3c-4b5a'), isTrue);
+    expect(google.calls, isEmpty);
+  });
+
+  test('under flutter test the real account is out of reach', () async {
+    final e = await _failure(NotebookLmClient().listNotebooks);
+    expect(e.message, contains('disabilitato nei test'));
+  });
+
+  test('notebookUrl is the notebook page', () {
+    expect(
+      NotebookLmClient.notebookUrl(_nb),
+      'https://notebook.google.com/notebook/$_nb',
+    );
   });
 
   group('isPublicWebUrl: what may be handed to Google', () {
@@ -333,396 +563,9 @@ void main() {
     });
   });
 
-  group('sources', () {
-    test('parses id, title and url (null for a YouTube source)', () async {
-      final nlm = _FakeNlm.ok(_fixture('source_list.json'));
-
-      final sources = await nlm.client.sources(_nb);
-
-      expect(nlm.calls.single, ['source', 'list', _nb, '--json']);
-      expect(sources, hasLength(2));
-      expect(sources.first.id, '33333333-3333-4333-8333-333333333333');
-      expect(sources.first.title, 'Video di prova');
-      expect(sources.first.url, isNull);
-      expect(sources.last.url, 'https://example.com/guida');
-    });
-  });
-
-  group('createNotebook', () {
-    test('creates with --json and returns the new notebook', () async {
-      final nlm = _FakeNlm.ok(
-        '{"id": "new-id", "title": "BrainiacPlus · app"}',
-      );
-
-      final nb = await nlm.client.createNotebook('BrainiacPlus · app');
-
-      expect(nlm.calls.single, [
-        'notebook',
-        'create',
-        'BrainiacPlus · app',
-        '--json',
-      ]);
-      expect(nb.id, 'new-id');
-      expect(nb.title, 'BrainiacPlus · app');
-      expect(nb.sourceCount, 0);
-    });
-
-    test('finds the id when the CLI prints text instead of JSON', () async {
-      final nlm = _FakeNlm.ok(
-        'Created notebook\n'
-        '  ID: 0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0\n',
-      );
-
-      final nb = await nlm.client.createNotebook('T');
-
-      expect(nb.id, '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0');
-      expect(nb.title, 'T');
-    });
-
-    test('a reply with no notebook in it is a failure', () async {
-      final nlm = _FakeNlm.ok('{"status": "ok"}');
-
-      final e = await _failure(() => nlm.client.createNotebook('T'));
-
-      expect(e.failure, NlmFailure.failed);
-    });
-  });
-
-  group('errors', () {
-    test('an expired login: exit 1 and a message about nlm login', () async {
-      final nlm = _FakeNlm(
-        (_) => ProcessResult(
-          1,
-          1,
-          '',
-          'Error: Authentication expired, run nlm login',
-        ),
-      );
-
-      final e = await _failure(nlm.client.listNotebooks);
-
-      expect(e.failure, NlmFailure.authExpired);
-      expect(e.message, contains('nlm login'));
-    });
-
-    test('an expired login is also read on stdout, as nlm prints it', () async {
-      final nlm = _FakeNlm(
-        (_) => ProcessResult(
-          1,
-          1,
-          "Error: Profile 'default' not found. Run 'nlm login' first.\n",
-          '',
-        ),
-      );
-
-      final e = await _failure(nlm.client.listNotebooks);
-
-      expect(e.failure, NlmFailure.authExpired);
-    });
-
-    test('the binary is not there', () async {
-      final nlm = _FakeNlm(
-        (_) => throw const ProcessException('nlm', ['notebook'], 'not found'),
-      );
-
-      final e = await _failure(nlm.client.listNotebooks);
-
-      expect(e.failure, NlmFailure.missing);
-      expect(e.message, contains('nlm'));
-    });
-
-    test('a call that outlives its timeout', () async {
-      final nlm = _FakeNlm((_) => throw TimeoutException('slow'));
-
-      final e = await _failure(() => nlm.client.query(_nb, 'q'));
-
-      expect(e.failure, NlmFailure.failed);
-      expect(e.message, 'NotebookLM non ha risposto in tempo');
-    });
-
-    test('{"status": "error"} on exit 0 is a failure with its text', () async {
-      final nlm = _FakeNlm.ok(
-        '{"status": "error", "error": "Notebook not found"}',
-      );
-
-      final e = await _failure(() => nlm.client.query(_nb, 'q'));
-
-      expect(e.failure, NlmFailure.failed);
-      expect(e.message, contains('Notebook not found'));
-    });
-
-    test('{"status": "error"} about the login is an expired login', () async {
-      final nlm = _FakeNlm.ok(
-        '{"status": "error", "error": "Authentication expired"}',
-      );
-
-      final e = await _failure(() => nlm.client.sources(_nb));
-
-      expect(e.failure, NlmFailure.authExpired);
-    });
-
-    test('any other non-zero exit is a failure with the last words', () async {
-      final nlm = _FakeNlm(
-        (_) => ProcessResult(1, 2, '', 'Error: something broke\n'),
-      );
-
-      final e = await _failure(() => nlm.client.addUrls(_nb, ['https://a.b']));
-
-      expect(e.failure, NlmFailure.failed);
-      expect(e.message, contains('something broke'));
-    });
-
-    test('a UUID that happens to contain 401 is not a login problem', () async {
-      final nlm = _FakeNlm(
-        (_) => ProcessResult(
-          1,
-          1,
-          '',
-          'Error: notebook 7a401c1e-0401-4401-8401-401401401401 not found',
-        ),
-      );
-
-      final e = await _failure(() => nlm.client.query(_nb, 'q'));
-
-      expect(e.failure, NlmFailure.failed);
-      expect(e.message, contains('not found'));
-    });
-
-    test('a bare 401 from the server is', () async {
-      final nlm = _FakeNlm(
-        (_) => ProcessResult(1, 1, '', 'Error: HTTP 401 Unauthorized'),
-      );
-
-      final e = await _failure(nlm.client.listNotebooks);
-
-      expect(e.failure, NlmFailure.authExpired);
-    });
-
-    test('an unexpected exception from the runner is a failure', () async {
-      final nlm = _FakeNlm((_) => throw StateError('boom'));
-
-      final e = await _failure(nlm.client.listNotebooks);
-
-      expect(e.failure, NlmFailure.failed);
-    });
-  });
-
-  group('cancelling', () {
-    test('a signal that is already cancelled runs nothing', () async {
-      final nlm = _FakeNlm.ok(_fixture('query.json'));
-      final signal = CancellationSignal()..cancel();
-
-      await expectLater(
-        nlm.client.query(_nb, 'q', signal: signal),
-        throwsA(isA<AgentRunCancelled>()),
-      );
-      await expectLater(
-        nlm.client.sources(_nb, signal: signal),
-        throwsA(isA<AgentRunCancelled>()),
-      );
-      await expectLater(
-        nlm.client.research(_nb, 'q', deep: false, signal: signal),
-        throwsA(isA<AgentRunCancelled>()),
-      );
-      await expectLater(
-        nlm.client.listNotebooks(signal: signal),
-        throwsA(isA<AgentRunCancelled>()),
-      );
-      expect(nlm.calls, isEmpty);
-    });
-
-    test(
-      'a cancel during a call ends it at once, whatever the runner',
-      () async {
-        // A runner that never answers (and cannot be told to stop).
-        final hung = Completer<ProcessResult>();
-        final nlm = _FakeNlm((_) => hung.future);
-        final signal = CancellationSignal();
-
-        final call = nlm.client.query(_nb, 'q', signal: signal);
-        final failure = expectLater(call, throwsA(isA<AgentRunCancelled>()));
-        await Future<void>.delayed(Duration.zero);
-        signal.cancel();
-
-        await failure.timeout(const Duration(seconds: 5));
-      },
-    );
-
-    test('a call that finished before the cancel keeps its answer', () async {
-      final nlm = _FakeNlm.ok(_fixture('query.json'));
-      final signal = CancellationSignal();
-
-      final answer = await nlm.client.query(_nb, 'q', signal: signal);
-      signal.cancel();
-
-      expect(answer.references, hasLength(2));
-    });
-  });
-
-  group('notebook ids', () {
-    test('the ones that are not an id never reach the command line', () async {
-      for (final bad in [
-        '--profile=x',
-        '-n',
-        '',
-        ' nb',
-        'nb 1',
-        'nb;rm',
-        'nb/../x',
-        'a' * 129,
-        '-abc',
-      ]) {
-        final nlm = _FakeNlm.ok('[]');
-        final c = nlm.client;
-        for (final call in <Future<Object?> Function()>[
-          () => c.query(bad, 'q'),
-          () => c.sources(bad),
-          () => c.research(bad, 'q', deep: false),
-          () => c.addUrls(bad, ['https://a.example/x']),
-        ]) {
-          final e = await _failure(() => call());
-          expect(e.failure, NlmFailure.failed, reason: bad);
-        }
-        expect(nlm.calls, isEmpty, reason: 'id «$bad»');
-      }
-    });
-
-    test('isValidNotebookId: letters, digits and dashes, 1 to 128, no dash '
-        'first', () {
-      for (final ok in [_nb, 'nb-1', 'A', 'a' * 128, '0abc-def']) {
-        expect(isValidNotebookId(ok), isTrue, reason: ok);
-      }
-      for (final bad in ['', '-a', 'a b', 'a_b', 'a.b', 'a' * 129, 'è']) {
-        expect(isValidNotebookId(bad), isFalse, reason: bad);
-      }
-    });
-
-    test('a notebook listed with such an id is left out of the list', () async {
-      final nlm = _FakeNlm.ok(
-        '[{"id": "--profile=x", "title": "bad"}, {"id": "ok-1", "title": "ok"}]',
-      );
-
-      final notebooks = await nlm.client.listNotebooks();
-
-      expect(notebooks.map((n) => n.id), ['ok-1']);
-    });
-  });
-
-  group('the default runner under flutter test', () {
-    test('never starts nlm: it would talk to a real Google account', () async {
-      // FLUTTER_TEST is set by `flutter test` itself.
-      expect(Platform.environment['FLUTTER_TEST'], 'true');
-
-      final e = await _failure(NotebookLmClient().listNotebooks);
-
-      expect(e.failure, NlmFailure.failed);
-      expect(e.message, 'nlm disabilitato nei test');
-    });
-
-    test('an injected runner is not affected', () async {
-      final nlm = _FakeNlm.ok('[]');
-
-      expect(await nlm.client.listNotebooks(), isEmpty);
-    });
-  });
-
-  test('notebookUrl is the notebook page', () {
-    expect(
-      NotebookLmClient.notebookUrl(_nb),
-      'https://notebooklm.google.com/notebook/$_nb',
-    );
-  });
-
-  group('runBounded (the default runner)', () {
-    test('returns what the process printed', () async {
-      final r = await runBounded('sh', [
-        '-c',
-        'echo out; echo err 1>&2; exit 3',
-      ], const Duration(seconds: 10));
-
-      expect(r.exitCode, 3);
-      expect(r.stdout, contains('out'));
-      expect(r.stderr, contains('err'));
-    });
-
-    test('a byte that is not UTF-8 does not lose the output', () async {
-      final r = await runBounded('sh', [
-        '-c',
-        r"printf 'ok \377 fine'",
-      ], const Duration(seconds: 10));
-
-      expect(r.exitCode, 0);
-      expect(r.stdout, allOf(startsWith('ok '), endsWith(' fine')));
-    });
-
-    test('kills a process that outlives its timeout: the pid is gone when '
-        'the call ends', () async {
-      final dir = Directory.systemTemp.createTempSync('runbounded');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final pidFile = File('${dir.path}/pid');
-      final watch = Stopwatch()..start();
-
-      await expectLater(
-        runBounded('sh', [
-          ..._sleeper,
-          pidFile.path,
-        ], const Duration(milliseconds: 500)),
-        throwsA(isA<TimeoutException>()),
-      );
-
-      expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
-      expect(_alive(await _pidIn(pidFile)), isFalse);
-    });
-
-    test('a cancel kills the process and ends the call as cancelled', () async {
-      final dir = Directory.systemTemp.createTempSync('runbounded');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final pidFile = File('${dir.path}/pid');
-      final signal = CancellationSignal();
-
-      final done = runBounded(
-        'sh',
-        [..._sleeper, pidFile.path],
-        const Duration(seconds: 60),
-        signal: signal,
-      );
-      final failure = expectLater(done, throwsA(isA<AgentRunCancelled>()));
-      final pid = await _pidIn(pidFile);
-      expect(_alive(pid), isTrue);
-      signal.cancel();
-      await failure.timeout(const Duration(seconds: 10));
-
-      expect(_alive(pid), isFalse);
-    });
-
-    test('already cancelled: nothing is started', () async {
-      final dir = Directory.systemTemp.createTempSync('runbounded');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final pidFile = File('${dir.path}/pid');
-      final signal = CancellationSignal()..cancel();
-
-      await expectLater(
-        runBounded(
-          'sh',
-          [..._sleeper, pidFile.path],
-          const Duration(seconds: 60),
-          signal: signal,
-        ),
-        throwsA(isA<AgentRunCancelled>()),
-      );
-
-      expect(pidFile.existsSync(), isFalse);
-    });
-
-    test('a binary that is not there is a ProcessException', () async {
-      await expectLater(
-        runBounded(
-          'nlm-surely-not-installed',
-          const [],
-          const Duration(seconds: 5),
-        ),
-        throwsA(isA<ProcessException>()),
-      );
-    });
+  test('on the sockets and the disk of this system', () async {
+    final folder = Directory.systemTemp.createTempSync('nlm_here');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    await checkNotebook(folder);
   });
 }

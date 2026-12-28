@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 const linuxOnlySurface = <String, Set<String>>{
   '/usr/bin/': {
+    // Docker e gli altri programmi (28/12/2026): apt solo sul ramo Linux; su
+    // macOS passa Homebrew, su Windows winget.
+    'lib/core/platform/system_installer.dart',
     // I servizi del primo avvio: ogni sistema ha il suo ramo (Mac: open e
     // ditto; Windows: winget), quello Linux passa da pkexec, make e docker.
     'lib/core/setup/io/setup_machine.dart',

@@ -481,11 +481,9 @@ List<Override> _tabOverrides({
       osVersion: 'test',
     ),
   ),
-  // Né `nlm` (parla con l'account Google dell'utente) né il SearXNG veri:
+  // Né NotebookLM (l'account Google dell'utente) né il SearXNG veri:
   // la sezione «Ricerca» li sonda appena nasce.
-  notebookLmClientProvider.overrideWithValue(
-    NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-  ),
+  notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
   searxngProbeProvider.overrideWithValue((_) async => false),
   recommendedModelsProvider.overrideWith((ref) async => recommended),
   allRatedModelsProvider.overrideWith((ref) async => allRated),

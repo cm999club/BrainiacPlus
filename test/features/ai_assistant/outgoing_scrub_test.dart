@@ -36,6 +36,8 @@ import 'package:brainiac_plus/features/ai_assistant/services/agent_response_pars
 import 'package:brainiac_plus/features/ai_assistant/services/ai_guardrails_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/ai_orchestrator_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_notebook.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'chat_send_harness.dart';
@@ -662,27 +664,27 @@ void _roundTwo() {
       expect(label, isNot(contains(_cloudValue)));
     });
 
-    test('what goes to nlm carries no token or key (URLs untouched)', () async {
-      final calls = <List<String>>[];
-      final client = NotebookLmClient(
-        run: (args, timeout) async {
-          calls.add(args);
-          return ProcessResult(1, 0, '{"answer":"ok","references":[]}', '');
-        },
-      );
-      const nb = '11111111-1111-4111-8111-111111111111';
-      await client.query(nb, 'domanda $token\nANTHROPIC_API_KEY=$_cloudValue');
-      await client.research(nb, 'cerca $token', deep: false);
-      try {
+    test(
+      'what goes to NotebookLM carries no token or key (URLs untouched)',
+      () async {
+        const nb = '11111111-1111-4111-8111-111111111111';
+        final google = FakeNotebook()..notebooks[nb] = 'N';
+        final client = NotebookLmClient(
+          open: google.client,
+          token: () async => FakeNotebook.token,
+        );
+        await client.query(
+          nb,
+          'domanda $token\nANTHROPIC_API_KEY=$_cloudValue',
+        );
         await client.createNotebook('quaderno $token');
-      } on NlmException {
-        // The fake answers no notebook: only the arguments matter here.
-      }
-      await client.addUrls(nb, ['https://example.com/a?x=1']);
-      final all = calls.expand((c) => c).join('\n');
-      expect(all, isNot(contains(token)));
-      expect(all, isNot(contains(_cloudValue)));
-      expect(all, contains('https://example.com/a?x=1'));
-    });
+        await client.addUrls(nb, ['https://example.com/a?x=1']);
+        final all = google.bodies.join('\n');
+        expect(google.bodies, hasLength(3));
+        expect(all, isNot(contains(token)));
+        expect(all, isNot(contains(_cloudValue)));
+        expect(all, contains('https://example.com/a?x=1'));
+      },
+    );
   });
 }

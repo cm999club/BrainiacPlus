@@ -44,7 +44,11 @@ class _GoogleServicesSectionState extends ConsumerState<GoogleServicesSection> {
 
   /// The login first, then the server: a login left halfway adds nothing.
   Future<void> _connect(GoogleRemoteService s) async {
-    if (s.needsLogin) {
+    // A login made elsewhere (the project's sources) is good here too; an
+    // «Accedi di nuovo» asks for a new one.
+    final reuse =
+        _serverOf(s) == null && ref.read(mcpLoginsProvider).isLoggedIn(s.url);
+    if (s.needsLogin && !reuse) {
       setState(() {
         _busy.add(s);
         _errors.remove(s);
@@ -108,6 +112,7 @@ class _GoogleServicesSectionState extends ConsumerState<GoogleServicesSection> {
   Widget _row(GoogleRemoteService s, McpServerConfig? server) {
     final t = context.l10n;
     final about = switch (s) {
+      GoogleRemoteService.notebook => t.gglSvcNotebook,
       GoogleRemoteService.colab => t.gglSvcColab,
       GoogleRemoteService.maps => t.gglSvcMaps,
       GoogleRemoteService.analytics => t.gglSvcAnalytics,

@@ -2,7 +2,7 @@ import '../../features/ai_assistant/mcp/mcp_oauth.dart';
 import '../../features/ai_assistant/mcp/mcp_server_config.dart';
 import 'google_workspace.dart';
 
-/// I servizi di Google oltre la suite di Gmail e Drive: Colab con la sua
+/// I servizi di Google oltre la suite di Gmail e Drive: NotebookLM, Colab con la sua
 /// GPU, Maps, Analytics, BigQuery, Cloud Run, Cloud Storage e la
 /// documentazione per sviluppatori.
 ///
@@ -18,6 +18,24 @@ import 'google_workspace.dart';
 ///
 /// Letti il 2026-12-25 da ogni server: indirizzo, strumenti, permessi.
 enum GoogleRemoteService {
+  /// NotebookLM, dal 2026 «Gemini Notebook» (letto dal server il
+  /// 2026-12-28). È anche il collegamento delle «Fonti del progetto», che
+  /// parla con la stessa API (`notebooklm_client.dart`). Il permesso di sola
+  /// lettura non basta: non aggiunge fonti. Nessuno strumento cancella.
+  notebook(
+    'google-notebook',
+    'Gemini Notebook',
+    'https://notebook.googleapis.com/mcp',
+    api: 'notebook.googleapis.com',
+    scope: 'https://www.googleapis.com/auth/notebook',
+    // Una domanda su molte fonti può superare il minuto.
+    timeoutSeconds: 150,
+    hint:
+        'È il NotebookLM della persona. Il notebook collegato al progetto, '
+        'se c\'è, sta in .brainiac/research.json: notebookId «X» qui è '
+        '«notebooks/X». Riporta le fonti che la risposta cita.',
+  ),
+
   /// Il server ospitato di Colab (novembre 2026) crea macchine con GPU ed
   /// esegue Python senza un browser aperto. Quello di prima,
   /// `googlecolab/colab-mcp`, chiede un notebook aperto e un client che

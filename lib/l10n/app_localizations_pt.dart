@@ -4202,12 +4202,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get srcLinkNotebook => 'Conectar NotebookLM';
 
   @override
-  String srcNotebook(String name) {
-    return 'NotebookLM: $name';
-  }
-
-  @override
-  String get srcSendToNotebook => 'Enviar fontes ao notebook';
+  String get srcSendToNotebook => 'Enviar as fontes';
 
   @override
   String get srcUnlink => 'Desconectar';
@@ -4226,7 +4221,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get srcPrivacy =>
-      'As perguntas de pesquisa (geradas pelo modelo local a partir da descrição e do campo) e os endereços das fontes vão para o Google NotebookLM. O código do projeto não.';
+      'Vão para o Google as perguntas, os endereços das fontes e os arquivos que você escolher. O código do projeto não.';
 
   @override
   String get srcReadingNotebooks => 'Lendo os notebooks…';
@@ -4238,6 +4233,150 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get srcLink => 'Conectar';
+
+  @override
+  String get srcNbWhat =>
+      'Responde só a partir das suas fontes e diz de qual. O Google agora o chama de Gemini Notebook.';
+
+  @override
+  String srcNbSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fontes',
+      one: '1 fonte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count em leitura',
+      one: '1 em leitura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count não lidas',
+      one: '1 não lida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNbRefresh => 'Reler as fontes do notebook';
+
+  @override
+  String get srcAsk => 'Perguntar';
+
+  @override
+  String srcAskTitle(String name) {
+    return 'Pergunte a “$name”';
+  }
+
+  @override
+  String get srcAskHint => 'O que você quer saber das suas fontes?';
+
+  @override
+  String get srcAskNote =>
+      'A pergunta vai para o Google. Cada uma é independente: o notebook não lembra a anterior.';
+
+  @override
+  String get srcAskBusy => 'O notebook está procurando nas fontes…';
+
+  @override
+  String get srcAskSources => 'Fontes da resposta';
+
+  @override
+  String get srcAskCopy => 'Copiar a resposta';
+
+  @override
+  String get srcAddFile => 'Adicionar arquivos';
+
+  @override
+  String get srcPickFiles => 'Escolha os arquivos para o NotebookLM';
+
+  @override
+  String srcFileSending(String name, int n, int total) {
+    return 'Enviando $name ($n de $total)';
+  }
+
+  @override
+  String srcFilesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos enviados ao NotebookLM',
+      one: '1 arquivo enviado ao NotebookLM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcSending => 'Enviando as fontes…';
+
+  @override
+  String srcAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count já estavam lá',
+      one: '1 já estava lá',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'o Google não aceitou $count',
+      one: 'o Google não aceitou 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNeedClient =>
+      'Primeiro é preciso o seu acesso ao Google: você o prepara uma única vez, em Conexões.';
+
+  @override
+  String get srcOpenGoogle => 'Abrir Conexões → Google';
+
+  @override
+  String get srcStepApi => '1. Ative a API do Gemini Notebook';
+
+  @override
+  String get srcStepApiWhy =>
+      'O console do Google Cloud é aberto: escolha o seu projeto e clique em “Ativar”. Uma vez basta.';
+
+  @override
+  String get srcStepSignIn => '2. Entre com a sua conta';
+
+  @override
+  String get srcStepSignInWhy =>
+      'Por enquanto o Google só aceita contas pessoais. Se você nunca usou o NotebookLM, abra-o antes uma vez no navegador. Depois, o chat também pode usar os seus notebooks e pede confirmação toda vez.';
+
+  @override
+  String get srcSignInAgainTitle => 'Entre novamente no NotebookLM';
+
+  @override
+  String get srcOpenNotebookSite => 'Abrir o NotebookLM';
+
+  @override
+  String get srcChoose => 'Qual notebook este projeto usa?';
+
+  @override
+  String get srcFind => 'Buscar nos notebooks';
 
   @override
   String get agentsBadName =>
@@ -5498,10 +5637,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get resNlmHint =>
-      'Consulta o caderno do projeto e as bibliotecas compartilhadas. A pesquisa do NotebookLM adiciona ao caderno do projeto as fontes que encontra: é uma alteração na sua conta Google.';
+      'Pergunta também ao notebook do projeto e às bibliotecas compartilhadas. As perguntas vão para o Google.';
 
   @override
-  String get resDeep => 'Pesquisa profunda (~5 min)';
+  String get resFeed => 'Adicionar ao notebook as páginas úteis encontradas';
 
   @override
   String get resStop => 'Parar a pesquisa';
@@ -10001,7 +10140,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get rsNlmMissing => 'nlm não encontrado';
+  String get rsNlmMissing => 'não conectado';
 
   @override
   String get rsAuthExpired => 'acesso expirado';
@@ -10031,21 +10170,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get rsOptional => 'Opcional: precisa da CLI nlm (notebooklm-mcp-cli).';
+  String get rsOptional =>
+      'Opcional. Conecta-se com a sua conta Google, daqui ou das Fontes de um projeto.';
 
   @override
   String get rsNoNotebooks => 'Nenhum notebook na conta.';
 
   @override
-  String rsSources(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fontes',
-      one: '1 fonte',
-    );
-    return '$_temp0 · Biblioteca compartilhada';
-  }
+  String get rsLibrary => 'Biblioteca compartilhada';
 
   @override
   String get rsGone => 'não está mais na conta';
@@ -24795,6 +24927,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O contêiner do OpenWA pessoal ainda não existe. Crie-o uma vez com este comando e depois toque em Verificar de novo:';
 
   @override
+  String get waInstallBody =>
+      'O OpenWA ainda não está aqui. Eu instalo com o Docker: baixo cerca de 0,6 GB e depois mostro o código para ler com o celular.';
+
+  @override
   String get waNotOurs =>
       'O contêiner openwa-personale não vem de ~/ai/compose/whatsapp.yml: o app não o controla.';
 
@@ -27302,6 +27438,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'A documentação do Android, Flutter, Firebase e Google Cloud. Não é preciso entrar.';
 
   @override
+  String get gglSvcNotebook =>
+      'NotebookLM: responde a partir das suas fontes e diz de qual. Por enquanto só contas pessoais.';
+
+  @override
   String get gglSvcEnableApi => 'Ativar a API';
 
   @override
@@ -27458,6 +27598,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sysDockerMissing =>
       'O Docker não está instalado: os serviços que rodam em contêiner não podem iniciar.';
+
+  @override
+  String get sysInstallDockerGroup =>
+      'Abro o Docker para o seu usuário: quem usar a sua conta poderá usá-lo com os mesmos poderes de um administrador. Vale a partir do próximo login.';
 
   @override
   String get lsKitPrepareStart => 'Preparar e iniciar';
