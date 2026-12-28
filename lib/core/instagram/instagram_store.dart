@@ -15,7 +15,9 @@ class InstagramRecord {
     required this.fileName,
     this.caption = '',
     this.link,
+    this.madeWithAi = false,
     this.fromChat = false,
+    this.sha256 = '',
   });
 
   final DateTime at;
@@ -24,9 +26,14 @@ class InstagramRecord {
   final String fileName;
   final String caption;
   final Uri? link;
+  final bool madeWithAi;
 
   /// Asked in the chat, rather than on the page.
   final bool fromChat;
+
+  /// The video's fingerprint: the same one twice on a profile is worth a
+  /// word before the yes. Empty when it is not known.
+  final String sha256;
 
   Map<String, Object?> toJson() => {
     'at': at.toUtc().toIso8601String(),
@@ -35,7 +42,9 @@ class InstagramRecord {
     'file': fileName,
     'caption': caption,
     'link': ?link?.toString(),
+    'ai': madeWithAi,
     'chat': fromChat,
+    'sha256': sha256,
   };
 
   static InstagramRecord? fromJson(Object? json) {
@@ -61,7 +70,12 @@ class InstagramRecord {
           final String link => instagramLink(link),
           _ => null,
         },
+        madeWithAi: json['ai'] == true,
         fromChat: json['chat'] == true,
+        sha256: switch (json['sha256']) {
+          final String sha256 => sha256,
+          _ => '',
+        },
       );
     }
     return null;

@@ -76,6 +76,7 @@ void main() {
     expect(_reel().toContainer(), {
       'media_type': 'REELS',
       'upload_type': 'resumable',
+      'share_to_feed': true,
     });
     expect(
       InstagramPost(
@@ -90,6 +91,7 @@ void main() {
       {
         'media_type': 'REELS',
         'upload_type': 'resumable',
+        'share_to_feed': true,
         'caption': 'Guarda! 🧠\n#brain',
         'collaborators': ['bottega_di_prova'],
         'thumb_offset': 2500,
@@ -116,6 +118,39 @@ void main() {
       'upload_type': 'resumable',
       'is_ai_generated': true,
     });
+  });
+
+  test('the same post is the same content on the same profile', () {
+    final one = _reel(caption: 'Guarda');
+    expect(one.sameAs(_reel(caption: 'Guarda ')), isTrue);
+    expect(one.sameAs(_reel(caption: 'Altro')), isFalse);
+    expect(
+      one.sameAs(_reel(caption: 'Guarda', cover: const Duration(seconds: 2))),
+      isFalse,
+    );
+    InstagramPost with_({InstagramAccount? account, String sha256 = 'abc'}) =>
+        InstagramPost(
+          account: account ?? _account,
+          kind: InstagramPostKind.reel,
+          video: VideoFile(
+            // Moved elsewhere, it is the same video.
+            path: '/altrove/reel.mp4',
+            bytes: _video.bytes,
+            sha256: sha256,
+            facts: _video.facts,
+          ),
+          caption: 'Guarda',
+        );
+    expect(one.sameAs(with_()), isTrue);
+    expect(one.sameAs(with_(sha256: 'abd')), isFalse);
+    expect(
+      one.sameAs(
+        with_(
+          account: const InstagramAccount(id: '1785', username: 'bottega'),
+        ),
+      ),
+      isFalse,
+    );
   });
 
   test('what stops a post, one thing at a time', () {

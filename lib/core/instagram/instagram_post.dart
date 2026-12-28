@@ -1,3 +1,5 @@
+import 'dart:convert' show jsonEncode;
+
 import 'video_facts.dart';
 
 /// A profile the key reaches.
@@ -216,10 +218,19 @@ class InstagramPost {
   bool get canGo =>
       issues.isEmpty && !videoIssuesFound.any((i) => i.kind.stops);
 
+  /// Whether [other] would put the very same thing on the same profile.
+  bool sameAs(InstagramPost other) =>
+      account == other.account &&
+      video.sha256 == other.video.sha256 &&
+      jsonEncode(toContainer()) == jsonEncode(other.toContainer());
+
   /// The body that opens the upload session.
   Map<String, Object?> toContainer() => {
     'media_type': kind.mediaType,
     'upload_type': 'resumable',
+    // On the profile and in the feed, not only among the reels. Meta does
+    // not say what happens without it.
+    if (kind == InstagramPostKind.reel) 'share_to_feed': true,
     if (caption.isNotEmpty) 'caption': caption,
     if (collaborators.isNotEmpty) 'collaborators': collaborators,
     if (cover > Duration.zero) 'thumb_offset': cover.inMilliseconds,

@@ -79,6 +79,9 @@ void main() {
     expect('${log.first.link}', 'https://www.instagram.com/reel/2/');
     expect(log.first.kind, InstagramPostKind.story);
     expect(log.first.at.isUtc, isFalse);
+    expect(log.first.madeWithAi, isTrue);
+    expect(log.first.fromChat, isTrue);
+    expect(log.first.sha256, 'abc2');
     expect(
       File(path(InstagramStore.logFile)).readAsStringSync(),
       isNot(contains('EAA')),
@@ -150,6 +153,9 @@ InstagramRecord _record(int i) => InstagramRecord(
   fileName: '$i.mp4',
   caption: 'testo $i',
   link: Uri.parse('https://www.instagram.com/reel/$i/'),
+  madeWithAi: true,
+  fromChat: true,
+  sha256: 'abc$i',
 );
 
 const _line =

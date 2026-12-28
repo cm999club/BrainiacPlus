@@ -143,7 +143,9 @@ class FakeInstagram {
     }
     if (path.endsWith('/media_publish')) {
       final post = posts[json['creation_id']];
-      if (post == null || post.isPublic) return _json(400, _gone);
+      if (post == null || post.isPublic || post.isExpired) {
+        return _json(400, _gone);
+      }
       post.isPublic = true;
       _public.add(post);
       used++;
@@ -232,6 +234,9 @@ class FakePost {
   int size = -1;
   bool isPublic = false;
 
+  /// A day has passed since it was prepared.
+  bool isExpired = false;
+
   /// What Instagram drops while publishing (`CAPTION_NOT_ATTACHED`).
   String? issue;
 
@@ -255,6 +260,8 @@ class FakePost {
     final whole = bytes.length == size;
     final code = isPublic
         ? 'PUBLISHED'
+        : isExpired
+        ? 'EXPIRED'
         : !whole || _rounds-- > 0
         ? 'IN_PROGRESS'
         : failsWith != null
