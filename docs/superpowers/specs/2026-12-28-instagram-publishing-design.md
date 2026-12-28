@@ -111,6 +111,14 @@ limite del giorno, due richieste insieme. La lettura dei video è confrontata
 con `ffprobe` su 14 file veri. I workflow `macos-build` e `windows-build` fanno
 girare la stessa suite (`test/support/instagram_suite.dart`).
 
+L'app vera, su Linux, è stata usata per intero con un finto Meta e un finto
+motore locale: collegare, scegliere il video dalla finestra del sistema, prova
+senza pubblicare, pubblicare, lo stesso video due volte, chiudere a metà; in
+chat la card, l'avanzamento, il riquadro e «Ferma compito». Da lì vengono la
+parola «prova in corso», la riga che spiega l'attesa e la risposta che, dopo
+uno stop, dice se il post è uscito. Al vero Meta è arrivata solo una chiave
+inventata, per leggere un suo errore.
+
 **Mai provato**: una pubblicazione vera. Vuole la chiave della persona e il suo
 sì; il primo passo è «Prova senza pubblicare».
 
