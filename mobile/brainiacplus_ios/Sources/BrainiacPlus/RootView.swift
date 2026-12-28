@@ -113,7 +113,9 @@ struct RootView: View {
         case .thread(let project, let id, let title):
             ThreadView(project: project, id: id, title: title, session: session)
         case .skills(let project): SkillsView(project: project, session: session)
-        case .identity(let project): IdentityView(project: project, session: session)
+        case .brand(let project): BrandView(project: project, session: session)
+        case .brandPicture(let project, let file):
+            BrandPictureView(project: project, file: file, session: session)
         case .chats(let project): ChatsListView(project: project, session: session)
         case .chat(let chat): ChatView(chat: chat.ref, title: chat.title, draft: chat.draft, session: session)
         case .tabletChat(let model): TabletChatView(chat: tablet, model: model)

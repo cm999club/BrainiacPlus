@@ -1367,7 +1367,7 @@ void main() {
   });
 
   testWidgets('the gallery opens «Brand e identità» as a floating panel, '
-      'and its «File» tab is the old brand hub', (tester) async {
+      'and its «Logo» section has the files of the old hub', (tester) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -1393,7 +1393,7 @@ void main() {
     expect(find.byKey(const ValueKey('floating-identity')), findsOneWidget);
     expect(find.byKey(const ValueKey('floating-brand')), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('brand.tab.files')));
+    await tester.tap(find.byKey(const ValueKey('brand.section.logo')));
     // Not pumpAndSettle: the hub's scan is real IO and its loading bar keeps
     // drawing frames until it lands.
     await tester.pump();
@@ -2637,7 +2637,7 @@ void main() {
       await _addFromGallery(tester, 'identity');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Applica al progetto ▸'));
+      await tester.tap(find.byKey(const Key('identity-apply')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('kit-apply')), findsOneWidget);
@@ -2676,14 +2676,47 @@ void main() {
       )
       ..flush();
 
-    testWidgets('«Riapplica» while the Identità panel holds unsaved edits '
-        'asks to save first and opens no review', (tester) async {
+    testWidgets(
+      '«Riapplica» while the Identità panel holds edits it cannot save '
+      'asks to save first and opens no review',
+      (tester) async {
+        const ProjectIdentityService().save(
+          proj.path,
+          identity().copyWith(applied: {'readme': 'deadbeef'}),
+        );
+        floatOverChat('identity');
+        await open(tester, proj.path);
+        await tester.tap(find.byKey(const ValueKey('brand.section.name')));
+        await tester.pump();
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const ValueKey('floating-identity')),
+            matching: find.byKey(const Key('identity-name')),
+          ),
+          '',
+        );
+        await tester.pump();
+
+        await tester.tap(find.byKey(const ValueKey('kit-stale')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Salva prima l\'Identità'), findsOneWidget);
+        expect(find.byKey(const Key('kit-apply')), findsNothing);
+        expect(File('${proj.path}/README.md').existsSync(), isFalse);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+
+    testWidgets('«Riapplica» right after an edit of the Brand page writes the '
+        'edit first', (tester) async {
       const ProjectIdentityService().save(
         proj.path,
         identity().copyWith(applied: {'readme': 'deadbeef'}),
       );
       floatOverChat('identity');
       await open(tester, proj.path);
+      await tester.tap(find.byKey(const ValueKey('brand.section.name')));
+      await tester.pump();
       await tester.enterText(
         find.descendant(
           of: find.byKey(const ValueKey('floating-identity')),
@@ -2696,9 +2729,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('kit-stale')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Salva prima l\'Identità'), findsOneWidget);
-      expect(find.byKey(const Key('kit-apply')), findsNothing);
-      expect(File('${proj.path}/README.md').existsSync(), isFalse);
+      expect(find.byKey(const Key('kit-apply')), findsOneWidget);
+      expect(const ProjectIdentityService().load(proj.path)!.name, 'Gym Pro');
+      await tester.tap(find.byKey(const Key('kit-cancel')));
+      await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -3347,13 +3381,22 @@ void main() {
             'identity',
             'Identità',
             (t) async {
+              final name = inPanel(
+                'identity',
+                find.byKey(const ValueKey('brand.section.name')),
+              );
+              if (name.evaluate().isNotEmpty) {
+                await t.tap(name);
+                await t.pump();
+              }
+              // The page saves by itself: only what it cannot save is asked.
               await t.enterText(
                 inPanel('identity', find.byKey(const Key('identity-name'))),
-                'Gym Pro',
+                '',
               );
             },
             () => inPanel('identity', find.byKey(const Key('identity-name'))),
-            'Gym Pro',
+            '',
           ),
           (
             'rules',
@@ -3498,6 +3541,27 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
     }
+
+    testWidgets('identity: an edit docks at once and is in the file', (
+      tester,
+    ) async {
+      floatAt(['identity']);
+      await open(tester);
+      await tester.tap(
+        inPanel('identity', find.byKey(const ValueKey('brand.section.name'))),
+      );
+      await tester.pump();
+      await tester.enterText(
+        inPanel('identity', find.byKey(const Key('identity-name'))),
+        'Gym Pro',
+      );
+      await tester.tap(dockOf('identity'));
+      await tester.pumpAndSettle();
+      expect(question(), findsNothing);
+      expect(floating('identity'), findsNothing);
+      expect(const ProjectIdentityService().load(proj.path)!.name, 'Gym Pro');
+      await tester.pumpWidget(const SizedBox());
+    });
 
     testWidgets('«Scarta» is in the error colour and discards: nothing is '
         'written', (tester) async {
@@ -4252,9 +4316,13 @@ void main() {
           tester,
           overrides: [projectIdentityServiceProvider.overrideWithValue(slow)],
         );
+        await tester.tap(find.byKey(const ValueKey('brand.section.logo')));
+        await tester.pump();
 
         tester
-            .widget<DropTarget>(inPanel('identity', find.byType(DropTarget)))
+            .widget<DropTarget>(
+              inPanel('identity', find.byType(DropTarget)).first,
+            )
             .onDragDone!(
           DropDoneDetails(
             files: [DropItemFile(dropped.path)],

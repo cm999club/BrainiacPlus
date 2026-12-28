@@ -10,7 +10,8 @@ basso (Agenti, Automazioni e Macchina si aprono dalla Plancia).
   computer o col modello dell'iPad («Chi risponde»).
 - **Progetti**: le copertine di quello che stai creando. Dentro un progetto
   la chat, i file (cartelle, immagini, testi in sola lettura), i lavori degli
-  agenti (si scrive, si accetta, si ferma), le skill e l'identità.
+  agenti (si scrive, si accetta, si ferma), le skill e il brand (nome, colori e
+  caratteri si cambiano da qui; loghi e grafiche si guardano).
 - **Nuovo progetto**: la galleria di cosa si può creare, la stessa del
   computer, con la ricerca; due domande (di cosa parla, il formato o il
   tono), poi il computer crea e l'app racconta a che punto è. Alla fine si

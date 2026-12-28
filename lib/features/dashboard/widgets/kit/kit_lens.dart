@@ -12,7 +12,7 @@ import '../../../../core/services/service_logo.dart';
 import '../../providers/project_kit_provider.dart';
 import '../hud/hud_theme.dart';
 import 'kit_brand.dart';
-import 'kit_glass.dart';
+import '../../../../core/widgets/glass/glass_paint.dart';
 import 'kit_sections.dart';
 
 /// The sizes of the Kit for a width and a text scale: the widget lays itself

@@ -1468,19 +1468,6 @@ void main() {
       expect(service.load(proj)!.name, 'Uno');
     });
 
-    testWidgets('the hint says that the first logo also saves the form', (
-      t,
-    ) async {
-      await pump(t);
-      expect(
-        find.textContaining(
-          "Il logo si salva subito. Senza un'identità salvata, al primo logo "
-          "viene salvato anche il modulo com'è.",
-        ),
-        findsOneWidget,
-      );
-    });
-
     testWidgets('cancelling the picker does nothing', (t) async {
       seed();
       await pump(t, pickLogo: () async => null);
