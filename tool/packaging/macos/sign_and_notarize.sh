@@ -50,8 +50,12 @@ sign() {
 while IFS= read -r -d '' part; do
   sign "$part"
 done < <(find "$app/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)
-# codesign non legge un file di permessi coi commenti: plutil li toglie.
+# Apple vuole nella firma un XML senza commenti e senza permessi spenti.
 plutil -convert xml1 -o "$work/app.entitlements" "$here/macos/Runner/Release.entitlements"
+sandbox=':com.apple.security.app-sandbox'
+if [ "$(/usr/libexec/PlistBuddy -c "Print $sandbox" "$work/app.entitlements" 2>/dev/null)" = false ]; then
+  /usr/libexec/PlistBuddy -c "Delete $sandbox" "$work/app.entitlements"
+fi
 sign --entitlements "$work/app.entitlements" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 

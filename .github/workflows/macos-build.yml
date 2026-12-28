@@ -13,7 +13,7 @@ permissions:
 jobs:
   script:
     if: inputs.draft == ''
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -77,3 +77,61 @@ jobs:
           if PRETEND=Invalid tool/packaging/macos/sign_and_notarize.sh BrainiacPlus.app release/no.zip; then exit 1; fi
           [ ! -e release/no.zip ] && echo "no zip after a no"
           security list-keychains -d user | diff before.txt -
+
+  person:
+    if: inputs.draft != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    # A draft release can be read only by who may write.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Download it like Safari does
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          mkdir -p out dl && cd dl
+          gh release download "$DRAFT" -p brainiac-plus-macos.zip
+          shasum -a 256 brainiac-plus-macos.zip
+          xattr -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" brainiac-plus-macos.zip
+          # A double click on the zip.
+          open -a "Archive Utility" brainiac-plus-macos.zip
+          for _ in $(seq 30); do sleep 2; [ -d BrainiacPlus.app/Contents/_CodeSignature ] && break; done; sleep 4
+          xattr -p com.apple.quarantine BrainiacPlus.app
+          sw_vers; uname -m
+      - name: What macOS thinks of it
+        run: |
+          app=dl/BrainiacPlus.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -d --verbose=4 "$app" 2>&1 | grep -E 'flags=|Timestamp|Notarization'
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=4 "$app" 2>&1 | sed 's/origin=.*/origin=(hidden)/'
+      - name: A double click on the app
+        run: |
+          swiftc -O tool/mac_preview/hand.swift -o hand
+          d=com.cm999club.brainiacPlus
+          defaults write $d flutter.setup_completed -bool true
+          defaults write $d flutter.app_language -string it
+          mv dl/BrainiacPlus.app /Applications/
+          open /Applications/BrainiacPlus.app & sleep 12
+          screencapture -x out/1-prima-apertura.png; ./hand list > out/1.txt; cat out/1.txt
+          pgrep -l brainiac_plus || echo "not running yet: macOS is asking"
+          ./hand click Open || ./hand click Apri || true
+          for i in 2 3 4 5; do sleep 15; screencapture -x out/$i-dopo.png; ./hand list > out/$i.txt; grep -qi progett out/$i.txt && break; done
+          cat out/$i.txt | head -40
+          pgrep -l brainiac_plus
+          log show --last 5m --predicate 'process == "brainiac_plus" OR (process == "kernel" AND eventMessage CONTAINS "brainiac")' --style compact 2>/dev/null | grep -iE "denied|library validation|code sign|crash" | head -20 || true
+          ls ~/Library/Logs/DiagnosticReports | grep -i brainiac && exit 1 || echo "no crash"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: persona-${{ matrix.os }}
+          path: out
+          retention-days: 5
