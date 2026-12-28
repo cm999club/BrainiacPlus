@@ -56,7 +56,7 @@ class ExtendedAppSettings {
 
   /// NotebookLM notebooks used as shared libraries («biblioteche»): asked by
   /// every research of a project linked to NotebookLM, whichever the project.
-  /// Ids as `nlm notebook list` gives them.
+  /// Ids as NotebookLM gives them, without the `notebooks/` before.
   final List<String> researchSharedNotebooks;
 
   /// Il lettore delle immagini in Ollama, per i messaggi CON immagini (es.

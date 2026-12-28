@@ -207,7 +207,7 @@ Future<void> showResearchDialog(
       skill: skill,
       focus: choice.focus.isEmpty ? null : choice.focus,
       useNotebook: choice.useNotebook,
-      deep: choice.deep,
+      feedNotebook: choice.feedNotebook,
     ),
   );
   if (reason != null) {
@@ -216,16 +216,16 @@ Future<void> showResearchDialog(
 }
 
 /// What the dialog answers: what to look into and, for a project linked to
-/// NotebookLM, whether to ask it and whether its research goes deep.
+/// NotebookLM, whether to ask it and whether to add to it the pages that were useful.
 class _ResearchChoice {
   final String focus;
   final bool useNotebook;
-  final bool deep;
+  final bool feedNotebook;
 
   const _ResearchChoice({
     required this.focus,
     required this.useNotebook,
-    required this.deep,
+    required this.feedNotebook,
   });
 }
 
@@ -250,11 +250,10 @@ class _ResearchDialogState extends State<_ResearchDialog> {
   /// The project has a NotebookLM notebook: the options are offered.
   late final bool _linked =
       const ProjectResearchLinkService().read(widget.projectPath) != null;
-  // Off until the user ticks it: NotebookLM's research adds the sources it
-  // finds to the project's notebook, a change on their Google account, and
-  // that is not something a default should do.
+  // Both off until the person ticks them: the questions go to Google, and
+  // the pages change a notebook of their account.
   bool _useNotebook = false;
-  bool _deep = false;
+  bool _feed = false;
 
   @override
   void dispose() {
@@ -266,7 +265,7 @@ class _ResearchDialogState extends State<_ResearchDialog> {
     _ResearchChoice(
       focus: _focus.text.trim(),
       useNotebook: _linked && _useNotebook,
-      deep: _linked && _useNotebook && _deep,
+      feedNotebook: _linked && _useNotebook && _feed,
     ),
   );
 
@@ -317,12 +316,12 @@ class _ResearchDialogState extends State<_ResearchDialog> {
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               CheckboxListTile(
-                key: const Key('research-deep'),
-                value: _useNotebook && _deep,
+                key: const Key('research-feed'),
+                value: _useNotebook && _feed,
                 onChanged: _useNotebook
-                    ? (v) => setState(() => _deep = v ?? false)
+                    ? (v) => setState(() => _feed = v ?? false)
                     : null,
-                title: Text(context.l10n.resDeep),
+                title: Text(context.l10n.resFeed),
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
