@@ -50,10 +50,13 @@ class _Installed extends CraftSuiteController {
       state = CraftSuiteState(loaded: true, installed: apps);
 }
 
+/// Mai le app del computer che esegue la prova: ne cambierebbero l'esito.
+final _noApps = craftSuiteProvider.overrideWith((ref) => _Installed(const {}));
+
 /// Un container con [settings] già lette dal disco, come all'avvio.
 Future<ProviderContainer> _loaded(ExtendedAppSettings settings) async {
   SharedPreferences.setMockInitialValues({_key: jsonEncode(settings.toJson())});
-  final container = ProviderContainer();
+  final container = ProviderContainer(overrides: [_noApps]);
   addTearDown(container.dispose);
   container.read(extendedSettingsProvider);
   await Future<void>.delayed(Duration.zero);
@@ -209,7 +212,7 @@ void main() {
           const ExtendedAppSettings(mcpServers: [_git]).toJson(),
         ),
       });
-      final c = ProviderContainer();
+      final c = ProviderContainer(overrides: [_noApps]);
       addTearDown(c.dispose);
 
       await expectLater(
@@ -298,7 +301,7 @@ void main() {
           ).toJson(),
         ),
       });
-      final c = ProviderContainer();
+      final c = ProviderContainer(overrides: [_noApps]);
       addTearDown(c.dispose);
 
       // Si ascolta PRIMA che il disco risponda: è l'ordine dell'avvio.
@@ -372,6 +375,7 @@ void main() {
         });
         final c = ProviderContainer(
           overrides: [
+            _noApps,
             extendedSettingsStorageProvider.overrideWithValue(
               _ReadOnlyStorage(),
             ),
