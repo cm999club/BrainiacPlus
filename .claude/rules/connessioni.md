@@ -59,6 +59,10 @@ loro regole (`github.md`, `gateway.md`).
 
 ## WhatsApp personale (`core/whatsapp/`)
 
+- Lo installa la card con «Installa» (28/12/2026): immagine fissata in
+  `service_kit.dart`, chiave admin creata dall'app in `~/.brainiac/whatsapp`
+  (`openwa.env` per il container, `admin.key` per la card), mai in `~/ai`. Un
+  `whatsapp.yml` senza la nostra intestazione è della persona e resta suo.
 - Un OpenWA tutto nostro: container `openwa-personale` di
   `~/ai/compose/whatsapp.yml`, porta 2790. Quello di un altro progetto,
   `openwa-api` su 2785, non si tocca mai.
@@ -221,8 +225,9 @@ loro regole (`github.md`, `gateway.md`).
 - Echo: su Windows niente domande (manca l'ascolto, `voce.md`), restano volume,
   microfono e annunci; su macOS serve whisper.cpp e il permesso «rete locale»
   (`NSLocalNetworkUsageDescription`). Mai provato su un Echo vero.
-- OpenWA non ha un'immagine pubblicata: fuori dalla workstation l'app apre solo
-  la sua pagina.
+- Docker si installa dall'app ovunque: Homebrew, winget, e su Linux con apt
+  (`InstallVia.aptDocker`, una password; il gruppo `docker` vale dal prossimo
+  accesso). Senza apt si apre la pagina di Docker.
 - Instagram: uguale ovunque. Solo Linux con bubblewrap chiude i comandi
   dell'agente fuori da `~/.brainiac/social`: altrove la pagina lo dice prima di
   prendere la chiave (`instagramCommandsClosedProvider`). Senza FFmpeg manca
