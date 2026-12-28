@@ -11,6 +11,7 @@ import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../phone_session_client.dart';
 import '../phone_haptics.dart';
 import 'phone_chat_bubbles.dart';
+import 'phone_computer_internet.dart';
 import 'phone_link_banner.dart';
 import 'phone_retry_state.dart';
 import 'phone_session_models.dart';
@@ -552,6 +553,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
           ),
         ),
         actions: [
+          const PhoneComputerInternetGlobe(),
           if (connected)
             IconButton(
               key: const ValueKey('phone.chat.rename'),

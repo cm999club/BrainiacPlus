@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/internet_status.dart';
 import '../../../core/services/device_link/device_link_server.dart';
 import '../../../core/services/device_link/link_upload.dart';
 import '../../../core/services/device_link/phone_inbox.dart';
@@ -288,6 +289,7 @@ final phoneSessionApiProvider = Provider<PhoneSessionApi>(
         diskPercent: read && metrics.totalDiskGB > 0 ? metrics.diskUsage : null,
         chatErrors: chatErrors,
         engine: _engineNow(ref),
+        internet: ref.read(internetStatusProvider),
       );
     },
     // Lo stesso git delle card dei progetti: in coda, in cache per percorso.
@@ -1046,6 +1048,15 @@ final phoneEventBridgeProvider = Provider<void>((ref) {
   }, fireImmediately: true);
   ref.listen(deviceTargetProvider, (_, target) {
     bridge.onTargetChanged(target.toJson());
+  });
+  // Internet del computer: il telefono in casa resta collegato anche quando
+  // la linea cade, e il suo pallino cambia subito.
+  ref.listen(internetStatusProvider, (_, status) {
+    if (server.sessionCount > 0) {
+      server.broadcast('internet.changed', <String, Object?>{
+        'internet': phoneInternetJson(status),
+      });
+    }
   });
 
   // Le chat della chat libera e del progetto mostrato; il cambio di

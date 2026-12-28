@@ -15,6 +15,9 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   /// toggleMaximize, close; maximizedChanged back to Dart.
   private var chromeChannel: FlutterMethodChannel?
 
+  /// Whether there is a network (NetworkState.swift).
+  private var networkState: NetworkState?
+
   /// Last zoom state sent to Dart, so a resize only speaks on a change.
   private var lastZoomed = false
 
@@ -37,6 +40,8 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
       self?.handle(call, result: result)
     }
     chromeChannel = channel
+    networkState = NetworkState(
+      messenger: flutterViewController.engine.binaryMessenger)
     self.delegate = self
     lastZoomed = self.isZoomed
 

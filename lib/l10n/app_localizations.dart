@@ -35401,6 +35401,42 @@ abstract class AppLocalizations {
   /// **'Trascina per cambiare la misura'**
   String get chatPanelResize;
 
+  /// No description provided for @internetOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'Internet funziona'**
+  String get internetOnline;
+
+  /// No description provided for @internetConnected.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegato alla rete'**
+  String get internetConnected;
+
+  /// No description provided for @internetLimited.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegato alla rete, ma internet non risponde'**
+  String get internetLimited;
+
+  /// No description provided for @internetOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza rete'**
+  String get internetOffline;
+
+  /// No description provided for @internetComputerOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Computer senza rete'**
+  String get internetComputerOffline;
+
+  /// No description provided for @internetOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Computer · {status}'**
+  String internetOnComputer(String status);
+
   /// No description provided for @chatBrowserOpen.
   ///
   /// In it, this message translates to:

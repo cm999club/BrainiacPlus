@@ -411,6 +411,14 @@ public struct PhoneEngineItem: Equatable, Sendable {
     }
 }
 
+/// Se internet funziona sul computer, come lo dice il suo sistema. Un
+/// computer di prima, o che non lo sa: nil, e non si mostra niente.
+public enum PhoneInternet: String, Equatable, Sendable {
+    case online, connected, limited, offline
+
+    public var works: Bool { self == .online || self == .connected }
+}
+
 /// Lo stato del PC per la Home (`status.get`).
 public struct PhoneStatusItem: Equatable, Sendable {
     public let busy: Bool
@@ -422,9 +430,11 @@ public struct PhoneStatusItem: Equatable, Sendable {
     public let disk: Int?
     public let errors: [PhoneErrorItem]
     public let engine: PhoneEngineItem?
+    public let internet: PhoneInternet?
 
-    public init(busy: Bool, project: String?, agents: [PhoneAgentItem], services: [(name: String, up: Bool?)], cpu: Int?, memory: Int?, disk: Int?, errors: [PhoneErrorItem], engine: PhoneEngineItem? = nil) {
+    public init(busy: Bool, project: String?, agents: [PhoneAgentItem], services: [(name: String, up: Bool?)], cpu: Int?, memory: Int?, disk: Int?, errors: [PhoneErrorItem], engine: PhoneEngineItem? = nil, internet: PhoneInternet? = nil) {
         self.engine = engine
+        self.internet = internet
         self.busy = busy
         self.project = project
         self.agents = agents
@@ -439,6 +449,7 @@ public struct PhoneStatusItem: Equatable, Sendable {
         lhs.busy == rhs.busy && lhs.project == rhs.project && lhs.agents == rhs.agents
             && lhs.cpu == rhs.cpu && lhs.memory == rhs.memory && lhs.disk == rhs.disk
             && lhs.errors == rhs.errors && lhs.engine == rhs.engine
+            && lhs.internet == rhs.internet
             && lhs.services.map { "\($0.name)|\(String(describing: $0.up))" }
                 == rhs.services.map { "\($0.name)|\(String(describing: $0.up))" }
     }
@@ -460,7 +471,8 @@ public struct PhoneStatusItem: Equatable, Sendable {
             memory: machine?["memory"]?.int,
             disk: machine?["disk"]?.int,
             errors: (raw?["errors"]?.array ?? []).compactMap(PhoneErrorItem.parse),
-            engine: PhoneEngineItem.parse(raw?["engine"])
+            engine: PhoneEngineItem.parse(raw?["engine"]),
+            internet: raw?["internet"]?.string.flatMap(PhoneInternet.init)
         )
     }
 }

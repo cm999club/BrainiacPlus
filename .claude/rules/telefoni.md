@@ -81,6 +81,9 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   `ChatTurns.swift` e `ChatMarkdown.swift`: cambiano insieme, il contratto è
   `turns` in `session_chat_read.json`. Senza `run` (computer di prima) un
   passo si riconosce dalle intestazioni di `toolResultMarkdown`.
+- Il globo nella chat del telefono dice internet **del computer** (`internet`
+  in `status.get`, evento `internet.changed`), dove lavora l'agente; la rete
+  del telefono la dice il collegamento quando cade.
 - `focus.get` dice `readsWhileWorking`: un messaggio mandato mentre l'agente
   lavora in quella chat entra nel compito.
 - **Box e domande in chat** (utente, 2026-12-27: la chat del telefono allineata

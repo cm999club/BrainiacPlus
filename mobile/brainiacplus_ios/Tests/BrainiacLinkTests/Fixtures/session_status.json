@@ -1,5 +1,5 @@
 {
-  "description": "La risposta del computer a status.get, per la Home: il Core, un agente in esecuzione con un sottoagente, un servizio su e uno giù, la macchina, un errore di chat. Un campo che manca non rompe la Home.",
+  "description": "La risposta del computer a status.get, per la Home: il Core, un agente in esecuzione con un sottoagente, un servizio su e uno giù, la macchina, un errore di chat, internet del computer (online, connected, limited, offline, o null se non lo sa). Un campo che manca non rompe la Home.",
   "message": {"id": 12, "ok": true, "result": {
     "core": {"busy": true, "project": "/work/rete7"},
     "agents": [
@@ -11,6 +11,7 @@
       {"name": "Motore principale", "up": true},
       {"name": "Riserva", "up": false}
     ],
+    "internet": "limited",
     "machine": {"cpu": 42, "memory": 67, "disk": 55},
     "engine": {"busy": true, "model": "qwen3.8-27b", "tokensPerSecond": 67.3},
     "errors": [
@@ -23,6 +24,7 @@
     "agentStatus": "running",
     "subagents": 1,
     "services": 2,
+    "internet": "limited",
     "cpu": 42,
     "memory": 67,
     "disk": 55,
