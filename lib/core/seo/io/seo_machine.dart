@@ -276,7 +276,7 @@ class SeoMachine {
       );
       if (!r.ok) return (ok: false, message: _tail(r.combined));
     }
-    return (ok: true, message: 'Crawl4AI 0.9.6 installato.');
+    return (ok: true, message: 'Crawl4AI 0.9.7 installato.');
   }
 
   // ── Running the local tools ────────────────────────────────────────────

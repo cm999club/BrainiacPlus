@@ -15,6 +15,7 @@ import '../dashboard/widgets/hud/hud_theme.dart';
 import 'connections_screen.dart' show ConnectionsSection;
 import 'echo/echo_hub.dart' show echoHubProvider;
 import 'github_app_login.dart' show githubAppTokenProvider;
+import 'dependencies/dependencies_providers.dart';
 import 'external_tools/external_tools_providers.dart'
     show externalToolNewsCountProvider;
 import 'google/google_parts.dart' show googleStatus;
@@ -83,6 +84,15 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       ),
       title: l10n.lsTitle,
       subtitle: l10n.lsSub,
+    ),
+    ConnectionsSection.dependencies => (
+      mark: Icon(
+        AppIcons.listChecks,
+        size: 26 * scale,
+        color: light ? Colors.white : HudTheme.accent,
+      ),
+      title: l10n.depTitle,
+      subtitle: l10n.depSub,
     ),
     ConnectionsSection.externalTools => (
       mark: Icon(
@@ -179,6 +189,14 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
           n > 0 ? HudTheme.ok : _quiet,
         ),
       };
+    case ConnectionsSection.dependencies:
+      final all = ref.watch(dependencyStatesProvider);
+      final here = all.where((d) => d.present).length;
+      final lacking = all.any((d) => d.dependency.basic && !d.present);
+      return (
+        here == all.length ? l10n.depAllHere : l10n.depHere(here, all.length),
+        lacking ? HudTheme.amber : HudTheme.ok,
+      );
     case ConnectionsSection.externalTools:
       // Solo quello che si è già chiesto ai registri: il pannello non
       // chiede niente alla rete.

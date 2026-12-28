@@ -144,7 +144,7 @@ const kSeoTools = <SeoTool>[
     kind: SeoToolKind.local,
     repo: 'unclecode/crawl4ai',
     licence: 'Apache-2.0 (+ attribuzione)',
-    version: '0.9.6',
+    version: '0.9.7',
     replaces: 'Firecrawl',
     attribution: kCrawl4aiAttribution,
   ),

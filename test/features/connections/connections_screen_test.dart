@@ -309,6 +309,10 @@ void main() {
       expect(find.textContaining('su 4 trovati su questo PC'), findsOne);
       expect(find.textContaining('Client collegati al gateway: 0'), findsOne);
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('connections.hub.assistants')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey('connections.hub.assistants')),
       );

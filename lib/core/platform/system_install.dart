@@ -2,6 +2,7 @@
 // the exact command that installs it. Running it is system_installer.dart.
 
 import 'host_os_kind.dart';
+import 'tool_downloads.dart';
 
 /// The package manager a recipe goes through.
 enum InstallVia {
@@ -21,6 +22,13 @@ enum InstallVia {
   /// account in its group, with one password.
   aptDocker,
 
+  /// The maker's own archive, unpacked in the person's folder on Linux
+  /// (`kToolDownloads`): no administrator, no package manager.
+  download,
+
+  /// Ollama on Linux: its official installer, with one password.
+  ollamaScript,
+
   /// Nothing the app can run: a page the person opens.
   page,
 }
@@ -39,13 +47,23 @@ class InstallRecipe {
     : via = InstallVia.aptDocker,
       packages = const ['docker.io', 'docker-compose-v2'],
       url = null;
+
+  /// [packages] are ids of `kToolDownloads`.
+  const InstallRecipe.download(this.packages)
+    : via = InstallVia.download,
+      url = null;
+  const InstallRecipe.ollamaScript()
+    : via = InstallVia.ollamaScript,
+      packages = const ['ollama'],
+      url = null;
   const InstallRecipe.page(String this.url)
     : via = InstallVia.page,
       packages = const [];
 
   final InstallVia via;
 
-  /// apt names, Homebrew formulae or casks, or winget ids.
+  /// apt names, Homebrew formulae or casks, winget ids, or ids of
+  /// `kToolDownloads`.
   final List<String> packages;
 
   /// For [InstallVia.page], where the person gets it.
@@ -55,7 +73,8 @@ class InstallRecipe {
   bool get runnable => via != InstallVia.page;
 
   /// The command as a person would type it: shown before the click and
-  /// offered to copy. Null for a page.
+  /// offered to copy. Null for a page. For a download, which no single
+  /// command does, the file and where it goes.
   String? get command => switch (via) {
     InstallVia.apt => 'sudo apt install ${packages.join(' ')}',
     InstallVia.aptDocker =>
@@ -66,6 +85,11 @@ class InstallRecipe {
     InstallVia.winget => [
       for (final p in packages) 'winget install --id $p -e',
     ].join(' ; '),
+    InstallVia.download => [
+      for (final id in packages)
+        if (kToolDownloads[id] case final d?) '${d.x64.url}\n→ ~/${d.place}',
+    ].join('\n'),
+    InstallVia.ollamaScript => 'curl -fsSL https://ollama.com/install.sh | sh',
     InstallVia.page => null,
   };
 }
@@ -95,6 +119,8 @@ const kWingetPage = 'https://aka.ms/getwinget';
 /// Names checked on 2026-12-20: Homebrew against formulae.brew.sh
 /// (`ollama-app` and `docker-desktop` are the casks' current names),
 /// winget ids against winstall.app and each project's install page.
+/// All of them checked again, with the ones added since, on 2026-12-28
+/// (formulae.brew.sh and winget's own index).
 /// The ids of the build tools match `ToolSpec.id`.
 const kInstallables = <String, Installable>{
   'ollama': Installable('ollama', 'Ollama', {
@@ -116,7 +142,7 @@ const kInstallables = <String, Installable>{
   'lmstudio': Installable('lmstudio', 'LM Studio', {
     HostOs.linux: InstallRecipe.page('https://lmstudio.ai/download'),
     HostOs.macos: InstallRecipe.brewCask(['lm-studio']),
-    HostOs.windows: InstallRecipe.page('https://lmstudio.ai/download'),
+    HostOs.windows: InstallRecipe.winget(['ElementLabs.LMStudio']),
   }),
   'docker': Installable('docker', 'Docker', {
     HostOs.linux: InstallRecipe.page('https://docs.docker.com/engine/install/'),
@@ -140,24 +166,22 @@ const kInstallables = <String, Installable>{
     HostOs.windows: InstallRecipe.winget(['FiloSottile.age']),
   }),
   'node': Installable('node', 'Node.js', {
-    HostOs.linux: InstallRecipe.page('https://nodejs.org/en/download'),
+    HostOs.linux: InstallRecipe.download(['node']),
     HostOs.macos: InstallRecipe.brew(['node']),
     HostOs.windows: InstallRecipe.winget(['OpenJS.NodeJS.LTS']),
   }),
   'npm': Installable('npm', 'npm', {
-    HostOs.linux: InstallRecipe.page('https://nodejs.org/en/download'),
+    HostOs.linux: InstallRecipe.download(['node']),
     HostOs.macos: InstallRecipe.brew(['node']),
     HostOs.windows: InstallRecipe.winget(['OpenJS.NodeJS.LTS']),
   }),
   'bun': Installable('bun', 'Bun', {
-    HostOs.linux: InstallRecipe.page('https://bun.sh/docs/installation'),
+    HostOs.linux: InstallRecipe.download(['bun']),
     HostOs.macos: InstallRecipe.brew(['bun']),
     HostOs.windows: InstallRecipe.winget(['Oven-sh.Bun']),
   }),
   'uv': Installable('uv', 'uv', {
-    HostOs.linux: InstallRecipe.page(
-      'https://docs.astral.sh/uv/getting-started/installation/',
-    ),
+    HostOs.linux: InstallRecipe.download(['uv']),
     HostOs.macos: InstallRecipe.brew(['uv']),
     HostOs.windows: InstallRecipe.winget(['astral-sh.uv']),
   }),
@@ -173,7 +197,7 @@ const kInstallables = <String, Installable>{
     HostOs.windows: InstallRecipe.winget(['Python.Python.3.13']),
   }),
   'go': Installable('go', 'Go', {
-    HostOs.linux: InstallRecipe.page('https://go.dev/dl/'),
+    HostOs.linux: InstallRecipe.download(['go']),
     HostOs.macos: InstallRecipe.brew(['go']),
     HostOs.windows: InstallRecipe.winget(['GoLang.Go']),
   }),
@@ -191,23 +215,67 @@ const kInstallables = <String, Installable>{
     HostOs.windows: InstallRecipe.winget(['Ninja-build.Ninja']),
   }),
   'cargo': Installable('cargo', 'Rust', {
-    HostOs.linux: InstallRecipe.apt([
-      'cargo',
-      'rustc',
-      'rust-clippy',
-      'rustfmt',
-    ]),
+    HostOs.linux: InstallRecipe.download(['cargo']),
     HostOs.macos: InstallRecipe.brew(['rust']),
     HostOs.windows: InstallRecipe.winget(['Rustlang.Rustup']),
   }),
   'flutter': Installable('flutter', 'Flutter', {
-    HostOs.linux: InstallRecipe.page(
-      'https://docs.flutter.dev/get-started/install/linux',
-    ),
+    HostOs.linux: InstallRecipe.download(['flutter']),
     HostOs.macos: InstallRecipe.brewCask(['flutter']),
     HostOs.windows: InstallRecipe.page(
       'https://docs.flutter.dev/get-started/install/windows',
     ),
+  }),
+  'gcc': Installable('gcc', 'Compilatore C/C++', {
+    HostOs.linux: InstallRecipe.apt(['build-essential']),
+    // Apple's own, with `clang` under the name `gcc`: `xcode-select
+    // --install` opens its window, which nothing else can press.
+    HostOs.macos: InstallRecipe.page(
+      'https://developer.apple.com/documentation/xcode/'
+      'installing-the-command-line-tools/',
+    ),
+    HostOs.windows: InstallRecipe.winget(['BrechtSanders.WinLibs.POSIX.UCRT']),
+  }),
+  'java': Installable('java', 'Java (JDK)', {
+    HostOs.linux: InstallRecipe.apt(['openjdk-21-jdk']),
+    // The cask puts it where `java` finds it; the formula does not.
+    HostOs.macos: InstallRecipe.brewCask(['temurin@21']),
+    HostOs.windows: InstallRecipe.winget(['EclipseAdoptium.Temurin.21.JDK']),
+  }),
+  'nasm': Installable('nasm', 'NASM', {
+    HostOs.linux: InstallRecipe.apt(['nasm']),
+    HostOs.macos: InstallRecipe.brew(['nasm']),
+    HostOs.windows: InstallRecipe.winget(['NASM.NASM']),
+  }),
+  'chrome': Installable('chrome', 'Google Chrome', {
+    HostOs.linux: InstallRecipe.page('https://www.google.com/chrome/'),
+    HostOs.macos: InstallRecipe.brewCask(['google-chrome']),
+    HostOs.windows: InstallRecipe.winget(['Google.Chrome']),
+  }),
+  // The Android phone on the cable: screen, files, apps.
+  'adb': Installable('adb', 'Android (adb)', {
+    HostOs.linux: InstallRecipe.apt(['adb']),
+    HostOs.macos: InstallRecipe.brewCask(['android-platform-tools']),
+    HostOs.windows: InstallRecipe.winget(['Google.PlatformTools']),
+  }),
+  // Linux only: a Mac and Windows have these inside, or in Git for Windows.
+  'curl': Installable('curl', 'curl', {
+    HostOs.linux: InstallRecipe.apt(['curl']),
+  }),
+  'openssl': Installable('openssl', 'OpenSSL', {
+    HostOs.linux: InstallRecipe.apt(['openssl']),
+  }),
+  'unzip': Installable('unzip', 'unzip', {
+    HostOs.linux: InstallRecipe.apt(['unzip']),
+  }),
+  'bubblewrap': Installable('bubblewrap', 'Bubblewrap', {
+    HostOs.linux: InstallRecipe.apt(['bubblewrap']),
+  }),
+  'audio': Installable('audio', 'PipeWire e PulseAudio', {
+    HostOs.linux: InstallRecipe.apt(['pipewire-bin', 'pulseaudio-utils']),
+  }),
+  'handy': Installable('handy', 'Handy', {
+    HostOs.linux: InstallRecipe.page('https://handy.computer'),
   }),
   'ffmpeg': Installable('ffmpeg', 'FFmpeg', {
     HostOs.linux: InstallRecipe.apt(['ffmpeg']),
@@ -215,7 +283,7 @@ const kInstallables = <String, Installable>{
     HostOs.windows: InstallRecipe.winget(['Gyan.FFmpeg']),
   }),
   'blender': Installable('blender', 'Blender', {
-    HostOs.linux: InstallRecipe.page('https://www.blender.org/download/'),
+    HostOs.linux: InstallRecipe.download(['blender']),
     HostOs.macos: InstallRecipe.brewCask(['blender']),
     HostOs.windows: InstallRecipe.winget(['BlenderFoundation.Blender']),
   }),
@@ -239,9 +307,7 @@ const kInstallables = <String, Installable>{
       'https://github.com/lycheeverse/lychee/releases',
     ),
     HostOs.macos: InstallRecipe.brew(['lychee']),
-    HostOs.windows: InstallRecipe.page(
-      'https://github.com/lycheeverse/lychee/releases',
-    ),
+    HostOs.windows: InstallRecipe.winget(['lycheeverse.lychee']),
   }),
 };
 
@@ -270,8 +336,22 @@ InstallRecipe? combinedRecipe(Iterable<String> ids, HostOs os) {
     InstallVia.brew => InstallRecipe.brew(packages),
     InstallVia.brewCask => InstallRecipe.brewCask(packages),
     InstallVia.winget => InstallRecipe.winget(packages),
-    InstallVia.aptDocker || InstallVia.page => null,
+    InstallVia.download => InstallRecipe.download(packages),
+    InstallVia.aptDocker || InstallVia.ollamaScript || InstallVia.page => null,
   };
+}
+
+/// The recipes that together bring all of [ids] on [os], one per package
+/// manager (on Linux apt for `curl` and a download for Node), or null when
+/// one of them has nothing the app can run.
+List<InstallRecipe>? installRecipesFor(Iterable<String> ids, HostOs os) {
+  final byVia = <InstallVia, List<String>>{};
+  for (final id in ids) {
+    final r = installRecipeFor(id, os);
+    if (r == null || !r.runnable) return null;
+    byVia.putIfAbsent(r.via, () => []).add(id);
+  }
+  return [for (final group in byVia.values) combinedRecipe(group, os)!];
 }
 
 /// Names a package manager accepts and nothing more: a name that starts
@@ -285,7 +365,8 @@ bool recipeNamesAreSafe(InstallRecipe recipe) => switch (recipe.via) {
   InstallVia.brewCask => recipe.packages.every(_brewName.hasMatch),
   InstallVia.winget => recipe.packages.every(_wingetId.hasMatch),
   InstallVia.apt => recipe.packages.isNotEmpty,
-  InstallVia.aptDocker || InstallVia.page => false,
+  InstallVia.download => recipe.packages.every(kToolDownloads.containsKey),
+  InstallVia.aptDocker || InstallVia.ollamaScript || InstallVia.page => false,
 };
 
 /// Where Homebrew's own binary lives: Apple Silicon first, then Intel.
@@ -326,5 +407,9 @@ List<List<String>> installArgvs(InstallRecipe recipe, String manager) =>
             '--disable-interactivity',
           ],
       ],
-      InstallVia.apt || InstallVia.aptDocker || InstallVia.page => const [],
+      InstallVia.apt ||
+      InstallVia.aptDocker ||
+      InstallVia.download ||
+      InstallVia.ollamaScript ||
+      InstallVia.page => const [],
     };

@@ -9,7 +9,6 @@ import '../../../core/local_services/io/service_kit_machine.dart';
 import '../../../core/local_services/local_services.dart';
 import '../../../core/local_services/service_kit.dart';
 import '../../../core/platform/host_os.dart';
-import '../../../core/platform/system_install.dart';
 import '../../../core/platform/user_home.dart';
 import '../../../core/services/process_runner.dart';
 import '../../../core/services/local_ai_presets.dart';
@@ -290,7 +289,9 @@ class _ServiceRowState extends ConsumerState<_ServiceRow> {
     }
     final id = s.installId;
     if (id == null) return null;
-    final recipe = installRecipeFor(id, widget.os);
+    final recipe = installOfferFor(ref.watch(systemInstallerProvider), [
+      id,
+    ]).recipe;
     if (recipe == null) return null;
     return TextButton.icon(
       key: ValueKey('local.install.${s.id}'),

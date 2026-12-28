@@ -87,12 +87,8 @@ class ToolSpec {
       aptPackages: ['unzip'],
     ),
     ToolSpec('docker', 'docker', 'https://docs.docker.com/engine/install/'),
-    ToolSpec(
-      'cargo',
-      'cargo',
-      'sudo apt install cargo rustc rust-clippy rustfmt',
-      aptPackages: ['cargo', 'rustc', 'rust-clippy', 'rustfmt'],
-    ),
+    // apt's Rust is older than what the recipes ask (1.75 on Ubuntu 24.04).
+    ToolSpec('cargo', 'cargo', 'Installa Rust: https://rustup.rs'),
     ToolSpec(
       'java',
       'java',
@@ -173,7 +169,9 @@ int compareVersions(String a, String b) {
 /// are cached for the session; [clear] re-checks («Ricontrolla»).
 class ToolchainProbe {
   final HostOs _os;
-  final Map<String, String> _env;
+  final Map<String, String>? _base;
+  final List<String>? _jdkCandidates;
+  Map<String, String> _env;
   final Future<String?> Function(String exe, List<String> args) _runVersion;
   final _cache = <String, ToolCheck>{};
 
@@ -183,7 +181,9 @@ class ToolchainProbe {
     List<String>? jdkCandidates,
     HostOs? os,
   }) : _os = os ?? hostOsFrom(Platform.operatingSystem),
-       _env = toolEnv(base: env, jdkCandidates: jdkCandidates),
+       _base = env,
+       _jdkCandidates = jdkCandidates,
+       _env = toolEnv(base: env, jdkCandidates: jdkCandidates, os: os),
        _runVersion = runVersion ?? _defaultRunVersion;
 
   static Future<String?> _defaultRunVersion(
@@ -201,7 +201,12 @@ class ToolchainProbe {
     }
   }
 
-  void clear() => _cache.clear();
+  /// Looks again, folders included: an install may have just made the
+  /// first program of `~/.local/bin`.
+  void clear() {
+    _cache.clear();
+    _env = toolEnv(base: _base, jdkCandidates: _jdkCandidates, os: _os);
+  }
 
   String? which(String binary) {
     if (_os == HostOs.windows) return _whichOnWindows(binary);

@@ -5,7 +5,7 @@
 library;
 
 /// The pinned npm package, one place for the recipe and the MCP entries.
-const scultaPackage = 'sculta-3d@0.5.0';
+const scultaPackage = 'sculta-3d@0.5.1';
 
 /// The starting shape: a candle, a plate and a glass of water, so each of
 /// the ten rendering settings has something to act on.

@@ -166,7 +166,8 @@ void main() {
         isFile: (p) => p == winget,
       ),
     );
-    expect(find.text('Installa con winget'), findsNWidgets(2));
+    // Ollama, llama.cpp and LM Studio.
+    expect(find.text('Installa con winget'), findsNWidgets(3));
     await tester.tap(find.byKey(const ValueKey('engine.mac.llamacpp.install')));
     await _step(tester);
     await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/package_service.dart';
+import '../../../core/platform/system_installer.dart';
 import '../controllers/project_run_controller.dart';
 import 'project_console.dart';
 import 'project_packages.dart';
@@ -49,13 +50,16 @@ class ConsoleInventoryController extends StateNotifier<ConsoleInventory> {
     required this.toolbox,
     required this.console,
     Future<PackageActionResult> Function(List<String>)? apt,
+    SystemInstaller? installer,
   }) : _apt = apt ?? PackageService().installPackages,
+       _installer = installer ?? SystemInstaller(),
        super(const ConsoleInventory());
 
   final String projectPath;
   final ProjectToolbox toolbox;
   final ProjectConsoleController console;
   final Future<PackageActionResult> Function(List<String>) _apt;
+  final SystemInstaller _installer;
 
   Future<void> readPackages() async {
     final reading = await toolbox.readPackages(projectPath);
@@ -194,6 +198,16 @@ class ConsoleInventoryController extends StateNotifier<ConsoleInventory> {
           ConsoleSource.sdk,
           () async {
             final r = await _apt(packages);
+            return (r.ok, r.message);
+          },
+        );
+      case SdkDownload(:final recipe):
+        await console.job(
+          title,
+          recipe.command ?? title,
+          ConsoleSource.sdk,
+          () async {
+            final r = await _installer.run(recipe);
             return (r.ok, r.message);
           },
         );

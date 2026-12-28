@@ -128,7 +128,7 @@ class McpServerTemplate {
     // (verifica di DEV B+, F1-FENCE-2).
     args: [
       '-y',
-      '@playwright/mcp@0.0.83',
+      '@playwright/mcp@0.0.88',
       '--headless',
       '--isolated',
       '--no-webmcp',
@@ -142,7 +142,7 @@ class McpServerTemplate {
     command: 'npx',
     args: [
       '-y',
-      '@modelcontextprotocol/server-filesystem@2.4.1',
+      '@modelcontextprotocol/server-filesystem@2.6.0',
       filesPlaceholder,
     ],
     placeholder: filesPlaceholder,
@@ -155,7 +155,7 @@ class McpServerTemplate {
     id: 'git',
     name: 'git',
     command: 'uvx',
-    args: ['mcp-server-git==2026.11.27', '--repository', gitPlaceholder],
+    args: ['mcp-server-git==2026.12.25', '--repository', gitPlaceholder],
     placeholder: gitPlaceholder,
   );
 
@@ -167,7 +167,7 @@ class McpServerTemplate {
     id: 'fetch',
     name: 'fetch',
     command: 'uvx',
-    args: ['mcp-server-fetch==2026.11.27'],
+    args: ['mcp-server-fetch==2026.12.25'],
   );
 
   /// A knowledge graph kept between chats (reference server, MIT).
@@ -175,7 +175,7 @@ class McpServerTemplate {
     id: 'memory',
     name: 'memory',
     command: 'npx',
-    args: ['-y', '@modelcontextprotocol/server-memory@2.2.2'],
+    args: ['-y', '@modelcontextprotocol/server-memory@2.2.4'],
     onDemand: true,
   );
 
@@ -184,7 +184,7 @@ class McpServerTemplate {
     id: 'time',
     name: 'time',
     command: 'uvx',
-    args: ['mcp-server-time==2026.11.27'],
+    args: ['mcp-server-time==2026.12.25'],
   );
 
   /// A real Blender driven from outside: the Rust port of BlenderMCP
@@ -246,7 +246,7 @@ class McpServerTemplate {
     command: 'npx',
     args: [
       '-y',
-      'chrome-devtools-mcp@1.16.0',
+      'chrome-devtools-mcp@1.17.0',
       '--isolated',
       '--no-usage-statistics',
     ],

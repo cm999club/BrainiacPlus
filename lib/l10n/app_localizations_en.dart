@@ -33031,4 +33031,178 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suCopied => 'Copied';
+
+  @override
+  String get sysInstallDownloadBody =>
+      'BrainiacPlus downloads the official archive, checks that it is the right one and puts it in your folder. No password needed.';
+
+  @override
+  String get sysInstallManyBody =>
+      'BrainiacPlus takes these steps on this computer, one after the other. They may download a lot and take a few minutes.';
+
+  @override
+  String get depTitle => 'Dependencies';
+
+  @override
+  String get depSub =>
+      'The programs needed on this computer: here or missing, with “Install”';
+
+  @override
+  String get depIntro =>
+      'BrainiacPlus works without many of these: each one turns on the part written beside it. I only install what you press, from the official sites.';
+
+  @override
+  String get depAllHere => 'All here';
+
+  @override
+  String depInstallBasics(int n) {
+    return 'Install the recommended ones ($n)';
+  }
+
+  @override
+  String get depBasicsName => 'the recommended programs';
+
+  @override
+  String get depBasic => 'Recommended';
+
+  @override
+  String get depMissing => 'Missing';
+
+  @override
+  String depOurs(String version) {
+    return 'Version $version, installed by BrainiacPlus';
+  }
+
+  @override
+  String depUpdate(String version) {
+    return 'Update to $version';
+  }
+
+  @override
+  String get depNotSeen =>
+      'Installed, but I can\'t see it yet: close and reopen BrainiacPlus.';
+
+  @override
+  String get depGroupBase => 'The foundations';
+
+  @override
+  String get depGroupAi => 'AI engines and services';
+
+  @override
+  String get depGroupTools => 'The agent\'s tools';
+
+  @override
+  String get depGroupMedia => 'Voice, video and 3D';
+
+  @override
+  String get depGroupCode => 'Languages and compilers';
+
+  @override
+  String get depGroupPhone => 'Phone';
+
+  @override
+  String get depUseGit =>
+      'Project history, threads, GitHub; on Windows it also brings Bash.';
+
+  @override
+  String get depUseGh => 'Publishing on GitHub and opening pull requests.';
+
+  @override
+  String get depUseCurl => 'Downloads of new projects and of checks.';
+
+  @override
+  String get depUseUnzip => 'Opening archives, Flutter\'s too.';
+
+  @override
+  String get depUseBubblewrap => 'The fence around the agent\'s commands.';
+
+  @override
+  String get depUseOpenssl =>
+      'The certificate by which the phone knows this computer.';
+
+  @override
+  String get depUseAge => 'The encrypted copy of the environment variables.';
+
+  @override
+  String get depUseOllama => 'The simplest AI engine, with its own models.';
+
+  @override
+  String get depUseLlamacpp => 'The AI engine for GGUF files, such as Qwen.';
+
+  @override
+  String get depUseMlx => 'The AI engine of Macs with Apple Silicon.';
+
+  @override
+  String get depUseLmstudio => 'An AI engine with a window of its own.';
+
+  @override
+  String get depUseDocker =>
+      'Services in containers: web search, n8n, WhatsApp, SEO and, on Linux, ComfyUI.';
+
+  @override
+  String get depUseNode => 'Most MCP servers, the agent\'s browser, web sites.';
+
+  @override
+  String get depUseUv =>
+      'MCP servers in Python, Google Workspace, Python projects.';
+
+  @override
+  String get depUsePython3 => 'Crawl4AI, Lophius, Heretic, DS4 and scripts.';
+
+  @override
+  String get depUseChrome => 'The browser the agent drives.';
+
+  @override
+  String get depUseLychee => 'The link check on the SEO page.';
+
+  @override
+  String get depUseAudio =>
+      'Listening to the microphone and letting BrainiacPlus speak.';
+
+  @override
+  String get depUseHandy => 'The fastest transcription of your voice.';
+
+  @override
+  String get depUseFfmpeg => 'Audio and video: cuts, conversions, previews.';
+
+  @override
+  String get depUseBlender => 'The 3D scenes the agent drives.';
+
+  @override
+  String get depUseFlutter => 'Apps for phones and computers; brings Dart too.';
+
+  @override
+  String get depUseGo => 'Go projects.';
+
+  @override
+  String get depUseCargo =>
+      'Rust projects and some MCP servers; it also needs the C compiler.';
+
+  @override
+  String get depUseJava => 'Java projects and Android apps.';
+
+  @override
+  String get depUseBun => 'Web projects with Bun.';
+
+  @override
+  String get depUseGcc =>
+      'Compiling C and C++, and what Rust and Python build.';
+
+  @override
+  String get depUseCmake => 'C and C++ projects, with Ninja.';
+
+  @override
+  String get depUseNinja => 'Faster builds, Flutter on Linux too.';
+
+  @override
+  String get depUseNasm => 'Assembly projects.';
+
+  @override
+  String get depUseAdb =>
+      'The Android phone on the cable: screen, files and apps.';
+
+  @override
+  String depHere(int here, int all) {
+    return '$here of $all here';
+  }
 }
