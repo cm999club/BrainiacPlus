@@ -24,6 +24,7 @@ import '../services/device_link/linked_device.dart';
 import '../services/inference_scope.dart';
 import '../services/linux_window_lifecycle_service.dart';
 import '../services/notification_service.dart' show scaffoldMessengerKey;
+import '../../features/onboarding/providers/setup_installs_provider.dart';
 import 'inference_activity_provider.dart';
 
 final closeReminderStoreProvider = Provider<CloseReminderStore>(
@@ -131,6 +132,20 @@ List<RunningWorkItem> collectInstagram(Ref ref) => [
     ),
 ];
 
+/// The services the first run is installing: quit now, and what was coming
+/// down has to be asked for again. Not built for the asking.
+List<RunningWorkItem> collectSetupInstalls(Ref ref) => [
+  if (ref.exists(setupInstallsProvider))
+    for (final e in ref.read(setupInstallsProvider).entries)
+      if (e.value.active)
+        RunningWorkItem(
+          label: ref
+              .read(appL10nProvider)
+              .suClosing(setupServiceName(ref.read(appL10nProvider), e.key)),
+          state: ref.read(appL10nProvider).clRunning,
+        ),
+];
+
 /// The names of the linked phones, for the close dialog: the device link
 /// lives in this app, so quitting cuts them off. Every linked device counts,
 /// online or not: one that is away now comes back to a closed door. A legacy
@@ -151,6 +166,7 @@ final linuxWindowLifecycleServiceProvider =
           ...collectEngineActions(ref),
           ...collectWorkbench(ref),
           ...collectInstagram(ref),
+          ...collectSetupInstalls(ref),
           for (final name in ProjectRunController.runningLabels)
             RunningWorkItem(
               label: RunningWorkItem.shorten(name),

@@ -44,15 +44,18 @@ rispondere a voce. Codice in `lib/features/voice/`, servizi in
 
 | | Ascolto (`voice_input_service.dart`) | Risposta a voce (`voice_output_service.dart`) |
 |---|---|---|
-| Linux | `pw-record`; Handy (`/usr/bin/handy -f <wav> --json`, ~0,5 s a frase) in `VoiceInputService`, riserva whisper.cpp | piper |
-| macOS | ffmpeg + whisper.cpp di Homebrew + un modello ggml | `say` + `afplay` |
-| Windows | non c'è ancora, il suggerimento lo dice | voce di sistema via PowerShell |
+| Linux | `pw-record`; Handy (`/usr/bin/handy -f <wav> --json`, ~0,5 s a frase) in `VoiceInputService`, riserva whisper.cpp, poi il kit `~/ai/voice` | piper |
+| macOS | ffmpeg + whisper.cpp di Homebrew + un modello ggml, oppure il kit | `say` + `afplay` |
+| Windows | il kit `~/ai/voice` | voce di sistema via PowerShell |
 
+- Il kit (`~/ai/voice`, registra e trascrive) lo installa l'app dalla
+  configurazione iniziale o da Impostazioni → Voce (`motori-ai.md`).
 - Tasto su macOS, da allineare: `voice_key.dart` ascolta ⌘M, ma
   `primary_shortcut.dart` lascia M su Ctrl, perché ⌘M lì riduce la finestra.
 - La risposta a voce è provata sui runner di macOS e Windows
-  (`services_on_mac_test.dart`, `services_on_windows_test.dart`); l'ascolto su
-  un Mac vero no.
+  (`services_on_mac_test.dart`, `services_on_windows_test.dart`), la
+  trascrizione del kit in `setup_on_{mac,windows}_test.dart`; il microfono su
+  un Mac o un PC Windows veri no.
 
 ## Prove
 

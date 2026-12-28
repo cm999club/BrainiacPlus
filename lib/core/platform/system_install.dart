@@ -215,8 +215,9 @@ const kInstallables = <String, Installable>{
     HostOs.linux: InstallRecipe.page(
       'https://docs.comfy.org/installation/manual_install',
     ),
-    HostOs.macos: InstallRecipe.page('https://www.comfy.org/download'),
-    HostOs.windows: InstallRecipe.page('https://www.comfy.org/download'),
+    // Names checked on 2026-12-28 (formulae.brew.sh, winstall.app).
+    HostOs.macos: InstallRecipe.brewCask(['comfy']),
+    HostOs.windows: InstallRecipe.winget(['Comfy.ComfyUI-Desktop']),
   }),
   // OpenWA is built from its own repository (no published image): its
   // guide is the procedure on every system that has Docker.

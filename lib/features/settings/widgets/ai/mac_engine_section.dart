@@ -39,7 +39,7 @@ const kDs4ProjectPage = 'https://github.com/antirez/ds4';
 
 /// What DwarfStar (DS4) can do on a Mac with [totalMB] of unified memory,
 /// from upstream's README (read 2026-12-20): Metal is its first target, on
-/// 64 GB for Qwen Flash Next and 96 GB or more for DeepSeek V4 Flash. Null
+/// 64 GB for Qwen4-35B and 96 GB or more for DeepSeek V4 Flash. Null
 /// under 64 GB: no model of its fits. The thresholds sit a little under the
 /// round number, because a «64 GB» Mac reports slightly less.
 ///
@@ -50,7 +50,7 @@ const kDs4ProjectPage = 'https://github.com/antirez/ds4';
   if (totalMB < 60000) return null;
   final (target, size) = totalMB >= 90000
       ? ('ds4f-q2', '81 GiB')
-      : ('qwen38-q2', '137 GiB');
+      : ('qwen4-35b-q4k', '62 GiB');
   return (
     target: target,
     size: size,

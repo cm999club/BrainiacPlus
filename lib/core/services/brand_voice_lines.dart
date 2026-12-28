@@ -38,15 +38,15 @@ enum BrandVoiceLine {
   String assetPath(String language) =>
       'assets/audio/brand_voice/$language/$key.wav';
 
-  /// The phrase for a step of the first-run wizard (identity, brain, voice,
-  /// phone, GitHub, station), or null past the last one. GitHub (step 4,
-  /// added on 2026-12-06) has no recording yet: Bram stays quiet there.
+  /// The phrase for a step of the first-run wizard (identity, services,
+  /// brain, voice, phone, GitHub, station), or null past the last one.
+  /// Services and GitHub have no recording yet: Bram stays quiet there.
   static BrandVoiceLine? forWizardStep(int step) => switch (step) {
     0 => welcome,
-    1 => brain,
-    2 => voice,
-    3 => phone,
-    5 => station,
+    2 => brain,
+    3 => voice,
+    4 => phone,
+    6 => station,
     _ => null,
   };
 }

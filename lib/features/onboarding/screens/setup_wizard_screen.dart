@@ -15,12 +15,13 @@ import '../widgets/brain_step.dart';
 import '../widgets/github_step.dart';
 import '../widgets/identity_step.dart';
 import '../widgets/phone_step.dart';
+import '../widgets/services_step.dart';
 import '../widgets/station_step.dart';
 import '../widgets/voice_step.dart';
 import '../../../core/window/app_title_bar.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
-/// Il tour di primo avvio: identità, cervello, voce, telefono, GitHub,
+/// Il tour di primo avvio: identità, servizi, cervello, voce, telefono, GitHub,
 /// postazione — sul
 /// fondo HUD della plancia, perché il wizard È il primo contatto con
 /// l'identità del Core, non un modulo da compilare.
@@ -139,7 +140,10 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
     return Scaffold(
       backgroundColor: Neon.night,
       body: CosmicBackdrop(
-        focus: Alignment(-0.8 + 0.4 * state.currentStep, -0.9),
+        focus: Alignment(
+          -0.8 + 2 * state.currentStep / (state.totalSteps - 1),
+          -0.9,
+        ),
         child: SafeArea(
           child: Column(
             children: [
@@ -152,6 +156,10 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
                       IdentityStep(onNext: () => _advance(1), onSkip: _skip),
+                      ServicesStep(
+                        onNext: () => _advance(1),
+                        onBack: () => _advance(-1),
+                      ),
                       BrainStep(
                         onNext: () => _advance(1),
                         onBack: () => _advance(-1),
