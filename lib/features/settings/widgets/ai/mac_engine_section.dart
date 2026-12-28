@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/platform/system_open.dart';
 import '../../../../core/services/apple_gpu_metrics.dart';
+import '../../../../core/services/engine_family.dart';
 import '../../../../core/services/local_ai_presets.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/install/system_install_flow.dart';
@@ -157,18 +158,22 @@ String? firstModelId(String body) {
   return null;
 }
 
-/// The engine group of the Motore page on a Mac and, with [windows], on a
-/// Windows PC: the same two engines, installed the Windows way, and no
-/// line about unified memory (that is Apple Silicon's).
+/// How the engine looked at is installed and whether it answers, on a Mac
+/// and, with [windows], on a Windows PC: the app starts no service there, so
+/// in the engine's card these rows stand where Linux has its buttons.
 ///
-/// The Linux deck drives services and scripts of that machine (systemd's
-/// Ollama, qwenctl, DS4): on a Mac none of them exists, and the page said
-/// one line, «tutto in locale». Here are the two local engines that do run
-/// on Apple Silicon with Metal, each with whether it answers, how to get it
-/// and «Usa»; the memory they share with the processor; and the cloud
-/// engines, which are chosen per project below.
+/// Ollama: its app, and on a Mac how much of the memory shared with the
+/// processor a model can take. DwarfStar: its own build for Metal.
+/// Personalizzato: the servers it is worth pointing at (llama.cpp, MLX, LM
+/// Studio), each with «Usa», which fills in the address and the model.
 class MacEngineSection extends ConsumerWidget {
-  const MacEngineSection({super.key, this.windows = false});
+  const MacEngineSection({
+    super.key,
+    required this.family,
+    this.windows = false,
+  });
+
+  final EngineFamily family;
 
   /// True on Windows: other words and other install commands.
   final bool windows;
@@ -200,12 +205,7 @@ class MacEngineSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          windows ? l10n.aiWinIntro : l10n.aiMacIntro,
-          style: SettingsText.helper,
-        ),
-        if (!windows && total > 0) ...[
-          const SizedBox(height: 8),
+        if (family == EngineFamily.ollama && !windows && total > 0) ...[
           Text(
             l10n.aiMacMemory(
               _gb(total / 1024),
@@ -215,114 +215,102 @@ class MacEngineSection extends ConsumerWidget {
             key: const ValueKey('engine.mac.memory'),
             style: SettingsText.helper,
           ),
+          const SizedBox(height: 12),
         ],
-        const SizedBox(height: 16),
-        _EngineRow(
-          key: const ValueKey('engine.mac.ollama'),
-          icon: AppIcons.cpu,
-          name: 'Ollama',
-          address: '127.0.0.1:11434',
-          up: ollamaUp,
-          inUse: inUse == LocalAiBackend.ollama,
-          howTo: windows ? l10n.aiWinOllamaHow : l10n.aiMacOllamaHow,
-          actions: [
-            if (ollamaUp == true && inUse != LocalAiBackend.ollama)
-              SettingsAction(
-                key: const ValueKey('engine.mac.ollama.use'),
-                label: l10n.aiMacUse('Ollama'),
-                icon: AppIcons.check,
-                onPressed: () => ref
-                    .read(extendedSettingsProvider.notifier)
-                    .setSettings(
-                      settings.copyWith(
-                        aiBackendPreset: LocalAiBackend.ollama.name,
-                      ),
-                    ),
-              ),
-            if (ollamaUp == false)
-              const _InstallAction(
-                key: ValueKey('engine.mac.ollama.install'),
-                id: 'ollama',
-                name: 'Ollama',
-              ),
-            if (ollamaUp == false)
-              SettingsAction(
-                key: const ValueKey('engine.mac.ollama.get'),
-                label: l10n.aiMacGetOllama,
-                icon: AppIcons.download,
-                onPressed: () => openWithSystem(
-                  windows ? kOllamaWindowsDownload : kOllamaMacDownload,
+        if (family == EngineFamily.ollama)
+          _EngineRow(
+            key: const ValueKey('engine.mac.ollama'),
+            icon: AppIcons.cpu,
+            name: 'Ollama',
+            address: '127.0.0.1:11434',
+            up: ollamaUp,
+            inUse: inUse == LocalAiBackend.ollama,
+            howTo: windows ? l10n.aiWinOllamaHow : l10n.aiMacOllamaHow,
+            actions: [
+              if (ollamaUp == false)
+                const _InstallAction(
+                  key: ValueKey('engine.mac.ollama.install'),
+                  id: 'ollama',
+                  name: 'Ollama',
                 ),
-              ),
+              if (ollamaUp == false)
+                SettingsAction(
+                  key: const ValueKey('engine.mac.ollama.get'),
+                  label: l10n.aiMacGetOllama,
+                  icon: AppIcons.download,
+                  onPressed: () => openWithSystem(
+                    windows ? kOllamaWindowsDownload : kOllamaMacDownload,
+                  ),
+                ),
+            ],
+          ),
+        if (family == EngineFamily.custom) ...[
+          _EngineRow(
+            key: const ValueKey('engine.mac.llamacpp'),
+            icon: AppIcons.terminal,
+            name: 'llama.cpp (llama-server)',
+            address: '127.0.0.1:8080',
+            up: llamaUp,
+            inUse: llamaInUse,
+            howTo: windows ? l10n.aiWinLlamaHow : l10n.aiMacLlamaHow,
+            command: llamaServerCommand(windows: windows),
+            actions: [
+              if (llamaUp == false)
+                const _InstallAction(
+                  key: ValueKey('engine.mac.llamacpp.install'),
+                  id: 'llamacpp',
+                  name: 'llama.cpp',
+                ),
+              if (llamaUp == true && !llamaInUse)
+                SettingsAction(
+                  key: const ValueKey('engine.mac.llamacpp.use'),
+                  label: l10n.aiMacUse('llama-server'),
+                  icon: AppIcons.check,
+                  onPressed: () {
+                    final model = llama.valueOrNull ?? '';
+                    ref
+                        .read(extendedSettingsProvider.notifier)
+                        .setSettings(
+                          settings.copyWith(
+                            aiBackendPreset: LocalAiBackend.custom.name,
+                            ollamaEndpoint: kMacLlamaServerUrl,
+                            customModelName: model.isEmpty
+                                ? 'llama-server'
+                                : model,
+                          ),
+                        );
+                  },
+                ),
+            ],
+          ),
+          if (!windows) ...[
+            const SizedBox(height: 12),
+            _OpenAiServerRow(
+              id: 'mlx',
+              icon: AppIcons.cpu,
+              name: 'MLX (mlx_lm.server)',
+              shortName: 'MLX',
+              baseUrl: kMacMlxServerUrl,
+              server: ref.watch(macMlxServerProvider),
+              howTo: l10n.aiMacMlxHow,
+              command: kMlxServerCommand,
+              installId: 'mlx',
+            ),
           ],
-        ),
-        const SizedBox(height: 12),
-        _EngineRow(
-          key: const ValueKey('engine.mac.llamacpp'),
-          icon: AppIcons.terminal,
-          name: 'llama.cpp (llama-server)',
-          address: '127.0.0.1:8080',
-          up: llamaUp,
-          inUse: llamaInUse,
-          howTo: windows ? l10n.aiWinLlamaHow : l10n.aiMacLlamaHow,
-          command: llamaServerCommand(windows: windows),
-          actions: [
-            if (llamaUp == false)
-              const _InstallAction(
-                key: ValueKey('engine.mac.llamacpp.install'),
-                id: 'llamacpp',
-                name: 'llama.cpp',
-              ),
-            if (llamaUp == true && !llamaInUse)
-              SettingsAction(
-                key: const ValueKey('engine.mac.llamacpp.use'),
-                label: l10n.aiMacUse('llama-server'),
-                icon: AppIcons.check,
-                onPressed: () {
-                  final model = llama.valueOrNull ?? '';
-                  ref
-                      .read(extendedSettingsProvider.notifier)
-                      .setSettings(
-                        settings.copyWith(
-                          aiBackendPreset: LocalAiBackend.custom.name,
-                          ollamaEndpoint: kMacLlamaServerUrl,
-                          customModelName: model.isEmpty
-                              ? 'llama-server'
-                              : model,
-                        ),
-                      );
-                },
-              ),
-          ],
-        ),
-        if (!windows) ...[
           const SizedBox(height: 12),
           _OpenAiServerRow(
-            id: 'mlx',
-            icon: AppIcons.cpu,
-            name: 'MLX (mlx_lm.server)',
-            shortName: 'MLX',
-            baseUrl: kMacMlxServerUrl,
-            server: ref.watch(macMlxServerProvider),
-            howTo: l10n.aiMacMlxHow,
-            command: kMlxServerCommand,
-            installId: 'mlx',
+            id: 'lmstudio',
+            icon: AppIcons.terminal,
+            name: 'LM Studio',
+            shortName: 'LM Studio',
+            baseUrl: kLmStudioServerUrl,
+            server: ref.watch(lmStudioServerProvider),
+            howTo: l10n.aiLmStudioHow,
+            installId: 'lmstudio',
+            downloadPage: kLmStudioDownload,
           ),
         ],
-        const SizedBox(height: 12),
-        _OpenAiServerRow(
-          id: 'lmstudio',
-          icon: AppIcons.terminal,
-          name: 'LM Studio',
-          shortName: 'LM Studio',
-          baseUrl: kLmStudioServerUrl,
-          server: ref.watch(lmStudioServerProvider),
-          howTo: l10n.aiLmStudioHow,
-          installId: 'lmstudio',
-          downloadPage: kLmStudioDownload,
-        ),
-        if (!windows) ...[
-          const SizedBox(height: 12),
+        if (family == EngineFamily.ds4 && !windows)
           _EngineRow(
             key: const ValueKey('engine.mac.ds4'),
             icon: AppIcons.cpu,
@@ -335,19 +323,6 @@ class MacEngineSection extends ConsumerWidget {
                 : l10n.aiMacDs4How(ds4Plan.size),
             command: ds4Plan?.command,
             actions: [
-              if (ds4Up == true && inUse != LocalAiBackend.ds4)
-                SettingsAction(
-                  key: const ValueKey('engine.mac.ds4.use'),
-                  label: l10n.aiMacUse('DS4'),
-                  icon: AppIcons.check,
-                  onPressed: () => ref
-                      .read(extendedSettingsProvider.notifier)
-                      .setSettings(
-                        settings.copyWith(
-                          aiBackendPreset: LocalAiBackend.ds4.name,
-                        ),
-                      ),
-                ),
               if (ds4Up == false)
                 SettingsAction(
                   key: const ValueKey('engine.mac.ds4.page'),
@@ -357,9 +332,6 @@ class MacEngineSection extends ConsumerWidget {
                 ),
             ],
           ),
-        ],
-        const SizedBox(height: 16),
-        Text(l10n.aiMacCloud, style: SettingsText.helper),
       ],
     );
   }

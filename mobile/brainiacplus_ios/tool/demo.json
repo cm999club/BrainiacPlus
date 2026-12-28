@@ -625,7 +625,7 @@
   "engines": [
    {
     "id": "llamacpp",
-    "name": "Qwen",
+    "name": "Ollama · Qwen",
     "up": true,
     "inUse": true,
     "canControl": true,

@@ -1199,7 +1199,7 @@ void main() {
       images: _imagesOllamaDown(),
       unit: OllamaUnit.present,
       prepare: (t) async {
-        await t.tap(find.byKey(const ValueKey('engine-small-ollama')));
+        await t.tap(find.byKey(const ValueKey('engine-tile-ollama')));
       },
     ),
   );

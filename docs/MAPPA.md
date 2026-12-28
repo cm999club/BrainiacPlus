@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (352 documenti)
+## Catalogo (353 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -164,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (135)
+## Spec (design) per area (136)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -247,7 +247,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |---|---|---|---|
 | ● | 2026-11-03 | [`automations-redesign-design.md`](superpowers/specs/2026-11-03-automations-redesign-design.md) | Automazioni — redesign |
 
-### Motori AI e modelli (22)
+### Motori AI e modelli (23)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -273,6 +273,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-05 | [`heretic-design.md`](superpowers/specs/2026-12-05-heretic-design.md) | Heretic in BrainiacPlus — design |
 | ● | 2026-12-22 | [`lophius-design.md`](superpowers/specs/2026-12-22-lophius-design.md) | Lophius in BrainiacPlus — design |
 | ● | 2026-12-26 | [`web-images-design.md`](superpowers/specs/2026-12-26-web-images-design.md) | Immagini dal web nei progetti (2026-12-26) |
+| ● | 2026-12-28 | [`engines-two-steps-design.md`](superpowers/specs/2026-12-28-engines-two-steps-design.md) | I motori in due passi: prima il motore, poi il modello |
 
 ### Impostazioni e finestra (5)
 

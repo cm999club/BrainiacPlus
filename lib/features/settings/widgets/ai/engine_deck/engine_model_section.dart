@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/providers/ai_settings_providers.dart';
 import '../../../../../core/services/local_ai_presets.dart';
-import '../../../../../core/services/local_server_control.dart';
-import '../../../../../core/services/ollama_admin.dart';
 import '../../../../../core/services/ollama_service.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/widgets/model_logo.dart';
@@ -12,27 +10,21 @@ import '../../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../../providers/ds4_providers.dart';
 import '../../../providers/engines_live_provider.dart';
 import '../../../providers/extended_settings_provider.dart';
-import '../../../providers/local_server_providers.dart';
-import '../../../providers/ollama_inventory_provider.dart';
 import '../../../services/endpoint_validator.dart';
-import '../../../services/model_catalog.dart';
 import '../../settings_action.dart';
 import '../../settings_input.dart';
 import '../../settings_text.dart';
 import '../ds4_model_dropdown.dart';
-import '../qwen_model_dropdown.dart';
+import 'ollama_family_models.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
-/// «Modello» in the big card: the model of the engine looked at, chosen the
-/// way that engine takes it (spec 2026-11-21-engine-deck, §6).
+/// The model of the engine shown, chosen the way that engine takes it (spec
+/// 2026-12-28-engines-two-steps).
 ///
-/// - DS4 and Qwen keep their GGUF menus, also when not in use: a pick is
-///   loaded at the next start, or restarts the engine through the
-///   controller when it holds another model. Without their script, nothing.
-/// - Ollama: a menu of its installed chat models, saved in
-///   `ollamaModelName`; its state from the engines' probe, the list from
-///   Ollama's inventory. Finding and downloading a new one is in «Modelli di
-///   Ollama» («Tutti i modelli», [onShowOllamaModels]).
+/// - Ollama: the list of its models, Qwen among them ([OllamaFamilyModels]).
+/// - DS4: its GGUF menu, also when not in use: a pick is loaded at the next
+///   start, or restarts DS4 when it holds another model. Without its script,
+///   nothing.
 /// - Personalizzato: its address ([customAddress], saved by the page with
 ///   [onSaveAddress]), then the models its server lists at the SAVED
 ///   address — or a field for the name when it lists none — saved in its
@@ -70,11 +62,8 @@ class EngineModelSection extends ConsumerWidget {
         ref.watch(ds4ControlAvailableProvider)
             ? const Ds4ModelDropdown()
             : null,
-      LocalAiBackend.llamacpp =>
-        ref.watch(localServerControlProvider).isAvailable(LocalServer.qwen)
-            ? const QwenModelDropdown()
-            : null,
-      LocalAiBackend.ollama => _OllamaModelMenu(
+      LocalAiBackend.ollama || LocalAiBackend.llamacpp => OllamaFamilyModels(
+        shown: engine,
         onShowOllamaModels: onShowOllamaModels,
       ),
       LocalAiBackend.custom => _CustomModel(
@@ -87,14 +76,7 @@ class EngineModelSection extends ConsumerWidget {
     // Nothing to choose, and no label over nothing: DS4 or Qwen without
     // their script are started from a terminal, with its model.
     if (body == null) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(context.l10n.emModel, style: SettingsText.fieldLabel),
-        const SizedBox(height: 6),
-        body,
-      ],
-    );
+    return body;
   }
 }
 
@@ -223,108 +205,6 @@ DropdownButtonFormField<String> _menu({
   items: items,
   onChanged: onChanged,
 );
-
-/// Ollama's chat model: a menu of what it has installed that may chat.
-class _OllamaModelMenu extends ConsumerWidget {
-  const _OllamaModelMenu({required this.onShowOllamaModels});
-
-  final VoidCallback? onShowOllamaModels;
-
-  /// Every installed model but an embedding one: a model whose
-  /// capabilities Ollama gave and that lacks «completion». An empty list
-  /// means Ollama said nothing (an older Ollama, a failed `/api/show`), and
-  /// such a model stays.
-  static bool _mayChat(OllamaInstalledModel m) =>
-      m.capabilities.isEmpty || m.capabilities.contains('completion');
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final up = ref.watch(
-      enginesLiveProvider.select(
-        (l) => l.valueOrNull?.isUp(LocalAiBackend.ollama),
-      ),
-    );
-    final installed = ref.watch(ollamaInventoryProvider).valueOrNull;
-    final saved = ref.watch(
-      extendedSettingsProvider.select((s) => s.ollamaModelName?.trim() ?? ''),
-    );
-
-    final String? note;
-    var items = <DropdownMenuItem<String>>[];
-    String? value;
-    if (up == false) {
-      note = context.l10n.emOllamaDown;
-    } else if (up == null || installed == null) {
-      note = context.l10n.emReadingOllama;
-    } else {
-      final chat = [
-        for (final m in installed)
-          if (_mayChat(m)) m.name,
-      ];
-      // The saved one as Ollama lists it: «qwen3» is «qwen3:latest».
-      final all = {for (final m in installed) m.name};
-      final match = saved.isEmpty
-          ? null
-          : [
-              ...chat,
-              ...all,
-            ].where((n) => ModelCatalog.isInstalled(saved, {n})).firstOrNull;
-      items = [
-        if (saved.isNotEmpty && match == null)
-          DropdownMenuItem<String>(
-            key: ValueKey('ollama-model.item.$saved'),
-            value: saved,
-            child: _modelItem(saved, shown: context.l10n.emNotInstalled(saved)),
-          ),
-        for (final name in {...chat, ?match})
-          DropdownMenuItem<String>(
-            key: ValueKey('ollama-model.item.$name'),
-            value: name,
-            child: _modelItem(name),
-          ),
-      ];
-      value = saved.isEmpty ? null : (match ?? saved);
-      note = chat.isEmpty ? context.l10n.emNoChatModel : null;
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _ModelMenu(
-          fieldKey: const ValueKey('ollama-model.menu'),
-          value: value,
-          items: items,
-          hint: saved.isEmpty ? context.l10n.emChooseModel : saved,
-          onPicked: items.isEmpty
-              ? null
-              : (name) {
-                  if (name == saved) return;
-                  final s = ref.read(extendedSettingsProvider);
-                  ref
-                      .read(extendedSettingsProvider.notifier)
-                      .setSettings(s.copyWith(ollamaModelName: name));
-                },
-        ),
-        if (note != null) _Note(note),
-        // Dove stanno i modelli lo decide il servizio di Ollama. Prima c'era
-        // un campo «Cartella dei modelli»: finiva solo in OLLAMA_MODELS di
-        // `ollama pull`, un client del servizio, e la cartella restava
-        // vuota. Si dice com'è, invece (era in «Modelli», sparita col
-        // mazzo dei motori).
-        _Note(context.l10n.emOllamaFolder),
-        if (onShowOllamaModels != null) ...[
-          const SizedBox(height: 6),
-          SettingsAction(
-            key: const ValueKey('engine.allModels'),
-            label: context.l10n.emAllModels,
-            icon: AppIcons.library,
-            weight: ActionWeight.quiet,
-            onPressed: onShowOllamaModels,
-          ),
-        ],
-      ],
-    );
-  }
-}
 
 /// Personalizzato: its address, then the models its server lists.
 class _CustomModel extends ConsumerWidget {

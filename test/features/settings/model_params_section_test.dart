@@ -182,10 +182,7 @@ void main() {
         );
       }
 
-      expect(
-        _text(tester, 'params-row-chat-engine'),
-        'Qwen (llama.cpp) · qwen3.8-27b',
-      );
+      expect(_text(tester, 'params-row-chat-engine'), 'Ollama · qwen3.8-27b');
       final chat = _text(tester, 'params-row-chat-detail');
       expect(chat, contains('ragiona (fino a 8${_n}192)'));
       expect(chat, contains('fino a 16${_n}384 token ≈${_n}5${_n}min'));
@@ -2947,7 +2944,7 @@ void _probeGroup() {
         'Ragionamento: spento come chiesto',
       );
       final summary = _text(tester, 'probe-summary');
-      expect(summary, contains('Qwen (llama.cpp) · qwen3.8-27b'));
+      expect(summary, contains('Ollama · qwen3.8-27b'));
       expect(summary, contains('Profilo Chat · Risposta'));
       expect(summary, contains('HTTP 200'));
       expect(summary, contains('16 token'));

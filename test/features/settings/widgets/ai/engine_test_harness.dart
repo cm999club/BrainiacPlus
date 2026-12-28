@@ -36,6 +36,7 @@ import 'package:brainiac_plus/features/settings/providers/ds4_models_provider.da
 import 'package:brainiac_plus/features/settings/providers/ds4_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/engines_live_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
+import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/local_server_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/ollama_inventory_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -161,9 +162,24 @@ Future<ProviderContainer> pumpEnginePart(
       extendedSettingsProvider.overrideWith((ref) => SeededSettings(settings)),
       enginesLiveProvider.overrideWith((ref) async => liveNow?.call() ?? live),
       enginesLiveRefreshProvider.overrideWithValue(null),
+      // The chat's own probe agrees with [live], and opens no socket.
+      backendStatusProvider.overrideWith((ref) async {
+        final inUse = LocalAiPresets.parse(
+          ref.watch(extendedSettingsProvider).aiBackendPreset,
+        );
+        return (primary: (liveNow?.call() ?? live).isUp(inUse), fallback: null);
+      }),
       ...engineControlOverrides(
         control: control ?? (FakeEngineControl()..controllable = scripts),
-        probe: probe,
+        probe:
+            probe ??
+            (qwenLoaded == null
+                ? null
+                : EngineProbe(
+                    getJson: (u) async => u.path == '/props'
+                        ? <String, Object?>{'model_path': qwenLoaded}
+                        : null,
+                  )),
         ollama: ollama,
         processes: processes,
         unit: unit,

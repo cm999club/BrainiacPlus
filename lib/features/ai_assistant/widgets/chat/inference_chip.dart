@@ -9,7 +9,7 @@ import '../../../../core/services/engine_profiles.dart' show EngineProfile;
 import '../../../../core/services/inference_activity.dart';
 import '../../../../core/services/inference_telemetry_service.dart'
     show InferenceTelemetry;
-import '../../../../core/services/local_ai_presets.dart' show LocalAiPresets;
+import '../../../../core/services/engine_family.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../../settings/providers/model_namer_provider.dart';
@@ -214,7 +214,7 @@ InferenceChipView _openView(
     tooltip:
         '${t.chipLiveTooltip(call.outputExact ? t.chipCountedByServer : t.chipEstimatedFromStream, '$mark${formatTokens(call.outputTokens)}')}'
         '${firstWord == null ? '' : t.chipFirstWordAfter(formatDurationMs(firstWord.inMilliseconds))}'
-        ' · ${LocalAiPresets.labelForUrl(call.backendUrl)} · '
+        ' · ${EngineFamily.labelForUrl(call.backendUrl)} · '
         '${nameOf?.call(call.backendUrl, call.model) ?? call.model}'
         '${call.reserve ? t.chipFallback : ''}',
     tone: ChipTone.working,

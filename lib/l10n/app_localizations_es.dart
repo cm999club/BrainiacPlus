@@ -11036,12 +11036,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emProvenance => 'Procedencia';
 
   @override
-  String get emPickRestartsQwen => 'Elegirlo reinicia Qwen con este GGUF';
-
-  @override
-  String get emQwenModel => 'Modelo de Qwen';
-
-  @override
   String emToDownload(String size) {
     return 'Por descargar · $size';
   }
@@ -11955,11 +11949,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eiNoAddress => 'ninguna dirección guardada';
 
   @override
-  String eiHowItWorks(String engine) {
-    return 'Cómo funciona $engine. ';
-  }
-
-  @override
   String get eiWhere => 'Dónde vive';
 
   @override
@@ -11989,10 +11978,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get edIntro =>
-      'Cuatro motores: tres servidores en esta máquina y uno en la dirección que escribas. El motor decide dónde vive el modelo y lo rápido que va; la GPU aguanta uno grande cada vez.';
-
-  @override
   String edNowWatching(String engine) {
     return 'Ahora ves $engine';
   }
@@ -12001,9 +11986,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String edBadAddress(String error) {
     return 'Dirección no válida: $error';
   }
-
-  @override
-  String get emModel => 'Modelo';
 
   @override
   String get emOllamaDown =>
@@ -12023,13 +12005,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emChooseModel => 'Elige un modelo';
-
-  @override
-  String get emOllamaFolder =>
-      'Ollama guarda los modelos en la carpeta elegida por su servicio (variable OLLAMA_MODELS): no se cambia desde aquí.';
-
-  @override
-  String get emAllModels => 'Todos los modelos';
 
   @override
   String get emAddress => 'Dirección';
@@ -27403,17 +27378,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'En este Mac el procesador y la tarjeta gráfica usan la misma memoria: la GPU no tiene VRAM propia. Un modelo cargado en la GPU ocupa esta RAM.';
 
   @override
-  String get aiMacEngines => 'Motores en este Mac';
-
-  @override
-  String get aiMacEnginesSub =>
-      'Ollama y llama.cpp, con la GPU de Apple (Metal)';
-
-  @override
-  String get aiMacIntro =>
-      'En un Mac la IA local funciona con un programa que responde en esta máquina: Ollama o llama.cpp. Los dos usan la GPU de Apple Silicon. Nada sale del Mac.';
-
-  @override
   String aiMacMemory(String total, String gpu, String model) {
     return 'Memoria unificada: $total GB, la GPU puede usar unos $gpu. Caben bien los modelos de hasta unos $model GB.';
   }
@@ -27461,10 +27425,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get aiMacCloud =>
-      'Un motor en la nube (Anthropic, OpenAI, Gemini, OpenRouter) se activa por proyecto, con la clave en su .env: la lista está abajo.';
-
-  @override
   String get aiMacChecking => 'Comprobando…';
 
   @override
@@ -27481,16 +27441,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String aiMacDown(String address) {
     return 'No responde en $address';
   }
-
-  @override
-  String get aiWinEngines => 'Motores en este PC';
-
-  @override
-  String get aiWinEnginesSub => 'Ollama y llama.cpp, en tu ordenador';
-
-  @override
-  String get aiWinIntro =>
-      'En Windows la IA local funciona con un programa que responde en esta máquina: Ollama o llama.cpp. Usan la tarjeta gráfica, si la hay. Nada sale del PC.';
 
   @override
   String get aiWinOllamaHow =>
@@ -32729,4 +32679,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get suCopied => 'Copiado';
+
+  @override
+  String get efNow => 'Ahora responde';
+
+  @override
+  String get efStepEngine => 'Elige el motor';
+
+  @override
+  String get efStepModel => 'Elige el modelo';
+
+  @override
+  String get efStepServer => 'Dirección y modelo';
+
+  @override
+  String get efOllamaLine =>
+      'Los modelos de tu ordenador: eliges uno y responde.';
+
+  @override
+  String get efOllamaQwenLine => 'Los modelos de tu ordenador, Qwen incluido.';
+
+  @override
+  String get efDs4Line => 'Modelos enormes, leídos del disco: más lentos.';
+
+  @override
+  String get efCustomLine => 'Otro servidor, en la dirección que escribas.';
+
+  @override
+  String get efQwenNote =>
+      'Ya están en el ordenador. Los ejecuta llama.cpp, un programa propio, en lugar del servicio de Ollama: los eliges y los inicias aquí como los demás.';
+
+  @override
+  String get efInstalled => 'Descargados en Ollama';
+
+  @override
+  String get efGetMore => 'Descargar más modelos';
+
+  @override
+  String efWith(String engine) {
+    return 'con $engine';
+  }
+
+  @override
+  String efDetailsOf(String model) {
+    return 'Detalles de $model';
+  }
+
+  @override
+  String efShowAll(int count) {
+    return 'Mostrar todos ($count)';
+  }
+
+  @override
+  String efHow(String engine) {
+    return 'Cómo funciona $engine';
+  }
+
+  @override
+  String efOutside(String file) {
+    return 'Ahora está cargado $file, iniciado desde un terminal.';
+  }
 }

@@ -20,7 +20,7 @@ void main() {
   test('a preset\'s own address points to the preset', () {
     expect(
       CustomEndpointCheck.noteFor('http://127.0.0.1:8081'),
-      contains('Qwen (llama.cpp)'),
+      contains('Qwen'),
     );
     expect(
       CustomEndpointCheck.noteFor('http://localhost:11434/v1'),

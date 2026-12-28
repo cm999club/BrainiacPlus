@@ -6,7 +6,7 @@ import '../../../../../core/services/local_ai_presets.dart';
 import '../engine_mark.dart';
 
 /// The logo of [engine]'s service, very large, in the background of its
-/// small card (the user's request of 2026-11-22: «mostra le grandissime
+/// tile (the user's request of 2026-11-22: «mostra le grandissime
 /// sulla destra come filigrana, e le lasci piccole sulla sinistra come
 /// titolo»). The card puts it behind its content, over the whole card
 /// ([Positioned.fill]); the card's own clip cuts it.

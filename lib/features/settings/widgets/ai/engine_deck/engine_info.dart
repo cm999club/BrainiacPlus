@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/services/engine_live.dart';
 import '../../../../../core/services/engine_profiles.dart';
+import '../../../../../core/services/engine_family.dart';
 import '../../../../../core/services/local_ai_presets.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/widgets/model_logo.dart';
@@ -18,17 +19,19 @@ import '../../settings_warning.dart';
 import '../gpu_block_note.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
-/// Who the engine of the big card is (spec 2026-11-21-engine-deck, §2.1.2):
-/// what serves the model and at which address, how it works, the five
-/// facts the four tiles lined up for comparing (where the model lives, how
-/// it computes, speed, start cost, GPU), and for Ollama what it holds in
-/// memory. Then what is in its way: a Personalizzato address that is not
-/// an engine, a DS4 binary replaced under its server, the GPU note; and,
-/// for the engine in use, the reserve in one line.
+/// What is in the way of the engine shown: a Personalizzato address that is
+/// not an engine, a DS4 binary replaced under its server, the GPU note; for
+/// the engine in use, the reserve in one line. Then, folded, how it works:
+/// what serves the model and at which address, and its five facts (where the
+/// model lives, how it computes, speed, start cost, GPU).
 class EngineInfo extends ConsumerWidget {
-  const EngineInfo({super.key, required this.engine});
+  const EngineInfo({super.key, required this.engine, this.service = true});
 
   final LocalAiBackend engine;
+
+  /// False off Linux: the facts are those of the PC the scripts are on, and
+  /// the reserve is chosen in a section only Linux shows.
+  final bool service;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,71 +72,6 @@ class EngineInfo extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(profile.server, style: SettingsText.detail),
-        const SizedBox(height: 2),
-        Text(
-          address ?? context.l10n.eiNoAddress,
-          softWrap: false,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.6),
-            fontSize: 11,
-            fontFamily: address == null ? null : 'monospace',
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: context.l10n.eiHowItWorks(LocalAiPresets.label(engine)),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(text: profile.explanation),
-            ],
-          ),
-          style: SettingsText.helper,
-        ),
-        const SizedBox(height: 7),
-        EngineFactRow(
-          icon: AppIcons.disk,
-          label: context.l10n.eiWhere,
-          value: profile.home,
-        ),
-        EngineFactRow(
-          icon: AppIcons.cpu,
-          label: context.l10n.eiArchitecture,
-          value: profile.architecture,
-        ),
-        EngineFactRow(
-          icon: AppIcons.zap,
-          label: context.l10n.emSpeed,
-          value: speed.text,
-          trailing: speed.live ? _Tag(context.l10n.eiLive, HudTheme.ok) : null,
-        ),
-        EngineFactRow(
-          icon: AppIcons.power,
-          label: context.l10n.eiStart,
-          value: profile.startCost,
-        ),
-        EngineFactRow(
-          icon: AppIcons.gpu,
-          label: 'GPU',
-          value: EngineProfile.gpuLine(engine, qwenModel),
-        ),
-        if (engine == LocalAiBackend.ollama && live != null)
-          for (final m in live.ollamaLoaded)
-            EngineFactRow(
-              icon: AppIcons.memory,
-              label: context.l10n.eiInMemory,
-              value:
-                  '${m.name} · '
-                  '${(m.vramBytes / (1 << 30)).toStringAsFixed(0)} GB',
-              logoOf: m.name,
-            ),
         if (customNote != null) ...[
           const SizedBox(height: 10),
           SettingsWarning(customNote),
@@ -164,13 +102,109 @@ class EngineInfo extends ConsumerWidget {
           block: showBlock ? block : null,
           emphasised: inUse,
         ),
-        if (inUse) ...[
+        if (inUse && service) ...[
           const SizedBox(height: 12),
           _ReserveLine(settings: settings),
+        ],
+        if (service) ...[
+          const SizedBox(height: 8),
+          _HowItWorks(
+            title: context.l10n.efHow(LocalAiPresets.label(engine)),
+            children: [
+              Text(profile.server, style: SettingsText.detail),
+              const SizedBox(height: 2),
+              Text(
+                address ?? context.l10n.eiNoAddress,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontSize: 11,
+                  fontFamily: address == null ? null : 'monospace',
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(profile.explanation, style: SettingsText.helper),
+              const SizedBox(height: 7),
+              EngineFactRow(
+                icon: AppIcons.disk,
+                label: context.l10n.eiWhere,
+                value: profile.home,
+              ),
+              EngineFactRow(
+                icon: AppIcons.cpu,
+                label: context.l10n.eiArchitecture,
+                value: profile.architecture,
+              ),
+              EngineFactRow(
+                icon: AppIcons.zap,
+                label: context.l10n.emSpeed,
+                value: speed.text,
+                trailing: speed.live
+                    ? _Tag(context.l10n.eiLive, HudTheme.ok)
+                    : null,
+              ),
+              EngineFactRow(
+                icon: AppIcons.power,
+                label: context.l10n.eiStart,
+                value: profile.startCost,
+              ),
+              EngineFactRow(
+                icon: AppIcons.gpu,
+                label: 'GPU',
+                value: EngineProfile.gpuLine(engine, qwenModel),
+              ),
+              if (engine == LocalAiBackend.ollama && live != null)
+                for (final m in live.ollamaLoaded)
+                  EngineFactRow(
+                    icon: AppIcons.memory,
+                    label: context.l10n.eiInMemory,
+                    value:
+                        '${m.name} · '
+                        '${(m.vramBytes / (1 << 30)).toStringAsFixed(0)} GB',
+                    logoOf: m.name,
+                  ),
+            ],
+          ),
         ],
       ],
     );
   }
+}
+
+/// «Come funziona …», folded: who serves the model, at which address, and
+/// the figures for whoever wants to compare. In plain sight they were the
+/// first half of the card, before anything to choose (2026-12-28).
+class _HowItWorks extends StatefulWidget {
+  const _HowItWorks({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  State<_HowItWorks> createState() => _HowItWorksState();
+}
+
+class _HowItWorksState extends State<_HowItWorks> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Semantics(
+        expanded: _open,
+        child: SettingsAction(
+          key: const ValueKey('engine.how'),
+          label: widget.title,
+          icon: _open ? AppIcons.chevronUp : AppIcons.chevronDown,
+          weight: ActionWeight.quiet,
+          onPressed: () => setState(() => _open = !_open),
+        ),
+      ),
+      if (_open) ...[const SizedBox(height: 6), ...widget.children],
+    ],
+  );
 }
 
 /// One fact of an engine: [icon], [label], [value]. The label column is
@@ -343,7 +377,7 @@ class _ReserveLine extends StatelessWidget {
       what = context.l10n.eiNoReserve;
     } else {
       what = context.l10n.eiReserve(
-        LocalAiPresets.labelForUrl(url),
+        EngineFamily.labelForUrl(url),
         model.isEmpty ? '' : ' · $model',
       );
     }

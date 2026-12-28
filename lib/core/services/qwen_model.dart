@@ -167,6 +167,15 @@ enum QwenModel {
   /// The name in the menu.
   final String label;
 
+  /// The name in Ollama's list, where [label] alone («Normale») would not
+  /// say of what.
+  String get listName => switch (this) {
+    normale => 'Qwen3.8-27B',
+    abliterated => 'Qwen3.8-27B Abliterated',
+    turbo => 'Qwen3.8-27B Turbo',
+    qwen4 => 'Qwen4-35B-A3B',
+  };
+
   /// The file qwenctl loads, as `/props` names it at the end of
   /// `model_path`.
   final String ggufFile;

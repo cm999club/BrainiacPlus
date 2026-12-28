@@ -1,4 +1,5 @@
 import 'package:brainiac_plus/core/providers/ai_settings_providers.dart';
+import 'package:brainiac_plus/core/services/engine_family.dart';
 import 'package:brainiac_plus/core/services/local_ai_presets.dart';
 import 'package:brainiac_plus/core/services/ollama_service.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
@@ -299,7 +300,7 @@ void main() {
   });
 
   String menuLabel(LocalAiBackend backend, String model) =>
-      '${LocalAiPresets.label(backend)} · $model';
+      '${EngineFamily.of(backend).label} · $model';
 
   testWidgets('il menu offre i modelli installati in Ollama, non il '
       'catalogo: prima qwen3:32b non si poteva assegnare e glm-5.2, che '

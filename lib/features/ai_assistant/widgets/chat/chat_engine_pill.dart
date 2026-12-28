@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/services/engine_family.dart';
 import '../../../../core/services/local_ai_presets.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/cosmic/cosmic_backdrop.dart' show Neon;
@@ -54,7 +55,7 @@ class ChatEnginePill extends ConsumerWidget {
     final model = ref.watch(engineModelNameProvider);
 
     final preset = LocalAiPresets.parse(settings.aiBackendPreset);
-    final engine = LocalAiPresets.label(preset);
+    final engine = EngineFamily.of(preset).label;
     final state = _stateOf(status?.primary);
     final reserve = _reserveOf(settings, status?.fallback);
     // The reserve answers: the primary is off and it is on, or it gave the
@@ -67,7 +68,11 @@ class ChatEnginePill extends ConsumerWidget {
 
     // A Qwen with a file the app does not know: the engine's name is true,
     // its alias would not be.
-    final own = model ?? (preset == LocalAiBackend.llamacpp ? engine : null);
+    final own =
+        model ??
+        (preset == LocalAiBackend.llamacpp
+            ? LocalAiPresets.label(preset)
+            : null);
     final shown = onReserve
         ? reserve.model ?? reserve.engine
         : own ?? l10n.chatNoModel;
@@ -198,7 +203,7 @@ String _wordOf(EngineState s, AppLocalizations l10n) => switch (s) {
   if (url == null) return null;
   final model = target.fallbackModel?.trim() ?? '';
   return (
-    engine: LocalAiPresets.labelForUrl(url),
+    engine: EngineFamily.labelForUrl(url),
     model: model.isEmpty ? null : model,
     url: url,
     state: settings.aiFailoverEnabled ? _stateOf(up) : EngineState.disabled,

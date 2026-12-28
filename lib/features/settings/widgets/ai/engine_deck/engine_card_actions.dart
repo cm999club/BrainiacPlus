@@ -46,9 +46,19 @@ class EngineCardActions extends ConsumerWidget {
     super.key,
     required this.engine,
     this.customAddress,
+    this.offerUse = true,
+    this.service = true,
   });
 
   final LocalAiBackend engine;
+
+  /// False where a tap on a model already uses its engine (Ollama's list):
+  /// a second «Usa» beside it would ask which of the two counts.
+  final bool offerUse;
+
+  /// False off Linux, where the app starts no engine: the card above says
+  /// how each is installed and opened.
+  final bool service;
 
   /// Personalizzato's address being typed: the one «Prova la connessione»
   /// tests, and whose «Salva» takes the primary weight.
@@ -68,9 +78,9 @@ class EngineCardActions extends ConsumerWidget {
       },
     );
     final check = ref.watch(engineChecksProvider.select((m) => m[engine]));
-    final cannot = _whyNoButtons(context, ref);
-    final lifecycle = cannot == null && _controllable(ref);
-    final log = engineHasLog(ref, engine);
+    final cannot = service ? _whyNoButtons(context, ref) : null;
+    final lifecycle = service && cannot == null && _controllable(ref);
+    final log = service && engineHasLog(ref, engine);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +95,7 @@ class EngineCardActions extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             // The action of the card, on its own: not one of a group.
-            if (!inUse) _useButton(context, ref, settings),
+            if (!inUse && offerUse) _useButton(context, ref, settings),
             if (lifecycle)
               ActionGroup(
                 key: const ValueKey('engine.group.server'),
