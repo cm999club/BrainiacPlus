@@ -22045,7 +22045,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wzRecheck => 'Verificar de novo';
 
   @override
-  String get wzBrainEyebrow => 'ETAPA 2 · O CÉREBRO';
+  String get wzBrainEyebrow => 'ETAPA 3 · O CÉREBRO';
 
   @override
   String get wzBrainTitle => 'Uma IA local, na sua máquina';
@@ -22087,7 +22087,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get wzStationEyebrow => 'ETAPA 6 · A ESTAÇÃO';
+  String get wzStationEyebrow => 'ETAPA 7 · A ESTAÇÃO';
 
   @override
   String get wzStationTitle => 'Sempre pronto, onde você trabalha';
@@ -22115,7 +22115,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wzPickRoots => 'Escolher pastas';
 
   @override
-  String get wzVoiceEyebrow => 'ETAPA 3 · A VOZ';
+  String get wzVoiceEyebrow => 'ETAPA 4 · A VOZ';
 
   @override
   String get wzVoiceTitle => 'Falar com ele, e ouvi-lo responder';
@@ -22188,7 +22188,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Automações: ações agendadas que rodam de verdade, mesmo quando você não está olhando.';
 
   @override
-  String get wzPhoneEyebrow => 'ETAPA 4 · O CELULAR';
+  String get wzPhoneEyebrow => 'ETAPA 5 · O CELULAR';
 
   @override
   String get wzPhoneTitle => 'Falar com ele também de outro cômodo';
@@ -24188,7 +24188,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Resumo e diferenças, depois «Mesclar» faz um merge --no-ff na branch de partida; um conflito é desfeito. Depois a cópia e a branch são removidas. Sem push: uma pull request só pela ferramenta github.';
 
   @override
-  String get wzGithubEyebrow => 'ETAPA 5 · GITHUB';
+  String get wzGithubEyebrow => 'ETAPA 6 · GITHUB';
 
   @override
   String get wzGithubTitle => 'Seus projetos, também no GitHub';
@@ -26016,10 +26016,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get jpInstallOllama => 'instale em ollama.com/download';
-
-  @override
-  String get wzInstallOllama =>
-      'Ainda não tem um motor de IA? O mais simples é o Ollama: baixe grátis em ollama.com/download e depois escolha um modelo em Configurações → Motor.';
 
   @override
   String get ghcSwitchBody =>
@@ -32731,4 +32727,216 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pbImageFailed => 'Esta imagem não abre aqui: veja no computador.';
+
+  @override
+  String get suEyebrow => 'ETAPA 2 · OS SERVIÇOS';
+
+  @override
+  String get suTitle => 'O que eu instalo para você';
+
+  @override
+  String get suIntro =>
+      'Escolha e aperte um botão: eu baixo, instalo e inicio tudo. Tudo fica no seu computador.';
+
+  @override
+  String get suGroupStart => 'PARA COMEÇAR';
+
+  @override
+  String get suGroupMore => 'SE VOCÊ PRECISAR';
+
+  @override
+  String get suVoiceName => 'Voz (Whisper)';
+
+  @override
+  String get suOllamaWhat =>
+      'O cérebro: roda os modelos de IA no seu computador.';
+
+  @override
+  String get suVoiceWhat => 'Entende o que você diz e responde em voz alta.';
+
+  @override
+  String get suComfyWhat => 'Cria imagens e vídeos.';
+
+  @override
+  String get suDs4What =>
+      'Um cérebro muito maior, para computadores com muita memória.';
+
+  @override
+  String get suSearxngWhat =>
+      'Pesquisa na web sem conta e sem criar perfil seu.';
+
+  @override
+  String get suN8nWhat =>
+      'Conecta o BrainiacPlus a outros serviços com fluxos automáticos.';
+
+  @override
+  String suSize(String size) {
+    return 'cerca de $size GB';
+  }
+
+  @override
+  String suWithModel(String model) {
+    return 'com $model';
+  }
+
+  @override
+  String get suPassword => 'pede a senha';
+
+  @override
+  String get suReady => 'Pronto';
+
+  @override
+  String get suOff => 'A completar';
+
+  @override
+  String get suStart => 'Iniciar';
+
+  @override
+  String get suQueued => 'Na fila';
+
+  @override
+  String get suStopping => 'Paro assim que puder…';
+
+  @override
+  String get suCancelled =>
+      'Cancelado. Você pode tentar de novo quando quiser.';
+
+  @override
+  String get suPreparing => 'Preparando…';
+
+  @override
+  String get suStepTools => 'Instalando as ferramentas que faltam…';
+
+  @override
+  String get suStepDocker => 'Preparando o Docker…';
+
+  @override
+  String get suStepDownload => 'Baixando…';
+
+  @override
+  String get suStepInstall => 'Instalando…';
+
+  @override
+  String get suStepBuild => 'Compilando: leva alguns minutos…';
+
+  @override
+  String get suStepStart => 'Iniciando e esperando resposta…';
+
+  @override
+  String get suStepModel => 'Baixando o modelo…';
+
+  @override
+  String suInstallChosen(String size) {
+    return 'Instalar · $size GB';
+  }
+
+  @override
+  String get suNothingChosen => 'Escolha o que instalar';
+
+  @override
+  String get suGoOn => 'Pode continuar o tour: a instalação segue sozinha.';
+
+  @override
+  String get suConfirmTitle => 'Instalo agora?';
+
+  @override
+  String suConfirmBody(String size) {
+    return 'Baixo cerca de $size GB no total, dos sites oficiais. Não mexo nos arquivos que você já tem.';
+  }
+
+  @override
+  String suConfirmPassword(String names) {
+    return 'O sistema vai pedir a senha de administrador para: $names.';
+  }
+
+  @override
+  String get suConfirmDocker =>
+      'Também instalo o Docker e o libero para o seu usuário: quem usar a sua conta poderá usá-lo com os mesmos poderes de um administrador. Vale a partir do próximo login.';
+
+  @override
+  String get suConfirmDockerDesktop =>
+      'Também instalo o Docker Desktop: na primeira abertura ele pede para aceitar os termos.';
+
+  @override
+  String get suConfirmNvidia =>
+      'Se faltar o driver da placa NVIDIA, o instalador do Ollama também o adiciona.';
+
+  @override
+  String get suConfirmDs4 =>
+      'O DS4 não tem versões numeradas: baixo o código de hoje e compilo aqui, sem tê-lo testado antes.';
+
+  @override
+  String get suConfirmComfy =>
+      'O ComfyUI termina de se preparar na janela dele: eu digo o que escrever.';
+
+  @override
+  String get suNoteDockerLogin =>
+      'Falta um passo: saia do seu usuário e entre de novo (ou reinicie o computador), depois volte aqui e aperte “Iniciar”. O tour reabre em Configurações → Sistema.';
+
+  @override
+  String get suNoteDockerDesktop =>
+      'Falta um passo: abra o Docker Desktop e aceite os termos (no Windows pode pedir para reiniciar), depois volte aqui e aperte “Iniciar”.';
+
+  @override
+  String get suNoteComfy =>
+      'Falta um passo, na janela do ComfyUI: termine a preparação e, nos argumentos de inicialização, escreva';
+
+  @override
+  String get suNotHere => 'Não existe para este computador.';
+
+  @override
+  String get suNoMemory => 'Precisa de mais memória: pelo menos 64 GB.';
+
+  @override
+  String get suNoGpu => 'Não funciona com a placa de vídeo deste computador.';
+
+  @override
+  String get suNoToolkit =>
+      'Antes é preciso o kit de desenvolvimento da placa de vídeo (CUDA para NVIDIA, ROCm para AMD).';
+
+  @override
+  String get suNoXcode =>
+      'Antes são necessárias as ferramentas da Apple: no Terminal digite xcode-select --install.';
+
+  @override
+  String get suNoNvidiaDocker =>
+      'Antes é preciso o NVIDIA Container Toolkit, que mostra a placa ao Docker.';
+
+  @override
+  String get suNoApt =>
+      'A instalação automática usa o apt, que este Linux não tem.';
+
+  @override
+  String get suNoBrew =>
+      'Antes é preciso o Homebrew, o programa que instala apps no Mac: baixe em brew.sh.';
+
+  @override
+  String get suNoWinget =>
+      'Antes é preciso o winget: atualize o “Instalador de Aplicativo” na Microsoft Store.';
+
+  @override
+  String get suBusy =>
+      'Outra instalação está em andamento: tente de novo quando terminar.';
+
+  @override
+  String suClosing(String name) {
+    return 'Instalação de $name';
+  }
+
+  @override
+  String get brWzServices => 'Diga o que você precisa: da instalação cuido eu.';
+
+  @override
+  String get suInstalled => 'Instalado';
+
+  @override
+  String suConfirmFinish(String size) {
+    return 'Completo o que falta. Se ainda for preciso algo, baixo até $size GB dos sites oficiais.';
+  }
+
+  @override
+  String get suCopyArgs => 'Copiar';
+
+  @override
+  String get suCopied => 'Copiado';
 }

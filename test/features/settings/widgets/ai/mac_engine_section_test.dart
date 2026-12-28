@@ -58,11 +58,11 @@ void main() {
     expect(win, contains('--port 8080'));
   });
 
-  test('ds4MacPlan: nothing under 64 GB, Qwen Flash Next at 64, DeepSeek '
+  test('ds4MacPlan: nothing under 64 GB, Qwen4-35B at 64, DeepSeek '
       'from 96', () {
     expect(ds4MacPlan(16384), isNull);
     expect(ds4MacPlan(32768), isNull);
-    expect(ds4MacPlan(65536)!.target, 'qwen38-q2');
+    expect(ds4MacPlan(65536)!.target, 'qwen4-35b-q4k');
     final big = ds4MacPlan(98304)!;
     expect(big.target, 'ds4f-q2');
     expect(big.command, contains('git clone https://github.com/antirez/ds4'));

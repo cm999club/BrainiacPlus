@@ -33172,7 +33172,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzBrainEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 2 · IL CERVELLO'**
+  /// **'TAPPA 3 · IL CERVELLO'**
   String get wzBrainEyebrow;
 
   /// No description provided for @wzBrainTitle.
@@ -33250,7 +33250,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzStationEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 6 · LA POSTAZIONE'**
+  /// **'TAPPA 7 · LA POSTAZIONE'**
   String get wzStationEyebrow;
 
   /// No description provided for @wzStationTitle.
@@ -33304,7 +33304,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzVoiceEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 3 · LA VOCE'**
+  /// **'TAPPA 4 · LA VOCE'**
   String get wzVoiceEyebrow;
 
   /// No description provided for @wzVoiceTitle.
@@ -33436,7 +33436,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzPhoneEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 4 · IL TELEFONO'**
+  /// **'TAPPA 5 · IL TELEFONO'**
   String get wzPhoneEyebrow;
 
   /// No description provided for @wzPhoneTitle.
@@ -36448,7 +36448,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzGithubEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 5 · GITHUB'**
+  /// **'TAPPA 6 · GITHUB'**
   String get wzGithubEyebrow;
 
   /// No description provided for @wzGithubTitle.
@@ -39390,12 +39390,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'installalo da ollama.com/download'**
   String get jpInstallOllama;
-
-  /// Primo avvio senza Ollama installato.
-  ///
-  /// In it, this message translates to:
-  /// **'Non hai ancora un motore AI? Il più semplice è Ollama: si scarica gratis da ollama.com/download, poi scegli un modello in Impostazioni → Motore.'**
-  String get wzInstallOllama;
 
   /// No description provided for @ghcSwitchBody.
   ///
@@ -49416,6 +49410,360 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Questa immagine non si apre qui: guardala sul computer.'**
   String get pbImageFailed;
+
+  /// No description provided for @suEyebrow.
+  ///
+  /// In it, this message translates to:
+  /// **'TAPPA 2 · I SERVIZI'**
+  String get suEyebrow;
+
+  /// No description provided for @suTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa installo per te'**
+  String get suTitle;
+
+  /// No description provided for @suIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli e premi un pulsante: scarico, installo e avvio tutto io. Resta tutto sul tuo computer.'**
+  String get suIntro;
+
+  /// No description provided for @suGroupStart.
+  ///
+  /// In it, this message translates to:
+  /// **'PER COMINCIARE'**
+  String get suGroupStart;
+
+  /// No description provided for @suGroupMore.
+  ///
+  /// In it, this message translates to:
+  /// **'SE TI SERVONO'**
+  String get suGroupMore;
+
+  /// No description provided for @suVoiceName.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce (Whisper)'**
+  String get suVoiceName;
+
+  /// No description provided for @suOllamaWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Il cervello: fa girare i modelli AI sul tuo computer.'**
+  String get suOllamaWhat;
+
+  /// No description provided for @suVoiceWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Capisce quello che dici e ti risponde a voce.'**
+  String get suVoiceWhat;
+
+  /// No description provided for @suComfyWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea immagini e video.'**
+  String get suComfyWhat;
+
+  /// No description provided for @suDs4What.
+  ///
+  /// In it, this message translates to:
+  /// **'Un cervello molto più grande, per computer con tanta memoria.'**
+  String get suDs4What;
+
+  /// No description provided for @suSearxngWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca sul web senza account e senza profilarti.'**
+  String get suSearxngWhat;
+
+  /// No description provided for @suN8nWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega BrainiacPlus ad altri servizi con dei flussi automatici.'**
+  String get suN8nWhat;
+
+  /// No description provided for @suSize.
+  ///
+  /// In it, this message translates to:
+  /// **'circa {size} GB'**
+  String suSize(String size);
+
+  /// No description provided for @suWithModel.
+  ///
+  /// In it, this message translates to:
+  /// **'con {model}'**
+  String suWithModel(String model);
+
+  /// No description provided for @suPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'chiede la password'**
+  String get suPassword;
+
+  /// No description provided for @suReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronto'**
+  String get suReady;
+
+  /// No description provided for @suOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Da completare'**
+  String get suOff;
+
+  /// No description provided for @suStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia'**
+  String get suStart;
+
+  /// No description provided for @suQueued.
+  ///
+  /// In it, this message translates to:
+  /// **'In coda'**
+  String get suQueued;
+
+  /// No description provided for @suStopping.
+  ///
+  /// In it, this message translates to:
+  /// **'Mi fermo appena posso…'**
+  String get suStopping;
+
+  /// No description provided for @suCancelled.
+  ///
+  /// In it, this message translates to:
+  /// **'Annullato. Puoi riprovare quando vuoi.'**
+  String get suCancelled;
+
+  /// No description provided for @suPreparing.
+  ///
+  /// In it, this message translates to:
+  /// **'Preparo…'**
+  String get suPreparing;
+
+  /// No description provided for @suStepTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo gli strumenti che mancano…'**
+  String get suStepTools;
+
+  /// No description provided for @suStepDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Preparo Docker…'**
+  String get suStepDocker;
+
+  /// No description provided for @suStepDownload.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico…'**
+  String get suStepDownload;
+
+  /// No description provided for @suStepInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo…'**
+  String get suStepInstall;
+
+  /// No description provided for @suStepBuild.
+  ///
+  /// In it, this message translates to:
+  /// **'Compilo: ci vuole qualche minuto…'**
+  String get suStepBuild;
+
+  /// No description provided for @suStepStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvio e aspetto che risponda…'**
+  String get suStepStart;
+
+  /// No description provided for @suStepModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico il modello…'**
+  String get suStepModel;
+
+  /// No description provided for @suInstallChosen.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa · {size} GB'**
+  String suInstallChosen(String size);
+
+  /// No description provided for @suNothingChosen.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli cosa installare'**
+  String get suNothingChosen;
+
+  /// No description provided for @suGoOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi andare avanti col tour: l\'installazione continua da sola.'**
+  String get suGoOn;
+
+  /// No description provided for @suConfirmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo adesso?'**
+  String get suConfirmTitle;
+
+  /// No description provided for @suConfirmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico circa {size} GB in tutto, dai siti ufficiali. I file che hai già non li tocco.'**
+  String suConfirmBody(String size);
+
+  /// No description provided for @suConfirmPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'Il sistema ti chiederà la password di amministratore per: {names}.'**
+  String suConfirmPassword(String names);
+
+  /// No description provided for @suConfirmDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo anche Docker e lo apro al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.'**
+  String get suConfirmDocker;
+
+  /// No description provided for @suConfirmDockerDesktop.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo anche Docker Desktop: alla prima apertura ti chiede di accettare le sue condizioni.'**
+  String get suConfirmDockerDesktop;
+
+  /// No description provided for @suConfirmNvidia.
+  ///
+  /// In it, this message translates to:
+  /// **'Se manca il driver della scheda NVIDIA, l\'installatore di Ollama aggiunge anche quello.'**
+  String get suConfirmNvidia;
+
+  /// No description provided for @suConfirmDs4.
+  ///
+  /// In it, this message translates to:
+  /// **'DS4 non ha versioni numerate: scarico il codice di oggi e lo compilo qui, senza averlo provato prima.'**
+  String get suConfirmDs4;
+
+  /// No description provided for @suConfirmComfy.
+  ///
+  /// In it, this message translates to:
+  /// **'ComfyUI finisce di prepararsi nella sua finestra: ti dico io cosa scrivere.'**
+  String get suConfirmComfy;
+
+  /// No description provided for @suNoteDockerLogin.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un passo: esci dal tuo utente e rientra (o riavvia il computer), poi torna qui e premi «Avvia». Il tour si riapre da Impostazioni → Sistema.'**
+  String get suNoteDockerLogin;
+
+  /// No description provided for @suNoteDockerDesktop.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un passo: apri Docker Desktop e accetta le condizioni (su Windows può chiedere un riavvio), poi torna qui e premi «Avvia».'**
+  String get suNoteDockerDesktop;
+
+  /// No description provided for @suNoteComfy.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un passo, nella finestra di ComfyUI: finisci la sua preparazione, poi nelle impostazioni di avvio scrivi'**
+  String get suNoteComfy;
+
+  /// No description provided for @suNotHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è per questo computer.'**
+  String get suNotHere;
+
+  /// No description provided for @suNoMemory.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve più memoria: almeno 64 GB.'**
+  String get suNoMemory;
+
+  /// No description provided for @suNoGpu.
+  ///
+  /// In it, this message translates to:
+  /// **'Non funziona con la scheda grafica di questo computer.'**
+  String get suNoGpu;
+
+  /// No description provided for @suNoToolkit.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve il kit di sviluppo della scheda grafica (CUDA per NVIDIA, ROCm per AMD).'**
+  String get suNoToolkit;
+
+  /// No description provided for @suNoXcode.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima servono gli strumenti di Apple: nel Terminale scrivi xcode-select --install.'**
+  String get suNoXcode;
+
+  /// No description provided for @suNoNvidiaDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve NVIDIA Container Toolkit, che fa vedere la scheda a Docker.'**
+  String get suNoNvidiaDocker;
+
+  /// No description provided for @suNoApt.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'installazione automatica usa apt, che questa versione di Linux non ha.'**
+  String get suNoApt;
+
+  /// No description provided for @suNoBrew.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve Homebrew, il programma che installa le app sul Mac: si scarica da brew.sh.'**
+  String get suNoBrew;
+
+  /// No description provided for @suNoWinget.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve winget: aggiorna «Programma di installazione app» dal Microsoft Store.'**
+  String get suNoWinget;
+
+  /// No description provided for @suBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Un\'altra installazione è in corso: riprova quando ha finito.'**
+  String get suBusy;
+
+  /// No description provided for @suClosing.
+  ///
+  /// In it, this message translates to:
+  /// **'Installazione di {name}'**
+  String suClosing(String name);
+
+  /// No description provided for @brWzServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimmi cosa ti serve: a installarlo ci penso io.'**
+  String get brWzServices;
+
+  /// No description provided for @suInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Installato'**
+  String get suInstalled;
+
+  /// No description provided for @suConfirmFinish.
+  ///
+  /// In it, this message translates to:
+  /// **'Completo quello che manca. Se serve ancora qualcosa, scarico fino a {size} GB dai siti ufficiali.'**
+  String suConfirmFinish(String size);
+
+  /// No description provided for @suCopyArgs.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia'**
+  String get suCopyArgs;
+
+  /// No description provided for @suCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get suCopied;
 }
 
 class _AppLocalizationsDelegate

@@ -21038,7 +21038,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wzRecheck => '重新检查';
 
   @override
-  String get wzBrainEyebrow => '第 2 步 · 大脑';
+  String get wzBrainEyebrow => '第 3 步 · 大脑';
 
   @override
   String get wzBrainTitle => '本地 AI，就在你的电脑上';
@@ -21079,7 +21079,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get wzStationEyebrow => '第 6 步 · 工作站';
+  String get wzStationEyebrow => '第 7 步 · 工作站';
 
   @override
   String get wzStationTitle => '随时待命，就在你工作的地方';
@@ -21106,7 +21106,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wzPickRoots => '选择文件夹';
 
   @override
-  String get wzVoiceEyebrow => '第 3 步 · 语音';
+  String get wzVoiceEyebrow => '第 4 步 · 语音';
 
   @override
   String get wzVoiceTitle => '和它说话，听它回答';
@@ -21172,7 +21172,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wzTruthAutomations => '自动化：计划好的操作会真正执行，即使你没在看。';
 
   @override
-  String get wzPhoneEyebrow => '第 4 步 · 手机';
+  String get wzPhoneEyebrow => '第 5 步 · 手机';
 
   @override
   String get wzPhoneTitle => '在另一个房间也能和它说话';
@@ -23076,7 +23076,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '先看摘要和差异，然后「合并」会以 merge --no-ff 合入起始分支；出现冲突会撤销。之后副本和分支会被删除。不会推送：只能通过 github 工具创建拉取请求。';
 
   @override
-  String get wzGithubEyebrow => '第 5 步 · GITHUB';
+  String get wzGithubEyebrow => '第 6 步 · GITHUB';
 
   @override
   String get wzGithubTitle => '你的项目，也在 GitHub 上';
@@ -24823,10 +24823,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get jpInstallOllama => '从 ollama.com/download 安装';
-
-  @override
-  String get wzInstallOllama =>
-      '还没有 AI 引擎？最简单的是 Ollama：从 ollama.com/download 免费下载，然后在 设置 → 引擎 中选择一个模型。';
 
   @override
   String get ghcSwitchBody =>
@@ -31148,4 +31144,199 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pbImageFailed => '此图片无法在这里打开：请在电脑上查看。';
+
+  @override
+  String get suEyebrow => '第 2 步 · 服务';
+
+  @override
+  String get suTitle => '我来为你安装什么';
+
+  @override
+  String get suIntro => '选好后按一个按钮：下载、安装和启动都由我完成。一切都留在你的电脑上。';
+
+  @override
+  String get suGroupStart => '入门必备';
+
+  @override
+  String get suGroupMore => '按需选择';
+
+  @override
+  String get suVoiceName => '语音（Whisper）';
+
+  @override
+  String get suOllamaWhat => '大脑：在你的电脑上运行 AI 模型。';
+
+  @override
+  String get suVoiceWhat => '听懂你说的话，并用语音回答。';
+
+  @override
+  String get suComfyWhat => '生成图片和视频。';
+
+  @override
+  String get suDs4What => '更强大的大脑，适合内存很大的电脑。';
+
+  @override
+  String get suSearxngWhat => '无需账号、不做画像的网络搜索。';
+
+  @override
+  String get suN8nWhat => '通过自动化流程把 BrainiacPlus 连接到其他服务。';
+
+  @override
+  String suSize(String size) {
+    return '约 $size GB';
+  }
+
+  @override
+  String suWithModel(String model) {
+    return '附带 $model';
+  }
+
+  @override
+  String get suPassword => '需要输入密码';
+
+  @override
+  String get suReady => '已就绪';
+
+  @override
+  String get suOff => '待完成';
+
+  @override
+  String get suStart => '启动';
+
+  @override
+  String get suQueued => '排队中';
+
+  @override
+  String get suStopping => '正在尽快停止…';
+
+  @override
+  String get suCancelled => '已取消。随时可以重试。';
+
+  @override
+  String get suPreparing => '准备中…';
+
+  @override
+  String get suStepTools => '正在安装缺少的工具…';
+
+  @override
+  String get suStepDocker => '正在准备 Docker…';
+
+  @override
+  String get suStepDownload => '下载中…';
+
+  @override
+  String get suStepInstall => '安装中…';
+
+  @override
+  String get suStepBuild => '编译中：需要几分钟…';
+
+  @override
+  String get suStepStart => '正在启动并等待响应…';
+
+  @override
+  String get suStepModel => '正在下载模型…';
+
+  @override
+  String suInstallChosen(String size) {
+    return '安装 · $size GB';
+  }
+
+  @override
+  String get suNothingChosen => '请选择要安装的内容';
+
+  @override
+  String get suGoOn => '你可以继续浏览：安装会自动进行。';
+
+  @override
+  String get suConfirmTitle => '现在安装吗？';
+
+  @override
+  String suConfirmBody(String size) {
+    return '总共从官方网站下载约 $size GB。不会改动你已有的文件。';
+  }
+
+  @override
+  String suConfirmPassword(String names) {
+    return '系统会要求输入管理员密码，用于：$names。';
+  }
+
+  @override
+  String get suConfirmDocker =>
+      '还会安装 Docker 并向你的用户开放：使用你账户的人都能以等同管理员的权限使用它。下次登录后生效。';
+
+  @override
+  String get suConfirmDockerDesktop => '还会安装 Docker Desktop：首次打开时会请你接受其条款。';
+
+  @override
+  String get suConfirmNvidia => '如果缺少 NVIDIA 显卡驱动，Ollama 安装程序也会一并安装。';
+
+  @override
+  String get suConfirmDs4 => 'DS4 没有版本号：我会下载当天的代码并在本机编译，事先未经测试。';
+
+  @override
+  String get suConfirmComfy => 'ComfyUI 会在自己的窗口中完成设置：我会告诉你填写什么。';
+
+  @override
+  String get suNoteDockerLogin =>
+      '还差一步：注销并重新登录（或重启电脑），然后回到这里按“启动”。可从 设置 → 系统 重新打开向导。';
+
+  @override
+  String get suNoteDockerDesktop =>
+      '还差一步：打开 Docker Desktop 并接受条款（Windows 可能要求重启），然后回到这里按“启动”。';
+
+  @override
+  String get suNoteComfy => '还差一步，在 ComfyUI 窗口中：完成其设置，然后在启动参数中填写';
+
+  @override
+  String get suNotHere => '不支持这台电脑。';
+
+  @override
+  String get suNoMemory => '需要更多内存：至少 64 GB。';
+
+  @override
+  String get suNoGpu => '不支持这台电脑的显卡。';
+
+  @override
+  String get suNoToolkit => '需要先安装显卡开发套件（NVIDIA 用 CUDA，AMD 用 ROCm）。';
+
+  @override
+  String get suNoXcode => '需要先安装 Apple 工具：在终端输入 xcode-select --install。';
+
+  @override
+  String get suNoNvidiaDocker =>
+      '需要先安装 NVIDIA Container Toolkit，让 Docker 能使用显卡。';
+
+  @override
+  String get suNoApt => '自动安装需要 apt，而此 Linux 系统没有。';
+
+  @override
+  String get suNoBrew => '需要先安装 Homebrew（Mac 上的应用安装工具）：请从 brew.sh 获取。';
+
+  @override
+  String get suNoWinget => '需要先有 winget：请在 Microsoft Store 更新“应用安装程序”。';
+
+  @override
+  String get suBusy => '另一个安装正在进行：完成后再试。';
+
+  @override
+  String suClosing(String name) {
+    return '正在安装 $name';
+  }
+
+  @override
+  String get brWzServices => '告诉我你需要什么：安装交给我。';
+
+  @override
+  String get suInstalled => '已安装';
+
+  @override
+  String suConfirmFinish(String size) {
+    return '补全缺少的部分。如有需要，最多从官方网站下载 $size GB。';
+  }
+
+  @override
+  String get suCopyArgs => '复制';
+
+  @override
+  String get suCopied => '已复制';
 }

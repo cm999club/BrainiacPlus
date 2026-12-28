@@ -15,6 +15,9 @@ class WizardStepScaffold extends StatelessWidget {
   final VoidCallback onPrimary;
   final VoidCallback? onBack;
 
+  /// Stays in view under what scrolls, above the buttons.
+  final Widget? footer;
+
   const WizardStepScaffold({
     super.key,
     required this.eyebrow,
@@ -23,6 +26,7 @@ class WizardStepScaffold extends StatelessWidget {
     required this.primaryLabel,
     required this.onPrimary,
     this.onBack,
+    this.footer,
   });
 
   @override
@@ -62,6 +66,7 @@ class WizardStepScaffold extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Expanded(child: SingleChildScrollView(child: child)),
+              if (footer != null) ...[const SizedBox(height: 12), footer!],
               const SizedBox(height: 12),
               Row(
                 children: [
