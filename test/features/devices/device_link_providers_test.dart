@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -291,6 +292,33 @@ void main() {
         await ws.close();
         c.dispose();
       }
+    });
+
+    test('il permesso chiesto dal telefono: lo dà il computer, e il telefono '
+        'lo sa da un evento', () async {
+      final answer = Completer<bool>();
+      final c = await sessionContainer(
+        more: [askAgentAccessProvider.overrideWithValue((_) => answer.future)],
+      );
+      addTearDown(c.dispose);
+      final (ws, messages) = await _openSession(c, _old);
+      ws.add(jsonEncode({'id': 1, 'method': 'agent.access.ask'}));
+      await _settle();
+      final asked = messages.firstWhere((m) => m['id'] == 1)['result'] as Map;
+      expect((asked['allowed'], asked['asking']), (false, true));
+      messages.clear();
+      answer.complete(true);
+      await _settle();
+      expect(messages.map((m) => m['event']), contains('agent.access'));
+      ws.add(jsonEncode({'id': 2, 'method': 'agent.access'}));
+      await _settle();
+      final now = messages.firstWhere((m) => m['id'] == 2)['result'] as Map;
+      expect((now['allowed'], now['asking']), (true, false));
+      expect(
+        c.read(extendedSettingsProvider).linkedDevices.single.canRunAgent,
+        isTrue,
+      );
+      await ws.close();
     });
 
     test('projects.list passa dall\'API del PC', () async {

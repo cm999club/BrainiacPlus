@@ -72,6 +72,12 @@ final class SessionClient {
     /// Se questo iPhone può rispondere alle domande del Core: il permesso
     /// «Può far lavorare l'agente» del pannello del computer.
     private(set) var canAnswer = false
+    /// Cosa può fare l'agente da qui (`agent.access`); nil finché non arriva,
+    /// e da un computer di prima.
+    private(set) var access: PhoneAgentAccess?
+    /// La persona ha chiuso l'invito a chiedere il permesso: fino al
+    /// prossimo avvio non torna.
+    var accessInviteClosed = false
     /// La chat che il computer mostra adesso e se il Core sta lavorando.
     private(set) var focus: PhoneFocus?
     /// I motori e i modelli del computer; nil finché non arrivano.
@@ -157,6 +163,8 @@ final class SessionClient {
         interactions = []
         projects = []
         canAnswer = false
+        access = nil
+        accessInviteClosed = false
         focus = nil
         models = nil
         modelsFailure = nil
@@ -303,6 +311,7 @@ final class SessionClient {
         await learnRelay()
         // Serve anche all'elenco dei progetti, per dire cosa si sta creando.
         await refreshGallery()
+        await refreshAccess()
         while !Task.isCancelled {
             await refresh()
             do { try await Task.sleep(for: Self.refreshEvery) } catch { return }
@@ -335,6 +344,27 @@ final class SessionClient {
         if let result = try? await call("focus.get") {
             focus = PhoneFocus.parse(result)
         }
+    }
+
+    // MARK: - Permesso dell'agente
+
+    /// Se da qui l'agente può lavorare. Si legge all'apertura e quando il
+    /// computer dice che è cambiato (evento `agent.access`).
+    func refreshAccess() async {
+        guard let result = try? await call("agent.access") else { return }
+        access = PhoneAgentAccess.parse(result)
+    }
+
+    /// Mette la domanda sullo schermo del computer: il sì si dà là.
+    func askAccess() async {
+        guard let result = await perform("agent.access.ask", [:]) else { return }
+        access = PhoneAgentAccess.parse(result)
+    }
+
+    /// Porta il computer in modalità Agente; vale solo col permesso.
+    func useAgent() async {
+        guard let result = await perform("agent.mode", [:]) else { return }
+        access = PhoneAgentAccess.parse(result)
     }
 
     // MARK: - Modelli
@@ -451,6 +481,12 @@ final class SessionClient {
             item,
             InteractionAnswerParams.make(id: item.id, picks: picks, texts: texts)
         )
+    }
+
+    /// «Salta»: decide l'agente.
+    func skip(_ item: PhoneInteractionItem) async -> Bool {
+        guard item.canSkip else { return false }
+        return await settleInteraction(item, InteractionAnswerParams.skip(id: item.id))
     }
 
     /// «Invia» o «Non inviare» per un invio WhatsApp (`phoneDecides`): le
@@ -658,6 +694,9 @@ final class SessionClient {
                 settle(id, with: .success(value))
             case .failure(let id, let error):
                 settle(id, with: .failure(CallFailure(error: error)))
+            case .event("agent.access", _):
+                // In un compito a parte: la risposta passa da questo ciclo.
+                Task { await self.refreshAccess() }
             case .event(let name, let data):
                 guard let event = ChatEvent.parse(name: name, data: data) else { break }
                 switch event {

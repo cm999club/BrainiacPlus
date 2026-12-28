@@ -11,6 +11,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 class _FakeChannel extends RTCDataChannel {
   final sent = <Uint8List>[];
   var closed = false;
+  var broken = false;
   RTCDataChannelState _state = RTCDataChannelState.RTCDataChannelOpen;
 
   @override
@@ -24,6 +25,7 @@ class _FakeChannel extends RTCDataChannel {
 
   @override
   Future<void> send(RTCDataChannelMessage message) async {
+    if (broken) throw StateError('canale rotto');
     sent.add(Uint8List.fromList(message.binary));
   }
 
@@ -41,6 +43,41 @@ class _FakeChannel extends RTCDataChannel {
     _state = RTCDataChannelState.RTCDataChannelClosed;
     onDataChannelState?.call(_state);
   }
+}
+
+/// Un collegamento che cade mentre il computer sta ancora rispondendo.
+class _FakePeer extends RTCPeerConnection {
+  var closed = false;
+
+  @override
+  Future<RTCDataChannel> createDataChannel(
+    String label,
+    RTCDataChannelInit dataChannelDict,
+  ) async => _FakeChannel();
+  @override
+  Future<RTCSessionDescription> createOffer([
+    Map<String, dynamic> constraints = const {},
+  ]) async => RTCSessionDescription('offerta', 'offer');
+  @override
+  Future<void> setLocalDescription(RTCSessionDescription description) async =>
+      onIceGatheringState?.call(
+        RTCIceGatheringState.RTCIceGatheringStateComplete,
+      );
+  @override
+  Future<RTCSessionDescription?> getLocalDescription() async =>
+      RTCSessionDescription('offerta', 'offer');
+  @override
+  Future<void> setRemoteDescription(RTCSessionDescription description) async {}
+  @override
+  Future<void> close() async {
+    closed = true;
+    onConnectionState?.call(
+      RTCPeerConnectionState.RTCPeerConnectionStateClosed,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Due capi di un socket TCP sul loopback.
@@ -87,6 +124,16 @@ void main() {
       app.destroy();
     });
 
+    test('un invio che fallisce chiude tutto, senza errori in giro', () async {
+      final (app, bridge) = await _socketPair();
+      final channel = _FakeChannel()..broken = true;
+      final piping = pipeDirectChannel(bridge, channel);
+      app.add([1, 2, 3]);
+      await piping.timeout(const Duration(seconds: 2));
+      expect(channel.closed, isTrue);
+      app.destroy();
+    });
+
     test('il socket si chiude: il canale si chiude', () async {
       final (app, bridge) = await _socketPair();
       final channel = _FakeChannel();
@@ -98,6 +145,36 @@ void main() {
   });
 
   group('PhoneDirectLink', () {
+    // Sull'Honor dell'utente, 2026-12-27: chiudere un tentativo fallito
+    // faceva comparire un riquadro d'errore. Un errore che nessuno raccoglie
+    // fa fallire anche il test.
+    test('il computer non risponde: null, senza errori in giro', () async {
+      final peer = _FakePeer();
+      final link = PhoneDirectLink(
+        signal: (_) async => throw StateError('sessione chiusa'),
+        createPeer: (_) async => peer,
+      );
+      expect(await link.localPort(), isNull);
+      expect(peer.closed, isTrue);
+      await Future<void>.delayed(Duration.zero);
+    });
+
+    test('cade mentre il computer risponde: null, senza errori', () async {
+      final peer = _FakePeer();
+      final link = PhoneDirectLink(
+        signal: (_) async {
+          peer.onConnectionState?.call(
+            RTCPeerConnectionState.RTCPeerConnectionStateFailed,
+          );
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          return 'risposta';
+        },
+        createPeer: (_) async => peer,
+      );
+      expect(await link.localPort(), isNull);
+      expect('${link.lastFailure}', contains('Failed'));
+    });
+
     test('non si apre: null, e per un minuto non si riprova', () async {
       var created = 0;
       var now = DateTime(2026, 12, 8, 18);

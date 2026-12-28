@@ -286,6 +286,59 @@ void main() {
       expect(svc.isRecording, isFalse);
     });
 
+    group('il microfono si chiude da solo', () {
+      Future<(VoiceInputService, _FakeProcess, List<VoiceCaptureEnd>)>
+      open() async {
+        final recorder = _FakeProcess();
+        final ends = <VoiceCaptureEnd>[];
+        final svc = VoiceInputService(
+          home: '/fake',
+          tmpDir: tmp.path,
+          os: HostOs.linux,
+          isFile: withRecorder,
+          handyCandidates: const [],
+          spawn: (exe, args) async => recorder,
+        )..onCaptureEnded = ends.add;
+        expect(await svc.startRecording(), isTrue);
+        return (svc, recorder, ends);
+      }
+
+      test('il registratore muore: lo si dice', () async {
+        final (svc, recorder, ends) = await open();
+        recorder.complete(1);
+        await pumpEventQueue();
+        expect(ends, [VoiceCaptureEnd.lost]);
+        await svc.stopAndTranscribe();
+        expect(svc.isRecording, isFalse);
+      });
+
+      testWidgets('dopo il tempo massimo: lo si dice', (tester) async {
+        final (_, recorder, ends) = await open();
+        await tester.pump(VoiceInputService.maxRecording);
+        await tester.pump();
+        expect(recorder.killedWith, ProcessSignal.sigint);
+        expect(ends, [VoiceCaptureEnd.limit]);
+      });
+
+      test('fermato o annullato da qualcuno: silenzio', () async {
+        final (svc, _, ends) = await open();
+        await svc.stopAndTranscribe();
+        await pumpEventQueue();
+        final (other, _, otherEnds) = await open();
+        await other.cancel();
+        await pumpEventQueue();
+        expect([...ends, ...otherEnds], isEmpty);
+      });
+
+      test('nessuno ascolta: la registrazione si butta', () async {
+        final (svc, recorder, _) = await open();
+        svc.onCaptureEnded = null;
+        recorder.complete(1);
+        await pumpEventQueue();
+        expect(svc.isRecording, isFalse);
+      });
+    });
+
     test('senza recorder: startRecording rifiuta senza lanciare', () async {
       final svc = VoiceInputService(
         home: '/nonexistent',

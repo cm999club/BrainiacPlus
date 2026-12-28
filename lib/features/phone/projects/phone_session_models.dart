@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 import '../../../core/project_recipes/project_outcome.dart';
+import '../../ai_assistant/models/interaction.dart';
 
 /// Quello che il computer racconta al telefono, come lo mostra la UI.
 /// Il JSON del protocollo si legge qui e da nessun'altra parte: un campo
@@ -119,18 +120,46 @@ class PhoneMessage {
   final DateTime? at;
   final bool isError;
 
+  /// Che parte ha in una run dell'agente (`messageRunPart` sul computer):
+  /// `step`, `note`, `report`, `question`, `added`. Null per un messaggio
+  /// normale e da un computer che non lo dice ancora.
+  final String? run;
+
+  /// Quanto ci ha messo la risposta, in millisecondi.
+  final int? ms;
+
+  /// Gli argomenti delle chiamate di un passo, uno per risultato: servono ai
+  /// box (a chi va una mail, cosa cambia nel database).
+  final List<Map<String, Object?>>? args;
+
+  /// Una domanda con la risposta che ha avuto.
+  final InteractionRecord? interaction;
+
   const PhoneMessage({
     required this.id,
     required this.role,
     required this.content,
     this.at,
     this.isError = false,
+    this.run,
+    this.ms,
+    this.args,
+    this.interaction,
   });
 
   bool get isUser => role == 'user';
 
-  PhoneMessage withContent(String text) =>
-      PhoneMessage(id: id, role: role, content: text, at: at, isError: isError);
+  PhoneMessage withContent(String text) => PhoneMessage(
+    id: id,
+    role: role,
+    content: text,
+    at: at,
+    isError: isError,
+    run: run,
+    ms: ms,
+    args: args,
+    interaction: interaction,
+  );
 
   static PhoneMessage? fromJson(Object? raw) {
     if (raw is! Map) return null;
@@ -142,7 +171,36 @@ class PhoneMessage {
       content: raw['content']?.toString() ?? '',
       at: DateTime.tryParse(raw['at']?.toString() ?? ''),
       isError: raw['error'] == true,
+      run: raw['run'] is String ? raw['run'] as String : null,
+      ms: (raw['ms'] as num?)?.toInt(),
+      args: switch (raw['args']) {
+        final List list => [
+          for (final a in list)
+            a is Map ? {for (final e in a.entries) '${e.key}': e.value} : {},
+        ],
+        _ => null,
+      },
+      interaction: _record(id, raw['interaction']),
     );
+  }
+
+  /// La forma del protocollo è quella del computer senza ciò che resta suo:
+  /// si rimettono le parti che qui non servono.
+  static InteractionRecord? _record(String id, Object? raw) {
+    if (raw is! Map) return null;
+    return InteractionRecord.fromJson({
+      'request': {
+        'id': id,
+        'kind': raw['kind'],
+        'title': raw['title'],
+        'questions': [
+          if (raw['questions'] case final List questions)
+            for (final q in questions)
+              if (q is Map) {...q, 'options': const []},
+        ],
+      },
+      'answer': raw['answer'],
+    });
   }
 }
 
@@ -435,59 +493,6 @@ class PhoneSkillBody {
   }
 }
 
-/// Un'opzione di una domanda dell'agente.
-class PhoneOption {
-  final String label;
-  final String? description;
-
-  const PhoneOption({required this.label, this.description});
-
-  static PhoneOption? fromJson(Object? raw) {
-    if (raw is! Map) return null;
-    final label = raw['label']?.toString() ?? '';
-    if (label.isEmpty) return null;
-    final description = raw['description'];
-    return PhoneOption(
-      label: label,
-      description: description is String ? description : null,
-    );
-  }
-}
-
-/// Una domanda dentro una card: scelte, e «Altro…» se il PC lo consente.
-class PhoneQuestion {
-  final String header;
-  final String question;
-  final List<PhoneOption> options;
-  final bool multiSelect;
-  final bool allowText;
-
-  const PhoneQuestion({
-    required this.header,
-    required this.question,
-    required this.options,
-    required this.multiSelect,
-    required this.allowText,
-  });
-
-  static PhoneQuestion? fromJson(Object? raw) {
-    if (raw is! Map) return null;
-    final question = raw['question']?.toString() ?? '';
-    if (question.isEmpty) return null;
-    final options = raw['options'];
-    return PhoneQuestion(
-      header: raw['header']?.toString() ?? '',
-      question: question,
-      options: [
-        if (options is List)
-          for (final o in options) ?PhoneOption.fromJson(o),
-      ],
-      multiSelect: raw['multiSelect'] == true,
-      allowText: raw['allowText'] != false,
-    );
-  }
-}
-
 /// Una richiesta in attesa del computer. Una domanda ha [questions] e il
 /// telefono risponde; un'approvazione ([isApproval]) no: si legge soltanto.
 class PhoneInteraction {
@@ -496,7 +501,10 @@ class PhoneInteraction {
   final String title;
   final PhoneScope project;
   final String? sessionId;
-  final List<PhoneQuestion> questions;
+
+  /// Le stesse del computer, senza ciò che resta suo (l'immagine di un
+  /// account).
+  final List<InteractionQuestion> questions;
 
   /// An approval this phone may decide too: a WhatsApp send (F4).
   final bool phoneDecides;
@@ -508,6 +516,9 @@ class PhoneInteraction {
   /// altra richiesta.
   final PhoneHandoff? handoff;
 
+  /// Il computer accetta anche «Salta: decidi tu».
+  final bool canSkip;
+
   const PhoneInteraction({
     required this.id,
     required this.isApproval,
@@ -518,7 +529,16 @@ class PhoneInteraction {
     this.phoneDecides = false,
     this.detail,
     this.handoff,
+    this.canSkip = false,
   });
+
+  /// La stessa domanda, come la disegna il modulo della chat.
+  InteractionRequest get asRequest => InteractionRequest(
+    id: id,
+    kind: isApproval ? InteractionKind.approval : InteractionKind.question,
+    title: title,
+    questions: questions,
+  );
 
   /// Il telefono può rispondere solo a una domanda con almeno una domanda
   /// dentro: il resto si legge.
@@ -537,11 +557,12 @@ class PhoneInteraction {
       sessionId: raw['sessionId'] as String?,
       questions: [
         if (questions is List)
-          for (final q in questions) ?PhoneQuestion.fromJson(q),
+          for (final q in questions) ?InteractionQuestion.fromJson(q),
       ],
       phoneDecides: raw['phoneDecides'] == true,
       detail: raw['detail'] is String ? raw['detail'] as String : null,
       handoff: PhoneHandoff.fromJson(raw['handoff']),
+      canSkip: raw['canSkip'] == true,
     );
   }
 }

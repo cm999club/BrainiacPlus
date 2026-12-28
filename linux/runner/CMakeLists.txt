@@ -12,6 +12,7 @@ add_executable(${BINARY_NAME}
   "control_center.cc"
   "shell_panel.cc"
   "browser_logins.cc"
+  "frame_watchdog.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 
@@ -35,5 +36,9 @@ pkg_check_modules(LIBSECRET REQUIRED IMPORTED_TARGET libsecret-1)
 pkg_check_modules(LIBGCRYPT REQUIRED IMPORTED_TARGET libgcrypt)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::WEBKIT
   PkgConfig::LIBSECRET PkgConfig::LIBGCRYPT)
+# frame_watchdog.cc talks to the X server itself; GTK's X11 backend already
+# loads this library, and libgtk-3-dev brings its headers.
+pkg_check_modules(X11 REQUIRED IMPORTED_TARGET x11)
+target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::X11)
 
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")

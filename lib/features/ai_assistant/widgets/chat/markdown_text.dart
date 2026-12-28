@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/colors.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../artifacts/artifact_card.dart';
 import '../../artifacts/chat_artifact.dart';
@@ -234,9 +238,10 @@ class MarkdownText extends StatelessWidget {
         for (final span in parseInline(text))
           switch (span.style) {
             MdSpanStyle.plain => TextSpan(text: span.text),
+            // Dentro un grassetto può esserci altro: «**`endMatch` chiude**».
             MdSpanStyle.bold => TextSpan(
-              text: span.text,
               style: const TextStyle(fontWeight: FontWeight.w700),
+              children: [_inline(span.text)],
             ),
             MdSpanStyle.italic => TextSpan(
               text: span.text,
@@ -379,7 +384,7 @@ class _CodeBlockState extends State<_CodeBlock> {
             child: Row(
               children: [
                 Text(
-                  _language ?? 'codice',
+                  _language ?? context.l10n.mdCode,
                   style: TextStyle(
                     fontSize: 11,
                     fontFamily: 'monospace',
@@ -393,10 +398,17 @@ class _CodeBlockState extends State<_CodeBlock> {
                     _copied ? Icons.check : Icons.copy_rounded,
                     size: 14,
                   ),
-                  label: Text(_copied ? 'Copiato' : 'Copia'),
+                  label: Text(
+                    _copied
+                        ? context.l10n.pcvCopied
+                        : context.l10n.artifactCopy,
+                  ),
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.white70,
-                    textStyle: const TextStyle(fontSize: 12),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
                   ),
                 ),
               ],
@@ -424,11 +436,16 @@ class _CodeBlockState extends State<_CodeBlock> {
                   size: 16,
                 ),
                 label: Text(
-                  _expanded ? 'Comprimi' : 'Mostra tutto ($_lineCount righe)',
+                  _expanded
+                      ? context.l10n.mdCollapse
+                      : context.l10n.mdShowAll(_lineCount),
                 ),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.white70,
-                  textStyle: const TextStyle(fontSize: 12),
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontFamily: AppTheme.fontFamily,
+                  ),
                 ),
               ),
             ),
@@ -444,6 +461,9 @@ class _CodeBlockState extends State<_CodeBlock> {
 /// Scorre in orizzontale invece di comprimere le colonne: a «elencali con
 /// il linguaggio di ciascuno» la risposta ha percorsi lunghi, e una
 /// colonna schiacciata a tre caratteri non è una tabella, è un indovinello.
+/// Una colonna ha però un tetto, oltre il quale il testo va a capo: una
+/// frase lunga non spinge le altre fuori dallo schermo. Dove lo spazio è
+/// poco (un telefono) si apre anche a tutto schermo.
 class _Table extends StatelessWidget {
   final List<List<String>> rows;
   final TextStyle base;
@@ -458,43 +478,102 @@ class _Table extends StatelessWidget {
     // celle mancanti restano vuote. Un modello le sbaglia spesso.
     final columns = rows.fold<int>(0, (m, r) => r.length > m ? r.length : m);
 
-    return HorizontalScrollArea(
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Table(
-          defaultColumnWidth: const IntrinsicColumnWidth(),
-          border: TableBorder.symmetric(
-            inside: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+    // La misura dello schermo e non del posto: una bolla che chiede la
+    // larghezza dei suoi figli non può contenere un LayoutBuilder.
+    final width = MediaQuery.sizeOf(context).width;
+    final phone = width < 600;
+    final table = HorizontalScrollArea(
+      child: _grid(columns, phone ? width * 0.55 : 420),
+    );
+    if (!phone || columns < 3) return table;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        table,
+        TextButton.icon(
+          key: const ValueKey('markdown.table.open'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  _TablePage(rows: rows.length - 1, child: _grid(columns, 320)),
+            ),
           ),
-          children: [
-            for (var r = 0; r < rows.length; r++)
-              TableRow(
-                decoration: r == 0
-                    ? BoxDecoration(color: Colors.white.withValues(alpha: 0.06))
-                    : null,
-                children: [
-                  for (var c = 0; c < columns; c++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      child: Text.rich(
-                        inline(c < rows[r].length ? rows[r][c] : ''),
-                        style: r == 0
-                            ? base.copyWith(fontWeight: FontWeight.w700)
-                            : base,
-                      ),
-                    ),
-                ],
-              ),
-          ],
+          style: TextButton.styleFrom(
+            foregroundColor: HudTheme.violetSoft,
+            minimumSize: const Size(48, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+          icon: const Icon(AppIcons.maximize2, size: 16),
+          label: Text(context.l10n.tableOpen),
         ),
-      ),
+      ],
     );
   }
+
+  /// La griglia; una colonna è larga al massimo [cap].
+  Widget _grid(int columns, double cap) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Table(
+      defaultColumnWidth: MinColumnWidth(
+        const IntrinsicColumnWidth(),
+        FixedColumnWidth(cap),
+      ),
+      border: TableBorder.symmetric(
+        inside: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      children: [
+        for (var r = 0; r < rows.length; r++)
+          TableRow(
+            decoration: r == 0
+                ? BoxDecoration(color: Colors.white.withValues(alpha: 0.06))
+                : null,
+            children: [
+              for (var c = 0; c < columns; c++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  child: Text.rich(
+                    inline(c < rows[r].length ? rows[r][c] : ''),
+                    style: r == 0
+                        ? base.copyWith(fontWeight: FontWeight.w700)
+                        : base,
+                  ),
+                ),
+            ],
+          ),
+      ],
+    ),
+  );
+}
+
+/// Una tabella a tutto schermo: si scorre nei due versi, e girando il
+/// telefono ci sta di più.
+class _TablePage extends StatelessWidget {
+  const _TablePage({required this.rows, required this.child});
+
+  final int rows;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.gradientDarkStart,
+    appBar: AppBar(
+      backgroundColor: Colors.transparent,
+      foregroundColor: Colors.white,
+      title: Text(context.l10n.ggrRows(rows)),
+    ),
+    body: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+        child: HorizontalScrollArea(child: child),
+      ),
+    ),
+  );
 }

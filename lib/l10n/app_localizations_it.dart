@@ -13255,6 +13255,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vkHeardNothing => 'Non ho sentito niente.';
 
   @override
+  String vkMicLimit(int minutes) {
+    return 'Ho chiuso il microfono dopo $minutes minuti.';
+  }
+
+  @override
+  String get vkMicLost => 'Il microfono si è chiuso da solo.';
+
+  @override
+  String get vkWordsInChat => 'Quello che ho sentito è nel campo della chat.';
+
+  @override
   String get vkListening => 'Ti ascolto…';
 
   @override
@@ -30553,4 +30564,1027 @@ class AppLocalizationsIt extends AppLocalizations {
   String conSdkInstallTitle(String name) {
     return 'Installare $name?';
   }
+
+  @override
+  String get saveVKindUnfollowed => 'non più seguito';
+
+  @override
+  String get saveVKindNew => 'nuovo';
+
+  @override
+  String get saveVKindModified => 'modificato';
+
+  @override
+  String get saveVKindDeleted => 'eliminato';
+
+  @override
+  String get saveVKindRenamed => 'spostato';
+
+  @override
+  String get saveVKindConflict => 'conflitto';
+
+  @override
+  String get saveVKindLeaves => 'esce da git';
+
+  @override
+  String get saveVNothing =>
+      'Niente da salvare: è già tutto nell\'ultima versione.';
+
+  @override
+  String get saveVNoMatch => 'Nessun file con questo nome o filtro.';
+
+  @override
+  String get saveVFilterAll => 'Tutti';
+
+  @override
+  String get saveVFilterModified => 'Modificati';
+
+  @override
+  String get saveVFilterNew => 'Nuovi';
+
+  @override
+  String get saveVFilterDeleted => 'Eliminati';
+
+  @override
+  String get saveVSearchHint => 'Cerca un file';
+
+  @override
+  String get saveVSearchClear => 'Svuota la ricerca';
+
+  @override
+  String get saveVSelectAll => 'Seleziona tutti i file mostrati';
+
+  @override
+  String saveVCount(int chosen, int total) {
+    return '$chosen di $total file nella versione';
+  }
+
+  @override
+  String get saveVRootFolder => 'Cartella principale';
+
+  @override
+  String get saveVMore => 'Altre azioni';
+
+  @override
+  String get saveVIgnoreFolder => 'Ignora la cartella';
+
+  @override
+  String get saveVIgnoreFolderHint =>
+      'La aggiunge a .gitignore: resta sul computer, fuori da ogni versione.';
+
+  @override
+  String get saveVConflictWhy =>
+      'Ha un conflitto ancora da risolvere: risolvilo prima di salvarlo.';
+
+  @override
+  String saveVRenamedFrom(String from, String to) {
+    return '$from è diventato $to';
+  }
+
+  @override
+  String get saveVPreview => 'Apri l\'anteprima';
+
+  @override
+  String get saveVOnlyThis => 'Salva solo questo';
+
+  @override
+  String get saveVCopyPath => 'Copia il percorso';
+
+  @override
+  String get saveVIgnore => 'Ignora questo file';
+
+  @override
+  String get saveVIgnoreHint =>
+      'Lo aggiunge a .gitignore: resta sul computer, fuori dalle versioni.';
+
+  @override
+  String saveVIgnoredNow(String path) {
+    return 'Aggiunto a .gitignore: $path';
+  }
+
+  @override
+  String get saveVLeftOut => 'Restano fuori';
+
+  @override
+  String get saveVSecretsWhy =>
+      'Chiavi e password non entrano mai in una versione.';
+
+  @override
+  String saveVIgnoredWhy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count file sono coperti da .gitignore, ma git li segue da prima.',
+      one: '1 file è coperto da .gitignore, ma git lo segue da prima.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVStopFollowing =>
+      'Toglili da git con questa versione. Sul computer restano.';
+
+  @override
+  String get saveVFindInChanges => 'Cerca nelle modifiche';
+
+  @override
+  String get saveVFindNone => 'Nessun risultato';
+
+  @override
+  String saveVFindCount(int at, int total) {
+    return '$at di $total';
+  }
+
+  @override
+  String get saveVFindPrev => 'Risultato precedente';
+
+  @override
+  String get saveVFindNext => 'Risultato successivo';
+
+  @override
+  String get saveVSecretNotShown =>
+      'Qui dentro ci sono chiavi o password: non lo mostro e non entra nella versione.';
+
+  @override
+  String saveVIsLink(String to) {
+    return 'È un collegamento a $to: nella versione entra il collegamento, non il file.';
+  }
+
+  @override
+  String get saveVDeletedNoText =>
+      'Il file è stato eliminato e non era un testo da mostrare.';
+
+  @override
+  String get saveVDeletedShown =>
+      'Questo file è stato eliminato. Qui sotto c\'è com\'era nell\'ultima versione.';
+
+  @override
+  String get saveVBinary => 'Non è un file di testo: qui non si può mostrare.';
+
+  @override
+  String get saveVBadPicture => 'L\'immagine non si legge.';
+
+  @override
+  String saveVFileOf(int at, int total) {
+    return '$at di $total';
+  }
+
+  @override
+  String get saveVPrevFile => 'File precedente';
+
+  @override
+  String get saveVNextFile => 'File successivo';
+
+  @override
+  String get saveVBackToVersion => 'Torna alla versione';
+
+  @override
+  String get saveVTabDocument => 'Documento';
+
+  @override
+  String get saveVTabRendered => 'Impaginato';
+
+  @override
+  String get saveVTabChanges => 'Modifiche';
+
+  @override
+  String get saveVCopyText => 'Copia il testo';
+
+  @override
+  String get saveVInVersion => 'In questa versione';
+
+  @override
+  String get saveVNotInVersion => 'Fuori dalla versione';
+
+  @override
+  String get saveVPrivate => 'Privato';
+
+  @override
+  String get saveVPublic => 'PUBBLICO';
+
+  @override
+  String get saveVVisibilityUnknown => 'Visibilità sconosciuta';
+
+  @override
+  String get saveVWhereLocal => 'Solo su questo computer';
+
+  @override
+  String get saveVWhereLocalHint =>
+      'Niente va su internet. Puoi pubblicarla dopo.';
+
+  @override
+  String get saveVWhereGithub => 'Anche su GitHub';
+
+  @override
+  String get saveVWhereGithubHint =>
+      'Prima di pubblicare ti mostro che cosa parte.';
+
+  @override
+  String get saveVShortNoRepo => 'Il progetto non è ancora su GitHub.';
+
+  @override
+  String get saveVShortSignIn => 'Serve l\'accesso a GitHub.';
+
+  @override
+  String saveVShortElsewhere(String host) {
+    return 'Il progetto è su $host, non su GitHub.';
+  }
+
+  @override
+  String get saveVShortNotRepo => 'Prima serve un repository git.';
+
+  @override
+  String get saveVViaApp => 'con l\'app BrainiacPlus';
+
+  @override
+  String get saveVViaGh => 'con il programma gh';
+
+  @override
+  String get saveVOverSsh =>
+      'Il progetto pubblica con la tua chiave ssh: puoi provare lo stesso.';
+
+  @override
+  String get saveVSignInWhy =>
+      'Accedi una volta: si apre GitHub, inserisci un codice e torni qui. Nessuna password passa da BrainiacPlus.';
+
+  @override
+  String get saveVGhMissing =>
+      'Manca gh, il programma con cui BrainiacPlus parla con GitHub. Si installa da Connessioni.';
+
+  @override
+  String get saveVOpenConnections => 'Apri Connessioni';
+
+  @override
+  String saveVAppNotAllowed(String repo) {
+    return 'L\'app BrainiacPlus non può ancora scrivere in $repo. Aggiungilo su GitHub e torna qui.';
+  }
+
+  @override
+  String get saveVGiveAccess => 'Dai l\'accesso su GitHub';
+
+  @override
+  String saveVNotFound(String repo, String login) {
+    return 'GitHub non trova $repo con l\'account $login: può essere di un altro account, o non esserci più.';
+  }
+
+  @override
+  String saveVReadOnly(String login) {
+    return 'L\'account $login può leggere questo repository, non scriverci.';
+  }
+
+  @override
+  String get saveVArchived =>
+      'Il repository è archiviato: su GitHub si può solo leggere.';
+
+  @override
+  String saveVElsewhereSsh(String host) {
+    return 'Il progetto è su $host. Pubblica lì con la tua chiave ssh; chi può leggerlo lo sai solo da lì.';
+  }
+
+  @override
+  String saveVElsewhere(String host) {
+    return 'Il progetto è su $host: da qui si pubblica solo su GitHub.';
+  }
+
+  @override
+  String get saveVUnreachable =>
+      'GitHub non risponde. Puoi salvare sul computer e pubblicare dopo.';
+
+  @override
+  String get saveVNotRepo =>
+      'Questa cartella non è un repository git suo: crealo dal pannello GIT del progetto.';
+
+  @override
+  String get saveVPublicWhy =>
+      'Pubblico: chiunque su internet legge il codice e tutte le versioni.';
+
+  @override
+  String get saveVPrivateWhy => 'Privato: lo vedi solo tu e chi inviti.';
+
+  @override
+  String get saveVBranch => 'Ramo';
+
+  @override
+  String get saveVNoBranch =>
+      'Nessun ramo attivo: aprine uno dalla cronologia.';
+
+  @override
+  String saveVBranchNew(String branch) {
+    return '$branch, nuovo su GitHub';
+  }
+
+  @override
+  String get saveVPr => 'Pull request';
+
+  @override
+  String saveVPrUpdates(String number, String title) {
+    return 'N. $number, si aggiorna da sola: $title';
+  }
+
+  @override
+  String saveVPrLater(String base) {
+    return 'Al passo dopo puoi aprirne una verso $base.';
+  }
+
+  @override
+  String saveVPrUpdated(String number) {
+    return 'La n. $number si aggiorna con queste versioni.';
+  }
+
+  @override
+  String saveVPrFailed(String why) {
+    return 'Le versioni sono su GitHub, la pull request no: $why';
+  }
+
+  @override
+  String get saveVWaiting => 'In attesa';
+
+  @override
+  String saveVAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count versioni già salvate partono insieme a questa.',
+      one: '1 versione già salvata parte insieme a questa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveVBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Su GitHub ci sono $count versioni che qui mancano: aggiorna prima di pubblicare.',
+      one:
+          'Su GitHub c\'è 1 versione che qui manca: aggiorna prima di pubblicare.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoWhy =>
+      'Il progetto non è ancora su GitHub: scegli il nome e chi può vederlo.';
+
+  @override
+  String get saveVFindInText => 'Cerca nel testo';
+
+  @override
+  String get saveVRepoName => 'Nome del repository';
+
+  @override
+  String get saveVRepoNameBad => 'Usa lettere, numeri, punto, trattino.';
+
+  @override
+  String get saveVMakePrivate => 'Privato';
+
+  @override
+  String get saveVMakePublic => 'Pubblico';
+
+  @override
+  String saveVRepoFound(String repo) {
+    return '$repo è pronto.';
+  }
+
+  @override
+  String get saveVStepCreate =>
+      'Crealo su GitHub: nome e visibilità sono già scritti, premi solo «Create repository».';
+
+  @override
+  String get saveVOpenNewRepo => 'Apri GitHub';
+
+  @override
+  String get saveVStepAccess =>
+      'Permetti all\'app BrainiacPlus di scriverci. Se le hai dato tutti i repository, salta questo passo.';
+
+  @override
+  String get saveVStepBack => 'Torna qui: controllo da solo che sia pronto.';
+
+  @override
+  String saveVNotThereYet(String repo) {
+    return '$repo non si vede ancora: crealo, dai l\'accesso all\'app e ricontrolla.';
+  }
+
+  @override
+  String get saveVFinishRepo => 'Prima finisci i tre passi su GitHub.';
+
+  @override
+  String get saveVFinishGithub =>
+      'Prima completa il collegamento a GitHub, o salva solo sul computer.';
+
+  @override
+  String get saveVWhere => 'Dove';
+
+  @override
+  String get saveVWhoReads => 'Chi lo vede';
+
+  @override
+  String get saveVReadersPrivate => 'Solo tu e chi hai invitato.';
+
+  @override
+  String get saveVReadersPublic => 'Chiunque su internet.';
+
+  @override
+  String get saveVReadersUnknown =>
+      'GitHub non l\'ha detto: controlla prima di pubblicare.';
+
+  @override
+  String get saveVLeaves => 'Che cosa parte';
+
+  @override
+  String saveVVersions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count versioni',
+      one: '1 versione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoTag => 'repository nuovo';
+
+  @override
+  String saveVOpenPr(String base) {
+    return 'Apri anche una pull request verso $base';
+  }
+
+  @override
+  String saveVOpenPrHint(String base) {
+    return 'Chiede di unire questo ramo a $base. Non lo unisce da sola.';
+  }
+
+  @override
+  String get saveVSeePr => 'Apri la pull request';
+
+  @override
+  String saveVPublishedOn(String repo) {
+    return 'Salvata e pubblicata su $repo.';
+  }
+
+  @override
+  String get saveVSavedNotSent =>
+      'La versione è al sicuro sul computer, ma non è arrivata su GitHub.';
+
+  @override
+  String get saveVNotSentTitle => 'Non pubblicata';
+
+  @override
+  String get saveVDoneTitle => 'Pubblicata';
+
+  @override
+  String get saveVAlreadySafe => 'La versione è già salvata sul computer.';
+
+  @override
+  String get saveVNameTitle => 'Che cosa è cambiato';
+
+  @override
+  String get saveVWhereTitle => 'Dove va';
+
+  @override
+  String get saveVName => 'Nome della versione';
+
+  @override
+  String get saveVNameHint => 'In poche parole, che cosa hai fatto';
+
+  @override
+  String get saveVDetails => 'Dettagli (facoltativi)';
+
+  @override
+  String get saveVDetailsHint => 'Il perché, o cosa ricordare';
+
+  @override
+  String get saveVModelSilent =>
+      'Il modello non ha risposto: scrivi tu il nome, bastano poche parole.';
+
+  @override
+  String get saveVRestoreText => 'Rimetti il testo di prima';
+
+  @override
+  String get saveVWorking => 'Salvo…';
+
+  @override
+  String get saveVPublishing => 'Pubblico…';
+
+  @override
+  String get saveVPickOne => 'Scegli almeno un file.';
+
+  @override
+  String get saveVNameMissing => 'Dai un nome alla versione.';
+
+  @override
+  String get saveVSaveThenPublish => 'Salva e rivedi cosa parte';
+
+  @override
+  String get saveVPublishEllipsis => 'Pubblica…';
+
+  @override
+  String saveVOnBranch(String branch) {
+    return 'ramo $branch';
+  }
+
+  @override
+  String get saveVDiscard =>
+      'Il nome e i dettagli che hai scritto si perdono. I file restano come sono.';
+
+  @override
+  String saveVCannotOpen(String url) {
+    return 'Il browser non si apre. L\'indirizzo è $url';
+  }
+
+  @override
+  String saveVUnexpected(String why) {
+    return 'Qualcosa è andato storto: $why';
+  }
+
+  @override
+  String get pcvCopied => 'Copiato';
+
+  @override
+  String get pcvCopyAnswer => 'Copia la risposta';
+
+  @override
+  String get pcvToLatest => 'Vai all\'ultimo messaggio';
+
+  @override
+  String get pcvAddedMidRun => 'aggiunto mentre lavorava';
+
+  @override
+  String get pcvEmptyTitle => 'Cosa facciamo?';
+
+  @override
+  String get pcvStarterStatus => 'A che punto è questo progetto?';
+
+  @override
+  String get pcvStarterNext => 'Cosa conviene fare adesso?';
+
+  @override
+  String get pcvStarterFiles => 'Spiegami i file principali';
+
+  @override
+  String get pcvStarterDay => 'Aiutami a organizzare la giornata';
+
+  @override
+  String get pcvStarterWrite => 'Scriviamo insieme un messaggio';
+
+  @override
+  String get pcvStarterExplain => 'Spiegami una cosa in parole semplici';
+
+  @override
+  String get mdCode => 'codice';
+
+  @override
+  String get mdCollapse => 'Comprimi';
+
+  @override
+  String mdShowAll(int count) {
+    return 'Mostra tutto ($count righe)';
+  }
+
+  @override
+  String get pmdTitle => 'Modelli';
+
+  @override
+  String pmdMachineGpu(String used, String total) {
+    return 'Scheda grafica: $used usati su $total';
+  }
+
+  @override
+  String pmdMachineDisk(String free) {
+    return 'Disco libero: $free';
+  }
+
+  @override
+  String get pmdReadOnly =>
+      'Da questo telefono i modelli si guardano soltanto: per gestirli, accendi «Può far lavorare l\'agente» nel pannello Telefoni del computer.';
+
+  @override
+  String get pmdOldComputer =>
+      'Il computer non sa ancora gestire i modelli da qui: aggiorna BrainiacPlus sul computer.';
+
+  @override
+  String get pmdEngines => 'Motori';
+
+  @override
+  String get pmdInUse => 'In uso';
+
+  @override
+  String get pmdOn => 'Acceso';
+
+  @override
+  String get pmdOff => 'Spento';
+
+  @override
+  String get pmdUseThis => 'Usa questo';
+
+  @override
+  String get pmdTurnOn => 'Accendi';
+
+  @override
+  String get pmdTurnOff => 'Spegni';
+
+  @override
+  String get pmdModel => 'Modello';
+
+  @override
+  String get pmdPickModel => 'Con quale modello?';
+
+  @override
+  String get pmdInstalled => 'Modelli sul computer';
+
+  @override
+  String get pmdOllamaOff =>
+      'Ollama è spento sul computer. Si accende da lì, in Impostazioni → Motore.';
+
+  @override
+  String get pmdOllamaUnread =>
+      'Ollama è acceso ma non ha ancora mandato l\'elenco dei modelli.';
+
+  @override
+  String get pmdNoModels =>
+      'Nessun modello installato: scaricane uno qui sotto.';
+
+  @override
+  String pmdContext(int size) {
+    return '${size}k di contesto';
+  }
+
+  @override
+  String get pmdTools => 'strumenti';
+
+  @override
+  String get pmdThinks => 'ragiona';
+
+  @override
+  String get pmdImages => 'vede le immagini';
+
+  @override
+  String get pmdLoaded => 'In memoria';
+
+  @override
+  String get pmdLoad => 'Carica in memoria';
+
+  @override
+  String get pmdUnload => 'Togli dalla memoria';
+
+  @override
+  String get pmdUseFor => 'Usa per';
+
+  @override
+  String get pmdRoleChat => 'Modello di Ollama per la chat';
+
+  @override
+  String get pmdRoleReserve => 'Riserva se il motore si ferma';
+
+  @override
+  String get pmdRoleImages => 'Lettura delle immagini';
+
+  @override
+  String get pmdDelete => 'Elimina dal computer';
+
+  @override
+  String get pmdDeleteAsk => 'Eliminare il modello?';
+
+  @override
+  String pmdDeleteText(String name) {
+    return '$name si toglie dal computer. Per riaverlo va scaricato di nuovo.';
+  }
+
+  @override
+  String pmdDeleteFrees(String size) {
+    return 'Libera $size sul disco.';
+  }
+
+  @override
+  String pmdActionsFor(String name) {
+    return 'Azioni per $name';
+  }
+
+  @override
+  String get pmdSuggested => 'Consigliati per il tuo computer';
+
+  @override
+  String pmdDownloadOn(String name) {
+    return 'Scarica $name sul computer';
+  }
+
+  @override
+  String get pmdByName => 'Scarica per nome';
+
+  @override
+  String get pmdNameField => 'Un altro modello, es. qwen3:8b';
+
+  @override
+  String get pmdNameHint =>
+      'Il nome com\'è nella libreria di Ollama. Lo scarica il computer, non questo telefono.';
+
+  @override
+  String get pmdDownload => 'Scarica';
+
+  @override
+  String get pmdDownloading => 'Il computer scarica';
+
+  @override
+  String get pmdInterruptAsk => 'Interrompere il lavoro in corso?';
+
+  @override
+  String get pmdGoOn => 'Continua lo stesso';
+
+  @override
+  String get pmdDone => 'Fatto.';
+
+  @override
+  String get pmdNotDone => 'Non è riuscito.';
+
+  @override
+  String get pmdOpenHint =>
+      'I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare.';
+
+  @override
+  String abxChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chat',
+      one: '1 chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non letti',
+      one: '1 non letto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxGroup => 'Gruppo';
+
+  @override
+  String abxSentTo(String name) {
+    return 'Messaggio inviato a $name';
+  }
+
+  @override
+  String abxScheduledTo(String name) {
+    return 'Messaggio programmato per $name';
+  }
+
+  @override
+  String abxDraftTo(String name) {
+    return 'Bozza per $name';
+  }
+
+  @override
+  String abxLeaves(String when) {
+    return 'Parte: $when';
+  }
+
+  @override
+  String get abxDraftWhere =>
+      'Non è partito niente: la invii dalla pagina WhatsApp del computer.';
+
+  @override
+  String get abxOpenWhatsapp => 'Apri in WhatsApp';
+
+  @override
+  String get abxMe => 'Tu';
+
+  @override
+  String get abxDatabase => 'Database';
+
+  @override
+  String abxDbTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tabelle',
+      one: '1 tabella',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colonne',
+      one: '1 colonna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxDbApply =>
+      'Il database non è ancora cambiato: la provi e la applichi sul computer, in Database → Modifiche.';
+
+  @override
+  String get abxDbLoses =>
+      'Cancella dei dati: leggila bene prima di applicarla.';
+
+  @override
+  String abxDbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'E altre $count modifiche',
+      one: 'E un\'\'altra modifica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbDoes(String does) {
+    String _temp0 = intl.Intl.selectLogic(does, {
+      'add': 'Aggiunge',
+      'change': 'Cambia',
+      'remove': 'Toglie',
+      'protect': 'Protegge',
+      'other': 'Riscrive',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbWhat(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'table': 'tabella',
+      'column': 'colonna',
+      'index': 'indice',
+      'view': 'vista',
+      'function': 'funzione',
+      'trigger': 'trigger',
+      'type': 'tipo',
+      'policy': 'regola di accesso',
+      'rls': 'accesso protetto',
+      'rows': 'righe',
+      'other': 'oggetto',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbOf(String table) {
+    return 'in $table';
+  }
+
+  @override
+  String get abxWeb => 'Ricerca sul web';
+
+  @override
+  String abxPublished(String repo) {
+    return 'Pubblicato: $repo';
+  }
+
+  @override
+  String abxPushed(String repo) {
+    return 'Commit inviati a $repo';
+  }
+
+  @override
+  String abxCommits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commit',
+      one: '1 commit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxPublic => 'Pubblico: lo vedono tutti';
+
+  @override
+  String get abxPrivate => 'Privato';
+
+  @override
+  String get pcvAskWaiting => 'Il Core aspetta te';
+
+  @override
+  String get tableOpen => 'Apri la tabella intera';
+
+  @override
+  String get pupPageTitle => 'Aggiornamenti';
+
+  @override
+  String get pupCardTitle => 'C\'è una versione nuova';
+
+  @override
+  String get pupCardHint => 'Tocca per vedere cosa cambia e aggiornare.';
+
+  @override
+  String pupFooter(String version) {
+    return 'Versione $version · Aggiornamenti';
+  }
+
+  @override
+  String get pupUpdate => 'Aggiorna';
+
+  @override
+  String get pupChanges => 'Cosa cambia';
+
+  @override
+  String pupSize(String mb) {
+    return 'Lo scaricamento pesa $mb MB.';
+  }
+
+  @override
+  String get pupUpToDate => 'Hai la versione più nuova';
+
+  @override
+  String get pupVerifying => 'Controllo il pacchetto e la firma…';
+
+  @override
+  String get pupInstalling =>
+      'Installo: se Android chiede conferma, tocca «Aggiorna». Poi l\'app si chiude.';
+
+  @override
+  String get pupPermissionTitle => 'Un permesso, una volta sola';
+
+  @override
+  String get pupPermissionBody =>
+      'Android vuole il tuo sì prima che BrainiacPlus installi i suoi aggiornamenti. Nella pagina che si apre accendi l\'interruttore e torna qui: se l\'app si chiude, riaprila.';
+
+  @override
+  String get pupAuthorize => 'Autorizza';
+
+  @override
+  String get pupSettingsFailed =>
+      'Non riesco ad aprire le impostazioni: cerca «Installa app sconosciute» in quelle del telefono.';
+
+  @override
+  String get pupFailedTitle => 'Non è andata';
+
+  @override
+  String get pupAbout =>
+      'Versioni di prova per i tester, pubblicate su GitHub. Non si scarica niente finché non tocchi «Aggiorna».';
+
+  @override
+  String get pupDoneTitle => 'BrainiacPlus è aggiornata';
+
+  @override
+  String get pupDoneBody => 'Tocca per riaprirla.';
+
+  @override
+  String ldvPhoneAsksQ(String name) {
+    return '«$name» chiede di far lavorare l\'agente';
+  }
+
+  @override
+  String get ldvPhoneAsksBody => 'Apri BrainiacPlus e rispondi alla domanda.';
+
+  @override
+  String get pacTitle => 'Da qui il Core parla soltanto';
+
+  @override
+  String get pacBody =>
+      'Per usare i programmi e creare file serve il tuo sì sul computer.';
+
+  @override
+  String get pacAsk => 'Chiedi il permesso';
+
+  @override
+  String get pacWaitTitle => 'Guarda il computer';
+
+  @override
+  String get pacWaitBody =>
+      'C\'è una domanda sullo schermo: scegli «Consenti».';
+
+  @override
+  String get pacNoTitle => 'Dal computer non è arrivato il sì';
+
+  @override
+  String get pacAskAgain => 'Chiedi di nuovo';
+
+  @override
+  String get pacChatTitle => 'Il computer è in modalità Chat';
+
+  @override
+  String get pacPlanTitle => 'Il computer è in modalità Piano';
+
+  @override
+  String get pacModeBody => 'Così risponde o propone, ma non crea niente.';
+
+  @override
+  String get pacUseAgent => 'Passa ad Agente';
+
+  @override
+  String get pacReadyTitle => 'Ora l\'agente può lavorare';
+
+  @override
+  String get pacReadyBody =>
+      'Rimanda la richiesta di prima e la esegue sul computer.';
+
+  @override
+  String get pacResend => 'Rimanda la richiesta';
 }

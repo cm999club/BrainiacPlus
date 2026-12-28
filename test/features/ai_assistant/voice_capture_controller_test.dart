@@ -108,6 +108,24 @@ void main() {
     expect(ctrl.lastTranscript, 'ciao');
   });
 
+  test('il microfono si chiude da solo: lo stato lo segue, e le parole vanno '
+      'nel composer anche se la voce era di Ctrl+M', () async {
+    final voice = _FakeVoice(transcript: 'una frase lunga');
+    final c = withVoice(voice);
+    await c.read(voiceCaptureProvider.notifier).toggle(toComposer: false);
+    expect(c.read(voiceCaptureProvider.notifier).recordingSince, isNotNull);
+
+    voice.onCaptureEnded!(VoiceCaptureEnd.limit);
+    await pumpEventQueue();
+
+    expect(c.read(voiceCaptureProvider), VoiceCaptureState.idle);
+    expect(c.read(voiceCaptureProvider.notifier).recordingSince, isNull);
+    expect(c.read(composerPrefillProvider), 'una frase lunga');
+    final ended = c.read(voiceCaptureEndedProvider)!;
+    expect(ended.end, VoiceCaptureEnd.limit);
+    expect(ended.wordsInChat, isTrue);
+  });
+
   test('whisper riceve l\'italiano, non «auto»: indovinare la lingua da pochi '
       'secondi la sbaglia, e un italiano preso per spagnolo diventa una '
       'risposta in spagnolo', () async {

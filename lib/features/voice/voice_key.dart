@@ -293,6 +293,25 @@ class _VoiceKeyHostState extends ConsumerState<VoiceKeyHost> {
         if (mounted) _showPill(next);
       });
     });
+    // One host speaks, the one that acts on the key.
+    ref.listen<VoiceCaptureEnded?>(voiceCaptureEndedProvider, (_, ended) {
+      if (ended == null) return;
+      _startedByKey = false;
+      if (!identical(_hosts.first, this)) return;
+      _say(
+        [
+          switch (ended.end) {
+            VoiceCaptureEnd.limit => context.l10n.vkMicLimit(
+              VoiceInputService.maxRecording.inMinutes,
+            ),
+            VoiceCaptureEnd.lost => context.l10n.vkMicLost,
+          },
+          ended.wordsInChat
+              ? context.l10n.vkWordsInChat
+              : context.l10n.vkHeardNothing,
+        ].join(' '),
+      );
+    });
     return widget.child;
   }
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../models/agent_tool_call.dart';
 import '../models/ai_message.dart';
 import '../models/tool_outcome.dart';
+import '../tool_boxes/app_results.dart' show appToolArgs;
 import 'finished_status.dart' show kNoFilesTail;
 import 'tool_result_format.dart';
 
@@ -66,9 +67,10 @@ AgentStepView _parseStep(AiMessage message) {
   );
 }
 
-/// Gli argomenti di una chiamata MCP da tenere col messaggio: servono a chi
-/// disegna il risultato (a chi va una mail, quale giorno). Null se nessuna
-/// chiamata del passo ne ha.
+/// Gli argomenti da tenere col messaggio: servono a chi disegna il risultato
+/// (a chi va una mail, quale giorno, cosa cambia nel database). Tutti quelli
+/// di una chiamata MCP, per gli strumenti dell'app solo ciò che il loro box
+/// chiede (`appToolArgs`). Null se nessuna chiamata del passo ne ha.
 List<Map<String, Object?>>? toolArgsOf(Iterable<ToolResult> results) {
   final all = [for (final r in results) _argsOf(r.call)];
   return all.every((a) => a.isEmpty) ? null : all;
@@ -79,12 +81,13 @@ List<Map<String, Object?>>? toolArgsOf(Iterable<ToolResult> results) {
 const kMaxToolArgChars = 2000;
 
 Map<String, Object?> _argsOf(AgentToolCall call) {
-  if (call.tool != ToolType.mcp) return const {};
-  final Object? decoded;
-  try {
-    decoded = jsonDecode(call.mcpArguments ?? '');
-  } on FormatException {
-    return const {};
+  Object? args = appToolArgs(call);
+  if (call.tool == ToolType.mcp) {
+    try {
+      args = jsonDecode(call.mcpArguments ?? '');
+    } on FormatException {
+      return const {};
+    }
   }
   Object? cut(Object? v) => switch (v) {
     String() when v.length > kMaxToolArgChars =>
@@ -93,7 +96,7 @@ Map<String, Object?> _argsOf(AgentToolCall call) {
     Map() => {for (final e in v.entries) '${e.key}': cut(e.value)},
     _ => v,
   };
-  return switch (cut(decoded)) {
+  return switch (cut(args)) {
     final Map<String, Object?> m => m,
     _ => const {},
   };

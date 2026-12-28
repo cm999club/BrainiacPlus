@@ -17,6 +17,13 @@ rispondere a voce. Codice in `lib/features/voice/`, servizi in
 - Una frase detta a un Echo entra da `answerFromRoom`, la stessa strada
   dell'orecchio ambientale (`connessioni.md`).
 - La trascrizione è locale: nessun audio va a un servizio esterno.
+- Un rumore non è una richiesta: `spokenWords` (`spoken_words.dart`) toglie
+  «[Musica]», «[Applausi]» e simili per tutte le strade della voce, dentro
+  `transcribeFile` (27/12/2026: da «[Musica]» l'agente creò un progetto).
+- Lo stato dell'ascolto segue il microfono: se si chiude da solo (cinque
+  minuti, o il registratore che muore) lo dice `onCaptureEnded`, la schermata
+  smette di dire «Sto ascoltando» e le parole vanno nel campo della chat, mai
+  inviate.
 
 ## Come si instrada una frase (`voice_router.dart`)
 

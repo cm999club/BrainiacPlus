@@ -1,10 +1,10 @@
 {
-  "description": "La risposta del computer a interactions.list: canAnswer dice se questo telefono può rispondere (canRunAgent); una domanda con opzioni; un'approvazione (sola lettura, solo titolo e waiting, nessun detail). Una domanda senza domande dentro si legge soltanto. handoff: l'agente passa il browser alla persona (site, remote = la pagina si può usare anche dal telefono con browser.view e browser.input); un telefono di prima lo ignora e mostra la domanda.",
+  "description": "La risposta del computer a interactions.list: canAnswer dice se questo telefono può rispondere (canRunAgent); una domanda con opzioni; un'approvazione (sola lettura, solo titolo e waiting, nessun detail). Una domanda senza domande dentro si legge soltanto. handoff: l'agente passa il browser alla persona (site, remote = la pagina si può usare anche dal telefono con browser.view e browser.input); un telefono di prima lo ignora e mostra la domanda. recommended e preview: la scelta consigliata e come viene; canSkip: la persona può saltare la domanda, con skipped true in interaction.answer.",
   "message": {"id": 6, "ok": true, "result": {"canAnswer": true, "interactions": [
     {"id": "q1", "kind": "question", "title": "Quale tema", "project": "/work/rete7", "sessionId": "b",
      "questions": [
-       {"header": "Tema", "question": "Quale tema?", "options": [{"label": "Blu"}, {"label": "Rosso", "description": "Caldo"}], "multiSelect": false, "allowText": true}
-     ]},
+       {"header": "Tema", "question": "Quale tema?", "options": [{"label": "Blu", "recommended": true, "preview": "Titolo blu"}, {"label": "Rosso", "description": "Caldo"}], "multiSelect": false, "allowText": true}
+     ], "canSkip": true},
     {"id": "a1", "kind": "approval", "title": "eseguire la build", "project": "/work/rete7", "sessionId": "b", "waiting": "computer"},
     {"id": "v1", "kind": "question", "title": "vuota", "project": null, "sessionId": "c"},
     {"id": "h1", "kind": "question", "title": "Tocca a te su negozio.example: accedi", "project": null, "sessionId": "c",
@@ -14,7 +14,7 @@
      ]}
   ]}},
   "expect": [
-    {"id": "q1", "isApproval": false, "answerable": true, "project": "/work/rete7", "sessionId": "b", "questions": 1, "options": ["Blu", "Rosso"]},
+    {"id": "q1", "isApproval": false, "answerable": true, "project": "/work/rete7", "sessionId": "b", "questions": 1, "options": ["Blu", "Rosso"], "recommended": "Blu", "preview": "Titolo blu", "canSkip": true},
     {"id": "a1", "isApproval": true, "answerable": false, "project": "/work/rete7", "sessionId": "b", "questions": 0, "options": []},
     {"id": "v1", "isApproval": false, "answerable": false, "project": null, "sessionId": "c", "questions": 0, "options": []},
     {"id": "h1", "isApproval": false, "answerable": true, "project": null, "sessionId": "c", "questions": 1, "options": ["Restituisci il controllo", "Non adesso"], "handoffSite": "negozio.example"}

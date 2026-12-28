@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:brainiac_plus/core/app_update/app_update.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -212,6 +214,34 @@ void main() {
       );
       expect(newestOfReleaseList('[]'), isNull);
       expect(() => newestOfReleaseList('{}'), throwsFormatException);
+    });
+
+    test('con la versione che gira porta le novità delle beta saltate', () {
+      final json = jsonEncode([
+        for (final (n, body) in [
+          (9, '- vecchia'),
+          (11, 'Testo\n\n**Cosa cambia**\n\n- quattro\n- tre'),
+          (10, '- due\n- tre'),
+        ])
+          {
+            'tag_name': 'v2.2.1-beta.$n',
+            'prerelease': true,
+            'body': body,
+            'assets': [
+              {'name': 'a.apk', 'size': 5},
+              {'name': kSha256SumsAsset},
+            ],
+          },
+      ]);
+      final r = newestOfReleaseList(
+        json,
+        assetName: 'a.apk',
+        since: '2.2.1-beta.9',
+      )!;
+      expect(r.tag, 'v2.2.1-beta.11');
+      expect(r.changes, ['quattro', 'tre', 'due']);
+      expect(r.downloadBytes, 5);
+      expect(newestOfReleaseList(json)!.changes, isEmpty);
     });
 
     test('an unknown saved channel is stable', () {
