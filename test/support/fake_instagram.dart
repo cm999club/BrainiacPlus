@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:brainiac_plus/core/instagram/instagram_post.dart';
 import 'package:brainiac_plus/core/instagram/video_facts.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_publisher.dart';
 import 'package:http/http.dart' as http;
 
 /// A key with the shape of a real one, made up.
@@ -35,6 +36,13 @@ final kFakeInstagramPost = InstagramPost(
   collaborators: const ['bottega_di_prova'],
   madeWithAi: true,
 );
+
+/// A door for publishing that stands still at one moment of a post.
+class HeldInstagramPublisher extends InstagramPublisher {
+  HeldInstagramPublisher(super.ref, InstagramJob job) {
+    state = job;
+  }
+}
 
 const _mine = {'id': '17841400000000001', 'username': 'casa.di.prova'};
 const _other = {'id': '17841400000000002', 'username': 'bottega_di_prova'};
