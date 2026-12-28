@@ -86,6 +86,11 @@ enum ToolType {
   /// PC, solo con un motore locale.
   whatsapp,
 
+  /// Instagram della persona (spec 2026-12-28-instagram-publishing): vede i
+  /// profili collegati e i loro post, controlla un video e lo pubblica come
+  /// reel o storia solo dopo il clic della persona. Solo la chat del PC.
+  instagram,
+
   /// Gli strumenti SEO sul computer (spec 2026-12-14-seo-tools): link
   /// rotti, velocità, testo di una pagina. Solo letture; solo la chat del
   /// PC, solo con uno strumento installato.
@@ -247,6 +252,11 @@ class AgentToolCall {
   /// generate: la durata di un video.
   final int? seconds;
 
+  /// instagram: gli argomenti che ha solo lui, come JSON grezzo (`account`,
+  /// `kind`, `collaborators`, `cover_seconds`, `made_with_ai`), letti da
+  /// `InstagramAsk`. Il video è in [path], il testo in [content].
+  final String? postJson;
+
   const AgentToolCall({
     required this.tool,
     this.path,
@@ -283,6 +293,7 @@ class AgentToolCall {
     this.submit,
     this.shape,
     this.seconds,
+    this.postJson,
   });
 
   static ToolType typeFromName(String? name) {
@@ -337,6 +348,8 @@ class AgentToolCall {
         return ToolType.room;
       case 'whatsapp':
         return ToolType.whatsapp;
+      case 'instagram':
+        return ToolType.instagram;
       case 'seo':
         return ToolType.seo;
       case 'computer':
@@ -385,6 +398,7 @@ class AgentToolCall {
     ToolType.threads => 'threads',
     ToolType.room => 'workspace3d',
     ToolType.whatsapp => 'whatsapp',
+    ToolType.instagram => 'instagram',
     ToolType.seo => 'seo',
     ToolType.computer => 'computer',
     ToolType.generate => 'generate',

@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:brainiac_plus/core/instagram/instagram_api.dart';
 import 'package:brainiac_plus/core/whatsapp/openwa_client.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_desk.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_outbox.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_store.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_providers.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_publisher.dart';
 import 'package:brainiac_plus/features/connections/whatsapp/whatsapp_providers.dart';
 import 'package:brainiac_plus/core/seo/io/seo_machine.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
@@ -26,6 +29,7 @@ import 'package:brainiac_plus/features/ai_assistant/controllers/interaction_brok
 import 'package:brainiac_plus/features/ai_assistant/knowledge/knowledge_graph_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_mode.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agent_tool_schemas.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/autopilot_policy.dart';
@@ -46,6 +50,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/fake_instagram.dart';
 
 // F7 spec §4.1, §3.6, D14, D15 (commit 7): the code map wired into the
 // chat's runner and the background queue. The runner asks for the map at
@@ -179,9 +185,11 @@ void main() {
   late Directory home;
   late String root;
   late Directory checkpoints;
+  late FakeInstagram meta;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    meta = FakeInstagram(key: kFakeInstagramKey);
     home = Directory.systemTemp.createTempSync('code_map_wiring');
     root = p.normalize(Directory('${home.path}/rete7').absolute.path);
     Directory(root).createSync();
@@ -241,6 +249,12 @@ void main() {
             clientFor: (k) => OpenWaClient(apiKey: k),
           ),
         ),
+        // Nor Instagram: a home of its own and a Meta made up.
+        instagramHomeProvider.overrideWithValue(home.path),
+        instagramApiProvider.overrideWithValue(
+          (key) => InstagramApi(key: key, open: meta.open),
+        ),
+        instagramWaitProvider.overrideWithValue((_) async {}),
         knowledgeGraphProvider.overrideWith(
           (ref) => KnowledgeGraphController(),
         ),
@@ -279,6 +293,47 @@ void main() {
       expect(broker.pending.single.title, contains('evil.test'));
       broker.cancel(broker.pending.single.id);
       expect(await asked, isNull);
+    });
+
+    // Spec 2026-12-28-instagram-publishing: from the words of the chat to the
+    // post, past the person's yes and never past their no.
+    test('Instagram comes with a connected profile, and publishes only on the '
+        'person\'s yes', () async {
+      seed();
+      writeFakeVideo(Directory(root), 'reel.mp4', bytes: fakeVideo());
+      final publish = _call({
+        'tool': 'instagram',
+        'action': 'publish',
+        'path': 'reel.mp4',
+        'account': 'casa.di.prova',
+        'content': 'Guarda',
+      });
+      final llm = _Model((call) => call.turns == 0 ? publish : 'Fatto.');
+      final c = app(llm, project: root);
+      expect(c.read(agentRunnerProvider).executor.instagram, isNull);
+      await c.read(instagramLinkProvider.notifier).connect(kFakeInstagramKey);
+      final broker = c.read(interactionBrokerProvider)..addViewer();
+
+      Future<AgentRunResult> ask(ApprovalScope answer) async {
+        final run = c.read(agentRunnerProvider).run('pubblica il reel');
+        while (broker.pending.isEmpty) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+        expect(meta.prepared, isEmpty);
+        final card = broker.pending.single;
+        expect(card.title, 'pubblicare questo reel su @casa.di.prova');
+        broker.answer(card.id, InteractionAnswer(approval: answer));
+        return run;
+      }
+
+      final no = (await ask(ApprovalScope.never)).steps.first.results.single;
+      expect(no.ok, isFalse);
+      expect(meta.prepared, isEmpty);
+      final yes = (await ask(ApprovalScope.once)).steps.first.results.single;
+      expect(yes.output, startsWith('Pubblicato su @casa.di.prova: reel'));
+      expect(meta.public.single.body['caption'], 'Guarda');
+      expect(_names(llm.calls.first.tools!), contains('instagram'));
+      await pumpEventQueue();
     });
 
     test('agentRunnerProvider watches nothing of the map: a rescan, a '

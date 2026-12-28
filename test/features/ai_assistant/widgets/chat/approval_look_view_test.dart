@@ -7,17 +7,22 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/core/instagram/instagram_post.dart';
+import 'package:brainiac_plus/core/instagram/instagram_store.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/interaction_broker_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/interaction_broker.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/approval_look_view.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/interaction_card.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_preview.dart';
+import 'package:brainiac_plus/features/connections/instagram/instagram_providers.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../support/fake_instagram.dart';
 import '../../../../support/png_fonts.dart';
 
 const _command = InteractionRequest(
@@ -89,6 +94,28 @@ const _type = InteractionRequest(
   ),
 );
 
+final _instagram = InteractionRequest(
+  id: 'ap-ig',
+  kind: InteractionKind.approval,
+  title: 'pubblicare questo reel su @casa.di.prova',
+  detail: 'reel.mp4 · 0:32\nTre idee per domani.',
+  look: InteractionLook(
+    subject: InteractionSubject.instagram,
+    label: 'Instagram · @casa.di.prova',
+    note: 'Va online subito e lo vedono tutti.',
+    code: 'Tre idee per domani.',
+    instagram: (
+      post: kFakeInstagramPost,
+      before: InstagramRecord(
+        at: DateTime(2026, 12, 27, 19, 1),
+        username: 'casa.di.prova',
+        kind: InstagramPostKind.reel,
+        fileName: 'reel.mp4',
+      ),
+    ),
+  ),
+);
+
 InteractionRequest _plain(InteractionRequest r) => InteractionRequest(
   id: r.id,
   kind: r.kind,
@@ -97,6 +124,9 @@ InteractionRequest _plain(InteractionRequest r) => InteractionRequest(
   offerAlways: r.offerAlways,
   actionKind: r.actionKind,
 );
+
+/// The videos the person opened from a card.
+final _watched = <String>[];
 
 Future<Future<InteractionAnswer?>> _pump(
   WidgetTester tester,
@@ -107,7 +137,16 @@ Future<Future<InteractionAnswer?>> _pump(
   final futures = [for (final r in requests) broker.request(r)];
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [interactionBrokerProvider.overrideWithValue(broker)],
+      overrides: [
+        interactionBrokerProvider.overrideWithValue(broker),
+        instagramFrameProvider.overrideWith(
+          (_, _) async => Platform.environment['INSTAGRAM_STILL'],
+        ),
+        instagramWatchProvider.overrideWithValue((path) async {
+          _watched.add(path);
+          return true;
+        }),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         darkTheme: AppTheme.darkTheme,
@@ -217,11 +256,41 @@ void main() {
     expect((await answer)!.approval, ApprovalScope.never);
   });
 
+  testWidgets('Instagram: il post com\'è, il video da guardare, «Pubblica '
+      'adesso» e mai «sempre»', (tester) async {
+    final answer = await _pump(tester, [_instagram]);
+    expect(find.text('Instagram · @casa.di.prova'), findsOneWidget);
+    expect(find.text('Tre idee per domani.'), findsOneWidget);
+    expect(find.textContaining('@bottega_di_prova'), findsOneWidget);
+    expect(find.textContaining('1080×1920 · 30 fps'), findsOneWidget);
+    expect(find.text('Va online subito e lo vedono tutti.'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('instagram.confirm.twice')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('approval.project')), findsNothing);
+    _watched.clear();
+    await tester.tap(find.byKey(const ValueKey('instagram.watch')));
+    expect(_watched, ['/video/reel.mp4']);
+    await tester.tap(find.text('Pubblica adesso'));
+    await tester.pump();
+    expect((await answer)!.approval, ApprovalScope.once);
+  });
+
+  testWidgets('una card di Instagram riletta dal disco dice le parole', (
+    tester,
+  ) async {
+    await _pump(tester, [InteractionRequest.fromJson(_instagram.toJson())!]);
+    expect(find.textContaining('Tre idee per domani.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('instagram.watch')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('stretta: niente overflow', (tester) async {
-    tester.view.physicalSize = const Size(380, 2400);
+    tester.view.physicalSize = const Size(380, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await _pump(tester, [_command, _mcp, _whatsapp, _type]);
+    await _pump(tester, [_command, _mcp, _whatsapp, _type, _instagram]);
     expect(tester.takeException(), isNull);
   });
 
@@ -230,11 +299,11 @@ void main() {
     setUpAll(loadPngFonts);
     for (final after in [false, true]) {
       testWidgets(after ? 'dopo' : 'prima', (tester) async {
-        tester.view.physicalSize = const Size(1640, 3000);
+        tester.view.physicalSize = const Size(1640, 4000);
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         const frame = ValueKey('frame');
-        final all = [_command, _mcp, _whatsapp, _type];
+        final all = [_command, _mcp, _whatsapp, _type, _instagram];
         await _pump(tester, [
           for (final r in all) after ? r : _plain(r),
         ], frame: frame);

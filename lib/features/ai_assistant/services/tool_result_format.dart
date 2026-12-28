@@ -29,6 +29,7 @@ const _verbs = {
   ToolType.threads: 'thread',
   ToolType.room: 'stanza 3D',
   ToolType.whatsapp: 'WhatsApp',
+  ToolType.instagram: 'Instagram',
   ToolType.seo: 'SEO',
   ToolType.computer: 'PC',
   ToolType.generate: 'generazione',

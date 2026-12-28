@@ -20846,6 +20846,7 @@
   "igCollabBad": "Solo nomi di Instagram: lettere, numeri, punti e trattini bassi.",
   "igCover": "Copertina",
   "igAi": "Fatto con l'AI",
+  "igNoAi": "Senza l'etichetta dell'AI",
   "igAiHelp": "Chiede a Instagram di mettere la sua etichetta sull'AI.",
   "igPublish": "Pubblica su @{name}…",
   "@igPublish": {"placeholders": {"name": {"type": "String"}}},

@@ -41,41 +41,7 @@ Future<bool> confirmInstagramPost(
     body: t.igConfirmBody,
     detail: Padding(
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (before != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _Line(
-                key: const ValueKey('instagram.confirm.twice'),
-                icon: AppIcons.triangleAlert,
-                color: HudTheme.amber,
-                words: t.igConfirmTwice(instagramWhen(context, before.at)),
-              ),
-            ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 96,
-                child: AspectRatio(
-                  aspectRatio: 9 / 16,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: ColoredBox(
-                      color: Colors.black,
-                      child: InstagramStill(post: post),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(child: InstagramPostWords(post: post)),
-            ],
-          ),
-        ],
-      ),
+      child: InstagramAskedPost(post: post, before: before),
     ),
     keepKey: const ValueKey('instagram.confirm.no'),
     keepLabel: t.commonCancel,
@@ -87,16 +53,6 @@ Future<bool> confirmInstagramPost(
       onPressed: () {},
     ),
   );
-}
-
-/// A day and an hour, as the person's language writes them.
-String instagramWhen(BuildContext context, DateTime at) {
-  final words = MaterialLocalizations.of(context);
-  final time = words.formatTimeOfDay(
-    TimeOfDay.fromDateTime(at),
-    alwaysUse24HourFormat: true,
-  );
-  return '${words.formatMediumDate(at)}, $time';
 }
 
 /// The post the person is putting together on the left, how it looks on the
@@ -153,14 +109,7 @@ class _InstagramComposerState extends ConsumerState<InstagramComposer> {
 
   /// The person's yes, then out.
   Future<void> _publish(InstagramPost post) async {
-    final before = ref
-        .read(instagramLogProvider)
-        .where(
-          (r) =>
-              r.username == post.account.username &&
-              r.sha256 == post.video.sha256,
-        )
-        .firstOrNull;
+    final before = sentBefore(ref.read(instagramLogProvider), post);
     if (!await confirmInstagramPost(context, post, before: before)) return;
     _go(post);
   }
@@ -402,20 +351,7 @@ class _InstagramComposerState extends ConsumerState<InstagramComposer> {
           for (final issue in issues)
             Padding(
               padding: const EdgeInsets.only(top: 9),
-              child: _Line(
-                key: ValueKey('instagram.issue.${issue.kind.name}'),
-                icon: issue.kind.stops
-                    ? AppIcons.xCircle
-                    : issue.kind == VideoIssueKind.indexLast
-                    ? AppIcons.info
-                    : AppIcons.triangleAlert,
-                color: issue.kind.stops
-                    ? const Color(0xFFFCA5A5)
-                    : issue.kind == VideoIssueKind.indexLast
-                    ? Colors.white.withValues(alpha: 0.6)
-                    : HudTheme.amber,
-                words: instagramVideoWords(t, issue, draft.kind),
-              ),
+              child: InstagramIssueLine(issue: issue, kind: draft.kind),
             ),
         ],
       ),
@@ -466,7 +402,7 @@ class _InstagramComposerState extends ConsumerState<InstagramComposer> {
           ),
           if (unreadable != null) ...[
             const SizedBox(height: 10),
-            _Line(
+            InstagramLine(
               key: const ValueKey('instagram.unreadable'),
               icon: AppIcons.xCircle,
               color: const Color(0xFFFCA5A5),
@@ -849,40 +785,4 @@ class _ProfileTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A sign and a sentence.
-class _Line extends StatelessWidget {
-  const _Line({
-    super.key,
-    required this.icon,
-    required this.color,
-    required this.words,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String words;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 1.5),
-        child: Icon(icon, size: 15, color: color),
-      ),
-      const SizedBox(width: 9),
-      Expanded(
-        child: Text(
-          words,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12.5,
-            height: 1.4,
-          ),
-        ),
-      ),
-    ],
-  );
 }

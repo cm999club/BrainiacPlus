@@ -30332,6 +30332,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get igAi => '由 AI 制作';
 
   @override
+  String get igNoAi => '不带 AI 标签';
+
+  @override
   String get igAiHelp => '请 Instagram 加上它的 AI 标签。';
 
   @override

@@ -31918,6 +31918,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get igAi => 'Fatto con l\'AI';
 
   @override
+  String get igNoAi => 'Senza l\'etichetta dell\'AI';
+
+  @override
   String get igAiHelp =>
       'Chiede a Instagram di mettere la sua etichetta sull\'AI.';
 

@@ -163,3 +163,16 @@ String instagramVideoFacts(AppLocalizations t, VideoFile video) {
     videoWeight(video.bytes),
   ].join(' · ');
 }
+
+/// [post] in words, one thing a line: what is left of a card in the chat once
+/// the person has answered it.
+String instagramPostText(AppLocalizations t, InstagramPost post) => [
+  '${post.video.name} · ${instagramVideoFacts(t, post.video)}',
+  if (post.kind == InstagramPostKind.reel)
+    post.caption.isEmpty ? t.igNoCaption : post.caption,
+  if (post.collaborators.isNotEmpty)
+    t.igWith([for (final c in post.collaborators) '@$c'].join(', ')),
+  post.madeWithAi ? t.igAi : t.igNoAi,
+  for (final issue in post.videoIssuesFound)
+    instagramVideoWords(t, issue, post.kind),
+].join('\n');

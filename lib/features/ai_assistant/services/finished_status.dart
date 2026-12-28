@@ -1,6 +1,7 @@
 import '../models/agent_tool_call.dart';
 import 'agentic_runner.dart';
 import 'background_agent_queue.dart' show isChangingCall;
+import 'instagram_tool.dart' show InstagramAsk;
 
 /// Come finisce la riga «✅ Fatto» di una run che non ha scritto file.
 const kNoFilesTail = ", nessun file scritto dall'agente.";
@@ -114,6 +115,7 @@ const _readOnlyActions = <ToolType, Set<String>>{
   ToolType.threads: {'list'},
   ToolType.room: {'describe'},
   ToolType.whatsapp: {'chats', 'unread', 'read'},
+  ToolType.instagram: InstagramAsk.readActions,
   // `status` legge account, repo e commit; `publish` e `push` cambiano GitHub.
   ToolType.github: {'status'},
 };

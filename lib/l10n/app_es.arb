@@ -8128,6 +8128,7 @@
   "igCollabBad": "Solo nombres de Instagram: letras, números, puntos y guiones bajos.",
   "igCover": "Portada",
   "igAi": "Hecho con IA",
+  "igNoAi": "Sin la etiqueta de IA",
   "igAiHelp": "Pide a Instagram que ponga su etiqueta de IA.",
   "igPublish": "Publicar en @{name}…",
   "igTry": "Probar sin publicar",

@@ -48289,6 +48289,12 @@ abstract class AppLocalizations {
   /// **'Fatto con l\'AI'**
   String get igAi;
 
+  /// No description provided for @igNoAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza l\'etichetta dell\'AI'**
+  String get igNoAi;
+
   /// No description provided for @igAiHelp.
   ///
   /// In it, this message translates to:

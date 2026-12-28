@@ -82,6 +82,17 @@ class InstagramRecord {
   }
 }
 
+/// The last time the video of [post] went out on the same profile, from the
+/// app's own [log].
+InstagramRecord? sentBefore(List<InstagramRecord> log, InstagramPost post) =>
+    log
+        .where(
+          (r) =>
+              r.username == post.account.username &&
+              r.sha256 == post.video.sha256,
+        )
+        .firstOrNull;
+
 /// The app's Instagram folder, `~/.brainiac/social`: a secret folder like
 /// `gateway` and `whatsapp` (an empty one inside `run`, refused to the file
 /// tools, its key hidden from every model).

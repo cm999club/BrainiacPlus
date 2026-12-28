@@ -16,6 +16,7 @@ import '../google/google_parts.dart';
 import '../google/google_setup.dart' show googleQuietButton;
 import 'instagram_composer.dart';
 import 'instagram_progress.dart' show kInstagramMetaApps;
+import 'instagram_preview.dart' show instagramWhen;
 import 'instagram_providers.dart';
 import 'instagram_publisher.dart';
 import 'instagram_setup.dart';

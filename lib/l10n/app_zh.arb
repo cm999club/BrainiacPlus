@@ -8128,6 +8128,7 @@
   "igCollabBad": "只能填写 Instagram 用户名：字母、数字、句点和下划线。",
   "igCover": "封面",
   "igAi": "由 AI 制作",
+  "igNoAi": "不带 AI 标签",
   "igAiHelp": "请 Instagram 加上它的 AI 标签。",
   "igPublish": "发布到 @{name}…",
   "igTry": "试发但不公开",

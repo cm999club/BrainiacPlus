@@ -8128,6 +8128,7 @@
   "igCollabBad": "Only Instagram names: letters, numbers, periods and underscores.",
   "igCover": "Cover",
   "igAi": "Made with AI",
+  "igNoAi": "Without the AI label",
   "igAiHelp": "Asks Instagram to add its AI label.",
   "igPublish": "Publish on @{name}…",
   "igTry": "Try without publishing",

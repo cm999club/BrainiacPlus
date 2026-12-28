@@ -635,6 +635,7 @@ String _toolName(AppLocalizations t, ToolType tool) => switch (tool) {
   ToolType.github => 'GitHub',
   ToolType.browser => 'Browser',
   ToolType.whatsapp => 'WhatsApp',
+  ToolType.instagram => 'Instagram',
   ToolType.seo => 'SEO',
   ToolType.mcp || ToolType.unknown => t.toolMcp,
 };
@@ -665,6 +666,7 @@ IconData toolIcon(ToolType tool) => switch (tool) {
   ToolType.computer => LucideIcons.mousePointer2,
   ToolType.generate => LucideIcons.image,
   ToolType.images => LucideIcons.images,
+  ToolType.instagram => LucideIcons.clapperboard,
   ToolType.done => LucideIcons.check,
   ToolType.mcp || ToolType.mcpScript || ToolType.unknown => LucideIcons.plug,
 };

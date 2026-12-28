@@ -67,6 +67,7 @@ AgentActivity applyAgentStep(AgentActivity? prev, AgentStep step) {
       case ToolType.threads:
       case ToolType.room:
       case ToolType.whatsapp:
+      case ToolType.instagram:
       case ToolType.seo:
       case ToolType.computer:
         // Automazioni, progetti, pacchetti e app aperte non sono scritture

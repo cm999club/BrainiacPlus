@@ -3,10 +3,38 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:brainiac_plus/core/instagram/instagram_post.dart';
+import 'package:brainiac_plus/core/instagram/video_facts.dart';
 import 'package:http/http.dart' as http;
 
 /// A key with the shape of a real one, made up.
 final kFakeInstagramKey = 'EAA${'k1Z9' * 40}';
+
+/// A post that can go out, with no file behind it.
+final kFakeInstagramPost = InstagramPost(
+  account: const InstagramAccount(
+    id: '17841400000000001',
+    username: 'casa.di.prova',
+  ),
+  kind: InstagramPostKind.reel,
+  video: const VideoFile(
+    path: '/video/reel.mp4',
+    bytes: 18 << 20,
+    sha256: 'ab',
+    facts: VideoFacts(
+      quickTime: false,
+      duration: Duration(seconds: 32),
+      width: 1080,
+      height: 1920,
+      fps: 30,
+      videoCodec: 'avc1',
+      audioCodec: 'mp4a',
+    ),
+  ),
+  caption: 'Tre idee per domani.',
+  collaborators: const ['bottega_di_prova'],
+  madeWithAi: true,
+);
 
 const _mine = {'id': '17841400000000001', 'username': 'casa.di.prova'};
 const _other = {'id': '17841400000000002', 'username': 'bottega_di_prova'};

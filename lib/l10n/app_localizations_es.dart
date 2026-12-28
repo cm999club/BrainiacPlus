@@ -31957,6 +31957,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get igAi => 'Hecho con IA';
 
   @override
+  String get igNoAi => 'Sin la etiqueta de IA';
+
+  @override
   String get igAiHelp => 'Pide a Instagram que ponga su etiqueta de IA.';
 
   @override

@@ -31818,6 +31818,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get igAi => 'Made with AI';
 
   @override
+  String get igNoAi => 'Without the AI label';
+
+  @override
   String get igAiHelp => 'Asks Instagram to add its AI label.';
 
   @override
