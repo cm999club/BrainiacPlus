@@ -12,6 +12,7 @@ import 'package:brainiac_plus/features/devices/phone_api/phone_session_api.dart'
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/brand_sample.dart';
+import '../../support/delete_temp_folder.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +46,7 @@ void main() {
       brand: PhoneBrand(onSaved: saved.add),
     );
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() => deleteTempFolder(root));
 
   Future<Map<String, Object?>> read() =>
       api.handle('project.brand', {'project': root.path});

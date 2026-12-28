@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/delete_temp_folder.dart';
+
 // The Brand page (2026-12-28): seven sections, edits that save by
 // themselves, one «Applica».
 
@@ -21,7 +23,7 @@ void main() {
   late Directory project;
 
   setUp(() => project = Directory.systemTemp.createTempSync('brand_panel'));
-  tearDown(() => project.deleteSync(recursive: true));
+  tearDown(() => deleteTempFolder(project));
 
   void saveIdentity() => expect(
     const ProjectIdentityStore().save(
