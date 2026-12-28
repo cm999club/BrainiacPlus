@@ -15,6 +15,8 @@ import 'google_workspace.dart';
 ///   the addresses `developers.google.com/workspace/products` shows.
 /// - [contacts]: the same address with `contacts_2026/v1`.
 /// - [maps]: the same with `maps_2025/v1`.
+/// - [notebook]: the same with `gemini_notebook/v2` and
+///   `logo_gemini_notebook_color_2x_web_64dp.png`, taken on 2026-12-28.
 /// - [appsScript], [analytics], [developers]:
 ///   `https://fonts.gstatic.com/s/i/productlogos/<name>/<v6 or v7>/web-64dp/…`
 ///   with `apps_script`, `google_analytics` and `google_developers`.
@@ -40,6 +42,7 @@ enum GoogleProduct {
   tasks('tasks'),
   contacts('contacts'),
   chat('chat'),
+  notebook('gemini_notebook'),
   appsScript('appscript'),
   colab('colab'),
   maps('maps'),
@@ -69,6 +72,7 @@ enum GoogleProduct {
   };
 
   static GoogleProduct ofRemote(GoogleRemoteService s) => switch (s) {
+    GoogleRemoteService.notebook => notebook,
     GoogleRemoteService.colab => colab,
     GoogleRemoteService.maps => maps,
     GoogleRemoteService.analytics => analytics,

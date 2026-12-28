@@ -17,6 +17,37 @@ GoogleResult? readHostedResult(
   final json = cut ? decodeCutJson(output) : _decode(output);
   if (json is! Map<String, dynamic>) return null;
   return switch ((service, tool)) {
+    (GoogleRemoteService.notebook, 'ask_notebook') => _cited(json, cut),
+    (GoogleRemoteService.notebook, 'list_notebooks') => _rows(
+      cut || _more(json),
+      [for (final n in _maps(json['notebooks'])) _notebook(n)],
+    ),
+    (GoogleRemoteService.notebook, 'get_notebook') => _rows(cut, [
+      _notebook(json),
+    ]),
+    (GoogleRemoteService.notebook, 'create_notebook') => GoogleDone(
+      GoogleChange.created,
+      title: _text(json['displayName']),
+    ),
+    (GoogleRemoteService.notebook, 'update_notebook') => GoogleDone(
+      GoogleChange.changed,
+      title: _text(json['displayName']),
+    ),
+    (GoogleRemoteService.notebook, 'list_sources') => _rows(
+      cut || _more(json),
+      [for (final s in _maps(json['sources'])) _notebookSource(s)],
+    ),
+    (GoogleRemoteService.notebook, 'get_source') => _rows(cut, [
+      _notebookSource(json),
+    ]),
+    (GoogleRemoteService.notebook, 'create_source' || 'upload_source') =>
+      switch (_notebookSource(json)) {
+        final s => GoogleDone(
+          GoogleChange.saved,
+          title: s.title.isEmpty ? null : s.title,
+          detail: s.detail,
+        ),
+      },
     (GoogleRemoteService.colab, 'execute_code') => _run(json, cut),
     (GoogleRemoteService.colab, 'list_runtimes') => _rows(cut, [
       for (final r in _maps(json['runtimes'])) _runtime(r),
@@ -187,6 +218,43 @@ GoogleResult? _rows(
       if (r.title.isNotEmpty) r,
   ];
   return named.isEmpty ? null : GoogleRows(named, more: more);
+}
+
+// --------------------------------------------------------------- Notebook
+
+({String title, String? detail, Uri? link}) _notebook(Map<String, dynamic> n) {
+  final id = _last(n['name']);
+  return (
+    title: _text(n['displayName']) ?? id,
+    detail: null,
+    link: id.isEmpty
+        ? null
+        : googleLink('https://notebook.google.com/notebook/$id'),
+  );
+}
+
+({String title, String? detail, Uri? link}) _notebookSource(
+  Map<String, dynamic> s,
+) {
+  final url = _text(s['originalUrl']) ?? _text(_map(s['webContent'])['url']);
+  final title = _text(s['displayName']);
+  return (
+    title: title ?? url ?? '',
+    detail: title == null ? null : url,
+    link: null,
+  );
+}
+
+/// The sources an answer leans on, each once: the answer itself is in the
+/// chat's own words above.
+GoogleResult? _cited(Map<String, dynamic> json, bool cut) {
+  final seen = <Object?>{};
+  return _rows(cut, [
+    for (final c in _maps(_map(json['groundingMetadata'])['groundingChunks']))
+      if (_map(c['sourceReference']) case final s
+          when s.isNotEmpty && seen.add(s['source']))
+        _notebookSource(s),
+  ]);
 }
 
 // ------------------------------------------------------------------- Colab
