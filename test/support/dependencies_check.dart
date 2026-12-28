@@ -28,19 +28,28 @@ Future<void> checkDependencies(HostOs os) async {
   expect(probe.look(row('git')).present, isTrue);
 
   final installer = SystemInstaller(os: os);
-  final reason = installer.unavailableReason(installRecipeFor('nasm', os)!);
-  if (reason != null) {
+  final onGitHub = Platform.environment['GITHUB_ACTIONS'] == 'true';
+  // Small programs: the first one this machine does not have yet.
+  final id = const [
+    'nasm',
+    'age',
+    'lychee',
+  ].where((id) => !probe.look(row(id)).present).firstOrNull;
+  final reason = id == null
+      ? 'the small programs of the check are all here already'
+      : installer.unavailableReason(installRecipeFor(id, os)!);
+  if (id == null || reason != null) {
     // A skipped install on GitHub's machines would look like a real one.
-    if (Platform.environment['GITHUB_ACTIONS'] == 'true') fail(reason);
-    markTestSkipped(reason);
+    if (onGitHub) fail(reason!);
+    markTestSkipped(reason!);
     return;
   }
-  if (probe.look(row('nasm')).present) {
-    markTestSkipped('nasm is already on this machine');
-    return;
-  }
-  final result = await installer.install(['nasm']);
+  final result = await installer.install([id]);
   expect(result.ok, isTrue, reason: result.message);
   tools.clear();
-  expect(probe.look(row('nasm')).present, isTrue);
+  final found = probe.look(row(id));
+  // For the log: which program was really installed, and where it is seen.
+  // ignore: avoid_print
+  print('installed $id: ${found.path}');
+  expect(found.present, isTrue);
 }
