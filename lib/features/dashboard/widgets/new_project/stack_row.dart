@@ -103,27 +103,27 @@ class _StackRowState extends ConsumerState<StackRow> {
     ref.invalidate(buildableRecipesProvider);
   }
 
-  /// The packages one install would bring, or null when apt can't cover
-  /// everything that is wrong (a half install helps nobody, and a tool
-  /// that is only too old isn't fixed by installing it again).
-  List<String>? _packagesFor(List<ToolCheck> missing) {
+  /// What one click runs to bring everything that is missing, one recipe
+  /// per package manager, or null when the app can't bring all of it here
+  /// (a half install helps nobody, and a tool that is only too old isn't
+  /// fixed by installing it again).
+  List<InstallRecipe>? _recipesFor(List<ToolCheck> missing) {
     if (missing.isEmpty || missing.any((t) => t.state != ToolState.missing)) {
       return null;
     }
     final ids = [for (final t in missing) t.tool];
-    if (_os == HostOs.linux) return aptPackagesFor(ids);
-    // Off Linux: Homebrew or winget, when one recipe covers them all and
-    // its package manager is there.
-    final recipe = _recipeOffLinux(ids);
-    if (recipe == null) return null;
     final installer = ref.read(systemInstallerProvider);
-    return installer.unavailableReason(recipe) == null ? recipe.packages : null;
+    final recipes = switch (installer.recipeFor(ids)) {
+      final InstallRecipe one => [one],
+      null => installRecipesFor(ids, _os),
+    };
+    if (recipes == null) return null;
+    return recipes.every((r) => installer.unavailableReason(r) == null)
+        ? recipes
+        : null;
   }
 
   HostOs get _os => ref.read(hostOsProvider);
-
-  InstallRecipe? _recipeOffLinux(List<String> ids) =>
-      _os == HostOs.linux ? null : combinedRecipe(ids, _os);
 
   /// How to get a missing tool here: on Linux the hint of its spec, on a
   /// Mac or on Windows the command of this system, never an apt line.
@@ -133,43 +133,58 @@ class _StackRowState extends ConsumerState<StackRow> {
     return r?.command ?? r?.url ?? t.installHint;
   }
 
-  /// The package manager one click goes through here.
-  String get _manager => switch (_os) {
-    HostOs.macos => 'Homebrew',
-    HostOs.windows => 'winget',
-    _ => 'apt',
-  };
+  /// apt alone keeps the words the wizard always had for it.
+  static bool _aptOnly(List<InstallRecipe> recipes) =>
+      recipes.every((r) => r.via == InstallVia.apt);
 
-  Future<bool> _confirm(List<String> packages) => roomConfirm(
-    context,
-    dialogKey: const ValueKey('np.install-dialog'),
-    icon: AppIcons.download,
-    title: _os == HostOs.linux
-        ? _t.nppAptTitle
-        : _t.sysInstallTitle(packages.join(', ')),
-    body: _os == HostOs.linux ? _t.nppAptBody : _t.sysInstallBody,
-    detail: Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [for (final p in packages) Text('• $p')],
-      ),
-    ),
-    keepKey: const ValueKey('np.install-cancel'),
-    keepLabel: _t.commonCancel,
-    go: RoomAction(
-      key: const ValueKey('np.install-confirm'),
-      label: _t.commonInstall,
-      tone: RoomActionTone.primary,
-      onPressed: () {},
-    ),
-  );
+  String _installLabel(List<InstallRecipe> recipes) {
+    if (_aptOnly(recipes)) return _t.nppInstallApt;
+    final manager = installManagerName(recipes.first.via);
+    return recipes.length > 1 || manager.isEmpty
+        ? _t.commonInstall
+        : _t.sysInstallVia(manager);
+  }
+
+  Future<bool> _confirm(List<InstallRecipe> recipes, List<String> toolIds) =>
+      roomConfirm(
+        context,
+        dialogKey: const ValueKey('np.install-dialog'),
+        icon: AppIcons.download,
+        title: _aptOnly(recipes)
+            ? _t.nppAptTitle
+            : _t.sysInstallTitle(toolIds.join(', ')),
+        body: _aptOnly(recipes) ? _t.nppAptBody : _t.sysInstallBody,
+        detail: Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final r in recipes)
+                if (r.via == InstallVia.download)
+                  Text(r.command ?? '')
+                else
+                  for (final p in r.packages) Text('• $p'),
+            ],
+          ),
+        ),
+        keepKey: const ValueKey('np.install-cancel'),
+        keepLabel: _t.commonCancel,
+        go: RoomAction(
+          key: const ValueKey('np.install-confirm'),
+          label: _t.commonInstall,
+          tone: RoomActionTone.primary,
+          onPressed: () {},
+        ),
+      );
 
   /// Asks, installs through polkit, then looks again: the stack becomes
   /// selectable only if the probe finds the tools, never on the install's
   /// word alone.
-  Future<void> _install(List<String> packages, List<String> toolIds) async {
-    if (!await _confirm(packages) || !mounted) return;
+  Future<void> _install(
+    List<InstallRecipe> recipes,
+    List<String> toolIds,
+  ) async {
+    if (!await _confirm(recipes, toolIds) || !mounted) return;
     final running = ref.read(aptInstallRunningProvider.notifier);
     if (running.state) return;
     running.state = true;
@@ -177,12 +192,14 @@ class _StackRowState extends ConsumerState<StackRow> {
       _installing = true;
       _note = null;
     });
-    PackageActionResult result;
+    var result = const PackageActionResult(ok: true, message: '');
     try {
-      final recipe = _recipeOffLinux(toolIds);
-      result = recipe == null
-          ? await ref.read(packageInstallerProvider)(packages)
-          : await ref.read(systemInstallerProvider).run(recipe);
+      for (final r in recipes) {
+        result = r.via == InstallVia.apt
+            ? await ref.read(packageInstallerProvider)(r.packages)
+            : await ref.read(systemInstallerProvider).run(r);
+        if (!result.ok) break;
+      }
     } catch (e) {
       result = PackageActionResult(
         ok: false,
@@ -251,7 +268,7 @@ class _StackRowState extends ConsumerState<StackRow> {
     ];
     final usable = tools != null && missing.isEmpty && !probing;
     final network = recipe.steps.any((s) => s.network);
-    final packages = _packagesFor(missing);
+    final recipes = _recipesFor(missing);
     final busy = ref.watch(aptInstallRunningProvider);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -376,12 +393,12 @@ class _StackRowState extends ConsumerState<StackRow> {
                           spacing: 4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (packages != null)
+                            if (recipes != null)
                               TextButton.icon(
                                 key: const ValueKey('np.install-apt'),
                                 onPressed: busy
                                     ? null
-                                    : () => _install(packages, [
+                                    : () => _install(recipes, [
                                         for (final t in missing) t.tool,
                                       ]),
                                 icon: _installing
@@ -394,11 +411,7 @@ class _StackRowState extends ConsumerState<StackRow> {
                                         ),
                                       )
                                     : const Icon(AppIcons.download, size: 14),
-                                label: Text(
-                                  _os == HostOs.linux
-                                      ? _t.nppInstallApt
-                                      : _t.sysInstallVia(_manager),
-                                ),
+                                label: Text(_installLabel(recipes)),
                               ),
                             TextButton(
                               onPressed: () => Clipboard.setData(

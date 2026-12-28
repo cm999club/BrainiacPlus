@@ -1029,7 +1029,7 @@ void main() {
       final created = result.single!;
       expect(created.name, 'browser');
       expect(created.command, 'npx');
-      expect(created.args, contains('@playwright/mcp@0.0.83'));
+      expect(created.args, contains('@playwright/mcp@0.0.88'));
       expect(created.args, containsAll(['--headless', '--isolated']));
       // Gli strumenti WebMCP di una pagina finivano nella lettura (verifica
       // di DEV B+, F1-FENCE-2): spenti anche qui.

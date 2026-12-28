@@ -55,7 +55,7 @@ const _frame = ValueKey('ext.frame');
 const _fetch = McpServerConfig(
   name: 'fetch',
   command: 'uvx',
-  args: ['mcp-server-fetch==2026.11.27'],
+  args: ['mcp-server-fetch==2026.12.25'],
   trusted: true,
 );
 
@@ -151,9 +151,9 @@ void main() {
   ) async {
     final (c, registry) = await pump(
       tester,
-      answers: {'mcp-server-fetch': '2026.12.20'},
+      answers: {'mcp-server-fetch': '2026.12.30'},
     );
-    expect(find.text('2026.11.27 · provata da noi'), findsOneWidget);
+    expect(find.text('2026.12.25 · provata da noi'), findsOneWidget);
     expect(k('ext.news.mcp.fetch'), findsOneWidget);
     expect(k('ext.ours.mcp.fetch'), findsNothing);
     expect(registry.asked, contains('mcp-server-fetch'));
@@ -163,13 +163,13 @@ void main() {
 
     await tester.tap(k('ext.latest.mcp.fetch'));
     await _settle(tester, until: k('ext.ours.mcp.fetch'));
-    expect(now().args, ['mcp-server-fetch==2026.12.20']);
+    expect(now().args, ['mcp-server-fetch==2026.12.30']);
     expect(now().trusted, isTrue);
     expect(find.textContaining('non provata'), findsWidgets);
 
     await tester.tap(k('ext.ours.mcp.fetch'));
     await tester.pump();
-    expect(now().args, ['mcp-server-fetch==2026.11.27']);
+    expect(now().args, ['mcp-server-fetch==2026.12.25']);
   });
 
   testWidgets('asks once, only for what is here, and again on the button', (
@@ -219,7 +219,7 @@ void main() {
     expect(find.text('1.0.0 · scelta da te'), findsOneWidget);
     expect(k('ext.latest.mcp.mio'), findsOneWidget);
     expect(find.textContaining('a ogni avvio prende'), findsOneWidget);
-    expect(find.text('Fissa alla 2.2.2'), findsOneWidget);
+    expect(find.text('Fissa alla 2.2.4'), findsOneWidget);
     expect(k('ext.unread'), findsOneWidget);
   });
 
@@ -237,7 +237,7 @@ void main() {
       }
       await pump(
         tester,
-        answers: {'mcp-server-fetch': '2026.12.20', 'unlighthouse': '0.21.0'},
+        answers: {'mcp-server-fetch': '2026.12.30', 'unlighthouse': '0.21.0'},
         size: Size(width, 3000),
       );
       expect(tester.takeException(), isNull);

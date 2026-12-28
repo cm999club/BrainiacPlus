@@ -859,6 +859,22 @@ class SetupMachine {
     }
   }
 
+  /// Ollama alone, for the pages that ask for it: installed when missing,
+  /// then started.
+  Future<PackageActionResult> installOllama() async {
+    try {
+      await _installOllama((_, [_]) {}, SetupCancel());
+      return const PackageActionResult(ok: true, message: 'Ollama è pronto.');
+    } on SetupCancelled {
+      return const PackageActionResult(
+        ok: false,
+        message: 'Password non data: non ho installato niente.',
+      );
+    } on SetupFailure catch (e) {
+      return PackageActionResult(ok: false, message: e.message);
+    }
+  }
+
   /// The docker program when its engine answers; null when Docker is
   /// installed but this session can't use it yet (Linux, the new group).
   Future<String?> _dockerReady(SetupReport report, SetupCancel cancel) async {
