@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../../core/services/inference_scope.dart';
+import '../tool_activity/tool_activity.dart';
+import '../tool_activity/tool_watch.dart';
 import '../../../core/services/agent_command_feed.dart';
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
 import '../../../core/services/github/gh_client.dart' show GhAuth;
@@ -605,9 +608,13 @@ class AgentToolExecutor {
       (call.tool == ToolType.projects &&
           call.action?.trim().toLowerCase() == 'open');
 
+  /// The run whose operations `ToolActivity` shows.
+  int? _activityScope;
+
   /// A run (a segment of it) begins: a fresh [CodeMapSession] when there
   /// is a [codeMap]. [briefShown] is the map in the run's context, if any.
   void beginRun({String? briefShown}) {
+    _activityScope = InferenceScope.current?.id;
     _pendingAsk = null;
     _codeMapSession?.close();
     _codeMapSession = codeMap?.session(briefShown: briefShown);
@@ -615,6 +622,7 @@ class AgentToolExecutor {
 
   /// The run is over, however it ended: the session lets the scan go.
   void endRun() {
+    ToolActivity.instance.closeRun(_activityScope);
     _codeMapSession?.close();
     _codeMapSession = null;
   }
@@ -3091,9 +3099,13 @@ class AgentToolExecutor {
     // needs a human, and whether there IS a human is what [confirmMcpCall]
     // encodes — null means an unattended run, where asking would block
     // forever, so the honest answer is to refuse and say why.
-    if (!registry.isTrusted(name)) {
+    final trusted = registry.isTrusted(name);
+    final confirm = confirmMcpCall;
+    final watch = trusted || confirm != null
+        ? ToolWatch.open(registry, call, name, asks: !trusted)
+        : null;
+    if (!trusted) {
       final server = registry.serverNameFor(name);
-      final confirm = confirmMcpCall;
       if (confirm == null) {
         return ToolResult(
           call: call,
@@ -3106,6 +3118,7 @@ class AgentToolExecutor {
       }
       final approved = await confirm(server, name, call.mcpArguments ?? '');
       if (!approved) {
+        watch?.refused();
         return ToolResult(
           call: call,
           ok: false,
@@ -3114,11 +3127,10 @@ class AgentToolExecutor {
       }
     }
 
-    final result = await registry.call(
-      name,
-      call.mcpArguments ?? '',
-      maxChars: outputLimit,
-    );
+    final raw = call.mcpArguments ?? '';
+    final result = watch == null
+        ? await registry.call(name, raw, maxChars: outputLimit)
+        : await watch.run(raw, maxChars: outputLimit);
     return ToolResult(call: call, ok: result.ok, output: result.output);
   }
 
@@ -3152,6 +3164,8 @@ class AgentToolExecutor {
             'one at a time.',
       );
     }
+    // The calls it makes show in the step of the script.
+    ToolActivity.instance.tag(call);
     final code = call.content ?? '';
     if (code.trim().isEmpty) {
       return ToolResult(

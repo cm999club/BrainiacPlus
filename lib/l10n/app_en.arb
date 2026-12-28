@@ -8232,5 +8232,22 @@
   "igLikes": "{count, plural, one{1 like} other{{count} likes}}",
   "igComments": "{count, plural, one{1 comment} other{{count} comments}}",
   "igLegal": "Instagram and its logo are trademarks of Meta Platforms, Inc. BrainiacPlus is an independent project, not affiliated with or endorsed by Meta.",
-  "igClosing": "A post for Instagram"
+  "igClosing": "A post for Instagram",
+  "taInWindow": "in the open window",
+  "taNoWindow": "without a window",
+  "taWaiting": "Waiting for your OK",
+  "taThinking": "Thinking about the next step",
+  "taStopped": "Stopped",
+  "taRefused": "Not approved",
+  "taDone": "Done",
+  "taShow": "Show the operations",
+  "taHide": "Hide the operations",
+  "taPicture": "The document right now, drawn by the program",
+  "taOperations": "{count, plural, one{1 operation} other{{count} operations}}",
+  "@taOperations": {"placeholders": {"count": {"type": "int"}}},
+  "taEarlier": "{count, plural, one{1 earlier operation} other{{count} earlier operations}}",
+  "@taEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "taFailedOne": "Failed",
+  "taFailed": "{count, plural, one{1 failed} other{{count} failed}}",
+  "@taFailed": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -107,6 +107,27 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - PNG: `CHAT_TURN_PNG=<cartella> flutter test
   test/features/ai_assistant/chat_turn_png_test.dart`.
 
+## Al lavoro in un altro programma (`tool_activity/`)
+
+- Ogni chiamata a un server MCP si vede in una card, dal vivo e poi chiusa
+  nella risposta (utente, 2026-12-28). La scrive `ToolWatch` attorno alla
+  chiamata, la tiene `ToolActivity` per `InferenceScope`, solo in memoria.
+- La card **non inventa**: parole dalla chiamata, percentuale solo se la dice
+  il server, «nella finestra aperta» solo con un collegamento visto davvero.
+- `ToolWatch` guarda soltanto. Le uniche chiamate in più sono l'immagine e la
+  descrizione del documento, di sola lettura e solo per ArtCraft e Blender.
+- Puntatore e riquadri dicono **dove** l'agente ha cambiato qualcosa: vengono
+  dal confronto fra la descrizione di prima e quella di dopo
+  (`document_marks.dart`). Un'app che non dà misure certe non ne ha: mai un
+  puntatore messo a caso.
+- Dentro Blender disegna `blender_overlay.dart`, sopra la finestra di
+  VectorCraft l'estensione GNOME (`window_pointer.dart` → `agent_marks.js`),
+  sull'immagine della card `marked_picture.dart`. Etichette e nomi passano da
+  `scrubSecretValues`.
+- PNG: `TOOL_WORK_PNG=<cartella> flutter test
+  test/features/ai_assistant/tool_work_png_test.dart`. Perché:
+  `docs/superpowers/specs/2026-12-28-agents-in-other-programs-design.md`.
+
 ## Sottoagenti e squadra
 
 - Quelli del progetto stanno in `.brainiac/agents/<id>.md` (pannello

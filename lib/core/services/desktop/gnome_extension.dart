@@ -24,6 +24,7 @@ const kGnomeExtensionFiles = [
   'core-think.png',
   'core-divine.png',
   'hands.js',
+  'agent_marks.js',
   'stylesheet.css',
   'icon.png',
 ];

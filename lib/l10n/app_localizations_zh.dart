@@ -30803,4 +30803,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get igClosing => '一条 Instagram 内容';
+
+  @override
+  String get taInWindow => '在已打开的窗口中';
+
+  @override
+  String get taNoWindow => '无窗口';
+
+  @override
+  String get taWaiting => '等待你的同意';
+
+  @override
+  String get taThinking => '正在思考下一步';
+
+  @override
+  String get taStopped => '已停止';
+
+  @override
+  String get taRefused => '未批准';
+
+  @override
+  String get taDone => '完成';
+
+  @override
+  String get taShow => '显示操作';
+
+  @override
+  String get taHide => '隐藏操作';
+
+  @override
+  String get taPicture => '程序绘制的文档当前画面';
+
+  @override
+  String taOperations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个操作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '之前的 $count 个操作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taFailedOne => '失败';
+
+  @override
+  String taFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+    );
+    return '$_temp0';
+  }
 }

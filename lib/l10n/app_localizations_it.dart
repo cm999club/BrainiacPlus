@@ -32418,4 +32418,70 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get igClosing => 'Un post per Instagram';
+
+  @override
+  String get taInWindow => 'nella finestra aperta';
+
+  @override
+  String get taNoWindow => 'senza finestra';
+
+  @override
+  String get taWaiting => 'Aspetta il tuo sì';
+
+  @override
+  String get taThinking => 'Pensa al prossimo passo';
+
+  @override
+  String get taStopped => 'Fermato';
+
+  @override
+  String get taRefused => 'Non approvato';
+
+  @override
+  String get taDone => 'Fatto';
+
+  @override
+  String get taShow => 'Mostra le operazioni';
+
+  @override
+  String get taHide => 'Nascondi le operazioni';
+
+  @override
+  String get taPicture => 'Il documento adesso, disegnato dal programma';
+
+  @override
+  String taOperations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operazioni',
+      one: '1 operazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operazioni prima',
+      one: '1 operazione prima',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taFailedOne => 'Non riuscita';
+
+  @override
+  String taFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non riuscite',
+      one: '1 non riuscita',
+    );
+    return '$_temp0';
+  }
 }

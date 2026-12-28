@@ -2,9 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_server_config.dart';
+import 'package:brainiac_plus/features/craft_apps/craft_appimage_cli.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_mcp.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_mcp_controller.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_suite.dart';
+import 'package:brainiac_plus/features/craft_apps/craft_suite_provider.dart';
+import 'package:brainiac_plus/features/craft_apps/craft_suite_service.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/projects_provider.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
@@ -34,6 +37,17 @@ class _ReadOnlyStorage extends ExtendedSettingsStorage {
   @override
   Future<void> save(ExtendedAppSettings settings) async =>
       throw Exception('disco pieno');
+}
+
+/// Le app che ci sono su questo computer, già lette.
+class _Installed extends CraftSuiteController {
+  _Installed(this.apps) : super(CraftSuiteService());
+
+  final Map<String, CraftInstall> apps;
+
+  @override
+  Future<void> refresh() async =>
+      state = CraftSuiteState(loaded: true, installed: apps);
 }
 
 /// Un container con [settings] già lette dal disco, come all'avvio.
@@ -441,6 +455,74 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(identical(_servers(c), before), isTrue);
+    });
+
+    test('le app lette dal computer: il server salvato con un preset vecchio '
+        'si rifà, dalla AppImage se il Launcher l\'ha installata così; '
+        'un\'app che non c\'è resta com\'era', () async {
+      final folder = Directory.systemTemp.createTempSync('craft');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final image = File('${folder.path}/WordCraft.AppImage')
+        ..writeAsStringSync('app');
+      final roots = effectiveProjectRoots(home: home);
+      McpServerConfig old(String id) => craftMcpServer(
+        _app(id),
+        roots,
+        trusted: true,
+      ).copyWith(args: ['run', _app(id).flatpakId, 'mcp', '--vecchio']);
+      SharedPreferences.setMockInitialValues({
+        _key: jsonEncode(
+          ExtendedAppSettings(
+            mcpServers: [old('vectorcraft'), old('wordcraft'), old('pdfcraft')],
+          ).toJson(),
+        ),
+      });
+      final c = ProviderContainer(
+        overrides: [
+          craftSuiteProvider.overrideWith(
+            (ref) => _Installed({
+              'vectorcraft': const CraftInstall(
+                version: '0.27.0',
+                installation: 'user',
+              ),
+              'wordcraft': CraftInstall(
+                version: '0.22.0',
+                installation: 'user',
+                kind: CraftInstallKind.appImage,
+                path: image.path,
+              ),
+            }),
+          ),
+          craftAppImageCliProvider.overrideWithValue(
+            (_) => CraftAppImageCli(
+              home: folder.path,
+              bwrap: image.path,
+              run: (_, args, dir) async {
+                File('$dir/squashfs-root/${args.last}')
+                  ..createSync(recursive: true)
+                  ..writeAsStringSync('cli');
+                return ProcessResult(0, 0, '', '');
+              },
+            ),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.read(craftMcpRootsSyncProvider);
+      bool done() => _servers(c).any((s) => s.command == kCraftBwrap);
+      for (var i = 0; i < 50 && !done(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      final [vector, word, pdf] = _servers(c);
+      expect(vector, craftMcpServer(_app('vectorcraft'), roots, trusted: true));
+      expect(word.command, kCraftBwrap);
+      expect(
+        word.args,
+        contains('${folder.path}/.brainiac/craft_cli/wordcraft/wordcraft-cli'),
+      );
+      expect(word.trusted, isTrue);
+      expect(pdf.args, contains('--vecchio'));
     });
   });
 }

@@ -48918,6 +48918,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Un post per Instagram'**
   String get igClosing;
+
+  /// No description provided for @taInWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'nella finestra aperta'**
+  String get taInWindow;
+
+  /// No description provided for @taNoWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'senza finestra'**
+  String get taNoWindow;
+
+  /// No description provided for @taWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetta il tuo sì'**
+  String get taWaiting;
+
+  /// No description provided for @taThinking.
+  ///
+  /// In it, this message translates to:
+  /// **'Pensa al prossimo passo'**
+  String get taThinking;
+
+  /// No description provided for @taStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermato'**
+  String get taStopped;
+
+  /// No description provided for @taRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Non approvato'**
+  String get taRefused;
+
+  /// No description provided for @taDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get taDone;
+
+  /// No description provided for @taShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra le operazioni'**
+  String get taShow;
+
+  /// No description provided for @taHide.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi le operazioni'**
+  String get taHide;
+
+  /// No description provided for @taPicture.
+  ///
+  /// In it, this message translates to:
+  /// **'Il documento adesso, disegnato dal programma'**
+  String get taPicture;
+
+  /// No description provided for @taOperations.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 operazione} other{{count} operazioni}}'**
+  String taOperations(int count);
+
+  /// No description provided for @taEarlier.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 operazione prima} other{{count} operazioni prima}}'**
+  String taEarlier(int count);
+
+  /// No description provided for @taFailedOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riuscita'**
+  String get taFailedOne;
+
+  /// No description provided for @taFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non riuscita} other{{count} non riuscite}}'**
+  String taFailed(int count);
 }
 
 class _AppLocalizationsDelegate
