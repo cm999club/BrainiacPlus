@@ -133,7 +133,7 @@ void main() {
         model: null,
       );
       expect(t.ready, isFalse);
-      expect(t.missingHint, contains('whisper.cpp'));
+      expect(t.missingHint, contains('whisper'));
     });
 
     // Il suggerimento finisce così com'è nella scheda Voce, nella chat e
@@ -143,7 +143,7 @@ void main() {
       final hint = const VoiceTooling().missingHint;
       expect(hint, isNot(contains('build in')));
       expect(hint, isNot(contains('recorder ')));
-      expect(hint, contains('whisper.cpp'));
+      expect(hint, contains('whisper'));
     });
 
     // Nella scheda Voce «la voce» è quella con cui parla il Core: il
@@ -154,7 +154,7 @@ void main() {
         model: '/w/ggml-small.bin',
       ).missingHint;
       expect(hint, startsWith('Per l\'ascolto manca:'));
-      expect(hint, contains('pw-record'));
+      expect(hint, contains('registratore del microfono'));
     });
   });
 
@@ -508,10 +508,10 @@ void _whisperLanguageTests() {
       expect(tooling.engine, 'Handy');
     });
 
-    test('nothing installed: the hint names Handy first', () {
+    test('nothing installed: the hint says what turns speech into text', () {
       const tooling = VoiceTooling(recorder: '/usr/bin/pw-record');
       expect(tooling.ready, isFalse);
-      expect(tooling.missingHint, contains('Handy'));
+      expect(tooling.missingHint, contains('trasforma la voce in testo'));
     });
   });
 

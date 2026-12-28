@@ -89,6 +89,8 @@ services:
       - "127.0.0.1:8888:8080"
     environment:
       - SEARXNG_BASE_URL=http://127.0.0.1:8888/
+      # Without it, a computer with IPv6 off never starts it.
+      - GRANIAN_HOST=0.0.0.0
     env_file:
       - searxng/secret.env
     volumes:
@@ -127,6 +129,8 @@ services:
     environment:
       - N8N_HOST=127.0.0.1
       - N8N_PORT=5678
+      # Without it, a computer with IPv6 off never starts it.
+      - N8N_LISTEN_ADDRESS=0.0.0.0
       - N8N_PROTOCOL=http
       - N8N_EDITOR_BASE_URL=http://127.0.0.1:5678/
       # Plain http on the loopback: without this the sign-in cookie is

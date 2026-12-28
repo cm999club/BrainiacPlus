@@ -10,23 +10,25 @@ import 'brainiac_figure.dart';
 /// phone, GitHub, station).
 BrainiacPose brainiacPoseForWizardStep(int step) => switch (step) {
   0 => BrainiacPose.saluto,
-  1 => BrainiacPose.pensiero,
-  2 => BrainiacPose.inPiedi,
-  3 => BrainiacPose.saluto,
-  4 => BrainiacPose.pensiero,
+  1 => BrainiacPose.inPiedi,
+  2 => BrainiacPose.pensiero,
+  3 => BrainiacPose.inPiedi,
+  4 => BrainiacPose.saluto,
+  5 => BrainiacPose.pensiero,
   _ => BrainiacPose.divina,
 };
 
 /// Her line for a step of the first-run wizard: the words Bram's recording
-/// says (word for word in Italian), and one for GitHub, which has no
-/// recording.
+/// says (word for word in Italian), and one for the services and one for
+/// GitHub, which have no recording.
 String brainiacLineForWizardStep(AppLocalizations t, int step) =>
     switch (step) {
       0 => t.brWzWelcome,
-      1 => t.brWzBrain,
-      2 => t.brWzVoice,
-      3 => t.brWzPhone,
-      4 => t.brWzGithub,
+      1 => t.brWzServices,
+      2 => t.brWzBrain,
+      3 => t.brWzVoice,
+      4 => t.brWzPhone,
+      5 => t.brWzGithub,
       _ => t.brWzStation,
     };
 

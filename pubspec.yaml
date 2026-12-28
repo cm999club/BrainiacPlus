@@ -138,6 +138,9 @@ flutter:
     # Bram, la voce della campagna: frasi registrate del wizard (WAV mono
     # 22 kHz, ElevenLabs via Higgsfield). Testi in brand_voice_lines.dart.
     - assets/audio/brand_voice/it/
+    # Il kit della voce che l'app installa da sé (lib/core/setup): versioni
+    # e impronte dei pacchetti Python, e lo script che trascrive.
+    - assets/setup/
     # La licenza di Inter (SIL OFL 1.1) viaggia col font, come chiede.
     - assets/fonts/inter/OFL.txt
     # Il Worker del punto d'incontro, da pubblicare sul Cloudflare della

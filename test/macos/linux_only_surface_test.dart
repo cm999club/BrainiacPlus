@@ -8,6 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 const linuxOnlySurface = <String, Set<String>>{
   '/usr/bin/': {
+    // I servizi del primo avvio: ogni sistema ha il suo ramo (Mac: open e
+    // ditto; Windows: winget), quello Linux passa da pkexec, make e docker.
+    'lib/core/setup/io/setup_machine.dart',
+    // Gli script del ramo Linux: PATH fisso di root, e l'entrypoint che gira
+    // nel contenitore di ComfyUI.
+    'lib/core/setup/setup_scripts.dart',
     // Ha già i rami macOS e Windows: il percorso Linux è uno dei candidati.
     'lib/core/browser/dedicated_chrome.dart',
     'lib/core/platform/docker_locator.dart',
@@ -151,6 +157,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/dashboard/machine/kernel_probe.dart',
   },
   'pkexec': {
+    // Solo nel ramo Linux dei servizi del primo avvio.
+    'lib/core/setup/io/setup_machine.dart',
     // Aggiornamento del .deb (vedi la voce in «/usr/bin/»); app_update.dart
     // lo nomina solo nei commenti.
     'lib/core/app_update/app_update.dart',
@@ -219,6 +227,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/ai_assistant/vault/obsidian_app.dart',
   },
   'pw-record': {
+    // Solo nel ramo Linux dei servizi del primo avvio.
+    'lib/core/setup/io/setup_machine.dart',
     'lib/core/services/ambient_listening.dart',
     'lib/core/services/audio_source.dart',
     'lib/core/services/voice_input_service.dart',
