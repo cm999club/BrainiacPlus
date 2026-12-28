@@ -14861,11 +14861,9 @@
   "kitUnavailable": "Kit non disponibile",
   "kitLink": "identity.json: collegamento simbolico",
   "kitUnreadable": "identity.json illeggibile",
-  "kitNoIdentityShort": "Nessuna identità",
   "kitApplying": "Applicazione in corso…",
   "kitReapply": "Riapplica",
-  "kitRunSettings": "Impostazioni del progetto: comando di avvio e porta",
-  "kitPanel": "{id, select, identity{Brand} description{Descrizione} rules{Regole} plan{Piano} settings{Impostazioni} other{{id}}}",
+  "kitPanel": "{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Fonti} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}",
   "@kitPanel": {
     "placeholders": {
       "id": {
@@ -14873,32 +14871,142 @@
       }
     }
   },
-  "kitPillDescription": "Descrizione {mark}",
-  "@kitPillDescription": {
+  "kitWhat": "{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Le pagine web da cui l’agente prende le informazioni.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}",
+  "@kitWhat": {
     "placeholders": {
-      "mark": {
+      "id": {
         "type": "String"
       }
     }
   },
-  "kitPillRules": "Regole {mark}",
-  "@kitPillRules": {
+  "kitState": "{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} other{{state}}}",
+  "@kitState": {
     "placeholders": {
-      "mark": {
+      "state": {
         "type": "String"
       }
     }
   },
-  "kitPillPlan": "Piano {progress}",
-  "@kitPillPlan": {
+  "kitVerb": "{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} other{{verb}}}",
+  "@kitVerb": {
     "placeholders": {
-      "progress": {
+      "verb": {
         "type": "String"
       }
     }
   },
-  "kitNoRun": "Nessun comando di avvio salvato",
-  "kitNoIdentityOpen": "Nessuna identità: aprila da Identità",
+  "kitGroup": "{group, select, project{Progetto} agent{Agente} services{Servizi} other{{group}}}",
+  "@kitGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "kitPlanDone": "{done} di {total} fatti",
+  "@kitPlanDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kitRulesOn": "{count, plural, =1{1 attiva} other{{count} attive}}",
+  "@kitRulesOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitSkillsReady": "{count, plural, =1{1 pronta} other{{count} pronte}}",
+  "@kitSkillsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitMemoryNotes": "{count, plural, =1{1 nota} other{{count} note}}",
+  "@kitMemoryNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitAgents": "{count, plural, =1{1 agente} other{{count} agenti}}",
+  "@kitAgents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitPages": "{count, plural, =1{1 pagina} other{{count} pagine}}",
+  "@kitPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitVars": "{count, plural, =1{1 variabile} other{{count} variabili}}",
+  "@kitVars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitApps": "{count, plural, =1{1 app} other{{count} app}}",
+  "@kitApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitDetach": "Stacca",
+  "kitDetachHint": "Stacca come scheda sua, accanto al Kit. Puoi anche trascinarla fuori dalla barra.",
+  "kitReattach": "Riaggancia",
+  "kitFront": "Porta davanti",
+  "kitInWindow": "È staccata: sta in una finestra sua.",
+  "kitInTile": "È staccata: sta in una scheda sua, nella pagina.",
+  "kitDetachedShort": "Staccata",
+  "kitReading": "Leggo il progetto…",
+  "kitStaleHint": "Hai cambiato il brand: i file del progetto hanno ancora quello vecchio.",
+  "kitBrokenHint": "Il file del brand non si legge. Aprilo prima di salvarne uno nuovo.",
+  "kitPort": "Porta {port}",
+  "@kitPort": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "kitCap": "Fino a {usd} $ al mese",
+  "@kitCap": {
+    "placeholders": {
+      "usd": {
+        "type": "String"
+      }
+    }
+  },
+  "kitTabOf": "{name}: {state}",
+  "@kitTabOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
   "kitStaleIdentity": "Identità modificata, non applicata",
   "kitContrast": "Contrasto testo/sfondo {ratio}:1",
   "@kitContrast": {

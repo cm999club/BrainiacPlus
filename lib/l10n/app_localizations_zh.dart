@@ -18855,50 +18855,227 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kitUnreadable => 'identity.json 无法读取';
 
   @override
-  String get kitNoIdentityShort => '没有形象';
-
-  @override
   String get kitApplying => '正在应用…';
 
   @override
   String get kitReapply => '重新应用';
 
   @override
-  String get kitRunSettings => '项目设置：启动命令和端口';
-
-  @override
   String kitPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'identity': '品牌',
       'description': '描述',
-      'rules': '规则',
       'plan': '计划',
-      'settings': '设置',
+      'settings': '启动',
+      'rules': '规则',
+      'skills': '技能',
+      'memory': '记忆',
+      'subagents': '团队',
+      'sources': '来源',
+      'database': '数据库',
+      'env': '变量',
+      'craft': '创意应用',
+      'engine': 'AI 引擎',
+      'add': '添加',
       'other': '$id',
     });
     return '$_temp0';
   }
 
   @override
-  String kitPillDescription(String mark) {
-    return '描述 $mark';
+  String kitWhat(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'identity': '名称、颜色和标志。智能体创建的每个界面都会使用。',
+      'description': '用两行话说明项目做什么。这是智能体最先读的内容。',
+      'plan': '工作的步骤。智能体每完成一步就会勾选。',
+      'settings': '启动项目的命令和端口。',
+      'rules': '你希望智能体在这个项目中如何工作。',
+      'skills': '现成的说明，智能体在需要时遵循。',
+      'memory': '智能体在不同对话之间记住的内容。',
+      'subagents': '在后台工作的专家。没有专家时由通用智能体工作。',
+      'sources': '智能体获取信息的网页。',
+      'database': '使用 Supabase 管理项目的表、登录和文件。',
+      'env': '项目从 .env 文件读取的键和值。',
+      'craft': '智能体在此可用的绘图、照片、视频和 3D 应用。',
+      'engine': '仅供此项目使用的云端模型，使用你自己的密钥。',
+      'add': '此项目尚未使用的服务。',
+      'other': '$id',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillRules(String mark) {
-    return '规则 $mark';
+  String kitState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'toCreate': '待创建',
+      'toWrite': '待编写',
+      'none': '暂无',
+      'empty': '空',
+      'toChoose': '待选择',
+      'applied': '已应用',
+      'saved': '已保存',
+      'written': '已编写',
+      'ready': '就绪',
+      'stale': '需重新应用',
+      'broken': '文件无法读取',
+      'local': '在这台电脑上',
+      'cloud': '在云端',
+      'other': '$state',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillPlan(String progress) {
-    return '计划 $progress';
+  String kitVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'create': '创建',
+      'write': '编写',
+      'add': '添加',
+      'choose': '选择',
+      'open': '打开',
+      'check': '检查',
+      'other': '$verb',
+    });
+    return '$_temp0';
   }
 
   @override
-  String get kitNoRun => '未保存启动命令';
+  String kitGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'project': '项目',
+      'agent': '智能体',
+      'services': '服务',
+      'other': '$group',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get kitNoIdentityOpen => '没有形象：从“形象”中打开';
+  String kitPlanDone(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String kitRulesOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条启用',
+      one: '1 条启用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitSkillsReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项就绪',
+      one: '1 项就绪',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitMemoryNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条笔记',
+      one: '1 条笔记',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个智能体',
+      one: '1 个智能体',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个网页',
+      one: '1 个网页',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitVars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个变量',
+      one: '1 个变量',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitApps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个应用',
+      one: '1 个应用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kitDetach => '分离';
+
+  @override
+  String get kitDetachHint => '分离为独立卡片，放在 Kit 旁边。也可以把它拖出栏外。';
+
+  @override
+  String get kitReattach => '重新归位';
+
+  @override
+  String get kitFront => '置于最前';
+
+  @override
+  String get kitInWindow => '已分离：在独立窗口中。';
+
+  @override
+  String get kitInTile => '已分离：在页面的独立卡片中。';
+
+  @override
+  String get kitDetachedShort => '已分离';
+
+  @override
+  String get kitReading => '正在读取项目…';
+
+  @override
+  String get kitStaleHint => '你更改了品牌：项目文件仍是旧的。';
+
+  @override
+  String get kitBrokenHint => '无法读取品牌文件。请先打开它，再保存新的。';
+
+  @override
+  String kitPort(String port) {
+    return '端口 $port';
+  }
+
+  @override
+  String kitCap(String usd) {
+    return '每月最多 $usd 美元';
+  }
+
+  @override
+  String kitTabOf(String name, String state) {
+    return '$name：$state';
+  }
 
   @override
   String get kitStaleIdentity => '形象已修改，尚未应用';

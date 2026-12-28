@@ -30181,12 +30181,6 @@ abstract class AppLocalizations {
   /// **'identity.json illeggibile'**
   String get kitUnreadable;
 
-  /// No description provided for @kitNoIdentityShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna identità'**
-  String get kitNoIdentityShort;
-
   /// No description provided for @kitApplying.
   ///
   /// In it, this message translates to:
@@ -30199,47 +30193,161 @@ abstract class AppLocalizations {
   /// **'Riapplica'**
   String get kitReapply;
 
-  /// No description provided for @kitRunSettings.
-  ///
-  /// In it, this message translates to:
-  /// **'Impostazioni del progetto: comando di avvio e porta'**
-  String get kitRunSettings;
-
   /// No description provided for @kitPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, identity{Brand} description{Descrizione} rules{Regole} plan{Piano} settings{Impostazioni} other{{id}}}'**
+  /// **'{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Fonti} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}'**
   String kitPanel(String id);
 
-  /// No description provided for @kitPillDescription.
+  /// No description provided for @kitWhat.
   ///
   /// In it, this message translates to:
-  /// **'Descrizione {mark}'**
-  String kitPillDescription(String mark);
+  /// **'{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Le pagine web da cui l’agente prende le informazioni.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}'**
+  String kitWhat(String id);
 
-  /// No description provided for @kitPillRules.
+  /// No description provided for @kitState.
   ///
   /// In it, this message translates to:
-  /// **'Regole {mark}'**
-  String kitPillRules(String mark);
+  /// **'{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} other{{state}}}'**
+  String kitState(String state);
 
-  /// No description provided for @kitPillPlan.
+  /// No description provided for @kitVerb.
   ///
   /// In it, this message translates to:
-  /// **'Piano {progress}'**
-  String kitPillPlan(String progress);
+  /// **'{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} other{{verb}}}'**
+  String kitVerb(String verb);
 
-  /// No description provided for @kitNoRun.
+  /// No description provided for @kitGroup.
   ///
   /// In it, this message translates to:
-  /// **'Nessun comando di avvio salvato'**
-  String get kitNoRun;
+  /// **'{group, select, project{Progetto} agent{Agente} services{Servizi} other{{group}}}'**
+  String kitGroup(String group);
 
-  /// No description provided for @kitNoIdentityOpen.
+  /// No description provided for @kitPlanDone.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna identità: aprila da Identità'**
-  String get kitNoIdentityOpen;
+  /// **'{done} di {total} fatti'**
+  String kitPlanDone(int done, int total);
+
+  /// No description provided for @kitRulesOn.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 attiva} other{{count} attive}}'**
+  String kitRulesOn(int count);
+
+  /// No description provided for @kitSkillsReady.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 pronta} other{{count} pronte}}'**
+  String kitSkillsReady(int count);
+
+  /// No description provided for @kitMemoryNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 nota} other{{count} note}}'**
+  String kitMemoryNotes(int count);
+
+  /// No description provided for @kitAgents.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 agente} other{{count} agenti}}'**
+  String kitAgents(int count);
+
+  /// No description provided for @kitPages.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 pagina} other{{count} pagine}}'**
+  String kitPages(int count);
+
+  /// No description provided for @kitVars.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 variabile} other{{count} variabili}}'**
+  String kitVars(int count);
+
+  /// No description provided for @kitApps.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 app} other{{count} app}}'**
+  String kitApps(int count);
+
+  /// No description provided for @kitDetach.
+  ///
+  /// In it, this message translates to:
+  /// **'Stacca'**
+  String get kitDetach;
+
+  /// No description provided for @kitDetachHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Stacca come scheda sua, accanto al Kit. Puoi anche trascinarla fuori dalla barra.'**
+  String get kitDetachHint;
+
+  /// No description provided for @kitReattach.
+  ///
+  /// In it, this message translates to:
+  /// **'Riaggancia'**
+  String get kitReattach;
+
+  /// No description provided for @kitFront.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta davanti'**
+  String get kitFront;
+
+  /// No description provided for @kitInWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'È staccata: sta in una finestra sua.'**
+  String get kitInWindow;
+
+  /// No description provided for @kitInTile.
+  ///
+  /// In it, this message translates to:
+  /// **'È staccata: sta in una scheda sua, nella pagina.'**
+  String get kitInTile;
+
+  /// No description provided for @kitDetachedShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Staccata'**
+  String get kitDetachedShort;
+
+  /// No description provided for @kitReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo il progetto…'**
+  String get kitReading;
+
+  /// No description provided for @kitStaleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai cambiato il brand: i file del progetto hanno ancora quello vecchio.'**
+  String get kitStaleHint;
+
+  /// No description provided for @kitBrokenHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file del brand non si legge. Aprilo prima di salvarne uno nuovo.'**
+  String get kitBrokenHint;
+
+  /// No description provided for @kitPort.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta {port}'**
+  String kitPort(String port);
+
+  /// No description provided for @kitCap.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a {usd} \$ al mese'**
+  String kitCap(String usd);
+
+  /// No description provided for @kitTabOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {state}'**
+  String kitTabOf(String name, String state);
 
   /// No description provided for @kitStaleIdentity.
   ///
