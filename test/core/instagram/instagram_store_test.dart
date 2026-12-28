@@ -128,6 +128,28 @@ void main() {
     );
   }, skip: Platform.isWindows ? 'links need a permission there' : false);
 
+  test('a folder that is not one is an error with a reason, as any other of '
+      'the disk', () async {
+    store.dir.parent.createSync(recursive: true);
+    File(store.dir.path).writeAsStringSync('');
+    for (final write in [
+      () => store.connect(kFakeInstagramKey, _accounts),
+      () => store.record(_record(1)),
+    ]) {
+      await expectLater(
+        write(),
+        throwsA(
+          isA<FileSystemException>().having(
+            (e) => e.message,
+            'message',
+            contains('non è una cartella vera'),
+          ),
+        ),
+      );
+    }
+    expect(store.readKey(), isNull);
+  });
+
   test('no model ever sees the key', () async {
     await store.connect(kFakeInstagramKey, _accounts);
     expect(gatewayKnownSecrets(home.path), contains(kFakeInstagramKey));

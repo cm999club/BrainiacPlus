@@ -231,13 +231,17 @@ class InstagramPublication {
         final answer = await api.publish(post.account, container);
         return await _published(answer.id, answer.issue);
       } on InstagramException catch (e) {
-        if (e.problem == InstagramProblem.network) {
-          // The request may have got through.
-          if (await _isOut(container)) return await _published(null);
+        // Instagram itself said «not now»: the same one, a little later.
+        final later =
+            e.problem.mayPass &&
+            e.problem != InstagramProblem.network &&
+            pause > 0;
+        if (!later) {
+          if (!e.refused && await _isOut(container)) {
+            return await _published(null);
+          }
           rethrow;
         }
-        // Instagram itself said «not now».
-        if (!e.problem.mayPass || pause == 0) rethrow;
       }
       await _wait(Duration(seconds: pause));
     }
@@ -267,15 +271,15 @@ class InstagramPublication {
     _step(InstagramStage.published, 1);
     Uri? link;
     try {
-      // Only a courtesy: the post is out whatever happens here.
       if (id != null) {
         link = (await api.media(id)).link;
       } else if (post.kind == InstagramPostKind.reel) {
         final mine = (await api.recent(post.account, count: 5)).where(_isMine);
         (id, link) = (mine.firstOrNull?.id, mine.firstOrNull?.link);
       }
-    } on InstagramException {
-      // It is found on the profile.
+    } on Object {
+      // Only a courtesy: the post is out whatever happens here, and it is
+      // found on the profile.
     }
     return InstagramPublished(
       id: id,

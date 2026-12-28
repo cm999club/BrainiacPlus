@@ -57,8 +57,9 @@ più 1920, 9:16 consigliato, 25 Mbps, indice (`moov`) all'inizio.
 4. **L'invio** crea il contenitore, manda i byte, aspetta che Instagram li
    lavori, pubblica. Se la rete cade riprende dal byte a cui era arrivato. Se
    i byte mandati non hanno l'impronta approvata, non pubblica.
-5. **Un esito incerto non si ripete da solo**: se la risposta alla
-   pubblicazione si perde, l'app chiede a Instagram com'è finita. Due post
+5. **Un esito incerto non si ripete da solo**: «non è uscito» lo dice solo un
+   rifiuto di Meta. Dopo una risposta persa o illeggibile, o un guasto suo,
+   l'app chiede a Instagram com'è finita, e se non si sa lo dice. Due post
    uguali sono peggio di un errore.
 
 «Prova senza pubblicare» fa i passi 1–4 e si ferma prima di pubblicare: è il

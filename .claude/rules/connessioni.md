@@ -174,9 +174,12 @@ loro regole (`github.md`, `gateway.md`).
   pagina o dalla chat. Il sì vale per profilo, testo, collaboratori, etichetta
   AI, copertina e impronta SHA-256 del file: se i byte mandati hanno
   un'altra impronta non si pubblica.
-- **Una risposta persa non si ripete da sola**: si chiede a Instagram com'è
-  finita, e se non si sa lo si dice (`InstagramProblem.unclear`). Due post
-  uguali sono peggio di un errore.
+- **«Non è uscito» lo dice solo un rifiuto di Meta**
+  (`InstagramException.refused`). Dopo una risposta persa o illeggibile, o un
+  guasto suo, si chiede a Instagram com'è finita, e se non si sa lo si dice
+  (`InstagramProblem.unclear`). Due post uguali sono peggio di un errore.
+- Una volta fuori, ciò che segue (link, registro) non può più farlo sembrare
+  un errore.
 - La chiave viaggia solo nell'intestazione, solo verso `graph.facebook.com` e
   `rupload.facebook.com`, senza seguire rimandi. Sta con profili e registro in
   `~/.brainiac/social` (`InstagramStore`).

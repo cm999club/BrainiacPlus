@@ -113,6 +113,12 @@ class FakeInstagram {
       .putIfAbsent(call, () => [])
       .addAll([for (var i = 0; i < times; i++) FakeAnswer.lost(after: after)]);
 
+  /// Meta does it, and what comes back does not say so: a fault of its own, or
+  /// somebody else's page on the way.
+  void garble(String call, int status, Object body) => instead
+      .putIfAbsent(call, () => [])
+      .add(FakeAnswer(status, body, after: true));
+
   Future<http.StreamedResponse> _answer(http.BaseRequest request) async {
     final url = request.url;
     if (url.scheme != 'https' || request.followRedirects) {
@@ -145,10 +151,8 @@ class FakeInstagram {
       if (!call.startsWith(start) || answers.isEmpty) continue;
       final answer = answers.removeAt(0);
       if (answer == null) break;
-      if (answer.isLost) {
-        if (answer.after) _do(request, path, body);
-        throw http.ClientException('Connection closed', url);
-      }
+      if (answer.after) _do(request, path, body);
+      if (answer.isLost) throw http.ClientException('Connection closed', url);
       return _json(answer.status, answer.body);
     }
     if (toUpload) return _receive(request, url.pathSegments.last);
@@ -254,7 +258,7 @@ class FakeInstagram {
 }
 
 class FakeAnswer {
-  FakeAnswer(this.status, this.body) : isLost = false, after = false;
+  FakeAnswer(this.status, this.body, {this.after = false}) : isLost = false;
   FakeAnswer.lost({required this.after}) : isLost = true, status = 0, body = '';
 
   final int status;
@@ -262,6 +266,8 @@ class FakeAnswer {
   /// A map, sent as JSON, or a text sent as it is.
   final Object body;
   final bool isLost;
+
+  /// Whether Meta did what was asked all the same.
   final bool after;
 }
 

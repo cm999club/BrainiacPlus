@@ -155,6 +155,24 @@ void main() {
       expect(InstagramStore(page.home.path).readKey(), isNull);
     });
 
+    testWidgets('a key that cannot be saved says why, and can be tried again', (
+      tester,
+    ) async {
+      final folder = InstagramStore(page.home.path).dir;
+      folder.parent.createSync(recursive: true);
+      final inTheWay = File(folder.path)..writeAsStringSync('');
+      await pump(tester, connected: false);
+      await tap(tester, key('understood'));
+      page.copied(kFakeInstagramKey);
+      await tap(tester, key('paste'));
+      await until(tester, () => key('wrong').evaluate().isNotEmpty);
+      expect(find.textContaining('non è una cartella vera'), findsOneWidget);
+      expect(page.link.connected, isFalse);
+      inTheWay.deleteSync();
+      await tap(tester, key('paste'));
+      await until(tester, () => page.link.connected);
+    });
+
     testWidgets('the key of another program is offered, never taken by '
         'itself', (tester) async {
       Directory(

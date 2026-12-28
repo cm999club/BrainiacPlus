@@ -129,10 +129,14 @@ class InstagramStore {
     return key.isEmpty ? null : key;
   }
 
-  /// Keeps a key that Meta has just accepted, with its profiles.
+  /// Keeps a key that Meta has just accepted, with its profiles. Throws a
+  /// [FileSystemException] whose message is for the person.
   Future<void> connect(String key, List<InstagramAccount> accounts) async {
-    await _write(accountsFile, [for (final a in accounts) a.toJson()]);
-    await writeGatewayTokenFile(keyFile, '$key\n', root: dir);
+    await _write(
+      accountsFile,
+      jsonEncode([for (final a in accounts) a.toJson()]),
+    );
+    await _write(keyFile, '$key\n');
   }
 
   /// Forgets the key and its profiles. The log stays: it is the person's.
@@ -155,9 +159,12 @@ class InstagramStore {
     for (final one in _read(logFile)) ?InstagramRecord.fromJson(one),
   ];
 
-  Future<void> record(InstagramRecord record) => _write(logFile, [
-    for (final one in [record, ...log()].take(logKeep)) one.toJson(),
-  ]);
+  Future<void> record(InstagramRecord record) => _write(
+    logFile,
+    jsonEncode([
+      for (final one in [record, ...log()].take(logKeep)) one.toJson(),
+    ]),
+  );
 
   /// The key to hide from a model, an MCP client or an exporter.
   List<String> knownSecrets() => [?readKey()];
@@ -176,6 +183,13 @@ class InstagramStore {
     }
   }
 
-  Future<void> _write(String name, List<Object?> items) =>
-      writeGatewayTokenFile(name, jsonEncode(items), root: dir);
+  /// Whatever stops it is an error of the disk for who calls: a folder that
+  /// is a link has its own kind, and nobody here has to know it.
+  Future<void> _write(String name, String text) async {
+    try {
+      await writeGatewayTokenFile(name, text, root: dir);
+    } on GatewayTokenFileException catch (e) {
+      throw FileSystemException(e.message, dir.path);
+    }
+  }
 }

@@ -283,6 +283,74 @@ void main() {
       expect(meta.prepared, hasLength(1));
     });
 
+    for (final (what, status, body) in const <(String, int, Object)>[
+      ('an answer without the number', 200, {'success': true}),
+      ('a page instead of an answer', 200, '<html>Accedi alla rete</html>'),
+      ('an address to go to instead', 302, ''),
+    ]) {
+      test('$what: it looks, and finds it out', () async {
+        final one = publication();
+        await one.prepare();
+        meta.garble('POST 17841400000000001/media_publish', status, body);
+        final done = await one.publish();
+        expect(done.id, meta.public.single.mediaId);
+        expect(
+          meta.calls.where((c) => c.endsWith('media_publish')),
+          hasLength(1),
+        );
+      });
+    }
+
+    test('Meta breaks down three times, and the last one was done', () async {
+      final one = publication();
+      await one.prepare();
+      const call = 'POST 17841400000000001/media_publish';
+      meta.refuse(call, code: 2, status: 500, times: 2);
+      meta.garble(call, 500, const {
+        'error': {'message': 'An unexpected error has occurred.', 'code': 2},
+      });
+      final done = await one.publish();
+      expect(done.id, meta.public.single.mediaId);
+    });
+
+    test(
+      'Meta breaks down three times, and nothing was done: it says so',
+      () async {
+        final one = publication();
+        await one.prepare();
+        const call = 'POST 17841400000000001/media_publish';
+        meta.refuse(call, code: 2, status: 500, times: 3);
+        expect(await problem(one.publish()), InstagramProblem.temporary);
+        expect(meta.public, isEmpty);
+      },
+    );
+
+    test('a «no» from Meta itself is taken at its word', () async {
+      final one = publication();
+      await one.prepare();
+      meta.refuse(
+        'POST 17841400000000001/media_publish',
+        code: 4,
+        subcode: 2207051,
+      );
+      meta.calls.clear();
+      expect(await problem(one.publish()), InstagramProblem.restricted);
+      expect(meta.calls, ['POST 17841400000000001/media_publish']);
+    });
+
+    test('still not ready the third time: not out, and it says so', () async {
+      final one = publication();
+      await one.prepare();
+      meta.refuse(
+        'POST 17841400000000001/media_publish',
+        code: 9007,
+        subcode: 2207027,
+        times: 3,
+      );
+      expect(await problem(one.publish()), InstagramProblem.notReady);
+      expect(meta.public, isEmpty);
+    });
+
     test('a story whose answer is lost is out, without a link', () async {
       final one = publication(kind: InstagramPostKind.story);
       await one.prepare();
@@ -304,6 +372,17 @@ void main() {
     final one = publication();
     await one.prepare();
     meta.drop('GET 1799', times: 9);
+    final done = await one.publish();
+    expect(done.id, isNotNull);
+    expect(done.link, isNull);
+  });
+
+  test('nor is one that comes in a shape nobody expected', () async {
+    final one = publication();
+    await one.prepare();
+    meta.instead['GET 1799'] = [
+      FakeAnswer(200, const {'id': '17990000000', 'like_count': 'tanti'}),
+    ];
     final done = await one.publish();
     expect(done.id, isNotNull);
     expect(done.link, isNull);

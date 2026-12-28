@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -149,7 +148,7 @@ class InstagramPublisher extends StateNotifier<InstagramJob?> {
           sha256: job.post.video.sha256,
         ),
       );
-    } on FileSystemException {
+    } on Object {
       // It is public all the same: only the line in the log is missing.
     }
     if (!mounted) return;

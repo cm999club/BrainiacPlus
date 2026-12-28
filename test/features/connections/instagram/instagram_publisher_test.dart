@@ -90,6 +90,19 @@ void main() {
     expect(link().quotas[_home.id], (used: 3, total: 50));
   });
 
+  test('a post that cannot be written down is out all the same', () async {
+    // The folder goes bad while the video travels.
+    meanwhile = () {
+      if (!store().dir.existsSync()) return;
+      store().dir.deleteSync(recursive: true);
+      File(store().dir.path).writeAsStringSync('');
+    };
+    final done = await publisher().go(post());
+    expect(meta.public, hasLength(1));
+    expect(done!.problem, isNull);
+    expect(done.result!.link, isNotNull);
+  });
+
   test('a trial stops where nobody sees it, and the yes adds only the last '
       'step', () async {
     final tried = await publisher().go(post(), trial: true);
@@ -277,6 +290,21 @@ void main() {
       expect(link().accounts.single.username, 'casa.nuova');
       expect(store().accounts().single.username, 'casa.nuova');
     });
+
+    test(
+      'a new name that cannot be kept does not leave it asking for ever',
+      () async {
+        meta.accounts = [
+          {'id': _home.id, 'username': 'casa_nuova'},
+        ];
+        // The key is read before the folder goes bad.
+        final asking = container.read(instagramLinkProvider.notifier).check();
+        store().dir.deleteSync(recursive: true);
+        File(store().dir.path).writeAsStringSync('');
+        await asking;
+        expect(link().busy, isFalse);
+      },
+    );
 
     test('without a line the last answer stays', () async {
       await linker().check();

@@ -81,6 +81,12 @@ class InstagramException implements Exception {
   final int? code;
   final int? subcode;
 
+  /// Whether Meta itself refused, so what was asked did not happen. After
+  /// anything else (a lost line, a page in the place of the answer, a fault of
+  /// theirs) it may have happened all the same.
+  bool get refused =>
+      problem == InstagramProblem.notReady || code != null && !problem.mayPass;
+
   @override
   String toString() => [
     'Instagram: ${problem.name}',
