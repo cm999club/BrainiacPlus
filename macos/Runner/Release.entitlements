@@ -9,5 +9,12 @@
 	<false/>
 	<key>com.apple.security.network.client</key>
 	<true/>
+	<!-- L'app firmata gira col «hardened runtime», che chiude il microfono
+	     e gli altri programmi a chi non li dichiara: ⌘M ascolta, e prima di
+	     macOS 15 il Cestino passa dal Finder. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
 </dict>
 </plist>
