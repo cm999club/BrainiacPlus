@@ -53,6 +53,10 @@ void main() {
           '--command=photocraft-cli',
           'ai.storyteller.photocraft',
           'mcp',
+          '--automation-read-root',
+          '/',
+          '--automation-write-root',
+          '/',
         ]),
       );
       expect(s.env, isEmpty);
@@ -101,28 +105,108 @@ void main() {
       }
     });
 
-    test('dopo «mcp» nessun flag: l\'app aperta che lascia entrare gli '
-        'agenti si vede lavorare', () {
+    test('mai --headless: l\'app aperta che lascia entrare gli agenti si '
+        'vede lavorare', () {
       for (final app in craftSuite) {
         final args = craftMcpServer(app, _roots).args;
-        expect(args.last, 'mcp', reason: app.id);
+        expect(args, isNot(contains('--headless')), reason: app.id);
       }
     });
 
-    test(
-      'nessun flag di confinamento delle app: né --automation-* né --root',
-      () {
-        // Prendono una cartella sola (vectorcraft e wordcraft escono,
-        // photocraft tiene l'ultima) e le root sono due: il confine è il
-        // sandbox Flatpak.
-        for (final app in craftSuite) {
-          for (final arg in craftMcpServer(app, _moreRoots).args) {
-            expect(arg, isNot(startsWith('--automation')), reason: app.id);
-            expect(arg, isNot(startsWith('--root')), reason: app.id);
-          }
+    test('solo chi senza non lavora riceve le cartelle, una volta sola: '
+        'tutto quello che il sandbox lascia vedere', () {
+      final named = <String>{};
+      for (final app in craftSuite) {
+        final args = craftMcpServer(app, _moreRoots).args;
+        final after = args.sublist(args.indexOf('mcp') + 1);
+        if (after.isEmpty) continue;
+        named.add(app.id);
+        // wordcraft esce se un flag si ripete.
+        expect(after, [
+          '--automation-read-root',
+          '/',
+          '--automation-write-root',
+          '/',
+        ], reason: app.id);
+      }
+      expect(named, {'photocraft', 'effectcraft', 'designcraft', 'wordcraft'});
+    });
+
+    test('una versione che non conosce quei flag non li riceve', () {
+      List<String> args(String version) => craftMcpServer(
+        _app('designcraft'),
+        _roots,
+        launch: CraftLaunch.flatpak(version: version),
+      ).args;
+      expect(args('0.7.1').last, 'mcp');
+      expect(args('0.23.0'), contains('--automation-read-root'));
+    });
+
+    group('da un\'AppImage', () {
+      const cli = '/home/u/.brainiac/craft_cli/vectorcraft/vectorcraft-cli';
+      const launch = CraftLaunch.appImage(
+        cli: cli,
+        home: '/home/u',
+        agents: '/home/u/Documenti/ArtCraft/Agents/VectorCraft',
+        hidden: ['/run/user'],
+      );
+
+      test('bubblewrap con la home vuota, salvo progetti e cartelle '
+          'dell\'app', () {
+        final s = craftMcpServer(_app('vectorcraft'), _roots, launch: launch);
+        expect(s.command, kCraftBwrap);
+        expect(s.args.sublist(s.args.length - 2), [cli, 'mcp']);
+        final line = s.args.join(' ');
+        expect(line, contains('--ro-bind / /'));
+        expect(line, contains('--tmpfs /tmp --tmpfs /run/user'));
+        for (final root in _roots) {
+          expect(line, contains('--bind-try $root $root'));
         }
-      },
-    );
+        // L'ordine conta: la home si svuota prima di rimetterci qualcosa, e
+        // i segreti dell'app si coprono dopo le radici.
+        final emptied = line.indexOf('--tmpfs /home/u ');
+        final secrets = line.indexOf('--tmpfs /home/u/.brainiac');
+        expect(emptied, lessThan(line.indexOf('--bind-try /home/u/.config')));
+        expect(secrets, greaterThan(line.lastIndexOf('--bind-try')));
+        expect(line.indexOf('--ro-bind $cli'), greaterThan(secrets));
+      });
+
+      test('si riconosce, e uno che le somiglia no', () {
+        final s = craftMcpServer(_app('vectorcraft'), _roots, launch: launch);
+        expect(isCraftServer(s), isTrue);
+        expect(
+          isCraftServer(
+            const McpServerConfig(
+              name: 'vectorcraft',
+              command: '/usr/bin/bwrap',
+              args: ['--ro-bind', '/', '/', '/opt/vectorcraft-cli', 'mcp'],
+            ),
+          ),
+          isFalse,
+        );
+      });
+
+      test('si passa dal Flatpak all\'AppImage tenendo acceso e fidato; '
+          'senza notizie resta com\'era', () {
+        final old = craftMcpServer(
+          _app('vectorcraft'),
+          _roots,
+          trusted: true,
+        ).copyWith(enabled: false);
+        final now = rebuildCraftServers(
+          [old],
+          _roots,
+          launches: {'vectorcraft': launch},
+        ).single;
+        expect(now.command, kCraftBwrap);
+        expect((now.trusted, now.enabled), (true, false));
+        expect(rebuildCraftServers([now], _moreRoots).single, same(now));
+        expect(
+          rebuildCraftServers([old], _moreRoots, launchedOnly: true).single,
+          same(old),
+        );
+      });
+    });
 
     test('nome = slug = id, e ogni tool ammesso sta nei 64 caratteri', () {
       for (final app in craftSuite) {

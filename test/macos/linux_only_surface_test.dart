@@ -202,6 +202,9 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/craft_apps/craft_launcher_discovery.dart',
     'lib/features/craft_apps/craft_launcher_files.dart',
     'lib/features/craft_apps/craft_mcp.dart',
+    'lib/features/craft_apps/craft_mcp_controller.dart',
+    // Solo il nome della finestra di un'app ArtCraft, per l'estensione GNOME.
+    'lib/features/ai_assistant/tool_activity/window_pointer.dart',
     'lib/features/craft_apps/craft_suite.dart',
     'lib/features/craft_apps/craft_suite_provider.dart',
     'lib/features/craft_apps/craft_suite_service.dart',

@@ -78,10 +78,10 @@ String blenderOverlayScript(String step, String label) => _script.replaceFirst(
 );
 
 const _script = r'''
-import base64, json, sys, time, types
+import base64, json, math, sys, time, types
 import bpy
 call = json.loads(base64.b64decode('__CALL__'))
-m = sys.modules.setdefault('brainiacplus_overlay', types.ModuleType('brainiacplus_overlay'))
+m = sys.modules.setdefault('brainiacplus_overlay_2', types.ModuleType('brainiacplus_overlay_2'))
 if not hasattr(m, 'draw'):
     if bpy.app.version < (3, 4):
         raise RuntimeError('Blender too old for the overlay')
@@ -89,58 +89,177 @@ if not hasattr(m, 'draw'):
     from bpy_extras.view3d_utils import location_3d_to_region_2d
     from gpu_extras.batch import batch_for_shader
     from mathutils import Vector
-    m.label, m.until, m.targets, m.watching, m.handle = '', 0, set(), False, None
-    VIOLET, NIGHT, TAG = (.78, .36, 1, 1), (.13, .05, .25, .95), (.45, .13, .75, .95)
+    m.label, m.until, m.targets, m.watching, m.handle = '', 0, [], False, None
+    m.working, m.since, m.at = False, 0, {}
+    VIOLET, PINK, WHITE = (.66, .33, 1), (.96, .35, .86), (1, 1, 1)
+    NIGHT = (.07, .04, .14)
+    # One stop of the pointer: the way there, then the press.
+    TRAVEL, STAY, STOPS = .55, .35, 8
 
     def uid(block):
         # Blender 4.2 renamed it.
         return getattr(block, 'session_uid', None) or getattr(block, 'session_uuid', None) or block.name
 
-    def box(x0, y0, x1, y1, color, t=None):
+    def fill(points, color, alpha=1):
         shader = gpu.shader.from_builtin('UNIFORM_COLOR')
         shader.bind()
-        shader.uniform_float('color', color)
-        bars = [(x0, y0, x1, y1)] if t is None else [
-            (x0, y0, x1, y0 + t), (x0, y1 - t, x1, y1),
-            (x0, y0, x0 + t, y1), (x1 - t, y0, x1, y1)]
-        for a, b, c, d in bars:
-            batch_for_shader(shader, 'TRI_FAN', {'pos': [(a, b), (c, b), (c, d), (a, d)]}).draw(shader)
+        shader.uniform_float('color', (*color, alpha))
+        batch_for_shader(shader, 'TRIS', {'pos': points}).draw(shader)
 
-    def text(x, y, size, words, back, s):
+    def line(points, color, alpha=1, width=2):
+        # The polyline shader smooths its own edges.
+        shader = gpu.shader.from_builtin('POLYLINE_UNIFORM_COLOR')
+        shader.bind()
+        shader.uniform_float('viewportSize', gpu.state.viewport_get()[2:])
+        shader.uniform_float('lineWidth', width)
+        shader.uniform_float('color', (*color, alpha))
+        batch_for_shader(shader, 'LINE_STRIP', {'pos': [(x, y, 0) for x, y in points]}).draw(shader)
+
+    def rounded(x0, y0, x1, y1, r):
+        r = max(0, min(r, (x1 - x0) / 2, (y1 - y0) / 2))
+        out = []
+        for cx, cy, a in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)):
+            for i in range(9):
+                t = math.radians(a + i * 11.25)
+                out.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+        return out + out[:1]
+
+    def circle(x, y, r):
+        return [(x + r * math.cos(i * math.pi / 16), y + r * math.sin(i * math.pi / 16)) for i in range(33)]
+
+    def solid(points, color, alpha=1):
+        # Any of our shapes seen from inside is a fan around its middle.
+        cx = sum(p[0] for p in points) / len(points)
+        cy = sum(p[1] for p in points) / len(points)
+        fill([q for a, b in zip(points, points[1:]) for q in ((cx, cy), a, b)], color, alpha)
+
+    def pill(x, y, words, size, s, back, alpha=1, dot=None):
         blf.size(0, size * s)
-        w, h = blf.dimensions(0, words)
-        box(x, y, x + w + 20 * s, y + h + 16 * s, back)
-        blf.color(0, 1, 1, 1, 1)
-        blf.position(0, x + 10 * s, y + 8 * s, 0)
+        w, h = blf.dimensions(0, words)[0], size * .74 * s
+        lead = 16 * s if dot is not None else 0
+        x1, y1 = x + w + lead + 22 * s, y + h + 14 * s
+        for grow, a in ((5, .06), (3, .10), (1, .14)):
+            g = grow * s
+            solid(rounded(x - g, y - g - 2 * s, x1 + g, y1 + g - 2 * s, 99 * s), (0, 0, 0), a * alpha)
+        shape = rounded(x, y, x1, y1, 10 * s)
+        solid(shape, back, .94 * alpha)
+        line(shape, WHITE, .22 * alpha, 1.2 * s)
+        if dot is not None:
+            solid(circle(x + 14 * s, (y + y1) / 2, 3.6 * s), PINK, alpha)
+            line(circle(x + 14 * s, (y + y1) / 2, (3.6 + 5 * dot) * s), PINK, (1 - dot) * alpha, 1.4 * s)
+        blf.color(0, 1, 1, 1, alpha)
+        blf.position(0, x + 11 * s + lead, y + 7 * s, 0)
         blf.draw(0, words)
-        return (x, y, x + w + 20 * s, y + h + 16 * s)
+        # Drawing text leaves its own blending behind.
+        gpu.state.blend_set('ALPHA')
+        return (x, y, x1, y1)
+
+    # A mouse arrow with soft corners, its tip in the origin.
+    CORNERS = [(0, 0), (4.6, -20.4), (9.4, -12.2), (18.6, -10.2)]
+
+    def arrow(x, y, s):
+        out, n = [], len(CORNERS)
+        for i, (px, py) in enumerate(CORNERS):
+            for (qx, qy), way in ((CORNERS[i - 1], 1), (CORNERS[(i + 1) % n], -1)):
+                d = math.hypot(qx - px, qy - py)
+                k = 2.6 / d
+                end = (px + (qx - px) * k, py + (qy - py) * k)
+                curve = [((1 - t) ** 2 * end[0] + 2 * (1 - t) * t * px + t * t * (px + end[0]) / 2,
+                          (1 - t) ** 2 * end[1] + 2 * (1 - t) * t * py + t * t * (py + end[1]) / 2)
+                         for t in (0, .33, .66, .9)]
+                out += curve if way == 1 else curve[::-1]
+        out.append(out[0])
+        return [(x + a * s, y + b * s) for a, b in out]
+
+    def pointer(x, y, s, press):
+        k = s * 1.25 * (1 - .12 * press)
+        for d, a in ((4, .07), (2.4, .10), (1, .12)):
+            line(arrow(x, y - 3 * s, k), (0, 0, 0), a, (3 + d * 2) * s)
+        shape = arrow(x, y, k)
+        solid_arrow(shape, VIOLET)
+        line(shape, WHITE, 1, 2.2 * s)
+
+    def solid_arrow(points, color):
+        # Not convex: a fan from the inner corner reaches every edge.
+        hub = points[len(points) // 4 * 2 + 4]
+        fill([q for a, b in zip(points, points[1:]) for q in (hub, a, b)], color)
+
+    def ease(t):
+        return 1 - (1 - min(max(t, 0), 1)) ** 3
+
+    def frame_of(o, region, view, s):
+        at = [location_3d_to_region_2d(region, view, o.matrix_world @ Vector(c)) for c in o.bound_box]
+        at = [p for p in at if p]
+        if not at:
+            return None
+        pad = 9 * s
+        return (min(p.x for p in at) - pad, min(p.y for p in at) - pad,
+                max(p.x for p in at) + pad, max(p.y for p in at) + pad)
 
     def draw():
-        if time.time() > m.until:
+        now = time.time()
+        if now > m.until:
             return
         region, view = bpy.context.region, bpy.context.region_data
         s = bpy.context.preferences.system.ui_scale
+        pulse = (now * .9) % 1
         gpu.state.blend_set('ALPHA')
-        box(2 * s, 2 * s, region.width - 2 * s, region.height - 2 * s, VIOLET, 3 * s)
-        tags = []
+        edge = rounded(4 * s, 4 * s, region.width - 4 * s, region.height - 4 * s, 14 * s)
+        for w, a in ((14, .07), (8, .12)):
+            line(edge, VIOLET, a, w * s)
+        line(edge, VIOLET, .95, 2.4 * s)
+
         # By id, not by name: a new object is often renamed right after.
-        for o in [o for o in bpy.context.view_layer.objects if uid(o) in m.targets][:12]:
-            if not o.visible_get():
-                continue
-            at = [location_3d_to_region_2d(region, view, o.matrix_world @ Vector(c)) for c in o.bound_box]
-            at = [p for p in at if p]
-            if not at:
-                continue
-            x0, x1 = min(p.x for p in at) - 8 * s, max(p.x for p in at) + 8 * s
-            y0, y1 = min(p.y for p in at) - 8 * s, max(p.y for p in at) + 8 * s
-            box(x0, y0, x1, y1, VIOLET, 2 * s)
-            tags.append((x0, y1 + 4 * s, o.name))
+        by = {uid(o): o for o in bpy.context.view_layer.objects if o.visible_get()}
+        seen = []
+        for i, key in enumerate(m.targets[-STOPS:]):
+            f = frame_of(by[key], region, view, s) if key in by else None
+            if f:
+                seen.append((i, by[key].name, f))
+        # The pointer goes over what changed, in the order it changed.
+        t = now - m.since
+        step = TRAVEL + STAY
+        stop = min(int(t / step), len(seen) - 1) if seen and not m.working else -1
         placed = []
-        for x, y, name in sorted(tags, key=lambda g: g[1])[:6]:
-            while any(abs(x - a) < 140 * s and b - 26 * s < y < d + 2 * s for a, b, c, d in placed):
+        for n, (i, name, (x0, y0, x1, y1)) in enumerate(seen):
+            shown = ease((t - n * step - TRAVEL * .7) / .25) if not m.working else 1
+            if shown <= 0:
+                continue
+            now_here = n == stop
+            shape = rounded(x0, y0, x1, y1, 12 * s)
+            if now_here:
+                solid(shape, VIOLET, .10 * shown)
+                line(shape, VIOLET, .16 * shown, 9 * s)
+            line(shape, VIOLET, (1 if now_here else .6) * shown, 2.2 * s)
+            x, y = x0, y1 + 7 * s
+            while any(abs(x - a) < 130 * s and b - 26 * s < y < d + 4 * s for a, b, c, d in placed):
                 y += 6 * s
-            placed.append(text(x, y, 12, name, TAG, s))
-        text(16 * s, 16 * s, 14, m.label, NIGHT, s)
+            placed.append(pill(x, y, name, 11, s, VIOLET, shown))
+
+        home = (region.width * .5, 112 * s)
+        old = m.at.get(region.as_pointer(), home)
+        if stop >= 0:
+            x0, y0, x1, y1 = seen[stop][2]
+            goal = ((x0 + x1) / 2, (y0 + y1) / 2)
+            if stop:
+                x0, y0, x1, y1 = seen[stop - 1][2]
+                old = ((x0 + x1) / 2, (y0 + y1) / 2)
+            k = ease((t - stop * step) / TRAVEL)
+            here = (old[0] + (goal[0] - old[0]) * k, old[1] + (goal[1] - old[1]) * k)
+            after = t - stop * step - TRAVEL
+            if stop == len(seen) - 1 and after > STAY:
+                m.at[region.as_pointer()] = goal
+            press = math.sin(min(max(after / STAY, 0), 1) * math.pi)
+            if 0 < after < .6:
+                line(circle(*goal, (8 + 34 * ease(after / .6)) * s), PINK, 1 - after / .6, 3 * s)
+        else:
+            here, press = old, 0
+        here = (min(max(here[0], 12 * s), region.width - 30 * s), min(max(here[1], 40 * s), region.height - 12 * s))
+        pointer(*here, s, press)
+        pill(here[0] + 20 * s, here[1] - 44 * s, 'BrainiacPlus', 11, s, VIOLET)
+        blf.size(0, 13 * s)
+        wide = blf.dimensions(0, m.label)[0] + 38 * s
+        pill(max(16 * s, (region.width - wide) / 2), 18 * s, m.label, 13, s, NIGHT, 1, pulse if m.working else 0)
         gpu.state.blend_set('NONE')
 
     def refresh():
@@ -151,8 +270,10 @@ if not hasattr(m, 'draw'):
 
     def tick():
         refresh()
-        if time.time() <= m.until:
-            return .5
+        now = time.time()
+        if now <= m.until:
+            moving = m.working or now - m.since < min(len(m.targets), STOPS) * (TRAVEL + STAY) + .7
+            return 1 / 40 if moving else .5
         if m.handle is not None:
             bpy.types.SpaceView3D.draw_handler_remove(m.handle, 'WINDOW')
             m.handle = None
@@ -163,18 +284,21 @@ if not hasattr(m, 'draw'):
             return
         for u in graph.updates:
             if isinstance(u.id, bpy.types.Object) and (u.is_updated_transform or u.is_updated_geometry):
-                m.targets.add(uid(u.id.original))
+                key = uid(u.id.original)
+                if key not in m.targets:
+                    m.targets.append(key)
     m.draw, m.refresh, m.tick, m.changed = draw, refresh, tick, changed
+    m.stops, m.stop_time = STOPS, TRAVEL + STAY
 
 m.label = call['label']
+bpy.context.view_layer.update()
 if call['step'] == 'begin':
-    bpy.context.view_layer.update()
-    m.targets, m.watching, m.until = set(), True, time.time() + 130
+    m.targets, m.watching, m.working, m.until = [], True, True, time.time() + 130
     if m.changed not in bpy.app.handlers.depsgraph_update_post:
         bpy.app.handlers.depsgraph_update_post.append(m.changed)
 else:
-    bpy.context.view_layer.update()
-    m.watching, m.until = False, time.time() + 6
+    m.watching, m.working, m.since = False, False, time.time()
+    m.until = m.since + 6 + min(len(m.targets), m.stops) * m.stop_time
     if m.changed in bpy.app.handlers.depsgraph_update_post:
         bpy.app.handlers.depsgraph_update_post.remove(m.changed)
 if m.handle is None:

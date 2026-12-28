@@ -16,6 +16,8 @@ import '../../settings/widgets/ai/mcp/mcp_server_avatar.dart';
 import '../../settings/widgets/ai/mcp/mcp_server_brand.dart';
 import '../models/answer_stats.dart' show formatDurationMs;
 import '../tool_boxes/tool_box_frame.dart';
+import 'document_marks.dart';
+import 'marked_picture.dart';
 import 'tool_activity.dart';
 
 /// The cards of the programs an agent works in, one per program: live for
@@ -274,7 +276,7 @@ class _ToolWorkCardState extends ConsumerState<ToolWorkCard> {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _Picture(image, height: 170),
+                        _Picture(image, marks: work.marks, height: 170),
                         const SizedBox(height: 10),
                         list,
                       ],
@@ -284,7 +286,14 @@ class _ToolWorkCardState extends ConsumerState<ToolWorkCard> {
                       children: [
                         Expanded(flex: 5, child: list),
                         const SizedBox(width: 14),
-                        Expanded(flex: 4, child: _Picture(image, height: 190)),
+                        Expanded(
+                          flex: 4,
+                          child: _Picture(
+                            image,
+                            marks: work.marks,
+                            height: 190,
+                          ),
+                        ),
                       ],
                     ),
             ),
@@ -304,9 +313,10 @@ String _pretty(String slug) => [
 ].join(' ');
 
 class _Picture extends StatelessWidget {
-  const _Picture(this.bytes, {required this.height});
+  const _Picture(this.bytes, {required this.marks, required this.height});
 
   final Uint8List bytes;
+  final List<WorkMark> marks;
   final double height;
 
   @override
@@ -321,15 +331,7 @@ class _Picture extends StatelessWidget {
         border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Image.memory(
-        bytes,
-        // The card never needs more than its own pixels.
-        cacheHeight: (height * MediaQuery.devicePixelRatioOf(context)).round(),
-        fit: BoxFit.contain,
-        gaplessPlayback: true,
-        excludeFromSemantics: true,
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-      ),
+      child: MarkedPicture(bytes, marks: marks),
     ),
   );
 }

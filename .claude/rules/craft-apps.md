@@ -22,6 +22,15 @@ Launcher. Codice in `lib/features/craft_apps/`.
   l'agente lavorare nella finestra aperta (utente, 2026-12-28). Chi lascia
   entrare gli agenti è lei, nell'app o nel Launcher: noi non tocchiamo
   quell'interruttore.
+- Un'app installata come **AppImage** si collega con la riga di comando che ha
+  dentro (`craft_appimage_cli.dart`: una copia per versione in
+  `~/.brainiac/craft_cli/<id>/`), chiusa in bubblewrap con le stesse cartelle
+  del Flatpak. Senza bubblewrap non parte: mai senza recinto.
+- `--automation-*-root` solo dalla versione che lo conosce
+  (`CraftMcpProfile.rootsSince`): senza, WordCraft e DesignCraft non partono; a
+  un'app vecchia un argomento ignoto la ferma.
+- Quando le app installate cambiano, `craftMcpRootsSyncProvider` rifà i server
+  accesi: un preset corretto arriva da solo a chi li aveva già.
 - Gli **aggiornamenti li fa il Launcher** (scelta dell'utente): niente API di
   GitHub (60 chiamate l'ora).
 

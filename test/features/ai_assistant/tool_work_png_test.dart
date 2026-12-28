@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/widgets/cosmic/cosmic_backdrop.dart';
+import 'package:brainiac_plus/features/ai_assistant/tool_activity/document_marks.dart';
 import 'package:brainiac_plus/features/ai_assistant/tool_activity/operation_words.dart';
 import 'package:brainiac_plus/features/ai_assistant/tool_activity/tool_activity.dart';
 import 'package:brainiac_plus/features/ai_assistant/tool_activity/tool_work_card.dart';
@@ -161,17 +162,31 @@ void main() {
     ToolWork vector(
       List<ToolOperation> ops, {
       Uint8List? shown,
+      List<WorkMark> marks = const [],
       WorkPlace place = WorkPlace.openWindow,
     }) => ToolWork(
       server: 'vectorcraft',
       operations: ops,
       image: shown,
+      marks: marks,
       place: place,
     );
 
     testWidgets(
       'al lavoro',
-      (t) => shoot(t, '1-al-lavoro', vector(_poster(), shown: image)),
+      (t) => shoot(
+        t,
+        '1-al-lavoro',
+        vector(
+          _poster(),
+          shown: image,
+          // The triangle and the sun of the poster, 800 by 500.
+          marks: const [
+            WorkMark('Polygon', Rect.fromLTRB(.063, .38, .562, 1)),
+            WorkMark('Ellipse', Rect.fromLTRB(.625, .14, .8625, .52)),
+          ],
+        ),
+      ),
     );
     testWidgets(
       'aspetta il sì',

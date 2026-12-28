@@ -15,21 +15,18 @@ enum CraftAppKind { app, launcher }
 
 /// I fatti MCP di un'app: cosa il modello può chiamare e come si avvia.
 class CraftMcpProfile {
-  const CraftMcpProfile({
-    required this.allowedTools,
-    this.extraArgs = const [],
-  });
+  const CraftMcpProfile({required this.allowedTools, this.rootsSince});
 
   /// Lista + esegui + ispeziona + apri + salva: pochi KB invece delle
   /// centinaia di schemi che ogni server espone (lightcraft da solo 168 KB).
   final List<String> allowedTools;
 
-  /// Argomenti dopo `mcp`. Solo flag documentati dalla CLI: soundcraft
-  /// accetta in silenzio quelli sconosciuti. Nessun flag di confinamento
-  /// (`--automation-*-root`): vectorcraft e wordcraft rifiutano il flag
-  /// ripetuto e photocraft tiene solo l'ultimo, ma le root di progetto sono
-  /// due. Il confine è il sandbox Flatpak (`--filesystem` per root).
-  final List<String> extraArgs;
+  /// Da quale versione la CLI non lavora sui file (o non parte) senza
+  /// `--automation-read-root` e `--automation-write-root`; null se ne fa a
+  /// meno. Si passa `/`, cioè tutto ciò che il sandbox lascia vedere: le
+  /// root dei progetti sono più d'una e wordcraft rifiuta il flag ripetuto.
+  /// Il confine resta il sandbox (`--filesystem` per root, o bubblewrap).
+  final String? rootsSince;
 }
 
 class CraftApp {
@@ -159,6 +156,7 @@ const List<CraftApp> craftSuite = [
       'pcraft',
     },
     mcp: CraftMcpProfile(
+      rootsSince: '0.8.0',
       allowedTools: [
         'agent_folders',
         'command_list',
@@ -243,6 +241,7 @@ const List<CraftApp> craftSuite = [
     repo: 'storytold/effectcraft',
     extensions: {'ecproj'},
     mcp: CraftMcpProfile(
+      rootsSince: '0.10.0',
       allowedTools: [
         'agent_folders',
         'command_list',
@@ -259,6 +258,7 @@ const List<CraftApp> craftSuite = [
     labelIt: 'Impaginazione',
     repo: 'storytold/designcraft',
     mcp: CraftMcpProfile(
+      rootsSince: '0.10.0',
       allowedTools: [
         'agent_folders',
         'list_commands',
@@ -287,6 +287,7 @@ const List<CraftApp> craftSuite = [
       'tex',
     },
     mcp: CraftMcpProfile(
+      rootsSince: '0.7.0',
       allowedTools: [
         'agent_folders',
         'list_commands',

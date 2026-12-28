@@ -109,10 +109,7 @@ void main() {
       expect(craftLauncher.mcp, isNull);
     });
 
-    test('nessuna app ha argomenti MCP fissi', () {
-      // Con `--headless` VectorCraft lavorerebbe sempre di nascosto, anche
-      // quando la persona lascia entrare gli agenti nella sua finestra.
-      expect(craftSuite.where((a) => a.mcp!.extraArgs.isNotEmpty), isEmpty);
+    test('ogni app sa dire le cartelle che lascia agli agenti', () {
       for (final app in craftSuite) {
         expect(app.mcp!.allowedTools, contains('agent_folders'));
       }

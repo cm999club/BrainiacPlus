@@ -505,10 +505,11 @@ class McpRegistry {
         false;
   }
 
-  /// The picture the server of [namespacedName] gives of its document, asked
-  /// for with the call [pick] finds among all its tools. For the person's
-  /// eyes: nothing of it reaches the model. Null when there is none.
-  Future<Uint8List?> picture(
+  /// What the server of [namespacedName] shows of its document, asked for
+  /// with the call [pick] finds among all its tools: only ones that change
+  /// nothing. For the person's eyes: nothing of it reaches the model. Null
+  /// when there is no such tool or it fails.
+  Future<({Uint8List? image, String text})?> look(
     String namespacedName,
     ({String tool, Map<String, dynamic> arguments})? Function(
       List<McpTool> tools,
@@ -520,15 +521,15 @@ class McpRegistry {
     if (client == null || ask == null) return null;
     Uint8List? image;
     try {
-      await client.callTool(
+      final r = await client.callTool(
         ask.tool,
         ask.arguments,
         onImage: (bytes) => image = bytes,
       );
+      return r.isError ? null : (image: image, text: r.text);
     } on McpException {
       return null;
     }
-    return image;
   }
 
   _Connected? _entryOf(String namespacedName) {

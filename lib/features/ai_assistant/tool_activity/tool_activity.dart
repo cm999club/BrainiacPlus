@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/services/inference_scope.dart';
 import '../models/agent_tool_call.dart';
 import '../models/tool_outcome.dart';
+import 'document_marks.dart';
 import 'operation_words.dart';
 
 /// Where one call to a program is.
@@ -70,6 +71,7 @@ class ToolWork {
     required this.operations,
     this.dropped = 0,
     this.image,
+    this.marks = const [],
     this.place,
   });
 
@@ -83,6 +85,9 @@ class ToolWork {
 
   /// The last picture the program gave of its own document.
   final Uint8List? image;
+
+  /// What the agent touched in [image], in the order it did.
+  final List<WorkMark> marks;
   final WorkPlace? place;
 
   int get count => operations.length + dropped;
@@ -107,12 +112,14 @@ class ToolWork {
     List<ToolOperation>? operations,
     int? dropped,
     Uint8List? image,
+    List<WorkMark>? marks,
     WorkPlace? place,
   }) => ToolWork(
     server: server,
     operations: operations ?? this.operations,
     dropped: dropped ?? this.dropped,
     image: image ?? this.image,
+    marks: marks ?? this.marks,
     place: place ?? this.place,
   );
 
@@ -281,6 +288,9 @@ class OperationHandle {
   final String _server;
   final int _id;
 
+  int get scope => _scope;
+  String get server => _server;
+
   /// Said yes: the call leaves now.
   void running() => _feed._change(
     _scope,
@@ -324,12 +334,13 @@ class OperationHandle {
     _feed._tell();
   }
 
-  /// The program's own picture of its document.
-  void image(Uint8List bytes) {
+  /// The program's own picture of its document, with what changed in it.
+  /// Null [marks] leaves the ones there are.
+  void image(Uint8List bytes, {List<WorkMark>? marks = const []}) {
     final works = _feed._runs[_scope];
     final work = works?[_server];
     if (work == null) return;
-    works![_server] = work._with(image: bytes);
+    works![_server] = work._with(image: bytes, marks: marks);
     _feed._tell();
   }
 

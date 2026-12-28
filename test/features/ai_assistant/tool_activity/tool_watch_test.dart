@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Rect;
 
 import 'package:brainiac_plus/core/services/inference_scope.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
@@ -16,10 +17,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _png = 'iVBORw0KGgo=';
 
+/// The first bytes of a PNG of 720 by 480: enough to read its size.
+const _wide = 'iVBORw0KGgoAAAANSUhEUgAAAtAAAAHg';
+
 /// A program that says how far it is, and has a picture of its document.
 class _Program implements McpTransport {
   final _out = StreamController<String>.broadcast();
   final sent = <Map<String, dynamic>>[];
+
+  /// The document it describes, when it has one: each change adds a layer.
+  List<List<int>>? layers;
   List<Map<String, dynamic>> get calls => [
     for (final m in sent)
       if (m['method'] == 'tools/call') (m['params'] as Map).cast(),
@@ -45,6 +52,7 @@ class _Program implements McpTransport {
 
   void _answer(Map<String, dynamic> m) {
     final params = (m['params'] as Map?) ?? const {};
+    if (params['name'] == 'command_run') layers?.add([90, 60, 180, 60]);
     Map<String, dynamic> tool(String name, {bool reads = false}) => {
       'name': name,
       'inputSchema': {
@@ -77,6 +85,7 @@ class _Program implements McpTransport {
         'tools/list' => {
           'tools': [
             tool('command_run'),
+            tool('doc_save'),
             tool('doc_inspect', reads: true),
             tool('render_preview', reads: true),
           ],
@@ -84,7 +93,24 @@ class _Program implements McpTransport {
         _ => {
           'content': [
             if (params['name'] == 'render_preview')
-              {'type': 'image', 'mimeType': 'image/png', 'data': _png}
+              {
+                'type': 'image',
+                'mimeType': 'image/png',
+                'data': layers == null ? _png : _wide,
+              }
+            else if (params['name'] == 'doc_inspect' && layers != null)
+              {
+                'type': 'text',
+                'text': jsonEncode({
+                  'name': 'Untitled',
+                  'width': 900,
+                  'height': 600,
+                  'layers': [
+                    for (final (i, at) in layers!.indexed)
+                      {'id': i, 'name': 'Layer $i', 'bounds': at},
+                  ],
+                }),
+              }
             else
               {'type': 'text', 'text': 'fatto'},
           ],
@@ -164,10 +190,35 @@ void main() {
     await quiet();
     expect(program.calls.map((c) => c['name']), [
       'doc_inspect',
+      // Once per burst, before the first change.
+      'doc_inspect',
       'command_run',
       'command_run',
       'render_preview',
     ]);
+  });
+
+  test('the picture is marked where the agent changed the document', () async {
+    await connect(photo());
+    program.layers = [
+      [0, 0, 900, 600],
+    ];
+    await run('mcp__photocraft__command_run');
+    await quiet();
+    final mark = work().marks.single;
+    expect(mark.name, 'Layer 1');
+    expect(mark.at, const Rect.fromLTRB(.1, .1, .3, .2));
+
+    // The next one is told apart from what was there.
+    program.layers!.last = [0, 0, 9, 6];
+    await run('mcp__photocraft__command_run');
+    await quiet();
+    expect(work().marks.single.name, 'Layer 2');
+
+    // A save moves nothing: what was touched last stays in sight.
+    await run('mcp__photocraft__doc_save');
+    await quiet();
+    expect(work().marks.single.name, 'Layer 2');
   });
 
   test('any other server gets only the agent\'s calls', () async {

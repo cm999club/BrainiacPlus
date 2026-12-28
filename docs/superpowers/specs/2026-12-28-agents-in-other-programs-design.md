@@ -33,8 +33,9 @@ indicatori.
 
 | Programma | Cosa si vede | Come |
 |---|---|---|
-| Blender | cornice, etichetta, riquadro sugli oggetti cambiati | script nell'addon BlenderMCP già in uso (`blender_overlay.dart`) |
-| App ArtCraft | il documento che cambia, la selezione | è l'app a lavorare nella sua finestra |
+| Blender | cornice, etichetta, puntatore e riquadri sugli oggetti cambiati | script nell'addon BlenderMCP già in uso (`blender_overlay.dart`) |
+| VectorCraft | come sopra, più puntatore e riquadri sopra la sua finestra (GNOME) | `ui_inspect` + estensione GNOME (`agent_marks.js`) |
+| Altre app ArtCraft | il documento che cambia, la selezione | è l'app a lavorare nella sua finestra |
 | Browser | il puntatore | c'era già (`rules/browser.md`) |
 | Sculta e gli altri MCP | niente | non hanno una finestra da raggiungere |
 
@@ -42,7 +43,7 @@ indicatori.
   testo del codice. Non tocca la scena né l'annulla, sparisce da solo, solo sul
   loopback, al massimo 700 ms di attesa.
 - **ArtCraft**: nessuna delle 12 app ha un indicatore suo né lascia disegnare
-  altri. L'agente lavora nella finestra solo se la persona accende «Let AI
+  altri, quindi il puntatore sta sopra la finestra. L'agente lavora nella finestra solo se la persona accende «Let AI
   agents use this window» (o l'interruttore del Launcher), che noi non
   tocchiamo mai. VectorCraft partiva con `--headless`, cioè sempre di
   nascosto: tolto.
@@ -52,20 +53,46 @@ indicatori.
   porta che l'app pubblica (`craft_window_link.dart`): PhotoCraft può tenere
   la sessione a parte con la finestra aperta. Nel dubbio la card tace.
 
-## 4. Verificato
+### Il puntatore (richiesta del 28/12, 11:12)
 
-- Blender 5.3.1 vero su Linux: cornice, etichetta, riquadri, scomparsa.
-- VectorCraft 0.27.0 vero su Linux: disegno dal vivo nella finestra, immagine,
-  collegamento rilevato. PhotoCraft e DesignCraft: finestra che si apre agli
-  agenti, sessione dell'agente non provata lì dentro. Le altre nove: solo la
-  documentazione.
-- macOS e Windows: solo le prove automatiche. Le app ArtCraft
-  dall'app sono solo Linux; l'indicatore di Blender non usa niente di Linux.
+- Prima e dopo una serie di modifiche l'app chiede al programma com'è fatto il
+  documento (uno strumento di sola lettura) e confronta: gli oggetti nuovi o
+  cambiati, al massimo otto, prendono un riquadro arrotondato col nome; il
+  puntatore va sull'ultimo. Un salvataggio non sposta niente e lascia i segni.
+- Hanno misure certe VectorCraft, PhotoCraft, DesignCraft e DeckCraft: per
+  loro il puntatore è sull'immagine nella card. CadCraft, GridCraft,
+  WordCraft, SoundCraft, FilmCraft, LightCraft, PdfCraft ed EffectCraft non
+  dicono dove sta ciò che cambia: niente puntatore, non uno finto.
+- Sopra la finestra serve anche sapere dove sta la tela: lo dice solo
+  VectorCraft (`canvasRect` e `view`).
+- Con «riduci movimento» il puntatore non scivola: compare al suo posto.
 
-## 5. Fuori da qui
+## 4. Server che non partivano
 
-- Le app ArtCraft installate come **AppImage** (il Launcher nuovo) non sono
-  collegabili agli agenti: il server parte solo da Flatpak. Solo PhotoCraft e
-  VectorCraft hanno la riga di comando dentro l'AppImage (`--cli mcp`).
-- Le versioni nuove di WordCraft e DesignCraft vogliono le cartelle
-  (`--automation-*-root`) per partire.
+- **AppImage**: il Launcher nuovo installa così, e il nostro server partiva
+  solo da Flatpak. Ogni AppImage contiene `<app>-cli`: la si estrae una volta
+  per versione e la si chiude in bubblewrap (sistema in sola lettura, home
+  vuota salvo progetti e cartelle dell'app).
+- **WordCraft e DesignCraft** nuovi non partono senza `--automation-*-root`;
+  PhotoCraft ed EffectCraft partono ma non toccano file. La radice data è `/`,
+  cioè tutto ciò che il recinto lascia vedere: WordCraft rifiuta l'opzione
+  ripetuta, e il confine resta il recinto.
+- I server già accesi si rifanno da soli quando l'app legge cosa è installato.
+
+## 5. Verificato
+
+- Blender 5.3.1 vero su Linux: cornice, etichetta, puntatore, riquadri,
+  scomparsa.
+- VectorCraft 0.27.0 vero su Linux, GNOME Shell 46 senza schermo:
+  puntatore e riquadri cadono sugli oggetti; il movimento non si è visto.
+  GNOME 50 non provato.
+- Le 12 righe di comando nel recinto rispondono e dicono i loro strumenti.
+  WordCraft e VectorCraft anche dalla AppImage ufficiale, dal codice dell'app
+  fino al file salvato.
+- I modelli MCP pronti: i nove locali partono e dicono i loro strumenti;
+  Context7 risponde, GitHub e Supabase chiedono l'accesso; blender-mcp-rs
+  provato con Blender.
+- PhotoCraft tiene la sessione dell'agente a parte anche con la finestra
+  aperta: il lavoro si vede nella card.
+- macOS e Windows: solo le prove automatiche. Le app ArtCraft e l'estensione
+  sono solo Linux; la card e l'indicatore di Blender non usano niente di Linux.
