@@ -8,11 +8,32 @@ on:
       draft:
         description: Draft release with the really signed zip (empty = only the script)
         default: ''
+      sha:
+        description: Commit to build and test on an Intel Mac, with the steps of the real macos-build
+        default: ''
 permissions:
   contents: read
 jobs:
+  build:
+    if: inputs.sha != ''
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.sha }}', persist-credentials: false }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.0, cache: true }
+      - run: git log -1 --format=%H && flutter pub get
+      - run: flutter test test/macos test/core/platform
+      - run: flutter test test/core/services/git test/core/services/trusted_tools_test.dart test/core/services/bookkeeping_writers_test.dart test/core/services/cloud test/core/services/env_vault
+      - run: flutter build macos --release
+      - run: |
+          app=build/macos/Build/Products/Release/brainiac_plus.app
+          lipo -archs "$app"/Contents/MacOS/*
+          plutil -extract NSAppleEventsUsageDescription raw "$app/Contents/Info.plist"
+          codesign -d --entitlements - --xml "$app" | plutil -convert xml1 -o - -
   script:
-    if: inputs.draft == ''
+    if: inputs.draft == '' && inputs.sha == ''
     runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
