@@ -145,8 +145,8 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
       return instagramStatus(
         l10n,
         ref.watch(instagramLinkProvider),
-        publishing: ref.watch(
-          instagramPublisherProvider.select((j) => j?.running ?? false),
+        leaving: ref.watch(
+          instagramPublisherProvider.select((j) => j?.leaving),
         ),
       );
     case ConnectionsSection.google:

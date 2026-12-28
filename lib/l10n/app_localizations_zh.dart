@@ -30043,6 +30043,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get igStatusBusy => '正在发布';
 
   @override
+  String get igStatusTrial => '正在试发';
+
+  @override
   String get igHeadTitle => '发布到 Instagram';
 
   @override
@@ -30413,6 +30416,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get igStageProcessing => 'Instagram 正在处理';
+
+  @override
+  String get igStageProcessingWait => '可能需要几分钟，期间你可以在应用中做别的事。';
 
   @override
   String get igStagePublishing => '设为公开';

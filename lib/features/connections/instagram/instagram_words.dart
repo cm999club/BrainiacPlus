@@ -8,6 +8,7 @@ import '../../../core/instagram/video_facts.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import 'instagram_providers.dart';
+import 'instagram_publisher.dart' show InstagramLeaving;
 
 /// What the page, the chat and the menu beside them say of Instagram: one
 /// rule each, so two places never tell two stories.
@@ -16,9 +17,12 @@ import 'instagram_providers.dart';
 (String, Color) instagramStatus(
   AppLocalizations t,
   InstagramLink link, {
-  bool publishing = false,
+  InstagramLeaving? leaving,
 }) => switch (link) {
-  _ when publishing => (t.igStatusBusy, HudTheme.violetSoft),
+  _ when leaving != null => (
+    leaving == InstagramLeaving.trial ? t.igStatusTrial : t.igStatusBusy,
+    HudTheme.violetSoft,
+  ),
   InstagramLink(connected: false) => (
     t.igStatusTodo,
     Colors.white.withValues(alpha: 0.5),

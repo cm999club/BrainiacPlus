@@ -9,6 +9,10 @@ import '../../../core/instagram/instagram_publication.dart';
 import '../../../core/instagram/instagram_store.dart';
 import 'instagram_providers.dart';
 
+/// What is on its way right now: a post for everyone, or a trial that nobody
+/// will see.
+enum InstagramLeaving { post, trial }
+
 /// A post on its way out, as whoever shows it needs it: the page, the card
 /// in the chat, the dialog that closes the app.
 class InstagramJob {
@@ -42,6 +46,13 @@ class InstagramJob {
   bool get waiting => trial && problem == null && stage == InstagramStage.ready;
 
   bool get running => problem == null && result == null && !waiting;
+
+  /// For whoever says only this: it does not change at every percent.
+  InstagramLeaving? get leaving => !running
+      ? null
+      : trial
+      ? InstagramLeaving.trial
+      : InstagramLeaving.post;
 
   InstagramJob _but({
     InstagramStage? stage,

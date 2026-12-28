@@ -31569,6 +31569,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get igStatusBusy => 'publicando';
 
   @override
+  String get igStatusTrial => 'teste em andamento';
+
+  @override
   String get igHeadTitle => 'Publique no Instagram';
 
   @override
@@ -31958,6 +31961,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get igStageProcessing => 'O Instagram o prepara';
+
+  @override
+  String get igStageProcessingWait =>
+      'Pode levar alguns minutos. Enquanto isso, você pode fazer outras coisas no app.';
 
   @override
   String get igStagePublishing => 'Tornando público';

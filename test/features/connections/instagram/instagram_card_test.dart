@@ -276,8 +276,17 @@ void main() {
     testWidgets('a trial is seen by nobody, and then asks', (tester) async {
       await pump(tester);
       await choose(tester);
+      page.meanwhile = () =>
+          Future<void>.delayed(const Duration(milliseconds: 300));
+      page.meta.rounds = 4;
       await tap(tester, key('try'));
+      await until(tester, () => key('wait').evaluate().isNotEmpty);
+      // Nothing is being published, and nothing says it is.
+      expect(find.text('prova in corso'), findsOneWidget);
+      expect(find.text('sto pubblicando'), findsNothing);
       await until(tester, () => page.job?.waiting ?? false);
+      expect(key('wait'), findsNothing);
+      expect(find.text('prova in corso'), findsNothing);
       expect(key('ready'), findsOneWidget);
       expect(page.meta.public, isEmpty);
       await tap(tester, key('ready.publish'));
@@ -399,7 +408,7 @@ void main() {
       page.meta.rounds = 1000;
       await tap(tester, key('publish'));
       await tap(tester, key('confirm.yes'));
-      await until(tester, () => key('stop').evaluate().isNotEmpty);
+      await until(tester, () => key('wait').evaluate().isNotEmpty);
       expect(find.text('sto pubblicando'), findsOneWidget);
       // The key and the profiles cannot be taken away under it.
       await tap(tester, key('menu'));

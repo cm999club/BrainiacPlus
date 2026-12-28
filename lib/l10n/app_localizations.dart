@@ -47791,6 +47791,12 @@ abstract class AppLocalizations {
   /// **'sto pubblicando'**
   String get igStatusBusy;
 
+  /// No description provided for @igStatusTrial.
+  ///
+  /// In it, this message translates to:
+  /// **'prova in corso'**
+  String get igStatusTrial;
+
   /// No description provided for @igHeadTitle.
   ///
   /// In it, this message translates to:
@@ -48426,6 +48432,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Instagram lo prepara'**
   String get igStageProcessing;
+
+  /// No description provided for @igStageProcessingWait.
+  ///
+  /// In it, this message translates to:
+  /// **'Può volerci qualche minuto. Intanto puoi fare altro nell\'app.'**
+  String get igStageProcessingWait;
 
   /// No description provided for @igStagePublishing.
   ///

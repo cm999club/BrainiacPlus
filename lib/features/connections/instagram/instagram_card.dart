@@ -135,10 +135,11 @@ class _InstagramCardState extends ConsumerState<InstagramCard> {
 
   Widget _header(InstagramLink link) {
     final t = context.l10n;
-    final running = ref.watch(
-      instagramPublisherProvider.select((j) => j?.running ?? false),
+    final leaving = ref.watch(
+      instagramPublisherProvider.select((j) => j?.leaving),
     );
-    final (label, color) = instagramStatus(t, link, publishing: running);
+    final running = leaving != null;
+    final (label, color) = instagramStatus(t, link, leaving: leaving);
     final line = switch (link) {
       InstagramLink(connected: false) => t.igHeadIntro,
       InstagramLink(busy: true) => t.igChecking,

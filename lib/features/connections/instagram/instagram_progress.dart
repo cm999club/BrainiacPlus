@@ -158,6 +158,16 @@ class InstagramProgress extends ConsumerWidget {
                       ),
                   ],
                 ),
+                // Minutes with nothing moving: said, so nobody closes it.
+                if (here && !broken && step == InstagramStage.processing)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      t.igStageProcessingWait,
+                      key: const ValueKey('instagram.wait'),
+                      style: googleMuted(12),
+                    ),
+                  ),
                 if (sending)
                   Padding(
                     padding: const EdgeInsets.only(top: 8, bottom: 2),

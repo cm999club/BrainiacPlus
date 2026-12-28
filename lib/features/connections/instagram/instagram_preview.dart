@@ -192,6 +192,11 @@ class InstagramAskedPost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
+    // «11 MB» never leaves its number at the end of a line.
+    final facts = instagramVideoFacts(
+      t,
+      post.video,
+    ).replaceAll(RegExp(r'(?<=\d) (?=[A-Za-z])'), '\u00A0');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -245,10 +250,7 @@ class InstagramAskedPost extends StatelessWidget {
                       child: Text(t.igNoAi, style: googleMuted(12)),
                     ),
                   const SizedBox(height: 10),
-                  Text(
-                    '${post.video.name}\n${instagramVideoFacts(t, post.video)}',
-                    style: googleMuted(11.5),
-                  ),
+                  Text('${post.video.name}\n$facts', style: googleMuted(11.5)),
                   for (final issue in post.videoIssuesFound)
                     Padding(
                       padding: const EdgeInsets.only(top: 7),

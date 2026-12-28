@@ -269,7 +269,7 @@ void main() {
     expect(find.text('Instagram · @casa.di.prova'), findsOneWidget);
     expect(find.text('Tre idee per domani.'), findsOneWidget);
     expect(find.textContaining('@bottega_di_prova'), findsOneWidget);
-    expect(find.textContaining('1080×1920 · 30 fps'), findsOneWidget);
+    expect(find.textContaining('1080×1920 · 30\u00A0fps'), findsOneWidget);
     expect(find.text('Va online subito e lo vedono tutti.'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('instagram.confirm.twice')),
