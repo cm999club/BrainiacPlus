@@ -1,48 +1,79 @@
-# Builds the macOS app on Apple Silicon. On every pull
-# request that touches the app: it proves the app compiles on a Mac and its
-# system tests pass, not that every page works there (see macos/docs/). The .app is
-# kept as a zip (Actions → this run → Artifacts): unsigned and not
-# notarized, so Gatekeeper blocks it until it is opened with right click →
-# Apri, or signed with an Apple Developer ID.
+# LAB BRANCH ONLY, never merged: tries sign_and_notarize.sh on a real Mac with a
+# throwaway certificate and a pretend Apple, then opens the really signed app
+# the way a person who downloaded it would.
 name: macos-build
-
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'lib/**'
-      - 'macos/**'
-      - 'test/macos/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - '.github/workflows/macos-build.yml'
-
+    inputs:
+      draft:
+        description: Draft release with the really signed zip (empty = only the script)
+        default: ''
 permissions:
   contents: read
-
 jobs:
-  build-macos:
+  script:
+    if: inputs.draft == ''
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: 3.50.0
-          cache: true
-      - run: flutter pub get
-      - run: flutter test test/macos test/core/platform
-      # The git of the app and the protected writers on a real Mac
-      # (790 tests green here on 2026-12-21).
-      - name: SafeGit and writers on macOS
-        run: flutter test test/core/services/git test/core/services/trusted_tools_test.dart test/core/services/bookkeeping_writers_test.dart test/core/services/cloud test/core/services/env_vault
-      - run: flutter build macos --release
-      # The name people see in Applications.
-      - run: mv build/macos/Build/Products/Release/brainiac_plus.app BrainiacPlus.app
-      - run: ditto -c -k --keepParent BrainiacPlus.app BrainiacPlus-macos-unsigned.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BrainiacPlus-macos-unsigned
-          path: BrainiacPlus-macos-unsigned.zip
-          retention-days: 3
+        with: { persist-credentials: false }
+      - name: Newest released app
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download v2.2.2-beta.52 -p '*macos*.zip'
+          ditto -x -k ./*macos*.zip . && ls -d *.app
+          plutil -insert NSAppleEventsUsageDescription -string x BrainiacPlus.app/Contents/Info.plist
+      - name: A throwaway certificate and a pretend Apple
+        run: |
+          set -eux
+          mkdir t shim
+          cat > t/c.cnf <<'C'
+          [req]
+          distinguished_name=dn
+          x509_extensions=v3
+          prompt=no
+          [dn]
+          CN=Developer ID Application: Prova (0000000000)
+          [v3]
+          basicConstraints=critical,CA:false
+          keyUsage=critical,digitalSignature
+          extendedKeyUsage=critical,codeSigning
+          C
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout t/k.pem -out t/c.pem -days 3 -config t/c.cnf
+          legacy=(); openssl pkcs12 -help 2>&1 | grep -q -- -legacy && legacy=(-legacy)
+          openssl version
+          openssl pkcs12 -export ${legacy[@]+"${legacy[@]}"} -inkey t/k.pem -in t/c.pem -passout pass:prova -out t/id.p12
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain t/c.pem
+          cat > shim/xcrun <<'C'
+          #!/bin/bash
+          case "$1 $2" in
+            "notarytool submit") [ -s "$3" ] && grep -q PROVA "$5" || exit 1; echo "{\"status\":\"${PRETEND:-Accepted}\",\"id\":\"abc\"}" ;;
+            "notarytool log") echo "log of $3" ;;
+            "stapler staple") [ -d "$3" ] && echo stapled ;;
+            *) exec /usr/bin/xcrun "$@" ;;
+          esac
+          C
+          printf '#!/bin/bash\necho "spctl $*"\n' > shim/spctl
+          chmod +x shim/*
+      - name: The script
+        env: { ASC_KEY_P8: PROVA, ASC_KEY_ID: a, ASC_ISSUER_ID: b, MAC_DEVELOPER_ID_P12_PASSWORD: prova }
+        run: |
+          set -eu
+          security list-keychains -d user > before.txt
+          export MAC_DEVELOPER_ID_P12_B64="$(base64 < t/id.p12)"
+          export PATH="$PWD/shim:$PATH"
+          mkdir -p release
+          time tool/packaging/macos/sign_and_notarize.sh BrainiacPlus.app release/brainiac-plus-macos.zip
+          security list-keychains -d user | diff before.txt - && echo "keychains as before"
+          mkdir back && /usr/bin/ditto -x -k release/brainiac-plus-macos.zip back
+          app=back/BrainiacPlus.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          for f in "$app" "$app"/Contents/Frameworks/*; do
+            echo "== $f"; codesign -d --verbose=4 "$f" 2>&1 | grep -E 'flags=|Timestamp|Signature size|Authority' || true
+          done
+          codesign -d --entitlements - --xml "$app" | plutil -convert xml1 -o - -
+          echo "--- Apple says no"
+          if PRETEND=Invalid tool/packaging/macos/sign_and_notarize.sh BrainiacPlus.app release/no.zip; then exit 1; fi
+          [ ! -e release/no.zip ] && echo "no zip after a no"
+          security list-keychains -d user | diff before.txt -
