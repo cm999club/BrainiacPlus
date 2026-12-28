@@ -17473,18 +17473,6 @@ abstract class AppLocalizations {
   /// **'Provenienza'**
   String get emProvenance;
 
-  /// No description provided for @emPickRestartsQwen.
-  ///
-  /// In it, this message translates to:
-  /// **'Sceglierlo riavvia Qwen con questo GGUF'**
-  String get emPickRestartsQwen;
-
-  /// No description provided for @emQwenModel.
-  ///
-  /// In it, this message translates to:
-  /// **'Modello di Qwen'**
-  String get emQwenModel;
-
   /// No description provided for @emToDownload.
   ///
   /// In it, this message translates to:
@@ -18823,12 +18811,6 @@ abstract class AppLocalizations {
   /// **'nessun indirizzo salvato'**
   String get eiNoAddress;
 
-  /// No description provided for @eiHowItWorks.
-  ///
-  /// In it, this message translates to:
-  /// **'Come funziona {engine}. '**
-  String eiHowItWorks(String engine);
-
   /// No description provided for @eiWhere.
   ///
   /// In it, this message translates to:
@@ -18883,12 +18865,6 @@ abstract class AppLocalizations {
   /// **'Riserva: {engine}{model}: si cambia in «Instradamento».'**
   String eiReserve(String engine, String model);
 
-  /// No description provided for @edIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Quattro motori: tre server su questa macchina e uno all\'indirizzo che scrivi. Il motore decide dove vive il modello e quanto va veloce; la GPU ne regge uno grande per volta.'**
-  String get edIntro;
-
   /// No description provided for @edNowWatching.
   ///
   /// In it, this message translates to:
@@ -18900,12 +18876,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Indirizzo non valido: {error}'**
   String edBadAddress(String error);
-
-  /// No description provided for @emModel.
-  ///
-  /// In it, this message translates to:
-  /// **'Modello'**
-  String get emModel;
 
   /// No description provided for @emOllamaDown.
   ///
@@ -18936,18 +18906,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scegli un modello'**
   String get emChooseModel;
-
-  /// No description provided for @emOllamaFolder.
-  ///
-  /// In it, this message translates to:
-  /// **'Ollama tiene i modelli nella cartella scelta dal suo servizio (variabile OLLAMA_MODELS): da qui non si cambia.'**
-  String get emOllamaFolder;
-
-  /// No description provided for @emAllModels.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutti i modelli'**
-  String get emAllModels;
 
   /// No description provided for @emAddress.
   ///
@@ -41659,24 +41617,6 @@ abstract class AppLocalizations {
   /// **'Su questo Mac processore e scheda grafica usano la stessa memoria: la GPU non ha una VRAM sua. Un modello caricato sulla GPU occupa questa RAM.'**
   String get machineUnifiedNote;
 
-  /// No description provided for @aiMacEngines.
-  ///
-  /// In it, this message translates to:
-  /// **'Motori su questo Mac'**
-  String get aiMacEngines;
-
-  /// No description provided for @aiMacEnginesSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Ollama e llama.cpp, con la GPU Apple (Metal)'**
-  String get aiMacEnginesSub;
-
-  /// No description provided for @aiMacIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Su un Mac l\'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Tutti e due usano la GPU di Apple Silicon. Niente esce dal Mac.'**
-  String get aiMacIntro;
-
   /// No description provided for @aiMacMemory.
   ///
   /// In it, this message translates to:
@@ -41743,12 +41683,6 @@ abstract class AppLocalizations {
   /// **'Scarica {name}'**
   String aiGetEngine(String name);
 
-  /// No description provided for @aiMacCloud.
-  ///
-  /// In it, this message translates to:
-  /// **'Un motore cloud (Anthropic, OpenAI, Gemini, OpenRouter) si accende per progetto, con la chiave nel suo .env: l\'elenco è qui sotto.'**
-  String get aiMacCloud;
-
   /// No description provided for @aiMacChecking.
   ///
   /// In it, this message translates to:
@@ -41772,24 +41706,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non risponde su {address}'**
   String aiMacDown(String address);
-
-  /// No description provided for @aiWinEngines.
-  ///
-  /// In it, this message translates to:
-  /// **'Motori su questo PC'**
-  String get aiWinEngines;
-
-  /// No description provided for @aiWinEnginesSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Ollama e llama.cpp, sul tuo computer'**
-  String get aiWinEnginesSub;
-
-  /// No description provided for @aiWinIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Su Windows l\'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Usano la scheda grafica, se c\'è. Niente esce dal PC.'**
-  String get aiWinIntro;
 
   /// No description provided for @aiWinOllamaHow.
   ///
@@ -50640,6 +50556,102 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Copiato'**
   String get suCopied;
+
+  /// No description provided for @efNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso risponde'**
+  String get efNow;
+
+  /// No description provided for @efStepEngine.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il motore'**
+  String get efStepEngine;
+
+  /// No description provided for @efStepModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il modello'**
+  String get efStepModel;
+
+  /// No description provided for @efStepServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo e modello'**
+  String get efStepServer;
+
+  /// No description provided for @efOllamaLine.
+  ///
+  /// In it, this message translates to:
+  /// **'I modelli sul tuo computer: ne scegli uno e risponde.'**
+  String get efOllamaLine;
+
+  /// No description provided for @efOllamaQwenLine.
+  ///
+  /// In it, this message translates to:
+  /// **'I modelli sul tuo computer, Qwen compreso.'**
+  String get efOllamaQwenLine;
+
+  /// No description provided for @efDs4Line.
+  ///
+  /// In it, this message translates to:
+  /// **'Modelli enormi, letti dal disco: più lenti.'**
+  String get efDs4Line;
+
+  /// No description provided for @efCustomLine.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro server, all\'indirizzo che scrivi.'**
+  String get efCustomLine;
+
+  /// No description provided for @efQwenNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Già sul computer. Li fa girare llama.cpp, un programma loro, invece del servizio di Ollama: li scegli e li avvii da qui come gli altri.'**
+  String get efQwenNote;
+
+  /// No description provided for @efInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricati in Ollama'**
+  String get efInstalled;
+
+  /// No description provided for @efGetMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica altri modelli'**
+  String get efGetMore;
+
+  /// No description provided for @efWith.
+  ///
+  /// In it, this message translates to:
+  /// **'con {engine}'**
+  String efWith(String engine);
+
+  /// No description provided for @efDetailsOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettagli di {model}'**
+  String efDetailsOf(String model);
+
+  /// No description provided for @efShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({count})'**
+  String efShowAll(int count);
+
+  /// No description provided for @efHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Come funziona {engine}'**
+  String efHow(String engine);
+
+  /// No description provided for @efOutside.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso è caricato {file}, avviato da terminale.'**
+  String efOutside(String file);
 
   /// No description provided for @sysInstallDownloadBody.
   ///

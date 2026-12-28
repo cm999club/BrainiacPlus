@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:brainiac_plus/core/providers/ai_settings_providers.dart';
 import 'package:brainiac_plus/core/services/close_reminder.dart';
 import 'package:brainiac_plus/core/services/ds4_model.dart';
+import 'package:brainiac_plus/core/services/engine_family.dart';
 import 'package:brainiac_plus/core/services/engine_live.dart';
 import 'package:brainiac_plus/core/services/local_ai_presets.dart';
 import 'package:brainiac_plus/core/services/ollama_service.dart';
@@ -13,7 +14,7 @@ import 'package:brainiac_plus/features/settings/providers/extended_settings_prov
 import 'package:brainiac_plus/features/settings/screens/pages/engine_log_page.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_big_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_card_actions.dart';
-import 'package:brainiac_plus/features/settings/widgets/ai/qwen_model_dropdown.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/ollama_family_models.dart';
 import 'package:brainiac_plus/features/settings/widgets/settings_action.dart';
 import 'package:brainiac_plus/features/settings/widgets/settings_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,11 +66,11 @@ void main() {
       );
       await t.tap(find.byKey(const ValueKey('engine.use')));
       await t.pumpAndSettle();
-      expect(find.text('Usare Qwen (llama.cpp)?'), findsOneWidget);
+      expect(find.text('Usare Qwen?'), findsOneWidget);
       expect(
         find.textContaining(
-          'C\'è lavoro in corso: dalla prossima richiesta passa a Qwen '
-          '(llama.cpp).\n• Risposta della chat — in corso',
+          'C\'è lavoro in corso: dalla prossima richiesta passa a '
+          'Qwen.\n• Risposta della chat — in corso',
         ),
         findsOneWidget,
       );
@@ -643,11 +644,11 @@ void main() {
     testWidgets('the model sits above the actions', (t) async {
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.llamacpp),
+        const EngineBigCard(family: EngineFamily.ollama),
         settings: const ExtendedAppSettings(aiBackendPreset: 'llamacpp'),
       );
       expect(
-        t.getTopLeft(find.byType(QwenModelDropdown)).dy,
+        t.getTopLeft(find.byType(OllamaFamilyModels)).dy,
         lessThan(t.getTopLeft(find.text('Avvia Qwen')).dy),
       );
     });
@@ -658,7 +659,7 @@ void main() {
       addTearDown(address.dispose);
       await pumpEnginePart(
         t,
-        EngineBigCard(engine: LocalAiBackend.custom, customAddress: address),
+        EngineBigCard(family: EngineFamily.custom, customAddress: address),
         settings: const ExtendedAppSettings(
           aiBackendPreset: 'ds4',
           ollamaEndpoint: 'http://127.0.0.1:9000/v1',
@@ -674,7 +675,7 @@ void main() {
         for (final preset in ['ds4', 'ollama']) {
           await pumpEnginePart(
             t,
-            EngineBigCard(engine: engine),
+            EngineBigCard(family: EngineFamily.of(engine)),
             settings: ExtendedAppSettings(aiBackendPreset: preset),
           );
           expect(

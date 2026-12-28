@@ -272,7 +272,7 @@ void main() {
       );
       expect(
         r.describe(),
-        'Qwen (llama.cpp) ha rifiutato repeat_last_n alle 14:32: ora lo '
+        'Qwen ha rifiutato repeat_last_n alle 14:32: ora lo '
         'omette.',
       );
     });
@@ -304,7 +304,7 @@ void main() {
       );
       expect(
         r.describe(),
-        'Qwen (llama.cpp) ha risposto 400 senza dire perché: inviata senza '
+        'Qwen ha risposto 400 senza dire perché: inviata senza '
         'il JSON extra, solo questa volta.',
       );
     });

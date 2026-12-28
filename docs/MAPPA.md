@@ -248,7 +248,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |---|---|---|---|
 | ● | 2026-11-03 | [`automations-redesign-design.md`](superpowers/specs/2026-11-03-automations-redesign-design.md) | Automazioni — redesign |
 
-### Motori AI e modelli (22)
+### Motori AI e modelli (23)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -274,6 +274,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-05 | [`heretic-design.md`](superpowers/specs/2026-12-05-heretic-design.md) | Heretic in BrainiacPlus — design |
 | ● | 2026-12-22 | [`lophius-design.md`](superpowers/specs/2026-12-22-lophius-design.md) | Lophius in BrainiacPlus — design |
 | ● | 2026-12-26 | [`web-images-design.md`](superpowers/specs/2026-12-26-web-images-design.md) | Immagini dal web nei progetti (2026-12-26) |
+| ● | 2026-12-28 | [`engines-two-steps-design.md`](superpowers/specs/2026-12-28-engines-two-steps-design.md) | I motori in due passi: prima il motore, poi il modello |
 
 ### Impostazioni e finestra (5)
 

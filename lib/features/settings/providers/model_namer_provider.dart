@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/engine_family.dart';
 import '../../../core/services/local_ai_presets.dart';
 import '../../../core/services/qwen_model.dart';
 import '../models/extended_settings.dart';
@@ -88,7 +89,8 @@ String engineAndModel(
   required String noModel,
 }) {
   final engine = LocalAiPresets.parse(settings.aiBackendPreset);
-  final label = LocalAiPresets.label(engine);
-  if (model == null && engine == LocalAiBackend.llamacpp) return label;
-  return '$label · ${model ?? noModel}';
+  if (model == null && engine == LocalAiBackend.llamacpp) {
+    return EngineFamily.placeOf(engine);
+  }
+  return '${EngineFamily.of(engine).label} · ${model ?? noModel}';
 }

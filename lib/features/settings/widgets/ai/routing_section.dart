@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/ai_settings_providers.dart';
 import '../../../../core/services/engine_live.dart';
 import '../../../../core/services/engine_profiles.dart';
+import '../../../../core/services/engine_family.dart';
 import '../../../../core/services/local_ai_presets.dart';
 import '../../../../core/services/ollama_service.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -115,7 +116,7 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
       number: 1,
       eyebrow: context.l10n.rtMainEyebrow,
       mark: EngineMark(engine: primary, size: 20, gap: 8),
-      title: LocalAiPresets.label(primary),
+      title: EngineFamily.placeOf(primary),
       pill: _enginePill(primary, live),
       children: [
         _modelLine(model.isEmpty ? context.l10n.rtNoModelChosen : model, model),
@@ -180,7 +181,7 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
       number: 2,
       eyebrow: context.l10n.rtReserveEyebrow,
       mark: EngineMark(engine: reserve, size: 20, gap: 8),
-      title: LocalAiPresets.label(reserve),
+      title: EngineFamily.placeOf(reserve),
       pill: _enginePill(reserve, live),
       children: [
         if (!isOllama) _modelLine(model, model),
@@ -303,7 +304,7 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
                   EngineMark(engine: b, gap: 8),
                   Flexible(
                     child: Text(
-                      LocalAiPresets.label(b),
+                      EngineFamily.placeOf(b),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -583,7 +584,7 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
   ) {
     String describe(LocalAiTarget t) {
       final model = t.model?.trim() ?? '';
-      return '${LocalAiPresets.labelForUrl(t.baseUrl)} · '
+      return '${EngineFamily.labelForUrl(t.baseUrl)} · '
           '${model.isEmpty ? 'nessun modello scelto' : model}';
     }
 

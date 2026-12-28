@@ -8203,8 +8203,6 @@
   "emRefusals": "Rifiuti",
   "emLicense": "Licenza",
   "emProvenance": "Provenienza",
-  "emPickRestartsQwen": "Sceglierlo riavvia Qwen con questo GGUF",
-  "emQwenModel": "Modello di Qwen",
   "emToDownload": "Da scaricare · {size}",
   "@emToDownload": {
     "placeholders": {
@@ -8997,14 +8995,6 @@
   "mmLoaded": "Caricato",
   "mmNextStart": "Al prossimo avvio",
   "eiNoAddress": "nessun indirizzo salvato",
-  "eiHowItWorks": "Come funziona {engine}. ",
-  "@eiHowItWorks": {
-    "placeholders": {
-      "engine": {
-        "type": "String"
-      }
-    }
-  },
   "eiWhere": "Dove vive",
   "eiArchitecture": "Architettura",
   "eiLive": "dal vivo",
@@ -9024,7 +9014,6 @@
       }
     }
   },
-  "edIntro": "Quattro motori: tre server su questa macchina e uno all'indirizzo che scrivi. Il motore decide dove vive il modello e quanto va veloce; la GPU ne regge uno grande per volta.",
   "edNowWatching": "Ora guardi {engine}",
   "@edNowWatching": {
     "placeholders": {
@@ -9041,7 +9030,6 @@
       }
     }
   },
-  "emModel": "Modello",
   "emOllamaDown": "Ollama non risponde: i suoi modelli si vedono quando è acceso.",
   "emReadingOllama": "Leggo i modelli di Ollama…",
   "emNotInstalled": "{model} (non installato)",
@@ -9054,8 +9042,6 @@
   },
   "emNoChatModel": "Nessun modello di chat installato: scaricane uno in «Modelli di Ollama».",
   "emChooseModel": "Scegli un modello",
-  "emOllamaFolder": "Ollama tiene i modelli nella cartella scelta dal suo servizio (variabile OLLAMA_MODELS): da qui non si cambia.",
-  "emAllModels": "Tutti i modelli",
   "emAddress": "Indirizzo",
   "emServerModels": "Modelli del server",
   "emServerDown": "Il server non risponde: non so quali modelli ha. Scrivi il nome.",
@@ -18792,9 +18778,6 @@
   "gglSvcOff": "spento nella pagina MCP",
   "machineUnifiedTitle": "Memoria unificata",
   "machineUnifiedNote": "Su questo Mac processore e scheda grafica usano la stessa memoria: la GPU non ha una VRAM sua. Un modello caricato sulla GPU occupa questa RAM.",
-  "aiMacEngines": "Motori su questo Mac",
-  "aiMacEnginesSub": "Ollama e llama.cpp, con la GPU Apple (Metal)",
-  "aiMacIntro": "Su un Mac l'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Tutti e due usano la GPU di Apple Silicon. Niente esce dal Mac.",
   "aiMacMemory": "Memoria unificata: {total} GB, la GPU ne può usare circa {gpu}. Stanno comodi i modelli fino a circa {model} GB.",
   "@aiMacMemory": {"placeholders": {"total": {"type": "String"}, "gpu": {"type": "String"}, "model": {"type": "String"}}},
   "aiMacOllamaHow": "Scarica l'app di Ollama per Mac e aprila: resta nella barra dei menu e risponde qui. Poi scegli un modello qui sotto.",
@@ -18811,7 +18794,6 @@
   "aiLmStudioHow": "Apri LM Studio, scarica un modello e accendi il server locale dalla scheda «Developer»: risponde qui.",
   "aiGetEngine": "Scarica {name}",
   "@aiGetEngine": {"placeholders": {"name": {"type": "String"}}},
-  "aiMacCloud": "Un motore cloud (Anthropic, OpenAI, Gemini, OpenRouter) si accende per progetto, con la chiave nel suo .env: l'elenco è qui sotto.",
   "aiMacChecking": "Controllo…",
   "aiMacInUse": "In uso · risponde su {address}",
   "@aiMacInUse": {"placeholders": {"address": {"type": "String"}}},
@@ -18819,9 +18801,6 @@
   "@aiMacAnswers": {"placeholders": {"address": {"type": "String"}}},
   "aiMacDown": "Non risponde su {address}",
   "@aiMacDown": {"placeholders": {"address": {"type": "String"}}},
-  "aiWinEngines": "Motori su questo PC",
-  "aiWinEnginesSub": "Ollama e llama.cpp, sul tuo computer",
-  "aiWinIntro": "Su Windows l'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Usano la scheda grafica, se c'è. Niente esce dal PC.",
   "aiWinOllamaHow": "Scarica Ollama per Windows e installalo: resta nell'area di notifica e risponde qui. Poi scegli un modello qui sotto.",
   "aiWinLlamaHow": "Con winget, in PowerShell o nel Terminale (il modello d'esempio pesa circa 3 GB):",
   "sysInstallVia": "Installa con {manager}",
@@ -21414,6 +21393,27 @@
   "@suConfirmFinish": {"placeholders": {"size": {"type": "String"}}},
   "suCopyArgs": "Copia",
   "suCopied": "Copiato",
+  "efNow": "Adesso risponde",
+  "efStepEngine": "Scegli il motore",
+  "efStepModel": "Scegli il modello",
+  "efStepServer": "Indirizzo e modello",
+  "efOllamaLine": "I modelli sul tuo computer: ne scegli uno e risponde.",
+  "efOllamaQwenLine": "I modelli sul tuo computer, Qwen compreso.",
+  "efDs4Line": "Modelli enormi, letti dal disco: più lenti.",
+  "efCustomLine": "Un altro server, all'indirizzo che scrivi.",
+  "efQwenNote": "Già sul computer. Li fa girare llama.cpp, un programma loro, invece del servizio di Ollama: li scegli e li avvii da qui come gli altri.",
+  "efInstalled": "Scaricati in Ollama",
+  "efGetMore": "Scarica altri modelli",
+  "efWith": "con {engine}",
+  "@efWith": {"placeholders": {"engine": {"type": "String"}}},
+  "efDetailsOf": "Dettagli di {model}",
+  "@efDetailsOf": {"placeholders": {"model": {"type": "String"}}},
+  "efShowAll": "Mostra tutti ({count})",
+  "@efShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "efHow": "Come funziona {engine}",
+  "@efHow": {"placeholders": {"engine": {"type": "String"}}},
+  "efOutside": "Adesso è caricato {file}, avviato da terminale.",
+  "@efOutside": {"placeholders": {"file": {"type": "String"}}},
   "sysInstallDownloadBody": "BrainiacPlus scarica l'archivio ufficiale, controlla che sia quello giusto e lo mette nella tua cartella. Non serve la password.",
   "sysInstallManyBody": "BrainiacPlus fa questi passi su questo computer, uno dopo l'altro. Possono scaricare parecchio e durare qualche minuto.",
   "depTitle": "Dipendenze",

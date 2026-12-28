@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/model_params/model_profile.dart';
-import '../../../../../core/services/local_ai_presets.dart';
+import '../../../../../core/services/engine_family.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/widgets/model_logo.dart';
 import '../../../../dashboard/widgets/hud/hud_theme.dart';
@@ -53,7 +53,7 @@ class ProfileSummary extends ConsumerWidget {
 
     final model = settings.aiTarget.model?.trim() ?? '';
     final answers =
-        '${LocalAiPresets.label(engine)} · '
+        '${EngineFamily.of(engine).label} · '
         '${model.isEmpty ? 'nessun modello scelto' : model}';
 
     return Column(
