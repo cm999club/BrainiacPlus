@@ -9,12 +9,12 @@ import '../../../core/instagram/instagram_api.dart';
 import '../../../core/instagram/instagram_post.dart';
 import '../../../core/instagram/instagram_store.dart';
 import '../../../core/instagram/video_facts.dart';
-import '../../../core/platform/user_home.dart';
+import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
 import '../../ai_assistant/mcp/mcp_launch_path.dart' show findMcpCommand;
 import '../../craft_apps/craft_previews.dart' show videoFrame;
 
 /// The home whose `~/.brainiac/social` the page reads. A seam for the tests.
-final instagramHomeProvider = Provider<String>((_) => userHomeDir() ?? '');
+final instagramHomeProvider = Provider<String>((_) => appHomeDir() ?? '');
 
 final instagramStoreProvider = Provider<InstagramStore>(
   (ref) => InstagramStore(ref.watch(instagramHomeProvider)),

@@ -243,8 +243,9 @@ void main() {
     expect(find.text('Nessun server'), findsOneWidget);
   });
 
-  // GitHub, WhatsApp, Google, SEO e servizi locali: logo, nome e lo stato che
-  // dice il pannello di Connessioni (richiesta dell'utente, 2026-12-18).
+  // GitHub, WhatsApp, Instagram, Google, SEO e servizi locali: logo, nome e lo
+  // stato che dice il pannello di Connessioni (richiesta dell'utente,
+  // 2026-12-18).
   testWidgets('INTEGRAZIONI mostra le parti di Connessioni col loro stato', (
     tester,
   ) async {
@@ -263,7 +264,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('collegato'), findsOneWidget);
-    expect(find.byType(ServiceMark), findsNWidgets(2)); // GitHub, WhatsApp
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tools.integration.instagram')),
+        matching: find.text('da collegare'),
+      ),
+      findsOneWidget,
+    );
+    // GitHub, WhatsApp, Instagram
+    expect(find.byType(ServiceMark), findsNWidgets(3));
     expect(tester.widget<GoogleArt>(find.byType(GoogleArt)).asset, kGoogleG);
   });
 
