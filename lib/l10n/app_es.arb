@@ -8207,6 +8207,10 @@
   "igLog": "Publicado desde la app",
   "igLogAll": "Mostrar todo ({count})",
   "igLogChat": "desde el chat",
+  "igLast": "Últimas publicaciones de @{name}",
+  "igPlainPost": "Publicación",
+  "igLikes": "{count, plural, one{1 me gusta} other{{count} me gusta}}",
+  "igComments": "{count, plural, one{1 comentario} other{{count} comentarios}}",
   "igLegal": "Instagram y su logotipo son marcas de Meta Platforms, Inc. BrainiacPlus es un proyecto independiente, sin afiliación ni aprobación de Meta.",
   "igClosing": "Una publicación para Instagram"
 }

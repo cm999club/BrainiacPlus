@@ -48763,6 +48763,30 @@ abstract class AppLocalizations {
   /// **'dalla chat'**
   String get igLogChat;
 
+  /// No description provided for @igLast.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi post di @{name}'**
+  String igLast(String name);
+
+  /// No description provided for @igPlainPost.
+  ///
+  /// In it, this message translates to:
+  /// **'Post'**
+  String get igPlainPost;
+
+  /// No description provided for @igLikes.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 mi piace} other{{count} mi piace}}'**
+  String igLikes(int count);
+
+  /// No description provided for @igComments.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 commento} other{{count} commenti}}'**
+  String igComments(int count);
+
   /// No description provided for @igLegal.
   ///
   /// In it, this message translates to:

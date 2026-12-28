@@ -8207,6 +8207,10 @@
   "igLog": "通过应用发布的内容",
   "igLogAll": "显示全部（{count}）",
   "igLogChat": "来自聊天",
+  "igLast": "@{name} 的最新内容",
+  "igPlainPost": "帖子",
+  "igLikes": "{count, plural, other{{count} 次赞}}",
+  "igComments": "{count, plural, other{{count} 条评论}}",
   "igLegal": "Instagram 及其标志是 Meta Platforms, Inc. 的商标。BrainiacPlus 是独立项目，与 Meta 无关联，也未获其认可。",
   "igClosing": "一条 Instagram 内容"
 }

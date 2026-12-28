@@ -20934,6 +20934,13 @@
   "igLogAll": "Mostra tutti ({count})",
   "@igLogAll": {"placeholders": {"count": {"type": "int"}}},
   "igLogChat": "dalla chat",
+  "igLast": "Ultimi post di @{name}",
+  "@igLast": {"placeholders": {"name": {"type": "String"}}},
+  "igPlainPost": "Post",
+  "igLikes": "{count, plural, one{1 mi piace} other{{count} mi piace}}",
+  "@igLikes": {"placeholders": {"count": {"type": "int"}}},
+  "igComments": "{count, plural, one{1 commento} other{{count} commenti}}",
+  "@igComments": {"placeholders": {"count": {"type": "int"}}},
   "igLegal": "Instagram e il suo logo sono marchi di Meta Platforms, Inc. BrainiacPlus è un progetto indipendente, non affiliato a Meta né approvato da Meta.",
   "igClosing": "Un post per Instagram"
 }

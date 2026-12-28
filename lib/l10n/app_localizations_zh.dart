@@ -30587,6 +30587,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get igLogChat => '来自聊天';
 
   @override
+  String igLast(String name) {
+    return '@$name 的最新内容';
+  }
+
+  @override
+  String get igPlainPost => '帖子';
+
+  @override
+  String igLikes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次赞',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String igComments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条评论',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get igLegal =>
       'Instagram 及其标志是 Meta Platforms, Inc. 的商标。BrainiacPlus 是独立项目，与 Meta 无关联，也未获其认可。';
 

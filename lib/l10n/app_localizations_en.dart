@@ -32091,6 +32091,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get igLogChat => 'from the chat';
 
   @override
+  String igLast(String name) {
+    return 'Latest posts by @$name';
+  }
+
+  @override
+  String get igPlainPost => 'Post';
+
+  @override
+  String igLikes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count likes',
+      one: '1 like',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String igComments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get igLegal =>
       'Instagram and its logo are trademarks of Meta Platforms, Inc. BrainiacPlus is an independent project, not affiliated with or endorsed by Meta.';
 
