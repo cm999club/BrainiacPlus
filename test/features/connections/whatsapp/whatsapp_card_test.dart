@@ -1,9 +1,14 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/local_services/io/service_kit_machine.dart';
+import 'package:brainiac_plus/core/local_services/service_kit.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
+import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/core/whatsapp/io/openwa_container.dart';
 import 'package:brainiac_plus/core/whatsapp/openwa_client.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_link.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_store.dart';
+import 'package:brainiac_plus/features/connections/local_services/local_services_section.dart';
 import 'package:brainiac_plus/features/connections/whatsapp/whatsapp_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,11 +45,42 @@ class _StubLink extends WhatsappLink {
   }
 }
 
-Future<_StubLink> _pump(WidgetTester tester, WhatsappLinkState state) async {
+class _FakeKit extends ServiceKitMachine {
+  _FakeKit(this.now, {this.ok = true})
+    : super(
+        home: '/nonexistent-home',
+        os: HostOs.linux,
+        runner: const SystemProcessRunner(),
+      );
+
+  final KitState now;
+  final bool ok;
+  final started = <KitService>[];
+
+  @override
+  KitState state(KitService s) => now;
+
+  @override
+  Future<KitOutcome> prepareAndStart(KitService s) async {
+    started.add(s);
+    return (ok: ok, message: ok ? '' : 'il disco è pieno');
+  }
+}
+
+Future<_StubLink> _pump(
+  WidgetTester tester,
+  WhatsappLinkState state, {
+  _FakeKit? kit,
+}) async {
   final link = _StubLink(state, FakeDocker(inspect: inspectOf(running: false)));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [whatsappLinkProvider.overrideWithValue(link)],
+      overrides: [
+        whatsappLinkProvider.overrideWithValue(link),
+        serviceKitMachineProvider.overrideWithValue(
+          kit ?? _FakeKit(KitState.missing),
+        ),
+      ],
       child: const MaterialApp(
         home: Scaffold(body: SingleChildScrollView(child: WhatsappCard())),
       ),
@@ -153,8 +189,47 @@ void main() {
     expect(find.textContaining('passo finto'), findsOneWidget);
   });
 
-  testWidgets('container missing: the command to create it', (tester) async {
-    await _pump(tester, const WhatsappLinkState(WhatsappStep.containerMissing));
+  testWidgets('container missing: «Installa» prepares and starts OpenWA', (
+    tester,
+  ) async {
+    final kit = _FakeKit(KitState.missing);
+    await _pump(
+      tester,
+      const WhatsappLinkState(WhatsappStep.containerMissing),
+      kit: kit,
+    );
+    expect(find.textContaining('docker compose'), findsNothing);
+    expect(find.byKey(const ValueKey('wa.risk')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('wa.action.install')));
+    await tester.pump();
+    expect(kit.started, [KitService.whatsapp]);
+  });
+
+  testWidgets('an install that fails says why', (tester) async {
+    final kit = _FakeKit(KitState.missing, ok: false);
+    await _pump(
+      tester,
+      const WhatsappLinkState(WhatsappStep.containerMissing),
+      kit: kit,
+    );
+    await tester.tap(find.byKey(const ValueKey('wa.action.install')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Non è andata: il disco è pieno'), findsOneWidget);
+  });
+
+  testWidgets('without Docker the card offers Docker', (tester) async {
+    await _pump(tester, const WhatsappLinkState(WhatsappStep.noDocker));
+    expect(find.byKey(const ValueKey('wa.docker-missing')), findsOneWidget);
+  });
+
+  testWidgets('a compose file of the person: only its command', (tester) async {
+    await _pump(
+      tester,
+      const WhatsappLinkState(WhatsappStep.containerMissing),
+      kit: _FakeKit(KitState.theirs),
+    );
+    expect(find.byKey(const ValueKey('wa.action.install')), findsNothing);
     expect(
       find.textContaining('docker compose -f ~/ai/compose/whatsapp.yml up -d'),
       findsOneWidget,

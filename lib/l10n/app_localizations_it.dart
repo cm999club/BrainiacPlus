@@ -24799,6 +24799,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il container dell\'OpenWA personale non c\'è ancora. Crealo una volta con questo comando, poi premi Ricontrolla:';
 
   @override
+  String get waInstallBody =>
+      'OpenWA non c\'è ancora. Lo installo io con Docker: scarico circa 0,6 GB, poi ti mostro il codice da inquadrare col telefono.';
+
+  @override
   String get waNotOurs =>
       'Il container openwa-personale non viene da ~/ai/compose/whatsapp.yml: l\'app non lo comanda.';
 
@@ -27439,6 +27443,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sysDockerMissing =>
       'Docker non è installato: i servizi che girano in un container non possono partire.';
+
+  @override
+  String get sysInstallDockerGroup =>
+      'Apro Docker al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.';
 
   @override
   String get lsKitPrepareStart => 'Prepara e avvia';
