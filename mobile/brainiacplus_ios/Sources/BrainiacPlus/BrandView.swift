@@ -327,8 +327,19 @@ struct BrandView: View {
         }
         .font(.subheadline.weight(.semibold))
         .frame(minHeight: 44)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        // Un fondo suo, quasi pieno: sotto scorre il testo della pagina.
+        .background(
+            Color(red: 0.06, green: 0.04, blue: 0.14).opacity(0.94),
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         .readableColumn(860)
         .overNight()
     }
