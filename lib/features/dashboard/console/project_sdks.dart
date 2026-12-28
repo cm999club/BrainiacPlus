@@ -226,6 +226,12 @@ class SdkApt extends SdkWay {
   const SdkApt(this.packages);
 }
 
+/// The app's own installer, with ids of `kToolDownloads` (Linux).
+class SdkDownload extends SdkWay {
+  final InstallRecipe recipe;
+  const SdkDownload(this.recipe);
+}
+
 /// By hand, from its own site.
 class SdkPage extends SdkWay {
   final String url;
@@ -235,6 +241,12 @@ class SdkPage extends SdkWay {
 const _pages = {
   'java': 'https://adoptium.net/temurin/releases/',
   'nasm': 'https://www.nasm.us/pub/nasm/releasebuilds/',
+  'node': 'https://nodejs.org/en/download',
+  'npm': 'https://nodejs.org/en/download',
+  'bun': 'https://bun.sh/docs/installation',
+  'uv': 'https://docs.astral.sh/uv/getting-started/installation/',
+  'go': 'https://go.dev/dl/',
+  'cargo': 'https://rustup.rs',
   'gcc': 'https://gcc.gnu.org/install/binaries.html',
   'dart': 'https://dart.dev/get-dart',
   'pnpm': 'https://pnpm.io/installation',
@@ -252,6 +264,8 @@ String? _unattended(InstallRecipe recipe, {bool upgrade = false}) {
     InstallVia.winget => installArgvs(recipe, 'winget.exe'),
     InstallVia.apt ||
     InstallVia.aptDocker ||
+    InstallVia.download ||
+    InstallVia.ollamaScript ||
     InstallVia.page => const <List<String>>[],
   };
   if (runs.isEmpty) return null;
@@ -272,6 +286,7 @@ SdkWay? installWay(String id, HostOs os) {
   return switch (recipe.via) {
     InstallVia.page => SdkPage(recipe.url!),
     InstallVia.apt => SdkApt(recipe.packages),
+    InstallVia.download => SdkDownload(recipe),
     _ => switch (_unattended(recipe)) {
       final String c => SdkCommand(c),
       null => null,

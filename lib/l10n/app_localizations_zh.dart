@@ -31856,4 +31856,168 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get suCopied => '已复制';
+
+  @override
+  String get sysInstallDownloadBody =>
+      'BrainiacPlus 下载官方压缩包，核对无误后放入你的文件夹。不需要密码。';
+
+  @override
+  String get sysInstallManyBody =>
+      'BrainiacPlus 会在这台电脑上依次执行这些步骤，可能需要大量下载并持续几分钟。';
+
+  @override
+  String get depTitle => '依赖程序';
+
+  @override
+  String get depSub => '这台电脑需要的程序：已有或缺少，并可直接“安装”';
+
+  @override
+  String get depIntro =>
+      '缺少其中许多程序 BrainiacPlus 也能运行：每个程序启用旁边所写的功能。只安装你点击的程序，且来自官方网站。';
+
+  @override
+  String get depAllHere => '全部就绪';
+
+  @override
+  String depInstallBasics(int n) {
+    return '安装推荐程序（$n）';
+  }
+
+  @override
+  String get depBasicsName => '推荐程序';
+
+  @override
+  String get depBasic => '推荐';
+
+  @override
+  String get depMissing => '缺少';
+
+  @override
+  String depOurs(String version) {
+    return '版本 $version，由 BrainiacPlus 安装';
+  }
+
+  @override
+  String depUpdate(String version) {
+    return '更新到 $version';
+  }
+
+  @override
+  String get depNotSeen => '已安装，但尚未检测到：请关闭并重新打开 BrainiacPlus。';
+
+  @override
+  String get depGroupBase => '基础';
+
+  @override
+  String get depGroupAi => 'AI 引擎与服务';
+
+  @override
+  String get depGroupTools => '智能体工具';
+
+  @override
+  String get depGroupMedia => '语音、视频与 3D';
+
+  @override
+  String get depGroupCode => '编程语言与编译器';
+
+  @override
+  String get depGroupPhone => '手机';
+
+  @override
+  String get depUseGit => '项目历史、线程、GitHub；在 Windows 上还附带 Bash。';
+
+  @override
+  String get depUseGh => '发布到 GitHub 并创建拉取请求。';
+
+  @override
+  String get depUseCurl => '新项目与检查所需的下载。';
+
+  @override
+  String get depUseUnzip => '解压压缩包，包括 Flutter 的。';
+
+  @override
+  String get depUseBubblewrap => '隔离智能体命令的沙盒。';
+
+  @override
+  String get depUseOpenssl => '手机识别这台电脑所用的证书。';
+
+  @override
+  String get depUseAge => '环境变量的加密副本。';
+
+  @override
+  String get depUseOllama => '最简单的 AI 引擎，自带模型。';
+
+  @override
+  String get depUseLlamacpp => '用于 GGUF 文件（如 Qwen）的 AI 引擎。';
+
+  @override
+  String get depUseMlx => 'Apple 芯片 Mac 的 AI 引擎。';
+
+  @override
+  String get depUseLmstudio => '带有独立窗口的 AI 引擎。';
+
+  @override
+  String get depUseDocker => '容器服务：网页搜索、n8n、WhatsApp、SEO，以及 Linux 上的 ComfyUI。';
+
+  @override
+  String get depUseNode => '大多数 MCP 服务器、智能体浏览器和网站。';
+
+  @override
+  String get depUseUv => 'Python 的 MCP 服务器、Google Workspace 和 Python 项目。';
+
+  @override
+  String get depUsePython3 => 'Crawl4AI、Lophius、Heretic、DS4 和脚本。';
+
+  @override
+  String get depUseChrome => '智能体操控的浏览器。';
+
+  @override
+  String get depUseLychee => 'SEO 页面的链接检查。';
+
+  @override
+  String get depUseAudio => '收听麦克风并让 BrainiacPlus 说话。';
+
+  @override
+  String get depUseHandy => '最快的语音转写。';
+
+  @override
+  String get depUseFfmpeg => '音频和视频：剪切、转换、预览。';
+
+  @override
+  String get depUseBlender => '智能体操控的 3D 场景。';
+
+  @override
+  String get depUseFlutter => '手机和电脑应用；同时附带 Dart。';
+
+  @override
+  String get depUseGo => 'Go 项目。';
+
+  @override
+  String get depUseCargo => 'Rust 项目和部分 MCP 服务器；还需要 C 编译器。';
+
+  @override
+  String get depUseJava => 'Java 项目和 Android 应用。';
+
+  @override
+  String get depUseBun => '使用 Bun 的网页项目。';
+
+  @override
+  String get depUseGcc => '编译 C 和 C++，以及 Rust 和 Python 所需的构建。';
+
+  @override
+  String get depUseCmake => 'C 和 C++ 项目，配合 Ninja。';
+
+  @override
+  String get depUseNinja => '更快的编译，包括 Linux 上的 Flutter。';
+
+  @override
+  String get depUseNasm => '汇编项目。';
+
+  @override
+  String get depUseAdb => '通过数据线连接的安卓手机：屏幕、文件和应用。';
+
+  @override
+  String depHere(int here, int all) {
+    return '已有 $here/$all';
+  }
 }

@@ -50640,6 +50640,312 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Copiato'**
   String get suCopied;
+
+  /// No description provided for @sysInstallDownloadBody.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus scarica l\'archivio ufficiale, controlla che sia quello giusto e lo mette nella tua cartella. Non serve la password.'**
+  String get sysInstallDownloadBody;
+
+  /// No description provided for @sysInstallManyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus fa questi passi su questo computer, uno dopo l\'altro. Possono scaricare parecchio e durare qualche minuto.'**
+  String get sysInstallManyBody;
+
+  /// No description provided for @depTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dipendenze'**
+  String get depTitle;
+
+  /// No description provided for @depSub.
+  ///
+  /// In it, this message translates to:
+  /// **'I programmi che servono su questo computer: ci sono o mancano, e «Installa»'**
+  String get depSub;
+
+  /// No description provided for @depIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus funziona anche senza molti di questi: ognuno accende la parte scritta accanto. Installo solo quello su cui premi, dai siti ufficiali.'**
+  String get depIntro;
+
+  /// No description provided for @depAllHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Ci sono tutti'**
+  String get depAllHere;
+
+  /// No description provided for @depInstallBasics.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa i consigliati ({n})'**
+  String depInstallBasics(int n);
+
+  /// No description provided for @depBasicsName.
+  ///
+  /// In it, this message translates to:
+  /// **'i programmi consigliati'**
+  String get depBasicsName;
+
+  /// No description provided for @depBasic.
+  ///
+  /// In it, this message translates to:
+  /// **'Consigliato'**
+  String get depBasic;
+
+  /// No description provided for @depMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca'**
+  String get depMissing;
+
+  /// No description provided for @depOurs.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version}, messa da BrainiacPlus'**
+  String depOurs(String version);
+
+  /// No description provided for @depUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna a {version}'**
+  String depUpdate(String version);
+
+  /// No description provided for @depNotSeen.
+  ///
+  /// In it, this message translates to:
+  /// **'Installato, ma non lo vedo ancora: chiudi e riapri BrainiacPlus.'**
+  String get depNotSeen;
+
+  /// No description provided for @depGroupBase.
+  ///
+  /// In it, this message translates to:
+  /// **'Le fondamenta'**
+  String get depGroupBase;
+
+  /// No description provided for @depGroupAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Motori AI e servizi'**
+  String get depGroupAi;
+
+  /// No description provided for @depGroupTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumenti dell\'agente'**
+  String get depGroupTools;
+
+  /// No description provided for @depGroupMedia.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce, video e 3D'**
+  String get depGroupMedia;
+
+  /// No description provided for @depGroupCode.
+  ///
+  /// In it, this message translates to:
+  /// **'Linguaggi e compilatori'**
+  String get depGroupCode;
+
+  /// No description provided for @depGroupPhone.
+  ///
+  /// In it, this message translates to:
+  /// **'Telefono'**
+  String get depGroupPhone;
+
+  /// No description provided for @depUseGit.
+  ///
+  /// In it, this message translates to:
+  /// **'Cronologia dei progetti, thread, GitHub; su Windows porta anche Bash.'**
+  String get depUseGit;
+
+  /// No description provided for @depUseGh.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicare su GitHub e aprire le pull request.'**
+  String get depUseGh;
+
+  /// No description provided for @depUseCurl.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricamenti dei progetti nuovi e delle verifiche.'**
+  String get depUseCurl;
+
+  /// No description provided for @depUseUnzip.
+  ///
+  /// In it, this message translates to:
+  /// **'Aprire gli archivi, anche quelli di Flutter.'**
+  String get depUseUnzip;
+
+  /// No description provided for @depUseBubblewrap.
+  ///
+  /// In it, this message translates to:
+  /// **'Il recinto dei comandi dell\'agente.'**
+  String get depUseBubblewrap;
+
+  /// No description provided for @depUseOpenssl.
+  ///
+  /// In it, this message translates to:
+  /// **'Il certificato con cui il telefono riconosce questo computer.'**
+  String get depUseOpenssl;
+
+  /// No description provided for @depUseAge.
+  ///
+  /// In it, this message translates to:
+  /// **'La copia cifrata delle variabili d\'ambiente.'**
+  String get depUseAge;
+
+  /// No description provided for @depUseOllama.
+  ///
+  /// In it, this message translates to:
+  /// **'Il motore AI più semplice, con i suoi modelli.'**
+  String get depUseOllama;
+
+  /// No description provided for @depUseLlamacpp.
+  ///
+  /// In it, this message translates to:
+  /// **'Il motore AI per i file GGUF, come Qwen.'**
+  String get depUseLlamacpp;
+
+  /// No description provided for @depUseMlx.
+  ///
+  /// In it, this message translates to:
+  /// **'Il motore AI dei Mac con Apple Silicon.'**
+  String get depUseMlx;
+
+  /// No description provided for @depUseLmstudio.
+  ///
+  /// In it, this message translates to:
+  /// **'Un motore AI con la sua finestra.'**
+  String get depUseLmstudio;
+
+  /// No description provided for @depUseDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'I servizi in contenitore: ricerca web, n8n, WhatsApp, SEO e, su Linux, ComfyUI.'**
+  String get depUseDocker;
+
+  /// No description provided for @depUseNode.
+  ///
+  /// In it, this message translates to:
+  /// **'La maggior parte dei server MCP, il browser dell\'agente, i siti web.'**
+  String get depUseNode;
+
+  /// No description provided for @depUseUv.
+  ///
+  /// In it, this message translates to:
+  /// **'I server MCP in Python, Google Workspace, i progetti Python.'**
+  String get depUseUv;
+
+  /// No description provided for @depUsePython3.
+  ///
+  /// In it, this message translates to:
+  /// **'Crawl4AI, Lophius, Heretic, DS4 e gli script.'**
+  String get depUsePython3;
+
+  /// No description provided for @depUseChrome.
+  ///
+  /// In it, this message translates to:
+  /// **'Il browser che l\'agente guida.'**
+  String get depUseChrome;
+
+  /// No description provided for @depUseLychee.
+  ///
+  /// In it, this message translates to:
+  /// **'Il controllo dei link nella pagina SEO.'**
+  String get depUseLychee;
+
+  /// No description provided for @depUseAudio.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascoltare il microfono e far parlare BrainiacPlus.'**
+  String get depUseAudio;
+
+  /// No description provided for @depUseHandy.
+  ///
+  /// In it, this message translates to:
+  /// **'La trascrizione più veloce della tua voce.'**
+  String get depUseHandy;
+
+  /// No description provided for @depUseFfmpeg.
+  ///
+  /// In it, this message translates to:
+  /// **'Audio e video: tagli, conversioni, anteprime.'**
+  String get depUseFfmpeg;
+
+  /// No description provided for @depUseBlender.
+  ///
+  /// In it, this message translates to:
+  /// **'Le scene 3D guidate dall\'agente.'**
+  String get depUseBlender;
+
+  /// No description provided for @depUseFlutter.
+  ///
+  /// In it, this message translates to:
+  /// **'App per telefono e computer; porta anche Dart.'**
+  String get depUseFlutter;
+
+  /// No description provided for @depUseGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Go.'**
+  String get depUseGo;
+
+  /// No description provided for @depUseCargo.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Rust e alcuni server MCP; serve anche il compilatore C.'**
+  String get depUseCargo;
+
+  /// No description provided for @depUseJava.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Java e le app Android.'**
+  String get depUseJava;
+
+  /// No description provided for @depUseBun.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti web con Bun.'**
+  String get depUseBun;
+
+  /// No description provided for @depUseGcc.
+  ///
+  /// In it, this message translates to:
+  /// **'Compilare C e C++, e ciò che Rust e Python costruiscono.'**
+  String get depUseGcc;
+
+  /// No description provided for @depUseCmake.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in C e C++, con Ninja.'**
+  String get depUseCmake;
+
+  /// No description provided for @depUseNinja.
+  ///
+  /// In it, this message translates to:
+  /// **'Compilare più in fretta, anche Flutter su Linux.'**
+  String get depUseNinja;
+
+  /// No description provided for @depUseNasm.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Assembly.'**
+  String get depUseNasm;
+
+  /// No description provided for @depUseAdb.
+  ///
+  /// In it, this message translates to:
+  /// **'Il telefono Android col cavo: schermo, file e app.'**
+  String get depUseAdb;
+
+  /// No description provided for @depHere.
+  ///
+  /// In it, this message translates to:
+  /// **'{here} su {all} presenti'**
+  String depHere(int here, int all);
 }
 
 class _AppLocalizationsDelegate
