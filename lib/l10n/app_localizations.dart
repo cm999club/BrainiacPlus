@@ -7165,41 +7165,23 @@ abstract class AppLocalizations {
   /// **'Accento'**
   String get idAccent;
 
-  /// No description provided for @idBgLight.
+  /// No description provided for @pidBackground.
   ///
   /// In it, this message translates to:
-  /// **'Sfondo · chiaro'**
-  String get idBgLight;
+  /// **'Sfondo'**
+  String get pidBackground;
 
-  /// No description provided for @idBgDark.
+  /// No description provided for @pidSurface.
   ///
   /// In it, this message translates to:
-  /// **'Sfondo · scuro'**
-  String get idBgDark;
+  /// **'Superficie'**
+  String get pidSurface;
 
-  /// No description provided for @idSurfaceLight.
+  /// No description provided for @pidText.
   ///
   /// In it, this message translates to:
-  /// **'Superficie · chiara'**
-  String get idSurfaceLight;
-
-  /// No description provided for @idSurfaceDark.
-  ///
-  /// In it, this message translates to:
-  /// **'Superficie · scura'**
-  String get idSurfaceDark;
-
-  /// No description provided for @idTextLight.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo · chiaro'**
-  String get idTextLight;
-
-  /// No description provided for @idTextDark.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo · scuro'**
-  String get idTextDark;
+  /// **'Testo'**
+  String get pidText;
 
   /// No description provided for @idSuggest.
   ///
@@ -22579,83 +22561,11 @@ abstract class AppLocalizations {
   /// **'{state, select, running{In esecuzione} needsYou{Serve te} other{In coda}}'**
   String phdStateWord(String state);
 
-  /// No description provided for @pidLogoSvg.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo è in SVG: si vede sul computer.'**
-  String get pidLogoSvg;
-
-  /// No description provided for @pidLogoTooBig.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo è troppo grande per il telefono: si vede sul computer.'**
-  String get pidLogoTooBig;
-
-  /// No description provided for @pidLogoUnreadable.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo non si legge qui: si vede sul computer.'**
-  String get pidLogoUnreadable;
-
-  /// No description provided for @pidTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Identità · {name}'**
-  String pidTitle(String name);
-
-  /// No description provided for @pidNone.
-  ///
-  /// In it, this message translates to:
-  /// **'Questo progetto non ha ancora un\'identità. Creala sul computer, nel pannello Identità.'**
-  String get pidNone;
-
-  /// No description provided for @pidColors.
-  ///
-  /// In it, this message translates to:
-  /// **'Colori'**
-  String get pidColors;
-
-  /// No description provided for @pidBackground.
-  ///
-  /// In it, this message translates to:
-  /// **'Sfondo'**
-  String get pidBackground;
-
-  /// No description provided for @pidSurface.
-  ///
-  /// In it, this message translates to:
-  /// **'Superficie'**
-  String get pidSurface;
-
-  /// No description provided for @pidText.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo'**
-  String get pidText;
-
-  /// No description provided for @pidMono.
-  ///
-  /// In it, this message translates to:
-  /// **'Monospazio'**
-  String get pidMono;
-
   /// No description provided for @pidLogoOf.
   ///
   /// In it, this message translates to:
   /// **'Logo di {name}'**
   String pidLogoOf(String name);
-
-  /// No description provided for @pidNoLogo.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun logo per questo progetto.'**
-  String get pidNoLogo;
-
-  /// No description provided for @pidNotChosen.
-  ///
-  /// In it, this message translates to:
-  /// **'{role} · non scelto'**
-  String pidNotChosen(String role);
 
   /// No description provided for @pidSchemes.
   ///
@@ -49452,6 +49362,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Brand'**
   String get bpBrand;
+
+  /// No description provided for @pbTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Brand · {name}'**
+  String pbTitle(String name);
+
+  /// No description provided for @pbReadOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Da questo telefono il brand si guarda soltanto: per cambiarlo da qui aggiorna BrainiacPlus sul computer.'**
+  String get pbReadOnly;
+
+  /// No description provided for @pbUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file del brand non si legge: sistemalo sul computer.'**
+  String get pbUnreadable;
+
+  /// No description provided for @pbMerged.
+  ///
+  /// In it, this message translates to:
+  /// **'Intanto il brand era cambiato sul computer: ho tenuto tutte e due le modifiche.'**
+  String get pbMerged;
+
+  /// No description provided for @pbOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Per scriverlo nei file del progetto usa «Applica» sul computer.'**
+  String get pbOnComputer;
+
+  /// No description provided for @pbAddOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Per aggiungerne altri usa la pagina Brand sul computer.'**
+  String get pbAddOnComputer;
+
+  /// No description provided for @pbNoGraphics.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna grafica'**
+  String get pbNoGraphics;
+
+  /// No description provided for @pbMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Un altro file si vede sul computer.} other{Altri {count} file si vedono sul computer.}}'**
+  String pbMore(int count);
+
+  /// No description provided for @pbImageFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa immagine non si apre qui: guardala sul computer.'**
+  String get pbImageFailed;
 }
 
 class _AppLocalizationsDelegate

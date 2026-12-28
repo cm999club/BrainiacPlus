@@ -4377,22 +4377,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get idAccent => '强调色';
 
   @override
-  String get idBgLight => '背景 · 浅色';
+  String get pidBackground => '背景';
 
   @override
-  String get idBgDark => '背景 · 深色';
+  String get pidSurface => '表面';
 
   @override
-  String get idSurfaceLight => '表面 · 浅色';
-
-  @override
-  String get idSurfaceDark => '表面 · 深色';
-
-  @override
-  String get idTextLight => '文字 · 浅色';
-
-  @override
-  String get idTextDark => '文字 · 深色';
+  String get pidText => '文字';
 
   @override
   String get idSuggest => '根据主色建议';
@@ -13785,48 +13776,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pidLogoSvg => '徽标是 SVG 格式:请在电脑上查看。';
-
-  @override
-  String get pidLogoTooBig => '徽标对手机来说太大:请在电脑上查看。';
-
-  @override
-  String get pidLogoUnreadable => '这里无法读取徽标:请在电脑上查看。';
-
-  @override
-  String pidTitle(String name) {
-    return '标识 · $name';
-  }
-
-  @override
-  String get pidNone => '此项目还没有标识。请在电脑上的“标识”面板中创建。';
-
-  @override
-  String get pidColors => '颜色';
-
-  @override
-  String get pidBackground => '背景';
-
-  @override
-  String get pidSurface => '表面';
-
-  @override
-  String get pidText => '文字';
-
-  @override
-  String get pidMono => '等宽';
-
-  @override
   String pidLogoOf(String name) {
     return '$name 的徽标';
-  }
-
-  @override
-  String get pidNoLogo => '此项目没有徽标。';
-
-  @override
-  String pidNotChosen(String role) {
-    return '$role · 未选择';
   }
 
   @override
@@ -31161,4 +31112,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bpBrand => '品牌';
+
+  @override
+  String pbTitle(String name) {
+    return '品牌 · $name';
+  }
+
+  @override
+  String get pbReadOnly => '在这台手机上只能查看品牌：要在此修改，请更新电脑上的 BrainiacPlus。';
+
+  @override
+  String get pbUnreadable => '无法读取品牌文件：请在电脑上修复。';
+
+  @override
+  String get pbMerged => '品牌同时在电脑上有改动：两处修改均已保留。';
+
+  @override
+  String get pbOnComputer => '要写入项目文件，请在电脑上使用“应用”。';
+
+  @override
+  String get pbAddOnComputer => '要添加更多，请使用电脑上的“品牌”页面。';
+
+  @override
+  String get pbNoGraphics => '没有图片';
+
+  @override
+  String pbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 个文件在电脑上。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pbImageFailed => '此图片无法在这里打开：请在电脑上查看。';
 }

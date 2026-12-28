@@ -13,10 +13,14 @@ class BrandHero extends StatelessWidget {
     super.key,
     required this.projectPath,
     required this.identity,
+    this.logo,
   });
 
   final String projectPath;
   final ProjectIdentity identity;
+
+  /// Instead of the logo's file: the phone has only its picture.
+  final Widget? logo;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +56,12 @@ class BrandHero extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
               child: Row(
                 children: [
-                  ProjectLogo(projectPath: projectPath, identity: i, size: 76),
+                  logo ??
+                      ProjectLogo(
+                        projectPath: projectPath,
+                        identity: i,
+                        size: 76,
+                      ),
                   const SizedBox(width: 18),
                   Expanded(
                     child: Column(
@@ -279,10 +288,14 @@ class BrandLogoGrounds extends StatelessWidget {
     super.key,
     required this.projectPath,
     required this.identity,
+    this.logo,
   });
 
   final String projectPath;
   final ProjectIdentity identity;
+
+  /// Instead of the logo's file: the phone has only its picture.
+  final Widget? logo;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -306,11 +319,13 @@ class BrandLogoGrounds extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.3),
                   ),
                 ),
-                child: ProjectLogo(
-                  projectPath: projectPath,
-                  identity: identity,
-                  size: 64,
-                ),
+                child:
+                    logo ??
+                    ProjectLogo(
+                      projectPath: projectPath,
+                      identity: identity,
+                      size: 64,
+                    ),
               ),
               const SizedBox(height: 6),
               Text(

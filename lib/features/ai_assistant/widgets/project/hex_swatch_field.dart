@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter/services.dart';
@@ -311,6 +313,15 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
     );
   }
 
+  /// How far left the popover goes to stay in the window.
+  double _inside(BuildContext context) {
+    final box = this.context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return 0;
+    final left = box.localToGlobal(Offset.zero).dx;
+    final room = MediaQuery.sizeOf(context).width - 12 - _popoverWidth - left;
+    return room >= 0 ? 0 : math.max(room, 12 - left);
+  }
+
   Widget _popover(BuildContext context) {
     return Align(
       alignment: Alignment.topLeft,
@@ -319,7 +330,7 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
         showWhenUnlinked: false,
         targetAnchor: Alignment.bottomLeft,
         followerAnchor: Alignment.topLeft,
-        offset: const Offset(0, 4),
+        offset: Offset(_inside(context), 4),
         child: TapRegion(
           groupId: _region,
           onTapOutside: (_) {

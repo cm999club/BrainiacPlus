@@ -4549,22 +4549,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get idAccent => 'Destaque';
 
   @override
-  String get idBgLight => 'Fundo · claro';
+  String get pidBackground => 'Fundo';
 
   @override
-  String get idBgDark => 'Fundo · escuro';
+  String get pidSurface => 'Superfície';
 
   @override
-  String get idSurfaceLight => 'Superfície · clara';
-
-  @override
-  String get idSurfaceDark => 'Superfície · escura';
-
-  @override
-  String get idTextLight => 'Texto · claro';
-
-  @override
-  String get idTextDark => 'Texto · escuro';
+  String get pidText => 'Texto';
 
   @override
   String get idSuggest => 'Sugerir a partir da primária';
@@ -14441,51 +14432,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get pidLogoSvg => 'O logo está em SVG: ele aparece no computador.';
-
-  @override
-  String get pidLogoTooBig =>
-      'O logo é grande demais para o celular: ele aparece no computador.';
-
-  @override
-  String get pidLogoUnreadable =>
-      'O logo não pode ser lido aqui: ele aparece no computador.';
-
-  @override
-  String pidTitle(String name) {
-    return 'Identidade · $name';
-  }
-
-  @override
-  String get pidNone =>
-      'Este projeto ainda não tem identidade. Crie-a no computador, no painel Identidade.';
-
-  @override
-  String get pidColors => 'Cores';
-
-  @override
-  String get pidBackground => 'Fundo';
-
-  @override
-  String get pidSurface => 'Superfície';
-
-  @override
-  String get pidText => 'Texto';
-
-  @override
-  String get pidMono => 'Monoespaçada';
-
-  @override
   String pidLogoOf(String name) {
     return 'Logo de $name';
-  }
-
-  @override
-  String get pidNoLogo => 'Nenhum logo para este projeto.';
-
-  @override
-  String pidNotChosen(String role) {
-    return '$role · não escolhido';
   }
 
   @override
@@ -32741,4 +32689,46 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bpBrand => 'Marca';
+
+  @override
+  String pbTitle(String name) {
+    return 'Marca · $name';
+  }
+
+  @override
+  String get pbReadOnly =>
+      'Neste celular a marca só pode ser vista: para mudá-la daqui, atualize o BrainiacPlus no computador.';
+
+  @override
+  String get pbUnreadable =>
+      'O arquivo da marca não pode ser lido: corrija-o no computador.';
+
+  @override
+  String get pbMerged =>
+      'Enquanto isso a marca tinha mudado no computador: as duas mudanças foram mantidas.';
+
+  @override
+  String get pbOnComputer =>
+      'Para gravá-la nos arquivos do projeto use “Aplicar” no computador.';
+
+  @override
+  String get pbAddOnComputer =>
+      'Para adicionar mais use a página Marca no computador.';
+
+  @override
+  String get pbNoGraphics => 'Sem gráficos';
+
+  @override
+  String pbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count arquivos estão no computador.',
+      one: 'Mais um arquivo está no computador.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pbImageFailed => 'Esta imagem não abre aqui: veja no computador.';
 }

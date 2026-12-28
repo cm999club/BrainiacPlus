@@ -4535,22 +4535,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idAccent => 'Accent';
 
   @override
-  String get idBgLight => 'Background · light';
+  String get pidBackground => 'Background';
 
   @override
-  String get idBgDark => 'Background · dark';
+  String get pidSurface => 'Surface';
 
   @override
-  String get idSurfaceLight => 'Surface · light';
-
-  @override
-  String get idSurfaceDark => 'Surface · dark';
-
-  @override
-  String get idTextLight => 'Text · light';
-
-  @override
-  String get idTextDark => 'Text · dark';
+  String get pidText => 'Text';
 
   @override
   String get idSuggest => 'Suggest from the primary';
@@ -14404,52 +14395,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pidLogoSvg =>
-      'The logo is an SVG: you can see it on the computer.';
-
-  @override
-  String get pidLogoTooBig =>
-      'The logo is too big for the phone: you can see it on the computer.';
-
-  @override
-  String get pidLogoUnreadable =>
-      'The logo cannot be read here: you can see it on the computer.';
-
-  @override
-  String pidTitle(String name) {
-    return 'Identity · $name';
-  }
-
-  @override
-  String get pidNone =>
-      'This project has no identity yet. Create it on the computer, in the Identity panel.';
-
-  @override
-  String get pidColors => 'Colours';
-
-  @override
-  String get pidBackground => 'Background';
-
-  @override
-  String get pidSurface => 'Surface';
-
-  @override
-  String get pidText => 'Text';
-
-  @override
-  String get pidMono => 'Monospace';
-
-  @override
   String pidLogoOf(String name) {
     return 'Logo of $name';
-  }
-
-  @override
-  String get pidNoLogo => 'No logo for this project.';
-
-  @override
-  String pidNotChosen(String role) {
-    return '$role · not chosen';
   }
 
   @override
@@ -32689,4 +32636,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bpBrand => 'Brand';
+
+  @override
+  String pbTitle(String name) {
+    return 'Brand · $name';
+  }
+
+  @override
+  String get pbReadOnly =>
+      'You can only look at the brand from this phone: to change it from here, update BrainiacPlus on the computer.';
+
+  @override
+  String get pbUnreadable =>
+      'The brand file cannot be read: fix it on the computer.';
+
+  @override
+  String get pbMerged =>
+      'The brand had changed on the computer meanwhile: both changes were kept.';
+
+  @override
+  String get pbOnComputer =>
+      'To write it in the project’s files use “Apply” on the computer.';
+
+  @override
+  String get pbAddOnComputer =>
+      'To add more, use the Brand page on the computer.';
+
+  @override
+  String get pbNoGraphics => 'No graphics';
+
+  @override
+  String pbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more files are on the computer.',
+      one: 'One more file is on the computer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pbImageFailed =>
+      'This image does not open here: see it on the computer.';
 }

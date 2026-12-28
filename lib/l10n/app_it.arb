@@ -3294,12 +3294,9 @@
   "idPrimary": "Primario",
   "idSecondary": "Secondario",
   "idAccent": "Accento",
-  "idBgLight": "Sfondo · chiaro",
-  "idBgDark": "Sfondo · scuro",
-  "idSurfaceLight": "Superficie · chiara",
-  "idSurfaceDark": "Superficie · scura",
-  "idTextLight": "Testo · chiaro",
-  "idTextDark": "Testo · scuro",
+  "pidBackground": "Sfondo",
+  "pidSurface": "Superficie",
+  "pidText": "Testo",
   "idSuggest": "Suggerisci dal primario",
   "idUndoSuggest": "Rimetti la palette di prima del suggerimento",
   "idNeedsPng": "Serve un PNG",
@@ -10964,36 +10961,10 @@
       }
     }
   },
-  "pidLogoSvg": "Il logo è in SVG: si vede sul computer.",
-  "pidLogoTooBig": "Il logo è troppo grande per il telefono: si vede sul computer.",
-  "pidLogoUnreadable": "Il logo non si legge qui: si vede sul computer.",
-  "pidTitle": "Identità · {name}",
-  "@pidTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "pidNone": "Questo progetto non ha ancora un'identità. Creala sul computer, nel pannello Identità.",
-  "pidColors": "Colori",
-  "pidBackground": "Sfondo",
-  "pidSurface": "Superficie",
-  "pidText": "Testo",
-  "pidMono": "Monospazio",
   "pidLogoOf": "Logo di {name}",
   "@pidLogoOf": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "pidNoLogo": "Nessun logo per questo progetto.",
-  "pidNotChosen": "{role} · non scelto",
-  "@pidNotChosen": {
-    "placeholders": {
-      "role": {
         "type": "String"
       }
     }
@@ -21160,5 +21131,16 @@
   "bpAskReviewPrompt": "Controlla dove il progetto non segue il suo brand (colori, caratteri, logo, nome) e dimmi cosa cambieresti, senza modificare niente.",
   "bpAsked": "La richiesta è nella chat: la mandi tu quando vuoi.",
   "bpSiteAgain": "Ricrea il sito",
-  "bpBrand": "Brand"
+  "bpBrand": "Brand",
+  "pbTitle": "Brand · {name}",
+  "@pbTitle": {"placeholders": {"name": {"type": "String"}}},
+  "pbReadOnly": "Da questo telefono il brand si guarda soltanto: per cambiarlo da qui aggiorna BrainiacPlus sul computer.",
+  "pbUnreadable": "Il file del brand non si legge: sistemalo sul computer.",
+  "pbMerged": "Intanto il brand era cambiato sul computer: ho tenuto tutte e due le modifiche.",
+  "pbOnComputer": "Per scriverlo nei file del progetto usa «Applica» sul computer.",
+  "pbAddOnComputer": "Per aggiungerne altri usa la pagina Brand sul computer.",
+  "pbNoGraphics": "Nessuna grafica",
+  "pbMore": "{count, plural, one{Un altro file si vede sul computer.} other{Altri {count} file si vedono sul computer.}}",
+  "@pbMore": {"placeholders": {"count": {"type": "int"}}},
+  "pbImageFailed": "Questa immagine non si apre qui: guardala sul computer."
 }
