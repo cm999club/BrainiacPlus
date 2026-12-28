@@ -275,7 +275,7 @@ SpeedReport? parseUnlighthouseJson(String text) {
 
 // ── Crawl4AI ─────────────────────────────────────────────────────────────
 
-const kCrawl4aiPackage = 'crawl4ai==0.9.6';
+const kCrawl4aiPackage = 'crawl4ai==0.9.7';
 
 /// One step of Crawl4AI's installation: an executable and its arguments.
 typedef SeoStep = ({String executable, List<String> args});

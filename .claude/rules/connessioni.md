@@ -105,7 +105,7 @@ loro regole (`github.md`, `gateway.md`).
 
 | Dove | Strumenti |
 |---|---|
-| Sul computer | lychee 0.24.2 (`~/.brainiac/seo/bin`, con SHA-256), Unlighthouse 0.20.0 (`npx`), Crawl4AI 0.9.6 (venv `~/ai/crawl4ai`, frase d'attribuzione sulla card) |
+| Sul computer | lychee 0.24.2 (`~/.brainiac/seo/bin`, con SHA-256), Unlighthouse 0.20.0 (`npx`), Crawl4AI 0.9.7 (venv `~/ai/crawl4ai`, frase d'attribuzione sulla card) |
 | In Docker | SerpBear 3010 · SEOnaut 9010 · Umami 3011 · Plausible CE 8010 |
 
 - Versioni fissate; fonti e licenze nella spec. IO in `io/seo_machine.dart`.
