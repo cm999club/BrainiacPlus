@@ -247,8 +247,59 @@ void _handoffTests() {
   });
 }
 
+void _newerComputerTests() {
+  testWidgets('consigliata, anteprima e «Salta»', (tester) async {
+    final q = _question('q1', 'b')..['canSkip'] = true;
+    ((q['questions']! as List).first as Map)['options'] = [
+      {'label': 'Blu', 'recommended': true, 'preview': 'a = 1'},
+      {'label': 'Rosso', 'preview': 'b = 2'},
+    ];
+    final client = _client([q]);
+    await _pump(tester, client);
+    expect(find.byKey(const ValueKey('ask.recommended')), findsWidgets);
+    expect(find.textContaining('a = 1'), findsWidgets);
+
+    // Con le anteprime scegliere non porta via la domanda.
+    await _tap(tester, const ValueKey('ask.option.Quale tema?.1'));
+    expect(find.text('Quale tema?'), findsOneWidget);
+    expect(find.textContaining('b = 2'), findsWidgets);
+
+    await _tap(tester, const ValueKey('phone.q.q1.skip'));
+    final answer = client.calls.lastWhere((c) => c.$1 == 'interaction.answer');
+    expect(answer.$2, {'id': 'q1', 'skipped': true});
+  });
+
+  testWidgets('chi legge più su non perde la domanda: il pulsante la porta '
+      'sullo schermo', (tester) async {
+    final client = _client([]);
+    client.handlers['chat.read'] = (_) async => {
+      'messages': [
+        for (var i = 0; i < 40; i++)
+          {'id': 'm$i', 'role': 'user', 'content': 'riga $i'},
+      ],
+      'more': false,
+    };
+    await _pump(tester, client);
+    await tester.drag(find.text('riga 39'), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    client.handlers['interactions.list'] = (_) async => {
+      'interactions': [_question('q1', 'b')],
+      'canAnswer': true,
+    };
+    client.push('interaction.changed', const {});
+    await tester.pumpAndSettle();
+    final jump = find.byKey(const ValueKey('phone.chat.toAsk'));
+    expect(jump, findsOneWidget);
+    await tester.tap(jump);
+    await tester.pumpAndSettle();
+    expect(find.text('Quale tema?').hitTestable(), findsOneWidget);
+    expect(jump, findsNothing);
+  });
+}
+
 void main() {
   _whatsappTests();
+  _newerComputerTests();
   _handoffTests();
   testWidgets('domanda: scegli, invia solo quando tutte hanno risposta', (
     tester,
@@ -256,16 +307,18 @@ void main() {
     final client = _client([_question('q1', 'b')]);
     await _pump(tester, client);
 
-    FilledButton send() => tester.widget<FilledButton>(
-      find.byKey(const ValueKey('phone.q.q1.send')),
-    );
-    expect(send().onPressed, isNull);
+    FilledButton button(String what) =>
+        tester.widget<FilledButton>(find.byKey(ValueKey('phone.q.q1.$what')));
+    expect(button('next').onPressed, isNull);
+    expect(find.text('Quali lingue?'), findsNothing, reason: 'una alla volta');
 
-    await _tap(tester, ValueKey('phone.q.q1.0.0'));
-    expect(send().onPressed, isNull, reason: 'manca la seconda domanda');
+    await _tap(tester, ValueKey('ask.option.Quale tema?.0'));
+    // La scelta singola passa da sola alla seconda, che manca ancora.
+    expect(find.text('Quali lingue?'), findsOneWidget);
+    expect(button('send').onPressed, isNull);
 
-    await _tap(tester, ValueKey('phone.q.q1.1.0'));
-    expect(send().onPressed, isNotNull);
+    await _tap(tester, ValueKey('ask.option.Quali lingue?.0'));
+    expect(button('send').onPressed, isNotNull);
 
     await tester.ensureVisible(find.byKey(const ValueKey('phone.q.q1.send')));
     await _tap(tester, ValueKey('phone.q.q1.send'));
@@ -285,12 +338,10 @@ void main() {
     final client = _client([_question('q1', 'b')]);
     await _pump(tester, client);
 
-    await tester.enterText(
-      find.byKey(const ValueKey('phone.q.q1.0.text')),
-      'verde',
-    );
+    await tester.enterText(find.byKey(const ValueKey('ask.text.0')), 'verde');
     await tester.pumpAndSettle();
-    await _tap(tester, ValueKey('phone.q.q1.1.0'));
+    await _tap(tester, const ValueKey('phone.q.q1.next'));
+    await _tap(tester, ValueKey('ask.option.Quali lingue?.0'));
     await tester.ensureVisible(find.byKey(const ValueKey('phone.q.q1.send')));
     await _tap(tester, ValueKey('phone.q.q1.send'));
 
@@ -310,7 +361,7 @@ void main() {
     expect(find.text('Aspetta una risposta sul computer'), findsOneWidget);
     expect(find.text('eseguire la build'), findsOneWidget);
     expect(find.byKey(const ValueKey('phone.q.a1.send')), findsNothing);
-    expect(find.byKey(const ValueKey('phone.q.a1.0.0')), findsNothing);
+    expect(find.byKey(const ValueKey('ask.question.0')), findsNothing);
   });
 
   testWidgets('una domanda di un\'altra chat non compare qui', (tester) async {
@@ -324,7 +375,10 @@ void main() {
     final client = _client([_question('q1', 'b')], canAnswer: false);
     await _pump(tester, client);
     expect(find.byKey(const ValueKey('phone.q.q1.send')), findsNothing);
-    expect(find.byKey(const ValueKey('phone.q.q1.0.0')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('ask.option.Quale tema?.0')),
+      findsNothing,
+    );
     expect(find.textContaining('non puoi rispondere'), findsOneWidget);
     expect(find.text('Quale tema?'), findsOneWidget);
   });

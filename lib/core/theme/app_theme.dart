@@ -56,6 +56,7 @@ class AppTheme {
       elevation: 0,
       iconTheme: IconThemeData(color: AppColors.textPrimary),
       titleTextStyle: TextStyle(
+        fontFamily: fontFamily,
         color: AppColors.textPrimary,
         fontSize: 20,
         fontWeight: FontWeight.w600,
@@ -108,6 +109,7 @@ class AppTheme {
       elevation: 0,
       iconTheme: IconThemeData(color: AppColors.textPrimaryDark),
       titleTextStyle: TextStyle(
+        fontFamily: fontFamily,
         color: AppColors.textPrimaryDark,
         fontSize: 20,
         fontWeight: FontWeight.w600,

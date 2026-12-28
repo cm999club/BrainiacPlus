@@ -13,20 +13,42 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
     public let content: String
     public let at: Date?
     public let isError: Bool
+    /// Che parte ha in una run dell'agente; nil per un messaggio normale o se
+    /// il computer è di prima e non lo dice.
+    public let run: RunPart?
+    /// Quanto ci ha messo la risposta, in millisecondi.
+    public let ms: Int?
+    /// I box degli strumenti usati in un passo, già letti dal computer.
+    public let boxes: [ChatBox]
+    /// Una domanda già chiusa, con la risposta.
+    public let record: ChatRecord?
 
-    public init(id: String, role: String, content: String, at: Date? = nil, isError: Bool = false) {
+    /// La parte di un messaggio in una run: un passo, una riga fra due passi,
+    /// il resoconto che la chiude, una domanda, un messaggio aggiunto.
+    public enum RunPart: String, Sendable { case step, note, report, question, added }
+
+    public init(
+        id: String, role: String, content: String, at: Date? = nil, isError: Bool = false,
+        run: RunPart? = nil, ms: Int? = nil, boxes: [ChatBox] = [], record: ChatRecord? = nil
+    ) {
         self.id = id
         self.role = role
         self.content = content
         self.at = at
         self.isError = isError
+        self.run = run
+        self.ms = ms
+        self.boxes = boxes
+        self.record = record
     }
 
     /// Scritto dalla persona (dal PC o da un telefono).
     public var isUser: Bool { role == "user" }
 
     public func withContent(_ text: String) -> PhoneChatMessage {
-        PhoneChatMessage(id: id, role: role, content: text, at: at, isError: isError)
+        PhoneChatMessage(
+            id: id, role: role, content: text, at: at, isError: isError, run: run, ms: ms,
+            boxes: boxes, record: record)
     }
 
     /// Senza id non si aggiorna né si confronta: nil. Senza ruolo è del Core.
@@ -39,7 +61,11 @@ public struct PhoneChatMessage: Equatable, Sendable, Identifiable {
             role: raw?["role"]?.string ?? "assistant",
             content: raw?["content"]?.string ?? "",
             at: raw?["at"]?.string.flatMap(PhoneChatItem.parseISODate),
-            isError: raw?["error"]?.bool == true
+            isError: raw?["error"]?.bool == true,
+            run: raw?["run"]?.string.flatMap(RunPart.init),
+            ms: raw?["ms"]?.int,
+            boxes: (raw?["boxes"]?.array ?? []).compactMap(ChatBox.parse),
+            record: ChatRecord.parse(raw?["interaction"])
         )
     }
 }
@@ -265,4 +291,47 @@ public struct PhoneFocus: Equatable, Sendable {
             readsWhileWorking: result["readsWhileWorking"]?.bool == true
         )
     }
+}
+
+/// Cosa può fare l'agente da questo dispositivo, come lo dice il computer:
+/// `agent.access` (e le risposte ad `agent.access.ask` e `agent.mode`).
+public struct PhoneAgentAccess: Equatable, Sendable {
+    /// «Può far lavorare l'agente» è acceso per questo dispositivo.
+    public let allowed: Bool
+    /// `chat`, `plan` o `agent`: la modalità del computer.
+    public let mode: String
+    /// La domanda è sullo schermo del computer adesso.
+    public let asking: Bool
+    /// L'ultima domanda è finita senza un sì.
+    public let refused: Bool
+
+    /// Quello che si scrive da qui fa lavorare l'agente.
+    public var works: Bool { allowed && mode == "agent" }
+
+    public static func parse(_ result: LinkJSON) -> PhoneAgentAccess {
+        PhoneAgentAccess(
+            allowed: result["allowed"]?.bool == true,
+            mode: result["mode"]?.string ?? "agent",
+            asking: result["asking"]?.bool == true,
+            refused: result["refused"]?.bool == true
+        )
+    }
+}
+
+/// Le frasi del permesso, le stesse di Android (`pac…` in `app_it.arb`).
+public enum AccessCopy {
+    public static let title = "Da qui il Core parla soltanto"
+    public static let body = "Per usare i programmi e creare file serve il tuo sì sul computer."
+    public static let ask = "Chiedi il permesso"
+    public static let waitTitle = "Guarda il computer"
+    public static let waitBody = "C'è una domanda sullo schermo: scegli «Consenti»."
+    public static let noTitle = "Dal computer non è arrivato il sì"
+    public static let askAgain = "Chiedi di nuovo"
+    public static let chatTitle = "Il computer è in modalità Chat"
+    public static let planTitle = "Il computer è in modalità Piano"
+    public static let modeBody = "Così risponde o propone, ma non crea niente."
+    public static let useAgent = "Passa ad Agente"
+    public static let readyTitle = "Ora l'agente può lavorare"
+    public static let readyBody = "Rimanda la richiesta di prima e la esegue sul computer."
+    public static let resend = "Rimanda la richiesta"
 }

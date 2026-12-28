@@ -48,10 +48,13 @@ typedef LocalNameLookup = Future<String?> Function(String name);
 Future<String?> lookupLocalName(
   String name, {
   Duration timeout = const Duration(seconds: 2),
+  MDnsClient? client,
 }) async {
-  final client = MDnsClient();
+  client ??= MDnsClient();
   try {
-    await client.start();
+    // Un invio rifiutato (rete mobile, permessi) arriva come errore dello
+    // stream del socket, fuori da questo try: vuol dire «nessuno risponde».
+    await client.start(onError: (Object _) {});
     final answers = client.lookup<IPAddressResourceRecord>(
       ResourceRecordQuery.addressIPv4(name, isMulticast: false),
       timeout: timeout,

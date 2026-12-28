@@ -69,6 +69,10 @@ enum InstallKind {
   /// aggiorna senza password, rifacendo `install.sh` della versione nuova.
   userTarball,
 
+  /// L'APK per i tester ([kAndroidTesterBuild]): scarica l'APK nuovo e lo
+  /// passa al sistema, che lo installa solo se ha la stessa firma.
+  androidApk,
+
   /// Costruita dal sorgente, o un sistema dove l'app non sa ancora
   /// aggiornarsi da sola (macOS, Windows): l'aggiornamento si mostra, ma lo
   /// fa la persona (la pagina della release).
@@ -81,9 +85,17 @@ enum InstallKind {
   String? get assetName => switch (this) {
     deb => 'brainiac-plus_amd64.deb',
     userTarball => 'brainiac-plus-linux-x64.tar.gz',
+    androidApk => 'brainiac-plus-android-arm64.apk',
     manual => null,
   };
 }
+
+/// L'APK dei tester, quello delle beta su GitHub: è l'unica app Android che si
+/// aggiorna da sé. Google Play lo vieta alle app che distribuisce, quindi una
+/// build senza questa define (quella per Play) non ha né la pagina né il
+/// permesso d'installare. La mette `tool/packaging/android/build_tester_apk.sh`
+/// insieme al manifesto dei tester.
+const kAndroidTesterBuild = bool.fromEnvironment('BRAINIAC_ANDROID_TESTER');
 
 /// [InstallKind] dall'eseguibile che gira ([executable], il percorso vero)
 /// e dalla home della persona. Solo su Linux ([linux]) l'app si aggiorna
@@ -110,9 +122,15 @@ final _tagShape = RegExp(r'^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$');
 
 /// Una release pubblicata.
 class AppRelease {
-  const AppRelease(this.tag);
+  const AppRelease(this.tag, {this.changes = const [], this.downloadBytes});
 
   final String tag;
+
+  /// Cosa porta, una voce per riga, se l'elenco delle release lo dice.
+  final List<String> changes;
+
+  /// Quanto pesa il pacchetto di questa installazione, se si sa.
+  final int? downloadBytes;
 
   /// «2.2.0-beta» per «v2.2.0-beta».
   String get version => tag.startsWith('v') ? tag.substring(1) : tag;
@@ -195,33 +213,65 @@ bool isNewerVersion(String candidate, String current) {
 /// pre-release, i tag di forma strana e, se serve un pacchetto
 /// ([assetName]), le release che non lo portano con le sue impronte si
 /// saltano. Null se non ne resta nessuna; [FormatException] se [json] non è
-/// un elenco.
-AppRelease? newestOfReleaseList(String json, {String? assetName}) {
+/// un elenco. Con [since], la versione che gira, la release porta anche le
+/// novità di tutte le beta saltate, dalla più nuova.
+AppRelease? newestOfReleaseList(
+  String json, {
+  String? assetName,
+  String? since,
+}) {
   final list = jsonDecode(json);
   if (list is! List) throw const FormatException('non è un elenco di release');
   AppRelease? best;
+  final notes = <(String version, List<String> changes)>[];
   for (final item in list) {
     if (item is! Map || item['draft'] == true) continue;
     final tag = item['tag_name'];
     if (tag is! String || !_tagShape.hasMatch(tag)) continue;
     if (item['prerelease'] == true && betaNumber(tag) == null) continue;
+    int? bytes;
     if (assetName != null) {
       final assets = item['assets'];
-      final names = {
+      final sizes = {
         if (assets is List)
           for (final a in assets)
-            if (a is Map) a['name'],
+            if (a is Map) a['name']: a['size'],
       };
-      if (!names.contains(assetName) || !names.contains(kSha256SumsAsset)) {
+      if (!sizes.containsKey(assetName) ||
+          !sizes.containsKey(kSha256SumsAsset)) {
         continue;
       }
+      if (sizes[assetName] case final int size when size > 0) bytes = size;
     }
-    final release = AppRelease(tag);
+    final release = AppRelease(tag, downloadBytes: bytes);
+    if (since != null && isNewerVersion(release.version, since)) {
+      notes.add((release.version, releaseChanges(item['body'])));
+    }
     if (best == null || isNewerVersion(release.version, best.version)) {
       best = release;
     }
   }
-  return best;
+  if (best == null || notes.isEmpty) return best;
+  notes.sort((a, b) => isNewerVersion(a.$1, b.$1) ? -1 : 1);
+  return AppRelease(
+    best.tag,
+    downloadBytes: best.downloadBytes,
+    changes: {for (final n in notes) ...n.$2}.take(kMaxChanges).toList(),
+  );
+}
+
+/// Quante novità si tengono al più.
+const kMaxChanges = 30;
+
+/// Le voci puntate del testo di una release ([body]): il workflow
+/// `beta-release` ne scrive una per ogni pull request.
+List<String> releaseChanges(Object? body) {
+  if (body is! String) return const [];
+  return [
+    for (final line in body.split('\n').map((l) => l.trim()))
+      if (line.startsWith('- ') && line.length > 2)
+        line.length > 202 ? '${line.substring(2, 200)}…' : line.substring(2),
+  ];
 }
 
 /// Le impronte di `SHA256SUMS` (`<64 hex>  <nome>`, anche `*<nome>` della

@@ -97,7 +97,25 @@ Future<GenerationReply> generateOnThisMachine(
     kind: ask.kind,
     quality: ask.quality,
     named: ask.recipe,
+    fromPicture: ask.startImage != null,
   );
+  if (pick == null && ask.startImage != null) {
+    final able = [
+      for (final MapEntry(key: id, value: spec) in trialSpecs.entries)
+        if (spec.kind.takesSource &&
+            (spec.frames != null) == (ask.kind == GenerationKind.video))
+          '${catalogEntryById(id)?.title ?? id} ($id)',
+    ].join(', ');
+    return GenerationReply(
+      error:
+          'No ${ask.kind.name} recipe that starts from a picture '
+          '${ask.recipe == null ? '' : 'and is called "${ask.recipe}" '}is '
+          'ready for this computer. The ones that do: $able. The user '
+          'downloads it in Impostazioni → Motore → Modelli. Without "source" '
+          'the picture is made from the text alone, and is not theirs: ask '
+          'before doing that.',
+    );
+  }
   if (pick == null) {
     final usable = [
       for (final r in ready)
@@ -122,6 +140,8 @@ Future<GenerationReply> generateOnThisMachine(
     vramBytes: profile.usableGpu?.vramBytes ?? ownCard,
   );
   final start = ask.startImage;
+  final keepsShape =
+      start != null && ask.kind == GenerationKind.image && !ask.shapeAsked;
   final startName = start == null
       ? null
       : 'brainiac_${sha256.convert(start).toString().substring(0, 12)}.png';
@@ -138,6 +158,7 @@ Future<GenerationReply> generateOnThisMachine(
               spec: spec,
               startImage: start,
               startImageName: startName,
+              sizeOfSource: keepsShape,
             ),
         ],
         waitForChat: !attended,
@@ -151,7 +172,10 @@ Future<GenerationReply> generateOnThisMachine(
     ],
     note: [
       '${entry.title} (${entry.id})',
-      '${spec.width}×${spec.height}',
+      if (keepsShape)
+        'same shape as the source'
+      else
+        '${spec.width}×${spec.height}',
       if (frames != null)
         '${(frames / spec.fps!).toStringAsFixed(1)} s, ${spec.fps} fps',
       if (pick.verdict.tone != FitTone.ok) 'slow on this card',

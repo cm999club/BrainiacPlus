@@ -220,6 +220,34 @@
     "role": "assistant",
     "content": "Quattro, tutte vicinissime: il coltello che entra nella crosta, le briciole sul tagliere, il burro che cede, il primo morso.",
     "at": "2026-12-26T14:20:00.000Z"
+   },
+   {
+    "id": "m5",
+    "role": "user",
+    "content": "Perfetto. Scrivi la scaletta nel progetto e prepara la didascalia.",
+    "at": "2026-12-26T14:24:00.000Z"
+   },
+   {
+    "id": "m6",
+    "role": "assistant",
+    "run": "step",
+    "at": "2026-12-26T14:24:20.000Z",
+    "content": "Rileggo il brief prima di scrivere.\n\n**✓ legge** `brief.md` · 3 righe\n```md\n# Reel della colazione\nTrenta secondi, solo rumori veri.\n```"
+   },
+   {
+    "id": "m7",
+    "role": "assistant",
+    "run": "step",
+    "at": "2026-12-26T14:24:50.000Z",
+    "content": "**✓ scrive** `scaletta.md` · 12 righe scritte"
+   },
+   {
+    "id": "m8",
+    "role": "assistant",
+    "run": "report",
+    "ms": 62000,
+    "at": "2026-12-26T14:25:02.000Z",
+    "content": "✅ **Fatto:** 1 file scritto.\n\nLa **scaletta** è in `scaletta.md`.\n\n## Le inquadrature\n\n| Secondi | Cosa si vede | Suono |\n|---|---|---|\n| 0–3 | il coltello nella crosta | crac |\n| 3–12 | briciole sul tagliere | fruscio |\n| 12–30 | burro, primo morso | silenzio |\n\n- [x] scaletta\n- [ ] prova del microfono\n\n<artifact title=\"Didascalia del reel\" type=\"markdown\">\n# Didascalia\n\nAlza il volume. **Questo è il suono della colazione.**\n</artifact>"
    }
   ]
  },

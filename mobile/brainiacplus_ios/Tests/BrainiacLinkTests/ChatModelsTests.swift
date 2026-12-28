@@ -21,6 +21,25 @@ final class ChatModelsTests: XCTestCase {
         for (message, row) in zip(page.messages, rows) {
             XCTAssertEqual(message.isUser, row["isUser"] == .bool(true), message.id)
             XCTAssertEqual(message.isError, row["error"] == .bool(true), message.id)
+            XCTAssertEqual(message.run?.rawValue, row["run"]?.string, message.id)
+            XCTAssertEqual(message.ms, row["ms"]?.int, message.id)
+        }
+        // Una run è una risposta sola, con le stesse voci di Android.
+        var grouper = ChatGrouper()
+        let turns = grouper.entries(page.messages).compactMap { entry -> (String, AgentTurn)? in
+            if case .turn(let id, let turn) = entry { return (id, turn) }
+            return nil
+        }
+        guard case .array(let wanted)? = expected["turns"] else { return XCTFail("turns") }
+        XCTAssertEqual(turns.count, wanted.count)
+        for ((id, turn), row) in zip(turns, wanted) {
+            XCTAssertEqual(id, row["id"]?.string)
+            XCTAssertEqual(turn.answer, row["answer"]?.string)
+            XCTAssertEqual(turn.isRunning, row["running"] == .bool(true))
+            guard case .array(let tools)? = row["tools"] else { return XCTFail("tools") }
+            XCTAssertEqual(turn.outcomes.map(\.target), tools.map { $0["target"]?.string })
+            XCTAssertEqual(turn.outcomes.map(\.isOk), tools.map { $0["ok"] == .bool(true) })
+            XCTAssertEqual(turn.outcomes.map(\.output), tools.map { $0["output"]?.string })
         }
         XCTAssertNotNil(page.messages.first?.at)
     }
@@ -66,6 +85,30 @@ final class ChatModelsTests: XCTestCase {
         XCTAssertEqual(focus.chat, PhoneChatRef(project: file["expect"]?["project"]?.string, sessionId: "b"))
         XCTAssertFalse(focus.busy)
         XCTAssertNil(PhoneFocus.parse(.object(["busy": .bool(true)])).chat)
+    }
+
+    func testAgentAccessFixture() throws {
+        let file = try Fixtures.load("session_agent_access")
+        let access = PhoneAgentAccess.parse(try json(file["message"]?["result"]))
+        let expected = try XCTUnwrap(file["expect"])
+        XCTAssertEqual(access.allowed, expected["allowed"] == .bool(true))
+        XCTAssertEqual(access.mode, expected["mode"]?.string)
+        XCTAssertEqual(access.asking, expected["asking"] == .bool(true))
+        XCTAssertEqual(access.refused, expected["refused"] == .bool(true))
+        XCTAssertEqual(access.works, expected["works"] == .bool(true))
+        let frame = try XCTUnwrap(SessionFrame.decode(XCTUnwrap(file["event"]).jsonText))
+        guard case .event(let name, _) = frame else { return XCTFail("event") }
+        XCTAssertEqual(name, "agent.access")
+    }
+
+    func testAgentWorksOnlyWithThePermissionAndInAgentMode() {
+        func works(_ allowed: Bool, _ mode: String) -> Bool {
+            PhoneAgentAccess.parse(.object(["allowed": .bool(allowed), "mode": .string(mode)])).works
+        }
+        XCTAssertTrue(works(true, "agent"))
+        XCTAssertFalse(works(true, "chat"))
+        XCTAssertFalse(works(true, "plan"))
+        XCTAssertFalse(works(false, "agent"))
     }
 
     func testTranscriptKeepsTheLiveReplyAcrossAReload() {

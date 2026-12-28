@@ -28,7 +28,8 @@ class ToolOutcome {
   final String? server;
   final String? name;
 
-  /// Gli argomenti della chiamata a un server MCP. Vuoti per il resto.
+  /// Gli argomenti della chiamata a un server MCP; per uno strumento
+  /// dell'app ciò che il suo box chiede (`appToolArgs`), o vuoti.
   final Map<String, Object?> args;
 
   /// La risposta dello strumento. Un JSON può arrivare reindentato.

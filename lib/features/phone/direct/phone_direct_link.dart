@@ -75,6 +75,10 @@ class PhoneDirectLink {
         ],
       });
       final connected = Completer<void>();
+      // Può fallire prima che qualcuno lo aspetti (il computer sta ancora
+      // rispondendo, o il tentativo è già finito): l'errore lo legge l'await
+      // più sotto, e se non ci si arriva non deve girare per l'app.
+      connected.future.ignore();
       peer.onConnectionState = (state) {
         switch (state) {
           case RTCPeerConnectionState.RTCPeerConnectionStateConnected:
@@ -203,11 +207,13 @@ Future<void> pipeDirectChannel(Socket socket, RTCDataChannel channel) async {
             ? off + directChunk
             : data.length;
         unawaited(
-          channel.send(
-            RTCDataChannelMessage.fromBinary(
-              Uint8List.sublistView(data, off, end),
-            ),
-          ),
+          channel
+              .send(
+                RTCDataChannelMessage.fromBinary(
+                  Uint8List.sublistView(data, off, end),
+                ),
+              )
+              .catchError((Object _) => finish()),
         );
       }
       if ((channel.bufferedAmount ?? 0) > directHighWater) sub?.pause();

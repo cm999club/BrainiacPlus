@@ -134,6 +134,25 @@ void main() {
     expect(find.byKey(const ValueKey('voice.pill')), findsNothing);
   });
 
+  testWidgets('the microphone closes on its own: the pill goes, the app says '
+      'so, and nothing is sent', (tester) async {
+    final (svc, heard) = await pump(tester);
+    await ctrlM(tester);
+    svc.onCaptureEnded!(VoiceCaptureEnd.limit);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('voice.pill')), findsNothing);
+    expect(
+      find.text(
+        'Ho chiuso il microfono dopo 5 minuti. '
+        'Quello che ho sentito è nel campo della chat.',
+      ),
+      findsOneWidget,
+    );
+    expect(heard, isEmpty);
+  });
+
   // Review P5, I1: the key is the app's — the focused widget never sees it.
   testWidgets('a focused widget does not get Ctrl+M', (tester) async {
     var seen = 0;

@@ -1,4 +1,5 @@
 import '../../ai_assistant/models/interaction.dart';
+import '../../ai_assistant/services/outgoing_scrub.dart';
 import 'phone_session_api.dart';
 
 /// Le domande e le approvazioni in attesa, come le legge il telefono. Pura:
@@ -30,27 +31,56 @@ Map<String, Object?> interactionJson(InteractionRequest r) {
     'handoff': ?r.handoff?.toJson(),
     'project': project,
     'sessionId': sessionId,
-    if (r.kind == InteractionKind.question)
-      'questions': [
-        for (final q in r.questions)
-          {
-            'header': q.header,
-            'question': q.question,
-            'options': [
-              for (final o in q.options)
-                {
-                  'label': o.label,
-                  if (o.description != null) 'description': o.description,
-                },
-            ],
-            'multiSelect': q.multiSelect,
-            'allowText': q.allowText,
-          },
-      ]
-    else if (!_phoneDecides(r))
+    if (r.kind == InteractionKind.question) ...{
+      'questions': [for (final q in r.questions) _questionJson(q)],
+      // Il passaggio del browser ha le sue due risposte: niente «Salta».
+      if (r.handoff == null) 'canSkip': true,
+    } else if (!_phoneDecides(r))
       'waiting': 'computer',
   };
 }
+
+/// Una domanda come la disegna il telefono: con la scelta consigliata e le
+/// anteprime, mai l'immagine di un account (è un file di questo computer).
+Map<String, Object?> _questionJson(InteractionQuestion q) => {
+  'header': q.header,
+  'question': q.question,
+  'options': [
+    for (final o in q.options)
+      {
+        'label': o.label,
+        if (o.description != null) 'description': o.description,
+        if (o.recommended) 'recommended': true,
+        if (o.preview case final p?) 'preview': scrubOutgoing(p),
+      },
+  ],
+  'multiSelect': q.multiSelect,
+  'allowText': q.allowText,
+};
+
+/// Una domanda già chiusa, com'è rimasta nella conversazione: cosa è stato
+/// chiesto e cosa ha scelto la persona. Di un'approvazione solo il titolo e
+/// l'esito: gli argomenti restano sul computer, come quando aspettava.
+Map<String, Object?> interactionRecordJson(InteractionRecord r) => {
+  'kind': r.request.kind.name,
+  'title': r.request.title,
+  if (r.request.kind == InteractionKind.question)
+    'questions': [
+      for (final q in r.request.questions)
+        {'header': q.header, 'question': q.question},
+    ],
+  if (r.answer case final a?)
+    'answer': {
+      if (r.request.kind == InteractionKind.approval)
+        'approval': (a.approval ?? ApprovalScope.never).name
+      else ...{
+        'choices': a.choices,
+        'texts': a.texts,
+        if (a.skipped) 'skipped': true,
+        if (a.unseen) 'unseen': true,
+      },
+    },
+};
 
 /// The approvals a phone may decide: only a WhatsApp send the person asked
 /// for (spec 2026-12-10, F4). Every other approval stays on the computer.
@@ -71,12 +101,14 @@ bool _phoneDecides(InteractionRequest r) =>
 /// La risposta del telefono a una domanda, validata contro la richiesta. Ogni
 /// domanda va risposta; le scelte devono essere opzioni vere (una sola se la
 /// domanda non è a scelta multipla); il testo solo dove c'è «Altro…».
-/// Un'approvazione non si risponde qui: è `refused`.
+/// Con «Salta» ([rawSkipped]) decide l'agente. Un'approvazione non si risponde
+/// qui: è `refused`.
 InteractionAnswer answerFromPhone(
   InteractionRequest request,
   Object? rawChoices,
   Object? rawTexts, {
   Object? rawApprove,
+  Object? rawSkipped,
 }) {
   if (_phoneDecides(request)) {
     if (rawApprove is! bool) {
@@ -91,6 +123,9 @@ InteractionAnswer answerFromPhone(
       'refused',
       'Le approvazioni si danno sul computer.',
     );
+  }
+  if (rawSkipped == true && request.handoff == null) {
+    return const InteractionAnswer(skipped: true);
   }
   final questionsByText = {for (final q in request.questions) q.question: q};
 

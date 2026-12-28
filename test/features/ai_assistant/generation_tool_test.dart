@@ -109,6 +109,29 @@ void main() {
     expect(asked!.shape, FrameShape.landscape);
   });
 
+  test('an image starts from one of the project, and keeps its shape unless '
+      'another is asked', () async {
+    at('inbox/foto.png')
+      ..parent.createSync(recursive: true)
+      ..writeAsBytesSync(_png);
+    final r = await executor().execute(call(source: 'inbox/foto.png'));
+    expect(r.ok, isTrue, reason: r.output);
+    expect(asked!.kind, GenerationKind.image);
+    expect(asked!.startImage, _png);
+    expect(asked!.shapeAsked, isFalse);
+    expect(at('inbox/foto.png').readAsBytesSync(), _png);
+    final asIs = GenerationAsk.parse(
+      const AgentToolCall(
+        tool: ToolType.generate,
+        action: 'image',
+        text: 'x',
+        path: 'a.png',
+        shape: 'portrait',
+      ),
+    ).ask!;
+    expect((asIs.shape, asIs.shapeAsked), (FrameShape.portrait, true));
+  });
+
   test('refused before any work', () async {
     at('notes.txt').writeAsStringSync('not a picture at all');
     for (final bad in [
@@ -117,7 +140,7 @@ void main() {
       call(path: null),
       call(path: '../out.png'),
       call(text: List.filled(13, 'x').join('\n---\n')),
-      call(source: 'start.png'),
+      call(source: 'missing.png'),
       call(action: 'video', source: '../x.png'),
       call(action: 'video', source: 'missing.png'),
       call(action: 'video', source: 'notes.txt'),

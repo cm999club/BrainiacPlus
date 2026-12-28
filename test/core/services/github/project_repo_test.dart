@@ -26,6 +26,16 @@ void main() {
     });
   });
 
+  test('git and Windows write the same folder two ways', () {
+    bool same(String a, String b, {bool windows = true}) =>
+        sameFolderPath(a, b, windows: windows);
+    expect(same('C:/Users/me/shop', r'C:\Users\me\shop'), isTrue);
+    expect(same('c:/Users/Me/shop/', r'C:\Users\me\shop'), isTrue);
+    expect(same('C:/Users/me', r'C:\Users\me\shop'), isFalse);
+    expect(same('/a/Shop', '/a/shop', windows: false), isFalse);
+    expect(same('/a/shop/', '/a/shop', windows: false), isTrue);
+  });
+
   group('readProjectRepo', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('project_repo'));

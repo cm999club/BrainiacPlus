@@ -2097,6 +2097,16 @@ void main() {
       expect(made.error, isNull);
       expect(made.files.single.extension, '.png');
       expect(made.files.single.bytes, comfy.image);
+      final fromPhoto = await generate(
+        const GenerationAsk(
+          kind: GenerationKind.image,
+          prompts: ['x'],
+          recipe: 'sd15',
+          startImage: [1, 2, 3],
+        ),
+      );
+      expect(fromPhoto.error, contains('flux2-klein-4b'));
+      expect(comfy.graphs, hasLength(1), reason: 'never from text instead');
       comfy.down = true;
       final off = await generate(
         const GenerationAsk(kind: GenerationKind.image, prompts: ['x']),

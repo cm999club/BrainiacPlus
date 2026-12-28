@@ -26,6 +26,13 @@ if ! grep -q 'key.properties' android/app/build.gradle.kts; then
   exit 1
 fi
 
+# Il permesso d'installare è solo dell'APK dei tester: Play vieta alle app di
+# aggiornarsi da sé (tool/packaging/android/build_tester_apk.sh).
+if [[ -e android/app/src/release/AndroidManifest.xml ]]; then
+  echo "error: android/app/src/release/AndroidManifest.xml è del pacchetto dei tester: toglilo, Play rifiuterebbe questa build." >&2
+  exit 1
+fi
+
 version="$(sed -n 's/^version: //p' pubspec.yaml)"
 echo "Costruisco BrainiacPlus $version (versionCode = numero dopo il +)…"
 flutter build appbundle --release

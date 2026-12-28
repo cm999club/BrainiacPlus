@@ -71,6 +71,7 @@ class AppUpdater {
     this.pkexecPath = '/usr/bin/pkexec',
     this.aptGetPath = '/usr/bin/apt-get',
     Uri Function(Uri url)? route,
+    this.currentVersion,
   }) : _route = route ?? _same,
        _http = httpClient ?? HttpClient.new,
        _runner = runner ?? const SystemProcessRunner(),
@@ -82,6 +83,9 @@ class AppUpdater {
 
   /// L'eseguibile che gira: dopo l'aggiornamento riparte lo stesso percorso.
   final String executable;
+
+  /// La versione che gira: con lei la beta offerta porta le sue novità.
+  final String? currentVersion;
 
   final String pkexecPath;
   final String aptGetPath;
@@ -118,7 +122,11 @@ class AppUpdater {
     try {
       final (_, body) = await _getApi(kReleaseListUrl, kMaxReleaseListBytes);
       if (body == null) return null;
-      return newestOfReleaseList(utf8.decode(body), assetName: kind.assetName);
+      return newestOfReleaseList(
+        utf8.decode(body),
+        assetName: kind.assetName,
+        since: currentVersion,
+      );
     } on Object {
       return null;
     }
@@ -316,6 +324,8 @@ class AppUpdater {
         await _installDeb(file);
       case InstallKind.userTarball:
         await _installTarball(release, file);
+      case InstallKind
+          .androidApk: // Lo installa il sistema: android_update.dart
       case InstallKind.manual:
         throw const UpdateFailure(
           'Questa installazione non si aggiorna da sola.',

@@ -8,8 +8,7 @@ import '../../../../core/google/google_remote_mcp.dart';
 import '../../../../core/google/google_workspace.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/colors.dart';
+import '../../../ai_assistant/tool_boxes/tool_box_frame.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../github_app_login.dart' show githubOpenUrlProvider;
 import '../google_parts.dart';
@@ -67,8 +66,7 @@ const boxTitle = TextStyle(
 
 TextStyle boxQuiet([double size = 12.5]) => googleMuted(size);
 
-/// The frame: who answered, what in one line, the content, and an honest
-/// foot when something is missing.
+/// The frame of a Google service: its icon, its name, its page.
 class GoogleBoxFrame extends StatelessWidget {
   const GoogleBoxFrame({
     super.key,
@@ -94,100 +92,25 @@ class GoogleBoxFrame extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.l10n;
-    final light = Theme.of(context).brightness == Brightness.light;
-    final night = AppTheme.darkTheme;
-    return Semantics(
-      container: true,
-      label: '${source.name}: $headline',
-      child: Theme(
-        data: night,
-        child: Material(
-          // White text on both themes: with the light one the box brings
-          // its own night.
-          color: light
-              ? AppColors.gradientDarkStart
-              : Colors.white.withValues(alpha: 0.05),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(color: Colors.white),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                  child: Row(
-                    children: [
-                      GoogleArt.product(product ?? source.product, size: 34),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: ExcludeSemantics(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(source.name, style: boxQuiet(11.5)),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (status case (final sign, final tone)) ...[
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: Icon(sign, size: 16, color: tone),
-                                    ),
-                                    const SizedBox(width: 6),
-                                  ],
-                                  Flexible(
-                                    child: Text(
-                                      headline,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: boxTitle.copyWith(fontSize: 15),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (link case final url?)
-                        BoxLink(
-                          url: url,
-                          tooltip: t.ggrOpenIn(source.name),
-                          icon: AppIcons.externalLink,
-                        ),
-                    ],
-                  ),
-                ),
-                if (child case final body?) ...[
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: Colors.white.withValues(alpha: 0.08),
-                  ),
-                  body,
-                ],
-                if (more)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-                    child: Text(t.ggrMore, style: boxQuiet(11.5)),
-                  ),
-              ],
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => ToolBoxFrame(
+    name: source.name,
+    mark: GoogleArt.product(product ?? source.product, size: 34),
+    headline: headline,
+    more: more,
+    status: status,
+    action: switch (link) {
+      final url? => BoxLink(
+        url: url,
+        tooltip: context.l10n.ggrOpenIn(source.name),
+        icon: AppIcons.externalLink,
       ),
-    );
-  }
+      null => null,
+    },
+    child: child,
+  );
 }
 
-/// An icon that opens a page of Google.
+/// An icon that opens a page.
 class BoxLink extends ConsumerWidget {
   const BoxLink({
     super.key,
@@ -208,7 +131,7 @@ class BoxLink extends ConsumerWidget {
   );
 }
 
-/// A small button with words that opens a page of Google.
+/// A small button with words that opens a page.
 class BoxButton extends ConsumerWidget {
   const BoxButton({
     super.key,

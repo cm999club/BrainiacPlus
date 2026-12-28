@@ -7,7 +7,9 @@ import 'package:brainiac_plus/features/phone/home/phone_status_models.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_gallery.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_hub.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_threads.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_chat_bubbles.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_session_models.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_agent_access.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'projects/phone_session_fakes.dart';
@@ -89,6 +91,14 @@ void main() {
         for (final q in it.questions)
           for (final o in q.options) o.label,
       ], e['options']);
+      final best = [
+        for (final q in it.questions)
+          for (final o in q.options)
+            if (o.recommended) o,
+      ].firstOrNull;
+      expect(best?.label, e['recommended']);
+      expect(best?.preview, e['preview']);
+      expect(it.canSkip, e['canSkip'] ?? false);
     }
   });
 
@@ -367,7 +377,34 @@ void main() {
     for (var i = 0; i < rows.length; i++) {
       expect(messages[i].isUser, rows[i]['isUser'], reason: messages[i].id);
       expect(messages[i].isError, rows[i]['error'], reason: messages[i].id);
+      expect(messages[i].run, rows[i]['run'], reason: messages[i].id);
+      expect(messages[i].ms, rows[i]['ms'], reason: messages[i].id);
+      expect(
+        messages[i].interaction == null,
+        rows[i]['answers'] == null,
+        reason: messages[i].id,
+      );
     }
+    final said = messages
+        .firstWhere((m) => m.interaction != null)
+        .interaction!
+        .answer!;
+    expect(said.choices['Quali lingue?'], ['IT', 'EN']);
+    expect(said.texts, {'Quale tema?': 'ma scuro'});
+    // Una run è una risposta sola: le stesse voci le compone l'iPhone.
+    expect([
+      for (final e in phoneChatEntries(messages))
+        if (e.turn case final turn?)
+          {
+            'id': e.id,
+            'answer': turn.answer,
+            'running': turn.running,
+            'tools': [
+              for (final o in turn.outcomes)
+                {'target': o.target, 'ok': o.ok, 'output': o.output},
+            ],
+          },
+    ], expected['turns']);
   });
 
   test('session_event_chat_message.json: il messaggio spinto dal PC', () {
@@ -384,6 +421,22 @@ void main() {
     final done = fixture['done'] as Map<String, Object?>;
     expect(done['event'], 'chat.done');
     expect((done['data'] as Map)['sessionId'], expected['sessionId']);
+  });
+
+  test('session_agent_access.json: se da qui l\'agente lavora', () {
+    final fixture = _read('session_agent_access.json');
+    final state = PhoneAccessState.fromJson(
+      (fixture['message'] as Map<String, Object?>)['result']
+          as Map<String, Object?>,
+    );
+    expect({
+      'allowed': state.allowed,
+      'mode': state.mode,
+      'asking': state.asking,
+      'refused': state.refused,
+      'works': state.works,
+    }, fixture['expect']);
+    expect((fixture['event'] as Map)['event'], 'agent.access');
   });
 
   test('session_focus_get.json: la chat che il PC mostra', () {

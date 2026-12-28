@@ -5,6 +5,8 @@ paths:
   - "lib/core/window/close_app_dialog.dart"
   - "lib/core/widgets/main_news_card.dart"
   - "lib/features/settings/widgets/system/updates_section.dart"
+  - "lib/features/phone/update/**"
+  - "android/tester/**"
   - "tool/packaging/**"
   - ".github/workflows/beta-release.yml"
 ---
@@ -18,8 +20,8 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 ## Da non rompere
 
 - I nomi dei file di una release sono **fissi**: `brainiac-plus_amd64.deb`,
-  `brainiac-plus-linux-x64.tar.gz` e `SHA256SUMS`, che elenca proprio quei
-  nomi. Con un altro nome l'aggiornamento dall'app non parte.
+  `brainiac-plus-linux-x64.tar.gz`, `brainiac-plus-android-arm64.apk` e
+  `SHA256SUMS`, che elenca proprio quei nomi. Con un altro nome l'aggiornamento dall'app non parte.
 - Una release segnata «pre-release» non compare in `releases/latest`: chi sta
   su Stabile non la vede.
 - L'app non scarica niente da sola: parte solo da un clic, e il file si
@@ -87,13 +89,42 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 - **Linux**: l'app si aggiorna da sola (`.deb` e `.tar.gz`).
 - **macOS e Windows**: i pacchetti non sono firmati. Si controlla dal pulsante
   e si scarica dalla pagina della release.
-- **Android e iPhone** passano dai loro store.
+- **Android**: due build della stessa app (sezione sotto).
+- **iPhone e iPad** passano da TestFlight e dall'App Store.
+
+## APK dei tester (scelta dell'utente, 2026-12-27)
+
+- **Due varianti.** Quella per i tester si aggiorna dalle beta di GitHub;
+  quella per Google Play no, perché Play vieta alle app di aggiornarsi da sé. Le
+  separano la define `BRAINIAC_ANDROID_TESTER` (`kAndroidTesterBuild`) e il
+  manifesto `android/tester/AndroidManifest.xml` col permesso d'installare, che
+  `build_tester_apk.sh` mette in `app/src/release/` solo per la durata della
+  build. Quel permesso non entra mai in `android/app/src/`
+  (`tester_apk_guard_test.dart`).
+- **Una chiave sola** (`setup_tester_key.sh`, la lancia l'utente): sta
+  nell'ambiente GitHub `android-tester`, leggibile solo dal `main`. Non è quella
+  di Play. Cambiarla obbliga ogni tester a disinstallare e ricollegare il
+  telefono. Senza chiave la beta esce senza APK.
+- Il `versionCode` viene dalla versione (`version_code.sh`): la stabile sta
+  sopra le sue beta. Android rifiuta un numero che non cresce.
+- Sul telefono (`lib/features/phone/update/`) si guarda sempre il canale Beta;
+  la card della Home c'è anche senza computer collegato, perché una versione
+  vecchia può non collegarsi. Si scarica solo col tocco su «Aggiorna».
+- `android_update.dart` controlla l'impronta di `SHA256SUMS`, poi
+  `AppUpdateInstaller.kt` controlla id, firma e `versionCode` prima di passare
+  l'APK al sistema. Da Android 12 di solito non serve un'altra conferma; se il
+  telefono la vuole, si apre la sua finestra.
+- Android chiude l'app per aggiornarla e non la riapre: resta una notifica
+  (`AppUpdatedReceiver.kt`).
+- Solo arm64.
 
 ## Prove
 
-- `test/core/app_update/`.
+- `test/core/app_update/`, `test/features/phone/update/`,
+  `test/android/tester_apk_guard_test.dart`.
 
 ## Perché
 
 - `docs/superpowers/specs/2026-12-21-beta-channel-design.md`.
 - `docs/superpowers/specs/2026-12-22-main-news-design.md`.
+- `docs/superpowers/specs/2026-12-27-android-tester-updates-design.md`.

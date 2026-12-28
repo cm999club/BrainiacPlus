@@ -20755,6 +20755,24 @@ abstract class AppLocalizations {
   /// **'Non ho sentito niente.'**
   String get vkHeardNothing;
 
+  /// No description provided for @vkMicLimit.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho chiuso il microfono dopo {minutes} minuti.'**
+  String vkMicLimit(int minutes);
+
+  /// No description provided for @vkMicLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Il microfono si è chiuso da solo.'**
+  String get vkMicLost;
+
+  /// No description provided for @vkWordsInChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che ho sentito è nel campo della chat.'**
+  String get vkWordsInChat;
+
   /// No description provided for @vkListening.
   ///
   /// In it, this message translates to:
@@ -46164,6 +46182,1578 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Installare {name}?'**
   String conSdkInstallTitle(String name);
+
+  /// No description provided for @saveVKindUnfollowed.
+  ///
+  /// In it, this message translates to:
+  /// **'non più seguito'**
+  String get saveVKindUnfollowed;
+
+  /// No description provided for @saveVKindNew.
+  ///
+  /// In it, this message translates to:
+  /// **'nuovo'**
+  String get saveVKindNew;
+
+  /// No description provided for @saveVKindModified.
+  ///
+  /// In it, this message translates to:
+  /// **'modificato'**
+  String get saveVKindModified;
+
+  /// No description provided for @saveVKindDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'eliminato'**
+  String get saveVKindDeleted;
+
+  /// No description provided for @saveVKindRenamed.
+  ///
+  /// In it, this message translates to:
+  /// **'spostato'**
+  String get saveVKindRenamed;
+
+  /// No description provided for @saveVKindConflict.
+  ///
+  /// In it, this message translates to:
+  /// **'conflitto'**
+  String get saveVKindConflict;
+
+  /// No description provided for @saveVKindLeaves.
+  ///
+  /// In it, this message translates to:
+  /// **'esce da git'**
+  String get saveVKindLeaves;
+
+  /// No description provided for @saveVNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente da salvare: è già tutto nell\'ultima versione.'**
+  String get saveVNothing;
+
+  /// No description provided for @saveVNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun file con questo nome o filtro.'**
+  String get saveVNoMatch;
+
+  /// No description provided for @saveVFilterAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get saveVFilterAll;
+
+  /// No description provided for @saveVFilterModified.
+  ///
+  /// In it, this message translates to:
+  /// **'Modificati'**
+  String get saveVFilterModified;
+
+  /// No description provided for @saveVFilterNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovi'**
+  String get saveVFilterNew;
+
+  /// No description provided for @saveVFilterDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminati'**
+  String get saveVFilterDeleted;
+
+  /// No description provided for @saveVSearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un file'**
+  String get saveVSearchHint;
+
+  /// No description provided for @saveVSearchClear.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuota la ricerca'**
+  String get saveVSearchClear;
+
+  /// No description provided for @saveVSelectAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona tutti i file mostrati'**
+  String get saveVSelectAll;
+
+  /// No description provided for @saveVCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{chosen} di {total} file nella versione'**
+  String saveVCount(int chosen, int total);
+
+  /// No description provided for @saveVRootFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella principale'**
+  String get saveVRootFolder;
+
+  /// No description provided for @saveVMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre azioni'**
+  String get saveVMore;
+
+  /// No description provided for @saveVIgnoreFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Ignora la cartella'**
+  String get saveVIgnoreFolder;
+
+  /// No description provided for @saveVIgnoreFolderHint.
+  ///
+  /// In it, this message translates to:
+  /// **'La aggiunge a .gitignore: resta sul computer, fuori da ogni versione.'**
+  String get saveVIgnoreFolderHint;
+
+  /// No description provided for @saveVConflictWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Ha un conflitto ancora da risolvere: risolvilo prima di salvarlo.'**
+  String get saveVConflictWhy;
+
+  /// No description provided for @saveVRenamedFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'{from} è diventato {to}'**
+  String saveVRenamedFrom(String from, String to);
+
+  /// No description provided for @saveVPreview.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri l\'anteprima'**
+  String get saveVPreview;
+
+  /// No description provided for @saveVOnlyThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva solo questo'**
+  String get saveVOnlyThis;
+
+  /// No description provided for @saveVCopyPath.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il percorso'**
+  String get saveVCopyPath;
+
+  /// No description provided for @saveVIgnore.
+  ///
+  /// In it, this message translates to:
+  /// **'Ignora questo file'**
+  String get saveVIgnore;
+
+  /// No description provided for @saveVIgnoreHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo aggiunge a .gitignore: resta sul computer, fuori dalle versioni.'**
+  String get saveVIgnoreHint;
+
+  /// No description provided for @saveVIgnoredNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunto a .gitignore: {path}'**
+  String saveVIgnoredNow(String path);
+
+  /// No description provided for @saveVLeftOut.
+  ///
+  /// In it, this message translates to:
+  /// **'Restano fuori'**
+  String get saveVLeftOut;
+
+  /// No description provided for @saveVSecretsWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiavi e password non entrano mai in una versione.'**
+  String get saveVSecretsWhy;
+
+  /// No description provided for @saveVIgnoredWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 file è coperto da .gitignore, ma git lo segue da prima.} other{{count} file sono coperti da .gitignore, ma git li segue da prima.}}'**
+  String saveVIgnoredWhy(int count);
+
+  /// No description provided for @saveVStopFollowing.
+  ///
+  /// In it, this message translates to:
+  /// **'Toglili da git con questa versione. Sul computer restano.'**
+  String get saveVStopFollowing;
+
+  /// No description provided for @saveVFindInChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nelle modifiche'**
+  String get saveVFindInChanges;
+
+  /// No description provided for @saveVFindNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun risultato'**
+  String get saveVFindNone;
+
+  /// No description provided for @saveVFindCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{at} di {total}'**
+  String saveVFindCount(int at, int total);
+
+  /// No description provided for @saveVFindPrev.
+  ///
+  /// In it, this message translates to:
+  /// **'Risultato precedente'**
+  String get saveVFindPrev;
+
+  /// No description provided for @saveVFindNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Risultato successivo'**
+  String get saveVFindNext;
+
+  /// No description provided for @saveVSecretNotShown.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui dentro ci sono chiavi o password: non lo mostro e non entra nella versione.'**
+  String get saveVSecretNotShown;
+
+  /// No description provided for @saveVIsLink.
+  ///
+  /// In it, this message translates to:
+  /// **'È un collegamento a {to}: nella versione entra il collegamento, non il file.'**
+  String saveVIsLink(String to);
+
+  /// No description provided for @saveVDeletedNoText.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file è stato eliminato e non era un testo da mostrare.'**
+  String get saveVDeletedNoText;
+
+  /// No description provided for @saveVDeletedShown.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo file è stato eliminato. Qui sotto c\'è com\'era nell\'ultima versione.'**
+  String get saveVDeletedShown;
+
+  /// No description provided for @saveVBinary.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è un file di testo: qui non si può mostrare.'**
+  String get saveVBinary;
+
+  /// No description provided for @saveVBadPicture.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'immagine non si legge.'**
+  String get saveVBadPicture;
+
+  /// No description provided for @saveVFileOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{at} di {total}'**
+  String saveVFileOf(int at, int total);
+
+  /// No description provided for @saveVPrevFile.
+  ///
+  /// In it, this message translates to:
+  /// **'File precedente'**
+  String get saveVPrevFile;
+
+  /// No description provided for @saveVNextFile.
+  ///
+  /// In it, this message translates to:
+  /// **'File successivo'**
+  String get saveVNextFile;
+
+  /// No description provided for @saveVBackToVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alla versione'**
+  String get saveVBackToVersion;
+
+  /// No description provided for @saveVTabDocument.
+  ///
+  /// In it, this message translates to:
+  /// **'Documento'**
+  String get saveVTabDocument;
+
+  /// No description provided for @saveVTabRendered.
+  ///
+  /// In it, this message translates to:
+  /// **'Impaginato'**
+  String get saveVTabRendered;
+
+  /// No description provided for @saveVTabChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche'**
+  String get saveVTabChanges;
+
+  /// No description provided for @saveVCopyText.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il testo'**
+  String get saveVCopyText;
+
+  /// No description provided for @saveVInVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'In questa versione'**
+  String get saveVInVersion;
+
+  /// No description provided for @saveVNotInVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Fuori dalla versione'**
+  String get saveVNotInVersion;
+
+  /// No description provided for @saveVPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Privato'**
+  String get saveVPrivate;
+
+  /// No description provided for @saveVPublic.
+  ///
+  /// In it, this message translates to:
+  /// **'PUBBLICO'**
+  String get saveVPublic;
+
+  /// No description provided for @saveVVisibilityUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Visibilità sconosciuta'**
+  String get saveVVisibilityUnknown;
+
+  /// No description provided for @saveVWhereLocal.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo su questo computer'**
+  String get saveVWhereLocal;
+
+  /// No description provided for @saveVWhereLocalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente va su internet. Puoi pubblicarla dopo.'**
+  String get saveVWhereLocalHint;
+
+  /// No description provided for @saveVWhereGithub.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche su GitHub'**
+  String get saveVWhereGithub;
+
+  /// No description provided for @saveVWhereGithubHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di pubblicare ti mostro che cosa parte.'**
+  String get saveVWhereGithubHint;
+
+  /// No description provided for @saveVShortNoRepo.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto non è ancora su GitHub.'**
+  String get saveVShortNoRepo;
+
+  /// No description provided for @saveVShortSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve l\'accesso a GitHub.'**
+  String get saveVShortSignIn;
+
+  /// No description provided for @saveVShortElsewhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto è su {host}, non su GitHub.'**
+  String saveVShortElsewhere(String host);
+
+  /// No description provided for @saveVShortNotRepo.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve un repository git.'**
+  String get saveVShortNotRepo;
+
+  /// No description provided for @saveVViaApp.
+  ///
+  /// In it, this message translates to:
+  /// **'con l\'app BrainiacPlus'**
+  String get saveVViaApp;
+
+  /// No description provided for @saveVViaGh.
+  ///
+  /// In it, this message translates to:
+  /// **'con il programma gh'**
+  String get saveVViaGh;
+
+  /// No description provided for @saveVOverSsh.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto pubblica con la tua chiave ssh: puoi provare lo stesso.'**
+  String get saveVOverSsh;
+
+  /// No description provided for @saveVSignInWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi una volta: si apre GitHub, inserisci un codice e torni qui. Nessuna password passa da BrainiacPlus.'**
+  String get saveVSignInWhy;
+
+  /// No description provided for @saveVGhMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca gh, il programma con cui BrainiacPlus parla con GitHub. Si installa da Connessioni.'**
+  String get saveVGhMissing;
+
+  /// No description provided for @saveVOpenConnections.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Connessioni'**
+  String get saveVOpenConnections;
+
+  /// No description provided for @saveVAppNotAllowed.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'app BrainiacPlus non può ancora scrivere in {repo}. Aggiungilo su GitHub e torna qui.'**
+  String saveVAppNotAllowed(String repo);
+
+  /// No description provided for @saveVGiveAccess.
+  ///
+  /// In it, this message translates to:
+  /// **'Dai l\'accesso su GitHub'**
+  String get saveVGiveAccess;
+
+  /// No description provided for @saveVNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'GitHub non trova {repo} con l\'account {login}: può essere di un altro account, o non esserci più.'**
+  String saveVNotFound(String repo, String login);
+
+  /// No description provided for @saveVReadOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'account {login} può leggere questo repository, non scriverci.'**
+  String saveVReadOnly(String login);
+
+  /// No description provided for @saveVArchived.
+  ///
+  /// In it, this message translates to:
+  /// **'Il repository è archiviato: su GitHub si può solo leggere.'**
+  String get saveVArchived;
+
+  /// No description provided for @saveVElsewhereSsh.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto è su {host}. Pubblica lì con la tua chiave ssh; chi può leggerlo lo sai solo da lì.'**
+  String saveVElsewhereSsh(String host);
+
+  /// No description provided for @saveVElsewhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto è su {host}: da qui si pubblica solo su GitHub.'**
+  String saveVElsewhere(String host);
+
+  /// No description provided for @saveVUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'GitHub non risponde. Puoi salvare sul computer e pubblicare dopo.'**
+  String get saveVUnreachable;
+
+  /// No description provided for @saveVNotRepo.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa cartella non è un repository git suo: crealo dal pannello GIT del progetto.'**
+  String get saveVNotRepo;
+
+  /// No description provided for @saveVPublicWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblico: chiunque su internet legge il codice e tutte le versioni.'**
+  String get saveVPublicWhy;
+
+  /// No description provided for @saveVPrivateWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Privato: lo vedi solo tu e chi inviti.'**
+  String get saveVPrivateWhy;
+
+  /// No description provided for @saveVBranch.
+  ///
+  /// In it, this message translates to:
+  /// **'Ramo'**
+  String get saveVBranch;
+
+  /// No description provided for @saveVNoBranch.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun ramo attivo: aprine uno dalla cronologia.'**
+  String get saveVNoBranch;
+
+  /// No description provided for @saveVBranchNew.
+  ///
+  /// In it, this message translates to:
+  /// **'{branch}, nuovo su GitHub'**
+  String saveVBranchNew(String branch);
+
+  /// No description provided for @saveVPr.
+  ///
+  /// In it, this message translates to:
+  /// **'Pull request'**
+  String get saveVPr;
+
+  /// No description provided for @saveVPrUpdates.
+  ///
+  /// In it, this message translates to:
+  /// **'N. {number}, si aggiorna da sola: {title}'**
+  String saveVPrUpdates(String number, String title);
+
+  /// No description provided for @saveVPrLater.
+  ///
+  /// In it, this message translates to:
+  /// **'Al passo dopo puoi aprirne una verso {base}.'**
+  String saveVPrLater(String base);
+
+  /// No description provided for @saveVPrUpdated.
+  ///
+  /// In it, this message translates to:
+  /// **'La n. {number} si aggiorna con queste versioni.'**
+  String saveVPrUpdated(String number);
+
+  /// No description provided for @saveVPrFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Le versioni sono su GitHub, la pull request no: {why}'**
+  String saveVPrFailed(String why);
+
+  /// No description provided for @saveVWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'In attesa'**
+  String get saveVWaiting;
+
+  /// No description provided for @saveVAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 versione già salvata parte insieme a questa.} other{{count} versioni già salvate partono insieme a questa.}}'**
+  String saveVAlready(int count);
+
+  /// No description provided for @saveVBehind.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Su GitHub c\'è 1 versione che qui manca: aggiorna prima di pubblicare.} other{Su GitHub ci sono {count} versioni che qui mancano: aggiorna prima di pubblicare.}}'**
+  String saveVBehind(int count);
+
+  /// No description provided for @saveVNewRepoWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto non è ancora su GitHub: scegli il nome e chi può vederlo.'**
+  String get saveVNewRepoWhy;
+
+  /// No description provided for @saveVFindInText.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nel testo'**
+  String get saveVFindInText;
+
+  /// No description provided for @saveVRepoName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del repository'**
+  String get saveVRepoName;
+
+  /// No description provided for @saveVRepoNameBad.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa lettere, numeri, punto, trattino.'**
+  String get saveVRepoNameBad;
+
+  /// No description provided for @saveVMakePrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Privato'**
+  String get saveVMakePrivate;
+
+  /// No description provided for @saveVMakePublic.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblico'**
+  String get saveVMakePublic;
+
+  /// No description provided for @saveVRepoFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{repo} è pronto.'**
+  String saveVRepoFound(String repo);
+
+  /// No description provided for @saveVStepCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crealo su GitHub: nome e visibilità sono già scritti, premi solo «Create repository».'**
+  String get saveVStepCreate;
+
+  /// No description provided for @saveVOpenNewRepo.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri GitHub'**
+  String get saveVOpenNewRepo;
+
+  /// No description provided for @saveVStepAccess.
+  ///
+  /// In it, this message translates to:
+  /// **'Permetti all\'app BrainiacPlus di scriverci. Se le hai dato tutti i repository, salta questo passo.'**
+  String get saveVStepAccess;
+
+  /// No description provided for @saveVStepBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna qui: controllo da solo che sia pronto.'**
+  String get saveVStepBack;
+
+  /// No description provided for @saveVNotThereYet.
+  ///
+  /// In it, this message translates to:
+  /// **'{repo} non si vede ancora: crealo, dai l\'accesso all\'app e ricontrolla.'**
+  String saveVNotThereYet(String repo);
+
+  /// No description provided for @saveVFinishRepo.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima finisci i tre passi su GitHub.'**
+  String get saveVFinishRepo;
+
+  /// No description provided for @saveVFinishGithub.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima completa il collegamento a GitHub, o salva solo sul computer.'**
+  String get saveVFinishGithub;
+
+  /// No description provided for @saveVWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove'**
+  String get saveVWhere;
+
+  /// No description provided for @saveVWhoReads.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi lo vede'**
+  String get saveVWhoReads;
+
+  /// No description provided for @saveVReadersPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo tu e chi hai invitato.'**
+  String get saveVReadersPrivate;
+
+  /// No description provided for @saveVReadersPublic.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiunque su internet.'**
+  String get saveVReadersPublic;
+
+  /// No description provided for @saveVReadersUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'GitHub non l\'ha detto: controlla prima di pubblicare.'**
+  String get saveVReadersUnknown;
+
+  /// No description provided for @saveVLeaves.
+  ///
+  /// In it, this message translates to:
+  /// **'Che cosa parte'**
+  String get saveVLeaves;
+
+  /// No description provided for @saveVVersions.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 versione} other{{count} versioni}}'**
+  String saveVVersions(int count);
+
+  /// No description provided for @saveVNewRepoTag.
+  ///
+  /// In it, this message translates to:
+  /// **'repository nuovo'**
+  String get saveVNewRepoTag;
+
+  /// No description provided for @saveVOpenPr.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri anche una pull request verso {base}'**
+  String saveVOpenPr(String base);
+
+  /// No description provided for @saveVOpenPrHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiede di unire questo ramo a {base}. Non lo unisce da sola.'**
+  String saveVOpenPrHint(String base);
+
+  /// No description provided for @saveVSeePr.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pull request'**
+  String get saveVSeePr;
+
+  /// No description provided for @saveVPublishedOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvata e pubblicata su {repo}.'**
+  String saveVPublishedOn(String repo);
+
+  /// No description provided for @saveVSavedNotSent.
+  ///
+  /// In it, this message translates to:
+  /// **'La versione è al sicuro sul computer, ma non è arrivata su GitHub.'**
+  String get saveVSavedNotSent;
+
+  /// No description provided for @saveVNotSentTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non pubblicata'**
+  String get saveVNotSentTitle;
+
+  /// No description provided for @saveVDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicata'**
+  String get saveVDoneTitle;
+
+  /// No description provided for @saveVAlreadySafe.
+  ///
+  /// In it, this message translates to:
+  /// **'La versione è già salvata sul computer.'**
+  String get saveVAlreadySafe;
+
+  /// No description provided for @saveVNameTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Che cosa è cambiato'**
+  String get saveVNameTitle;
+
+  /// No description provided for @saveVWhereTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove va'**
+  String get saveVWhereTitle;
+
+  /// No description provided for @saveVName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome della versione'**
+  String get saveVName;
+
+  /// No description provided for @saveVNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'In poche parole, che cosa hai fatto'**
+  String get saveVNameHint;
+
+  /// No description provided for @saveVDetails.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettagli (facoltativi)'**
+  String get saveVDetails;
+
+  /// No description provided for @saveVDetailsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il perché, o cosa ricordare'**
+  String get saveVDetailsHint;
+
+  /// No description provided for @saveVModelSilent.
+  ///
+  /// In it, this message translates to:
+  /// **'Il modello non ha risposto: scrivi tu il nome, bastano poche parole.'**
+  String get saveVModelSilent;
+
+  /// No description provided for @saveVRestoreText.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimetti il testo di prima'**
+  String get saveVRestoreText;
+
+  /// No description provided for @saveVWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvo…'**
+  String get saveVWorking;
+
+  /// No description provided for @saveVPublishing.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblico…'**
+  String get saveVPublishing;
+
+  /// No description provided for @saveVPickOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli almeno un file.'**
+  String get saveVPickOne;
+
+  /// No description provided for @saveVNameMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Dai un nome alla versione.'**
+  String get saveVNameMissing;
+
+  /// No description provided for @saveVSaveThenPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva e rivedi cosa parte'**
+  String get saveVSaveThenPublish;
+
+  /// No description provided for @saveVPublishEllipsis.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica…'**
+  String get saveVPublishEllipsis;
+
+  /// No description provided for @saveVOnBranch.
+  ///
+  /// In it, this message translates to:
+  /// **'ramo {branch}'**
+  String saveVOnBranch(String branch);
+
+  /// No description provided for @saveVDiscard.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome e i dettagli che hai scritto si perdono. I file restano come sono.'**
+  String get saveVDiscard;
+
+  /// No description provided for @saveVCannotOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Il browser non si apre. L\'indirizzo è {url}'**
+  String saveVCannotOpen(String url);
+
+  /// No description provided for @saveVUnexpected.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualcosa è andato storto: {why}'**
+  String saveVUnexpected(String why);
+
+  /// No description provided for @pcvCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get pcvCopied;
+
+  /// No description provided for @pcvCopyAnswer.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la risposta'**
+  String get pcvCopyAnswer;
+
+  /// No description provided for @pcvToLatest.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai all\'ultimo messaggio'**
+  String get pcvToLatest;
+
+  /// No description provided for @pcvAddedMidRun.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiunto mentre lavorava'**
+  String get pcvAddedMidRun;
+
+  /// No description provided for @pcvEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa facciamo?'**
+  String get pcvEmptyTitle;
+
+  /// No description provided for @pcvStarterStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'A che punto è questo progetto?'**
+  String get pcvStarterStatus;
+
+  /// No description provided for @pcvStarterNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa conviene fare adesso?'**
+  String get pcvStarterNext;
+
+  /// No description provided for @pcvStarterFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Spiegami i file principali'**
+  String get pcvStarterFiles;
+
+  /// No description provided for @pcvStarterDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aiutami a organizzare la giornata'**
+  String get pcvStarterDay;
+
+  /// No description provided for @pcvStarterWrite.
+  ///
+  /// In it, this message translates to:
+  /// **'Scriviamo insieme un messaggio'**
+  String get pcvStarterWrite;
+
+  /// No description provided for @pcvStarterExplain.
+  ///
+  /// In it, this message translates to:
+  /// **'Spiegami una cosa in parole semplici'**
+  String get pcvStarterExplain;
+
+  /// No description provided for @mdCode.
+  ///
+  /// In it, this message translates to:
+  /// **'codice'**
+  String get mdCode;
+
+  /// No description provided for @mdCollapse.
+  ///
+  /// In it, this message translates to:
+  /// **'Comprimi'**
+  String get mdCollapse;
+
+  /// No description provided for @mdShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutto ({count} righe)'**
+  String mdShowAll(int count);
+
+  /// No description provided for @pmdTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modelli'**
+  String get pmdTitle;
+
+  /// No description provided for @pmdMachineGpu.
+  ///
+  /// In it, this message translates to:
+  /// **'Scheda grafica: {used} usati su {total}'**
+  String pmdMachineGpu(String used, String total);
+
+  /// No description provided for @pmdMachineDisk.
+  ///
+  /// In it, this message translates to:
+  /// **'Disco libero: {free}'**
+  String pmdMachineDisk(String free);
+
+  /// No description provided for @pmdReadOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Da questo telefono i modelli si guardano soltanto: per gestirli, accendi «Può far lavorare l\'agente» nel pannello Telefoni del computer.'**
+  String get pmdReadOnly;
+
+  /// No description provided for @pmdOldComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer non sa ancora gestire i modelli da qui: aggiorna BrainiacPlus sul computer.'**
+  String get pmdOldComputer;
+
+  /// No description provided for @pmdEngines.
+  ///
+  /// In it, this message translates to:
+  /// **'Motori'**
+  String get pmdEngines;
+
+  /// No description provided for @pmdInUse.
+  ///
+  /// In it, this message translates to:
+  /// **'In uso'**
+  String get pmdInUse;
+
+  /// No description provided for @pmdOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso'**
+  String get pmdOn;
+
+  /// No description provided for @pmdOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento'**
+  String get pmdOff;
+
+  /// No description provided for @pmdUseThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa questo'**
+  String get pmdUseThis;
+
+  /// No description provided for @pmdTurnOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi'**
+  String get pmdTurnOn;
+
+  /// No description provided for @pmdTurnOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spegni'**
+  String get pmdTurnOff;
+
+  /// No description provided for @pmdModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello'**
+  String get pmdModel;
+
+  /// No description provided for @pmdPickModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Con quale modello?'**
+  String get pmdPickModel;
+
+  /// No description provided for @pmdInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Modelli sul computer'**
+  String get pmdInstalled;
+
+  /// No description provided for @pmdOllamaOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Ollama è spento sul computer. Si accende da lì, in Impostazioni → Motore.'**
+  String get pmdOllamaOff;
+
+  /// No description provided for @pmdOllamaUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Ollama è acceso ma non ha ancora mandato l\'elenco dei modelli.'**
+  String get pmdOllamaUnread;
+
+  /// No description provided for @pmdNoModels.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun modello installato: scaricane uno qui sotto.'**
+  String get pmdNoModels;
+
+  /// No description provided for @pmdContext.
+  ///
+  /// In it, this message translates to:
+  /// **'{size}k di contesto'**
+  String pmdContext(int size);
+
+  /// No description provided for @pmdTools.
+  ///
+  /// In it, this message translates to:
+  /// **'strumenti'**
+  String get pmdTools;
+
+  /// No description provided for @pmdThinks.
+  ///
+  /// In it, this message translates to:
+  /// **'ragiona'**
+  String get pmdThinks;
+
+  /// No description provided for @pmdImages.
+  ///
+  /// In it, this message translates to:
+  /// **'vede le immagini'**
+  String get pmdImages;
+
+  /// No description provided for @pmdLoaded.
+  ///
+  /// In it, this message translates to:
+  /// **'In memoria'**
+  String get pmdLoaded;
+
+  /// No description provided for @pmdLoad.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica in memoria'**
+  String get pmdLoad;
+
+  /// No description provided for @pmdUnload.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli dalla memoria'**
+  String get pmdUnload;
+
+  /// No description provided for @pmdUseFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa per'**
+  String get pmdUseFor;
+
+  /// No description provided for @pmdRoleChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello di Ollama per la chat'**
+  String get pmdRoleChat;
+
+  /// No description provided for @pmdRoleReserve.
+  ///
+  /// In it, this message translates to:
+  /// **'Riserva se il motore si ferma'**
+  String get pmdRoleReserve;
+
+  /// No description provided for @pmdRoleImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Lettura delle immagini'**
+  String get pmdRoleImages;
+
+  /// No description provided for @pmdDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina dal computer'**
+  String get pmdDelete;
+
+  /// No description provided for @pmdDeleteAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il modello?'**
+  String get pmdDeleteAsk;
+
+  /// No description provided for @pmdDeleteText.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} si toglie dal computer. Per riaverlo va scaricato di nuovo.'**
+  String pmdDeleteText(String name);
+
+  /// No description provided for @pmdDeleteFrees.
+  ///
+  /// In it, this message translates to:
+  /// **'Libera {size} sul disco.'**
+  String pmdDeleteFrees(String size);
+
+  /// No description provided for @pmdActionsFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Azioni per {name}'**
+  String pmdActionsFor(String name);
+
+  /// No description provided for @pmdSuggested.
+  ///
+  /// In it, this message translates to:
+  /// **'Consigliati per il tuo computer'**
+  String get pmdSuggested;
+
+  /// No description provided for @pmdDownloadOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica {name} sul computer'**
+  String pmdDownloadOn(String name);
+
+  /// No description provided for @pmdByName.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica per nome'**
+  String get pmdByName;
+
+  /// No description provided for @pmdNameField.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro modello, es. qwen3:8b'**
+  String get pmdNameField;
+
+  /// No description provided for @pmdNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome com\'è nella libreria di Ollama. Lo scarica il computer, non questo telefono.'**
+  String get pmdNameHint;
+
+  /// No description provided for @pmdDownload.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica'**
+  String get pmdDownload;
+
+  /// No description provided for @pmdDownloading.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer scarica'**
+  String get pmdDownloading;
+
+  /// No description provided for @pmdInterruptAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Interrompere il lavoro in corso?'**
+  String get pmdInterruptAsk;
+
+  /// No description provided for @pmdGoOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua lo stesso'**
+  String get pmdGoOn;
+
+  /// No description provided for @pmdDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto.'**
+  String get pmdDone;
+
+  /// No description provided for @pmdNotDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è riuscito.'**
+  String get pmdNotDone;
+
+  /// No description provided for @pmdOpenHint.
+  ///
+  /// In it, this message translates to:
+  /// **'I motori AI del computer: cosa è acceso, quale modello risponde, cosa scaricare.'**
+  String get pmdOpenHint;
+
+  /// No description provided for @abxChats.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 chat} other{{count} chat}}'**
+  String abxChats(int count);
+
+  /// No description provided for @abxUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non letto} other{{count} non letti}}'**
+  String abxUnread(int count);
+
+  /// No description provided for @abxGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Gruppo'**
+  String get abxGroup;
+
+  /// No description provided for @abxSentTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio inviato a {name}'**
+  String abxSentTo(String name);
+
+  /// No description provided for @abxScheduledTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggio programmato per {name}'**
+  String abxScheduledTo(String name);
+
+  /// No description provided for @abxDraftTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Bozza per {name}'**
+  String abxDraftTo(String name);
+
+  /// No description provided for @abxLeaves.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte: {when}'**
+  String abxLeaves(String when);
+
+  /// No description provided for @abxDraftWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è partito niente: la invii dalla pagina WhatsApp del computer.'**
+  String get abxDraftWhere;
+
+  /// No description provided for @abxOpenWhatsapp.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri in WhatsApp'**
+  String get abxOpenWhatsapp;
+
+  /// No description provided for @abxMe.
+  ///
+  /// In it, this message translates to:
+  /// **'Tu'**
+  String get abxMe;
+
+  /// No description provided for @abxDatabase.
+  ///
+  /// In it, this message translates to:
+  /// **'Database'**
+  String get abxDatabase;
+
+  /// No description provided for @abxDbTables.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 tabella} other{{count} tabelle}}'**
+  String abxDbTables(int count);
+
+  /// No description provided for @abxDbColumns.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 colonna} other{{count} colonne}}'**
+  String abxDbColumns(int count);
+
+  /// No description provided for @abxDbApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non è ancora cambiato: la provi e la applichi sul computer, in Database → Modifiche.'**
+  String get abxDbApply;
+
+  /// No description provided for @abxDbLoses.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella dei dati: leggila bene prima di applicarla.'**
+  String get abxDbLoses;
+
+  /// No description provided for @abxDbMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{E un\'\'altra modifica} other{E altre {count} modifiche}}'**
+  String abxDbMore(int count);
+
+  /// No description provided for @abxDbDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'{does, select, add{Aggiunge} change{Cambia} remove{Toglie} protect{Protegge} other{Riscrive}}'**
+  String abxDbDoes(String does);
+
+  /// No description provided for @abxDbWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'{what, select, table{tabella} column{colonna} index{indice} view{vista} function{funzione} trigger{trigger} type{tipo} policy{regola di accesso} rls{accesso protetto} rows{righe} other{oggetto}}'**
+  String abxDbWhat(String what);
+
+  /// No description provided for @abxDbOf.
+  ///
+  /// In it, this message translates to:
+  /// **'in {table}'**
+  String abxDbOf(String table);
+
+  /// No description provided for @abxWeb.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca sul web'**
+  String get abxWeb;
+
+  /// No description provided for @abxPublished.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicato: {repo}'**
+  String abxPublished(String repo);
+
+  /// No description provided for @abxPushed.
+  ///
+  /// In it, this message translates to:
+  /// **'Commit inviati a {repo}'**
+  String abxPushed(String repo);
+
+  /// No description provided for @abxCommits.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 commit} other{{count} commit}}'**
+  String abxCommits(int count);
+
+  /// No description provided for @abxPublic.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblico: lo vedono tutti'**
+  String get abxPublic;
+
+  /// No description provided for @abxPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Privato'**
+  String get abxPrivate;
+
+  /// No description provided for @pcvAskWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Il Core aspetta te'**
+  String get pcvAskWaiting;
+
+  /// No description provided for @tableOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la tabella intera'**
+  String get tableOpen;
+
+  /// No description provided for @pupPageTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornamenti'**
+  String get pupPageTitle;
+
+  /// No description provided for @pupCardTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è una versione nuova'**
+  String get pupCardTitle;
+
+  /// No description provided for @pupCardHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per vedere cosa cambia e aggiornare.'**
+  String get pupCardHint;
+
+  /// No description provided for @pupFooter.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version} · Aggiornamenti'**
+  String pupFooter(String version);
+
+  /// No description provided for @pupUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna'**
+  String get pupUpdate;
+
+  /// No description provided for @pupChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa cambia'**
+  String get pupChanges;
+
+  /// No description provided for @pupSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo scaricamento pesa {mb} MB.'**
+  String pupSize(String mb);
+
+  /// No description provided for @pupUpToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai la versione più nuova'**
+  String get pupUpToDate;
+
+  /// No description provided for @pupVerifying.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo il pacchetto e la firma…'**
+  String get pupVerifying;
+
+  /// No description provided for @pupInstalling.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo: se Android chiede conferma, tocca «Aggiorna». Poi l\'app si chiude.'**
+  String get pupInstalling;
+
+  /// No description provided for @pupPermissionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Un permesso, una volta sola'**
+  String get pupPermissionTitle;
+
+  /// No description provided for @pupPermissionBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Android vuole il tuo sì prima che BrainiacPlus installi i suoi aggiornamenti. Nella pagina che si apre accendi l\'interruttore e torna qui: se l\'app si chiude, riaprila.'**
+  String get pupPermissionBody;
+
+  /// No description provided for @pupAuthorize.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorizza'**
+  String get pupAuthorize;
+
+  /// No description provided for @pupSettingsFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire le impostazioni: cerca «Installa app sconosciute» in quelle del telefono.'**
+  String get pupSettingsFailed;
+
+  /// No description provided for @pupFailedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è andata'**
+  String get pupFailedTitle;
+
+  /// No description provided for @pupAbout.
+  ///
+  /// In it, this message translates to:
+  /// **'Versioni di prova per i tester, pubblicate su GitHub. Non si scarica niente finché non tocchi «Aggiorna».'**
+  String get pupAbout;
+
+  /// No description provided for @pupDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus è aggiornata'**
+  String get pupDoneTitle;
+
+  /// No description provided for @pupDoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per riaprirla.'**
+  String get pupDoneBody;
+
+  /// No description provided for @ldvPhoneAsksQ.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» chiede di far lavorare l\'agente'**
+  String ldvPhoneAsksQ(String name);
+
+  /// No description provided for @ldvPhoneAsksBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri BrainiacPlus e rispondi alla domanda.'**
+  String get ldvPhoneAsksBody;
+
+  /// No description provided for @pacTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Da qui il Core parla soltanto'**
+  String get pacTitle;
+
+  /// No description provided for @pacBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Per usare i programmi e creare file serve il tuo sì sul computer.'**
+  String get pacBody;
+
+  /// No description provided for @pacAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi il permesso'**
+  String get pacAsk;
+
+  /// No description provided for @pacWaitTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda il computer'**
+  String get pacWaitTitle;
+
+  /// No description provided for @pacWaitBody.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è una domanda sullo schermo: scegli «Consenti».'**
+  String get pacWaitBody;
+
+  /// No description provided for @pacNoTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal computer non è arrivato il sì'**
+  String get pacNoTitle;
+
+  /// No description provided for @pacAskAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi di nuovo'**
+  String get pacAskAgain;
+
+  /// No description provided for @pacChatTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer è in modalità Chat'**
+  String get pacChatTitle;
+
+  /// No description provided for @pacPlanTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il computer è in modalità Piano'**
+  String get pacPlanTitle;
+
+  /// No description provided for @pacModeBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Così risponde o propone, ma non crea niente.'**
+  String get pacModeBody;
+
+  /// No description provided for @pacUseAgent.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa ad Agente'**
+  String get pacUseAgent;
+
+  /// No description provided for @pacReadyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora l\'agente può lavorare'**
+  String get pacReadyTitle;
+
+  /// No description provided for @pacReadyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimanda la richiesta di prima e la esegue sul computer.'**
+  String get pacReadyBody;
+
+  /// No description provided for @pacResend.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimanda la richiesta'**
+  String get pacResend;
 }
 
 class _AppLocalizationsDelegate
