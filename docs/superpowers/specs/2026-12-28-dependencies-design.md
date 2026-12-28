@@ -50,4 +50,5 @@ SDK della console e a «Servizi locali».
   test/live/tool_downloads_live_check_test.dart`). ARM: solo gli indirizzi e
   le impronte.
 - **macOS e Windows**: comandi, percorsi e pagina provati nei test, con un
-  gestore finto. Nessun programma installato davvero su quei sistemi.
+  gestore finto. `test/macos` e `test/windows` installano davvero un programma
+  piccolo e controllano i nomi di winget: girano nei workflow della PR.
