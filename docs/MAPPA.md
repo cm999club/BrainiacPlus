@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (351 documenti)
+## Catalogo (352 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -164,7 +164,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (134)
+## Spec (design) per area (135)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -314,7 +314,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`agents-in-conversations-design.md`](superpowers/specs/2026-12-26-agents-in-conversations-design.md) | Agenti in background tra le conversazioni |
 | ● | 2026-12-28 | [`agents-in-other-programs-design.md`](superpowers/specs/2026-12-28-agents-in-other-programs-design.md) | Vedere cosa fanno gli agenti negli altri programmi |
 
-### Progetti e plancia (18)
+### Progetti e plancia (19)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -335,6 +335,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`project-squad-design.md`](superpowers/specs/2026-12-26-project-squad-design.md) | Ogni progetto nasce con la sua squadra |
 | ● | 2026-12-27 | [`dashboard-canvas-design.md`](superpowers/specs/2026-12-27-dashboard-canvas-design.md) | Personalizza plancia: widget liberi e pannelli propri |
 | ● | 2026-12-27 | [`project-console-design.md`](superpowers/specs/2026-12-27-project-console-design.md) | Console dei progetti (2026-12-27) |
+| ● | 2026-12-28 | [`brand-page-design.md`](superpowers/specs/2026-12-28-brand-page-design.md) | La pagina Brand, sul computer e sui telefoni |
 | ● | 2026-12-28 | [`kit-lens-design.md`](superpowers/specs/2026-12-28-kit-lens-design.md) | Il Kit con la Lente |
 
 ### Altro (15)

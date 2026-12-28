@@ -31,6 +31,48 @@ class _FakeRunner implements ProcessRunner {
 String _outOf(List<String> args) => args[args.indexOf('-o') + 1];
 
 void main() {
+  group('without rsvg-convert the app draws it', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('svg_any'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    final runner = _FakeRunner((_, _) => throw StateError('no tool to run'));
+    final any = SvgToPngAnywhere(runner: runner, which: (_) => null);
+    String svg(String text) {
+      final f = File(p.join(dir.path, 'a.svg'))..writeAsStringSync(text);
+      return f.path;
+    }
+
+    test('a wide SVG keeps its shape', () async {
+      final png = await any.convert(
+        any.find(),
+        svg(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">'
+          '<rect width="200" height="100" fill="#F97316"/></svg>',
+        ),
+      );
+      expect(await LogoRaster.declaredSize(png!), (width: 1024, height: 512));
+      expect(runner.calls, isEmpty);
+    });
+
+    test('a broken or huge file gives nothing', () async {
+      expect(await any.convert(any.find(), svg('not an svg')), isNull);
+      expect(
+        await any.convert(
+          any.find(),
+          svg('<svg>${' ' * SvgToPngAnywhere.maxBuiltInBytes}</svg>'),
+        ),
+        isNull,
+      );
+    });
+
+    test('with the tool there, the tool draws', () {
+      final tool = SvgToPngAnywhere(runner: runner, which: (_) => '/bin/r');
+      expect(tool.find(), '/bin/r');
+    });
+  });
+
   const svg = '/project/.brainiac/identity/logo.svg';
   final png = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
 
