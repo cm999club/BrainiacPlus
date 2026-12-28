@@ -169,12 +169,10 @@ void main() {
   ResearchRequest request({
     ContextField field = ContextField.rules,
     bool useNotebook = false,
-    bool deep = false,
   }) => ResearchRequest(
     projectPath: proj.path,
     field: field,
     useNotebook: useNotebook,
-    deep: deep,
   );
 
   ProviderContainer container(ResearchPipeline Function() build) {

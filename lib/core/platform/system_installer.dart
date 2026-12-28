@@ -22,6 +22,7 @@ class SystemInstaller {
     Map<String, String>? environment,
     bool Function(String path)? isFile,
     Future<PackageActionResult> Function(List<String> names)? apt,
+    this.docker,
     this.timeout = const Duration(minutes: 30),
   }) : os = os ?? hostOsFrom(Platform.operatingSystem),
        _runner = runner ?? const SystemProcessRunner(),
@@ -35,19 +36,33 @@ class SystemInstaller {
   final bool Function(String path) _isFile;
   final Future<PackageActionResult> Function(List<String> names) _apt;
 
+  /// Installs Docker on a Linux with apt; without it Docker is a page.
+  final Future<PackageActionResult> Function()? docker;
+
   /// A download of Docker Desktop or of a toolchain takes minutes.
   final Duration timeout;
 
   /// The recipe one click would run for [ids] here, or null when the app
   /// can't install all of them on this system.
-  InstallRecipe? recipeFor(Iterable<String> ids) => combinedRecipe(ids, os);
+  InstallRecipe? recipeFor(Iterable<String> ids) {
+    if (docker != null &&
+        os == HostOs.linux &&
+        ids.length == 1 &&
+        ids.single == 'docker' &&
+        _isFile('/usr/bin/apt-get')) {
+      return const InstallRecipe.aptDocker();
+    }
+    return combinedRecipe(ids, os);
+  }
 
   /// The package manager's binary for [via], or null when it is missing.
   String? managerFor(InstallVia via) {
     final candidates = switch (via) {
       InstallVia.brew || InstallVia.brewCask => kBrewCandidates,
       InstallVia.winget => wingetCandidates(_env),
-      InstallVia.apt || InstallVia.page => const <String>[],
+      InstallVia.apt ||
+      InstallVia.aptDocker ||
+      InstallVia.page => const <String>[],
     };
     for (final c in candidates) {
       if (_isFile(c)) return c;
@@ -61,7 +76,7 @@ class SystemInstaller {
     switch (recipe.via) {
       case InstallVia.page:
         return 'Si installa a mano: ${recipe.url}';
-      case InstallVia.apt:
+      case InstallVia.apt || InstallVia.aptDocker:
         return os == HostOs.linux ? null : 'apt c\'è solo su Linux.';
       case InstallVia.brew || InstallVia.brewCask:
         if (os != HostOs.macos) return 'Homebrew si usa solo sul Mac.';
@@ -96,6 +111,7 @@ class SystemInstaller {
     final reason = unavailableReason(recipe);
     if (reason != null) return PackageActionResult(ok: false, message: reason);
     if (recipe.via == InstallVia.apt) return _apt(recipe.packages);
+    if (recipe.via == InstallVia.aptDocker) return docker!();
     if (!recipeNamesAreSafe(recipe)) {
       return const PackageActionResult(
         ok: false,

@@ -88,6 +88,7 @@ const _kCrawl4ai = ToolSource(ToolRegistry.pypi, 'crawl4ai');
 /// others (SearXNG, SEOnaut) publish images by date or by commit.
 const _imageReleases = {
   'n8n': 'n8n-io/n8n',
+  'whatsapp': 'rmyndharis/OpenWA',
   'serpbear': 'towfiqi/serpbear',
   'umami': 'umami-software/umami',
   'plausible': 'plausible/community-edition',
@@ -104,6 +105,7 @@ const _seoImages = {
 const _kitImages = {
   KitService.searxng: ('SearXNG', 'searxng/searxng', kSearxngImage),
   KitService.n8n: ('n8n', 'n8nio/n8n', kN8nImage),
+  KitService.whatsapp: ('OpenWA', 'rmyndharis/openwa', kOpenWaImage),
 };
 
 /// Every tool the app knows, as it is on this machine. Reads files, asks

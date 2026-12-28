@@ -63,34 +63,13 @@ class _FakeClient implements NotebookLmClient {
   }
 
   @override
-  Future<NlmNotebook> createNotebook(String title) =>
-      throw UnimplementedError();
-  @override
-  Future<NlmAnswer> query(
-    String notebookId,
-    String question, {
-    CancellationSignal? signal,
-  }) => throw UnimplementedError();
-  @override
-  Future<void> research(
-    String notebookId,
-    String query, {
-    required bool deep,
-    CancellationSignal? signal,
-  }) => throw UnimplementedError();
-  @override
-  Future<void> addUrls(String notebookId, List<String> urls) =>
-      throw UnimplementedError();
-  @override
-  Future<List<NlmSource>> sources(
-    String notebookId, {
-    CancellationSignal? signal,
-  }) => throw UnimplementedError();
+  Object? noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 const _libraries = [
-  NlmNotebook(id: 'nb-a', title: 'Biblioteca Flutter', sourceCount: 48),
-  NlmNotebook(id: 'nb-b', title: 'Appunti Go', sourceCount: 2),
+  NlmNotebook(id: 'nb-a', title: 'Biblioteca Flutter'),
+  NlmNotebook(id: 'nb-b', title: 'Appunti Go'),
 ];
 
 /// No engine answers: the probe of «Parametri del modello» never starts on
@@ -166,7 +145,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  /// Pumps the section on fakes: no `nlm` run, no connection. NotebookLM is
+  /// Pumps the section on fakes: no Google account, no connection. NotebookLM is
   /// asked once, by the button, unless [checked] is false.
   Future<ProviderContainer> pump(
     WidgetTester t, {
@@ -258,7 +237,10 @@ void main() {
       t,
     ) async {
       final client = _FakeClient(
-        error: const NlmException(NlmFailure.missing, 'nlm non trovato'),
+        error: const NlmException(
+          NlmFailure.notConnected,
+          'Accedi a NotebookLM con il tuo account Google',
+        ),
       );
       final container = await pump(t, client: client);
 
@@ -266,7 +248,8 @@ void main() {
       await mount(t, container);
 
       expect(client.listCalls, 1);
-      expect(find.text('nlm non trovato'), findsOneWidget);
+      expect(find.text('da collegare'), findsOneWidget);
+      expect(find.byKey(const Key('research-nlm-sign-in')), findsOneWidget);
     });
 
     testWidgets('«Ricontrolla» is the way to ask again', (t) async {
@@ -346,27 +329,31 @@ void main() {
         client: _FakeClient(
           error: const NlmException(
             NlmFailure.authExpired,
-            'Accesso scaduto: esegui `nlm login` nel terminale',
+            'Accesso a NotebookLM scaduto: accedi di nuovo',
           ),
         ),
       );
 
       expect(
-        find.text('Accesso scaduto: esegui `nlm login` nel terminale'),
+        find.text('Accesso a NotebookLM scaduto: accedi di nuovo'),
         findsOneWidget,
       );
       expect(find.byType(CheckboxListTile), findsNothing);
     });
 
-    testWidgets('no nlm: «nlm non trovato»', (t) async {
+    testWidgets('nobody signed in', (t) async {
       await pump(
         t,
         client: _FakeClient(
-          error: const NlmException(NlmFailure.missing, 'nlm non trovato'),
+          error: const NlmException(
+            NlmFailure.notConnected,
+            'Accedi a NotebookLM con il tuo account Google',
+          ),
         ),
       );
 
-      expect(find.text('nlm non trovato'), findsOneWidget);
+      expect(find.text('da collegare'), findsOneWidget);
+      expect(find.byKey(const Key('research-nlm-sign-in')), findsOneWidget);
     });
 
     testWidgets('any other failure shows its message', (t) async {

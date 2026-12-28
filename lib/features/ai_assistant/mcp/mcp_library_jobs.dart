@@ -554,8 +554,8 @@ const kMcpJobs = <McpJob>[
     it: 'NotebookLM',
     en: 'NotebookLM',
     pick: 'notebooklm',
-    whyIt: 'Lo stesso nlm che usa già l\'app.',
-    whyEn: 'The same nlm the app already uses.',
+    whyIt: 'Il server di Google, lo stesso delle «Fonti del progetto».',
+    whyEn: 'Google\'s own server, the one the project sources use.',
   ),
   McpJob(
     id: 'notebooks',

@@ -5,7 +5,9 @@ import 'package:path/path.dart' as p;
 
 import '../../platform/docker_locator.dart';
 import '../../platform/host_os_kind.dart';
+import '../../gateway/gateway_token_file.dart';
 import '../../services/process_runner.dart';
+import '../../whatsapp/whatsapp_store.dart';
 import '../service_kit.dart';
 
 /// How a step of the kit ended: ok, and what to show the person.
@@ -82,8 +84,13 @@ class ServiceKitMachine {
       }
       final files = {
         ...kitFiles(s),
-        kitSecretName(s): kitSecretText(kitSecrets(s, _hex)),
+        if (s != KitService.whatsapp)
+          kitSecretName(s): kitSecretText(kitSecrets(s, _hex)),
       };
+      if (s == KitService.whatsapp) {
+        final refusal = await _prepareWhatsappKey();
+        if (refusal != null) return (ok: false, message: refusal);
+      }
       for (final e in files.entries) {
         final target = File(_path(e.key));
         final refusal = _linkOnTheWay(target.parent.path);
@@ -93,9 +100,49 @@ class ServiceKitMachine {
         await _writeNew(target, e.value, secret: e.key == kitSecretName(s));
       }
       return (ok: true, message: 'File pronti in $composeDir.');
+    } on GatewayTokenFileException catch (e) {
+      return (ok: false, message: e.message);
     } on FileSystemException catch (e) {
       return (ok: false, message: '${e.message}: ${e.path ?? ''}');
     }
+  }
+
+  /// OpenWA's first admin key, twice in the app's secret folder: for the
+  /// container (`openwa.env`) and for the WhatsApp card (`admin.key`). A key
+  /// that is already there is kept, so an OpenWA that knows it still opens.
+  Future<String?> _prepareWhatsappKey() async {
+    final store = WhatsappStore(home);
+    final refusal = _linkOnTheWay(store.dir.path);
+    if (refusal != null) return refusal;
+    final env = p.basename(kitSecretName(KitService.whatsapp));
+    final file = File(p.join(store.dir.path, env));
+    final known = store.readKey(WhatsappStore.adminKeyFile);
+    final inEnv = _masterKeyIn(file);
+    final key =
+        known ??
+        inEnv ??
+        kitSecrets(KitService.whatsapp, _hex)['API_MASTER_KEY']!;
+    if (known == null) await store.writeKey(WhatsappStore.adminKeyFile, key);
+    if (inEnv != key) {
+      await writeGatewayTokenFile(
+        env,
+        kitSecretText({'API_MASTER_KEY': key}),
+        root: store.dir,
+      );
+    }
+    return null;
+  }
+
+  static String? _masterKeyIn(File f) {
+    if (FileSystemEntity.typeSync(f.path, followLinks: false) !=
+        FileSystemEntityType.file) {
+      return null;
+    }
+    final line = RegExp(
+      r'^API_MASTER_KEY=(\S+)$',
+      multiLine: true,
+    ).firstMatch(f.readAsStringSync());
+    return line?[1];
   }
 
   /// `docker compose -f <file> up -d`, only for the kit's own file.

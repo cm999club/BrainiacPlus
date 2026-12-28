@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:brainiac_plus/core/google/google_product.dart';
 import 'package:brainiac_plus/core/layout/breakpoints.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
@@ -57,7 +55,7 @@ class _VaultOff implements VaultSettingsStore {
   Future<void> write(String value) async {}
 }
 
-/// La scheda Strumenti, sola. Né `nlm` (l'account Google dell'utente) né il
+/// La scheda Strumenti, sola. Né NotebookLM (l'account Google dell'utente) né il
 /// SearXNG veri: la sezione «Ricerca» li sonda appena nasce. Il vault c'è
 /// ([supported]) o no, come su Linux e su Android.
 Future<void> _pump(
@@ -74,9 +72,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         extendedSettingsProvider.overrideWith((ref) => _Seed(settings)),
-        notebookLmClientProvider.overrideWithValue(
-          NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-        ),
+        notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
         searxngProbeProvider.overrideWithValue((_) async => false),
         vaultSupportedProvider.overrideWithValue(supported),
         vaultSettingsStoreProvider.overrideWithValue(_VaultOff()),
