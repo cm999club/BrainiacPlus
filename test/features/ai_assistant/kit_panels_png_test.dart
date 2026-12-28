@@ -178,6 +178,12 @@ void main() {
     'skill': (root) => ProjectSkillsPanel(projectPath: root),
     'squadra': (root) => ProjectAgentsPanel(projectPath: root),
     'fonti': (root) => ProjectSourcesPanel(projectPath: root),
+    'fonti-notebook': (root) {
+      File('$root/.brainiac/research.json').writeAsStringSync(
+        '{"notebookId":"nb-a","notebookTitle":"Biblioteca Flutter"}',
+      );
+      return ProjectSourcesPanel(projectPath: root);
+    },
     'variabili': (root) => ProjectEnvPanel(projectPath: root),
     'motore-locale': (_) =>
         const ProjectEnginePanel(projectPath: '/nessun/progetto'),

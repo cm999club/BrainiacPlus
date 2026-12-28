@@ -22,8 +22,8 @@ void main() {
       const BrandFontPreview(family: 'DejaVu Sans', source: FontSource.system),
     );
     expect(find.text('DejaVu Sans'), findsOneWidget);
-    expect(find.text(BrandFontPreview.sample), findsOneWidget);
-    final sample = tester.widget<Text>(find.text(BrandFontPreview.sample));
+    expect(find.text(BrandFontPreview.letters), findsOneWidget);
+    final sample = tester.widget<Text>(find.text(BrandFontPreview.letters));
     expect(sample.style?.fontFamily, 'DejaVu Sans');
   });
 
@@ -53,7 +53,7 @@ void main() {
         ),
       );
       expect(find.textContaining('File mancante'), findsOneWidget);
-      expect(find.text(BrandFontPreview.sample), findsNothing);
+      expect(find.text(BrandFontPreview.letters), findsNothing);
     },
   );
 
@@ -62,7 +62,7 @@ void main() {
   ) async {
     await pump(tester, const BrandFontPreview.unset());
     expect(find.textContaining('Nessun font'), findsOneWidget);
-    expect(find.text(BrandFontPreview.sample), findsNothing);
+    expect(find.text(BrandFontPreview.letters), findsNothing);
   });
 
   test('the key an uploaded font is loaded under is stable per path', () {

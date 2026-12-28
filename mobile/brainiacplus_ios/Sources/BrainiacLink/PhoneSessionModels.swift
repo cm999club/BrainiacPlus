@@ -186,8 +186,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
 
 /// Un colore dell'identità: chiaro e scuro, hex `#RRGGBB`.
 public struct PhoneIdentityPairItem: Equatable, Sendable {
-    public let light: String
-    public let dark: String
+    public var light: String
+    public var dark: String
 
     public init(light: String, dark: String) {
         self.light = light
@@ -203,24 +203,24 @@ public struct PhoneIdentityPairItem: Equatable, Sendable {
     }
 }
 
-/// L'identità del progetto in sola lettura: testo, colori, font, e se ci sono i
-/// file del logo. Niente byte del logo: il logo ha la sua lettura (vedi
+/// L'identità del progetto: testo, colori, font, e se ci sono i file del logo.
+/// La pagina «Brand» ne modifica una copia (vedi `PhoneBrand`). Niente byte del logo: il logo ha la sua lettura (vedi
 /// `PhoneLogoItem`).
 public struct PhoneIdentityItem: Equatable, Sendable {
-    public let name: String
-    public let tagline: String
-    public let primary: String
-    public let secondary: String?
-    public let accent: String?
-    public let schemes: String
-    public let background: PhoneIdentityPairItem?
-    public let surface: PhoneIdentityPairItem?
-    public let text: PhoneIdentityPairItem?
-    public let fontDisplay: String?
-    public let fontBody: String?
-    public let fontMono: String?
-    public let hasPngLogo: Bool
-    public let hasSvgLogo: Bool
+    public var name: String
+    public var tagline: String
+    public var primary: String
+    public var secondary: String?
+    public var accent: String?
+    public var schemes: String
+    public var background: PhoneIdentityPairItem?
+    public var surface: PhoneIdentityPairItem?
+    public var text: PhoneIdentityPairItem?
+    public var fontDisplay: String?
+    public var fontBody: String?
+    public var fontMono: String?
+    public var hasPngLogo: Bool
+    public var hasSvgLogo: Bool
 
     public init(
         name: String,

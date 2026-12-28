@@ -12,7 +12,7 @@ import 'phone_chat_view.dart';
 import 'phone_link_banner.dart';
 import 'phone_retry_state.dart';
 import 'phone_session_models.dart';
-import 'phone_identity_screen.dart';
+import 'phone_brand_screen.dart';
 import 'phone_project_hub.dart';
 import '../widgets/phone_glass_section.dart';
 import 'phone_project_engine.dart';
@@ -170,11 +170,11 @@ class _PhoneChatsListState extends ConsumerState<PhoneChatsList> {
           if (widget.project != null)
             IconButton(
               key: const ValueKey('phone.chats.identity'),
-              tooltip: context.l10n.idTitle,
+              tooltip: context.l10n.bpBrand,
               icon: const Icon(AppIcons.glow, size: 20),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => PhoneIdentityScreen(
+                  builder: (_) => PhoneBrandScreen(
                     project: widget.project!,
                     projectName: widget.projectName,
                   ),

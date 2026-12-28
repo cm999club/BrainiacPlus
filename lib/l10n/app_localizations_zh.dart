@@ -4452,8 +4452,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get idLogo => '徽标';
 
   @override
-  String get idLogoHint =>
-      '将文件拖到这里或选择一个：png、jpg、webp、svg。徽标会立即保存。若尚无已保存的标识，首次添加徽标时也会按当前状态保存表单。';
+  String get idLogoHint => '将文件拖到此处或选择文件：PNG、JPG、WebP 或 SVG，立即保存。';
 
   @override
   String get idRemovePng => '移除 PNG';
@@ -4503,22 +4502,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get idAccent => '强调色';
 
   @override
-  String get idBgLight => '背景 · 浅色';
+  String get pidBackground => '背景';
 
   @override
-  String get idBgDark => '背景 · 深色';
+  String get pidSurface => '表面';
 
   @override
-  String get idSurfaceLight => '表面 · 浅色';
-
-  @override
-  String get idSurfaceDark => '表面 · 深色';
-
-  @override
-  String get idTextLight => '文字 · 浅色';
-
-  @override
-  String get idTextDark => '文字 · 深色';
+  String get pidText => '文字';
 
   @override
   String get idSuggest => '根据主色建议';
@@ -13900,48 +13890,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pidLogoSvg => '徽标是 SVG 格式:请在电脑上查看。';
-
-  @override
-  String get pidLogoTooBig => '徽标对手机来说太大:请在电脑上查看。';
-
-  @override
-  String get pidLogoUnreadable => '这里无法读取徽标:请在电脑上查看。';
-
-  @override
-  String pidTitle(String name) {
-    return '标识 · $name';
-  }
-
-  @override
-  String get pidNone => '此项目还没有标识。请在电脑上的“标识”面板中创建。';
-
-  @override
-  String get pidColors => '颜色';
-
-  @override
-  String get pidBackground => '背景';
-
-  @override
-  String get pidSurface => '表面';
-
-  @override
-  String get pidText => '文字';
-
-  @override
-  String get pidMono => '等宽';
-
-  @override
   String pidLogoOf(String name) {
     return '$name 的徽标';
-  }
-
-  @override
-  String get pidNoLogo => '此项目没有徽标。';
-
-  @override
-  String pidNotChosen(String role) {
-    return '$role · 未选择';
   }
 
   @override
@@ -19222,40 +19172,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhTitle => '品牌中心';
 
   @override
-  String get bhLogos => '标志';
+  String get bhLogos => '标志变体';
 
   @override
   String get bhAddLogo => '添加标志';
 
   @override
-  String get bhLogosHint => '标志的所有版本。主标志就是项目的标志，与“形象”标签中的相同。';
+  String get bhLogosHint => '将文件拖到此处，或点按标志查看大图。';
 
   @override
   String get bhNoLogos => '没有标志。添加一个：选中的版本会成为主标志。';
 
   @override
-  String get bhGraphics => '图形';
+  String get bhGraphics => '图片';
 
   @override
   String get bhAddGraphic => '添加图形';
 
   @override
-  String get bhGraphicsHint => '用于帖子、快拍和广告的品牌图片。';
+  String get bhGraphicsHint => '用于帖子、快拍和广告的图片：拖到此处。';
 
   @override
   String get bhNoGraphics => '没有图形：用于帖子和广告的品牌图片。';
 
   @override
-  String get bhFonts => '字体';
-
-  @override
   String get bhAddFont => '添加字体';
 
   @override
-  String get bhFontsHint => '从文件加载的字体：TTF、OTF、WOFF 和 WOFF2。';
+  String get bhFontsHint => 'TTF、OTF、WOFF 和 WOFF2：拖到此处。';
 
   @override
-  String get bhNoFonts => '没有上传字体文件：Google Fonts 和系统字体只需在角色旁的菜单中选择。';
+  String get bhNoFonts => '没有文件：仅当字体不是来自 Google 或系统时才需要。';
 
   @override
   String get bhApply => '应用到项目';
@@ -19273,31 +19220,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhIdentityLink => '形象无法读取也无法写入：.brainiac 是符号链接。';
 
   @override
-  String get brTabIdentity => '形象';
-
-  @override
-  String get brTabIdentityHint => '名称、标志、颜色、字体';
-
-  @override
-  String get brTabFiles => '文件';
-
-  @override
-  String get brTabFilesHint => '标志、图形、字体、网站';
-
-  @override
   String get bhSiteCaps => '本地网站';
 
   @override
-  String get bhSiteHint => '用形象生成的静态落地页，可在浏览器中打开。将形象应用到项目文件请在“形象”标签中进行。';
+  String get bhSiteHint => '带有你品牌的现成页面，可在浏览器中打开。';
 
   @override
-  String get bhGoToIdentity => '前往形象';
+  String get bhUploadedFiles => '字体文件';
 
   @override
-  String get bhUploadedFiles => '已上传的文件';
-
-  @override
-  String get bhNoIdentity => '没有保存的形象：网站需要它。请在“形象”标签中创建。';
+  String get bhNoIdentity => '网站需要名称和颜色：请先创建品牌。';
 
   @override
   String get bhIdentityCaps => '形象';
@@ -19318,26 +19250,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhRoleFonts => '按角色的字体';
 
   @override
-  String get bhRoleFontsHint =>
-      '标题、正文和代码：字族名称在“形象”中设置，来源（Google Fonts、系统或文件）在每个角色旁的菜单中选择。';
-
-  @override
-  String get bhRoleSourceTip => '角色的来源';
-
-  @override
   String get bhSystem => '系统';
-
-  @override
-  String get bhUploaded => '已上传…';
-
-  @override
-  String get bhClear => '移除';
 
   @override
   String get bhPickSource => '选择字体来源：Google Fonts、系统，或你上传的文件。';
 
   @override
-  String get bhPrimaryCaps => '主';
+  String get bhPrimaryCaps => '主要';
 
   @override
   String get bhActions => '操作';
@@ -19380,7 +19299,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bhIdentityUnreadable(String reason) {
-    return 'identity.json 无法读取：$reason。这里的文件仍可使用。请在“形象”标签中保存以重写它。';
+    return '无法读取 identity.json：$reason。此处的文件仍可使用。请在“名称”部分保存以重写它。';
   }
 
   @override
@@ -19473,7 +19392,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhUseFor => '用于';
 
   @override
-  String get bdPrimaryCallout => '要更改或移除主标志：在中心点击“编辑形象”。';
+  String get bdPrimaryCallout => '要更换它，请选择其他文件，或将某个变体设为主要标志。';
 
   @override
   String get bdRoleHint => '所选角色将在整个品牌中使用此字体。';
@@ -19486,9 +19405,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bdDeleteHint => '文件将移出品牌：如果它在项目的 Git 中，可以从那里恢复。';
-
-  @override
-  String get bdSvg => 'SVG：此处无法预览，将用系统程序打开。';
 
   @override
   String get bdUnreadable => '无法将文件读取为图片。';
@@ -31379,6 +31295,372 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get thrEmptyBody => '在上方填写目标，或在项目聊天中提出。';
+
+  @override
+  String bpHeroLabel(String name) {
+    return '品牌“$name”的外观';
+  }
+
+  @override
+  String get bpDark => '深色主题';
+
+  @override
+  String get bpLight => '浅色主题';
+
+  @override
+  String get bpSampleTitle => '示例标题';
+
+  @override
+  String get bpSampleBody => '使用这些颜色时文字的效果。';
+
+  @override
+  String get bpSampleButton => '按钮';
+
+  @override
+  String get bpSampleTag => '新品';
+
+  @override
+  String get bpOnWhite => '白底';
+
+  @override
+  String get bpOnBlack => '黑底';
+
+  @override
+  String get bpOnPrimary => '主色底';
+
+  @override
+  String bpSection(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'overview': '概览',
+      'name': '名称',
+      'logo': '标志',
+      'colors': '颜色',
+      'fonts': '字体',
+      'graphics': '图片',
+      'use': '使用',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get bpStateNone => '待创建';
+
+  @override
+  String get bpStateNoTagline => '缺少标语';
+
+  @override
+  String get bpStateNoLogo => '没有标志';
+
+  @override
+  String get bpStateLogoWeak => '需调整才能做图标';
+
+  @override
+  String bpStateFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bpStateContrast(String grade) {
+    return '清晰易读（$grade）';
+  }
+
+  @override
+  String get bpStateContrastLow => '文字难以辨认';
+
+  @override
+  String bpStateFonts(int count) {
+    return '已选 $count/3';
+  }
+
+  @override
+  String get bpStateNoGraphics => '没有（可选）';
+
+  @override
+  String get bpAppliedNever => '尚未应用到项目';
+
+  @override
+  String get bpAppliedStale => '更改尚未应用到项目';
+
+  @override
+  String get bpAppliedDone => '已应用到项目';
+
+  @override
+  String get bpAppliedNothing => '此处没有可写入的文件';
+
+  @override
+  String get bpNextTagline => '撰写标语';
+
+  @override
+  String get bpNextLogo => '添加标志';
+
+  @override
+  String get bpNextLogoWeak => '调整标志以便制作图标';
+
+  @override
+  String get bpNextColors => '让颜色清晰易读';
+
+  @override
+  String get bpNextFonts => '选择字体';
+
+  @override
+  String get bpNextApply => '将品牌应用到项目';
+
+  @override
+  String get bpNextDone => '品牌已完成';
+
+  @override
+  String get bpNextHint => '下一步';
+
+  @override
+  String get bpNextDoneHint => '开始使用：网站、压缩包、智能体';
+
+  @override
+  String get bpEmptyTitle => '此项目还没有品牌';
+
+  @override
+  String get bpEmptyText => '名称、标志、颜色和字体：之后项目和智能体都会使用它们。';
+
+  @override
+  String get bpCreate => '创建品牌';
+
+  @override
+  String get bpCreateFromLogo => '从标志开始';
+
+  @override
+  String get bpSaving => '正在保存…';
+
+  @override
+  String get bpNotSaved => '未保存';
+
+  @override
+  String get bpAllSaved => '已全部保存';
+
+  @override
+  String get bpUndoTip => '恢复到上次保存的更改之前';
+
+  @override
+  String get bpTaglineHelp => '需要灵感？';
+
+  @override
+  String get bpTaglineHelpHint => '智能体会阅读项目并提出三条标语。';
+
+  @override
+  String get bpAskTagline => '请求三条标语';
+
+  @override
+  String bpAskTaglinePrompt(String name) {
+    return '阅读项目并为“$name”提出三条标语，每条不超过 60 个字符，并用一句话说明理由。';
+  }
+
+  @override
+  String get bpGrounds => '适用背景';
+
+  @override
+  String get bpGroundsHint => '如果在某种背景上看不清，请添加一个变体。';
+
+  @override
+  String get bpSamples => '效果预览';
+
+  @override
+  String get bpSamplesHint => '用你的颜色显示文字、卡片和按钮。';
+
+  @override
+  String get bpPairings => '现成搭配';
+
+  @override
+  String get bpPairingsHint => '一键选择三种协调的字体。';
+
+  @override
+  String bpPairing(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'modern': '现代',
+      'elegant': '优雅',
+      'friendly': '亲切',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpRoleHint(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'display': '名称、标题和大号数字',
+      'body': '所有正文',
+      'mono': '代码和数据',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShape(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'all': '全部',
+      'square': '方形',
+      'portrait': '竖版',
+      'landscape': '横版',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShowAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String bpDropRefused(String file) {
+    return '“$file”不适合放在这里：请检查文件类型。';
+  }
+
+  @override
+  String bpFontUsed(String roles) {
+    return '用于$roles';
+  }
+
+  @override
+  String get bpFontUnused => '未被任何角色使用';
+
+  @override
+  String get bpSourceFile => '文件';
+
+  @override
+  String get bpSourceOff => '再次点按可清除来源';
+
+  @override
+  String get bpNoFont => '此角色没有字体。';
+
+  @override
+  String bpFontMissing(String file) {
+    return '文件缺失或无法读取：“$file”。';
+  }
+
+  @override
+  String bpFontFallback(String family) {
+    return '如果电脑未安装“$family”，此处会显示默认字体。';
+  }
+
+  @override
+  String get bpFontSample => '天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。';
+
+  @override
+  String get bpVideoHint => '在你的电脑上制作带有品牌的短视频。';
+
+  @override
+  String get bpApplyHint => '写入前你会看到每一处更改。你自己编写的文件不会被改动。';
+
+  @override
+  String get bpReviewApply => '查看并应用';
+
+  @override
+  String get bpRowDone => '最新';
+
+  @override
+  String get bpRowStale => '待更新';
+
+  @override
+  String get bpRowTodo => '待写入';
+
+  @override
+  String get bpZip => '导出品牌';
+
+  @override
+  String get bpZipHint => '标志、图片、字体和颜色打包为一个 .zip 文件，可发送给任何人。';
+
+  @override
+  String get bpZipGo => '导出 .zip';
+
+  @override
+  String bpZipDone(String path) {
+    return '已保存到 $path';
+  }
+
+  @override
+  String bpZipSkipped(String path, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已保存到 $path。$count 个文件无法读取，未包含在内。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bpAsk => '让智能体使用';
+
+  @override
+  String get bpAskHint => '我会把请求写进聊天框，由你查看并发送。';
+
+  @override
+  String get bpAskPost => '社交媒体帖子';
+
+  @override
+  String get bpAskPostPrompt => '用此项目的品牌制作一条社交媒体帖子：使用套件中的标志、颜色和字体。';
+
+  @override
+  String get bpAskPage => '介绍页面';
+
+  @override
+  String get bpAskPagePrompt => '用品牌为此项目制作介绍页面：使用套件中的标志、颜色、字体和标语。';
+
+  @override
+  String get bpAskReview => '检查项目是否符合品牌';
+
+  @override
+  String get bpAskReviewPrompt =>
+      '检查项目中哪些地方不符合品牌（颜色、字体、标志、名称），告诉我你会改什么，但不要做任何修改。';
+
+  @override
+  String get bpAsked => '请求已写入聊天框，你可以随时发送。';
+
+  @override
+  String get bpSiteAgain => '重新生成网站';
+
+  @override
+  String get bpBrand => '品牌';
+
+  @override
+  String pbTitle(String name) {
+    return '品牌 · $name';
+  }
+
+  @override
+  String get pbReadOnly => '在这台手机上只能查看品牌：要在此修改，请更新电脑上的 BrainiacPlus。';
+
+  @override
+  String get pbUnreadable => '无法读取品牌文件：请在电脑上修复。';
+
+  @override
+  String get pbMerged => '品牌同时在电脑上有改动：两处修改均已保留。';
+
+  @override
+  String get pbOnComputer => '要写入项目文件，请在电脑上使用“应用”。';
+
+  @override
+  String get pbAddOnComputer => '要添加更多，请使用电脑上的“品牌”页面。';
+
+  @override
+  String get pbNoGraphics => '没有图片';
+
+  @override
+  String pbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 个文件在电脑上。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pbImageFailed => '此图片无法在这里打开：请在电脑上查看。';
 
   @override
   String get suEyebrow => '第 2 步 · 服务';

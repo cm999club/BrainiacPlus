@@ -4631,7 +4631,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get idLogoHint =>
-      'Arraste um arquivo aqui ou escolha um: png, jpg, webp, svg. O logo é salvo na hora. Sem uma identidade salva, no primeiro logo o formulário também é salvo como está.';
+      'Arraste um arquivo aqui ou escolha: PNG, JPG, WebP ou SVG. É salvo na hora.';
 
   @override
   String get idRemovePng => 'Remover o PNG';
@@ -4685,22 +4685,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get idAccent => 'Destaque';
 
   @override
-  String get idBgLight => 'Fundo · claro';
+  String get pidBackground => 'Fundo';
 
   @override
-  String get idBgDark => 'Fundo · escuro';
+  String get pidSurface => 'Superfície';
 
   @override
-  String get idSurfaceLight => 'Superfície · clara';
-
-  @override
-  String get idSurfaceDark => 'Superfície · escura';
-
-  @override
-  String get idTextLight => 'Texto · claro';
-
-  @override
-  String get idTextDark => 'Texto · escuro';
+  String get pidText => 'Texto';
 
   @override
   String get idSuggest => 'Sugerir a partir da primária';
@@ -14566,51 +14557,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get pidLogoSvg => 'O logo está em SVG: ele aparece no computador.';
-
-  @override
-  String get pidLogoTooBig =>
-      'O logo é grande demais para o celular: ele aparece no computador.';
-
-  @override
-  String get pidLogoUnreadable =>
-      'O logo não pode ser lido aqui: ele aparece no computador.';
-
-  @override
-  String pidTitle(String name) {
-    return 'Identidade · $name';
-  }
-
-  @override
-  String get pidNone =>
-      'Este projeto ainda não tem identidade. Crie-a no computador, no painel Identidade.';
-
-  @override
-  String get pidColors => 'Cores';
-
-  @override
-  String get pidBackground => 'Fundo';
-
-  @override
-  String get pidSurface => 'Superfície';
-
-  @override
-  String get pidText => 'Texto';
-
-  @override
-  String get pidMono => 'Monoespaçada';
-
-  @override
   String pidLogoOf(String name) {
     return 'Logo de $name';
-  }
-
-  @override
-  String get pidNoLogo => 'Nenhum logo para este projeto.';
-
-  @override
-  String pidNotChosen(String role) {
-    return '$role · não escolhido';
   }
 
   @override
@@ -20115,46 +20063,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bhTitle => 'CENTRAL DO BRAND';
 
   @override
-  String get bhLogos => 'LOGOS';
+  String get bhLogos => 'Variantes do logo';
 
   @override
   String get bhAddLogo => 'Adicionar logo';
 
   @override
   String get bhLogosHint =>
-      'Todas as variantes do logo. A principal é o logo do projeto, o mesmo da aba Identidade.';
+      'Arraste um arquivo aqui, ou toque em um logo para vê-lo grande.';
 
   @override
   String get bhNoLogos =>
       'Nenhum logo. Adicione um: a variante escolhida vira a principal.';
 
   @override
-  String get bhGraphics => 'GRÁFICOS';
+  String get bhGraphics => 'Gráficos';
 
   @override
   String get bhAddGraphic => 'Adicionar gráfico';
 
   @override
   String get bhGraphicsHint =>
-      'Imagens do brand para posts, stories e anúncios.';
+      'Imagens para posts, stories e anúncios: arraste-as para cá.';
 
   @override
   String get bhNoGraphics =>
       'Nenhum gráfico: imagens do brand para posts e anúncios.';
 
   @override
-  String get bhFonts => 'FONTES';
-
-  @override
   String get bhAddFont => 'Adicionar fonte';
 
   @override
-  String get bhFontsHint =>
-      'Fontes carregadas de arquivo: TTF, OTF, WOFF e WOFF2.';
+  String get bhFontsHint => 'TTF, OTF, WOFF e WOFF2: arraste-os para cá.';
 
   @override
   String get bhNoFonts =>
-      'Nenhum arquivo de fonte enviado: para Google Fonts e fontes do sistema basta o menu ao lado de uma função.';
+      'Nenhum arquivo: só são necessários se a fonte não for do Google nem do sistema.';
 
   @override
   String get bhApply => 'Aplicar ao projeto';
@@ -20174,33 +20118,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'A identidade não pode ser lida nem escrita: .brainiac é um link simbólico.';
 
   @override
-  String get brTabIdentity => 'Identidade';
-
-  @override
-  String get brTabIdentityHint => 'Nome, logo, cores, fontes';
-
-  @override
-  String get brTabFiles => 'Arquivos';
-
-  @override
-  String get brTabFilesHint => 'Logos, gráficos, fontes, site';
-
-  @override
-  String get bhSiteCaps => 'SITE LOCAL';
+  String get bhSiteCaps => 'Site local';
 
   @override
   String get bhSiteHint =>
-      'Uma landing estática feita com a identidade, para abrir no navegador. A identidade é aplicada aos arquivos do projeto na aba Identidade.';
+      'Uma página pronta com sua marca, para abrir no navegador.';
 
   @override
-  String get bhGoToIdentity => 'Ir para Identidade';
-
-  @override
-  String get bhUploadedFiles => 'ARQUIVOS ENVIADOS';
+  String get bhUploadedFiles => 'Arquivos de fontes';
 
   @override
   String get bhNoIdentity =>
-      'Nenhuma identidade salva: o site precisa de uma. Crie-a na aba Identidade.';
+      'O site precisa de um nome e das cores: crie a marca primeiro.';
 
   @override
   String get bhIdentityCaps => 'IDENTIDADE';
@@ -20222,27 +20151,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bhRoleFonts => 'FONTES POR FUNÇÃO';
 
   @override
-  String get bhRoleFontsHint =>
-      'Títulos, Texto e Código: o nome da família é definido em Identidade, a origem (Google Fonts, sistema ou um arquivo) é escolhida no menu ao lado de cada função.';
-
-  @override
-  String get bhRoleSourceTip => 'Origem da função';
-
-  @override
   String get bhSystem => 'Sistema';
-
-  @override
-  String get bhUploaded => 'Carregada…';
-
-  @override
-  String get bhClear => 'Remover';
 
   @override
   String get bhPickSource =>
       'Escolha de onde pegar a fonte: Google Fonts, o sistema ou um arquivo que você carregar.';
 
   @override
-  String get bhPrimaryCaps => 'PRINCIPAL';
+  String get bhPrimaryCaps => 'Principal';
 
   @override
   String get bhActions => 'Ações';
@@ -20286,7 +20202,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String bhIdentityUnreadable(String reason) {
-    return 'identity.json não pode ser lido: $reason. Os arquivos aqui funcionam mesmo assim. Salve-a na aba Identidade para reescrevê-lo.';
+    return 'identity.json não pode ser lido: $reason. Os arquivos daqui continuam funcionando. Salve na seção Nome para reescrevê-lo.';
   }
 
   @override
@@ -20380,7 +20296,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bdPrimaryCallout =>
-      'Para mudar ou remover o logo principal: “Editar identidade” na central.';
+      'Para trocá-lo escolha outro arquivo, ou torne principal uma variante.';
 
   @override
   String get bdRoleHint => 'A função escolhida usa esta fonte em todo o brand.';
@@ -20394,10 +20310,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get bdDeleteHint =>
       'O arquivo sai do brand: se estiver no Git do projeto, pode ser recuperado de lá.';
-
-  @override
-  String get bdSvg =>
-      'SVG: a pré-visualização não está disponível aqui, abre com o programa do sistema.';
 
   @override
   String get bdUnreadable => 'O arquivo não pode ser lido como imagem.';
@@ -32981,6 +32893,389 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get thrEmptyBody =>
       'Dê um objetivo acima, ou peça no chat do projeto.';
+
+  @override
+  String bpHeroLabel(String name) {
+    return 'A marca “$name” como ela aparece';
+  }
+
+  @override
+  String get bpDark => 'Tema escuro';
+
+  @override
+  String get bpLight => 'Tema claro';
+
+  @override
+  String get bpSampleTitle => 'Um título de teste';
+
+  @override
+  String get bpSampleBody => 'É assim que um texto fica com estas cores.';
+
+  @override
+  String get bpSampleButton => 'Botão';
+
+  @override
+  String get bpSampleTag => 'Novidade';
+
+  @override
+  String get bpOnWhite => 'No branco';
+
+  @override
+  String get bpOnBlack => 'No preto';
+
+  @override
+  String get bpOnPrimary => 'Na sua cor';
+
+  @override
+  String bpSection(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'overview': 'Visão geral',
+      'name': 'Nome',
+      'logo': 'Logo',
+      'colors': 'Cores',
+      'fonts': 'Fontes',
+      'graphics': 'Gráficos',
+      'use': 'Usar',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get bpStateNone => 'A criar';
+
+  @override
+  String get bpStateNoTagline => 'Falta o slogan';
+
+  @override
+  String get bpStateNoLogo => 'Sem logo';
+
+  @override
+  String get bpStateLogoWeak => 'Ajustar para os ícones';
+
+  @override
+  String bpStateFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos',
+      one: '1 arquivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bpStateContrast(String grade) {
+    return 'Boa leitura ($grade)';
+  }
+
+  @override
+  String get bpStateContrastLow => 'Texto pouco legível';
+
+  @override
+  String bpStateFonts(int count) {
+    return '$count de 3 escolhidas';
+  }
+
+  @override
+  String get bpStateNoGraphics => 'Nenhum, opcionais';
+
+  @override
+  String get bpAppliedNever => 'Ainda não está no projeto';
+
+  @override
+  String get bpAppliedStale => 'Mudanças ainda não aplicadas ao projeto';
+
+  @override
+  String get bpAppliedDone => 'Já está no projeto';
+
+  @override
+  String get bpAppliedNothing => 'Não há arquivos para escrever aqui';
+
+  @override
+  String get bpNextTagline => 'Escreva o slogan';
+
+  @override
+  String get bpNextLogo => 'Adicione o logo';
+
+  @override
+  String get bpNextLogoWeak => 'Ajuste o logo para os ícones';
+
+  @override
+  String get bpNextColors => 'Torne as cores legíveis';
+
+  @override
+  String get bpNextFonts => 'Escolha as fontes';
+
+  @override
+  String get bpNextApply => 'Leve a marca para o projeto';
+
+  @override
+  String get bpNextDone => 'A marca está completa';
+
+  @override
+  String get bpNextHint => 'O próximo passo';
+
+  @override
+  String get bpNextDoneHint => 'Use: site, arquivo, agente';
+
+  @override
+  String get bpEmptyTitle => 'Este projeto ainda não tem marca';
+
+  @override
+  String get bpEmptyText =>
+      'Um nome, um logo, as cores e as fontes: depois o projeto e o agente usam sempre isso.';
+
+  @override
+  String get bpCreate => 'Criar a marca';
+
+  @override
+  String get bpCreateFromLogo => 'Começar pelo logo';
+
+  @override
+  String get bpSaving => 'Salvando…';
+
+  @override
+  String get bpNotSaved => 'Não salvo';
+
+  @override
+  String get bpAllSaved => 'Tudo salvo';
+
+  @override
+  String get bpUndoTip => 'Volta para antes da última mudança salva';
+
+  @override
+  String get bpTaglineHelp => 'Precisa de uma ideia?';
+
+  @override
+  String get bpTaglineHelpHint =>
+      'O agente lê o projeto e propõe três slogans.';
+
+  @override
+  String get bpAskTagline => 'Pedir três slogans';
+
+  @override
+  String bpAskTaglinePrompt(String name) {
+    return 'Leia o projeto e proponha três slogans para “$name”, cada um com menos de 60 caracteres, com uma linha explicando o porquê.';
+  }
+
+  @override
+  String get bpGrounds => 'Onde funciona';
+
+  @override
+  String get bpGroundsHint => 'Se sumir em um fundo, adicione uma variante.';
+
+  @override
+  String get bpSamples => 'Como fica';
+
+  @override
+  String get bpSamplesHint => 'Texto, cartão e botões com suas cores.';
+
+  @override
+  String get bpPairings => 'Combinações prontas';
+
+  @override
+  String get bpPairingsHint => 'Três famílias que combinam, com um toque.';
+
+  @override
+  String bpPairing(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'modern': 'Moderno',
+      'elegant': 'Elegante',
+      'friendly': 'Amigável',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpRoleHint(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'display': 'Nome, títulos e números grandes',
+      'body': 'Tudo o que se lê',
+      'mono': 'Código e dados',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShape(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'all': 'Todos',
+      'square': 'Quadrados',
+      'portrait': 'Verticais',
+      'landscape': 'Horizontais',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShowAll(int count) {
+    return 'Mostrar todos ($count)';
+  }
+
+  @override
+  String bpDropRefused(String file) {
+    return '“$file” não serve aqui: veja o tipo de arquivo.';
+  }
+
+  @override
+  String bpFontUsed(String roles) {
+    return 'Usada para $roles';
+  }
+
+  @override
+  String get bpFontUnused => 'Sem uso em nenhum papel';
+
+  @override
+  String get bpSourceFile => 'Um arquivo';
+
+  @override
+  String get bpSourceOff => 'Toque de novo para tirar a origem';
+
+  @override
+  String get bpNoFont => 'Nenhuma fonte para este papel.';
+
+  @override
+  String bpFontMissing(String file) {
+    return 'Arquivo ausente ou ilegível: “$file”.';
+  }
+
+  @override
+  String bpFontFallback(String family) {
+    return 'Se “$family” não estiver instalada no computador, você vê aqui a fonte padrão.';
+  }
+
+  @override
+  String get bpFontSample =>
+      'Um pequeno jabuti xereta viu dez cegonhas felizes.';
+
+  @override
+  String get bpVideoHint =>
+      'Vídeos curtos com sua marca, feitos no seu computador.';
+
+  @override
+  String get bpApplyHint =>
+      'Você vê cada mudança antes de ser escrita. Os arquivos que você escreveu não são tocados.';
+
+  @override
+  String get bpReviewApply => 'Revisar e aplicar';
+
+  @override
+  String get bpRowDone => 'atualizado';
+
+  @override
+  String get bpRowStale => 'a atualizar';
+
+  @override
+  String get bpRowTodo => 'a escrever';
+
+  @override
+  String get bpZip => 'Leve a marca com você';
+
+  @override
+  String get bpZipHint =>
+      'Logos, gráficos, fontes e cores em um .zip, para enviar a quem quiser.';
+
+  @override
+  String get bpZipGo => 'Exportar .zip';
+
+  @override
+  String bpZipDone(String path) {
+    return 'Salvo em $path';
+  }
+
+  @override
+  String bpZipSkipped(String path, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Salvo em $path. $count arquivos não puderam ser lidos e ficaram de fora.',
+      one: 'Salvo em $path. Um arquivo não pôde ser lido e ficou de fora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bpAsk => 'Deixe o agente usar';
+
+  @override
+  String get bpAskHint => 'Escrevo o pedido no chat: você lê e envia.';
+
+  @override
+  String get bpAskPost => 'Um post para as redes';
+
+  @override
+  String get bpAskPostPrompt =>
+      'Prepare um post para as redes com a marca deste projeto: use o logo, as cores e as fontes do kit.';
+
+  @override
+  String get bpAskPage => 'Uma página de apresentação';
+
+  @override
+  String get bpAskPagePrompt =>
+      'Crie uma página de apresentação deste projeto com sua marca: logo, cores, fontes e slogan do kit.';
+
+  @override
+  String get bpAskReview => 'Verifique se o projeto segue a marca';
+
+  @override
+  String get bpAskReviewPrompt =>
+      'Verifique onde o projeto não segue sua marca (cores, fontes, logo, nome) e diga o que mudaria, sem alterar nada.';
+
+  @override
+  String get bpAsked => 'O pedido está no chat: envie quando quiser.';
+
+  @override
+  String get bpSiteAgain => 'Refazer o site';
+
+  @override
+  String get bpBrand => 'Marca';
+
+  @override
+  String pbTitle(String name) {
+    return 'Marca · $name';
+  }
+
+  @override
+  String get pbReadOnly =>
+      'Neste celular a marca só pode ser vista: para mudá-la daqui, atualize o BrainiacPlus no computador.';
+
+  @override
+  String get pbUnreadable =>
+      'O arquivo da marca não pode ser lido: corrija-o no computador.';
+
+  @override
+  String get pbMerged =>
+      'Enquanto isso a marca tinha mudado no computador: as duas mudanças foram mantidas.';
+
+  @override
+  String get pbOnComputer =>
+      'Para gravá-la nos arquivos do projeto use “Aplicar” no computador.';
+
+  @override
+  String get pbAddOnComputer =>
+      'Para adicionar mais use a página Marca no computador.';
+
+  @override
+  String get pbNoGraphics => 'Sem gráficos';
+
+  @override
+  String pbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count arquivos estão no computador.',
+      one: 'Mais um arquivo está no computador.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pbImageFailed => 'Esta imagem não abre aqui: veja no computador.';
 
   @override
   String get suEyebrow => 'ETAPA 2 · OS SERVIÇOS';

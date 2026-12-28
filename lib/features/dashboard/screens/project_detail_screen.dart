@@ -73,6 +73,8 @@ import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_identity_service.dart';
 import '../../settings/providers/cloud_engine_providers.dart';
 import '../../ai_assistant/widgets/project/project_engine_panel.dart';
+import '../../ai_assistant/widgets/project/project_identity_panel.dart'
+    show IdentityFlush;
 import '../../ai_assistant/widgets/project/project_sandbox_panel.dart';
 import '../database/project_database_panel.dart';
 import '../database/project_database_screen.dart';
@@ -740,7 +742,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           ? t.removedAndFilled(old)
           : t.removed(old).placed(now, tile.rect);
       if (now == _pIdentity && t.contains(now)) {
-        _brandTab.value = BrandTab.files;
+        _brandSection.value = BrandSection.logo;
       }
     }
     // The assistant comes back on its own unless the person closed it.
@@ -1146,7 +1148,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     for (final n in _unsaved.values) {
       n.dispose();
     }
-    _brandTab.dispose();
+    _brandSection.dispose();
     // After the frame: a provider must not change while the tree is being
     // torn down.
     final lease = _scopeLease;
@@ -1885,6 +1887,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       )?.showSnackBar(SnackBar(content: Text(_t.pdSaveIdentityFirst)));
       return;
     }
+    // The Brand page saves by itself: an edit of a moment ago goes first.
+    await _brandFlush();
+    if (!mounted) return;
     await applyKitToProject(
       context,
       projectPath: project.path,
@@ -2507,15 +2512,23 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _pIdentity: (
       _title(_pIdentity),
       AppIcons.identity,
-      const Size(500, 660),
+      // Wide enough for the index beside the section, narrow enough to leave
+      // the Kit in reach on a 1400 px window.
+      const Size(800, 700),
       // The header and the Kit card watch the same provider, so a save
       // shows at once; the subtitle's cache is the only thing left to
       // forget.
       () => ProjectBrandPanel(
         projectPath: project.path,
-        tab: _brandTab,
+        section: _brandSection,
+        flush: _brandFlush,
         dirty: _unsaved[_pIdentity],
         onApply: _applyKit,
+        onAsked: () {
+          if (!_tiles.contains(_tChat)) {
+            _placeTile(_tChat, const Size(640, 600));
+          }
+        },
         // A save may finish after the panel and the page have gone (a logo
         // import does, and still calls this): a disposed screen has
         // nothing to forget.
@@ -2834,20 +2847,24 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     return true;
   }
 
-  /// Which face the Brand panel shows: the page turns it when it opens the
-  /// panel for one of them (the old «Hub del brand» is its files).
-  final ValueNotifier<BrandTab> _brandTab = ValueNotifier(BrandTab.identity);
+  /// Which section the Brand page shows: the project page turns it when it
+  /// opens the panel for one of them (the old «Hub del brand» is the logos).
+  final ValueNotifier<BrandSection> _brandSection = ValueNotifier(
+    BrandSection.overview,
+  );
 
-  /// The Brand panel, on [tab].
-  void _openBrand(BrandTab tab) {
-    _brandTab.value = tab;
+  final IdentityFlush _brandFlush = IdentityFlush();
+
+  /// The Brand page, on [section].
+  void _openBrand(BrandSection section) {
+    _brandSection.value = section;
     _float(_pIdentity);
   }
 
   /// Pops a panel out and remembers it floats. Also reopens a closed one.
   /// A panel pinned as a tile is already on the page: nothing to do.
   void _float(String id) => id == _pBrand
-      ? _openBrand(BrandTab.files)
+      ? _openBrand(BrandSection.logo)
       : setState(() {
           if (_tiles.contains(id)) return;
           _floating.add(id);
@@ -3229,7 +3246,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   title: 'test',
                 );
               case 'identity':
-                _openBrand(BrandTab.identity);
+                _openBrand(BrandSection.overview);
               case 'description':
                 _float(_pDescription);
               case 'rules':
@@ -3261,7 +3278,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               case 'craft':
                 _float(_pCraft);
               case 'brand':
-                _openBrand(BrandTab.files);
+                _openBrand(BrandSection.logo);
             }
           },
           itemBuilder: (context) {

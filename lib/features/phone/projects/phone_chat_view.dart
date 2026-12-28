@@ -31,6 +31,9 @@ class PhoneChatView extends ConsumerStatefulWidget {
   final String sessionId;
   final String title;
 
+  /// Già scritto nel campo, da mandare o cambiare.
+  final String? draft;
+
   /// «Segui il PC»: se il computer cambia chat, la vista lo segue.
   final bool follow;
 
@@ -41,6 +44,7 @@ class PhoneChatView extends ConsumerStatefulWidget {
     required this.sessionId,
     required this.title,
     this.follow = false,
+    this.draft,
   });
 
   @override
@@ -53,7 +57,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   // Come il PC: un titolo oltre questa lunghezza non è un titolo.
   static const _maxTitleLength = 80;
 
-  final _input = TextEditingController();
+  late final _input = TextEditingController(text: widget.draft);
   final _scroll = ScrollController();
   final _focus = FocusNode();
 

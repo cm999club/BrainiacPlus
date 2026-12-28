@@ -96,12 +96,20 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # Signed with the «Developer ID» certificate and checked by Apple, so it
+  # opens with a double click. The certificate is a secret of the environment
+  # «mac-signing», which only main can use: the owner puts it there with
+  # tool/packaging/macos/setup_signing_key.sh. Without it, as in a run by hand
+  # elsewhere, the zip says so in its name: «unsigned».
   macos:
     needs: version
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
+    environment: ${{ github.ref == 'refs/heads/main' && 'mac-signing' || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -112,11 +120,22 @@ jobs:
       - run: flutter build macos --release --build-name="$NAME" --dart-define=BRAINIAC_COMMIT="$GITHUB_SHA"
         env:
           NAME: ${{ needs.version.outputs.name }}
-      - run: |
-          mkdir release
-          # The name people see in Applications.
-          mv build/macos/Build/Products/Release/brainiac_plus.app BrainiacPlus.app
-          ditto -c -k --keepParent BrainiacPlus.app release/brainiac-plus-macos-unsigned.zip
+      # The name people see in Applications.
+      - run: mkdir release && mv build/macos/Build/Products/Release/brainiac_plus.app BrainiacPlus.app
+      - name: Sign, ask Apple, zip
+        env:
+          MAC_DEVELOPER_ID_P12_B64: ${{ secrets.MAC_DEVELOPER_ID_P12_B64 }}
+          MAC_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.MAC_DEVELOPER_ID_P12_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          if [ -n "$MAC_DEVELOPER_ID_P12_B64" ]; then
+            tool/packaging/macos/sign_and_notarize.sh BrainiacPlus.app release/brainiac-plus-macos.zip
+          else
+            echo '::notice::No «Developer ID» certificate: the Mac app is not signed. See tool/packaging/macos/setup_signing_key.sh'
+            ditto -c -k --keepParent BrainiacPlus.app release/brainiac-plus-macos-unsigned.zip
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos
