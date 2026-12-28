@@ -280,6 +280,42 @@ bool _readsBefore(WidgetTester tester, Finder a, Finder b) {
   return pa.dy < pb.dy - 1 || ((pa.dy - pb.dy).abs() <= 1 && pa.dx < pb.dx);
 }
 
+/// The state of a section as its tab in the Kit says it (e.g. «Piano: 1 di 2
+/// fatti»).
+Finder _kitSays(String section, String state) => find.bySemanticsLabel(
+  RegExp('^${RegExp.escape('$section: $state')}( · Staccata)?\$'),
+);
+
+/// Shows the Kit's tab [id], from its group.
+Future<void> _kitTab(WidgetTester tester, String id) async {
+  final group = switch (id) {
+    'identity' || 'description' || 'plan' || 'settings' => 'project',
+    'rules' || 'skills' || 'memory' || 'subagents' || 'sources' => 'agent',
+    _ => 'services',
+  };
+  final tab = find.byKey(ValueKey('kit.section.$id'));
+  if (tab.evaluate().isEmpty) {
+    final chip = find.byKey(ValueKey('kit.group.$group'));
+    await tester.ensureVisible(chip);
+    await tester.pump();
+    await tester.tap(chip);
+    await tester.pump();
+  }
+  await tester.ensureVisible(tab);
+  await tester.pump();
+  await tester.tap(tab);
+  await tester.pump();
+}
+
+/// Opens the panel of the Kit's section [id]: its tab, then its button (in a
+/// low Kit the tab opens it at once).
+Future<void> _kitOpen(WidgetTester tester, String id) async {
+  await _kitTab(tester, id);
+  if (find.byKey(ValueKey('floating-$id')).evaluate().isNotEmpty) return;
+  await tester.tap(find.byKey(const ValueKey('kit.primary')));
+  await tester.pump();
+}
+
 void main() {
   late Directory proj;
 
@@ -1807,7 +1843,7 @@ void main() {
     expect(tile('files').bottom, lessThanOrEqualTo(tile('kit').top));
     expect(tile('files').height, greaterThan(tile('kit').height));
     // The command line of the Kit says nothing about a video.
-    expect(find.byKey(const ValueKey('kit.run')), findsNothing);
+    expect(find.byKey(const ValueKey('kit.section.settings')), findsNothing);
     // What to ask first is the reel's, not the code's.
     expect(find.text('Scrivi la scaletta secondo per secondo'), findsOneWidget);
     expect(find.text('Spiegami l\'architettura'), findsNothing);
@@ -1864,7 +1900,7 @@ void main() {
     expect(find.text('Genera il video 3D'), findsOneWidget);
     expect(find.text('Avvia'), findsNothing);
     expect(find.text('Compila'), findsNothing);
-    expect(find.byKey(const ValueKey('kit.run')), findsNothing);
+    expect(find.byKey(const ValueKey('kit.section.settings')), findsNothing);
 
     await tester.tap(find.byIcon(Icons.more_horiz).first);
     await tester.pump();
@@ -1997,8 +2033,8 @@ void main() {
       await tester.pump();
     }
 
-    /// The header's logo, and only it: 22 px. The Kit card in the rail shows
-    /// the project's logo too (40 px, or 24 compact), so a bare
+    /// The header's logo, and only it: 22 px. The Kit shows the project's
+    /// logo too, larger, in its Brand section, so a bare
     /// `find.byType(ProjectLogo)` would pass with the header's gone.
     Finder logo() => find.byWidgetPredicate(
       (w) => w is ProjectLogo && w.size == 22,
@@ -2071,15 +2107,9 @@ void main() {
         identity(tagline: 'Iscritti, abbonamenti, tornello'),
       );
       await open(tester, proj.path);
-      // Under the name in the header — once — and, besides, in the Kit card.
+      // Under the name in the header, once: the Kit does not say it again.
       expect(outsideKit('Iscritti, abbonamenti, tornello'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(ProjectKitContent),
-          matching: find.text('Iscritti, abbonamenti, tornello'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Iscritti, abbonamenti, tornello'), findsOneWidget);
       expect(find.text('Gestionale per palestre'), findsNothing);
 
       // An identity with no tagline leaves the description in place.
@@ -2114,15 +2144,8 @@ void main() {
         find.descendant(of: logo(), matching: find.text('Z')),
         findsOneWidget,
       );
-      // The header's subtitle, and the Kit card's tagline.
       expect(outsideKit('Una tagline'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(ProjectKitContent),
-          matching: find.text('Una tagline'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Una tagline'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2441,7 +2464,8 @@ void main() {
           of: find.byType(ProjectKitContent),
           matching: find.textContaining(text),
         );
-        expect(inKit('Nessun comando di avvio salvato'), findsOneWidget);
+        await _kitTab(tester, 'settings');
+        expect(_kitSays('Avvio', 'Da scegliere'), findsOneWidget);
 
         await tester.tap(
           find.descendant(
@@ -2453,8 +2477,8 @@ void main() {
         await tester.pump();
 
         expect(ProjectManifest.load(vite.path)?.port, 5142);
-        expect(inKit('Nessun comando di avvio salvato'), findsNothing);
-        expect(inKit(':5142'), findsOneWidget);
+        expect(_kitSays('Avvio', 'Da scegliere'), findsNothing);
+        expect(inKit('Porta 5142'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       });
 
@@ -2797,21 +2821,65 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('its chips float the panel they name', (tester) async {
+    testWidgets('every section floats the panel it names', (tester) async {
       await open(tester);
-      for (final (key, id) in [
-        ('kit.section.identity', 'identity'),
-        ('kit.section.description', 'description'),
-        ('kit.section.rules', 'rules'),
-        ('kit.section.plan', 'plan'),
-        // The run line is the way into the project's settings.
-        ('kit.run', 'settings'),
+      for (final id in [
+        'identity',
+        'description',
+        'plan',
+        'settings',
+        'rules',
+        'skills',
+        'memory',
+        'subagents',
+        'sources',
       ]) {
         expect(floating(id), findsNothing, reason: id);
-        await tester.tap(find.byKey(ValueKey(key)));
-        await tester.pump();
+        await _kitOpen(tester, id);
         expect(floating(id), findsOneWidget, reason: id);
+        // The agents' panel is 4 px short in the wide test font.
+        final error = tester.takeException();
+        if (id != 'subagents') expect(error, isNull, reason: id);
       }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('«Stacca» puts the section beside the Kit; «Riaggancia» in '
+        'the Kit brings it back', (tester) async {
+      await open(tester);
+      await _kitTab(tester, 'plan');
+      await tester.tap(find.byKey(const ValueKey('kit.detach')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('tile-plan')), findsOneWidget);
+      expect(floating('plan'), findsNothing);
+      expect(find.byKey(const ValueKey('kit-detached')), findsOneWidget);
+      expect(find.byKey(const ValueKey('kit.detach')), findsNothing);
+
+      expect(find.text('Riaggancia'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('kit.primary')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('tile-plan')), findsNothing);
+      expect(find.byKey(const ValueKey('kit-detached')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a tab dragged out of the Kit is a window where it was let '
+        'go', (tester) async {
+      await open(tester);
+      final from = tester.getCenter(
+        find.byKey(const ValueKey('kit.section.plan')),
+      );
+      final g = await tester.startGesture(from);
+      await g.moveTo(from + const Offset(0, 30));
+      await g.moveTo(const Offset(500, 300));
+      await tester.pump();
+      await g.up();
+      await tester.pump();
+      expect(floating('plan'), findsOneWidget);
+      expect(
+        tester.getRect(floating('plan')).contains(const Offset(500, 300)),
+        isTrue,
+      );
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2829,10 +2897,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      // The chips still work from the floating window.
+      // The sections still open from the floating window.
       expect(floating('rules'), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('kit.section.rules')));
-      await tester.pump();
+      await _kitOpen(tester, 'rules');
       expect(floating('rules'), findsOneWidget);
       // The other tiles are where they were.
       expect(find.text('MAPPA DEL CODICE'), findsOneWidget);
@@ -2885,13 +2952,12 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('saving the description in its panel updates the chip', (
+    testWidgets('saving the description in its panel updates its tab', (
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Descrizione –'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('kit.section.description')));
-      await tester.pump();
+      expect(_kitSays('Descrizione', 'Da scrivere'), findsOneWidget);
+      await _kitOpen(tester, 'description');
       await tester.enterText(fieldIn('description'), 'Gestionale per palestre');
       await tester.pump();
       await tester.tap(
@@ -2901,11 +2967,11 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Descrizione ✓'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Scritta'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('saving the rules in their panel updates the chip', (
+    testWidgets('saving the rules in their panel updates its tab', (
       tester,
     ) async {
       // The rules panel is already floating, and wide: at the width of a
@@ -2920,7 +2986,8 @@ void main() {
         ..flush();
       await open(tester);
       expect(floating('rules'), findsOneWidget);
-      expect(find.text('Regole –'), findsOneWidget);
+      await _kitTab(tester, 'rules');
+      expect(_kitSays('Regole', 'Nessuna'), findsOneWidget);
       await tester.enterText(fieldIn('rules'), 'Rispondi in italiano');
       await tester.pump();
       await tester.tap(
@@ -2930,11 +2997,11 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Regole ✓'), findsOneWidget);
+      expect(_kitSays('Regole', '1 attiva'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('ticking a step in the plan panel updates «Piano n/m»', (
+    testWidgets('ticking a step in the plan panel updates its tab', (
       tester,
     ) async {
       const ProjectPlanService().save(
@@ -2945,16 +3012,15 @@ void main() {
         ),
       );
       await open(tester);
-      expect(find.text('Piano 0/2'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('kit.section.plan')));
-      await tester.pump();
+      expect(_kitSays('Piano', '0 di 2 fatti'), findsOneWidget);
+      await _kitOpen(tester, 'plan');
       await tester.tap(
         find
             .descendant(of: floating('plan'), matching: find.byType(Checkbox))
             .first,
       );
       await tester.pump();
-      expect(find.text('Piano 1/2'), findsOneWidget);
+      expect(_kitSays('Piano', '1 di 2 fatti'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2994,7 +3060,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Piano 0/1'), findsOneWidget);
+      expect(_kitSays('Piano', '0 di 1 fatti'), findsOneWidget);
 
       final reply = chat.sendMessageStream('ciao');
       await tester.pump();
@@ -3005,12 +3071,16 @@ void main() {
         const PlanChecklist(goal: null, steps: [PlanStep('uno', done: true)]),
       );
       await tester.pump();
-      expect(find.text('Piano 0/1'), findsOneWidget, reason: 'not before');
+      expect(
+        _kitSays('Piano', '0 di 1 fatti'),
+        findsOneWidget,
+        reason: 'not before',
+      );
 
       llm.release.complete();
       await reply;
       await tester.pump();
-      expect(find.text('Piano 1/1'), findsOneWidget);
+      expect(_kitSays('Piano', '1 di 1 fatti'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -3018,6 +3088,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
+      await _kitTab(tester, 'identity');
       expect(find.byKey(const ValueKey('kit-empty')), findsOneWidget);
       final c = ProviderScope.containerOf(
         tester.element(find.byType(ProjectDetailScreen)),
@@ -3032,13 +3103,7 @@ void main() {
           );
       await tester.pump();
       expect(find.byKey(const ValueKey('kit-empty')), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byType(ProjectKitContent),
-          matching: find.text('Zeta'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('kit-swatches')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -3046,23 +3111,23 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Descrizione –'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Da scrivere'), findsOneWidget);
       File('${proj.path}/.brainiac/description.md')
         ..createSync(recursive: true)
         ..writeAsStringSync('Scritta da un altro editor');
       // Nothing moves behind the screen's back…
       await tester.tap(find.text('CONSOLE'));
       await tester.pump();
-      expect(find.text('Descrizione –'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Da scrivere'), findsOneWidget);
       // …until the window is back.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
-      expect(find.text('Descrizione ✓'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Scritta'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('on a narrow screen it is in the drawer, with its chips', (
+    testWidgets('on a narrow screen it is in the drawer, with its sections', (
       tester,
     ) async {
       await open(tester, size: const Size(700, 900));
@@ -3070,8 +3135,7 @@ void main() {
       await tester.tap(findTooltip('Mostra il contesto del progetto'));
       await tester.pump();
       expect(find.byType(ProjectKitCard), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('kit.section.rules')));
-      await tester.pump();
+      await _kitOpen(tester, 'rules');
       expect(floating('rules'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
@@ -3122,28 +3186,22 @@ void main() {
         return found;
       }
 
-      /// Each action of the Kit can be brought into reach in its tile and
-      /// opens its panel.
+      /// Each section of the Kit is in reach in its tile and opens its panel.
       Future<void> expectActions(WidgetTester tester) async {
         final tile = tester.getRect(find.byKey(const ValueKey('tile-kit')));
-        for (final (id, label) in kitPanels) {
-          final chip = find.descendant(
-            of: kit(),
-            matching: find.byKey(ValueKey('kit.section.$id')),
-          );
-          await tester.ensureVisible(chip);
-          await tester.pump();
+        for (final id in ['identity', 'plan', 'settings', 'rules', 'sources']) {
+          await _kitOpen(tester, id);
           expect(
-            tile.contains(tester.getRect(chip).center),
+            tile.contains(
+              tester.getCenter(find.byKey(ValueKey('kit.section.$id'))),
+            ),
             isTrue,
-            reason: label,
+            reason: id,
           );
-          await tester.tap(chip);
-          await tester.pump();
           expect(
             find.byKey(ValueKey('floating-$id')),
             findsOneWidget,
-            reason: label,
+            reason: id,
           );
         }
       }

@@ -1,18 +1,38 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../core/project_recipes/app_type.dart';
 import '../../../core/services/brand_apply/generators.dart';
+import '../../../core/services/cloud/cloud_engine_store.dart';
+import '../../../core/services/cloud/project_env_store.dart';
 import '../../../core/services/project_kind.dart';
 import '../../../core/services/project_manifest.dart';
+import '../../../core/supabase/io/supabase_cloud_store.dart';
+import '../../../core/supabase/supabase_local.dart' show supabaseConfigNames;
+import '../../ai_assistant/research/project_sources_service.dart';
+import '../../ai_assistant/services/project_agents_service.dart';
 import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_identity_service.dart';
+import '../../ai_assistant/services/project_memory_service.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
+import '../../ai_assistant/services/project_rules_model.dart';
 import '../../ai_assistant/services/project_rules_service.dart';
+import '../../ai_assistant/services/project_skills_service.dart';
+import '../../craft_apps/craft_suite.dart' show craftAppById;
+import '../../craft_apps/providers/project_craft_provider.dart';
+import '../../settings/providers/cloud_engine_providers.dart';
 import 'project_identity_provider.dart';
 
-/// What the Kit card of a project says, at a glance: its identity and how far
-/// the description, the rules and the plan have got, how it runs, and which
-/// generators of the Kit have fallen behind the identity.
+/// Where the database of a project lives, for the Kit's «Database» section:
+/// null when the project has none.
+enum KitDatabase { local, cloud }
+
+/// What the Kit of a project says, at a glance: its identity and which of
+/// its generators have fallen behind it, what the agent finds in the project
+/// (description, plan, rules, skills, memory, team, sources), how the
+/// project runs, and the services it uses.
 class KitStatus {
   /// The saved identity; null when there is none — or the file is not one
   /// ([identityCorrupt] tells the two apart).
@@ -25,15 +45,29 @@ class KitStatus {
   /// symbolic link, else a file that does not parse.
   final String? identityCorruptReason;
 
-  /// The project has a description (its own, or its manifest's).
-  final bool hasDescription;
+  /// The project's description (its own, or its manifest's), trimmed.
+  final String description;
 
-  /// The project has rules (`.brainiac/rules.md`, or an adopted file).
-  final bool hasRules;
+  /// The rules in force (`.brainiac/rules.md`, or an adopted file): the ones
+  /// switched off are left out.
+  final List<String> rules;
 
-  /// Steps of the plan done, and in all; 0 and 0 without a plan.
-  final int planDone;
-  final int planTotal;
+  /// The steps of the plan; empty without one.
+  final List<PlanStep> plan;
+
+  /// The names of the project's skills, what its memory holds, the names of
+  /// its agents and the titles of its sources.
+  final List<String> skills;
+  final List<String> notes;
+  final List<String> agents;
+  final List<String> sources;
+
+  /// The services the project uses. Of the `.env` only the names: a value
+  /// never gets here.
+  final KitDatabase? database;
+  final List<String> envNames;
+  final List<String> craftApps;
+  final ProjectCloudEngine? engine;
 
   /// The project's run command and port as its manifest holds them; null
   /// without a manifest, or when the manifest has none.
@@ -56,16 +90,30 @@ class KitStatus {
     this.identity,
     this.identityCorrupt = false,
     this.identityCorruptReason,
-    this.hasDescription = false,
-    this.hasRules = false,
-    this.planDone = 0,
-    this.planTotal = 0,
+    this.description = '',
+    this.rules = const [],
+    this.plan = const [],
+    this.skills = const [],
+    this.notes = const [],
+    this.agents = const [],
+    this.sources = const [],
+    this.database,
+    this.envNames = const [],
+    this.craftApps = const [],
+    this.engine,
     this.runCommand,
     this.port,
     this.kind = ProjectKind.unknown,
     this.madeOfFiles = false,
     this.staleGenerators = const [],
   });
+
+  bool get hasDescription => description.isNotEmpty;
+  bool get hasRules => rules.isNotEmpty;
+
+  /// Steps of the plan done, and in all; 0 and 0 without a plan.
+  int get planDone => plan.where((s) => s.done).length;
+  int get planTotal => plan.length;
 }
 
 /// The generators of [identity]'s ledger (`applied`) that are out of date: the
@@ -85,20 +133,75 @@ List<String> staleGeneratorsOf(
       entry.key,
 ];
 
-/// The disk reads behind [kitStatusProvider] — description, rules, plan and
-/// manifest of a project, and its kind. A seam: tests swap it for one that
-/// counts, to show the card reads once and never in `build`.
+/// The disk reads behind [kitStatusProvider]. A seam: tests swap it for one
+/// that counts, to show the card reads once and never in `build`.
 class KitSources {
   const KitSources();
 
-  bool hasDescription(String projectPath) =>
-      const ProjectDescriptionService().read(projectPath).trim().isNotEmpty;
+  String description(String projectPath) =>
+      const ProjectDescriptionService().read(projectPath).trim();
 
-  bool hasRules(String projectPath) => const ProjectRulesService()
-      .resolve(projectPath)
-      .content
-      .trim()
-      .isNotEmpty;
+  /// The rules in force; for a file with no list, its lines.
+  List<String> rules(String projectPath) {
+    final text = const ProjectRulesService().resolve(projectPath).content;
+    final rules = RulesDoc.parse(text).rules;
+    if (rules.isNotEmpty) {
+      return [
+        for (final r in rules)
+          if (r.enabled) r.text,
+      ];
+    }
+    return _lines(text);
+  }
+
+  List<String> skills(String projectPath) => [
+    for (final s in const ProjectSkillsService().list(projectPath)) s.name,
+  ];
+
+  /// What the memory holds, without the bullets and the dates.
+  List<String> notes(String projectPath) => [
+    for (final line in _lines(const ProjectMemoryService().read(projectPath)))
+      line.replaceFirst(_noteMark, ''),
+  ];
+
+  List<String> agents(String projectPath) => [
+    for (final a in const ProjectAgentsService().list(projectPath)) a.name,
+  ];
+
+  List<String> sources(String projectPath) => [
+    for (final s in const ProjectSourcesService().list(projectPath))
+      s.title.trim().isEmpty ? s.url : s.title.trim(),
+  ];
+
+  /// A cloud project chosen by the person wins over the files of a local one.
+  KitDatabase? database(String projectPath) {
+    if (const SupabaseCloudStore().read(projectPath) != null) {
+      return KitDatabase.cloud;
+    }
+    final local = supabaseConfigNames.any(
+      (name) => File(p.join(projectPath, name)).existsSync(),
+    );
+    return local ? KitDatabase.local : null;
+  }
+
+  /// The names in the project's `.env`, never a value. A link is not
+  /// followed, as the panel does not.
+  List<String> envNames(String projectPath) {
+    final path = projectEnvFile(projectPath).path;
+    if (FileSystemEntity.isLinkSync(path)) return const [];
+    return {
+      for (final e in readProjectEnvSync(projectPath).entries) e.name,
+    }.toList();
+  }
+
+  static final _noteMark = RegExp(r'^[-*]\s+(\[\d{4}-\d{2}-\d{2}\]\s*)?');
+
+  /// The lines that say something: no blanks, no titles.
+  static List<String> _lines(String text) => [
+    for (final line in text.split('\n'))
+      if (line.trim().isNotEmpty && !line.trimLeft().startsWith('#'))
+        line.trim(),
+  ];
 
   PlanChecklist? plan(String projectPath) =>
       const ProjectPlanService().load(projectPath);
@@ -135,6 +238,9 @@ final kitStatusProvider = FutureProvider.autoDispose.family<KitStatus, String>((
   final identity = ref.watch(projectIdentityProvider(path));
   final corrupt = ref.watch(projectIdentityCorruptProvider(path));
   final reason = ref.watch(projectIdentityCorruptReasonProvider(path));
+  // Two more states the app already holds: they follow their panels alone.
+  final craft = ref.watch(projectCraftProvider(path));
+  final engine = ref.watch(projectCloudEngineProvider(path));
   final sources = ref.read(kitSourcesProvider);
 
   final plan = sources.plan(path);
@@ -143,10 +249,20 @@ final kitStatusProvider = FutureProvider.autoDispose.family<KitStatus, String>((
     identity: identity,
     identityCorrupt: corrupt,
     identityCorruptReason: reason,
-    hasDescription: sources.hasDescription(path),
-    hasRules: sources.hasRules(path),
-    planDone: plan?.doneCount ?? 0,
-    planTotal: plan?.steps.length ?? 0,
+    description: sources.description(path),
+    rules: sources.rules(path),
+    plan: plan?.steps ?? const [],
+    skills: sources.skills(path),
+    notes: sources.notes(path),
+    agents: sources.agents(path),
+    sources: sources.sources(path),
+    database: sources.database(path),
+    envNames: sources.envNames(path),
+    craftApps: [
+      for (final id in craft.apps) craftAppById(id)?.name ?? id,
+      ...craft.unknown,
+    ],
+    engine: engine,
     runCommand: manifest?.run,
     port: manifest?.port,
     kind: manifest?.kind ?? sources.kindOf(path),
