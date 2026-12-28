@@ -116,6 +116,8 @@ class _SystemInstallBannerState extends ConsumerState<SystemInstallBanner> {
                       label: Text(
                         recipe.via == InstallVia.page
                             ? t.sysInstallOpenPage
+                            : recipe.via == InstallVia.download
+                            ? t.commonInstall
                             : t.sysInstallVia(installManagerName(recipe.via)),
                       ),
                     ),

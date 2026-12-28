@@ -3,22 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('aptPackagesFor', () {
-    test('cargo brings the whole Rust toolchain', () {
-      expect(aptPackagesFor(['cargo']), [
-        'cargo',
-        'rustc',
-        'rust-clippy',
-        'rustfmt',
-      ]);
-    });
-
     test('shared packages are named once, in first-seen order', () {
       expect(aptPackagesFor(['cmake', 'ninja']), ['cmake', 'ninja-build']);
       expect(aptPackagesFor(['ninja', 'cmake']), ['ninja-build', 'cmake']);
     });
 
     test('a tool apt cannot provide makes the whole answer null', () {
-      expect(aptPackagesFor(['cargo', 'node']), isNull);
+      expect(aptPackagesFor(['git', 'node']), isNull);
       expect(aptPackagesFor(['flutter']), isNull);
     });
 
@@ -32,7 +23,6 @@ void main() {
 
     test('the map from the plan, tool by tool', () {
       const expected = <String, List<String>>{
-        'cargo': ['cargo', 'rustc', 'rust-clippy', 'rustfmt'],
         'python3': ['python3'],
         'cmake': ['cmake', 'ninja-build'],
         'ninja': ['ninja-build'],
@@ -62,11 +52,10 @@ void main() {
   });
 
   group('install hints', () {
-    test('cargo says what to apt install, not to pipe a script into sh', () {
-      expect(
-        ToolSpec.byId('cargo')!.installHint,
-        'sudo apt install cargo rustc rust-clippy rustfmt',
-      );
+    test('cargo: apt\'s is too old for the recipes, so no apt', () {
+      final cargo = ToolSpec.byId('cargo')!;
+      expect(cargo.aptPackages, isEmpty);
+      expect(cargo.installHint, contains('rustup.rs'));
     });
 
     test('no hint pipes a download into a shell', () {

@@ -3,6 +3,8 @@ paths:
   - "lib/core/{whatsapp,n8n,seo,local_services,google,echo,instagram}/**"
   - "lib/features/connections/{whatsapp,n8n,seo,local_services,google,echo,instagram}/**"
   - "lib/{core,features/connections}/external_tools/**"
+  - "lib/features/connections/dependencies/**"
+  - "lib/core/platform/{dependencies,dependency_probe,system_install,system_installer,tool_downloads,tool_download_installer}.dart"
   - "lib/features/connections/connections_screen.dart"
   - "lib/features/ai_assistant/services/{whatsapp,seo,instagram}_tool.dart"
   - "lib/core/services/instagram_cli_service.dart"
@@ -41,6 +43,16 @@ loro regole (`github.md`, `gateway.md`).
   di loopback e porta esatta.
 - Il kit (`service_kit.dart`) scrive i compose di SearXNG e n8n solo se
   mancano: immagini fissate, porte su `127.0.0.1`, segreti 0600.
+
+## Dipendenze (`core/platform/dependencies.dart`)
+
+- Un elenco solo dei programmi che servono all'app, sistema per sistema: un
+  programma nuovo è una riga lì, più la ricetta in `system_install.dart`. Poi
+  `dart run tool/dependency_map.dart --write` per `docs/DIPENDENZE.md`.
+- Su Linux ciò che apt ha troppo vecchio si scarica dal sito ufficiale a
+  versione fissata, con SHA-256 (`tool_downloads.dart`), senza password. Un
+  comando della persona in `~/.local/bin` non si sostituisce mai.
+- Design: `docs/superpowers/specs/2026-12-28-dependencies-design.md`.
 
 ## Strumenti esterni (`core/external_tools/`)
 
