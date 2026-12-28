@@ -138,14 +138,7 @@ ButtonStyle glassButtonStyle({
   ),
   iconSize: const WidgetStatePropertyAll(18),
   overlayColor: WidgetStatePropertyAll(Colors.white.withValues(alpha: 0.08)),
-  textStyle: const WidgetStatePropertyAll(
-    TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 13.5,
-      fontWeight: FontWeight.w700,
-      height: 1.2,
-    ),
-  ),
+  textStyle: const WidgetStatePropertyAll(GlassButton.labelStyle),
   minimumSize: WidgetStatePropertyAll(Size(height, height)),
   padding: WidgetStatePropertyAll(padding),
   // The same size under a mouse and under a finger, on every system.
@@ -172,6 +165,10 @@ ButtonStyle glassButtonStyle({
     );
   },
 );
+
+/// White laid thinly over the glass: a fill, an edge, a track. Never for
+/// words, which stay above the readability floor (text_contrast_guard_test).
+Color _film(double alpha) => Colors.white.withValues(alpha: alpha);
 
 /// [base] with every control of a panel in glass.
 ThemeData glassTheme(ThemeData base) {
@@ -200,9 +197,7 @@ ThemeData glassTheme(ThemeData base) {
               : Colors.white,
         ),
         iconColor: const WidgetStatePropertyAll(Colors.white),
-        overlayColor: WidgetStatePropertyAll(
-          Colors.white.withValues(alpha: 0.12),
-        ),
+        overlayColor: WidgetStatePropertyAll(_film(0.12)),
         minimumSize: const WidgetStatePropertyAll(Size(40, 40)),
         padding: const WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -241,7 +236,7 @@ ThemeData glassTheme(ThemeData base) {
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       filled: true,
       fillColor: const Color.fromRGBO(10, 5, 36, .5),
-      hoverColor: Colors.white.withValues(alpha: 0.04),
+      hoverColor: _film(0.04),
       hintStyle: hint,
       labelStyle: TextStyle(color: GlassInk.soft),
       floatingLabelStyle: const TextStyle(color: Colors.white),
@@ -253,36 +248,38 @@ ThemeData glassTheme(ThemeData base) {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: field(quiet),
       enabledBorder: field(quiet),
-      disabledBorder: field(Colors.white.withValues(alpha: 0.1)),
+      disabledBorder: field(_film(0.1)),
       focusedBorder: field(Colors.white.withValues(alpha: 0.85), 1.6),
       errorBorder: field(GlassInk.danger),
       focusedErrorBorder: field(GlassInk.danger, 1.6),
     ),
     chipTheme: base.chipTheme.copyWith(
-      backgroundColor: Colors.white.withValues(alpha: 0.08),
+      backgroundColor: _film(0.08),
       selectedColor: const Color(0xFF5B46C9),
-      disabledColor: Colors.white.withValues(alpha: 0.04),
+      disabledColor: _film(0.04),
       checkmarkColor: Colors.white,
-      labelStyle: const TextStyle(
+      // From the text theme: a chip takes nothing from around it, and a
+      // style of its own would lose the app's font.
+      labelStyle: (base.textTheme.labelLarge ?? const TextStyle()).copyWith(
         color: Colors.white,
         fontSize: 12.5,
         fontWeight: FontWeight.w600,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
+      side: BorderSide(color: _film(0.3)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     progressIndicatorTheme: base.progressIndicatorTheme.copyWith(
       color: Colors.white,
-      linearTrackColor: Colors.white.withValues(alpha: 0.14),
+      linearTrackColor: _film(0.14),
     ),
     sliderTheme: base.sliderTheme.copyWith(
       activeTrackColor: KitTone.going,
-      inactiveTrackColor: Colors.white.withValues(alpha: 0.18),
+      inactiveTrackColor: _film(0.18),
       activeTickMarkColor: Colors.transparent,
       inactiveTickMarkColor: Colors.transparent,
       thumbColor: Colors.white,
-      overlayColor: Colors.white.withValues(alpha: 0.12),
+      overlayColor: _film(0.12),
       trackHeight: 6,
     ),
     checkboxTheme: base.checkboxTheme.copyWith(
@@ -295,9 +292,16 @@ ThemeData glassTheme(ThemeData base) {
       ),
       checkColor: const WidgetStatePropertyAll(Color(0xFF0D0828)),
     ),
-    dividerTheme: base.dividerTheme.copyWith(
-      color: Colors.white.withValues(alpha: 0.14),
+    switchTheme: base.switchTheme.copyWith(
+      thumbColor: const WidgetStatePropertyAll(Colors.white),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? const Color(0xFF2E9E63)
+            : _film(0.16),
+      ),
+      trackOutlineColor: WidgetStatePropertyAll(_film(0.4)),
     ),
+    dividerTheme: base.dividerTheme.copyWith(color: _film(0.14)),
   );
 }
 
@@ -318,6 +322,16 @@ class GlassButton extends StatelessWidget {
     this.expand = false,
     this.tooltip,
   });
+
+  /// What the label is written in, and what a button with an icon takes beside
+  /// it: for whoever must know whether the words fit before it is laid out.
+  static const labelStyle = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 13.5,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+  );
+  static const double chromeWidth = 18 + 18 + 9 + 18;
 
   final String label;
   final IconData? icon;
@@ -576,7 +590,7 @@ class _GlassSectionState extends State<GlassSection> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ?head,
-                if (head != null && _open) const SizedBox(height: 12),
+                if (head != null && _open) const SizedBox(height: 16),
                 if (_open) widget.child,
               ],
             ),
@@ -1013,18 +1027,72 @@ class GlassNotice extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: color.withValues(alpha: 0.5)),
     ),
-    child: Row(
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+    child: action == null
+        ? _words()
+        : LayoutBuilder(
+            builder: (context, box) {
+              // Beside the words only when both have room; under them in a
+              // narrow panel or with large text.
+              final room =
+                  box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+              return room >= _beside
+                  ? Row(
+                      children: [
+                        Expanded(child: _words()),
+                        action!,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [_words(), const SizedBox(height: 6), action!],
+                    );
+            },
           ),
+  );
+
+  static const double _beside = 300;
+
+  Widget _words() => Row(
+    children: [
+      Icon(icon, size: 18, color: color),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(
+          text,
+          style: const TextStyle(color: Colors.white, fontSize: 12.5),
         ),
-        ?action,
-      ],
+      ),
+    ],
+  );
+}
+
+/// Something was just taken away, and can still come back.
+class GlassUndo extends StatelessWidget {
+  const GlassUndo({
+    super.key,
+    required this.text,
+    required this.label,
+    required this.onUndo,
+  });
+
+  final String text;
+  final String label;
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: GlassNotice(
+      text: text,
+      icon: AppIcons.delete,
+      color: GlassInk.going,
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      action: TextButton.icon(
+        onPressed: onUndo,
+        icon: const Icon(AppIcons.undo, size: 16),
+        label: Text(label),
+      ),
     ),
   );
 }
