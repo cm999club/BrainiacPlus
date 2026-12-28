@@ -53,6 +53,8 @@ targets:
       - path: AppStore/Assets.xcassets
       - path: Resources/Licenze.txt
         buildPhase: resources
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - target: BrainiacLink
       - package: mlx-swift

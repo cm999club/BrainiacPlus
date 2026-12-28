@@ -132,6 +132,8 @@ def main():
     if not (shaders / "default.metallib").is_file():
         stop("the Mac's half has no Metal shaders")
     shutil.copytree(shaders, app / shaders.name, dirs_exist_ok=True)
+    if not (app / "PrivacyInfo.xcprivacy").is_file():
+        stop("the app has no PrivacyInfo.xcprivacy: rebuild it")
 
     # Which SDK the app was compiled with, read from the SDK itself. The
     # build machine is left out: there was no Mac.
@@ -141,10 +143,7 @@ def main():
     xcode_build = load(args.xcode / "Contents" / "version.plist")["ProductBuildVersion"]
     for key in [k for k in info if k.startswith("DT")] + ["BuildMachineOSBuild"]:
         info.pop(key, None)
-    info.update({
-        "CFBundleExecutable": built["CFBundleExecutable"],
-        "CFBundleShortVersionString": args.version,
-        "CFBundleVersion": args.build,
+    tools = {
         "CFBundleSupportedPlatforms": ["iPhoneOS"],
         "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
         "DTPlatformBuild": sdk_build,
@@ -154,12 +153,28 @@ def main():
         "DTSDKName": f"iphoneos{sdk}",
         "DTXcode": xcode["DTXcode"],
         "DTXcodeBuild": xcode_build,
+    }
+    info.update({
+        "CFBundleExecutable": built["CFBundleExecutable"],
+        "CFBundleShortVersionString": args.version,
+        "CFBundleVersion": args.build,
+        **tools,
     })
     loose = [k for k, v in info.items() if "$(" in str(v)]
     if loose:
         stop(f"Info.plist still has blanks to fill: {', '.join(loose)}")
     with open(app / "Info.plist", "wb") as file:
         plistlib.dump(info, file, fmt=plistlib.FMT_BINARY)
+
+    # SwiftPM on Linux stamps its own bundles with placeholder tools (DTXcode
+    # 10989). The shaders' bundle keeps its own: a Mac really made it.
+    for bundle in app.glob("*.bundle"):
+        plist = bundle / "Info.plist"
+        if bundle.name == shaders.name or not plist.is_file():
+            continue
+        inner = {k: v for k, v in load(plist).items() if not k.startswith("DT") and k != "BuildMachineOSBuild"}
+        with open(plist, "wb") as file:
+            plistlib.dump({**inner, **tools}, file, fmt=plistlib.FMT_BINARY)
 
     least, was = declare_sdk(app / info["CFBundleExecutable"], sdk)
     if least.split(".")[:2] != info["MinimumOSVersion"].split(".")[:2]:
