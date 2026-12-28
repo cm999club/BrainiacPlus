@@ -300,8 +300,6 @@ class EngineModelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groups = [for (final g in entry.groups) _Group(g)];
-    final wide = width >= 560;
     final maker = entry.maker;
     final card = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +379,7 @@ class EngineModelCard extends StatelessWidget {
             ),
           ],
         ),
-        if (groups.isNotEmpty) ...[
+        if (entry.groups.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Container(
@@ -390,26 +388,7 @@ class EngineModelCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          if (wide)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < groups.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 18),
-                  Expanded(child: groups[i]),
-                ],
-              ],
-            )
-          else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < groups.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  groups[i],
-                ],
-              ],
-            ),
+          EngineModelSpecs(groups: entry.groups, width: width),
         ],
         if (hint != null) _Note(icon: AppIcons.refresh, text: hint!),
         if (!entry.enabled && entry.disabledReason != null)
@@ -460,6 +439,43 @@ class _Note extends StatelessWidget {
   }
 }
 
+/// The spec groups of a model: side by side from 560 px, else stacked.
+class EngineModelSpecs extends StatelessWidget {
+  final List<EngineModelGroup> groups;
+
+  /// The room there is, when the caller knows it. A menu must say it: it
+  /// measures its rows before laying them out, and a [LayoutBuilder] cannot
+  /// be measured.
+  final double? width;
+
+  const EngineModelSpecs({super.key, required this.groups, this.width});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = this.width;
+    return width != null
+        ? _groups(width)
+        : LayoutBuilder(
+            builder: (context, constraints) => _groups(constraints.maxWidth),
+          );
+  }
+
+  Widget _groups(double width) {
+    final wide = width >= 560;
+    final gap = wide ? const SizedBox(width: 18) : const SizedBox(height: 10);
+    return Flex(
+      direction: wide ? Axis.horizontal : Axis.vertical,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, g) in groups.indexed) ...[
+          if (i > 0) gap,
+          if (wide) Expanded(child: _Group(g)) else _Group(g),
+        ],
+      ],
+    );
+  }
+}
+
 /// A titled group of spec rows.
 class _Group extends StatelessWidget {
   final EngineModelGroup group;
@@ -474,7 +490,7 @@ class _Group extends StatelessWidget {
         Text(
           group.title,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.6),
+            color: Colors.white.withValues(alpha: 0.75),
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.4,
@@ -495,7 +511,7 @@ class _Spec extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dim = Colors.white.withValues(alpha: 0.6);
+    final dim = Colors.white.withValues(alpha: 0.75);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(

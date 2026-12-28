@@ -58,6 +58,7 @@ import 'package:brainiac_plus/core/services/ollama_admin.dart';
 import 'package:brainiac_plus/features/settings/providers/engines_live_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/ollama_inventory_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_deck.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/ollama_family_models.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/heretic/heretic_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/lophius/lophius_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/ollama_models_section.dart';
@@ -759,8 +760,6 @@ void main() {
 
     expect(find.text('Cartella dei modelli'), findsNothing);
     expect(find.widgetWithText(TextField, '/data/ollama'), findsNothing);
-    // Al suo posto si dice dove stanno davvero, e chi lo decide.
-    expect(find.textContaining('OLLAMA_MODELS'), findsOneWidget);
   });
 
   // La cartella dei modelli di Ollama non dice niente di un altro server.
@@ -1096,12 +1095,19 @@ void main() {
     /// Brings [engine] up in the deck, then makes it the engine in use
     /// with «Usa questo motore».
     Future<void> use(WidgetTester tester, LocalAiBackend engine) async {
-      final small = find.byKey(ValueKey('engine-small-${engine.name}'));
+      final small = find.byKey(ValueKey('engine-tile-${engine.name}'));
       await tester.ensureVisible(small);
       await tester.pumpAndSettle();
       await tester.tap(small);
       await tester.pumpAndSettle();
-      final use = find.byKey(const ValueKey('engine.use'));
+      // In Ollama's list a tap on a model is the «Usa».
+      final use = engine == LocalAiBackend.ollama
+          ? find.byWidgetPredicate(
+              (w) =>
+                  w is EngineModelRow &&
+                  '${w.key}'.contains('ollama-model.item'),
+            )
+          : find.byKey(const ValueKey('engine.use'));
       await tester.ensureVisible(use);
       await tester.pumpAndSettle();
       await tester.tap(use);
@@ -1148,7 +1154,10 @@ void main() {
       (tester) async {
         await _pumpTab(
           tester,
-          settings: const ExtendedAppSettings(aiBackendPreset: 'ds4'),
+          settings: const ExtendedAppSettings(
+            aiBackendPreset: 'ds4',
+            ollamaModelName: 'qwen3:8b',
+          ),
           extra: _ds4Binary,
           ds4Script: true,
         );
@@ -2592,8 +2601,8 @@ void main() {
 
   group('Mac e Windows', () {
     for (final os in [TargetPlatform.macOS, TargetPlatform.windows]) {
-      testWidgets('${os.name}: larga usa due colonne, i motori a sinistra e i '
-          'modelli a destra', (tester) async {
+      testWidgets('${os.name}: larga, i motori prendono la larghezza e i '
+          'modelli vengono sotto', (tester) async {
         debugDefaultTargetPlatformOverride = os;
         tester.view.physicalSize = const Size(1480, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -2602,8 +2611,12 @@ void main() {
 
           final engines = tester.getTopLeft(find.text('MOTORE'));
           final models = tester.getTopLeft(find.text('MODELLI'));
-          expect(models.dx, greaterThan(740));
-          expect(models.dy, engines.dy);
+          expect(models.dx, engines.dx);
+          expect(models.dy, greaterThan(engines.dy));
+          expect(
+            tester.getSize(find.byType(EngineDeck)).width,
+            greaterThan(740),
+          );
           expect(tester.takeException(), isNull);
         } finally {
           debugDefaultTargetPlatformOverride = null;

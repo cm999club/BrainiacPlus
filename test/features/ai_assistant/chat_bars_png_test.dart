@@ -120,7 +120,7 @@ void main() {
           jarvisPresenceProvider.overrideWithValue(
             const JarvisPresence(
               mood: JarvisMood.idle,
-              line: 'Pronto · Qwen (llama.cpp) online',
+              line: 'Pronto · Qwen online',
               queued: 0,
               running: 0,
             ),

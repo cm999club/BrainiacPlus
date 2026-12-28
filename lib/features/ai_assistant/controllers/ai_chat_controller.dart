@@ -61,6 +61,7 @@ import 'background_agents_provider.dart' show backgroundAgentQueueProvider;
 import '../../../core/providers/inference_activity_provider.dart';
 import '../../../core/services/inference_activity.dart';
 import '../../../core/services/cloud/cloud_provider.dart';
+import '../../../core/services/engine_family.dart';
 import '../../../core/services/local_ai_presets.dart';
 import '../../../core/services/ollama_service.dart';
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
@@ -1575,9 +1576,9 @@ class AiChatController extends StateNotifier<AiChatState> {
     final s = _ollamaService;
     final fallbackLine = s.fallbackBaseUrl == null
         ? ''
-        : '- Provato anche: ${LocalAiPresets.labelForUrl(s.fallbackBaseUrl!)} '
+        : '- Provato anche: ${EngineFamily.placeForUrl(s.fallbackBaseUrl!)} '
               '(`${s.fallbackBaseUrl}`)\n';
-    return '- Motore scelto: **${LocalAiPresets.labelForUrl(s.baseUrl)}** '
+    return '- Motore scelto: **${EngineFamily.placeForUrl(s.baseUrl)}** '
         '(`${s.baseUrl}`, modello `${s.model}`)\n'
         '$fallbackLine'
         '- Avvialo o cambialo in $kSettingsEngine, poi premi **Riprova**.';

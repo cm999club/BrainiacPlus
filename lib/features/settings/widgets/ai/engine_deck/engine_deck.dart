@@ -4,53 +4,51 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../core/services/engine_family.dart';
 import '../../../../../core/services/local_ai_presets.dart';
 import '../../../providers/engine_checks_provider.dart';
 import '../../../providers/extended_settings_provider.dart';
 import '../../../services/endpoint_validator.dart';
 import '../../settings_focus.dart';
-import '../../settings_group_header.dart';
-import '../../settings_text.dart';
+import '../../settings_card.dart';
+import 'engine_answering_line.dart';
 import 'engine_big_card.dart';
 import 'engine_deck_wide_layout.dart';
-import 'engine_small_card.dart';
+import 'engine_tile.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
-/// The engines of the Motore page (spec 2026-11-21-engine-deck, §2 and
-/// §10): a big card for the engine you look at, with who it is, its model
-/// and its actions, and the three others small beside it.
+/// The engines of the Motore page, in two steps (spec
+/// 2026-12-28-engines-two-steps): who answers now, then which engine, then
+/// which model.
 ///
-/// It opens on the engine in use. The engine looked at lives only while
-/// the page is open (nothing saved, no surprise at the next opening), and a
-/// tap on a small card brings it up big without changing the engine in use
-/// (the user's choice B): only «Usa questo motore» does that. The focus
-/// moves to the new card's name and Orca hears «Ora guardi …»: on Linux
-/// only explicit announcements reach it.
+/// The first card says who answers and holds the engines, always all there
+/// and always in the same place ([EngineTile]): Ollama, DwarfStar,
+/// Personalizzato. Qwen is a model of Ollama's list, not a fourth engine.
+/// The second card is the engine you look at ([EngineBigCard]).
 ///
-/// [wide] (a desktop tab of 1200 px or more): the big card about two thirds
-/// wide, the three small ones in a column beside it, as tall as the big
-/// card ([EngineDeckWideLayout]). Otherwise the big card across, then the
-/// three in a row, one per row under 520 px.
+/// It opens on the engine in use. The one looked at lives only while the
+/// page is open, and a tap on a tile changes nothing but what is shown (the
+/// user's choice B, 2026-11-21): a model, or «Usa questo motore», changes
+/// who answers. The focus moves to the new card's name and Orca hears «Ora
+/// guardi …»: on Linux only explicit announcements reach it.
 ///
 /// The deck owns Personalizzato's address being typed: «Salva» validates
 /// and saves it, and rewriting it forgets the error and the check of
 /// before.
 class EngineDeck extends ConsumerStatefulWidget {
-  const EngineDeck({super.key, required this.wide, this.onShowOllamaModels});
+  const EngineDeck({super.key, this.onShowOllamaModels});
 
-  final bool wide;
-
-  /// Brings «Modelli di Ollama» into view: «Tutti i modelli» in Ollama's
-  /// card.
+  /// Brings «Modelli di Ollama» into view: «Scarica altri modelli» in
+  /// Ollama's card.
   final VoidCallback? onShowOllamaModels;
 
   /// Three in a row from here, in the narrow layout.
   static const _rowOfThree = 520.0;
   static const _gap = 12.0;
 
-  /// A deck of a [big] card and its [small] ones, as this deck lays out
-  /// its engines; the image engine's deck lays out ComfyUI's the same way
-  /// (spec 2026-11-23-image-engine-deck, §6). [wide]: the column of small
+  /// A deck of a [big] card and its [small] ones, as ComfyUI's is laid out
+  /// (spec 2026-11-23-image-engine-deck, §6); the engines had the same shape
+  /// until 2026-12-28. [wide]: the column of small
   /// cards as tall as the big card, its cards sharing the height
   /// ([EngineDeckWideLayout]). Otherwise the big card across, then the
   /// small ones in a row as tall as the tallest, one per row under 520 px.
@@ -103,7 +101,7 @@ class EngineDeck extends ConsumerStatefulWidget {
 
 class _EngineDeckState extends ConsumerState<EngineDeck> {
   /// The engine looked at; null is the engine in use.
-  LocalAiBackend? _watched;
+  EngineFamily? _watched;
 
   late final _customAddress = TextEditingController(
     text: ref.read(extendedSettingsProvider).ollamaEndpoint ?? '',
@@ -115,7 +113,7 @@ class _EngineDeckState extends ConsumerState<EngineDeck> {
   /// The name of each big card, where the focus goes when it comes up: one
   /// node per engine, since the card going and the card coming are both
   /// there while they swap.
-  final _headings = <LocalAiBackend, FocusNode>{};
+  final _headings = <EngineFamily, FocusNode>{};
 
   @override
   void dispose() {
@@ -126,7 +124,7 @@ class _EngineDeckState extends ConsumerState<EngineDeck> {
     super.dispose();
   }
 
-  FocusNode _heading(LocalAiBackend e) => _headings[e] ??= FocusNode(
+  FocusNode _heading(EngineFamily e) => _headings[e] ??= FocusNode(
     debugLabel: 'engine-big-${e.name}.heading',
     skipTraversal: true,
   );
@@ -145,7 +143,7 @@ class _EngineDeckState extends ConsumerState<EngineDeck> {
     final (:inUse, :powerSave) = ref.watch(
       extendedSettingsProvider.select(
         (s) => (
-          inUse: LocalAiPresets.parse(s.aiBackendPreset),
+          inUse: EngineFamily.of(LocalAiPresets.parse(s.aiBackendPreset)),
           powerSave: s.powerSaveEnabled,
         ),
       ),
@@ -162,7 +160,7 @@ class _EngineDeckState extends ConsumerState<EngineDeck> {
       ),
       child: EngineBigCard(
         key: ValueKey(watched),
-        engine: watched,
+        family: watched,
         headingFocus: _heading(watched),
         customAddress: _customAddress,
         addressError: _addressError,
@@ -171,50 +169,74 @@ class _EngineDeckState extends ConsumerState<EngineDeck> {
         onShowOllamaModels: widget.onShowOllamaModels,
       ),
     );
-    final small = [
-      for (final e in LocalAiBackend.values)
-        if (e != watched)
-          // Keyed by engine: a card's state (the last word of its GPU note)
-          // stays with its engine when the deck moves the cards around.
-          EngineSmallCard(
-            key: ValueKey(e),
-            engine: e,
-            onWatch: () => _watch(e),
-          ),
+    final tiles = [
+      for (final f in engineFamiliesHere(inUse))
+        EngineTile(family: f, watched: f == watched, onWatch: () => _watch(f)),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // «Quattro server su questa macchina» si leggeva falso accanto a
-        // Claude, ChatGPT e Google: Personalizzato è l'indirizzo che scrivi.
-        Text(
-          context.l10n.edIntro,
-          // On the page, like the line under the group's label: white in
-          // the light theme, where white 60 % read at 2,6:1.
-          style: SettingsText.helper.copyWith(
-            color: SettingsGroupHeader.descriptionColorOf(context),
+    // Tab: the engines, then the card's controls, in the order of the code.
+    return SettingsTraversalGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SettingsCard(
+            key: const ValueKey('engine-step-engine'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const EngineAnsweringLine(),
+                const SizedBox(height: 18),
+                EngineStep(number: 1, title: context.l10n.efStepEngine),
+                const SizedBox(height: 10),
+                _tiles(tiles),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        // Tab: the big card's controls, then the small cards, in the order
-        // of the code.
-        SettingsTraversalGroup(
-          child: EngineDeck.layout(wide: widget.wide, big: big, small: small),
-        ),
-      ],
+          const SizedBox(height: EngineDeck._gap),
+          big,
+        ],
+      ),
     );
   }
+
+  /// The engines in a row as tall as the tallest, one per row when narrow.
+  Widget _tiles(List<Widget> tiles) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth <
+          MediaQuery.textScalerOf(context).scale(200) * tiles.length) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, tile) in tiles.indexed) ...[
+              if (i > 0) const SizedBox(height: 8),
+              tile,
+            ],
+          ],
+        );
+      }
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, tile) in tiles.indexed) ...[
+              if (i > 0) const SizedBox(width: EngineDeck._gap),
+              Expanded(child: tile),
+            ],
+          ],
+        ),
+      );
+    },
+  );
 
   /// Brings [e] up big; the engine in use stays. The focus goes to its
   /// name once it is built, and Orca hears which engine it is two frames
   /// later, after the focus: a focus that moves interrupts what Orca says.
-  void _watch(LocalAiBackend e) {
+  void _watch(EngineFamily e) {
     setState(() => _watched = e);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _heading(e).requestFocus();
-      _announceAfter(2, context.l10n.edNowWatching(LocalAiPresets.label(e)));
+      _announceAfter(2, context.l10n.edNowWatching(e.label));
     });
   }
 

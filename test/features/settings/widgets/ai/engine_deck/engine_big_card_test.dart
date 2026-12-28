@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:brainiac_plus/core/services/ds4_binary_info.dart';
+import 'package:brainiac_plus/core/services/engine_family.dart';
 import 'package:brainiac_plus/core/services/engine_live.dart';
 import 'package:brainiac_plus/core/services/engine_profiles.dart';
 import 'package:brainiac_plus/core/services/inference_telemetry_service.dart';
@@ -48,26 +49,37 @@ EngineProbe _qwenHolding(String path) => EngineProbe(
       u.path == '/props' ? <String, Object?>{'model_path': path} : null,
 );
 
-Finder _card(LocalAiBackend e) => find.byKey(ValueKey('engine-big-${e.name}'));
+Finder _card(LocalAiBackend e) =>
+    find.byKey(ValueKey('engine-big-${EngineFamily.of(e).name}'));
 
-/// The header's model line.
-final _modelLine = find.byKey(const ValueKey('engine-big.model'));
+/// [pumpEnginePart] with «Come funziona …» open.
+Future<void> _pumpOpen(
+  WidgetTester t,
+  Widget child, {
+  ExtendedAppSettings settings = const ExtendedAppSettings(),
+  EngineLive live = const EngineLive(up: {}),
+  EngineProbe? probe,
+}) async {
+  await pumpEnginePart(t, child, settings: settings, live: live, probe: probe);
+  await t.tap(find.byKey(const ValueKey('engine.how')));
+  await t.pump();
+}
 
 void main() {
   group('EngineBigCard', () {
-    testWidgets('it says who the engine is: server, address, «Come '
-        'funziona», five rows', (t) async {
-      await pumpEnginePart(t, const EngineBigCard(engine: LocalAiBackend.ds4));
+    testWidgets('«Come funziona …» is folded; open, it has the server, the '
+        'address and five rows', (t) async {
+      await pumpEnginePart(t, const EngineBigCard(family: EngineFamily.ds4));
       expect(find.text('DwarfStar (DS4)'), findsOneWidget);
+      expect(find.text('http://127.0.0.1:8000'), findsNothing);
+      expect(find.byType(EngineFactRow), findsNothing);
+      await t.tap(find.text('Come funziona DwarfStar (DS4)'));
+      await t.pump();
       expect(
         find.text(EngineProfile.of(LocalAiBackend.ds4).server),
         findsOneWidget,
       );
       expect(find.text('http://127.0.0.1:8000'), findsOneWidget);
-      expect(
-        find.textContaining('Come funziona DwarfStar (DS4). '),
-        findsOneWidget,
-      );
       for (final row in [
         'Dove vive',
         'Architettura',
@@ -81,9 +93,9 @@ void main() {
 
     testWidgets('Ollama: one «In memoria» row per model it holds, with the '
         'model\'s logo', (t) async {
-      await pumpEnginePart(
+      await _pumpOpen(
         t,
-        const EngineBigCard(engine: LocalAiBackend.ollama),
+        const EngineInfo(engine: LocalAiBackend.ollama),
         live: const EngineLive(
           up: {LocalAiBackend.ollama: true},
           ollamaLoaded: [OllamaLoadedModel('qwen3:32b', 20 << 30)],
@@ -109,7 +121,7 @@ void main() {
       final control = FakeEngineControl()..holds['stop ds4'] = Completer();
       final c = await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.ds4),
+        const EngineBigCard(family: EngineFamily.ds4),
         live: const EngineLive(up: {LocalAiBackend.ds4: true}),
         control: control,
       );
@@ -134,7 +146,7 @@ void main() {
       );
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.ds4),
+        const EngineBigCard(family: EngineFamily.ds4),
         settings: s,
       );
       expect(find.text('In uso'), findsOneWidget);
@@ -144,7 +156,7 @@ void main() {
       );
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.ds4),
+        const EngineBigCard(family: EngineFamily.ds4),
         settings: s.copyWith(aiFailoverEnabled: false),
       );
       expect(
@@ -153,7 +165,7 @@ void main() {
       );
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.llamacpp),
+        const EngineBigCard(family: EngineFamily.ollama),
         settings: s,
       );
       expect(find.text('In uso'), findsNothing);
@@ -165,13 +177,12 @@ void main() {
         '«Dimentica l\'indirizzo»', (t) async {
       final c = await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.custom),
+        const EngineBigCard(family: EngineFamily.custom),
         settings: const ExtendedAppSettings(
           aiBackendPreset: 'ollama',
           ollamaEndpoint: 'http://localhost:8080',
         ),
       );
-      expect(find.text('http://localhost:8080'), findsOneWidget);
       expect(find.byType(SettingsWarning), findsOneWidget);
       await t.tap(find.text('Dimentica l\'indirizzo'));
       await t.pump();
@@ -183,7 +194,7 @@ void main() {
     ) async {
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.ds4),
+        const EngineBigCard(family: EngineFamily.ds4),
         live: const EngineLive(up: {LocalAiBackend.ds4: true}),
         ds4Binary: const Ds4BinaryInfo(
           path: '/home/tester/ai/ds4/ds4-server',
@@ -205,7 +216,7 @@ void main() {
     testWidgets('DS4 without ds4ctl: no word about its binary', (t) async {
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.ds4),
+        const EngineBigCard(family: EngineFamily.ds4),
         live: const EngineLive(up: {LocalAiBackend.ds4: true}),
         scripts: false,
         ds4Binary: const Ds4BinaryInfo(
@@ -228,7 +239,7 @@ void main() {
     ) async {
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.ds4),
+        const EngineBigCard(family: EngineFamily.ds4),
         live: const EngineLive(
           up: {LocalAiBackend.ds4: false, LocalAiBackend.llamacpp: true},
         ),
@@ -239,15 +250,12 @@ void main() {
     testWidgets('the service\'s logo at 40 px; Personalizzato\'s three', (
       t,
     ) async {
-      await pumpEnginePart(t, const EngineBigCard(engine: LocalAiBackend.ds4));
+      await pumpEnginePart(t, const EngineBigCard(family: EngineFamily.ds4));
       expect(
         findServiceMark([ServiceLogo.dwarfStar], size: 40),
         findsOneWidget,
       );
-      await pumpEnginePart(
-        t,
-        const EngineBigCard(engine: LocalAiBackend.custom),
-      );
+      await pumpEnginePart(t, const EngineBigCard(family: EngineFamily.custom));
       expect(findServiceMark(_trio, size: 40), findsOneWidget);
     });
 
@@ -255,7 +263,7 @@ void main() {
         'asked, and its state said', (t) async {
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.custom),
+        const EngineBigCard(family: EngineFamily.custom),
         settings: const ExtendedAppSettings(
           aiBackendPreset: 'ds4',
           ollamaEndpoint: 'http://127.0.0.1:9000/v1',
@@ -270,9 +278,11 @@ void main() {
       // With no address: nothing to ask, and no pill.
       await pumpEnginePart(
         t,
-        const EngineBigCard(engine: LocalAiBackend.custom),
+        const EngineBigCard(family: EngineFamily.custom),
         settings: const ExtendedAppSettings(aiBackendPreset: 'ds4'),
       );
+      await t.tap(find.byKey(const ValueKey('engine.how')));
+      await t.pump();
       expect(find.text('nessun indirizzo salvato'), findsOneWidget);
       expect(find.text('Acceso'), findsNothing);
       expect(find.text('Spento'), findsNothing);
@@ -284,7 +294,7 @@ void main() {
       addTearDown(heading.dispose);
       await pumpEnginePart(
         t,
-        EngineBigCard(engine: LocalAiBackend.ds4, headingFocus: heading),
+        EngineBigCard(family: EngineFamily.ds4, headingFocus: heading),
       );
       heading.requestFocus();
       await t.pump();
@@ -305,10 +315,7 @@ void main() {
       testWidgets('the label column grows with the text', (t) async {
         Future<double> labelColumn(double scale) async {
           t.platformDispatcher.textScaleFactorTestValue = scale;
-          await pumpEnginePart(
-            t,
-            const EngineBigCard(engine: LocalAiBackend.llamacpp),
-          );
+          await _pumpOpen(t, const EngineInfo(engine: LocalAiBackend.ollama));
           return t
               .getSize(
                 find
@@ -332,7 +339,7 @@ void main() {
       testWidgets('each engine says where its model lives and how it '
           'computes', (t) async {
         for (final e in LocalAiBackend.values) {
-          await pumpEnginePart(t, EngineBigCard(engine: e));
+          await _pumpOpen(t, EngineInfo(engine: e));
           final profile = EngineProfile.of(e);
           final facts = {
             for (final r in t.widgetList<EngineFactRow>(
@@ -352,10 +359,12 @@ void main() {
           'always on', (t) async {
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
+          const EngineBigCard(family: EngineFamily.ollama),
           settings: const ExtendedAppSettings(aiBackendPreset: 'ollama'),
         );
         expect(find.text('Avvia Ollama'), findsOneWidget);
+        await t.tap(find.byKey(const ValueKey('engine.how')));
+        await t.pump();
         final start = t
             .widgetList<EngineFactRow>(find.byType(EngineFactRow))
             .firstWhere((r) => r.label == 'Avvio')
@@ -367,9 +376,9 @@ void main() {
       testWidgets('Qwen\'s speed is live from its metrics, and says so', (
         t,
       ) async {
-        await pumpEnginePart(
+        await _pumpOpen(
           t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
+          const EngineInfo(engine: LocalAiBackend.llamacpp),
           live: EngineLive(
             up: const {LocalAiBackend.llamacpp: true},
             qwen: _qwenMetrics,
@@ -377,10 +386,7 @@ void main() {
         );
         expect(find.text('media 48 tok/s · lettura 911 tok/s'), findsOneWidget);
         expect(find.text('dal vivo'), findsOneWidget);
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.ds4),
-        );
+        await _pumpOpen(t, const EngineInfo(engine: LocalAiBackend.ds4));
         expect(
           find.text('~2,4 tok/s (misurato con DeepSeek V4 Flash)'),
           findsOneWidget,
@@ -391,9 +397,9 @@ void main() {
       testWidgets('Qwen off: its GPU and speed rows are the saved GGUF\'s', (
         t,
       ) async {
-        await pumpEnginePart(
+        await _pumpOpen(
           t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
+          const EngineInfo(engine: LocalAiBackend.llamacpp),
           settings: const ExtendedAppSettings(
             aiBackendPreset: 'llamacpp',
             qwenModel: 'abliterated',
@@ -409,9 +415,9 @@ void main() {
 
       testWidgets('Qwen up with nothing measured yet: its speed row is the '
           'measurement of the GGUF it holds, not of the saved one', (t) async {
-        await pumpEnginePart(
+        await _pumpOpen(
           t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
+          const EngineInfo(engine: LocalAiBackend.llamacpp),
           live: const EngineLive(up: {LocalAiBackend.llamacpp: true}),
           probe: _qwenHolding(_abliteratedPath),
         );
@@ -422,38 +428,12 @@ void main() {
         );
       });
 
-      testWidgets('Qwen up: its GPU row and DS4\'s GPU note say what the GGUF '
-          'it holds takes, not the saved one', (t) async {
-        const live = EngineLive(
-          up: {LocalAiBackend.ollama: true, LocalAiBackend.llamacpp: true},
-        );
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
-          live: live,
-          probe: _qwenHolding(_abliteratedPath),
-        );
-        await t.pump();
-        expect(find.text('~26,8 GB con 64k di contesto'), findsOneWidget);
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.ds4),
-          live: live,
-          probe: _qwenHolding(_abliteratedPath),
-        );
-        await t.pump();
-        expect(
-          find.text('Qwen tiene ~26,8 GB della GPU: DS4 non ci starebbe.'),
-          findsOneWidget,
-        );
-      });
-
       // 'beside abliterated, a 5 GiB Ollama model keeps Qwen off'.
       testWidgets('the GPU note of the engine looked at: a 5 GiB Ollama model '
           'beside abliterated', (t) async {
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
+          const EngineInfo(engine: LocalAiBackend.llamacpp),
           settings: const ExtendedAppSettings(
             aiBackendPreset: 'ollama',
             qwenModel: 'abliterated',
@@ -476,14 +456,14 @@ void main() {
         );
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
+          const EngineInfo(engine: LocalAiBackend.ollama),
           settings: const ExtendedAppSettings(aiBackendPreset: 'llamacpp'),
           live: live,
         );
         expect(find.text('Ferma Qwen'), findsNothing);
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
+          const EngineInfo(engine: LocalAiBackend.ollama),
           settings: const ExtendedAppSettings(aiBackendPreset: 'ollama'),
           live: live,
         );
@@ -499,7 +479,7 @@ void main() {
           );
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
+          const EngineInfo(engine: LocalAiBackend.llamacpp),
           settings: const ExtendedAppSettings(qwenModel: 'abliterated'),
           live: const EngineLive(
             up: {LocalAiBackend.ollama: true},
@@ -524,14 +504,14 @@ void main() {
         for (final e in LocalAiBackend.values) {
           await pumpEnginePart(
             t,
-            EngineBigCard(engine: e),
+            EngineBigCard(family: EngineFamily.of(e)),
             settings: const ExtendedAppSettings(
               aiBackendPreset: 'custom',
               ollamaEndpoint: 'http://127.0.0.1:9000',
             ),
           );
           expect(
-            find.text(LocalAiPresets.label(e)),
+            find.text(EngineFamily.of(e).label),
             findsOneWidget,
             reason: e.name,
           );
@@ -556,7 +536,7 @@ void main() {
         for (final e in LocalAiBackend.values) {
           await pumpEnginePart(
             t,
-            EngineBigCard(engine: e),
+            EngineBigCard(family: EngineFamily.of(e)),
             settings: ExtendedAppSettings(
               aiBackendPreset: e.name,
               customModelName: 'foo-bar',
@@ -573,7 +553,7 @@ void main() {
         final semantics = t.ensureSemantics();
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.custom),
+          const EngineBigCard(family: EngineFamily.custom),
           settings: const ExtendedAppSettings(
             aiBackendPreset: 'custom',
             ollamaEndpoint: 'http://127.0.0.1:9000/v1',
@@ -596,75 +576,12 @@ void main() {
         semantics.dispose();
       });
 
-      // The three of '«Modello» e «In memoria»: il logo del modello accanto
-      // al nome'; the «In memoria» one is Step 1's.
-      testWidgets('the model line carries the model\'s logo in place of the '
-          'brain', (t) async {
-        for (final (engine, maker) in [
-          (LocalAiBackend.ollama, ModelMaker.qwen),
-          (LocalAiBackend.custom, ModelMaker.qwen),
-          (LocalAiBackend.llamacpp, ModelMaker.qwen),
-          (LocalAiBackend.ds4, ModelMaker.deepseek),
-        ]) {
-          await pumpEnginePart(
-            t,
-            EngineBigCard(engine: engine),
-            settings: const ExtendedAppSettings(
-              ollamaModelName: 'qwen3:32b',
-              customModelName: 'qwen3:32b',
-            ),
-          );
-          expect(
-            find.descendant(
-              of: _modelLine,
-              matching: findModelLogo(maker, size: 14),
-            ),
-            findsOneWidget,
-            reason: engine.name,
-          );
-          expect(
-            find.descendant(
-              of: _modelLine,
-              matching: find.byIcon(AppIcons.brain),
-            ),
-            findsNothing,
-            reason: engine.name,
-          );
-        }
-      });
-
-      testWidgets('a model with no known maker keeps the brain', (t) async {
-        for (final e in [LocalAiBackend.ollama, LocalAiBackend.custom]) {
-          await pumpEnginePart(
-            t,
-            EngineBigCard(engine: e),
-            settings: const ExtendedAppSettings(
-              ollamaModelName: 'foo-bar',
-              customModelName: 'foo-bar',
-            ),
-          );
-          expect(
-            find.descendant(of: _modelLine, matching: find.byType(ModelLogo)),
-            findsNothing,
-            reason: e.name,
-          );
-          expect(
-            find.descendant(
-              of: _modelLine,
-              matching: find.byIcon(AppIcons.brain),
-            ),
-            findsOneWidget,
-            reason: e.name,
-          );
-        }
-      });
-
       testWidgets('«In memoria» without a known maker keeps the memory icon', (
         t,
       ) async {
-        await pumpEnginePart(
+        await _pumpOpen(
           t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
+          const EngineInfo(engine: LocalAiBackend.ollama),
           live: const EngineLive(
             up: {LocalAiBackend.ollama: true},
             ollamaLoaded: [
@@ -683,7 +600,7 @@ void main() {
       testWidgets('the big card is the emphasised settings card', (t) async {
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
+          const EngineBigCard(family: EngineFamily.ollama),
         );
         expect(find.byType(GlassCard), findsNothing);
         final card = _card(LocalAiBackend.ollama);
@@ -699,127 +616,11 @@ void main() {
         );
       });
 
-      testWidgets('il modello e l\'indirizzo stanno su due righe loro', (
-        t,
-      ) async {
-        const model = 'bartowski/Mistral-Small-24B-Instruct-2501-GGUF:Q4_K_M';
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
-          settings: const ExtendedAppSettings(
-            aiBackendPreset: 'ollama',
-            ollamaModelName: model,
-          ),
-        );
-        // The header's line; the menu of the model section says it too.
-        final name = find.descendant(
-          of: _modelLine,
-          matching: find.text(model),
-        );
-        expect(find.text('http://127.0.0.1:11434'), findsOneWidget);
-        expect(find.textContaining(' · http'), findsNothing);
-        expect(name, findsOneWidget);
-        expect(t.widget<Text>(name).maxLines, 1);
-        expect(
-          t
-              .widget<Tooltip>(
-                find.ancestor(of: name, matching: find.byType(Tooltip)),
-              )
-              .message,
-          model,
-        );
-        expect(
-          t.getTopLeft(find.text('http://127.0.0.1:11434')).dy,
-          greaterThan(t.getBottomLeft(name).dy - 1),
-        );
-      });
-
-      testWidgets('nessun modello scelto, detto in italiano', (t) async {
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
-          settings: const ExtendedAppSettings(aiBackendPreset: 'ollama'),
-        );
-        expect(find.text('nessun modello scelto'), findsOneWidget);
-        expect(find.textContaining('no model selected'), findsNothing);
-      });
-
-      testWidgets('the four engines\' logos: Qwen keeps Qwen\'s, DS4 '
-          'DwarfStar\'s symbol, Ollama the llama, Personalizzato the three', (
-        t,
-      ) async {
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
-        );
-        expect(findModelLogo(ModelMaker.qwen, size: 40), findsOneWidget);
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.ds4),
-        );
-        expect(
-          findServiceMark([ServiceLogo.dwarfStar], size: 40),
-          findsOneWidget,
-        );
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.ollama),
-          settings: const ExtendedAppSettings(ollamaModelName: 'gemma3:12b'),
-        );
-        expect(findServiceMark([ServiceLogo.ollama], size: 40), findsOneWidget);
-        expect(
-          find.descendant(
-            of: _modelLine,
-            matching: findModelLogo(ModelMaker.google, size: 14),
-          ),
-          findsOneWidget,
-        );
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.custom),
-          settings: const ExtendedAppSettings(customModelName: 'foo-bar'),
-        );
-        expect(findServiceMark(_trio, size: 40), findsOneWidget);
-        expect(
-          find.descendant(of: _modelLine, matching: find.byType(ModelLogo)),
-          findsNothing,
-        );
-      });
-
-      // A model with no known maker, or none, keeps the brain in the logo's
-      // place: drawing nothing put its name 20 px left of a known one's.
-      testWidgets('the model line starts in one place for every model', (
-        t,
-      ) async {
-        Future<double> nameStart(String? model, String shown) async {
-          await pumpEnginePart(
-            t,
-            const EngineBigCard(engine: LocalAiBackend.custom),
-            settings: ExtendedAppSettings(
-              aiBackendPreset: 'custom',
-              customModelName: model,
-              ollamaEndpoint: 'http://127.0.0.1:9000/v1',
-            ),
-          );
-          return t
-                  .getTopLeft(
-                    find.descendant(of: _modelLine, matching: find.text(shown)),
-                  )
-                  .dx -
-              t.getTopLeft(_modelLine).dx;
-        }
-
-        final known = await nameStart('gemma3:12b', 'gemma3:12b');
-        expect(known, greaterThan(0));
-        expect(await nameStart('foo-bar', 'foo-bar'), known);
-        expect(await nameStart(null, 'nessun modello scelto'), known);
-      });
-
       testWidgets('the «Riserva» line carries the reserve model\'s logo in '
           'its icon slot', (t) async {
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
+          const EngineBigCard(family: EngineFamily.ollama),
           settings: const ExtendedAppSettings(
             aiBackendPreset: 'llamacpp',
             aiFallbackModel: 'gemma3:12b',
@@ -864,7 +665,9 @@ void main() {
           await pumpEnginePart(
             t,
             EngineBigCard(
-              engine: LocalAiPresets.parse(settings.aiBackendPreset),
+              family: EngineFamily.of(
+                LocalAiPresets.parse(settings.aiBackendPreset),
+              ),
             ),
             settings: settings,
           );
@@ -884,58 +687,11 @@ void main() {
         }
       });
 
-      testWidgets("abliterated chosen: huihui-ai on the card's Qwen", (
-        t,
-      ) async {
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
-          settings: const ExtendedAppSettings(qwenModel: 'abliterated'),
-        );
-        expect(
-          findModelLogo(ModelMaker.qwen, badge: ModelMaker.huihui, size: 40),
-          findsOneWidget,
-        );
-      });
-
-      testWidgets('DS4 holding another model than the chosen one (started '
-          'from a terminal): the header names it, with its logo', (t) async {
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.ds4),
-          live: const EngineLive(up: {LocalAiBackend.ds4: true}),
-          ds4Loaded: (id: 'glm-5.3-flash', name: 'GLM 5.3 Flash'),
-        );
-        await t.pump();
-        expect(
-          find.descendant(of: _modelLine, matching: find.text('glm-5.3-flash')),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: _modelLine,
-            matching: find.text('deepseek-v4-flash'),
-          ),
-          findsNothing,
-        );
-        expect(
-          findServiceMark([ServiceLogo.dwarfStar], size: 40),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: _modelLine,
-            matching: findModelLogo(ModelMaker.zai, size: 14),
-          ),
-          findsOneWidget,
-        );
-      });
-
       testWidgets('the name is a heading for Orca', (t) async {
         final semantics = t.ensureSemantics();
         await pumpEnginePart(
           t,
-          const EngineBigCard(engine: LocalAiBackend.ds4),
+          const EngineBigCard(family: EngineFamily.ds4),
           settings: const ExtendedAppSettings(aiBackendPreset: 'ds4'),
           live: const EngineLive(up: {LocalAiBackend.ds4: true}),
         );

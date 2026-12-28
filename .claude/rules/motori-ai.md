@@ -33,6 +33,19 @@ loghi. Codice in `lib/core/services/`, pagina Impostazioni → Motore.
   un modello, anche in «motore · modello»; `EngineMark` dove c'è solo il
   motore.
 
+## La pagina Motore
+
+- Prima il motore, poi il modello (scelta dell'utente, 2026-12-28): Ollama ·
+  DwarfStar · Personalizzato, e **Qwen è un modello di Ollama**, mai un motore
+  alla pari. Lo dice `EngineFamily` (`engine_family.dart`); i preset salvati
+  restano quattro.
+- Il nome di un motore a schermo è `EngineFamily.placeOf` («Ollama · Qwen»);
+  col modello accanto basta la famiglia. «Qwen» da solo dove si accende lui.
+- Qwen lo fa girare llama.cpp, non il servizio di Ollama: la pagina lo dice, e
+  nessun testo deve far credere il contrario.
+- Un clic su una riga di `ollama_family_models.dart` salva modello e motore
+  insieme; un clic su un motore lo mostra soltanto.
+
 ## I preset (`local_ai_presets.dart`)
 
 | Preset | Porta | Chi lo avvia | Quale modello è caricato |
@@ -61,8 +74,8 @@ loghi. Codice in `lib/core/services/`, pagina Impostazioni → Motore.
 
 ### Qwen (llama.cpp)
 
-- Circa 12 volte più veloce di DS4. Il GGUF si sceglie dalla card e arriva a
-  qwenctl come `QWEN_MODEL` (`QwenModel`, `qwen_model.dart`):
+- Circa 12 volte più veloce di DS4. Il GGUF si sceglie dalla lista di
+  Ollama e arriva a qwenctl come `QWEN_MODEL` (`QwenModel`, `qwen_model.dart`):
 
 | Scelta | File | Da sapere |
 |---|---|---|
@@ -125,11 +138,11 @@ loghi. Codice in `lib/core/services/`, pagina Impostazioni → Motore.
 
 ## Sistemi
 
-- **Linux**: tutto il mazzo dei motori (`engine_deck/`), systemd e gli script.
+- **Linux**: tutta la pagina (`engine_deck/`), systemd e gli script.
 - **macOS e Windows**: niente systemd né `qwenctl`; `ds4ctl` solo sul Mac,
-  scritto dal primo avvio. La pagina mostra
-  `mac_engine_section.dart` o la sezione di Windows: Ollama e `llama-server`
-  sulla 8080, installati con Homebrew o winget
+  scritto dal primo avvio. Stessa pagina in due
+  passi, con `mac_engine_section.dart` al posto dei pulsanti: Ollama e
+  `llama-server` sulla 8080, installati con Homebrew o winget
   (`lib/core/platform/system_install.dart`); sul Mac conta la memoria
   unificata.
 - **Android**: nessun motore locale, la pagina dice dove gira l'AI.
@@ -137,6 +150,7 @@ loghi. Codice in `lib/core/services/`, pagina Impostazioni → Motore.
 ## Perché
 
 - Spec in `docs/superpowers/specs/`: `2026-10-12-ai-engines-routing-design.md`,
+  `2026-12-28-engines-two-steps-design.md`,
   `2026-12-28-first-run-services-design.md`,
   `2026-11-21-engine-deck-design.md`, `2026-11-20-ds4-model-choice-design.md`,
   `2026-11-20-qwen-gguf-choice-design.md`,

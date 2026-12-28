@@ -1,5 +1,6 @@
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/platform/system_installer.dart';
+import 'package:brainiac_plus/core/services/engine_family.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/widgets/install/system_install_flow.dart';
@@ -42,6 +43,7 @@ class _Runner implements ProcessRunner {
 
 Future<void> _pump(
   WidgetTester tester, {
+  required EngineFamily family,
   required bool windows,
   required SystemInstaller installer,
   int totalMB = 16384,
@@ -68,7 +70,7 @@ Future<void> _pump(
         theme: AppTheme.darkTheme,
         home: Scaffold(
           body: SingleChildScrollView(
-            child: MacEngineSection(windows: windows),
+            child: MacEngineSection(family: family, windows: windows),
           ),
         ),
       ),
@@ -92,6 +94,7 @@ void main() {
     final runner = _Runner();
     await _pump(
       tester,
+      family: EngineFamily.ollama,
       windows: false,
       installer: SystemInstaller(
         os: HostOs.macos,
@@ -100,7 +103,7 @@ void main() {
         isFile: (p) => p == brew,
       ),
     );
-    expect(find.text('Installa con Homebrew'), findsNWidgets(4));
+    expect(find.text('Installa con Homebrew'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('engine.mac.ollama.install')));
     await _step(tester);
     expect(find.text('brew install --cask ollama-app'), findsOneWidget);
@@ -116,6 +119,7 @@ void main() {
     final runner = _Runner();
     await _pump(
       tester,
+      family: EngineFamily.custom,
       windows: false,
       installer: SystemInstaller(
         os: HostOs.macos,
@@ -138,6 +142,7 @@ void main() {
     final runner = _Runner();
     await _pump(
       tester,
+      family: EngineFamily.ollama,
       windows: false,
       installer: SystemInstaller(
         os: HostOs.macos,
@@ -158,6 +163,7 @@ void main() {
     const winget = r'C:\L\Microsoft\WindowsApps\winget.exe';
     await _pump(
       tester,
+      family: EngineFamily.custom,
       windows: true,
       installer: SystemInstaller(
         os: HostOs.windows,
@@ -166,8 +172,8 @@ void main() {
         isFile: (p) => p == winget,
       ),
     );
-    // Ollama, llama.cpp and LM Studio.
-    expect(find.text('Installa con winget'), findsNWidgets(3));
+    // llama.cpp and LM Studio: Ollama has its own page.
+    expect(find.text('Installa con winget'), findsNWidgets(2));
     await tester.tap(find.byKey(const ValueKey('engine.mac.llamacpp.install')));
     await _step(tester);
     await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));
@@ -190,7 +196,12 @@ void main() {
   testWidgets('Mac with 16 GB: DwarfStar says it does not fit, no commands', (
     tester,
   ) async {
-    await _pump(tester, windows: false, installer: mac());
+    await _pump(
+      tester,
+      family: EngineFamily.ds4,
+      windows: false,
+      installer: mac(),
+    );
     expect(find.byKey(const ValueKey('engine.mac.ds4')), findsOneWidget);
     expect(find.textContaining('almeno 64 GB'), findsOneWidget);
     expect(find.textContaining('download_model.sh'), findsNothing);
@@ -200,20 +211,34 @@ void main() {
   testWidgets('Mac with 128 GB: DwarfStar shows how to build and start it', (
     tester,
   ) async {
-    await _pump(tester, windows: false, installer: mac(), totalMB: 131072);
+    await _pump(
+      tester,
+      family: EngineFamily.ds4,
+      windows: false,
+      installer: mac(),
+      totalMB: 131072,
+    );
     expect(find.textContaining('./download_model.sh ds4f-q2'), findsOneWidget);
+    expect(find.textContaining('almeno 64 GB'), findsNothing);
+    await _pump(
+      tester,
+      family: EngineFamily.custom,
+      windows: false,
+      installer: mac(),
+      totalMB: 131072,
+    );
     expect(find.byKey(const ValueKey('engine.mac.mlx')), findsOneWidget);
     expect(find.textContaining('mlx_lm.server --model'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('engine.mac.mlx.install')),
       findsOneWidget,
     );
-    expect(find.textContaining('almeno 64 GB'), findsNothing);
   });
 
   testWidgets('Windows: no DwarfStar row', (tester) async {
     await _pump(
       tester,
+      family: EngineFamily.custom,
       windows: true,
       installer: SystemInstaller(
         os: HostOs.windows,

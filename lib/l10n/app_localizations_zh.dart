@@ -10650,12 +10650,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emProvenance => '来源';
 
   @override
-  String get emPickRestartsQwen => '选择它会用此 GGUF 重启 Qwen';
-
-  @override
-  String get emQwenModel => 'Qwen 模型';
-
-  @override
   String emToDownload(String size) {
     return '待下载 · $size';
   }
@@ -11478,11 +11472,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get eiNoAddress => '未保存地址';
 
   @override
-  String eiHowItWorks(String engine) {
-    return '$engine 的工作方式。';
-  }
-
-  @override
   String get eiWhere => '所在位置';
 
   @override
@@ -11512,10 +11501,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get edIntro =>
-      '四个引擎：本机上的三个服务器，以及你输入地址的一个。引擎决定模型放在哪里、运行多快；GPU 一次只能承载一个大模型。';
-
-  @override
   String edNowWatching(String engine) {
     return '正在查看 $engine';
   }
@@ -11524,9 +11509,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String edBadAddress(String error) {
     return '地址无效：$error';
   }
-
-  @override
-  String get emModel => '模型';
 
   @override
   String get emOllamaDown => 'Ollama 没有响应：开启后才能看到它的模型。';
@@ -11544,13 +11526,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emChooseModel => '选择模型';
-
-  @override
-  String get emOllamaFolder =>
-      'Ollama 将模型保存在其服务所选的文件夹中（变量 OLLAMA_MODELS）：无法在此处更改。';
-
-  @override
-  String get emAllModels => '全部模型';
 
   @override
   String get emAddress => '地址';
@@ -26101,16 +26076,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '这台 Mac 的处理器和显卡共用同一块内存：GPU 没有独立显存。加载到 GPU 的模型占用的就是这块内存。';
 
   @override
-  String get aiMacEngines => '这台 Mac 上的引擎';
-
-  @override
-  String get aiMacEnginesSub => 'Ollama 和 llama.cpp，使用 Apple GPU（Metal）';
-
-  @override
-  String get aiMacIntro =>
-      '在 Mac 上，本地 AI 由在本机响应的程序运行：Ollama 或 llama.cpp。两者都使用 Apple Silicon 的 GPU。数据不会离开这台 Mac。';
-
-  @override
   String aiMacMemory(String total, String gpu, String model) {
     return '统一内存：$total GB，GPU 大约可用 $gpu GB。约 $model GB 以内的模型可以流畅运行。';
   }
@@ -26155,10 +26120,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get aiMacCloud =>
-      '云端引擎（Anthropic、OpenAI、Gemini、OpenRouter）按项目开启，密钥放在项目的 .env 中：列表在下方。';
-
-  @override
   String get aiMacChecking => '正在检查…';
 
   @override
@@ -26175,16 +26136,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String aiMacDown(String address) {
     return '$address 无响应';
   }
-
-  @override
-  String get aiWinEngines => '这台电脑上的引擎';
-
-  @override
-  String get aiWinEnginesSub => 'Ollama 和 llama.cpp，在你的电脑上运行';
-
-  @override
-  String get aiWinIntro =>
-      '在 Windows 上，本地 AI 由在本机响应的程序运行：Ollama 或 llama.cpp。有显卡时会使用显卡。数据不会离开这台电脑。';
 
   @override
   String get aiWinOllamaHow =>
@@ -31470,6 +31421,65 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get suCopied => '已复制';
+
+  @override
+  String get efNow => '当前回答';
+
+  @override
+  String get efStepEngine => '选择引擎';
+
+  @override
+  String get efStepModel => '选择模型';
+
+  @override
+  String get efStepServer => '地址与模型';
+
+  @override
+  String get efOllamaLine => '你电脑上的模型：选一个即可回答。';
+
+  @override
+  String get efOllamaQwenLine => '你电脑上的模型，包括 Qwen。';
+
+  @override
+  String get efDs4Line => '从磁盘读取的超大模型：速度较慢。';
+
+  @override
+  String get efCustomLine => '其他服务器，使用你输入的地址。';
+
+  @override
+  String get efQwenNote =>
+      '已在电脑上。它们由专用程序 llama.cpp 运行，而不是 Ollama 服务：你可以像其他模型一样在这里选择和启动。';
+
+  @override
+  String get efInstalled => '已在 Ollama 中下载';
+
+  @override
+  String get efGetMore => '下载更多模型';
+
+  @override
+  String efWith(String engine) {
+    return '使用 $engine';
+  }
+
+  @override
+  String efDetailsOf(String model) {
+    return '$model 的详细信息';
+  }
+
+  @override
+  String efShowAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String efHow(String engine) {
+    return '$engine 的工作方式';
+  }
+
+  @override
+  String efOutside(String file) {
+    return '当前已加载 $file，从终端启动。';
+  }
 
   @override
   String get sysInstallDownloadBody =>

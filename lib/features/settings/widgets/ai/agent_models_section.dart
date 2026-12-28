@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/ai_settings_providers.dart';
 import '../../../../core/services/engine_profiles.dart';
+import '../../../../core/services/engine_family.dart';
 import '../../../../core/services/local_ai_presets.dart';
 import '../../../../core/services/ollama_service.dart' show OllamaModel;
 import '../../../../core/theme/app_icons.dart';
@@ -242,7 +243,7 @@ class _AgentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final assigned = assignment != null;
     final label = assigned
-        ? '${LocalAiPresets.label(LocalAiPresets.parse(assignment!.backendId))}'
+        ? '${EngineFamily.of(LocalAiPresets.parse(assignment!.backendId)).label}'
               ' · ${assignment!.model ?? context.l10n.amServerModel}'
         : context.l10n.amGlobal;
 
@@ -304,7 +305,7 @@ class _AgentRow extends StatelessWidget {
                       ModelMark(model: choice.model, gap: 8),
                       Flexible(
                         child: Text(
-                          '${LocalAiPresets.label(LocalAiPresets.parse(choice.backendId))}'
+                          '${EngineFamily.of(LocalAiPresets.parse(choice.backendId)).label}'
                           ' · ${choice.model}',
                         ),
                       ),
