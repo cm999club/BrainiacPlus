@@ -59,7 +59,10 @@ Future<void> checkVoiceKit(Directory home, {bool fullModel = false}) async {
 
   final voice = VoiceOutputService(home: home.path, tmpDir: home.path);
   final wav = '${home.path}${Platform.pathSeparator}frase.wav';
-  const words = 'Buongiorno, oggi il tempo è molto bello.';
+  // GitHub's Windows machines only have English voices.
+  final (words, language, expected) = os == HostOs.windows
+      ? ('Good morning, the weather is very nice today.', 'en', 'weather')
+      : ('Buongiorno, oggi il tempo è molto bello.', 'it', 'tempo');
   if (os == HostOs.linux) {
     final tooling = voice.detect();
     expect(tooling.piper, startsWith(home.path));
@@ -75,8 +78,12 @@ Future<void> checkVoiceKit(Directory home, {bool fullModel = false}) async {
   } else {
     expect(await voice.synthesizeTo(words, wav), isTrue);
   }
-  final text = await ear.transcribeFile(wav, language: 'it');
-  expect(text?.toLowerCase(), contains('tempo'), reason: 'ha capito: $text');
+  final text = await ear.transcribeFile(wav, language: language);
+  expect(
+    text?.toLowerCase(),
+    contains(expected),
+    reason: 'ha capito: $text, errore: ${ear.lastFailure}',
+  );
 
   // Once more with everything in place: nothing is downloaded again.
   await machine.install(
