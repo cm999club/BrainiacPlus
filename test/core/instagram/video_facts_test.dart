@@ -11,7 +11,7 @@ import '../../support/fake_instagram.dart';
 void main() {
   late Directory folder;
   setUp(() => folder = Directory.systemTemp.createTempSync('bp-ig-video'));
-  tearDown(() => folder.deleteSync(recursive: true));
+  tearDown(() => deleteWhenFree(folder));
 
   VideoFile read(Uint8List bytes) =>
       readVideoFileSync(writeFakeVideo(folder, 'v.mp4', bytes: bytes).path);

@@ -52,7 +52,7 @@ class InstagramPageHarness {
   /// What happens while the app waits for Instagram.
   Future<void> Function()? meanwhile;
 
-  void dispose() => home.deleteSync(recursive: true);
+  Future<void> dispose() => deleteWhenFree(home);
 
   late final List<Override> overrides = [
     instagramHomeProvider.overrideWithValue(home.path),

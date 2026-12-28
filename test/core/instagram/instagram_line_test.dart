@@ -26,8 +26,7 @@ void main() {
   });
   tearDown(() async {
     await server.close();
-    // It also says that nobody keeps the video open: Windows would refuse.
-    folder.deleteSync(recursive: true);
+    await deleteWhenFree(folder);
   });
 
   InstagramPublication publication({
@@ -90,18 +89,5 @@ void main() {
     expect(server.cut, 1);
     final got = meta.posts.values.single.bytes.length;
     expect(got, lessThan(file.lengthSync()));
-    if (Platform.isLinux) {
-      final open = Directory('/proc/self/fd')
-          .listSync(followLinks: false)
-          .whereType<Link>()
-          .map((l) {
-            try {
-              return l.targetSync();
-            } on FileSystemException {
-              return '';
-            }
-          });
-      expect(open, isNot(contains(file.path)));
-    }
   });
 }

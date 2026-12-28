@@ -30,7 +30,7 @@ void main() {
     stages = [];
     sent = [];
   });
-  tearDown(() => folder.deleteSync(recursive: true));
+  tearDown(() => deleteWhenFree(folder));
 
   InstagramPublication publication({
     InstagramPostKind kind = InstagramPostKind.reel,
@@ -408,6 +408,8 @@ void main() {
       await expectLater(one.prepare(), throwsA(isA<InstagramStopped>()));
       expect(one.isReady, isFalse);
       expect(meta.public, isEmpty);
+      await meta.quiet;
+      expect(received().length, lessThan(file.lengthSync()));
     });
 
     test('while Instagram works on it', () async {

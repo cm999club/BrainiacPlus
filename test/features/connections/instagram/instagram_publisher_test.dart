@@ -58,7 +58,7 @@ void main() {
     // The count of the day is asked again after every post.
     await pumpEventQueue();
     container.dispose();
-    home.deleteSync(recursive: true);
+    await deleteWhenFree(home);
   });
 
   InstagramPost post({

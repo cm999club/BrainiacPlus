@@ -83,6 +83,11 @@ class FakeInstagram {
   /// The part of the file after which an upload stands still for good.
   double? holdAt;
 
+  final _uploads = <Future<void>>[];
+
+  /// When every upload has come to its end, whichever it was.
+  Future<void> get quiet => Future.wait([..._uploads]);
+
   http.Client open() => _FakeClient(this);
 
   void refuse(
@@ -119,7 +124,11 @@ class FakeInstagram {
       .putIfAbsent(call, () => [])
       .add(FakeAnswer(status, body, after: true));
 
-  Future<http.StreamedResponse> _answer(http.BaseRequest request) async {
+  /// [closed] is when the app lets go of the connection.
+  Future<http.StreamedResponse> _answer(
+    http.BaseRequest request, [
+    Completer<void>? closed,
+  ]) async {
     final url = request.url;
     if (url.scheme != 'https' || request.followRedirects) {
       throw StateError('not a safe request: $url');
@@ -155,8 +164,14 @@ class FakeInstagram {
       if (answer.isLost) throw http.ClientException('Connection closed', url);
       return _json(answer.status, answer.body);
     }
-    if (toUpload) return _receive(request, url.pathSegments.last);
-    return _do(request, path, body);
+    if (!toUpload) return _do(request, path, body);
+    final upload = _receive(
+      request,
+      url.pathSegments.last,
+      closed ?? Completer(),
+    );
+    _uploads.add(upload.then((_) {}, onError: (_) {}));
+    return upload;
   }
 
   http.StreamedResponse _do(http.BaseRequest request, String path, String b) {
@@ -230,6 +245,7 @@ class FakeInstagram {
   Future<http.StreamedResponse> _receive(
     http.BaseRequest request,
     String id,
+    Completer<void> closed,
   ) async {
     final post = posts[id]!;
     final offset = int.parse(request.headers['offset']!);
@@ -243,6 +259,9 @@ class FakeInstagram {
     final room = dropAfter.isEmpty ? null : dropAfter.removeAt(0);
     var got = 0;
     await for (final piece in request.finalize()) {
+      if (closed.isCompleted) {
+        throw http.ClientException('Connection closed', request.url);
+      }
       if (room != null && got + piece.length > room) {
         post.bytes.add(piece.sublist(0, room - got));
         throw http.ClientException('Connection reset by peer', request.url);
@@ -250,7 +269,8 @@ class FakeInstagram {
       got += piece.length;
       post.bytes.add(piece);
       if (holdAt case final part? when post.bytes.length >= part * post.size) {
-        await Completer<void>().future;
+        await closed.future;
+        throw http.ClientException('Connection closed', request.url);
       }
     }
     return _json(200, {'success': true, 'message': 'Upload successful.'});
@@ -340,16 +360,21 @@ http.StreamedResponse _json(int status, Object body) => http.StreamedResponse(
 class _FakeClient extends http.BaseClient {
   _FakeClient(this._meta);
   final FakeInstagram _meta;
-  bool _closed = false;
+  final _closed = Completer<void>();
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
-    if (_closed) throw http.ClientException('Client is already closed.');
-    return _meta._answer(request);
+    if (_closed.isCompleted) {
+      throw http.ClientException('Client is already closed.');
+    }
+    return _meta._answer(request, _closed);
   }
 
+  /// As a real one does, it also cuts what is still travelling.
   @override
-  void close() => _closed = true;
+  void close() {
+    if (!_closed.isCompleted) _closed.complete();
+  }
 }
 
 /// The fake behind a real connection: a server on this computer, and clients
@@ -543,6 +568,30 @@ File writeFakeVideo(
       ..writeAsBytesSync(Uint8List(megabytes << 20), mode: FileMode.append);
   }
   return file;
+}
+
+/// Deletes [folder] as soon as nobody has a file of it open. Windows refuses
+/// until then. Linux does not mind, so there it is checked: otherwise a video
+/// the app never lets go of would come out only on a Windows machine.
+Future<void> deleteWhenFree(Directory folder) async {
+  bool isHeld() =>
+      Platform.isLinux &&
+      Directory('/proc/self/fd').listSync(followLinks: false).any((one) {
+        try {
+          return (one as Link).targetSync().startsWith('${folder.path}/');
+        } on FileSystemException {
+          return false; // Closed in the meantime.
+        }
+      });
+  for (var i = 0; ; i++) {
+    try {
+      if (isHeld()) throw FileSystemException('Still open', folder.path);
+      return folder.deleteSync(recursive: true);
+    } on FileSystemException {
+      if (i == 100) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
 }
 
 List<int> _box(String type, List<int> body) => [
