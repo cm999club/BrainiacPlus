@@ -25,9 +25,13 @@ jobs:
         with: { channel: stable, flutter-version: 3.50.0, cache: true }
       - run: git log -1 --format=%H && flutter pub get
       - run: flutter test test/macos test/core/platform
-      - run: flutter test test/core/services/git test/core/services/trusted_tools_test.dart test/core/services/bookkeeping_writers_test.dart test/core/services/cloud test/core/services/env_vault
-      - run: flutter build macos --release
-      - run: |
+      # Every step runs, whatever the one before says.
+      - if: always()
+        run: flutter test test/core/services/git test/core/services/trusted_tools_test.dart test/core/services/bookkeeping_writers_test.dart test/core/services/cloud test/core/services/env_vault
+      - if: always()
+        run: flutter build macos --release
+      - if: always()
+        run: |
           app=build/macos/Build/Products/Release/brainiac_plus.app
           lipo -archs "$app"/Contents/MacOS/*
           plutil -extract NSAppleEventsUsageDescription raw "$app/Contents/Info.plist"
