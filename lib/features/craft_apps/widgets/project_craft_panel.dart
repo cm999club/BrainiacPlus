@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/glass/glass_kit.dart';
 import '../../../core/widgets/heading_semantics.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../../settings/providers/extended_settings_provider.dart';
@@ -21,7 +22,7 @@ import '../providers/craft_selection_provider.dart';
 import '../providers/project_craft_provider.dart';
 import 'craft_app_logo.dart';
 import 'craft_file_tile.dart';
-import 'project_craft_card.dart' show readSuiteOnce;
+import 'project_craft_card.dart' show linkCraftApp, readSuiteOnce;
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// Il pannello «App creative» di un progetto. Le app collegate e i file stanno
@@ -49,6 +50,9 @@ class ProjectCraftPanel extends ConsumerStatefulWidget {
 class _ProjectCraftPanelState extends ConsumerState<ProjectCraftPanel> {
   late List<({String path, CraftApp app})> _files;
   bool _busy = false;
+
+  /// The app just removed, while «Annulla» can put it back.
+  CraftApp? _unlinked;
 
   /// Il filtro scelto: null è «Tutte». Vive solo qui, nel pannello; la card del
   /// rail non ha filtri e non lo legge.
@@ -107,25 +111,29 @@ class _ProjectCraftPanelState extends ConsumerState<ProjectCraftPanel> {
             selected: filter,
             onSelect: (c) => setState(() => _filter = c),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 12),
         ],
         Align(
           alignment: Alignment.centerLeft,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: TextButton.icon(
+            child: GlassButton(
               key: const ValueKey('craft.import'),
-              style: craftPillStyle(HudTheme.accent),
+              icon: AppIcons.upload,
+              label: _busy
+                  ? context.l10n.cafImporting
+                  : context.l10n.cafImportAssets,
+              busy: _busy,
               onPressed: _busy ? null : _import,
-              icon: const Icon(AppIcons.upload, size: 16),
-              label: Text(
-                _busy
-                    ? context.l10n.cafImporting
-                    : context.l10n.cafImportAssets,
-              ),
             ),
           ),
         ),
+        if (_unlinked case final app?)
+          GlassUndo(
+            text: context.l10n.cafUnlinked(app.name),
+            label: context.l10n.commonRestore,
+            onUndo: () => _relink(app),
+          ),
         if (_files.isNotEmpty && widget.showSelectionBar)
           CraftSelectionBar(projectPath: widget.projectPath),
         // Ogni categoria è una sezione: la sua testata, le app collegate di
@@ -138,29 +146,21 @@ class _ProjectCraftPanelState extends ConsumerState<ProjectCraftPanel> {
             children: [
               _CategoryHeader(category: c, count: filesBy[c]?.length ?? 0),
               if (appsBy[c] case final apps?) ...[
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    for (final app in apps)
-                      _AppTile(
-                        key: ValueKey('craft.app.tile.${app.id}'),
-                        app: app,
-                        install: suite.installed[app.id],
-                        iconPath: suite.icons[app.id],
-                        agentOn: servers.any(
-                          (s) =>
-                              s.name == app.id && s.enabled && isCraftServer(s),
-                        ),
-                        onOpen: suite.installed.containsKey(app.id)
-                            ? () => _open(app)
-                            : null,
-                        onTools: (on) => _setTools(app.id, on),
-                        onUnlink: () => _unlink(app.id),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 6),
+                for (final app in apps)
+                  _AppTile(
+                    key: ValueKey('craft.app.tile.${app.id}'),
+                    app: app,
+                    install: suite.installed[app.id],
+                    iconPath: suite.icons[app.id],
+                    agentOn: servers.any(
+                      (s) => s.name == app.id && s.enabled && isCraftServer(s),
+                    ),
+                    onOpen: suite.installed.containsKey(app.id)
+                        ? () => _open(app)
+                        : null,
+                    onTools: (on) => _setTools(app.id, on),
+                    onUnlink: () => _unlink(app),
+                  ),
               ],
               for (final entry in _byApp(filesBy[c] ?? const []).entries)
                 _FileGroup(
@@ -238,14 +238,24 @@ class _ProjectCraftPanelState extends ConsumerState<ProjectCraftPanel> {
     )?.showSnackBar(SnackBar(content: Text(result.message)));
   }
 
-  Future<void> _unlink(String id) async {
+  Future<void> _unlink(CraftApp app) async {
     final done = await ref
         .read(projectCraftProvider(widget.projectPath).notifier)
-        .unlink(id);
-    if (done || !mounted) return;
+        .unlink(app.id);
+    if (!mounted) return;
+    if (done) {
+      setState(() => _unlinked = app);
+      return;
+    }
     ScaffoldMessenger.maybeOf(
       context,
     )?.showSnackBar(const SnackBar(content: Text(kCraftLinkUnwritable)));
+  }
+
+  /// Puts back the app just removed.
+  Future<void> _relink(CraftApp app) async {
+    setState(() => _unlinked = null);
+    await linkCraftApp(context, ref, widget.projectPath, app.id);
   }
 
   Future<void> _setTools(String id, bool on) async {
@@ -443,10 +453,9 @@ class _CategoryHeader extends StatelessWidget {
   }
 }
 
-/// La tessera di un'app collegata, in griglia: il logo grande in un
-/// riquadro del suo colore, il nome, sotto la versione (o «non installata»).
-/// In fondo l'interruttore degli strumenti per l'agente e «Togli dal
-/// progetto». Un clic sulla tessera apre l'app.
+/// La tessera di un'app collegata: il logo, il nome, sotto la versione (o
+/// dove installarla) e l'interruttore degli strumenti per l'agente con il suo
+/// nome per esteso. Un clic sulla tessera apre l'app.
 class _AppTile extends StatelessWidget {
   const _AppTile({
     super.key,
@@ -458,8 +467,6 @@ class _AppTile extends StatelessWidget {
     required this.onTools,
     required this.onUnlink,
   });
-
-  static const double width = 128;
 
   final CraftApp app;
   final CraftInstall? install;
@@ -473,114 +480,45 @@ class _AppTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = craftAppColor(app);
-    final installed = install != null;
-    return SizedBox(
-      width: width,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                tint.withValues(alpha: installed ? 0.16 : 0.06),
-                Colors.white.withValues(alpha: 0.02),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: tint.withValues(alpha: installed ? 0.35 : 0.15),
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Tooltip(
-                message: installed
-                    ? context.l10n.cafOpenApp(app.name)
-                    : context.l10n.cafInstallHint,
-                child: InkWell(
-                  key: ValueKey('craft.app.open.${app.id}'),
-                  onTap: onOpen,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(14),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
-                    child: Column(
-                      children: [
-                        CraftAppLogo(
-                          app: app,
-                          iconPath: iconPath,
-                          size: 44,
-                          dimmed: !installed,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          app.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: installed ? Colors.white : Colors.white60,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          installed
-                              ? '${app.labelIn(context.l10n)} · ${install!.version}'
-                              : context.l10n.cafNotInstalled,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: installed ? Colors.white54 : HudTheme.amber,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+    final t = context.l10n;
+    final version = install?.version;
+    return Tooltip(
+      message: version == null ? t.cafInstallHint : t.cafOpenApp(app.name),
+      child: GlassTile(
+        leading: CraftAppLogo(
+          app: app,
+          iconPath: iconPath,
+          size: 44,
+          dimmed: version == null,
+        ),
+        title: app.name,
+        subtitle: version == null
+            ? '${t.cafNotInstalled} · ${t.cafInstallHint}'
+            : '${app.labelIn(t)} · $version',
+        onTap: onOpen,
+        trailing: GlassIconButton(
+          key: ValueKey('craft.unlink.${app.id}'),
+          icon: AppIcons.close,
+          tooltip: t.cafRemoveFromProject,
+          onPressed: onUnlink,
+        ),
+        body: Row(
+          children: [
+            Expanded(
+              child: Text(
+                t.cafToolsToAgent,
+                style: TextStyle(color: GlassInk.body, fontSize: 13),
               ),
-              Divider(height: 1, color: tint.withValues(alpha: 0.2)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(
-                  children: [
-                    Tooltip(
-                      message: context.l10n.cafToolsToAgent,
-                      child: Transform.scale(
-                        scale: 0.7,
-                        child: Switch(
-                          key: ValueKey('craft.app.tools.${app.id}'),
-                          value: agentOn,
-                          onChanged: onTools,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        context.l10n.cafAgent,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white60, fontSize: 11),
-                      ),
-                    ),
-                    IconButton(
-                      key: ValueKey('craft.unlink.${app.id}'),
-                      tooltip: context.l10n.cafRemoveFromProject,
-                      iconSize: 16,
-                      visualDensity: VisualDensity.compact,
-                      color: HudTheme.accent,
-                      onPressed: onUnlink,
-                      icon: const Icon(Icons.link_off),
-                    ),
-                  ],
-                ),
+            ),
+            Semantics(
+              label: t.cafToolsToAgent,
+              child: Switch(
+                key: ValueKey('craft.app.tools.${app.id}'),
+                value: agentOn,
+                onChanged: onTools,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

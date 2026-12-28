@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../research/context_field.dart';
 import '../../research/project_research_link.dart';
 import '../../research/research_controller.dart';
@@ -52,7 +54,8 @@ class ResearchButton extends ConsumerWidget {
   /// text size and weight of [context] — what [ResearchHeaderTrailing]
   /// holds the room it has against.
   static double fullWidth(BuildContext context) {
-    var style = _labelStyle(context);
+    final glass = GlassPane.of(context);
+    var style = glass ? GlassButton.labelStyle : _labelStyle(context);
     if (MediaQuery.boldTextOf(context)) {
       style = (style ?? const TextStyle()).merge(
         const TextStyle(fontWeight: FontWeight.bold),
@@ -66,7 +69,7 @@ class ResearchButton extends ConsumerWidget {
     )..layout();
     final width = painter.width;
     painter.dispose();
-    return (width + _chrome).ceilToDouble();
+    return (width + (glass ? GlassButton.chromeWidth : _chrome)).ceilToDouble();
   }
 
   @override
@@ -87,6 +90,23 @@ class ResearchButton extends ConsumerWidget {
         ? context.l10n.resBusy
         : (enabled ? null : disabledHint);
 
+    if (GlassPane.of(context)) {
+      // The Kit's own button, and round when there is no room for the word.
+      return compact
+          ? GlassIconButton(
+              key: const Key('research-open'),
+              icon: AppIcons.teamResearch,
+              tooltip: hint ?? context.l10n.resLabel,
+              onPressed: onPressed,
+            )
+          : GlassButton(
+              key: const Key('research-open'),
+              icon: AppIcons.teamResearch,
+              label: context.l10n.resLabel,
+              tooltip: hint,
+              onPressed: onPressed,
+            );
+    }
     if (compact) {
       return IconButton(
         key: const Key('research-open'),
@@ -356,6 +376,7 @@ class ResearchStatusLine extends ConsumerWidget {
     final outcome = state.outcome;
     if (progress != null) {
       return _frame(
+        context,
         AppColors.systemBlue,
         Row(
           children: [
@@ -388,6 +409,7 @@ class ResearchStatusLine extends ConsumerWidget {
     if (outcome == null) return const SizedBox.shrink();
     final (icon, color) = _look(outcome.kind);
     return _frame(
+      context,
       color,
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,16 +449,19 @@ class ResearchStatusLine extends ConsumerWidget {
     );
   }
 
-  Widget _frame(Color color, Widget child) => Container(
-    margin: margin,
-    padding: const EdgeInsets.fromLTRB(10, 2, 4, 2),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: color.withValues(alpha: 0.45)),
-    ),
-    child: child,
-  );
+  Widget _frame(BuildContext context, Color color, Widget child) {
+    final glass = GlassPane.of(context);
+    return Container(
+      margin: glass ? const EdgeInsets.fromLTRB(16, 0, 16, 10) : margin,
+      padding: EdgeInsets.fromLTRB(glass ? 14 : 10, 2, 4, 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: glass ? 0.22 : 0.12),
+        borderRadius: BorderRadius.circular(glass ? 16 : 10),
+        border: Border.all(color: color.withValues(alpha: glass ? 0.7 : 0.45)),
+      ),
+      child: child,
+    );
+  }
 
   static (IconData, Color) _look(ResearchOutcomeKind kind) => switch (kind) {
     ResearchOutcomeKind.proposed => (

@@ -4,7 +4,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import '../../../../core/services/project_kind.dart';
 import '../../../../core/services/project_manifest.dart';
 import '../../../../core/theme/app_icons.dart';
-import 'identity_section.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import 'settings_fields.dart';
 import 'settings_form.dart';
 
@@ -26,6 +26,13 @@ class SettingsFormBody extends StatelessWidget {
   final void Function(String id, bool on) onTarget;
   final ValueChanged<bool> onOnboarded;
 
+  /// «Prova» beside «Esegui», «Compila» and «Test»: runs the saved command.
+  /// Null when nobody can run it here.
+  final void Function(String name)? onTry;
+
+  /// The form is what the file says: a command tried now is the one shown.
+  final bool saved;
+
   const SettingsFormBody({
     super.key,
     required this.stackCard,
@@ -38,6 +45,8 @@ class SettingsFormBody extends StatelessWidget {
     required this.onPortEdited,
     required this.onTarget,
     required this.onOnboarded,
+    this.onTry,
+    this.saved = false,
   });
 
   static String _label(String name, AppLocalizations t) => switch (name) {
@@ -49,14 +58,37 @@ class SettingsFormBody extends StatelessWidget {
     _ => name,
   };
 
+  static IconData _icon(String name) => switch (name) {
+    'run' => AppIcons.play,
+    'build' => AppIcons.apps,
+    'test' => AppIcons.flaskConical,
+    'verify' => AppIcons.shieldCheck,
+    'clean' => AppIcons.roomClear,
+    _ => AppIcons.terminal,
+  };
+
+  static const _triable = {'run', 'build', 'test'};
+
+  Widget? _try(String name, AppLocalizations t) {
+    final onTry = this.onTry;
+    if (onTry == null || !_triable.contains(name)) return null;
+    final empty = fields.commands[name]!.text.trim().isEmpty;
+    final ready = saved && !empty && eval.blocked[name] == null;
+    return GlassIconButton(
+      key: Key('settings-$name-try'),
+      icon: AppIcons.play,
+      tooltip: saved || empty ? t.setTry : t.setTrySave,
+      onPressed: ready ? () => onTry(name) : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        stackCard,
-        IdentitySection(
+        GlassSection(
           title: t.setCommands,
           icon: AppIcons.terminal,
           hint: t.setCommandsHint('{port}'),
@@ -72,47 +104,50 @@ class SettingsFormBody extends StatelessWidget {
                   warning: eval.warnings[name],
                   blocked: eval.blocked[name],
                   onChanged: (_) => onEdited(),
+                  icon: _icon(name),
+                  action: _try(name, t),
                 ),
             ],
           ),
         ),
-        IdentitySection(
-          title: t.setPort,
-          icon: AppIcons.plug,
-          hint: t.setPortHint,
-          child: TextField(
-            key: const Key('settings-port'),
-            controller: fields.port,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => onPortEdited(),
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
-            decoration: identityInputDecoration(
-              hint: t.setNone,
-              error: eval.portError,
-            ),
-          ),
-        ),
-        IdentitySection(
-          title: t.setOpen,
+        GlassSection(
+          title: t.setWhere,
           icon: AppIcons.globe,
-          hint: t.setOpenHint,
-          child: SettingsCommandField(
-            name: 'open',
-            label: t.setAddress,
-            hint: t.setOpensNothing,
-            controller: fields.open,
-            error: eval.openError,
-            keyboardType: TextInputType.url,
-            onChanged: (_) => onEdited(),
+          child: Column(
+            children: [
+              SettingsCommandField(
+                name: 'port',
+                label: t.setPort,
+                hint: t.setNone,
+                controller: fields.port,
+                error: eval.portError,
+                helper: t.setPortHint,
+                icon: AppIcons.plug,
+                keyboardType: TextInputType.number,
+                onChanged: (_) => onPortEdited(),
+              ),
+              SettingsCommandField(
+                name: 'open',
+                label: t.setAddress,
+                hint: t.setOpensNothing,
+                controller: fields.open,
+                error: eval.openError,
+                helper: t.setOpenHint,
+                icon: AppIcons.externalLink,
+                keyboardType: TextInputType.url,
+                onChanged: (_) => onEdited(),
+              ),
+            ],
           ),
         ),
         if (manifest.kind == ProjectKind.flutter)
-          IdentitySection(
+          GlassSection(
             title: t.setTarget,
             icon: AppIcons.smartphone,
             hint: t.setTargetHint,
             child: Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
                 for (final id in settingsTargetIds)
                   FilterChip(
@@ -124,7 +159,8 @@ class SettingsFormBody extends StatelessWidget {
               ],
             ),
           ),
-        IdentitySection(
+        stackCard,
+        GlassSection(
           title: t.setFirstSteps,
           icon: AppIcons.sprout,
           hint: t.setFirstStepsHint,
@@ -137,14 +173,14 @@ class SettingsFormBody extends StatelessWidget {
           ),
         ),
         if (manifest.postgresPort != null)
-          IdentitySection(
+          GlassSection(
             title: 'PostgreSQL',
             icon: AppIcons.disk,
             hint: t.setPostgresHint,
             child: SelectableText(
               '127.0.0.1:${manifest.postgresPort}',
               key: const Key('settings-postgres'),
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
             ),
           ),
       ],

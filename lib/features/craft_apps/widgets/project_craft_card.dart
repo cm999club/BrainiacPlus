@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/glass/glass_kit.dart';
 import '../../dashboard/controllers/projects_provider.dart'
     show effectiveProjectRoots;
 import '../../dashboard/widgets/hud/hud_panel.dart';
@@ -95,9 +96,6 @@ class _ProjectCraftCardState extends ConsumerState<ProjectCraftCard> {
   Widget build(BuildContext context) {
     final link = ref.watch(projectCraftProvider(widget.projectPath));
     final suite = ref.watch(craftSuiteProvider);
-    final notifier = ref.read(
-      projectCraftProvider(widget.projectPath).notifier,
-    );
     final settings = ref.watch(extendedSettingsProvider);
     final roots = effectiveProjectRoots(
       home: userHomeDir() ?? '',
@@ -200,14 +198,14 @@ class _ProjectCraftCardState extends ConsumerState<ProjectCraftCard> {
             const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerLeft,
-              child: _AddButton(
+              child: CraftAddAppButton(
                 linked: link.apps.toSet(),
                 installed: suite.installed,
                 icons: suite.icons,
                 fileCounts: _counts,
                 known: suite.loaded && suite.error == null,
                 onOpened: () => readSuiteOnce(ref),
-                onPick: (id) => _link(notifier, id),
+                onPick: (id) => _link(id),
               ),
             ),
             if (_files.isNotEmpty) ...[
@@ -235,18 +233,9 @@ class _ProjectCraftCardState extends ConsumerState<ProjectCraftCard> {
   Widget _scrolling(Widget child) =>
       widget.expand ? SingleChildScrollView(child: child) : child;
 
-  Future<void> _link(ProjectCraftController notifier, String id) async {
-    final t = context.l10n;
-    try {
-      if (!await notifier.link(id)) {
-        _say(kCraftLinkUnwritable);
-      }
-    } catch (e) {
-      _say(t.cafLinkedNoServer('$e'));
-    }
-    if (mounted) {
-      setState(_readFiles);
-    }
+  Future<void> _link(String id) async {
+    await linkCraftApp(context, ref, widget.projectPath, id);
+    if (mounted) setState(_readFiles);
   }
 
   Future<void> _launch(CraftApp app, {String? file}) async {
@@ -261,6 +250,30 @@ class _ProjectCraftCardState extends ConsumerState<ProjectCraftCard> {
     ScaffoldMessenger.maybeOf(
       context,
     )?.showSnackBar(SnackBar(content: Text(text)));
+  }
+}
+
+/// Links [id] to the project, saying on the page what went wrong. True when
+/// it is linked (its server may still have refused to start).
+Future<bool> linkCraftApp(
+  BuildContext context,
+  WidgetRef ref,
+  String projectPath,
+  String id,
+) async {
+  final t = context.l10n;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  void say(String text) =>
+      messenger?.showSnackBar(SnackBar(content: Text(text)));
+  try {
+    if (await ref.read(projectCraftProvider(projectPath).notifier).link(id)) {
+      return true;
+    }
+    say(kCraftLinkUnwritable);
+    return false;
+  } catch (e) {
+    say(t.cafLinkedNoServer('$e'));
+    return true;
   }
 }
 
@@ -360,8 +373,11 @@ class _AppTile extends StatelessWidget {
 /// la pillola così non copre la testata della card.
 const double kCraftAddMenuMaxHeight = 320;
 
-class _AddButton extends StatelessWidget {
-  const _AddButton({
+/// «Aggiungi app»: the menu of the apps not linked yet, the ones that open
+/// the project's files first.
+class CraftAddAppButton extends StatelessWidget {
+  const CraftAddAppButton({
+    super.key,
     required this.linked,
     required this.installed,
     required this.icons,
@@ -486,25 +502,41 @@ class _AddButton extends StatelessWidget {
             ),
         ],
         // Azione generica: pillola nell'accento dell'HUD, come le altre.
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: HudTheme.accent.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: HudTheme.accent.withValues(alpha: 0.5)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(AppIcons.add, size: 16, color: HudTheme.accent),
-              SizedBox(width: 6),
-              Text(
-                context.l10n.cafAddApp,
-                style: TextStyle(color: Colors.white),
+        // Sul vetro è un pulsante come gli altri: il clic è del menu.
+        child: GlassPane.of(context)
+            ? IgnorePointer(
+                child: ExcludeSemantics(
+                  child: GlassButton(
+                    icon: AppIcons.add,
+                    label: context.l10n.cafAddApp,
+                    onPressed: () {},
+                  ),
+                ),
+              )
+            : Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: HudTheme.accent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: HudTheme.accent.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(AppIcons.add, size: 16, color: HudTheme.accent),
+                    SizedBox(width: 6),
+                    Text(
+                      context.l10n.cafAddApp,
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }

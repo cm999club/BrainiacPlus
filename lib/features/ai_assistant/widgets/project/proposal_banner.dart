@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../research/context_field.dart';
 import '../../research/context_field_store.dart';
 import '../../research/context_proposal.dart';
@@ -122,6 +124,26 @@ class _ProposalBannerState extends State<ProposalBanner> {
     if (_proposals.isEmpty) return const SizedBox.shrink();
     final p = _proposals.first;
     final more = _proposals.length - 1;
+    final words = [
+      widget.label ?? context.l10n.propLabel,
+      context.l10n.propSources(p.sourceIds.length),
+      p.origin == ProposalOrigin.research
+          ? context.l10n.propFromResearch
+          : context.l10n.propFromAgent,
+      _shortDate(p.createdAt),
+    ].join(' · ');
+    if (GlassPane.of(context)) {
+      return GlassNotice(
+        text: more > 0 ? '$words · ${context.l10n.propMore(more)}' : words,
+        icon: AppIcons.propose,
+        color: GlassInk.going,
+        action: OutlinedButton(
+          key: const Key('proposal-review'),
+          onPressed: _review,
+          child: Text(context.l10n.propReview),
+        ),
+      );
+    }
     const color = AppColors.systemOrange;
     return Container(
       margin: widget.margin,
@@ -137,14 +159,7 @@ class _ProposalBannerState extends State<ProposalBanner> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              [
-                widget.label ?? context.l10n.propLabel,
-                context.l10n.propSources(p.sourceIds.length),
-                p.origin == ProposalOrigin.research
-                    ? context.l10n.propFromResearch
-                    : context.l10n.propFromAgent,
-                _shortDate(p.createdAt),
-              ].join(' · '),
+              words,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 12),
@@ -186,6 +201,13 @@ class ProposalDraftNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (GlassPane.of(context)) {
+      return GlassNotice(
+        key: const Key('proposal-draft-kept'),
+        text: context.l10n.propDraftKept,
+        icon: AppIcons.info,
+      );
+    }
     const color = AppColors.systemOrange;
     return Container(
       key: const Key('proposal-draft-kept'),

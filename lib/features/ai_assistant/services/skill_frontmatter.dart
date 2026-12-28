@@ -81,6 +81,34 @@ class SkillMeta {
   );
 }
 
+/// [text] with the frontmatter line [key] set to [value]; an empty value
+/// takes the line away, and the fences with it when nothing else is left.
+/// Every other line stays as it is.
+String withSkillMeta(String text, String key, String value) {
+  final said = value.replaceAll('\n', ' ').trim();
+  final lines = text.split('\n');
+  final close = lines.first.trimRight() == '---'
+      ? lines.indexWhere((l) => l.trimRight() == '---', 1)
+      : -1;
+  if (close < 0) return said.isEmpty ? text : '---\n$key: $said\n---\n$text';
+  final head = lines.sublist(1, close);
+  final at = head.indexWhere(
+    (l) => l.split(':').first.trim().toLowerCase() == key,
+  );
+  if (said.isEmpty) {
+    if (at >= 0) head.removeAt(at);
+  } else if (at >= 0) {
+    head[at] = '$key: $said';
+  } else {
+    head.add('$key: $said');
+  }
+  final body = lines.sublist(close + 1);
+  return [
+    if (head.any((l) => l.trim().isNotEmpty)) ...['---', ...head, '---'],
+    ...body,
+  ].join('\n');
+}
+
 /// The description of a skill without one in its frontmatter: its first
 /// non-empty line, skipping an opening fence that never closed.
 String fallbackDescription(String text) {

@@ -12,16 +12,13 @@ import '../../../../core/services/github/github_env_plan.dart';
 import '../../../../core/services/github/github_env_sync_store.dart';
 import '../../../../core/services/service_logo.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../../core/widgets/service_mark.dart';
 import '../../../connections/git_github_info.dart';
 import 'env_github_ops.dart';
 
-const _small = TextStyle(fontSize: 12);
-const _title = TextStyle(
-  fontSize: 11,
-  fontWeight: FontWeight.w700,
-  letterSpacing: 0.6,
-);
+const _small = TextStyle(fontSize: 13, height: 1.4);
+const _title = TextStyle(fontSize: 14, fontWeight: FontWeight.w700);
 
 /// [githubBadgeOf] in the panel's language.
 String githubBadgeIn(
@@ -122,9 +119,8 @@ class EnvGithubSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = snapshot;
     final t = context.l10n;
-    return Padding(
+    return GlassSection(
       key: const ValueKey('env-gh-section'),
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -142,7 +138,7 @@ class EnvGithubSection extends StatelessWidget {
               const GitInfoButton(GitInfoTopic.envOnGithub, size: 14),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
           if (s == null || loading)
             Text(t.ghReading, style: _small)
           else
@@ -169,11 +165,11 @@ class EnvGithubSection extends StatelessWidget {
       case GithubReach.ghMissing:
         return [
           Text(s.error ?? t.ghNotInstalled, style: _small),
-          TextButton.icon(
+          GlassButton(
             key: const ValueKey('env-gh-install'),
+            label: t.ghInstallApt,
+            icon: AppIcons.download,
             onPressed: onInstall,
-            icon: const Icon(AppIcons.download, size: 16),
-            label: Text(t.ghInstallApt),
           ),
         ];
       case GithubReach.notLoggedIn:
@@ -191,7 +187,7 @@ class EnvGithubSection extends StatelessWidget {
         return [
           Text(
             s.error ?? t.ghUnreadable,
-            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            style: const TextStyle(color: GlassInk.danger, fontSize: 12),
           ),
           _recheck(t),
         ];
@@ -243,36 +239,38 @@ class EnvGithubSection extends StatelessWidget {
           key: ValueKey('env-gh-file-${f.name}'),
           style: _small,
         ),
+      const SizedBox(height: 12),
       Wrap(
-        spacing: 4,
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          TextButton.icon(
+          GlassButton(
             key: const ValueKey('env-gh-send'),
+            label: t.ghSendButton,
+            icon: AppIcons.upload,
             onPressed: dirty ? null : onSend,
-            icon: const Icon(AppIcons.upload, size: 16),
-            label: Text(t.ghSendButton),
           ),
           _recheck(t),
-          TextButton.icon(
+          GlassButton(
             key: const ValueKey('env-gh-open'),
+            label: t.ghOpenOnGithub,
+            icon: AppIcons.externalLink,
             onPressed: onOpen,
-            icon: const Icon(AppIcons.externalLink, size: 16),
-            label: Text(t.ghOpenOnGithub),
           ),
         ],
       ),
       if (dirty)
         Text(
           t.ghSaveFirst,
-          style: TextStyle(color: Colors.amber, fontSize: 12),
+          style: TextStyle(color: GlassInk.warn, fontSize: 12),
         ),
     ];
   }
 
-  Widget _recheck(AppLocalizations t) => TextButton.icon(
+  Widget _recheck(AppLocalizations t) => GlassButton(
     key: const ValueKey('env-gh-recheck'),
+    label: t.ghRecheck,
+    icon: AppIcons.refresh,
     onPressed: onRecheck,
-    icon: const Icon(AppIcons.refresh, size: 16),
-    label: Text(t.ghRecheck),
   );
 }
