@@ -5,7 +5,7 @@ import '../../tool_activity/tool_work_card.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/providers/inference_activity_provider.dart';
 import '../../../../core/services/inference_activity.dart';
-import '../../../../core/services/local_ai_presets.dart';
+import '../../../../core/services/engine_family.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/widgets/model_logo.dart';
 import '../../../../routes/app_routes.dart';
@@ -329,7 +329,7 @@ class _ModelLine extends ConsumerWidget {
         final call = snapshot.callOf(scope);
         if (call == null) return const SizedBox.shrink();
         final model = trueModelName(call.backendUrl, call.model, loaded);
-        final engine = LocalAiPresets.labelForUrl(call.backendUrl);
+        final engine = EngineFamily.labelForUrl(call.backendUrl);
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(

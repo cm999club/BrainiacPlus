@@ -8,6 +8,7 @@ import '../../../core/services/close_reminder.dart';
 import '../../../core/services/ds4_model.dart' show Ds4Rocm;
 import '../../../core/services/engine_live.dart';
 import '../../../core/services/gpu_lease_provider.dart';
+import '../../../core/services/engine_family.dart';
 import '../../../core/services/local_ai_presets.dart';
 import '../../../core/services/model_suggestions_service.dart'
     show OllamaModelInfo;
@@ -177,9 +178,11 @@ class PhoneModels {
     final last = _last;
     return {
       'engines': [
+        // Ollama coi suoi modelli, Qwen compreso, poi DS4: l'ordine della
+        // pagina Motore del computer.
         ?qwen,
-        ?ds4,
         _engineJson(LocalAiBackend.ollama, live, settings),
+        ?ds4,
         if (_inUse(settings) == LocalAiBackend.custom)
           _engineJson(LocalAiBackend.custom, live, settings),
       ],
@@ -249,7 +252,9 @@ class PhoneModels {
     }?.trim();
     return {
       'id': engine.name,
-      'name': engineShortName(engine, _t),
+      'name': engine == LocalAiBackend.llamacpp
+          ? EngineFamily.placeOf(engine)
+          : engineShortName(engine, _t),
       'up': live.isUp(engine),
       'inUse': _inUse(settings) == engine,
       'canControl': _controllable(engine),

@@ -190,7 +190,7 @@ void main() {
     final primary = _hop('primary');
     final reserve = _hop('reserve');
     expect(
-      find.descendant(of: primary, matching: find.text('Qwen (llama.cpp)')),
+      find.descendant(of: primary, matching: find.text('Ollama · Qwen')),
       findsOneWidget,
     );
     expect(
@@ -264,7 +264,7 @@ void main() {
     s = container.read(extendedSettingsProvider);
     expect(s.aiFailoverEnabled, isFalse);
     expect(
-      find.textContaining('se Qwen (llama.cpp) non risponde, la chat si ferma'),
+      find.textContaining('se Qwen non risponde, la chat si ferma'),
       findsOneWidget,
     );
   });
@@ -543,10 +543,7 @@ void main() {
     );
     final answers = find.byKey(const ValueKey('route-who-answers'));
     expect(
-      find.descendant(
-        of: answers,
-        matching: find.text('Qwen (llama.cpp) · qwen3.8-27b'),
-      ),
+      find.descendant(of: answers, matching: find.text('Ollama · qwen3.8-27b')),
       findsWidgets,
     );
     expect(

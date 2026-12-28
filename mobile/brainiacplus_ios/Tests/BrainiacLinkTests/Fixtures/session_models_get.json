@@ -8,7 +8,7 @@
       "engines": [
         {
           "id": "llamacpp",
-          "name": "Qwen",
+          "name": "Ollama · Qwen",
           "up": true,
           "inUse": true,
           "canControl": true,
@@ -21,21 +21,21 @@
           ]
         },
         {
-          "id": "ds4",
-          "name": "DS4",
-          "up": false,
-          "inUse": false,
-          "canControl": true,
-          "model": "deepseek-v4-flash",
-          "models": []
-        },
-        {
           "id": "ollama",
           "name": "Ollama",
           "up": true,
           "inUse": false,
           "canControl": false,
           "model": "qwen3:8b",
+          "models": []
+        },
+        {
+          "id": "ds4",
+          "name": "DS4",
+          "up": false,
+          "inUse": false,
+          "canControl": true,
+          "model": "deepseek-v4-flash",
           "models": []
         }
       ],
@@ -81,7 +81,7 @@
     }
   },
   "expect": {
-    "engineIds": ["llamacpp", "ds4", "ollama"],
+    "engineIds": ["llamacpp", "ollama", "ds4"],
     "inUse": "llamacpp",
     "modelNames": ["qwen3:8b", "gemma3:4b"],
     "deletable": ["gemma3:4b"],
