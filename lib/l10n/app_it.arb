@@ -3125,21 +3125,13 @@
   "srcNone": "Nessuna fonte ancora.",
   "srcAddUrl": "Aggiungi URL",
   "srcLinkNotebook": "Collega NotebookLM",
-  "srcNotebook": "NotebookLM: {name}",
-  "@srcNotebook": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "srcSendToNotebook": "Invia fonti al notebook",
+  "srcSendToNotebook": "Invia le fonti",
   "srcUnlink": "Scollega",
   "srcOpenInBrowser": "Apri nel browser",
   "srcRemove": "Rimuovi la fonte",
   "srcAddTitle": "Aggiungi una fonte",
   "srcBadUrl": "Inserisci un indirizzo http:// o https://",
-  "srcPrivacy": "Le domande di ricerca (generate dal modello locale da descrizione e campo) e gli indirizzi delle fonti vanno a Google NotebookLM. Il codice del progetto no.",
+  "srcPrivacy": "A Google vanno le domande, gli indirizzi delle fonti e i file che scegli tu. Il codice del progetto no.",
   "srcReadingNotebooks": "Leggo i notebook…",
   "srcCreateNotebook": "Crea \"{title}\"",
   "@srcCreateNotebook": {
@@ -3150,6 +3142,97 @@
     }
   },
   "srcLink": "Collega",
+  "srcNbWhat": "Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.",
+  "srcNbSources": "{count, plural, =1{1 fonte} other{{count} fonti}}",
+  "@srcNbSources": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbReading": "{count, plural, =1{1 in lettura} other{{count} in lettura}}",
+  "@srcNbReading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbFailed": "{count, plural, =1{1 non letta} other{{count} non lette}}",
+  "@srcNbFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbRefresh": "Rileggi le fonti del notebook",
+  "srcAsk": "Chiedi",
+  "srcAskTitle": "Chiedi a «{name}»",
+  "@srcAskTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "srcAskHint": "Cosa vuoi sapere dalle tue fonti?",
+  "srcAskNote": "La domanda va a Google. Ognuna è a sé: il notebook non ricorda quella prima.",
+  "srcAskBusy": "Il notebook cerca nelle sue fonti…",
+  "srcAskSources": "Fonti della risposta",
+  "srcAskCopy": "Copia la risposta",
+  "srcAddFile": "Aggiungi file",
+  "srcPickFiles": "Scegli i file per NotebookLM",
+  "srcFileSending": "Invio {name} ({n} di {total})",
+  "@srcFileSending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "srcFilesSent": "{count, plural, =1{1 file inviato a NotebookLM} other{{count} file inviati a NotebookLM}}",
+  "@srcFilesSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcSending": "Invio le fonti…",
+  "srcAlready": "{count, plural, =1{1 c'era già} other{{count} c'erano già}}",
+  "@srcAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcRefused": "{count, plural, =1{Google non ne ha presa 1} other{Google non ne ha prese {count}}}",
+  "@srcRefused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNeedClient": "Serve prima il tuo accesso a Google: si prepara una volta sola, in Connessioni.",
+  "srcOpenGoogle": "Apri Connessioni → Google",
+  "srcStepApi": "1. Abilita l'API di Gemini Notebook",
+  "srcStepApiWhy": "Si apre la console di Google Cloud: scegli il tuo progetto e premi «Abilita». Basta una volta.",
+  "srcStepSignIn": "2. Accedi con il tuo account",
+  "srcStepSignInWhy": "Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.",
+  "srcSignInAgainTitle": "Accedi di nuovo a NotebookLM",
+  "srcOpenNotebookSite": "Apri NotebookLM",
+  "srcChoose": "Quale notebook usa questo progetto?",
+  "srcFind": "Cerca fra i notebook",
   "agentsBadName": "Nome non valido: servono lettere o numeri",
   "agentsNameTaken": "Un sottoagente «{id}» esiste già: scegli un altro nome",
   "@agentsNameTaken": {
@@ -3833,8 +3916,8 @@
   "resIntro": "Cerco sul web, leggo le fonti e ti propongo una versione migliorata, con le fonti citate. Niente cambia finché non accetti.",
   "resFocusHint": "Su cosa concentrarmi? (facoltativo)",
   "resUseNlm": "Usa NotebookLM",
-  "resNlmHint": "Interroga il notebook del progetto e le biblioteche condivise. La ricerca di NotebookLM aggiunge al notebook del progetto le fonti che trova: è una modifica del tuo account Google.",
-  "resDeep": "Ricerca profonda (~5 min)",
+  "resNlmHint": "Fa le domande anche al notebook del progetto e alle biblioteche condivise. Le domande vanno a Google.",
+  "resFeed": "Aggiungi al notebook le pagine utili trovate",
   "resStop": "Ferma la ricerca",
   "stkType": "Tipo",
   "stkLanguage": "Linguaggio",
@@ -7223,7 +7306,7 @@
       }
     }
   },
-  "rsNlmMissing": "nlm non trovato",
+  "rsNlmMissing": "da collegare",
   "rsAuthExpired": "accesso scaduto",
   "rsNotAnswering": "non risponde",
   "rsCheckNlm": "Controlla NotebookLM",
@@ -7237,16 +7320,9 @@
       }
     }
   },
-  "rsOptional": "Facoltativo: serve la CLI nlm (notebooklm-mcp-cli).",
+  "rsOptional": "Facoltativo. Si collega con il tuo account Google, da qui o dalle Fonti di un progetto.",
   "rsNoNotebooks": "Nessun notebook nell'account.",
-  "rsSources": "{count, plural, =1{1 fonte} other{{count} fonti}} · Biblioteca condivisa",
-  "@rsSources": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "rsLibrary": "Biblioteca condivisa",
   "rsGone": "non più nell'account",
   "rsLibrariesOnly": "Le biblioteche sono interrogate solo nei progetti collegati a NotebookLM",
   "rrVlmNote": "Il suo encoder è un modello che vede (Qwen-VL): in ComfyUI può scrivere un prompt da una foto. Per la chat usa il lettore di «Leggere le immagini».",
@@ -18748,6 +18824,7 @@
   "gglSvcCloudRun": "Pubblica e controlla i tuoi servizi online.",
   "gglSvcCloudStorage": "Legge, scrive e cancella i file nei tuoi bucket.",
   "gglSvcDevDocs": "La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l'accesso.",
+  "gglSvcNotebook": "NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.",
   "gglSvcEnableApi": "Abilita l'API",
   "gglSvcConnect": "Collega",
   "gglSvcSignIn": "Accedi",

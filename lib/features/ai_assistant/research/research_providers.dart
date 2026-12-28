@@ -6,15 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/project_manifest.dart' show isLoopbackUrl;
 import 'notebooklm_client.dart';
 
-/// The `nlm` CLI as the research and the Settings «Ricerca» section use it.
-/// A Provider so tests never run the real one (it talks to the user's Google
-/// account).
+/// NotebookLM as the project's sources, the research and the Settings
+/// «Ricerca» section use it. A Provider so tests never reach the real one (it
+/// is the person's Google account).
 final notebookLmClientProvider = Provider<NotebookLmClient>(
   (ref) => NotebookLmClient(),
 );
 
 /// Where the account stands, as the last check found it.
-enum NlmPhase { unchecked, checking, ready, missing, authExpired, failed }
+enum NlmPhase { unchecked, checking, ready, notConnected, authExpired, failed }
 
 /// The outcome of a check of NotebookLM: [notebooks] when [phase] is
 /// [NlmPhase.ready], [message] (Italian, fit to show) when it failed.
@@ -49,9 +49,9 @@ class NotebookLmStatusController extends StateNotifier<NotebookLmStatus> {
       found = NotebookLmStatus(NlmPhase.ready, notebooks: notebooks);
     } on NlmException catch (e) {
       found = NotebookLmStatus(switch (e.failure) {
-        NlmFailure.missing => NlmPhase.missing,
+        NlmFailure.notConnected => NlmPhase.notConnected,
         NlmFailure.authExpired => NlmPhase.authExpired,
-        NlmFailure.failed => NlmPhase.failed,
+        _ => NlmPhase.failed,
       }, message: e.message);
     } catch (e) {
       found = NotebookLmStatus(NlmPhase.failed, message: '$e');

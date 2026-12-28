@@ -6571,16 +6571,10 @@ abstract class AppLocalizations {
   /// **'Collega NotebookLM'**
   String get srcLinkNotebook;
 
-  /// No description provided for @srcNotebook.
-  ///
-  /// In it, this message translates to:
-  /// **'NotebookLM: {name}'**
-  String srcNotebook(String name);
-
   /// No description provided for @srcSendToNotebook.
   ///
   /// In it, this message translates to:
-  /// **'Invia fonti al notebook'**
+  /// **'Invia le fonti'**
   String get srcSendToNotebook;
 
   /// No description provided for @srcUnlink.
@@ -6616,7 +6610,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcPrivacy.
   ///
   /// In it, this message translates to:
-  /// **'Le domande di ricerca (generate dal modello locale da descrizione e campo) e gli indirizzi delle fonti vanno a Google NotebookLM. Il codice del progetto no.'**
+  /// **'A Google vanno le domande, gli indirizzi delle fonti e i file che scegli tu. Il codice del progetto no.'**
   String get srcPrivacy;
 
   /// No description provided for @srcReadingNotebooks.
@@ -6636,6 +6630,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Collega'**
   String get srcLink;
+
+  /// No description provided for @srcNbWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.'**
+  String get srcNbWhat;
+
+  /// No description provided for @srcNbSources.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 fonte} other{{count} fonti}}'**
+  String srcNbSources(int count);
+
+  /// No description provided for @srcNbReading.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 in lettura} other{{count} in lettura}}'**
+  String srcNbReading(int count);
+
+  /// No description provided for @srcNbFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 non letta} other{{count} non lette}}'**
+  String srcNbFailed(int count);
+
+  /// No description provided for @srcNbRefresh.
+  ///
+  /// In it, this message translates to:
+  /// **'Rileggi le fonti del notebook'**
+  String get srcNbRefresh;
+
+  /// No description provided for @srcAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi'**
+  String get srcAsk;
+
+  /// No description provided for @srcAskTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi a «{name}»'**
+  String srcAskTitle(String name);
+
+  /// No description provided for @srcAskHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa vuoi sapere dalle tue fonti?'**
+  String get srcAskHint;
+
+  /// No description provided for @srcAskNote.
+  ///
+  /// In it, this message translates to:
+  /// **'La domanda va a Google. Ognuna è a sé: il notebook non ricorda quella prima.'**
+  String get srcAskNote;
+
+  /// No description provided for @srcAskBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Il notebook cerca nelle sue fonti…'**
+  String get srcAskBusy;
+
+  /// No description provided for @srcAskSources.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonti della risposta'**
+  String get srcAskSources;
+
+  /// No description provided for @srcAskCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la risposta'**
+  String get srcAskCopy;
+
+  /// No description provided for @srcAddFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi file'**
+  String get srcAddFile;
+
+  /// No description provided for @srcPickFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli i file per NotebookLM'**
+  String get srcPickFiles;
+
+  /// No description provided for @srcFileSending.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio {name} ({n} di {total})'**
+  String srcFileSending(String name, int n, int total);
+
+  /// No description provided for @srcFilesSent.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 file inviato a NotebookLM} other{{count} file inviati a NotebookLM}}'**
+  String srcFilesSent(int count);
+
+  /// No description provided for @srcSending.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio le fonti…'**
+  String get srcSending;
+
+  /// No description provided for @srcAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 c\'era già} other{{count} c\'erano già}}'**
+  String srcAlready(int count);
+
+  /// No description provided for @srcRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Google non ne ha presa 1} other{Google non ne ha prese {count}}}'**
+  String srcRefused(int count);
+
+  /// No description provided for @srcNeedClient.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve prima il tuo accesso a Google: si prepara una volta sola, in Connessioni.'**
+  String get srcNeedClient;
+
+  /// No description provided for @srcOpenGoogle.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Connessioni → Google'**
+  String get srcOpenGoogle;
+
+  /// No description provided for @srcStepApi.
+  ///
+  /// In it, this message translates to:
+  /// **'1. Abilita l\'API di Gemini Notebook'**
+  String get srcStepApi;
+
+  /// No description provided for @srcStepApiWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Si apre la console di Google Cloud: scegli il tuo progetto e premi «Abilita». Basta una volta.'**
+  String get srcStepApiWhy;
+
+  /// No description provided for @srcStepSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'2. Accedi con il tuo account'**
+  String get srcStepSignIn;
+
+  /// No description provided for @srcStepSignInWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l\'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.'**
+  String get srcStepSignInWhy;
+
+  /// No description provided for @srcSignInAgainTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi di nuovo a NotebookLM'**
+  String get srcSignInAgainTitle;
+
+  /// No description provided for @srcOpenNotebookSite.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri NotebookLM'**
+  String get srcOpenNotebookSite;
+
+  /// No description provided for @srcChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale notebook usa questo progetto?'**
+  String get srcChoose;
+
+  /// No description provided for @srcFind.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra i notebook'**
+  String get srcFind;
 
   /// No description provided for @agentsBadName.
   ///
@@ -8734,14 +8902,14 @@ abstract class AppLocalizations {
   /// No description provided for @resNlmHint.
   ///
   /// In it, this message translates to:
-  /// **'Interroga il notebook del progetto e le biblioteche condivise. La ricerca di NotebookLM aggiunge al notebook del progetto le fonti che trova: è una modifica del tuo account Google.'**
+  /// **'Fa le domande anche al notebook del progetto e alle biblioteche condivise. Le domande vanno a Google.'**
   String get resNlmHint;
 
-  /// No description provided for @resDeep.
+  /// No description provided for @resFeed.
   ///
   /// In it, this message translates to:
-  /// **'Ricerca profonda (~5 min)'**
-  String get resDeep;
+  /// **'Aggiungi al notebook le pagine utili trovate'**
+  String get resFeed;
 
   /// No description provided for @resStop.
   ///
@@ -15802,7 +15970,7 @@ abstract class AppLocalizations {
   /// No description provided for @rsNlmMissing.
   ///
   /// In it, this message translates to:
-  /// **'nlm non trovato'**
+  /// **'da collegare'**
   String get rsNlmMissing;
 
   /// No description provided for @rsAuthExpired.
@@ -15844,7 +16012,7 @@ abstract class AppLocalizations {
   /// No description provided for @rsOptional.
   ///
   /// In it, this message translates to:
-  /// **'Facoltativo: serve la CLI nlm (notebooklm-mcp-cli).'**
+  /// **'Facoltativo. Si collega con il tuo account Google, da qui o dalle Fonti di un progetto.'**
   String get rsOptional;
 
   /// No description provided for @rsNoNotebooks.
@@ -15853,11 +16021,11 @@ abstract class AppLocalizations {
   /// **'Nessun notebook nell\'account.'**
   String get rsNoNotebooks;
 
-  /// No description provided for @rsSources.
+  /// No description provided for @rsLibrary.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{1 fonte} other{{count} fonti}} · Biblioteca condivisa'**
-  String rsSources(int count);
+  /// **'Biblioteca condivisa'**
+  String get rsLibrary;
 
   /// No description provided for @rsGone.
   ///
@@ -41598,6 +41766,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l\'accesso.'**
   String get gglSvcDevDocs;
+
+  /// No description provided for @gglSvcNotebook.
+  ///
+  /// In it, this message translates to:
+  /// **'NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.'**
+  String get gglSvcNotebook;
 
   /// No description provided for @gglSvcEnableApi.
   ///

@@ -31,7 +31,7 @@ comandi c'è `run-sandbox.md`.
 | Filtro | Nasconde | Si usa per |
 |---|---|---|
 | `scrubSecretValues` | i segreti veri: token del gateway, chiave age, forme note (`sk-…`, `AIza…`, `ghp_…`, `sbp_…`, `EAA…` di Meta, JWT, chiave privata PEM) e, con un progetto, i valori del suo `.env` che sembrano una chiave | testo della persona, prompt di sistema, regole e contesto del progetto, contesto della run, nota di ripresa, coda |
-| `scrubOutgoing` | lo stesso, più le righe `NOME=valore` e i valori del `.env` da 8 caratteri | risultati degli strumenti, allegati, risposte e risorse MCP (titoli delle chat compresi), ciò che una run registra o esporta, ricerca (anche la query di riserva), nlm, export Obsidian |
+| `scrubOutgoing` | lo stesso, più le righe `NOME=valore` e i valori del `.env` da 8 caratteri | risultati degli strumenti, allegati, risposte e risorse MCP (titoli delle chat compresi), ciò che una run registra o esporta, ricerca (anche la query di riserva), NotebookLM, export Obsidian |
 
 - `OllamaService` ne esegue uno ultimo su ogni messaggio prima dell'invio, ponte
   cloud compreso.

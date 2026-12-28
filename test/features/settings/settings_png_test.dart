@@ -197,9 +197,7 @@ List<Override> _overrides(
     ),
   ),
   decisionEngineAvailableProvider.overrideWith((ref) async => false),
-  notebookLmClientProvider.overrideWithValue(
-    NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-  ),
+  notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
   searxngProbeProvider.overrideWithValue((_) async => false),
   hardwareInfoProvider.overrideWith(
     (ref) async => HardwareInfo(

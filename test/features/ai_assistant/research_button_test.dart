@@ -34,8 +34,7 @@ class _BrokenNotebook implements NotebookResearch {
   Future<List<SourceNote>> gather({
     required String projectPath,
     required List<String> questions,
-    required String firstQuery,
-    required bool deep,
+    List<String> pages = const [],
     void Function(String message)? onStatus,
     CancellationSignal? signal,
   }) async => throw StateError('offline');
@@ -236,21 +235,23 @@ void main() {
         await openDialog(t, c);
 
         expect(find.text('Usa NotebookLM'), findsOneWidget);
-        expect(find.text('Ricerca profonda (~5 min)'), findsOneWidget);
+        expect(
+          find.text('Aggiungi al notebook le pagine utili trovate'),
+          findsOneWidget,
+        );
         expect(value(t, 'research-use-notebook'), isFalse);
-        expect(value(t, 'research-deep'), isFalse);
+        expect(value(t, 'research-feed'), isFalse);
 
         await t.tap(find.byKey(const Key('research-start')));
         await closeDialog(t);
 
         expect(asked!.useNotebook, isFalse);
-        expect(asked!.deep, isFalse);
+        expect(asked!.feedNotebook, isFalse);
         await finish(t);
       },
     );
 
-    testWidgets('the checkbox says NotebookLM adds sources to the notebook, '
-        'a change on the Google account', (t) async {
+    testWidgets('the checkbox says that the questions go to Google', (t) async {
       linkProject();
       final c = container();
       await openDialog(t, c);
@@ -262,9 +263,7 @@ void main() {
                   )
                   .subtitle
               as Text;
-      expect(subtitle.data, contains('aggiunge al notebook del progetto'));
-      expect(subtitle.data, contains('fonti che trova'));
-      expect(subtitle.data, contains('account Google'));
+      expect(subtitle.data, contains('Le domande vanno a Google'));
       await finish(t);
     });
 
@@ -280,63 +279,64 @@ void main() {
       await closeDialog(t);
 
       expect(asked!.useNotebook, isTrue);
-      expect(asked!.deep, isFalse);
+      expect(asked!.feedNotebook, isFalse);
       await finish(t);
     });
 
-    testWidgets('deep research ticked reaches the request', (t) async {
+    testWidgets('adding the pages, ticked, reaches the request', (t) async {
       linkProject();
       final c = container();
       await openDialog(t, c);
 
       await t.tap(find.byKey(const Key('research-use-notebook')));
       await t.pump();
-      await t.tap(find.byKey(const Key('research-deep')));
+      await t.tap(find.byKey(const Key('research-feed')));
       await t.pump();
-      expect(value(t, 'research-deep'), isTrue);
+      expect(value(t, 'research-feed'), isTrue);
       await t.tap(find.byKey(const Key('research-start')));
       await closeDialog(t);
 
       expect(asked!.useNotebook, isTrue);
-      expect(asked!.deep, isTrue);
+      expect(asked!.feedNotebook, isTrue);
       await finish(t);
     });
 
-    testWidgets('without NotebookLM, deep is off and cannot be chosen', (
-      t,
-    ) async {
-      linkProject();
-      final c = container();
-      await openDialog(t, c);
-      CheckboxListTile deep() =>
-          t.widget<CheckboxListTile>(find.byKey(const Key('research-deep')));
+    testWidgets(
+      'without NotebookLM, adding the pages is off and cannot be chosen',
+      (t) async {
+        linkProject();
+        final c = container();
+        await openDialog(t, c);
+        CheckboxListTile feed() =>
+            t.widget<CheckboxListTile>(find.byKey(const Key('research-feed')));
 
-      // Off from the start: nothing to choose yet.
-      expect(deep().onChanged, isNull);
-      await t.tap(find.byKey(const Key('research-deep')));
-      await t.pump();
-      expect(value(t, 'research-deep'), isFalse);
+        // Off from the start: nothing to choose yet.
+        expect(feed().onChanged, isNull);
+        await t.tap(find.byKey(const Key('research-feed')));
+        await t.pump();
+        expect(value(t, 'research-feed'), isFalse);
 
-      // On, deep can be ticked; off again, it goes back with it.
-      await t.tap(find.byKey(const Key('research-use-notebook')));
-      await t.pump();
-      expect(deep().onChanged, isNotNull);
-      await t.tap(find.byKey(const Key('research-deep')));
-      await t.pump();
-      expect(value(t, 'research-deep'), isTrue);
-      await t.tap(find.byKey(const Key('research-use-notebook')));
-      await t.pump();
-      expect(value(t, 'research-use-notebook'), isFalse);
-      expect(value(t, 'research-deep'), isFalse);
-      expect(deep().onChanged, isNull);
+        // On, it can be ticked; off again, it goes back with it.
+        await t.tap(find.byKey(const Key('research-use-notebook')));
+        await t.pump();
+        expect(feed().onChanged, isNotNull);
+        await t.tap(find.byKey(const Key('research-feed')));
+        await t.pump();
+        expect(value(t, 'research-feed'), isTrue);
+        await t.tap(find.byKey(const Key('research-use-notebook')));
+        await t.pump();
+        expect(value(t, 'research-use-notebook'), isFalse);
+        expect(value(t, 'research-feed'), isFalse);
+        expect(feed().onChanged, isNull);
 
-      await t.tap(find.byKey(const Key('research-start')));
-      await closeDialog(t);
+        await t.tap(find.byKey(const Key('research-start')));
+        await closeDialog(t);
 
-      expect(asked!.useNotebook, isFalse);
-      expect(asked!.deep, isFalse);
-      await finish(t);
-    });
+        expect(asked!.useNotebook, isFalse);
+        expect(asked!.feedNotebook, isFalse);
+        await finish(t);
+      },
+    );
 
     testWidgets('a project that is not linked starts without NotebookLM', (
       t,
@@ -345,12 +345,12 @@ void main() {
       await openDialog(t, c);
 
       expect(find.byKey(const Key('research-use-notebook')), findsNothing);
-      expect(find.byKey(const Key('research-deep')), findsNothing);
+      expect(find.byKey(const Key('research-feed')), findsNothing);
       await t.tap(find.byKey(const Key('research-start')));
       await closeDialog(t);
 
       expect(asked!.useNotebook, isFalse);
-      expect(asked!.deep, isFalse);
+      expect(asked!.feedNotebook, isFalse);
       await finish(t);
     });
 
