@@ -374,6 +374,17 @@ void main() {
       );
     });
 
+    test('the Instagram key of another program is behind an empty tmpfs', () {
+      final h = home.path;
+      File('$h/.config/instagram-mcp/ig_token')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('FAKE');
+      expect(
+        _tmpfs(_box(h).wrap(['t'], cwd: project.path)),
+        contains('$h/.config/instagram-mcp'),
+      );
+    });
+
     test('~/.gnupg and ~/.password-store are empty tmpfs', () async {
       final h = home.path;
       for (final f in [

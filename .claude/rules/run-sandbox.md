@@ -49,6 +49,8 @@ qui: per il git c'è SafeGit (`github.md`).
 - **Credenziali di `gh` e `git`**: `~/.ssh`, `~/.config/gh`,
   `~/.git-credentials`, `~/.netrc`, le cache di git, `GH_TOKEN`,
   `GITHUB_TOKEN`, `SSH_AUTH_SOCK`.
+- **La chiave di Instagram di `instagram-mcp`** (`~/.config/instagram-mcp`):
+  apre gli stessi profili di quella dell'app.
 - **Portachiavi**: `~/.local/share/keyrings`, `$XDG_DATA_HOME/keyrings`,
   KWallet (`kwalletd`, `~/.kde*/share/apps/kwallet`), `~/.gnupg` o `GNUPGHOME`,
   `~/.password-store` o `PASSWORD_STORE_DIR`.
