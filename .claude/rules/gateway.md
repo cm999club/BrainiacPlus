@@ -98,7 +98,8 @@ client MCP sul loopback e fa da ponte per Claude. Codice in `gateway/` (guida:
 ## Stato
 
 - `internal/meta` tiene gli aiuti Graph per la parte B (social), bloccata: vedi
-  «Limiti noti» in `run-sandbox.md`.
+  «Limiti noti» in `run-sandbox.md`. Reel e storie escono dal modulo Dart
+  `core/instagram/` (`connessioni.md`), che è in ogni pacchetto.
 
 ## Perché
 

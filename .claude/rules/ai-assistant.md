@@ -99,7 +99,7 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - Un box per uno strumento è un `ToolPresenter` in `kToolPresenters`
   (`widgets/chat/tool_presenter.dart`): niente rete mentre disegna, null se
   non sa leggere il risultato.
-- I box di WhatsApp, database, ricerca web e GitHub (2026-12-27) sono in
+- I box di WhatsApp, database, ricerca web, GitHub e Instagram sono in
   `tool_boxes/`: `app_results.dart` rilegge il testo che lo strumento ha
   scritto, quindi chi cambia quel testo cambia anche il suo lettore. Una
   migrazione si legge dal suo SQL (`core/supabase/sql_changes.dart`) mentre si
