@@ -7,6 +7,8 @@ paths:
   - "lib/features/dashboard/providers/brand*.dart"
   - "lib/features/dashboard/widgets/project_kit_card.dart"
   - "lib/features/dashboard/widgets/brand/**"
+  - "lib/features/dashboard/widgets/kit/**"
+  - "lib/features/dashboard/providers/project_kit_provider.dart"
 ---
 
 # Kit del progetto e brand
@@ -40,8 +42,22 @@ porta nei file dello stack. Codice in `lib/core/services/brand_apply/` e
 ## UI
 
 - I pannelli stanno su `widgets/project/panel_chrome.dart`: con una bozza non
-  salvata chiede «Scartare le modifiche?». La card del rail è
-  `dashboard/widgets/project_kit_card.dart`.
+  salvata chiede «Scartare le modifiche?».
+- Il Kit è la **Lente** (scelta dell'utente, 2026-12-28): tre gruppi
+  (Progetto, Agente, Servizi), una barra al centro, una lente sulla scheda
+  scelta e sotto cosa contiene. Il nome del progetto non si ripete: è già
+  nella testata. Codice in `dashboard/widgets/kit/`, cornice del rail in
+  `project_kit_card.dart`.
+- **Una sezione nuova** è una riga in `kitSections` (`kit_sections.dart`) con
+  l'id del suo pannello, più le parole in tutte le lingue. Un servizio
+  compare solo se il progetto lo usa; gli altri stanno in «Aggiungi».
+- Ogni scheda si stacca («Stacca», o trascinata fuori) e si riaggancia.
+- Del `.env` il Kit legge solo i **nomi**, mai un valore.
+- Il vetro è dipinto (`kit_glass.dart`): sfumature, ritagli e copie di uno
+  sfondo disegnato una volta. Niente `BackdropFilter` né shader: costano a
+  ogni fotogramma e non sono uguali su ogni sistema.
+- `KitMetrics` è l'unica fonte delle misure: `KitCardLayout.fullHeight` e la
+  spartizione della pagina (`_kitShare`) contano su quelle.
 
 ## Sistemi
 
@@ -50,10 +66,15 @@ porta nei file dello stack. Codice in `lib/core/services/brand_apply/` e
 
 ## Prove
 
-- `test/core/services/brand_apply/`, `test/core/brand_hub/`. Dal vivo:
+- `test/core/services/brand_apply/`, `test/core/brand_hub/`,
+  `test/features/dashboard/project_kit_{card,provider}_test.dart` (anche su
+  Mac e Windows: `test/{macos,windows}/kit_on_*`). Immagini:
+  `KIT_PNG=<cartella> flutter test
+  test/features/dashboard/kit_png_test.dart`. Dal vivo:
   `KIT_LIVE=1 flutter test test/live/kit_live_check_test.dart`.
 
 ## Perché
 
-- `docs/superpowers/specs/2026-10-18-project-kit-design.md` e
-  `2026-11-15-project-tabs-brand-hub-design.md`.
+- `docs/superpowers/specs/2026-10-18-project-kit-design.md`,
+  `2026-11-15-project-tabs-brand-hub-design.md` e, per la Lente,
+  `2026-12-28-kit-lens-design.md`.

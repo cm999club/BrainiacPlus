@@ -500,7 +500,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.textContaining('Applicazione in corso'), findsOneWidget);
       expect(find.textContaining('Riapplica'), findsNothing);
-      await t.tap(find.byKey(const ValueKey('kit-stale')));
+      await t.tap(find.byKey(const ValueKey('kit-stale-applying')));
       expect(applied, 0);
     });
   });

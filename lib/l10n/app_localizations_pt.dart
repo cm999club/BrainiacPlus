@@ -19728,51 +19728,233 @@ class AppLocalizationsPt extends AppLocalizations {
   String get kitUnreadable => 'identity.json ilegível';
 
   @override
-  String get kitNoIdentityShort => 'Sem identidade';
-
-  @override
   String get kitApplying => 'Aplicando…';
 
   @override
   String get kitReapply => 'Reaplicar';
 
   @override
-  String get kitRunSettings =>
-      'Configurações do projeto: comando de execução e porta';
-
-  @override
   String kitPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'identity': 'Marca',
       'description': 'Descrição',
-      'rules': 'Regras',
       'plan': 'Plano',
-      'settings': 'Configurações',
+      'settings': 'Início',
+      'rules': 'Regras',
+      'skills': 'Skills',
+      'memory': 'Memória',
+      'subagents': 'Equipe',
+      'sources': 'Fontes',
+      'database': 'Banco de dados',
+      'env': 'Variáveis',
+      'craft': 'Apps criativos',
+      'engine': 'Motor de IA',
+      'add': 'Adicionar',
       'other': '$id',
     });
     return '$_temp0';
   }
 
   @override
-  String kitPillDescription(String mark) {
-    return 'Descrição $mark';
+  String kitWhat(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'identity': 'Nome, cores e logo. O agente usa em cada tela que cria.',
+      'description':
+          'Duas linhas sobre o que o projeto faz. É a primeira coisa que o agente lê.',
+      'plan': 'Os passos do trabalho. O agente marca cada um ao terminar.',
+      'settings': 'O comando que inicia o projeto e a porta.',
+      'rules': 'Como você quer que o agente trabalhe neste projeto.',
+      'skills': 'Instruções prontas que o agente segue quando precisa.',
+      'memory': 'O que o agente lembra de um chat para outro.',
+      'subagents':
+          'Os especialistas que trabalham em segundo plano. Sem eles trabalha um agente genérico.',
+      'sources': 'As páginas da web de onde o agente tira as informações.',
+      'database': 'Tabelas, acessos e arquivos do projeto com Supabase.',
+      'env': 'Chaves e valores que o projeto lê do arquivo .env.',
+      'craft':
+          'Os apps de desenho, foto, vídeo e 3D que o agente pode usar aqui.',
+      'engine': 'Um modelo na nuvem só para este projeto, com a sua chave.',
+      'add': 'Os serviços que este projeto ainda não usa.',
+      'other': '$id',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillRules(String mark) {
-    return 'Regras $mark';
+  String kitState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'toCreate': 'A criar',
+      'toWrite': 'A escrever',
+      'none': 'Nenhuma',
+      'empty': 'Vazia',
+      'toChoose': 'A escolher',
+      'applied': 'Aplicada',
+      'saved': 'Salva',
+      'written': 'Escrita',
+      'ready': 'Pronto',
+      'stale': 'A reaplicar',
+      'broken': 'Arquivo ilegível',
+      'local': 'Neste computador',
+      'cloud': 'Na nuvem',
+      'other': '$state',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillPlan(String progress) {
-    return 'Plano $progress';
+  String kitVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'create': 'Criar',
+      'write': 'Escrever',
+      'add': 'Adicionar',
+      'choose': 'Escolher',
+      'open': 'Abrir',
+      'check': 'Verificar',
+      'other': '$verb',
+    });
+    return '$_temp0';
   }
 
   @override
-  String get kitNoRun => 'Nenhum comando de início salvo';
+  String kitGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'project': 'Projeto',
+      'agent': 'Agente',
+      'services': 'Serviços',
+      'other': '$group',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get kitNoIdentityOpen => 'Sem identidade: abra em Identidade';
+  String kitPlanDone(int done, int total) {
+    return '$done de $total feitos';
+  }
+
+  @override
+  String kitRulesOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ativas',
+      one: '1 ativa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitSkillsReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prontas',
+      one: '1 pronta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitMemoryNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notas',
+      one: '1 nota',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitVars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variáveis',
+      one: '1 variável',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitApps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kitDetach => 'Destacar';
+
+  @override
+  String get kitDetachHint =>
+      'Destacar como cartão próprio, ao lado do Kit. Você também pode arrastar para fora da barra.';
+
+  @override
+  String get kitReattach => 'Reencaixar';
+
+  @override
+  String get kitFront => 'Trazer para a frente';
+
+  @override
+  String get kitInWindow => 'Destacada: está em uma janela própria.';
+
+  @override
+  String get kitInTile => 'Destacada: está em um cartão próprio na página.';
+
+  @override
+  String get kitDetachedShort => 'Destacada';
+
+  @override
+  String get kitReading => 'Lendo o projeto…';
+
+  @override
+  String get kitStaleHint =>
+      'Você mudou a marca: os arquivos do projeto ainda têm a antiga.';
+
+  @override
+  String get kitBrokenHint =>
+      'O arquivo da marca não pode ser lido. Abra antes de salvar um novo.';
+
+  @override
+  String kitPort(String port) {
+    return 'Porta $port';
+  }
+
+  @override
+  String kitCap(String usd) {
+    return 'Até \$$usd por mês';
+  }
+
+  @override
+  String kitTabOf(String name, String state) {
+    return '$name: $state';
+  }
 
   @override
   String get kitStaleIdentity => 'Identidade alterada, não aplicada';
