@@ -116,6 +116,11 @@ void main() {
       expect(issues(fakeVideo(seconds: 92), InstagramPostKind.story), [
         '✗ tooLong 1:32',
       ]);
+      // Never «0:03, the minimum is 0:03» nor «1:00, the maximum is 1:00».
+      expect(issues(fakeVideo(seconds: 2.9)), ['✗ tooShort 0:02']);
+      expect(issues(fakeVideo(seconds: 60.3), InstagramPostKind.story), [
+        '✗ tooLong 1:01',
+      ]);
       expect(issues(fakeVideo(video: null)), ['✗ noPicture']);
       expect(issues(Uint8List(300)), ['✗ notVideo']);
       expect(issues(fakeVideo().sublist(0, 900)), ['✗ incomplete']);

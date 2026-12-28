@@ -118,10 +118,14 @@ List<VideoIssue> videoIssues(VideoFile video, InstagramPostKind kind) {
   final found = <VideoIssue>[
     if (length == Duration.zero)
       (kind: VideoIssueKind.noLength, value: '')
+    // Rounded away from the limit: never «1:00, the maximum is 1:00».
     else if (length < kInstagramShortest)
-      (kind: VideoIssueKind.tooShort, value: videoLength(length))
+      (kind: VideoIssueKind.tooShort, value: _wholeSeconds(length.inSeconds))
     else if (length > kind.longest + _tolerance)
-      (kind: VideoIssueKind.tooLong, value: videoLength(length)),
+      (
+        kind: VideoIssueKind.tooLong,
+        value: _wholeSeconds((length.inMilliseconds / 1000).ceil()),
+      ),
     if (video.bytes > kind.heaviest)
       (kind: VideoIssueKind.tooBig, value: videoWeight(video.bytes)),
     if (!const {'H.264', 'HEVC'}.contains(facts.videoCodecName))
@@ -149,10 +153,11 @@ List<VideoIssue> videoIssues(VideoFile video, InstagramPostKind kind) {
 const _tolerance = Duration(milliseconds: 100);
 
 /// `0:07`, `1:32`, `15:00`.
-String videoLength(Duration d) {
-  final s = (d.inMilliseconds / 1000).round();
-  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
-}
+String videoLength(Duration d) =>
+    _wholeSeconds((d.inMilliseconds / 1000).round());
+
+String _wholeSeconds(int s) =>
+    '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
 /// `18 MB`, counted as the systems' file managers do; never `0 MB`.
 String videoWeight(int bytes) => '${(bytes / 1e6).ceil()} MB';
