@@ -7240,7 +7240,7 @@ abstract class AppLocalizations {
   /// No description provided for @idLogoHint.
   ///
   /// In it, this message translates to:
-  /// **'Trascina un file qui o scegline uno: png, jpg, webp, svg. Il logo si salva subito. Senza un\'identità salvata, al primo logo viene salvato anche il modulo com\'è.'**
+  /// **'Trascina qui un file o sceglilo: PNG, JPG, WebP o SVG. Si salva subito.'**
   String get idLogoHint;
 
   /// No description provided for @idRemovePng.
@@ -7333,41 +7333,23 @@ abstract class AppLocalizations {
   /// **'Accento'**
   String get idAccent;
 
-  /// No description provided for @idBgLight.
+  /// No description provided for @pidBackground.
   ///
   /// In it, this message translates to:
-  /// **'Sfondo · chiaro'**
-  String get idBgLight;
+  /// **'Sfondo'**
+  String get pidBackground;
 
-  /// No description provided for @idBgDark.
+  /// No description provided for @pidSurface.
   ///
   /// In it, this message translates to:
-  /// **'Sfondo · scuro'**
-  String get idBgDark;
+  /// **'Superficie'**
+  String get pidSurface;
 
-  /// No description provided for @idSurfaceLight.
+  /// No description provided for @pidText.
   ///
   /// In it, this message translates to:
-  /// **'Superficie · chiara'**
-  String get idSurfaceLight;
-
-  /// No description provided for @idSurfaceDark.
-  ///
-  /// In it, this message translates to:
-  /// **'Superficie · scura'**
-  String get idSurfaceDark;
-
-  /// No description provided for @idTextLight.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo · chiaro'**
-  String get idTextLight;
-
-  /// No description provided for @idTextDark.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo · scuro'**
-  String get idTextDark;
+  /// **'Testo'**
+  String get pidText;
 
   /// No description provided for @idSuggest.
   ///
@@ -22705,83 +22687,11 @@ abstract class AppLocalizations {
   /// **'{state, select, running{In esecuzione} needsYou{Serve te} other{In coda}}'**
   String phdStateWord(String state);
 
-  /// No description provided for @pidLogoSvg.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo è in SVG: si vede sul computer.'**
-  String get pidLogoSvg;
-
-  /// No description provided for @pidLogoTooBig.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo è troppo grande per il telefono: si vede sul computer.'**
-  String get pidLogoTooBig;
-
-  /// No description provided for @pidLogoUnreadable.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo non si legge qui: si vede sul computer.'**
-  String get pidLogoUnreadable;
-
-  /// No description provided for @pidTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Identità · {name}'**
-  String pidTitle(String name);
-
-  /// No description provided for @pidNone.
-  ///
-  /// In it, this message translates to:
-  /// **'Questo progetto non ha ancora un\'identità. Creala sul computer, nel pannello Identità.'**
-  String get pidNone;
-
-  /// No description provided for @pidColors.
-  ///
-  /// In it, this message translates to:
-  /// **'Colori'**
-  String get pidColors;
-
-  /// No description provided for @pidBackground.
-  ///
-  /// In it, this message translates to:
-  /// **'Sfondo'**
-  String get pidBackground;
-
-  /// No description provided for @pidSurface.
-  ///
-  /// In it, this message translates to:
-  /// **'Superficie'**
-  String get pidSurface;
-
-  /// No description provided for @pidText.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo'**
-  String get pidText;
-
-  /// No description provided for @pidMono.
-  ///
-  /// In it, this message translates to:
-  /// **'Monospazio'**
-  String get pidMono;
-
   /// No description provided for @pidLogoOf.
   ///
   /// In it, this message translates to:
   /// **'Logo di {name}'**
   String pidLogoOf(String name);
-
-  /// No description provided for @pidNoLogo.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun logo per questo progetto.'**
-  String get pidNoLogo;
-
-  /// No description provided for @pidNotChosen.
-  ///
-  /// In it, this message translates to:
-  /// **'{role} · non scelto'**
-  String pidNotChosen(String role);
 
   /// No description provided for @pidSchemes.
   ///
@@ -30532,7 +30442,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhLogos.
   ///
   /// In it, this message translates to:
-  /// **'LOGHI'**
+  /// **'Varianti del logo'**
   String get bhLogos;
 
   /// No description provided for @bhAddLogo.
@@ -30544,7 +30454,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhLogosHint.
   ///
   /// In it, this message translates to:
-  /// **'Tutte le varianti del logo. La principale è il logo del progetto, lo stesso della scheda Identità.'**
+  /// **'Trascina qui un file, o tocca un logo per vederlo grande.'**
   String get bhLogosHint;
 
   /// No description provided for @bhNoLogos.
@@ -30556,7 +30466,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhGraphics.
   ///
   /// In it, this message translates to:
-  /// **'GRAFICHE'**
+  /// **'Grafiche'**
   String get bhGraphics;
 
   /// No description provided for @bhAddGraphic.
@@ -30568,7 +30478,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhGraphicsHint.
   ///
   /// In it, this message translates to:
-  /// **'Immagini del brand per post, storie e annunci.'**
+  /// **'Immagini per post, storie e annunci: trascinale qui.'**
   String get bhGraphicsHint;
 
   /// No description provided for @bhNoGraphics.
@@ -30576,12 +30486,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna grafica: immagini del brand per post e annunci.'**
   String get bhNoGraphics;
-
-  /// No description provided for @bhFonts.
-  ///
-  /// In it, this message translates to:
-  /// **'FONT'**
-  String get bhFonts;
 
   /// No description provided for @bhAddFont.
   ///
@@ -30592,13 +30496,13 @@ abstract class AppLocalizations {
   /// No description provided for @bhFontsHint.
   ///
   /// In it, this message translates to:
-  /// **'Font caricati da file: TTF, OTF, WOFF e WOFF2.'**
+  /// **'TTF, OTF, WOFF e WOFF2: trascinali qui.'**
   String get bhFontsHint;
 
   /// No description provided for @bhNoFonts.
   ///
   /// In it, this message translates to:
-  /// **'Nessun file di font caricato: per Google Fonts e i font di sistema basta il menu accanto a un ruolo.'**
+  /// **'Nessun file: servono solo se il font non è di Google né del sistema.'**
   String get bhNoFonts;
 
   /// No description provided for @bhApply.
@@ -30631,58 +30535,28 @@ abstract class AppLocalizations {
   /// **'L\'identità non si legge né si scrive: .brainiac è un collegamento simbolico.'**
   String get bhIdentityLink;
 
-  /// No description provided for @brTabIdentity.
-  ///
-  /// In it, this message translates to:
-  /// **'Identità'**
-  String get brTabIdentity;
-
-  /// No description provided for @brTabIdentityHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Nome, logo, colori, font'**
-  String get brTabIdentityHint;
-
-  /// No description provided for @brTabFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'File'**
-  String get brTabFiles;
-
-  /// No description provided for @brTabFilesHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Loghi, grafiche, font, sito'**
-  String get brTabFilesHint;
-
   /// No description provided for @bhSiteCaps.
   ///
   /// In it, this message translates to:
-  /// **'SITO LOCALE'**
+  /// **'Sito locale'**
   String get bhSiteCaps;
 
   /// No description provided for @bhSiteHint.
   ///
   /// In it, this message translates to:
-  /// **'Una landing statica fatta con l\'identità, da aprire nel browser. L\'identità si applica ai file del progetto dalla scheda Identità.'**
+  /// **'Una pagina pronta col tuo brand, da aprire nel browser.'**
   String get bhSiteHint;
-
-  /// No description provided for @bhGoToIdentity.
-  ///
-  /// In it, this message translates to:
-  /// **'Vai a Identità'**
-  String get bhGoToIdentity;
 
   /// No description provided for @bhUploadedFiles.
   ///
   /// In it, this message translates to:
-  /// **'FILE CARICATI'**
+  /// **'File dei font'**
   String get bhUploadedFiles;
 
   /// No description provided for @bhNoIdentity.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna identità salvata: il sito ne ha bisogno. Creala nella scheda Identità.'**
+  /// **'Il sito ha bisogno di un nome e dei colori: crea prima il brand.'**
   String get bhNoIdentity;
 
   /// No description provided for @bhIdentityCaps.
@@ -30721,35 +30595,11 @@ abstract class AppLocalizations {
   /// **'FONT PER RUOLO'**
   String get bhRoleFonts;
 
-  /// No description provided for @bhRoleFontsHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Titoli, Testo e Codice: il nome della famiglia si dà in Identità, la fonte (Google Fonts, sistema o un file) si sceglie dal menu accanto a ogni ruolo.'**
-  String get bhRoleFontsHint;
-
-  /// No description provided for @bhRoleSourceTip.
-  ///
-  /// In it, this message translates to:
-  /// **'Fonte del ruolo'**
-  String get bhRoleSourceTip;
-
   /// No description provided for @bhSystem.
   ///
   /// In it, this message translates to:
   /// **'Sistema'**
   String get bhSystem;
-
-  /// No description provided for @bhUploaded.
-  ///
-  /// In it, this message translates to:
-  /// **'Caricato…'**
-  String get bhUploaded;
-
-  /// No description provided for @bhClear.
-  ///
-  /// In it, this message translates to:
-  /// **'Togli'**
-  String get bhClear;
 
   /// No description provided for @bhPickSource.
   ///
@@ -30760,7 +30610,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhPrimaryCaps.
   ///
   /// In it, this message translates to:
-  /// **'PRINCIPALE'**
+  /// **'Principale'**
   String get bhPrimaryCaps;
 
   /// No description provided for @bhActions.
@@ -30832,7 +30682,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhIdentityUnreadable.
   ///
   /// In it, this message translates to:
-  /// **'identity.json non si legge: {reason}. I file qui funzionano lo stesso. Salvala dalla scheda Identità per riscriverlo.'**
+  /// **'identity.json non si legge: {reason}. I file qui funzionano lo stesso. Salva dalla sezione Nome per riscriverlo.'**
   String bhIdentityUnreadable(String reason);
 
   /// No description provided for @bhDeleteQ.
@@ -30928,7 +30778,7 @@ abstract class AppLocalizations {
   /// No description provided for @bdPrimaryCallout.
   ///
   /// In it, this message translates to:
-  /// **'Per cambiare o togliere il logo principale: «Modifica identità» nell\'hub.'**
+  /// **'Per cambiarlo scegli un altro file, o rendi principale una variante.'**
   String get bdPrimaryCallout;
 
   /// No description provided for @bdRoleHint.
@@ -30954,12 +30804,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il file esce dal brand: se è nel Git del progetto si recupera da lì.'**
   String get bdDeleteHint;
-
-  /// No description provided for @bdSvg.
-  ///
-  /// In it, this message translates to:
-  /// **'SVG: l\'anteprima grafica non è disponibile qui, si apre con il programma di sistema.'**
-  String get bdSvg;
 
   /// No description provided for @bdUnreadable.
   ///
@@ -49098,6 +48942,576 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 non riuscita} other{{count} non riuscite}}'**
   String taFailed(int count);
+
+  /// No description provided for @bpHeroLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brand «{name}» come si vede'**
+  String bpHeroLabel(String name);
+
+  /// No description provided for @bpDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema scuro'**
+  String get bpDark;
+
+  /// No description provided for @bpLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema chiaro'**
+  String get bpLight;
+
+  /// No description provided for @bpSampleTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Un titolo di prova'**
+  String get bpSampleTitle;
+
+  /// No description provided for @bpSampleBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Così si legge un testo con questi colori.'**
+  String get bpSampleBody;
+
+  /// No description provided for @bpSampleButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Pulsante'**
+  String get bpSampleButton;
+
+  /// No description provided for @bpSampleTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Novità'**
+  String get bpSampleTag;
+
+  /// No description provided for @bpOnWhite.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul bianco'**
+  String get bpOnWhite;
+
+  /// No description provided for @bpOnBlack.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul nero'**
+  String get bpOnBlack;
+
+  /// No description provided for @bpOnPrimary.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul tuo colore'**
+  String get bpOnPrimary;
+
+  /// No description provided for @bpSection.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, overview{Panoramica} name{Nome} logo{Logo} colors{Colori} fonts{Caratteri} graphics{Grafiche} use{Usa} other{{name}}}'**
+  String bpSection(String name);
+
+  /// No description provided for @bpStateNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Da creare'**
+  String get bpStateNone;
+
+  /// No description provided for @bpStateNoTagline.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca la tagline'**
+  String get bpStateNoTagline;
+
+  /// No description provided for @bpStateNoLogo.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun logo'**
+  String get bpStateNoLogo;
+
+  /// No description provided for @bpStateLogoWeak.
+  ///
+  /// In it, this message translates to:
+  /// **'Da sistemare per le icone'**
+  String get bpStateLogoWeak;
+
+  /// No description provided for @bpStateFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file} other{{count} file}}'**
+  String bpStateFiles(int count);
+
+  /// No description provided for @bpStateContrast.
+  ///
+  /// In it, this message translates to:
+  /// **'Si legge bene ({grade})'**
+  String bpStateContrast(String grade);
+
+  /// No description provided for @bpStateContrastLow.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo poco leggibile'**
+  String get bpStateContrastLow;
+
+  /// No description provided for @bpStateFonts.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} di 3 scelti'**
+  String bpStateFonts(int count);
+
+  /// No description provided for @bpStateNoGraphics.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna, facoltative'**
+  String get bpStateNoGraphics;
+
+  /// No description provided for @bpAppliedNever.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ancora nel progetto'**
+  String get bpAppliedNever;
+
+  /// No description provided for @bpAppliedStale.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche non ancora nel progetto'**
+  String get bpAppliedStale;
+
+  /// No description provided for @bpAppliedDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Già nel progetto'**
+  String get bpAppliedDone;
+
+  /// No description provided for @bpAppliedNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui non ci sono file da scrivere'**
+  String get bpAppliedNothing;
+
+  /// No description provided for @bpNextTagline.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi la tagline'**
+  String get bpNextTagline;
+
+  /// No description provided for @bpNextLogo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi il logo'**
+  String get bpNextLogo;
+
+  /// No description provided for @bpNextLogoWeak.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema il logo per le icone'**
+  String get bpNextLogoWeak;
+
+  /// No description provided for @bpNextColors.
+  ///
+  /// In it, this message translates to:
+  /// **'Rendi leggibili i colori'**
+  String get bpNextColors;
+
+  /// No description provided for @bpNextFonts.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli i caratteri'**
+  String get bpNextFonts;
+
+  /// No description provided for @bpNextApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta il brand nel progetto'**
+  String get bpNextApply;
+
+  /// No description provided for @bpNextDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brand è completo'**
+  String get bpNextDone;
+
+  /// No description provided for @bpNextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il prossimo passo'**
+  String get bpNextHint;
+
+  /// No description provided for @bpNextDoneHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Usalo: sito, archivio, agente'**
+  String get bpNextDoneHint;
+
+  /// No description provided for @bpEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non ha ancora un brand'**
+  String get bpEmptyTitle;
+
+  /// No description provided for @bpEmptyText.
+  ///
+  /// In it, this message translates to:
+  /// **'Un nome, un logo, i colori e i caratteri: poi il progetto e l’agente usano sempre quelli.'**
+  String get bpEmptyText;
+
+  /// No description provided for @bpCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea il brand'**
+  String get bpCreate;
+
+  /// No description provided for @bpCreateFromLogo.
+  ///
+  /// In it, this message translates to:
+  /// **'Parti dal logo'**
+  String get bpCreateFromLogo;
+
+  /// No description provided for @bpSaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvo…'**
+  String get bpSaving;
+
+  /// No description provided for @bpNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Da salvare'**
+  String get bpNotSaved;
+
+  /// No description provided for @bpAllSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto salvato'**
+  String get bpAllSaved;
+
+  /// No description provided for @bpUndoTip.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna a prima dell’ultima modifica salvata'**
+  String get bpUndoTip;
+
+  /// No description provided for @bpTaglineHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti serve un’idea?'**
+  String get bpTaglineHelp;
+
+  /// No description provided for @bpTaglineHelpHint.
+  ///
+  /// In it, this message translates to:
+  /// **'L’agente legge il progetto e propone tre tagline.'**
+  String get bpTaglineHelpHint;
+
+  /// No description provided for @bpAskTagline.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi tre tagline'**
+  String get bpAskTagline;
+
+  /// No description provided for @bpAskTaglinePrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi il progetto e proponi tre tagline per «{name}», ognuna sotto i 60 caratteri, con una riga sul perché.'**
+  String bpAskTaglinePrompt(String name);
+
+  /// No description provided for @bpGrounds.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove funziona'**
+  String get bpGrounds;
+
+  /// No description provided for @bpGroundsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Se su uno sfondo sparisce, aggiungi una variante.'**
+  String get bpGroundsHint;
+
+  /// No description provided for @bpSamples.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si vede'**
+  String get bpSamples;
+
+  /// No description provided for @bpSamplesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo, scheda e pulsanti con i tuoi colori.'**
+  String get bpSamplesHint;
+
+  /// No description provided for @bpPairings.
+  ///
+  /// In it, this message translates to:
+  /// **'Abbinamenti pronti'**
+  String get bpPairings;
+
+  /// No description provided for @bpPairingsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tre famiglie che stanno bene insieme, con un tocco.'**
+  String get bpPairingsHint;
+
+  /// No description provided for @bpPairing.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, modern{Moderno} elegant{Elegante} friendly{Amichevole} other{{name}}}'**
+  String bpPairing(String name);
+
+  /// No description provided for @bpRoleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, display{Nome, titoli e numeri grandi} body{Tutto quello che si legge} mono{Codice e dati} other{{name}}}'**
+  String bpRoleHint(String name);
+
+  /// No description provided for @bpShape.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, all{Tutte} square{Quadrate} portrait{Verticali} landscape{Orizzontali} other{{name}}}'**
+  String bpShape(String name);
+
+  /// No description provided for @bpShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutte ({count})'**
+  String bpShowAll(int count);
+
+  /// No description provided for @bpDropRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'«{file}» non va bene qui: guarda il tipo di file.'**
+  String bpDropRefused(String file);
+
+  /// No description provided for @bpFontUsed.
+  ///
+  /// In it, this message translates to:
+  /// **'Usato per {roles}'**
+  String bpFontUsed(String roles);
+
+  /// No description provided for @bpFontUnused.
+  ///
+  /// In it, this message translates to:
+  /// **'Non usato da nessun ruolo'**
+  String get bpFontUnused;
+
+  /// No description provided for @bpSourceFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Un file'**
+  String get bpSourceFile;
+
+  /// No description provided for @bpSourceOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca di nuovo per togliere la fonte'**
+  String get bpSourceOff;
+
+  /// No description provided for @bpNoFont.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun font per questo ruolo.'**
+  String get bpNoFont;
+
+  /// No description provided for @bpFontMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'File mancante o non leggibile: «{file}».'**
+  String bpFontMissing(String file);
+
+  /// No description provided for @bpFontFallback.
+  ///
+  /// In it, this message translates to:
+  /// **'Se «{family}» non è installato sul computer, qui vedi il font di default.'**
+  String bpFontFallback(String family);
+
+  /// No description provided for @bpFontSample.
+  ///
+  /// In it, this message translates to:
+  /// **'Ma la volpe, col suo balzo, ha raggiunto il quieto Fido.'**
+  String get bpFontSample;
+
+  /// No description provided for @bpVideoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Brevi video col tuo brand, fatti sul tuo computer.'**
+  String get bpVideoHint;
+
+  /// No description provided for @bpApplyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi ogni modifica prima che venga scritta. I file scritti da te non si toccano.'**
+  String get bpApplyHint;
+
+  /// No description provided for @bpReviewApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Rivedi e applica'**
+  String get bpReviewApply;
+
+  /// No description provided for @bpRowDone.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiornato'**
+  String get bpRowDone;
+
+  /// No description provided for @bpRowStale.
+  ///
+  /// In it, this message translates to:
+  /// **'da aggiornare'**
+  String get bpRowStale;
+
+  /// No description provided for @bpRowTodo.
+  ///
+  /// In it, this message translates to:
+  /// **'da scrivere'**
+  String get bpRowTodo;
+
+  /// No description provided for @bpZip.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta via il brand'**
+  String get bpZip;
+
+  /// No description provided for @bpZipHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Loghi, grafiche, font e colori in un file .zip, da mandare a chi vuoi.'**
+  String get bpZipHint;
+
+  /// No description provided for @bpZipGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta .zip'**
+  String get bpZipGo;
+
+  /// No description provided for @bpZipDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato in {path}'**
+  String bpZipDone(String path);
+
+  /// No description provided for @bpZipSkipped.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Salvato in {path}. Un file non si leggeva ed è rimasto fuori.} other{Salvato in {path}. {count} file non si leggevano e sono rimasti fuori.}}'**
+  String bpZipSkipped(String path, int count);
+
+  /// No description provided for @bpAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Fallo usare all’agente'**
+  String get bpAsk;
+
+  /// No description provided for @bpAskHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivo la richiesta nella chat: la leggi e la mandi tu.'**
+  String get bpAskHint;
+
+  /// No description provided for @bpAskPost.
+  ///
+  /// In it, this message translates to:
+  /// **'Un post per i social'**
+  String get bpAskPost;
+
+  /// No description provided for @bpAskPostPrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara un post per i social con il brand di questo progetto: usa il logo, i colori e i caratteri del kit.'**
+  String get bpAskPostPrompt;
+
+  /// No description provided for @bpAskPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Una pagina di presentazione'**
+  String get bpAskPage;
+
+  /// No description provided for @bpAskPagePrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea una pagina di presentazione di questo progetto con il suo brand: logo, colori, caratteri e tagline del kit.'**
+  String get bpAskPagePrompt;
+
+  /// No description provided for @bpAskReview.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla se il progetto segue il brand'**
+  String get bpAskReview;
+
+  /// No description provided for @bpAskReviewPrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla dove il progetto non segue il suo brand (colori, caratteri, logo, nome) e dimmi cosa cambieresti, senza modificare niente.'**
+  String get bpAskReviewPrompt;
+
+  /// No description provided for @bpAsked.
+  ///
+  /// In it, this message translates to:
+  /// **'La richiesta è nella chat: la mandi tu quando vuoi.'**
+  String get bpAsked;
+
+  /// No description provided for @bpSiteAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricrea il sito'**
+  String get bpSiteAgain;
+
+  /// No description provided for @bpBrand.
+  ///
+  /// In it, this message translates to:
+  /// **'Brand'**
+  String get bpBrand;
+
+  /// No description provided for @pbTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Brand · {name}'**
+  String pbTitle(String name);
+
+  /// No description provided for @pbReadOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Da questo telefono il brand si guarda soltanto: per cambiarlo da qui aggiorna BrainiacPlus sul computer.'**
+  String get pbReadOnly;
+
+  /// No description provided for @pbUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file del brand non si legge: sistemalo sul computer.'**
+  String get pbUnreadable;
+
+  /// No description provided for @pbMerged.
+  ///
+  /// In it, this message translates to:
+  /// **'Intanto il brand era cambiato sul computer: ho tenuto tutte e due le modifiche.'**
+  String get pbMerged;
+
+  /// No description provided for @pbOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Per scriverlo nei file del progetto usa «Applica» sul computer.'**
+  String get pbOnComputer;
+
+  /// No description provided for @pbAddOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Per aggiungerne altri usa la pagina Brand sul computer.'**
+  String get pbAddOnComputer;
+
+  /// No description provided for @pbNoGraphics.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna grafica'**
+  String get pbNoGraphics;
+
+  /// No description provided for @pbMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Un altro file si vede sul computer.} other{Altri {count} file si vedono sul computer.}}'**
+  String pbMore(int count);
+
+  /// No description provided for @pbImageFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa immagine non si apre qui: guardala sul computer.'**
+  String get pbImageFailed;
 
   /// No description provided for @suEyebrow.
   ///

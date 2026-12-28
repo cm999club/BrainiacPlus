@@ -104,7 +104,7 @@ shoot "$ipad" ipad-14-macchina machine "" landscape
 shoot "$ipad" ipad-15-voce voice "" landscape
 shoot "$ipad" ipad-20-plancia-verticale dashboard
 shoot "$ipad" ipad-21-anteprima-verticale projects file
-shoot "$ipad" ipad-22-identita-verticale projects identity
+shoot "$ipad" ipad-22-brand-verticale projects brand
 shoot "$ipad" ipad-23-skill-verticale projects skills
 shoot "$ipad" ipad-24-nuova-attivita-verticale automations new-automation
 shoot "$ipad" ipad-25-modelli-verticale models
@@ -135,6 +135,11 @@ shoot "$iphone" iphone-08-modelli models
 shoot "$iphone" iphone-09-voce voice
 shoot "$iphone" iphone-10-agenti agents
 shoot "$iphone" iphone-11-macchina machine
+shoot "$iphone" iphone-16-brand projects brand
+shoot "$iphone" iphone-17-brand-colori projects brand-colours
+shoot "$iphone" iphone-18-brand-caratteri projects brand-fonts
+shoot "$iphone" iphone-19-brand-logo projects brand-logo
+shoot "$iphone" iphone-21-brand-grafiche projects brand-graphics
 for name in calendario posta drive fogli meteo analytics whatsapp conversazione database righe web github; do
   answers="$(boxes_of "$name")"
   shoot "$iphone" "iphone-12-box-$name" chat chat

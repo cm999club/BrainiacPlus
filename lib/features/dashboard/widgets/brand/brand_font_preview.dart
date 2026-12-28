@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/brand_hub/brand_assets.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../hud/hud_theme.dart';
 
 /// L'anteprima di un font del brand: un campione scritto nella famiglia
@@ -14,7 +15,7 @@ import '../hud/hud_theme.dart';
 class BrandFontPreview extends StatefulWidget {
   /// Il campione: lettere, cifre e una frase, per giudicare un font a colpo
   /// d'occhio.
-  static const sample = 'Aa Ee Gg 0123456789 — Il rapido volpe salta il cane.';
+  static const letters = 'Aa Ee Gg 0123456789';
 
   /// La chiave sotto cui si carica un font caricato: il percorso e la taglia
   /// del file, così un file riscritto sotto lo stesso nome si carica di nuovo
@@ -32,17 +33,22 @@ class BrandFontPreview extends StatefulWidget {
   final String? file;
   final bool unset;
 
+  /// The sample is a line of code.
+  final bool mono;
+
   const BrandFontPreview({
     super.key,
     required String this.family,
     required this.source,
     this.file,
+    this.mono = false,
   }) : unset = false;
 
   const BrandFontPreview.unset({super.key})
     : family = null,
       source = FontSource.system,
       file = null,
+      mono = false,
       unset = true;
 
   @override
@@ -97,7 +103,7 @@ class _BrandFontPreviewState extends State<BrandFontPreview> {
     if (widget.unset) {
       return _frame(
         Text(
-          'Nessun font per questo ruolo.',
+          context.l10n.bpNoFont,
           style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
         ),
       );
@@ -109,7 +115,7 @@ class _BrandFontPreviewState extends State<BrandFontPreview> {
       if (!File(file).existsSync()) {
         return _frame(
           _caption(
-            'File mancante o non leggibile: «${file.split('/').last}».',
+            context.l10n.bpFontMissing(file.split('/').last),
             danger: true,
           ),
           family: family,
@@ -121,7 +127,7 @@ class _BrandFontPreviewState extends State<BrandFontPreview> {
           if (snap.data == false) {
             return _frame(
               _caption(
-                'File mancante o non leggibile: «${widget.file!.split('/').last}».',
+                context.l10n.bpFontMissing(file.split('/').last),
                 danger: true,
               ),
               family: family,
@@ -138,20 +144,35 @@ class _BrandFontPreviewState extends State<BrandFontPreview> {
       );
     }
     final notInstalledNote = widget.source == FontSource.google
-        ? 'Se «$family» non è installato sul sistema, qui vedi il font di '
-              'default.'
+        ? context.l10n.bpFontFallback(family)
         : null;
     return _frame(_sample(family), family: family, note: notInstalledNote);
   }
 
-  Widget _sample(String? fontFamily) => Text(
-    BrandFontPreview.sample,
-    style: TextStyle(
-      color: Colors.white,
-      fontSize: 22,
-      height: 1.3,
-      fontFamily: fontFamily,
-    ),
+  /// Big, as a title or a price is; then small, as a text is read.
+  Widget _sample(String? fontFamily) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final (text, size) in [
+        (BrandFontPreview.letters, 26.0),
+        (
+          widget.mono
+              ? "final brand = Brand('0O 1lI {} => ;');"
+              : context.l10n.bpFontSample,
+          14.0,
+        ),
+      ])
+        Text(
+          text,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: size,
+            height: 1.4,
+            fontFamily: fontFamily,
+          ),
+        ),
+    ],
   );
 
   Widget _caption(String text, {bool danger = false}) => Text(

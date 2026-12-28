@@ -155,7 +155,7 @@ private struct ProjectCard: View {
             Button { router.open(.files(project, dir: "")) } label: {
                 Label("I tuoi file", systemImage: "photo.on.rectangle")
             }
-            Button { router.open(.identity(project)) } label: { Label("Identità", systemImage: "paintpalette") }
+            Button { router.open(.brand(project)) } label: { Label("Brand", systemImage: "paintpalette") }
             Button { router.open(.skills(project)) } label: { Label("Skill", systemImage: "wand.and.stars") }
         } label: {
             Image(systemName: "ellipsis")
@@ -377,8 +377,8 @@ struct ProjectView: View {
     private var kit: some View {
         GlassSection(title: "Strumenti del progetto", symbol: "wand.and.stars") {
             VStack(spacing: 12) {
-                NavigationRow(symbol: "paintpalette", title: "Identità", line: "Nome, colori e caratteri") {
-                    router.open(.identity(project))
+                NavigationRow(symbol: "paintpalette", title: "Brand", line: "Nome, logo, colori, caratteri e grafiche") {
+                    router.open(.brand(project))
                 }
                 GlassDivider()
                 NavigationRow(
@@ -830,99 +830,6 @@ struct SkillsView: View {
                 failure = error.reason
             } catch {
                 failure = LinkCopy.lostLink
-            }
-        }
-    }
-}
-
-/// L'identità del progetto: nome, colori e caratteri, in sola lettura.
-struct IdentityView: View {
-    let project: PhoneProjectItem
-    let session: SessionClient
-
-    /// Il valore di dentro è nil se il progetto non ha ancora un'identità.
-    @State private var live: Live<PhoneIdentityItem?>
-
-    init(project: PhoneProjectItem, session: SessionClient) {
-        self.project = project
-        self.session = session
-        _live = State(initialValue: Live {
-            try await session.read("project.identity", of: project) { answer -> PhoneIdentityItem?? in
-                .some(SessionResults.identity(from: answer))
-            }
-        })
-    }
-
-    var body: some View {
-        Page(title: "Identità", subtitle: project.name, column: 860, refresh: { await live.refresh() }) {
-            LiveContent(live: live) { identity in
-                if let identity {
-                    name(identity)
-                    colours(identity)
-                    fonts(identity)
-                } else {
-                    Hint(text: "Questo progetto non ha ancora un'identità. Si sceglie sul computer, nel pannello «Brand e identità».")
-                }
-            }
-        }
-        .task(id: session.isOpen) { if session.isOpen { await live.refresh() } }
-    }
-
-    private func name(_ identity: PhoneIdentityItem) -> some View {
-        HStack(spacing: 16) {
-            if let logo = session.logos[project.path] ?? nil, let image = UIImage(data: logo.bytes) {
-                Image(uiImage: image).resizable().scaledToFit().frame(width: 72, height: 72)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(identity.name).font(.largeTitle.weight(.heavy))
-                if !identity.tagline.isEmpty { Text(identity.tagline).font(.title3).foregroundStyle(.secondary) }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(20)
-        .glass()
-    }
-
-    private func colours(_ identity: PhoneIdentityItem) -> some View {
-        let main: [(String, String?)] = [
-            ("Primario", identity.primary), ("Secondario", identity.secondary), ("Accento", identity.accent),
-            ("Sfondo chiaro", identity.background?.light), ("Sfondo scuro", identity.background?.dark),
-            ("Testo chiaro", identity.text?.light), ("Testo scuro", identity.text?.dark),
-        ]
-        let known = main.compactMap { label, hex in hex.map { (label: label, hex: $0) } }
-        return GlassSection(title: "Colori", symbol: "paintpalette") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 12) {
-                ForEach(known, id: \.label) { item in
-                    VStack(alignment: .leading, spacing: 6) {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color(hexText: item.hex) ?? .gray)
-                            .frame(height: 64)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(.white.opacity(0.2), lineWidth: 1)
-                            }
-                        Text(item.label).font(.subheadline.weight(.semibold))
-                        Text(item.hex).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private func fonts(_ identity: PhoneIdentityItem) -> some View {
-        let known = [("Titoli", identity.fontDisplay), ("Testo", identity.fontBody), ("Codice", identity.fontMono)]
-            .compactMap { label, font in font.map { (label: label, font: $0) } }
-        if !known.isEmpty {
-            GlassSection(title: "Caratteri", symbol: "textformat") {
-                VStack(spacing: 10) {
-                    ForEach(known, id: \.label) { item in
-                        HStack {
-                            Text(item.label).foregroundStyle(.secondary)
-                            Spacer()
-                            Text(item.font).fontWeight(.semibold)
-                        }
-                    }
-                }
             }
         }
     }
