@@ -11,8 +11,10 @@ import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/services/engine_live.dart';
 import 'package:brainiac_plus/core/services/qwen_model.dart';
+import 'package:brainiac_plus/core/services/voice_input_service.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/widgets/cosmic/cosmic_backdrop.dart';
+import 'package:brainiac_plus/features/ai_assistant/controllers/voice_capture_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/ai_chat_panel.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_presence_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_state.dart';
@@ -20,6 +22,7 @@ import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/engines_live_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
+import 'package:brainiac_plus/features/voice/voice_key.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +62,27 @@ class _Qwen4Probe extends EngineProbe {
       QwenProps(modelPath: '/models/${QwenModel.qwen4.ggufFile}');
 }
 
+/// Un microfono finto che ascolta e basta.
+class _OpenMic extends VoiceInputService {
+  _OpenMic() : super(home: '/fake');
+
+  @override
+  VoiceTooling detect() => const VoiceTooling(recorder: '/r', handy: '/h');
+
+  @override
+  Future<MicDiagnosis> diagnose() async => const MicDiagnosis(
+    health: MicHealth.ok,
+    sources: [AudioSource(id: 'mic', label: 'Microfono', isMonitor: false)],
+  );
+
+  @override
+  Future<bool> startRecording({String? deviceId}) async => true;
+
+  @override
+  Future<String?> stopAndTranscribe({String language = 'it'}) async =>
+      'Aggiungi una pagina con gli orari di apertura';
+}
+
 void main() {
   final dir = Platform.environment['CHAT_BARS_PNG'];
 
@@ -73,11 +97,14 @@ void main() {
       double height = 560,
       String? text,
       String? tap,
+      Duration? listening,
+      bool closesAlone = false,
     }) async {
       tester.view.physicalSize = Size(width * 2, height * 2);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       final key = GlobalKey();
+      final mic = _OpenMic();
       final h = ChatHarness.create(
         extra: [
           extendedSettingsProvider.overrideWith(
@@ -85,6 +112,7 @@ void main() {
               const ExtendedAppSettings(aiBackendPreset: 'llamacpp'),
             ),
           ),
+          voiceInputServiceProvider.overrideWithValue(mic),
           engineProbeProvider.overrideWithValue(_Qwen4Probe()),
           backendStatusProvider.overrideWith(
             (ref) async => (primary: true, fallback: false),
@@ -107,9 +135,14 @@ void main() {
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
               theme: AppTheme.darkTheme,
-              home: const Scaffold(
-                backgroundColor: Neon.deep,
-                body: AiChatPanel(lockScope: true),
+              home: Builder(
+                builder: (_) {
+                  const page = Scaffold(
+                    backgroundColor: Neon.deep,
+                    body: AiChatPanel(lockScope: true),
+                  );
+                  return closesAlone ? const VoiceKeyHost(child: page) : page;
+                },
               ),
             ),
           ),
@@ -139,6 +172,22 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
+      if (listening != null) {
+        // Come lo avvia Ctrl+M: non dal pulsante del microfono.
+        await h.container
+            .read(voiceCaptureProvider.notifier)
+            .toggle(toComposer: false);
+        await tester.pump();
+        for (var i = 0; i < listening.inSeconds; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+      }
+      if (closesAlone) {
+        mic.onCaptureEnded!(VoiceCaptureEnd.limit);
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
       expect(tester.takeException(), isNull);
       await decodeImages();
       await tester.runAsync(() async {
@@ -155,6 +204,25 @@ void main() {
     testWidgets('media', (t) => shoot(t, 'media-610', width: 610));
     testWidgets('larga', (t) => shoot(t, 'larga-1180', width: 1180));
     testWidgets('stretta', (t) => shoot(t, 'stretta-380', width: 380));
+    testWidgets(
+      'in ascolto da Ctrl+M',
+      (t) => shoot(
+        t,
+        'in-ascolto',
+        width: 760,
+        listening: const Duration(seconds: 12),
+      ),
+    );
+    testWidgets(
+      'il microfono si chiude da solo',
+      (t) => shoot(
+        t,
+        'microfono-chiuso',
+        width: 760,
+        listening: const Duration(seconds: 2),
+        closesAlone: true,
+      ),
+    );
     testWidgets('bassa', (t) => shoot(t, 'bassa-900', width: 900, height: 420));
     testWidgets(
       'menu del motore',

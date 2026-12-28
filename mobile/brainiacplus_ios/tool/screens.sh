@@ -18,6 +18,31 @@ mkdir -p "$out"
 answers="$(jq -c --slurpfile recipes "$fixtures/session_project_recipes.json" \
   '. + {"project.recipes": $recipes[0].message.result}' tool/demo.json)"
 
+# La stessa chat con una risposta per ogni box nominato (`session_chat_boxes`).
+boxes_of() {
+  jq -c --slurpfile file "$fixtures/session_chat_boxes.json" --arg names "$1" '
+    ."chat.read" = {more: false, messages: [
+      $names | split(" ") | to_entries[] | .key as $n | .value as $name |
+      {id: "q\($n)", role: "user", content: ("Fammi vedere: " + $name)},
+      {id: "s\($n)", role: "assistant", run: "step", content: "**✓ usa** `box/\($name)` · 1 riga",
+       boxes: [$file[0].boxes[$name]]},
+      {id: "r\($n)", role: "assistant", run: "report", content: "Ecco."}
+    ]}' <<<"$linked"
+}
+
+# La chat aperta con una domanda dell'agente che aspetta: la fixture, nata qui.
+question_here() {
+  jq -c --slurpfile file "$fixtures/session_interactions_list.json" '
+    ."projects.list".projects[0].path as $here |
+    ."interactions.list" = {canAnswer: true, interactions:
+      [$file[0].message.result.interactions[0] + {project: $here, sessionId: "c1"}]}' <<<"$linked"
+}
+
+# La stessa chat senza il permesso di far lavorare l'agente.
+access_here() {
+  jq -c --argjson access "$1" '. + {"agent.access": $access}' <<<"$linked"
+}
+
 # Il primo simulatore disponibile il cui nome comincia così.
 udid_of() {
   xcrun simctl list devices available --json |
@@ -123,6 +148,14 @@ shoot "$ipad" ipad-23-skill-verticale projects skills
 shoot "$ipad" ipad-24-nuova-attivita-verticale automations new-automation
 shoot "$ipad" ipad-25-modelli-verticale models
 shoot "$ipad" ipad-26-computer-verticale dashboard link
+answers="$(boxes_of "calendario fogli")"
+shoot "$ipad" ipad-16-box-google chat chat landscape
+answers="$(boxes_of "whatsapp database")"
+shoot "$ipad" ipad-17-box-whatsapp-database chat chat landscape
+answers="$(question_here)"
+shoot "$ipad" ipad-18-domanda chat chat landscape
+answers="$(access_here '{"allowed":false,"mode":"agent"}')"
+shoot "$ipad" ipad-19-permesso chat chat landscape
 answers=""
 shoot "$ipad" ipad-30-da-collegare dashboard "" landscape
 shoot "$ipad" ipad-31-collegamento dashboard link
@@ -155,6 +188,16 @@ shoot "$iphone" iphone-08-modelli models
 shoot "$iphone" iphone-09-voce voice
 shoot "$iphone" iphone-10-agenti agents
 shoot "$iphone" iphone-11-macchina machine
+for name in calendario posta drive fogli meteo analytics whatsapp conversazione database righe web github; do
+  answers="$(boxes_of "$name")"
+  shoot "$iphone" "iphone-12-box-$name" chat chat
+done
+answers="$(question_here)"
+shoot "$iphone" iphone-13-domanda chat chat
+answers="$(access_here '{"allowed":false,"mode":"agent"}')"
+shoot "$iphone" iphone-14-permesso-chiedi chat chat
+answers="$(access_here '{"allowed":false,"mode":"agent","asking":true}')"
+shoot "$iphone" iphone-15-permesso-aspetta chat chat
 answers=""
 shoot "$iphone" iphone-20-da-collegare dashboard
 ls -la "$out"

@@ -4,15 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/brainiac/brainiac_figure.dart';
+import '../../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../../../core/window/page_title.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../phone_session_client.dart';
 import '../phone_haptics.dart';
+import 'phone_chat_bubbles.dart';
 import 'phone_link_banner.dart';
 import 'phone_retry_state.dart';
 import 'phone_session_models.dart';
 import 'phone_session_providers.dart';
 import '../phone_messages.dart';
+import 'phone_agent_access.dart';
 import 'phone_question_card.dart';
 import 'phone_skills_sheet.dart';
 import '../../dashboard/widgets/hud/hud_contrast.dart';
@@ -50,6 +54,15 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   static const _maxTitleLength = 80;
 
   final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final _focus = FocusNode();
+
+  /// Si sta leggendo più su: c'è il pulsante per tornare in fondo.
+  var _away = false;
+
+  /// Una domanda aspetta, ma si sta leggendo più su e non si vede.
+  var _askHidden = false;
+  final _askKey = GlobalKey();
   late PhoneScope _project = widget.project;
   late String _projectName = widget.projectName;
   late String _sessionId = widget.sessionId;
@@ -63,6 +76,9 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   var _loaded = false;
   var _more = false;
   var _busy = false;
+
+  /// Il compito in corso è in questa chat: la run in fondo sta crescendo.
+  var _here = false;
 
   /// Il compito in corso è in questa chat e legge i messaggi mentre lavora.
   /// Un computer di prima non lo dice: si aspetta, come prima.
@@ -80,6 +96,17 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(() {
+      final away = _scroll.offset > 500;
+      final ask = _askKey.currentContext?.size?.height ?? 0;
+      final hidden = _waiting.isNotEmpty && _scroll.offset > ask - 60;
+      if (away != _away || hidden != _askHidden) {
+        setState(() {
+          _away = away;
+          _askHidden = hidden;
+        });
+      }
+    });
     _events = _client.events.listen(_onEvent);
     unawaited(_load());
   }
@@ -88,6 +115,8 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   void dispose() {
     _events?.cancel();
     _input.dispose();
+    _scroll.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -129,6 +158,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
         setState(() {
           _busy = running;
           _reads = false;
+          if (!running) _here = false;
         });
         if (running) unawaited(_reloadFocus());
       case 'focus.changed':
@@ -158,6 +188,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
       _canAnswer = false;
       _busy = false;
       _reads = false;
+      _here = false;
       _loaded = false;
     });
     unawaited(_load());
@@ -182,10 +213,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
       final waiting = await _waitingHere();
       if (!mounted || stale()) return;
       setState(() {
-        if (waiting != null) {
-          _waiting = waiting.items;
-          _canAnswer = waiting.canAnswer;
-        }
+        if (waiting != null) _take(waiting);
         _messages = _parse(result['messages']);
         _more = result['more'] == true;
         _loaded = true;
@@ -193,6 +221,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
         if (focus != null) {
           _busy = focus.$1;
           _reads = focus.$2;
+          _here = focus.$3;
         }
       });
     } on PhoneApiException catch (e) {
@@ -260,29 +289,63 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   Future<void> _reloadWaiting() async {
     final waiting = await _waitingHere();
     if (!mounted || waiting == null) return;
-    setState(() {
-      _waiting = waiting.items;
-      _canAnswer = waiting.canAnswer;
-    });
+    setState(() => _take(waiting));
+  }
+
+  /// Le domande in attesa. Una nuova si porta sullo schermo dal suo inizio,
+  /// se la persona è in fondo alla chat: chi legge più su resta dov'è, e lo
+  /// avvisa il pulsante.
+  void _take(({List<PhoneInteraction> items, bool canAnswer}) waiting) {
+    final fresh = waiting.items.any((i) => _waiting.every((w) => w.id != i.id));
+    _waiting = waiting.items;
+    _canAnswer = waiting.canAnswer;
+    if (_waiting.isEmpty) _askHidden = false;
+    if (!fresh) return;
+    if (_scroll.hasClients && _scroll.offset > 80) {
+      _askHidden = true;
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showAsk());
+    }
+  }
+
+  /// Porta le domande sullo schermo dal loro inizio; se ci stanno intere,
+  /// in fondo.
+  void _showAsk() {
+    if (!mounted) return;
+    final card = _askKey.currentContext;
+    if (card != null) {
+      // La lista è rovesciata: 1 allinea le due cime.
+      unawaited(Scrollable.ensureVisible(card, alignment: 1));
+    } else if (_scroll.hasClients) {
+      _scroll.jumpTo(0);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final card = _askKey.currentContext;
+        if (mounted && card != null) {
+          unawaited(Scrollable.ensureVisible(card, alignment: 1));
+        }
+      });
+    }
   }
 
   Future<void> _reloadFocus() async {
     final focus = await _focusBusy();
     if (!mounted || focus == null) return;
     // Se lavora lo dice l'evento, che può essere più nuovo di questa risposta.
-    setState(() => _reads = _busy && focus.$1 && focus.$2);
+    setState(() {
+      _reads = _busy && focus.$1 && focus.$2;
+      _here = _busy && focus.$1 && focus.$3;
+    });
   }
 
-  /// Se il computer lavora, e se lo fa qui leggendo i messaggi che arrivano.
-  Future<(bool, bool)?> _focusBusy() async {
+  /// Se il computer lavora, se lo fa qui leggendo i messaggi che arrivano, e
+  /// se la chat che mostra è questa.
+  Future<(bool, bool, bool)?> _focusBusy() async {
     try {
       final focus = await _client.call('focus.get');
-      return (
-        focus['busy'] == true,
-        focus['readsWhileWorking'] == true &&
-            focus['project'] == _project &&
-            focus['sessionId'] == _sessionId,
-      );
+      final here =
+          focus['project'] == _project && focus['sessionId'] == _sessionId;
+      final busy = focus['busy'] == true;
+      return (busy, here && focus['readsWhileWorking'] == true, here && busy);
     } on PhoneApiException {
       return null;
     }
@@ -315,8 +378,13 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     }
   }
 
-  Future<void> _send() async {
-    final text = _input.text.trim();
+  /// L'ultima cosa chiesta dalla persona in questa chat.
+  String? get _lastAsked =>
+      _messages.where((m) => m.isUser).lastOrNull?.content.trim();
+
+  /// [again]: la richiesta di prima, senza toccare quello che c'è nel campo.
+  Future<void> _send([String? again]) async {
+    final text = again ?? _input.text.trim();
     if (text.isEmpty || _sending) return;
     unawaited(phoneTapFeedback());
     setState(() {
@@ -330,7 +398,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
         'text': text,
         'follow': widget.follow,
       });
-      _input.clear();
+      if (again == null) _input.clear();
     } on PhoneApiException catch (e) {
       // Il testo resta: un invio rifiutato non si perde.
       if (e.code == 'notActive') await _followPc();
@@ -449,9 +517,10 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
     final canWrite = connected && (!_busy || adds) && !_sending;
 
     return Scaffold(
-      backgroundColor: HudTheme.background,
+      backgroundColor: Neon.night,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
         titleSpacing: 0,
         title: PageTitle.inAppBar(
           child: Column(
@@ -489,55 +558,60 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
           if (widget.follow)
             const Padding(
               padding: EdgeInsets.only(right: 14),
-              child: Icon(AppIcons.chat, size: 20, color: HudTheme.accent),
+              child: Icon(AppIcons.chat, size: 20, color: Neon.lilac),
             ),
         ],
       ),
-      body: Column(
-        children: [
-          const PhoneLinkBanner(),
-          Expanded(child: _body()),
-          if (_waiting.isNotEmpty)
-            ConstrainedBox(
-              // Dello spazio che resta sopra la tastiera, non dello schermo.
-              constraints: BoxConstraints(
-                maxHeight:
-                    (MediaQuery.sizeOf(context).height -
-                        MediaQuery.viewInsetsOf(context).bottom) *
-                    0.4,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final i in _waiting)
-                      PhoneQuestionCard(
-                        key: ValueKey('card.${i.id}'),
-                        interaction: i,
-                        canAnswer: _canAnswer,
-                        onAnswered: () {
-                          // Accettata: esce subito, poi si rilegge il resto.
-                          setState(() {
-                            _waiting = [
-                              for (final w in _waiting)
-                                if (w.id != i.id) w,
-                            ];
-                          });
-                          unawaited(_load(quiet: true));
-                        },
-                        onStale: () => unawaited(_load(quiet: true)),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          _composer(canWrite, connected),
-        ],
+      body: CosmicBackdrop(
+        focus: const Alignment(-0.6, -0.9),
+        child: Column(
+          children: [
+            const PhoneLinkBanner(),
+            Expanded(child: _body(canWrite)),
+            _composer(canWrite, connected),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _body() {
+  /// Una frase per cominciare entra nel campo: la manda la persona.
+  void _start(String text) {
+    _input.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _focus.requestFocus();
+  }
+
+  /// Le domande in attesa, in fondo alla conversazione: la risposta sta dove
+  /// si legge il resto.
+  Widget _asks() => Column(
+    key: _askKey,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final i in _waiting)
+        PhoneQuestionCard(
+          key: ValueKey('card.${i.id}'),
+          interaction: i,
+          canAnswer: _canAnswer,
+          onAnswered: () {
+            // Accettata: esce subito, poi si rilegge il resto.
+            setState(() {
+              _waiting = [
+                for (final w in _waiting)
+                  if (w.id != i.id) w,
+              ];
+              _askHidden = false;
+            });
+            unawaited(_load(quiet: true));
+          },
+          onStale: () => unawaited(_load(quiet: true)),
+        ),
+    ],
+  );
+
+  Widget _body(bool canWrite) {
     if (!_loaded) return const Center(child: CircularProgressIndicator());
     if (_loadError != null && _messages.isEmpty) {
       return PhoneRetryState(
@@ -548,42 +622,102 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
         },
       );
     }
-    if (_messages.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Text(
-            context.l10n.pcvEmpty,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.45,
-              color: hudMuted(context, 0.7),
-            ),
-          ),
-        ),
+    if (_messages.isEmpty && _waiting.isEmpty) {
+      return _EmptyChat(
+        inProject: _project != null,
+        onPick: canWrite ? _start : null,
       );
     }
     // Rovesciata: il più recente sta in basso senza controller da inseguire.
-    final reversed = _messages.reversed.toList();
-    return ListView.builder(
+    final entries = phoneChatEntries(_messages, running: _here);
+    final last = entries.length - 1;
+    final asks = _waiting.isEmpty ? 0 : 1;
+    final list = ListView.builder(
+      controller: _scroll,
       reverse: true,
       // Scorrere i messaggi chiude la tastiera, come in ogni chat.
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      itemCount: reversed.length + (_more ? 1 : 0),
-      itemBuilder: (context, i) {
-        if (i == reversed.length) {
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      itemCount: asks + entries.length + (_more ? 1 : 0),
+      itemBuilder: (context, index) {
+        final i = index - asks;
+        if (i < 0) return _asks();
+        if (i == entries.length) {
           return TextButton(
             onPressed: _loadOlder,
-            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: TextButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: Neon.lilac,
+            ),
             child: Text(context.l10n.pcvShowOlder),
           );
         }
-        return _Bubble(message: reversed[i]);
+        final at = last - i;
+        final entry = entries[at];
+        final day = phoneDayLabel(
+          context,
+          _messages[entry.start].at,
+          at == 0 ? null : _messages[entry.start - 1].at,
+        );
+        return Column(
+          key: ValueKey('phone.chat.entry.${entry.id}'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (day != null) PhoneDayDivider(day),
+            PhoneChatEntryView(entry: entry),
+          ],
+        );
       },
     );
+    return Stack(
+      children: [
+        Positioned.fill(child: list),
+        if (_askHidden)
+          Positioned(
+            left: 14,
+            right: 14,
+            bottom: 8,
+            child: Center(
+              child: FilledButton.icon(
+                key: const ValueKey('phone.chat.toAsk'),
+                onPressed: _showAsk,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Neon.violet,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(48, 48),
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(AppIcons.arrowDown, size: 18),
+                label: Text(context.l10n.pcvAskWaiting),
+              ),
+            ),
+          )
+        else if (_away)
+          Positioned(
+            right: 14,
+            bottom: 8,
+            child: FloatingActionButton.small(
+              key: const ValueKey('phone.chat.latest'),
+              heroTag: null,
+              tooltip: context.l10n.pcvToLatest,
+              backgroundColor: Neon.deep,
+              foregroundColor: Colors.white,
+              onPressed: () => _scroll.animateTo(
+                0,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOut,
+              ),
+              child: const Icon(AppIcons.arrowDown, size: 20),
+            ),
+          ),
+      ],
+    );
   }
+
+  static OutlineInputBorder _edge(double alpha) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(26),
+    borderSide: BorderSide(color: Neon.violet.withValues(alpha: alpha)),
+  );
 
   Widget _composer(bool canWrite, bool connected) {
     final hint = !connected
@@ -644,6 +778,13 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                   ],
                 ),
               ),
+            if (connected && _loaded)
+              PhoneAgentAccess(
+                dismissible: true,
+                onResend: canWrite && (_lastAsked ?? '').isNotEmpty
+                    ? () => unawaited(_send(_lastAsked))
+                    : null,
+              ),
             if (_sendError != null)
               Padding(
                 padding: const EdgeInsets.only(left: 6, bottom: 6),
@@ -668,6 +809,10 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                       child: IconButton.filledTonal(
                         key: const ValueKey('phone.chat.skills'),
                         onPressed: _useSkill,
+                        style: IconButton.styleFrom(
+                          foregroundColor: Neon.lilac,
+                          backgroundColor: Neon.violet.withValues(alpha: 0.18),
+                        ),
                         tooltip: context.l10n.pcvUseSkill,
                         icon: const Icon(AppIcons.bookOpen, size: 20),
                       ),
@@ -677,6 +822,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                   child: TextField(
                     key: const ValueKey('phone.chat.input'),
                     controller: _input,
+                    focusNode: _focus,
                     enabled: canWrite,
                     minLines: 1,
                     maxLines: 5,
@@ -685,15 +831,16 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                     decoration: InputDecoration(
                       hintText: hint,
                       filled: true,
-                      fillColor: HudTheme.panel.withValues(alpha: 0.8),
+                      fillColor: Neon.deep.withValues(alpha: 0.85),
+                      hintStyle: TextStyle(color: hudMuted(context, 0.7)),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 14,
                       ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
-                      ),
+                      border: _edge(0.2),
+                      enabledBorder: _edge(0.35),
+                      disabledBorder: _edge(0.15),
+                      focusedBorder: _edge(0.9),
                     ),
                   ),
                 ),
@@ -710,8 +857,14 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                           ? _send
                           : null,
                       style: IconButton.styleFrom(
-                        backgroundColor: HudTheme.accent,
+                        backgroundColor: Neon.violet,
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor: Colors.white.withValues(
+                          alpha: 0.08,
+                        ),
+                        disabledForegroundColor: Colors.white.withValues(
+                          alpha: 0.4,
+                        ),
                       ),
                       tooltip: context.l10n.commonSend,
                       icon: _sending
@@ -736,59 +889,71 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   }
 }
 
-class _Bubble extends StatelessWidget {
-  final PhoneMessage message;
+/// Una chat ancora vuota: «lei», e tre cose da cui cominciare. Un tocco
+/// scrive la frase nel campo; la manda la persona.
+class _EmptyChat extends StatelessWidget {
+  final bool inProject;
+  final ValueChanged<String>? onPick;
 
-  const _Bubble({required this.message});
+  const _EmptyChat({required this.inProject, required this.onPick});
 
   @override
   Widget build(BuildContext context) {
-    final user = message.isUser;
-    final color = message.isError
-        ? HudTheme.amber
-        : user
-        ? HudTheme.accent
-        : HudTheme.violetSoft;
-    // Chi parla, detto a TalkBack una volta sola: il testo selezionabile
-    // resta per chi vede.
-    final who = message.isError
-        ? context.l10n.pcvError
-        : user
-        ? context.l10n.pcvYou
-        : 'Core';
-    return Align(
-      alignment: user ? Alignment.centerRight : Alignment.centerLeft,
-      child: Semantics(
-        container: true,
-        label: '$who: ${message.content}',
-        child: ExcludeSemantics(
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.86,
+    final t = context.l10n;
+    final starters = inProject
+        ? [t.pcvStarterStatus, t.pcvStarterNext, t.pcvStarterFiles]
+        : [t.pcvStarterDay, t.pcvStarterWrite, t.pcvStarterExplain];
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+        child: Column(
+          children: [
+            const ExcludeSemantics(
+              child: BrainiacFigure(pose: BrainiacPose.saluto, height: 190),
             ),
-            decoration: BoxDecoration(
-              color: user
-                  ? HudTheme.accent.withValues(alpha: 0.2)
-                  : HudTheme.panel.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(18),
-                topRight: const Radius.circular(18),
-                bottomLeft: Radius.circular(user ? 18 : 4),
-                bottomRight: Radius.circular(user ? 4 : 18),
-              ),
-              border: Border.all(color: color.withValues(alpha: 0.4)),
-            ),
-            child: SelectableText(
-              message.content,
+            const SizedBox(height: 10),
+            Text(
+              t.pcvEmptyTitle,
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 15.5,
-                height: 1.4,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ),
+            const SizedBox(height: 6),
+            Text(
+              t.pcvEmpty,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.45,
+                color: hudMuted(context, 0.8),
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (onPick != null)
+              for (final (i, s) in starters.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: OutlinedButton(
+                    key: ValueKey('phone.chat.starter.$i'),
+                    onPressed: () => onPick!(s),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.white.withValues(alpha: 0.06),
+                      side: BorderSide(
+                        color: Neon.lilac.withValues(alpha: 0.35),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: Text(s, textAlign: TextAlign.center),
+                  ),
+                ),
+          ],
         ),
       ),
     );

@@ -237,9 +237,14 @@ $kArtifactRules''';
   do not invent its output.''',
       ConversationReason.phone =>
         '''- This message was typed on a phone. Messages from a phone run as a
-  conversation, without tools, even though $on is already on. If the task
-  needs the machine, say so in one line and ask the user to write the
-  request in the chat on the computer, where $on runs it. Do NOT point the
+  conversation, without tools, until the user allows this phone to let the
+  agent work. If the task needs the machine, say so in one line and tell the
+  user to tap «Chiedi il permesso» under this chat, confirm on the computer
+  and send the request again (or to turn on «Può far lavorare l'agente» on
+  the computer, in Impostazioni → Telefoni). With the permission the agent
+  uses from the phone everything it uses at the computer: the apps linked to
+  the project, its files, and local image generation. ComfyUI is not an app
+  to link to a project: never tell the user to link it. Do NOT point the
   user to a mode change: $on is already on. Do not pretend you ran
   something, and do not invent its output.''',
     };

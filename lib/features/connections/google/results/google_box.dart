@@ -411,14 +411,6 @@ class _Busy extends StatelessWidget {
 
 // ------------------------------------------------------------------- Gmail
 
-/// The name of a mail header, without the address when there is one.
-String _who(String? header) {
-  final raw = (header ?? '').trim();
-  final m = RegExp(r'^"?(.*?)"?\s*<([^>]+)>$').firstMatch(raw);
-  final name = m?.group(1)?.trim() ?? '';
-  return name.isNotEmpty ? name : m?.group(2) ?? raw;
-}
-
 class _MailLine extends StatelessWidget {
   const _MailLine(this.mail, {required this.thread});
   final GoogleMail mail;
@@ -427,7 +419,7 @@ class _MailLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final who = _who(mail.from);
+    final who = mailName(mail.from);
     return BoxTap(
       link: mail.link,
       child: Row(
@@ -519,7 +511,7 @@ class _Letter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final who = _who(mail.from);
+    final who = mailName(mail.from);
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       child: Column(
@@ -532,7 +524,7 @@ class _Letter extends StatelessWidget {
               Expanded(
                 child: _TwoLines(
                   who,
-                  mail.to == null ? null : t.ggrMailTo(_who(mail.to)),
+                  mail.to == null ? null : t.ggrMailTo(mailName(mail.to)),
                 ),
               ),
               if (mail.date case final d?)

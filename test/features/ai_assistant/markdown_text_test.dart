@@ -9,6 +9,33 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/find_tooltip.dart';
 
 void main() {
+  testWidgets('on a phone a wide table opens on the whole screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MarkdownText(
+            '| Camera | Posti | Prezzo |\n| --- | --- | --- |\n| Mare | 2 | 85 |',
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('Mare'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('markdown.table.open')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Mare'), findsOneWidget);
+    expect(find.byKey(const ValueKey('markdown.table.open')), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('markdown.table.open')), findsOneWidget);
+  });
+
   testWidgets('an assistant reply renders Markdown, not asterisks', (
     tester,
   ) async {
@@ -38,6 +65,20 @@ void main() {
     // Claude-style: the reply is page text — no blur layer per message.
     expect(find.byType(BackdropFilter), findsNothing);
     expect(findTooltip('Copia la risposta'), findsOneWidget);
+  });
+
+  testWidgets('codice dentro un grassetto: nessun accento resta scritto', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: MarkdownText('Perché **`endMatch` chiudeva**.')),
+      ),
+    );
+    expect(
+      find.text('Perché endMatch chiudeva.', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a code block copies its own code', (tester) async {

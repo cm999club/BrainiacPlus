@@ -25,6 +25,7 @@ class AgentTurnSteps extends StatefulWidget {
     this.searchHitId,
     this.stats,
     this.presenters = kToolPresenters,
+    this.touch = false,
   });
 
   final AgentTurn turn;
@@ -34,6 +35,9 @@ class AgentTurnSteps extends StatefulWidget {
   final String? searchHitId;
   final AnswerStats? stats;
   final List<ToolPresenter> presenters;
+
+  /// Sul telefono la riga si tocca col dito: alta 48.
+  final bool touch;
 
   /// Mentre lavora si vedono gli ultimi passi, non l'intera run.
   static const liveSteps = 3;
@@ -155,7 +159,9 @@ class _AgentTurnStepsState extends State<AgentTurnSteps> {
             key: const ValueKey('turn.steps.toggle'),
             onTap: () => setState(() => _open = !_expanded),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+              padding: widget.touch
+                  ? const EdgeInsets.symmetric(horizontal: 14, vertical: 15)
+                  : const EdgeInsets.fromLTRB(10, 7, 10, 7),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

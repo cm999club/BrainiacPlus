@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
+import 'package:brainiac_plus/core/services/spoken_words.dart';
 
 /// Spawns a long-lived process the caller can stop — recording needs
 /// start/stop, not run-to-completion (which is what ProcessRunner does).
@@ -111,6 +112,15 @@ String? voiceOffLinuxHint(HostOs? os, String what) {
 }
 
 enum VoiceCaptureState { idle, recording, transcribing }
+
+/// Why a capture ended without anyone stopping it.
+enum VoiceCaptureEnd {
+  /// It reached [VoiceInputService.maxRecording].
+  limit,
+
+  /// The recorder went away: device unplugged, PipeWire restarted, killed.
+  lost,
+}
 
 /// An audio capture source the system offers.
 class AudioSource {
@@ -240,6 +250,11 @@ class VoiceInputService {
   /// this is the safety net, not the UX.
   static const Duration maxRecording = Duration(minutes: 5);
   Timer? _watchdog;
+
+  /// Told when the microphone closed on its own. The recording waits for
+  /// [stopAndTranscribe] or [cancel]. Without this the screen kept saying
+  /// «Sto ascoltando» over a microphone closed minutes before.
+  void Function(VoiceCaptureEnd end)? onCaptureEnded;
 
   /// Recorder candidates in preference order (PipeWire first: it is the
   /// stack every current desktop runs).
@@ -506,13 +521,39 @@ class VoiceInputService {
       );
       _recording = proc;
       _wavPath = wav;
-      _watchdog = Timer(maxRecording, () => unawaited(stopAndTranscribe()));
+      var end = VoiceCaptureEnd.lost;
+      _watchdog = Timer(maxRecording, () {
+        end = VoiceCaptureEnd.limit;
+        unawaited(_closeRecorder(proc));
+      });
+      unawaited(
+        proc.exitCode.then((_) {
+          // Stopped or cancelled by someone: not ours to tell.
+          if (!identical(_recording, proc)) return;
+          _watchdog?.cancel();
+          _watchdog = null;
+          final tell = onCaptureEnded;
+          tell == null ? unawaited(cancel()) : tell(end);
+        }),
+      );
       return true;
     } catch (_) {
       return false;
     } finally {
       _starting = false;
     }
+  }
+
+  /// SIGINT lets the recorder finalize the WAV header, then make sure.
+  static Future<void> _closeRecorder(Process recorder) async {
+    recorder.kill(ProcessSignal.sigint);
+    await recorder.exitCode.timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {
+        recorder.kill(ProcessSignal.sigkill);
+        return -9;
+      },
+    );
   }
 
   /// Kills a capture in flight and cleans up, without transcribing — for
@@ -550,15 +591,7 @@ class VoiceInputService {
     _wavPath = null;
     if (rec == null || wav == null) return null;
 
-    // SIGINT lets the recorder finalize the WAV header, then make sure.
-    rec.kill(ProcessSignal.sigint);
-    await rec.exitCode.timeout(
-      const Duration(seconds: 3),
-      onTimeout: () {
-        rec.kill(ProcessSignal.sigkill);
-        return -9;
-      },
-    );
+    await _closeRecorder(rec);
 
     final tooling = detect();
     // Clean up here too: this early return used to leak the recording.
@@ -578,10 +611,18 @@ class VoiceInputService {
   /// files: one whisper invocation, one place it can go wrong.
   ///
   /// The caller owns the file — this never deletes it.
+  ///
+  /// Only what someone said: a noise the engine wrote down («[Musica]») is
+  /// null, like silence ([spokenWords]).
   Future<String?> transcribeFile(
     String wav, {
     String language = defaultLanguage,
   }) async {
+    final text = await _transcribe(wav, language);
+    return text == null ? null : spokenWords(text);
+  }
+
+  Future<String?> _transcribe(String wav, String language) async {
     final tooling = detect();
     lastFailure = null;
     // Handy first (D11); whisper.cpp when Handy is missing or fails.

@@ -133,6 +133,7 @@ class GenerationRequest {
     required this.spec,
     this.startImage,
     this.startImageName,
+    this.sizeOfSource = false,
   });
 
   final String prompt;
@@ -141,9 +142,13 @@ class GenerationRequest {
   /// The recipe's numbers, at the size and length asked.
   final TrialSpec spec;
 
-  /// The first frame of a video, and its name in ComfyUI's input folder.
+  /// The picture it starts from (the one to edit, or the first frame of a
+  /// video), and its name in ComfyUI's input folder.
   final List<int>? startImage;
   final String? startImageName;
+
+  /// The edited picture keeps the shape of [startImage].
+  final bool sizeOfSource;
 
   /// As `LoadImage` names it once uploaded.
   String? get loadedImage =>
@@ -366,6 +371,7 @@ TrialPlan trialPlanOf(
       seed: request?.seed ?? kTrialSeed,
       prompt: request?.prompt ?? kTrialPrompt,
       startImage: request?.loadedImage,
+      sizeOfSource: request?.sizeOfSource ?? false,
       // A file every player opens, where this ComfyUI can write it.
       mp4:
           request != null &&

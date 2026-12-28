@@ -1,0 +1,22 @@
+<!-- Quello che ha in più l'APK dei tester, che si aggiorna da GitHub.
+
+     Non sta sotto app/src/ apposta: la build per Google Play non deve vederlo,
+     perché Play vieta alle app di aggiornarsi da sé. Lo mette al suo posto, per
+     il tempo di una build, tool/packaging/android/build_tester_apk.sh. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Da Android 12 un'app può aggiornare sé stessa senza un'altra conferma,
+         dopo il tocco su «Aggiorna». -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
+    <application>
+        <!-- «BrainiacPlus è aggiornata: tocca per riaprirla». Lo sveglia solo
+             il sistema. -->
+        <receiver
+            android:name="com.cm999club.brainiac_plus.AppUpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

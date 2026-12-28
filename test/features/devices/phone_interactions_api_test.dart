@@ -233,4 +233,52 @@ void main() {
     );
     expect(e.code, 'badAnswer');
   });
+
+  test('la scelta consigliata e l\'anteprima arrivano al telefono, il file '
+      'dell\'immagine no', () async {
+    const token = 'ghp_0123456789abcdefghijklmnopqrstuvwxyz';
+    pending = [
+      const InteractionRequest(
+        id: 'q2',
+        kind: InteractionKind.question,
+        title: 'Quale?',
+        questions: [
+          InteractionQuestion(
+            header: 'Conto',
+            question: 'Quale?',
+            options: [
+              InteractionOption(
+                label: 'A',
+                recommended: true,
+                preview: 'chiave $token',
+                image: '/home/nome/foto.png',
+              ),
+              InteractionOption(label: 'B'),
+            ],
+          ),
+        ],
+      ),
+    ];
+    final r = await api.handle('interactions.list', {});
+    final ask = (r['interactions'] as List).single as Map;
+    expect(ask['canSkip'], isTrue);
+    final options = ((ask['questions'] as List).single as Map)['options'];
+    expect((options as List).first, containsPair('recommended', true));
+    expect(options.first, contains('preview'));
+    expect(options.last, {'label': 'B'});
+    expect('$r', isNot(contains(token)));
+    expect('$r', isNot(contains('/home/nome')));
+  });
+
+  test('«Salta»: decide l\'agente; un\'approvazione non si salta', () async {
+    await api.handle('interaction.answer', {'id': 'q1', 'skipped': true});
+    expect(answered.single.$2.skipped, isTrue);
+    expect(answered.single.$2.choices, isEmpty);
+    answered.clear();
+    final e = await refused(
+      api.handle('interaction.answer', {'id': 'a1', 'skipped': true}),
+    );
+    expect(e.code, 'refused');
+    expect(answered, isEmpty);
+  });
 }

@@ -12632,6 +12632,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vkHeardNothing => '我什么也没听到。';
 
   @override
+  String vkMicLimit(int minutes) {
+    return '我在 $minutes 分钟后关闭了麦克风。';
+  }
+
+  @override
+  String get vkMicLost => '麦克风自行关闭了。';
+
+  @override
+  String get vkWordsInChat => '我听到的内容在聊天输入框里。';
+
+  @override
   String get vkListening => '正在听…';
 
   @override
@@ -29037,4 +29048,972 @@ class AppLocalizationsZh extends AppLocalizations {
   String conSdkInstallTitle(String name) {
     return '安装 $name？';
   }
+
+  @override
+  String get saveVKindUnfollowed => '不再跟踪';
+
+  @override
+  String get saveVKindNew => '新增';
+
+  @override
+  String get saveVKindModified => '已修改';
+
+  @override
+  String get saveVKindDeleted => '已删除';
+
+  @override
+  String get saveVKindRenamed => '已移动';
+
+  @override
+  String get saveVKindConflict => '冲突';
+
+  @override
+  String get saveVKindLeaves => '移出 git';
+
+  @override
+  String get saveVNothing => '没有可保存的内容：所有内容都已在最新版本中。';
+
+  @override
+  String get saveVNoMatch => '没有符合此名称或筛选条件的文件。';
+
+  @override
+  String get saveVFilterAll => '全部';
+
+  @override
+  String get saveVFilterModified => '已修改';
+
+  @override
+  String get saveVFilterNew => '新增';
+
+  @override
+  String get saveVFilterDeleted => '已删除';
+
+  @override
+  String get saveVSearchHint => '搜索文件';
+
+  @override
+  String get saveVSearchClear => '清除搜索';
+
+  @override
+  String get saveVSelectAll => '选择所有显示的文件';
+
+  @override
+  String saveVCount(int chosen, int total) {
+    return '版本包含 $total 个文件中的 $chosen 个';
+  }
+
+  @override
+  String get saveVRootFolder => '主文件夹';
+
+  @override
+  String get saveVMore => '更多操作';
+
+  @override
+  String get saveVIgnoreFolder => '忽略此文件夹';
+
+  @override
+  String get saveVIgnoreFolderHint => '添加到 .gitignore：保留在电脑上，但不进入任何版本。';
+
+  @override
+  String get saveVConflictWhy => '仍有未解决的冲突：请先解决再保存。';
+
+  @override
+  String saveVRenamedFrom(String from, String to) {
+    return '$from 已变为 $to';
+  }
+
+  @override
+  String get saveVPreview => '打开预览';
+
+  @override
+  String get saveVOnlyThis => '仅保存此文件';
+
+  @override
+  String get saveVCopyPath => '复制路径';
+
+  @override
+  String get saveVIgnore => '忽略此文件';
+
+  @override
+  String get saveVIgnoreHint => '添加到 .gitignore：保留在电脑上，但不进入版本。';
+
+  @override
+  String saveVIgnoredNow(String path) {
+    return '已添加到 .gitignore：$path';
+  }
+
+  @override
+  String get saveVLeftOut => '不包含在内';
+
+  @override
+  String get saveVSecretsWhy => '密钥和密码绝不会进入版本。';
+
+  @override
+  String saveVIgnoredWhy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件已被 .gitignore 覆盖，但 git 之前已在跟踪。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVStopFollowing => '随此版本将它们移出 git，文件仍保留在电脑上。';
+
+  @override
+  String get saveVFindInChanges => '在更改中搜索';
+
+  @override
+  String get saveVFindNone => '无结果';
+
+  @override
+  String saveVFindCount(int at, int total) {
+    return '第 $at 个，共 $total 个';
+  }
+
+  @override
+  String get saveVFindPrev => '上一个结果';
+
+  @override
+  String get saveVFindNext => '下一个结果';
+
+  @override
+  String get saveVSecretNotShown => '此文件包含密钥或密码：不会显示，也不会进入版本。';
+
+  @override
+  String saveVIsLink(String to) {
+    return '这是指向 $to 的链接：进入版本的是链接而非文件。';
+  }
+
+  @override
+  String get saveVDeletedNoText => '文件已删除，且不是可显示的文本。';
+
+  @override
+  String get saveVDeletedShown => '此文件已删除。下方是它在最新版本中的内容。';
+
+  @override
+  String get saveVBinary => '这不是文本文件：无法在此显示。';
+
+  @override
+  String get saveVBadPicture => '无法读取图片。';
+
+  @override
+  String saveVFileOf(int at, int total) {
+    return '第 $at 个，共 $total 个';
+  }
+
+  @override
+  String get saveVPrevFile => '上一个文件';
+
+  @override
+  String get saveVNextFile => '下一个文件';
+
+  @override
+  String get saveVBackToVersion => '返回版本';
+
+  @override
+  String get saveVTabDocument => '文档';
+
+  @override
+  String get saveVTabRendered => '排版';
+
+  @override
+  String get saveVTabChanges => '更改';
+
+  @override
+  String get saveVCopyText => '复制文本';
+
+  @override
+  String get saveVInVersion => '在此版本中';
+
+  @override
+  String get saveVNotInVersion => '不在此版本中';
+
+  @override
+  String get saveVPrivate => '私有';
+
+  @override
+  String get saveVPublic => '公开';
+
+  @override
+  String get saveVVisibilityUnknown => '可见性未知';
+
+  @override
+  String get saveVWhereLocal => '仅保存在此电脑';
+
+  @override
+  String get saveVWhereLocalHint => '不会上传到网络，可以稍后发布。';
+
+  @override
+  String get saveVWhereGithub => '同时发布到 GitHub';
+
+  @override
+  String get saveVWhereGithubHint => '发布前会显示要上传的内容。';
+
+  @override
+  String get saveVShortNoRepo => '该项目尚未在 GitHub 上。';
+
+  @override
+  String get saveVShortSignIn => '需要登录 GitHub。';
+
+  @override
+  String saveVShortElsewhere(String host) {
+    return '该项目位于 $host，不在 GitHub 上。';
+  }
+
+  @override
+  String get saveVShortNotRepo => '需要先创建 git 仓库。';
+
+  @override
+  String get saveVViaApp => '通过 BrainiacPlus 应用';
+
+  @override
+  String get saveVViaGh => '通过 gh 程序';
+
+  @override
+  String get saveVOverSsh => '该项目使用你的 ssh 密钥发布：仍可尝试。';
+
+  @override
+  String get saveVSignInWhy => '只需登录一次：打开 GitHub，输入代码后返回。密码不会经过 BrainiacPlus。';
+
+  @override
+  String get saveVGhMissing => '缺少 gh（BrainiacPlus 用来连接 GitHub 的程序），可在“连接”中安装。';
+
+  @override
+  String get saveVOpenConnections => '打开“连接”';
+
+  @override
+  String saveVAppNotAllowed(String repo) {
+    return 'BrainiacPlus 应用尚无法写入 $repo。请在 GitHub 上添加后返回。';
+  }
+
+  @override
+  String get saveVGiveAccess => '在 GitHub 上授权';
+
+  @override
+  String saveVNotFound(String repo, String login) {
+    return '使用账号 $login 在 GitHub 上找不到 $repo：可能属于其他账号或已被删除。';
+  }
+
+  @override
+  String saveVReadOnly(String login) {
+    return '账号 $login 只能读取此仓库，无法写入。';
+  }
+
+  @override
+  String get saveVArchived => '该仓库已归档：在 GitHub 上只能读取。';
+
+  @override
+  String saveVElsewhereSsh(String host) {
+    return '该项目位于 $host，将使用你的 ssh 密钥发布；谁能读取只能在该站点查看。';
+  }
+
+  @override
+  String saveVElsewhere(String host) {
+    return '该项目位于 $host：此处只能发布到 GitHub。';
+  }
+
+  @override
+  String get saveVUnreachable => 'GitHub 无响应。可以先保存到电脑，稍后再发布。';
+
+  @override
+  String get saveVNotRepo => '此文件夹不是独立的 git 仓库：请从项目的 GIT 面板创建。';
+
+  @override
+  String get saveVPublicWhy => '公开：互联网上的任何人都能查看代码和所有版本。';
+
+  @override
+  String get saveVPrivateWhy => '私有：仅你和你邀请的人可见。';
+
+  @override
+  String get saveVBranch => '分支';
+
+  @override
+  String get saveVNoBranch => '没有活动分支：请从历史记录中打开一个。';
+
+  @override
+  String saveVBranchNew(String branch) {
+    return '$branch（GitHub 上的新分支）';
+  }
+
+  @override
+  String get saveVPr => '拉取请求';
+
+  @override
+  String saveVPrUpdates(String number, String title) {
+    return '第 $number 号，将自动更新：$title';
+  }
+
+  @override
+  String saveVPrLater(String base) {
+    return '下一步可以创建一个合并到 $base 的请求。';
+  }
+
+  @override
+  String saveVPrUpdated(String number) {
+    return '第 $number 号将随这些版本更新。';
+  }
+
+  @override
+  String saveVPrFailed(String why) {
+    return '版本已上传到 GitHub，但拉取请求未创建：$why';
+  }
+
+  @override
+  String get saveVWaiting => '等待中';
+
+  @override
+  String saveVAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已保存的版本将一起上传。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveVBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'GitHub 上有 $count 个本地缺少的版本：请先更新再发布。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoWhy => '该项目尚未在 GitHub 上：请选择名称和可见范围。';
+
+  @override
+  String get saveVFindInText => '在文本中搜索';
+
+  @override
+  String get saveVRepoName => '仓库名称';
+
+  @override
+  String get saveVRepoNameBad => '请使用字母、数字、点和连字符。';
+
+  @override
+  String get saveVMakePrivate => '私有';
+
+  @override
+  String get saveVMakePublic => '公开';
+
+  @override
+  String saveVRepoFound(String repo) {
+    return '$repo 已就绪。';
+  }
+
+  @override
+  String get saveVStepCreate =>
+      '在 GitHub 上创建：名称和可见性已填好，只需点击“Create repository”。';
+
+  @override
+  String get saveVOpenNewRepo => '打开 GitHub';
+
+  @override
+  String get saveVStepAccess => '允许 BrainiacPlus 应用写入。如已授权所有仓库，可跳过此步。';
+
+  @override
+  String get saveVStepBack => '返回此处：将自动检查是否就绪。';
+
+  @override
+  String saveVNotThereYet(String repo) {
+    return '尚未找到 $repo：请创建、授权应用后重新检查。';
+  }
+
+  @override
+  String get saveVFinishRepo => '请先完成 GitHub 上的三个步骤。';
+
+  @override
+  String get saveVFinishGithub => '请先完成 GitHub 连接，或仅保存到电脑。';
+
+  @override
+  String get saveVWhere => '位置';
+
+  @override
+  String get saveVWhoReads => '谁可见';
+
+  @override
+  String get saveVReadersPrivate => '仅你和你邀请的人。';
+
+  @override
+  String get saveVReadersPublic => '互联网上的任何人。';
+
+  @override
+  String get saveVReadersUnknown => 'GitHub 未说明：发布前请确认。';
+
+  @override
+  String get saveVLeaves => '上传内容';
+
+  @override
+  String saveVVersions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个版本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveVNewRepoTag => '新仓库';
+
+  @override
+  String saveVOpenPr(String base) {
+    return '同时创建合并到 $base 的拉取请求';
+  }
+
+  @override
+  String saveVOpenPrHint(String base) {
+    return '请求将此分支合并到 $base，不会自动合并。';
+  }
+
+  @override
+  String get saveVSeePr => '打开拉取请求';
+
+  @override
+  String saveVPublishedOn(String repo) {
+    return '已保存并发布到 $repo。';
+  }
+
+  @override
+  String get saveVSavedNotSent => '版本已安全保存在电脑上，但未上传到 GitHub。';
+
+  @override
+  String get saveVNotSentTitle => '未发布';
+
+  @override
+  String get saveVDoneTitle => '已发布';
+
+  @override
+  String get saveVAlreadySafe => '版本已保存在电脑上。';
+
+  @override
+  String get saveVNameTitle => '更改内容';
+
+  @override
+  String get saveVWhereTitle => '保存位置';
+
+  @override
+  String get saveVName => '版本名称';
+
+  @override
+  String get saveVNameHint => '简要说明你做了什么';
+
+  @override
+  String get saveVDetails => '详细信息（可选）';
+
+  @override
+  String get saveVDetailsHint => '原因或需要记住的内容';
+
+  @override
+  String get saveVModelSilent => '模型没有响应：请自行填写名称，几个字即可。';
+
+  @override
+  String get saveVRestoreText => '恢复之前的文字';
+
+  @override
+  String get saveVWorking => '正在保存…';
+
+  @override
+  String get saveVPublishing => '正在发布…';
+
+  @override
+  String get saveVPickOne => '请至少选择一个文件。';
+
+  @override
+  String get saveVNameMissing => '请为版本命名。';
+
+  @override
+  String get saveVSaveThenPublish => '保存并查看上传内容';
+
+  @override
+  String get saveVPublishEllipsis => '发布…';
+
+  @override
+  String saveVOnBranch(String branch) {
+    return '分支 $branch';
+  }
+
+  @override
+  String get saveVDiscard => '你填写的名称和详细信息将丢失，文件保持不变。';
+
+  @override
+  String saveVCannotOpen(String url) {
+    return '无法打开浏览器。地址为 $url';
+  }
+
+  @override
+  String saveVUnexpected(String why) {
+    return '出现问题：$why';
+  }
+
+  @override
+  String get pcvCopied => '已复制';
+
+  @override
+  String get pcvCopyAnswer => '复制回答';
+
+  @override
+  String get pcvToLatest => '跳到最新消息';
+
+  @override
+  String get pcvAddedMidRun => '在工作期间添加';
+
+  @override
+  String get pcvEmptyTitle => '我们做点什么？';
+
+  @override
+  String get pcvStarterStatus => '这个项目进展到哪里了？';
+
+  @override
+  String get pcvStarterNext => '接下来最值得做什么？';
+
+  @override
+  String get pcvStarterFiles => '给我讲讲主要文件';
+
+  @override
+  String get pcvStarterDay => '帮我安排今天';
+
+  @override
+  String get pcvStarterWrite => '我们一起写一条消息';
+
+  @override
+  String get pcvStarterExplain => '用简单的话给我解释一件事';
+
+  @override
+  String get mdCode => '代码';
+
+  @override
+  String get mdCollapse => '收起';
+
+  @override
+  String mdShowAll(int count) {
+    return '显示全部（$count 行）';
+  }
+
+  @override
+  String get pmdTitle => '模型';
+
+  @override
+  String pmdMachineGpu(String used, String total) {
+    return '显卡：已用 $used，共 $total';
+  }
+
+  @override
+  String pmdMachineDisk(String free) {
+    return '可用磁盘：$free';
+  }
+
+  @override
+  String get pmdReadOnly => '在这部手机上只能查看模型：要管理模型，请在电脑的“手机”面板中打开“可让智能体工作”。';
+
+  @override
+  String get pmdOldComputer => '电脑还不支持从这里管理模型：请更新电脑上的 BrainiacPlus。';
+
+  @override
+  String get pmdEngines => '引擎';
+
+  @override
+  String get pmdInUse => '使用中';
+
+  @override
+  String get pmdOn => '已开启';
+
+  @override
+  String get pmdOff => '已关闭';
+
+  @override
+  String get pmdUseThis => '使用此引擎';
+
+  @override
+  String get pmdTurnOn => '开启';
+
+  @override
+  String get pmdTurnOff => '关闭';
+
+  @override
+  String get pmdModel => '模型';
+
+  @override
+  String get pmdPickModel => '选择哪个模型？';
+
+  @override
+  String get pmdInstalled => '电脑上的模型';
+
+  @override
+  String get pmdOllamaOff => '电脑上的 Ollama 已关闭。请在电脑的“设置 → 引擎”中开启。';
+
+  @override
+  String get pmdOllamaUnread => 'Ollama 已开启，但还没有发来模型列表。';
+
+  @override
+  String get pmdNoModels => '尚未安装模型：请在下方下载一个。';
+
+  @override
+  String pmdContext(int size) {
+    return '${size}k 上下文';
+  }
+
+  @override
+  String get pmdTools => '工具';
+
+  @override
+  String get pmdThinks => '推理';
+
+  @override
+  String get pmdImages => '可看图片';
+
+  @override
+  String get pmdLoaded => '已载入内存';
+
+  @override
+  String get pmdLoad => '载入内存';
+
+  @override
+  String get pmdUnload => '从内存移除';
+
+  @override
+  String get pmdUseFor => '用于';
+
+  @override
+  String get pmdRoleChat => 'Ollama 聊天模型';
+
+  @override
+  String get pmdRoleReserve => '引擎停止时的备用';
+
+  @override
+  String get pmdRoleImages => '读取图片';
+
+  @override
+  String get pmdDelete => '从电脑删除';
+
+  @override
+  String get pmdDeleteAsk => '删除该模型？';
+
+  @override
+  String pmdDeleteText(String name) {
+    return '$name 将从电脑中删除。要恢复需重新下载。';
+  }
+
+  @override
+  String pmdDeleteFrees(String size) {
+    return '可释放 $size 磁盘空间。';
+  }
+
+  @override
+  String pmdActionsFor(String name) {
+    return '$name 的操作';
+  }
+
+  @override
+  String get pmdSuggested => '推荐给你的电脑';
+
+  @override
+  String pmdDownloadOn(String name) {
+    return '在电脑上下载 $name';
+  }
+
+  @override
+  String get pmdByName => '按名称下载';
+
+  @override
+  String get pmdNameField => '其他模型，例如 qwen3:8b';
+
+  @override
+  String get pmdNameHint => '使用 Ollama 模型库中的名称。由电脑下载，而不是这部手机。';
+
+  @override
+  String get pmdDownload => '下载';
+
+  @override
+  String get pmdDownloading => '电脑正在下载';
+
+  @override
+  String get pmdInterruptAsk => '中断正在进行的工作？';
+
+  @override
+  String get pmdGoOn => '仍然继续';
+
+  @override
+  String get pmdDone => '完成。';
+
+  @override
+  String get pmdNotDone => '未成功。';
+
+  @override
+  String get pmdOpenHint => '电脑的 AI 引擎：哪些已开启、由哪个模型回答、可下载什么。';
+
+  @override
+  String abxChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个聊天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxGroup => '群组';
+
+  @override
+  String abxSentTo(String name) {
+    return '消息已发送给 $name';
+  }
+
+  @override
+  String abxScheduledTo(String name) {
+    return '已为 $name 安排消息';
+  }
+
+  @override
+  String abxDraftTo(String name) {
+    return '给 $name 的草稿';
+  }
+
+  @override
+  String abxLeaves(String when) {
+    return '发送时间：$when';
+  }
+
+  @override
+  String get abxDraftWhere => '尚未发送：可在电脑的 WhatsApp 页面发送。';
+
+  @override
+  String get abxOpenWhatsapp => '在 WhatsApp 中打开';
+
+  @override
+  String get abxMe => '你';
+
+  @override
+  String get abxDatabase => '数据库';
+
+  @override
+  String abxDbTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个表',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 列',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxDbApply => '数据库尚未更改：请在电脑的“数据库 → 更改”中试用并应用。';
+
+  @override
+  String get abxDbLoses => '会删除数据：应用前请仔细阅读。';
+
+  @override
+  String abxDbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 处更改',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbDoes(String does) {
+    String _temp0 = intl.Intl.selectLogic(does, {
+      'add': '添加',
+      'change': '更改',
+      'remove': '移除',
+      'protect': '保护',
+      'other': '改写',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbWhat(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'table': '表',
+      'column': '列',
+      'index': '索引',
+      'view': '视图',
+      'function': '函数',
+      'trigger': '触发器',
+      'type': '类型',
+      'policy': '访问规则',
+      'rls': '受保护访问',
+      'rows': '行',
+      'other': '对象',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String abxDbOf(String table) {
+    return '位于 $table';
+  }
+
+  @override
+  String get abxWeb => '网页搜索';
+
+  @override
+  String abxPublished(String repo) {
+    return '已发布：$repo';
+  }
+
+  @override
+  String abxPushed(String repo) {
+    return '已推送到 $repo';
+  }
+
+  @override
+  String abxCommits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个提交',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abxPublic => '公开：所有人可见';
+
+  @override
+  String get abxPrivate => '私有';
+
+  @override
+  String get pcvAskWaiting => 'Core 正在等你';
+
+  @override
+  String get tableOpen => '打开完整表格';
+
+  @override
+  String get pupPageTitle => '更新';
+
+  @override
+  String get pupCardTitle => '有新版本';
+
+  @override
+  String get pupCardHint => '点按查看更新内容并更新。';
+
+  @override
+  String pupFooter(String version) {
+    return '版本 $version · 更新';
+  }
+
+  @override
+  String get pupUpdate => '更新';
+
+  @override
+  String get pupChanges => '更新内容';
+
+  @override
+  String pupSize(String mb) {
+    return '下载大小为 $mb MB。';
+  }
+
+  @override
+  String get pupUpToDate => '已是最新版本';
+
+  @override
+  String get pupVerifying => '正在检查安装包和签名…';
+
+  @override
+  String get pupInstalling => '正在安装：如果 Android 要求确认，请点按“更新”。随后应用会关闭。';
+
+  @override
+  String get pupPermissionTitle => '只需授权一次';
+
+  @override
+  String get pupPermissionBody =>
+      'BrainiacPlus 安装自己的更新前，Android 需要你的许可。在打开的页面中开启开关，然后返回这里。如果应用关闭，请重新打开。';
+
+  @override
+  String get pupAuthorize => '授权';
+
+  @override
+  String get pupSettingsFailed => '无法打开设置：请在手机设置中查找“安装未知应用”。';
+
+  @override
+  String get pupFailedTitle => '未能完成';
+
+  @override
+  String get pupAbout => '面向测试者的测试版本，发布在 GitHub 上。只有你点按“更新”才会下载。';
+
+  @override
+  String get pupDoneTitle => 'BrainiacPlus 已更新';
+
+  @override
+  String get pupDoneBody => '点按重新打开。';
+
+  @override
+  String ldvPhoneAsksQ(String name) {
+    return '“$name”请求让智能体工作';
+  }
+
+  @override
+  String get ldvPhoneAsksBody => '请打开 BrainiacPlus 并回答问题。';
+
+  @override
+  String get pacTitle => '在这里 Core 只能对话';
+
+  @override
+  String get pacBody => '要使用程序和创建文件，需要你在电脑上同意。';
+
+  @override
+  String get pacAsk => '请求许可';
+
+  @override
+  String get pacWaitTitle => '请看电脑';
+
+  @override
+  String get pacWaitBody => '屏幕上有一个问题：请选择“允许”。';
+
+  @override
+  String get pacNoTitle => '电脑上没有同意';
+
+  @override
+  String get pacAskAgain => '再次请求';
+
+  @override
+  String get pacChatTitle => '电脑处于对话模式';
+
+  @override
+  String get pacPlanTitle => '电脑处于计划模式';
+
+  @override
+  String get pacModeBody => '这样它只会回答或提出建议，不会创建任何内容。';
+
+  @override
+  String get pacUseAgent => '切换到智能体';
+
+  @override
+  String get pacReadyTitle => '智能体现在可以工作了';
+
+  @override
+  String get pacReadyBody => '重新发送刚才的请求，它会在电脑上执行。';
+
+  @override
+  String get pacResend => '重新发送请求';
 }
