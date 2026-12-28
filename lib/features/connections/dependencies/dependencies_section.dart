@@ -282,7 +282,9 @@ class _DependencyRowState extends ConsumerState<_DependencyRow>
                                 ? '${t.depMissing} · ${t.depBasic}'
                                 : t.depMissing,
                             key: ValueKey('dep.missing.${d.id}'),
-                            style: TextStyle(color: tone, fontSize: 11.5),
+                            style: d.basic
+                                ? TextStyle(color: tone, fontSize: 11.5)
+                                : _quiet(11.5),
                           ),
                       ],
                     ),
@@ -297,7 +299,7 @@ class _DependencyRowState extends ConsumerState<_DependencyRow>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: Colors.white.withValues(alpha: 0.65),
                           fontSize: 11,
                           height: 1.4,
                         ),
