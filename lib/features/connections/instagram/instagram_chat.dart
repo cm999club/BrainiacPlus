@@ -243,7 +243,9 @@ class InstagramChat implements InstagramToolHost {
   }
 
   /// Everything that would make it fail is said before the person is asked:
-  /// their yes is for something that can go out.
+  /// their yes is for something that can go out. The first line of a no is
+  /// whole and for the person, who may read that alone ([unsentPostStatus]);
+  /// what the model must do with it comes after.
   Future<_Said> _publish(
     InstagramAsk ask,
     String path,
@@ -269,15 +271,18 @@ class InstagramChat implements InstagramToolHost {
     );
     final where = '@${account.username}';
     if (!post.canGo) {
-      return _no('Non può uscire così:\n${_stops(post).join('\n')}');
+      return _no(
+        'Su $where non è uscito niente: così non può.\n'
+        '${_stops(post).join('\n')}',
+      );
     }
     final before = sentBefore(_log, post);
     if (!await _confirm(post, before: before)) {
       return _no(
-        'La persona non ha confermato: su $where non è uscito niente.'
-        '${before == null ? '' : ' La card diceva che questo video è già '
-                  'uscito lì il ${_when(before.at)}.'}'
-        ' Non riprovare senza una nuova richiesta.',
+        'La persona non ha confermato: su $where non è uscito niente.\n'
+        '${before == null ? '' : 'La card diceva che questo video è già '
+                  'uscito lì il ${_when(before.at)}. '}'
+        'Non riprovare senza una nuova richiesta.',
       );
     }
     // Another one may have started from the page while the card waited.
@@ -299,9 +304,10 @@ class InstagramChat implements InstagramToolHost {
     if (job.problem case final problem?) {
       return _no(
         problem.problem == InstagramProblem.unclear
-            ? '${_words(problem)} NON riprovare da qui: potrebbe uscire due '
-                  'volte. La persona può premere «${_t.igCheckAgain}» in '
-                  'Connessioni → Instagram.'
+            ? '${_words(problem)}\n'
+                  'NON riprovare da qui: potrebbe uscire due volte. La persona '
+                  'può premere «${_t.igCheckAgain}» in Connessioni → '
+                  'Instagram.'
             : 'Su $where non è uscito niente. ${_words(problem)}',
       );
     }
@@ -321,6 +327,6 @@ class InstagramChat implements InstagramToolHost {
       'quando è finito.';
 
   static String _stopped(String where) =>
-      'Fermato in tempo: su $where non è uscito niente. Non riprovare senza '
-      'una nuova richiesta.';
+      'Su $where non è uscito niente: fermato in tempo.\n'
+      'Non riprovare senza una nuova richiesta.';
 }

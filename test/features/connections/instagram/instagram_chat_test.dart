@@ -229,6 +229,9 @@ void main() {
   });
 
   group('publishes', () {
+    const stopped =
+        'Su @casa.di.prova non è uscito niente: fermato in tempo.\n';
+
     test('exactly what the card showed, once, and writes it down', () async {
       final r = await run({
         ...reel,
@@ -281,8 +284,11 @@ void main() {
       yes = false;
       final r = await run(reel);
       expect(r.ok, isFalse);
-      expect(r.text, contains('su @casa.di.prova non è uscito niente'));
-      expect(r.text, contains('Non riprovare'));
+      expect(
+        r.text,
+        'La persona non ha confermato: su @casa.di.prova non è uscito niente.\n'
+        'Non riprovare senza una nuova richiesta.',
+      );
       expect(box(r), isNull);
       untouched();
     });
@@ -304,7 +310,8 @@ void main() {
         'Manca «account»': () => run({...reel, 'account': ''}),
         '«@altro» non è fra i profili': () =>
             run({...reel, 'account': 'altro'}),
-        'Non può uscire così:\n- ': () => run({...reel, 'content': 'a' * 2300}),
+        'Su @casa.di.prova non è uscito niente: così non può.\n- ': () =>
+            run({...reel, 'content': 'a' * 2300}),
       };
       for (final MapEntry(key: why, value: ask) in no.entries) {
         final r = await ask();
@@ -359,7 +366,7 @@ void main() {
         thinking = stop.cancel;
         final r = await run(reel, stop: stop);
         expect(r.ok, isFalse);
-        expect(r.text, startsWith('Fermato in tempo'));
+        expect(r.text, startsWith(stopped));
         untouched();
       },
     );
@@ -369,7 +376,7 @@ void main() {
       meta.rounds = 99;
       meanwhile = stop.cancel;
       final r = await run(reel, stop: stop);
-      expect(r.text, startsWith('Fermato in tempo'));
+      expect(r.text, startsWith(stopped));
       expect(meta.public, isEmpty);
       expect(container.read(instagramPublisherProvider), isNull);
     });
@@ -397,7 +404,9 @@ void main() {
         };
         final r = await run(reel);
         expect(r.ok, isFalse);
-        expect(r.text, contains('NON riprovare da qui'));
+        // The person's line, then the model's.
+        expect(r.text, startsWith('Non so se il post è uscito'));
+        expect(r.text, contains('\nNON riprovare da qui'));
         expect(r.text, contains('«Controlla di nuovo»'));
         expect(r.text, isNot(contains('non è uscito niente')));
       },

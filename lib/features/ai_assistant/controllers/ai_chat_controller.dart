@@ -3196,12 +3196,14 @@ class AiChatController extends StateNotifier<AiChatState> {
         // «una parte potrebbe essere già stata applicata», anche dopo sole
         // letture.
         final touched = wroteFiles.isNotEmpty || doneWithoutFiles != null;
+        final post = unsentPostStatus(result.steps);
         status =
             '⏹ **Compito fermato** dopo ${result.iterations} '
             '${result.iterations == 1 ? 'passo' : 'passi'}'
             '${segments > 1 ? ' in $segments segmenti' : ''}: '
             '${touched ? 'una parte del lavoro potrebbe essere già stata '
-                      'applicata.' : 'nessun file è stato cambiato.'}';
+                      'applicata.' : 'nessun file è stato cambiato.'}'
+            '${post == null ? '' : ' $post'}';
       } else if (ask != null) {
         status = ask.text;
       } else if (result.endReason == SegmentEndReason.transport) {

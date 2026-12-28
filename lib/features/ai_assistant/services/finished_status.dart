@@ -79,6 +79,18 @@ String? finishedWithoutFilesStatus(
       ' ($names)$kNoFilesTail';
 }
 
+/// Com'è finito il post per Instagram con cui si è chiusa una run fermata, o
+/// null se non ne stava mandando uno. Dopo «Ferma compito» la prima cosa da
+/// sapere è se qualcuno lo vede. Quando è uscito lo dice già il suo riquadro.
+String? unsentPostStatus(List<AgentStep> steps) {
+  for (final r in steps.lastOrNull?.results.reversed ?? <ToolResult>[]) {
+    if (r.call.tool != ToolType.instagram) continue;
+    final sending = InstagramAsk.parse(r.call).ask?.publishes ?? false;
+    return sending && !r.ok ? r.output.split('\n').first : null;
+  }
+  return null;
+}
+
 /// Vero se la run ha usato strumenti di sola lettura (browser, read_file,
 /// search…, cioè quelli che [isChangingCall] non conta come cambiamenti) e
 /// nessuno che cambi qualcosa. Un compito così finito con `done` ha il suo
