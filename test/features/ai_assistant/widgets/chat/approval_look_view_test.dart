@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/instagram/instagram_post.dart';
 import 'package:brainiac_plus/core/instagram/instagram_store.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/interaction_broker_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
@@ -151,6 +152,12 @@ Future<Future<InteractionAnswer?>> _pump(
         debugShowCheckedModeBanner: false,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.dark,
+        locale: const Locale('it'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         home: Scaffold(
           backgroundColor: const Color(0xFF15122E),
           body: SingleChildScrollView(
@@ -304,12 +311,17 @@ void main() {
         addTearDown(tester.view.reset);
         const frame = ValueKey('frame');
         final all = [_command, _mcp, _whatsapp, _type, _instagram];
+        // A picture an earlier test began to load would never arrive here.
+        PaintingBinding.instance.imageCache
+          ..clear()
+          ..clearLiveImages();
         await _pump(tester, [
           for (final r in all) after ? r : _plain(r),
         ], frame: frame);
-        for (var i = 0; i < 6; i++) {
+        // The logos and the still arrive a step at a time.
+        for (var i = 0; i < 12; i++) {
           await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 150)),
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
           );
           await tester.pump();
         }
