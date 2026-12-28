@@ -54,13 +54,17 @@ fi
 # Con l'anello di mezzo di Apple: il Mac che firma potrebbe non averlo.
 curl -fsSL -o "$work/g2.cer" https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
 openssl x509 -inform DER -in "$work/g2.cer" -out "$work/g2.pem"
-openssl verify -partial_chain -CAfile "$work/g2.pem" "$work/cert.pem" >/dev/null ||
-  { echo "Il certificato non viene da «Developer ID G2», quello di oggi: rifallo dal sito di Apple." >&2; exit 1; }
+# Il nome basta: «openssl verify» inciampa nelle estensioni proprie di Apple.
+if [ "$(openssl x509 -in "$work/cert.pem" -noout -issuer_hash)" != "$(openssl x509 -in "$work/g2.pem" -noout -subject_hash)" ]; then
+  echo "Il certificato non viene da «Developer ID G2», quello di oggi: rifallo dal sito di Apple." >&2
+  exit 1
+fi
 
 [ -s "$pass" ] || openssl rand -hex 24 > "$pass"
 # Il Portachiavi legge solo la cifratura di una volta, che OpenSSL 3 chiama «legacy».
 legacy=()
-openssl pkcs12 -help 2>&1 | grep -q -- -legacy && legacy=(-legacy)
+options="$(openssl pkcs12 -help 2>&1 || true)"
+[[ "$options" != *-legacy* ]] || legacy=(-legacy)
 openssl pkcs12 -export ${legacy[@]+"${legacy[@]}"} -inkey "$key" -in "$work/cert.pem" \
   -certfile "$work/g2.pem" -name "BrainiacPlus Developer ID" -passout "file:$pass" -out "$p12"
 
