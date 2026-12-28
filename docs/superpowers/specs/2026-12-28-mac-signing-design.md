@@ -30,8 +30,9 @@ librerie del pacchetto sono firmate con lui.
 
 - La prima apertura mostra ancora la domanda di macOS «è stata scaricata da
   Internet, vuoi aprirla?». Quella resta per ogni app presa fuori dallo Store.
-- Il controllo di solito dura meno di un'ora, dice Apple. Lo script ne aspetta
-  mezza: oltre, quella beta esce senza Mac e le altre non aspettano.
+- Il controllo di solito dura meno di un'ora, dice Apple; il primo, il
+  2026-12-28, fra 15 e 35 minuti. Lo script aspetta 45 minuti: oltre, quella
+  beta esce senza Mac.
 - Il certificato scade: le app già firmate continuano ad aprirsi, per quelle
   nuove se ne crea un altro e si rilancia `setup_signing_key.sh`.
 - Windows resta non firmato.
