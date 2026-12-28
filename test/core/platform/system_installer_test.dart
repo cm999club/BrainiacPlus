@@ -150,6 +150,28 @@ void main() {
     );
   });
 
+  test('Docker on a Linux with apt goes through its own install', () async {
+    var asked = 0;
+    SystemInstaller linux({required bool apt}) => SystemInstaller(
+      os: HostOs.linux,
+      runner: _Runner(),
+      environment: const {},
+      isFile: (f) => apt && f == '/usr/bin/apt-get',
+      apt: (_) async => fail('apt'),
+      docker: () async {
+        asked++;
+        return const PackageActionResult(ok: true, message: 'ok');
+      },
+    );
+    final recipe = linux(apt: true).recipeFor(['docker'])!;
+    expect(recipe.runnable, isTrue);
+    expect(recipe.command, contains('usermod -aG docker'));
+    expect((await linux(apt: true).install(['docker'])).ok, isTrue);
+    expect(asked, 1);
+    // Fedora and the others still get the page.
+    expect(linux(apt: false).recipeFor(['docker']), isNull);
+  });
+
   test('a recipe of another system is refused with the reason', () {
     final r = _Runner();
     expect(

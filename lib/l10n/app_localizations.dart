@@ -37369,6 +37369,12 @@ abstract class AppLocalizations {
   /// **'Il container dell\'OpenWA personale non c\'è ancora. Crealo una volta con questo comando, poi premi Ricontrolla:'**
   String get waMissing;
 
+  /// No description provided for @waInstallBody.
+  ///
+  /// In it, this message translates to:
+  /// **'OpenWA non c\'è ancora. Lo installo io con Docker: scarico circa 0,6 GB, poi ti mostro il codice da inquadrare col telefono.'**
+  String get waInstallBody;
+
   /// No description provided for @waNotOurs.
   ///
   /// In it, this message translates to:
@@ -41844,6 +41850,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Docker non è installato: i servizi che girano in un container non possono partire.'**
   String get sysDockerMissing;
+
+  /// No description provided for @sysInstallDockerGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Apro Docker al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.'**
+  String get sysInstallDockerGroup;
 
   /// No description provided for @lsKitPrepareStart.
   ///

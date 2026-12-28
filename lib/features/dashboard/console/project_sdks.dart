@@ -250,7 +250,9 @@ String? _unattended(InstallRecipe recipe, {bool upgrade = false}) {
   final runs = switch (recipe.via) {
     InstallVia.brew || InstallVia.brewCask => installArgvs(recipe, 'brew'),
     InstallVia.winget => installArgvs(recipe, 'winget.exe'),
-    InstallVia.apt || InstallVia.page => const <List<String>>[],
+    InstallVia.apt ||
+    InstallVia.aptDocker ||
+    InstallVia.page => const <List<String>>[],
   };
   if (runs.isEmpty) return null;
   return all([

@@ -23648,6 +23648,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get waMissing => '个人 OpenWA 的容器还不存在。用这条命令创建一次，然后点“重新检查”：';
 
   @override
+  String get waInstallBody =>
+      '还没有 OpenWA。我用 Docker 来安装：大约下载 0.6 GB，然后显示二维码，用手机扫描即可。';
+
+  @override
   String get waNotOurs =>
       'openwa-personale 容器不是来自 ~/ai/compose/whatsapp.yml：应用不会控制它。';
 
@@ -26179,6 +26183,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysDockerMissing => '未安装 Docker：在容器中运行的服务无法启动。';
+
+  @override
+  String get sysInstallDockerGroup =>
+      '我会让你的用户可以使用 Docker：使用你账户的人将拥有与管理员相同的权限。下次登录后生效。';
 
   @override
   String get lsKitPrepareStart => '准备并启动';

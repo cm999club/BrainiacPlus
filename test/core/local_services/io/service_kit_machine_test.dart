@@ -72,6 +72,31 @@ void main() {
     expect(secret.readAsStringSync(), first);
   });
 
+  test('WhatsApp: one key, only in the secret folder, kept', () async {
+    final m = machine(HostOs.linux);
+    final r = await m.prepareAndStart(KitService.whatsapp);
+    expect(r.ok, isTrue, reason: r.message);
+    final dir = '${home.path}/.brainiac/whatsapp';
+    final key = File('$dir/admin.key').readAsStringSync().trim();
+    expect(key, matches(RegExp(r'^[0-9a-f]{64}$')));
+    final env = File('$dir/openwa.env');
+    expect(env.readAsStringSync(), contains('API_MASTER_KEY=$key\n'));
+    if (!Platform.isWindows) expect(env.statSync().mode & 0x3f, 0);
+    final compose = File(
+      '${home.path}/ai/compose/whatsapp.yml',
+    ).readAsStringSync();
+    expect(compose, isNot(contains(key)));
+    expect(compose, contains('../../.brainiac/whatsapp/openwa.env'));
+
+    // A lost file comes back with the same key: OpenWA only knows that one.
+    File('$dir/admin.key').deleteSync();
+    await m.prepare(KitService.whatsapp);
+    expect(File('$dir/admin.key').readAsStringSync().trim(), key);
+    env.deleteSync();
+    await m.prepare(KitService.whatsapp);
+    expect(env.readAsStringSync(), contains('API_MASTER_KEY=$key\n'));
+  });
+
   test('a compose file of the person is never touched nor started', () async {
     final f = File('${home.path}/ai/compose/search.yml')
       ..createSync(recursive: true)
