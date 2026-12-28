@@ -26,6 +26,7 @@ import 'github_connection_card.dart';
 import 'echo/echo_card.dart';
 import 'external_tools/external_tools_section.dart';
 import 'google/google_card.dart';
+import 'instagram/instagram_card.dart';
 import 'mcp_client_recipe.dart';
 import 'mcp_binary_stamp.dart';
 import 'mcpb_sidecar.dart';
@@ -45,6 +46,7 @@ import 'package:brainiac_plus/core/platform/user_home.dart';
 enum ConnectionsSection {
   github,
   whatsapp,
+  instagram,
   google,
   echo,
   seo,
@@ -57,8 +59,8 @@ enum ConnectionsSection {
 /// Dove si collega BrainiacPlus al resto.
 ///
 /// Senza [section] è il pannello: una riga di stato e una scheda per parte
-/// (GitHub · WhatsApp · Google · Server MCP · Assistenti AI), ognuna apre la sua sottopagina
-/// (questa stessa schermata con [section]); negli Assistenti ogni assistente
+/// (GitHub · WhatsApp · Instagram · Google · Server MCP · Assistenti AI), ognuna
+/// apre la sua sottopagina (questa stessa schermata con [section]); negli Assistenti ogni assistente
 /// apre la sua pagina ([assistant] è il nome della ricetta). Una volta era
 /// una pagina sola, lunga e difficile da leggere (l'utente, 2026-12-13).
 ///
@@ -251,6 +253,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
       switch (section) {
         ConnectionsSection.github => context.l10n.cnSecGithub,
         ConnectionsSection.whatsapp => context.l10n.waTitle,
+        ConnectionsSection.instagram => context.l10n.igTitle,
         ConnectionsSection.google => context.l10n.gglTitle,
         ConnectionsSection.echo => context.l10n.echoTitle,
         ConnectionsSection.seo => context.l10n.seoTitle,
@@ -272,6 +275,9 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     // Il tuo WhatsApp personale, dall'OpenWA tutto tuo su 127.0.0.1:2790
     // (spec 2026-12-10-whatsapp-personale).
     ConnectionsSection.whatsapp => [const WhatsappCard()],
+    // Reel e storie video sui profili della persona, con le API di Meta e la
+    // sua chiave (spec 2026-12-28-instagram-publishing-design).
+    ConnectionsSection.instagram => [const InstagramCard()],
     // La suite Google, col client OAuth della persona e workspace-mcp.
     ConnectionsSection.google => [const GoogleCard()],
     // I vecchi Echo sbloccati, stanze di BrainiacPlus (spec
@@ -352,6 +358,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
       for (final part in const [
         ConnectionsSection.github,
         ConnectionsSection.whatsapp,
+        ConnectionsSection.instagram,
         ConnectionsSection.google,
         ConnectionsSection.echo,
         ConnectionsSection.seo,

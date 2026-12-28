@@ -11,6 +11,7 @@ import 'package:brainiac_plus/features/ai_assistant/services/agent_tool_executor
 import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/ai_guardrails_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/ai_orchestrator_service.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/instagram_tool.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _OnlineOllama extends OllamaService {
@@ -18,6 +19,24 @@ class _OnlineOllama extends OllamaService {
   Future<bool> isAvailable() async => true;
   @override
   Future<bool> isAnyBackendAvailable() async => true;
+}
+
+/// A post on its way out until the run is stopped.
+class _SlowPost implements InstagramToolHost {
+  final started = Completer<void>();
+
+  @override
+  Future<({bool ok, String text})> run(
+    InstagramAsk ask, {
+    String? video,
+    CancellationSignal? stop,
+  }) async {
+    final stopped = Completer<void>();
+    stop!.onCancel(stopped.complete);
+    started.complete();
+    await stopped.future;
+    return (ok: false, text: 'Su @x non è uscito niente.\nNon riprovare.');
+  }
 }
 
 void main() {
@@ -113,5 +132,35 @@ void main() {
     final last = controller.state.messages.last.content;
     expect(last, contains('Compito fermato'));
     expect(last, contains('potrebbe essere già stata applicata'));
+  });
+
+  test('a stop while a post leaves for Instagram says whether it is '
+      'out', () async {
+    File('${workspace.path}/a.mp4').writeAsStringSync('video');
+    final host = _SlowPost();
+    final controller = buildController(
+      AgenticRunner(
+        chat: (conv, {signal}) async => const AgentChatReply(
+          '```tool\n{"tool":"instagram","action":"publish",'
+          '"path":"a.mp4","content":"x"}\n```',
+        ),
+        executor: AgentToolExecutor(
+          workspaceRoot: workspace.path,
+          runCommand: (cmd) async => ProcessRunResult.ok('ran: $cmd'),
+          instagram: host,
+        ),
+      ),
+    );
+
+    final send = controller.sendAgentTask('publish it');
+    await host.started.future;
+    controller.stopAgentTask();
+    await send;
+
+    // The person's line alone, without what the model must do with it.
+    expect(
+      controller.state.messages.last.content,
+      endsWith('nessun file è stato cambiato. Su @x non è uscito niente.'),
+    );
   });
 }

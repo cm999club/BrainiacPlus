@@ -73,6 +73,22 @@ final class ChatBoxesTests: XCTestCase {
         XCTAssertEqual(try box("github").rows.first.map { BoxCopy.facts($0).map(\.text) }, ["main", "3 commit"])
     }
 
+    func testInstagramSaysWhatWentOutAndHowItGoes() throws {
+        let out = try box("instagram")
+        XCTAssertEqual(BoxCopy.outcome(out), true)
+        XCTAssertEqual(out.link?.absoluteString, "https://www.instagram.com/reel/Prova123/")
+        XCTAssertEqual(out.rows.first?.title, "@casa.di.prova")
+        XCTAssertEqual(out.rows.first.map { BoxCopy.facts($0).map(\.text) }, [
+            "Reel · domani.mp4", "con @bottega_di_prova",
+        ])
+        XCTAssertFalse(out.flags.contains("captionLost"))
+        let last = try box("instagram-ultimi").rows
+        XCTAssertEqual(last.map { BoxCopy.facts($0).map(\.text) }, [
+            ["1284 mi piace", "37 commenti"], ["96 mi piace", "1 commento"], ["4 commenti"],
+        ])
+        XCTAssertEqual(last.map { BoxCopy.recent($0.at!, now: now, calendar: calendar) }, ["19:01", "Ieri", "gio 24 dic"])
+    }
+
     func testTablesAndBars() throws {
         let sheet = try XCTUnwrap(box("fogli").table)
         XCTAssertEqual(sheet.columns, ["Voce", "Mese", "Euro"])

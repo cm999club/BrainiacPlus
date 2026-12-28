@@ -284,6 +284,55 @@ void main() {
     });
   });
 
+  group('unsentPostStatus', () {
+    ToolResult post(String output, {bool ok = false, String? action}) =>
+        ToolResult(
+          call: AgentToolCall(
+            tool: ToolType.instagram,
+            action: action ?? 'publish',
+            path: 'reel.mp4',
+          ),
+          ok: ok,
+          output: output,
+        );
+    final stopped = post('Su @x non è uscito niente: fermato.\nNon riprovare.');
+
+    test('fermata mentre mandava un post: la riga per la persona', () {
+      const said = 'Su @x non è uscito niente: fermato.';
+      expect(unsentPostStatus(_steps([stopped])), said);
+      // Il passo aveva altro dopo: non toglie la risposta.
+      expect(
+        unsentPostStatus(_steps([stopped, _r(ToolType.run, ok: false)])),
+        said,
+      );
+    });
+
+    test('uscito lo stesso: lo dice il suo riquadro', () {
+      expect(unsentPostStatus(_steps([post('Uscito', ok: true)])), isNull);
+    });
+
+    test('una lettura, un altro strumento, un post di prima: niente', () {
+      expect(
+        unsentPostStatus(_steps([post('No', action: 'accounts')])),
+        isNull,
+      );
+      expect(
+        unsentPostStatus(
+          _steps([_r(ToolType.github, ok: false, action: 'publish')]),
+        ),
+        isNull,
+      );
+      expect(
+        unsentPostStatus([
+          ..._steps([stopped]),
+          ..._steps([_r(ToolType.run)]),
+        ]),
+        isNull,
+      );
+      expect(unsentPostStatus([]), isNull);
+    });
+  });
+
   group('onlyReadTools', () {
     test('una run che ha solo letto pagine: sola lettura', () {
       expect(

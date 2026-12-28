@@ -4,6 +4,9 @@
 /// trascrizione le conserva allo stesso modo (spec 2026-11-05, D1).
 library;
 
+import '../../../core/instagram/instagram_post.dart';
+import '../../../core/instagram/instagram_store.dart' show InstagramRecord;
+
 /// Cosa dice al modello una card saltata: non è un errore, è un «decidi tu».
 const kAskSkippedOutput =
     'La persona ha saltato la domanda: decidi tu e dichiara l\'ipotesi.';
@@ -250,6 +253,7 @@ enum InteractionSubject {
   browserType,
   browserTabs,
   whatsapp,
+  instagram,
 }
 
 /// Quanto pesa dire sì: il colore della card e del pulsante.
@@ -273,12 +277,18 @@ class InteractionLook {
   /// gli argomenti JSON), mostrato intero.
   final String? code;
 
+  /// Il post di Instagram da mostrare com'è, col suo video, e quando lo
+  /// stesso video è già uscito lì. Solo finché la card aspetta: non si salva,
+  /// e di una card chiusa restano le parole.
+  final ({InstagramPost post, InstagramRecord? before})? instagram;
+
   const InteractionLook({
     required this.subject,
     required this.label,
     this.risk = InteractionRisk.caution,
     this.note,
     this.code,
+    this.instagram,
   });
 
   Map<String, dynamic> toJson() => {

@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../../core/web_images/image_credits.dart' show kImageCreditsPath;
 
 import '../../terminal/services/command_guard.dart';
+import '../services/instagram_tool.dart' show InstagramAsk;
 
 import 'agent_tool_call.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
@@ -110,6 +111,11 @@ CapabilityClass capabilityOfCall(AgentToolCall call) {
     }
     if (a == 'draft') return CapabilityClass.bookkeeping;
   }
+  // Leggere i propri profili e controllare un video non pubblica niente.
+  if (call.tool == ToolType.instagram &&
+      InstagramAsk.readActions.contains(call.action?.trim().toLowerCase())) {
+    return CapabilityClass.retrieval;
+  }
   // Cercare e controllare immagini legge il web; togliere il segno «bozza»
   // cambia solo il registro. Salvarle scrive file, come [capabilityOf].
   if (call.tool == ToolType.images) {
@@ -183,6 +189,9 @@ CapabilityClass capabilityOf(ToolType tool) => switch (tool) {
   // Per l'azione più ampia (send: un messaggio esce a un'altra persona);
   // le letture e le bozze si rifiniscono in capabilityOfCall.
   ToolType.whatsapp => CapabilityClass.publication,
+  // Per l'azione più ampia (publish: un reel o una storia che vedono
+  // tutti); le letture si rifiniscono in capabilityOfCall.
+  ToolType.instagram => CapabilityClass.publication,
   // Legge siti sul web come `fetch`; niente resta nel progetto.
   ToolType.seo => CapabilityClass.network,
   // Comandi diretti sul sistema, mouse e tastiera: la capacità più ampia.
