@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/platform/system_open.dart';
 import '../../../../core/services/nullmotion/nullmotion_service.dart';
 import '../../../../core/services/nullmotion/nullmotion_setup.dart';
-import '../hud/hud_panel.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// Il pannello di NullMotion nell'hub del brand (piano 2026-11-15, uso b): dice
@@ -49,9 +50,10 @@ class _NullMotionPanelState extends State<NullMotionPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return HudPanel(
-      title: 'NULLMOTION',
-      icon: Icons.movie_creation_outlined,
+    return GlassSection(
+      title: 'NullMotion',
+      icon: AppIcons.fileVideo,
+      hint: context.l10n.bpVideoHint,
       child: FutureBuilder<List<String>>(
         future: _gaps,
         builder: (context, snap) {

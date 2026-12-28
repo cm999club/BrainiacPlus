@@ -128,7 +128,8 @@ private enum Demo {
         case "files": return [.project(project), .files(project, dir: "")]
         case "file": return [.project(project), .file(project, path: "brief.md")]
         case "thread": return [.project(project), .thread(project, id: "t-1", title: "Copertina del reel")]
-        case "identity": return [.project(project), .identity(project)]
+        case "brand", "brand-colours", "brand-fonts", "brand-logo", "brand-graphics":
+            return [.project(project), .brand(project)]
         case "skills": return [.project(project), .skills(project)]
         case "chats": return [.chats(project)]
         case "chat":

@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path/path.dart' as p;
 
 import 'logo_raster.dart';
@@ -77,10 +80,65 @@ class SvgToPng {
   }
 }
 
-/// The converter the Identità panel uses: the real `rsvg-convert` on the
-/// PATH the toolchain probe reads. Tests swap it for a fake runner.
+/// `rsvg-convert` when it is there, else the drawing the app does itself
+/// (`flutter_svg`): macOS and Windows come without librsvg. The app's own
+/// knows fewer SVG features (no filters), so the tool stays first.
+class SvgToPngAnywhere extends SvgToPng {
+  const SvgToPngAnywhere({required super.runner, required super.which});
+
+  /// What [find] says without the tool; not a path, so never run.
+  static const String builtIn = 'flutter_svg';
+
+  /// Over this an SVG is not drawn here: it would hold up the window.
+  static const int maxBuiltInBytes = 1024 * 1024;
+
+  @override
+  String find() => super.find() ?? builtIn;
+
+  @override
+  Future<Uint8List?> convert(String executable, String svgPath) async {
+    if (executable != builtIn) return super.convert(executable, svgPath);
+    try {
+      final file = File(svgPath);
+      if (file.lengthSync() > maxBuiltInBytes) return null;
+      return await draw(utf8.decode(file.readAsBytesSync()));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [svg] at [SvgToPng.side] px on its longer side, the aspect kept.
+  static Future<Uint8List?> draw(String svg) async {
+    final info = await vg.loadPicture(SvgStringLoader(svg), null);
+    ui.Picture? scaled;
+    ui.Image? image;
+    try {
+      final size = info.size;
+      if (size.isEmpty || !size.isFinite) return null;
+      final scale = SvgToPng.side / size.longestSide;
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder)
+        ..scale(scale)
+        ..drawPicture(info.picture);
+      scaled = recorder.endRecording();
+      image = await scaled.toImage(
+        (size.width * scale).round().clamp(1, SvgToPng.side),
+        (size.height * scale).round().clamp(1, SvgToPng.side),
+      );
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      return data?.buffer.asUint8List();
+    } finally {
+      info.picture.dispose();
+      scaled?.dispose();
+      image?.dispose();
+    }
+  }
+}
+
+/// The converter the Identità panel uses: `rsvg-convert` on the PATH the
+/// toolchain probe reads, or the app's own. Tests swap it for a fake runner.
 final svgToPngProvider = Provider<SvgToPng>(
-  (ref) => SvgToPng(
+  (ref) => SvgToPngAnywhere(
     runner: const KillOnTimeoutProcessRunner(),
     which: ref.watch(toolchainProbeProvider).which,
   ),

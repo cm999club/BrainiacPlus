@@ -22,6 +22,7 @@ import '../../dashboard/machine/machine_snapshot.dart';
 import '../../dashboard/services/workspace_scanner.dart';
 import '../../../core/services/brand_apply/kit_review_rows.dart' show pngSize;
 import '../../../core/services/logo_raster.dart';
+import 'phone_brand.dart';
 
 /// Un rifiuto dell'API del telefono. I [code] sono il vocabolario che il
 /// telefono legge: `badProject`, `badSession`, `badText`, `unknownMethod`,
@@ -49,6 +50,11 @@ bool phoneMayCreateAutomations(LinkedDevice? by) =>
 /// collegato col suo token. Fermare aggiunge cautela, non fa lavorare
 /// nessuno: non chiede il permesso dell'agente. Riaccenderla resta del PC.
 bool phoneMayPauseAutomations(LinkedDevice? by) => by != null && !by.legacy;
+
+/// Chi può **cambiare il brand** di un progetto dal telefono: ogni telefono
+/// collegato col suo token. Una regola sola per `project.brand.set` e il
+/// `canEdit` di `project.brand`.
+bool phoneMayEditBrand(LinkedDevice? by) => by != null && !by.legacy;
 
 /// Chi può **far partire adesso** un'attività dal telefono: come crearla,
 /// fa lavorare l'agente, quindi serve «Può far lavorare l'agente». Solo
@@ -110,6 +116,9 @@ class PhoneSessionApi {
   /// L'identità del progetto (`.brainiac/identity.json`), sola lettura.
   final ProjectIdentityStore identityStore;
 
+  /// Il brand del progetto per la pagina «Brand» del telefono.
+  final PhoneBrand brand;
+
   /// Le domande e le approvazioni in attesa sul PC; null se il PC non le
   /// espone.
   final List<InteractionRequest> Function()? pendingInteractions;
@@ -161,6 +170,7 @@ class PhoneSessionApi {
     this.automationRun,
     this.skills = const ProjectSkillsService(),
     this.identityStore = const ProjectIdentityStore(),
+    this.brand = const PhoneBrand(),
     this.pendingInteractions,
     this.isRunning,
     this.status,
@@ -200,6 +210,12 @@ class PhoneSessionApi {
         return _projectIdentity(await knownProject(params['project']));
       case 'project.logo':
         return await _projectLogo(await knownProject(params['project']));
+      case 'project.brand':
+        return brand.read(await _realProject(params['project']));
+      case 'project.brand.image':
+        return brand.image(await _realProject(params['project']), params);
+      // `project.brand.set` non passa da qui: serve sapere quale telefono
+      // chiede ([setBrand]).
       case 'project.overview':
         return _projectOverview(await _realProject(params['project']));
       case 'project.files':
@@ -219,6 +235,22 @@ class PhoneSessionApi {
           'Il computer non conosce «$method».',
         );
     }
+  }
+
+  /// `project.brand.set`: cambia il brand dal telefono [by]. È la persona
+  /// che scrive, come nella pagina del PC, e nessun agente lavora: basta un
+  /// telefono collegato col suo token ([phoneMayEditBrand]).
+  Future<Map<String, Object?>> setBrand(
+    Map<String, Object?> params, {
+    required LinkedDevice? by,
+  }) async {
+    if (!phoneMayEditBrand(by)) {
+      throw const PhoneApiError(
+        'refused',
+        'Questo telefono non è più collegato al computer.',
+      );
+    }
+    return brand.write(await _realProject(params['project']), params);
   }
 
   /// `automations.create`: crea un'attività dal telefono [by]. Nasce **in

@@ -54,6 +54,7 @@ telefono (features/phone) ──TLS :9465──► core/services/device_link (De
 - `phone_agent_access.dart` — il permesso chiesto dal telefono: la domanda sullo schermo del computer e il passaggio ad Agente (`agent.access`, `agent.access.ask`, `agent.mode`).
 - `phone_status.dart` — la Home del telefono: Core, agenti, servizi, errori recenti.
 - `phone_project_hub.dart` — l'«Hub del progetto»: riepilogo, file in sola lettura, anteprime.
+- `phone_brand.dart` — la pagina «Brand»: identità e file del brand, immagini in miniatura, le modifiche campo per campo (`project.brand`, `.image`, `.set`).
 - `phone_browser.dart` — la pagina del browser che l'agente ha passato alla persona: foto, tocchi, testo (`browser.view`, `browser.input`).
 - `phone_models.dart` — i modelli AI del computer: elenco, scaricare, caricare, eliminare, motori accesi e spenti (`models.*`, `engine.*`).
 - `phone_threads.dart` — i thread di un progetto (`threads.list|get|message|resolve`).
