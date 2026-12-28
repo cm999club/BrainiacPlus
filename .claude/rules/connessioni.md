@@ -141,7 +141,7 @@ loro regole (`github.md`, `gateway.md`).
 - Alzando la versione di `workspace-mcp` si rifanno le risposte di prova con
   `tool/google_results_fixtures.py`: se una forma cambia, i test lo dicono.
 - **Altri servizi** (`google_remote_mcp.dart`, sezione in fondo alla card):
-  Colab con GPU, Maps, Analytics, BigQuery, Cloud Run, Cloud Storage e la
+  Gemini Notebook, Colab con GPU, Maps, Analytics, BigQuery, Cloud Run, Cloud Storage e la
   documentazione, dai server MCP che Google tiene online. Un server nuovo = una
   voce in `GoogleRemoteService`, col permesso più stretto che accetta; mai
   `cloud-platform`, che apre tutto il Google Cloud della persona.

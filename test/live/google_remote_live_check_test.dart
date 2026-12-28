@@ -41,6 +41,12 @@ void main() {
             ),
           );
         }
+        if (s == GoogleRemoteService.notebook) {
+          expect(
+            names,
+            containsAll(['ask_notebook', 'create_source', 'list_notebooks']),
+          );
+        }
         if (s == GoogleRemoteService.developerDocs) {
           final r = await client.callTool('search_documents', {
             'query': 'Flutter desktop',

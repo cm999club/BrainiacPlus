@@ -38,6 +38,63 @@ const HostedAnswer colabRuntimes = (
   },
 );
 
+const HostedAnswer notebookAnswer = (
+  service: GoogleRemoteService.notebook,
+  tool: 'ask_notebook',
+  args: {'name': 'notebooks/nb-1', 'query': 'Quando si apre?'},
+  json: {
+    'answer': 'Il cantiere apre a marzo.',
+    'groundingMetadata': {
+      'groundingChunks': [
+        {
+          'sourceReference': {
+            'source': 'notebooks/nb-1/sources/s1',
+            'displayName': 'Programma dei lavori.pdf',
+          },
+        },
+        {
+          'sourceReference': {
+            'source': 'notebooks/nb-1/sources/s2',
+            'displayName': 'Avviso del comune',
+            'originalUrl': 'https://comune.example.org/avviso',
+          },
+        },
+        {
+          'sourceReference': {
+            'source': 'notebooks/nb-1/sources/s1',
+            'displayName': 'Programma dei lavori.pdf',
+          },
+        },
+      ],
+    },
+  },
+);
+
+const HostedAnswer notebookList = (
+  service: GoogleRemoteService.notebook,
+  tool: 'list_notebooks',
+  args: {},
+  json: {
+    'notebooks': [
+      {'name': 'notebooks/nb-1', 'displayName': 'Cantiere'},
+      {'name': 'notebooks/nb-2', 'displayName': 'Appunti'},
+    ],
+    'nextPageToken': '2',
+  },
+);
+
+const HostedAnswer notebookSource = (
+  service: GoogleRemoteService.notebook,
+  tool: 'create_source',
+  args: {'parent': 'notebooks/nb-1'},
+  json: {
+    'name': 'notebooks/nb-1/sources/s2',
+    'displayName': 'Avviso del comune',
+    'originalUrl': 'https://comune.example.org/avviso',
+    'state': 'PROCESSING',
+  },
+);
+
 const HostedAnswer mapsPlaces = (
   service: GoogleRemoteService.maps,
   tool: 'search_places',
@@ -227,6 +284,9 @@ const HostedAnswer developerDocs = (
 );
 
 const hostedAnswers = [
+  notebookAnswer,
+  notebookList,
+  notebookSource,
   colabRun,
   colabRuntimes,
   mapsPlaces,

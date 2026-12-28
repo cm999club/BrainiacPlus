@@ -2,7 +2,6 @@ import 'package:brainiac_plus/features/settings/screens/modern_settings_screen.d
 import 'package:brainiac_plus/core/widgets/app_sidebar.dart';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:brainiac_plus/features/ai_assistant/research/notebooklm_client.dart';
 import 'package:brainiac_plus/features/ai_assistant/research/research_providers.dart';
@@ -205,11 +204,7 @@ void main() {
           // finto. `nlm` (l'account Google dell'utente) lo interroga solo il
           // pulsante «Controlla NotebookLM», mai la build: il client finto
           // è una rete di sicurezza, perché un test non lo tocchi per sbaglio.
-          notebookLmClientProvider.overrideWithValue(
-            NotebookLmClient(
-              run: (_, _) async => ProcessResult(1, 0, '[]', ''),
-            ),
-          ),
+          notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
           searxngProbeProvider.overrideWithValue((_) async => false),
           // Le Impostazioni si aprono su Motore: l'unità di Ollama e il suo
           // servizio finti, niente systemctl, pkexec o /proc veri.

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show ProcessResult;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -1190,9 +1189,7 @@ void main() {
       'Strumenti',
       const ToolsTab(),
       [
-        notebookLmClientProvider.overrideWithValue(
-          NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-        ),
+        notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
         searxngProbeProvider.overrideWithValue((_) async => false),
         vaultSupportedProvider.overrideWithValue(false),
       ],
@@ -1818,11 +1815,7 @@ void main() {
         settle: false,
         child: asInTheApp(const ToolsTab()),
         overrides: [
-          notebookLmClientProvider.overrideWithValue(
-            NotebookLmClient(
-              run: (_, _) async => ProcessResult(1, 0, '[]', ''),
-            ),
-          ),
+          notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
           searxngProbeProvider.overrideWithValue((_) async => false),
           vaultSupportedProvider.overrideWithValue(false),
         ],

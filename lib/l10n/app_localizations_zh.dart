@@ -4050,12 +4050,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcLinkNotebook => '关联 NotebookLM';
 
   @override
-  String srcNotebook(String name) {
-    return 'NotebookLM：$name';
-  }
-
-  @override
-  String get srcSendToNotebook => '将来源发送到笔记本';
+  String get srcSendToNotebook => '发送来源';
 
   @override
   String get srcUnlink => '取消关联';
@@ -4073,8 +4068,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcBadUrl => '请输入 http:// 或 https:// 地址';
 
   @override
-  String get srcPrivacy =>
-      '研究问题（由本地模型根据描述和领域生成）以及来源地址会发送到 Google NotebookLM。项目代码不会。';
+  String get srcPrivacy => '问题、来源地址和你选择的文件会发送到 Google。项目代码不会。';
 
   @override
   String get srcReadingNotebooks => '正在读取笔记本…';
@@ -4086,6 +4080,140 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcLink => '关联';
+
+  @override
+  String get srcNbWhat => '只根据你的来源作答，并注明出处。Google 现在称它为 Gemini Notebook。';
+
+  @override
+  String srcNbSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个来源',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个读取中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个读取失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNbRefresh => '重新读取笔记本的来源';
+
+  @override
+  String get srcAsk => '提问';
+
+  @override
+  String srcAskTitle(String name) {
+    return '向“$name”提问';
+  }
+
+  @override
+  String get srcAskHint => '你想从来源中了解什么？';
+
+  @override
+  String get srcAskNote => '问题会发送到 Google。每个问题都是独立的：笔记本不会记住上一个。';
+
+  @override
+  String get srcAskBusy => '笔记本正在查找来源…';
+
+  @override
+  String get srcAskSources => '回答的来源';
+
+  @override
+  String get srcAskCopy => '复制回答';
+
+  @override
+  String get srcAddFile => '添加文件';
+
+  @override
+  String get srcPickFiles => '选择要发送到 NotebookLM 的文件';
+
+  @override
+  String srcFileSending(String name, int n, int total) {
+    return '正在发送 $name（$n/$total）';
+  }
+
+  @override
+  String srcFilesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已向 NotebookLM 发送 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcSending => '正在发送来源…';
+
+  @override
+  String srcAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已存在',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Google 未接受 $count 个',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNeedClient => '需要先设置你的 Google 访问权限：在“连接”中设置一次即可。';
+
+  @override
+  String get srcOpenGoogle => '打开“连接 → Google”';
+
+  @override
+  String get srcStepApi => '1. 启用 Gemini Notebook API';
+
+  @override
+  String get srcStepApiWhy => '将打开 Google Cloud 控制台：选择你的项目并点击“启用”。只需一次。';
+
+  @override
+  String get srcStepSignIn => '2. 使用你的账号登录';
+
+  @override
+  String get srcStepSignInWhy =>
+      '目前 Google 仅支持个人账号。如果你从未使用过 NotebookLM，请先在浏览器中打开一次。登录后，聊天也可以使用你的笔记本，每次都会请你确认。';
+
+  @override
+  String get srcSignInAgainTitle => '重新登录 NotebookLM';
+
+  @override
+  String get srcOpenNotebookSite => '打开 NotebookLM';
+
+  @override
+  String get srcChoose => '此项目使用哪个笔记本？';
+
+  @override
+  String get srcFind => '搜索笔记本';
 
   @override
   String get agentsBadName => '名称无效：需要字母或数字';
@@ -5274,11 +5402,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resUseNlm => '使用 NotebookLM';
 
   @override
-  String get resNlmHint =>
-      '查询项目的笔记本和共享资料库。NotebookLM 的研究会把找到的来源添加到项目笔记本中：这会更改你的 Google 账号。';
+  String get resNlmHint => '也会向项目笔记本和共享资料库提问。问题会发送到 Google。';
 
   @override
-  String get resDeep => '深度研究（约 5 分钟）';
+  String get resFeed => '将找到的有用网页添加到笔记本';
 
   @override
   String get resStop => '停止研究';
@@ -9568,7 +9695,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rsNlmMissing => '未找到 nlm';
+  String get rsNlmMissing => '未连接';
 
   @override
   String get rsAuthExpired => '登录已过期';
@@ -9596,20 +9723,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rsOptional => '可选：需要 nlm 命令行工具（notebooklm-mcp-cli）。';
+  String get rsOptional => '可选。使用你的 Google 账号连接，可在此处或项目的“来源”中操作。';
 
   @override
   String get rsNoNotebooks => '账户中没有笔记本。';
 
   @override
-  String rsSources(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个来源',
-    );
-    return '$_temp0 · 共享资料库';
-  }
+  String get rsLibrary => '共享资料库';
 
   @override
   String get rsGone => '已不在账户中';
@@ -26007,6 +26127,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get gglSvcDevDocs =>
       'Android、Flutter、Firebase 和 Google Cloud 的文档。无需登录。';
+
+  @override
+  String get gglSvcNotebook => 'NotebookLM：根据你的来源作答，并注明出处。目前仅支持个人账号。';
 
   @override
   String get gglSvcEnableApi => '启用 API';

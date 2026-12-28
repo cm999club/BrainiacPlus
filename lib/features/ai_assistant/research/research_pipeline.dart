@@ -53,7 +53,8 @@ typedef ResearchFetch = Future<ReadablePage> Function(String url);
 /// of notes. Optional: the pipeline works on the web alone.
 abstract class NotebookResearch {
   /// One note per answer, already condensed — the pipeline asks the model
-  /// nothing about them. [onStatus] reports what it is doing («NotebookLM
+  /// nothing about them. [pages] are addresses to add to the project's
+  /// notebook before asking. [onStatus] reports what it is doing («NotebookLM
   /// 1/2»). Throws when NotebookLM cannot be used: the research goes on
   /// without it and says so in [ResearchOutcome.warnings]. [signal] is the
   /// research's: a cancel must stop the work in hand and end with
@@ -61,8 +62,7 @@ abstract class NotebookResearch {
   Future<List<SourceNote>> gather({
     required String projectPath,
     required List<String> questions,
-    required String firstQuery,
-    required bool deep,
+    List<String> pages = const [],
     void Function(String message)? onStatus,
     CancellationSignal? signal,
   });
@@ -82,8 +82,8 @@ class ResearchRequest {
   /// Ask the project's NotebookLM too (only when one is wired in).
   final bool useNotebook;
 
-  /// NotebookLM's deep research instead of the fast one.
-  final bool deep;
+  /// Also add the pages this research found useful to that notebook.
+  final bool feedNotebook;
 
   const ResearchRequest({
     required this.projectPath,
@@ -91,7 +91,7 @@ class ResearchRequest {
     this.skill,
     this.focus,
     this.useNotebook = false,
-    this.deep = false,
+    this.feedNotebook = false,
   });
 }
 
@@ -447,8 +447,7 @@ class ResearchPipeline {
         final answered = await nb.gather(
           projectPath: path,
           questions: questions,
-          firstQuery: asked.queries.firstOrNull ?? '',
-          deep: r.deep,
+          pages: r.feedNotebook ? [for (final n in notes) n.url] : const [],
           onStatus: (m) => run.report(ResearchStage.notebook, message: m),
           signal: run.signal,
         );

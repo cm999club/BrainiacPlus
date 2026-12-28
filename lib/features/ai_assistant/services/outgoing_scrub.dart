@@ -6,7 +6,7 @@
 /// - [scrubOutgoing]: that, plus the `NOME=valore` line rule and the
 ///   `.env` values of 8 characters or more, for what the core reads or
 ///   composes (tool results, attachments, MCP answers and resources, what a
-///   run records or exports, research, nlm, the Obsidian export).
+///   run records or exports, research, NotebookLM, the Obsidian export).
 /// `OllamaService` runs [scrubSecretValues] once more on every message it
 /// sends, the cloud bridge included: the last filter. Pure Dart: the stdio
 /// MCP server imports it.
