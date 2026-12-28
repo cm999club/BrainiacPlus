@@ -20,13 +20,30 @@ void main() {
       timeout: const Timeout(Duration(minutes: 15)),
     );
 
+    test('winget is seen, though it is an alias and not a file', () {
+      final path =
+          '${Platform.environment['LOCALAPPDATA']}'
+          r'\Microsoft\WindowsApps\winget.exe';
+      final alias = FileSystemEntity.typeSync(path, followLinks: false);
+      if (alias == FileSystemEntityType.notFound) {
+        markTestSkipped('no winget for this user');
+        return;
+      }
+      // For the log: what a check that follows the alias would have said.
+      // ignore: avoid_print
+      print('winget: $alias, existsSync ${File(path).existsSync()}');
+      expect(SystemInstaller().managerFor(InstallVia.winget), path);
+    });
+
     test('winget knows every name we give it', () async {
       final recipes = [
         for (final d in dependenciesOn(HostOs.windows))
           ?installRecipeFor(d.id, HostOs.windows),
       ].where((r) => r.via == InstallVia.winget);
-      if (SystemInstaller().unavailableReason(recipes.first) != null) {
-        markTestSkipped('no winget on this machine');
+      if (SystemInstaller().unavailableReason(recipes.first)
+          case final reason?) {
+        if (Platform.environment['GITHUB_ACTIONS'] == 'true') fail(reason);
+        markTestSkipped(reason);
         return;
       }
       final winget =

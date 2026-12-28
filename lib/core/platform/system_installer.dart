@@ -32,13 +32,22 @@ class SystemInstaller {
   }) : os = os ?? hostOsFrom(Platform.operatingSystem),
        _runner = runner ?? const SystemProcessRunner(),
        _env = environment ?? Platform.environment,
-       _isFile = isFile ?? ((p) => File(p).existsSync()),
+       _isFile = isFile ?? _exists,
        _apt = apt ?? PackageService().installPackages,
        downloads =
            downloads ??
            ToolDownloadInstaller(
              home: userHomeFrom(environment ?? Platform.environment) ?? '',
            );
+
+  /// winget is an app execution alias: a reparse point with no file behind
+  /// it to open, so a check that follows it (`existsSync`) can call a present
+  /// winget missing. Seeing the alias itself is enough.
+  static bool _exists(String path) =>
+      File(path).existsSync() ||
+      (path.endsWith(r'\winget.exe') &&
+          FileSystemEntity.typeSync(path, followLinks: false) !=
+              FileSystemEntityType.notFound);
 
   final HostOs os;
   final ProcessRunner _runner;

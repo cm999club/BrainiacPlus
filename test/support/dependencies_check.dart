@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:brainiac_plus/core/platform/dependencies.dart';
 import 'package:brainiac_plus/core/platform/dependency_probe.dart';
 import 'package:brainiac_plus/core/platform/host_os_kind.dart';
@@ -28,6 +30,8 @@ Future<void> checkDependencies(HostOs os) async {
   final installer = SystemInstaller(os: os);
   final reason = installer.unavailableReason(installRecipeFor('nasm', os)!);
   if (reason != null) {
+    // A skipped install on GitHub's machines would look like a real one.
+    if (Platform.environment['GITHUB_ACTIONS'] == 'true') fail(reason);
     markTestSkipped(reason);
     return;
   }
