@@ -6,23 +6,33 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n.dart' show AppLocalizations, appL10nProvider;
+import '../../core/services/notification_service.dart' show navigatorKey;
 import '../../core/services/voice_input_service.dart' show VoiceCaptureState;
 import '../../routes/app_routes.dart';
 import '../ai_assistant/controllers/ai_chat_controller.dart'
-    show aiChatControllerProvider;
+    show activeProjectProvider, aiChatControllerProvider;
 import '../ai_assistant/controllers/ambient_listening_provider.dart';
 import '../ai_assistant/controllers/background_agents_provider.dart';
+import '../ai_assistant/controllers/chat_scope.dart'
+    show chatTaskRunningProvider;
+import '../ai_assistant/controllers/chat_sessions_controller.dart';
+import '../ai_assistant/controllers/interaction_broker_provider.dart';
 import '../ai_assistant/controllers/voice_capture_controller.dart';
 import '../ai_assistant/models/background_task.dart';
+import '../ai_assistant/models/interaction.dart';
 import '../ai_assistant/widgets/chat/ai_chat_panel.dart'
     show voiceOutputServiceProvider;
 import '../dashboard/control_center/control_center_host.dart'
     show controlCenterHostProvider;
-import '../dashboard/control_center/control_center_wire.dart';
 import '../dashboard/controllers/chat_overlay_request_provider.dart';
 import '../settings/providers/extended_settings_provider.dart';
 import '../voice/voice_key.dart' show voiceTranscriptHandlerProvider;
+import '../ai_assistant/services/outgoing_scrub.dart';
+import '../dashboard/control_center/control_center_wire.dart';
 import 'companion_frame.dart';
+import 'core_notices.dart';
+import 'core_providers.dart';
+import 'core_talk.dart';
 import 'hands/hands_client.dart';
 import 'hands/instant_runner.dart';
 
@@ -85,10 +95,11 @@ class CompanionHost {
     _tick?.cancel();
   }
 
-  /// Something the frame is made of changed.
-  void changed() {
+  /// Something the frame is made of changed. [atMost]: a longer pace for
+  /// what comes in a stream, as the words of an answer.
+  void changed({Duration? atMost}) {
     if (_pending != null) return;
-    final wait = minGap - DateTime.now().difference(_lastAt);
+    final wait = (atMost ?? minGap) - DateTime.now().difference(_lastAt);
     if (wait > Duration.zero) {
       _pending = Timer(wait, () {
         _pending = null;
@@ -151,8 +162,88 @@ CompanionInputs readCompanionInputs(Ref ref) {
           t.status == TaskStatus.failed && companionIsNews(t.finishedAt, now),
     ),
     caption: ref.read(companionCaptionProvider),
+    notices: ref.read(coreNoticesProvider),
+    talk: [
+      for (final l in coreTalkOf(ref.read(aiChatControllerProvider).messages))
+        CoreLine(you: l.you, text: _outside(l.text)),
+    ],
+    ear: ref.read(ambientListeningProvider) != AmbientState.off,
+    calls: ref.read(coreCallsProvider),
   );
 }
+
+/// How many times the app asked for the Core (see [callCore]).
+final coreCallsProvider = StateProvider<int>((ref) => 0);
+
+/// Bring the Core up, open and ready to be written to: the button that took
+/// its place in the app. False when there is none out there to call.
+bool callCore(T Function<T>(ProviderListenable<T>) read) {
+  if (!read(coreOutsideProvider)) return false;
+  read(coreCallsProvider.notifier).state++;
+  return true;
+}
+
+/// [n] in the app's language.
+CompanionNoticeWords companionNoticeWords(AppLocalizations t, CoreNotice n) {
+  final at = n.at;
+  final project = n.projectPath;
+  return CompanionNoticeWords(
+    head: [
+      t.coreNoticeKind(n.kind.name),
+      if (project != null && project.isNotEmpty) projectNameOf(project),
+      if (at != null)
+        '${at.hour.toString().padLeft(2, '0')}:'
+            '${at.minute.toString().padLeft(2, '0')}',
+    ].join(' · '),
+    title: n.kind == CoreNoticeKind.update
+        ? t.coreNoticeUpdate(n.detail ?? '')
+        : _outside(n.title),
+    detail: n.kind == CoreNoticeKind.update
+        ? ''
+        : _outside(companionCaptionText(n.detail ?? '')),
+    act: n.waits ? t.coreDecide : t.coreSee,
+  );
+}
+
+/// Words that leave the app for the desktop: without secrets, like every
+/// other way out (rules/segreti-in-uscita.md). The same few texts come back
+/// at every frame, so what they became is kept.
+String _outside(String text) {
+  final known = _scrubbed[text];
+  if (known != null) return known;
+  if (_scrubbed.length > 200) _scrubbed.clear();
+  return _scrubbed[text] = scrubSecretValues(text);
+}
+
+final _scrubbed = <String, String>{};
+
+/// The words of the Core's menu, buttons and panel.
+Map<String, String> companionWords(AppLocalizations t, int unread) => {
+  'talk': t.companionMenuTalk,
+  'chat': t.companionMenuChat,
+  'agents': t.companionMenuAgents,
+  'stop': t.companionMenuStop,
+  'open': t.companionMenuOpen,
+  'close': t.companionMenuClose,
+  'notices': t.coreNoticesTitle,
+  'with': t.coreTalkTitle,
+  'waiting': t.coreWaiting,
+  'news': t.coreNews,
+  'none': t.coreNoNotices,
+  'silence': t.coreNoTalk,
+  'readAll': t.coreReadAll,
+  'read': t.coreMarkRead,
+  'unread': unread == 0 ? '' : t.coreUnread(unread),
+  'hint': t.coreWriteHint,
+  'send': t.coreSend,
+  'project': t.coreCreateProject,
+  'newChat': t.coreCreateChat,
+  'work': t.coreAgents,
+  'mute': t.coreMute,
+  'unmute': t.coreUnmute,
+  'ear': t.coreEarOpen,
+  'earOff': t.coreEarClose,
+};
 
 /// The name of [mood] under her feet, in the app's language.
 String companionLabelOf(AppLocalizations t, CompanionMood mood, int agents) =>
@@ -176,14 +267,8 @@ final companionHostProvider = Provider<CompanionHost>((ref) {
         inputs,
         labelOf: (mood) => companionLabelOf(t, mood, inputs.agentsRunning),
         agentsRoute: AppRoutes.agentRuns,
-        menu: {
-          'talk': t.companionMenuTalk,
-          'chat': t.companionMenuChat,
-          'agents': t.companionMenuAgents,
-          'stop': t.companionMenuStop,
-          'open': t.companionMenuOpen,
-          'close': t.companionMenuClose,
-        },
+        wordsOf: (n) => companionNoticeWords(t, n),
+        menu: companionWords(t, inputs.notices.length),
       );
     },
     hosted: () => ref.read(controlCenterHostProvider).hosted,
@@ -210,6 +295,29 @@ final companionStartProvider = Provider<void>((ref) {
     aiChatControllerProvider.select((s) => s.isLoading),
     (_, _) => changed(),
   );
+  ref.listen(
+    aiChatControllerProvider.select((s) => s.messages),
+    (_, _) => host.changed(atMost: const Duration(milliseconds: 300)),
+  );
+  ref.listen(coreNoticesProvider, (_, _) => changed());
+  ref.listen(coreCallsProvider, (_, _) => changed());
+  ref.listen(ambientListeningProvider, (_, _) => changed());
+  // While the Core is out there it shows what waits: a question asked with
+  // no chat on the screen has someone who sees it.
+  final broker = ref.read(interactionBrokerProvider);
+  var watching = false;
+  void watch(bool outside) {
+    if (outside == watching) return;
+    watching = outside;
+    outside ? broker.addViewer() : broker.removeViewer();
+  }
+
+  ref.listen(
+    coreOutsideProvider,
+    (_, outside) => watch(outside),
+    fireImmediately: true,
+  );
+  ref.onDispose(() => watch(false));
   ref.listen(backgroundAgentQueueProvider, (_, _) => changed());
   ref.listen(companionCaptionProvider, (_, _) => changed());
   // What the ear heard you say goes in the bubble.
@@ -286,10 +394,79 @@ Future<void> companionStop(Ref ref) async {
   await ref.read(voiceOutputServiceProvider).stop();
 }
 
-/// Show the app's window with the chat open.
-void companionOpenChat(Ref ref) {
+/// Bring the app's window in front.
+void companionShowApp() {
   const MethodChannel(
     ControlCenterWire.channel,
   ).invokeMethod<void>(ControlCenterWire.showMain).catchError((_) {});
+}
+
+/// Show the app's window with the chat open.
+void companionOpenChat(Ref ref) {
+  companionShowApp();
   ref.read(chatOverlayRequestProvider.notifier).state++;
+}
+
+/// What was written to the Core: the same road as what is said to it (the
+/// commands of the screen, then the chat), but answered in writing.
+Future<void> companionSay(Ref ref, String text) async {
+  final words = text.trim();
+  if (words.isEmpty) return;
+  final said = await ref.read(voiceTranscriptHandlerProvider)(words);
+  if (said.trim().isEmpty) return;
+  ref.read(companionCaptionProvider.notifier).state = CompanionCaption(
+    text: said,
+    from: CompanionSpeaker.core,
+    at: DateTime.now(),
+  );
+}
+
+/// Answer the question [request] with [option], one of its own. Checked here
+/// again and not only when it was shown: the ask crosses the session bus.
+void companionAnswer(Ref ref, String request, String option) {
+  final broker = ref.read(interactionBrokerProvider);
+  for (final r in broker.pending) {
+    if (r.id != request || !answerableHere(r)) continue;
+    final question = r.questions.single;
+    if (!question.options.any((o) => o.label == option)) return;
+    broker.answer(
+      r.id,
+      InteractionAnswer(
+        choices: {
+          question.question: [option],
+        },
+      ),
+    );
+    return;
+  }
+}
+
+/// Show in the app what the notice [id] is about, and count it as read.
+void companionOpenNotice(Ref ref, String id) {
+  final notice = ref
+      .read(coreNoticesProvider)
+      .where((n) => n.id == id)
+      .firstOrNull;
+  if (notice == null) return;
+  if (!notice.waits) ref.read(coreSeenProvider.notifier).read([id]);
+  switch (notice.target) {
+    case CoreNoticeTarget.chat:
+      companionOpenChat(ref);
+    case CoreNoticeTarget.agents:
+      companionShowApp();
+      navigatorKey.currentState?.pushNamed(AppRoutes.agentRuns);
+    case CoreNoticeTarget.updates:
+      companionShowApp();
+      navigatorKey.currentState?.pushNamed(AppRoutes.settingsSystem);
+  }
+}
+
+/// A new conversation where the app is, with the chat open on it.
+Future<void> companionNewChat(Ref ref) async {
+  final scope = ref.read(activeProjectProvider);
+  // A run keeps its own conversation: the chat's header refuses it too.
+  if (!ref.read(chatTaskRunningProvider)) {
+    await ref.read(chatSessionsProvider(scope).notifier).newSession();
+  }
+  companionOpenChat(ref);
 }

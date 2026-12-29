@@ -33,10 +33,20 @@ import '../machine/machine_part.dart';
 import '../widgets/machine/machine_preview.dart';
 import '../../companion/companion_host.dart'
     show
+        companionAnswer,
         companionHostedProvider,
+        companionNewChat,
         companionOpenChat,
+        companionOpenNotice,
+        companionSay,
+        companionShowApp,
         companionStop,
         companionTalk;
+import '../../companion/core_providers.dart';
+import '../../settings/providers/ambient_ear_toggle.dart';
+import '../providers/project_creation_controller.dart'
+    show newProjectWizardOpenProvider;
+import '../widgets/new_project/new_project_wizard.dart';
 import 'control_center_status.dart';
 import 'control_center_wire.dart';
 
@@ -134,7 +144,7 @@ class ControlCenterHost {
       case ControlCenterWire.panelAction:
         // From the shell, as JSON text: it crosses D-Bus, not a codec.
         final text = call.arguments;
-        if (text is! String || text.length > 4096) return;
+        if (text is! String || text.length > 16 * 1024) return;
         try {
           _act(jsonDecode(text));
         } on FormatException {
@@ -430,6 +440,42 @@ void runControlAction(Ref ref, String name, Map<Object?, Object?> args) {
       unawaited(companionStop(ref));
     case ControlAction.coreOpenChat:
       companionOpenChat(ref);
+    case ControlAction.coreHello:
+      ref.read(coreAliveProvider.notifier).state = true;
+    case ControlAction.coreSay:
+      final words = text('text');
+      if (words != null) unawaited(companionSay(ref, words));
+    case ControlAction.coreEar:
+      setAmbientEar(ref.read, on: args['on'] == true);
+    case ControlAction.coreRead:
+      final id = text('id');
+      ref
+          .read(coreSeenProvider.notifier)
+          .read(
+            id != null
+                ? [id]
+                : [
+                    for (final n in ref.read(coreNoticesProvider))
+                      if (!n.waits) n.id,
+                  ],
+          );
+    case ControlAction.coreOpenNotice:
+      final id = text('id');
+      if (id != null) companionOpenNotice(ref, id);
+    case ControlAction.coreAnswer:
+      final request = text('request');
+      final option = text('option');
+      if (request != null && option != null) {
+        companionAnswer(ref, request, option);
+      }
+    case ControlAction.coreNewProject:
+      companionShowApp();
+      final context = navigatorKey.currentContext;
+      if (context != null && !ref.read(newProjectWizardOpenProvider)) {
+        unawaited(NewProjectWizard.show(context));
+      }
+    case ControlAction.coreNewChat:
+      unawaited(companionNewChat(ref));
   }
 }
 
@@ -442,7 +488,12 @@ final controlCenterHostProvider = Provider<ControlCenterHost>((ref) {
     readStatus: () =>
         controlStatusOf(buildControlPulse(ref), ref.read(appL10nProvider)),
     onHost: (hosted) {
-      if (hosted) ref.read(companionHostedProvider.notifier).state++;
+      if (hosted) {
+        ref.read(companionHostedProvider.notifier).state++;
+      } else {
+        // The extension left: the app's own Core comes back.
+        ref.read(coreAliveProvider.notifier).state = false;
+      }
     },
   );
   ref.onDispose(host.dispose);

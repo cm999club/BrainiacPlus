@@ -71,6 +71,29 @@ abstract final class ControlAction {
 
   /// From the Core's menu: show the app's window with the chat.
   static const coreOpenChat = 'coreOpenChat';
+
+  /// From the Core outside the window: «I am here, and I am the only one».
+  static const coreHello = 'coreHello';
+
+  /// Words written to the Core: `{text}`.
+  static const coreSay = 'coreSay';
+
+  /// The always-on ear, open or closed: `{on}`.
+  static const coreEar = 'coreEar';
+
+  /// A notice was read (`{id}`), or all of them.
+  static const coreRead = 'coreRead';
+
+  /// Open in the app what a notice is about: `{id}`.
+  static const coreOpenNotice = 'coreOpenNotice';
+
+  /// The answer to a plain question: `{request, option}`. An approval is
+  /// never answered from here (core_notices.dart, answerableHere).
+  static const coreAnswer = 'coreAnswer';
+
+  /// «Progetto» and «Chat» in the Core's panel.
+  static const coreNewProject = 'coreNewProject';
+  static const coreNewChat = 'coreNewChat';
 }
 
 /// The card, and the window around it: the margin is where the glow is
@@ -396,7 +419,10 @@ List<ControlProject> controlProjectsOf(Iterable<ControlTask> tasks) {
 
 /// The folder's name: what the app calls a project everywhere.
 String projectNameOf(String path) {
-  final parts = path.split('/').where((p) => p.isNotEmpty).toList();
+  final parts = path
+      .split(RegExp(r'[/\\]'))
+      .where((p) => p.isNotEmpty)
+      .toList();
   return parts.isEmpty ? path : parts.last;
 }
 

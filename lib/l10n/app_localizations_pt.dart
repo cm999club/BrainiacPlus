@@ -26140,11 +26140,100 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companionStateFailed => 'Algo deu errado';
 
   @override
+  String get coreNoticesTitle => 'Avisos';
+
+  @override
+  String get coreTalkTitle => 'Com o Core';
+
+  @override
+  String get coreWaiting => 'Esperam por você';
+
+  @override
+  String get coreNews => 'Para ler';
+
+  @override
+  String get coreNoNotices => 'Nada de novo. Se precisar de algo, é só pedir.';
+
+  @override
+  String get coreNoTalk =>
+      'Escreva aqui embaixo, ou toque no microfone e fale.';
+
+  @override
+  String get coreReadAll => 'Marcar tudo como lido';
+
+  @override
+  String get coreMarkRead => 'Marcar como lido';
+
+  @override
+  String get coreSee => 'Ver';
+
+  @override
+  String get coreDecide => 'Ver e decidir';
+
+  @override
+  String coreNoticeUpdate(String version) {
+    return 'Nova versão $version';
+  }
+
+  @override
+  String coreNoticeKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ask': 'Espera por você',
+      'failed': 'Falhou',
+      'done': 'Concluído',
+      'update': 'Atualização',
+      'other': 'Aviso',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String coreUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos para ler',
+      one: 'Um aviso para ler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreWriteHint => 'Escreva para o Core…';
+
+  @override
+  String get coreSend => 'Enviar';
+
+  @override
+  String get coreCreateProject => 'Projeto';
+
+  @override
+  String get coreCreateChat => 'Chat';
+
+  @override
+  String get coreEarOpen => 'Ouvir sempre';
+
+  @override
+  String get coreEarClose => 'Parar de ouvir';
+
+  @override
+  String get coreCall => 'Chamar o Core';
+
+  @override
+  String get coreAgents => 'Agentes';
+
+  @override
+  String get coreMute => 'Não mostrar avisos novos';
+
+  @override
+  String get coreUnmute => 'Mostrar avisos novos';
+
+  @override
   String get coreOnScreenTitle => 'Core na tela';
 
   @override
   String get coreOnScreenSubtitle =>
-      'O Core vive fora da janela, acima de todos os apps. Fechado, é o cérebro: um clique o abre, outro clique para falar com ele, botão direito para o menu, arraste-o para onde quiser. Precisa da extensão ativada.';
+      'O Core é um só e vive fora da janela, acima de todos os apps: ele traz os avisos e você fala com ele, por voz ou escrevendo. Enquanto está lá, não há outro dentro do app. Se você o desligar, ele volta para dentro do app.';
 
   @override
   String get computerControlTitle => 'Controle do PC, sem sandbox';

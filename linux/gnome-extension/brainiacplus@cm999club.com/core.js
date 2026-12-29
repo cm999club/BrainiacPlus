@@ -9,9 +9,11 @@
 // menu, a drag moves her; Super+Esc stops everything. When she is spoken to
 // or speaks she opens by herself, and closes again when the words are gone.
 //
-// There is one of her at a time: while the app's window can be seen she is
-// in there, and this one fades away (core_sight.js). It goes on reading the
-// app, so when it comes back it is already in the right state.
+// She is the only one (spec 2026-12-29-one-core-design): the app draws no
+// other while this one is alive, and learns that it is from the `coreHello`
+// sent at the first frame. Opened by the person she has her panel beside her
+// (core_panel.js): the notices, the conversation, a field to write. Closed,
+// she carries the number to read, and a new notice shows for a moment.
 //
 // Like the rest of the extension it draws and nothing else: the mood, its
 // name, how loud the voice is, the words in the bubble and in the menu
@@ -33,7 +35,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {
     CANVAS, HEAD, Sprites, accentOf, moodOf, paintCore, paintGlyph,
 } from './core_paint.js';
-import {AppSight} from './core_sight.js';
+import {CorePanel, PANEL_WIDTH, POP_WIDTH, noticesOf, popCard} from './core_panel.js';
 
 const APP_NAME = 'com.cm999club.brainiac_plus';
 const APP_PATH = '/com/cm999club/brainiac_plus';
@@ -50,7 +52,7 @@ const SIZE = 112;
 // only light, and a click there goes to the window below.
 const BODY = {x: 74, y: 40, width: 112, height: 262};
 // The bar is as wide as its words, within these.
-const BAR_MIN = 200;
+const BAR_MIN = 150;
 const BAR_MAX = 320;
 const BUBBLE_WIDTH = 300;
 const EDGE = 8;
@@ -62,8 +64,11 @@ const DRAG_SLOP = 5;
 const OPENING_S = 0.45;
 const FADE_S = 0.4;
 const WAKING_S = 1.2;
-// Between her place in the app and the one on the screen.
+// How long she takes to come and to go.
 const SWAP_S = 0.35;
+// A new notice stays this long beside her; under the pointer, as long as it
+// takes to read.
+const POP_MS = 9000;
 // Opened by a voice, she closes this long after the bubble is gone.
 const LINGER_MS = 4000;
 
@@ -93,9 +98,10 @@ export class CoreCompanion {
         this._look = {
             mood: 'idle', before: 'idle', mix: 1, openness: 0, wake: 0,
             phase: 0, spin: 0, level: 0, agents: 0, hands: false, hover: false,
+            unread: 0,
         };
         this._level = 0;
-        // 0 while she is in the app's window, 1 out here.
+        // 0 when she is not there, 1 when she has fully come.
         this._presence = 0;
         this._caption = '';
 
@@ -130,6 +136,20 @@ export class CoreCompanion {
         this._bubble.clutter_text.ellipsize = 0;
         this._bubble.set_width(BUBBLE_WIDTH);
 
+        this._quiet = false;
+        this._panel = new CorePanel({
+            send: (name, args) => this._ask(name, args),
+            quiet: () => this._quiet,
+            setQuiet: quiet => {
+                this._quiet = quiet;
+                this._save();
+            },
+        });
+        // The notices already told: only a new one pops up.
+        this._told = null;
+        this._pop = null;
+        this._popId = 0;
+
         // Straight into the shell's group: only the body, the bar and the
         // bubble are chrome, so the rest of the canvas lets clicks through.
         // `affectsInputRegion` said the same, but GNOME 50 refuses it.
@@ -137,6 +157,13 @@ export class CoreCompanion {
         Main.layoutManager.trackChrome(this._body);
         Main.layoutManager.addTopChrome(this._bar);
         Main.layoutManager.addTopChrome(this._bubble);
+        Main.layoutManager.addTopChrome(this._panel.actor);
+        // Another window taken: the field gives the keyboard back.
+        this._focusId = global.display.connect('notify::focus-window',
+            () => {
+                if (global.display.focus_window)
+                    this._panel.letGo();
+            });
 
         this._body.connect('button-press-event', (_a, event) =>
             this._pressed(event));
@@ -165,12 +192,12 @@ export class CoreCompanion {
         const saved = this._load();
         // What the person chose, and whether a voice opened her for now.
         this._open = saved?.open === true;
+        this._quiet = saved?.quiet === true;
         this._byVoice = false;
         this._look.openness = this._open ? 1 : 0;
         this._place(saved);
         this._grabStopKey();
 
-        this._sight = new AppSight(APP_NAME, () => this._swap());
         this._watchId = Gio.bus_watch_name(
             Gio.BusType.SESSION, APP_NAME, Gio.BusNameWatcherFlags.NONE,
             connection => this._attach(connection),
@@ -279,6 +306,20 @@ export class CoreCompanion {
             GLib.Variant.new_string(JSON.stringify({name, ...args})));
     }
 
+    // From the panel: what opens the app brings its window in front.
+    _ask(name, {show, ...args} = {}) {
+        if (name === 'coreStop') {
+            this._stop();
+            return;
+        }
+        this._send(name, args);
+        if (show || name === 'coreOpenNotice' || name === 'coreNewProject' ||
+            name === 'coreNewChat')
+            this._group?.activate_action(SHOW_ACTION, null);
+        if (name === 'coreOpenNotice' || name === 'coreAnswer')
+            this._dropPop();
+    }
+
     _stop() {
         this._onStop();
         this._send('coreStop');
@@ -305,22 +346,37 @@ export class CoreCompanion {
             this._menu.close();
             this._byVoice = false;
             this._presence = 0;
+            this._panel.letGo();
+            this._panel.actor.visible = false;
+            this._told = null;
+            this._dropPop();
             this._stopLinger();
             this._stopTick();
             return;
         }
         const look = this._look;
         if (appearing) {
-            // The window may have come with the frame: no flash of a second
-            // Core before the first look.
-            this._sight?.look();
             look.wake = 0;
             this._last = 0;
+            this._calls = frame.calls;
+            // From here the app may put its own away: an extension that does
+            // not say this still hides when the app's window is in sight.
+            this._send('coreHello');
         }
         const level = Number(frame.level);
         this._level = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;
         look.agents = Number.isInteger(frame.agents) ? frame.agents : 0;
         look.hands = frame.hands === true;
+        const notices = noticesOf(frame);
+        look.unread = notices.length;
+        this._panel.setFrame(frame);
+        this._tell(notices, frame);
+        if (frame.calls !== this._calls) {
+            this._calls = frame.calls;
+            this._setOpen(true);
+            this._layout();
+            this._panel.focus();
+        }
         const mood = text(frame.mood);
         if (mood !== look.mood) {
             look.before = look.mood;
@@ -360,13 +416,16 @@ export class CoreCompanion {
         const label = text(frame.label);
         this._state.text = label;
         this._dot.style = `background-color: ${accentOf(mood)};`;
-        this._body.accessible_name = label;
+        const unread = text(words.unread);
+        this._body.accessible_name =
+            unread.length > 0 ? `${label}. ${unread}` : label;
         const stoppable = STOPPABLE.includes(mood);
         const shown = {
-            talk: !stoppable,
+            // Her panel has its own microphone and its way to the chat.
+            talk: !stoppable && !this._open,
             stop: stoppable,
             agents: text(frame.route).length > 0,
-            chat: text(frame.route).length === 0,
+            chat: text(frame.route).length === 0 && !this._open,
             close: true,
         };
         for (const [id, button] of Object.entries(this._buttons)) {
@@ -377,7 +436,8 @@ export class CoreCompanion {
 
     _buildMenu(menu) {
         const labels = menu && typeof menu === 'object' ? menu : {};
-        const key = JSON.stringify([labels, this._isOpen()]);
+        const ear = this._frame?.ear === true;
+        const key = JSON.stringify([labels, this._isOpen(), ear]);
         if (key === this._menuKey)
             return;
         this._menuKey = key;
@@ -385,6 +445,7 @@ export class CoreCompanion {
         for (const [id, run] of [
             ['talk', () => this._send('coreTalk')],
             ['chat', () => this._send('coreOpenChat')],
+            [ear ? 'earOff' : 'ear', () => this._send('coreEar', {on: !ear})],
             [this._isOpen() ? 'close' : 'open',
                 () => this._setOpen(!this._isOpen())],
             ['stop', () => this._stop()],
@@ -395,24 +456,46 @@ export class CoreCompanion {
         }
     }
 
-    // ── here or in the app ───────────────────────────────────────────────
+    // ── a new notice ─────────────────────────────────────────────────────
 
-    _isHere() {
-        return this._frame !== null && !this._sight?.seen;
+    // What was there when she came is only counted. Something new shows
+    // beside her while her panel is closed, one at a time, unless the person
+    // asked for quiet: what waits for them shows all the same.
+    _tell(notices, frame) {
+        const ids = new Set(notices.map(n => n.id));
+        const fresh = this._told === null
+            ? [] : notices.filter(n => !this._told.has(n.id));
+        this._told = ids;
+        if (this._pop && !ids.has(this._pop.notice))
+            this._dropPop();
+        const next = fresh.find(n => n.kind === 'ask') ??
+            (this._quiet ? undefined : fresh[0]);
+        if (!next || this._open)
+            return;
+        this._dropPop();
+        this._pop = popCard(next, frame, (name, args) => this._ask(name, args));
+        this._pop.notice = next.id;
+        Main.layoutManager.addTopChrome(this._pop);
+        this._pop.track_hover = true;
+        this._popId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, POP_MS, () => {
+            if (this._pop?.hover)
+                return GLib.SOURCE_CONTINUE;
+            this._popId = 0;
+            this._dropPop();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
-    _swap() {
-        if (!this._frame)
+    _dropPop() {
+        if (this._popId)
+            GLib.source_remove(this._popId);
+        this._popId = 0;
+        if (!this._pop)
             return;
-        if (!this._isHere()) {
-            this._menu.close();
-            // A drag ends where it got to.
-            this._press = null;
-            this._grab?.dismiss();
-            this._grab = null;
-        }
-        this._layout();
-        this._startTick();
+        const pop = this._pop;
+        this._pop = null;
+        Main.layoutManager.removeChrome(pop);
+        pop.destroy();
     }
 
     // ── open and closed ──────────────────────────────────────────────────
@@ -425,8 +508,14 @@ export class CoreCompanion {
     _setOpen(open) {
         this._open = open;
         this._byVoice = false;
+        if (open)
+            this._dropPop();
+        else
+            this._panel.letGo();
         this._stopLinger();
         this._save();
+        if (this._frame)
+            this._fillBar(this._frame, text(this._frame.mood));
         this._buildMenu(this._frame?.menu);
         this._startTick();
     }
@@ -452,17 +541,9 @@ export class CoreCompanion {
             look.mix = 1;
             look.wake = 1;
             look.level = this._level;
-            this._presence = this._isHere() ? 1 : 0;
+            this._presence = 1;
             this._layout();
             this._canvas.queue_repaint();
-            return;
-        }
-        // Away in the app: nothing to draw, and it is ready for the return.
-        if (!this._isHere() && this._presence === 0) {
-            this._stopTick();
-            this._look.openness = this._isOpen() ? 1 : 0;
-            this._look.mix = 1;
-            this._layout();
             return;
         }
         const fps = this._settling() ? 60 : this._look.mood === 'idle' ? 15 : 30;
@@ -495,7 +576,7 @@ export class CoreCompanion {
     _settling() {
         const target = this._isOpen() ? 1 : 0;
         return this._look.openness !== target || this._look.mix < 1 ||
-            this._presence !== (this._isHere() ? 1 : 0);
+            this._presence < 1;
     }
 
     _advance() {
@@ -508,9 +589,7 @@ export class CoreCompanion {
         look.spin = (look.spin + dt * moodOf(look.mood).turns) % 1000;
         look.wake = Math.min(1, look.wake + dt / WAKING_S);
         look.mix = Math.min(1, look.mix + dt / FADE_S);
-        this._presence = this._isHere()
-            ? Math.min(1, this._presence + dt / SWAP_S)
-            : Math.max(0, this._presence - dt / SWAP_S);
+        this._presence = Math.min(1, this._presence + dt / SWAP_S);
         const step = dt / OPENING_S;
         look.openness = this._isOpen()
             ? Math.min(1, look.openness + step)
@@ -557,7 +636,7 @@ export class CoreCompanion {
             const {x, y} = this._home;
             file.replace_contents(
                 new TextEncoder().encode(
-                    JSON.stringify({x, y, open: this._open})),
+                    JSON.stringify({x, y, open: this._open, quiet: this._quiet})),
                 null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
         } catch (_e) {
             // A Core that cannot remember its place still works.
@@ -596,12 +675,13 @@ export class CoreCompanion {
         const ease = o * o * (3 - 2 * o);
         const closedX = this._home.x + SIZE / 2 - HEAD.x;
         const closedY = this._home.y + SIZE / 2 - HEAD.y;
-        const here = this._frame !== null &&
-            (this._presence > 0 || this._isHere());
+        const here = this._frame !== null;
+        const panel = here && this._open && ease > 0.5;
         this._actor.visible = here;
         this._body.visible = here;
         this._actor.opacity = Math.round(255 * this._presence);
-        this._bubble.visible = here && this._caption.length > 0;
+        // Open with her panel, the words are in there.
+        this._bubble.visible = here && !this._open && this._caption.length > 0;
         this._bubble.opacity = this._actor.opacity;
         // Shown before it is measured: hidden, its words have no style yet.
         this._bar.visible = here && ease > 0.5;
@@ -633,6 +713,31 @@ export class CoreCompanion {
         this._bar.set_position(x + side, y + CANVAS.height);
         this._bar.set_size(barWidth, barHeight);
         this._placeBubble(area, x, y, ease);
+
+        this._panel.actor.visible = panel;
+        if (panel) {
+            const height = Math.min(this._panel.height, area.height - 2 * EDGE);
+            const bottom = y + CANVAS.height + barHeight;
+            this._panel.actor.set_size(PANEL_WIDTH, height);
+            this._panel.actor.opacity = this._bar.opacity;
+            this._beside(this._panel.actor, area, x + side, barWidth,
+                PANEL_WIDTH, clamp(bottom - height, area.y + EDGE,
+                    area.y + area.height - EDGE - height));
+        }
+        if (this._pop) {
+            const [, height] = this._pop.get_preferred_height(POP_WIDTH);
+            this._beside(this._pop, area, this._home.x, SIZE, POP_WIDTH,
+                clamp(this._home.y + SIZE / 2 - height / 2, area.y + EDGE,
+                    area.y + area.height - EDGE - height));
+        }
+    }
+
+    // On her left, towards the middle of the screen; without room, right.
+    _beside(actor, area, x, width, size, y) {
+        let left = x - size - 12;
+        if (left < area.x + EDGE)
+            left = Math.min(x + width + 12, area.x + area.width - EDGE - size);
+        actor.set_position(Math.round(left), Math.round(y));
     }
 
     // Above the head; without room there, below the brain or beside her.
@@ -744,7 +849,8 @@ export class CoreCompanion {
     }
 
     destroy() {
-        this._sight.destroy();
+        global.display.disconnect(this._focusId);
+        this._dropPop();
         this._stopLinger();
         this._stopTick();
         if (this._acceleratorId)
@@ -761,6 +867,8 @@ export class CoreCompanion {
         Main.layoutManager.removeChrome(this._bubble);
         Main.layoutManager.removeChrome(this._bar);
         Main.layoutManager.untrackChrome(this._body);
+        Main.layoutManager.removeChrome(this._panel.actor);
+        this._panel.destroy();
         this._bubble.destroy();
         this._bar.destroy();
         this._actor.destroy();

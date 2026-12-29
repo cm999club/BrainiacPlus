@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../companion/core_providers.dart';
 import '../../../core/services/service_logo.dart';
 import '../../../core/widgets/service_mark.dart';
 import '../../connections/git_github_info.dart';
@@ -1495,11 +1496,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     );
   }
 
-  bool get _brainiacFloats => ref.watch(
-    extendedSettingsProvider.select(
-      (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
-    ),
-  );
+  bool get _brainiacFloats =>
+      !ref.watch(coreOutsideProvider) &&
+      ref.watch(
+        extendedSettingsProvider.select(
+          (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
+        ),
+      );
 
   /// The console's height on a page [page] high.
   double _dockHeight(double page) =>

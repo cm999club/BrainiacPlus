@@ -22,6 +22,7 @@ import '../../../core/window/page_title.dart';
 import '../../ai_assistant/controllers/agent_renames_provider.dart';
 import '../../ai_assistant/controllers/ambient_listening_provider.dart';
 import '../../ai_assistant/controllers/project_agents_provider.dart';
+import '../../companion/core_providers.dart';
 import '../../dashboard/board/tiles/core_tile.dart';
 import '../../dashboard/controllers/chat_overlay_request_provider.dart';
 import '../../dashboard/controllers/system_health_provider.dart';
@@ -4025,7 +4026,8 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
         children: [
           roomLayer,
           farLayer,
-          if (core != null)
+          // One Core only: out on the desktop, the room keeps its place empty.
+          if (core != null && !ref.watch(coreOutsideProvider))
             Positioned(
               left: core.x - core.size / 2,
               top: core.y - core.size / 2,

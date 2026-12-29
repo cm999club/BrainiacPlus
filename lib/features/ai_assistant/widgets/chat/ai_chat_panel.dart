@@ -48,6 +48,7 @@ import 'package:brainiac_plus/features/dashboard/controllers/gpu_metrics_provide
 import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_title_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../companion/core_providers.dart';
 import '../../tool_activity/tool_work_card.dart';
 import '../../services/agent_turn.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
@@ -1080,10 +1081,14 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     final inProject = ref.watch(activeProjectProvider) != null;
     // Inside a project with the overlay on she already floats over the
     // page: the empty chat does not show a second one.
+    // Nor when the one Core is out on the desktop.
     final floating =
-        guide &&
-        inProject &&
-        ref.watch(extendedSettingsProvider.select((s) => s.coreOverlayEnabled));
+        ref.watch(coreOutsideProvider) ||
+        (guide &&
+            inProject &&
+            ref.watch(
+              extendedSettingsProvider.select((s) => s.coreOverlayEnabled),
+            ));
     final greeting = _greetingText();
     // Scrollable and centred: the project chat panel is height-tight (it
     // shares the screen with the context rail and the editor), and a project

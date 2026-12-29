@@ -39589,6 +39589,144 @@ abstract class AppLocalizations {
   /// **'Qualcosa non va'**
   String get companionStateFailed;
 
+  /// No description provided for @coreNoticesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisi'**
+  String get coreNoticesTitle;
+
+  /// No description provided for @coreTalkTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Con il Core'**
+  String get coreTalkTitle;
+
+  /// No description provided for @coreWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspettano te'**
+  String get coreWaiting;
+
+  /// No description provided for @coreNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Da leggere'**
+  String get coreNews;
+
+  /// No description provided for @coreNoNotices.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente di nuovo. Se ti serve qualcosa, chiedi pure.'**
+  String get coreNoNotices;
+
+  /// No description provided for @coreNoTalk.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi qui sotto, o premi il microfono e parla.'**
+  String get coreNoTalk;
+
+  /// No description provided for @coreReadAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna tutto letto'**
+  String get coreReadAll;
+
+  /// No description provided for @coreMarkRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna letto'**
+  String get coreMarkRead;
+
+  /// No description provided for @coreSee.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi'**
+  String get coreSee;
+
+  /// No description provided for @coreDecide.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi e decidi'**
+  String get coreDecide;
+
+  /// No description provided for @coreNoticeUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova versione {version}'**
+  String coreNoticeUpdate(String version);
+
+  /// No description provided for @coreNoticeKind.
+  ///
+  /// In it, this message translates to:
+  /// **'{kind, select, ask{Aspetta te} failed{Non riuscito} done{Finito} update{Aggiornamento} other{Avviso}}'**
+  String coreNoticeKind(String kind);
+
+  /// No description provided for @coreUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Un avviso da leggere} other{{count} avvisi da leggere}}'**
+  String coreUnread(int count);
+
+  /// No description provided for @coreWriteHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi al Core…'**
+  String get coreWriteHint;
+
+  /// No description provided for @coreSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia'**
+  String get coreSend;
+
+  /// No description provided for @coreCreateProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetto'**
+  String get coreCreateProject;
+
+  /// No description provided for @coreCreateChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Chat'**
+  String get coreCreateChat;
+
+  /// No description provided for @coreEarOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta sempre'**
+  String get coreEarOpen;
+
+  /// No description provided for @coreEarClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Smetti di ascoltare'**
+  String get coreEarClose;
+
+  /// No description provided for @coreCall.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiama il Core'**
+  String get coreCall;
+
+  /// No description provided for @coreAgents.
+  ///
+  /// In it, this message translates to:
+  /// **'Agenti'**
+  String get coreAgents;
+
+  /// No description provided for @coreMute.
+  ///
+  /// In it, this message translates to:
+  /// **'Non mostrare gli avvisi nuovi'**
+  String get coreMute;
+
+  /// No description provided for @coreUnmute.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra gli avvisi nuovi'**
+  String get coreUnmute;
+
   /// No description provided for @coreOnScreenTitle.
   ///
   /// In it, this message translates to:
@@ -39598,7 +39736,7 @@ abstract class AppLocalizations {
   /// No description provided for @coreOnScreenSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Il Core vive fuori dalla finestra, sopra tutte le app. Chiuso è il cervello: un clic lo apre, un altro clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l\'estensione accesa.'**
+  /// **'Il Core è uno solo e vive fuori dalla finestra, sopra tutte le app: ti dà gli avvisi e ci parli, a voce o scrivendo. Finché è lì, dentro l\'app non ce n\'è un altro. Se lo spegni, torna dentro l\'app.'**
   String get coreOnScreenSubtitle;
 
   /// No description provided for @computerControlTitle.

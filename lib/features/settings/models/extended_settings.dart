@@ -214,7 +214,9 @@ class ExtendedAppSettings {
   final bool powerSaveEnabled;
 
   /// The Core lives on the screen, outside the window: drawn by the GNOME
-  /// extension above every window (spec 2026-12-16-core-companion-design).
+  /// extension, or in a window of its own on macOS and Windows, above every
+  /// other (spec 2026-12-29-one-core-design). On, and there: the app draws no
+  /// other Core.
   final bool coreOnScreen;
 
   /// The chat of the PC has the `computer` tool: it moves the mouse, types,
@@ -355,7 +357,7 @@ class ExtendedAppSettings {
     this.voiceInputLanguage = VoiceInputService.defaultLanguage,
     this.autonomyLevel = AutonomyLevel.assisted,
     this.powerSaveEnabled = false,
-    this.coreOnScreen = false,
+    this.coreOnScreen = true,
     this.computerControl = false,
     this.linkedDevices = const [],
     this.gatewayClients = const [],
@@ -634,7 +636,9 @@ class ExtendedAppSettings {
       // Un'installazione precedente aveva solo l'interruttore del microfono:
       // acceso significava proattivo, spento assistito.
       powerSaveEnabled: json['powerSaveEnabled'] as bool? ?? false,
-      coreOnScreen: json['coreOnScreen'] as bool? ?? false,
+      // A key of its own since 29/12/2026: the old one was off unless turned
+      // on, and the Core out there is now the main one.
+      coreOnScreen: json['coreIsOutside'] as bool? ?? true,
       computerControl: json['computerControl'] as bool? ?? false,
       micSource:
           MicSource.byName(json['micSource'] as String?) ?? MicSource.local,
@@ -724,7 +728,7 @@ class ExtendedAppSettings {
       'voiceInputLanguage': voiceInputLanguage,
       'autonomyLevel': autonomyLevel.name,
       'powerSaveEnabled': powerSaveEnabled,
-      'coreOnScreen': coreOnScreen,
+      'coreIsOutside': coreOnScreen,
       'computerControl': computerControl,
       'linkedDevices': [for (final d in linkedDevices) d.toJson()],
       'gatewayClients': [for (final c in gatewayClients) c.toJson()],

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../companion/core_providers.dart';
 import '../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../controllers/projects_provider.dart';
@@ -28,13 +29,16 @@ import 'tiles/custom_panel_tile.dart';
 /// quando sulla plancia c'è già. La griglia ci scorre e lo azzera.
 final boardRevealProvider = StateProvider<String?>((ref) => null);
 
-/// Il Core sta sopra la finestra: sulla plancia il suo widget si fa da parte.
+/// Il Core sta sopra la finestra, o fuori sul desktop: sulla plancia il suo
+/// widget si fa da parte.
 final coreFloatsProvider = Provider<bool>(
-  (ref) => ref.watch(
-    extendedSettingsProvider.select(
-      (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
-    ),
-  ),
+  (ref) =>
+      ref.watch(coreOutsideProvider) ||
+      ref.watch(
+        extendedSettingsProvider.select(
+          (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
+        ),
+      ),
 );
 
 const double _previewLane = 300;

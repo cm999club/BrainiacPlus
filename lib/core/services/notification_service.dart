@@ -9,6 +9,7 @@ import '../../features/settings/providers/extended_settings_provider.dart';
 import '../../features/activity/controllers/activity_log_controller.dart';
 import '../../features/activity/models/activity_entry.dart';
 import '../../features/ai_assistant/models/background_task.dart';
+import '../../features/companion/core_providers.dart';
 
 /// Global messenger so completion snackbars reach the user on whatever screen
 /// they are currently on. Registered on the [MaterialApp] in main.dart.
@@ -136,14 +137,21 @@ class NotificationService {
   /// impostazioni (e con loro SharedPreferences) di chi non notifica.
   final bool Function() systemNotificationsEnabled;
 
+  /// The Core on the desktop is there and tells it itself: the system's own
+  /// notice and the snack would say the same thing twice.
+  final bool Function() coreTells;
+
   NotificationService({
     required this.system,
     this.onActivity,
     this.onSnack,
     bool Function()? systemNotificationsEnabled,
-  }) : systemNotificationsEnabled = systemNotificationsEnabled ?? _alwaysNotify;
+    bool Function()? coreTells,
+  }) : systemNotificationsEnabled = systemNotificationsEnabled ?? _alwaysNotify,
+       coreTells = coreTells ?? _noCore;
 
   static bool _alwaysNotify() => true;
+  static bool _noCore() => false;
 
   Future<void> notifyTaskFinished(BackgroundTask task) async {
     // Cancelled/interrupted are user-driven or already surfaced — no noise.
@@ -172,6 +180,7 @@ class NotificationService {
           timestamp: task.finishedAt ?? DateTime.now(),
         ),
       );
+      if (coreTells()) return;
       onSnack?.call('$title — $body', isError: failed);
       if (systemNotificationsEnabled()) {
         await system.show(title: title, body: body);
@@ -206,6 +215,7 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
     // read differita: il flag si guarda al momento della notifica.
     systemNotificationsEnabled: () =>
         ref.read(extendedSettingsProvider).notificationsEnabled,
+    coreTells: () => ref.read(coreOutsideProvider),
   );
 });
 
