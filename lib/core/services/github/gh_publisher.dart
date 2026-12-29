@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../git_hosts/git_host.dart' show RepoVisibility;
-import '../../git_hosts/publish_destination.dart' show PublishPlace, isRepoPath;
+import '../../git_hosts/publish_place.dart' show PublishPlace, isRepoPath;
 import '../env_vault/age_cli.dart' show isAgeFile;
 import '../git/safe_git.dart';
 import '../../web_images/image_credits.dart';

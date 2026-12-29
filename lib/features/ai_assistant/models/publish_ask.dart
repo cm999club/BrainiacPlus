@@ -1,5 +1,5 @@
 import '../../../core/git_hosts/git_host.dart';
-import '../../../core/git_hosts/publish_destination.dart';
+import '../../../core/git_hosts/publish_place.dart';
 
 /// What is about to leave the computer and for where, read before anyone is
 /// asked: what the card of a publish shows, piece by piece, instead of a

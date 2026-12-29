@@ -63,7 +63,7 @@ variabili del `.env` a GitHub. Codice in
 | Server, tipo (`gitlab`, `gitea`, `other`), account | `git_host.dart` |
 | Domande uguali per tutti; le due API | `git_host_api.dart`; `gitlab_api.dart`, `gitea_api.dart` |
 | Riconosce un server dall'indirizzo incollato | `git_host_probe.dart` |
-| `origin` senza i suoi segreti; dove va un progetto | `git_remote.dart`; `publish_destination.dart` |
+| `origin` senza i suoi segreti; dove va un progetto | `git_remote.dart`; `publish_place.dart`, `publish_destination.dart` |
 | Token su disco | `io/git_host_store.dart`: `~/.brainiac/git_hosts/accounts.json` |
 | Chiavi e server SSH | `io/ssh_folder.dart`, `ssh/` |
 | Sezione «Git, GitHub e GitLab» di Connessioni | `lib/features/connections/git/` |

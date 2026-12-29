@@ -9,7 +9,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-import '../git_hosts/publish_destination.dart' show PublishPlace;
+import '../git_hosts/publish_place.dart' show PublishPlace;
 import '../services/github/gh_publisher.dart' show secretsAmong;
 import '../services/github/project_repo.dart' show GitRunner;
 import 'git_dir.dart';
