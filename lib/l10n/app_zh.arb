@@ -3175,7 +3175,7 @@
   "rpReader": "Ollama 中的读取器",
   "rpChoose": "选择由谁读取图片",
   "rpNone": "无",
-  "rpNoReader": "没有 Ollama 模型能读取图片。下面是适合本机的模型。",
+  "rpNoReader": "没有 Ollama 模型能读取图片。适合本机的模型在推荐列表中。",
   "rpDontKnow": "不知道它有哪些模型",
   "riManual": "手动输入名称",
   "riReaderName": "读取器名称",

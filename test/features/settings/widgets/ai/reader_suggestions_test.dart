@@ -25,6 +25,7 @@ import 'package:brainiac_plus/features/settings/services/extended_settings_stora
 import 'package:brainiac_plus/features/settings/widgets/ai/catalog_row.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/fit_pill.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/reader_suggestions.dart';
+import 'package:brainiac_plus/features/settings/widgets/settings_action.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -533,16 +534,39 @@ void main() {
     (OllamaUnit.masked, 'Ollama è spento. ${OllamaServiceControl.maskedNote}'),
   ]) {
     testWidgets('Ollama off, unit $unit: no download, and how Ollama starts '
-        'here', (t) async {
+        'here, once over the rows', (t) async {
       await _pump(
         t,
         software: const SoftwareFacts(ollamaUp: false),
         models: null,
         unit: unit,
       );
-      expect(_inRow('qwen3-vl:4b', find.text(why)), findsOneWidget);
+      expect(find.text(why), findsOneWidget);
+      expect(_inRow('qwen3-vl:4b', find.text(why)), findsNothing);
+      expect(
+        t
+            .widget<SettingsAction>(
+              _inRow('qwen3-vl:4b', find.byType(SettingsAction)),
+            )
+            .onPressed,
+        isNull,
+      );
     });
   }
+
+  testWidgets('a wide row has its action at its end, a narrow one under the '
+      'facts', (t) async {
+    await _pump(t);
+    final row = find.byKey(const ValueKey('reading.row.qwen3-vl:4b'));
+    final action = _inRow('qwen3-vl:4b', find.byType(SettingsAction));
+    t.view.physicalSize = const Size(900, 2000);
+    await t.pumpAndSettle();
+    expect(t.getRect(action).left, greaterThan(t.getCenter(row).dx));
+    t.view.physicalSize = const Size(420, 2400);
+    await t.pumpAndSettle();
+    expect(t.getRect(action).left, lessThan(t.getRect(row).left + 60));
+    expect(t.takeException(), isNull);
+  });
 
   testWidgets('Mostra tutti counts every row and lists the rest with the '
       'unsuitable and their reason', (t) async {

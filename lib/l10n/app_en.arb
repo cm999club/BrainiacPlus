@@ -3175,7 +3175,7 @@
   "rpReader": "Reader in Ollama",
   "rpChoose": "Choose who reads the images",
   "rpNone": "None",
-  "rpNoReader": "No Ollama model reads images. Below, the ones suited to this machine.",
+  "rpNoReader": "No Ollama model reads images. The ones suited to this machine are among the suggestions.",
   "rpDontKnow": "I don't know which models it has",
   "riManual": "Type a name by hand",
   "riReaderName": "Reader's name",

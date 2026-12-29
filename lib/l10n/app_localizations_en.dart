@@ -12176,7 +12176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rpNoReader =>
-      'No Ollama model reads images. Below, the ones suited to this machine.';
+      'No Ollama model reads images. The ones suited to this machine are among the suggestions.';
 
   @override
   String get rpDontKnow => 'I don\'t know which models it has';

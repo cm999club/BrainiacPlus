@@ -22,6 +22,7 @@ import '../../providers/reader_vram_provider.dart';
 import '../../providers/reading_status_provider.dart';
 import '../../services/reading_status.dart';
 import '../settings_action.dart';
+import '../settings_focus.dart';
 import '../settings_input.dart';
 import '../settings_switch_row.dart';
 import '../settings_text.dart';
@@ -113,67 +114,107 @@ class _ReadingImagesSectionState extends ConsumerState<ReadingImagesSection> {
       (_, next) => _measure(next.valueOrNull),
     );
     final status = ref.watch(readingStatusProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _status(status),
-        const SizedBox(height: 10),
-        _chatEngine(),
-        _useChatEngine(),
-        const SizedBox(height: 14),
-        ReaderPicker(key: const ValueKey('reading.picker'), menuKey: _picker),
-        const SizedBox(height: 4),
-        ParamExpansion(
-          id: 'reading.manual',
-          title: context.l10n.riManual,
-          children: [
-            // The label above the field, one node with it: filled, the
-            // hint fades out of the semantics and the field would be
-            // announced without a name.
-            MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.l10n.riReaderName,
-                    style: SettingsText.fieldLabel,
+    final reader = <Widget>[
+      _status(status),
+      const SizedBox(height: 10),
+      _chatEngine(),
+      _useChatEngine(),
+      const SizedBox(height: 14),
+      ReaderPicker(key: const ValueKey('reading.picker'), menuKey: _picker),
+      const SizedBox(height: 4),
+      ParamExpansion(
+        id: 'reading.manual',
+        title: context.l10n.riManual,
+        children: [
+          // The label above the field, one node with it: filled, the
+          // hint fades out of the semantics and the field would be
+          // announced without a name.
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(context.l10n.riReaderName, style: SettingsText.fieldLabel),
+                const SizedBox(height: 6),
+                TextField(
+                  key: const ValueKey('reading.manual.field'),
+                  controller: _manual,
+                  focusNode: _manualFocus,
+                  style: settingsInputText,
+                  decoration: settingsInputDecoration(
+                    hint: context.l10n.riReaderHint,
                   ),
-                  const SizedBox(height: 6),
-                  TextField(
-                    key: const ValueKey('reading.manual.field'),
-                    controller: _manual,
-                    focusNode: _manualFocus,
-                    style: settingsInputText,
-                    decoration: settingsInputDecoration(
-                      hint: context.l10n.riReaderHint,
-                    ),
-                    onSubmitted: (_) => _saveManual(),
-                  ),
-                ],
-              ),
+                  onSubmitted: (_) => _saveManual(),
+                ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        const ReaderSuggestions(),
-        const SizedBox(height: 8),
-        Text(context.l10n.riFormats, style: SettingsText.detail),
-        const SizedBox(height: 2),
-        Text(
-          // From the chat's own limits: over them a photo is «troppo
-          // grande» and does not leave.
-          context.l10n.riLimits(
-            maxImageBytes ~/ _mib,
-            LogoRaster.defaultMaxPixels ~/ 1000000,
-            maxSourceImageBytes ~/ _mib,
           ),
-          style: SettingsText.detail,
+        ],
+      ),
+    ];
+    final limits = <Widget>[
+      Text(context.l10n.riFormats, style: SettingsText.detail),
+      const SizedBox(height: 2),
+      Text(
+        // From the chat's own limits: over them a photo is «troppo
+        // grande» and does not leave.
+        context.l10n.riLimits(
+          maxImageBytes ~/ _mib,
+          LogoRaster.defaultMaxPixels ~/ 1000000,
+          maxSourceImageBytes ~/ _mib,
         ),
-        const SizedBox(height: 2),
-        Text(context.l10n.riNotAgent, style: SettingsText.detail),
-      ],
+        style: SettingsText.detail,
+      ),
+      const SizedBox(height: 2),
+      Text(context.l10n.riNotAgent, style: SettingsText.detail),
+    ];
+    return LayoutBuilder(
+      builder: (context, c) {
+        // Across the page: who reads on the left, the readers suggested for
+        // this machine on the right. A traversal group each, as the stops
+        // of the route.
+        if (c.maxWidth >= MediaQuery.textScalerOf(context).scale(_sideBySide)) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                key: const ValueKey('reading.column.first'),
+                flex: 9,
+                child: SettingsTraversalGroup(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ...reader,
+                      const SizedBox(height: 10),
+                      ...limits,
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 28),
+              const Expanded(
+                key: ValueKey('reading.column.second'),
+                flex: 13,
+                child: SettingsTraversalGroup(child: ReaderSuggestions()),
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...reader,
+            const SizedBox(height: 6),
+            const ReaderSuggestions(),
+            const SizedBox(height: 8),
+            ...limits,
+          ],
+        );
+      },
     );
   }
+
+  /// From this width, larger with larger text, the suggested readers stand beside the reader.
+  static const double _sideBySide = 960;
 
   /// Who reads an attached image now: the one rule the routing row reads
   /// too. A saved reader gone from Ollama offers its download when the

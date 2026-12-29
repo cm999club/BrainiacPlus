@@ -19096,7 +19096,7 @@ abstract class AppLocalizations {
   /// No description provided for @rpNoReader.
   ///
   /// In it, this message translates to:
-  /// **'Nessun modello di Ollama legge le immagini. Qui sotto quelli adatti a questa macchina.'**
+  /// **'Nessun modello di Ollama legge le immagini. Quelli adatti a questa macchina sono fra i consigliati.'**
   String get rpNoReader;
 
   /// No description provided for @rpDontKnow.

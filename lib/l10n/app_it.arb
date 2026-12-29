@@ -9136,7 +9136,7 @@
   "rpReader": "Lettore in Ollama",
   "rpChoose": "Scegli chi legge le immagini",
   "rpNone": "Nessuno",
-  "rpNoReader": "Nessun modello di Ollama legge le immagini. Qui sotto quelli adatti a questa macchina.",
+  "rpNoReader": "Nessun modello di Ollama legge le immagini. Quelli adatti a questa macchina sono fra i consigliati.",
   "rpDontKnow": "non so quali modelli ha",
   "riManual": "Scrivi un nome a mano",
   "riReaderName": "Nome del lettore",

@@ -165,6 +165,7 @@ class _EngineBigCardState extends ConsumerState<EngineBigCard> {
                     : engine,
                 size: 40,
                 gap: 12,
+                stagger: EngineMark.cardStagger,
               ),
               Expanded(child: _title()),
               const SizedBox(width: 8),

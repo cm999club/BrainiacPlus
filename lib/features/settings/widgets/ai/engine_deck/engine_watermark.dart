@@ -12,9 +12,11 @@ import '../engine_mark.dart';
 /// ([Positioned.fill]); the card's own clip cuts it.
 ///
 /// It sits at the card's end, as tall as the card, about a quarter of it
-/// past the card's edge. Personalizzato's three logos side by side
-/// ([EngineMark]) are drawn smaller and cut less, so the three still show.
-/// Either way it never takes more than about 60 % of the card's width: the
+/// past the card's edge. Two differ (the user's request of 2026-12-29):
+/// DwarfStar's peaks fill only the middle half of their tile, so they are
+/// drawn about twice as large, standing on the card's lower edge at the
+/// right; Personalizzato's three logos are staggered, and cut less so the
+/// three still show ([_Placement]). Either way it never takes more than about 60 % of the card's width: the
 /// name and the state stay on the plain card.
 ///
 /// It is drawn as ink pressed into the card ([inkOf]): what is dark in the
@@ -45,15 +47,22 @@ class EngineWatermark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = inkOf(strengthOf(Theme.of(context).brightness));
-    // 1 for one logo, about 2,24 for Personalizzato's three.
-    final aspect = EngineMark.widthOf(engine, size: reference) / reference;
-    final several = aspect > 1;
+    const stagger = EngineMark.cardStagger;
+    final markWidth = EngineMark.widthOf(engine, size: reference);
+    final markHeight = EngineMark.heightOf(
+      engine,
+      size: reference,
+      stagger: stagger,
+    );
+    // 1 for one logo, about 1,55 for Personalizzato's three, staggered.
+    final aspect = markWidth / markHeight;
+    final place = _Placement.of(engine);
     return IgnorePointer(
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, card) {
             final height = math.min(
-              card.maxHeight * (several ? 0.62 : 1.0),
+              card.maxHeight * place.tall,
               card.maxWidth * 0.62 / aspect,
             );
             final width = height * aspect;
@@ -61,14 +70,21 @@ class EngineWatermark extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 PositionedDirectional(
-                  end: -width * (several ? 0.12 : 0.28),
-                  top: (card.maxHeight - height) / 2,
+                  end: -width * place.past,
+                  top: switch (place.base) {
+                    null => (card.maxHeight - height) / 2,
+                    final base => card.maxHeight * 1.04 - height * base,
+                  },
                   width: width,
                   height: height,
                   child: ColorFiltered(
                     colorFilter: ink,
                     child: FittedBox(
-                      child: EngineMark(engine: engine, size: reference),
+                      child: EngineMark(
+                        engine: engine,
+                        size: reference,
+                        stagger: stagger,
+                      ),
                     ),
                   ),
                 ),
@@ -79,6 +95,26 @@ class EngineWatermark extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where the watermark of an engine sits: how [tall] its mark is, in heights
+/// of the card, how much of its width goes [past] the card's end, and, for a
+/// shape that stands on the card's lower edge, where its [base] is in the
+/// mark (null: centred).
+class _Placement {
+  const _Placement({required this.tall, required this.past, this.base});
+
+  final double tall;
+  final double past;
+  final double? base;
+
+  static _Placement of(LocalAiBackend engine) => switch (engine) {
+    // The peaks go from 0,13 to 0,87 across the tile and from 0,26 to 0,74
+    // down it (measured on dwarfstar.svg).
+    LocalAiBackend.ds4 => const _Placement(tall: 1.9, past: 0.2, base: 0.742),
+    LocalAiBackend.custom => const _Placement(tall: 1.12, past: 0.1),
+    _ => const _Placement(tall: 1, past: 0.28),
+  };
 }
 
 /// A logo as black ink of [strength] (0–1): each pixel's darkness (one less

@@ -102,11 +102,16 @@ class SettingsCardHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
 
+  /// The icon on a small glass tile, as the logos of the engine cards: the
+  /// sections of the Motore tab, which stand among them.
+  final bool badge;
+
   const SettingsCardHeader({
     super.key,
     this.icon,
     required this.title,
     this.subtitle,
+    this.badge = false,
   });
 
   @override
@@ -130,6 +135,35 @@ class SettingsCardHeader extends StatelessWidget {
     // larghezza limitata a chi la ospita.
     final icon = this.icon;
     if (icon == null) return texts;
+    if (badge) {
+      return Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: 0.16),
+                  Colors.white.withValues(alpha: 0.06),
+                ],
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+            ),
+            child: Icon(
+              icon,
+              size: AppIcons.smallSize,
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: texts),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -406,31 +406,6 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
   /// and Sistema, so it fills an ultra-wide monitor with panels rather than
   /// smearing one column.
   Widget _buildWideLayout(ExtendedAppSettings settings) {
-    // Il gruppo del motore finisce prima che cominci quello del motore
-    // delle immagini: l'instradamento e i progetti cloud stavano nella
-    // colonna sinistra della riga che aveva MODELLI e IMMAGINI a destra, e
-    // sotto la testata nuova sembrerebbero parte del motore delle immagini.
-    // A destra dell'instradamento, che è lungo, i progetti cloud e chi
-    // legge le immagini (2026-12-14): prima sotto i progetti cloud restava
-    // mezza riga vuota alta quanto l'instradamento, e IMMAGINI stava una
-    // schermata più in basso. «Chi risponde», in fondo all'instradamento,
-    // dice anche chi legge le immagini: ora sono una accanto all'altra.
-    final routeRow = _row(
-      key: const ValueKey('engine.row.routing'),
-      left: _sectionRouting().toSection(collapsible: false),
-      right: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _sectionCloudProjects().toSection(collapsible: false),
-          _betweenGroups,
-          _groupImages,
-          // La macchina su cui si giudicano i modelli, prima delle scelte.
-          const MachineStrip(),
-          _sectionVision().toSection(collapsible: false),
-        ],
-      ),
-    );
-
     // A sinistra, non al centro: oltre i 1600 px la scheda partiva a metà
     // dello spazio libero, 160 px più a destra di Voce e Sistema a 1920.
     return Align(
@@ -448,20 +423,32 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
             EngineDeck(onShowOllamaModels: _showOllamaModels),
             ?_remoteNote(settings),
             _inGroup,
-            routeRow,
+            // Every section across (the user's request of 2026-12-29). The
+            // route shared its row with the cloud projects and the images:
+            // the right column was twice as long, and under the route half
+            // a screen stayed empty. Each now lays itself out in the width:
+            // the route's two stops side by side, the reader beside the
+            // models suggested for it.
+            _sectionRouting().toSection(collapsible: false),
+            _inGroup,
+            _sectionCloudProjects().toSection(collapsible: false, beside: true),
             // I modelli di linguaggio subito sotto il loro motore
             // (2026-12-14): prima stavano sotto ComfyUI e Heretic, e chi
             // cercava i modelli di Ollama attraversava due programmi che
-            // con la chat non c'entrano.
-            // MODELLI a tutta larghezza: l'installazione di Ollama (una riga
-            // quasi sempre) e l'elenco che cresce con quello che c'è sul
-            // disco. In colonna lasciava metà della riga vuota per uno o due
-            // schermi.
+            // con la chat non c'entrano. L'installazione, una riga quasi
+            // sempre, sotto l'elenco, come nel layout stretto.
             _betweenGroups,
             _groupModels,
-            _sectionRuntime(fullWidth: false).toSection(collapsible: false),
-            _inGroup,
             _ollamaModels(collapsible: false),
+            _inGroup,
+            _sectionRuntime(
+              fullWidth: false,
+            ).toSection(collapsible: false, beside: true),
+            _betweenGroups,
+            _groupImages,
+            // La macchina su cui si giudicano i modelli, prima delle scelte.
+            const MachineStrip(),
+            _sectionVision().toSection(collapsible: false),
             // Poi i programmi della GPU che non rispondono in chat: ComfyUI
             // in grande con le sue tre porte, e l'officina chiusa alla sua
             // testata finché non lavora.
@@ -908,7 +895,10 @@ class _AiSection {
     bool collapsible = true,
     bool initiallyExpanded = false,
     Listenable? openOn,
+    bool beside = false,
   }) => CollapsibleSection(
+    badge: true,
+    beside: beside,
     key: ValueKey(title),
     collapsible: collapsible,
     initiallyExpanded: initiallyExpanded,
