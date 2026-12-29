@@ -105,17 +105,29 @@ void main() {
         return runners;
       }
 
+      // At 800 the Isola leaves the button its glyph only: the name is what
+      // the tooltip says.
+      void expectNamed(WidgetTester tester) => expect(
+        size.width < 1000
+            ? findTooltip('Riproduci la crescita')
+            : find.descendant(of: _open, matching: find.text('Crescita')),
+        findsOne,
+      );
+
+      bool isOn(WidgetTester tester) => switch (tester.widget(_open)) {
+        IconButton(:final onPressed) => onPressed != null,
+        ButtonStyleButton(:final enabled) => enabled,
+        final other => fail('$other'),
+      };
+
       testWidgets('with the shape of ~/.brainiac (18 dated nodes in 7 '
           'moments) 🌱 «Crescita» is on, its name in sight', (tester) async {
         final graph = installedMemoryWithCommands();
         final t = memoryTimeline(graph);
         expect((t.datedNodes, t.moments), (18, 7));
         await open(tester, graph);
-        expect(
-          find.descendant(of: _open, matching: find.text('Crescita')),
-          findsOne,
-        );
-        expect(tester.widget<ButtonStyleButton>(_open).enabled, isTrue);
+        expectNamed(tester);
+        expect(isOn(tester), isTrue);
         expect(findTooltip('Riproduci la crescita'), findsOne);
         expect(_strip, findsNothing);
         expect(tester.takeException(), isNull);
@@ -128,7 +140,7 @@ void main() {
         testWidgets('below the threshold ($name) it is off and says how many '
             'there are', (tester) async {
           await open(tester, graph);
-          expect(tester.widget<ButtonStyleButton>(_open).enabled, isFalse);
+          expect(isOn(tester), isFalse);
           expect(
             findTooltip(
               'Servono almeno 10 nodi con una data, in almeno 3 momenti '
@@ -301,12 +313,16 @@ void main() {
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.text('1 filtro attivo'), findsOne);
-        expect(tester.getRect(_open).right, lessThanOrEqualTo(size.width));
+        // Beside a short Isola the chip is its number, and its phrase is in
+        // the tooltip.
         expect(
-          find.descendant(of: _open, matching: find.text('Crescita')),
+          size.width < 1000
+              ? findTooltip(RegExp('^1 filtro attivo'))
+              : find.text('1 filtro attivo'),
           findsOne,
         );
+        expect(tester.getRect(_open).right, lessThanOrEqualTo(size.width));
+        expectNamed(tester);
       });
 
       testWidgets('🌱 again closes the time-lapse', (tester) async {

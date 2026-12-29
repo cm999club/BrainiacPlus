@@ -158,8 +158,7 @@ class MemUsageLedger implements UsageLedger {
 }
 
 // The two classes below are a copy of the private ones in
-// system_health_provider_test.dart (and sidebar_destinations_test.dart).
-// Debt: those tests should import this one.
+// system_health_provider_test.dart. Debt: that test should import this one.
 class _NullStorage extends ExtendedSettingsStorage {
   @override
   Future<ExtendedAppSettings?> load() async => null;

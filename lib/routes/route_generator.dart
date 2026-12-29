@@ -197,18 +197,6 @@ class _NoticePage extends StatelessWidget {
                       children: [
                         Icon(icon, color: HudTheme.accent, size: 56),
                         const SizedBox(height: 16),
-                        ExcludeSemantics(
-                          // The bar's Isola has the page's heading.
-                          child: Text(
-                            title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
                         Text(
                           text,
                           textAlign: TextAlign.center,
