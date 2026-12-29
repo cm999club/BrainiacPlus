@@ -13,7 +13,8 @@ struct CraftAppsView: View {
     @State private var deleting: CraftWebApp?
 
     var body: some View {
-        Page(title: CraftCopy.title, subtitle: CraftCopy.intro) {
+        Page(title: CraftCopy.title, subtitle: "Dentro questo iPad") {
+            Hint(text: CraftCopy.intro)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)], spacing: 16) {
                 ForEach(CraftWebApp.all) { app in
                     CraftCard(app: app, store: store, open: { opened = app }, delete: { deleting = app })
