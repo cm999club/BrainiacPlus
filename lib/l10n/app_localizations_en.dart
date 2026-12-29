@@ -27745,7 +27745,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get echoIntro =>
-      'An Echo unlocked with the free echo-dot-assist project listens for its wake word and hands the sentence to this computer: transcription, answer and voice are BrainiacPlus’s, and the audio never leaves your network. Amazon is out of the picture. It works while the app is open.';
+      'You unlock an old Echo once: from then on it listens for its word and passes the sentence to this computer. BrainiacPlus answers, and the audio stays on your network. It works while the app is open.';
 
   @override
   String get echoNoEars =>
@@ -27756,7 +27756,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This computer has no voice: the Echos cannot answer or make announcements.';
 
   @override
-  String get echoLinked => 'YOUR ECHOS';
+  String get echoLinked => 'Your Echos';
 
   @override
   String get echoOnline => 'Online';
@@ -27815,13 +27815,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Forgotten, but the Echo did not answer and still has the key: to link it elsewhere, reset it from its settings page.';
 
   @override
-  String get echoSay => 'ANNOUNCEMENT';
+  String get echoSay => 'Make an announcement';
 
   @override
   String get echoSayHint => 'For example: dinner is ready';
 
   @override
-  String get echoSayButton => 'Say it on all';
+  String get echoSayButton => 'Say it';
 
   @override
   String get echoSaying => 'Saying it…';
@@ -27836,7 +27836,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No Echo said it: check that they are online and not on “do not disturb”.';
 
   @override
-  String get echoAdd => 'LINK AN UNLOCKED ECHO';
+  String get echoAdd => 'Link an Echo already unlocked';
 
   @override
   String get echoFind => 'Search the network';
@@ -27881,54 +27881,261 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get echoGuide => 'How to prepare an Echo';
-
-  @override
   String get echoGuideRisk =>
-      'You unlock it by hand, from a real Linux computer: BrainiacPlus never starts it. It wipes the Echo, voids its warranty and, if it goes wrong, can leave it unusable. Start with an Echo you can afford to lose.';
+      'You do the unlock yourself, from a real Linux computer: BrainiacPlus never starts it. It wipes the Echo, voids the warranty and, if it goes wrong, can leave it unusable. Start with an Echo you can afford to lose.';
 
   @override
-  String get echoGuideStep1 =>
-      'Read the model code under the Echo and look for it in the table below.';
+  String get echoEffortUsb => 'USB cable';
 
   @override
-  String get echoGuideStep2 =>
-      'Keep it off Wi-Fi and out of the Alexa app: an update from Amazon can close the way in.';
+  String get echoEffortSolder => 'Soldering';
 
   @override
-  String get echoGuideStep3 =>
-      'On a Linux computer follow the project’s guide for your model: first the unlock, then “scripts/setup.sh”.';
-
-  @override
-  String get echoGuideStep4 =>
-      'Keep the “secrets” folder it makes: without its key you cannot update the Echo any more.';
-
-  @override
-  String get echoGuideStep5 =>
-      'Come back here and press “Search the network”. Do not add it to Home Assistant, which would take its place.';
-
-  @override
-  String get echoEffortUsb => 'micro-USB cable, no opening';
-
-  @override
-  String get echoEffortOpen => 'opened up, contacts without soldering';
-
-  @override
-  String get echoEffortSolder => 'opened up and soldered';
-
-  @override
-  String get echoModelTrial => 'still experimental';
-
-  @override
-  String echoModelsNot(String a, String b) {
-    return 'These do not work: Echo Dot 3 of 2019–20 ($a) and Echo Dot 3 with clock ($b).';
-  }
+  String get echoModelTrial => 'Experimental';
 
   @override
   String get echoOpenGuide => 'Installation guide';
 
   @override
   String get echoOpenProject => 'The project on GitHub';
+
+  @override
+  String echoWithClock(String name) {
+    return '$name with clock';
+  }
+
+  @override
+  String get echoHeroTitle => 'Your old Echos, without Amazon';
+
+  @override
+  String get echoHowHear => 'The Echo hears you';
+
+  @override
+  String get echoHowThink => 'This computer thinks';
+
+  @override
+  String get echoHowSpeak => 'The Echo answers';
+
+  @override
+  String get echoSayAll => 'All of them';
+
+  @override
+  String get echoAddHint =>
+      'Switched on, and on the same network as this computer.';
+
+  @override
+  String get echoWhich => 'Which Echo do you have?';
+
+  @override
+  String get echoWhichHint =>
+      'Turn the Echo over: the code is in small print on its base, six letters and digits.';
+
+  @override
+  String get echoCodeField => 'For example RS03QR';
+
+  @override
+  String echoCodeKnown(String name) {
+    return 'It is an $name: it can be done.';
+  }
+
+  @override
+  String echoCodeRefused(String name) {
+    return 'It is an $name: there is no way in for this model yet.';
+  }
+
+  @override
+  String get echoCodeUnknown =>
+      'I do not know this code. Check it again, or look for it on the project\'s page.';
+
+  @override
+  String get echoOpenModel => 'Open the guide';
+
+  @override
+  String get echoGroupEasy => 'Without opening it';
+
+  @override
+  String get echoGroupEasyHint =>
+      'A micro-USB cable is enough: start with these.';
+
+  @override
+  String get echoGroupHard => 'To be opened';
+
+  @override
+  String get echoGroupHardHint =>
+      'Three wires to solder on the board: it takes a steady hand.';
+
+  @override
+  String get echoGroupNot => 'Look alike, but cannot be done';
+
+  @override
+  String get echoGroupNotHint =>
+      'From outside they look like an Echo Dot 3: only the code tells them apart.';
+
+  @override
+  String get echoNotYet => 'Not possible yet';
+
+  @override
+  String echoGuideFor(String name) {
+    return 'Prepare your $name';
+  }
+
+  @override
+  String get echoGuideBack => 'All models';
+
+  @override
+  String echoGuideProgress(int done, int all) {
+    return '$done of $all steps';
+  }
+
+  @override
+  String get echoGuideFinished => 'Done: say “Alexa” and ask it something.';
+
+  @override
+  String get echoStepDone => 'Done';
+
+  @override
+  String get echoStepUndo => 'Not done';
+
+  @override
+  String get echoCopy => 'Copy the command';
+
+  @override
+  String get echoCopied => 'Copied';
+
+  @override
+  String get echoStepCode => 'Check the code';
+
+  @override
+  String echoStepCodeText(String code) {
+    return 'Under the Echo it must say $code. If the code is another, even with the same shape, stop: this guide is not for it.';
+  }
+
+  @override
+  String get echoStepAlone => 'Keep it away from Amazon';
+
+  @override
+  String get echoStepAloneText =>
+      'No Wi-Fi, no Alexa app, and unplugged for now: an update can close the way in. The older the software inside, the likelier the unlock works.';
+
+  @override
+  String get echoStepPc => 'Get a Linux computer ready';
+
+  @override
+  String get echoStepPcText =>
+      'Linux must run on the real computer, a USB stick will do: virtual machines, WSL and macOS will not. In the terminal, download the project:';
+
+  @override
+  String get echoHostLinux => 'This computer runs Linux: you can use this one.';
+
+  @override
+  String get echoHostMac =>
+      'This is a Mac: the unlock needs another computer. Afterwards the Echo works from here too.';
+
+  @override
+  String get echoHostWindows =>
+      'This is Windows: the unlock is done from Linux. Afterwards the Echo works from here too, but only for volume, microphone and announcements.';
+
+  @override
+  String get echoOpenWindows => 'Finish an unlocked Echo from Windows';
+
+  @override
+  String get echoStepCable => 'Find the right cable';
+
+  @override
+  String get echoStepCableText =>
+      'A micro-USB cable that carries data, not only power. The setup tells you when to plug it in.';
+
+  @override
+  String get echoStepWires => 'Open it and connect three wires';
+
+  @override
+  String get echoStepWiresText =>
+      'Cut a USB cable with the large plug (USB-A) and solder three wires to the Echo\'s board. Power always comes from its own adapter, never from the cable.';
+
+  @override
+  String get echoWireBlack => 'Black';
+
+  @override
+  String get echoWireWhite => 'White';
+
+  @override
+  String get echoWireGreen => 'Green';
+
+  @override
+  String get echoWireRed => 'Red';
+
+  @override
+  String get echoWireNone => 'To nothing: insulate its end';
+
+  @override
+  String get echoPadCentre => 'The centre one of the nine';
+
+  @override
+  String get echoPadBelow => 'The one below the centre';
+
+  @override
+  String get echoPadBelowLeft => 'The corner to the left of that';
+
+  @override
+  String echoPadNever(String pad) {
+    return '$pad carries 12 volts: tape over it before soldering.';
+  }
+
+  @override
+  String get echoHolderText =>
+      'Without soldering: a 3D-printed holder keeps the wires pressed on the board. If it moves, the unlock stops and you try again.';
+
+  @override
+  String get echoOpenHolder => 'Holder to print';
+
+  @override
+  String get echoOpenPage => 'The model\'s page';
+
+  @override
+  String get echoStepSetup => 'Start the guided setup';
+
+  @override
+  String get echoStepSetupText =>
+      'From the terminal, in the project\'s folder. It walks you through, checks the Echo and, if you stop it, carries on from where you were. Before wiping the Echo it has you type “yes”.';
+
+  @override
+  String get echoStepSetupAll =>
+      'For this model it does the unlock too: follow what it asks, including when to unplug and plug the power back in.';
+
+  @override
+  String get echoStepUnlock => 'Unlock by hand';
+
+  @override
+  String get echoStepUnlockText =>
+      'At some point the setup stops and sends you to your model\'s thread on XDA: you do the unlock yourself, as it says there, from the first post. When you are done press Enter in the terminal: it checks and goes on.';
+
+  @override
+  String get echoOpenThread => 'Thread on XDA';
+
+  @override
+  String get echoStepHand => 'Follow the model\'s page';
+
+  @override
+  String get echoStepHandText =>
+      'This Echo has no guided setup yet: unlock and install are done by hand, one command at a time, as its page says.';
+
+  @override
+  String get echoStepKeep => 'Keep the key safe';
+
+  @override
+  String get echoStepKeepText =>
+      'Make a copy of the file “secrets/update.key” that the setup created: without it you can no longer update the Echo from a computer.';
+
+  @override
+  String get echoStepLink => 'Link it to BrainiacPlus';
+
+  @override
+  String get echoStepLinkText =>
+      'With the Echo switched on and on the same network as this computer. Do not add it to Home Assistant, which would take its place: an Echo serves one assistant at a time.';
+
+  @override
+  String get echoLegal =>
+      'Echo and Alexa are trademarks of Amazon, which has nothing to do with BrainiacPlus. The unlock is the work of R0rt1z2 and gamer-firebreak, the program on the Echo that of echo-dot-assist. Drawings our own.';
 
   @override
   String get expTabAi => 'AI usage';

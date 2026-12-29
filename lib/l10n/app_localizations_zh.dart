@@ -26504,7 +26504,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get echoIntro =>
-      '用开源项目 echo-dot-assist 解锁的 Echo 会监听唤醒词，并把语音交给这台电脑：转写、回答和语音都由 BrainiacPlus 完成，音频不会离开你的网络，也不再经过 Amazon。应用打开时可用。';
+      '旧 Echo 只需解锁一次：之后它听到唤醒词，就把你的话传给这台电脑。由 BrainiacPlus 回答，音频不会离开你的网络。应用打开时有效。';
 
   @override
   String get echoNoEars => '这台电脑还无法识别对 Echo 说的话：音量、麦克风和播报可用，提问不可用。';
@@ -26513,7 +26513,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get echoNoVoice => '这台电脑没有语音合成：Echo 无法回答或播报。';
 
   @override
-  String get echoLinked => '你的 ECHO';
+  String get echoLinked => '你的 Echo';
 
   @override
   String get echoOnline => '在线';
@@ -26569,13 +26569,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get echoForgetLeft => '已忘记，但 Echo 没有响应，仍保留密钥：要连接到别处，请在它的设置页面重置。';
 
   @override
-  String get echoSay => '播报';
+  String get echoSay => '播报通知';
 
   @override
   String get echoSayHint => '例如：晚饭好了';
 
   @override
-  String get echoSayButton => '在所有设备播报';
+  String get echoSayButton => '播报';
 
   @override
   String get echoSaying => '正在播报…';
@@ -26589,7 +26589,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get echoNotSaid => '没有 Echo 播报：请检查是否在线且未开启“勿扰”。';
 
   @override
-  String get echoAdd => '连接已解锁的 ECHO';
+  String get echoAdd => '连接已解锁的 Echo';
 
   @override
   String get echoFind => '在网络中搜索';
@@ -26631,49 +26631,250 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get echoGuide => '如何准备 Echo';
-
-  @override
   String get echoGuideRisk =>
-      '解锁需要你在真正的 Linux 电脑上手动完成，BrainiacPlus 绝不会自动执行。它会清空 Echo、使保修失效，出错时可能导致设备报废。请先用一台可以承受损失的 Echo。';
+      '解锁由你自己在真实的 Linux 电脑上完成：BrainiacPlus 绝不会启动它。解锁会清空 Echo、使保修失效，一旦出错可能使其无法使用。请从一台坏了也不心疼的 Echo 开始。';
 
   @override
-  String get echoGuideStep1 => '查看 Echo 底部的型号代码，并在下表中查找。';
+  String get echoEffortUsb => 'USB 线';
 
   @override
-  String get echoGuideStep2 => '不要让它连接 Wi-Fi 或 Alexa 应用：Amazon 的更新可能会堵住解锁途径。';
+  String get echoEffortSolder => '需焊接';
 
   @override
-  String get echoGuideStep3 => '在 Linux 电脑上按项目指南操作：先解锁，再运行“scripts/setup.sh”。';
-
-  @override
-  String get echoGuideStep4 => '保存它生成的“secrets”文件夹：没有其中的密钥就无法再更新 Echo。';
-
-  @override
-  String get echoGuideStep5 => '回到这里点击“在网络中搜索”。不要把它添加到 Home Assistant，否则会占用位置。';
-
-  @override
-  String get echoEffortUsb => 'micro-USB 线，无需拆机';
-
-  @override
-  String get echoEffortOpen => '需拆机，无需焊接';
-
-  @override
-  String get echoEffortSolder => '需拆机并焊接';
-
-  @override
-  String get echoModelTrial => '仍为实验性';
-
-  @override
-  String echoModelsNot(String a, String b) {
-    return '不支持：2019–20 年的 Echo Dot 3（$a）和带时钟的 Echo Dot 3（$b）。';
-  }
+  String get echoModelTrial => '实验性';
 
   @override
   String get echoOpenGuide => '安装指南';
 
   @override
   String get echoOpenProject => 'GitHub 上的项目';
+
+  @override
+  String echoWithClock(String name) {
+    return '$name 带时钟';
+  }
+
+  @override
+  String get echoHeroTitle => '你的旧 Echo，不再依赖 Amazon';
+
+  @override
+  String get echoHowHear => 'Echo 听你说话';
+
+  @override
+  String get echoHowThink => '这台电脑思考';
+
+  @override
+  String get echoHowSpeak => 'Echo 回答';
+
+  @override
+  String get echoSayAll => '全部';
+
+  @override
+  String get echoAddHint => '已开机，并与这台电脑在同一网络。';
+
+  @override
+  String get echoWhich => '你有哪款 Echo？';
+
+  @override
+  String get echoWhichHint => '把 Echo 翻过来：底部的小字里有六位字母和数字的代码。';
+
+  @override
+  String get echoCodeField => '例如 RS03QR';
+
+  @override
+  String echoCodeKnown(String name) {
+    return '这是 $name：可以解锁。';
+  }
+
+  @override
+  String echoCodeRefused(String name) {
+    return '这是 $name：此型号目前还没有办法解锁。';
+  }
+
+  @override
+  String get echoCodeUnknown => '未知代码。请再核对一次，或在项目页面上查找。';
+
+  @override
+  String get echoOpenModel => '打开指南';
+
+  @override
+  String get echoGroupEasy => '无需拆机';
+
+  @override
+  String get echoGroupEasyHint => '一根 micro-USB 线就够了：先从这些开始。';
+
+  @override
+  String get echoGroupHard => '需要拆机';
+
+  @override
+  String get echoGroupHardHint => '需在电路板上焊三根线：要有稳定的手。';
+
+  @override
+  String get echoGroupNot => '外观相似，但不行';
+
+  @override
+  String get echoGroupNotHint => '外观与 Echo Dot 3 相同：只能靠代码区分。';
+
+  @override
+  String get echoNotYet => '暂不支持';
+
+  @override
+  String echoGuideFor(String name) {
+    return '准备你的 $name';
+  }
+
+  @override
+  String get echoGuideBack => '所有型号';
+
+  @override
+  String echoGuideProgress(int done, int all) {
+    return '已完成 $done/$all 步';
+  }
+
+  @override
+  String get echoGuideFinished => '完成：说“Alexa”，然后提个问题。';
+
+  @override
+  String get echoStepDone => '完成';
+
+  @override
+  String get echoStepUndo => '标为未完成';
+
+  @override
+  String get echoCopy => '复制命令';
+
+  @override
+  String get echoCopied => '已复制';
+
+  @override
+  String get echoStepCode => '核对代码';
+
+  @override
+  String echoStepCodeText(String code) {
+    return 'Echo 底部必须写着 $code。如果是别的代码，即使外形相同也请停下：本指南不适用。';
+  }
+
+  @override
+  String get echoStepAlone => '让它远离 Amazon';
+
+  @override
+  String get echoStepAloneText =>
+      '不连 Wi-Fi，不用 Alexa 应用，并且暂时断电：更新可能会堵住入口。里面的系统越旧，解锁越容易成功。';
+
+  @override
+  String get echoStepPc => '准备一台 Linux 电脑';
+
+  @override
+  String get echoStepPcText =>
+      'Linux 必须直接运行在真实电脑上，U 盘启动也可以：虚拟机、WSL 和 macOS 都不行。在终端中下载项目：';
+
+  @override
+  String get echoHostLinux => '这台电脑运行 Linux：可以用它。';
+
+  @override
+  String get echoHostMac => '这是 Mac：解锁需要用另一台电脑。之后也可以在这里使用 Echo。';
+
+  @override
+  String get echoHostWindows =>
+      '这是 Windows：解锁要在 Linux 上进行。之后也可以在这里使用 Echo，但仅限音量、麦克风和播报。';
+
+  @override
+  String get echoOpenWindows => '在 Windows 上完成已解锁 Echo 的安装';
+
+  @override
+  String get echoStepCable => '找到合适的线';
+
+  @override
+  String get echoStepCableText => '一根能传数据而不只是供电的 micro-USB 线。何时插上，安装程序会告诉你。';
+
+  @override
+  String get echoStepWires => '拆开并连接三根线';
+
+  @override
+  String get echoStepWiresText =>
+      '剪开一根大口（USB-A）USB 线，把三根线焊到 Echo 的电路板上。供电始终来自它自己的电源，绝不来自这根线。';
+
+  @override
+  String get echoWireBlack => '黑线';
+
+  @override
+  String get echoWireWhite => '白线';
+
+  @override
+  String get echoWireGreen => '绿线';
+
+  @override
+  String get echoWireRed => '红线';
+
+  @override
+  String get echoWireNone => '不接：把线头绝缘';
+
+  @override
+  String get echoPadCentre => '九个焊点的正中';
+
+  @override
+  String get echoPadBelow => '正中下方的焊点';
+
+  @override
+  String get echoPadBelowLeft => '其左侧的角落焊点';
+
+  @override
+  String echoPadNever(String pad) {
+    return '$pad 带有 12 伏电压：焊接前请用胶带盖住。';
+  }
+
+  @override
+  String get echoHolderText => '免焊：用 3D 打印支架把线压在电路板上。如果移动了，解锁会中断，需要重试。';
+
+  @override
+  String get echoOpenHolder => '可打印的支架';
+
+  @override
+  String get echoOpenPage => '型号页面';
+
+  @override
+  String get echoStepSetup => '启动引导安装';
+
+  @override
+  String get echoStepSetupText =>
+      '在终端的项目文件夹中运行。它会一步步引导你、检查 Echo，中断后可从原处继续。清除 Echo 之前会让你输入“yes”。';
+
+  @override
+  String get echoStepSetupAll => '对于此型号，它也会完成解锁：按提示操作，包括何时断电和重新通电。';
+
+  @override
+  String get echoStepUnlock => '手动解锁';
+
+  @override
+  String get echoStepUnlockText =>
+      '安装过程中会停下来，让你去看 XDA 上该型号的帖子：解锁由你按帖子从第一楼开始手动完成。完成后在终端按回车：它会检查并继续。';
+
+  @override
+  String get echoOpenThread => 'XDA 帖子';
+
+  @override
+  String get echoStepHand => '按型号页面操作';
+
+  @override
+  String get echoStepHandText => '这款 Echo 还没有引导安装：解锁和安装都要按其页面逐条命令手动完成。';
+
+  @override
+  String get echoStepKeep => '妥善保存密钥';
+
+  @override
+  String get echoStepKeepText =>
+      '备份安装程序生成的“secrets/update.key”文件：没有它就无法再从电脑更新 Echo。';
+
+  @override
+  String get echoStepLink => '连接到 BrainiacPlus';
+
+  @override
+  String get echoStepLinkText =>
+      'Echo 需开机并与这台电脑在同一网络。不要添加到 Home Assistant，否则会占用位置：一台 Echo 一次只服务一个助手。';
+
+  @override
+  String get echoLegal =>
+      'Echo 和 Alexa 是 Amazon 的商标，与 BrainiacPlus 无关。解锁来自 R0rt1z2 和 gamer-firebreak，Echo 上的程序来自 echo-dot-assist。插图为我们自绘。';
 
   @override
   String get expTabAi => 'AI 用量';

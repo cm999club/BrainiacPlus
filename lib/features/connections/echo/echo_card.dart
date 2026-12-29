@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,14 +8,20 @@ import '../../../core/echo/echo_crypto.dart' show echoKeyFromText;
 import '../../../core/echo/echo_link.dart';
 import '../../../core/echo/echo_models.dart';
 import '../../../core/echo/io/echo_discovery.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/dialogs/room_dialog.dart';
+import '../../../core/widgets/glass/glass_kit.dart';
+import '../../../core/widgets/heading_semantics.dart';
 import '../../ai_assistant/controllers/voice_capture_controller.dart'
     show voiceInputServiceProvider;
 import '../../ai_assistant/widgets/chat/ai_chat_panel.dart'
     show voiceOutputServiceProvider;
-import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../github_app_login.dart' show githubOpenUrlProvider;
+import 'echo_art.dart';
+import 'echo_device_tile.dart';
+import 'echo_grid.dart';
+import 'echo_guide.dart';
 import 'echo_hub.dart';
 
 /// Whether this computer can understand what is said to an Echo, and
@@ -31,19 +36,10 @@ final echoVoiceReadyProvider = Provider.autoDispose<({bool ears, bool voice})>((
   );
 });
 
-TextStyle get _muted => TextStyle(
-  color: Colors.white.withValues(alpha: 0.6),
-  fontSize: 12.5,
-  height: 1.45,
-);
-
-TextStyle get _hint =>
-    TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13.5);
-
 /// «Echo (Alexa)» in Connessioni: the old Echos unlocked with
 /// echo-dot-assist, linked as rooms of BrainiacPlus (spec
-/// 2026-12-22-echo-dot-design). The linked ones first, then how to link one
-/// and how to prepare one.
+/// 2026-12-22-echo-dot-design). The linked ones first, then how to link one,
+/// then the models: choosing one opens its guide in the same place.
 class EchoCard extends ConsumerStatefulWidget {
   const EchoCard({super.key});
 
@@ -63,6 +59,13 @@ class _EchoCardState extends ConsumerState<EchoCard> {
   List<FoundEcho>? _found;
   String? _note;
 
+  /// The Echo the announcement goes to; null for all of them.
+  String? _to;
+
+  /// The model whose guide is open.
+  EchoModel? _guide;
+  final _linkPlace = GlobalKey();
+
   @override
   void dispose() {
     _say.dispose();
@@ -80,7 +83,7 @@ class _EchoCardState extends ConsumerState<EchoCard> {
       _saying = true;
       _said = null;
     });
-    final n = await _hub.announce(text);
+    final n = await _hub.announce(text, to: _target);
     if (!mounted) return;
     setState(() {
       _saying = false;
@@ -158,527 +161,428 @@ class _EchoCardState extends ConsumerState<EchoCard> {
     if (mounted) setState(() => _note = clean ? null : t.echoForgetLeft);
   }
 
+  /// [_to], unless that Echo was forgotten meanwhile.
+  String? get _target =>
+      ref.read(echoHubProvider).any((e) => e.device.id == _to) ? _to : null;
+
+  void _show(EchoModel? model) {
+    setState(() => _guide = model);
+    // The guide is shorter than the page it replaces: from its top.
+    _scrollTo(() => context);
+  }
+
+  void _findFromGuide() {
+    setState(() => _guide = null);
+    _scrollTo(() => _linkPlace.currentContext);
+    unawaited(_search());
+  }
+
+  void _scrollTo(BuildContext? Function() place) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final at = mounted ? place() : null;
+        if (at != null && Scrollable.maybeOf(at) != null) {
+          unawaited(Scrollable.ensureVisible(at));
+        }
+      });
+
   void _open(Uri url) => unawaited(ref.read(githubOpenUrlProvider)(url));
 
   @override
   Widget build(BuildContext context) {
+    final guide = _guide;
+    return ClipRRect(
+      key: const ValueKey('echo.card'),
+      borderRadius: BorderRadius.circular(26),
+      child: GlassPane(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: guide == null
+              ? _home()
+              : EchoGuide(
+                  key: ValueKey('echo.guide.${guide.codename}'),
+                  model: guide,
+                  onBack: () => _show(null),
+                  onFind: _findFromGuide,
+                  onOpen: _open,
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _home() {
     final t = context.l10n;
     final echos = ref.watch(echoHubProvider);
     final ready = ref.watch(echoVoiceReadyProvider);
-    final known = {for (final e in echos) '${e.device.host}:${e.device.port}'};
+    final which = GlassSection(
+      key: const ValueKey('echo.which'),
+      title: t.echoWhich,
+      icon: AppIcons.layoutGrid,
+      collapsible: echos.isNotEmpty,
+      initiallyOpen: echos.isEmpty,
+      child: EchoCatalog(onPick: _show),
+    );
     return Column(
-      key: const ValueKey('echo.card'),
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(t.echoIntro, style: _muted),
+        _Hero(small: echos.isNotEmpty),
         if (!ready.ears) _warning(t.echoNoEars, 'echo.noears'),
         if (!ready.voice) _warning(t.echoNoVoice, 'echo.novoice'),
         if (echos.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          _heading(t.echoLinked),
-          for (final e in echos)
-            _EchoTile(
-              key: ValueKey('echo.tile.${e.device.id}'),
-              entry: e,
-              onForget: () => _forget(e),
-              onOpen: _open,
-            ),
-          const SizedBox(height: 10),
-          _heading(t.echoSay),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('echo.say'),
-                  controller: _say,
-                  maxLength: 300,
-                  onSubmitted: (_) => _announce(),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    counterText: '',
-                    hintStyle: _hint,
-                    hintText: t.echoSayHint,
+          GlassSection(
+            title: t.echoLinked,
+            icon: AppIcons.speaker,
+            count: '${echos.length}',
+            child: EchoGrid(
+              min: 340,
+              most: 2,
+              children: [
+                for (final e in echos)
+                  EchoDeviceTile(
+                    key: ValueKey('echo.tile.${e.device.id}'),
+                    entry: e,
+                    onForget: () => _forget(e),
+                    onOpen: _open,
                   ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              FilledButton(
-                key: const ValueKey('echo.say.go'),
-                onPressed:
-                    _saying || !ready.voice || !echos.any((e) => e.online)
-                    ? null
-                    : _announce,
-                child: Text(_saying ? t.echoSaying : t.echoSayButton),
-              ),
-            ],
+              ],
+            ),
           ),
-          if (_said case final said?)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                said,
-                key: const ValueKey('echo.said'),
-                style: _muted,
-              ),
-            ),
+          _announcement(t, echos, ready.voice),
         ],
-        const SizedBox(height: 20),
-        _heading(t.echoAdd),
-        OutlinedButton.icon(
-          key: const ValueKey('echo.find'),
-          onPressed: _finding || _linking ? null : _search,
-          icon: const Icon(AppIcons.search, size: 15),
-          label: Text(_finding ? t.echoFinding : t.echoFind),
-        ),
-        if (_found case final found?) ...[
-          const SizedBox(height: 8),
-          if (found.every((f) => known.contains('${f.host}:${f.port}')))
-            Text(
-              t.echoNoneFound,
-              key: const ValueKey('echo.none'),
-              style: _muted,
-            ),
-          for (final f in found)
-            if (!known.contains('${f.host}:${f.port}'))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        [
-                          f.name,
-                          f.host,
-                          if (f.hasKey) t.echoHasKey,
-                        ].join(' · '),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      key: ValueKey('echo.found.${f.host}'),
-                      onPressed: _linking
-                          ? null
-                          : () => _link(f.host, port: f.port),
-                      child: Text(t.echoLink),
-                    ),
-                  ],
-                ),
-              ),
+        // Whoever has none starts from the models; whoever has one, from
+        // linking the next.
+        if (echos.isEmpty) ...[
+          which,
+          _linkSection(t, echos),
+        ] else ...[
+          _linkSection(t, echos),
+          which,
         ],
-        const SizedBox(height: 10),
-        Row(
+        Wrap(
+          spacing: 4,
           children: [
-            Expanded(
-              child: TextField(
-                key: const ValueKey('echo.address'),
-                controller: _address,
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintStyle: _hint,
-                  hintText: t.echoAddress,
-                ),
-              ),
+            TextButton.icon(
+              key: const ValueKey('echo.open.guide'),
+              onPressed: () => _open(kEchoInstallUrl),
+              icon: const Icon(AppIcons.externalLink, size: 15),
+              label: Text(t.echoOpenGuide),
             ),
-            const SizedBox(width: 10),
-            FilledButton(
-              key: const ValueKey('echo.link'),
-              onPressed: _linking ? null : () => _link(_address.text.trim()),
-              child: Text(_linking ? t.echoLinking : t.echoLink),
+            TextButton.icon(
+              key: const ValueKey('echo.open.project'),
+              onPressed: () => _open(kEchoProjectUrl),
+              icon: const Icon(AppIcons.externalLink, size: 15),
+              label: Text(t.echoOpenProject),
             ),
           ],
         ),
-        if (_askKey) ...[
-          const SizedBox(height: 8),
-          TextField(
-            key: const ValueKey('echo.key'),
-            controller: _key,
-            obscureText: true,
-            decoration: InputDecoration(
-              isDense: true,
-              hintStyle: _hint,
-              hintText: t.echoKeyField,
-            ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
+          child: Text(
+            t.echoLegal,
+            style: TextStyle(color: GlassInk.soft, fontSize: 11.5),
           ),
-        ],
-        if (_note case final note?) _warning(note, 'echo.note'),
-        const SizedBox(height: 18),
-        _Guide(initiallyOpen: echos.isEmpty, onOpen: _open),
+        ),
       ],
     );
   }
 
-  Widget _warning(String text, String key) => Padding(
-    padding: const EdgeInsets.only(top: 10),
-    child: Text(
-      text,
-      key: ValueKey(key),
-      style: const TextStyle(
-        color: HudTheme.amber,
-        fontSize: 12.5,
-        height: 1.4,
-      ),
-    ),
-  );
-}
-
-Widget _heading(String text) => Padding(
-  padding: const EdgeInsets.only(bottom: 8),
-  child: Text(
-    text,
-    style: TextStyle(
-      fontSize: 10,
-      letterSpacing: 2.4,
-      fontWeight: FontWeight.w700,
-      color: Colors.white.withValues(alpha: 0.6),
-    ),
-  ),
-);
-
-/// One linked Echo: where it stands, its volume, its microphone and its
-/// wake words.
-class _EchoTile extends ConsumerStatefulWidget {
-  const _EchoTile({
-    super.key,
-    required this.entry,
-    required this.onForget,
-    required this.onOpen,
-  });
-
-  final EchoEntry entry;
-  final VoidCallback onForget;
-  final ValueChanged<Uri> onOpen;
-
-  @override
-  ConsumerState<_EchoTile> createState() => _EchoTileState();
-}
-
-class _EchoTileState extends ConsumerState<_EchoTile> {
-  final _name = TextEditingController();
-  bool _renaming = false;
-
-  /// The slider while it is dragged: the Echo hears only the last place.
-  double? _dragged;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  void _rename() {
-    unawaited(
-      ref
-          .read(echoHubProvider.notifier)
-          .rename(widget.entry.device.id, _name.text),
-    );
-    setState(() => _renaming = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.l10n;
-    final e = widget.entry, s = e.status, id = e.device.id;
-    final hub = ref.read(echoHubProvider.notifier);
-    final (String line, Color tone) = switch (e.link) {
-      EchoLinkState.connecting => (t.echoConnecting, HudTheme.amber),
-      EchoLinkState.offline => (t.echoOffline, HudTheme.amber),
-      EchoLinkState.wrongKey => (t.echoWrongKey, HudTheme.danger),
-      EchoLinkState.online => (
-        switch (s.phase) {
-          EchoPhase.idle => t.echoOnline,
-          EchoPhase.listening => t.echoListening,
-          EchoPhase.thinking => t.echoThinking,
-        },
-        HudTheme.ok,
-      ),
-    };
-    final volume = _dragged ?? s.volume;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.045),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
+  Widget _announcement(AppLocalizations t, List<EchoEntry> echos, bool voice) {
+    final to = _target;
+    final can =
+        voice &&
+        echos.any((e) => e.online && (to == null || e.device.id == to));
+    return GlassSection(
+      title: t.echoSay,
+      icon: AppIcons.notifications,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_renaming)
-            TextField(
-              key: ValueKey('echo.name.$id'),
-              controller: _name,
-              autofocus: true,
-              maxLength: 60,
-              onSubmitted: (_) => _rename(),
-              decoration: const InputDecoration(isDense: true, counterText: ''),
-            )
-          else
-            Text(
-              e.device.name,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          const SizedBox(height: 3),
-          Text(
-            line,
-            key: ValueKey('echo.state.$id'),
-            style: TextStyle(color: tone, fontSize: 12.5, height: 1.4),
-          ),
-          Text(
-            [
-              if (e.device.model.isNotEmpty) e.device.model,
-              e.device.host,
-              if (s.version.isNotEmpty) 'hassmic ${s.version}',
-            ].join(' · '),
-            style: _muted,
-          ),
-          if (e.online && volume != null)
-            Row(
-              children: [
-                Icon(
-                  AppIcons.speaker,
-                  size: 16,
-                  color: Colors.white.withValues(alpha: 0.7),
-                ),
-                Expanded(
-                  child: Slider(
-                    key: ValueKey('echo.volume.$id'),
-                    value: volume.clamp(0, 1).toDouble(),
-                    divisions: 20,
-                    label: '${t.echoVolume} ${(volume * 100).round()}%',
-                    semanticFormatterCallback: (v) =>
-                        '${t.echoVolume} ${(v * 100).round()}%',
-                    onChanged: (v) => setState(() => _dragged = v),
-                    onChangeEnd: (v) {
-                      hub.setVolume(id, v);
-                      setState(() => _dragged = null);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          if (e.online && s.muted != null)
-            MergeSemantics(
-              child: Row(
+          if (echos.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
                 children: [
-                  Expanded(
-                    child: Text(
-                      t.echoMic,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                  for (final (id, name) in [
+                    (null, t.echoSayAll),
+                    for (final e in echos) (e.device.id, e.device.name),
+                  ])
+                    ChoiceChip(
+                      key: ValueKey('echo.say.to.${id ?? 'all'}'),
+                      label: Text(name),
+                      selected: to == id,
+                      onSelected: (_) => setState(() => _to = id),
                     ),
-                  ),
-                  Switch(
-                    key: ValueKey('echo.mic.$id'),
-                    value: !s.muted!,
-                    onChanged: (on) => hub.setMuted(id, !on),
-                  ),
                 ],
               ),
             ),
-          if (e.online && s.wakeWords.length > 1) ...[
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(t.echoWakeWords, style: _muted),
-                for (final w in s.wakeWords)
-                  FilterChip(
-                    key: ValueKey('echo.wake.$id.${w.id}'),
-                    label: Text(w.name),
-                    selected: s.activeWakeWords.contains(w.id),
-                    onSelected: (on) => hub.setWakeWords(
-                      id,
-                      pickWakeWords(
-                        s.activeWakeWords,
-                        w.id,
-                        on,
-                        s.maxWakeWords,
-                      ),
-                    ),
-                  ),
-              ],
+          _FieldRow(
+            field: TextField(
+              key: const ValueKey('echo.say'),
+              controller: _say,
+              maxLength: 300,
+              onSubmitted: (_) => can ? _announce() : null,
+              decoration: InputDecoration(
+                isDense: true,
+                counterText: '',
+                hintText: t.echoSayHint,
+              ),
             ),
-          ],
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 4,
-            children: [
-              if (e.online) ...[
-                TextButton(
-                  key: ValueKey('echo.identify.$id'),
-                  onPressed: () => hub.identify(id),
-                  child: Text(t.echoIdentify),
-                ),
-                TextButton(
-                  key: ValueKey('echo.web.$id'),
-                  onPressed: () => widget.onOpen(
-                    Uri(
-                      scheme: 'http',
-                      host: e.device.host,
-                      port: s.webPort,
-                      path: '/',
-                    ),
-                  ),
-                  child: Text(t.echoSettings),
-                ),
-              ] else if (e.link != EchoLinkState.connecting)
-                TextButton(
-                  key: ValueKey('echo.retry.$id'),
-                  onPressed: () => hub.retry(id),
-                  child: Text(t.echoRetry),
-                ),
-              TextButton(
-                key: ValueKey('echo.rename.$id'),
-                onPressed: _renaming
-                    ? _rename
-                    : () => setState(() {
-                        _name.text = e.device.name;
-                        _renaming = true;
-                      }),
-                child: Text(t.echoRename),
-              ),
-              TextButton(
-                key: ValueKey('echo.forget.$id'),
-                onPressed: widget.onForget,
-                child: Text(t.echoForget),
-              ),
-            ],
+            button: GlassButton(
+              key: const ValueKey('echo.say.go'),
+              icon: AppIcons.send,
+              label: _saying ? t.echoSaying : t.echoSayButton,
+              busy: _saying,
+              onPressed: can ? _announce : null,
+            ),
           ),
+          if (_said case final said?)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(said, key: const ValueKey('echo.said')),
+            ),
         ],
       ),
     );
   }
+
+  Widget _linkSection(AppLocalizations t, List<EchoEntry> echos) {
+    final known = {for (final e in echos) '${e.device.host}:${e.device.port}'};
+    final fresh = [
+      for (final f in _found ?? const <FoundEcho>[])
+        if (!known.contains('${f.host}:${f.port}')) f,
+    ];
+    return GlassSection(
+      key: _linkPlace,
+      title: t.echoAdd,
+      icon: AppIcons.wifi,
+      hint: t.echoAddHint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GlassButton(
+              key: const ValueKey('echo.find'),
+              label: _finding ? t.echoFinding : t.echoFind,
+              icon: AppIcons.radar,
+              primary: true,
+              busy: _finding,
+              onPressed: _linking ? null : _search,
+            ),
+          ),
+          if (_found != null && fresh.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(t.echoNoneFound, key: const ValueKey('echo.none')),
+            ),
+          if (fresh.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            EchoGrid(
+              min: 300,
+              most: 2,
+              children: [for (final f in fresh) _foundTile(t, f)],
+            ),
+          ],
+          const SizedBox(height: 14),
+          _FieldRow(
+            field: TextField(
+              key: const ValueKey('echo.address'),
+              controller: _address,
+              onSubmitted: (_) => _linking ? null : _link(_address.text.trim()),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: t.echoAddress,
+              ),
+            ),
+            button: GlassButton(
+              key: const ValueKey('echo.link'),
+              icon: AppIcons.plug,
+              label: _linking ? t.echoLinking : t.echoLink,
+              busy: _linking,
+              onPressed: () => _link(_address.text.trim()),
+            ),
+          ),
+          if (_askKey) ...[
+            const SizedBox(height: 10),
+            TextField(
+              key: const ValueKey('echo.key'),
+              controller: _key,
+              obscureText: true,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: t.echoKeyField,
+              ),
+            ),
+          ],
+          if (_note case final note?)
+            GlassNotice(
+              key: const ValueKey('echo.note'),
+              text: note,
+              margin: const EdgeInsets.only(top: 12),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _foundTile(AppLocalizations t, FoundEcho f) {
+    final model = echoModelOf(f.name);
+    return GlassTile(
+      margin: EdgeInsets.zero,
+      leading: EchoArt(
+        shape: model?.shape ?? EchoShape.fabricPuck,
+        codename: model?.codename ?? '',
+        glow: EchoGlow.waiting,
+        height: 56,
+      ),
+      title: f.name,
+      subtitle: [f.host, if (f.hasKey) t.echoHasKey].join(' · '),
+      trailing: TextButton(
+        key: ValueKey('echo.found.${f.host}'),
+        onPressed: _linking ? null : () => _link(f.host, port: f.port),
+        child: Text(t.echoLink),
+      ),
+    );
+  }
+
+  Widget _warning(String text, String key) => GlassNotice(
+    key: ValueKey(key),
+    text: text,
+    margin: const EdgeInsets.only(bottom: 14),
+  );
 }
 
-/// The wake words after a click on [id]: at least one stays (an Echo has no
-/// way to listen for none), and past [most] the oldest choice makes room.
-List<String> pickWakeWords(List<String> active, String id, bool on, int most) {
-  final next = [
-    for (final a in active)
-      if (a != id) a,
-    if (on) id,
-  ];
-  if (next.isEmpty) return active;
-  return next.length > most ? next.sublist(next.length - most) : next;
-}
+/// A field and its button: beside each other, or one under the other where
+/// the page is narrow.
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({required this.field, required this.button});
 
-/// What it takes to prepare an Echo: the risk first, then the steps and
-/// which models. The app never runs the unlock.
-class _Guide extends StatefulWidget {
-  const _Guide({required this.initiallyOpen, required this.onOpen});
-
-  final bool initiallyOpen;
-  final ValueChanged<Uri> onOpen;
+  final Widget field;
+  final Widget button;
 
   @override
-  State<_Guide> createState() => _GuideState();
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) =>
+        box.maxWidth < MediaQuery.textScalerOf(context).scale(420)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [field, const SizedBox(height: 10), button],
+          )
+        : Row(
+            children: [
+              Expanded(child: field),
+              const SizedBox(width: 10),
+              button,
+            ],
+          ),
+  );
 }
 
-class _GuideState extends State<_Guide> {
-  late bool _open = widget.initiallyOpen;
+/// What this is, at a glance: three Echos, and the way a sentence goes.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.small});
+
+  /// With an Echo linked the person knows already: only the words.
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final steps = [
-      t.echoGuideStep1,
-      t.echoGuideStep2,
-      t.echoGuideStep3,
-      t.echoGuideStep4,
-      t.echoGuideStep5,
-    ];
-    return Column(
+    final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextButton.icon(
-          key: const ValueKey('echo.guide'),
-          onPressed: () => setState(() => _open = !_open),
-          icon: Icon(
-            _open ? AppIcons.chevronDown : AppIcons.chevronRight,
-            size: 16,
-          ),
-          label: Text(t.echoGuide),
-        ),
-        if (_open) ...[
-          const SizedBox(height: 6),
-          Text(
-            t.echoGuideRisk,
-            key: const ValueKey('echo.guide.risk'),
-            style: const TextStyle(
-              color: HudTheme.amber,
-              fontSize: 12.5,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 10),
-          for (final (i, step) in steps.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text('${i + 1}. $step', style: _muted),
-            ),
-          const SizedBox(height: 6),
-          for (final m in kEchoModels)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${m.name} · ${m.code}',
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                    TextSpan(
-                      text: [
-                        '',
-                        switch (m.effort) {
-                          EchoEffort.usb => t.echoEffortUsb,
-                          EchoEffort.open => t.echoEffortOpen,
-                          EchoEffort.solder => t.echoEffortSolder,
-                        },
-                        if (!m.tested) t.echoModelTrial,
-                      ].join(' · '),
-                    ),
-                  ],
-                ),
-                style: _muted,
+        if (!small) ...[
+          HeadingSemantics(
+            level: 3,
+            child: Text(
+              t.echoHeroTitle,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
               ),
             ),
-          const SizedBox(height: 4),
-          Text(
-            t.echoModelsNot(kEchoNotSupported.first, kEchoNotSupported.last),
-            style: _muted,
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
+          const SizedBox(height: 8),
+        ],
+        Text(t.echoIntro),
+      ],
+    );
+    if (small) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(6, 4, 6, 16),
+        child: words,
+      );
+    }
+    const art = SizedBox(
+      width: 260,
+      height: 132,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            top: 0,
+            child: EchoArt(
+              shape: EchoShape.tower,
+              codename: 'radar',
+              height: 118,
+            ),
+          ),
+          Positioned(
+            right: -6,
+            top: 4,
+            child: EchoArt(
+              shape: EchoShape.ball,
+              codename: 'cannoli',
+              height: 116,
+            ),
+          ),
+          Positioned(
+            left: 48,
+            top: 14,
+            child: EchoArt(
+              shape: EchoShape.fabricPuck,
+              codename: 'donut',
+              height: 124,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) => box.maxWidth < 620
+                ? Column(children: [art, const SizedBox(height: 12), words])
+                : Row(
+                    children: [
+                      Expanded(child: words),
+                      const SizedBox(width: 20),
+                      art,
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 18),
+          EchoGrid(
+            min: 170,
+            most: 3,
             children: [
-              OutlinedButton.icon(
-                key: const ValueKey('echo.open.guide'),
-                onPressed: () => widget.onOpen(kEchoInstallUrl),
-                icon: const Icon(AppIcons.externalLink, size: 15),
-                label: Text(t.echoOpenGuide),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('echo.open.project'),
-                onPressed: () => widget.onOpen(kEchoProjectUrl),
-                icon: const Icon(AppIcons.externalLink, size: 15),
-                label: Text(t.echoOpenProject),
-              ),
+              for (final (icon, label) in [
+                (AppIcons.ear, t.echoHowHear),
+                (AppIcons.typeDesktop, t.echoHowThink),
+                (AppIcons.speech, t.echoHowSpeak),
+              ])
+                GlassTile(margin: EdgeInsets.zero, icon: icon, title: label),
             ],
           ),
         ],
-      ],
+      ),
     );
   }
 }

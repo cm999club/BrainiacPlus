@@ -2,9 +2,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:brainiac_plus/core/echo/echo_link.dart';
+import 'package:brainiac_plus/core/echo/echo_models.dart';
 import 'package:brainiac_plus/core/echo/echo_store.dart';
 import 'package:brainiac_plus/core/echo/io/echo_discovery.dart';
+import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/features/connections/echo/echo_card.dart';
+import 'package:brainiac_plus/features/connections/echo/echo_device_tile.dart';
+import 'package:brainiac_plus/features/connections/echo/echo_guide.dart';
 import 'package:brainiac_plus/features/connections/echo/echo_hub.dart';
 import 'package:brainiac_plus/features/connections/github_app_login.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,8 +44,8 @@ class _Hub extends EchoHub {
   }
 
   @override
-  Future<int> announce(String text) async {
-    asked.add('say $text');
+  Future<int> announce(String text, {String? to}) async {
+    asked.add('say $text${to == null ? '' : ' to $to'}');
     return 1;
   }
 }
@@ -64,8 +68,9 @@ void main() {
     bool ears = true,
     double width = 900,
     EchoHub? hub,
+    HostOs os = HostOs.linux,
   }) async {
-    tester.view.physicalSize = Size(width, 2200);
+    tester.view.physicalSize = Size(width, 4200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -74,6 +79,7 @@ void main() {
           echoHomeProvider.overrideWithValue(home.path),
           echoFinderProvider.overrideWithValue(() async => network),
           echoVoiceReadyProvider.overrideWithValue((ears: ears, voice: true)),
+          hostOsProvider.overrideWithValue(os),
           if (hub != null) echoHubProvider.overrideWith((ref) => hub),
           githubOpenUrlProvider.overrideWithValue((url) async {
             opened.add(url);
@@ -89,12 +95,13 @@ void main() {
 
   Finder byKey(String key) => find.byKey(ValueKey(key));
 
-  testWidgets('without an Echo the guide is open, the risk first', (
-    tester,
-  ) async {
+  testWidgets('without an Echo every model is there to choose', (tester) async {
     await pump(tester);
-    expect(byKey('echo.guide.risk'), findsOneWidget);
-    expect(find.textContaining('RS03QR'), findsOneWidget);
+    for (final m in kEchoModels) {
+      expect(byKey('echo.model.${m.codename}'), findsOneWidget);
+    }
+    expect(find.textContaining('RS03QR ·'), findsOneWidget);
+    expect(byKey('echo.not.C78MP8'), findsOneWidget);
     expect(byKey('echo.say'), findsNothing);
     expect(byKey('echo.noears'), findsNothing);
     await tester.tap(byKey('echo.open.guide'));
@@ -102,6 +109,81 @@ void main() {
     // Nothing on disk, nothing open: a person without an Echo pays nothing.
     expect(home.listSync(), isEmpty);
   });
+
+  testWidgets('the code under the Echo says which it is', (tester) async {
+    await pump(tester);
+    await tester.enterText(byKey('echo.code'), 'c78 mp8');
+    await tester.pump();
+    expect(find.textContaining('non c\'è ancora un modo'), findsOneWidget);
+    expect(byKey('echo.code.open'), findsNothing);
+    await tester.enterText(byKey('echo.code'), 'd9n29t');
+    await tester.pump();
+    await tester.tap(byKey('echo.code.open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prepara il tuo Echo Dot 3'), findsOneWidget);
+    expect(byKey('echo.guide.risk'), findsOneWidget);
+  });
+
+  testWidgets('a guide goes step by step and remembers', (tester) async {
+    await pump(tester, width: 420);
+    await tester.tap(byKey('echo.model.donut'));
+    await tester.pumpAndSettle();
+    for (final step in [EchoStep.code, EchoStep.alone, EchoStep.pc]) {
+      await tester.tap(byKey('echo.tick.${step.name}'));
+      await tester.pumpAndSettle();
+    }
+    // The wires, each to its pad, and the red one to none.
+    expect(find.text('TM3'), findsOneWidget);
+    expect(find.text('TM4'), findsOneWidget);
+    expect(find.text('TM5'), findsOneWidget);
+    expect(find.textContaining('A niente'), findsOneWidget);
+    expect(byKey('echo.open.holder'), findsOneWidget);
+    await tester.tap(byKey('echo.step.setup'));
+    await tester.pumpAndSettle();
+    expect(find.text('scripts/setup.sh donut'), findsOneWidget);
+    await tester.tap(byKey('echo.guide.back'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('3 passi su 8'), findsOneWidget);
+    expect(
+      (await SharedPreferences.getInstance()).getString(kEchoProgressPref),
+      '{"donut":["code","alone","pc"]}',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the last step looks for the Echo', (tester) async {
+    await pump(tester);
+    await tester.tap(byKey('echo.model.laser'));
+    await tester.pumpAndSettle();
+    // No guided setup for this one: no command that would not work.
+    expect(byKey('echo.step.setup'), findsNothing);
+    await tester.tap(byKey('echo.step.link'));
+    await tester.pumpAndSettle();
+    await tester.tap(byKey('echo.guide.find'));
+    await tester.pumpAndSettle();
+    expect(byKey('echo.none'), findsOneWidget);
+  });
+
+  for (final (os, words, windows) in [
+    (HostOs.linux, 'puoi usare questo', false),
+    (HostOs.macos, 'Questo è un Mac', false),
+    (HostOs.windows, 'Questo è Windows', true),
+  ]) {
+    testWidgets('on ${os.name} the guide says what this computer can do', (
+      tester,
+    ) async {
+      await pump(tester, os: os);
+      await tester.tap(byKey('echo.model.biscuit'));
+      await tester.pumpAndSettle();
+      await tester.tap(byKey('echo.step.pc'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(words), findsOneWidget);
+      expect(
+        byKey('echo.open.windows'),
+        windows ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   testWidgets('a computer that cannot listen says it', (tester) async {
     await pump(tester, ears: false);
@@ -211,6 +293,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(hub.asked.last, 'forget');
     expect(byKey('echo.note'), findsOneWidget);
+  });
+
+  testWidgets('an announcement goes to one room or to all', (tester) async {
+    EchoEntry echo(String name, String host, int n) => EchoEntry(
+      EchoDevice(
+        name: name,
+        host: host,
+        port: 26053,
+        key: Uint8List(32)..[0] = n,
+      ),
+      link: EchoLinkState.online,
+    );
+    final kitchen = echo('Cucina', '192.168.1.40', 1);
+    final hub = _Hub([kitchen, echo('Salotto', '192.168.1.41', 2)]);
+    await pump(tester, hub: hub);
+    Future<void> say(String text) async {
+      await tester.enterText(byKey('echo.say'), text);
+      await tester.tap(byKey('echo.say.go'));
+      await tester.pumpAndSettle();
+    }
+
+    await say('a tavola');
+    await tester.tap(byKey('echo.say.to.${kitchen.device.id}'));
+    await tester.pumpAndSettle();
+    await say('spegni il forno');
+    expect(hub.asked, [
+      'say a tavola',
+      'say spegni il forno to ${kitchen.device.id}',
+    ]);
   });
 
   test('an Echo always has a wake word, and never too many', () {

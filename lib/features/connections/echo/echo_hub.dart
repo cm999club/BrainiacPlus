@@ -347,10 +347,11 @@ class EchoHub extends StateNotifier<List<EchoEntry>> {
   void setWakeWords(String id, List<String> words) =>
       _links[id]?.setWakeWords(words);
 
-  /// Says [text] on every Echo in reach; how many said it.
-  Future<int> announce(String text) async {
+  /// Says [text] on every Echo in reach, or only on [to]; how many said it.
+  Future<int> announce(String text, {String? to}) async {
     final said = await Future.wait([
-      for (final link in _links.values.toList()) link.announce(text),
+      for (final MapEntry(key: id, value: link) in _links.entries.toList())
+        if (to == null || to == id) link.announce(text),
     ]);
     return said.where((ok) => ok).length;
   }
