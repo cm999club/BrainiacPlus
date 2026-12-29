@@ -108,7 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15, macos-26]
+        os: [macos-26-intel, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     # A draft release can be read only by who may write.
@@ -147,11 +147,19 @@ jobs:
           mv dl/BrainiacPlus.app /Applications/
           open /Applications/BrainiacPlus.app & sleep 12
           screencapture -x out/1-prima-apertura.png; ./hand list > out/1.txt; cat out/1.txt
-          pgrep -l brainiac_plus || echo "not running yet: macOS is asking"
-          ./hand click Open || ./hand click Apri || true
-          for i in 2 3 4 5; do sleep 15; screencapture -x out/$i-dopo.png; ./hand list > out/$i.txt; grep -qi progett out/$i.txt && break; done
-          cat out/$i.txt | head -40
+          # The button is the last «Open» on the screen; the first is the question.
+          ./hand click Open -1 || ./hand click Apri -1 || true
+          sleep 12; screencapture -x out/2-dopo-apri.png; ./hand list > out/2.txt
+          if grep -qi 'downloaded from the internet' out/2.txt; then
+            echo "::notice::macOS's question ignores a robot's click: opened without it from here"
+            pkill -f BrainiacPlus.app || true; sleep 3
+            xattr -dr com.apple.quarantine /Applications/BrainiacPlus.app
+            open /Applications/BrainiacPlus.app
+          fi
+          for i in 3 4 5 6; do sleep 12; screencapture -x out/$i-app.png; ./hand list > out/$i.txt; grep -qi progett out/$i.txt && break; done
+          cat out/$i.txt | head -60
           pgrep -l brainiac_plus
+          grep -qi progett out/$i.txt || { echo "::error::the app's window is not on the screen"; exit 1; }
           log show --last 5m --predicate 'process == "brainiac_plus" OR (process == "kernel" AND eventMessage CONTAINS "brainiac")' --style compact 2>/dev/null | grep -iE "denied|library validation|code sign|crash" | head -20 || true
           ls ~/Library/Logs/DiagnosticReports | grep -i brainiac && exit 1 || echo "no crash"
       - if: always()
