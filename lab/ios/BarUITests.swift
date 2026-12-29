@@ -2,7 +2,8 @@
 import XCTest
 
 final class BarUITests: XCTestCase {
-    private var app = XCUIApplication()
+    // Made in `start`, on the main actor.
+    private var app: XCUIApplication!
 
     override func setUp() {
         continueAfterFailure = true

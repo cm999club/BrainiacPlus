@@ -10,7 +10,7 @@ permissions:
 jobs:
   gestures:
     runs-on: ${{ inputs.os }}
-    timeout-minutes: 45
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }

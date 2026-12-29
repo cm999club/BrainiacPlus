@@ -145,12 +145,9 @@ void main() {
 
     // Il Core sta dove la camera proietta il centro della stanza.
     final room = tester.getRect(
-      find
-          .descendant(
-            of: find.byType(Stack),
-            matching: find.byType(CustomPaint),
-          )
-          .first,
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is RoomPainter,
+      ),
     );
     final core = tester.getCenter(
       find.byKey(const ValueKey('workspace3d.core')),
