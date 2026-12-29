@@ -302,6 +302,28 @@ void main() {
       expect(find.byType(IslandMenu), findsOneWidget);
     });
 
+    testWidgets('the bare glass between the name and the arrow opens it too, '
+        'and drags', (tester) async {
+      runner();
+      await pump(tester, title: 'Chat');
+      final name = tester.getRect(find.text('Chat'));
+      final arrow = tester.getRect(find.byKey(const ValueKey('island.toggle')));
+      final bare = Offset((name.right + arrow.left) / 2, name.center.dy);
+      expect(arrow.left - name.right, greaterThan(40), reason: 'there is some');
+
+      final drag = await press(tester, bare);
+      await drag.moveBy(const Offset(20, 0));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(names(), contains('startDrag'));
+      expect(find.byType(IslandMenu), findsNothing);
+
+      final click = await press(tester, bare);
+      await click.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(IslandMenu), findsOneWidget);
+    });
+
     testWidgets('a button of the page is only itself', (tester) async {
       runner();
       var pressed = 0;

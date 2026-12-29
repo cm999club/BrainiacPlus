@@ -17,7 +17,7 @@ da mantenere.
 
 | azione | cosa fa | strada che usa |
 |---|---|---|
-| `openSidebar` | apre la sidebar dell'app | `showAppSidebar` |
+| `openSidebar` | apre l'Isola della pagina, con tutte le sezioni | `IslandBar.openCurrent` |
 | `goHome` | plancia, chat chiusa, niente sopra | `NavigationService.goHome` |
 | `openSettings` | apre le impostazioni | `NavigationService.navigateToTab` |
 | `openChat` | apre la conversazione | `chatOverlayRequestProvider` |

@@ -256,6 +256,26 @@ class _IslandState extends State<Island> {
     );
   }
 
+  /// Opens the Isola where a press stays, and leaves one that moves to the
+  /// window ([WindowDragThrough]).
+  Widget _pressable(Widget child) => WindowDragThrough(
+    child: Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: (e) =>
+          _downAt = e.buttons == kPrimaryButton ? e.position : null,
+      onPointerUp: (e) {
+        final at = _downAt;
+        _downAt = null;
+        if (at != null &&
+            (e.position - at).distance < WindowDragArea.dragSlop) {
+          widget.onToggle();
+        }
+      },
+      onPointerCancel: (_) => _downAt = null,
+      child: child,
+    ),
+  );
+
   Widget _name(BuildContext context) {
     final bar = widget.bar;
     final face =
@@ -305,66 +325,52 @@ class _IslandState extends State<Island> {
         expanded: widget.open,
         label: widget.open ? t.barCloseIsland : t.barOpenIsland,
         onTap: widget.onToggle,
-        child: WindowDragThrough(
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: (e) =>
-                _downAt = e.buttons == kPrimaryButton ? e.position : null,
-            onPointerUp: (e) {
-              final at = _downAt;
-              _downAt = null;
-              if (at != null &&
-                  (e.position - at).distance < WindowDragArea.dragSlop) {
-                widget.onToggle();
-              }
-            },
-            onPointerCancel: (_) => _downAt = null,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              // Closed, the whole piece lights up; open, the name does.
-              foregroundDecoration: widget.open && _focused
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        BarMetrics.buttonRadius,
-                      ),
-                      border: Border.all(color: Colors.white, width: 2),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (bar.leading case final leading?) ...[
-                    IconTheme.merge(
-                      data: const IconThemeData(
-                        size: 20,
-                        color: Color(0xFFC9B5FF),
-                      ),
-                      child: leading,
+        child: _pressable(
+          Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            // Closed, the whole piece lights up; open, the name does.
+            foregroundDecoration: widget.open && _focused
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      BarMetrics.buttonRadius,
                     ),
-                    const SizedBox(width: 10),
-                  ],
-                  Flexible(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _name(context),
-                        if (bar.subtitle case final line? when line.isNotEmpty)
-                          _line(line, bar.subtitleSpoken),
-                      ],
+                    border: Border.all(color: Colors.white, width: 2),
+                  )
+                : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (bar.leading case final leading?) ...[
+                  IconTheme.merge(
+                    data: const IconThemeData(
+                      size: 20,
+                      color: Color(0xFFC9B5FF),
                     ),
+                    child: leading,
                   ),
-                  if (bar.status case final status?) ...[
-                    Container(
-                      width: 1,
-                      height: 18,
-                      margin: const EdgeInsets.symmetric(horizontal: 12),
-                      color: Colors.white.withValues(alpha: 0.2),
-                    ),
-                    Flexible(child: status),
-                  ],
+                  const SizedBox(width: 10),
                 ],
-              ),
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _name(context),
+                      if (bar.subtitle case final line? when line.isNotEmpty)
+                        _line(line, bar.subtitleSpoken),
+                    ],
+                  ),
+                ),
+                if (bar.status case final status?) ...[
+                  Container(
+                    width: 1,
+                    height: 18,
+                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                  Flexible(child: status),
+                ],
+              ],
             ),
           ),
         ),
@@ -414,13 +420,29 @@ class _IslandState extends State<Island> {
         ),
       ],
     );
-    if (widget.open) return row;
+    // The bare glass between the name and the arrow opens it too: to the hand
+    // the whole piece is one button.
+    final whole = Stack(
+      fit: StackFit.passthrough,
+      children: [
+        Positioned.fill(
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: _pressable(const SizedBox.expand()),
+          ),
+        ),
+        row,
+      ],
+    );
+    if (widget.open) return whole;
     return BarGlass(
       padding: const EdgeInsets.all(4),
       bright: _hovered || _focused,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 212),
-        child: row,
+        child: whole,
       ),
     );
   }
