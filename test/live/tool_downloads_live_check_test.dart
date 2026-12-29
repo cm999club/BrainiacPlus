@@ -22,6 +22,7 @@ const _version = {
   'cargo': ['.cargo/bin/cargo', '--version'],
   'flutter': ['flutter/bin/dart', '--version'],
   'blender': ['.local/bin/blender', '--version'],
+  'obscura': ['.local/bin/obscura', '--version'],
 };
 
 void main() {

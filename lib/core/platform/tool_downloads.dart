@@ -29,6 +29,7 @@ class ToolDownload {
     this.arm,
     this.programs = const {},
     this.folder,
+    this.flat = false,
   });
 
   final String id;
@@ -47,6 +48,9 @@ class ToolDownload {
   /// A folder of the home the tool wants for itself (Flutter updates itself
   /// where it is); null for the versioned one of [toolFolder].
   final String? folder;
+
+  /// The archive has its files at the top, with no folder around them.
+  final bool flat;
 
   SetupFile? fileFor({required bool arm}) => arm ? this.arm : x64;
 
@@ -187,6 +191,31 @@ const kToolDownloads = <String, ToolDownload>{
           '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe',
     ),
     programs: {'blender': 'blender'},
+  ),
+  // The plain archive: the maker's `-stealth` one, made to pass for somebody
+  // else's browser, is left out on purpose. Fingerprints from the release's
+  // SHA256SUMS, checked against the files on 2026-12-29.
+  'obscura': ToolDownload(
+    'obscura',
+    'Obscura',
+    '0.3.0',
+    archive: ToolArchive.tarGz,
+    flat: true,
+    x64: SetupFile(
+      'https://github.com/h4ckf0r0day/obscura/releases/download/v0.3.0/'
+      'obscura-x86_64-linux.tar.gz',
+      bytes: 72801959,
+      sha256:
+          'ec768f4ebe0148c32985e62114397a86974691e9f0364d14b24057aab4df1bdd',
+    ),
+    arm: SetupFile(
+      'https://github.com/h4ckf0r0day/obscura/releases/download/v0.3.0/'
+      'obscura-aarch64-linux.tar.gz',
+      bytes: 70671125,
+      sha256:
+          '36175040350220dcb4b73624b5b056aa975b6fcb4a455f1e58ace0bcf7366082',
+    ),
+    programs: {'obscura': 'obscura'},
   ),
 };
 

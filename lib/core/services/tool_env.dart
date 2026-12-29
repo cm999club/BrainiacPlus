@@ -64,6 +64,8 @@ Set<String> _windowsToolDirs(Map<String, String> env, String home) {
       '$local\\Microsoft\\WinGet\\Links',
       '$local\\Programs\\Python\\Python313',
       '$local\\Programs\\Ollama',
+      // Unpacked by hand: winget does not have it.
+      '$local\\Programs\\Obscura',
       '$local\\bin\\NASM',
     ],
     '$programs\\nodejs',

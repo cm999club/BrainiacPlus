@@ -9825,6 +9825,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Freefall (MIT) ve la pantalla y actúa con su propia puerta de seguridad. Necesita uv; abre antes la AppImage de Freefall, si no solo hace pruebas en seco. En Linux todavía no mueve el ratón: prueba en seco, guía y una app a la vez. De serie usa un modelo de visión de Ollama (qwen2.5vl:7b) y decide sin conexión: nada sale del PC hasta que cambies las dos variables. Su Super+Esc para detenerse es el mismo del Core.';
 
   @override
+  String get mcpTplObscuraNote =>
+      'Un navegador sin ventana para leer páginas públicas: no usa Chrome (Obscura, Apache-2.0). Empieza solo con las herramientas de lectura y se presenta a los sitios con su nombre: el modo que lo oculta queda apagado. No abre direcciones de la red de casa ni archivos del ordenador. Algunos sitios complejos no cargan; para los que piden acceso usa el navegador de la app. En Windows extrae el zip en %LOCALAPPDATA%\\Programs\\Obscura.';
+
+  @override
+  String mcpProgramMissing(String name) {
+    return '$name no está en este ordenador: sin él, el servidor no arranca.';
+  }
+
+  @override
   String get mcpImport => 'Pegar configuración';
 
   @override
@@ -33937,6 +33946,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get depUseLychee => 'La comprobación de enlaces de la página SEO.';
+
+  @override
+  String get depUseObscura =>
+      'Leer páginas web sin abrir una ventana (servidor MCP).';
 
   @override
   String get depUseAudio =>

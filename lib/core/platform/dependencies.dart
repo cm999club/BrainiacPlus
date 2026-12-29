@@ -158,6 +158,12 @@ const kDependencies = <Dependency>[
     programs: ['lychee'],
   ),
   Dependency(
+    'obscura',
+    DependencyGroup.tools,
+    'Leggere pagine web senza aprire una finestra (server MCP).',
+    programs: ['obscura'],
+  ),
+  Dependency(
     'audio',
     DependencyGroup.media,
     'Ascoltare il microfono e far parlare BrainiacPlus.',

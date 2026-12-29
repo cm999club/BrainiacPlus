@@ -10,12 +10,14 @@ import '../../../core/heretic/heretic_job.dart';
 import '../../../core/local_services/service_kit.dart';
 import '../../../core/lophius/lophius.dart';
 import '../../../core/platform/host_os.dart';
+import '../../../core/platform/tool_downloads.dart';
 import '../../../core/platform/user_home.dart';
 import '../../../core/project_recipes/sculta3d_files.dart' show scultaPackage;
 import '../../../core/supabase/supabase_local.dart';
 import '../../../core/seo/seo_catalog.dart';
 import '../../../core/seo/seo_local.dart';
 import '../../../core/seo/seo_services.dart' show kSeoServices;
+import '../../../core/services/toolchain_probe.dart';
 import '../../ai_assistant/mcp/mcp_library.dart';
 import '../../ai_assistant/mcp/mcp_server_config.dart';
 import '../../ai_assistant/services/browser_tool.dart'
@@ -147,6 +149,7 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
 
   final lophius = LophiusPaths(home, os: os);
   final heretic = HereticPaths(home);
+  final obscuraPath = ref.watch(toolchainProbeProvider).which('obscura');
   final cargoHome = Platform.environment['CARGO_HOME'] ?? '$home/.cargo';
   final (
     lophiusNow,
@@ -155,6 +158,7 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
     lycheeNow,
     cargo,
     ollamaNow,
+    obscuraNow,
   ) = await (
     machine.venvVersion(lophius.venv, 'lophius'),
     machine.venvVersion(seo.paths.crawl4aiVenv, 'crawl4ai'),
@@ -162,6 +166,7 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
     seo.lycheeVersion(),
     machine.read('$cargoHome/.crates.toml'),
     ref.watch(ollamaAdminProvider).version(),
+    machine.saysVersion(obscuraPath, 'obscura'),
   ).wait;
 
   final unlighthouse = splitPin(kUnlighthousePackage);
@@ -294,6 +299,15 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
       inUse: blenderNow,
       present: blenderNow != null,
       command: blender.install,
+    ),
+    pinned(
+      'obscura',
+      'Obscura',
+      ToolChange.outside,
+      const ToolSource(ToolRegistry.github, 'h4ckf0r0day/obscura'),
+      kToolDownloads['obscura']!.version,
+      inUse: obscuraNow,
+      present: obscuraPath != null,
     ),
     ExternalTool(
       id: 'ollama',

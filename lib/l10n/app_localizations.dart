@@ -15427,6 +15427,18 @@ abstract class AppLocalizations {
   /// **'Freefall (MIT) vede lo schermo e agisce col suo cancello di sicurezza. Serve uv; prima avvia l\'AppImage di Freefall, sennò fa solo prove a secco. Su Linux oggi non muove il mouse: prova a secco, guida e una app alla volta. Di serie usa un modello vision di Ollama (qwen2.5vl:7b) e decide offline: niente esce dal PC finché non cambi le due variabili. Il suo Super+Esc per fermarsi è lo stesso del Core.'**
   String get mcpTplFreefallNote;
 
+  /// No description provided for @mcpTplObscuraNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell\'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.'**
+  String get mcpTplObscuraNote;
+
+  /// No description provided for @mcpProgramMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non è su questo computer: senza, il server non parte.'**
+  String mcpProgramMissing(String name);
+
   /// No description provided for @mcpImport.
   ///
   /// In it, this message translates to:
@@ -51264,6 +51276,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il controllo dei link nella pagina SEO.'**
   String get depUseLychee;
+
+  /// No description provided for @depUseObscura.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggere pagine web senza aprire una finestra (server MCP).'**
+  String get depUseObscura;
 
   /// No description provided for @depUseAudio.
   ///

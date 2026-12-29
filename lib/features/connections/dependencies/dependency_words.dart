@@ -20,6 +20,7 @@ String dependencyUse(AppLocalizations t, String id) => switch (id) {
   'python3' => t.depUsePython3,
   'chrome' => t.depUseChrome,
   'lychee' => t.depUseLychee,
+  'obscura' => t.depUseObscura,
   'audio' => t.depUseAudio,
   'handy' => t.depUseHandy,
   'ffmpeg' => t.depUseFfmpeg,

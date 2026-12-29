@@ -1,9 +1,13 @@
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../core/platform/system_install.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/theme/glass_chips.dart';
+import '../../../../../core/widgets/install/system_install_banner.dart';
 import '../../../../ai_assistant/mcp/mcp_server_config.dart';
+import '../../../../connections/dependencies/dependencies_providers.dart';
 import '../../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../settings_field_label.dart';
 import '../../settings_input.dart';
@@ -339,6 +343,7 @@ class _McpServerDialogState extends State<McpServerDialog> {
                 if (template != null) ...[
                   const SizedBox(height: 10),
                   _Note(text: template.noteOf(t)),
+                  if (template.installId case final id?) _MissingProgram(id),
                 ],
                 const SizedBox(height: 18),
               ],
@@ -598,6 +603,33 @@ class _Note extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The program of a ready-made server, while it is not on this computer,
+/// with the way to install it.
+class _MissingProgram extends ConsumerWidget {
+  const _MissingProgram(this.id);
+
+  /// Its id in `kInstallables`, and the command it brings.
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final missing = ref
+        .watch(dependencyStatesProvider)
+        .any((s) => s.dependency.id == id && !s.present);
+    if (!missing) return const SizedBox.shrink();
+    final name = kInstallables[id]!.name;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: SystemInstallBanner(
+        id: id,
+        name: name,
+        message: context.l10n.mcpProgramMissing(name),
+        onInstalled: () => recheckDependencies(ref),
+      ),
+    );
+  }
 }
 
 /// «Programma locale» or «Server remoto», on top of the add form.
