@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../../core/gateway/gateway_token_file.dart';
 import '../../../core/services/bookkeeping_io.dart';
 import '../../../core/services/github/github_app_token.dart';
+import '../../../core/git_hosts/io/git_host_store.dart';
 import '../../../core/google/google_workspace.dart' show GoogleStore;
 import '../../../core/echo/echo_store.dart' show EchoStore;
 import '../../../core/instagram/instagram_store.dart' show InstagramStore;
@@ -53,6 +54,8 @@ List<String> gatewayKnownSecrets([String? home]) {
   found.addAll(GoogleStore(h).knownSecrets());
   // Le chiavi degli Echo collegati.
   found.addAll(EchoStore(h).knownSecrets());
+  // I token di GitLab, Gitea e degli altri server Git.
+  found.addAll(GitHostStore(h).secrets());
   // La chiave di Instagram.
   found.addAll(InstagramStore(h).knownSecrets());
   return found;

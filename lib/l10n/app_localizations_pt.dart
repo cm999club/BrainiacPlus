@@ -13418,18 +13418,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ghCopyOpen => 'Copiar e abrir o GitHub';
 
   @override
-  String get ghcInstallQ => 'Instalar o gh?';
-
-  @override
-  String get ghcInstallBody =>
-      'O BrainiacPlus executa “apt install gh”. O sistema pede sua senha no próprio diálogo; o app não a vê.';
-
-  @override
-  String ghcInstallFailed(String error) {
-    return 'A instalação falhou: $error';
-  }
-
-  @override
   String get ghcInstallCancelled => 'Instalação cancelada.';
 
   @override
@@ -13444,7 +13432,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ghcNotInstalledBody =>
-      'Sem a CLI do GitHub o agente não pode publicar nem fazer push. Ela é instalada com apt.';
+      'Sem a CLI do GitHub o agente não pode publicar nem fazer push. O BrainiacPlus a instala para você.';
 
   @override
   String get ghcNotLinked => 'O GitHub não está conectado';
@@ -13470,9 +13458,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String ghcAccounts(String count) {
     return 'O gh conhece $count contas; vale a ativa. Para trocar: gh auth switch no terminal.';
   }
-
-  @override
-  String get ghcInstallApt => 'Instalar (apt)';
 
   @override
   String get cnClientsHeading => 'CLIENTES CONECTADOS';
@@ -24385,7 +24370,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get giGitHistory =>
-      'O histórico do projeto: versões (commits), branches e diferenças. «Salvar» cria um commit, «Publicar» envia para o GitHub, «Atualizar» baixa novidades só quando não há nada para mesclar à mão.';
+      'O histórico do projeto: versões (commits), branches e diferenças. “Salvar” cria um commit, “Publicar” o envia ao GitHub, ao GitLab ou ao seu servidor, “Atualizar” baixa as novidades só se não houver nada para unir à mão.';
 
   @override
   String get giGitSafeH => 'Git com segurança';
@@ -24456,14 +24441,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Resumo e diferenças, depois «Mesclar» faz um merge --no-ff na branch de partida; um conflito é desfeito. Depois a cópia e a branch são removidas. Sem push: uma pull request só pela ferramenta github.';
 
   @override
-  String get wzGithubEyebrow => 'ETAPA 6 · GITHUB';
+  String get wzGithubEyebrow => 'ETAPA 6 · GITHUB E GITLAB';
 
   @override
-  String get wzGithubTitle => 'Seus projetos, também no GitHub';
+  String get wzGithubTitle => 'Seus projetos, também online';
 
   @override
   String get wzGithubHint =>
-      'Opcional. Com o GitHub conectado o agente publica seus projetos, abre pull requests e envia os segredos do .env para o Actions, sempre pedindo sua confirmação. Dá para fazer depois, em Conexões.';
+      'Opcional. Com uma conta conectada o agente publica seus projetos e abre os pedidos de merge, sempre pedindo sua confirmação. Basta uma das duas, e também dá para fazer depois, em Conexões.';
 
   @override
   String get extensionsGroupTitle => 'EXTENSÕES';
@@ -25207,28 +25192,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aqui você conecta o BrainiacPlus a todo o resto: sua conta do GitHub, os assistentes de IA que usam as ferramentas dele e o gateway que as serve. Abra um cartão para ver os detalhes.';
 
   @override
-  String get cnSecGithub => 'GitHub';
-
-  @override
-  String get cnSecGithubSub =>
-      'Conta, acesso do app, o que o agente pode publicar';
-
-  @override
   String get cnSecAssistants => 'Assistentes de IA';
 
   @override
   String get cnSecAssistantsSub =>
       'Claude Code, Claude Desktop, Codex CLI, Cursor: como conectá-los';
-
-  @override
-  String cnGhAppOn(String login) {
-    return 'Acesso do app ativo · @$login';
-  }
-
-  @override
-  String cnGhCliOnly(String login) {
-    return '@$login pelo terminal · mude para o app BrainiacPlus';
-  }
 
   @override
   String get cnGhNone => 'Não conectado';
@@ -26168,7 +26136,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ghcNotInstalledAppBody =>
-      'Para entrar é preciso a CLI do GitHub (gh): o BrainiacPlus a instala com apt e depois abre o acesso, em um passo só.';
+      'Para entrar é preciso a CLI do GitHub (gh): o BrainiacPlus a instala e depois abre o acesso, em um passo só.';
 
   @override
   String get baTeam => 'Equipe';
@@ -34053,4 +34021,635 @@ class AppLocalizationsPt extends AppLocalizations {
   String depHere(int here, int all) {
     return '$here de $all presentes';
   }
+
+  @override
+  String get cnSecGit => 'Git, GitHub e GitLab';
+
+  @override
+  String get cnSecGitSub =>
+      'Quem assina, as chaves, as contas e os servidores para onde vão seus projetos';
+
+  @override
+  String gitcConnected(String names) {
+    return 'Conectados: $names';
+  }
+
+  @override
+  String get gitcTileGit => 'A base: assinatura, chaves, outros servidores';
+
+  @override
+  String get gitcTileGithub => 'Conta, acesso, publicação';
+
+  @override
+  String get gitcTileGitlab => 'gitlab.com e servidores seus';
+
+  @override
+  String get gitcGitMissing => 'O Git não está instalado';
+
+  @override
+  String get gitcGitUnread => 'Configuração não lida';
+
+  @override
+  String get gitcNoSigner => 'O Git não sabe quem assina';
+
+  @override
+  String gitcSignedBy(String name) {
+    return 'Assina $name';
+  }
+
+  @override
+  String gitcTokenOver(String server) {
+    return 'Token vencido: $server';
+  }
+
+  @override
+  String gitcAt(String user, String server) {
+    return '@$user em $server';
+  }
+
+  @override
+  String gitcServers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count servidores conectados',
+      one: '1 servidor conectado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcSignTitle => 'Quem assina as versões';
+
+  @override
+  String get gitcSignHint =>
+      'O nome e o e-mail que o Git grava em cada versão salva deste computador.';
+
+  @override
+  String get gitcSignName => 'Nome';
+
+  @override
+  String get gitcSignEmail => 'E-mail';
+
+  @override
+  String get gitcSignBranch => 'Primeiro branch dos projetos novos';
+
+  @override
+  String get gitcSignNoName => 'Escreva o nome para assinar.';
+
+  @override
+  String get gitcSignBadEmail =>
+      'Este e-mail não está completo: confira a arroba e o domínio.';
+
+  @override
+  String get gitcSignSaved =>
+      'Salvo: vale a partir da próxima versão, em todos os projetos.';
+
+  @override
+  String gitcSignNotSaved(String error) {
+    return 'Não salvo. O Git diz: $error';
+  }
+
+  @override
+  String gitcSignUnread(String error) {
+    return 'Não consigo ler a configuração do Git: $error';
+  }
+
+  @override
+  String gitcSignPrivate(String where) {
+    return 'Usar o privado do $where';
+  }
+
+  @override
+  String get gitcSignPrivateHint =>
+      'O e-mail fica gravado nas versões que você publica. Com o privado o trabalho continua seu no perfil, sem mostrar o endereço verdadeiro.';
+
+  @override
+  String get gitcSignAgent =>
+      'Quando o agente trabalha, o autor é o BrainiacPlus com o motor e o modelo usados, e você continua sendo quem confirma.';
+
+  @override
+  String get gitcGitMissingBody =>
+      'O Git guarda a história dos projetos e os envia ao GitHub, ao GitLab ou ao seu servidor. O BrainiacPlus o instala para você.';
+
+  @override
+  String get gitcInstallGit => 'Instalar o Git';
+
+  @override
+  String get gitcOrTerminal => 'Ou pelo terminal:';
+
+  @override
+  String get gitcKeysTitle => 'Chaves SSH';
+
+  @override
+  String get gitcKeysHint =>
+      'Uma chave abre os servidores sem senha. Os servidores recebem só a metade pública: a privada nunca sai deste computador.';
+
+  @override
+  String get gitcKeysNone => 'Nenhuma chave neste computador';
+
+  @override
+  String get gitcKeysNoneBody =>
+      'Só é necessária para projetos cujo endereço começa com git@. Com uma conta conectada o BrainiacPlus publica também sem ela.';
+
+  @override
+  String get gitcKeyMake => 'Criar a chave';
+
+  @override
+  String get gitcKeyMade => 'Chave criada. Agora adicione-a às suas contas.';
+
+  @override
+  String get gitcKeyPassphrase =>
+      'Para protegê-la com uma frase secreta, crie-a você pelo terminal:';
+
+  @override
+  String get gitcKeyCopy => 'Copiar a chave pública';
+
+  @override
+  String get gitcKeyCopied => 'Chave pública copiada.';
+
+  @override
+  String get gitcKeyGive => 'Adicionar a';
+
+  @override
+  String get gitcKeyHalf => 'Falta a metade privada';
+
+  @override
+  String get gitcKeyOld => 'Antiga demais';
+
+  @override
+  String get gitcKeyConfig => 'Só se estiver em ~/.ssh/config';
+
+  @override
+  String gitcKeyAddQ(String server) {
+    return 'Adicionar a chave ao $server?';
+  }
+
+  @override
+  String gitcKeyAddBody(String key, String user, String server) {
+    return 'Quem usar este computador poderá ler e escrever nos projetos de @$user em $server com a chave $key. Você a remove quando quiser na página de chaves.';
+  }
+
+  @override
+  String get gitcKeyAddGo => 'Adicionar';
+
+  @override
+  String gitcKeyAdded(String server) {
+    return 'Chave adicionada ao $server.';
+  }
+
+  @override
+  String gitcKeyAlready(String server) {
+    return '$server já conhece esta chave.';
+  }
+
+  @override
+  String gitcKeyOnPage(String server) {
+    return 'Chave copiada: cole-a na página do $server que se abriu.';
+  }
+
+  @override
+  String get gitcKeyThere =>
+      'Já existe uma chave com esse nome: não vou substituí-la.';
+
+  @override
+  String gitcSshNotWritten(String error) {
+    return 'Não consigo escrever na pasta .ssh: $error';
+  }
+
+  @override
+  String get gitcNoSsh => 'Falta o programa ssh neste computador.';
+
+  @override
+  String get gitcPlacesTitle => 'Servidores que você reconhece';
+
+  @override
+  String get gitcPlacesHint =>
+      'Na primeira vez que se entra em um servidor por SSH é preciso dizer que é mesmo ele. O BrainiacPlus nunca aceita sozinho: aqui você confere e decide.';
+
+  @override
+  String get gitcPlaceKnown => 'Reconhecido';
+
+  @override
+  String get gitcPlaceNew => 'Nunca visto';
+
+  @override
+  String get gitcPlaceWrong => 'Chave diferente';
+
+  @override
+  String get gitcPlaceTry => 'Testar';
+
+  @override
+  String get gitcPlaceLook => 'Conferir';
+
+  @override
+  String get gitcPlaceTrust => 'É ele, reconhecer';
+
+  @override
+  String get gitcPlaceReplace => 'Substituir a chave';
+
+  @override
+  String get gitcPlacePage => 'Comparar no site';
+
+  @override
+  String gitcPlaceOfficial(String host) {
+    return 'São as chaves que $host publica no próprio site, já verificadas pelo BrainiacPlus.';
+  }
+
+  @override
+  String get gitcPlaceCompare =>
+      'O servidor mostra estas impressões digitais. Compare-as com as que o responsável por ele fornece: se uma não bater, pare.';
+
+  @override
+  String gitcPlaceNotTheirs(String host) {
+    return 'Quem responde no endereço de $host não tem as chaves de $host. Não entre por esta rede e tente de outra.';
+  }
+
+  @override
+  String gitcPlaceWrongBody(String host) {
+    return 'A chave gravada aqui para $host não é a que o servidor publica. Ela pode ter mudado, ou alguém está no meio: confira antes de substituir.';
+  }
+
+  @override
+  String get gitcPlaceAdd => 'Outro servidor';
+
+  @override
+  String get gitcPlaceAddGo => 'Adicionar';
+
+  @override
+  String get gitcTryIn => 'O acesso funciona.';
+
+  @override
+  String gitcTryInAs(String name) {
+    return 'O acesso funciona, como $name.';
+  }
+
+  @override
+  String get gitcTryUnknown => 'Este servidor ainda não é reconhecido.';
+
+  @override
+  String get gitcTryChanged =>
+      'O servidor mostrou uma chave diferente da que você conhece: confira antes de entrar.';
+
+  @override
+  String get gitcTryRefused =>
+      'O servidor responde, mas não aceita nenhuma das suas chaves: adicione uma à sua conta.';
+
+  @override
+  String get gitcTrySilent =>
+      'O servidor não responde por SSH: confira endereço, porta e rede.';
+
+  @override
+  String get gitcOthersTitle => 'Outros servidores Git';
+
+  @override
+  String get gitcOthersHint =>
+      'Gitea, Forgejo, Codeberg, Bitbucket ou um servidor seu: cole o endereço e o BrainiacPlus descobre sozinho o que há por trás.';
+
+  @override
+  String get gitcOthersAdd => 'Conectar um servidor';
+
+  @override
+  String get gitcGitlabTitle => 'Conectar o GitLab';
+
+  @override
+  String get gitcGitlabHint =>
+      'Publique os projetos, envie versões e abra merge requests daqui, sempre com o seu sim.';
+
+  @override
+  String get gitcGitlabMore => 'Outro GitLab';
+
+  @override
+  String get gitcGitlabMoreHint =>
+      'Por exemplo o do trabalho: cada servidor tem a sua conta, e um projeto usa a do servidor onde está.';
+
+  @override
+  String get gitcStepWhere => 'Onde fica';
+
+  @override
+  String get gitcStepMake => 'Crie um token';
+
+  @override
+  String get gitcStepPaste => 'Cole aqui';
+
+  @override
+  String get gitcStepSignIn => 'Entre';
+
+  @override
+  String get gitcOwnServer => 'Um servidor seu';
+
+  @override
+  String get gitcAddress => 'Endereço do servidor ou de um projeto';
+
+  @override
+  String get gitcAddressHint => 'https://git.example.com';
+
+  @override
+  String get gitcAddressEmpty => 'Escreva o endereço do servidor.';
+
+  @override
+  String get gitcAddressPlain =>
+      'Este endereço não é criptografado: o token viajaria às claras. É preciso um endereço https.';
+
+  @override
+  String get gitcAddressBad => 'Não reconheço este endereço.';
+
+  @override
+  String get gitcLook => 'Encontrar';
+
+  @override
+  String get gitcIsGithub =>
+      'Este é o GitHub: conecte na aba dele, sem copiar nenhum token.';
+
+  @override
+  String get gitcOpenGithub => 'Ir para o GitHub';
+
+  @override
+  String gitcFound(String kind, String server) {
+    return 'Encontrado: $kind em $server.';
+  }
+
+  @override
+  String gitcFoundOther(String server) {
+    return '$server responde. Não é um GitLab nem um Gitea: o BrainiacPlus envia as versões para lá, mas os projetos novos você cria no site.';
+  }
+
+  @override
+  String get gitcMakeGitlab =>
+      'A página abre já preenchida, com o nome BrainiacPlus e a permissão api. Escolha a validade, confirme e copie o token: o GitLab o mostra uma única vez.';
+
+  @override
+  String get gitcMakeGitea =>
+      'Dê “Read and Write” a repository e user, e a organization se você cria projetos em organizações. Depois copie o token: ele aparece uma única vez.';
+
+  @override
+  String gitcMakeOn(String server) {
+    return 'Abrir $server';
+  }
+
+  @override
+  String get gitcToken => 'Token';
+
+  @override
+  String get gitcPassword => 'Senha ou token';
+
+  @override
+  String get gitcUser => 'Nome de usuário';
+
+  @override
+  String get gitcTryRepo => 'Um projeto para testar';
+
+  @override
+  String get gitcTryRepoHint => 'grupo/projeto';
+
+  @override
+  String get gitcConnect => 'Conectar';
+
+  @override
+  String get gitcTryConnect => 'Testar e conectar';
+
+  @override
+  String get gitcTokenEmpty => 'Cole o token aqui.';
+
+  @override
+  String get gitcTokenKept =>
+      'Fica neste computador, em um arquivo que só você lê. O agente e os comandos dele não o veem.';
+
+  @override
+  String gitcReplaces(String user, String server) {
+    return 'Toma o lugar de @$user em $server.';
+  }
+
+  @override
+  String get gitcOver => 'Token vencido';
+
+  @override
+  String get gitcRefused => 'Token recusado';
+
+  @override
+  String get gitcSilent => 'Sem resposta';
+
+  @override
+  String gitcSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'O token vence em $days dias',
+      one: 'O token vence amanhã',
+      zero: 'O token vence hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcFactServer => 'Servidor';
+
+  @override
+  String get gitcFactCan => 'Pode';
+
+  @override
+  String get gitcCanAll => 'Criar projetos, enviar versões, abrir solicitações';
+
+  @override
+  String get gitcCanPush => 'Só enviar e baixar versões';
+
+  @override
+  String get gitcNoEnd => 'sem validade';
+
+  @override
+  String gitcUntil(String date) {
+    return 'até $date';
+  }
+
+  @override
+  String gitcDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Faltam $days dias',
+      one: 'Falta 1 dia',
+      zero: 'Vence hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcLimited =>
+      'Com este token o BrainiacPlus envia versões, mas não cria projetos nem abre solicitações. Para isso, use um token com a permissão api.';
+
+  @override
+  String get gitcRenew => 'Renovar';
+
+  @override
+  String get gitcRenewQ => 'Renovar o token?';
+
+  @override
+  String gitcRenewBody(String server) {
+    return '$server dá um novo e desliga o atual na hora. Se você o usa em outro programa, será preciso trocá-lo lá.';
+  }
+
+  @override
+  String get gitcRenewed => 'Token renovado.';
+
+  @override
+  String gitcRenewedUntil(String date) {
+    return 'Token renovado: vale até $date.';
+  }
+
+  @override
+  String get gitcChangeToken => 'Trocar token';
+
+  @override
+  String get gitcChanged => 'Token trocado.';
+
+  @override
+  String get gitcProfile => 'Perfil';
+
+  @override
+  String get gitcMyTokens => 'Meus tokens';
+
+  @override
+  String get gitcForget => 'Desconectar';
+
+  @override
+  String gitcForgetQ(String server) {
+    return 'Desconectar $server?';
+  }
+
+  @override
+  String get gitcForgetBody =>
+      'O token é apagado deste computador. Os projetos ficam onde estão, aqui e no servidor.';
+
+  @override
+  String gitcForgetRevoke(String server) {
+    return 'Revogar também em $server';
+  }
+
+  @override
+  String get gitcForgetRevokeHint =>
+      'Assim ninguém poderá mais usá-lo, nem quem tiver uma cópia.';
+
+  @override
+  String gitcNotRevoked(String error) {
+    return 'Desconectado aqui, mas o token ainda vale no servidor: $error';
+  }
+
+  @override
+  String get gitcRecent => 'Últimos projetos';
+
+  @override
+  String get gitcRecentNone => 'Ainda não há projetos.';
+
+  @override
+  String get gitcArchived => 'arquivado';
+
+  @override
+  String get gitcPrivate => 'Privado';
+
+  @override
+  String get gitcInternal => 'Interno';
+
+  @override
+  String get gitcPublic => 'Público';
+
+  @override
+  String get gitcNotSaved =>
+      'Não consigo salvar a conta neste computador: confira o espaço e as permissões da pasta .brainiac.';
+
+  @override
+  String gitcErrNetwork(String server) {
+    return 'Não consigo acessar $server. Confira o endereço e a rede.';
+  }
+
+  @override
+  String gitcErrCertificate(String server) {
+    return 'Este computador não reconhece o certificado de $server. Se o servidor é seu, adicione antes a autoridade dele ao sistema.';
+  }
+
+  @override
+  String get gitcErrToken =>
+      'O token não é válido: está errado, vencido ou revogado.';
+
+  @override
+  String get gitcErrScope =>
+      'Falta uma permissão ao token: crie um novo com as indicadas aqui.';
+
+  @override
+  String gitcErrForbidden(String server) {
+    return '$server não permite isso a esta conta.';
+  }
+
+  @override
+  String gitcErrNotFound(String server) {
+    return 'Não está em $server, ou esta conta não o vê.';
+  }
+
+  @override
+  String get gitcErrTaken => 'Já existe.';
+
+  @override
+  String gitcErrTooMany(String server) {
+    return '$server pede para esperar: pedidos demais em pouco tempo.';
+  }
+
+  @override
+  String gitcErrNotTheApi(String server) {
+    return 'Outra coisa responde neste endereço, não $server. Se a rede pede login, faça-o e tente de novo.';
+  }
+
+  @override
+  String gitcErrTemporary(String server) {
+    return '$server está com um problema agora: tente de novo daqui a pouco.';
+  }
+
+  @override
+  String gitcErrOther(String server, String detail) {
+    return '$server diz: $detail';
+  }
+
+  @override
+  String get giGitlabTitle => 'GitLab no BrainiacPlus';
+
+  @override
+  String get giGitlabWhatH => 'O que a conexão faz';
+
+  @override
+  String get giGitlabWhat =>
+      'O BrainiacPlus fala com o servidor GitLab que você escolher, gitlab.com ou um seu: vê seus projetos, cria novos, envia versões e abre merge requests. Cada publicação pede a sua confirmação.';
+
+  @override
+  String get giGitlabTokenH => 'O token';
+
+  @override
+  String get giGitlabToken =>
+      'Você o cria no site, com a validade que quiser. Fica em ~/.brainiac/git_hosts, em um arquivo que só você lê, nunca no projeto. Daqui você o renova antes de vencer.';
+
+  @override
+  String get giGitlabNeverH => 'O que ele nunca faz';
+
+  @override
+  String get giGitlabNever =>
+      'O token não aparece na tela e não chega ao modelo. Os comandos do agente rodam sem ele: o agente publica só com a ferramenta dele e com o seu sim. Nunca um push forçado.';
+
+  @override
+  String get giGitlabRevokeH => 'Remover o acesso';
+
+  @override
+  String get giGitlabRevoke =>
+      '“Desconectar” apaga o token deste computador e, se você quiser, o revoga também no servidor.';
+
+  @override
+  String get giLinkGitlabTokens => 'Os tokens no gitlab.com';
+
+  @override
+  String get giLinkGitlabDocs => 'Guia do GitLab sobre tokens';
+
+  @override
+  String gitcEnded(String day) {
+    return 'expirou $day';
+  }
+
+  @override
+  String get gitcErrOver =>
+      'O token expirou: com um novo você continua de onde parou.';
 }

@@ -12788,18 +12788,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ghCopyOpen => '复制并打开 GitHub';
 
   @override
-  String get ghcInstallQ => '安装 gh?';
-
-  @override
-  String get ghcInstallBody =>
-      'BrainiacPlus 会运行“apt install gh”。系统会在自己的对话框中要求你输入密码;应用看不到它。';
-
-  @override
-  String ghcInstallFailed(String error) {
-    return '安装失败:$error';
-  }
-
-  @override
   String get ghcInstallCancelled => '安装已取消。';
 
   @override
@@ -12812,7 +12800,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ghcNotInstalled => '未安装 gh';
 
   @override
-  String get ghcNotInstalledBody => '没有 GitHub CLI,智能体无法发布或推送。可以用 apt 安装。';
+  String get ghcNotInstalledBody =>
+      '没有 GitHub CLI，智能体无法发布或推送。BrainiacPlus 会为你安装它。';
 
   @override
   String get ghcNotLinked => 'GitHub 未连接';
@@ -12836,9 +12825,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String ghcAccounts(String count) {
     return 'gh 知道 $count 个账户;以当前活动的为准。要切换:在终端运行 gh auth switch。';
   }
-
-  @override
-  String get ghcInstallApt => '安装(apt)';
 
   @override
   String get cnClientsHeading => '已连接的客户端';
@@ -23258,7 +23244,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get giGitHistory =>
-      '项目的历史：版本（提交）、分支和差异。「保存」创建提交，「发布」推送到 GitHub，「更新」仅在无需手动合并时下载新内容。';
+      '项目的历史：版本（提交）、分支和差异。“保存”创建提交，“发布”把它发送到 GitHub、GitLab 或你自己的服务器，“更新”仅在无需手动合并时下载新内容。';
 
   @override
   String get giGitSafeH => '安全地使用 Git';
@@ -23327,14 +23313,14 @@ class AppLocalizationsZh extends AppLocalizations {
       '先看摘要和差异，然后「合并」会以 merge --no-ff 合入起始分支；出现冲突会撤销。之后副本和分支会被删除。不会推送：只能通过 github 工具创建拉取请求。';
 
   @override
-  String get wzGithubEyebrow => '第 6 步 · GITHUB';
+  String get wzGithubEyebrow => '第 6 步 · GITHUB 和 GITLAB';
 
   @override
-  String get wzGithubTitle => '你的项目，也在 GitHub 上';
+  String get wzGithubTitle => '你的项目，也放到网上';
 
   @override
   String get wzGithubHint =>
-      '可选。连接 GitHub 后，智能体可以发布你的项目、创建拉取请求并把 .env 机密发送到 Actions，每次都会先征得你的确认。之后也可以在「连接」中设置。';
+      '可选。连接账号后，智能体会发布你的项目并发起合并请求，每次都会先征得你的同意。连接其中一个就够了，也可以之后在“连接”里再做。';
 
   @override
   String get extensionsGroupTitle => '扩展';
@@ -24037,27 +24023,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '在这里把 BrainiacPlus 与其他一切连接起来：你的 GitHub 账号、使用它工具的 AI 助手，以及为它们提供服务的网关。打开卡片查看详情。';
 
   @override
-  String get cnSecGithub => 'GitHub';
-
-  @override
-  String get cnSecGithubSub => '账号、应用登录、代理可以发布什么';
-
-  @override
   String get cnSecAssistants => 'AI 助手';
 
   @override
   String get cnSecAssistantsSub =>
       'Claude Code、Claude Desktop、Codex CLI、Cursor：如何连接';
-
-  @override
-  String cnGhAppOn(String login) {
-    return '应用登录已启用 · @$login';
-  }
-
-  @override
-  String cnGhCliOnly(String login) {
-    return '@$login 通过终端 · 改用 BrainiacPlus 应用';
-  }
 
   @override
   String get cnGhNone => '未连接';
@@ -24963,7 +24933,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ghcNotInstalledAppBody =>
-      '登录需要 GitHub CLI (gh)：BrainiacPlus 用 apt 安装它，然后打开登录，一步完成。';
+      '登录需要 GitHub CLI (gh)：BrainiacPlus 会安装它，然后打开登录，一步完成。';
 
   @override
   String get baTeam => '团队';
@@ -32399,4 +32369,608 @@ class AppLocalizationsZh extends AppLocalizations {
   String depHere(int here, int all) {
     return '已有 $here/$all';
   }
+
+  @override
+  String get cnSecGit => 'Git、GitHub 和 GitLab';
+
+  @override
+  String get cnSecGitSub => '署名、密钥、账号，以及你的项目所在的服务器';
+
+  @override
+  String gitcConnected(String names) {
+    return '已连接：$names';
+  }
+
+  @override
+  String get gitcTileGit => '基础：署名、密钥、其他服务器';
+
+  @override
+  String get gitcTileGithub => '账号、登录、发布';
+
+  @override
+  String get gitcTileGitlab => 'gitlab.com 和你自己的服务器';
+
+  @override
+  String get gitcGitMissing => '未安装 Git';
+
+  @override
+  String get gitcGitUnread => '未能读取配置';
+
+  @override
+  String get gitcNoSigner => 'Git 不知道由谁署名';
+
+  @override
+  String gitcSignedBy(String name) {
+    return '署名：$name';
+  }
+
+  @override
+  String gitcTokenOver(String server) {
+    return 'token 已过期：$server';
+  }
+
+  @override
+  String gitcAt(String user, String server) {
+    return '@$user（$server）';
+  }
+
+  @override
+  String gitcServers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已连接 $count 个服务器',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcSignTitle => '版本由谁署名';
+
+  @override
+  String get gitcSignHint => 'Git 会把这个名字和邮箱写进从这台电脑保存的每个版本。';
+
+  @override
+  String get gitcSignName => '名字';
+
+  @override
+  String get gitcSignEmail => '邮箱';
+
+  @override
+  String get gitcSignBranch => '新项目的第一个分支';
+
+  @override
+  String get gitcSignNoName => '请填写署名用的名字。';
+
+  @override
+  String get gitcSignBadEmail => '这个邮箱不完整：请检查 @ 和域名。';
+
+  @override
+  String get gitcSignSaved => '已保存：从下一个版本开始，对所有项目生效。';
+
+  @override
+  String gitcSignNotSaved(String error) {
+    return '未保存。Git 的提示：$error';
+  }
+
+  @override
+  String gitcSignUnread(String error) {
+    return '无法读取 Git 的配置：$error';
+  }
+
+  @override
+  String gitcSignPrivate(String where) {
+    return '使用 $where 的私密邮箱';
+  }
+
+  @override
+  String get gitcSignPrivateHint =>
+      '邮箱会留在你发布的版本里。使用私密邮箱，成果仍记在你的个人主页上，而不会暴露真实地址。';
+
+  @override
+  String get gitcSignAgent => '由智能体完成时，作者是 BrainiacPlus 及其使用的引擎和模型，而提交者仍是你。';
+
+  @override
+  String get gitcGitMissingBody =>
+      'Git 保存项目的历史，并把项目发送到 GitHub、GitLab 或你自己的服务器。BrainiacPlus 会为你安装它。';
+
+  @override
+  String get gitcInstallGit => '安装 Git';
+
+  @override
+  String get gitcOrTerminal => '或者在终端中运行：';
+
+  @override
+  String get gitcKeysTitle => 'SSH 密钥';
+
+  @override
+  String get gitcKeysHint => '密钥让你无需密码即可访问服务器。服务器只会得到公钥，私钥永远不会离开这台电脑。';
+
+  @override
+  String get gitcKeysNone => '这台电脑上没有密钥';
+
+  @override
+  String get gitcKeysNoneBody =>
+      '只有地址以 git@ 开头的项目才需要密钥。连接账号后，没有密钥 BrainiacPlus 也能发布。';
+
+  @override
+  String get gitcKeyMake => '创建密钥';
+
+  @override
+  String get gitcKeyMade => '密钥已创建。现在把它添加到你的账号。';
+
+  @override
+  String get gitcKeyPassphrase => '如果想用口令保护密钥，请在终端中自行创建：';
+
+  @override
+  String get gitcKeyCopy => '复制公钥';
+
+  @override
+  String get gitcKeyCopied => '公钥已复制。';
+
+  @override
+  String get gitcKeyGive => '添加到';
+
+  @override
+  String get gitcKeyHalf => '缺少私钥';
+
+  @override
+  String get gitcKeyOld => '过于陈旧';
+
+  @override
+  String get gitcKeyConfig => '仅在 ~/.ssh/config 中指定时使用';
+
+  @override
+  String gitcKeyAddQ(String server) {
+    return '将密钥添加到 $server？';
+  }
+
+  @override
+  String gitcKeyAddBody(String key, String user, String server) {
+    return '使用这台电脑的人可以凭密钥 $key 读写 @$user 在 $server 上的项目。你可以随时在密钥页面将其移除。';
+  }
+
+  @override
+  String get gitcKeyAddGo => '添加';
+
+  @override
+  String gitcKeyAdded(String server) {
+    return '密钥已添加到 $server。';
+  }
+
+  @override
+  String gitcKeyAlready(String server) {
+    return '$server 已经有这个密钥。';
+  }
+
+  @override
+  String gitcKeyOnPage(String server) {
+    return '密钥已复制：请粘贴到刚打开的 $server 页面中。';
+  }
+
+  @override
+  String get gitcKeyThere => '已有同名密钥：不会替换它。';
+
+  @override
+  String gitcSshNotWritten(String error) {
+    return '无法写入 .ssh 文件夹：$error';
+  }
+
+  @override
+  String get gitcNoSsh => '这台电脑上缺少 ssh 程序。';
+
+  @override
+  String get gitcPlacesTitle => '你信任的服务器';
+
+  @override
+  String get gitcPlacesHint =>
+      '第一次通过 SSH 连接服务器时，需要有人确认它的身份。BrainiacPlus 从不自行信任：由你在这里核对并决定。';
+
+  @override
+  String get gitcPlaceKnown => '已信任';
+
+  @override
+  String get gitcPlaceNew => '从未见过';
+
+  @override
+  String get gitcPlaceWrong => '密钥不同';
+
+  @override
+  String get gitcPlaceTry => '测试';
+
+  @override
+  String get gitcPlaceLook => '核对';
+
+  @override
+  String get gitcPlaceTrust => '确认是它，信任';
+
+  @override
+  String get gitcPlaceReplace => '替换密钥';
+
+  @override
+  String get gitcPlacePage => '在网站上比对';
+
+  @override
+  String gitcPlaceOfficial(String host) {
+    return '这些是 $host 在其网站上公布的密钥，BrainiacPlus 已核实。';
+  }
+
+  @override
+  String get gitcPlaceCompare => '服务器显示以下指纹。请与其管理者提供的指纹比对：只要有一个不符，就请停下。';
+
+  @override
+  String gitcPlaceNotTheirs(String host) {
+    return '在 $host 地址应答的服务器没有 $host 的密钥。请勿通过此网络连接，换一个网络再试。';
+  }
+
+  @override
+  String gitcPlaceWrongBody(String host) {
+    return '这里为 $host 记录的密钥与服务器公布的不同。可能是密钥已更换，也可能有人在中间拦截：替换前请先核对。';
+  }
+
+  @override
+  String get gitcPlaceAdd => '其他服务器';
+
+  @override
+  String get gitcPlaceAddGo => '添加';
+
+  @override
+  String get gitcTryIn => '可以连接。';
+
+  @override
+  String gitcTryInAs(String name) {
+    return '可以连接，身份为 $name。';
+  }
+
+  @override
+  String get gitcTryUnknown => '尚未信任此服务器。';
+
+  @override
+  String get gitcTryChanged => '服务器出示的密钥与你已知的不同：连接前请先核对。';
+
+  @override
+  String get gitcTryRefused => '服务器有响应，但不接受你的任何密钥：请在账号中添加一个。';
+
+  @override
+  String get gitcTrySilent => '服务器未响应 SSH：请检查地址、端口和网络。';
+
+  @override
+  String get gitcOthersTitle => '其他 Git 服务器';
+
+  @override
+  String get gitcOthersHint =>
+      'Gitea、Forgejo、Codeberg、Bitbucket 或你自己的服务器：粘贴地址，BrainiacPlus 会自动识别。';
+
+  @override
+  String get gitcOthersAdd => '连接服务器';
+
+  @override
+  String get gitcGitlabTitle => '连接 GitLab';
+
+  @override
+  String get gitcGitlabHint => '在这里发布项目、推送版本、创建合并请求，每次都先征得你的同意。';
+
+  @override
+  String get gitcGitlabMore => '另一个 GitLab';
+
+  @override
+  String get gitcGitlabMoreHint => '例如公司的 GitLab：每个服务器有自己的账号，项目使用其所在服务器的账号。';
+
+  @override
+  String get gitcStepWhere => '在哪里';
+
+  @override
+  String get gitcStepMake => '创建 token';
+
+  @override
+  String get gitcStepPaste => '粘贴到这里';
+
+  @override
+  String get gitcStepSignIn => '登录';
+
+  @override
+  String get gitcOwnServer => '你自己的服务器';
+
+  @override
+  String get gitcAddress => '服务器或项目的地址';
+
+  @override
+  String get gitcAddressHint => 'https://git.example.com';
+
+  @override
+  String get gitcAddressEmpty => '请填写服务器地址。';
+
+  @override
+  String get gitcAddressPlain => '此地址未加密：token 会以明文传输。需要 https 地址。';
+
+  @override
+  String get gitcAddressBad => '无法识别此地址。';
+
+  @override
+  String get gitcLook => '查找';
+
+  @override
+  String get gitcIsGithub => '这是 GitHub：请在它的标签页中连接，无需复制 token。';
+
+  @override
+  String get gitcOpenGithub => '前往 GitHub';
+
+  @override
+  String gitcFound(String kind, String server) {
+    return '已找到：$server 上的 $kind。';
+  }
+
+  @override
+  String gitcFoundOther(String server) {
+    return '$server 有响应。它既不是 GitLab 也不是 Gitea：BrainiacPlus 可以推送版本，但新项目需要你在网站上创建。';
+  }
+
+  @override
+  String get gitcMakeGitlab =>
+      '页面会自动填好名称 BrainiacPlus 和 api 权限。选择有效期，确认并复制 token：GitLab 只显示一次。';
+
+  @override
+  String get gitcMakeGitea =>
+      '为 repository 和 user 选择“Read and Write”；如果要在组织中创建项目，也为 organization 选择。然后复制 token：只显示一次。';
+
+  @override
+  String gitcMakeOn(String server) {
+    return '打开 $server';
+  }
+
+  @override
+  String get gitcToken => 'token';
+
+  @override
+  String get gitcPassword => '密码或 token';
+
+  @override
+  String get gitcUser => '用户名';
+
+  @override
+  String get gitcTryRepo => '用于测试的项目';
+
+  @override
+  String get gitcTryRepoHint => 'group/project';
+
+  @override
+  String get gitcConnect => '连接';
+
+  @override
+  String get gitcTryConnect => '测试并连接';
+
+  @override
+  String get gitcTokenEmpty => '请在此粘贴 token。';
+
+  @override
+  String get gitcTokenKept => '它保存在这台电脑上只有你能读取的文件里。智能体及其命令都看不到。';
+
+  @override
+  String gitcReplaces(String user, String server) {
+    return '它将替换 $server 上的 @$user。';
+  }
+
+  @override
+  String get gitcOver => 'token 已过期';
+
+  @override
+  String get gitcRefused => 'token 被拒绝';
+
+  @override
+  String get gitcSilent => '无响应';
+
+  @override
+  String gitcSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'token 将在 $days 天后过期',
+      zero: 'token 今天过期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcFactServer => '服务器';
+
+  @override
+  String get gitcFactCan => '权限';
+
+  @override
+  String get gitcCanAll => '创建项目、推送版本、发起合并请求';
+
+  @override
+  String get gitcCanPush => '仅推送和拉取版本';
+
+  @override
+  String get gitcNoEnd => '永不过期';
+
+  @override
+  String gitcUntil(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String gitcDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '剩余 $days 天',
+      zero: '今天过期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcLimited =>
+      '使用此 token，BrainiacPlus 可以推送版本，但不能创建项目或发起合并请求。如需这些功能，请使用具有 api 权限的 token。';
+
+  @override
+  String get gitcRenew => '续期';
+
+  @override
+  String get gitcRenewQ => '续期 token？';
+
+  @override
+  String gitcRenewBody(String server) {
+    return '$server 会颁发新的 token 并立即停用当前的。如果你在其他程序中也使用它，需要在那里更换。';
+  }
+
+  @override
+  String get gitcRenewed => 'token 已续期。';
+
+  @override
+  String gitcRenewedUntil(String date) {
+    return 'token 已续期，有效期至 $date。';
+  }
+
+  @override
+  String get gitcChangeToken => '更换 token';
+
+  @override
+  String get gitcChanged => 'token 已更换。';
+
+  @override
+  String get gitcProfile => '个人主页';
+
+  @override
+  String get gitcMyTokens => '我的 token';
+
+  @override
+  String get gitcForget => '断开连接';
+
+  @override
+  String gitcForgetQ(String server) {
+    return '断开与 $server 的连接？';
+  }
+
+  @override
+  String get gitcForgetBody => 'token 会从这台电脑上删除。项目会留在原处，无论是本地还是服务器上。';
+
+  @override
+  String gitcForgetRevoke(String server) {
+    return '同时在 $server 上撤销';
+  }
+
+  @override
+  String get gitcForgetRevokeHint => '这样任何人都无法再使用它，即使持有副本。';
+
+  @override
+  String gitcNotRevoked(String error) {
+    return '已在本地断开连接，但 token 在服务器上仍然有效：$error';
+  }
+
+  @override
+  String get gitcRecent => '最近的项目';
+
+  @override
+  String get gitcRecentNone => '还没有项目。';
+
+  @override
+  String get gitcArchived => '已归档';
+
+  @override
+  String get gitcPrivate => '私有';
+
+  @override
+  String get gitcInternal => '内部';
+
+  @override
+  String get gitcPublic => '公开';
+
+  @override
+  String get gitcNotSaved => '无法在这台电脑上保存账号：请检查磁盘空间和 .brainiac 文件夹的权限。';
+
+  @override
+  String gitcErrNetwork(String server) {
+    return '无法连接 $server。请检查地址和网络。';
+  }
+
+  @override
+  String gitcErrCertificate(String server) {
+    return '这台电脑不信任 $server 的证书。如果服务器是你的，请先把它的证书颁发机构添加到系统中。';
+  }
+
+  @override
+  String get gitcErrToken => 'token 无效：可能有误、已过期或已撤销。';
+
+  @override
+  String get gitcErrScope => 'token 缺少权限：请按此处列出的权限创建新的 token。';
+
+  @override
+  String gitcErrForbidden(String server) {
+    return '$server 不允许此账号执行该操作。';
+  }
+
+  @override
+  String gitcErrNotFound(String server) {
+    return '$server 上不存在，或者此账号无权查看。';
+  }
+
+  @override
+  String get gitcErrTaken => '已存在。';
+
+  @override
+  String gitcErrTooMany(String server) {
+    return '$server 要求稍候：短时间内请求过多。';
+  }
+
+  @override
+  String gitcErrNotTheApi(String server) {
+    return '此地址应答的不是 $server。如果网络需要登录，请先登录再重试。';
+  }
+
+  @override
+  String gitcErrTemporary(String server) {
+    return '$server 目前出现问题：请稍后再试。';
+  }
+
+  @override
+  String gitcErrOther(String server, String detail) {
+    return '$server 提示：$detail';
+  }
+
+  @override
+  String get giGitlabTitle => 'BrainiacPlus 中的 GitLab';
+
+  @override
+  String get giGitlabWhatH => '连接的作用';
+
+  @override
+  String get giGitlabWhat =>
+      'BrainiacPlus 与你选择的 GitLab 服务器通信，可以是 gitlab.com 或你自己的：查看项目、创建新项目、推送版本、创建合并请求。每次发布都会请你确认。';
+
+  @override
+  String get giGitlabTokenH => 'token';
+
+  @override
+  String get giGitlabToken =>
+      '由你在网站上创建，有效期自定。它保存在 ~/.brainiac/git_hosts 中只有你能读取的文件里，绝不会放进项目。可以在这里于过期前续期。';
+
+  @override
+  String get giGitlabNeverH => '它从不做的事';
+
+  @override
+  String get giGitlabNever =>
+      'token 不会显示在屏幕上，也不会传给模型。智能体的命令运行时没有它：智能体只能用专用工具并在你同意后发布。绝不强制推送。';
+
+  @override
+  String get giGitlabRevokeH => '撤销访问';
+
+  @override
+  String get giGitlabRevoke => '“断开连接”会从这台电脑删除 token，你也可以选择同时在服务器上撤销它。';
+
+  @override
+  String get giLinkGitlabTokens => 'gitlab.com 上的 token';
+
+  @override
+  String get giLinkGitlabDocs => 'GitLab 的 token 指南';
+
+  @override
+  String gitcEnded(String day) {
+    return '已于 $day 过期';
+  }
+
+  @override
+  String get gitcErrOver => '令牌已过期：换一个新的即可继续。';
 }

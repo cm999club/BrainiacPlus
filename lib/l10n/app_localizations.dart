@@ -20995,24 +20995,6 @@ abstract class AppLocalizations {
   /// **'Copia e apri GitHub'**
   String get ghCopyOpen;
 
-  /// No description provided for @ghcInstallQ.
-  ///
-  /// In it, this message translates to:
-  /// **'Installare gh?'**
-  String get ghcInstallQ;
-
-  /// No description provided for @ghcInstallBody.
-  ///
-  /// In it, this message translates to:
-  /// **'BrainiacPlus esegue «apt install gh». Il sistema ti chiede la password nel suo dialogo; l\'app non la vede.'**
-  String get ghcInstallBody;
-
-  /// No description provided for @ghcInstallFailed.
-  ///
-  /// In it, this message translates to:
-  /// **'Installazione non riuscita: {error}'**
-  String ghcInstallFailed(String error);
-
   /// No description provided for @ghcInstallCancelled.
   ///
   /// In it, this message translates to:
@@ -21040,7 +21022,7 @@ abstract class AppLocalizations {
   /// No description provided for @ghcNotInstalledBody.
   ///
   /// In it, this message translates to:
-  /// **'Senza la CLI di GitHub l\'agente non può pubblicare né fare push. Si installa con apt.'**
+  /// **'Senza la CLI di GitHub l\'agente non può pubblicare né fare push. BrainiacPlus la installa per te.'**
   String get ghcNotInstalledBody;
 
   /// No description provided for @ghcNotLinked.
@@ -21078,12 +21060,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'gh conosce {count} account; vale quello attivo. Per cambiarlo: gh auth switch nel terminale.'**
   String ghcAccounts(String count);
-
-  /// No description provided for @ghcInstallApt.
-  ///
-  /// In it, this message translates to:
-  /// **'Installa (apt)'**
-  String get ghcInstallApt;
 
   /// No description provided for @cnClientsHeading.
   ///
@@ -36730,7 +36706,7 @@ abstract class AppLocalizations {
   /// No description provided for @giGitHistory.
   ///
   /// In it, this message translates to:
-  /// **'La cronologia del progetto: versioni (commit), rami e differenze. «Salva» crea un commit, «Pubblica» lo manda su GitHub, «Aggiorna» scarica le novità solo se non c\'è niente da unire a mano.'**
+  /// **'La cronologia del progetto: versioni (commit), rami e differenze. «Salva» crea un commit, «Pubblica» lo manda su GitHub, su GitLab o sul tuo server, «Aggiorna» scarica le novità solo se non c\'è niente da unire a mano.'**
   String get giGitHistory;
 
   /// No description provided for @giGitSafeH.
@@ -36856,19 +36832,19 @@ abstract class AppLocalizations {
   /// No description provided for @wzGithubEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 6 · GITHUB'**
+  /// **'TAPPA 6 · GITHUB E GITLAB'**
   String get wzGithubEyebrow;
 
   /// No description provided for @wzGithubTitle.
   ///
   /// In it, this message translates to:
-  /// **'I tuoi progetti, anche su GitHub'**
+  /// **'I tuoi progetti, anche online'**
   String get wzGithubTitle;
 
   /// No description provided for @wzGithubHint.
   ///
   /// In it, this message translates to:
-  /// **'Facoltativo. Con GitHub collegato l\'agente pubblica i tuoi progetti, apre pull request e manda i segreti del .env alle Actions, sempre chiedendoti conferma. Si può fare anche dopo, da Connessioni.'**
+  /// **'Facoltativo. Con un account collegato l\'agente pubblica i tuoi progetti e apre le richieste di unione, sempre chiedendoti conferma. Basta uno dei due, e si può fare anche dopo, da Connessioni.'**
   String get wzGithubHint;
 
   /// No description provided for @extensionsGroupTitle.
@@ -38011,18 +37987,6 @@ abstract class AppLocalizations {
   /// **'Qui colleghi BrainiacPlus al resto: il tuo account GitHub, gli assistenti AI che usano i suoi strumenti e il gateway che glieli serve. Apri una scheda per i dettagli.'**
   String get cnHubIntro;
 
-  /// No description provided for @cnSecGithub.
-  ///
-  /// In it, this message translates to:
-  /// **'GitHub'**
-  String get cnSecGithub;
-
-  /// No description provided for @cnSecGithubSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Account, accesso dell\'app, cosa può pubblicare l\'agente'**
-  String get cnSecGithubSub;
-
   /// No description provided for @cnSecAssistants.
   ///
   /// In it, this message translates to:
@@ -38034,18 +37998,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Claude Code, Claude Desktop, Codex CLI, Cursor: come collegarli'**
   String get cnSecAssistantsSub;
-
-  /// No description provided for @cnGhAppOn.
-  ///
-  /// In it, this message translates to:
-  /// **'Accesso dell\'app attivo · @{login}'**
-  String cnGhAppOn(String login);
-
-  /// No description provided for @cnGhCliOnly.
-  ///
-  /// In it, this message translates to:
-  /// **'@{login} dal terminale · passa all\'app BrainiacPlus'**
-  String cnGhCliOnly(String login);
 
   /// No description provided for @cnGhNone.
   ///
@@ -39640,7 +39592,7 @@ abstract class AppLocalizations {
   /// No description provided for @ghcNotInstalledAppBody.
   ///
   /// In it, this message translates to:
-  /// **'Per accedere serve la CLI di GitHub (gh): BrainiacPlus la installa con apt e poi apre l\'accesso, in un passo solo.'**
+  /// **'Per accedere serve la CLI di GitHub (gh): BrainiacPlus la installa e poi apre l\'accesso, in un passo solo.'**
   String get ghcNotInstalledAppBody;
 
   /// No description provided for @baTeam.
@@ -51624,6 +51576,1002 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{here} su {all} presenti'**
   String depHere(int here, int all);
+
+  /// No description provided for @cnSecGit.
+  ///
+  /// In it, this message translates to:
+  /// **'Git, GitHub e GitLab'**
+  String get cnSecGit;
+
+  /// No description provided for @cnSecGitSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi firma, le chiavi, gli account e i server dove vanno i tuoi progetti'**
+  String get cnSecGitSub;
+
+  /// No description provided for @gitcConnected.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegati: {names}'**
+  String gitcConnected(String names);
+
+  /// No description provided for @gitcTileGit.
+  ///
+  /// In it, this message translates to:
+  /// **'La base: firma, chiavi, altri server'**
+  String get gitcTileGit;
+
+  /// No description provided for @gitcTileGithub.
+  ///
+  /// In it, this message translates to:
+  /// **'Account, accesso, pubblicazione'**
+  String get gitcTileGithub;
+
+  /// No description provided for @gitcTileGitlab.
+  ///
+  /// In it, this message translates to:
+  /// **'gitlab.com e i server tuoi'**
+  String get gitcTileGitlab;
+
+  /// No description provided for @gitcGitMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Git non è installato'**
+  String get gitcGitMissing;
+
+  /// No description provided for @gitcGitUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Configurazione non letta'**
+  String get gitcGitUnread;
+
+  /// No description provided for @gitcNoSigner.
+  ///
+  /// In it, this message translates to:
+  /// **'Git non sa chi firma'**
+  String get gitcNoSigner;
+
+  /// No description provided for @gitcSignedBy.
+  ///
+  /// In it, this message translates to:
+  /// **'Firma {name}'**
+  String gitcSignedBy(String name);
+
+  /// No description provided for @gitcTokenOver.
+  ///
+  /// In it, this message translates to:
+  /// **'Token scaduto: {server}'**
+  String gitcTokenOver(String server);
+
+  /// No description provided for @gitcAt.
+  ///
+  /// In it, this message translates to:
+  /// **'@{user} su {server}'**
+  String gitcAt(String user, String server);
+
+  /// No description provided for @gitcServers.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 server collegato} other{{count} server collegati}}'**
+  String gitcServers(int count);
+
+  /// No description provided for @gitcSignTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi firma le versioni'**
+  String get gitcSignTitle;
+
+  /// No description provided for @gitcSignHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome ed email che Git scrive in ogni versione salvata da questo computer.'**
+  String get gitcSignHint;
+
+  /// No description provided for @gitcSignName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get gitcSignName;
+
+  /// No description provided for @gitcSignEmail.
+  ///
+  /// In it, this message translates to:
+  /// **'Email'**
+  String get gitcSignEmail;
+
+  /// No description provided for @gitcSignBranch.
+  ///
+  /// In it, this message translates to:
+  /// **'Primo ramo dei progetti nuovi'**
+  String get gitcSignBranch;
+
+  /// No description provided for @gitcSignNoName.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi il nome con cui firmare.'**
+  String get gitcSignNoName;
+
+  /// No description provided for @gitcSignBadEmail.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa email non è completa: controlla che ci sia la chiocciola e il dominio.'**
+  String get gitcSignBadEmail;
+
+  /// No description provided for @gitcSignSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato: vale dalla prossima versione, in tutti i progetti.'**
+  String get gitcSignSaved;
+
+  /// No description provided for @gitcSignNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Non salvato. Git dice: {error}'**
+  String gitcSignNotSaved(String error);
+
+  /// No description provided for @gitcSignUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere la configurazione di Git: {error}'**
+  String gitcSignUnread(String error);
+
+  /// No description provided for @gitcSignPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa quella privata di {where}'**
+  String gitcSignPrivate(String where);
+
+  /// No description provided for @gitcSignPrivateHint.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'email resta scritta nelle versioni che pubblichi. Con quella privata il lavoro resta tuo sul profilo, senza mostrare l\'indirizzo vero.'**
+  String get gitcSignPrivateHint;
+
+  /// No description provided for @gitcSignAgent.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando lavora l\'agente, l\'autore è BrainiacPlus col motore e il modello usati, e tu resti chi conferma.'**
+  String get gitcSignAgent;
+
+  /// No description provided for @gitcGitMissingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Git tiene la storia dei progetti e li manda a GitHub, a GitLab o al tuo server. BrainiacPlus lo installa per te.'**
+  String get gitcGitMissingBody;
+
+  /// No description provided for @gitcInstallGit.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa Git'**
+  String get gitcInstallGit;
+
+  /// No description provided for @gitcOrTerminal.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure dal terminale:'**
+  String get gitcOrTerminal;
+
+  /// No description provided for @gitcKeysTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiavi SSH'**
+  String get gitcKeysTitle;
+
+  /// No description provided for @gitcKeysHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Una chiave apre i server senza password. Ai server si dà solo la metà pubblica: quella privata non lascia mai questo computer.'**
+  String get gitcKeysHint;
+
+  /// No description provided for @gitcKeysNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna chiave su questo computer'**
+  String get gitcKeysNone;
+
+  /// No description provided for @gitcKeysNoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve solo per i progetti con un indirizzo che comincia per git@. Con un account collegato BrainiacPlus pubblica anche senza.'**
+  String get gitcKeysNoneBody;
+
+  /// No description provided for @gitcKeyMake.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea la chiave'**
+  String get gitcKeyMake;
+
+  /// No description provided for @gitcKeyMade.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave creata. Ora aggiungila ai tuoi account.'**
+  String get gitcKeyMade;
+
+  /// No description provided for @gitcKeyPassphrase.
+  ///
+  /// In it, this message translates to:
+  /// **'Per proteggerla con una frase segreta, creala tu dal terminale:'**
+  String get gitcKeyPassphrase;
+
+  /// No description provided for @gitcKeyCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la chiave pubblica'**
+  String get gitcKeyCopy;
+
+  /// No description provided for @gitcKeyCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave pubblica copiata.'**
+  String get gitcKeyCopied;
+
+  /// No description provided for @gitcKeyGive.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi a'**
+  String get gitcKeyGive;
+
+  /// No description provided for @gitcKeyHalf.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca la metà privata'**
+  String get gitcKeyHalf;
+
+  /// No description provided for @gitcKeyOld.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppo vecchia'**
+  String get gitcKeyOld;
+
+  /// No description provided for @gitcKeyConfig.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo se scritta in ~/.ssh/config'**
+  String get gitcKeyConfig;
+
+  /// No description provided for @gitcKeyAddQ.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungere la chiave a {server}?'**
+  String gitcKeyAddQ(String server);
+
+  /// No description provided for @gitcKeyAddBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi usa questo computer potrà leggere e scrivere nei progetti di @{user} su {server} con la chiave {key}. La togli quando vuoi dalla pagina delle chiavi.'**
+  String gitcKeyAddBody(String key, String user, String server);
+
+  /// No description provided for @gitcKeyAddGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi'**
+  String get gitcKeyAddGo;
+
+  /// No description provided for @gitcKeyAdded.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave aggiunta a {server}.'**
+  String gitcKeyAdded(String server);
+
+  /// No description provided for @gitcKeyAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'{server} conosce già questa chiave.'**
+  String gitcKeyAlready(String server);
+
+  /// No description provided for @gitcKeyOnPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave copiata: incollala nella pagina di {server} che si è aperta.'**
+  String gitcKeyOnPage(String server);
+
+  /// No description provided for @gitcKeyThere.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è già una chiave con questo nome: non la sostituisco.'**
+  String get gitcKeyThere;
+
+  /// No description provided for @gitcSshNotWritten.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a scrivere nella cartella .ssh: {error}'**
+  String gitcSshNotWritten(String error);
+
+  /// No description provided for @gitcNoSsh.
+  ///
+  /// In it, this message translates to:
+  /// **'Su questo computer manca il programma ssh.'**
+  String get gitcNoSsh;
+
+  /// No description provided for @gitcPlacesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Server che riconosci'**
+  String get gitcPlacesTitle;
+
+  /// No description provided for @gitcPlacesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'La prima volta che si entra in un server con SSH bisogna dire che è proprio lui. BrainiacPlus non lo dà mai per buono da solo: qui controlli e decidi tu.'**
+  String get gitcPlacesHint;
+
+  /// No description provided for @gitcPlaceKnown.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconosciuto'**
+  String get gitcPlaceKnown;
+
+  /// No description provided for @gitcPlaceNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Mai visto'**
+  String get gitcPlaceNew;
+
+  /// No description provided for @gitcPlaceWrong.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave diversa'**
+  String get gitcPlaceWrong;
+
+  /// No description provided for @gitcPlaceTry.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova'**
+  String get gitcPlaceTry;
+
+  /// No description provided for @gitcPlaceLook.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla'**
+  String get gitcPlaceLook;
+
+  /// No description provided for @gitcPlaceTrust.
+  ///
+  /// In it, this message translates to:
+  /// **'È lui, riconoscilo'**
+  String get gitcPlaceTrust;
+
+  /// No description provided for @gitcPlaceReplace.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisci la chiave'**
+  String get gitcPlaceReplace;
+
+  /// No description provided for @gitcPlacePage.
+  ///
+  /// In it, this message translates to:
+  /// **'Confronta sul sito'**
+  String get gitcPlacePage;
+
+  /// No description provided for @gitcPlaceOfficial.
+  ///
+  /// In it, this message translates to:
+  /// **'Sono le chiavi che {host} pubblica sul suo sito, già verificate da BrainiacPlus.'**
+  String gitcPlaceOfficial(String host);
+
+  /// No description provided for @gitcPlaceCompare.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server mostra queste impronte. Confrontale con quelle che dà chi lo gestisce: se una non torna, fermati.'**
+  String get gitcPlaceCompare;
+
+  /// No description provided for @gitcPlaceNotTheirs.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi risponde all\'indirizzo di {host} non ha le chiavi di {host}. Non entrare da questa rete e riprova da un\'altra.'**
+  String gitcPlaceNotTheirs(String host);
+
+  /// No description provided for @gitcPlaceWrongBody.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave scritta qui per {host} non è quella che il server pubblica. Può essere cambiata, oppure qualcuno si mette in mezzo: controlla prima di sostituirla.'**
+  String gitcPlaceWrongBody(String host);
+
+  /// No description provided for @gitcPlaceAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro server'**
+  String get gitcPlaceAdd;
+
+  /// No description provided for @gitcPlaceAddGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi'**
+  String get gitcPlaceAddGo;
+
+  /// No description provided for @gitcTryIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Si entra.'**
+  String get gitcTryIn;
+
+  /// No description provided for @gitcTryInAs.
+  ///
+  /// In it, this message translates to:
+  /// **'Si entra, come {name}.'**
+  String gitcTryInAs(String name);
+
+  /// No description provided for @gitcTryUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo server non è ancora riconosciuto.'**
+  String get gitcTryUnknown;
+
+  /// No description provided for @gitcTryChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server ha mostrato una chiave diversa da quella che conosci: controlla prima di entrare.'**
+  String get gitcTryChanged;
+
+  /// No description provided for @gitcTryRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server risponde, ma non accetta nessuna delle tue chiavi: aggiungine una al tuo account.'**
+  String get gitcTryRefused;
+
+  /// No description provided for @gitcTrySilent.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server non risponde su SSH: controlla indirizzo, porta e rete.'**
+  String get gitcTrySilent;
+
+  /// No description provided for @gitcOthersTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri server Git'**
+  String get gitcOthersTitle;
+
+  /// No description provided for @gitcOthersHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Gitea, Forgejo, Codeberg, Bitbucket o un server tuo: incolla l\'indirizzo, BrainiacPlus capisce da solo cosa c\'è dietro.'**
+  String get gitcOthersHint;
+
+  /// No description provided for @gitcOthersAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega un server'**
+  String get gitcOthersAdd;
+
+  /// No description provided for @gitcGitlabTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega GitLab'**
+  String get gitcGitlabTitle;
+
+  /// No description provided for @gitcGitlabHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica i progetti, manda le versioni e apri le merge request da qui, sempre dopo un tuo sì.'**
+  String get gitcGitlabHint;
+
+  /// No description provided for @gitcGitlabMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro GitLab'**
+  String get gitcGitlabMore;
+
+  /// No description provided for @gitcGitlabMoreHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Per esempio quello del lavoro: ogni server ha il suo account, e un progetto usa quello del server dove sta.'**
+  String get gitcGitlabMoreHint;
+
+  /// No description provided for @gitcStepWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove sta'**
+  String get gitcStepWhere;
+
+  /// No description provided for @gitcStepMake.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea un token'**
+  String get gitcStepMake;
+
+  /// No description provided for @gitcStepPaste.
+  ///
+  /// In it, this message translates to:
+  /// **'Incollalo qui'**
+  String get gitcStepPaste;
+
+  /// No description provided for @gitcStepSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra'**
+  String get gitcStepSignIn;
+
+  /// No description provided for @gitcOwnServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Un server tuo'**
+  String get gitcOwnServer;
+
+  /// No description provided for @gitcAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo del server o di un progetto'**
+  String get gitcAddress;
+
+  /// No description provided for @gitcAddressHint.
+  ///
+  /// In it, this message translates to:
+  /// **'https://git.example.com'**
+  String get gitcAddressHint;
+
+  /// No description provided for @gitcAddressEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi l\'indirizzo del server.'**
+  String get gitcAddressEmpty;
+
+  /// No description provided for @gitcAddressPlain.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo indirizzo non è cifrato: il token viaggerebbe in chiaro. Serve un indirizzo https.'**
+  String get gitcAddressPlain;
+
+  /// No description provided for @gitcAddressBad.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riconosco questo indirizzo.'**
+  String get gitcAddressBad;
+
+  /// No description provided for @gitcLook.
+  ///
+  /// In it, this message translates to:
+  /// **'Trova'**
+  String get gitcLook;
+
+  /// No description provided for @gitcIsGithub.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è GitHub: si collega dalla sua scheda, senza token da copiare.'**
+  String get gitcIsGithub;
+
+  /// No description provided for @gitcOpenGithub.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai a GitHub'**
+  String get gitcOpenGithub;
+
+  /// No description provided for @gitcFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Trovato: {kind} su {server}.'**
+  String gitcFound(String kind, String server);
+
+  /// No description provided for @gitcFoundOther.
+  ///
+  /// In it, this message translates to:
+  /// **'{server} risponde. Non è un GitLab né un Gitea: BrainiacPlus ci manda le versioni, ma i progetti nuovi li crei tu sul sito.'**
+  String gitcFoundOther(String server);
+
+  /// No description provided for @gitcMakeGitlab.
+  ///
+  /// In it, this message translates to:
+  /// **'La pagina si apre già compilata, col nome BrainiacPlus e il permesso api. Scegli la scadenza, conferma e copia il token: GitLab lo mostra una volta sola.'**
+  String get gitcMakeGitlab;
+
+  /// No description provided for @gitcMakeGitea.
+  ///
+  /// In it, this message translates to:
+  /// **'Dai «Read and Write» a repository e user, e a organization se crei progetti nelle organizzazioni. Poi copia il token: si vede una volta sola.'**
+  String get gitcMakeGitea;
+
+  /// No description provided for @gitcMakeOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri {server}'**
+  String gitcMakeOn(String server);
+
+  /// No description provided for @gitcToken.
+  ///
+  /// In it, this message translates to:
+  /// **'Token'**
+  String get gitcToken;
+
+  /// No description provided for @gitcPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'Password o token'**
+  String get gitcPassword;
+
+  /// No description provided for @gitcUser.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome utente'**
+  String get gitcUser;
+
+  /// No description provided for @gitcTryRepo.
+  ///
+  /// In it, this message translates to:
+  /// **'Un progetto per provare'**
+  String get gitcTryRepo;
+
+  /// No description provided for @gitcTryRepoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'gruppo/progetto'**
+  String get gitcTryRepoHint;
+
+  /// No description provided for @gitcConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega'**
+  String get gitcConnect;
+
+  /// No description provided for @gitcTryConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova e collega'**
+  String get gitcTryConnect;
+
+  /// No description provided for @gitcTokenEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla qui il token.'**
+  String get gitcTokenEmpty;
+
+  /// No description provided for @gitcTokenKept.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta su questo computer, in un file che leggi solo tu. L\'agente e i suoi comandi non lo vedono.'**
+  String get gitcTokenKept;
+
+  /// No description provided for @gitcReplaces.
+  ///
+  /// In it, this message translates to:
+  /// **'Prende il posto di @{user} su {server}.'**
+  String gitcReplaces(String user, String server);
+
+  /// No description provided for @gitcOver.
+  ///
+  /// In it, this message translates to:
+  /// **'Token scaduto'**
+  String get gitcOver;
+
+  /// No description provided for @gitcRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Token rifiutato'**
+  String get gitcRefused;
+
+  /// No description provided for @gitcSilent.
+  ///
+  /// In it, this message translates to:
+  /// **'Non risponde'**
+  String get gitcSilent;
+
+  /// No description provided for @gitcSoon.
+  ///
+  /// In it, this message translates to:
+  /// **'{days, plural, =0{Il token scade oggi} =1{Il token scade domani} other{Il token scade fra {days} giorni}}'**
+  String gitcSoon(int days);
+
+  /// No description provided for @gitcFactServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Server'**
+  String get gitcFactServer;
+
+  /// No description provided for @gitcFactCan.
+  ///
+  /// In it, this message translates to:
+  /// **'Può'**
+  String get gitcFactCan;
+
+  /// No description provided for @gitcCanAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Creare progetti, mandare versioni, aprire richieste'**
+  String get gitcCanAll;
+
+  /// No description provided for @gitcCanPush.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo mandare e scaricare versioni'**
+  String get gitcCanPush;
+
+  /// No description provided for @gitcNoEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'senza scadenza'**
+  String get gitcNoEnd;
+
+  /// No description provided for @gitcUntil.
+  ///
+  /// In it, this message translates to:
+  /// **'fino al {date}'**
+  String gitcUntil(String date);
+
+  /// No description provided for @gitcDaysLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'{days, plural, =0{Scade oggi} =1{1 giorno rimasto} other{{days} giorni rimasti}}'**
+  String gitcDaysLeft(int days);
+
+  /// No description provided for @gitcLimited.
+  ///
+  /// In it, this message translates to:
+  /// **'Con questo token BrainiacPlus manda le versioni, ma non crea progetti né apre richieste. Per averli, usa un token col permesso api.'**
+  String get gitcLimited;
+
+  /// No description provided for @gitcRenew.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinnova'**
+  String get gitcRenew;
+
+  /// No description provided for @gitcRenewQ.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinnovare il token?'**
+  String get gitcRenewQ;
+
+  /// No description provided for @gitcRenewBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{server} ne dà uno nuovo e spegne subito quello di adesso. Se lo usi anche in un altro programma, lì andrà cambiato.'**
+  String gitcRenewBody(String server);
+
+  /// No description provided for @gitcRenewed.
+  ///
+  /// In it, this message translates to:
+  /// **'Token rinnovato.'**
+  String get gitcRenewed;
+
+  /// No description provided for @gitcRenewedUntil.
+  ///
+  /// In it, this message translates to:
+  /// **'Token rinnovato: vale fino al {date}.'**
+  String gitcRenewedUntil(String date);
+
+  /// No description provided for @gitcChangeToken.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia token'**
+  String get gitcChangeToken;
+
+  /// No description provided for @gitcChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Token cambiato.'**
+  String get gitcChanged;
+
+  /// No description provided for @gitcProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo'**
+  String get gitcProfile;
+
+  /// No description provided for @gitcMyTokens.
+  ///
+  /// In it, this message translates to:
+  /// **'I miei token'**
+  String get gitcMyTokens;
+
+  /// No description provided for @gitcForget.
+  ///
+  /// In it, this message translates to:
+  /// **'Scollega'**
+  String get gitcForget;
+
+  /// No description provided for @gitcForgetQ.
+  ///
+  /// In it, this message translates to:
+  /// **'Scollegare {server}?'**
+  String gitcForgetQ(String server);
+
+  /// No description provided for @gitcForgetBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il token viene cancellato da questo computer. I progetti restano dove sono, qui e sul server.'**
+  String get gitcForgetBody;
+
+  /// No description provided for @gitcForgetRevoke.
+  ///
+  /// In it, this message translates to:
+  /// **'Revocalo anche su {server}'**
+  String gitcForgetRevoke(String server);
+
+  /// No description provided for @gitcForgetRevokeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Così non lo può più usare nessuno, nemmeno chi ne avesse una copia.'**
+  String get gitcForgetRevokeHint;
+
+  /// No description provided for @gitcNotRevoked.
+  ///
+  /// In it, this message translates to:
+  /// **'Scollegato da qui, ma il token è ancora valido sul server: {error}'**
+  String gitcNotRevoked(String error);
+
+  /// No description provided for @gitcRecent.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi progetti'**
+  String get gitcRecent;
+
+  /// No description provided for @gitcRecentNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessun progetto.'**
+  String get gitcRecentNone;
+
+  /// No description provided for @gitcArchived.
+  ///
+  /// In it, this message translates to:
+  /// **'archiviato'**
+  String get gitcArchived;
+
+  /// No description provided for @gitcPrivate.
+  ///
+  /// In it, this message translates to:
+  /// **'Privato'**
+  String get gitcPrivate;
+
+  /// No description provided for @gitcInternal.
+  ///
+  /// In it, this message translates to:
+  /// **'Interno'**
+  String get gitcInternal;
+
+  /// No description provided for @gitcPublic.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblico'**
+  String get gitcPublic;
+
+  /// No description provided for @gitcNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a salvare l\'account su questo computer: controlla lo spazio e i permessi della cartella .brainiac.'**
+  String get gitcNotSaved;
+
+  /// No description provided for @gitcErrNetwork.
+  ///
+  /// In it, this message translates to:
+  /// **'Non raggiungo {server}. Controlla l\'indirizzo e la rete.'**
+  String gitcErrNetwork(String server);
+
+  /// No description provided for @gitcErrCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer non riconosce il certificato di {server}. Se il server è tuo, aggiungi prima la sua autorità al sistema.'**
+  String gitcErrCertificate(String server);
+
+  /// No description provided for @gitcErrToken.
+  ///
+  /// In it, this message translates to:
+  /// **'Il token non è valido: è sbagliato, scaduto o revocato.'**
+  String get gitcErrToken;
+
+  /// No description provided for @gitcErrScope.
+  ///
+  /// In it, this message translates to:
+  /// **'Al token manca un permesso: creane uno nuovo con quelli indicati qui.'**
+  String get gitcErrScope;
+
+  /// No description provided for @gitcErrForbidden.
+  ///
+  /// In it, this message translates to:
+  /// **'{server} non lo permette a questo account.'**
+  String gitcErrForbidden(String server);
+
+  /// No description provided for @gitcErrNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Su {server} non c\'è, oppure questo account non lo vede.'**
+  String gitcErrNotFound(String server);
+
+  /// No description provided for @gitcErrTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è già.'**
+  String get gitcErrTaken;
+
+  /// No description provided for @gitcErrTooMany.
+  ///
+  /// In it, this message translates to:
+  /// **'{server} chiede di aspettare: troppe richieste in poco tempo.'**
+  String gitcErrTooMany(String server);
+
+  /// No description provided for @gitcErrNotTheApi.
+  ///
+  /// In it, this message translates to:
+  /// **'A questo indirizzo risponde qualcos\'altro, non {server}. Se la rete chiede un accesso, falla entrare e riprova.'**
+  String gitcErrNotTheApi(String server);
+
+  /// No description provided for @gitcErrTemporary.
+  ///
+  /// In it, this message translates to:
+  /// **'{server} ha un problema in questo momento: riprova fra poco.'**
+  String gitcErrTemporary(String server);
+
+  /// No description provided for @gitcErrOther.
+  ///
+  /// In it, this message translates to:
+  /// **'{server} dice: {detail}'**
+  String gitcErrOther(String server, String detail);
+
+  /// No description provided for @giGitlabTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'GitLab in BrainiacPlus'**
+  String get giGitlabTitle;
+
+  /// No description provided for @giGitlabWhatH.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa fa il collegamento'**
+  String get giGitlabWhatH;
+
+  /// No description provided for @giGitlabWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus parla con il server GitLab che scegli tu, gitlab.com o uno tuo: vede i tuoi progetti, ne crea di nuovi, manda le versioni e apre le merge request. Ogni pubblicazione ti chiede conferma.'**
+  String get giGitlabWhat;
+
+  /// No description provided for @giGitlabTokenH.
+  ///
+  /// In it, this message translates to:
+  /// **'Il token'**
+  String get giGitlabTokenH;
+
+  /// No description provided for @giGitlabToken.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo crei tu sul sito, con la scadenza che vuoi. Sta in ~/.brainiac/git_hosts, in un file che leggi solo tu, mai nel progetto. Da qui lo rinnovi prima che scada.'**
+  String get giGitlabToken;
+
+  /// No description provided for @giGitlabNeverH.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa non fa mai'**
+  String get giGitlabNeverH;
+
+  /// No description provided for @giGitlabNever.
+  ///
+  /// In it, this message translates to:
+  /// **'Il token non compare sullo schermo e non arriva al modello. I comandi dell\'agente girano senza: l\'agente pubblica solo col suo strumento e con il tuo sì. Mai un push forzato.'**
+  String get giGitlabNever;
+
+  /// No description provided for @giGitlabRevokeH.
+  ///
+  /// In it, this message translates to:
+  /// **'Togliere l\'accesso'**
+  String get giGitlabRevokeH;
+
+  /// No description provided for @giGitlabRevoke.
+  ///
+  /// In it, this message translates to:
+  /// **'«Scollega» cancella il token da questo computer e, se vuoi, lo revoca anche sul server.'**
+  String get giGitlabRevoke;
+
+  /// No description provided for @giLinkGitlabTokens.
+  ///
+  /// In it, this message translates to:
+  /// **'I token su gitlab.com'**
+  String get giLinkGitlabTokens;
+
+  /// No description provided for @giLinkGitlabDocs.
+  ///
+  /// In it, this message translates to:
+  /// **'Guida di GitLab ai token'**
+  String get giLinkGitlabDocs;
+
+  /// No description provided for @gitcEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'scaduto {day}'**
+  String gitcEnded(String day);
+
+  /// No description provided for @gitcErrOver.
+  ///
+  /// In it, this message translates to:
+  /// **'Il token è scaduto: con uno nuovo riprendi da dove eri.'**
+  String get gitcErrOver;
 }
 
 class _AppLocalizationsDelegate

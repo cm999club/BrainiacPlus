@@ -29,7 +29,7 @@ class IntegrationsGrid extends StatelessWidget {
   /// Le parti in griglia, nell'ordine del pannello. Server MCP resta la
   /// riga sotto; gli assistenti stanno in Connessioni.
   static const parts = [
-    ConnectionsSection.github,
+    ConnectionsSection.git,
     ConnectionsSection.whatsapp,
     ConnectionsSection.instagram,
     ConnectionsSection.google,

@@ -295,7 +295,7 @@ void main() {
     ) async {
       await pump(tester);
 
-      expect(find.byKey(const ValueKey('connections.hub.github')), findsOne);
+      expect(find.byKey(const ValueKey('connections.hub.git')), findsOne);
       expect(
         find.byKey(const ValueKey('connections.hub.assistants')),
         findsOne,
@@ -333,8 +333,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('connections.menu')), findsOne);
-      // GitHub to start, on the right.
-      expect(find.byKey(const ValueKey('connections.pane.github.')), findsOne);
+      // Git to start, on the right.
+      expect(find.byKey(const ValueKey('connections.pane.git.')), findsOne);
 
       // The menu is longer than the window: it scrolls.
       final cursor = find.byKey(

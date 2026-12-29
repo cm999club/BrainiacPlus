@@ -15,7 +15,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart' as crypto;
 
 import 'gh_secrets.dart';
-import '../trusted_tools.dart';
+import '../private_file.dart' show narrowToOwnerSync;
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
 /// How a value went to GitHub: a secret, a variable, or the whole-file
@@ -253,7 +253,7 @@ class GithubEnvSyncStore {
       }
       tmp.createSync(exclusive: true);
       // The chmod of the system folders (review of 7a8aa9c6, merge-5).
-      if (!trustedChmodSync(tmp.path, '600')) {
+      if (!narrowToOwnerSync(tmp.path, '600')) {
         tmp.deleteSync();
         return false;
       }

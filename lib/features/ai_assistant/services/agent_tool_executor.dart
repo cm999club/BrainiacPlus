@@ -46,6 +46,7 @@ import '../../../core/services/cloud/project_env_store.dart'
     show readProjectEnvSync;
 import 'gateway_secret_scrubber.dart';
 import '../../../core/gateway/gateway_token_file.dart';
+import '../../../core/git_hosts/io/git_host_store.dart';
 import '../../../core/services/env_vault/age_cli.dart' show hideAgeSecretKeys;
 import '../../../core/services/github/github_app_token.dart'
     show GithubAppTokenStore;
@@ -757,7 +758,8 @@ class AgentToolExecutor {
 
   /// The secret values to hide: the Claude Desktop and Claude Code bridge
   /// tokens (the social tokens come with part B) and the BrainiacPlus GitHub
-  /// App's user token (also hidden by shape, `ghu_…`). Unreadable, missing
+  /// App's user token (also hidden by shape, `ghu_…`), the tokens of the
+  /// other Git servers (a Gitea's has no shape). Unreadable, missing
   /// or not a plain small file: none. Read through [readGatewayTokenFile]
   /// (no link, no FIFO, 4 KiB at most) and kept per (path, mtime, size), so
   /// the two calls for every tool result cost two `stat`s, not two reads.
@@ -773,6 +775,7 @@ class AgentToolExecutor {
     if (github != null && github.length >= _minGatewaySecretLength) {
       found.add(github);
     }
+    found.addAll(GitHostStore(home).secrets());
     return found;
   }
 
