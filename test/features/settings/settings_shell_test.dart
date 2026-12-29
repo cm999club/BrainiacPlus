@@ -16,12 +16,12 @@ import 'package:brainiac_plus/core/services/tailnet_status.dart';
 import 'package:brainiac_plus/core/services/voice_input_service.dart';
 import 'package:brainiac_plus/core/services/voice_output_service.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
 import 'package:brainiac_plus/core/theme/contrast.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ambient_listening_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/observability/metrics_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/research/notebooklm_client.dart';
 import 'package:brainiac_plus/features/ai_assistant/research/research_providers.dart';
-import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/decision_engine_providers.dart';
 import 'package:brainiac_plus/features/settings/providers/ds4_providers.dart';
@@ -303,78 +303,69 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
   }
 
-  // La colonna della shell centrava la testata: su una finestra larga
-  // «IMPOSTAZIONI» partiva a metà pagina, mentre la striscia delle schede
-  // e ogni pannello partono a 24 — e sul telefono la testata stava a 24.
-  // 480, non 360: il font dei test ha glifi larghi un em, e a 360
-  // «Generali» non entra nella sua scheda (con il font vero sì).
+  // Chi legge lo schermo salta al titolo della pagina: lo dice l'Isola, un
+  // livello 1 solo, e la frase sotto si legge dopo.
   for (final width in [1400.0, 480.0]) {
-    testWidgets('la testata parte a 24 come la striscia delle schede '
-        '(${width.toInt()} px)', (t) async {
+    testWidgets('l\'Isola dice «Impostazioni», intestazione di livello 1, e '
+        'la frase sotto (${width.toInt()} px)', (t) async {
+      final semantics = t.ensureSemantics();
       await pumpShell(t, width: width);
 
-      expect(t.getTopLeft(find.text('IMPOSTAZIONI')).dx, 24);
-      expect(
-        t
-            .getTopLeft(find.text('Come ragiona, come parla, come si comporta'))
-            .dx,
-        24,
+      final island = find.byType(IslandBar);
+      final name = find.descendant(
+        of: island,
+        matching: find.text('Impostazioni'),
       );
+      final line = find.descendant(
+        of: island,
+        matching: find.text('Come ragiona, come parla, come si comporta'),
+      );
+      final data = t.getSemantics(name).getSemanticsData();
+      expect(data.label, 'Impostazioni');
+      expect(data.flagsCollection.isHeader, isTrue);
+      expect(data.headingLevel, 1);
+      expect(
+        t.getSemantics(line).getSemanticsData().label,
+        'Come ragiona, come parla, come si comporta',
+      );
+      semantics.dispose();
     });
   }
 
-  // Chi legge lo schermo salta al titolo della pagina: il nome e la frase
-  // sotto sono un'intestazione sola, detta una volta.
-  testWidgets('la testata è un\'intestazione di livello 1: «IMPOSTAZIONI» e '
-      'la frase sotto, insieme', (t) async {
-    final semantics = t.ensureSemantics();
-    await pumpShell(t, width: 1400);
-
-    final name = t.getSemantics(find.text('IMPOSTAZIONI'));
-    final line = t.getSemantics(
-      find.text('Come ragiona, come parla, come si comporta'),
-    );
-    expect(name.id, line.id, reason: 'due nodi: letti come due cose');
-    final data = name.getSemanticsData();
-    expect(
-      data.label,
-      'IMPOSTAZIONI\nCome ragiona, come parla, come si comporta',
-    );
-    expect(data.flagsCollection.isHeader, isTrue);
-    expect(data.headingLevel, 1);
-    semantics.dispose();
-  });
-
-  // Corallo al 70% sulla pagina era 3,2:1 a 11 px. Lo stesso corallo
-  // pieno è la stessa tinta, e si legge — sulla notte del tema scuro. Sul
-  // gradiente indaco-viola che la schermata dipinge nel tema chiaro lo
-  // stesso corallo stava a 1,4:1: lì l'occhiello è bianco, e sotto le prime
-  // lettere il gradiente è ancora l'indaco da cui parte (#6366F1), dove il
-  // bianco arriva solo a 4,47:1 (4,49:1 sul pixel dipinto). Misurato sul
-  // pixel sotto l'inizio e la fine della parola, con i temi veri dell'app,
-  // a due larghezze: più la finestra è grande, più l'angolo è indaco puro.
+  // Il vetro dell'Isola è scuro nei due temi: nel chiaro la pagina dietro è
+  // un gradiente indaco-viola dove il bianco non arriva a 4,5:1. Misurato sul
+  // pixel accanto alla parola, con i temi veri dell'app, a due larghezze.
   for (final dark in [true, false]) {
     for (final width in [1400.0, 1920.0]) {
-      testWidgets('l\'occhiello «IMPOSTAZIONI» si legge sulla pagina — tema '
+      testWidgets('il nome e la frase dell\'Isola si leggono — tema '
           '${dark ? 'scuro' : 'chiaro'}, ${width.round()} px', (t) async {
         await pumpShell(t, width: width, dark: dark);
         final page = await paintedPage(t);
-        final label = find.text('IMPOSTAZIONI');
-        final ink = t.renderObject<RenderParagraph>(label).text.style!.color!;
-        final r = t.getRect(label);
-
-        expect(ink, dark ? HudTheme.accent : Colors.white);
-        for (final (where, ground) in [
-          ('inizio', page(Offset(r.left - 3, r.center.dy))),
-          ('fine', page(Offset(r.right + 3, r.center.dy))),
+        for (final words in [
+          'Impostazioni',
+          'Come ragiona, come parla, come si comporta',
         ]) {
-          expect(
-            contrastRatio(ink, ground),
-            greaterThanOrEqualTo(wcagAaRatio),
-            reason:
-                '$where: $ink su $ground è '
-                '${contrastRatio(ink, ground).toStringAsFixed(2)}:1',
+          final label = find.descendant(
+            of: find.byType(IslandBar),
+            matching: find.text(words),
           );
+          final r = t.getRect(label);
+          for (final (where, ground) in [
+            ('inizio', page(Offset(r.left - 3, r.center.dy))),
+            ('fine', page(Offset(r.right + 3, r.center.dy))),
+          ]) {
+            final ink = Color.alphaBlend(
+              t.renderObject<RenderParagraph>(label).text.style!.color!,
+              ground,
+            );
+            expect(
+              contrastRatio(ink, ground),
+              greaterThanOrEqualTo(wcagAaRatio),
+              reason:
+                  '$words, $where: $ink su $ground è '
+                  '${contrastRatio(ink, ground).toStringAsFixed(2)}:1',
+            );
+          }
         }
       });
     }

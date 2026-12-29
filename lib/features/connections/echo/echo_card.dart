@@ -192,7 +192,7 @@ class _EchoCardState extends ConsumerState<EchoCard> {
     final guide = _guide;
     return ClipRRect(
       key: const ValueKey('echo.card'),
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(17),
       child: GlassPane(
         child: Padding(
           padding: const EdgeInsets.all(16),

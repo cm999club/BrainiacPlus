@@ -804,7 +804,7 @@ class _SizeChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: HudTheme.panel.withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: HudTheme.accentGlow.withValues(alpha: 0.6)),
         ),
         child: Text(

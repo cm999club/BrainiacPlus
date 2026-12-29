@@ -161,7 +161,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
               child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(11),
                   onTap: () => setState(() => _expanded = !_expanded),
                   child: _header(),
                 ),

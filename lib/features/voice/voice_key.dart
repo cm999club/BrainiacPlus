@@ -368,7 +368,8 @@ class _VoicePill extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     key: const ValueKey('voice.pill'),
     color: HudTheme.panel,
-    shape: StadiumBorder(
+    shape: RoundedRectangleBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(9)),
       side: BorderSide(color: HudTheme.violetSoft.withValues(alpha: 0.7)),
     ),
     child: Padding(

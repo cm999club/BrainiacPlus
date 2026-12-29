@@ -298,7 +298,7 @@ class _InstagramComposerState extends ConsumerState<InstagramComposer> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(
           color: _dragging
               ? HudTheme.violetSoft
@@ -369,7 +369,7 @@ class _InstagramComposerState extends ConsumerState<InstagramComposer> {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
       decoration: BoxDecoration(
         color: HudTheme.violetSoft.withValues(alpha: _dragging ? 0.16 : 0.05),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(
           color: HudTheme.violetSoft.withValues(alpha: _dragging ? 1 : 0.35),
           width: 1.5,
@@ -581,7 +581,7 @@ class _InstagramComposerState extends ConsumerState<InstagramComposer> {
     void set(bool on) => _draft.edit((d) => d.but(madeWithAi: on));
     return MergeSemantics(
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         onTap: () => set(!draft.madeWithAi),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -687,7 +687,7 @@ class _ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final radius = BorderRadius.circular(14);
+    final radius = BorderRadius.circular(9);
     final quota = this.quota;
     final full = quota != null && quota.used >= quota.total;
     final line = refused

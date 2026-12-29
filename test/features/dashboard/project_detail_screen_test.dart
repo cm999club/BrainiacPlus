@@ -57,13 +57,16 @@ import 'package:brainiac_plus/features/ai_assistant/services/agent_response_pars
 import 'package:brainiac_plus/features/ai_assistant/services/ai_guardrails_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/ai_orchestrator_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_service.dart';
-import 'package:brainiac_plus/features/ai_assistant/widgets/chat/sidebar_destinations.dart';
+import 'package:brainiac_plus/core/widgets/bar/app_rail.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_menu.dart';
+import 'package:brainiac_plus/core/widgets/bar/rail_frame.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_plan_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/project/project_description_panel.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,6 +99,9 @@ class _NoTools extends ToolchainProbe {
   Future<ToolCheck> check(String id, {String? min}) async =>
       ToolCheck(id, ToolState.missing, need: min);
 }
+
+/// The computer: where the Binario stands beside the page.
+final _linux = TargetPlatformVariant.only(TargetPlatform.linux);
 
 // The project screen now embeds the live assistant. Silence its background
 // pollers (Ollama HTTP check, telemetry timer) so widget tests stay
@@ -366,11 +372,17 @@ void main() {
     expect(findTooltip('Sync (commit · pull · push)'), findsNothing);
     expect(find.text('COMMIT RECENTI'), findsNothing);
     expect(find.byKey(const ValueKey('hist.card.init')), findsOneWidget);
-    // Run target selector offers all three platforms.
+    // Avvia is in the Isola, and beside it where the app starts: the three
+    // platforms are behind one button.
+    expect(find.byKey(const ValueKey('project.run')), findsOneWidget);
+    expect(find.text('Avvia'), findsOneWidget);
     expect(find.text('Linux'), findsOneWidget);
+    expect(find.text('Web'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('project.target')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Web'), findsOneWidget);
     expect(find.text('Android'), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Avvia'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -593,9 +605,12 @@ void main() {
 
     await pump();
     await tester.pump();
-    final fast = find.widgetWithText(OutlinedButton, 'Avvio rapido');
+    final fast = find.ancestor(
+      of: find.bySemanticsLabel('Avvio rapido'),
+      matching: find.byType(IconButton),
+    );
     expect(fast, findsOneWidget);
-    expect(tester.widget<OutlinedButton>(fast).onPressed, isNull); // disabled
+    expect(tester.widget<IconButton>(fast).onPressed, isNull); // disabled
 
     // Add a built Linux bundle → the button enables.
     final bundle = Directory('${proj.path}/build/linux/x64/debug/bundle')
@@ -605,7 +620,7 @@ void main() {
 
     await pump();
     await tester.pump();
-    expect(tester.widget<OutlinedButton>(fast).onPressed, isNotNull); // enabled
+    expect(tester.widget<IconButton>(fast).onPressed, isNotNull); // enabled
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -633,11 +648,24 @@ void main() {
 
     // No manifest: all three, linux chosen.
     await pump();
-    var seg = tester.widget<SegmentedButton<RunTarget>>(
-      find.byType(SegmentedButton<RunTarget>),
-    );
-    expect(seg.segments.map((s) => s.value), RunTarget.values);
-    expect(seg.selected, {RunTarget.linux});
+
+    /// What the button in the Isola offers, and what it says is chosen.
+    Future<(List<RunTarget>, RunTarget?)> offered() async {
+      final button = tester.widget<PopupMenuButton<RunTarget>>(
+        find.byKey(const ValueKey('project.target')),
+      );
+      final items = button.itemBuilder(
+        tester.element(find.byKey(const ValueKey('project.target'))),
+      );
+      return (
+        [for (final i in items) (i as CheckedPopupMenuItem<RunTarget>).value!],
+        button.initialValue,
+      );
+    }
+
+    var (targets, chosen) = await offered();
+    expect(targets, RunTarget.values);
+    expect(chosen, RunTarget.linux);
     await tester.pumpWidget(const SizedBox());
 
     // web + android only: linux is gone, the first offered is chosen.
@@ -648,14 +676,9 @@ void main() {
       targets: const ['android', 'web', 'ios'],
     ).save(proj.path);
     await pump();
-    seg = tester.widget<SegmentedButton<RunTarget>>(
-      find.byType(SegmentedButton<RunTarget>),
-    );
-    expect(seg.segments.map((s) => s.value), [
-      RunTarget.web,
-      RunTarget.android,
-    ]);
-    expect(seg.selected, {RunTarget.web});
+    (targets, chosen) = await offered();
+    expect(targets, [RunTarget.web, RunTarget.android]);
+    expect(chosen, RunTarget.web);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -2034,12 +2057,12 @@ void main() {
       await tester.pump();
     }
 
-    /// The header's logo, and only it: 22 px. The Kit shows the project's
+    /// The Isola's logo, and only it: 32 px. The Kit shows the project's
     /// logo too, larger, in its Brand section, so a bare
     /// `find.byType(ProjectLogo)` would pass with the header's gone.
     Finder logo() => find.byWidgetPredicate(
-      (w) => w is ProjectLogo && w.size == 22,
-      description: 'the header\'s 22 px ProjectLogo',
+      (w) => w is ProjectLogo && w.size == 32,
+      description: 'the Isola\'s 32 px ProjectLogo',
     );
 
     /// The `Text`s saying [text] that are not inside the Kit card: the
@@ -3718,7 +3741,19 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [..._fakeGit, ...overrides],
-            child: MaterialApp(navigatorKey: navKey, home: const Text('below')),
+            // The Binario stands beside every page, as in the app: only on a
+            // computer, so a test that wants it runs as [_linux].
+            child: BarHost(
+              child: MaterialApp(
+                navigatorKey: navKey,
+                // The theme is built once, by the first test that asks: its
+                // platform is that test's, not this one's.
+                theme: AppTheme.darkTheme.copyWith(
+                  platform: defaultTargetPlatform,
+                ),
+                home: const Text('below'),
+              ),
+            ),
           ),
         );
         navKey.currentState!.push(
@@ -3743,6 +3778,11 @@ void main() {
 
       Finder back() => findTooltip('Indietro (Esc)');
       Finder page() => find.byType(ProjectDetailScreen);
+
+      /// «Plancia» in the Binario beside the page on top.
+      Finder board() => find
+          .descendant(of: find.byType(AppRail), matching: find.text('Plancia'))
+          .hitTestable();
 
       Future<void> type(WidgetTester tester, String id, String text) async {
         await tester.enterText(inPanel(id, find.byType(TextField)), text);
@@ -3890,49 +3930,52 @@ void main() {
         expect(find.text('below'), findsOneWidget);
       });
 
-      testWidgets('the brand asks as well: «Annulla» stays, «Scarta» goes '
-          'home', (tester) async {
-        floatAt(['rules']);
-        await openPushed(tester);
-        await type(tester, 'rules', 'Rispondi in italiano');
+      testWidgets(
+        '«Plancia» asks as well: «Annulla» stays, «Scarta» goes '
+        'home',
+        variant: _linux,
+        (tester) async {
+          floatAt(['rules']);
+          await openPushed(tester);
+          await type(tester, 'rules', 'Rispondi in italiano');
 
-        await tester.tap(findTooltip('Torna alla plancia'));
-        await settle(tester);
-        expect(question(), findsOneWidget);
-        await tester.tap(find.byKey(const Key('discard-cancel')));
-        await settle(tester);
-        expect(shellCalls, isEmpty);
-        expect(page(), findsOneWidget);
+          await tester.tap(board());
+          await settle(tester);
+          expect(question(), findsOneWidget);
+          await tester.tap(find.byKey(const Key('discard-cancel')));
+          await settle(tester);
+          expect(shellCalls, isEmpty);
+          expect(page(), findsOneWidget);
 
-        await tester.tap(findTooltip('Torna alla plancia'));
-        await settle(tester);
-        await tester.tap(find.byKey(const Key('discard-confirm')));
-        await settle(tester);
-        expect(shellCalls, ['home']);
-        expect(page(), findsNothing);
-      });
+          await tester.tap(board());
+          await settle(tester);
+          await tester.tap(find.byKey(const Key('discard-confirm')));
+          await settle(tester);
+          expect(shellCalls, ['home']);
+          expect(page(), findsNothing);
+        },
+      );
 
-      /// «Sistema» in the sidebar's foot (it was «Impostazioni», which
-      /// opened Generali, today Sistema), not the Kit card's chip.
-      Finder sidebarSettings() => find.descendant(
-        of: find.byType(SidebarDestinations),
+      /// «Sistema» in the open Isola, not the Kit card's chip.
+      Finder islandSettings() => find.descendant(
+        of: find.byType(IslandMenu),
         matching: find.text('Sistema'),
       );
 
-      testWidgets('the sidebar\'s «Sistema» asks as well: «Annulla» '
+      testWidgets('«Sistema» of the Isola asks as well: «Annulla» '
           'stays, «Scarta» goes', (tester) async {
         floatAt(['rules']);
         await openPushed(tester);
         await type(tester, 'rules', 'Rispondi in italiano');
 
-        Future<void> viaSidebar() async {
-          await tester.tap(findTooltip('Apri il menu'));
+        Future<void> viaIsland() async {
+          await tester.tap(findTooltip('Apri l\'Isola'));
           await settle(tester);
-          await tester.tap(sidebarSettings());
+          await tester.tap(islandSettings());
           await settle(tester);
         }
 
-        await viaSidebar();
+        await viaIsland();
         expect(question(), findsOneWidget);
         await tester.tap(find.byKey(const Key('discard-cancel')));
         await settle(tester);
@@ -3946,8 +3989,8 @@ void main() {
           'Rispondi in italiano',
         );
 
-        // The sidebar stayed open over the page: «Sistema» again.
-        await tester.tap(sidebarSettings());
+        // The Isola stayed open over the page: «Sistema» again.
+        await tester.tap(islandSettings());
         await settle(tester);
         await tester.tap(find.byKey(const Key('discard-confirm')));
         await settle(tester);
@@ -3955,34 +3998,36 @@ void main() {
         expect(page(), findsNothing);
       });
 
-      testWidgets('the sidebar with nothing unsaved goes at once', (
+      testWidgets('the Isola with nothing unsaved goes at once', (
         tester,
       ) async {
         floatAt(['rules']);
         await openPushed(tester);
-        await tester.tap(findTooltip('Apri il menu'));
+        await tester.tap(findTooltip('Apri l\'Isola'));
         await settle(tester);
-        await tester.tap(sidebarSettings());
+        await tester.tap(islandSettings());
         await settle(tester);
         expect(question(), findsNothing);
         expect(shellCalls, ['tab:${NavigationService.tabSettings}']);
       });
 
-      testWidgets('the brand with nothing unsaved goes home at once', (
-        tester,
-      ) async {
-        floatAt(['rules']);
-        await openPushed(tester);
-        await tester.tap(findTooltip('Torna alla plancia'));
-        await settle(tester);
-        expect(question(), findsNothing);
-        expect(shellCalls, ['home']);
-        expect(page(), findsNothing);
-      });
+      testWidgets(
+        '«Plancia» with nothing unsaved goes home at once',
+        variant: _linux,
+        (tester) async {
+          floatAt(['rules']);
+          await openPushed(tester);
+          await tester.tap(board());
+          await settle(tester);
+          expect(question(), findsNothing);
+          expect(shellCalls, ['home']);
+          expect(page(), findsNothing);
+        },
+      );
 
       // Voice commands and the phone link navigate from the app's root
       // navigator (navigateFromAnywhere), with no screen of their own: the
-      // page asks on its own, as for the sidebar.
+      // page asks on its own, as for the Isola.
       testWidgets('voice and the phone link ask as well: two commands in a '
           'row get one question, «Annulla» stays, «Scarta» goes', (
         tester,
@@ -4137,7 +4182,7 @@ void main() {
           floatAt(
             ['rules', 'memory'],
             // Memoria lower down, clear of the header of Regole.
-            at: {'memory': (const Offset(440, 90), const Size(900, 800))},
+            at: {'memory': (const Offset(440, 90), const Size(900, 700))},
           );
           await openPushed(tester);
           await type(tester, 'memory', 'il DB è sqlite');
@@ -4264,38 +4309,38 @@ void main() {
         expect(page(), findsNothing);
       });
 
-      testWidgets('the brand of the code graph pushed above the page asks '
-          'for the page below', (tester) async {
-        Directory('${proj.path}/lib').createSync(recursive: true);
-        File(
-          '${proj.path}/lib/main.dart',
-        ).writeAsStringSync("import 'a.dart';\n\nvoid main() {}\n");
-        File('${proj.path}/lib/a.dart').writeAsStringSync('// file a');
-        floatAt(['rules']);
-        await openPushed(tester);
-        await type(tester, 'rules', 'Rispondi in italiano');
-        await tester.tap(find.byKey(const ValueKey('codeMap.expand')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.byType(CodeGraphScreen), findsOneWidget);
+      testWidgets(
+        '«Plancia» of the code graph pushed above the page asks '
+        'for the page below',
+        variant: _linux,
+        (tester) async {
+          Directory('${proj.path}/lib').createSync(recursive: true);
+          File(
+            '${proj.path}/lib/main.dart',
+          ).writeAsStringSync("import 'a.dart';\n\nvoid main() {}\n");
+          File('${proj.path}/lib/a.dart').writeAsStringSync('// file a');
+          floatAt(['rules']);
+          await openPushed(tester);
+          await type(tester, 'rules', 'Rispondi in italiano');
+          await tester.tap(find.byKey(const ValueKey('codeMap.expand')));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(find.byType(CodeGraphScreen), findsOneWidget);
 
-        Finder graphBrand() => find.descendant(
-          of: find.byType(CodeGraphScreen),
-          matching: findTooltip('Torna alla plancia'),
-        );
-        await tester.tap(graphBrand());
-        await settle(tester);
-        expect(question(), findsOneWidget);
-        await tester.tap(find.byKey(const Key('discard-cancel')));
-        await settle(tester);
-        expect(shellCalls, isEmpty);
-        expect(find.byType(CodeGraphScreen), findsOneWidget);
-        // Below the graph, offstage, still there with its draft.
-        expect(
-          find.byType(ProjectDetailScreen, skipOffstage: false),
-          findsOneWidget,
-        );
-      });
+          await tester.tap(board());
+          await settle(tester);
+          expect(question(), findsOneWidget);
+          await tester.tap(find.byKey(const Key('discard-cancel')));
+          await settle(tester);
+          expect(shellCalls, isEmpty);
+          expect(find.byType(CodeGraphScreen), findsOneWidget);
+          // Below the graph, offstage, still there with its draft.
+          expect(
+            find.byType(ProjectDetailScreen, skipOffstage: false),
+            findsOneWidget,
+          );
+        },
+      );
 
       // The logo reaches the disk after the page left (nothing was unsaved,
       // so «Indietro» went at once): the screen's onSaved must not touch a
@@ -4508,7 +4553,7 @@ void main() {
   );
 
   testWidgets('an existing Next.js project: the screen says what it is, '
-      'offers to adopt its commands, and names the stack in the badge', (
+      'offers to adopt its commands, and names the stack in the console', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1400, 900);
@@ -4542,9 +4587,9 @@ void main() {
     // Era «Progetto NODE».
     expect(find.text('Full-stack · Next.js · pnpm'), findsOneWidget);
     expect(find.text('Riconosciuto: Next.js · pnpm'), findsOneWidget);
-    // In the project's badge and in the console's.
-    expect(find.text('Next.js'), findsNWidgets(2));
-    expect(find.widgetWithText(ElevatedButton, 'Avvia'), findsOneWidget);
+    // In the console's badge; the Isola has it in the line above.
+    expect(find.text('Next.js'), findsOneWidget);
+    expect(find.byKey(const ValueKey('project.run')), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });

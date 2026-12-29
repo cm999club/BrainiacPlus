@@ -231,7 +231,7 @@ class _ActionButton extends ConsumerWidget {
         key: ValueKey('quickActions.action.${action.id}'),
         color: Colors.white.withValues(alpha: 0.04),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
         ),
         clipBehavior: Clip.antiAlias,

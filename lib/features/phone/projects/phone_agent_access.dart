@@ -216,7 +216,7 @@ class _PhoneAgentAccessState extends ConsumerState<PhoneAgentAccess> {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
           color: Neon.deep.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: tint.withValues(alpha: 0.45)),
         ),
         child: Column(
@@ -290,7 +290,9 @@ class _PhoneAgentAccessState extends ConsumerState<PhoneAgentAccess> {
                   backgroundColor: Neon.violet,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(48),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
                 ),
                 child: Text(action),
               ),

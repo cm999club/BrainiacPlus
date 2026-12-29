@@ -135,12 +135,12 @@ class _SummaryRow extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           key: Key('params-row-$name'),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               color: selected
                   ? HudTheme.accent.withValues(alpha: 0.08)
                   : Colors.white.withValues(alpha: 0.03),

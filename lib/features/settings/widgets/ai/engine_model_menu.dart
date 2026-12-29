@@ -90,7 +90,7 @@ MenuStyle engineModelMenuStyle(double width) => MenuStyle(
   maximumSize: WidgetStatePropertyAll(Size(width, double.infinity)),
   shape: WidgetStatePropertyAll(
     RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
     ),
   ),
@@ -99,7 +99,7 @@ MenuStyle engineModelMenuStyle(double width) => MenuStyle(
 /// A menu item's style.
 ButtonStyle engineModelItemStyle() => MenuItemButton.styleFrom(
   padding: const EdgeInsets.all(14),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
   overlayColor: Colors.white,
 );
 
@@ -173,12 +173,12 @@ class EngineModelTrigger extends StatelessWidget {
           key: ValueKey('$keyPrefix.trigger'),
           focusNode: focusNode,
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: Ink(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: Colors.white.withValues(alpha: open ? 0.30 : 0.14),
               ),
@@ -262,7 +262,7 @@ class EngineModelPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: tone.withValues(alpha: 0.45)),
       ),
       child: Text(

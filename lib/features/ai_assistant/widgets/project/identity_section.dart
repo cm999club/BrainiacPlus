@@ -48,7 +48,7 @@ class IdentitySection extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: AppColors.glassBgDark,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.glassBorderDark),
       ),
       child: Column(
@@ -111,7 +111,7 @@ class IdentityIconTile extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: HudTheme.violet.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Icon(icon, size: 14, color: HudTheme.violetSoft),
   );
@@ -132,7 +132,7 @@ class IdentitySaveChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(
@@ -189,7 +189,7 @@ InputDecoration identityInputDecoration({
   hintText: hint,
   errorText: error,
   // On glass the theme's own borders win over this one.
-  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
 );
 
 /// A one-line notice above the form («identity.json illeggibile»).
@@ -206,7 +206,7 @@ class IdentityNotice extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [
@@ -367,7 +367,7 @@ class _IdentityFontFieldState extends State<IdentityFontField> {
             color: HudTheme.panel,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(11),
               side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
             ),
             child: ConstrainedBox(

@@ -192,9 +192,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updMainUnreachable => '无法读取 GitHub 上的项目更新，请稍后再试。';
 
   @override
-  String get settingsHeaderKicker => '设置';
-
-  @override
   String get settingsHeaderTitle => '它如何思考、如何说话、如何行事';
 
   @override
@@ -1819,6 +1816,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyNotSaved => '未保存';
 
   @override
+  String get historyPage => '历史记录';
+
+  @override
   String get historyBranches => '项目分支';
 
   @override
@@ -2090,9 +2090,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get historyUpdate => '更新';
-
-  @override
-  String get historyCloseEsc => '关闭 (Esc)';
 
   @override
   String historyChangesOf(String sha, String title) {
@@ -3450,9 +3447,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get runsNoneFlagged => '没有需要查看的运行：一切正常。';
-
-  @override
-  String get runsTitle => '代理运行记录';
 
   @override
   String get runsGrafana => '在 Grafana 中打开代理仪表板';
@@ -6765,9 +6759,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mainFromTemplate => '从模板开始';
-
-  @override
-  String get mainEyebrow => '自动化';
 
   @override
   String get mainHeadline => '我自己做什么，以及何时做';
@@ -12623,9 +12614,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '几乎所有 MCP 客户端的配置块都相同:变化的是放置它的文件,而不是它的格式。对于不在列表中的客户端,请在其文档中找到配置路径,并把同样的对象粘贴到那里。';
 
   @override
-  String get cnTitle => '连接';
-
-  @override
   String get cnIntro =>
       'BrainiacPlus 可以把自己的工具借给另一个助手:它读取你的项目、对话、记忆和智能体运行记录,还可以请它调查某件事。这与设置中的“MCP 服务器”方向相反,在那里是你使用别人的工具。';
 
@@ -13456,9 +13444,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cafSearch => '搜索 ArtCraft 应用…';
-
-  @override
-  String get cafScreenTitle => '创意应用';
 
   @override
   String get cafScreenIntro =>
@@ -16690,16 +16675,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String sbUnavailable(String what) {
-    return '$what 不可用';
-  }
-
-  @override
-  String sbPercent(String what, int p) {
-    return '$what 百分之 $p';
-  }
-
-  @override
   String get ctSearch => '搜索…';
 
   @override
@@ -16707,9 +16682,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sbCloseMenu => '关闭菜单';
-
-  @override
-  String get sbDestinations => '目的地';
 
   @override
   String get sbWorkspace3d => 'Workspace V.3D';
@@ -16733,9 +16705,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sbConnections => '连接';
 
   @override
-  String get sbMachine => '机器';
-
-  @override
   String get sbCpu => '处理器';
 
   @override
@@ -16746,9 +16715,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sbDisk => '磁盘';
-
-  @override
-  String get sbFunctions => '功能';
 
   @override
   String get sbCustomizeBoard => '自定义仪表板';
@@ -16775,9 +16741,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ctBackToBoard => '返回仪表板';
 
   @override
-  String get ctBrandBack => 'BrainiacPlus，返回仪表板';
-
-  @override
   String get ctGrid => '网格';
 
   @override
@@ -16785,9 +16748,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ctClear => '清空';
-
-  @override
-  String get ctOpenMenu => '打开菜单';
 
   @override
   String ctLogoOf(String name) {
@@ -18220,9 +18180,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cgFoldersCaps => '文件夹';
-
-  @override
   String get cgGrowth => '增长';
 
   @override
@@ -18242,14 +18199,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cgLocal => '邻域';
-
-  @override
-  String get cgCodeCaps => '代码';
-
-  @override
-  String cgTitle(String name) {
-    return '代码图 · $name';
-  }
 
   @override
   String usPeriodName(String p) {
@@ -18555,9 +18504,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usChipTipLower => '本地 AI 的用量和节省';
 
   @override
-  String get usTitleCaps => '用量和节省';
-
-  @override
   String get usNothingYet => '还没有记录';
 
   @override
@@ -18726,15 +18672,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kgOpenCode => '在代码图中打开';
 
   @override
-  String get kgNodes => '节点';
-
-  @override
-  String get kgLinks => '连接';
-
-  @override
-  String get kgTitle => '知识图谱';
-
-  @override
   String get kgAll => '全部';
 
   @override
@@ -18748,9 +18685,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get baRunning => '运行中';
-
-  @override
-  String get raTitle => '最近活动';
 
   @override
   String get raSubtitle => '这台机器上发生的事，最新的在前';
@@ -20243,12 +20177,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String rtMissing(String path) {
     return '文件夹 $path 不存在。';
   }
-
-  @override
-  String get tbBackToBoard => '返回面板（Esc）';
-
-  @override
-  String get tbChats => '你的对话（Ctrl+L）';
 
   @override
   String get tbDetachVitals => '将监控指标分离到窗口';
@@ -32274,6 +32202,139 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String depHere(int here, int all) {
     return '已有 $here/$all';
+  }
+
+  @override
+  String get barRail => '导轨';
+
+  @override
+  String get barBoard => '主面板';
+
+  @override
+  String get barProjects => '项目';
+
+  @override
+  String get barChat => '聊天';
+
+  @override
+  String get barAgents => '智能体';
+
+  @override
+  String get barCore => 'Core：提问或创建';
+
+  @override
+  String get barCoreQuestion => 'Core：有一个问题要问你';
+
+  @override
+  String get barOpenIsland => '打开顶栏菜单';
+
+  @override
+  String get barCloseIsland => '关闭顶栏菜单';
+
+  @override
+  String get barQuestion => '有一个问题要问你';
+
+  @override
+  String get barIHaveQuestion => '我有一个问题要问你';
+
+  @override
+  String get barImHere => '我在这里';
+
+  @override
+  String get barAnswer => '回答';
+
+  @override
+  String get barSearch => '搜索项目或页面';
+
+  @override
+  String get barNothing => '没有这个名称的内容';
+
+  @override
+  String get barReopen => '重新打开项目';
+
+  @override
+  String get barDestinations => '前往';
+
+  @override
+  String get barSettings => '设置';
+
+  @override
+  String get barFunctions => '功能';
+
+  @override
+  String get barMachine => '设备';
+
+  @override
+  String get barDetachMachine => '分离 CPU 和内存';
+
+  @override
+  String cgCounts(int folders, int files) {
+    return '$folders 个文件夹 · $files 个文件';
+  }
+
+  @override
+  String kgCounts(int nodes, int links) {
+    return '$nodes 个节点 · $links 条连接';
+  }
+
+  @override
+  String get barWriteHere => '写在这里';
+
+  @override
+  String get barRunOn => '在哪里启动';
+
+  @override
+  String get barWhat => '你想做什么？';
+
+  @override
+  String get barSend => '发送';
+
+  @override
+  String get barCreate => '创建';
+
+  @override
+  String get barNewProject => '项目';
+
+  @override
+  String get barNewChat => '聊天';
+
+  @override
+  String get barNewJob => '任务';
+
+  @override
+  String get barNewJobTip => '写一个在后台完成的任务';
+
+  @override
+  String get barWhatJob => '要在后台完成什么任务？';
+
+  @override
+  String get barJobs => '进行中的任务';
+
+  @override
+  String get barNoJobs => '没有进行中的任务';
+
+  @override
+  String get barJobWorking => '进行中';
+
+  @override
+  String get barJobQueued => '排队中';
+
+  @override
+  String get barJobWaits => '等你';
+
+  @override
+  String barAgentsWaiting(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个智能体在等你',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String barMeter(String name, int value) {
+    return '$name：百分之$value';
   }
 
   @override

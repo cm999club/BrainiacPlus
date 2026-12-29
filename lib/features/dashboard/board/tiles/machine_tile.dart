@@ -113,7 +113,7 @@ class MachineRow extends StatelessWidget {
       button: true,
       label: context.l10n.tbDetail(label),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         onTap: () => Navigator.of(context).pushNamed(route),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),

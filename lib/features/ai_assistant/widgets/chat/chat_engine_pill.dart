@@ -141,7 +141,7 @@ class ChatEnginePill extends ConsumerWidget {
           color: onReserve
               ? HudTheme.amber.withValues(alpha: 0.12)
               : Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: onReserve
                 ? HudTheme.amber.withValues(alpha: 0.5)

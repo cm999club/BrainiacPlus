@@ -36,7 +36,7 @@ class BrandHero extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: ground,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -179,7 +179,7 @@ class _Sample extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: ground,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -223,7 +223,7 @@ class _Sample extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: of(i.surface),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,7 +269,7 @@ class _Sample extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
       color: fill,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
     ),
     child: Text(
       label,
@@ -314,7 +314,7 @@ class BrandLogoGrounds extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(11),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.3),
                   ),

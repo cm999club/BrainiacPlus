@@ -388,7 +388,7 @@ class _EchoGuideState extends ConsumerState<EchoGuide> {
     padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
     decoration: BoxDecoration(
       color: const Color.fromRGBO(10, 5, 36, .6),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
     ),
     child: Row(
@@ -507,7 +507,7 @@ class _StepRow extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
                     selected: open,
                     titleWidget: InkWell(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       onTap: onToggle,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),

@@ -3,6 +3,7 @@
 /// branches on the left, the chosen one on the right, the time bar on top.
 library;
 
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/services/service_logo.dart';
 import '../../../core/widgets/service_mark.dart';
 import '../../connections/git_github_info.dart';
@@ -122,61 +123,65 @@ class _ProjectHistoryScreenState extends ConsumerState<ProjectHistoryScreen> {
     return Scaffold(
       backgroundColor: HudTheme.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              _Header(
-                projectPath: _path,
-                projectName: widget.projectName,
-                search: _search,
-              ),
-              const SizedBox(height: 12),
-              if (trial != null) ...[
-                TrialBanner(
-                  state: trial,
-                  onReturn: () => returnToPresent(context, ref, _path, trial),
-                  onKeep: () => keepTrialAsBranch(context, ref, _path),
-                ),
-                const SizedBox(height: 12),
-              ],
-              SetAsideList(projectPath: _path),
-              if (page.commits.isNotEmpty) ...[
-                TimeBar(projectPath: _path),
-                const SizedBox(height: 12),
-              ],
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Column(
+          children: [
+            _TopBar(projectPath: _path, projectName: widget.projectName),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
                   children: [
-                    Expanded(
-                      flex: 3,
-                      child: _Card(
-                        child: HistoryList(
-                          projectPath: _path,
-                          onSave: actions.save,
-                        ),
+                    _Header(projectPath: _path, search: _search),
+                    const SizedBox(height: 12),
+                    if (trial != null) ...[
+                      TrialBanner(
+                        state: trial,
+                        onReturn: () =>
+                            returnToPresent(context, ref, _path, trial),
+                        onKeep: () => keepTrialAsBranch(context, ref, _path),
                       ),
-                    ),
-                    const SizedBox(width: 12),
+                      const SizedBox(height: 12),
+                    ],
+                    SetAsideList(projectPath: _path),
+                    if (page.commits.isNotEmpty) ...[
+                      TimeBar(projectPath: _path),
+                      const SizedBox(height: 12),
+                    ],
                     Expanded(
-                      flex: 2,
-                      child: _Card(
-                        child: selection == null
-                            ? const SizedBox.shrink()
-                            : CommitDetail(
-                                key: ValueKey('hist.detail.$selection'),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: _Card(
+                              child: HistoryList(
                                 projectPath: _path,
-                                commit: selected,
-                                actions: actions,
+                                onSave: actions.save,
                               ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 2,
+                            child: _Card(
+                              child: selection == null
+                                  ? const SizedBox.shrink()
+                                  : CommitDetail(
+                                      key: ValueKey('hist.detail.$selection'),
+                                      projectPath: _path,
+                                      commit: selected,
+                                      actions: actions,
+                                    ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -191,7 +196,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: kSurface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       border: Border.all(color: kLine),
     ),
     clipBehavior: Clip.antiAlias,
@@ -199,21 +204,60 @@ class _Card extends StatelessWidget {
   );
 }
 
-class _Header extends ConsumerWidget {
-  const _Header({
-    required this.projectPath,
-    required this.projectName,
-    required this.search,
-  });
+class _TopBar extends ConsumerWidget {
+  const _TopBar({required this.projectPath, required this.projectName});
+
   final String projectPath;
   final String projectName;
-  final TextEditingController search;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final branch = ref.watch(headBranchProvider(projectPath)).valueOrNull;
     final ab = ref.watch(aheadBehindProvider(projectPath)).valueOrNull;
     final online = ref.watch(onlinePlaceProvider(projectPath));
+    final t = context.l10n;
+    return IslandBar(
+      title: projectName,
+      subtitle: ab == null
+          ? t.historyPage
+          : '${t.historyPage} · '
+                '${t.historyAheadBehind('${ab.ahead}', '${ab.behind}')}',
+      subtitleSpoken: ab == null
+          ? null
+          : '${t.historyPage}. '
+                '${t.historyAheadBehindTooltip}: ${ab.ahead}, ${ab.behind}',
+      leading: const ServiceMark(logos: [ServiceLogo.git], size: 22),
+      inside: [
+        ActionChip(
+          key: const ValueKey('hist.branch'),
+          tooltip: t.historyBranches,
+          avatar: const Icon(AppIcons.gitBranch, size: 14),
+          label: Text('${branch ?? t.historyDetached} ▾'),
+          onPressed: () => showBranchesPanel(context, projectPath),
+        ),
+      ],
+      actions: [
+        const GitInfoButton(GitInfoTopic.git),
+        TextButton.icon(
+          key: const ValueKey('hist.update.open'),
+          onPressed: () => showUpdate(context, projectPath),
+          icon: const Icon(AppIcons.download, size: 16),
+          label: Text(
+            online == null ? t.historyPull : t.historyPullFrom(online.name),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Header extends ConsumerWidget {
+  const _Header({required this.projectPath, required this.search});
+  final String projectPath;
+  final TextEditingController search;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(historyFilterProvider(projectPath));
     void setFilter(AuthorFilter f) =>
         ref.read(historyFilterProvider(projectPath).notifier).state = (
@@ -223,63 +267,6 @@ class _Header extends ConsumerWidget {
 
     return Column(
       children: [
-        Row(
-          children: [
-            IconButton(
-              tooltip: context.l10n.commonBack,
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(AppIcons.arrowBack),
-              color: Colors.white,
-            ),
-            const SizedBox(width: 4),
-            const ServiceMark(logos: [ServiceLogo.git], size: 22, gap: 10),
-            Flexible(
-              child: Text(
-                projectName,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: kText,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            ActionChip(
-              key: const ValueKey('hist.branch'),
-              tooltip: context.l10n.historyBranches,
-              avatar: const Icon(AppIcons.gitBranch, size: 14),
-              label: Text('${branch ?? context.l10n.historyDetached} ▾'),
-              onPressed: () => showBranchesPanel(context, projectPath),
-            ),
-            const SizedBox(width: 4),
-            const GitInfoButton(GitInfoTopic.git),
-            const SizedBox(width: 8),
-            if (ab != null)
-              Tooltip(
-                message: context.l10n.historyAheadBehindTooltip,
-                child: Text(
-                  context.l10n.historyAheadBehind(
-                    '${ab.ahead}',
-                    '${ab.behind}',
-                  ),
-                  style: TextStyle(color: kTextDim),
-                ),
-              ),
-            const Spacer(),
-            TextButton.icon(
-              key: const ValueKey('hist.update.open'),
-              onPressed: () => showUpdate(context, projectPath),
-              icon: const Icon(AppIcons.download, size: 16),
-              label: Text(
-                online == null
-                    ? context.l10n.historyPull
-                    : context.l10n.historyPullFrom(online.name),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
@@ -295,7 +282,7 @@ class _Header extends ConsumerWidget {
                     hintText: context.l10n.historySearchHint,
                     hintStyle: TextStyle(color: kTextFaint),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                     ),
                   ),
                   onChanged: (q) =>

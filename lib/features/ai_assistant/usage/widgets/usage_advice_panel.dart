@@ -146,7 +146,7 @@ class _Advice extends StatelessWidget {
         height: 32,
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
         ),
         child: Icon(icon, size: 16, color: color),
       ),

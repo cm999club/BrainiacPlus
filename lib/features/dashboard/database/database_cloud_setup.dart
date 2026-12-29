@@ -158,14 +158,14 @@ class CloudChooser extends ConsumerWidget {
             Material(
               color: SupabaseLook.page,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 side: const BorderSide(color: SupabaseLook.line),
               ),
               child: ListTile(
                 key: ValueKey('db.cloud.${c.ref}'),
                 enabled: !busy,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 leading: const SupabaseSymbol(size: 20),
                 title: DbText(c.name),

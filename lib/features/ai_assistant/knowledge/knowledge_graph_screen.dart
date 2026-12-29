@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/graph/force_layout.dart';
 import '../../../core/graph/graph_groups.dart';
 import '../../../core/graph/graph_query.dart';
@@ -42,8 +43,6 @@ import 'knowledge_graph_view.dart';
 import 'memory_graph_model.dart';
 import 'memory_graph_query.dart';
 import '../../../core/widgets/page_nav.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
 
 /// Full-screen view of the assistant's knowledge graph — the memory of every
 /// task it has run and what each touched. Interactive: the field on top
@@ -1021,7 +1020,7 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: const Color(0xF0101418),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         child: Column(
@@ -1061,9 +1060,8 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
     );
   }
 
-  /// Below this width the header drops the counts and shortens the chip,
-  /// so the title still reads.
-  static const _compactHeader = 700.0;
+  /// In a window narrower than this 🌱 and the filters show their glyph.
+  static const _compactWindow = 1100.0;
 
   Widget _header(
     BuildContext context,
@@ -1071,118 +1069,36 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
     GraphViewSettings? settings, {
     required bool playing,
   }) {
-    final nodes = graph.nodes.length;
-    final edges = graph.edges.length;
     final active = settings == null ? 0 : activeFilterCount(settings.filters);
     final open = settings?.panelOpen ?? false;
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxWidth < _compactHeader;
-            return Row(
-              children: [
-                const PageNavCluster(),
-                const SizedBox(width: 4),
-                // Expanded: il grappolo a sinistra è cresciuto di un
-                // hamburger, e un titolo a larghezza fissa faceva traboccare
-                // la riga a 768px invece di accorciarsi. I conteggi stanno
-                // con il titolo e cedono il posto per primi: la legenda li
-                // ripete, 🌱 «Crescita» e i filtri no.
-                Expanded(
-                  child: _titleAndCounts(
-                    counts: compact
-                        ? null
-                        : '$nodes ${nodes == 1 ? 'NODO' : context.l10n.kgNodes} · '
-                              '$edges ${edges == 1 ? 'COLLEGAMENTO' : context.l10n.kgLinks}',
-                  ),
-                ),
-                if (active > 0) ...[
-                  const SizedBox(width: 8),
-                  GraphFiltersChip(
-                    count: active,
-                    onReset: _resetFilters,
-                    compact: compact,
-                  ),
-                ],
-                const SizedBox(width: 4),
-                _growthButton(
-                  graph,
-                  settings,
-                  playing: playing,
-                  compact: compact,
-                ),
-                IconButton(
-                  tooltip: context.l10n.cgGraphSettings,
-                  isSelected: open,
-                  onPressed: settings == null ? null : () => _setPanel(!open),
-                  icon: const Icon(AppIcons.slidersHorizontal, size: 18),
-                  color: HudTheme.accent,
-                  style: IconButton.styleFrom(
-                    backgroundColor: open
-                        ? HudTheme.accent.withValues(alpha: 0.18)
-                        : Colors.transparent,
-                  ),
-                ),
-                // L'icona «Esecuzioni degli agenti» viveva qui: adesso è una
-                // riga con un nome scritto nella sidebar, raggiungibile da
-                // ogni pagina invece che solo da questa.
-              ],
-            );
-          },
+    final compact = MediaQuery.sizeOf(context).width < _compactWindow;
+    return IslandBar(
+      title: context.l10n.sbKnowledgeGraph,
+      subtitle: context.l10n.kgCounts(graph.nodes.length, graph.edges.length),
+      leading: const Icon(AppIcons.network),
+      actions: [
+        if (active > 0) ...[
+          GraphFiltersChip(
+            count: active,
+            onReset: _resetFilters,
+            compact: compact,
+          ),
+          const SizedBox(width: 4),
+        ],
+        _growthButton(graph, settings, playing: playing, compact: compact),
+        IconButton(
+          tooltip: context.l10n.cgGraphSettings,
+          isSelected: open,
+          onPressed: settings == null ? null : () => _setPanel(!open),
+          icon: const Icon(AppIcons.slidersHorizontal, size: 18),
+          color: HudTheme.accent,
+          style: IconButton.styleFrom(
+            backgroundColor: open
+                ? HudTheme.accent.withValues(alpha: 0.18)
+                : Colors.transparent,
+          ),
         ),
-      ),
-    );
-  }
-
-  /// The title, then [counts] at the right end of the room left, only
-  /// when they fit beside at least [_titleRoom] of title.
-  static const _titleRoom = 120.0;
-
-  static const _countsStyle = TextStyle(
-    color: HudTheme.accent,
-    fontFamily: 'monospace',
-    fontSize: 11,
-    letterSpacing: 1,
-  );
-
-  Widget _titleAndCounts({required String? counts}) {
-    final title = PageTitle(
-      child: Text(
-        context.l10n.kgTitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 3,
-        ),
-      ),
-    );
-    if (counts == null) return title;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: counts, style: _countsStyle),
-          maxLines: 1,
-          textDirection: TextDirection.ltr,
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout();
-        final width = painter.width;
-        painter.dispose();
-        final fits = constraints.maxWidth >= width + 10 + _titleRoom;
-        return Row(
-          children: [
-            Expanded(child: title),
-            if (fits) ...[
-              const SizedBox(width: 10),
-              Text(counts, maxLines: 1, style: _countsStyle),
-            ],
-          ],
-        );
-      },
+      ],
     );
   }
 
@@ -1282,7 +1198,7 @@ class _ModeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.3)),
       ),
       child: Row(

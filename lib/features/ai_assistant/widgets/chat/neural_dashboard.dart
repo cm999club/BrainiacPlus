@@ -118,7 +118,7 @@ class _NeuralDashboardState extends ConsumerState<NeuralDashboard>
           margin: const EdgeInsets.fromLTRB(_marginH, 4, _marginH, 8),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.32),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(color: color.withValues(alpha: 0.25)),
           ),
           // Not an IntrinsicHeight: it guesses the height of rows that wrap,

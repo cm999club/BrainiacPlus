@@ -82,7 +82,7 @@ class _CraftAppCardState extends State<CraftAppCard> {
               Colors.white.withValues(alpha: 0.025),
             ],
           ),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           border: Border.all(
             color: _hover
                 ? tint.withValues(alpha: 0.55)
@@ -268,7 +268,7 @@ class _Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: tone.withValues(alpha: 0.4)),
       ),
       child: Text(

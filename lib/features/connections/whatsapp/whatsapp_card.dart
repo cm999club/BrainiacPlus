@@ -216,7 +216,7 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: tone.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -260,7 +260,7 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
                   ),
                   decoration: BoxDecoration(
                     color: tone.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     linked ? t.waStatusLinked : t.waStatusTodo,
@@ -324,7 +324,7 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Image.memory(
                   Uint8List.fromList(png),
@@ -463,7 +463,7 @@ class _WhatsappCardState extends ConsumerState<WhatsappCard> {
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.28),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Column(

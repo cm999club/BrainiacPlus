@@ -201,7 +201,7 @@ class _ProjectFieldState extends ConsumerState<ProjectField> {
       semanticLabel: name,
       color: HudTheme.panel,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         side: BorderSide(color: AutomationInk.edge),
       ),
       // Largo quanto il campo, come il menu di prima; alto al più 360 px,
@@ -427,7 +427,7 @@ class _ProjectFieldState extends ConsumerState<ProjectField> {
 
   /// Il fuoco del campo: l'anello viola tenue di 2 px dell'area.
   static final _focused = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: HudTheme.violetSoft, width: 2),
   );
 

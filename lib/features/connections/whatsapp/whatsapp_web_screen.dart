@@ -114,35 +114,41 @@ class _WhatsappWebScreenState extends ConsumerState<WhatsappWebScreen> {
               ),
           ],
         ),
-        body: Column(
-          children: [
-            if (_problem case final p?)
-              Container(
-                key: const ValueKey('waweb.problem'),
-                width: double.infinity,
-                color: HudTheme.danger.withValues(alpha: 0.14),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                child: Text(
-                  t.waOpenWebFailed(p),
-                  style: const TextStyle(color: HudTheme.danger, fontSize: 12),
-                ),
-              ),
-            Expanded(
-              child: view == null
-                  ? Center(
-                      key: const ValueKey('waweb.unsupported'),
-                      child: Text(t.waOpenWebOnlyLinux),
-                    )
-                  : Offstage(
-                      key: const ValueKey('waweb.view'),
-                      offstage: !onTop,
-                      child: view.view,
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              if (_problem case final p?)
+                Container(
+                  key: const ValueKey('waweb.problem'),
+                  width: double.infinity,
+                  color: HudTheme.danger.withValues(alpha: 0.14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    t.waOpenWebFailed(p),
+                    style: const TextStyle(
+                      color: HudTheme.danger,
+                      fontSize: 12,
                     ),
-            ),
-          ],
+                  ),
+                ),
+              Expanded(
+                child: view == null
+                    ? Center(
+                        key: const ValueKey('waweb.unsupported'),
+                        child: Text(t.waOpenWebOnlyLinux),
+                      )
+                    : Offstage(
+                        key: const ValueKey('waweb.view'),
+                        offstage: !onTop,
+                        child: view.view,
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -69,7 +69,7 @@ class _SystemInstallBannerState extends ConsumerState<SystemInstallBanner> {
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
       decoration: BoxDecoration(
         color: amber.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: amber.withValues(alpha: 0.35)),
       ),
       child: Column(

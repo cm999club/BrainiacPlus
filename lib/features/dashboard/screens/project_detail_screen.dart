@@ -5,6 +5,9 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../../core/widgets/bar/bar_metrics.dart';
+import '../../../core/widgets/bar/rail_frame.dart';
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/services/service_logo.dart';
 import '../../../core/widgets/service_mark.dart';
 import '../../connections/git_github_info.dart';
@@ -134,9 +137,6 @@ import '../widgets/hud/hud_theme.dart';
 import '../widgets/panels/floating_panel.dart';
 import '../widgets/panels/resizable_split.dart';
 import '../../../core/widgets/page_nav.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
-import '../../../core/window/title_with_actions.dart';
 import '../../../core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
@@ -1021,7 +1021,21 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   /// keeps the full width — it's the primary surface here.
   static const _wideBreakpoint = 980.0;
 
-  bool get _isWide => MediaQuery.of(context).size.width >= _wideBreakpoint;
+  bool get _isWide => _pageSize.width >= _wideBreakpoint;
+
+  /// The page without the room of the Binario beside it.
+  Size get _pageSize =>
+      MediaQuery.paddingOf(context).deflateSize(MediaQuery.sizeOf(context));
+
+  /// Where the floating panels live: the page under the bar.
+  Size get _floatSize {
+    final page = _pageSize;
+    return Size(page.width, math.max(0, page.height - BarMetrics.rowHeight));
+  }
+
+  /// Too narrow for the Isola to hold the project's name and the words of
+  /// its buttons.
+  bool get _barIsTight => _pageSize.width < 860;
 
   /// Toggles the project context — inline rail on desktop, overlay drawer on
   /// narrow screens — so the assistant can go full-width for focused work.
@@ -1401,47 +1415,52 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                                     box.maxHeight,
                                   ),
                                 ),
-                                ConsoleDock(
-                                  projectPath: project.path,
-                                  open: _consoleOpen,
-                                  height: _dockHeight(box.maxHeight),
-                                  onOpenFile: (path) {
-                                    // Behind the whole-page console it would
-                                    // open unseen.
-                                    if (_consoleMax) {
-                                      setState(() => _consoleMax = false);
-                                    }
-                                    _openInCode(path);
-                                  },
-                                  onAsk: ref.watch(chatTaskRunningProvider)
-                                      ? null
-                                      : _askAboutOutput,
-                                  maximized: _consoleMax,
-                                  onMaximize: () => setState(
-                                    () => _consoleMax = !_consoleMax,
+                                _besideRail(
+                                  ConsoleDock(
+                                    projectPath: project.path,
+                                    open: _consoleOpen,
+                                    height: _dockHeight(box.maxHeight),
+                                    onOpenFile: (path) {
+                                      // Behind the whole-page console it would
+                                      // open unseen.
+                                      if (_consoleMax) {
+                                        setState(() => _consoleMax = false);
+                                      }
+                                      _openInCode(path);
+                                    },
+                                    onAsk: ref.watch(chatTaskRunningProvider)
+                                        ? null
+                                        : _askAboutOutput,
+                                    maximized: _consoleMax,
+                                    onMaximize: () => setState(
+                                      () => _consoleMax = !_consoleMax,
+                                    ),
+                                    onResize: (dy) => setState(() {
+                                      // From the whole page the pull goes on
+                                      // from there, it does not jump.
+                                      if (_consoleMax) _consoleHeight = 620;
+                                      _consoleMax = false;
+                                      _consoleHeight = (_consoleHeight - dy)
+                                          .clamp(120.0, 620.0);
+                                      _remember(
+                                        _layout.withConsoleHeight(
+                                          _consoleHeight,
+                                        ),
+                                      );
+                                    }),
+                                    onToggle: () => setState(
+                                      () => _consoleOpen = !_consoleOpen,
+                                    ),
+                                    onOpen: () =>
+                                        setState(() => _consoleOpen = true),
+                                    // Con un compito già in corso, «Risolvi»
+                                    // cambiava modalità sotto di lui e lo
+                                    // staccava: aspetta che finisca.
+                                    onResolve:
+                                        ref.watch(chatTaskRunningProvider)
+                                        ? null
+                                        : _resolveWithAi,
                                   ),
-                                  onResize: (dy) => setState(() {
-                                    // From the whole page the pull goes on
-                                    // from there, it does not jump.
-                                    if (_consoleMax) _consoleHeight = 620;
-                                    _consoleMax = false;
-                                    _consoleHeight = (_consoleHeight - dy)
-                                        .clamp(120.0, 620.0);
-                                    _remember(
-                                      _layout.withConsoleHeight(_consoleHeight),
-                                    );
-                                  }),
-                                  onToggle: () => setState(
-                                    () => _consoleOpen = !_consoleOpen,
-                                  ),
-                                  onOpen: () =>
-                                      setState(() => _consoleOpen = true),
-                                  // Con un compito già in corso, «Risolvi»
-                                  // cambiava modalità sotto di lui e lo
-                                  // staccava: aspetta che finisca.
-                                  onResolve: ref.watch(chatTaskRunningProvider)
-                                      ? null
-                                      : _resolveWithAi,
                                 ),
                               ],
                             ),
@@ -1483,8 +1502,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                           ],
                         ),
                       ),
-                    // Panels the user popped out into floating windows.
-                    ..._floatingPanels(),
+                    // Panels the user popped out into floating windows:
+                    // under the bar, so that none of them covers the Isola
+                    // or − ◾ ×.
+                    Positioned.fill(
+                      top: BarMetrics.rowHeight,
+                      child: Stack(children: _floatingPanels()),
+                    ),
                   ],
                 ),
               ),
@@ -1928,9 +1952,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     }
     // Under the pointer, by its title bar.
     final offset = clampToBounds(
-      at - Offset(size.width / 2, 18),
+      at -
+          MediaQuery.paddingOf(context).topLeft -
+          Offset(size.width / 2, BarMetrics.rowHeight + 18),
       size,
-      MediaQuery.sizeOf(context),
+      _floatSize,
     );
     _float(id);
     if (_floating.contains(id)) {
@@ -2732,7 +2758,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
 
   List<Widget> _floatingPanels() {
     final specs = _panelSpecs();
-    final bounds = MediaQuery.sizeOf(context);
+    final bounds = _floatSize;
     final panels = <Widget>[];
     var i = 0;
     for (final id in _floating) {
@@ -2746,11 +2772,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           // picked from, not over them.
           ? (id == _pAgentRun || id == _pAgents
                 ? clampToBounds(
-                    Offset(bounds.width - size.width - 24, 90),
+                    Offset(bounds.width - size.width - 24, 12),
                     size,
                     bounds,
                   )
-                : Offset(120.0 + i * 36, 90.0 + i * 36))
+                : Offset(120.0 + i * 36, 12.0 + i * 36))
           : clampToBounds(saved.offset, size, bounds);
       i++;
       panels.add(
@@ -2915,98 +2941,273 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     );
   }
 
-  /// The first row of the page, which is also the window's title bar
-  /// (spec 2026-11-06-app-title-bar-design.md): ☰ ← · the project · Vite,
-  /// Avvia, Compila, Test, ⋯ · − □ ×, with the drag. Where the actions would
-  /// squeeze the name, they go on a second line of the same bar.
-  Widget _titleBar(bool wide, bool running) =>
-      AppTitleBar(child: _header(wide, running));
-
-  Widget _header(bool wide, bool running) {
+  /// The first row of the page (spec 2026-12-29-barra-unica-design.md): the
+  /// Isola says which project this is and holds what matters now, where it
+  /// runs and Avvia or Ferma; beside it Compila, Test and ⋯; then − ◾ ×.
+  /// The same actions are in the open Isola with their names.
+  Widget _titleBar(bool wide, bool running) {
     final contextShown = wide ? _railOpen : _drawerOpen;
     final identity = ref.watch(projectIdentityProvider(project.path));
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-      // Level with the first line: when the actions go to a second line of
-      // the bar, ☰ ← and the icons on the right stay beside the name.
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // The way home pops every route at once, which a PopScope does
-          // not see: it asks through this.
-          // The brand goes home through goToDashboard, which asks the
-          // leave guards: _canLeave is among them (initState).
-          const PageNavCluster(),
-          SizedBox(
-            height: 48,
-            child: Center(
-              child: ProjectLogo(
-                projectPath: project.path,
-                title: _projectTitle,
-                identity: identity,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TitleWithActions(
-              title: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PageTitle(
-                    child: Text(
-                      _projectTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    _subtitle(identity),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-              actions: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: _actionChildren(running),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // The app-wide emulator, visible from every project.
-          const SizedBox(height: 48, child: Center(child: EmulatorChip())),
-          // Toggle the project context so the assistant can fill the width.
-          IconButton(
-            tooltip: contextShown ? _t.pdHideContext : _t.pdShowContext,
-            onPressed: _toggleContext,
-            icon: Icon(
-              contextShown
-                  ? Icons.vertical_split
-                  : Icons.vertical_split_outlined,
-              color: contextShown
-                  ? HudTheme.accentGlow
-                  : Colors.white.withValues(alpha: 0.55),
-              size: 20,
-            ),
-          ),
-        ],
+    final canBuild =
+        !_madeOfFiles && ProjectRunner.buildCommandFor(project.path) != null;
+    final canTest = ProjectRunner.testCommandFor(project.path) != null;
+    return IslandBar(
+      title: _projectTitle,
+      subtitle: _subtitle(identity),
+      leading: ProjectLogo(
+        projectPath: project.path,
+        title: _projectTitle,
+        identity: identity,
+        size: 32,
       ),
+      inside: [
+        if (_kind == ProjectKind.flutter) _targetPicker(running),
+        if (_kind == ProjectKind.flutter && _target == RunTarget.android)
+          AndroidDevicePicker(
+            picked: _androidDevice,
+            onPicked: (serial) => setState(() => _androidDevice = serial),
+          ),
+        ?_runButton(running),
+      ],
+      actions: [
+        // The app-wide emulator, visible from every project.
+        const EmulatorChip(),
+        if (running)
+          OpenServerButton(projectPath: project.path)
+        else ...[
+          // Toolchain actions in plain sight — the ⋯ menu keeps them too,
+          // but Build/Test are daily drivers, not settings.
+          if (canBuild)
+            _barAction(
+              Icons.construction_outlined,
+              _t.pdBuild,
+              _buildProject,
+              const ValueKey('project.build'),
+            ),
+          if (canTest)
+            _barAction(
+              Icons.fact_check_outlined,
+              _t.pdTest,
+              _testProject,
+              const ValueKey('project.test'),
+            ),
+          // Fast launch: opens the already-built artifact (no rebuild).
+          if (_kind == ProjectKind.flutter)
+            _FastLaunchButton(
+              target: _target,
+              available: ProjectRunner.canFastLaunch(project.path, _target),
+              onPressed: _fastLaunch,
+            ),
+        ],
+        // Toggle the project context so the assistant can fill the width.
+        IconButton(
+          tooltip: contextShown ? _t.pdHideContext : _t.pdShowContext,
+          onPressed: _toggleContext,
+          icon: Icon(
+            contextShown ? Icons.vertical_split : Icons.vertical_split_outlined,
+            color: contextShown
+                ? HudTheme.accentGlow
+                : Colors.white.withValues(alpha: 0.7),
+            size: 20,
+          ),
+        ),
+        _moreMenu(),
+      ],
+      commands: [
+        if (running)
+          IslandCommand(
+            icon: Icons.stop_rounded,
+            label: _t.pdStop,
+            onTap: _stop,
+            primary: true,
+          )
+        else if (ProjectRunner.canRun(project.path))
+          IslandCommand(
+            icon: _madeOfFiles ? AppIcons.fileVideo : Icons.play_arrow_rounded,
+            label: _madeOfFiles ? _t.pdRenderVideo : _t.pdRun,
+            onTap: _run,
+            primary: true,
+          ),
+        if (!running && canBuild)
+          IslandCommand(
+            icon: Icons.construction_outlined,
+            label: _t.pdBuild,
+            onTap: _buildProject,
+          ),
+        if (!running && canTest)
+          IslandCommand(
+            icon: Icons.fact_check_outlined,
+            label: _t.pdTest,
+            onTap: _testProject,
+          ),
+        if (!running &&
+            _kind == ProjectKind.flutter &&
+            ProjectRunner.canFastLaunch(project.path, _target))
+          IslandCommand(
+            icon: AppIcons.zap,
+            label: _t.pdFastLaunch,
+            onTap: _fastLaunch,
+          ),
+        IslandCommand(
+          icon: Icons.folder_open,
+          label: _t.pdOpenFolder,
+          onTap: () => openWithSystem(project.path),
+        ),
+      ],
     );
   }
+
+  /// The console at the bottom, with a breath from the glass of the Binario.
+  Widget _besideRail(Widget dock) => RailFrame.isShown(context)
+      ? Padding(
+          padding: const EdgeInsets.only(left: BarMetrics.margin),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(9)),
+            child: dock,
+          ),
+        )
+      : dock;
+
+  void _buildProject() =>
+      _startCmd(ProjectRunner.buildCommandFor(project.path), title: 'build');
+
+  void _testProject() =>
+      _startCmd(ProjectRunner.testCommandFor(project.path), title: 'test');
+
+  Widget _barAction(
+    IconData icon,
+    String label,
+    VoidCallback onPressed,
+    Key key,
+  ) => IconButton(
+    key: key,
+    tooltip: label,
+    onPressed: onPressed,
+    icon: Icon(icon, size: 19),
+    color: Colors.white,
+  );
+
+  /// Avvia, Ferma, or the render of a project of files. Null: nothing to
+  /// start.
+  Widget? _runButton(bool running) {
+    Widget button(
+      Key key,
+      IconData icon,
+      String label,
+      VoidCallback onPressed, {
+      required Color fill,
+      required Color ink,
+    }) {
+      final style = FilledButton.styleFrom(
+        backgroundColor: fill,
+        foregroundColor: ink,
+        minimumSize: Size(_barIsTight ? 52 : 0, 44),
+        padding: EdgeInsets.symmetric(horizontal: _barIsTight ? 0 : 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(BarMetrics.buttonRadius),
+        ),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      );
+      // The project's name comes first: on a narrow window the word goes.
+      if (_barIsTight) {
+        return Tooltip(
+          message: label,
+          child: FilledButton(
+            key: key,
+            style: style,
+            onPressed: onPressed,
+            child: Icon(icon, size: 20),
+          ),
+        );
+      }
+      return FilledButton.icon(
+        key: key,
+        style: style,
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(label),
+      );
+    }
+
+    if (running) {
+      return button(
+        const ValueKey('project.stop'),
+        Icons.stop_rounded,
+        _t.pdStop,
+        _stop,
+        fill: HudTheme.danger,
+        ink: Colors.white,
+      );
+    }
+    if (!ProjectRunner.canRun(project.path)) return null;
+    // Files are made in the chat and in the apps: what a video project can
+    // run is one step of it, not its way in, so it stays quiet.
+    if (_madeOfFiles) {
+      return button(
+        const ValueKey('project.render'),
+        AppIcons.fileVideo,
+        _t.pdRenderVideo,
+        _run,
+        fill: Colors.white.withValues(alpha: 0.12),
+        ink: Colors.white,
+      );
+    }
+    return button(
+      const ValueKey('project.run'),
+      Icons.play_arrow_rounded,
+      _t.pdRun,
+      _run,
+      fill: HudTheme.ok,
+      ink: HudTheme.background,
+    );
+  }
+
+  /// Where a Flutter project runs. The other toolchains have one place only,
+  /// which the line under the name already says.
+  Widget _targetPicker(bool running) => PopupMenuButton<RunTarget>(
+    key: const ValueKey('project.target'),
+    tooltip: _t.barRunOn,
+    enabled: !running,
+    color: HudTheme.panel,
+    initialValue: _target,
+    onSelected: (target) => setState(() => _target = target),
+    itemBuilder: (context) => [
+      for (final t in _offeredTargets)
+        CheckedPopupMenuItem(
+          value: t,
+          checked: t == _target,
+          child: Text(t.label),
+        ),
+    ],
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: ShapeDecoration(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(BarMetrics.buttonRadius),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+      ),
+      child: Opacity(
+        opacity: running ? 0.6 : 1,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_target.icon, size: 16, color: Colors.white),
+            if (!_barIsTight) ...[
+              const SizedBox(width: 7),
+              Text(
+                _target.label,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+              ),
+            ],
+            const SizedBox(width: 4),
+            const Icon(AppIcons.chevronDown, size: 14, color: Colors.white),
+          ],
+        ),
+      ),
+    ),
+  );
 
   /// The ⋯ icon, with a count of the panels open in their own windows: they
   /// are no longer invisible once they float. A badge, not a row, so the
@@ -3039,354 +3240,219 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     ],
   );
 
-  /// Target, Avvia/Ferma, Compila, Test, ⚡ and ⋯, in the title bar.
-  List<Widget> _actionChildren(bool running) {
-    return [
-      // Run target selector — a Flutter concept. Other toolchains show
-      // their badge instead: one project, one honest identity.
-      // A project of files says it once, under the name.
-      if (_madeOfFiles && _kind == ProjectKind.generic)
-        const SizedBox.shrink()
-      else if (_kind != ProjectKind.flutter)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: HudTheme.accent.withValues(alpha: 0.4)),
+  /// ⋯: the panels, the folder, the tools of the project.
+  Widget _moreMenu() {
+    return
+    // The menu is ≈840 px tall at 44 px rows: a shorter window scrolls,
+    // and a desktop scrollbar shows only on a hover or a scroll. Kept
+    // visible here (the menu takes the button's themes with it), it
+    // says there is more; a menu that fits paints none. The menu is
+    // always the dark [HudTheme.panel] while the app follows the
+    // system's theme, so the thumb is not the theme's onSurface (black
+    // at 10 % under the light one, ≈1.06:1): white at 50 %, ≈4.7:1.
+    ScrollbarTheme(
+      data: ScrollbarTheme.of(context).copyWith(
+        thumbVisibility: const WidgetStatePropertyAll(true),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => Colors.white.withValues(
+            alpha: states.contains(WidgetState.dragged)
+                ? 0.75
+                : states.contains(WidgetState.hovered)
+                ? 0.65
+                : 0.5,
           ),
-          child: Text(
-            // Lo stack quando è riconosciuto («Spring Boot (Maven)»), il
-            // linguaggio altrimenti.
-            ProjectRunner.stackOf(project.path)?.label ?? _kind.label,
-            style: TextStyle(
-              color: HudTheme.accent,
-              fontFamily: 'monospace',
-              fontSize: 11,
-              letterSpacing: 1.2,
-            ),
-          ),
-        )
-      else
-        SegmentedButton<RunTarget>(
-          segments: [
-            for (final t in _offeredTargets)
-              ButtonSegment(
-                value: t,
-                icon: Icon(t.icon, size: 15),
-                label: Text(t.label, style: const TextStyle(fontSize: 12)),
-              ),
-          ],
-          selected: {_target},
-          onSelectionChanged: running
-              ? null
-              : (s) => setState(() => _target = s.first),
-          style: ButtonStyle(
-            visualDensity: VisualDensity.compact,
-            foregroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? HudTheme.background
-                  : Colors.white70,
-            ),
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? HudTheme.accent
-                  : Colors.transparent,
-            ),
-          ),
-        ),
-      if (_kind == ProjectKind.flutter && _target == RunTarget.android)
-        AndroidDevicePicker(
-          picked: _androidDevice,
-          onPicked: (serial) => setState(() => _androidDevice = serial),
-        ),
-      if (running)
-        ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: HudTheme.danger,
-            foregroundColor: Colors.white,
-          ),
-          onPressed: _stop,
-          icon: const Icon(Icons.stop_rounded, size: 18),
-          label: Text(context.l10n.pdStop),
-        ),
-      if (running)
-        OpenServerButton(projectPath: project.path)
-      else ...[
-        if (_madeOfFiles && ProjectRunner.canRun(project.path))
-          // Files are made in the chat and in the apps: what a video
-          // project can run is one step of it, not its way in.
-          OutlinedButton.icon(
-            key: const ValueKey('project.render'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white70,
-              side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
-              visualDensity: VisualDensity.compact,
-            ),
-            onPressed: _run,
-            icon: const Icon(AppIcons.fileVideo, size: 15),
-            label: Text(_t.pdRenderVideo, style: const TextStyle(fontSize: 12)),
-          )
-        else if (ProjectRunner.canRun(project.path))
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: HudTheme.ok,
-              foregroundColor: HudTheme.background,
-            ),
-            onPressed: _run,
-            icon: const Icon(Icons.play_arrow_rounded, size: 18),
-            label: Text(_t.pdRun),
-          ),
-        // Toolchain actions in plain sight — the ⋯ menu keeps them too,
-        // but Build/Test are daily drivers, not settings.
-        if (!_madeOfFiles &&
-            ProjectRunner.buildCommandFor(project.path) != null)
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white70,
-              side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
-              visualDensity: VisualDensity.compact,
-            ),
-            onPressed: () => _startCmd(
-              ProjectRunner.buildCommandFor(project.path),
-              title: 'build',
-            ),
-            icon: const Icon(Icons.construction_outlined, size: 15),
-            label: Text(_t.pdBuild, style: TextStyle(fontSize: 12)),
-          ),
-        if (ProjectRunner.testCommandFor(project.path) != null)
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white70,
-              side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
-              visualDensity: VisualDensity.compact,
-            ),
-            onPressed: () => _startCmd(
-              ProjectRunner.testCommandFor(project.path),
-              title: 'test',
-            ),
-            icon: const Icon(Icons.fact_check_outlined, size: 15),
-            label: Text(_t.pdTest, style: TextStyle(fontSize: 12)),
-          ),
-        // Fast launch: opens the already-built artifact (no rebuild). The
-        // icon reflects the selected target so it's clear where it opens.
-        if (_kind == ProjectKind.flutter)
-          _FastLaunchButton(
-            target: _target,
-            available: ProjectRunner.canFastLaunch(project.path, _target),
-            onPressed: _fastLaunch,
-          ),
-      ],
-      // The menu is ≈840 px tall at 44 px rows: a shorter window scrolls,
-      // and a desktop scrollbar shows only on a hover or a scroll. Kept
-      // visible here (the menu takes the button's themes with it), it
-      // says there is more; a menu that fits paints none. The menu is
-      // always the dark [HudTheme.panel] while the app follows the
-      // system's theme, so the thumb is not the theme's onSurface (black
-      // at 10 % under the light one, ≈1.06:1): white at 50 %, ≈4.7:1.
-      ScrollbarTheme(
-        data: ScrollbarTheme.of(context).copyWith(
-          thumbVisibility: const WidgetStatePropertyAll(true),
-          thumbColor: WidgetStateProperty.resolveWith(
-            (states) => Colors.white.withValues(
-              alpha: states.contains(WidgetState.dragged)
-                  ? 0.75
-                  : states.contains(WidgetState.hovered)
-                  ? 0.65
-                  : 0.5,
-            ),
-          ),
-        ),
-        child: PopupMenuButton<String>(
-          tooltip: _t.pdMore,
-          color: HudTheme.panel,
-          // Wider than the default 280 px cap: «Emulatore Android» and
-          // «Compila il progetto» were cut. Each row also carries a line
-          // of description under its label, so the menu gets a little wider.
-          constraints: const BoxConstraints(minWidth: 280, maxWidth: 360),
-          icon: _overflowIcon(_floating.where(_panelTitles.containsKey).length),
-          onSelected: (value) {
-            if (value.startsWith('reopen:')) {
-              _float(value.substring('reopen:'.length));
-              return;
-            }
-            if (value.startsWith('close:')) {
-              _closeGuarded(value.substring('close:'.length));
-              return;
-            }
-            if (value == 'createPanel') {
-              _createPanel();
-              return;
-            }
-            if (value == 'addPanel') {
-              _openGallery();
-              return;
-            }
-            if (CustomPanel.isCustomId(value)) {
-              _showPanel(value, const Size(420, 360));
-              return;
-            }
-            switch (value) {
-              case 'folder':
-                openWithSystem(project.path);
-              case 'rename':
-                unawaited(_rename());
-              case 'clean':
-                _startCmd(
-                  ProjectRunner.cleanCommand(project.path),
-                  title: 'clean',
-                );
-              case 'build':
-                _startCmd(
-                  ProjectRunner.buildCommandFor(project.path),
-                  title: 'build',
-                );
-              case 'test':
-                _startCmd(
-                  ProjectRunner.testCommandFor(project.path),
-                  title: 'test',
-                );
-              case 'identity':
-                _openBrand(BrandSection.overview);
-              case 'description':
-                _float(_pDescription);
-              case 'rules':
-                _float(_pRules);
-              case 'plan':
-                _float(_pPlan);
-              case 'settings':
-                _float(_pSettings);
-              case 'env':
-                _float(_pEnv);
-              case 'engine':
-                _float(_pEngine);
-              case 'sandbox':
-                _float(_pSandbox);
-              case 'memory':
-                _float(_pMemory);
-              case 'skills':
-                _float(_pSkills);
-              case 'database':
-                unawaited(openProjectDatabase(context, project.path));
-              case 'subagents':
-                _float(_pSubagents);
-              case 'threads':
-                _float(_pThreads);
-              case 'sources':
-                _float(_pSources);
-              case 'emulator':
-                _float(_pEmulator);
-              case 'craft':
-                _float(_pCraft);
-              case 'brand':
-                _openBrand(BrandSection.logo);
-            }
-          },
-          itemBuilder: (context) {
-            return [
-              // Le azioni sulla cartella e sugli strumenti del progetto.
-              _menuItem(
-                'folder',
-                Icons.folder_open,
-                _t.pdOpenFolder,
-                _t.pdOpenFolderHint,
-                _kMenuActionColor,
-              ),
-              if (canRenameProject(project.path))
-                _menuItem(
-                  'rename',
-                  AppIcons.edit,
-                  _t.prnTitle,
-                  _t.prnHint,
-                  _kMenuActionColor,
-                ),
-              // `flutter clean` is a Flutter command: offered elsewhere it
-              // failed, or (dart) did something the user didn't ask for.
-              if (ProjectRunner.canClean(project.path, _kind))
-                _menuItem(
-                  'clean',
-                  Icons.cleaning_services,
-                  _t.pdClean,
-                  _t.pdCleanHint,
-                  _kMenuActionColor,
-                ),
-              // Toolchain actions — shown only when the project's kind
-              // actually has the command (asm has no tests, etc.).
-              // For a project of files the render does it all.
-              if (!_madeOfFiles &&
-                  ProjectRunner.buildCommandFor(project.path) != null)
-                _menuItem(
-                  'build',
-                  Icons.construction_outlined,
-                  _t.pdBuildProject,
-                  _t.pdBuildHint,
-                  _kMenuActionColor,
-                ),
-              if (ProjectRunner.testCommandFor(project.path) != null)
-                _menuItem(
-                  'test',
-                  Icons.fact_check_outlined,
-                  _t.pdRunTests,
-                  _t.pdRunTestsHint,
-                  _kMenuActionColor,
-                ),
-              if (!_madeOfFiles)
-                _menuItem(
-                  'database',
-                  AppIcons.database,
-                  _t.pdDatabase,
-                  _t.pdDatabaseHint,
-                  _kMenuActionColor,
-                ),
-              const PopupMenuDivider(),
-              // Every panel of the page, with a preview: the gallery
-              // (spec 2026-12-16, «Esito della fase 3»).
-              _menuItem(
-                'addPanel',
-                Icons.add_box_outlined,
-                _t.pdAddPanel,
-                _t.pdAddPanelHint,
-                HudTheme.accentGlow,
-              ),
-              _menuItem(
-                'createPanel',
-                Icons.dashboard_customize_outlined,
-                _t.pdCreatePanel,
-                _t.pdCreatePanelHint,
-                HudTheme.accentGlow,
-              ),
-              // The panels open in their own window, each closable from here.
-              if (_floating.any(_panelTitles.containsKey)) ...[
-                _menuTitle(_t.pdOpenTabsCaps, _t.pdOpenTabsHint, HudTheme.ok),
-                for (final id in _floating.where(_panelTitles.containsKey))
-                  _menuItem(
-                    'close:$id',
-                    Icons.close,
-                    _t.pdCloseTab(_title(id)),
-                    _t.pdCloseTabHint,
-                    HudTheme.ok,
-                  ),
-              ],
-              // The panels the user closed: each comes back from here.
-              if (_closed.any(_panelTitles.containsKey)) ...[
-                _menuTitle(
-                  _t.pdClosedTabsCaps,
-                  _t.pdClosedTabsHint,
-                  HudTheme.indigo,
-                ),
-                for (final id in _closed.where(_panelTitles.containsKey))
-                  _menuItem(
-                    'reopen:$id',
-                    Icons.undo,
-                    _t.pdReopenTab(_title(id)),
-                    _t.pdReopenHint,
-                    HudTheme.indigo,
-                  ),
-              ],
-            ];
-          },
         ),
       ),
-    ];
+      child: PopupMenuButton<String>(
+        tooltip: _t.pdMore,
+        color: HudTheme.panel,
+        // Wider than the default 280 px cap: «Emulatore Android» and
+        // «Compila il progetto» were cut. Each row also carries a line
+        // of description under its label, so the menu gets a little wider.
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 360),
+        icon: _overflowIcon(_floating.where(_panelTitles.containsKey).length),
+        onSelected: (value) {
+          if (value.startsWith('reopen:')) {
+            _float(value.substring('reopen:'.length));
+            return;
+          }
+          if (value.startsWith('close:')) {
+            _closeGuarded(value.substring('close:'.length));
+            return;
+          }
+          if (value == 'createPanel') {
+            _createPanel();
+            return;
+          }
+          if (value == 'addPanel') {
+            _openGallery();
+            return;
+          }
+          if (CustomPanel.isCustomId(value)) {
+            _showPanel(value, const Size(420, 360));
+            return;
+          }
+          switch (value) {
+            case 'folder':
+              openWithSystem(project.path);
+            case 'rename':
+              unawaited(_rename());
+            case 'clean':
+              _startCmd(
+                ProjectRunner.cleanCommand(project.path),
+                title: 'clean',
+              );
+            case 'build':
+              _startCmd(
+                ProjectRunner.buildCommandFor(project.path),
+                title: 'build',
+              );
+            case 'test':
+              _startCmd(
+                ProjectRunner.testCommandFor(project.path),
+                title: 'test',
+              );
+            case 'identity':
+              _openBrand(BrandSection.overview);
+            case 'description':
+              _float(_pDescription);
+            case 'rules':
+              _float(_pRules);
+            case 'plan':
+              _float(_pPlan);
+            case 'settings':
+              _float(_pSettings);
+            case 'env':
+              _float(_pEnv);
+            case 'engine':
+              _float(_pEngine);
+            case 'sandbox':
+              _float(_pSandbox);
+            case 'memory':
+              _float(_pMemory);
+            case 'skills':
+              _float(_pSkills);
+            case 'database':
+              unawaited(openProjectDatabase(context, project.path));
+            case 'subagents':
+              _float(_pSubagents);
+            case 'threads':
+              _float(_pThreads);
+            case 'sources':
+              _float(_pSources);
+            case 'emulator':
+              _float(_pEmulator);
+            case 'craft':
+              _float(_pCraft);
+            case 'brand':
+              _openBrand(BrandSection.logo);
+          }
+        },
+        itemBuilder: (context) {
+          return [
+            // Le azioni sulla cartella e sugli strumenti del progetto.
+            _menuItem(
+              'folder',
+              Icons.folder_open,
+              _t.pdOpenFolder,
+              _t.pdOpenFolderHint,
+              _kMenuActionColor,
+            ),
+            if (canRenameProject(project.path))
+              _menuItem(
+                'rename',
+                AppIcons.edit,
+                _t.prnTitle,
+                _t.prnHint,
+                _kMenuActionColor,
+              ),
+            // `flutter clean` is a Flutter command: offered elsewhere it
+            // failed, or (dart) did something the user didn't ask for.
+            if (ProjectRunner.canClean(project.path, _kind))
+              _menuItem(
+                'clean',
+                Icons.cleaning_services,
+                _t.pdClean,
+                _t.pdCleanHint,
+                _kMenuActionColor,
+              ),
+            // Toolchain actions — shown only when the project's kind
+            // actually has the command (asm has no tests, etc.).
+            // For a project of files the render does it all.
+            if (!_madeOfFiles &&
+                ProjectRunner.buildCommandFor(project.path) != null)
+              _menuItem(
+                'build',
+                Icons.construction_outlined,
+                _t.pdBuildProject,
+                _t.pdBuildHint,
+                _kMenuActionColor,
+              ),
+            if (ProjectRunner.testCommandFor(project.path) != null)
+              _menuItem(
+                'test',
+                Icons.fact_check_outlined,
+                _t.pdRunTests,
+                _t.pdRunTestsHint,
+                _kMenuActionColor,
+              ),
+            if (!_madeOfFiles)
+              _menuItem(
+                'database',
+                AppIcons.database,
+                _t.pdDatabase,
+                _t.pdDatabaseHint,
+                _kMenuActionColor,
+              ),
+            const PopupMenuDivider(),
+            // Every panel of the page, with a preview: the gallery
+            // (spec 2026-12-16, «Esito della fase 3»).
+            _menuItem(
+              'addPanel',
+              Icons.add_box_outlined,
+              _t.pdAddPanel,
+              _t.pdAddPanelHint,
+              HudTheme.accentGlow,
+            ),
+            _menuItem(
+              'createPanel',
+              Icons.dashboard_customize_outlined,
+              _t.pdCreatePanel,
+              _t.pdCreatePanelHint,
+              HudTheme.accentGlow,
+            ),
+            // The panels open in their own window, each closable from here.
+            if (_floating.any(_panelTitles.containsKey)) ...[
+              _menuTitle(_t.pdOpenTabsCaps, _t.pdOpenTabsHint, HudTheme.ok),
+              for (final id in _floating.where(_panelTitles.containsKey))
+                _menuItem(
+                  'close:$id',
+                  Icons.close,
+                  _t.pdCloseTab(_title(id)),
+                  _t.pdCloseTabHint,
+                  HudTheme.ok,
+                ),
+            ],
+            // The panels the user closed: each comes back from here.
+            if (_closed.any(_panelTitles.containsKey)) ...[
+              _menuTitle(
+                _t.pdClosedTabsCaps,
+                _t.pdClosedTabsHint,
+                HudTheme.indigo,
+              ),
+              for (final id in _closed.where(_panelTitles.containsKey))
+                _menuItem(
+                  'reopen:$id',
+                  Icons.undo,
+                  _t.pdReopenTab(_title(id)),
+                  _t.pdReopenHint,
+                  HudTheme.indigo,
+                ),
+            ],
+          ];
+        },
+      ),
+    );
   }
 }
 
@@ -3890,24 +3956,18 @@ class _FastLaunchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: available ? HudTheme.accentGlow : Colors.white38,
-        side: BorderSide(
-          color: (available ? HudTheme.accent : Colors.white24).withValues(
-            alpha: 0.5,
-          ),
-        ),
-      ),
-      onPressed: available ? onPressed : null,
-      icon: Icon(target.icon, size: 16),
-      label: Text(context.l10n.pdFastLaunch),
-    );
-    return Tooltip(
-      message: available
+    return IconButton(
+      tooltip: available
           ? context.l10n.pdFastLaunchTip(target.label)
           : context.l10n.pdNoBuildYet(target.label),
-      child: button,
+      onPressed: available ? onPressed : null,
+      icon: Icon(
+        AppIcons.zap,
+        size: 18,
+        semanticLabel: context.l10n.pdFastLaunch,
+      ),
+      color: HudTheme.accentGlow,
+      disabledColor: Colors.white38,
     );
   }
 }

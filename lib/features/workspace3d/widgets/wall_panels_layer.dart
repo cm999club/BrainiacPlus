@@ -180,7 +180,7 @@ class PanelFace extends ConsumerWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: HudTheme.background,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(9),
                 border: Border.all(color: HudTheme.violetSoft, width: 3),
               ),
               child: Padding(

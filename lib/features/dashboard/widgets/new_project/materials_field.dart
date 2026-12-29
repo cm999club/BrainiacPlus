@@ -91,7 +91,7 @@ class _MaterialsFieldState extends ConsumerState<MaterialsField> {
                 : Neon.lilac.withValues(alpha: 0.07),
             Neon.night,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: _over ? Neon.lilac : Colors.white.withValues(alpha: 0.14),
           ),

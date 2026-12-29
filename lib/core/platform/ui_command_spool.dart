@@ -33,7 +33,7 @@ import 'dart:io';
 /// già fare per conto suo. Niente «clicca a queste coordinate» — sarebbe
 /// di nuovo un tasto finto, con un altro nome.
 enum UiAction {
-  /// Apre la sidebar dell'app, come l'hamburger.
+  /// Apre l'Isola su tutte le sezioni (il nome è quello del vecchio menu).
   openSidebar,
 
   /// Torna alla plancia, chat chiusa.

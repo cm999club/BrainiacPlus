@@ -37,7 +37,7 @@ class GpuPausedNotice extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: ink.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           border: Border.all(color: ink.withValues(alpha: 0.35)),
         ),
         child: Row(

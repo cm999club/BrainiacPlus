@@ -55,7 +55,7 @@ private struct ComputerChatHome: View {
             title: AppSection.chat.title,
             subtitle: subtitle,
             actions: [PageAction(
-                title: ChatCopy.newChat, symbol: "square.and.pencil", warm: true,
+                title: ChatCopy.newChat, symbol: "square.and.pencil", kind: .warm,
                 disabled: !session.isOpen || chats.creating
             ) { open(in: nil) }],
             refresh: { await chats.reload(nil, session) }
@@ -103,7 +103,7 @@ private struct ComputerChatHome: View {
                 Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Neon.peach)
             }
             .padding(14)
-            .glass(radius: 20, stroke: Neon.orange.opacity(0.5))
+            .glass(radius: 13, stroke: Neon.orange.opacity(0.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -122,7 +122,7 @@ private struct ComputerChatHome: View {
                         HStack(spacing: 12) {
                             Cover(art: ProjectCover.art(project))
                                 .frame(width: 58, height: 40)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                             Text(project.name).font(.body.weight(.semibold)).lineLimit(1)
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.right")
@@ -165,7 +165,7 @@ private struct TabletChatHome: View {
                             }
                             .multilineTextAlignment(.leading)
                             .padding(14)
-                            .glass(radius: 20)
+                            .glass(radius: 13)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -224,7 +224,7 @@ struct ChatsListView: View {
         Page(
             title: project?.name ?? ComputerCopy.freeChats,
             actions: [PageAction(
-                title: ChatCopy.newChat, symbol: "square.and.pencil", warm: true,
+                title: ChatCopy.newChat, symbol: "square.and.pencil", kind: .warm,
                 disabled: !session.isOpen || chats.creating
             ) { create() }],
             column: 860,
@@ -405,26 +405,13 @@ struct ChatView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { composer.overNight() }
-        .background { CosmicBackdrop() }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
+        .isola(title, subtitle: whose, actions: isRunning ? [stop] : [], extra: {
             // Scollegato, l'ultima lettura non è più vera.
             if session.isOpen, let internet = session.status?.internet {
-                ToolbarItem(placement: .primaryAction) {
-                    ComputerInternetGlobe(internet: internet)
-                }
+                ComputerInternetGlobe(internet: internet).frame(minWidth: 40, minHeight: 44)
             }
-            if isRunning {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        Task { await session.stopChat(chat) }
-                    } label: {
-                        Label("Ferma", systemImage: "stop.circle")
-                    }
-                }
-            }
-        }
+        })
+        .background { CosmicBackdrop() }
         .task(id: session.isOpen) {
             guard session.isOpen else { return }
             session.chatListener = { event in handle(event) }
@@ -436,6 +423,17 @@ struct ChatView: View {
             }
         }
         .onDisappear { session.chatListener = nil }
+    }
+
+    /// Di quale progetto è, se il titolo non lo dice già.
+    private var whose: String {
+        guard let path = chat.project else { return ChatCopy.freeChat }
+        let name = session.projects.first { $0.path == path }?.name ?? ComputerCopy.projectName(path)
+        return name.flatMap { $0 == title ? nil : $0 } ?? "Chat del progetto"
+    }
+
+    private var stop: PageAction {
+        PageAction(title: "Ferma", symbol: "stop.fill", kind: .danger) { Task { await session.stopChat(chat) } }
     }
 
     /// I messaggi, dal più vecchio, e in fondo le domande che aspettano la
@@ -657,7 +655,7 @@ struct MessageField<Leading: View>: View {
                     .font(.body.weight(.bold))
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
-                    .background { Circle().fill(Neon.send) }
+                    .background { RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Neon.send) }
             }
             .buttonStyle(.plain)
             .opacity(canSend ? 1 : 0.45)
@@ -665,9 +663,9 @@ struct MessageField<Leading: View>: View {
             .disabled(!canSend)
         }
         .padding(7)
-        .background(Neon.night.opacity(0.93), in: RoundedRectangle(cornerRadius: 29, style: .continuous))
+        .background(Neon.night.opacity(0.93), in: RoundedRectangle(cornerRadius: 19, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 29, style: .continuous)
+            RoundedRectangle(cornerRadius: 19, style: .continuous)
                 .strokeBorder(Neon.violet.opacity(0.8), lineWidth: 1)
                 .allowsHitTesting(false)
         }

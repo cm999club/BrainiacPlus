@@ -3,9 +3,9 @@
 import BrainiacLink
 import SwiftUI
 
-/// La cornice dell'app: la barra di vetro con «lei» su un iPad largo, le
-/// sezioni in alto su un iPad in verticale, le schede di Apple in basso su
-/// iPhone. Dentro, una pila di pagine per ogni sezione.
+/// La cornice dell'app: il Binario sotto il pollice su iPhone, a sinistra su
+/// iPad; dentro, una pila di pagine per ogni sezione, ognuna con la sua Isola
+/// in cima. I pannelli della barra si aprono qui, sopra a tutto.
 struct RootView: View {
     @Bindable var client: LinkClient
     @Bindable var session: SessionClient
@@ -14,6 +14,10 @@ struct RootView: View {
 
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.scenePhase) private var scene
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Con la tastiera aperta il Binario lascia il posto a quello che si
+    /// scrive.
+    @State private var isTyping = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -22,17 +26,24 @@ struct RootView: View {
                 width: proxy.size.width + insets.leading + insets.trailing,
                 height: proxy.size.height + insets.top + insets.bottom)
             if width == .compact {
-                tabs.environment(\.sky, SkyPlace(size: window))
+                compact(window: window, home: insets.bottom)
             } else {
-                regular(proxy.size, window: window, top: insets.top)
+                regular(window: window, page: proxy.size.width - Binario.width)
             }
         }
         .background { CosmicBackdrop() }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.26), value: router.panel)
         .environment(router)
         .preferredColorScheme(.dark)
         .tint(Neon.lilac)
         .modifier(SessionAlerts(session: session))
         .modifier(PairingAlert(client: client))
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            isTyping = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            isTyping = false
+        }
         .onChange(of: width, initial: true) { router.fit(compact: width == .compact) }
         .onChange(of: scene, initial: true) {
             switch scene {
@@ -47,35 +58,87 @@ struct RootView: View {
 
     // MARK: - iPhone
 
-    private var tabs: some View {
-        TabView(selection: router.tab) {
-            ForEach(AppSection.tabs) { section in
-                stack(section)
-                    .tabItem { Label(section.title, systemImage: section.icon) }
-                    .badge(section == .dashboard ? session.interactions.count : 0)
-                    .tag(section)
+    private func compact(window: CGSize, home: CGFloat) -> some View {
+        // Dove c'è la barretta di casa il Binario le si avvicina.
+        let foot: CGFloat = home > 20 ? -8 : 8
+        let room = isTyping ? 0 : Binario.room + foot
+        return ZStack(alignment: .bottom) {
+            // Le schede di Apple tengono viva ogni sezione; la loro barra non
+            // si vede, al suo posto c'è il Binario.
+            TabView(selection: router.tab) {
+                ForEach(AppSection.tabs) { section in
+                    stack(section)
+                        .toolbar(.hidden, for: .tabBar)
+                        .tag(section)
+                }
+            }
+            .environment(\.sky, SkyPlace(size: window))
+            .environment(\.railRoom, room)
+            .accessibilityHidden(router.panel != nil)
+            panels(width: window.width, foot: isTyping ? 8 : room + 14)
+            if !isTyping {
+                Binario(axis: .horizontal, session: session, router: router)
+                    .padding(.bottom, foot)
+                    .opacity(isIslandOpen ? 0.45 : 1)
+                    .transition(.opacity)
             }
         }
     }
 
     // MARK: - iPad
 
-    private func regular(_ size: CGSize, window: CGSize, top: CGFloat) -> some View {
-        let beside = size.width >= 1000 && size.width > size.height
-        let layout = beside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-        let origin = beside
-            ? CGPoint(x: Sidebar.width, y: 0)
-            : CGPoint(x: 0, y: top + TopBar.height)
-        return layout {
-            if beside {
-                Sidebar(session: session, tablet: tablet, router: router, height: size.height)
-            } else {
-                TopBar(session: session, router: router)
+    private func regular(window: CGSize, page: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            Binario(axis: .vertical, session: session, router: router)
+                .ignoresSafeArea(.keyboard)
+                .opacity(isIslandOpen ? 0.45 : 1)
+            ZStack(alignment: .top) {
+                stack(router.section)
+                    .id(router.section)
+                    .environment(\.sky, SkyPlace(size: window, origin: CGPoint(x: Binario.width, y: 0)))
+                    .accessibilityHidden(router.panel != nil)
+                panels(width: page, foot: 12)
             }
-            stack(router.section)
-                .id(router.section)
-                .environment(\.sky, SkyPlace(size: window, origin: origin))
-                .environment(\.sheIsBeside, beside && Sidebar.hasRoomForHer(size.height))
+        }
+    }
+
+    // MARK: - I pannelli della barra
+
+    private var isIslandOpen: Bool {
+        if case .island? = router.panel { return true }
+        return false
+    }
+
+    /// L'Isola si apre dov'è; il pannello del Core nasce accanto al Core.
+    @ViewBuilder private func panels(width page: CGFloat, foot: CGFloat) -> some View {
+        if let panel = router.panel {
+            Neon.night.opacity(0.62)
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { router.closePanel() }
+                .accessibilityHidden(true)
+                .transition(.opacity)
+            switch panel {
+            case .island(let head):
+                IsolaSheet(head: head, session: session)
+                    .frame(width: IsolaPlace.width(in: page))
+                    .padding(.top, 4)
+                    .padding(.bottom, foot)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .transition(.scale(scale: 0.97, anchor: .top).combined(with: .opacity))
+            case .core:
+                CoreSheet(session: session, tablet: tablet)
+                    .frame(maxWidth: router.compact ? .infinity : 420)
+                    .padding(.horizontal, router.compact ? 10 : 4)
+                    .padding(.top, router.compact ? 8 : 96)
+                    .padding(.bottom, foot)
+                    .frame(
+                        maxWidth: .infinity, maxHeight: .infinity,
+                        alignment: router.compact ? .bottom : .topLeading)
+                    .transition(
+                        .scale(scale: 0.94, anchor: router.compact ? .bottom : .topLeading)
+                            .combined(with: .opacity))
+            }
         }
     }
 
@@ -85,7 +148,8 @@ struct RootView: View {
         NavigationStack(path: router.path(of: section)) {
             root(section)
                 .environment(\.pageIsRoot, true)
-                .navigationDestination(for: Route.self) { page($0) }
+                .modifier(AboveRail())
+                .navigationDestination(for: Route.self) { page($0).modifier(AboveRail()) }
         }
     }
 
@@ -126,101 +190,6 @@ struct RootView: View {
     }
 }
 
-// MARK: - La barra accanto
-
-/// La barra di vetro: le sezioni, «lei», chi risponde e il collegamento.
-private struct Sidebar: View {
-    let session: SessionClient
-    let tablet: TabletChat
-    @Bindable var router: Router
-    let height: CGFloat
-
-    /// Tutto lo spazio che prende, margine compreso.
-    static let width: CGFloat = 268
-
-    /// Su una finestra bassa «lei» lascia il posto alle sezioni.
-    static func hasRoomForHer(_ height: CGFloat) -> Bool { height >= 720 }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Brand().padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 14)
-            VStack(spacing: 2) {
-                ForEach(AppSection.allCases) { section in
-                    SidebarRow(
-                        section: section, selected: router.section == section,
-                        badge: section == .agents ? session.interactions.count : 0
-                    ) { router.go(section) }
-                }
-            }
-            Spacer(minLength: 8)
-            // «Lei» prende lo spazio che resta sotto le sezioni.
-            if Self.hasRoomForHer(height) {
-                VStack(spacing: 10) {
-                    Bubble(text: BoardCopy.said(session.status, waiting: session.interactions.count))
-                    Lei(pose: pose, height: min(300, height - 620))
-                }
-                .frame(maxWidth: .infinity)
-                Spacer(minLength: 8)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                if Router.hasTabletBrain {
-                    Eyebrow(text: "Chi risponde").padding(.horizontal, 8)
-                    GlassPicker(options: [(Brain.computer, "Computer"), (.tablet, "Questo iPad")], selection: $router.brain)
-                }
-                LinkStatusButton(session: session) { router.open(.link) }
-            }
-        }
-        .padding(12)
-        .glass(radius: 30)
-        .padding(.leading, 12)
-        .padding(.vertical, 8)
-        .frame(width: Self.width - 4)
-        .padding(.trailing, 4)
-    }
-
-    /// Capelli lunghi mentre conversa o lavora, corti quando ti accoglie.
-    private var pose: Lei.Pose {
-        if session.status?.busy == true { return .thinking }
-        return router.section == .chat ? .talking : .hello
-    }
-}
-
-private struct SidebarRow: View {
-    let section: AppSection
-    let selected: Bool
-    let badge: Int
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: section.icon)
-                    .symbolVariant(selected ? .fill : .none)
-                    .foregroundStyle(selected ? .white : Neon.lilac)
-                    .frame(width: 26)
-                Text(section.title).fontWeight(selected ? .bold : .medium)
-                Spacer(minLength: 4)
-                if badge > 0 {
-                    Text("\(badge)")
-                        .font(.caption.weight(.bold))
-                        .frame(minWidth: 22, minHeight: 22)
-                        .background(Neon.coral, in: Capsule())
-                }
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background {
-                if selected { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Neon.cool) }
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(badge > 0 ? "\(section.title), \(badge) in attesa" : section.title)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
 /// Com'è il collegamento col computer, in una riga che porta alla sua
 /// pagina.
 struct LinkStatusButton: View {
@@ -229,13 +198,13 @@ struct LinkStatusButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                Circle().fill(tint).frame(width: 9, height: 9)
-                Text(label).font(.subheadline).foregroundStyle(.white.opacity(0.8)).lineLimit(2)
+            HStack(spacing: 12) {
+                Image(systemName: "desktopcomputer").foregroundStyle(Neon.lilac)
+                Text(label).font(.subheadline.weight(.semibold)).lineLimit(2)
                 Spacer(minLength: 0)
+                Circle().fill(tint).frame(width: 9, height: 9)
             }
-            .padding(.horizontal, 10)
-            .frame(minHeight: 40)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -260,70 +229,28 @@ struct LinkStatusButton: View {
     }
 }
 
-// MARK: - La barra in alto
+/// Il posto del Binario in fondo a ogni pagina di iPhone: quello che scorre
+/// gli passa sotto e sfuma nella notte.
+private struct AboveRail: ViewModifier {
+    @Environment(\.railRoom) private var room
 
-/// iPad in verticale: le sezioni di tutti i giorni in una pillola, le altre
-/// come icone.
-private struct TopBar: View {
-    let session: SessionClient
-    let router: Router
-
-    static let height: CGFloat = 68
-
-    private static let pill: [AppSection] = [.dashboard, .projects, .chat, .agents, .models]
-    private static let icons: [AppSection] = [.automations, .machine, .voice]
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            row(nameShown: true, tight: false)
-            row(nameShown: false, tight: false)
-            row(nameShown: false, tight: true)
-            ScrollView(.horizontal, showsIndicators: false) { row(nameShown: false, tight: true) }
-        }
-        .padding(.horizontal, 24)
-        .frame(height: Self.height)
-        .frame(maxWidth: .infinity)
-    }
-
-    private func row(nameShown: Bool, tight: Bool) -> some View {
-        HStack(spacing: tight ? 8 : 14) {
-            Brand(nameShown: nameShown)
-            Spacer(minLength: 0)
-            HStack(spacing: 2) {
-                ForEach(Self.pill) { section in item(section, tight: tight) }
-            }
-            .padding(4)
-            .glass(radius: 26)
-            Spacer(minLength: 0)
-            HStack(spacing: 6) {
-                ForEach(Self.icons) { section in
-                    RoundButton(
-                        title: section.title, symbol: section.icon, selected: router.section == section
-                    ) { router.go(section) }
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if room > 0 {
+                    Color.clear
+                        .frame(height: room)
+                        .background {
+                            LinearGradient(
+                                colors: [Neon.night.opacity(0), Neon.night.opacity(0.9), Neon.night],
+                                startPoint: .top, endPoint: .bottom)
+                                .ignoresSafeArea(edges: .bottom)
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
-        }
-    }
-
-    private func item(_ section: AppSection, tight: Bool) -> some View {
-        let selected = router.section == section
-        let waiting = section == .agents ? session.interactions.count : 0
-        return Button { router.go(section) } label: {
-            HStack(spacing: 6) {
-                Text(section.title).fontWeight(selected ? .bold : .medium).lineLimit(1).fixedSize()
-                if waiting > 0 {
-                    Circle().fill(Neon.coral).frame(width: 8, height: 8)
-                }
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, tight ? 11 : 16)
-            .frame(minHeight: 44)
-            .background { if selected { Capsule().fill(Neon.cool) } }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(waiting > 0 ? "\(section.title), \(waiting) in attesa" : section.title)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+            .toolbar(.hidden, for: .tabBar)
     }
 }
 

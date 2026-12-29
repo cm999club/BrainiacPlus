@@ -14,11 +14,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/navigation/navigation_service.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/page_nav.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
 import '../../ai_assistant/controllers/agent_renames_provider.dart';
 import '../../ai_assistant/controllers/ambient_listening_provider.dart';
 import '../../ai_assistant/controllers/project_agents_provider.dart';
@@ -3205,12 +3204,6 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppTitleBar(
-                    child: const Padding(
-                      padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
-                      child: PageNavCluster(),
-                    ),
-                  ),
                   _Heading(
                     hint: roomHint(_momentOf(view), l10n: context.l10n),
                     notices: [...view.notices, ...catalogNotices],
@@ -4189,84 +4182,29 @@ class _Heading extends StatelessWidget {
     required this.onProposals,
   });
 
-  /// Sotto questa larghezza la testata si stringe: «Qualità:» e la parola
-  /// «avvisi» restano nel suggerimento e per Orca, sullo schermo il livello
-  /// e il numero col loro segno.
-  static const double _roomy = 1180;
+  /// In una finestra più stretta di così le azioni si stringono: «Qualità:»
+  /// e la parola «avvisi» restano nel suggerimento e per Orca, sullo schermo
+  /// il livello e il numero col loro segno.
+  static const double _roomy = 1500;
 
-  /// Sotto questa larghezza (una finestra stretta, 520 px) anche
-  /// «Catalogo» ed «Elenco» restano col solo segno: il nome nel
-  /// suggerimento e per Orca. Con le parole la riga traboccava di 35 px.
-  static const double _narrow = 640;
+  /// Più stretta ancora, anche «Catalogo» ed «Elenco» restano col solo
+  /// segno: il nome nel suggerimento e per Orca.
+  static const double _narrow = 1100;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-      child: LayoutBuilder(
-        builder: (context, box) => _row(
-          context,
-          compact: box.maxWidth < _roomy,
-          narrow: box.maxWidth < _narrow,
-        ),
-      ),
-    );
-  }
-
-  Widget _row(
-    BuildContext context, {
-    required bool compact,
-    required bool narrow,
-  }) {
+    final window = MediaQuery.sizeOf(context).width;
+    final compact = window < _roomy;
+    final narrow = window < _narrow;
     final noticeWords = context.l10n.w3NoticesN(notices.length);
-    const title = PageTitle(
-      child: Text(
-        'Workspace V.3D',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        softWrap: false,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-    return Row(
-      children: [
-        Icon(
-          AppIcons.workspace3d,
-          size: 20,
-          color: Colors.white.withValues(alpha: 0.7),
-        ),
-        const SizedBox(width: 10),
-        // Stretta, anche il titolo cede (coi «…»): i pulsanti restano
-        // interi. Larga, il posto che avanza è tutto del suggerimento.
-        if (narrow) Flexible(flex: 2, child: title) else title,
-        const SizedBox(width: 12),
-        Flexible(
-          child: Tooltip(
-            message: hint.full,
-            child: Semantics(
-              container: true,
-              label: hint.full,
-              child: ExcludeSemantics(
-                child: Text(
-                  hint.short,
-                  key: const ValueKey('workspace3d.hint'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+    return IslandBar(
+      title: context.l10n.sbWorkspace3d,
+      leading: const Icon(AppIcons.workspace3d),
+      // Cosa si può fare adesso, sotto il nome.
+      subtitle: hint.short,
+      subtitleSpoken: hint.full,
+      actions: [
         if (notices.isNotEmpty) ...[
-          const SizedBox(width: 8),
           // Quanti sono, col segno: un pulsante che Tab raggiunge e Invio
           // apre, col pannello che li dice per intero.
           buttonTip(
@@ -4288,7 +4226,6 @@ class _Heading extends StatelessWidget {
           ),
         ],
         if (proposals > 0 || contributions) ...[
-          const SizedBox(width: 8),
           // L'agente ha proposto qualcosa: niente entra nella stanza senza
           // passare di qui.
           buttonTip(
@@ -4315,7 +4252,6 @@ class _Heading extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(width: 8),
         _QualityMenu(quality: quality, onSelected: onQuality, compact: compact),
         _LookMenu(look: look, onSelected: onLook),
         _RoomsMenu(rooms: rooms, onSelected: onRoom),
@@ -4589,7 +4525,7 @@ class _ReadOnlyBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: HudTheme.amber.withValues(alpha: 0.1),
           border: Border.all(color: HudTheme.amber.withValues(alpha: 0.55)),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -4655,7 +4591,7 @@ class _StatusLine extends StatelessWidget {
           // sopra non si legge.
           decoration: BoxDecoration(
             color: HudTheme.background.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

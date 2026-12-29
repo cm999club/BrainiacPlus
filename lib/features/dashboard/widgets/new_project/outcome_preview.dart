@@ -67,7 +67,7 @@ class OutcomePreview extends StatelessWidget {
         key: const ValueKey('np.preview'),
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             child: SizedBox(
               width: 104,
               child: OutcomeStage(
@@ -95,7 +95,7 @@ class OutcomePreview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           child: OutcomeStage(
             outcome: outcome,
             height: 236,

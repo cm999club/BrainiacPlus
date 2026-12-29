@@ -157,7 +157,7 @@ class _IconTile extends StatelessWidget {
     height: 34,
     decoration: BoxDecoration(
       color: HudTheme.violetSoft.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Icon(icon, size: 18, color: HudTheme.violetSoft),
   );
@@ -237,7 +237,7 @@ class _ChatLine extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: HudTheme.ok,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(7),
                           ),
                           child: Text(
                             '${chat.unread}',
@@ -354,8 +354,8 @@ class _Bubble extends StatelessWidget {
                   ? HudTheme.ok.withValues(alpha: 0.2)
                   : Colors.white.withValues(alpha: 0.09),
               borderRadius: BorderRadiusDirectional.only(
-                topStart: const Radius.circular(14),
-                topEnd: const Radius.circular(14),
+                topStart: const Radius.circular(9),
+                topEnd: const Radius.circular(9),
                 bottomStart: Radius.circular(m.mine ? 14 : 4),
                 bottomEnd: Radius.circular(m.mine ? 4 : 14),
               ),
@@ -654,7 +654,7 @@ class _ChangeLine extends StatelessWidget {
               height: 26,
               decoration: BoxDecoration(
                 color: tone.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(sign, size: 14, color: tone),
             ),

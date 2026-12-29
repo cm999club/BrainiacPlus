@@ -1,5 +1,8 @@
 import 'package:brainiac_plus/features/settings/screens/modern_settings_screen.dart';
-import 'package:brainiac_plus/core/widgets/app_sidebar.dart';
+import 'package:brainiac_plus/core/theme/app_theme.dart';
+import 'package:brainiac_plus/core/widgets/bar/app_rail.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_menu.dart';
+import 'package:brainiac_plus/core/widgets/bar/rail_frame.dart';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
 import 'dart:async';
 
@@ -69,24 +72,24 @@ void main() {
           ...projectOverrides(),
           backgroundAgentQueueProvider.overrideWith((ref) => queue),
         ],
-        child: const MaterialApp(home: DashboardScreen()),
+        child: BarHost(
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const DashboardScreen(),
+          ),
+        ),
       ),
     );
     await tester.pump();
+    await tester.pump();
 
-    // Il badge è salito nella riga alta con gli altri indicatori, e il
-    // fondo dello schermo è del composer: niente barra di navigazione,
-    // niente bottone flottante della chat.
+    // Il numero sta sul Binario, le parole anche nell'Isola; il fondo dello
+    // schermo è del composer.
     expect(find.byType(DockedComposer), findsOneWidget);
+    expect(find.text('1 agente al lavoro'), findsOneWidget);
     expect(findTooltip('1 agente al lavoro'), findsOneWidget);
-    // Busy: the ring spins so work is visible at a glance.
-    expect(
-      find.descendant(
-        of: findTooltip('1 agente al lavoro'),
-        matching: find.byType(CircularProgressIndicator),
-      ),
-      findsOneWidget,
-    );
+    // Busy: the Core turns, so work is visible at a glance.
+    expect(tester.widget<CoreBall>(find.byType(CoreBall)).working, isTrue);
     await tester.tap(findTooltip('1 agente al lavoro'));
     // Bounded pumps instead of pumpAndSettle: the running task's spinner (and
     // the HUD) animate forever, so the tree never fully settles.
@@ -96,7 +99,7 @@ void main() {
 
     gate.complete();
     await tester.pump();
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets(
     'the conversation opens in the middle of the window, and closing it '
@@ -136,12 +139,20 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const MaterialApp(home: DashboardScreen()),
+          child: BarHost(
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: const DashboardScreen(),
+            ),
+          ),
         ),
       );
       await tester.pump();
+      await tester.pump();
+      Finder place(String name) =>
+          find.descendant(of: find.byType(AppRail), matching: find.text(name));
 
-      await tester.tap(findTooltip('Le tue conversazioni (Ctrl+L)'));
+      await tester.tap(place('Chat'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       // The conversation takes the middle of the window — no bottom sheet —
@@ -149,19 +160,19 @@ void main() {
       expect(find.byType(ChatWorkspace), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
       expect(find.byType(DockedComposer), findsNothing);
-      // Wide window: the conversations sit in the sidebar, so the chat header
+      // Wide window: the conversations sit in a column, so the chat header
       // does not repeat them in a menu.
       expect(find.byType(ChatSessionsSidebar), findsOneWidget);
       expect(find.byType(ChatSessionsMenu), findsNothing);
 
-      await tester.tap(findTooltip('Torna alla plancia (Esc)'));
+      await tester.tap(place('Plancia'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(ChatWorkspace), findsNothing);
       expect(container.read(dockedComposerFocusProvider).hasFocus, isTrue);
 
       // Esc closes it too.
-      await tester.tap(findTooltip('Le tue conversazioni (Ctrl+L)'));
+      await tester.tap(place('Chat'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -235,6 +246,6 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.byType(IslandMenu), findsOneWidget);
   });
 }

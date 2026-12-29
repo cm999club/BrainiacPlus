@@ -205,7 +205,7 @@ class EngineTile extends ConsumerWidget {
       children: [
         Positioned.fill(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(11),
             child: EngineWatermark(engine: mark),
           ),
         ),

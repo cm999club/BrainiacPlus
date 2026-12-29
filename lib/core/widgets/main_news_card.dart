@@ -55,7 +55,7 @@ class MainNewsCard extends StatelessWidget {
       foregroundColor: Colors.white,
       minimumSize: const Size(0, 40),
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     );
     return Semantics(
       container: true,
@@ -63,7 +63,7 @@ class MainNewsCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Neon.periwinkle.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           border: Border.all(color: Neon.periwinkle.withValues(alpha: 0.40)),
         ),
         child: Padding(

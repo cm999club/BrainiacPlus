@@ -151,7 +151,8 @@ class _AgentTurnStepsState extends State<AgentTurnSteps> {
         waitDuration: const Duration(milliseconds: 600),
         child: Material(
           color: Neon.violet.withValues(alpha: 0.12),
-          shape: StadiumBorder(
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(8)),
             side: BorderSide(color: Neon.lilac.withValues(alpha: 0.18)),
           ),
           clipBehavior: Clip.antiAlias,
@@ -285,7 +286,7 @@ class _StepNodes extends StatelessWidget {
       key: const ValueKey('chat.searchHit'),
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Neon.orange, width: 1.6),
       ),
       child: nodes,
@@ -358,7 +359,7 @@ class _ThoughtState extends State<_Thought> {
     final color = Colors.white.withValues(alpha: 0.72);
     return InkWell(
       onTap: () => setState(() => _open = !_open),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: AnimatedSize(
         duration: const Duration(milliseconds: 160),
         alignment: Alignment.topCenter,
@@ -481,7 +482,7 @@ class _ToolRowState extends State<_ToolRow> {
             waitDuration: const Duration(milliseconds: 600),
             child: InkWell(
               onTap: () => setState(() => _open = !_open),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               child: head,
             ),
           ),
@@ -507,7 +508,7 @@ class _ToolRowState extends State<_ToolRow> {
     margin: const EdgeInsets.only(top: 6),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.32),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
     ),
     child: Column(

@@ -67,7 +67,7 @@ class NewProjectWizard extends ConsumerStatefulWidget {
         backgroundColor: Neon.night,
         insetPadding: const EdgeInsets.all(24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           side: BorderSide(color: Neon.magenta.withValues(alpha: 0.45)),
         ),
         clipBehavior: Clip.antiAlias,

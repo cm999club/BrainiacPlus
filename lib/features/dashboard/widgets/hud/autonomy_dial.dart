@@ -79,7 +79,7 @@ class AutonomyDial extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.12)),
       ),
       child: content,

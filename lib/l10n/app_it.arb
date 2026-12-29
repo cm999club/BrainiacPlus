@@ -111,7 +111,6 @@
   "updMainChooseBeta": "Passa alla Beta",
   "updMainOpen": "Vedi su GitHub",
   "updMainUnreachable": "Non riesco a leggere le novità del progetto su GitHub: riprova più tardi.",
-  "settingsHeaderKicker": "IMPOSTAZIONI",
   "settingsHeaderTitle": "Come ragiona, come parla, come si comporta",
   "settingsTabEngine": "Motore",
   "settingsTabAgent": "Agente",
@@ -1394,6 +1393,7 @@
   "commonRestore": "Ripristina",
   "historyUnsavedChanges": "Modifiche non salvate",
   "historyNotSaved": "non salvato",
+  "historyPage": "Cronologia",
   "historyBranches": "Rami del progetto",
   "historyDetached": "versione staccata",
   "historyAheadBehindTooltip": "Versioni da pubblicare e da scaricare, rispetto al progetto online",
@@ -1565,7 +1565,6 @@
   "historyThrownAwayBack": "Tornano dei commit che avevi buttato via con «Butta via»: online ci sono ancora.",
   "historyBringThemBack": "Sì, riportali",
   "historyUpdate": "Aggiorna",
-  "historyCloseEsc": "Chiudi (Esc)",
   "historyChangesOf": "Modifiche di {sha} · {title}",
   "@historyChangesOf": {
     "placeholders": {
@@ -2677,7 +2676,6 @@
     }
   },
   "runsNoneFlagged": "Nessuna esecuzione da guardare: tutte a posto.",
-  "runsTitle": "ESECUZIONI DEGLI AGENTI",
   "runsGrafana": "Apri la dashboard degli agenti in Grafana",
   "runsOpenObsidian": "Apri le esecuzioni in Obsidian",
   "runsVaultWhere": "Vault Obsidian: in {where}",
@@ -5287,7 +5285,6 @@
   "mainEditorOpen": "C'è già un editor aperto: chiudilo, poi «Apri» apre la nuova automazione.",
   "mainYours": "Le tue automazioni",
   "mainFromTemplate": "Parti da un modello",
-  "mainEyebrow": "AUTOMAZIONI",
   "mainHeadline": "Quello che faccio da solo, e quando",
   "mainSubtitle": "Partono solo mentre BrainiacPlus è aperto, una alla volta sulla GPU.",
   "mainNewTip": "Nuova automazione (Ctrl+Maiusc+N)",
@@ -10066,7 +10063,6 @@
   "gwSocialLabel": "Può chiedere pubblicazioni social (sempre con la tua approvazione)",
   "cnAssistants": "GLI ASSISTENTI",
   "cnSameBlock": "Il blocco è lo stesso per quasi ogni client MCP: cambia il file in cui va, non la sua forma. Per un client che non è in elenco, cercane il percorso di configurazione nella sua documentazione e incolla lì lo stesso oggetto.",
-  "cnTitle": "CONNESSIONI",
   "cnIntro": "BrainiacPlus può prestare i propri strumenti a un altro assistente: legge i tuoi progetti, le conversazioni, la memoria e le esecuzioni degli agenti, e può chiedergli di indagare qualcosa. È il verso opposto dei «Server MCP» nelle impostazioni, dove sei tu a consumare strumenti altrui.",
   "cnServerBuilt": "Il server è compilato",
   "cnRebuildBinary": "Ricostruisci il binario: quello di prima non nasconde i segreti come questa versione",
@@ -10732,7 +10728,6 @@
   "cafSelectGroup": "Seleziona il gruppo",
   "cafNotLaunchable": "Non avviabile: vedi l'avviso in alto.",
   "cafSearch": "Cerca un'app ArtCraft…",
-  "cafScreenTitle": "APP CREATIVE",
   "cafScreenIntro": "Le app di ArtCraft su questo PC, Flatpak o AppImage: aprile da qui, o chiedi all'assistente («apri foto.png in PhotoCraft»). Si installano e si aggiornano con l'ArtCraft Launcher: quello che installa lì compare qui da solo.",
   "cafToolsCost": "Ogni app accesa aggiunge i suoi strumenti a ogni richiesta dell'agente: accendi solo quelle che usi. La fiducia si decide in {path}.",
   "@cafToolsCost": {
@@ -13444,29 +13439,9 @@
       }
     }
   },
-  "sbUnavailable": "{what} non disponibile",
-  "@sbUnavailable": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      }
-    }
-  },
-  "sbPercent": "{what} {p} per cento",
-  "@sbPercent": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      },
-      "p": {
-        "type": "int"
-      }
-    }
-  },
   "ctSearch": "Cerca…",
   "ctDiscardDefault": "Quello che hai cambiato qui non viene applicato.",
   "sbCloseMenu": "Chiudi il menu",
-  "sbDestinations": "DESTINAZIONI",
   "sbWorkspace3d": "Workspace V.3D",
   "sbWorkspace3dTip": "La stanza 3D e l'ufficio degli agenti",
   "sbKnowledgeGraph": "Grafo della conoscenza",
@@ -13474,12 +13449,10 @@
   "sbActivityLog": "Registro attività",
   "sbPackages": "Pacchetti",
   "sbConnections": "Connessioni",
-  "sbMachine": "MACCHINA",
   "sbCpu": "Processore",
   "sbMemory": "Memoria",
   "sbGpu": "Scheda grafica",
   "sbDisk": "Disco",
-  "sbFunctions": "FUNZIONI",
   "sbCustomizeBoard": "Personalizza plancia",
   "sbProjectFolders": "Cartelle dei progetti",
   "sbShortcuts": "Scorciatoie da tastiera",
@@ -13488,11 +13461,9 @@
   "ctDiscard": "Scarta",
   "ctCloseEsc": "Chiudi (Esc)",
   "ctBackToBoard": "Torna alla plancia",
-  "ctBrandBack": "BrainiacPlus, torna alla plancia",
   "ctGrid": "Griglia",
   "ctList": "Lista",
   "ctClear": "Svuota",
-  "ctOpenMenu": "Apri il menu",
   "ctLogoOf": "Logo di {name}",
   "@ctLogoOf": {
     "placeholders": {
@@ -14372,7 +14343,6 @@
       }
     }
   },
-  "cgFoldersCaps": "CARTELLE",
   "cgGrowth": "Crescita",
   "cgFolders": "Cartelle",
   "cgBubblePerFolder": "Una bolla per cartella",
@@ -14380,15 +14350,6 @@
   "cgLocalHint": "I file attorno al selezionato",
   "cgLocalPick": "Seleziona un nodo, poi Vicinato",
   "cgLocal": "Vicinato",
-  "cgCodeCaps": "CODICE",
-  "cgTitle": "GRAFO DEL CODICE · {name}",
-  "@cgTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "usPeriodName": "{p, select, today{Oggi} week{7 giorni} month{30 giorni} year{Quest'anno} other{Sempre}}",
   "@usPeriodName": {
     "placeholders": {
@@ -14704,7 +14665,6 @@
   },
   "usChipTip": "Consumi e risparmio dell'AI locale",
   "usChipTipLower": "consumi e risparmio dell'AI locale",
-  "usTitleCaps": "CONSUMI E RISPARMIO",
   "usNothingYet": "Ancora niente",
   "usEmptyBody": "Nessuna risposta registrata finora. Da adesso ogni risposta del modello locale — chat, agenti, automazioni — finisce qui con i suoi token e la corrente che ha usato.",
   "usTokensOut": "Token generati",
@@ -14809,15 +14769,11 @@
   },
   "kgOpen": "Apri",
   "kgOpenCode": "Apri nel grafo del codice",
-  "kgNodes": "NODI",
-  "kgLinks": "COLLEGAMENTI",
-  "kgTitle": "GRAFO DELLA CONOSCENZA",
   "kgAll": "Tutto",
   "kgAllHint": "Tutto il grafo",
   "kgLocalHint": "I nodi attorno al selezionato",
   "baQueued": "In coda",
   "baRunning": "In corso",
-  "raTitle": "Attività recenti",
   "raSubtitle": "Cosa è successo sulla macchina, dal più recente",
   "raEmpty": "Ancora nessuna attività",
   "raEmptyBody": "Comandi, pacchetti e automazioni compariranno qui.",
@@ -15946,8 +15902,6 @@
       }
     }
   },
-  "tbBackToBoard": "Torna alla plancia (Esc)",
-  "tbChats": "Le tue conversazioni (Ctrl+L)",
   "tbDetachVitals": "Stacca i vitali in una finestra",
   "tbNoAgents": "Nessun agente al lavoro",
   "tbDetail": "Dettaglio {part}",
@@ -21535,6 +21489,60 @@
   "depUseAdb": "Il telefono Android col cavo: schermo, file e app.",
   "depHere": "{here} su {all} presenti",
   "@depHere": {"placeholders": {"here": {"type": "int"}, "all": {"type": "int"}}},
+  "barRail": "Binario",
+  "barBoard": "Plancia",
+  "barProjects": "Progetti",
+  "barChat": "Chat",
+  "barAgents": "Agenti",
+  "barCore": "Core: chiedi o crea",
+  "barCoreQuestion": "Core: una domanda per te",
+  "barOpenIsland": "Apri l'Isola",
+  "barCloseIsland": "Chiudi l'Isola",
+  "barQuestion": "Una domanda per te",
+  "barIHaveQuestion": "Ho una domanda per te",
+  "barImHere": "Sono qui",
+  "barAnswer": "Rispondi",
+  "barSearch": "Cerca un progetto o una sezione",
+  "barNothing": "Non c'è niente con questo nome",
+  "barReopen": "Riapri un progetto",
+  "barDestinations": "Destinazioni",
+  "barSettings": "Impostazioni",
+  "barFunctions": "Funzioni",
+  "barMachine": "Macchina",
+  "barDetachMachine": "Stacca CPU e RAM",
+  "cgCounts": "{folders, plural, =1{1 cartella} other{{folders} cartelle}} · {files} file",
+  "@cgCounts": {
+    "placeholders": {
+      "folders": { "type": "int" },
+      "files": { "type": "int" }
+    }
+  },
+  "kgCounts": "{nodes, plural, =1{1 nodo} other{{nodes} nodi}} · {links, plural, =1{1 collegamento} other{{links} collegamenti}}",
+  "@kgCounts": {
+    "placeholders": {
+      "nodes": { "type": "int" },
+      "links": { "type": "int" }
+    }
+  },
+  "barWriteHere": "Scrivilo qui",
+  "barRunOn": "Dove si avvia",
+  "barWhat": "Cosa vuoi fare?",
+  "barSend": "Invia",
+  "barCreate": "Crea",
+  "barNewProject": "Progetto",
+  "barNewChat": "Chat",
+  "barNewJob": "Lavoro",
+  "barNewJobTip": "Scrivi un lavoro da fare in background",
+  "barWhatJob": "Che lavoro devo fare in background?",
+  "barJobs": "Lavori in corso",
+  "barNoJobs": "Nessun lavoro in corso",
+  "barJobWorking": "Lavora",
+  "barJobQueued": "In coda",
+  "barJobWaits": "Aspetta te",
+  "barAgentsWaiting": "{n, plural, =1{1 agente aspetta te} other{{n} agenti aspettano te}}",
+  "barMeter": "{name}: {value} per cento",
+  "@barAgentsWaiting": {"placeholders": {"n": {"type": "int"}}},
+  "@barMeter": {"placeholders": {"name": {"type": "String"}, "value": {"type": "int"}}},
   "cnSecGit": "Git, GitHub e GitLab",
   "cnSecGitSub": "Chi firma, le chiavi, gli account e i server dove vanno i tuoi progetti",
   "gitcConnected": "Collegati: {names}",

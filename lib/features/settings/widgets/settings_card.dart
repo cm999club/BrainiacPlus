@@ -68,7 +68,7 @@ class SettingsCard extends StatelessWidget {
           color: HudTheme.panel.withValues(
             alpha: panelAlphaOf(context, emphasis: emphasis),
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           border: Border.all(
             color: emphasis
                 ? HudTheme.accent.withValues(alpha: 0.25)
@@ -142,7 +142,7 @@ class SettingsCardHeader extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,

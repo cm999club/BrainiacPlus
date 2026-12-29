@@ -62,6 +62,55 @@ void paintKitBackdrop(Canvas canvas, Size size) {
   }
 }
 
+/// Draws [shape], filled or as an outline [stroke] wide, in the colours that go
+/// from [from] to [to].
+///
+/// The engine works a gradient out in the numbers of the canvas, and a GPU may
+/// keep 16 bits for them: past 256 px the sums overflow and the colours break
+/// in a hard line (seen on Linux, Flutter 3.50). So a long gradient is drawn
+/// in larger units, with the canvas scaled up to match.
+void drawShaded(
+  Canvas canvas,
+  RRect shape,
+  Offset from,
+  Offset to,
+  List<Color> colors, {
+  List<double>? stops,
+  double? stroke,
+  BlendMode blend = BlendMode.srcOver,
+}) {
+  final reach = math.max(
+    (to - from).distance,
+    math.max(shape.width, shape.height),
+  );
+  final k = reach > 160 ? reach / 40 : 1.0;
+  final paint = Paint()
+    ..blendMode = blend
+    ..shader = ui.Gradient.linear(Offset.zero, (to - from) / k, colors, stops);
+  if (stroke != null) {
+    paint
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke / k;
+  }
+  canvas
+    ..save()
+    ..translate(from.dx, from.dy)
+    ..scale(k)
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          (shape.left - from.dx) / k,
+          (shape.top - from.dy) / k,
+          shape.width / k,
+          shape.height / k,
+        ),
+        shape.tlRadius / k,
+      ),
+      paint,
+    )
+    ..restore();
+}
+
 /// One piece of glass: [rect] with corners of [radius] and a bevel [depth]
 /// thick, lit from the top left.
 void paintGlass(
@@ -146,30 +195,25 @@ void paintGlass(
 
   canvas
     ..save()
-    ..clipRRect(shape)
-    ..drawRect(
-      rect,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          rect.topLeft,
-          rect.bottomLeft,
-          [
-            Color.fromRGBO(255, 255, 255, bright ? .27 : .2),
-            const Color.fromRGBO(24, 14, 66, .30),
-            const Color.fromRGBO(20, 10, 60, .44),
-          ],
-          const [0, .45, 1],
-        ),
-    );
+    ..clipRRect(shape);
+  final whole = RRect.fromRectAndRadius(rect, Radius.zero);
+  drawShaded(
+    canvas,
+    whole,
+    rect.topLeft,
+    rect.bottomLeft,
+    [
+      Color.fromRGBO(255, 255, 255, bright ? .27 : .2),
+      const Color.fromRGBO(24, 14, 66, .30),
+      const Color.fromRGBO(20, 10, 60, .44),
+    ],
+    stops: const [0, .45, 1],
+  );
   if (solid) {
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = ui.Gradient.linear(rect.topLeft, rect.bottomLeft, const [
-          Color.fromRGBO(214, 66, 60, .62),
-          Color.fromRGBO(178, 34, 58, .86),
-        ]),
-    );
+    drawShaded(canvas, whole, rect.topLeft, rect.bottomLeft, const [
+      Color.fromRGBO(214, 66, 60, .62),
+      Color.fromRGBO(178, 34, 58, .86),
+    ]);
   }
   // Light gathered at the bottom.
   final glow = lit ? tone : const Color(0xFFBEAFFF);
@@ -185,28 +229,28 @@ void paintGlass(
           glow.withValues(alpha: 0),
         ]),
     )
-    ..restore()
-    // The reflection at the top.
-    ..drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          x + depth * .75,
-          y + depth * .6,
-          math.max(0, w - depth * 1.5),
-          h * .36,
-        ),
-        Radius.circular(math.max(0, r - depth * .6)),
+    ..restore();
+  // The reflection at the top: as deep as the piece is tall, to a point. On a
+  // tall one it would turn half of the glass grey.
+  final shine = math.min(h * .24, 72.0);
+  drawShaded(
+    canvas,
+    RRect.fromRectAndRadius(
+      Rect.fromLTWH(
+        x + depth * .75,
+        y + depth * .6,
+        math.max(0, w - depth * 1.5),
+        shine * 1.5,
       ),
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset(0, y + depth * .5),
-          Offset(0, y + depth + h * .24),
-          [
-            Color.fromRGBO(255, 255, 255, bright ? .44 : .34),
-            const Color.fromRGBO(255, 255, 255, 0),
-          ],
-        ),
-    );
+      Radius.circular(math.max(0, r - depth * .6)),
+    ),
+    Offset(x, y + depth * .5),
+    Offset(x, y + depth + shine),
+    [
+      Color.fromRGBO(255, 255, 255, bright ? .44 : .34),
+      const Color.fromRGBO(255, 255, 255, 0),
+    ],
+  );
 
   // The thickness: the bevel, its fringe of colour, the inner edge with the
   // light turned round, the outer one.
@@ -216,18 +260,15 @@ void paintGlass(
     List<Color> colors,
     List<double> stops, {
     BlendMode blend = BlendMode.srcOver,
-  }) => canvas.drawRRect(
+  }) => drawShaded(
+    canvas,
     inset(i),
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..blendMode = blend
-      ..shader = ui.Gradient.linear(
-        rect.topLeft,
-        Offset(x + w * .55 + h * .2, y + h),
-        colors,
-        stops,
-      ),
+    rect.topLeft,
+    Offset(x + w * .55 + h * .2, y + h),
+    colors,
+    stops: stops,
+    stroke: width,
+    blend: blend,
   );
   edge(
     depth / 2,
@@ -283,7 +324,7 @@ class KitGlass extends StatelessWidget {
   const KitGlass({
     super.key,
     required this.child,
-    this.radius = 20,
+    this.radius = 13,
     this.depth = 6,
     this.tone = KitTone.plain,
     this.lit = false,

@@ -310,7 +310,7 @@ class _PhonePickStepState extends State<PhonePickStep> {
 InputDecoration phoneFieldLook({String? hint, String? label}) {
   OutlineInputBorder edge(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         borderSide: BorderSide(color: color, width: width),
       );
   return InputDecoration(

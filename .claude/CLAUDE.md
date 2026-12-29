@@ -190,7 +190,7 @@ network, providers. `test/` specchia solo `lib/`; indice di `docs/`:
 | **Connessioni**: WhatsApp, n8n, SEO, servizi locali, strumenti esterni, Google, Echo, Instagram, 3D | `connessioni.md` | `lib/features/connections/` |
 | **Telefoni** e fuori casa | `telefoni.md` | `lib/features/{devices,phone}/`, `mobile/`, `relay/` |
 | **Workspace V.3D** | `workspace3d.md` | `lib/features/workspace3d/` |
-| **Finestra**, centro di controllo, estensione GNOME | `finestra-e-desktop.md` | `lib/core/window/`, `linux/runner/` |
+| **Finestra**, barra dell'app (Isola e Binario), centro di controllo, estensione GNOME | `finestra-e-desktop.md` | `lib/core/{window,widgets/bar}/`, `linux/runner/` |
 | **Core sullo schermo e mani** | `core-sullo-schermo.md` | `lib/features/companion/`, `linux/hands/` |
 | **Gateway** (Go, MCP, client collegati) | `gateway.md` | `gateway/`, `lib/core/gateway/` |
 | **Sandbox dei comandi** (`run`) | `run-sandbox.md` | `run_sandbox.dart` |

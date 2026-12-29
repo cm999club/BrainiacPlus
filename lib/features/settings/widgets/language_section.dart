@@ -65,7 +65,7 @@ class LanguageSection extends ConsumerWidget {
                           alpha: 0.18,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(7),
                         ),
                         fillColor: SettingsRadio.fillOf(context),
                         controlAffinity: ListTileControlAffinity.trailing,
@@ -120,7 +120,7 @@ class _Brand extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         gradient: LinearGradient(
           colors: [
             Brand.violet.withValues(alpha: 0.30),

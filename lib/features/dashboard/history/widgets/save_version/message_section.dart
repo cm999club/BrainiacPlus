@@ -54,9 +54,9 @@ class MessageSection extends StatelessWidget {
       alignLabelWithHint: true,
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.05),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(7)),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         borderSide: BorderSide(color: kLine),
       ),
     );

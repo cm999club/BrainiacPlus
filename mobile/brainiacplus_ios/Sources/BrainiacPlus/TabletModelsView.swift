@@ -140,30 +140,20 @@ struct TabletChatView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { composer.overNight() }
+        .isola(model.title, subtitle: "Risponde su questo iPad", actions: [action], extra: {
+            ModelMark(model: model.title, size: 34)
+        })
         .background { CosmicBackdrop() }
-        .navigationTitle(model.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: 8) {
-                    ModelMark(model: model.title, size: 28)
-                    Text(model.title).font(.headline)
-                    Text("su questo iPad").font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                if chat.running {
-                    Button { chat.stop() } label: { Label("Ferma", systemImage: "stop.circle") }
-                } else {
-                    Button { Task { await chat.restart() } } label: {
-                        Label(ChatCopy.newChat, systemImage: "square.and.pencil")
-                    }
-                    .disabled(chat.messages.isEmpty)
-                }
-            }
-        }
         .onAppear { chat.open(model) }
         .onDisappear { chat.close() }
+    }
+
+    private var action: PageAction {
+        chat.running
+            ? PageAction(title: "Ferma", symbol: "stop.fill", kind: .danger) { chat.stop() }
+            : PageAction(
+                title: ChatCopy.newChat, symbol: "square.and.pencil", disabled: chat.messages.isEmpty
+            ) { Task { await chat.restart() } }
     }
 
     private var composer: some View {

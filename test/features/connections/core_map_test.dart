@@ -54,7 +54,7 @@ void main() {
       );
       await tester.tap(find.text('apri'));
       await tester.pumpAndSettle();
-      expect(find.text('MAPPA DEL CORE'), findsOne);
+      expect(find.text('Mappa del Core'), findsOne);
 
       await tester.tap(find.byKey(ValueKey('coreMap.$node')));
       await tester.pumpAndSettle();
