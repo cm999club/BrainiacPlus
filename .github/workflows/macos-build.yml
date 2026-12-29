@@ -143,12 +143,85 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: intel, path: out, retention-days: 5 }
+  windows:
+    if: inputs.draft != ''
+    runs-on: windows-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Unzip and open it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir out, dl | Out-Null
+          gh release download $env:DRAFT -p brainiac-plus-windows-x64-unsigned.zip -p SHA256SUMS -D dl
+          (Get-FileHash dl/brainiac-plus-windows-x64-unsigned.zip).Hash.ToLower(); Select-String windows dl/SHA256SUMS
+          Expand-Archive dl/brainiac-plus-windows-x64-unsigned.zip app
+          $exe = Get-ChildItem app -Recurse -Filter brainiac_plus.exe | Select-Object -First 1
+          $exe.FullName; $exe.VersionInfo | Format-List ProductVersion, FileVersion
+          $p = Start-Process $exe.FullName -PassThru
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          foreach ($i in 1..3) {
+            Start-Sleep 12
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $m = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $m.Save("$pwd/out/$i.png")
+          }
+          $p.Refresh(); "title: $($p.MainWindowTitle)"; if ($p.HasExited) { "exit $($p.ExitCode)"; exit 1 }
+          Stop-Process $p
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: persona-windows, path: out, retention-days: 5 }
+  linux:
+    if: inputs.draft != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Install and open it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p out dl
+          gh release download "$DRAFT" -D dl
+          ( cd dl && sha256sum -c SHA256SUMS )
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus-x11 imagemagick openbox > /dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11
+          show() { # name, command
+            HOME="$(mktemp -d)" xvfb-run -a -s "-screen 0 1280x900x24" dbus-run-session -- bash -c "
+              openbox & '$2' > out/$1.log 2>&1 & app=\$!; sleep 25
+              import -window root out/$1.png
+              kill -0 \$app && echo '$1: up'"
+          }
+          # The packaged .tar.gz first, then the .deb.
+          mkdir tar && tar -xzf dl/brainiac-plus-linux-x64.tar.gz -C tar
+          sudo apt-get install -y -qq ./dl/brainiac-plus_amd64.deb > /dev/null
+          dpkg -s brainiac-plus | grep -E "^(Version|Status)"
+          show deb "$(command -v brainiac-plus)"
+          show tar "$PWD/$(find tar -type f -name brainiac_plus | head -1)"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'persona-${{ matrix.os }}', path: out, retention-days: 5 }
   person:
     if: inputs.draft != ''
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-26]
+        os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     # A draft release can be read only by who may write.
