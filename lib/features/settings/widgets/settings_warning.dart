@@ -43,7 +43,7 @@ class SettingsWarning extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         color: HudTheme.amber.withValues(alpha: 0.08),
         border: Border.all(color: HudTheme.amber.withValues(alpha: 0.3)),
       ),

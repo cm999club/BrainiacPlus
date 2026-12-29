@@ -572,7 +572,15 @@ void main() {
           ),
         ],
       );
-      addTearDown(c.dispose);
+      addTearDown(() async {
+        // A run's memory is saved in the background: the folder goes only
+        // after the last save has landed in it.
+        final saved = c.exists(knowledgeGraphProvider)
+            ? c.read(knowledgeGraphProvider.notifier).idle
+            : null;
+        c.dispose();
+        await saved;
+      });
       return c;
     }
 

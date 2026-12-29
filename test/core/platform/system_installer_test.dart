@@ -119,7 +119,7 @@ void main() {
         os: HostOs.linux,
         runner: r,
         environment: const {},
-        isFile: (_) => false,
+        isFile: (f) => f == '/usr/bin/apt-get',
         apt: (names) async {
           asked = names;
           return const PackageActionResult(ok: true, message: 'ok');
@@ -130,6 +130,44 @@ void main() {
       expect(r.calls, isEmpty);
     },
   );
+
+  test('Linux without apt: said before the click, with the names', () {
+    final i = SystemInstaller(
+      os: HostOs.linux,
+      runner: _Runner(),
+      environment: const {},
+      isFile: (_) => false,
+    );
+    expect(
+      i.unavailableReason(installRecipeFor('ffmpeg', HostOs.linux)!),
+      contains('ffmpeg'),
+    );
+    // The app's own downloads need no package manager.
+    expect(
+      i.unavailableReason(installRecipeFor('node', HostOs.linux)!),
+      isNull,
+    );
+  });
+
+  test('Ollama on Linux: its installer, only with systemd', () async {
+    var asked = 0;
+    SystemInstaller linux({required bool systemd}) => SystemInstaller(
+      os: HostOs.linux,
+      runner: _Runner(),
+      environment: const {},
+      isFile: (f) => systemd && f == '/usr/bin/systemctl',
+      ollama: () async {
+        asked++;
+        return const PackageActionResult(ok: true, message: 'ok');
+      },
+    );
+    expect((await linux(systemd: false).install(['ollama'])).ok, isFalse);
+    expect(asked, 0);
+    final i = linux(systemd: true);
+    expect(i.recipeFor(['ollama'])!.command, contains('ollama.com/install.sh'));
+    expect((await i.install(['ollama'])).ok, isTrue);
+    expect(asked, 1);
+  });
 
   test('a tool that is only a page here is never run', () async {
     final r = _Runner();
@@ -148,6 +186,28 @@ void main() {
       linux.unavailableReason(installRecipeFor('docker', HostOs.linux)!),
       contains('docs.docker.com'),
     );
+  });
+
+  test('Docker on a Linux with apt goes through its own install', () async {
+    var asked = 0;
+    SystemInstaller linux({required bool apt}) => SystemInstaller(
+      os: HostOs.linux,
+      runner: _Runner(),
+      environment: const {},
+      isFile: (f) => apt && f == '/usr/bin/apt-get',
+      apt: (_) async => fail('apt'),
+      docker: () async {
+        asked++;
+        return const PackageActionResult(ok: true, message: 'ok');
+      },
+    );
+    final recipe = linux(apt: true).recipeFor(['docker'])!;
+    expect(recipe.runnable, isTrue);
+    expect(recipe.command, contains('usermod -aG docker'));
+    expect((await linux(apt: true).install(['docker'])).ok, isTrue);
+    expect(asked, 1);
+    // Fedora and the others still get the page.
+    expect(linux(apt: false).recipeFor(['docker']), isNull);
   });
 
   test('a recipe of another system is refused with the reason', () {

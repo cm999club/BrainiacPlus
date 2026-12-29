@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
+import 'package:brainiac_plus/features/ai_assistant/research/project_sources_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_plan_service.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_identity_provider.dart';
@@ -11,20 +12,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Counts every read the provider makes through [KitSources].
 class _CountingSources extends KitSources {
-  int description = 0, rules = 0, plans = 0, manifests = 0, kinds = 0;
+  int descriptions = 0, ruleReads = 0, plans = 0, manifests = 0, kinds = 0;
 
-  int get total => description + rules + plans + manifests + kinds;
+  int get total => descriptions + ruleReads + plans + manifests + kinds;
 
   @override
-  bool hasDescription(String projectPath) {
-    description++;
-    return super.hasDescription(projectPath);
+  String description(String projectPath) {
+    descriptions++;
+    return super.description(projectPath);
   }
 
   @override
-  bool hasRules(String projectPath) {
-    rules++;
-    return super.hasRules(projectPath);
+  List<String> rules(String projectPath) {
+    ruleReads++;
+    return super.rules(projectPath);
   }
 
   @override
@@ -177,6 +178,64 @@ void main() {
     });
   });
 
+  group('what the agent finds and the services in use', () {
+    test('nothing in an empty folder', () async {
+      final s = await status(container());
+      expect(s.skills, isEmpty);
+      expect(s.notes, isEmpty);
+      expect(s.agents, isEmpty);
+      expect(s.sources, isEmpty);
+      expect(s.database, isNull);
+      expect(s.envNames, isEmpty);
+      expect(s.craftApps, isEmpty);
+      expect(s.engine, isNull);
+    });
+
+    test(
+      'rules in force, notes without their dates, skills, sources',
+      () async {
+        write(
+          '.brainiac/rules.md',
+          '## Stile\n- Rispondi breve\n- Usa Riverpod\n',
+        );
+        write(
+          '.brainiac/memory.md',
+          '# Memoria\n- [2026-12-01] I corsi durano 50 minuti\n- Senza data\n',
+        );
+        write('.brainiac/skills/revisione.md', 'Rivedi il codice');
+        const ProjectSourcesService().addAll(dir.path, const [
+          SourceDraft(
+            url: 'https://flutter.dev',
+            title: 'Flutter',
+            provider: 'manual',
+          ),
+        ]);
+        final s = await status(container());
+        expect(s.rules, ['Rispondi breve', 'Usa Riverpod']);
+        expect(s.notes, ['I corsi durano 50 minuti', 'Senza data']);
+        expect(s.skills, hasLength(1));
+        expect(s.sources, ['Flutter']);
+      },
+    );
+
+    test('Supabase by its files, the apps by the link, the .env by its '
+        'names alone', () async {
+      write('supabase/config.toml', 'project_id = "x"');
+      write('.env', 'API_KEY=segreto\nURL=https://x\n');
+      write('.brainiac/craft.json', '{"schema":1,"apps":["photocraft"]}');
+      final s = await status(container());
+      expect(s.database, KitDatabase.local);
+      expect(s.envNames, ['API_KEY', 'URL']);
+      expect(s.craftApps, hasLength(1));
+    });
+
+    test('a .env that is a link is not followed', () async {
+      write('elsewhere', 'API_KEY=segreto');
+      Link('${dir.path}/.env').createSync('${dir.path}/elsewhere');
+      expect((await status(container())).envNames, isEmpty);
+    }, skip: Platform.isWindows);
+  });
+
   group('staleGenerators', () {
     /// A Flutter app: the README, the theme and the icons apply.
     void flutterApp() => const ProjectManifest(
@@ -262,8 +321,8 @@ void main() {
         await status(c);
         await status(c);
         c.read(kitStatusProvider(dir.path));
-        expect(sources.description, 1);
-        expect(sources.rules, 1);
+        expect(sources.descriptions, 1);
+        expect(sources.ruleReads, 1);
         expect(sources.plans, 1);
         expect(sources.manifests, 1);
         expect(sources.kinds, 1);

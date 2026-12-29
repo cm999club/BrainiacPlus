@@ -21,7 +21,7 @@ class ProjectRootsSheet extends ConsumerStatefulWidget {
     isScrollControlled: true,
     backgroundColor: const Color(0xFF1A1A24),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(13)),
     ),
     builder: (_) => const ProjectRootsSheet(),
   );
@@ -155,7 +155,7 @@ class _ProjectRootsSheetState extends ConsumerState<ProjectRootsSheet> {
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.1),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide.none,
                     ),
                     prefixIcon: const Icon(

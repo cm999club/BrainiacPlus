@@ -5,6 +5,9 @@ paths:
   - "lib/features/ai_assistant/widgets/**/*browser*"
   - "lib/features/settings/widgets/ai/browser_section.dart"
   - "linux/runner/browser_logins*"
+  - "lib/core/network/**"
+  - "**/network_state.*"
+  - "**/NetworkState.swift"
 ---
 
 # Browser
@@ -74,6 +77,13 @@ in `lib/core/{browser,webview}/`, strumento in
 - Il globo in testata (`chat_browser_button.dart`) la apre a metà schermo
   accanto all'app (`tileWithBrowser` nel runner, solo su finestre di questo
   processo; su Wayland solo le misure).
+- Sul globo un pallino dice se internet funziona (utente, 2026-12-27): verde
+  o rosso, e «Senza rete» per 2,5 s quando cade. Lo stato lo dice il sistema
+  dal runner (`brainiac/network_state`, `core/network/internet_status.dart`):
+  l'app non contatta nessun server. Su Linux il runner chiede ogni 20 s a
+  NetworkManager di rifare il **suo** controllo, a finestra visibile, o un
+  router senza linea si scoprirebbe dopo 5 minuti. macOS sa solo se c'è una
+  rete: «Collegato alla rete», mai «Internet funziona».
 - «Importa gli accessi da Chrome» (`chrome_logins.dart` +
   `linux/runner/browser_logins.cc`): solo i siti scelti, da una copia privata
   del database (valori `v10`/`v11`); chiave dal portachiavi GNOME via
@@ -85,7 +95,7 @@ in `lib/core/{browser,webview}/`, strumento in
 
 - **Linux**: tutti e tre. La finestra dell'app è la prima riga della card.
 - **macOS e Windows**: niente finestra dell'app (`appWebviewSupported`) né
-  import degli accessi. Il passaggio di controllo c'è, coi Chrome. I percorsi dei Chrome ci sono, mai provati su macchine
+  import degli accessi; in testata il globo col pallino, che non si preme. Il passaggio di controllo c'è, coi Chrome. I percorsi dei Chrome ci sono, mai provati su macchine
   vere.
 
 ## Stato

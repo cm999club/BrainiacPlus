@@ -266,7 +266,7 @@ class _MemberChip extends StatelessWidget {
         waitDuration: const Duration(milliseconds: 500),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.fromLTRB(6, 5, 10, 5),
@@ -275,7 +275,7 @@ class _MemberChip extends StatelessWidget {
               color: selected
                   ? AppColors.brandViolet.withValues(alpha: 0.22)
                   : Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: selected
                     ? AppColors.brandViolet.withValues(alpha: 0.8)

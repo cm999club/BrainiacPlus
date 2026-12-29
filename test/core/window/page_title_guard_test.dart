@@ -2,44 +2,22 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The first row of every page is the window's title bar (`AppTitleBar`),
-/// and the page writes its own title. A screen reader jumps from heading to
-/// heading: a title that is only a `Text` is skipped. `PageTitle` owns the
-/// semantics (the header flag for Linux, the level for Android), so a file
-/// that builds an `AppTitleBar` builds a `PageTitle` too — or says here
-/// where its title is, or that it has none.
+/// A screen reader jumps from heading to heading: a title that is only a
+/// `Text` is skipped. `PageTitle` owns the semantics (the header flag for
+/// Linux, the level for Android). On the computer the title of every page is
+/// written by the Isola (`IslandBar`), which builds the `PageTitle` for all
+/// of them; that every page has an Isola is `page_bar_guard_test.dart`'s.
 ///
 /// This reads the text of the files, so it counts titles and cannot hear
 /// them: a file that writes more than one says how many (`manyTitles`), and
 /// a widget test of its own checks each.
 void main() {
-  /// Where the bar is defined, not a page.
-  const notPages = {'lib/core/window/app_title_bar.dart'};
-
-  /// Pages whose title is written in another file, which is the one that
-  /// must build the `PageTitle`.
-  const titleElsewhere = {
-    // The bar of the wizard is the progress; the title is each step's.
-    'lib/features/onboarding/screens/setup_wizard_screen.dart':
-        'lib/features/onboarding/widgets/wizard_step_scaffold.dart',
-  };
-
-  /// Bars with no written title, and why. A bar that gains one leaves this
-  /// list.
-  const noTitle = {
-    // Plancia and chat: the row is the brand (a button that goes home), the
-    // vitals and the chips.
-    'lib/features/dashboard/widgets/hud/dashboard_top_bar.dart',
-  };
-
   String code(String path) =>
       File(path).readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
 
   /// How many titles [path] writes.
   int titles(String path) =>
       RegExp(r'\bPageTitle(\.inAppBar)?\(').allMatches(code(path)).length;
-
-  bool buildsTitle(String path) => titles(path) > 0;
 
   /// Where `PageTitle` is defined: its constructors are not titles.
   const definition = 'lib/core/window/page_title.dart';
@@ -49,44 +27,22 @@ void main() {
   /// PageTitle» proves nothing: a title that loses its own would hide
   /// behind the others. Each of these has a widget test that hears it.
   const manyTitles = {
-    // The narrow header, the wide one with nothing beside the title, the
-    // wide one with runs, badge and counts
-    // (test/features/dashboard/code_graph_screen_test.dart).
-    'lib/features/dashboard/screens/code_graph_screen.dart': 3,
-    // «Pagina non trovata» and the bar of a back-wrapped page
-    // (test/routes/route_generator_test.dart).
-    'lib/routes/route_generator.dart': 2,
     // Three phone pages in one file: the hub, a folder and a file preview
     // (test/features/phone/projects/phone_project_hub_test.dart).
     'lib/features/phone/projects/phone_project_hub.dart': 3,
+    // The Brand page and one of its pictures, opened large
+    // (test/features/phone/projects/phone_brand_screen_test.dart).
+    'lib/features/phone/projects/phone_brand_screen.dart': 2,
   };
 
-  List<String> pages() => [
-    for (final entity in Directory('lib').listSync(recursive: true))
-      if (entity is File && entity.path.endsWith('.dart'))
-        if (!notPages.contains(entity.path.replaceAll('\\', '/')))
-          if (code(entity.path).contains('AppTitleBar('))
-            entity.path.replaceAll('\\', '/'),
-  ]..sort();
-
-  test('every page with the title bar has its title as a heading', () {
-    final found = pages();
-    // The scan sees the pages: an empty list would pass in vain.
-    expect(found.length, greaterThanOrEqualTo(14));
-
-    final missing = <String>[];
-    for (final path in found) {
-      if (noTitle.contains(path)) continue;
-      final owner = titleElsewhere[path] ?? path;
-      if (!buildsTitle(owner)) missing.add(path);
+  test('the Isola writes the page\'s title as a heading, and so does each '
+      'step of the first-run wizard', () {
+    for (final path in [
+      'lib/core/widgets/bar/island_bar.dart',
+      'lib/features/onboarding/widgets/wizard_step_scaffold.dart',
+    ]) {
+      expect(titles(path), 1, reason: path);
     }
-    expect(
-      missing,
-      isEmpty,
-      reason:
-          'titles a screen reader cannot jump to (wrap the title in '
-          'PageTitle): $missing',
-    );
   });
 
   test('a file with more than one title keeps every one of them', () {
@@ -111,18 +67,6 @@ void main() {
     );
     for (final entry in manyTitles.entries) {
       expect(entry.value, greaterThan(1), reason: entry.key);
-    }
-  });
-
-  test('the exceptions are still true', () {
-    for (final path in [...titleElsewhere.keys, ...noTitle]) {
-      expect(File(path).existsSync(), isTrue, reason: path);
-      expect(code(path).contains('AppTitleBar('), isTrue, reason: path);
-      expect(
-        buildsTitle(path),
-        isFalse,
-        reason: '$path builds a PageTitle now: take it off the list',
-      );
     }
   });
 

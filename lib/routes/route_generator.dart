@@ -3,11 +3,11 @@ import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 import 'app_routes.dart';
 import 'home_for_platform.dart';
+import '../core/widgets/bar/bar_metrics.dart';
+import '../core/widgets/bar/island_bar.dart';
 import '../core/navigation/go_home.dart';
 import '../core/widgets/page_nav.dart';
 import '../features/dashboard/widgets/hud/hud_theme.dart';
-import '../core/window/app_title_bar.dart';
-import '../core/window/page_title.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// Advanced route generator with parameter support and error handling
@@ -187,12 +187,7 @@ class _NoticePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppTitleBar(
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
-                  child: PageNavCluster(),
-                ),
-              ),
+              IslandBar(title: title, leading: Icon(icon)),
               Expanded(
                 child: Center(
                   child: Padding(
@@ -202,17 +197,6 @@ class _NoticePage extends StatelessWidget {
                       children: [
                         Icon(icon, color: HudTheme.accent, size: 56),
                         const SizedBox(height: 16),
-                        PageTitle(
-                          child: Text(
-                            title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
                         Text(
                           text,
                           textAlign: TextAlign.center,
@@ -307,31 +291,14 @@ class _BackScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return PageEscapeScope(
       child: Scaffold(
-        // The bar of the page is the window's title bar too: − □ × at its
-        // end, the drag on its empty stretch.
         appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(kToolbarHeight),
+          preferredSize: const Size.fromHeight(BarMetrics.rowHeight),
           child: ColoredBox(
             color: HudTheme.background,
-            child: AppTitleBar(
-              child: AppBar(
-                leading: const PageNavCluster(),
-                // Tre figli ora: hamburger, «Indietro» e il marchio. AppBar
-                // stringe leading in un tightFor(width:), quindi il terzo
-                // verrebbe tagliato.
-                leadingWidth: 144,
-                // AppBar flags its title as a header by itself (what Orca
-                // reads); this adds the level, which is what Android
-                // reads. One node, read once.
-                title: PageTitle.inAppBar(child: Text(title)),
-                backgroundColor: HudTheme.background,
-                foregroundColor: Colors.white,
-                elevation: 0,
-              ),
-            ),
+            child: IslandBar(title: title),
           ),
         ),
-        body: child,
+        body: SafeArea(top: false, child: child),
       ),
     );
   }

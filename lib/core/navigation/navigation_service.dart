@@ -1,8 +1,13 @@
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/notification_service.dart' show navigatorKey;
 import 'leave_guards.dart';
+
+/// What a shell shows: its main tab, and whether the conversation is open
+/// over the dashboard. The Binario lights its place from this.
+typedef ShellView = ({int tab, bool chat});
 
 /// What a dashboard shell (DashboardScreen) offers to the rest of the app.
 class ShellHandle {
@@ -13,13 +18,23 @@ class ShellHandle {
   /// The dashboard itself: tab 0 with the chat closed.
   final VoidCallback goHome;
 
+  /// The conversation, at the centre of the shell.
+  final VoidCallback? openChat;
+
   /// The route the shell lives in, so «home» can pop exactly down to it.
   final ModalRoute<dynamic>? Function() route;
+
+  /// What it shows now.
+  final ValueNotifier<ShellView> view = ValueNotifier((
+    tab: NavigationService.tabDashboard,
+    chat: false,
+  ));
 
   ShellHandle({
     required this.selectTab,
     required this.goHome,
     required this.route,
+    this.openChat,
   });
 }
 
@@ -46,10 +61,30 @@ class NavigationService {
   /// The shell on top, if any. Detached panel windows have none.
   ShellHandle? get shell => _shells.isEmpty ? null : _shells.last;
 
-  void attachShell(ShellHandle handle) => _shells.add(handle);
+  /// [shell], for who is drawn from it (the Binario).
+  final ValueNotifier<ShellHandle?> shellOnTop = ValueNotifier(null);
+
+  void attachShell(ShellHandle handle) {
+    _shells.add(handle);
+    _tellShell();
+  }
 
   /// Removes [handle] only: a shell never unregisters another one.
-  void detachShell(ShellHandle handle) => _shells.remove(handle);
+  void detachShell(ShellHandle handle) {
+    _shells.remove(handle);
+    _tellShell();
+  }
+
+  /// Now, or after the frame when one is being built: a shell comes and goes
+  /// in `initState` and `dispose`, where nobody may rebuild.
+  void _tellShell() {
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.idle) {
+      shellOnTop.value = shell;
+    } else {
+      scheduler.addPostFrameCallback((_) => shellOnTop.value = shell);
+    }
+  }
 
   /// Shows [tabIndex] in the shell, closing whatever page, sheet or dialog
   /// sits above it first. Popping goes down to the shell's own route, not
@@ -113,6 +148,14 @@ class NavigationService {
   /// [navigateToTab]).
   Future<bool> goHome(BuildContext context) =>
       _askThenNavigate(context, tabDashboard);
+
+  /// The conversation, from wherever you are. False when a page wanted to
+  /// stay.
+  Future<bool> openChat(BuildContext context) async {
+    if (!await goHome(context)) return false;
+    shell?.openChat?.call();
+    return true;
+  }
 
   /// [navigateToTab] for callers without a BuildContext (voice commands,
   /// the phone link), from the app's root navigator ([rootContext]). It asks

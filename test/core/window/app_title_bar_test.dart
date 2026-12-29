@@ -85,7 +85,7 @@ void main() {
     expect(find.byKey(const ValueKey('window.close')), findsNothing);
   });
 
-  testWidgets('the bar draws − □ ×, each with its name for Orca', (
+  testWidgets('the bar draws − ◾ ×, each with its name for Orca', (
     tester,
   ) async {
     runner();
@@ -147,9 +147,8 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  testWidgets('a double click on the title maximizes, two slow clicks not', (
-    tester,
-  ) async {
+  testWidgets('a double click on the title is the system\'s, two slow clicks '
+      'are nothing', (tester) async {
     runner();
     await pump(tester);
     final title = tester.getCenter(find.text('prova_fotografo'));
@@ -157,7 +156,8 @@ void main() {
     await click(tester, title, time: const Duration(seconds: 2));
     expect(calls, isEmpty, reason: 'two clicks two seconds apart');
     await click(tester, title, time: const Duration(milliseconds: 2200));
-    expect(calls, ['toggleMaximize']);
+    // The runner knows what the desktop does with it.
+    expect(calls, ['titleDoubleClick']);
   });
 
   testWidgets('a double click on a button presses it, nothing else', (
@@ -190,7 +190,7 @@ void main() {
   double inset(WidgetTester tester) =>
       tester.getSize(find.byKey(const ValueKey('window.nativeInset'))).width;
 
-  testWidgets('Linux: − □ × at the right, no gap at the left', (tester) async {
+  testWidgets('Linux: − ◾ × at the right, no gap at the left', (tester) async {
     runner();
     await pump(tester);
     expect(find.byKey(const ValueKey('window.close')), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
   });
 
   group('macOS', () {
-    testWidgets('no − □ ×: the traffic lights are the system\'s', (
+    testWidgets('no − ◾ ×: the traffic lights are the system\'s', (
       tester,
     ) async {
       runner();
@@ -235,13 +235,15 @@ void main() {
       expect(calls, ['startDrag']);
     });
 
-    testWidgets('a double click on the title zooms', (tester) async {
+    testWidgets('a double click on the title does what macOS says', (
+      tester,
+    ) async {
       runner();
       await pump(tester, platform: TargetPlatform.macOS);
       final title = tester.getCenter(find.text('prova_fotografo'));
       await click(tester, title);
       await click(tester, title, time: const Duration(milliseconds: 150));
-      expect(calls, ['toggleMaximize']);
+      expect(calls, ['titleDoubleClick']);
     });
   });
 }

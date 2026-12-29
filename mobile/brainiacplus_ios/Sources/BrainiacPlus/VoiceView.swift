@@ -125,7 +125,7 @@ struct VoiceView: View {
                     .tint(Neon.coral)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Neon.night.opacity(0.85), in: Capsule())
+                    .background(Neon.night.opacity(0.85), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 Button(role: .destructive) { client.stop() } label: { Label("Ferma", systemImage: "stop.fill") }
                     .buttonStyle(.neon(.violet, .large, wide: true))
             case .busy:
@@ -327,7 +327,7 @@ struct LinkView: View {
                     .multilineTextAlignment(.center)
                     .padding(12)
                     .frame(maxWidth: .infinity)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
                     .padding()
             }
             .navigationTitle("Inquadra il QR")

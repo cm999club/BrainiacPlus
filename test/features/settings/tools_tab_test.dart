@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:brainiac_plus/core/google/google_product.dart';
 import 'package:brainiac_plus/core/layout/breakpoints.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
@@ -57,7 +55,7 @@ class _VaultOff implements VaultSettingsStore {
   Future<void> write(String value) async {}
 }
 
-/// La scheda Strumenti, sola. Né `nlm` (l'account Google dell'utente) né il
+/// La scheda Strumenti, sola. Né NotebookLM (l'account Google dell'utente) né il
 /// SearXNG veri: la sezione «Ricerca» li sonda appena nasce. Il vault c'è
 /// ([supported]) o no, come su Linux e su Android.
 Future<void> _pump(
@@ -74,9 +72,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         extendedSettingsProvider.overrideWith((ref) => _Seed(settings)),
-        notebookLmClientProvider.overrideWithValue(
-          NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-        ),
+        notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
         searxngProbeProvider.overrideWithValue((_) async => false),
         vaultSupportedProvider.overrideWithValue(supported),
         vaultSettingsStoreProvider.overrideWithValue(_VaultOff()),
@@ -243,8 +239,9 @@ void main() {
     expect(find.text('Nessun server'), findsOneWidget);
   });
 
-  // GitHub, WhatsApp, Google, SEO e servizi locali: logo, nome e lo stato che
-  // dice il pannello di Connessioni (richiesta dell'utente, 2026-12-18).
+  // GitHub, WhatsApp, Instagram, Google, SEO e servizi locali: logo, nome e lo
+  // stato che dice il pannello di Connessioni (richiesta dell'utente,
+  // 2026-12-18).
   testWidgets('INTEGRAZIONI mostra le parti di Connessioni col loro stato', (
     tester,
   ) async {
@@ -263,7 +260,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('collegato'), findsOneWidget);
-    expect(find.byType(ServiceMark), findsNWidgets(2)); // GitHub, WhatsApp
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tools.integration.instagram')),
+        matching: find.text('da collegare'),
+      ),
+      findsOneWidget,
+    );
+    // GitHub, WhatsApp, Instagram
+    expect(find.byType(ServiceMark), findsNWidgets(3));
     expect(tester.widget<GoogleArt>(find.byType(GoogleArt)).asset, kGoogleG);
   });
 

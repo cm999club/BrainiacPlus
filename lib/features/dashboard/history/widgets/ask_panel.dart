@@ -117,7 +117,7 @@ class _AskPanelState extends ConsumerState<AskPanel> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: kSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.25)),
       ),
       child: Column(
@@ -150,7 +150,7 @@ class _AskPanelState extends ConsumerState<AskPanel> {
                     hintText: context.l10n.historyAskHint.withKeys,
                     hintStyle: TextStyle(color: kTextFaint),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                     ),
                   ),
                 ),

@@ -272,8 +272,8 @@ void main() {
     // with threads (spec 2026-12-02), 29 with room (workspace3d, M3), 30
     // with whatsapp (spec 2026-12-10), 31 with seo (spec 2026-12-14), 32
     // with computer (spec 2026-12-16), 33 with generate (spec 2026-12-21),
-    // 34 with images (spec 2026-12-26).
-    expect(toolLabels, hasLength(34));
+    // 34 with images (spec 2026-12-26), 35 with instagram (spec 2026-12-28).
+    expect(toolLabels, hasLength(35));
     expect(stopCodeLabels, hasLength(StopCode.values.length + 1));
     expect(verdictLabels, hasLength(RunVerdict.values.length + 1));
     expect(agentLabels, hasLength(13));

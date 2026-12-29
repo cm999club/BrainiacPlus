@@ -24,6 +24,7 @@ import '../../../../core/services/cloud/project_env_file.dart';
 import '../../../../core/services/cloud/project_env_store.dart';
 import '../../../../core/services/service_logo.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../../core/widgets/service_mark.dart';
 import '../../../settings/providers/cloud_engine_providers.dart';
 import 'env_git_ops.dart';
@@ -166,6 +167,7 @@ class _ProjectEnginePanelState extends ConsumerState<ProjectEnginePanel>
   late int _contextChars;
   late bool _fallback;
   bool _understood = false;
+  final _disclosure = GlobalKey();
   bool _justSaved = false;
   bool _saveFailed = false;
   String? _message;
@@ -325,6 +327,7 @@ class _ProjectEnginePanelState extends ConsumerState<ProjectEnginePanel>
             ? context.l10n.engineUnderstandToTurnOn
             : context.l10n.engineUnderstandToSwitch,
       );
+      _showDisclosure();
       return;
     }
     final cap = _parseUsd(_cap.text);
@@ -486,82 +489,176 @@ class _ProjectEnginePanelState extends ConsumerState<ProjectEnginePanel>
     }
   }
 
+  /// Back to what is saved.
+  void _revert() {
+    setState(() {
+      _loadFrom(_saved);
+      _cap.text = _num(_saved?.capUsd ?? kCloudDefaultCapUsd);
+      _resetKey();
+      _understood = false;
+      _message = null;
+      _saveFailed = false;
+    });
+    reportUnsavedEdits(false);
+  }
+
+  /// «Ho capito» may be far down the page: a save that waits for it goes
+  /// there.
+  void _showDisclosure() {
+    final at = _disclosure.currentContext;
+    if (at == null) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        at,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 250),
+      ),
+    );
+  }
+
+  void _chooseProvider(CloudProviderId id) {
+    if (id == _providerId) return;
+    _set(() {
+      _providerId = id;
+      _model = CloudProviders.byId(id).defaultModel;
+      _checked = null;
+      // A key belongs to its service: it never goes under another
+      // service's name. «Ho capito» belongs to what was read for it.
+      _resetKey();
+      _understood = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     final dirty = hasUnsavedEdits;
     final model = _provider.model(_model) ?? _provider.models.first;
-    return ProjectPanelSaveShortcut(
-      enabled: dirty,
-      onSave: _save,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProjectPanelHeader(
-            icon: AppIcons.brain,
-            title: context.l10n.engineTitle,
-            hint: context.l10n.engineHint,
-          ),
-          Expanded(
-            child: AbsorbPointer(
-              absorbing: _saving,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        key: const ValueKey('engine-local'),
-                        label: Text(context.l10n.engineLocal),
-                        selected: !_cloud,
-                        onSelected: (_) => _set(() {
-                          _cloud = false;
-                          _resetKey();
-                        }),
-                      ),
-                      ChoiceChip(
-                        key: const ValueKey('engine-cloud'),
-                        label: Text(context.l10n.engineCloud),
-                        selected: _cloud,
-                        onSelected: (_) => _set(() => _cloud = true),
-                      ),
-                    ],
-                  ),
-                  if (_cloud) ..._cloudFields(model),
-                  if (_message != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        _message!,
-                        style: const TextStyle(
-                          color: Colors.amber,
-                          fontSize: 12,
-                        ),
-                      ),
+    return GlassPane(
+      child: ProjectPanelSaveShortcut(
+        enabled: dirty,
+        onSave: _save,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: AbsorbPointer(
+                absorbing: _saving,
+                child: ProjectPanelBody(
+                  top: [
+                    ProjectPanelHeader(
+                      icon: AppIcons.brain,
+                      title: t.engineTitle,
+                      hint: t.engineHint,
                     ),
-                  const SizedBox(height: 12),
-                ],
+                  ],
+                  content: [
+                    GlassTile(
+                      key: const ValueKey('engine-local'),
+                      icon: AppIcons.os,
+                      title: t.engineLocal,
+                      subtitle: t.engineLocalHint,
+                      selected: !_cloud,
+                      trailing: _cloud ? null : const _Chosen(),
+                      onTap: () => _set(() {
+                        _cloud = false;
+                        _resetKey();
+                      }),
+                    ),
+                    GlassTile(
+                      key: const ValueKey('engine-cloud'),
+                      icon: AppIcons.cloud,
+                      title: t.engineCloud,
+                      subtitle: t.engineCloudHint,
+                      selected: _cloud,
+                      trailing: _cloud ? const _Chosen() : null,
+                      onTap: () => _set(() => _cloud = true),
+                    ),
+                    if (_cloud) ..._cloudFields(model),
+                  ],
+                ),
               ),
             ),
-          ),
-          ProjectPanelSaveBar(
-            dirty: dirty,
-            justSaved: _justSaved,
-            failedFile: _saveFailed ? 'cloud_engines.json' : null,
-            onSave: _save,
-          ),
-        ],
+            if (_message case final message?) GlassNotice(text: message),
+            ProjectPanelSaveBar(
+              dirty: dirty,
+              justSaved: _justSaved,
+              failedFile: _saveFailed ? 'cloud_engines.json' : null,
+              onSave: _save,
+              onRevert: _saving ? null : _revert,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   List<Widget> _cloudFields(CloudModel model) {
+    final t = context.l10n;
+    return [
+      const SizedBox(height: 8),
+      GlassSection(
+        title: t.engineService,
+        icon: AppIcons.cloud,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final p in CloudProviders.all)
+              GlassTile(
+                key: ValueKey('engine-provider-${p.id.name}'),
+                leading: switch (cloudServiceLogo(p.id)) {
+                  final logo? => ServiceMark(logos: [logo], size: 24),
+                  null => const Icon(
+                    AppIcons.cloud,
+                    size: 24,
+                    color: GlassInk.going,
+                  ),
+                },
+                title: p.label,
+                selected: p.id == _providerId,
+                trailing: p.id == _providerId ? const _Chosen() : null,
+                onTap: () => _chooseProvider(p.id),
+              ),
+          ],
+        ),
+      ),
+      GlassSection(
+        title: t.engineModelSection,
+        icon: AppIcons.brain,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final m in _provider.models)
+              GlassTile(
+                key: ValueKey('engine-model-${m.id}'),
+                title: m.label,
+                subtitle: _priceLine(m),
+                selected: m.id == model.id,
+                trailing: m.id == model.id ? const _Chosen() : null,
+                onTap: () => _set(() => _model = m.id),
+              ),
+          ],
+        ),
+      ),
+      _keySection(),
+      _spendSection(),
+      _readSection(model),
+      _leavesSection(),
+    ];
+  }
+
+  String? _priceLine(CloudModel m) {
+    final price = CloudPriceTable.priceOf(_providerId, m.id);
+    if (price == null) return null;
+    return context.l10n.enginePriceOnly(
+      _num(price.inPerM),
+      _num(price.outPerM),
+    );
+  }
+
+  Widget _keySection() {
+    final t = context.l10n;
     final key = ProjectKeyReader(widget.projectPath).keyFor(_provider.envVar);
-    final spent = ref.watch(projectMonthSpendProvider(widget.projectPath));
-    final cap = _parseUsd(_cap.text) ?? kCloudDefaultCapUsd;
-    final writePrice =
-        CloudPriceTable.priceOf(_provider.id, model.id)?.cacheWritePerM ?? 0;
-    final missEstimate = _contextChars / 4 * writePrice / 1e6;
     final typed = _typedKey;
     final sendable = typed.isEmpty || isSendableKey(typed);
     // «Verifica» tries the pasted key first, then the saved one.
@@ -573,257 +670,250 @@ class _ProjectEnginePanelState extends ConsumerState<ProjectEnginePanel>
             checked.key == candidate
         ? checked.result
         : null;
-    const small = TextStyle(fontSize: 12);
-    return [
-      const SizedBox(height: 12),
-      DropdownButton<CloudProviderId>(
-        key: const ValueKey('engine-provider'),
-        isExpanded: true,
-        value: _providerId,
-        items: [
-          for (final p in CloudProviders.all)
-            DropdownMenuItem(
-              value: p.id,
-              child: Row(
-                children: [
-                  if (cloudServiceLogo(p.id) case final logo?) ...[
-                    ServiceMark(logos: [logo], size: 16),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(p.label, style: const TextStyle(fontSize: 13)),
-                ],
-              ),
-            ),
-        ],
-        onChanged: (id) {
-          if (id == null || id == _providerId) return;
-          _set(() {
-            _providerId = id;
-            _model = CloudProviders.byId(id).defaultModel;
-            _checked = null;
-            // A key belongs to its service: it never goes under another
-            // service's name. «Ho capito» belongs to what was read for it.
-            _resetKey();
-            _understood = false;
-          });
-        },
-      ),
-      DropdownButton<String>(
-        key: const ValueKey('engine-model'),
-        isExpanded: true,
-        value: model.id,
-        items: [
-          for (final m in _provider.models)
-            DropdownMenuItem(
-              value: m.id,
-              child: Text(
-                modelMenuLabel(m, provider: _provider, l10n: context.l10n),
-                style: small,
-              ),
-            ),
-        ],
-        onChanged: (id) {
-          if (id != null) _set(() => _model = id);
-        },
-      ),
-      const SizedBox(height: 8),
-      Text(context.l10n.engineApiKey(_provider.envVar), style: small),
-      TextField(
-        key: const ValueKey('engine-key'),
-        controller: _key,
-        obscureText: !_showKey,
-        // The keyboard must not learn it.
-        autocorrect: false,
-        enableSuggestions: false,
-        keyboardType: TextInputType.visiblePassword,
-        style: small,
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: key == null
-              ? context.l10n.enginePasteKey(_provider.label)
-              : context.l10n.engineKeySaved,
-          suffixIcon: IconButton(
-            key: const ValueKey('engine-key-show'),
-            tooltip: _showKey
-                ? context.l10n.commonHide
-                : context.l10n.commonShow,
-            icon: Icon(
-              _showKey ? AppIcons.visibilityOff : AppIcons.visibilityOn,
-              size: 16,
-            ),
-            onPressed: () => setState(() => _showKey = !_showKey),
-          ),
-        ),
-      ),
-      if (typed.isNotEmpty && !sendable)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            context.l10n.engineBadKey,
-            style: TextStyle(color: Colors.redAccent, fontSize: 12),
-          ),
-        ),
-      if (_envTracked)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Row(
-            children: [
-              const Icon(AppIcons.warning, size: 16, color: Colors.redAccent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.engineEnvInRepo,
-                  style: TextStyle(color: Colors.redAccent, fontSize: 12),
+    return GlassSection(
+      title: t.engineKeySection,
+      icon: AppIcons.key,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.engineApiKey(_provider.envVar)),
+          const SizedBox(height: 8),
+          TextField(
+            key: const ValueKey('engine-key'),
+            controller: _key,
+            obscureText: !_showKey,
+            // The keyboard must not learn it.
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.visiblePassword,
+            decoration: InputDecoration(
+              hintText: key == null
+                  ? t.enginePasteKey(_provider.label)
+                  : t.engineKeySaved,
+              errorText: sendable ? null : t.engineBadKey,
+              errorMaxLines: 3,
+              suffixIcon: IconButton(
+                key: const ValueKey('engine-key-show'),
+                tooltip: _showKey ? t.commonHide : t.commonShow,
+                icon: Icon(
+                  _showKey ? AppIcons.visibilityOff : AppIcons.visibilityOn,
+                  size: 18,
                 ),
+                onPressed: () => setState(() => _showKey = !_showKey),
               ),
-              TextButton(
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (_envTracked)
+            GlassNotice(
+              margin: const EdgeInsets.only(bottom: 10),
+              color: GlassInk.danger,
+              text: t.engineEnvInRepo,
+              action: OutlinedButton(
                 key: const ValueKey('engine-untrack'),
                 onPressed: _untrack,
-                child: Text(context.l10n.engineStopTracking),
+                child: Text(t.engineStopTracking),
               ),
-            ],
-          ),
-        ),
-      if (_leftoverTracked)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Row(
-            children: [
-              const Icon(AppIcons.warning, size: 16, color: Colors.redAccent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.envLeftover,
-                  style: TextStyle(color: Colors.redAccent, fontSize: 12),
-                ),
-              ),
-              TextButton(
+            ),
+          if (_leftoverTracked)
+            GlassNotice(
+              margin: const EdgeInsets.only(bottom: 10),
+              color: GlassInk.danger,
+              text: t.envLeftover,
+              action: OutlinedButton(
                 key: const ValueKey('engine-untrack-leftover'),
                 onPressed: _untrackLeftover,
-                child: Text(context.l10n.engineStopTracking),
+                child: Text(t.engineStopTracking),
+              ),
+            ),
+          if (_vaultNotice case final notice?)
+            GlassNotice(
+              key: const ValueKey('engine-vault-notice'),
+              margin: const EdgeInsets.only(bottom: 10),
+              text: notice,
+            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              GlassPill(
+                t.engineKeyInEnv(
+                  _provider.envVar,
+                  key == null ? t.engineKeyMissing : t.engineKeyFound,
+                ),
+                color: key == null ? GlassInk.warn : GlassInk.done,
+                icon: key == null ? AppIcons.warning : AppIcons.check,
+              ),
+              if (shownCheck != null)
+                GlassPill(
+                  keyCheckLabel(shownCheck, t),
+                  color: shownCheck == KeyCheck.valid
+                      ? GlassInk.done
+                      : GlassInk.warn,
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (candidate != null)
+                GlassButton(
+                  key: const ValueKey('engine-verify'),
+                  icon: AppIcons.check,
+                  label: t.engineVerify,
+                  onPressed: sendable ? () => _verifyKey(candidate) : null,
+                ),
+              GlassButton(
+                key: const ValueKey('engine-key-link'),
+                icon: AppIcons.externalLink,
+                label: t.engineCreateKey,
+                onPressed: _openKeys,
+              ),
+              GlassButton(
+                icon: AppIcons.key,
+                label: t.engineOpenEnv,
+                onPressed: widget.onOpenEnv,
               ),
             ],
           ),
-        ),
-      const SizedBox(height: 4),
-      Text(
-        context.l10n.engineKeyInEnv(
-          _provider.envVar,
-          key == null
-              ? context.l10n.engineKeyMissing
-              : context.l10n.engineKeyFound,
-        ),
-        style: small,
-      ),
-      if (_vaultNotice case final notice?)
-        Text(
-          notice,
-          key: const ValueKey('engine-vault-notice'),
-          style: const TextStyle(color: Colors.amber, fontSize: 12),
-        ),
-      Wrap(
-        spacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (shownCheck != null)
-            Text(keyCheckLabel(shownCheck, context.l10n), style: small),
-          if (candidate != null)
-            TextButton(
-              key: const ValueKey('engine-verify'),
-              onPressed: sendable ? () => _verifyKey(candidate) : null,
-              child: Text(context.l10n.engineVerify),
-            ),
-          TextButton(
-            key: const ValueKey('engine-key-link'),
-            onPressed: _openKeys,
-            child: Text(context.l10n.engineCreateKey),
-          ),
-          TextButton(
-            onPressed: widget.onOpenEnv,
-            child: Text(context.l10n.engineOpenEnv),
-          ),
         ],
       ),
-      const SizedBox(height: 8),
-      Row(
-        children: [
-          Text(context.l10n.engineMonthlyCap, style: small),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 90,
-            child: TextField(
-              key: const ValueKey('engine-cap'),
-              controller: _cap,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              style: small,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 6),
-      Text(
-        context.l10n.engineSpentThisMonth(formatUsd(spent), formatUsd(cap)),
-        style: small,
-      ),
-      const SizedBox(height: 4),
-      LinearProgressIndicator(value: (spent / cap).clamp(0.0, 1.0)),
-      const SizedBox(height: 12),
-      Text(
-        context.l10n.engineCharsPerCall(_thousands(_contextChars)),
-        style: small,
-      ),
-      Slider(
-        key: const ValueKey('engine-context'),
-        min: 8000,
-        max: 400000,
-        divisions: 392,
-        value: _contextChars.toDouble(),
-        onChanged: (v) => _set(() => _contextChars = (v / 1000).round() * 1000),
-      ),
-      Text(
-        context.l10n.engineMissEstimate(formatUsd(missEstimate), model.label),
-        style: const TextStyle(fontSize: 11, color: Color(0xAAFFFFFF)),
-      ),
-      const SizedBox(height: 12),
-      if (_providerId != CloudProviderId.anthropic)
-        const SizedBox.shrink()
-      else if (model.refusalFallback)
-        SettingsSwitchRow(
-          switchKey: const ValueKey('engine-fallback'),
-          title: context.l10n.engineFallbackTitle,
-          hint: context.l10n.engineFallbackHint,
-          value: _fallback,
-          onChanged: (v) => _set(() => _fallback = v),
-        )
-      else
-        Text(
-          context.l10n.engineNoFallback(
-            model.label.replaceFirst('Claude ', ''),
-          ),
-          style: small,
-        ),
-      const SizedBox(height: 12),
-      Text(cloudDisclosure(_providerId, context.l10n), style: small),
-      if (_saved == null || _saved!.provider != _providerId)
-        CheckboxListTile(
-          key: const ValueKey('engine-understood'),
-          contentPadding: EdgeInsets.zero,
-          value: _understood,
-          onChanged: (v) => setState(() {
-            _understood = v ?? false;
-            _message = null;
-          }),
-          title: Text(context.l10n.engineUnderstood, style: small),
-        ),
-      const SizedBox(height: 8),
-      Text(
-        cloudSpendAdvice(_providerId, context.l10n),
-        style: const TextStyle(fontSize: 11, color: Color(0xAAFFFFFF)),
-      ),
-    ];
+    );
   }
+
+  Widget _spendSection() {
+    final t = context.l10n;
+    final spent = ref.watch(projectMonthSpendProvider(widget.projectPath));
+    final cap = _parseUsd(_cap.text) ?? kCloudDefaultCapUsd;
+    final share = (spent / cap).clamp(0.0, 1.0);
+    return GlassSection(
+      title: t.engineSpendSection,
+      icon: AppIcons.responseProfiles,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlassMeter(
+            value: share,
+            label: t.engineSpentThisMonth(formatUsd(spent), formatUsd(cap)),
+            tone: share >= 1
+                ? GlassInk.danger
+                : share >= 0.8
+                ? GlassInk.warn
+                : GlassInk.done,
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            key: const ValueKey('engine-cap'),
+            controller: _cap,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: t.engineMonthlyCap),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final usd in const [10.0, 20.0, 50.0, 100.0])
+                ChoiceChip(
+                  key: ValueKey('engine-cap-${usd.toInt()}'),
+                  label: Text('${usd.toInt()} \$'),
+                  selected: _parseUsd(_cap.text) == usd,
+                  onSelected: (_) => _cap.text = _num(usd),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            cloudSpendAdvice(_providerId, t),
+            style: TextStyle(color: GlassInk.soft, fontSize: 12, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _readSection(CloudModel model) {
+    final t = context.l10n;
+    final writePrice =
+        CloudPriceTable.priceOf(_provider.id, model.id)?.cacheWritePerM ?? 0;
+    final missEstimate = _contextChars / 4 * writePrice / 1e6;
+    return GlassSection(
+      title: t.engineReadSection,
+      icon: AppIcons.settings,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.engineCharsPerCall(_thousands(_contextChars))),
+          Slider(
+            key: const ValueKey('engine-context'),
+            min: 8000,
+            max: 400000,
+            divisions: 392,
+            value: _contextChars.toDouble(),
+            onChanged: (v) =>
+                _set(() => _contextChars = (v / 1000).round() * 1000),
+          ),
+          Text(
+            t.engineMissEstimate(formatUsd(missEstimate), model.label),
+            style: TextStyle(color: GlassInk.soft, fontSize: 12, height: 1.4),
+          ),
+          if (_providerId == CloudProviderId.anthropic) ...[
+            const SizedBox(height: 10),
+            if (model.refusalFallback)
+              SettingsSwitchRow(
+                switchKey: const ValueKey('engine-fallback'),
+                title: t.engineFallbackTitle,
+                hint: t.engineFallbackHint,
+                value: _fallback,
+                onChanged: (v) => _set(() => _fallback = v),
+              )
+            else
+              Text(t.engineNoFallback(model.label.replaceFirst('Claude ', ''))),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _leavesSection() {
+    final t = context.l10n;
+    final mustAccept = _saved == null || _saved!.provider != _providerId;
+    return GlassSection(
+      key: _disclosure,
+      title: t.engineLeavesSection,
+      icon: AppIcons.shieldCheck,
+      tone: mustAccept && !_understood ? GlassInk.warn : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(cloudDisclosure(_providerId, t)),
+          if (mustAccept)
+            CheckboxListTile(
+              key: const ValueKey('engine-understood'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _understood,
+              onChanged: (v) => setState(() {
+                _understood = v ?? false;
+                _message = null;
+              }),
+              title: Text(t.engineUnderstood),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The tick of the tile that is chosen.
+class _Chosen extends StatelessWidget {
+  const _Chosen();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Icon(AppIcons.check, size: 20, color: GlassInk.done);
 }
 
 /// The rail's row of a project with a cloud engine: its service, its model

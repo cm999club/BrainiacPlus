@@ -345,7 +345,7 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
       child: Container(
         foregroundDecoration: _dragging
             ? BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(13),
                 border: Border.all(color: HudTheme.violetSoft, width: 2),
               )
             : null,

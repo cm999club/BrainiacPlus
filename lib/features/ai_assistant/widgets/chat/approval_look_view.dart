@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/services/service_logo.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/service_mark.dart';
+import '../../../connections/instagram/instagram_preview.dart'
+    show InstagramAskedPost;
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../models/interaction.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -67,6 +69,10 @@ class ApprovalLookView extends StatefulWidget {
       color: tone,
     ),
     InteractionSubject.whatsapp => Icon(AppIcons.chat, size: size, color: tone),
+    InteractionSubject.instagram => ServiceMark(
+      logos: const [ServiceLogo.instagram],
+      size: size + 2,
+    ),
   };
 
   static Color riskColor(InteractionRisk risk) => switch (risk) {
@@ -141,7 +147,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: _tone.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(color: _tone.withValues(alpha: 0.5)),
         ),
         child: _subjectIcon(),
@@ -172,7 +178,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: _tone.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: _tone.withValues(alpha: 0.6)),
       ),
       child: Row(
@@ -201,6 +207,9 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
 
   /// Il contenuto esatto, per tipo; null se non c'è.
   Widget? _content() {
+    if (_look.instagram case (:final post, :final before)?) {
+      return InstagramAskedPost(post: post, before: before, still: 150);
+    }
     final code = _look.code;
     if (code == null || code.isEmpty) return null;
     return switch (_look.subject) {
@@ -309,9 +318,9 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
       decoration: BoxDecoration(
         color: const Color(0xFF1F5C4A),
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(14),
-          topRight: Radius.circular(14),
-          bottomLeft: Radius.circular(14),
+          topLeft: Radius.circular(9),
+          topRight: Radius.circular(9),
+          bottomLeft: Radius.circular(9),
           bottomRight: Radius.circular(4),
         ),
         border: Border.all(color: HudTheme.ok.withValues(alpha: 0.35)),
@@ -327,7 +336,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.3),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: _tone.withValues(alpha: 0.4)),
     ),
     child: Row(
@@ -357,7 +366,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       border: Border(left: BorderSide(color: _tone, width: 3)),
     ),
     child: child,
@@ -378,17 +387,23 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     risk: _look.risk,
     offerAlways: _r.offerAlways,
     onAnswer: widget.onAnswer,
+    // What the click does, and that it does it now.
+    once: _look.subject == InteractionSubject.instagram
+        ? context.l10n.igConfirmGo
+        : null,
   );
 }
 
 /// La barra di un'approvazione: «Non consentire» a sinistra, «Consenti
 /// sempre» (scudo e lucchetto) al centro dove la scelta si ricorda,
-/// «Consenti una volta» a destra, rosso se il rischio è alto.
+/// «Consenti una volta» a destra ([once] al suo posto, dove il clic ha un
+/// nome più chiaro), rosso se il rischio è alto.
 Widget approvalActionBar(
   BuildContext context, {
   required InteractionRisk risk,
   required bool offerAlways,
   required ValueChanged<ApprovalScope> onAnswer,
+  String? once,
 }) {
   final l10n = context.l10n;
   return CardActionBar(
@@ -408,7 +423,7 @@ Widget approvalActionBar(
         : null,
     end: ForwardButton(
       key: const ValueKey('approval.once'),
-      label: l10n.interactionAllowOnce,
+      label: once ?? l10n.interactionAllowOnce,
       color: risk == InteractionRisk.danger ? HudTheme.danger : HudTheme.accent,
       arrow: Icons.check_rounded,
       onPressed: () => onAnswer(ApprovalScope.once),

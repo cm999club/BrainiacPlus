@@ -360,14 +360,14 @@ InputDecoration _decorationIn(WidgetTester tester, Finder field) => tester
     )
     .decoration;
 
-/// Il fuoco di un campo è l'anello dell'area: viola tenue, 2 px, angoli 12.
+/// Il fuoco di un campo è l'anello dell'area: viola tenue, 2 px, angoli 8.
 /// Prima era il corallo delle impostazioni, a ΔE 12 dal rosso di un errore:
 /// il campo vuoto appena aperto sembrava sbagliato.
 void _expectVioletFocus(InputDecoration decoration, String why) {
   final edge = decoration.focusedBorder! as OutlineInputBorder;
   expect(edge.borderSide.color, HudTheme.violetSoft, reason: why);
   expect(edge.borderSide.width, 2, reason: why);
-  expect(edge.borderRadius, BorderRadius.circular(12), reason: why);
+  expect(edge.borderRadius, BorderRadius.circular(8), reason: why);
 }
 
 /// Un campo che non va: il rosso dei guasti, 1,5 px a riposo e 2 col fuoco.
@@ -4406,7 +4406,7 @@ void main() {
       );
     });
 
-    testWidgets('i pulsanti del piede hanno gli angoli 10 dell\'area: '
+    testWidgets('i pulsanti del piede hanno gli angoli 7 dell\'area: '
         '«Annulla» è il pulsante che rinuncia, il primario un rettangolo come '
         '«Nuova automazione», non una pillola', (tester) async {
       await _open(tester);
@@ -4419,7 +4419,7 @@ void main() {
       final save = _primary(tester).style!;
       for (final (name, style) in [('cancel', cancel), ('save', save)]) {
         final shape = style.shape!.resolve(const {})! as RoundedRectangleBorder;
-        expect(shape.borderRadius, BorderRadius.circular(10), reason: name);
+        expect(shape.borderRadius, BorderRadius.circular(7), reason: name);
       }
       // Il resto del primario com'era.
       const off = {WidgetState.disabled};
@@ -4447,7 +4447,7 @@ void main() {
       expect(shape, isA<RoundedRectangleBorder>());
       expect(
         (shape as RoundedRectangleBorder).borderRadius,
-        BorderRadius.circular(10),
+        BorderRadius.circular(7),
       );
       expect(
         style.overlayColor!.resolve(const {WidgetState.hovered}),

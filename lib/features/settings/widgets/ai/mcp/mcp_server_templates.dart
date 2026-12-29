@@ -3,6 +3,21 @@ import 'package:brainiac_plus/core/project_recipes/sculta3d_files.dart';
 
 import 'mcp_server_brand.dart';
 
+/// What a ready-made server is for: how the add form groups them.
+enum McpTemplateGroup {
+  web,
+  code,
+  computer,
+  creative;
+
+  String labelOf(AppLocalizations t) => switch (this) {
+    web => t.mcpCatWeb,
+    code => t.mcpCatCode,
+    computer => t.mcpGroupComputer,
+    creative => t.mcpCatCreative,
+  };
+}
+
 /// A ready-made server the add form can fill in.
 ///
 /// Versions are pinned: `npx` and `uvx` would otherwise fetch whatever was
@@ -47,6 +62,10 @@ class McpServerTemplate {
   /// Shown in the note; the pin is what the template guard checks.
   final String? install;
 
+  /// The same, for a program the app installs itself: its id in
+  /// `kInstallables`. The form offers it while it is missing.
+  final String? installId;
+
   /// A remote server (Streamable HTTP) instead of a program: [command] and
   /// [args] stay empty.
   final String? url;
@@ -72,6 +91,7 @@ class McpServerTemplate {
     this.timeoutSeconds,
     this.hint,
     this.install,
+    this.installId,
   });
 
   /// Its icon: the same rule as a configured server's, so the chip and the
@@ -97,10 +117,40 @@ class McpServerTemplate {
     'github' => 'GitHub',
     'supabase' => 'Supabase',
     'freefall' => 'Freefall',
+    'obscura' => 'Obscura',
     _ => name,
   };
 
-  /// What it does and what it needs, under the chips once chosen.
+  McpTemplateGroup get group => switch (id) {
+    'playwright' ||
+    'chrome-devtools' ||
+    'fetch' ||
+    'obscura' => McpTemplateGroup.web,
+    'context7' || 'github' || 'supabase' || 'git' => McpTemplateGroup.code,
+    'blender' || 'sculta' => McpTemplateGroup.creative,
+    _ => McpTemplateGroup.computer,
+  };
+
+  /// What it does in a few words, on its tile.
+  String shortOf(AppLocalizations t) => switch (id) {
+    'playwright' => t.mcpTplPlaywrightShort,
+    'chrome-devtools' => t.mcpTplChromeDevtoolsShort,
+    'fetch' => t.mcpTplFetchShort,
+    'obscura' => t.mcpTplObscuraShort,
+    'context7' => t.mcpTplContext7Short,
+    'github' => t.mcpTplGithubShort,
+    'supabase' => t.mcpTplSupabaseShort,
+    'git' => t.mcpTplGitShort,
+    'files' => t.mcpTplFilesShort,
+    'memory' => t.mcpTplMemoryShort,
+    'time' => t.mcpTplTimeShort,
+    'freefall' => t.mcpTplFreefallShort,
+    'blender' => t.mcpTplBlenderShort,
+    'sculta' => t.mcpTplScultaShort,
+    _ => '',
+  };
+
+  /// What it does and what it needs, in full once chosen.
   String noteOf(AppLocalizations t) => switch (id) {
     'playwright' => t.mcpPlaywrightNote,
     'files' => t.mcpTplFilesNote,
@@ -115,6 +165,7 @@ class McpServerTemplate {
     'github' => t.mcpTplGithubNote,
     'supabase' => t.mcpTplSupabaseNote,
     'freefall' => t.mcpTplFreefallNote,
+    'obscura' => t.mcpTplObscuraNote,
     _ => '',
   };
 
@@ -128,7 +179,7 @@ class McpServerTemplate {
     // (verifica di DEV B+, F1-FENCE-2).
     args: [
       '-y',
-      '@playwright/mcp@0.0.83',
+      '@playwright/mcp@0.0.88',
       '--headless',
       '--isolated',
       '--no-webmcp',
@@ -142,7 +193,7 @@ class McpServerTemplate {
     command: 'npx',
     args: [
       '-y',
-      '@modelcontextprotocol/server-filesystem@2.4.1',
+      '@modelcontextprotocol/server-filesystem@2.6.0',
       filesPlaceholder,
     ],
     placeholder: filesPlaceholder,
@@ -155,7 +206,7 @@ class McpServerTemplate {
     id: 'git',
     name: 'git',
     command: 'uvx',
-    args: ['mcp-server-git==2026.11.27', '--repository', gitPlaceholder],
+    args: ['mcp-server-git==2026.12.25', '--repository', gitPlaceholder],
     placeholder: gitPlaceholder,
   );
 
@@ -167,7 +218,7 @@ class McpServerTemplate {
     id: 'fetch',
     name: 'fetch',
     command: 'uvx',
-    args: ['mcp-server-fetch==2026.11.27'],
+    args: ['mcp-server-fetch==2026.12.25'],
   );
 
   /// A knowledge graph kept between chats (reference server, MIT).
@@ -175,7 +226,7 @@ class McpServerTemplate {
     id: 'memory',
     name: 'memory',
     command: 'npx',
-    args: ['-y', '@modelcontextprotocol/server-memory@2.2.2'],
+    args: ['-y', '@modelcontextprotocol/server-memory@2.2.4'],
     onDemand: true,
   );
 
@@ -184,7 +235,7 @@ class McpServerTemplate {
     id: 'time',
     name: 'time',
     command: 'uvx',
-    args: ['mcp-server-time==2026.11.27'],
+    args: ['mcp-server-time==2026.12.25'],
   );
 
   /// A real Blender driven from outside: the Rust port of BlenderMCP
@@ -246,7 +297,7 @@ class McpServerTemplate {
     command: 'npx',
     args: [
       '-y',
-      'chrome-devtools-mcp@1.16.0',
+      'chrome-devtools-mcp@1.17.0',
       '--isolated',
       '--no-usage-statistics',
     ],
@@ -307,6 +358,44 @@ class McpServerTemplate {
         'freefall_set_mode solo se la persona lo chiede.',
   );
 
+  /// A headless browser of its own, without Chrome (Obscura, Apache-2.0,
+  /// github.com/h4ckf0r0day/obscura, 0.3.0 tried on 2026-12-29; spec
+  /// 2026-12-29-obscura-mcp-design). For reading public pages: the `browser`
+  /// tool stays the way to sites with a login, with its confirmations.
+  ///
+  /// Its stealth mode is never asked for. Left alone it still calls itself
+  /// Chrome on Windows, so it is given a name of its own. Local addresses
+  /// and `file://` are refused by the server itself. It starts with the
+  /// tools that read; clicks, forms, scripts and cookies are switched on
+  /// from the card.
+  static const obscura = McpServerTemplate(
+    id: 'obscura',
+    name: 'obscura',
+    command: 'obscura',
+    args: [
+      'mcp',
+      '--user-agent',
+      'Mozilla/5.0 (compatible; Obscura; +https://obscura.sh)',
+    ],
+    installId: 'obscura',
+    allowedTools: [
+      'browser_navigate',
+      'browser_back',
+      'browser_snapshot',
+      'browser_markdown',
+      'browser_links',
+      'browser_search',
+      'browser_wait_for_text',
+      'browser_screenshot',
+      'browser_close',
+    ],
+    onDemand: true,
+    timeoutSeconds: 60,
+    hint:
+        'Obscura legge pagine pubbliche senza finestra. Per un sito con '
+        'accesso, o una pagina che non si apre, usa lo strumento browser.',
+  );
+
   static const all = [
     context7,
     chromeDevtools,
@@ -321,5 +410,6 @@ class McpServerTemplate {
     blender,
     sculta,
     freefall,
+    obscura,
   ];
 }

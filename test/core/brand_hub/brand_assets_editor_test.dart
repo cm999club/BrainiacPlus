@@ -22,6 +22,19 @@ void main() {
     return f.path;
   }
 
+  test('the main logo stays among the variants, once', () async {
+    final id = Directory('${project.path}/.brainiac/identity')
+      ..createSync(recursive: true);
+    File('${id.path}/logo.png').writeAsBytesSync([1, 2, 3]);
+    List<String> kept() => [
+      for (final f in Directory('${id.path}/logos').listSync()) f.path,
+    ];
+    await BrandAssetsEditor.keepPrimary(project.path, 'identity/logo.png');
+    expect(File(kept().single).readAsBytesSync(), [1, 2, 3]);
+    await BrandAssetsEditor.keepPrimary(project.path, 'identity/logo.png');
+    expect(kept(), hasLength(1));
+  });
+
   group('import', () {
     test(
       'a graphic is copied into identity/graphics, under its own name',

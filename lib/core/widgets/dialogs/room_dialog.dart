@@ -905,7 +905,7 @@ class _RoomDialogState extends State<RoomDialog> {
       constraints: const BoxConstraints(),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         side: BorderSide(color: HudTheme.violetSoft.withValues(alpha: 0.25)),
       ),
       child: SizedBox(
@@ -1090,7 +1090,7 @@ class RoomMenuButton<T> extends StatelessWidget {
         maxHeight: menuHeight,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         side: BorderSide(color: HudTheme.violetSoft.withValues(alpha: 0.45)),
       ),
     );
@@ -1178,7 +1178,7 @@ class RoomMenuButton<T> extends StatelessWidget {
       ),
       child: Builder(
         builder: (context) => InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           onTap: () => unawaited(_open(context)),
           child: child,
         ),
@@ -1312,7 +1312,7 @@ class _RoomDecisionBarState extends State<RoomDecisionBar> {
         padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
         decoration: BoxDecoration(
           color: HudTheme.panel.withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: HudTheme.violetSoft.withValues(alpha: 0.6)),
         ),
         child: Column(

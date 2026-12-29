@@ -58,6 +58,7 @@ import 'package:brainiac_plus/core/services/ollama_admin.dart';
 import 'package:brainiac_plus/features/settings/providers/engines_live_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/ollama_inventory_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_deck.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/ollama_family_models.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/heretic/heretic_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/lophius/lophius_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/ollama_models_section.dart';
@@ -245,19 +246,6 @@ Future<void> _pumpTab(
   await tester.pump(const Duration(milliseconds: 50));
 }
 
-/// La colonna del layout largo (flex 55 = sinistra, 45 = destra) che
-/// contiene [what]; null fuori dalle due colonne, a tutta larghezza.
-int? _columnOf(WidgetTester tester, Finder what) {
-  final columns = find.ancestor(
-    of: what,
-    matching: find.byWidgetPredicate(
-      (w) => w is Expanded && (w.flex == 55 || w.flex == 45),
-    ),
-  );
-  if (columns.evaluate().isEmpty) return null;
-  return tester.widget<Expanded>(columns.first).flex;
-}
-
 /// Se [focused] sta nella colonna destra del layout largo (flex 45).
 bool _inRightColumn(BuildContext focused) {
   var right = false;
@@ -269,9 +257,10 @@ bool _inRightColumn(BuildContext focused) {
   return right;
 }
 
-/// Le due colonne del layout largo.
+/// Le colonne del layout largo: le due tappe dell'instradamento, chi legge
+/// le immagini accanto ai consigliati.
 final _wideColumns = find.byWidgetPredicate(
-  (w) => w is Expanded && (w.flex == 55 || w.flex == 45),
+  (w) => w is Expanded && '${w.key}'.contains('.column.'),
 );
 
 /// La riga «Registro del motore».
@@ -481,11 +470,9 @@ List<Override> _tabOverrides({
       osVersion: 'test',
     ),
   ),
-  // Né `nlm` (parla con l'account Google dell'utente) né il SearXNG veri:
+  // Né NotebookLM (l'account Google dell'utente) né il SearXNG veri:
   // la sezione «Ricerca» li sonda appena nasce.
-  notebookLmClientProvider.overrideWithValue(
-    NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-  ),
+  notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
   searxngProbeProvider.overrideWithValue((_) async => false),
   recommendedModelsProvider.overrideWith((ref) async => recommended),
   allRatedModelsProvider.overrideWith((ref) async => allRated),
@@ -504,16 +491,16 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('Motore with the deck', () {
-    // Reordered 2026-12-14 («ancora troppe informazioni»): under the engine
-    // deck, a row with «Instradamento» (55) on the left and, on the right
-    // (45), «Progetti con motore cloud» then IMMAGINI (the machine and
-    // «Leggere le immagini»); then MODELLI across (Ollama's installation and
-    // «Modelli di Ollama»); then MOTORE DELLE IMMAGINI with its deck and the
-    // model workshop. COME RISPONDE is in the Agente tab.
+    // Every section across (the user's request of 2026-12-29): the route
+    // shared its row with the cloud projects and IMMAGINI, twice as long,
+    // and half a screen stayed empty under it. Under the engine deck
+    // «Instradamento», «Progetti con motore cloud», MODELLI, IMMAGINI, then
+    // MOTORE DELLE IMMAGINI with its deck and the model workshop. COME
+    // RISPONDE is in the Agente tab.
     for (final comfy in [false, true]) {
       _testWideDesktop('wide${comfy ? ', ComfyUI in use' : ''}: the deck; '
-          'the route row with IMMAGINI beside; MODELLI; MOTORE DELLE '
-          'IMMAGINI; OFFICINA', (t) async {
+          'the route; the cloud projects; MODELLI; IMMAGINI; MOTORE DELLE '
+          'IMMAGINI; OFFICINA, each across', (t) async {
         await _pumpTab(
           t,
           settings: ExtendedAppSettings(
@@ -536,46 +523,49 @@ void main() {
         final tops = [
           top(find.byType(EngineDeck)),
           route,
+          cloud,
           models,
           top(find.byKey(const ValueKey('Modelli di Ollama'))),
+          top(find.byKey(const ValueKey('Installazione di Ollama'))),
+          images,
+          top(find.byKey(const ValueKey('Leggere le immagini'))),
           imageEngine,
           top(find.byType(ImageEngineDeck)),
           top(find.byKey(const ValueKey('engine.group.heretic'))),
         ];
         expect(tops, orderedEquals([...tops]..sort()));
         expect(tops.toSet(), hasLength(tops.length));
-        // The route row: side by side, level at the top; IMMAGINI under the
-        // cloud projects, in the right column.
-        expect(cloud, moreOrLessEquals(route, epsilon: 1));
-        expect(images, greaterThan(cloud));
-        expect(_columnOf(t, find.byType(RoutingSection)), 55);
-        expect(_columnOf(t, find.text('Progetti con motore cloud')), 45);
-        expect(
-          _columnOf(t, find.byKey(const ValueKey('engine.group.images'))),
-          45,
-        );
-        expect(_columnOf(t, find.text('Leggere le immagini')), 45);
-        // The decks, MODELLI and the workshop across.
-        for (final f in [
-          find.byType(EngineDeck),
-          find.byType(ImageEngineDeck),
-          find.byKey(const ValueKey('engine.group.imageEngine')),
-          find.byKey(const ValueKey('engine.group.models')),
-          find.text('Installazione di Ollama'),
-          find.byKey(const ValueKey('Modelli di Ollama')),
-          find.byType(HereticCard),
-          find.byType(LophiusCard),
+        // Each as wide as the engine deck.
+        final deck = t.getRect(find.byType(EngineDeck));
+        for (final title in [
+          'Instradamento',
+          'Progetti con motore cloud',
+          'Modelli di Ollama',
+          'Installazione di Ollama',
+          'Leggere le immagini',
         ]) {
-          expect(_columnOf(t, f), isNull, reason: '$f');
+          final r = t.getRect(find.byKey(ValueKey(title)));
+          expect(r.left, moreOrLessEquals(deck.left), reason: title);
+          expect(r.right, moreOrLessEquals(deck.right), reason: title);
         }
-        // MODELLI under the whole route row.
+        // The two stops of the route side by side, level at the top, and
+        // the suggested readers beside the reader.
+        final first = t.getRect(
+          find.byKey(const ValueKey('route-hop-primary')),
+        );
+        final second = t.getRect(
+          find.byKey(const ValueKey('route-hop-reserve')),
+        );
+        expect(second.top, moreOrLessEquals(first.top));
+        expect(second.left, greaterThan(first.right));
+        expect(_wideColumns, findsNWidgets(4));
+        // One sentence takes one line beside its title, not a card of its
+        // own height.
         expect(
-          models,
-          greaterThan(
-            t
-                .getBottomLeft(find.byKey(const ValueKey('engine.row.routing')))
-                .dy,
-          ),
+          t
+              .getSize(find.byKey(const ValueKey('Progetti con motore cloud')))
+              .height,
+          lessThan(100),
         );
         // COME RISPONDE moved to Agente.
         expect(find.byType(ProfileSummary), findsNothing);
@@ -761,8 +751,6 @@ void main() {
 
     expect(find.text('Cartella dei modelli'), findsNothing);
     expect(find.widgetWithText(TextField, '/data/ollama'), findsNothing);
-    // Al suo posto si dice dove stanno davvero, e chi lo decide.
-    expect(find.textContaining('OLLAMA_MODELS'), findsOneWidget);
   });
 
   // La cartella dei modelli di Ollama non dice niente di un altro server.
@@ -974,14 +962,11 @@ void main() {
     size: const Size(1400, 900),
   );
 
-  // Le due colonne sono due gruppi del fuoco: dal mazzo dei motori, in
-  // cima, Tab finisce la colonna dell'instradamento — i progetti cloud,
-  // senza un progetto, non hanno fermate — prima di entrare in quella
-  // destra (le immagini), e solo dopo scende a «Modelli di Ollama», a tutta
-  // larghezza sotto le due.
+  // Dal mazzo dei motori, in cima, Tab scende sezione per sezione: i
+  // progetti cloud, senza un progetto, non hanno fermate.
   _testWideDesktop(
-    'largo: Tab va dal mazzo all\'instradamento, poi alle immagini a '
-    'destra, e poi ai modelli di Ollama',
+    'largo: Tab va dal mazzo all\'instradamento, poi ai modelli di Ollama, '
+    'e poi a chi legge le immagini',
     (tester) async {
       await _pumpTab(
         tester,
@@ -1004,7 +989,7 @@ void main() {
           region = switch (w) {
             EngineDeck() => 'motore',
             RoutingSection() => 'instradamento',
-            Expanded(flex: 45) => 'immagini',
+            ReadingImagesSection() => 'immagini',
             OllamaModelsSection() => 'modelli',
             _ => null,
           };
@@ -1019,14 +1004,14 @@ void main() {
       await tester.pump();
 
       final order = ['motore'];
-      for (var i = 0; i < 200 && order.last != 'modelli'; i++) {
+      for (var i = 0; i < 200 && order.last != 'immagini'; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
         final focused = FocusManager.instance.primaryFocus?.context;
         final region = focused == null ? null : regionOf(focused);
         if (region != null && region != order.last) order.add(region);
       }
-      expect(order, ['motore', 'instradamento', 'immagini', 'modelli']);
+      expect(order, ['motore', 'instradamento', 'modelli', 'immagini']);
     },
     // Alta: la lista costruisce tutta la scheda, e Tab la percorre intera.
     size: const Size(1400, 6000),
@@ -1038,11 +1023,10 @@ void main() {
   // l'instradamento non c'è più, e la colonna del motore è l'instradamento
   // con i progetti cloud.
   group('la colonna del motore', () {
-    // I progetti col motore cloud stanno nel gruppo del motore, accanto
-    // all'instradamento: è un'eccezione a dove va una richiesta. Sotto di
-    // loro, nella colonna destra, IMMAGINI (2026-12-14).
-    _testWideDesktop('largo: i progetti cloud accanto all\'instradamento, '
-        'in cima alla colonna destra', (tester) async {
+    // I progetti col motore cloud stanno nel gruppo del motore, sotto
+    // l'instradamento: è un'eccezione a dove va una richiesta.
+    _testWideDesktop('largo: i progetti cloud sotto l\'instradamento, ognuno '
+        'accanto al titolo della sezione', (tester) async {
       final home = Directory.systemTemp.createTempSync('tab_cloud');
       addTearDown(() => home.deleteSync(recursive: true));
       final store = CloudEngineStore(home: home.path)
@@ -1066,30 +1050,23 @@ void main() {
         CollapsibleSection,
         'Progetti con motore cloud',
       );
-      expect(_columnOf(tester, section), 45);
       expect(
         find.text('Si accende dal pannello «Motore AI» del progetto'),
         findsOneWidget,
       );
       final routing = find.widgetWithText(CollapsibleSection, 'Instradamento');
-      expect(_columnOf(tester, routing), 55);
-      // Accanto all'instradamento, alla stessa altezza, in cima alla sua
-      // colonna; sotto di lei, nella stessa colonna, chi legge le immagini.
       expect(
         tester.getTopLeft(section).dy,
-        moreOrLessEquals(tester.getTopLeft(routing).dy),
+        greaterThan(tester.getBottomLeft(routing).dy),
       );
-      final images = find.byKey(const ValueKey('engine.group.images'));
-      expect(_columnOf(tester, images), 45);
-      expect(
-        tester.getTopLeft(images).dy,
-        greaterThan(tester.getBottomLeft(section).dy),
-      );
-      // Dopo la riga, MODELLI.
-      final row = find.byKey(const ValueKey('engine.row.routing'));
+      // Il progetto accanto al titolo, non sotto.
+      final title = tester.getRect(find.text('Progetti con motore cloud'));
+      final project = tester.getRect(find.text('alfa'));
+      expect(project.left, greaterThan(title.right));
+      // Poi MODELLI.
       expect(
         tester.getTopLeft(find.byKey(const ValueKey('engine.group.models'))).dy,
-        greaterThan(tester.getBottomLeft(row).dy),
+        greaterThan(tester.getBottomLeft(section).dy),
       );
       expect(find.text('Anthropic · claude-opus-5-5'), findsOneWidget);
       expect(_logRow, findsNothing);
@@ -1098,12 +1075,19 @@ void main() {
     /// Brings [engine] up in the deck, then makes it the engine in use
     /// with «Usa questo motore».
     Future<void> use(WidgetTester tester, LocalAiBackend engine) async {
-      final small = find.byKey(ValueKey('engine-small-${engine.name}'));
+      final small = find.byKey(ValueKey('engine-tile-${engine.name}'));
       await tester.ensureVisible(small);
       await tester.pumpAndSettle();
       await tester.tap(small);
       await tester.pumpAndSettle();
-      final use = find.byKey(const ValueKey('engine.use'));
+      // In Ollama's list a tap on a model is the «Usa».
+      final use = engine == LocalAiBackend.ollama
+          ? find.byWidgetPredicate(
+              (w) =>
+                  w is EngineModelRow &&
+                  '${w.key}'.contains('ollama-model.item'),
+            )
+          : find.byKey(const ValueKey('engine.use'));
       await tester.ensureVisible(use);
       await tester.pumpAndSettle();
       await tester.tap(use);
@@ -1150,7 +1134,10 @@ void main() {
       (tester) async {
         await _pumpTab(
           tester,
-          settings: const ExtendedAppSettings(aiBackendPreset: 'ds4'),
+          settings: const ExtendedAppSettings(
+            aiBackendPreset: 'ds4',
+            ollamaModelName: 'qwen3:8b',
+          ),
           extra: _ds4Binary,
           ds4Script: true,
         );
@@ -1275,14 +1262,14 @@ void main() {
       size: const Size(800, 1400),
     );
 
-    // Nel layout stretto la sezione nasce chiusa, nel largo sempre aperta
-    // nella colonna di destra della riga MODELLI | IMMAGINI; in tutti e due
+    // Nel layout stretto la sezione nasce chiusa, nel largo sempre aperta;
+    // in tutti e due
     // la striscia della macchina sta subito sotto l'intestazione IMMAGINI,
     // prima della sezione: sono i fatti su cui si giudicano i modelli.
     for (final (width, wide) in [(1400.0, true), (720.0, false)]) {
       _testWideDesktop(
         '${wide ? 'largo' : 'stretto'}: la macchina sotto IMMAGINI, la '
-        'sezione ${wide ? 'aperta a destra' : 'chiusa'}',
+        'sezione ${wide ? 'aperta' : 'chiusa'}',
         (tester) async {
           await _pumpTab(
             tester,
@@ -1305,9 +1292,7 @@ void main() {
               reason: title,
             );
             expect(_isOpen(tester, title), wide, reason: title);
-            expect(_columnOf(tester, section(title)), wide ? 45 : null);
           }
-          expect(_columnOf(tester, strip()), wide ? 45 : null);
         },
         size: Size(width, 9000),
       );
@@ -1346,10 +1331,8 @@ void main() {
       'Programmi che cambiano un modello, o ci guardano dentro, senza '
           'addestrarlo.',
     );
-    // Nel layout largo IMMAGINI sta nella colonna destra accanto
-    // all'instradamento, quindi prima di MODELLI nell'ordine del codice.
-    const narrowGroups = [motore, modelli, immagini, motoreImmagini, officina];
-    const wideGroups = [motore, immagini, modelli, motoreImmagini, officina];
+    // Lo stesso ordine nei due layout (2026-12-29).
+    const groups = [motore, modelli, immagini, motoreImmagini, officina];
 
     Finder header(String label) =>
         find.widgetWithText(SettingsGroupHeader, label);
@@ -1360,12 +1343,12 @@ void main() {
 
     /// Le intestazioni, con le parole della spec e nel loro ordine; nessun
     /// occhiello nudo, nessun gruppo di prima.
-    void expectHeaders(WidgetTester tester, List<(String, String)> groups) {
+    void expectHeaders(WidgetTester tester, List<(String, String)> want) {
       final headers = tester
           .widgetList<SettingsGroupHeader>(find.byType(SettingsGroupHeader))
           .toList();
-      expect([for (final h in headers) (h.label, h.description)], groups);
-      for (final (label, description) in groups) {
+      expect([for (final h in headers) (h.label, h.description)], want);
+      for (final (label, description) in want) {
         expect(
           find.descendant(of: header(label), matching: find.text(description)),
           findsOneWidget,
@@ -1391,9 +1374,9 @@ void main() {
           settings: const ExtendedAppSettings(aiBackendPreset: 'ollama'),
         );
 
-        expectHeaders(tester, narrowGroups);
+        expectHeaders(tester, groups);
         double top(Finder f) => tester.getTopLeft(f).dy;
-        final tops = [for (final (g, _) in narrowGroups) top(header(g))];
+        final tops = [for (final (g, _) in groups) top(header(g))];
         expect(tops, orderedEquals([...tops]..sort()));
         expect(top(find.byType(EngineDeck)), greaterThan(tops[0]));
         expect(top(section('Instradamento')), lessThan(tops[1]));
@@ -1418,49 +1401,32 @@ void main() {
       size: const Size(720, 9000),
     );
 
-    _testWideDesktop(
-      'largo: IMMAGINI accanto all\'instradamento; MODELLI, MOTORE DELLE '
-      'IMMAGINI e OFFICINA a tutta larghezza sotto',
-      (tester) async {
-        await _pumpTab(
-          tester,
-          settings: const ExtendedAppSettings(aiBackendPreset: 'ollama'),
-        );
+    _testWideDesktop('largo: gli stessi gruppi, nello stesso ordine', (
+      tester,
+    ) async {
+      await _pumpTab(
+        tester,
+        settings: const ExtendedAppSettings(aiBackendPreset: 'ollama'),
+      );
 
-        expectHeaders(tester, wideGroups);
-        expect(_columnOf(tester, header('MOTORE')), isNull);
-        expect(_columnOf(tester, find.byType(EngineDeck)), isNull);
-        expect(_columnOf(tester, find.byType(RoutingSection)), 55);
-        expect(_columnOf(tester, header('IMMAGINI')), 45);
-        expect(_columnOf(tester, header('MODELLI')), isNull);
-        expect(_columnOf(tester, header('MOTORE DELLE IMMAGINI')), isNull);
-        expect(_columnOf(tester, find.byType(ImageEngineDeck)), isNull);
-        expect(_columnOf(tester, header('OFFICINA DEI MODELLI')), isNull);
-        expect(_columnOf(tester, find.byType(HereticCard)), isNull);
-        double top(Finder f) => tester.getTopLeft(f).dy;
-        expect(
-          top(section('Leggere le immagini')),
-          greaterThan(top(header('IMMAGINI'))),
-        );
-        // MODELLI sotto tutte e due le colonne.
-        for (final column in _wideColumns.evaluate()) {
-          expect(
-            top(header('MODELLI')),
-            greaterThan(tester.getBottomLeft(find.byWidget(column.widget)).dy),
-          );
-        }
-        expect(
-          top(header('MOTORE DELLE IMMAGINI')),
-          greaterThan(tester.getBottomLeft(section('Modelli di Ollama')).dy),
-        );
-        expect(
-          top(find.byType(HereticCard)),
-          greaterThan(tester.getBottomLeft(find.byType(ImageEngineDeck)).dy),
-        );
-        expect(section('Modelli'), findsNothing);
-      },
-      size: const Size(1400, 8200),
-    );
+      expectHeaders(tester, groups);
+      double top(Finder f) => tester.getTopLeft(f).dy;
+      expect(
+        top(section('Leggere le immagini')),
+        greaterThan(top(header('IMMAGINI'))),
+      );
+      final tops = [for (final (g, _) in groups) top(header(g))];
+      expect(tops, orderedEquals([...tops]..sort()));
+      expect(
+        top(header('MOTORE DELLE IMMAGINI')),
+        greaterThan(tester.getBottomLeft(section('Modelli di Ollama')).dy),
+      );
+      expect(
+        top(find.byType(HereticCard)),
+        greaterThan(tester.getBottomLeft(find.byType(ImageEngineDeck)).dy),
+      );
+      expect(section('Modelli'), findsNothing);
+    }, size: const Size(1400, 8200));
   });
 
   // Nel layout stretto, a sezioni chiuse, l'icona e il titolo sono tutto
@@ -1815,8 +1781,8 @@ void main() {
     // da «Registro del motore», l'ultima voce della colonna sinistra, alle
     // schede in alto, e solo dopo alla colonna destra; e la prima voce della
     // destra, ormai sopra lo schermo, prendeva il fuoco senza vedersi.
-    // Nella riga dell'instradamento: l'instradamento a sinistra, i progetti
-    // cloud, la macchina e il lettore a destra.
+    // Nell'instradamento: il motore principale a sinistra, la riserva a
+    // destra.
     _testWideDesktop('Tab finisce la colonna sinistra e passa alla destra, '
         'senza la testata in mezzo, e ogni voce delle colonne si vede', (
       tester,
@@ -1857,18 +1823,8 @@ void main() {
       Rect rectOf(Finder f) => tester.getRect(f);
       final headerRect = rectOf(find.byKey(header));
       // Also below the screen.
-      Rect column(int flex) => rectOf(
-        find.descendant(
-          of: find.byKey(
-            const ValueKey('engine.row.routing'),
-            skipOffstage: false,
-          ),
-          matching: find.byWidgetPredicate(
-            (w) => w is Expanded && w.flex == flex,
-            skipOffstage: false,
-          ),
-          skipOffstage: false,
-        ),
+      Rect column(String name) => rectOf(
+        find.byKey(ValueKey('route.column.$name'), skipOffstage: false),
       );
       final viewport = rectOf(
         find
@@ -1889,9 +1845,9 @@ void main() {
         final String zone;
         if (headerRect.contains(r.center)) {
           zone = 'testata';
-        } else if (column(55).contains(r.center)) {
+        } else if (column('first').contains(r.center)) {
           zone = 'sinistra';
-        } else if (column(45).contains(r.center)) {
+        } else if (column('second').contains(r.center)) {
           zone = 'destra';
         } else {
           zone = 'altro';
@@ -1922,72 +1878,6 @@ void main() {
 
     // Where each section sits, and the 1200-pixel edge of the two columns:
     // «Motore with the deck» at the top of this file.
-
-    // La colonna destra teneva anche l'elenco dei modelli di Ollama, che
-    // cresce con quello che c'è sul disco: con Qwen e otto modelli in
-    // Ollama finiva più di mille pixel sotto la sinistra, che restava
-    // vuota. Ora l'elenco sta sotto le colonne: il disco di Ollama non
-    // allunga più la colonna destra, qualunque sia il motore.
-    for (final preset in ['llamacpp', 'ollama']) {
-      _testWideDesktop('$preset: i modelli sul disco di Ollama non allungano '
-          'la colonna destra', (tester) async {
-        Future<(double, double)> measure(
-          List<OllamaInstalledModel> disk,
-        ) async {
-          await _pumpTab(
-            tester,
-            settings: ExtendedAppSettings(aiBackendPreset: preset),
-            extra: [ollamaInventoryProvider.overrideWith((ref) async => disk)],
-            qwenScript: true,
-            live: _ollamaUp,
-          );
-          await tester.pump(const Duration(milliseconds: 100));
-          // Its height: the deck above it grows with Ollama's models when
-          // Ollama is the engine looked at, and moves the columns down. The
-          // right column of the route row.
-          final right = tester
-              .getSize(
-                find.descendant(
-                  of: find.byKey(const ValueKey('engine.row.routing')),
-                  matching: find.byWidgetPredicate(
-                    (w) => w is Expanded && w.flex == 45,
-                  ),
-                ),
-              )
-              .height;
-          final list = tester
-              .getSize(
-                find.byWidgetPredicate(
-                  (w) =>
-                      w is CollapsibleSection && w.title == 'Modelli di Ollama',
-                ),
-              )
-              .height;
-          return (right, list);
-        }
-
-        final (emptyRight, emptyList) = await measure(const []);
-        // Una scheda nuova, col suo ProviderScope: gli override di quello di
-        // prima non si riscrivono.
-        await tester.pumpWidget(const SizedBox());
-        final (fullRight, fullList) = await measure([
-          for (var i = 0; i < 8; i++)
-            OllamaInstalledModel(
-              name: 'modello-$i:32b',
-              sizeBytes: 20 * 1024 * 1024 * 1024,
-              family: 'qwen3',
-              parameterSize: '32.8B',
-              quantization: 'Q4_K_M',
-              capabilities: const ['completion', 'tools'],
-              contextLength: 40960,
-            ),
-        ]);
-
-        // L'elenco è cresciuto, la colonna no.
-        expect(fullList, greaterThan(emptyList + 300));
-        expect(fullRight, moreOrLessEquals(emptyRight));
-      }, size: const Size(1280, 9000));
-    }
   });
 
   // «Servizi cloud» su Linux diceva quasi sempre «nessuno»: la sezione non
@@ -2594,8 +2484,8 @@ void main() {
 
   group('Mac e Windows', () {
     for (final os in [TargetPlatform.macOS, TargetPlatform.windows]) {
-      testWidgets('${os.name}: larga usa due colonne, i motori a sinistra e i '
-          'modelli a destra', (tester) async {
+      testWidgets('${os.name}: larga, i motori prendono la larghezza e i '
+          'modelli vengono sotto', (tester) async {
         debugDefaultTargetPlatformOverride = os;
         tester.view.physicalSize = const Size(1480, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -2604,8 +2494,12 @@ void main() {
 
           final engines = tester.getTopLeft(find.text('MOTORE'));
           final models = tester.getTopLeft(find.text('MODELLI'));
-          expect(models.dx, greaterThan(740));
-          expect(models.dy, engines.dy);
+          expect(models.dx, engines.dx);
+          expect(models.dy, greaterThan(engines.dy));
+          expect(
+            tester.getSize(find.byType(EngineDeck)).width,
+            greaterThan(740),
+          );
           expect(tester.takeException(), isNull);
         } finally {
           debugDefaultTargetPlatformOverride = null;

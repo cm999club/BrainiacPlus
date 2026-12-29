@@ -69,7 +69,32 @@ non sia un telefono, quindi:
 - Provato col programma `hassmic` vero fatto girare su Linux, **non su un Echo
   vero**.
 
+## Pagina e guida (2026-12-29)
+
+Richiesta: integrazione e guida migliori, con illustrazioni stilizzate degli
+Echo in una griglia moderna.
+
+- **Griglia**: ogni modello è un riquadro col suo disegno, il codice e quanto è
+  difficile. Tre gruppi: senza aprirlo, da aprire, simili ma impossibili.
+- **Codice**: quello scritto sotto l'Echo risponde subito: si può, non si può
+  ancora, sconosciuto. È l'unico modo per distinguere un Echo Dot 3 da due
+  gemelli che non si sbloccano.
+- **Guida per modello**: si apre nella stessa pagina, un passo per volta, coi
+  passi fatti ricordati (`echo_guide_v1`). Per i modelli da aprire dice quale
+  filo va su quale piazzola; il rosso su nessuna. L'app mostra i comandi da
+  copiare, non ne lancia nessuno.
+- **Tre strade**: discussione XDA a mano (`EchoUnlock.thread`), installazione che
+  fa anche lo sblocco (`setup`, Dot 4 e Dot 5), tutto a mano dalla pagina
+  (`page`, Echo 4).
+- **Echo collegati**: il disegno del modello, con la luce del colore che ha
+  l'anello vero; l'annuncio va a tutti o a uno solo.
+- **Disegni**: `echo_art.dart`, a mano su Canvas. Niente foto né logo di Amazon.
+- **Per sistema**: il passo del computer dice cosa può fare quello in uso. Lo
+  sblocco vuole Linux; da Windows si può finire un Echo già sbloccato.
+- **Corretto**: l'Echo Dot 3 era segnato «senza saldare». I fili si saldano; il
+  supporto stampato in 3D è un'alternativa della comunità, meno stabile.
+
 ## Modelli
 
-La tabella è in `echo_models.dart` e viene dal README del progetto, letto il
-2026-12-22.
+La tabella è in `echo_models.dart` e viene dalle pagine del progetto (README,
+`devices/MODELS.md` e quella di ogni modello), rilette il 2026-12-29.

@@ -9,7 +9,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:brainiac_plus/features/dashboard/screens/project_detail_screen.dart';
+import 'package:brainiac_plus/core/widgets/bar/bar_places.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/widgets/bar/app_rail.dart';
+import 'package:brainiac_plus/routes/app_routes.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ambient_listening_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/background_agents_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/knowledge/agent_runs_provider.dart';
@@ -146,6 +150,85 @@ Future<void> Function(WidgetTester, ProviderContainer) _showProjects(
 /// its provider overrides, and `prepare` drives it once the shell is up.
 final List<PngScenario> _scenarios = [
   (name: 'predefinito', overrides: [], prepare: null),
+  // The bar: the Isola open, the Core's panel, the page of the projects.
+  (
+    name: 'isola-aperta',
+    overrides: [lastProjectProvider.overrideWithValue(kLastRete7)],
+    prepare: (tester, container) async {
+      if (find.byKey(const ValueKey('island.toggle')).evaluate().isEmpty) {
+        return;
+      }
+      await tester.tap(find.byKey(const ValueKey('island.toggle')));
+    },
+  ),
+  (
+    name: 'core-aperto',
+    overrides: [],
+    prepare: (tester, container) async {
+      if (find.byType(CoreBall).evaluate().isEmpty) return;
+      await tester.tap(find.byType(CoreBall));
+    },
+  ),
+  (
+    name: 'pagina-progetti',
+    overrides: [
+      workspaceProjectsProvider.overrideWith((ref) async => _mixedProjects),
+      projectCoverProvider.overrideWith((ref, path) async => null),
+      projectCommandRunnerProvider.overrideWithValue(_projectsRunner),
+      projectGitRunnerProvider.overrideWithValue(gitAnswering(_projectsRunner)),
+    ],
+    prepare: (tester, container) async {
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .pushNamed(AppRoutes.projects);
+    },
+  ),
+  for (final (name, route) in const [
+    ('pagina-impostazioni', AppRoutes.settings),
+    ('pagina-connessioni', AppRoutes.connections),
+    ('pagina-automazioni', AppRoutes.automation),
+    ('pagina-pacchetti', AppRoutes.packages),
+    ('pagina-processore', AppRoutes.cpuDetail),
+  ])
+    (
+      name: name,
+      overrides: const [],
+      prepare: (tester, container) async {
+        tester
+            .state<NavigatorState>(find.byType(Navigator).first)
+            .pushNamed(route);
+      },
+    ),
+  (
+    name: 'pagina-progetto',
+    overrides: const [],
+    prepare: (tester, container) async {
+      final dir = Directory.systemTemp.createTempSync('sito-panificio');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/package.json').writeAsStringSync(
+        '{"scripts":{"dev":"vite","build":"vite build","test":"vitest"},'
+        '"devDependencies":{"vite":"^7.1.0"}}',
+      );
+      unawaited(
+        tester
+            .state<NavigatorState>(find.byType(Navigator).first)
+            .push(
+              MaterialPageRoute<void>(
+                settings: const RouteSettings(name: BarPlaces.projectRoute),
+                builder: (_) => ProjectDetailScreen(
+                  project: WorkspaceProject(
+                    name: 'sito-panificio',
+                    path: dir.path,
+                    hasLib: false,
+                    kind: ProjectKind.node,
+                  ),
+                  onWorkInChat: (_) {},
+                ),
+              ),
+            ),
+      );
+    },
+  ),
   // The Core in overlay, at work, then down: Brainiac's state over the
   // board, then dragged to the upper left, where she lands and stays.
   (

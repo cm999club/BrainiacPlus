@@ -27,7 +27,7 @@ struct DayDivider: View {
             .foregroundStyle(.white.opacity(0.75))
             .padding(.horizontal, 12)
             .padding(.vertical, 5)
-            .background(.white.opacity(0.08), in: Capsule())
+            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
             .accessibilityAddTraits(.isHeader)
@@ -62,7 +62,7 @@ struct MessageBubble: View {
                 .lineSpacing(3)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Neon.cool) }
+                .background { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Neon.cool) }
             if let facts { FactsLine(text: facts) }
         }
         .padding(.leading, 48)
@@ -132,9 +132,9 @@ private struct StepsView: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .background(Neon.pane, in: Capsule())
-                .overlay { Capsule().strokeBorder(Neon.violet.opacity(0.5), lineWidth: 1) }
-                .contentShape(Capsule())
+                .background(Neon.pane, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(Neon.violet.opacity(0.5), lineWidth: 1) }
+                .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(ChatCopy.summary(turn)), \(ChatCopy.facts(turn))")
@@ -150,7 +150,7 @@ private struct StepsView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .glass(radius: 18, stroke: .white.opacity(0.12))
+                .glass(radius: 12, stroke: .white.opacity(0.12))
             }
         }
     }
@@ -217,7 +217,7 @@ private struct AnswerCard: View {
     }
 
     private var card: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return ZStack {
             shape.fill(Neon.pane)
             shape.fill(isError ? Neon.red.opacity(0.22) : Color.white.opacity(0.06))
@@ -454,9 +454,9 @@ struct CodeBox: View {
                     .padding(.bottom, 14)
             }
         }
-        .background(Neon.night.opacity(0.85), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Neon.night.opacity(0.85), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .strokeBorder(.white.opacity(0.12), lineWidth: 1)
                 .allowsHitTesting(false)
         }
@@ -484,7 +484,7 @@ private struct ArtifactRow: View {
             }
             .multilineTextAlignment(.leading)
             .padding(12)
-            .glass(radius: 18, stroke: Neon.orange.opacity(0.4))
+            .glass(radius: 12, stroke: Neon.orange.opacity(0.4))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

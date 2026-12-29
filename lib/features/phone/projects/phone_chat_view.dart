@@ -11,6 +11,7 @@ import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../phone_session_client.dart';
 import '../phone_haptics.dart';
 import 'phone_chat_bubbles.dart';
+import 'phone_computer_internet.dart';
 import 'phone_link_banner.dart';
 import 'phone_retry_state.dart';
 import 'phone_session_models.dart';
@@ -31,6 +32,9 @@ class PhoneChatView extends ConsumerStatefulWidget {
   final String sessionId;
   final String title;
 
+  /// Già scritto nel campo, da mandare o cambiare.
+  final String? draft;
+
   /// «Segui il PC»: se il computer cambia chat, la vista lo segue.
   final bool follow;
 
@@ -41,6 +45,7 @@ class PhoneChatView extends ConsumerStatefulWidget {
     required this.sessionId,
     required this.title,
     this.follow = false,
+    this.draft,
   });
 
   @override
@@ -53,7 +58,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   // Come il PC: un titolo oltre questa lunghezza non è un titolo.
   static const _maxTitleLength = 80;
 
-  final _input = TextEditingController();
+  late final _input = TextEditingController(text: widget.draft);
   final _scroll = ScrollController();
   final _focus = FocusNode();
 
@@ -548,6 +553,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
           ),
         ),
         actions: [
+          const PhoneComputerInternetGlobe(),
           if (connected)
             IconButton(
               key: const ValueKey('phone.chat.rename'),
@@ -685,7 +691,9 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
                   backgroundColor: Neon.violet,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(48, 48),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
                 ),
                 icon: const Icon(AppIcons.arrowDown, size: 18),
                 label: Text(context.l10n.pcvAskWaiting),
@@ -715,7 +723,7 @@ class _PhoneChatViewState extends ConsumerState<PhoneChatView> {
   }
 
   static OutlineInputBorder _edge(double alpha) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(26),
+    borderRadius: BorderRadius.circular(17),
     borderSide: BorderSide(color: Neon.violet.withValues(alpha: alpha)),
   );
 
@@ -947,7 +955,7 @@ class _EmptyChat extends StatelessWidget {
                         color: Neon.lilac.withValues(alpha: 0.35),
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(11),
                       ),
                     ),
                     child: Text(s, textAlign: TextAlign.center),

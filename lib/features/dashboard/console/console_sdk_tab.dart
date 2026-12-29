@@ -40,6 +40,7 @@ class ConsoleSdkTab extends ConsumerWidget {
       detail: Text(switch (way) {
         SdkCommand(:final command) => command,
         SdkApt(:final packages) => 'apt-get install ${packages.join(' ')}',
+        SdkDownload(:final recipe) => recipe.command ?? '',
         SdkPage(:final url) => url,
       }, style: ConsoleInk.mono.copyWith(color: ConsoleInk.orange)),
       keepLabel: t.commonCancel,

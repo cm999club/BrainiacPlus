@@ -1,7 +1,5 @@
-import 'dart:io';
-
 import 'package:brainiac_plus/core/theme/app_icons.dart';
-import 'package:brainiac_plus/core/window/app_title_bar.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_providers.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_registry.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_server_config.dart';
@@ -95,11 +93,9 @@ List<Override> _overrides(
   void Function()? onConnect,
 }) => [
   extendedSettingsProvider.overrideWith((ref) => seed),
-  // Né `nlm` (l'account Google dell'utente) né SearXNG veri: «Ricerca» li
+  // Né NotebookLM (l'account Google dell'utente) né SearXNG veri: «Ricerca» li
   // sonda appena nasce.
-  notebookLmClientProvider.overrideWithValue(
-    NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-  ),
+  notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
   searxngProbeProvider.overrideWithValue((_) async => false),
   vaultSupportedProvider.overrideWithValue(false),
   vaultSettingsStoreProvider.overrideWithValue(_VaultOff()),
@@ -490,10 +486,7 @@ void main() {
 
     expect(find.byType(SettingsSubpage), findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byType(AppTitleBar),
-        matching: find.text(_title),
-      ),
+      find.descendant(of: find.byType(IslandBar), matching: find.text(_title)),
       findsOneWidget,
     );
     expect(find.text(_subtitle), findsOneWidget);

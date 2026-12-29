@@ -111,7 +111,11 @@ struct CraftAppView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Brand(nameShown: false)
+                // Qui il Binario non c'è: il marchio sta accanto al nome.
+                if let mark = Art.image("brand-mark") {
+                    Image(uiImage: mark).resizable().scaledToFit().frame(height: 30)
+                        .accessibilityLabel("BrainiacPlus")
+                }
                 Text(app.title).font(.headline)
                 Spacer()
                 Button("Chiudi") { leaving = true }.buttonStyle(.neon(.quiet, .small))

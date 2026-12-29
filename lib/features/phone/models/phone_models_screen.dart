@@ -277,7 +277,7 @@ class _PhoneModelsScreenState extends ConsumerState<PhoneModelsScreen>
           padding: const EdgeInsets.only(bottom: 12),
           child: NeonGlass(
             key: const ValueKey('phone.models.readOnly'),
-            radius: 18,
+            radius: 12,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -464,7 +464,7 @@ class _Tag extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: color.withValues(alpha: 0.4)),
     ),
     child: Text(
@@ -490,7 +490,7 @@ class _Outcome extends StatelessWidget {
     final color = outcome.ok ? HudTheme.ok : HudTheme.amber;
     return NeonGlass(
       key: const ValueKey('phone.models.outcome'),
-      radius: 18,
+      radius: 12,
       padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
       border: color.withValues(alpha: 0.5),
       child: Row(
@@ -796,7 +796,7 @@ Future<T?> _sheet<T>(BuildContext context, String title, List<Widget> rows) =>
       isScrollControlled: true,
       backgroundColor: Neon.deep,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) => SafeArea(
         child: SingleChildScrollView(

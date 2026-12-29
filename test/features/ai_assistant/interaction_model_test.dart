@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_instagram.dart';
+
 InteractionRequest _question({bool multi = false}) => InteractionRequest(
   id: 'ask-1',
   kind: InteractionKind.question,
@@ -184,6 +186,27 @@ void main() {
       expect(InteractionRequest.fromJson({'kind': 'x'}), isNull);
       expect(InteractionRequest.fromJson('nope'), isNull);
       expect(InteractionAnswer.fromJson(42), isNull);
+    });
+
+    test('the post of an Instagram card is not saved, its words are', () {
+      final request = InteractionRequest(
+        id: 'ig',
+        kind: InteractionKind.approval,
+        title: 'pubblicare questo reel su @casa.di.prova',
+        detail: 'reel.mp4 · 0:32',
+        look: InteractionLook(
+          subject: InteractionSubject.instagram,
+          label: 'Instagram · @casa.di.prova',
+          instagram: (post: kFakeInstagramPost, before: null),
+        ),
+      );
+      final json = jsonEncode(request.toJson());
+      expect(json, isNot(contains('/video/')));
+      final back = InteractionRequest.fromJson(jsonDecode(json))!;
+      expect(back.detail, 'reel.mp4 · 0:32');
+      expect(back.look!.subject, InteractionSubject.instagram);
+      expect(back.look!.label, 'Instagram · @casa.di.prova');
+      expect(back.look!.instagram, isNull);
     });
 
     test('a record keeps a missing answer as null', () {

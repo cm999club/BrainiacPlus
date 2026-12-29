@@ -32,7 +32,7 @@ class TileFrame extends StatelessWidget {
   /// Il vetro del crepuscolo al 55 %.
   static final Color glassColor = HudTheme.panel.withValues(alpha: 0.55);
 
-  static const double radius = 16;
+  static const double radius = 11;
 
   final String title;
 

@@ -388,7 +388,7 @@ final kStillChips = ChipAnimationStyle(
 /// 2 px e un velo al 20 %. Il solo velo bianco al 12 % di GlassChips, su un
 /// chip scelto (il corallo al 30 %), non si vedeva.
 ///
-/// Le etichette a 13 px medio, il raggio 10 dei pulsanti: prima erano a 14
+/// Le etichette a 13 px medio, il raggio 7 dei pulsanti: prima erano a 14
 /// col raggio 8, più grandi dell'etichetta del campo che li sceglie
 /// («Quando», 13), e le scelte pesavano più della domanda.
 class EditorChipTheme extends StatelessWidget {
@@ -427,7 +427,7 @@ class EditorChipTheme extends StatelessWidget {
                 height: line == null ? null : line / 13,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
               ),
               side: WidgetStateBorderSide.resolveWith(
                 (states) =>
@@ -555,7 +555,7 @@ void revealFocused(
 /// questo file nessun widget dell'area.
 InputDecoration automationFieldDecoration({String? hint, Widget? prefixIcon}) {
   final focused = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: HudTheme.violetSoft, width: 2),
   );
   return settingsInputDecoration(
@@ -571,7 +571,7 @@ InputDecoration automationFieldDecoration({String? hint, Widget? prefixIcon}) {
 /// restano quelle sotto il campo.
 InputDecoration _invalid(InputDecoration decoration) {
   OutlineInputBorder edge(double width) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(8),
     borderSide: BorderSide(color: HudTheme.danger, width: width),
   );
   return decoration.copyWith(enabledBorder: edge(1.5), focusedBorder: edge(2));

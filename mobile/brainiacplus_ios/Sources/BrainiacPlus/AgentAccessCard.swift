@@ -103,9 +103,9 @@ struct AgentAccessCard: View {
             action()
         }
         .padding(14)
-        .background(Neon.deep.opacity(0.94), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Neon.deep.opacity(0.94), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
                 .strokeBorder(tint.opacity(0.45), lineWidth: 1)
                 .allowsHitTesting(false)
         }

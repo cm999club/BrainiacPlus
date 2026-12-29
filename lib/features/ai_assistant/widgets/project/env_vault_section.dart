@@ -9,14 +9,11 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 import '../../../../core/services/env_vault/env_vault.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 
-const _small = TextStyle(fontSize: 12);
-const _amber = TextStyle(color: Colors.amber, fontSize: 12);
-const _title = TextStyle(
-  fontSize: 11,
-  fontWeight: FontWeight.w700,
-  letterSpacing: 0.6,
-);
+const _small = TextStyle(fontSize: 13, height: 1.4);
+const _amber = TextStyle(color: GlassInk.warn, fontSize: 12);
+const _title = TextStyle(fontSize: 14, fontWeight: FontWeight.w700);
 
 class EnvVaultSection extends StatelessWidget {
   const EnvVaultSection({
@@ -55,14 +52,13 @@ class EnvVaultSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = status;
     final t = context.l10n;
-    return Padding(
+    return GlassSection(
       key: const ValueKey('env-vault-section'),
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(t.vaultSectionTitle, style: _title),
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
           if (s == null || loading)
             Text(t.vaultReading, style: _small)
           else
@@ -84,11 +80,11 @@ class EnvVaultSection extends StatelessWidget {
     String label,
     IconData icon,
     VoidCallback onPressed,
-  ) => TextButton.icon(
+  ) => GlassButton(
     key: ValueKey(key),
+    label: label,
+    icon: icon,
     onPressed: onPressed,
-    icon: Icon(icon, size: 16),
-    label: Text(label),
   );
 
   Widget _keyButton(AppLocalizations t) =>
@@ -101,7 +97,10 @@ class EnvVaultSection extends StatelessWidget {
     onRestore,
   );
 
-  Widget _actions(List<Widget> buttons) => Wrap(spacing: 4, children: buttons);
+  Widget _actions(List<Widget> buttons) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Wrap(spacing: 8, runSpacing: 8, children: buttons),
+  );
 
   List<Widget> _body(VaultStatus s, AppLocalizations t) {
     switch (s.state) {
@@ -222,7 +221,7 @@ class EnvVaultSection extends StatelessWidget {
         return [
           Text(
             t.vaultInvalidNoTouch,
-            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            style: const TextStyle(color: GlassInk.danger, fontSize: 12),
           ),
           _actions([_keyButton(t)]),
         ];
@@ -230,7 +229,7 @@ class EnvVaultSection extends StatelessWidget {
         return [
           Text(
             s.error ?? t.vaultCopyUnreadable,
-            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            style: const TextStyle(color: GlassInk.danger, fontSize: 12),
           ),
           _actions([_keyButton(t)]),
         ];

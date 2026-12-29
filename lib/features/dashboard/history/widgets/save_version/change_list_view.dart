@@ -225,11 +225,11 @@ class _ChangeListViewState extends State<ChangeListView> {
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
                 borderSide: BorderSide(color: kLine),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
                 borderSide: BorderSide(color: kLine),
               ),
             ),
@@ -332,7 +332,7 @@ class _ChangeListViewState extends State<ChangeListView> {
           Expanded(
             child: InkWell(
               key: ValueKey('hist.save.fold.${r.folder}'),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               onTap: () => setState(
                 () =>
                     r.closed ? _closed.remove(r.folder) : _closed.add(r.folder),
@@ -447,7 +447,7 @@ class _ChangeListViewState extends State<ChangeListView> {
               waitDuration: const Duration(milliseconds: 600),
               child: InkWell(
                 key: ValueKey('hist.save.open.${c.path}'),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 hoverColor: HudTheme.violet.withValues(alpha: 0.18),
                 onTap: () => widget.onAction(c, ChangeAction.preview, order),
                 child: SizedBox(
@@ -568,7 +568,7 @@ class _ChangeListViewState extends State<ChangeListView> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.035),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: kLine),
         ),
         child: Column(
@@ -587,7 +587,7 @@ class _ChangeListViewState extends State<ChangeListView> {
               note(l10n.saveVIgnoredWhy(r.ignored.length)),
               const SizedBox(height: 6),
               InkWell(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 onTap: widget.enabled
                     ? () => widget.onStopFollowing(!widget.stopFollowing)
                     : null,

@@ -1,6 +1,7 @@
 import '../models/agent_tool_call.dart';
 import 'agentic_runner.dart';
 import 'background_agent_queue.dart' show isChangingCall;
+import 'instagram_tool.dart' show InstagramAsk;
 
 /// Come finisce la riga «✅ Fatto» di una run che non ha scritto file.
 const kNoFilesTail = ", nessun file scritto dall'agente.";
@@ -78,6 +79,18 @@ String? finishedWithoutFilesStatus(
       ' ($names)$kNoFilesTail';
 }
 
+/// Com'è finito il post per Instagram con cui si è chiusa una run fermata, o
+/// null se non ne stava mandando uno. Dopo «Ferma compito» la prima cosa da
+/// sapere è se qualcuno lo vede. Quando è uscito lo dice già il suo riquadro.
+String? unsentPostStatus(List<AgentStep> steps) {
+  for (final r in steps.lastOrNull?.results.reversed ?? <ToolResult>[]) {
+    if (r.call.tool != ToolType.instagram) continue;
+    final sending = InstagramAsk.parse(r.call).ask?.publishes ?? false;
+    return sending && !r.ok ? r.output.split('\n').first : null;
+  }
+  return null;
+}
+
 /// Vero se la run ha usato strumenti di sola lettura (browser, read_file,
 /// search…, cioè quelli che [isChangingCall] non conta come cambiamenti) e
 /// nessuno che cambi qualcosa. Un compito così finito con `done` ha il suo
@@ -114,6 +127,7 @@ const _readOnlyActions = <ToolType, Set<String>>{
   ToolType.threads: {'list'},
   ToolType.room: {'describe'},
   ToolType.whatsapp: {'chats', 'unread', 'read'},
+  ToolType.instagram: InstagramAsk.readActions,
   // `status` legge account, repo e commit; `publish` e `push` cambiano GitHub.
   ToolType.github: {'status'},
 };

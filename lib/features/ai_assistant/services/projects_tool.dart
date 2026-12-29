@@ -238,17 +238,22 @@ String createProjectFailureMessage(String message, {String? partialPath}) {
 
 /// What to add to a failed `projects create` so the model can act on the
 /// missing tools: the apt packages that bring them, and how to install them.
-/// Null when there is nothing to add — no missing tool, or one apt can't give
-/// (the plain message already says how to get it).
+/// When apt can't give one of them, the way is the wizard's own button, which
+/// knows how each tool installs on this computer. Null with no missing tool.
 String? missingToolsNote(Iterable<String> missingToolIds) {
   final ids = missingToolIds.toList();
   if (ids.isEmpty) return null;
   final packages = aptPackagesFor(ids);
-  if (packages == null) return null;
+  if (packages == null) {
+    return 'The package tool cannot install ${ids.join(', ')}. Tell the user '
+        'to install what is missing from the new-project wizard (Ctrl+N) or '
+        'from Connessioni → «Dipendenze», where BrainiacPlus does it with one '
+        'click. Then retry projects create.';
+  }
   return 'apt: ${packages.join(' ')}. Install them with the package tool, '
       'one call per package (the user confirms and authenticates each): '
       '{"tool":"package","action":"install","name":"${packages.first}"}. '
-      'Or tell the user to press «Installa (apt)» in the new-project wizard '
+      'Or tell the user to press «Installa» in the new-project wizard '
       '(Ctrl+N), which installs them all in one step. Then retry '
       'projects create.';
 }

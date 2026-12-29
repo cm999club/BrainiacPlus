@@ -197,9 +197,7 @@ List<Override> _overrides(
     ),
   ),
   decisionEngineAvailableProvider.overrideWith((ref) async => false),
-  notebookLmClientProvider.overrideWithValue(
-    NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-  ),
+  notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
   searxngProbeProvider.overrideWithValue((_) async => false),
   hardwareInfoProvider.overrideWith(
     (ref) async => HardwareInfo(
@@ -1199,7 +1197,7 @@ void main() {
       images: _imagesOllamaDown(),
       unit: OllamaUnit.present,
       prepare: (t) async {
-        await t.tap(find.byKey(const ValueKey('engine-small-ollama')));
+        await t.tap(find.byKey(const ValueKey('engine-tile-ollama')));
       },
     ),
   );

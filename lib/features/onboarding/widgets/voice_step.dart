@@ -6,15 +6,15 @@ import '../../dashboard/widgets/hud/hud_panel.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/providers/voice_status_provider.dart';
+import 'service_setup.dart';
 import 'wizard_step_scaffold.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 const _ok = HudTheme.ok;
 
-/// Terza tappa: gli strumenti della voce, uno per uno, con lo stato vero.
-/// I missingHint dei tooling sono copia UI già scritta per essere mostrata
-/// verbatim (voice_input_service / voice_output_service): qui si
-/// riusano selezionabili, così l'istruzione si copia e si esegue.
+/// Quarta tappa: gli strumenti della voce, uno per uno, con lo stato vero, e
+/// un pulsante che installa quelli che mancano. I missingHint compaiono solo
+/// dove l'app non può installarli.
 class VoiceStep extends ConsumerWidget {
   final VoidCallback onNext;
   final VoidCallback onBack;
@@ -49,20 +49,29 @@ class VoiceStep extends ConsumerWidget {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _tool(
-                        context.l10n.wzListen,
-                        status.input.ready,
-                        status.input.missingHint,
-                      ),
-                      _tool(
-                        context.l10n.wzSpeak,
-                        status.output.ready,
-                        status.output.missingHint,
-                      ),
+                      _tool(context.l10n.wzListen, status.input.ready),
+                      _tool(context.l10n.wzSpeak, status.output.ready),
                       _mic(context, status.mic),
                     ],
                   ),
           ),
+          if (status != null &&
+              !(status.input.ready && status.output.ready)) ...[
+            const SizedBox(height: 14),
+            VoiceSetup(
+              hint: SelectableText(
+                [
+                  if (!status.input.ready) status.input.missingHint,
+                  if (!status.output.ready) status.output.missingHint,
+                ].join('\n\n'),
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -100,7 +109,7 @@ class VoiceStep extends ConsumerWidget {
     );
   }
 
-  Widget _tool(String title, bool ready, String missingHint) {
+  Widget _tool(String title, bool ready, [String? detail]) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
@@ -120,11 +129,11 @@ class VoiceStep extends ConsumerWidget {
               ),
             ],
           ),
-          if (!ready)
+          if (!ready && detail != null)
             Padding(
               padding: const EdgeInsets.only(left: 28, top: 4),
               child: SelectableText(
-                missingHint,
+                detail,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.65),
                   fontSize: 12,

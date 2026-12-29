@@ -1,8 +1,6 @@
 import 'package:brainiac_plus/core/layout/breakpoints.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
-import 'package:brainiac_plus/core/widgets/brand_home_button.dart';
-import 'package:brainiac_plus/core/widgets/page_nav.dart';
-import 'package:brainiac_plus/core/window/app_title_bar.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
 import 'package:brainiac_plus/features/settings/screens/pages/settings_subpage.dart';
 import 'package:brainiac_plus/features/settings/widgets/settings_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/settings_spacing.dart';
@@ -63,31 +61,20 @@ void main() {
     expect(find.text('la scheda'), findsNothing);
   });
 
-  // La prima riga di ogni pagina è la barra del titolo della finestra, con
-  // menu, «Indietro» e marchio come ogni pagina spinta.
-  testWidgets('la barra del titolo della finestra, con le vie d\'uscita', (
-    tester,
-  ) async {
+  // La prima riga di ogni pagina è l'Isola: dice dove sei, torna indietro e
+  // si apre su tutta l'app.
+  testWidgets('l\'Isola, con le vie d\'uscita', (tester) async {
     await _open(tester);
 
-    expect(find.byType(AppTitleBar), findsOneWidget);
+    expect(find.byType(IslandBar), findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byType(AppTitleBar),
-        matching: find.byType(PageNavCluster),
-      ),
+      find.descendant(of: find.byType(IslandBar), matching: find.text(_title)),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: find.byType(AppTitleBar),
-        matching: find.text(_title),
-      ),
-      findsOneWidget,
-    );
-    expect(findTooltip('Apri il menu'), findsOneWidget);
-    expect(findTooltip('Indietro (Esc)'), findsOneWidget);
-    expect(find.byType(BrandHomeButton), findsOneWidget);
+    expect(findTooltip('Apri l\'Isola'), findsOneWidget);
+    await tester.tap(findTooltip('Indietro (Esc)'));
+    await tester.pumpAndSettle();
+    expect(find.text('la scheda'), findsOneWidget);
   });
 
   testWidgets('il titolo è un\'intestazione di livello 1', (tester) async {

@@ -35,7 +35,7 @@ class PairingQr extends StatelessWidget {
         padding: EdgeInsets.all(size * 4 / (qr.size + 8)),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: CustomPaint(painter: _QrPainter(qr)),
       ),

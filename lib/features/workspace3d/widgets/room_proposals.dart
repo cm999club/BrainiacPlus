@@ -163,7 +163,7 @@ String _modelOf(String model, AppLocalizations l10n) => model.trim().isEmpty
 
 BoxDecoration _cardBox() => BoxDecoration(
   color: Colors.white.withValues(alpha: 0.05),
-  borderRadius: BorderRadius.circular(12),
+  borderRadius: BorderRadius.circular(8),
   border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
 );
 

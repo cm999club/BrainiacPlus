@@ -213,7 +213,7 @@ class _CanvasGripState extends State<CanvasGrip> {
       child: DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(
             color: _focused ? HudTheme.accentGlow : Colors.transparent,
             width: 2,
@@ -362,7 +362,7 @@ class _Pill extends StatelessWidget {
               HudTheme.panel,
             )
           : HudTheme.panel.withValues(alpha: 0.95),
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: HudTheme.accentGlow.withValues(alpha: 0.6)),
     ),
     child: child,

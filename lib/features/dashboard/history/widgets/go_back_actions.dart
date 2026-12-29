@@ -367,7 +367,7 @@ class TrialBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: HudTheme.amber.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.amber.withValues(alpha: 0.5)),
       ),
       child: Column(
@@ -431,7 +431,7 @@ class SetAsideList extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: kSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.amber.withValues(alpha: 0.4)),
       ),
       child: Column(

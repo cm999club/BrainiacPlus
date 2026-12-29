@@ -1,5 +1,5 @@
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/ai_chat_panel.dart';
-import '../../dashboard/widgets/hud/hud_theme.dart';
+import '../../../core/widgets/bar/island_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter/services.dart';
@@ -40,81 +40,41 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     );
     final modelName = cloud == null ? localName : '${cloud.model} · cloud';
 
+    final working = ref.watch(chatTaskRunningProvider);
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: Row(
+      body: SafeArea(
+        child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    HudTheme.violet.withValues(alpha: 0.3),
-                    HudTheme.indigo.withValues(alpha: 0.3),
-                  ],
+            IslandBar(
+              title: context.l10n.barChat,
+              subtitle: modelName,
+              leading: cloud == null
+                  ? ModelMark(model: model, size: 20)
+                  : cloudLogo == null
+                  ? const Icon(AppIcons.ai)
+                  : ServiceMark(logos: [cloudLogo], size: 20),
+              actions: [
+                IconButton(
+                  icon: const Icon(AppIcons.refresh, size: 18),
+                  // Svuotare la chat sotto un compito che lavora ne perdeva
+                  // il resoconto: aspetta che finisca.
+                  onPressed: working
+                      ? null
+                      : () {
+                          chatController.clearChat();
+                          HapticFeedback.mediumImpact();
+                        },
+                  tooltip: working
+                      ? context.l10n.chatTaskRunningSwitch
+                      : context.l10n.chatClear,
                 ),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(AppIcons.ai, color: Colors.white, size: 24),
+              ],
             ),
-            const SizedBox(width: 12),
-            // Flexible: with the logo the subtitle can be wider than the
-            // bar, and then it shortens instead of overflowing.
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'AI Assistant',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (cloud == null)
-                        ModelMark(model: model, size: 14, gap: 6)
-                      else if (cloudLogo != null) ...[
-                        ServiceMark(logos: [cloudLogo], size: 14),
-                        const SizedBox(width: 6),
-                      ],
-                      Flexible(
-                        child: Text(
-                          modelName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+            const Expanded(child: AiChatPanel()),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: Icon(AppIcons.refresh),
-            // Svuotare la chat sotto un compito che lavora ne perdeva il
-            // resoconto: aspetta che finisca.
-            onPressed: ref.watch(chatTaskRunningProvider)
-                ? null
-                : () {
-                    chatController.clearChat();
-                    HapticFeedback.mediumImpact();
-                  },
-            tooltip: ref.watch(chatTaskRunningProvider)
-                ? context.l10n.chatTaskRunningSwitch
-                : context.l10n.chatClear,
-          ),
-        ],
       ),
-      body: const AiChatPanel(),
     );
   }
 }

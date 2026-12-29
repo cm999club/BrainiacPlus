@@ -7,7 +7,7 @@ import '../../../../core/services/model_brand.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../../core/widgets/logo_tile.dart';
 import '../../../../core/widgets/model_logo.dart';
 import '../../controllers/agent_renames_provider.dart';
@@ -128,6 +128,12 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
   /// True while the «Assistenti Plus» list is shown instead of the team.
   bool _plus = false;
 
+  /// What is searched among the ready-made members.
+  final _search = TextEditingController();
+
+  /// The project's folders the editor offers with a click.
+  List<String> _projectFolders = const [];
+
   /// The ids of the assistants the project's top folder suggests, read
   /// when the list opens.
   Set<String> _recommended = const {};
@@ -138,12 +144,13 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
     _agents = widget.service.list(widget.projectPath);
     _ignored = widget.service.ignoredFiles(widget.projectPath);
     _fields.addListener(_reportEdit);
+    _search.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
     _fields.removeListener(_reportEdit);
-    for (final c in [_name, _role, _folders, _model, _prompt]) {
+    for (final c in [_name, _role, _folders, _model, _prompt, _search]) {
       c.dispose();
     }
     super.dispose();
@@ -193,6 +200,7 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
 
   void _open([ProjectAgent? agent]) {
     _opening = true;
+    _projectFolders = _topFolders();
     _name.text = agent?.name ?? '';
     _role.text = agent?.role ?? '';
     _folders.text = agent?.folders.join('\n') ?? '';
@@ -240,8 +248,40 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
     }
   }
 
+  /// The folders at the top of the project, without the hidden ones.
+  List<String> _topFolders() {
+    try {
+      return [
+        for (final e in Directory(
+          widget.projectPath,
+        ).listSync(followLinks: false))
+          if (e is Directory)
+            if (e.uri.pathSegments.lastWhere((s) => s.isNotEmpty)
+                case final name when !name.startsWith('.'))
+              name,
+      ]..sort();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  List<String> get _chosenFolders => [
+    for (final line in _folders.text.split('\n'))
+      if (line.trim().isNotEmpty) line.trim(),
+  ];
+
+  void _toggleFolder(String name, bool on) {
+    final kept = [
+      for (final f in _chosenFolders)
+        if (f != name && f != '$name/') f,
+      if (on) name,
+    ];
+    _folders.text = kept.join('\n');
+  }
+
   void _openPlus() => setState(() {
     _plus = true;
+    _search.clear();
     _failedFile = null;
     _recommended = {
       for (final a in widget.service.squadOf(widget.projectPath)) a.id,
@@ -375,45 +415,35 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
           child: child!,
         );
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.inRoom)
-            Padding(
-              key: const ValueKey('agents.hint'),
-              padding: const EdgeInsets.fromLTRB(20, 10, 16, 6),
-              child: Text(
-                context.l10n.agentsHint,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  fontSize: 13,
-                  height: 1.35,
-                ),
-              ),
-            )
-          else
-            ProjectPanelHeader(
-              icon: AppIcons.agents,
-              title: context.l10n.agentsTitle,
-              hint: context.l10n.agentsHint,
-            ),
-          Expanded(
-            child: _editing != null
-                ? _editor()
-                : _plus
-                ? _plusList()
-                : _list(),
-          ),
-        ],
+      child: GlassPane(
+        child: _editing != null
+            ? ListenableBuilder(
+                listenable: _fields,
+                builder: (context, _) => _editor(),
+              )
+            : _plus
+            ? _plusList()
+            : _list(),
       ),
     );
   }
 
-  /// The small grey words: [AppColors.textTertiary] on the app's black, and
-  /// white at 0.6 on the room's panel, where the grey made 4,36:1.
-  Color get _muted => widget.inRoom
-      ? Colors.white.withValues(alpha: 0.6)
-      : AppColors.textTertiary;
+  /// The top of every view: the panel's header, or the explanation alone
+  /// inside the room's dialog, which has the title already.
+  Widget _head() => widget.inRoom
+      ? Padding(
+          key: const ValueKey('agents.hint'),
+          padding: const EdgeInsets.fromLTRB(20, 10, 16, 10),
+          child: Text(
+            context.l10n.agentsHint,
+            style: TextStyle(color: GlassInk.soft, fontSize: 13, height: 1.35),
+          ),
+        )
+      : ProjectPanelHeader(
+          icon: AppIcons.agents,
+          title: context.l10n.agentsTitle,
+          hint: context.l10n.agentsHint,
+        );
 
   /// One line of what a subagent may do: its folders, its tools, its model.
   static String _limits(ProjectAgent a, AppLocalizations t) {
@@ -462,81 +492,54 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
   }
 
   Widget _list() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: _agents.isEmpty
-              ? Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Text(
-                            context.l10n.agentsNone,
-                            key: const ValueKey('agents.empty'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: widget.inRoom
-                                  ? Colors.white.withValues(alpha: 0.72)
-                                  : AppColors.textTertiary,
-                            ),
-                          ),
-                        ),
-                        _starterCard(
-                          TextStyle(fontSize: 12, color: _muted),
-                          context.l10n,
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  itemCount: _agents.length,
-                  itemBuilder: (context, i) => _tile(_agents[i]),
-                ),
-        ),
+    final t = context.l10n;
+    return ProjectPanelBody(
+      key: const ValueKey('agents.view.team'),
+      top: [
+        _head(),
         if (_ignored.isNotEmpty)
+          GlassNotice(text: t.agentsIgnored(_ignored.join(', '))),
+      ],
+      content: [
+        if (_agents.isEmpty) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
             child: Text(
-              context.l10n.agentsIgnored(_ignored.join(', ')),
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.systemOrange,
-              ),
+              t.agentsNone,
+              key: const ValueKey('agents.empty'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: GlassInk.body, height: 1.5),
             ),
           ),
-        if (widget.inRoom)
-          const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
-        Padding(
-          padding: widget.inRoom
-              ? const EdgeInsets.fromLTRB(16, 8, 12, 12)
-              : const EdgeInsets.all(12),
-          child: Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
+          _starterCard(),
+        ],
+        for (final a in _agents) _tile(a),
+      ],
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.inRoom)
+            const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
+          GlassBar(
+            actions: [
+              GlassButton(
                 key: const ValueKey('agents.plus'),
+                label: t.agentsPlus,
+                icon: AppIcons.teamAdd,
                 onPressed: _openPlus,
-                icon: const Icon(AppIcons.agents, size: 16),
-                label: Text(context.l10n.agentsPlus),
               ),
-              FilledButton.icon(
+              GlassButton(
                 key: const ValueKey('agents.new'),
-                onPressed: () => _open(),
-                icon: const Icon(Icons.add, size: 16),
-                label: Text(context.l10n.agentsNew),
+                label: t.agentsNew,
+                icon: AppIcons.add,
+                primary: true,
+                onPressed: _open,
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -544,269 +547,239 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
   /// project marked, each with «Aggiungi» until its file is there.
   Widget _plusList() {
     final t = context.l10n;
-    final muted = TextStyle(fontSize: 12, color: _muted);
     final failed = _failedFile;
+    final asked = _search.text.trim().toLowerCase();
+    bool found(String name, String role) =>
+        '$name $role'.toLowerCase().contains(asked);
+    Widget? group(String title, Iterable<Widget> tiles) => tiles.isEmpty
+        ? null
+        : GlassSection(
+            title: title,
+            icon: AppIcons.agents,
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
+            child: Column(children: tiles.toList()),
+          );
+    Iterable<Widget> roles(List<TeamRole> all) => [
+      for (final r in all)
+        if (found(r.name, r.role)) _roleTile(r),
+    ];
+    final contents = group(t.agentsContentSection, roles(kContentRoles));
     // A project of files finds its own crafts first.
     final content = _recommended.contains('controllo-finale');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    final groups = [
+      if (content) ?contents,
+      ?group(t.agentsRolesSection, roles([...kTeamRoles, ...kBuilderRoles])),
+      ?group(t.agentsLanguagesSection, [
+        for (final a in kPlusAssistants)
+          if (found('${a.name} ${a.language}', a.role)) _plusTile(a),
+      ]),
+      if (!content) ?contents,
+    ];
+    return ProjectPanelBody(
+      key: const ValueKey('agents.view.plus'),
+      top: [
+        _head(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
           child: Text(
             t.agentsPlusHint(ProjectAgentsService.maxTeam),
             key: const ValueKey('agents.plus.hint'),
-            style: muted.copyWith(fontSize: 13, height: 1.35),
+            style: TextStyle(color: GlassInk.soft, fontSize: 13, height: 1.35),
           ),
         ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            children: [
-              _starterCard(muted, t),
-              if (content) ..._contentRoles(muted, t),
-              _section(t.agentsRolesSection),
-              for (final r in [...kTeamRoles, ...kBuilderRoles])
-                _roleTile(r, muted, t),
-              _section(t.agentsLanguagesSection),
-              for (final a in kPlusAssistants) _plusTile(a, muted, t),
-              if (!content) ..._contentRoles(muted, t),
-            ],
-          ),
-        ),
-        if (failed != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              t.agentsPlusFailed(failed),
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.systemOrange,
-              ),
-            ),
-          ),
         Padding(
-          padding: const EdgeInsets.all(12),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              key: const ValueKey('agents.plus.back'),
-              onPressed: () => setState(() {
-                _plus = false;
-                _failedFile = null;
-              }),
-              child: Text(t.commonBack),
-            ),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: GlassSearch(
+            controller: _search,
+            hint: t.agentsSearch,
+            clearLabel: t.panelClearSearch,
           ),
         ),
       ],
+      content: [
+        if (asked.isEmpty) _starterCard(),
+        if (groups.isEmpty) Text(t.panelNoMatch),
+        ...groups,
+      ],
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (failed != null)
+            GlassNotice(
+              text: t.agentsPlusFailed(failed),
+              color: GlassInk.danger,
+              margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            ),
+          GlassBar(
+            actions: [
+              GlassButton(
+                key: const ValueKey('agents.plus.back'),
+                label: t.commonBack,
+                icon: AppIcons.arrowBack,
+                onPressed: () => setState(() {
+                  _plus = false;
+                  _failedFile = null;
+                }),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  List<Widget> _contentRoles(TextStyle muted, AppLocalizations t) => [
-    _section(t.agentsContentSection),
-    for (final r in kContentRoles) _roleTile(r, muted, t),
-  ];
-
-  Widget _section(String title) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 14, 8, 2),
-    child: Text(
-      title.toUpperCase(),
-      style: TextStyle(
-        fontSize: 11,
-        letterSpacing: 1.1,
-        fontWeight: FontWeight.w700,
-        color: _muted,
-      ),
-    ),
-  );
-
   /// The starter team in one click, or a line saying it is already here.
-  Widget _starterCard(TextStyle muted, AppLocalizations t) {
+  Widget _starterCard() {
+    final t = context.l10n;
     final missing = widget.service.missingSquad(widget.projectPath);
-    return Container(
+    return GlassSection(
       key: const ValueKey('agents.starter'),
-      margin: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.brandIndigo.withValues(alpha: 0.16),
-            AppColors.brandViolet.withValues(alpha: 0.06),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-      ),
-      child: Row(
-        children: [
-          const Icon(AppIcons.agents, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
+      title: t.agentsStarter,
+      icon: AppIcons.sparkles,
+      tone: missing.isEmpty ? GlassInk.done : null,
+      hint: missing.isEmpty ? t.agentsStarterDone : t.agentsStarterHint,
+      child: missing.isEmpty
+          ? const SizedBox.shrink()
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.agentsStarter,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  missing.map((a) => a.name).join(' · '),
+                  key: const ValueKey('agents.starter.names'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  missing.isEmpty ? t.agentsStarterDone : t.agentsStarterHint,
-                  style: muted,
+                const SizedBox(height: 12),
+                GlassButton(
+                  key: const ValueKey('agents.starter.add'),
+                  label: t.agentsAddStarter,
+                  icon: AppIcons.add,
+                  primary: true,
+                  onPressed: _addStarter,
                 ),
-                if (missing.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      missing.map((a) => a.name).join(' · '),
-                      key: const ValueKey('agents.starter.names'),
-                      style: muted.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
               ],
             ),
-          ),
-          if (missing.isNotEmpty) ...[
-            const SizedBox(width: 8),
-            FilledButton(
-              key: const ValueKey('agents.starter.add'),
-              onPressed: _addStarter,
-              child: Text(t.agentsAddStarter),
-            ),
-          ],
-        ],
-      ),
     );
   }
 
-  Widget _roleTile(TeamRole r, TextStyle muted, AppLocalizations t) {
-    final added = _agents.any((x) => x.id == r.id);
-    return ListTile(
-      key: ValueKey('role-${r.id}'),
-      dense: true,
-      leading: SizedBox(
-        width: 28,
-        child: Center(child: Icon(roleIconOf(r.id), size: 20)),
-      ),
-      title: Row(
-        children: [
-          Flexible(
-            child: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          if (_recommended.contains(r.id)) ...[
-            const SizedBox(width: 8),
-            Text(
-              t.agentsPlusRecommended,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.systemGreen,
-              ),
-            ),
-          ],
-        ],
-      ),
-      subtitle: Text(
-        r.role,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: muted,
-      ),
-      trailing: added
-          ? Text(t.agentsPlusAdded, style: muted)
-          : TextButton(
-              key: ValueKey('role-add-${r.id}'),
-              onPressed: () => _addReady(r.toProjectAgent()),
-              child: Text(t.agentsPlusAdd),
-            ),
-    );
-  }
+  Widget _roleTile(TeamRole r) => _readyTile(
+    key: ValueKey('role-${r.id}'),
+    addKey: ValueKey('role-add-${r.id}'),
+    id: r.id,
+    leading: Icon(roleIconOf(r.id), size: 22),
+    name: r.name,
+    role: r.role,
+    onAdd: () => _addReady(r.toProjectAgent()),
+  );
 
-  Widget _plusTile(PlusAssistant a, TextStyle muted, AppLocalizations t) {
-    final added = _agents.any((x) => x.id == a.id);
-    final recommended = _recommended.contains(a.id);
-    return ListTile(
-      key: ValueKey('plus-${a.id}'),
-      dense: true,
-      leading: LogoTile(
-        key: ValueKey('plus-logo-${a.id}'),
-        asset: a.logo,
-        label: a.language,
-        size: 28,
-      ),
-      title: Row(
+  Widget _plusTile(PlusAssistant a) => _readyTile(
+    key: ValueKey('plus-${a.id}'),
+    addKey: ValueKey('plus-add-${a.id}'),
+    recommendedKey: ValueKey('plus-recommended-${a.id}'),
+    id: a.id,
+    leading: LogoTile(
+      key: ValueKey('plus-logo-${a.id}'),
+      asset: a.logo,
+      label: a.language,
+      size: 30,
+    ),
+    name: a.name,
+    role: a.role,
+    onAdd: () => _addPlus(a),
+  );
+
+  /// A ready-made member: who it is, what it does, and one big «Aggiungi».
+  Widget _readyTile({
+    required Key key,
+    required Key addKey,
+    Key? recommendedKey,
+    required String id,
+    required Widget leading,
+    required String name,
+    required String role,
+    required VoidCallback onAdd,
+  }) {
+    final t = context.l10n;
+    final added = _agents.any((x) => x.id == id);
+    return GlassTile(
+      key: key,
+      leading: SizedBox(width: 32, child: Center(child: leading)),
+      titleWidget: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Flexible(
-            child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            name,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
-          if (recommended) ...[
-            const SizedBox(width: 8),
-            Text(
+          if (_recommended.contains(id))
+            GlassPill(
               t.agentsPlusRecommended,
-              key: ValueKey('plus-recommended-${a.id}'),
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.systemGreen,
-              ),
+              key: recommendedKey,
+              color: GlassInk.done,
             ),
-          ],
         ],
       ),
-      subtitle: Text(
-        a.role,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: muted,
+      subtitle: role,
+      body: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: added
+            ? GlassPill(
+                t.agentsPlusAdded,
+                icon: AppIcons.check,
+                color: GlassInk.done,
+              )
+            : GlassButton(
+                key: addKey,
+                label: t.agentsPlusAdd,
+                icon: AppIcons.add,
+                onPressed: onAdd,
+              ),
       ),
-      trailing: added
-          ? Text(t.agentsPlusAdded, style: muted)
-          : TextButton(
-              key: ValueKey('plus-add-${a.id}'),
-              onPressed: () => _addPlus(a),
-              child: Text(t.agentsPlusAdd),
-            ),
     );
   }
 
   Widget _tile(ProjectAgent a) {
-    final muted = TextStyle(fontSize: 12, color: _muted);
+    final t = context.l10n;
     // An «Assistente Plus» keeps its language's logo while it is readable.
     final plus = a.readable ? plusAssistantFor(a.id) : null;
-    return ListTile(
-      dense: true,
+    return GlassTile(
+      key: ValueKey('agent-${a.id}'),
+      tone: a.readable && a.problems.isEmpty ? null : GlassInk.warn,
+      onTap: () => _open(a),
       leading: plus != null
           ? LogoTile(
               key: ValueKey('agent-logo-${a.id}'),
               asset: plus.logo,
               label: plus.language,
-              size: 28,
+              size: 32,
             )
-          : Icon(
-              !a.readable
-                  ? AppIcons.warning
-                  : teamRoleFor(a.id) != null
-                  ? roleIconOf(a.id)
-                  : AppIcons.agents,
-              size: 18,
-              color: a.readable ? null : AppColors.systemOrange,
-            ),
-      title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Column(
+          : null,
+      icon: !a.readable
+          ? AppIcons.warning
+          : teamRoleFor(a.id) != null
+          ? roleIconOf(a.id)
+          : AppIcons.agents,
+      title: a.name,
+      subtitle: a.role.isEmpty ? null : a.role,
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (a.role.isNotEmpty)
-            Text(a.role, maxLines: 2, overflow: TextOverflow.ellipsis),
-          if (a.readable) _limitsLine(a, muted, context.l10n),
+          if (a.readable)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: _limitsLine(
+                a,
+                TextStyle(fontSize: 12, color: GlassInk.soft),
+                t,
+              ),
+            ),
           for (final problem in a.problems)
-            Text(
-              problem,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.systemOrange,
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                problem,
+                style: const TextStyle(fontSize: 12, color: GlassInk.warn),
               ),
             ),
         ],
@@ -816,14 +789,14 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
         children: [
           IconButton(
             key: ValueKey('agent-edit-${a.id}'),
-            icon: const Icon(Icons.edit_outlined, size: 16),
-            tooltip: context.l10n.commonEdit,
+            icon: const Icon(AppIcons.edit, size: 17),
+            tooltip: t.commonEdit,
             onPressed: () => _open(a),
           ),
           IconButton(
             key: ValueKey('agent-delete-${a.id}'),
-            icon: const Icon(Icons.delete_outline, size: 16),
-            tooltip: context.l10n.commonDelete,
+            icon: const Icon(AppIcons.delete, size: 17),
+            tooltip: t.commonDelete,
             onPressed: () => _delete(a),
           ),
         ],
@@ -835,157 +808,191 @@ class _ProjectAgentsPanelState extends ConsumerState<ProjectAgentsPanel>
       InputDecoration(
         labelText: label,
         hintText: hint,
+        hintMaxLines: 3,
         errorText: error,
         errorMaxLines: 3,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       );
 
   Widget _editor() {
-    return ListenableBuilder(
-      listenable: _fields,
-      builder: (context, _) {
-        final draft = _draft();
-        String? problem(String prefix) {
-          final found = [
-            for (final p in draft.problems)
-              if (p.startsWith(prefix)) p,
-          ];
-          return found.isEmpty ? null : found.join('\n');
-        }
+    final t = context.l10n;
+    final draft = _draft();
+    String? problem(String prefix) {
+      final found = [
+        for (final p in draft.problems)
+          if (p.startsWith(prefix)) p,
+      ];
+      return found.isEmpty ? null : found.join('\n');
+    }
 
-        final tools = _tools;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [
-                  TextField(
-                    key: const ValueKey('agent-name'),
-                    controller: _name,
-                    onChanged: (_) {
-                      if (_nameError != null) {
-                        setState(() => _nameError = null);
-                      }
-                    },
-                    decoration: _decoration(
-                      context.l10n.agentsName,
-                      hint: context.l10n.agentsNameHint,
-                      error: _nameError,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    key: const ValueKey('agent-role'),
-                    controller: _role,
-                    decoration: _decoration(
-                      context.l10n.agentsRole,
-                      hint: context.l10n.agentsRoleHint,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    key: const ValueKey('agent-folders'),
-                    controller: _folders,
-                    minLines: 2,
-                    maxLines: 4,
-                    decoration: _decoration(
-                      context.l10n.agentsFolders,
-                      hint: context.l10n.agentsFoldersHint,
-                      error: problem('cartella'),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  // Its own Material: the floating panel paints a coloured
-                  // box between the tile and the page's, which would hide
-                  // the tile's ink.
-                  Material(
-                    type: MaterialType.transparency,
-                    child: SwitchListTile(
-                      key: const ValueKey('agent-all-tools'),
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      title: Text(context.l10n.agentsRunToolsTitle),
-                      subtitle: Text(context.l10n.agentsRunToolsHint),
-                      value: tools == null,
-                      onChanged: (all) =>
-                          setState(() => _tools = all ? null : <ToolType>{}),
-                    ),
-                  ),
-                  if (tools != null)
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final t in _offeredTools) _toolChip(t, tools),
-                      ],
-                    ),
-                  if (tools != null && tools.contains(ToolType.run))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        context.l10n.agentsRunWarning,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.systemOrange,
-                        ),
+    const gap = SizedBox(height: 12);
+    final tools = _tools;
+    final chosen = _chosenFolders;
+    return ProjectPanelBody(
+      key: const ValueKey('agents.view.editor'),
+      top: [_head()],
+      content: [
+        GlassSection(
+          title: t.agentsWho,
+          icon: AppIcons.agents,
+          child: Column(
+            children: [
+              TextField(
+                key: const ValueKey('agent-name'),
+                controller: _name,
+                onChanged: (_) {
+                  if (_nameError != null) setState(() => _nameError = null);
+                },
+                decoration: _decoration(
+                  t.agentsName,
+                  hint: t.agentsNameHint,
+                  error: _nameError,
+                ),
+              ),
+              gap,
+              TextField(
+                key: const ValueKey('agent-role'),
+                controller: _role,
+                decoration: _decoration(t.agentsRole, hint: t.agentsRoleHint),
+              ),
+              gap,
+              TextField(
+                key: const ValueKey('agent-prompt'),
+                controller: _prompt,
+                minLines: 5,
+                maxLines: 14,
+                style: const TextStyle(fontSize: 13.5, height: 1.45),
+                decoration: _decoration(
+                  t.agentsPrompt,
+                  hint: t.agentsPromptHint,
+                ),
+              ),
+            ],
+          ),
+        ),
+        GlassSection(
+          title: t.agentsWhere,
+          icon: AppIcons.folder,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_projectFolders.isNotEmpty) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final name in _projectFolders)
+                      FilterChip(
+                        key: ValueKey('agent-folder-$name'),
+                        label: Text(name),
+                        selected:
+                            chosen.contains(name) || chosen.contains('$name/'),
+                        onSelected: (on) => _toggleFolder(name, on),
                       ),
-                    ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    key: const ValueKey('agent-model'),
-                    controller: _model,
-                    decoration: _decoration(
-                      context.l10n.agentsModel,
-                      hint: context.l10n.agentsModelHint,
-                      error: problem('modello'),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    key: const ValueKey('agent-prompt'),
-                    controller: _prompt,
-                    minLines: 6,
-                    maxLines: 14,
-                    style: const TextStyle(fontSize: 13, height: 1.4),
-                    decoration: _decoration(
-                      context.l10n.agentsPrompt,
-                      hint: context.l10n.agentsPromptHint,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
+                  ],
+                ),
+                gap,
+              ],
+              TextField(
+                key: const ValueKey('agent-folders'),
+                controller: _folders,
+                minLines: 2,
+                maxLines: 4,
+                decoration: _decoration(
+                  t.agentsFolders,
+                  hint: t.agentsFoldersHint,
+                  error: problem('cartella'),
+                ),
               ),
-            ),
-            ProjectPanelSaveBar(
-              dirty: hasUnsavedEdits,
-              canSave: hasUnsavedEdits && draft.problems.isEmpty,
-              justSaved: false,
-              failedFile: _failedFile,
-              onSave: _save,
-              leading: TextButton(
-                onPressed: _close,
-                child: Text(context.l10n.commonCancel),
+            ],
+          ),
+        ),
+        GlassSection(
+          title: t.agentsUses,
+          icon: AppIcons.settings,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SwitchListTile(
+                key: const ValueKey('agent-all-tools'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.agentsRunToolsTitle),
+                subtitle: Text(t.agentsRunToolsHint),
+                value: tools == null,
+                onChanged: (all) =>
+                    setState(() => _tools = all ? null : <ToolType>{}),
               ),
-            ),
-          ],
-        );
-      },
+              if (tools != null)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final tool in _offeredTools) _toolChip(tool, tools),
+                  ],
+                ),
+              if (tools != null && tools.contains(ToolType.run))
+                GlassNotice(
+                  text: t.agentsRunWarning,
+                  margin: const EdgeInsets.only(top: 10),
+                ),
+              gap,
+              TextField(
+                key: const ValueKey('agent-model'),
+                controller: _model,
+                decoration: _decoration(
+                  t.agentsModel,
+                  hint: t.agentsModelHint,
+                  error: problem('modello'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      footer: ProjectPanelSaveBar(
+        dirty: hasUnsavedEdits,
+        canSave: hasUnsavedEdits && draft.problems.isEmpty,
+        justSaved: false,
+        failedFile: _failedFile,
+        onSave: _save,
+        leading: TextButton(onPressed: _close, child: Text(t.commonCancel)),
+      ),
     );
   }
 
-  Widget _toolChip(ToolType t, Set<ToolType> selected) {
-    final name = AgentToolCall.nameOf(t);
+  /// What the tool does, in words; the file keeps [AgentToolCall.nameOf],
+  /// which is the chip's tooltip.
+  static String _toolWords(ToolType tool, AppLocalizations t) => switch (tool) {
+    ToolType.readFile => t.agToolRead,
+    ToolType.listDir => t.agToolList,
+    ToolType.codeMap => t.agToolMap,
+    ToolType.grep => t.agToolGrep,
+    ToolType.editFile => t.agToolEdit,
+    ToolType.writeFile => t.agToolWrite,
+    ToolType.run => t.agToolRun,
+    ToolType.verify => t.agToolVerify,
+    ToolType.search => t.agToolSearch,
+    ToolType.fetch => t.agToolFetch,
+    ToolType.status => t.agToolStatus,
+    ToolType.remember => t.agToolRemember,
+    ToolType.proposeUpdate => t.agToolPropose,
+    ToolType.generate => t.agToolGenerate,
+    ToolType.images => t.agToolImages,
+    ToolType.mcp => t.agToolMcp,
+    _ => AgentToolCall.nameOf(tool),
+  };
+
+  Widget _toolChip(ToolType tool, Set<ToolType> selected) {
+    final name = AgentToolCall.nameOf(tool);
     return FilterChip(
       key: ValueKey('agent-tool-$name'),
-      label: Text(name, style: const TextStyle(fontSize: 12)),
-      selected: selected.contains(t),
+      label: Text(_toolWords(tool, context.l10n)),
+      tooltip: name,
+      selected: selected.contains(tool),
       // From the set as it is now, not as this chip was built with: two
       // taps before a rebuild must both count.
       onSelected: (on) => setState(() {
         final next = {...?_tools};
-        on ? next.add(t) : next.remove(t);
+        on ? next.add(tool) : next.remove(tool);
         _tools = next;
       }),
     );

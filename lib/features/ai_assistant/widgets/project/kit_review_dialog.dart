@@ -211,7 +211,7 @@ class _KitReviewDialogState extends ConsumerState<KitReviewDialog> {
         backgroundColor: HudTheme.background,
         insetPadding: const EdgeInsets.all(24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           side: BorderSide(color: _frame),
         ),
         clipBehavior: Clip.antiAlias,
@@ -561,7 +561,7 @@ class _KitReviewDialogState extends ConsumerState<KitReviewDialog> {
             height: 128,
             decoration: BoxDecoration(
               color: HudTheme.panel,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: _hairline),
             ),
             child: Image.memory(

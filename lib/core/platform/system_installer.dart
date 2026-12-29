@@ -5,6 +5,9 @@ import '../services/process_runner.dart';
 import 'host_os_kind.dart';
 import 'package_service.dart';
 import 'system_install.dart';
+import 'tool_download_installer.dart';
+import 'tool_downloads.dart';
+import 'user_home.dart';
 
 /// Installs the tools of `kInstallables` with the package manager of the
 /// system the app runs on: apt through polkit on Linux, Homebrew on macOS,
@@ -22,12 +25,29 @@ class SystemInstaller {
     Map<String, String>? environment,
     bool Function(String path)? isFile,
     Future<PackageActionResult> Function(List<String> names)? apt,
+    this.docker,
+    this.ollama,
+    ToolDownloadInstaller? downloads,
     this.timeout = const Duration(minutes: 30),
   }) : os = os ?? hostOsFrom(Platform.operatingSystem),
        _runner = runner ?? const SystemProcessRunner(),
        _env = environment ?? Platform.environment,
-       _isFile = isFile ?? ((p) => File(p).existsSync()),
-       _apt = apt ?? PackageService().installPackages;
+       _isFile = isFile ?? _exists,
+       _apt = apt ?? PackageService().installPackages,
+       downloads =
+           downloads ??
+           ToolDownloadInstaller(
+             home: userHomeFrom(environment ?? Platform.environment) ?? '',
+           );
+
+  /// winget is an app execution alias: a reparse point with no file behind
+  /// it to open, so a check that follows it (`existsSync`) can call a present
+  /// winget missing. Seeing the alias itself is enough.
+  static bool _exists(String path) =>
+      File(path).existsSync() ||
+      (path.endsWith(r'\winget.exe') &&
+          FileSystemEntity.typeSync(path, followLinks: false) !=
+              FileSystemEntityType.notFound);
 
   final HostOs os;
   final ProcessRunner _runner;
@@ -35,19 +55,49 @@ class SystemInstaller {
   final bool Function(String path) _isFile;
   final Future<PackageActionResult> Function(List<String> names) _apt;
 
+  /// Installs Docker on a Linux with apt; without it Docker is a page.
+  final Future<PackageActionResult> Function()? docker;
+
+  /// Installs and starts Ollama on a Linux with systemd; without it Ollama
+  /// is a page.
+  final Future<PackageActionResult> Function()? ollama;
+
+  /// What the app brings to a Linux itself (`kToolDownloads`).
+  final ToolDownloadInstaller downloads;
+
   /// A download of Docker Desktop or of a toolchain takes minutes.
   final Duration timeout;
 
   /// The recipe one click would run for [ids] here, or null when the app
   /// can't install all of them on this system.
-  InstallRecipe? recipeFor(Iterable<String> ids) => combinedRecipe(ids, os);
+  InstallRecipe? recipeFor(Iterable<String> ids) {
+    if (docker != null &&
+        os == HostOs.linux &&
+        ids.length == 1 &&
+        ids.single == 'docker' &&
+        _isFile('/usr/bin/apt-get')) {
+      return const InstallRecipe.aptDocker();
+    }
+    if (ollama != null &&
+        os == HostOs.linux &&
+        ids.length == 1 &&
+        ids.single == 'ollama' &&
+        _isFile('/usr/bin/systemctl')) {
+      return const InstallRecipe.ollamaScript();
+    }
+    return combinedRecipe(ids, os);
+  }
 
   /// The package manager's binary for [via], or null when it is missing.
   String? managerFor(InstallVia via) {
     final candidates = switch (via) {
       InstallVia.brew || InstallVia.brewCask => kBrewCandidates,
       InstallVia.winget => wingetCandidates(_env),
-      InstallVia.apt || InstallVia.page => const <String>[],
+      InstallVia.apt ||
+      InstallVia.aptDocker ||
+      InstallVia.download ||
+      InstallVia.ollamaScript ||
+      InstallVia.page => const <String>[],
     };
     for (final c in candidates) {
       if (_isFile(c)) return c;
@@ -61,8 +111,23 @@ class SystemInstaller {
     switch (recipe.via) {
       case InstallVia.page:
         return 'Si installa a mano: ${recipe.url}';
-      case InstallVia.apt:
-        return os == HostOs.linux ? null : 'apt c\'è solo su Linux.';
+      case InstallVia.apt || InstallVia.aptDocker:
+        if (os != HostOs.linux) return 'apt c\'è solo su Linux.';
+        return _isFile('/usr/bin/apt-get')
+            ? null
+            : 'Questo Linux non usa apt: installa «${recipe.packages.join(' ')}» '
+                  'col suo gestore di pacchetti, poi riprova.';
+      case InstallVia.ollamaScript:
+        return os == HostOs.linux ? null : 'Si usa solo su Linux.';
+      case InstallVia.download:
+        if (os != HostOs.linux) return 'Si usa solo su Linux.';
+        for (final id in recipe.packages) {
+          final tool = toolDownloadFor(id);
+          if (tool?.fileFor(arm: downloads.arm) == null) {
+            return '${tool?.name ?? id} non c\'è per questo processore.';
+          }
+        }
+        return null;
       case InstallVia.brew || InstallVia.brewCask:
         if (os != HostOs.macos) return 'Homebrew si usa solo sul Mac.';
         return managerFor(recipe.via) == null
@@ -92,15 +157,24 @@ class SystemInstaller {
   }
 
   /// Runs [recipe] and judges by the real outcome.
-  Future<PackageActionResult> run(InstallRecipe recipe) async {
+  /// [onProgress] gets the part downloaded, or null when nobody knows it.
+  Future<PackageActionResult> run(
+    InstallRecipe recipe, {
+    void Function(double? done)? onProgress,
+  }) async {
     final reason = unavailableReason(recipe);
     if (reason != null) return PackageActionResult(ok: false, message: reason);
     if (recipe.via == InstallVia.apt) return _apt(recipe.packages);
+    if (recipe.via == InstallVia.aptDocker) return docker!();
+    if (recipe.via == InstallVia.ollamaScript) return ollama!();
     if (!recipeNamesAreSafe(recipe)) {
       return const PackageActionResult(
         ok: false,
         message: 'Nome di pacchetto non valido. Non ho fatto niente.',
       );
+    }
+    if (recipe.via == InstallVia.download) {
+      return downloads.install(recipe.packages, onProgress: onProgress);
     }
     final manager = managerFor(recipe.via)!;
     final names = recipe.packages.join(', ');

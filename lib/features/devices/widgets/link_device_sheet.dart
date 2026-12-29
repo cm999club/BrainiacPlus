@@ -515,7 +515,7 @@ class _LinkDeviceSheetState extends ConsumerState<LinkDeviceSheet> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: HudTheme.amber.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -619,7 +619,7 @@ class _PlatformCard extends StatelessWidget {
       selected: selected,
       child: InkWell(
         key: ValueKey('devices.sheet.platform.${platform.name}'),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
@@ -628,7 +628,7 @@ class _PlatformCard extends StatelessWidget {
             color: selected
                 ? HudTheme.accent.withValues(alpha: 0.14)
                 : Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? HudTheme.accent : Colors.white24,
               width: selected ? 1.5 : 1,
@@ -710,7 +710,7 @@ class _CopyableCommand extends StatelessWidget {
     padding: const EdgeInsets.only(left: 12),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.3),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Row(
       children: [
@@ -756,7 +756,7 @@ class _ReachChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

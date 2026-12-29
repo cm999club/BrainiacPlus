@@ -3876,31 +3876,12 @@ Future<void> _pumpOnLinux(
 }
 
 /// Ogni bersaglio di quello che si vede adesso ha un nome che Orca sente
-/// ([linuxNamedTargetGuideline]); [where] dice quale schermata, [known] le
-/// eccezioni che si sanno, fuori dall'area.
-Future<void> _expectNamed(
-  WidgetTester tester,
-  String where, {
-  Map<String, String> known = const {},
-}) => expectLater(
+/// ([linuxNamedTargetGuideline]); [where] dice quale schermata.
+Future<void> _expectNamed(WidgetTester tester, String where) => expectLater(
   tester,
-  meetsGuideline(LinuxNamedTargetGuideline(knownOutside: known)),
+  meetsGuideline(linuxNamedTargetGuideline),
   reason: where,
 );
-
-/// La barra in cima alla pagina viene da fuori dall'area (`SettingsTopBar`
-/// delle Impostazioni, che la pagina mette come la sua): i suoi due
-/// pulsanti a icona hanno il nome solo nel suggerimento, e Orca su Linux
-/// dice «pulsante» e basta (a11y-12 della revisione, fuori dall'area: va
-/// nell'etichetta dell'icona, col suggerimento fuori dalla semantica, come
-/// le ✕ dell'area). Si sa, e qui non fa fallire; quando li sistemano, la
-/// prova della pagina lo dice, e l'eccezione si toglie.
-const _topBarUnnamed = {
-  'Apri il menu': 'lib/core/widgets/sidebar_button.dart, SidebarButton',
-  'Torna alla plancia (Esc)':
-      'lib/features/settings/screens/modern_settings_screen.dart, '
-      'SettingsTopBar',
-};
 
 Finder _key(String key) => find.byKey(ValueKey(key));
 
@@ -4277,18 +4258,8 @@ void _namedTargets() {
       );
       expect(_key(sign), findsOneWidget);
       expect(find.text('Parti da un modello'), findsWidgets);
-      await _expectNamed(tester, 'la pagina $label', known: _topBarUnnamed);
-      // L'eccezione serve ancora: senza, la barra di fuori non passa.
-      final plain = await linuxNamedTargetGuideline.evaluate(tester);
-      for (final MapEntry(key: tip, value: where) in _topBarUnnamed.entries) {
-        expect(
-          plain.reason ?? '',
-          contains('«$tip»'),
-          reason:
-              '«$tip» ($where) ha un nome su Linux: toglilo da '
-              '_topBarUnnamed.',
-        );
-      }
+      // Anche la barra in cima, che viene da fuori dall'area.
+      await _expectNamed(tester, 'la pagina $label');
       semantics.dispose();
     }, variant: _onLinux);
   }

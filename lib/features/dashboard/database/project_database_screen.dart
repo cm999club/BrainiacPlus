@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/widgets/bar/bar_metrics.dart';
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/local_services/local_services.dart'
     show loopbackPageAllows;
 import '../../../core/supabase/io/supabase_cloud_machine.dart';
@@ -14,8 +16,6 @@ import '../../../core/supabase/supabase_cloud.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/webview/embedded_web_view.dart';
 import '../../../core/widgets/page_nav.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
 import '../../connections/local_services/local_web_screen.dart'
     show localPageBrowserProvider;
 import '../widgets/hud/hud_theme.dart';
@@ -220,40 +220,43 @@ window.dispatchEvent(
             place: _place,
             onPlace: (x) => _go(_page, place: x),
           ),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Tools(
-                place: _place,
-                page: _page,
-                onPage: _go,
-                db: db,
-                cloud: cloud,
-                onReload: () {
-                  _lookAgain();
-                  if (web case final w?) {
-                    setState(() => w.problem = null);
-                    unawaited(w.view.reload());
-                  }
-                },
-                onStop: () => unawaited(_db.stop()),
-                onBrowser: switch (_address(_place, _page)) {
-                  null => null,
-                  final u => () => unawaited(_browser(u)),
-                },
-              ),
-              // The real database is never mistaken for the one to try on.
-              if (cloudSide && cloud.state is CloudOn)
-                const SizedBox(
-                  height: 2,
-                  child: ColoredBox(color: SupabaseLook.production),
+          body: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Tools(
+                  place: _place,
+                  page: _page,
+                  onPage: _go,
+                  db: db,
+                  cloud: cloud,
+                  onReload: () {
+                    _lookAgain();
+                    if (web case final w?) {
+                      setState(() => w.problem = null);
+                      unawaited(w.view.reload());
+                    }
+                  },
+                  onStop: () => unawaited(_db.stop()),
+                  onBrowser: switch (_address(_place, _page)) {
+                    null => null,
+                    final u => () => unawaited(_browser(u)),
+                  },
                 ),
-              for (final side in [db, cloud]) ...[
-                if (side.work case final w?) _Working(w),
-                if (side.work == null && side.last != null) _Last(side.last!),
+                // The real database is never mistaken for the one to try on.
+                if (cloudSide && cloud.state is CloudOn)
+                  const SizedBox(
+                    height: 2,
+                    child: ColoredBox(color: SupabaseLook.production),
+                  ),
+                for (final side in [db, cloud]) ...[
+                  if (side.work case final w?) _Working(w),
+                  if (side.work == null && side.last != null) _Last(side.last!),
+                ],
+                Expanded(child: _body(context, web, cloud.state)),
               ],
-              Expanded(child: _body(context, web, cloud.state)),
-            ],
+            ),
           ),
         ),
       ),
@@ -476,8 +479,8 @@ window.dispatchEvent(
   void _openTable(String name) => setState(() => _table = name);
 }
 
-/// The window's title bar: Supabase, the project, and the switch between
-/// this computer and the cloud.
+/// The bar of the page: Supabase, the project, and the switch between this
+/// computer and the cloud.
 class _Bar extends StatelessWidget implements PreferredSizeWidget {
   const _Bar({
     required this.project,
@@ -490,45 +493,32 @@ class _Bar extends StatelessWidget implements PreferredSizeWidget {
   final ValueChanged<DbPlace> onPlace;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(BarMetrics.rowHeight);
 
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: SupabaseLook.dark,
-    child: AppTitleBar(
-      child: AppBar(
-        leading: const PageNavCluster(),
-        leadingWidth: 144,
-        titleSpacing: 8,
-        title: PageTitle.inAppBar(
-          child: Row(
-            children: [
-              const SupabaseWordmark(),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  project,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: SupabaseLook.muted,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          Center(
-            child: _Switch(place: place, onPlace: onPlace),
-          ),
+    child: IslandBar(
+      title: project,
+      titleFace: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SupabaseWordmark(),
           const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              project,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ],
-        backgroundColor: SupabaseLook.dark,
-        foregroundColor: SupabaseLook.light,
-        elevation: 0,
       ),
+      actions: [_Switch(place: place, onPlace: onPlace)],
     ),
   );
 }
@@ -573,7 +563,7 @@ class _Switch extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: SupabaseLook.page,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: SupabaseLook.line),
       ),
       child: Row(

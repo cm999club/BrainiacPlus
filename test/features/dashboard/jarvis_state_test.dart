@@ -211,7 +211,7 @@ void _vitalsTests() {
       failover: false,
       queued: 0,
       running: 1,
-      backendLabel: 'Qwen (llama.cpp)',
+      backendLabel: 'Qwen',
       fallbackUp: true,
       reserveLabel: 'Ollama',
       pausedLine: 'generazione in corso',

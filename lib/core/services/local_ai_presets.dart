@@ -170,8 +170,10 @@ class LocalAiPresets {
         // The project, not one of its models: DS4 runs DeepSeek, GLM and
         // Qwen (the user's name for it, 2026-11-20).
         return 'DwarfStar (DS4)';
+      // A model of Ollama's list for the person (`EngineFamily`), with a
+      // server of its own underneath.
       case LocalAiBackend.llamacpp:
-        return 'Qwen (llama.cpp)';
+        return 'Qwen';
       // Come il suo segmento nella testata del motore: prima «Custom», in
       // inglese, nel titolo sopra il segmento «Personalizzato», nella riga
       // «Globale» degli agenti e negli avvisi della chat.

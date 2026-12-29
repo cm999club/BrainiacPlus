@@ -148,30 +148,25 @@ struct TabletChatView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { composer.overNight() }
+        .isola(project?.name ?? model.title, subtitle: subtitle, actions: [action], extra: {
+            ModelMark(model: model.title, size: 34)
+        })
         .background { CosmicBackdrop() }
-        .navigationTitle(project?.name ?? model.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: 8) {
-                    ModelMark(model: model.title, size: 28)
-                    Text(model.title).font(.headline)
-                    Text(project?.name ?? "su questo iPad").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                if chat.running {
-                    Button { chat.stop() } label: { Label("Ferma", systemImage: "stop.circle") }
-                } else {
-                    Button { Task { await chat.restart() } } label: {
-                        Label(ChatCopy.newChat, systemImage: "square.and.pencil")
-                    }
-                    .disabled(chat.messages.isEmpty)
-                }
-            }
-        }
         .onAppear { chat.open(model, in: project) }
         .onDisappear { chat.close() }
+    }
+
+    /// Nell'Isola: chi risponde e dove; in un progetto il titolo è il suo.
+    private var subtitle: String {
+        project == nil ? "Risponde su questo iPad" : "\(model.title), su questo iPad"
+    }
+
+    private var action: PageAction {
+        chat.running
+            ? PageAction(title: "Ferma", symbol: "stop.fill", kind: .danger) { chat.stop() }
+            : PageAction(
+                title: ChatCopy.newChat, symbol: "square.and.pencil", disabled: chat.messages.isEmpty
+            ) { Task { await chat.restart() } }
     }
 
     private var composer: some View {

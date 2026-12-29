@@ -22,6 +22,8 @@ import 'interaction_record_tile.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import '../../services/agent_turn.dart';
 import 'agent_turn_steps.dart';
+import '../../tool_activity/tool_activity.dart';
+import '../../tool_activity/tool_work_card.dart';
 import 'tool_presenter.dart';
 
 class MessageBubble extends StatelessWidget {
@@ -119,10 +121,10 @@ class MessageBubble extends StatelessWidget {
                 ],
               ),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-                bottomLeft: Radius.circular(20),
-                bottomRight: Radius.circular(6),
+                topLeft: Radius.circular(13),
+                topRight: Radius.circular(13),
+                bottomLeft: Radius.circular(13),
+                bottomRight: Radius.circular(4),
               ),
               border: Border.all(color: Neon.lilac.withValues(alpha: 0.30)),
               boxShadow: [
@@ -440,6 +442,15 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
+  /// Un programma i cui risultati hanno già un box fatto per loro (Google,
+  /// il database) non ne ha un secondo con le operazioni.
+  bool _hasOwnBox(BuildContext context, AgentTurn turn, String server) =>
+      turn.cardOutcomes.any(
+        (o) =>
+            o.server == server &&
+            toolPresenterFor(o, presenters)?.card(context, o) != null,
+      );
+
   /// Sotto la risposta di una run: i box dei risultati e, in piccolo, cosa
   /// è stato fatto.
   List<Widget> _turnExtras(BuildContext context, AgentTurn turn) {
@@ -450,6 +461,12 @@ class MessageBubble extends StatelessWidget {
               ?toolPresenterFor(o, presenters)?.card(context, o),
           ];
     return [
+      if (!turn.running)
+        ToolWorkCards.finished(
+          messageIds: [for (final s in turn.steps) s.message.id],
+          saved: ToolWork.fromOutcomes(turn.outcomes),
+          show: (work) => !_hasOwnBox(context, turn, work.server),
+        ),
       for (final card in cards) ...[const SizedBox(height: 10), card],
       if (turn.footnote case final note?) ...[
         const SizedBox(height: 8),
@@ -613,7 +630,7 @@ class MessageBubble extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.blueGrey.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: Colors.blueGrey.withValues(alpha: 0.5)),
       ),
       child: Text(
@@ -652,7 +669,7 @@ class _UnreadImageChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: HudTheme.amber.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

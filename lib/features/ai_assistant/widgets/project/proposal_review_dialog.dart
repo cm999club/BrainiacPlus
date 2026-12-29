@@ -227,7 +227,7 @@ class _ProposalReviewDialogState extends State<_ProposalReviewDialog> {
                   border: Border.all(
                     color: AppColors.systemGray.withValues(alpha: 0.4),
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(vertical: 4),
@@ -289,7 +289,7 @@ class _ProposalReviewDialogState extends State<_ProposalReviewDialog> {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:brainiac_plus/core/theme/app_icons.dart';
+import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_scope.dart'
     show chatTasksInFlightProvider;
 
@@ -395,7 +396,7 @@ void main() {
         find.textContaining('Nuova skill proposta: Release Notes'),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
+      expect(find.byIcon(AppIcons.propose), findsOneWidget);
       expect(find.text('release-notes'), findsNothing);
 
       await tester.tap(find.byKey(const Key('proposal-review')));
@@ -457,7 +458,7 @@ void main() {
 
       expect(find.textContaining('Nuova skill proposta: uno'), findsOneWidget);
       expect(find.textContaining('Nuova skill proposta: due'), findsOneWidget);
-      expect(find.text('+1 altre'), findsOneWidget);
+      expect(find.textContaining('+1 altre'), findsOneWidget);
     });
   });
 
@@ -519,8 +520,8 @@ void main() {
       await tester.tap(find.text('Nuova skill'));
       await tester.pump();
 
-      TextButton button() =>
-          tester.widget<TextButton>(find.byKey(const Key('research-open')));
+      GlassButton button() =>
+          tester.widget<GlassButton>(find.byKey(const Key('research-open')));
       expect(button().onPressed, isNull);
       expect(
         findTooltip('Dai un nome alla skill per approfondirla'),

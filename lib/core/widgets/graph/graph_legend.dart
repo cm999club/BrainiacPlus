@@ -142,7 +142,7 @@ class GraphLegend extends StatelessWidget {
       child: InkWell(
         key: mark.key,
         onTap: mark.onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: Row(
@@ -184,7 +184,7 @@ class GraphLegend extends StatelessWidget {
         toggled: on,
         child: InkWell(
           onTap: () => onToggle(index),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             child: Row(

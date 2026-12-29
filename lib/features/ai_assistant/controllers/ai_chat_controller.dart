@@ -22,9 +22,14 @@ import '../services/generation_tool.dart';
 import '../services/images_tool.dart';
 import '../services/room_tool.dart';
 import '../services/whatsapp_tool.dart';
+import '../services/instagram_tool.dart';
 import '../services/seo_tool.dart';
 import '../services/computer_tool.dart';
 import '../../companion/hands/hands_client.dart' show handsClientProvider;
+import '../../connections/instagram/instagram_chat.dart'
+    show instagramChatProvider;
+import '../../connections/instagram/instagram_providers.dart'
+    show instagramLinkProvider;
 import '../../connections/seo/seo_providers.dart' show seoMachineProvider;
 import '../../connections/whatsapp/whatsapp_providers.dart'
     show whatsappDeskProvider;
@@ -56,6 +61,7 @@ import 'background_agents_provider.dart' show backgroundAgentQueueProvider;
 import '../../../core/providers/inference_activity_provider.dart';
 import '../../../core/services/inference_activity.dart';
 import '../../../core/services/cloud/cloud_provider.dart';
+import '../../../core/services/engine_family.dart';
 import '../../../core/services/local_ai_presets.dart';
 import '../../../core/services/ollama_service.dart';
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
@@ -388,6 +394,18 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
         onRecord: recordInChat,
       ),
     ),
+    // I profili Instagram (spec 2026-12-28-instagram-publishing): solo qui e
+    // solo collegati. Anche con un motore cloud: sono i post pubblici della
+    // persona, e la chiave non passa mai dal modello.
+    instagram: ref.watch(instagramLinkProvider.select((l) => l.connected))
+        ? ref.read(instagramChatProvider)(
+            instagramPostConfirmationVia(
+              broker,
+              sessionKey: sessionKey,
+              onRecord: recordInChat,
+            ),
+          )
+        : null,
     // Gli strumenti SEO (spec 2026-12-14-seo-tools): solo letture, solo
     // quelli che la persona ha installato in Connessioni.
     seo: seoToolFor(ref.read(seoMachineProvider)),
@@ -546,6 +564,8 @@ AgenticRunner buildAgenticRunner({
   RoomDesk? roomDesk,
   // Il WhatsApp personale: solo la chat del PC, con un motore locale.
   WhatsappToolHost? whatsapp,
+  // I profili Instagram collegati: solo la chat del PC.
+  InstagramToolHost? instagram,
   // Gli strumenti SEO sul computer: solo la chat del PC.
   SeoToolHost? seo,
   // Le mani del Core sul desktop: solo la chat del PC.
@@ -665,6 +685,7 @@ AgenticRunner buildAgenticRunner({
     threads: threadsDesk != null && active != null,
     room: roomDesk != null,
     whatsapp: whatsapp != null,
+    instagram: instagram != null,
     seo: seo != null,
     computer: computer != null,
     generate: generateMedia != null,
@@ -839,6 +860,7 @@ AgenticRunner buildAgenticRunner({
       threadsDesk: active == null ? null : threadsDesk,
       roomDesk: roomDesk,
       whatsapp: whatsapp,
+      instagram: instagram,
       seo: seo,
       computer: computer,
       generateMedia: generateMedia,
@@ -1554,9 +1576,9 @@ class AiChatController extends StateNotifier<AiChatState> {
     final s = _ollamaService;
     final fallbackLine = s.fallbackBaseUrl == null
         ? ''
-        : '- Provato anche: ${LocalAiPresets.labelForUrl(s.fallbackBaseUrl!)} '
+        : '- Provato anche: ${EngineFamily.placeForUrl(s.fallbackBaseUrl!)} '
               '(`${s.fallbackBaseUrl}`)\n';
-    return '- Motore scelto: **${LocalAiPresets.labelForUrl(s.baseUrl)}** '
+    return '- Motore scelto: **${EngineFamily.placeForUrl(s.baseUrl)}** '
         '(`${s.baseUrl}`, modello `${s.model}`)\n'
         '$fallbackLine'
         '- Avvialo o cambialo in $kSettingsEngine, poi premi **Riprova**.';
@@ -3175,12 +3197,14 @@ class AiChatController extends StateNotifier<AiChatState> {
         // «una parte potrebbe essere già stata applicata», anche dopo sole
         // letture.
         final touched = wroteFiles.isNotEmpty || doneWithoutFiles != null;
+        final post = unsentPostStatus(result.steps);
         status =
             '⏹ **Compito fermato** dopo ${result.iterations} '
             '${result.iterations == 1 ? 'passo' : 'passi'}'
             '${segments > 1 ? ' in $segments segmenti' : ''}: '
             '${touched ? 'una parte del lavoro potrebbe essere già stata '
-                      'applicata.' : 'nessun file è stato cambiato.'}';
+                      'applicata.' : 'nessun file è stato cambiato.'}'
+            '${post == null ? '' : ' $post'}';
       } else if (ask != null) {
         status = ask.text;
       } else if (result.endReason == SegmentEndReason.transport) {
@@ -3578,6 +3602,7 @@ class AiChatController extends StateNotifier<AiChatState> {
     final read = <String>{};
     final ran = <String>[];
     final searched = <String>[];
+    final published = <String>[];
     // L'ultimo errore che la run lascia aperto: una verify verde lo chiude.
     // Una verify rossa ancora aperta vince sugli altri errori: un «done»
     // rifiutato dal gate QA o una lettura sbagliata venuti dopo ne
@@ -3637,6 +3662,12 @@ class AiChatController extends StateNotifier<AiChatState> {
           case ToolType.threads:
           case ToolType.room:
           case ToolType.whatsapp:
+            break;
+          case ToolType.instagram:
+            // Un post già uscito resta detto: la richiesta dopo non lo rifà.
+            if (capabilityOfCall(r.call) == CapabilityClass.publication) {
+              published.add(r.output);
+            }
           case ToolType.seo:
           case ToolType.computer:
           case ToolType.mcp:
@@ -3661,6 +3692,7 @@ class AiChatController extends StateNotifier<AiChatState> {
     if (read.isNotEmpty) buf.writeln('Read: ${read.join(', ')}');
     if (ran.isNotEmpty) buf.writeln('Ran: ${ran.join('; ')}');
     if (searched.isNotEmpty) buf.writeln('Searched: ${searched.join('; ')}');
+    if (published.isNotEmpty) buf.writeln(published.join('\n'));
     final failure = redVerify ?? lastFailure;
     if (!result.completed && failure != null) {
       const maxFailure = 1500;

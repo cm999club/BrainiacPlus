@@ -183,7 +183,7 @@ Future<GraphNodeAction<N>?> showGraphNodeMenu<N>(
     ),
     color: HudTheme.panel,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.3)),
     ),
     constraints: const BoxConstraints(minWidth: 160),

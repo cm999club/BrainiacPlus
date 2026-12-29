@@ -14,6 +14,9 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
 
+  // Before the view is made: without Windows' bar the client area is taller.
+  window_chrome_ = std::make_unique<WindowChrome>(GetHandle());
+
   RECT frame = GetClientArea();
 
   // The size here must match the window dimensions to avoid unnecessary surface
@@ -25,7 +28,11 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  network_state_ = std::make_unique<NetworkState>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  window_chrome_->Attach(flutter_controller_->engine()->messenger(),
+                         flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
@@ -40,6 +47,8 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  network_state_ = nullptr;
+  window_chrome_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -61,10 +70,21 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     }
   }
 
+  if (window_chrome_) {
+    const std::optional<LRESULT> result =
+        window_chrome_->Handle(message, wparam, lparam);
+    if (result) {
+      return *result;
+    }
+  }
+
   switch (message) {
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+    case NetworkState::kChangedMessage:
+      if (network_state_) network_state_->OnChanged();
+      return 0;
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);

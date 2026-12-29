@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the settings field: filled, no outline, radius 12', () {
+  test('the settings field: filled, no outline, radius 8', () {
     final deco = settingsInputDecoration();
 
     expect(deco.filled, isTrue);
     expect(deco.fillColor, Colors.white.withValues(alpha: 0.08));
     final border = deco.border! as OutlineInputBorder;
     expect(border.borderSide, BorderSide.none);
-    expect(border.borderRadius, BorderRadius.circular(12));
+    expect(border.borderRadius, BorderRadius.circular(8));
   });
 
   // Il filo al 60% era 2,6:1 sulla card: chi arriva da tastiera faticava

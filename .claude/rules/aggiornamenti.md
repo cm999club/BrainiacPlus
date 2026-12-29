@@ -7,6 +7,7 @@ paths:
   - "lib/features/settings/widgets/system/updates_section.dart"
   - "lib/features/phone/update/**"
   - "android/tester/**"
+  - "macos/Runner/Release.entitlements"
   - "tool/packaging/**"
   - ".github/workflows/beta-release.yml"
 ---
@@ -52,10 +53,16 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 
 ## Preparare una release stabile
 
-1. `tool/packaging/` crea file **con la versione nel nome**: rinominali coi nomi
-   fissi.
-2. Rigenera `SHA256SUMS` dopo averli rinominati.
-3. Pubblica come release normale, non «pre-release».
+Solo su richiesta scritta dell'utente.
+
+1. Alza `version:` nel pubspec e i due ripieghi in
+   `lib/core/config/app_version.dart`, scrivi le note in `docs/releases/`
+   (un file per versione, «vX.Y.Z.md»), unisci.
+2. Avvia a mano `beta-release` sul main con `stable`: costruisce, firma e lascia
+   una **bozza** con le note. Si ferma se la versione non è nuova, se mancano le
+   note o uno dei quattro file che il sito e il README scaricano.
+3. Prova i file della bozza, poi pubblicala come release normale, non
+   «pre-release»: il tag nasce lì.
 
 ## Come funziona
 
@@ -87,8 +94,10 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 ## Sistemi
 
 - **Linux**: l'app si aggiorna da sola (`.deb` e `.tar.gz`).
-- **macOS e Windows**: i pacchetti non sono firmati. Si controlla dal pulsante
-  e si scarica dalla pagina della release.
+- **macOS**: firmata e controllata da Apple (sezione sotto). Si controlla dal
+  pulsante e si scarica dalla pagina della release.
+- **Windows**: il pacchetto non è firmato. Come sul Mac, si scarica dalla
+  pagina della release.
 - **Android**: due build della stessa app (sezione sotto).
 - **iPhone e iPad** passano da TestFlight e dall'App Store.
 
@@ -118,8 +127,30 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
   (`AppUpdatedReceiver.kt`).
 - Solo arm64.
 
+## App per Mac firmata (scelta dell'utente, 2026-12-28)
+
+- **Fuori dal Mac App Store**, col certificato «Developer ID» e il controllo di
+  Apple (notarizzazione): si apre con un doppio clic. Lo Store chiede la
+  sandbox, che toglierebbe progetti, terminale e motori locali.
+- `beta-release` firma con `tool/packaging/macos/sign_and_notarize.sh` e
+  pubblica `brainiac-plus-macos.zip`. Senza certificato, o fuori dal `main`, il
+  file si chiama `brainiac-plus-macos-unsigned.zip`: il nome dice sempre la
+  verità. Se Apple rifiuta, quella beta esce senza Mac.
+- Il certificato sta nell'ambiente GitHub `mac-signing`, leggibile solo dal
+  `main`; lo manda l'utente con `setup_signing_key.sh`. Lo può creare solo il
+  titolare dell'account dal sito di Apple: con una chiave API risponde 403.
+  Scaduto o cambiato, le app già firmate continuano ad aprirsi.
+- L'app firmata gira col «hardened runtime». Un permesso nuovo (fotocamera,
+  altri programmi da comandare) vuole la sua riga in
+  `macos/Runner/Release.entitlements` e la frase in `Info.plist`, o sul Mac
+  firmato non funziona e su quello non firmato sì. Le librerie da caricare
+  devono stare nel pacchetto, firmate con lui.
+- La prima stabile firmata è la 2.3.0. I nomi dei file che il sito scarica
+  stanno in `src/content/brainiacplus.ts` del suo repository.
+
 ## Prove
 
+- `test/macos/signed_app_guard_test.dart`.
 - `test/core/app_update/`, `test/features/phone/update/`,
   `test/android/tester_apk_guard_test.dart`.
 
@@ -128,3 +159,4 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 - `docs/superpowers/specs/2026-12-21-beta-channel-design.md`.
 - `docs/superpowers/specs/2026-12-22-main-news-design.md`.
 - `docs/superpowers/specs/2026-12-27-android-tester-updates-design.md`.
+- `docs/superpowers/specs/2026-12-28-mac-signing-design.md`.

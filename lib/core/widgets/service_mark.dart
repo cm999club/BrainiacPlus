@@ -29,11 +29,17 @@ class ServiceMark extends StatelessWidget {
     required this.logos,
     this.size = 16,
     this.gap = 0,
+    this.stagger = 0,
   });
 
   final List<ServiceLogo> logos;
   final double size;
   final double gap;
+
+  /// How much lower the logo on top sits than its neighbours, in [size]s:
+  /// 0 keeps them on one line, for a line of text; a card's title and its
+  /// watermark stagger them (the user's request of 2026-12-29).
+  final double stagger;
 
   /// How far each logo starts after the one before.
   static double stepOf(double size) => size * 0.62;
@@ -46,6 +52,10 @@ class ServiceMark extends StatelessWidget {
   static double widthOf(int count, double size) =>
       count <= 0 ? 0 : size + (count - 1) * stepOf(size);
 
+  /// The height of [count] logos of [size]: one alone is never staggered.
+  static double heightOf(int count, double size, {double stagger = 0}) =>
+      count <= 1 ? size : size * (1 + stagger);
+
   @override
   Widget build(BuildContext context) {
     final n = logos.length;
@@ -53,6 +63,7 @@ class ServiceMark extends StatelessWidget {
     final step = stepOf(size);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final top = n ~/ 2;
+    final drop = n > 1 ? size * stagger : 0.0;
 
     Widget tile(int i) {
       final logo = logos[i];
@@ -63,7 +74,7 @@ class ServiceMark extends StatelessWidget {
       final toward = (i < top) == rtl ? -step : step;
       return ClipPath(
         clipper: _Cut(
-          above: Rect.fromLTWH(toward, 0, size, size),
+          above: Rect.fromLTWH(toward, drop, size, size),
           radius: size * 0.22,
           cut: cutOf(size),
         ),
@@ -81,13 +92,13 @@ class ServiceMark extends StatelessWidget {
     final Widget mark = ExcludeSemantics(
       child: SizedBox(
         width: widthOf(n, size),
-        height: size,
+        height: heightOf(n, size, stagger: stagger),
         child: Stack(
           children: [
             for (final i in order)
               PositionedDirectional(
                 start: i * step,
-                top: 0,
+                top: i == top ? drop : 0,
                 width: size,
                 height: size,
                 child: tile(i),

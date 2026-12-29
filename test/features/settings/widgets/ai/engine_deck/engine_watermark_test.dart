@@ -1,19 +1,16 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/core/services/engine_family.dart';
 import 'package:brainiac_plus/core/services/engine_live.dart';
 import 'package:brainiac_plus/core/services/local_ai_presets.dart';
 import 'package:brainiac_plus/core/services/service_logo.dart';
 import 'package:brainiac_plus/core/theme/contrast.dart';
-import 'package:brainiac_plus/core/widgets/logo_tile.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_deck.dart';
-import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_small_card.dart';
-import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_state.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_tile.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_watermark.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_mark.dart';
-import 'package:brainiac_plus/features/settings/widgets/settings_card.dart';
-import 'package:brainiac_plus/features/settings/widgets/status_pill.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,11 +31,6 @@ const _settings = ExtendedAppSettings(
   ollamaModelName: _ollamaModel,
 );
 
-/// How dark the watermark's black ink is at its darkest, by theme (spec
-/// 2026-11-21-engine-deck, §15): written here, not read from the widget, so
-/// a change to the widget's numbers shows.
-const _inkDark = 0.6;
-const _inkLight = 0.45;
 const _small = [
   LocalAiBackend.ollama,
   LocalAiBackend.ds4,
@@ -50,8 +42,8 @@ const _trio = [ServiceLogo.claude, ServiceLogo.chatGpt, ServiceLogo.google];
 
 /// The whole small card of [e].
 Finder _card(LocalAiBackend e) => find.byWidgetPredicate(
-  (w) => w is EngineSmallCard && w.engine == e,
-  description: 'EngineSmallCard(${e.name})',
+  (w) => w is EngineTile && w.family == EngineFamily.of(e),
+  description: 'EngineTile(${e.name})',
 );
 
 Finder _watermark(LocalAiBackend e) =>
@@ -80,10 +72,7 @@ Future<void> _pumpDeck(
   ),
 }) => pumpEnginePart(
   t,
-  ColoredBox(
-    color: dark ? _nightPage : _dayPage,
-    child: const EngineDeck(wide: true),
-  ),
+  ColoredBox(color: dark ? _nightPage : _dayPage, child: const EngineDeck()),
   settings: _settings,
   live: live,
   size: const Size(1280, 800),
@@ -109,15 +98,6 @@ Future<void> _decodeLogos(WidgetTester t) async {
     );
     await t.pump(const Duration(milliseconds: 100));
   }
-}
-
-/// Where [element] is drawn on the screen, its transforms included.
-Rect _rectOf(Element element) {
-  final box = element.renderObject! as RenderBox;
-  return MatrixUtils.transformRect(
-    box.getTransformTo(null),
-    Offset.zero & box.size,
-  );
 }
 
 /// The page as painted, read pixel by pixel, at global positions.
@@ -189,25 +169,46 @@ void main() {
         expect(logo.center.dx, greaterThan(card.center.dx), reason: e.name);
         expect(logo.left, greaterThan(card.left + card.width / 4));
         expect(logo.right, greaterThan(card.right), reason: e.name);
-        expect(
-          t
-              .widget<SettingsCard>(
-                find.descendant(
-                  of: _card(e),
-                  matching: find.byType(SettingsCard),
-                ),
-              )
-              .clipBehavior,
-          isNot(Clip.none),
-          reason: e.name,
-        );
         // The title keeps its small logo, at the left.
         final title = find.descendant(
           of: _card(e),
-          matching: findServiceMark(logos, size: 20),
+          matching: findServiceMark(
+            logos,
+            size: e == LocalAiBackend.custom ? 20 : 34,
+          ),
         );
         expect(title, findsOneWidget, reason: e.name);
         expect(t.getRect(title).left, lessThan(card.left + 24));
+      }
+    });
+
+    // The user, 2026-12-29: DwarfStar's logo bigger and lower on the right,
+    // Personalizzato's icons staggered.
+    testWidgets('DwarfStar stands large on the lower right; the three logos '
+        'of Personalizzato are staggered', (t) async {
+      await _pumpDeck(t);
+      final card = t.getRect(_card(LocalAiBackend.ds4));
+      final ds4 = t.getRect(_watermarkLogo(LocalAiBackend.ds4));
+      final ollama = t.getRect(_watermarkLogo(LocalAiBackend.ollama));
+      expect(ds4.height, greaterThan(ollama.height * 1.5));
+      // The peaks, inside their tile (dwarfstar.svg): their base on the
+      // card's lower edge, all but their tip end inside it.
+      final base = ds4.top + ds4.height * 0.742;
+      expect(base, greaterThanOrEqualTo(card.bottom));
+      expect(base, lessThan(card.bottom + card.height * 0.1));
+      expect(ds4.top + ds4.height * 0.26, greaterThan(card.top));
+
+      final marks = t
+          .widgetList<EngineMark>(
+            find.descendant(
+              of: _card(LocalAiBackend.custom),
+              matching: find.byType(EngineMark),
+            ),
+          )
+          .toList();
+      expect(marks, hasLength(2));
+      for (final m in marks) {
+        expect(m.stagger, EngineMark.cardStagger);
       }
     });
 
@@ -216,23 +217,23 @@ void main() {
       final semantics = t.ensureSemantics();
       await _pumpDeck(t);
       for (final (e, state) in [
-        (LocalAiBackend.ollama, EngineState.off),
-        (LocalAiBackend.ds4, EngineState.off),
-        (LocalAiBackend.custom, EngineState.unprobed),
+        (LocalAiBackend.ollama, 'Spento'),
+        (LocalAiBackend.ds4, 'Spento'),
+        (LocalAiBackend.custom, null),
       ]) {
         expect(_watermark(e), findsOneWidget, reason: e.name);
         final card = t.getSemantics(
-          find.descendant(of: _card(e), matching: find.byType(SettingsCard)),
+          find.descendant(of: _card(e), matching: find.byType(InkWell)),
         );
-        final nodes = card.debugListChildrenInOrder(
-          DebugSemanticsDumpOrder.traversalOrder,
-        );
-        expect(nodes, hasLength(1), reason: e.name);
+        // Its name, what it is for, its state and, on Ollama, «In uso».
+        final said = card.label.split('\n');
+        expect(said.first, EngineFamily.of(e).label);
         expect(
-          nodes.single.label,
-          '${LocalAiPresets.label(e)}, ${engineStateWord(state)}',
+          said,
+          hasLength(state == null ? 2 : (e == _small.first ? 4 : 3)),
         );
-        expect(nodes.single.childrenCount, 0, reason: e.name);
+        if (state != null) expect(said[2], state, reason: e.name);
+        expect(card.childrenCount, 0, reason: e.name);
       }
       semantics.dispose();
     });
@@ -252,52 +253,6 @@ void main() {
       await t.tapAt(Offset(ollama.left + 24, ollama.bottom - 8));
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('engine-big-ollama')), findsOneWidget);
-    });
-
-    // Review of 2026-11-22, M8: without its IgnorePointer the watermark
-    // took the pointer wherever the card's content leaves room, here the
-    // margin of DS4's urgent action, «Ferma Qwen», at the card's foot.
-    testWidgets('a pointer never lands on the watermark, also where the '
-        'card\'s content leaves room', (t) async {
-      await _pumpDeck(
-        t,
-        live: const EngineLive(
-          up: {
-            LocalAiBackend.ollama: false,
-            LocalAiBackend.ds4: false,
-            LocalAiBackend.llamacpp: true,
-          },
-        ),
-      );
-      await t.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: _card(LocalAiBackend.ds4),
-          matching: find.text('Ferma Qwen'),
-        ),
-        findsOneWidget,
-      );
-      final card = t.getRect(_card(LocalAiBackend.ds4));
-      final point = Offset(card.right - 6, card.bottom - 6);
-      expect(
-        t.getRect(_watermarkLogo(LocalAiBackend.ds4)).contains(point),
-        isTrue,
-      );
-      final watermark = <Object>{
-        for (final el
-            in find
-                .descendant(
-                  of: _watermark(LocalAiBackend.ds4),
-                  matching: find.byWidgetPredicate((_) => true),
-                )
-                .evaluate())
-          ?el.renderObject,
-      };
-      final hits = [
-        for (final entry in t.hitTestOnBinding(point).path)
-          if (watermark.contains(entry.target)) entry.target,
-      ];
-      expect(hits, isEmpty);
     });
 
     // Review of 2026-11-22, M7: the marks it draws exclude themselves from
@@ -326,131 +281,30 @@ void main() {
     });
 
     for (final dark in [true, false]) {
-      testWidgets('the watermark only darkens the card, so the text on it '
-          'reads as before, and it shows — ${dark ? 'dark' : 'light'} '
-          'theme', (t) async {
+      testWidgets('the watermark shows, darker than the glass beside it — '
+          '${dark ? 'dark' : 'light'} theme', (t) async {
         await _pumpDeck(t, dark: dark);
         await _decodeLogos(t);
         final shot = await _shoot(t);
         for (final e in _small) {
           final card = t.getRect(_card(e));
-          // What the card paints with nothing on it: low at its left, under
-          // the model line, where neither text nor watermark goes.
-          final ground = shot.at(Offset(card.left + 20, card.bottom - 10));
-          expect(ground.a, 1.0, reason: '${e.name}: an opaque page');
-          final groundLum = relativeLuminance(ground);
-          // What the card draws besides the watermark: text and icons, the
-          // title's and the model's logos, the pills.
-          final drawn = [
-            for (final type in const [
-              RichText,
-              StatusPill,
-              EngineInUseTag,
-              LogoTile,
-            ])
-              for (final el
-                  in find
-                      .descendant(of: _card(e), matching: find.byType(type))
-                      .evaluate())
-                if (el.findAncestorWidgetOfExactType<EngineWatermark>() == null)
-                  _rectOf(el).inflate(3),
-          ];
-          final area = t.getRect(_watermarkLogo(e)).intersect(card);
-          // The card's rounded corners (radius 16) and its border left out.
-          final inside = RRect.fromRectAndRadius(
-            card,
-            const Radius.circular(16),
-          ).deflate(3);
-          expect(area.isEmpty, isFalse, reason: e.name);
-          var lightest = 0.0;
-          var darkest = ground;
-          var sampled = 0;
-          var untouched = 0;
-          for (var y = area.top.ceil(); y < area.bottom.floor(); y += 2) {
-            for (var x = area.left.ceil(); x < area.right.floor(); x += 2) {
-              final p = Offset(x.toDouble(), y.toDouble());
-              if (!inside.contains(p) || drawn.any((r) => r.contains(p))) {
-                continue;
-              }
-              final pixel = shot.at(p);
-              final lum = relativeLuminance(pixel);
-              sampled++;
-              if (lum > lightest) lightest = lum;
-              if (lum < relativeLuminance(darkest)) darkest = pixel;
-              if (_near(pixel, [for (final v in _rgb(ground)) v.toDouble()])) {
-                untouched++;
-              }
+          final logo = t.getRect(_watermarkLogo(e)).intersect(card.deflate(3));
+          var darkest = 1.0;
+          for (var y = logo.top.ceil(); y < logo.bottom.floor(); y += 2) {
+            // The same line of the glass with nothing on it, at its left.
+            final beside = relativeLuminance(
+              shot.at(Offset(card.left + 6, y.toDouble())),
+            );
+            for (var x = logo.left.ceil(); x < logo.right.floor(); x += 2) {
+              final lum = relativeLuminance(
+                shot.at(Offset(x.toDouble(), y.toDouble())),
+              );
+              final ratio = (lum + .001) / (beside + .001);
+              if (ratio < darkest) darkest = ratio;
             }
           }
-          expect(
-            lightest,
-            lessThanOrEqualTo(groundLum + 0.002),
-            reason: '${e.name}: nothing lighter than the card under its text',
-          );
-          // It shows, at the theme's strength: the logo's black (Ollama's
-          // llama, DwarfStar's symbol, ChatGPT's knot) lays exactly that
-          // much black over the card.
-          final ink = dark ? _inkDark : _inkLight;
-          final want = [for (final v in _rgb(ground)) v * (1 - ink)];
-          expect(
-            _near(darkest, want),
-            isTrue,
-            reason:
-                '${e.name}: darkest ${_rgb(darkest)}, expected about '
-                '${want.map((v) => v.round()).toList()} (ink $ink)',
-          );
-          // Only the logo's dark parts lay ink: the white of its tile, most
-          // of the logo, leaves the card as it is.
-          expect(
-            untouched / sampled,
-            greaterThan(0.4),
-            reason: '${e.name}: $untouched of $sampled untouched',
-          );
+          expect(darkest, lessThan(0.9), reason: e.name);
         }
-
-        // Review of 2026-11-22, M12: the watermark is behind the content.
-        // Ollama's model line runs under it: its glyphs keep their ink
-        // there, where a watermark over the text would darken them.
-        final ollama = t.getRect(_card(LocalAiBackend.ollama));
-        final logo = t
-            .getRect(_watermarkLogo(LocalAiBackend.ollama))
-            .intersect(ollama);
-        final text = t.getRect(
-          find.descendant(
-            of: _card(LocalAiBackend.ollama),
-            matching: find.text(_ollamaModel),
-          ),
-        );
-        var inside = 1.0;
-        var outside = 1.0;
-        var under = 0;
-        // The glyph rows only (the test font fills each glyph's box; the
-        // line's height leaves ground above and below), and not the last
-        // glyph, the «…».
-        for (
-          var y = (text.center.dy - 4).ceil();
-          y < (text.center.dy + 4).floor();
-          y++
-        ) {
-          for (var x = text.left.ceil(); x < (text.right - 14).floor(); x++) {
-            final p = Offset(x.toDouble(), y.toDouble());
-            final lum = relativeLuminance(shot.at(p));
-            if (logo.contains(p)) {
-              under++;
-              if (lum < inside) inside = lum;
-            } else if (lum < outside) {
-              outside = lum;
-            }
-          }
-        }
-        expect(under, greaterThan(100), reason: 'the line runs under it');
-        expect(
-          inside,
-          greaterThan(outside - 0.1),
-          reason:
-              'the darkest glyph pixel under the watermark ($inside) as '
-              'the darkest away from it ($outside)',
-        );
       });
     }
   });

@@ -123,7 +123,7 @@ struct ModelsView: View {
                 .accessibilityLabel("Chiudi")
             }
             .padding(14)
-            .glass(radius: 18)
+            .glass(radius: 12)
         }
         if let download = state.download { progress(download, state) }
     }

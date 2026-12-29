@@ -118,11 +118,24 @@ private enum Demo {
 
     /// Apre la pagina chiesta, appena le risposte d'esempio sono lette.
     static func open(_ router: Router, _ session: SessionClient, _ tablet: TabletChat) async {
-        guard let wanted = environment["BRAINIAC_DEMO_ROUTE"] else { return }
+        let wanted = environment["BRAINIAC_DEMO_ROUTE"]
+        let bar = environment["BRAINIAC_DEMO_BAR"]
+        guard wanted != nil || bar != nil else { return }
         while session.isLinked && (session.gallery == nil || session.projects.isEmpty) {
             do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
         }
-        for route in routes(wanted, session, tablet) { router.open(route) }
+        for route in wanted.map({ routes($0, session, tablet) }) ?? [] { router.open(route) }
+        // La barra aperta: l'Isola, o il pannello del Core.
+        switch bar {
+        case "island":
+            router.toggleIsland(IsolaHead(
+                title: router.project?.name ?? router.section.title,
+                subtitle: router.project == nil
+                    ? BoardCopy.headline(session.status, waiting: session.interactions.count) : nil,
+                canGoBack: router.project != nil))
+        case "core": router.toggleCore()
+        default: break
+        }
     }
 
     private static func routes(_ wanted: String, _ session: SessionClient, _ tablet: TabletChat) -> [Route] {
@@ -147,7 +160,8 @@ private enum Demo {
         case "files": return [.project(project), .files(project, dir: "")]
         case "file": return [.project(project), .file(project, path: "brief.md")]
         case "thread": return [.project(project), .thread(project, id: "t-1", title: "Copertina del reel")]
-        case "identity": return [.project(project), .identity(project)]
+        case "brand", "brand-colours", "brand-fonts", "brand-logo", "brand-graphics":
+            return [.project(project), .brand(project)]
         case "skills": return [.project(project), .skills(project)]
         case "chats": return [.chats(project)]
         case "chat":

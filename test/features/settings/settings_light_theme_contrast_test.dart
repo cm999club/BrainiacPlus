@@ -1,8 +1,10 @@
 import 'dart:async';
-import 'dart:io' show ProcessResult;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/features/onboarding/providers/setup_installs_provider.dart';
+import 'package:brainiac_plus/core/setup/setup_plan.dart';
+import 'package:brainiac_plus/core/platform/host_os_kind.dart';
 import 'package:brainiac_plus/core/model_catalog/figures.dart';
 import 'package:brainiac_plus/core/model_catalog/image_catalog.dart';
 import 'package:brainiac_plus/core/model_catalog/machine_profile.dart';
@@ -59,7 +61,7 @@ import 'package:brainiac_plus/features/settings/screens/tabs/voice_tab.dart';
 import 'package:brainiac_plus/features/settings/services/extended_settings_storage.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/ds4_log_panel.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_deck.dart';
-import 'package:brainiac_plus/features/settings/widgets/ai/qwen_model_dropdown.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/ollama_family_models.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/reader_suggestions.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/reading_images_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_deck.dart';
@@ -491,7 +493,13 @@ Future<void> _pumpVoice(
   t,
   dark: dark,
   child: const VoiceTab(),
-  overrides: _voiceOverrides(status),
+  overrides: [
+    ..._voiceOverrides(status),
+    // A Mac the kit does not cover: there the hints are in words.
+    setupFactsProvider.overrideWith(
+      (ref) async => const SetupFacts(os: HostOs.macos),
+    ),
+  ],
 );
 
 /// The point just left of [text]: the gap before it, the ground it is on.
@@ -658,10 +666,7 @@ Future<void> _pumpEngines(WidgetTester t, {required bool dark}) {
     child: const SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.only(top: 185),
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: EngineDeck(wide: true),
-        ),
+        child: Padding(padding: EdgeInsets.all(24), child: EngineDeck()),
       ),
     ),
     overrides: [
@@ -1184,9 +1189,7 @@ void main() {
       'Strumenti',
       const ToolsTab(),
       [
-        notebookLmClientProvider.overrideWithValue(
-          NotebookLmClient(run: (_, _) async => ProcessResult(1, 0, '[]', '')),
-        ),
+        notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
         searxngProbeProvider.overrideWithValue((_) async => false),
         vaultSupportedProvider.overrideWithValue(false),
       ],
@@ -1357,53 +1360,36 @@ void main() {
             ),
           ),
         ],
-        child: _inCard(const QwenModelDropdown()),
+        child: _inCard(
+          const OllamaFamilyModels(shown: LocalAiBackend.llamacpp),
+        ),
       );
       final shot = await _shoot(t);
       for (final text in [
-        find.text('Normale'),
-        find.text(QwenModel.normale.summary),
+        find.text(QwenModel.normale.listName).first,
+        find.textContaining(QwenModel.normale.fileSize).first,
         find.text('Caricato'),
       ]) {
         final ground = shot.at(_leftOf(t, text));
         _expectReads(_paintedInk(t, shot, text, ground), ground, '$text');
       }
 
-      await t.tap(find.byKey(const ValueKey('qwen-model.trigger')));
-      await t.pumpAndSettle();
-      final panel = t
-          .widgetList<Material>(
-            find.ancestor(
-              of: find.text('Memoria').first,
-              matching: find.byType(Material),
-            ),
-          )
-          .map((m) => m.color)
-          .whereType<Color>()
-          .firstWhere((c) => c.a > 0.5);
-      final ground = Color.alphaBlend(panel, Colors.white);
-      for (final text in [
-        find.text('Abliterated'),
-        find.text('Memoria').first,
-        find.text('abliterato da huihui-ai'),
-        find.text('messo a punto, fuso e quantizzato da DavidAU'),
-        // Abliterated and Turbo both say it, beside the loaded normale.
-        find.text('Sceglierlo riavvia Qwen con questo GGUF').first,
-      ]) {
-        _expectReads(_inkOf(t, text), ground, '$text');
-      }
-      // A spec row: its label in the dim ink, its value in white.
-      final row = t.renderObject<RenderParagraph>(
-        find.textContaining('20,7 GB', findRichText: true).first,
+      // The facts behind the row's «i», on the row itself.
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('qwen-model.item.abliterated')),
+          matching: find.byType(IconButton),
+        ),
       );
-      final spans = <TextSpan>[];
-      row.text.visitChildren((span) {
-        if (span is TextSpan && (span.text ?? '').isNotEmpty) spans.add(span);
-        return true;
-      });
-      expect(spans.map((s) => s.text), ['File ', '20,7 GB']);
-      for (final span in spans) {
-        _expectReads(span.style!.color!, ground, '«${span.text}»');
+      await t.pumpAndSettle();
+      final open = await _shoot(t);
+      for (final text in [
+        find.text('Memoria'),
+        find.text('Prestazioni'),
+        find.text('Comportamento'),
+      ]) {
+        final ground = open.at(_leftOf(t, text));
+        _expectReads(_inkOf(t, text), ground, '$text');
       }
     });
 
@@ -1417,15 +1403,14 @@ void main() {
       final shot = await _shoot(t);
 
       Finder small(String engine, String name) => find.descendant(
-        of: find.byKey(ValueKey('engine-small-$engine')),
+        of: find.byKey(ValueKey('engine-tile-$engine')),
         matching: find.text(name),
       );
       for (final text in [
-        find.textContaining('Quattro motori'),
-        find.text('Dove vive'),
+        find.text('Adesso risponde'),
+        find.text('Scegli il motore'),
+        find.text('Scegli il modello'),
         find.textContaining('Come funziona'),
-        find.text('dal vivo'),
-        find.text('In uso'),
         small('ollama', 'Ollama'),
         small('ds4', 'DwarfStar (DS4)'),
         small('custom', 'Personalizzato'),
@@ -1497,7 +1482,6 @@ void main() {
       for (final text in [
         // The big card.
         find.text('ComfyUI'),
-        find.text('Dove vive'),
         find.text('Ricetta per la app'),
         // «Funzioni».
         small(ImageDeckDoor.functions, 'Funzioni'),
@@ -1831,11 +1815,7 @@ void main() {
         settle: false,
         child: asInTheApp(const ToolsTab()),
         overrides: [
-          notebookLmClientProvider.overrideWithValue(
-            NotebookLmClient(
-              run: (_, _) async => ProcessResult(1, 0, '[]', ''),
-            ),
-          ),
+          notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
           searxngProbeProvider.overrideWithValue((_) async => false),
           vaultSupportedProvider.overrideWithValue(false),
         ],

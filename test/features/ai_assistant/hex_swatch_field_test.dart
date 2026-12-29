@@ -56,6 +56,23 @@ void main() {
     return (box.decoration as BoxDecoration?)?.color;
   }
 
+  testWidgets('at the right edge the picker stays in the window', (t) async {
+    t.view.physicalSize = const Size(390, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await pump(
+      t,
+      changes: [],
+      around: (w) =>
+          Padding(padding: const EdgeInsets.only(left: 270), child: w),
+    );
+    await t.tap(chip);
+    await t.pumpAndSettle();
+    final box = t.getRect(find.byType(TapRegion).last);
+    expect(box.right, lessThanOrEqualTo(390));
+    expect(box.left, greaterThanOrEqualTo(0));
+  });
+
   testWidgets('shows the colour as a swatch and as its hex', (t) async {
     await pump(t, changes: []);
     expect(text(t), '#6366F1');

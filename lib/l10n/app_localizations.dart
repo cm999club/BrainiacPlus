@@ -418,12 +418,6 @@ abstract class AppLocalizations {
   /// **'Non riesco a leggere le novità del progetto su GitHub: riprova più tardi.'**
   String get updMainUnreachable;
 
-  /// No description provided for @settingsHeaderKicker.
-  ///
-  /// In it, this message translates to:
-  /// **'IMPOSTAZIONI'**
-  String get settingsHeaderKicker;
-
   /// No description provided for @settingsHeaderTitle.
   ///
   /// In it, this message translates to:
@@ -2925,6 +2919,12 @@ abstract class AppLocalizations {
   /// **'non salvato'**
   String get historyNotSaved;
 
+  /// No description provided for @historyPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Cronologia'**
+  String get historyPage;
+
   /// No description provided for @historyBranches.
   ///
   /// In it, this message translates to:
@@ -3416,12 +3416,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Aggiorna'**
   String get historyUpdate;
-
-  /// No description provided for @historyCloseEsc.
-  ///
-  /// In it, this message translates to:
-  /// **'Chiudi (Esc)'**
-  String get historyCloseEsc;
 
   /// No description provided for @historyChangesOf.
   ///
@@ -5695,12 +5689,6 @@ abstract class AppLocalizations {
   /// **'Nessuna esecuzione da guardare: tutte a posto.'**
   String get runsNoneFlagged;
 
-  /// No description provided for @runsTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'ESECUZIONI DEGLI AGENTI'**
-  String get runsTitle;
-
   /// No description provided for @runsGrafana.
   ///
   /// In it, this message translates to:
@@ -6571,16 +6559,10 @@ abstract class AppLocalizations {
   /// **'Collega NotebookLM'**
   String get srcLinkNotebook;
 
-  /// No description provided for @srcNotebook.
-  ///
-  /// In it, this message translates to:
-  /// **'NotebookLM: {name}'**
-  String srcNotebook(String name);
-
   /// No description provided for @srcSendToNotebook.
   ///
   /// In it, this message translates to:
-  /// **'Invia fonti al notebook'**
+  /// **'Invia le fonti'**
   String get srcSendToNotebook;
 
   /// No description provided for @srcUnlink.
@@ -6601,12 +6583,6 @@ abstract class AppLocalizations {
   /// **'Rimuovi la fonte'**
   String get srcRemove;
 
-  /// No description provided for @srcAddTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi una fonte'**
-  String get srcAddTitle;
-
   /// No description provided for @srcBadUrl.
   ///
   /// In it, this message translates to:
@@ -6616,7 +6592,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcPrivacy.
   ///
   /// In it, this message translates to:
-  /// **'Le domande di ricerca (generate dal modello locale da descrizione e campo) e gli indirizzi delle fonti vanno a Google NotebookLM. Il codice del progetto no.'**
+  /// **'A Google vanno le domande, gli indirizzi delle fonti e i file che scegli tu. Il codice del progetto no.'**
   String get srcPrivacy;
 
   /// No description provided for @srcReadingNotebooks.
@@ -6636,6 +6612,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Collega'**
   String get srcLink;
+
+  /// No description provided for @srcNbWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.'**
+  String get srcNbWhat;
+
+  /// No description provided for @srcNbSources.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 fonte} other{{count} fonti}}'**
+  String srcNbSources(int count);
+
+  /// No description provided for @srcNbReading.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 in lettura} other{{count} in lettura}}'**
+  String srcNbReading(int count);
+
+  /// No description provided for @srcNbFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 non letta} other{{count} non lette}}'**
+  String srcNbFailed(int count);
+
+  /// No description provided for @srcNbRefresh.
+  ///
+  /// In it, this message translates to:
+  /// **'Rileggi le fonti del notebook'**
+  String get srcNbRefresh;
+
+  /// No description provided for @srcAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi'**
+  String get srcAsk;
+
+  /// No description provided for @srcAskTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi a «{name}»'**
+  String srcAskTitle(String name);
+
+  /// No description provided for @srcAskHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa vuoi sapere dalle tue fonti?'**
+  String get srcAskHint;
+
+  /// No description provided for @srcAskNote.
+  ///
+  /// In it, this message translates to:
+  /// **'La domanda va a Google. Ognuna è a sé: il notebook non ricorda quella prima.'**
+  String get srcAskNote;
+
+  /// No description provided for @srcAskBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Il notebook cerca nelle sue fonti…'**
+  String get srcAskBusy;
+
+  /// No description provided for @srcAskSources.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonti della risposta'**
+  String get srcAskSources;
+
+  /// No description provided for @srcAskCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia la risposta'**
+  String get srcAskCopy;
+
+  /// No description provided for @srcAddFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi file'**
+  String get srcAddFile;
+
+  /// No description provided for @srcPickFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli i file per NotebookLM'**
+  String get srcPickFiles;
+
+  /// No description provided for @srcFileSending.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio {name} ({n} di {total})'**
+  String srcFileSending(String name, int n, int total);
+
+  /// No description provided for @srcFilesSent.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 file inviato a NotebookLM} other{{count} file inviati a NotebookLM}}'**
+  String srcFilesSent(int count);
+
+  /// No description provided for @srcSending.
+  ///
+  /// In it, this message translates to:
+  /// **'Invio le fonti…'**
+  String get srcSending;
+
+  /// No description provided for @srcAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 c\'era già} other{{count} c\'erano già}}'**
+  String srcAlready(int count);
+
+  /// No description provided for @srcRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Google non ne ha presa 1} other{Google non ne ha prese {count}}}'**
+  String srcRefused(int count);
+
+  /// No description provided for @srcNeedClient.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve prima il tuo accesso a Google: si prepara una volta sola, in Connessioni.'**
+  String get srcNeedClient;
+
+  /// No description provided for @srcOpenGoogle.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Connessioni → Google'**
+  String get srcOpenGoogle;
+
+  /// No description provided for @srcStepApi.
+  ///
+  /// In it, this message translates to:
+  /// **'1. Abilita l\'API di Gemini Notebook'**
+  String get srcStepApi;
+
+  /// No description provided for @srcStepApiWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Si apre la console di Google Cloud: scegli il tuo progetto e premi «Abilita». Basta una volta.'**
+  String get srcStepApiWhy;
+
+  /// No description provided for @srcStepSignIn.
+  ///
+  /// In it, this message translates to:
+  /// **'2. Accedi con il tuo account'**
+  String get srcStepSignIn;
+
+  /// No description provided for @srcStepSignInWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l\'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.'**
+  String get srcStepSignInWhy;
+
+  /// No description provided for @srcSignInAgainTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi di nuovo a NotebookLM'**
+  String get srcSignInAgainTitle;
+
+  /// No description provided for @srcOpenNotebookSite.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri NotebookLM'**
+  String get srcOpenNotebookSite;
+
+  /// No description provided for @srcChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale notebook usa questo progetto?'**
+  String get srcChoose;
+
+  /// No description provided for @srcFind.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra i notebook'**
+  String get srcFind;
 
   /// No description provided for @agentsBadName.
   ///
@@ -7072,7 +7222,7 @@ abstract class AppLocalizations {
   /// No description provided for @idLogoHint.
   ///
   /// In it, this message translates to:
-  /// **'Trascina un file qui o scegline uno: png, jpg, webp, svg. Il logo si salva subito. Senza un\'identità salvata, al primo logo viene salvato anche il modulo com\'è.'**
+  /// **'Trascina qui un file o sceglilo: PNG, JPG, WebP o SVG. Si salva subito.'**
   String get idLogoHint;
 
   /// No description provided for @idRemovePng.
@@ -7165,41 +7315,23 @@ abstract class AppLocalizations {
   /// **'Accento'**
   String get idAccent;
 
-  /// No description provided for @idBgLight.
+  /// No description provided for @pidBackground.
   ///
   /// In it, this message translates to:
-  /// **'Sfondo · chiaro'**
-  String get idBgLight;
+  /// **'Sfondo'**
+  String get pidBackground;
 
-  /// No description provided for @idBgDark.
+  /// No description provided for @pidSurface.
   ///
   /// In it, this message translates to:
-  /// **'Sfondo · scuro'**
-  String get idBgDark;
+  /// **'Superficie'**
+  String get pidSurface;
 
-  /// No description provided for @idSurfaceLight.
+  /// No description provided for @pidText.
   ///
   /// In it, this message translates to:
-  /// **'Superficie · chiara'**
-  String get idSurfaceLight;
-
-  /// No description provided for @idSurfaceDark.
-  ///
-  /// In it, this message translates to:
-  /// **'Superficie · scura'**
-  String get idSurfaceDark;
-
-  /// No description provided for @idTextLight.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo · chiaro'**
-  String get idTextLight;
-
-  /// No description provided for @idTextDark.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo · scuro'**
-  String get idTextDark;
+  /// **'Testo'**
+  String get pidText;
 
   /// No description provided for @idSuggest.
   ///
@@ -8734,14 +8866,14 @@ abstract class AppLocalizations {
   /// No description provided for @resNlmHint.
   ///
   /// In it, this message translates to:
-  /// **'Interroga il notebook del progetto e le biblioteche condivise. La ricerca di NotebookLM aggiunge al notebook del progetto le fonti che trova: è una modifica del tuo account Google.'**
+  /// **'Fa le domande anche al notebook del progetto e alle biblioteche condivise. Le domande vanno a Google.'**
   String get resNlmHint;
 
-  /// No description provided for @resDeep.
+  /// No description provided for @resFeed.
   ///
   /// In it, this message translates to:
-  /// **'Ricerca profonda (~5 min)'**
-  String get resDeep;
+  /// **'Aggiungi al notebook le pagine utili trovate'**
+  String get resFeed;
 
   /// No description provided for @resStop.
   ///
@@ -8898,12 +9030,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nuova skill proposta: {name}'**
   String skProposedNew(String name);
-
-  /// No description provided for @skEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna skill ancora.\nCrea il primo playbook del progetto.'**
-  String get skEmpty;
 
   /// No description provided for @skUse.
   ///
@@ -10806,12 +10932,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Parti da un modello'**
   String get mainFromTemplate;
-
-  /// No description provided for @mainEyebrow.
-  ///
-  /// In it, this message translates to:
-  /// **'AUTOMAZIONI'**
-  String get mainEyebrow;
 
   /// No description provided for @mainHeadline.
   ///
@@ -15184,7 +15304,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpTplFilesNote.
   ///
   /// In it, this message translates to:
-  /// **'L\'agente legge, scrive e sposta file solo dentro la cartella che scrivi negli argomenti. Sostituisci il percorso d\'esempio.'**
+  /// **'L\'agente legge, scrive e sposta file solo dentro la cartella che scegli qui.'**
   String get mcpTplFilesNote;
 
   /// No description provided for @mcpTplGitLabel.
@@ -15196,7 +15316,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpTplGitNote.
   ///
   /// In it, this message translates to:
-  /// **'Stato, diff, log e commit di un repository. Serve uv (uvx); sostituisci il percorso d\'esempio.'**
+  /// **'Stato, diff, log e commit di un repository. Serve uv (uvx).'**
   String get mcpTplGitNote;
 
   /// No description provided for @mcpTplFetchLabel.
@@ -15274,7 +15394,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpTplGithubNote.
   ///
   /// In it, this message translates to:
-  /// **'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Sostituisci <GITHUB_PAT> con un token personale (github.com/settings/personal-access-tokens) con i soli permessi che vuoi dare.'**
+  /// **'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Il token personale si crea su github.com/settings/personal-access-tokens: dagli i soli permessi che vuoi concedere.'**
   String get mcpTplGithubNote;
 
   /// No description provided for @mcpTplSupabaseNote.
@@ -15288,6 +15408,270 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Freefall (MIT) vede lo schermo e agisce col suo cancello di sicurezza. Serve uv; prima avvia l\'AppImage di Freefall, sennò fa solo prove a secco. Su Linux oggi non muove il mouse: prova a secco, guida e una app alla volta. Di serie usa un modello vision di Ollama (qwen2.5vl:7b) e decide offline: niente esce dal PC finché non cambi le due variabili. Il suo Super+Esc per fermarsi è lo stesso del Core.'**
   String get mcpTplFreefallNote;
+
+  /// No description provided for @mcpTplObscuraNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell\'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.'**
+  String get mcpTplObscuraNote;
+
+  /// No description provided for @mcpAddSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un modello pronto, oppure porta il tuo server.'**
+  String get mcpAddSub;
+
+  /// No description provided for @mcpEditSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Le modifiche valgono dal prossimo collegamento.'**
+  String get mcpEditSub;
+
+  /// No description provided for @mcpPickOwn.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo server'**
+  String get mcpPickOwn;
+
+  /// No description provided for @mcpPickOwnSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla dal README o scrivi a mano'**
+  String get mcpPickOwnSub;
+
+  /// No description provided for @mcpPickSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un modello'**
+  String get mcpPickSearch;
+
+  /// No description provided for @mcpPickNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun modello con queste parole. Aggiungilo come «Il tuo server».'**
+  String get mcpPickNone;
+
+  /// No description provided for @mcpGroupComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer'**
+  String get mcpGroupComputer;
+
+  /// No description provided for @mcpTplPlaywrightShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Apre pagine, clicca e compila moduli'**
+  String get mcpTplPlaywrightShort;
+
+  /// No description provided for @mcpTplChromeDevtoolsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Console, rete e prestazioni di una pagina'**
+  String get mcpTplChromeDevtoolsShort;
+
+  /// No description provided for @mcpTplFetchShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge una pagina come testo'**
+  String get mcpTplFetchShort;
+
+  /// No description provided for @mcpTplObscuraShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge pagine pubbliche senza Chrome'**
+  String get mcpTplObscuraShort;
+
+  /// No description provided for @mcpTplGitShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Stato, differenze e commit'**
+  String get mcpTplGitShort;
+
+  /// No description provided for @mcpTplGithubShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Issue, pull request e revisioni'**
+  String get mcpTplGithubShort;
+
+  /// No description provided for @mcpTplSupabaseShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Database e tabelle, in sola lettura'**
+  String get mcpTplSupabaseShort;
+
+  /// No description provided for @mcpTplContext7Short.
+  ///
+  /// In it, this message translates to:
+  /// **'Documentazione aggiornata delle librerie'**
+  String get mcpTplContext7Short;
+
+  /// No description provided for @mcpTplFilesShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge e scrive in una cartella sola'**
+  String get mcpTplFilesShort;
+
+  /// No description provided for @mcpTplMemoryShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricorda i fatti fra una chat e l\'altra'**
+  String get mcpTplMemoryShort;
+
+  /// No description provided for @mcpTplTimeShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora di adesso e conversioni'**
+  String get mcpTplTimeShort;
+
+  /// No description provided for @mcpTplFreefallShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Vede lo schermo e agisce, in prova'**
+  String get mcpTplFreefallShort;
+
+  /// No description provided for @mcpTplBlenderShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Guida il Blender che hai aperto'**
+  String get mcpTplBlenderShort;
+
+  /// No description provided for @mcpTplScultaShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Solidi ed export 3D, senza Blender'**
+  String get mcpTplScultaShort;
+
+  /// No description provided for @mcpPasteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla quello che dice il README'**
+  String get mcpPasteTitle;
+
+  /// No description provided for @mcpPasteSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Un comando, un indirizzo https o il blocco «mcpServers»: i campi si riempiono da soli.'**
+  String get mcpPasteSub;
+
+  /// No description provided for @mcpPasteButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla dagli appunti'**
+  String get mcpPasteButton;
+
+  /// No description provided for @mcpPasteFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconosciuto «{name}». Controlla i campi qui sotto.'**
+  String mcpPasteFound(String name);
+
+  /// No description provided for @mcpPasteMany.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel testo ci sono {count} server: scegli quale aggiungere.'**
+  String mcpPasteMany(int count);
+
+  /// No description provided for @mcpPasteUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ci trovo un comando, un indirizzo https o una configurazione. Puoi scriverli qui sotto.'**
+  String get mcpPasteUnknown;
+
+  /// No description provided for @mcpByHand.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure a mano'**
+  String get mcpByHand;
+
+  /// No description provided for @mcpNeedsYou.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve da te'**
+  String get mcpNeedsYou;
+
+  /// No description provided for @mcpNeedsNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non serve altro: puoi aggiungerlo così com\'è.'**
+  String get mcpNeedsNothing;
+
+  /// No description provided for @mcpSlotSecret.
+  ///
+  /// In it, this message translates to:
+  /// **'Token o chiave ({name})'**
+  String mcpSlotSecret(String name);
+
+  /// No description provided for @mcpSlotFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella'**
+  String get mcpSlotFolder;
+
+  /// No description provided for @mcpSlotRepository.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella del repository'**
+  String get mcpSlotRepository;
+
+  /// No description provided for @mcpSlotChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli…'**
+  String get mcpSlotChoose;
+
+  /// No description provided for @mcpSlotFolderLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli una cartella, o scrivi il suo percorso.'**
+  String get mcpSlotFolderLeft;
+
+  /// No description provided for @mcpSetup.
+  ///
+  /// In it, this message translates to:
+  /// **'Configurazione'**
+  String get mcpSetup;
+
+  /// No description provided for @mcpSetupReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Già compilata: aprila solo se vuoi cambiarla.'**
+  String get mcpSetupReady;
+
+  /// No description provided for @mcpFactTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte con {count} strumenti'**
+  String mcpFactTools(int count);
+
+  /// No description provided for @mcpFactVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version}'**
+  String mcpFactVersion(String version);
+
+  /// No description provided for @mcpComesUntrusted.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra non fidato: ogni chiamata chiede conferma.'**
+  String get mcpComesUntrusted;
+
+  /// No description provided for @mcpAllModels.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i modelli'**
+  String get mcpAllModels;
+
+  /// No description provided for @mcpInstallFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima va installato dal terminale:'**
+  String get mcpInstallFirst;
+
+  /// No description provided for @mcpProgramMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non è su questo computer: senza, il server non parte.'**
+  String mcpProgramMissing(String name);
 
   /// No description provided for @mcpImport.
   ///
@@ -15802,7 +16186,7 @@ abstract class AppLocalizations {
   /// No description provided for @rsNlmMissing.
   ///
   /// In it, this message translates to:
-  /// **'nlm non trovato'**
+  /// **'da collegare'**
   String get rsNlmMissing;
 
   /// No description provided for @rsAuthExpired.
@@ -15844,7 +16228,7 @@ abstract class AppLocalizations {
   /// No description provided for @rsOptional.
   ///
   /// In it, this message translates to:
-  /// **'Facoltativo: serve la CLI nlm (notebooklm-mcp-cli).'**
+  /// **'Facoltativo. Si collega con il tuo account Google, da qui o dalle Fonti di un progetto.'**
   String get rsOptional;
 
   /// No description provided for @rsNoNotebooks.
@@ -15853,11 +16237,11 @@ abstract class AppLocalizations {
   /// **'Nessun notebook nell\'account.'**
   String get rsNoNotebooks;
 
-  /// No description provided for @rsSources.
+  /// No description provided for @rsLibrary.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{1 fonte} other{{count} fonti}} · Biblioteca condivisa'**
-  String rsSources(int count);
+  /// **'Biblioteca condivisa'**
+  String get rsLibrary;
 
   /// No description provided for @rsGone.
   ///
@@ -17335,18 +17719,6 @@ abstract class AppLocalizations {
   /// **'Provenienza'**
   String get emProvenance;
 
-  /// No description provided for @emPickRestartsQwen.
-  ///
-  /// In it, this message translates to:
-  /// **'Sceglierlo riavvia Qwen con questo GGUF'**
-  String get emPickRestartsQwen;
-
-  /// No description provided for @emQwenModel.
-  ///
-  /// In it, this message translates to:
-  /// **'Modello di Qwen'**
-  String get emQwenModel;
-
   /// No description provided for @emToDownload.
   ///
   /// In it, this message translates to:
@@ -18685,12 +19057,6 @@ abstract class AppLocalizations {
   /// **'nessun indirizzo salvato'**
   String get eiNoAddress;
 
-  /// No description provided for @eiHowItWorks.
-  ///
-  /// In it, this message translates to:
-  /// **'Come funziona {engine}. '**
-  String eiHowItWorks(String engine);
-
   /// No description provided for @eiWhere.
   ///
   /// In it, this message translates to:
@@ -18745,12 +19111,6 @@ abstract class AppLocalizations {
   /// **'Riserva: {engine}{model}: si cambia in «Instradamento».'**
   String eiReserve(String engine, String model);
 
-  /// No description provided for @edIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Quattro motori: tre server su questa macchina e uno all\'indirizzo che scrivi. Il motore decide dove vive il modello e quanto va veloce; la GPU ne regge uno grande per volta.'**
-  String get edIntro;
-
   /// No description provided for @edNowWatching.
   ///
   /// In it, this message translates to:
@@ -18762,12 +19122,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Indirizzo non valido: {error}'**
   String edBadAddress(String error);
-
-  /// No description provided for @emModel.
-  ///
-  /// In it, this message translates to:
-  /// **'Modello'**
-  String get emModel;
 
   /// No description provided for @emOllamaDown.
   ///
@@ -18798,18 +19152,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scegli un modello'**
   String get emChooseModel;
-
-  /// No description provided for @emOllamaFolder.
-  ///
-  /// In it, this message translates to:
-  /// **'Ollama tiene i modelli nella cartella scelta dal suo servizio (variabile OLLAMA_MODELS): da qui non si cambia.'**
-  String get emOllamaFolder;
-
-  /// No description provided for @emAllModels.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutti i modelli'**
-  String get emAllModels;
 
   /// No description provided for @emAddress.
   ///
@@ -19000,7 +19342,7 @@ abstract class AppLocalizations {
   /// No description provided for @rpNoReader.
   ///
   /// In it, this message translates to:
-  /// **'Nessun modello di Ollama legge le immagini. Qui sotto quelli adatti a questa macchina.'**
+  /// **'Nessun modello di Ollama legge le immagini. Quelli adatti a questa macchina sono fra i consigliati.'**
   String get rpNoReader;
 
   /// No description provided for @rpDontKnow.
@@ -20376,12 +20718,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il blocco è lo stesso per quasi ogni client MCP: cambia il file in cui va, non la sua forma. Per un client che non è in elenco, cercane il percorso di configurazione nella sua documentazione e incolla lì lo stesso oggetto.'**
   String get cnSameBlock;
-
-  /// No description provided for @cnTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'CONNESSIONI'**
-  String get cnTitle;
 
   /// No description provided for @cnIntro.
   ///
@@ -21781,12 +22117,6 @@ abstract class AppLocalizations {
   /// **'Cerca un\'app ArtCraft…'**
   String get cafSearch;
 
-  /// No description provided for @cafScreenTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'APP CREATIVE'**
-  String get cafScreenTitle;
-
   /// No description provided for @cafScreenIntro.
   ///
   /// In it, this message translates to:
@@ -22579,83 +22909,11 @@ abstract class AppLocalizations {
   /// **'{state, select, running{In esecuzione} needsYou{Serve te} other{In coda}}'**
   String phdStateWord(String state);
 
-  /// No description provided for @pidLogoSvg.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo è in SVG: si vede sul computer.'**
-  String get pidLogoSvg;
-
-  /// No description provided for @pidLogoTooBig.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo è troppo grande per il telefono: si vede sul computer.'**
-  String get pidLogoTooBig;
-
-  /// No description provided for @pidLogoUnreadable.
-  ///
-  /// In it, this message translates to:
-  /// **'Il logo non si legge qui: si vede sul computer.'**
-  String get pidLogoUnreadable;
-
-  /// No description provided for @pidTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Identità · {name}'**
-  String pidTitle(String name);
-
-  /// No description provided for @pidNone.
-  ///
-  /// In it, this message translates to:
-  /// **'Questo progetto non ha ancora un\'identità. Creala sul computer, nel pannello Identità.'**
-  String get pidNone;
-
-  /// No description provided for @pidColors.
-  ///
-  /// In it, this message translates to:
-  /// **'Colori'**
-  String get pidColors;
-
-  /// No description provided for @pidBackground.
-  ///
-  /// In it, this message translates to:
-  /// **'Sfondo'**
-  String get pidBackground;
-
-  /// No description provided for @pidSurface.
-  ///
-  /// In it, this message translates to:
-  /// **'Superficie'**
-  String get pidSurface;
-
-  /// No description provided for @pidText.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo'**
-  String get pidText;
-
-  /// No description provided for @pidMono.
-  ///
-  /// In it, this message translates to:
-  /// **'Monospazio'**
-  String get pidMono;
-
   /// No description provided for @pidLogoOf.
   ///
   /// In it, this message translates to:
   /// **'Logo di {name}'**
   String pidLogoOf(String name);
-
-  /// No description provided for @pidNoLogo.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun logo per questo progetto.'**
-  String get pidNoLogo;
-
-  /// No description provided for @pidNotChosen.
-  ///
-  /// In it, this message translates to:
-  /// **'{role} · non scelto'**
-  String pidNotChosen(String role);
 
   /// No description provided for @pidSchemes.
   ///
@@ -26461,18 +26719,6 @@ abstract class AppLocalizations {
   /// **'{day, select, 1{lun} 2{mar} 3{mer} 4{gio} 5{ven} 6{sab} other{dom}}'**
   String sbWeekdayShort(String day);
 
-  /// No description provided for @sbUnavailable.
-  ///
-  /// In it, this message translates to:
-  /// **'{what} non disponibile'**
-  String sbUnavailable(String what);
-
-  /// No description provided for @sbPercent.
-  ///
-  /// In it, this message translates to:
-  /// **'{what} {p} per cento'**
-  String sbPercent(String what, int p);
-
   /// No description provided for @ctSearch.
   ///
   /// In it, this message translates to:
@@ -26490,12 +26736,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Chiudi il menu'**
   String get sbCloseMenu;
-
-  /// No description provided for @sbDestinations.
-  ///
-  /// In it, this message translates to:
-  /// **'DESTINAZIONI'**
-  String get sbDestinations;
 
   /// No description provided for @sbWorkspace3d.
   ///
@@ -26539,12 +26779,6 @@ abstract class AppLocalizations {
   /// **'Connessioni'**
   String get sbConnections;
 
-  /// No description provided for @sbMachine.
-  ///
-  /// In it, this message translates to:
-  /// **'MACCHINA'**
-  String get sbMachine;
-
   /// No description provided for @sbCpu.
   ///
   /// In it, this message translates to:
@@ -26568,12 +26802,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Disco'**
   String get sbDisk;
-
-  /// No description provided for @sbFunctions.
-  ///
-  /// In it, this message translates to:
-  /// **'FUNZIONI'**
-  String get sbFunctions;
 
   /// No description provided for @sbCustomizeBoard.
   ///
@@ -26623,12 +26851,6 @@ abstract class AppLocalizations {
   /// **'Torna alla plancia'**
   String get ctBackToBoard;
 
-  /// No description provided for @ctBrandBack.
-  ///
-  /// In it, this message translates to:
-  /// **'BrainiacPlus, torna alla plancia'**
-  String get ctBrandBack;
-
   /// No description provided for @ctGrid.
   ///
   /// In it, this message translates to:
@@ -26646,12 +26868,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Svuota'**
   String get ctClear;
-
-  /// No description provided for @ctOpenMenu.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri il menu'**
-  String get ctOpenMenu;
 
   /// No description provided for @ctLogoOf.
   ///
@@ -28921,12 +29137,6 @@ abstract class AppLocalizations {
   /// **'Nascondi i simboli di {path}'**
   String cgHideSymbolsOf(String path);
 
-  /// No description provided for @cgFoldersCaps.
-  ///
-  /// In it, this message translates to:
-  /// **'CARTELLE'**
-  String get cgFoldersCaps;
-
   /// No description provided for @cgGrowth.
   ///
   /// In it, this message translates to:
@@ -28968,18 +29178,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Vicinato'**
   String get cgLocal;
-
-  /// No description provided for @cgCodeCaps.
-  ///
-  /// In it, this message translates to:
-  /// **'CODICE'**
-  String get cgCodeCaps;
-
-  /// No description provided for @cgTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'GRAFO DEL CODICE · {name}'**
-  String cgTitle(String name);
 
   /// No description provided for @usPeriodName.
   ///
@@ -29401,12 +29599,6 @@ abstract class AppLocalizations {
   /// **'consumi e risparmio dell\'AI locale'**
   String get usChipTipLower;
 
-  /// No description provided for @usTitleCaps.
-  ///
-  /// In it, this message translates to:
-  /// **'CONSUMI E RISPARMIO'**
-  String get usTitleCaps;
-
   /// No description provided for @usNothingYet.
   ///
   /// In it, this message translates to:
@@ -29707,24 +29899,6 @@ abstract class AppLocalizations {
   /// **'Apri nel grafo del codice'**
   String get kgOpenCode;
 
-  /// No description provided for @kgNodes.
-  ///
-  /// In it, this message translates to:
-  /// **'NODI'**
-  String get kgNodes;
-
-  /// No description provided for @kgLinks.
-  ///
-  /// In it, this message translates to:
-  /// **'COLLEGAMENTI'**
-  String get kgLinks;
-
-  /// No description provided for @kgTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'GRAFO DELLA CONOSCENZA'**
-  String get kgTitle;
-
   /// No description provided for @kgAll.
   ///
   /// In it, this message translates to:
@@ -29754,12 +29928,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'In corso'**
   String get baRunning;
-
-  /// No description provided for @raTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Attività recenti'**
-  String get raTitle;
 
   /// No description provided for @raSubtitle.
   ///
@@ -30181,12 +30349,6 @@ abstract class AppLocalizations {
   /// **'identity.json illeggibile'**
   String get kitUnreadable;
 
-  /// No description provided for @kitNoIdentityShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna identità'**
-  String get kitNoIdentityShort;
-
   /// No description provided for @kitApplying.
   ///
   /// In it, this message translates to:
@@ -30199,47 +30361,161 @@ abstract class AppLocalizations {
   /// **'Riapplica'**
   String get kitReapply;
 
-  /// No description provided for @kitRunSettings.
-  ///
-  /// In it, this message translates to:
-  /// **'Impostazioni del progetto: comando di avvio e porta'**
-  String get kitRunSettings;
-
   /// No description provided for @kitPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, identity{Brand} description{Descrizione} rules{Regole} plan{Piano} settings{Impostazioni} other{{id}}}'**
+  /// **'{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Fonti} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}'**
   String kitPanel(String id);
 
-  /// No description provided for @kitPillDescription.
+  /// No description provided for @kitWhat.
   ///
   /// In it, this message translates to:
-  /// **'Descrizione {mark}'**
-  String kitPillDescription(String mark);
+  /// **'{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Le pagine web da cui l’agente prende le informazioni.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}'**
+  String kitWhat(String id);
 
-  /// No description provided for @kitPillRules.
+  /// No description provided for @kitState.
   ///
   /// In it, this message translates to:
-  /// **'Regole {mark}'**
-  String kitPillRules(String mark);
+  /// **'{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} other{{state}}}'**
+  String kitState(String state);
 
-  /// No description provided for @kitPillPlan.
+  /// No description provided for @kitVerb.
   ///
   /// In it, this message translates to:
-  /// **'Piano {progress}'**
-  String kitPillPlan(String progress);
+  /// **'{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} other{{verb}}}'**
+  String kitVerb(String verb);
 
-  /// No description provided for @kitNoRun.
+  /// No description provided for @kitGroup.
   ///
   /// In it, this message translates to:
-  /// **'Nessun comando di avvio salvato'**
-  String get kitNoRun;
+  /// **'{group, select, project{Progetto} agent{Agente} services{Servizi} other{{group}}}'**
+  String kitGroup(String group);
 
-  /// No description provided for @kitNoIdentityOpen.
+  /// No description provided for @kitPlanDone.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna identità: aprila da Identità'**
-  String get kitNoIdentityOpen;
+  /// **'{done} di {total} fatti'**
+  String kitPlanDone(int done, int total);
+
+  /// No description provided for @kitRulesOn.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 attiva} other{{count} attive}}'**
+  String kitRulesOn(int count);
+
+  /// No description provided for @kitSkillsReady.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 pronta} other{{count} pronte}}'**
+  String kitSkillsReady(int count);
+
+  /// No description provided for @kitMemoryNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 nota} other{{count} note}}'**
+  String kitMemoryNotes(int count);
+
+  /// No description provided for @kitAgents.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 agente} other{{count} agenti}}'**
+  String kitAgents(int count);
+
+  /// No description provided for @kitPages.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 pagina} other{{count} pagine}}'**
+  String kitPages(int count);
+
+  /// No description provided for @kitVars.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 variabile} other{{count} variabili}}'**
+  String kitVars(int count);
+
+  /// No description provided for @kitApps.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 app} other{{count} app}}'**
+  String kitApps(int count);
+
+  /// No description provided for @kitDetach.
+  ///
+  /// In it, this message translates to:
+  /// **'Stacca'**
+  String get kitDetach;
+
+  /// No description provided for @kitDetachHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Stacca come scheda sua, accanto al Kit. Puoi anche trascinarla fuori dalla barra.'**
+  String get kitDetachHint;
+
+  /// No description provided for @kitReattach.
+  ///
+  /// In it, this message translates to:
+  /// **'Riaggancia'**
+  String get kitReattach;
+
+  /// No description provided for @kitFront.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta davanti'**
+  String get kitFront;
+
+  /// No description provided for @kitInWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'È staccata: sta in una finestra sua.'**
+  String get kitInWindow;
+
+  /// No description provided for @kitInTile.
+  ///
+  /// In it, this message translates to:
+  /// **'È staccata: sta in una scheda sua, nella pagina.'**
+  String get kitInTile;
+
+  /// No description provided for @kitDetachedShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Staccata'**
+  String get kitDetachedShort;
+
+  /// No description provided for @kitReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo il progetto…'**
+  String get kitReading;
+
+  /// No description provided for @kitStaleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai cambiato il brand: i file del progetto hanno ancora quello vecchio.'**
+  String get kitStaleHint;
+
+  /// No description provided for @kitBrokenHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file del brand non si legge. Aprilo prima di salvarne uno nuovo.'**
+  String get kitBrokenHint;
+
+  /// No description provided for @kitPort.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta {port}'**
+  String kitPort(String port);
+
+  /// No description provided for @kitCap.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a {usd} \$ al mese'**
+  String kitCap(String usd);
+
+  /// No description provided for @kitTabOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {state}'**
+  String kitTabOf(String name, String state);
 
   /// No description provided for @kitStaleIdentity.
   ///
@@ -30298,7 +30574,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhLogos.
   ///
   /// In it, this message translates to:
-  /// **'LOGHI'**
+  /// **'Varianti del logo'**
   String get bhLogos;
 
   /// No description provided for @bhAddLogo.
@@ -30310,7 +30586,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhLogosHint.
   ///
   /// In it, this message translates to:
-  /// **'Tutte le varianti del logo. La principale è il logo del progetto, lo stesso della scheda Identità.'**
+  /// **'Trascina qui un file, o tocca un logo per vederlo grande.'**
   String get bhLogosHint;
 
   /// No description provided for @bhNoLogos.
@@ -30322,7 +30598,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhGraphics.
   ///
   /// In it, this message translates to:
-  /// **'GRAFICHE'**
+  /// **'Grafiche'**
   String get bhGraphics;
 
   /// No description provided for @bhAddGraphic.
@@ -30334,7 +30610,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhGraphicsHint.
   ///
   /// In it, this message translates to:
-  /// **'Immagini del brand per post, storie e annunci.'**
+  /// **'Immagini per post, storie e annunci: trascinale qui.'**
   String get bhGraphicsHint;
 
   /// No description provided for @bhNoGraphics.
@@ -30342,12 +30618,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna grafica: immagini del brand per post e annunci.'**
   String get bhNoGraphics;
-
-  /// No description provided for @bhFonts.
-  ///
-  /// In it, this message translates to:
-  /// **'FONT'**
-  String get bhFonts;
 
   /// No description provided for @bhAddFont.
   ///
@@ -30358,13 +30628,13 @@ abstract class AppLocalizations {
   /// No description provided for @bhFontsHint.
   ///
   /// In it, this message translates to:
-  /// **'Font caricati da file: TTF, OTF, WOFF e WOFF2.'**
+  /// **'TTF, OTF, WOFF e WOFF2: trascinali qui.'**
   String get bhFontsHint;
 
   /// No description provided for @bhNoFonts.
   ///
   /// In it, this message translates to:
-  /// **'Nessun file di font caricato: per Google Fonts e i font di sistema basta il menu accanto a un ruolo.'**
+  /// **'Nessun file: servono solo se il font non è di Google né del sistema.'**
   String get bhNoFonts;
 
   /// No description provided for @bhApply.
@@ -30397,58 +30667,28 @@ abstract class AppLocalizations {
   /// **'L\'identità non si legge né si scrive: .brainiac è un collegamento simbolico.'**
   String get bhIdentityLink;
 
-  /// No description provided for @brTabIdentity.
-  ///
-  /// In it, this message translates to:
-  /// **'Identità'**
-  String get brTabIdentity;
-
-  /// No description provided for @brTabIdentityHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Nome, logo, colori, font'**
-  String get brTabIdentityHint;
-
-  /// No description provided for @brTabFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'File'**
-  String get brTabFiles;
-
-  /// No description provided for @brTabFilesHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Loghi, grafiche, font, sito'**
-  String get brTabFilesHint;
-
   /// No description provided for @bhSiteCaps.
   ///
   /// In it, this message translates to:
-  /// **'SITO LOCALE'**
+  /// **'Sito locale'**
   String get bhSiteCaps;
 
   /// No description provided for @bhSiteHint.
   ///
   /// In it, this message translates to:
-  /// **'Una landing statica fatta con l\'identità, da aprire nel browser. L\'identità si applica ai file del progetto dalla scheda Identità.'**
+  /// **'Una pagina pronta col tuo brand, da aprire nel browser.'**
   String get bhSiteHint;
-
-  /// No description provided for @bhGoToIdentity.
-  ///
-  /// In it, this message translates to:
-  /// **'Vai a Identità'**
-  String get bhGoToIdentity;
 
   /// No description provided for @bhUploadedFiles.
   ///
   /// In it, this message translates to:
-  /// **'FILE CARICATI'**
+  /// **'File dei font'**
   String get bhUploadedFiles;
 
   /// No description provided for @bhNoIdentity.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna identità salvata: il sito ne ha bisogno. Creala nella scheda Identità.'**
+  /// **'Il sito ha bisogno di un nome e dei colori: crea prima il brand.'**
   String get bhNoIdentity;
 
   /// No description provided for @bhIdentityCaps.
@@ -30487,35 +30727,11 @@ abstract class AppLocalizations {
   /// **'FONT PER RUOLO'**
   String get bhRoleFonts;
 
-  /// No description provided for @bhRoleFontsHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Titoli, Testo e Codice: il nome della famiglia si dà in Identità, la fonte (Google Fonts, sistema o un file) si sceglie dal menu accanto a ogni ruolo.'**
-  String get bhRoleFontsHint;
-
-  /// No description provided for @bhRoleSourceTip.
-  ///
-  /// In it, this message translates to:
-  /// **'Fonte del ruolo'**
-  String get bhRoleSourceTip;
-
   /// No description provided for @bhSystem.
   ///
   /// In it, this message translates to:
   /// **'Sistema'**
   String get bhSystem;
-
-  /// No description provided for @bhUploaded.
-  ///
-  /// In it, this message translates to:
-  /// **'Caricato…'**
-  String get bhUploaded;
-
-  /// No description provided for @bhClear.
-  ///
-  /// In it, this message translates to:
-  /// **'Togli'**
-  String get bhClear;
 
   /// No description provided for @bhPickSource.
   ///
@@ -30526,7 +30742,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhPrimaryCaps.
   ///
   /// In it, this message translates to:
-  /// **'PRINCIPALE'**
+  /// **'Principale'**
   String get bhPrimaryCaps;
 
   /// No description provided for @bhActions.
@@ -30598,7 +30814,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhIdentityUnreadable.
   ///
   /// In it, this message translates to:
-  /// **'identity.json non si legge: {reason}. I file qui funzionano lo stesso. Salvala dalla scheda Identità per riscriverlo.'**
+  /// **'identity.json non si legge: {reason}. I file qui funzionano lo stesso. Salva dalla sezione Nome per riscriverlo.'**
   String bhIdentityUnreadable(String reason);
 
   /// No description provided for @bhDeleteQ.
@@ -30694,7 +30910,7 @@ abstract class AppLocalizations {
   /// No description provided for @bdPrimaryCallout.
   ///
   /// In it, this message translates to:
-  /// **'Per cambiare o togliere il logo principale: «Modifica identità» nell\'hub.'**
+  /// **'Per cambiarlo scegli un altro file, o rendi principale una variante.'**
   String get bdPrimaryCallout;
 
   /// No description provided for @bdRoleHint.
@@ -30720,12 +30936,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il file esce dal brand: se è nel Git del progetto si recupera da lì.'**
   String get bdDeleteHint;
-
-  /// No description provided for @bdSvg.
-  ///
-  /// In it, this message translates to:
-  /// **'SVG: l\'anteprima grafica non è disponibile qui, si apre con il programma di sistema.'**
-  String get bdSvg;
 
   /// No description provided for @bdUnreadable.
   ///
@@ -31638,18 +31848,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La cartella {path} non esiste.'**
   String rtMissing(String path);
-
-  /// No description provided for @tbBackToBoard.
-  ///
-  /// In it, this message translates to:
-  /// **'Torna alla plancia (Esc)'**
-  String get tbBackToBoard;
-
-  /// No description provided for @tbChats.
-  ///
-  /// In it, this message translates to:
-  /// **'Le tue conversazioni (Ctrl+L)'**
-  String get tbChats;
 
   /// No description provided for @tbDetachVitals.
   ///
@@ -32752,7 +32950,7 @@ abstract class AppLocalizations {
   /// No description provided for @plEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessun piano ancora. Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.'**
+  /// **'Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.'**
   String get plEmpty;
 
   /// No description provided for @plRunNext.
@@ -32776,7 +32974,7 @@ abstract class AppLocalizations {
   /// No description provided for @plAddStep.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi un passo…'**
+  /// **'Aggiungi un passo, o incolla un elenco…'**
   String get plAddStep;
 
   /// No description provided for @plStepN.
@@ -33220,7 +33418,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzBrainEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 2 · IL CERVELLO'**
+  /// **'TAPPA 3 · IL CERVELLO'**
   String get wzBrainEyebrow;
 
   /// No description provided for @wzBrainTitle.
@@ -33298,7 +33496,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzStationEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 6 · LA POSTAZIONE'**
+  /// **'TAPPA 7 · LA POSTAZIONE'**
   String get wzStationEyebrow;
 
   /// No description provided for @wzStationTitle.
@@ -33352,7 +33550,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzVoiceEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 3 · LA VOCE'**
+  /// **'TAPPA 4 · LA VOCE'**
   String get wzVoiceEyebrow;
 
   /// No description provided for @wzVoiceTitle.
@@ -33484,7 +33682,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzPhoneEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 4 · IL TELEFONO'**
+  /// **'TAPPA 5 · IL TELEFONO'**
   String get wzPhoneEyebrow;
 
   /// No description provided for @wzPhoneTitle.
@@ -34777,12 +34975,6 @@ abstract class AppLocalizations {
   /// **'Apri thread'**
   String get thrOpen;
 
-  /// No description provided for @thrEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun thread. Aprine uno qui o chiedilo alla chat del progetto.'**
-  String get thrEmpty;
-
   /// No description provided for @thrAccept.
   ///
   /// In it, this message translates to:
@@ -35340,6 +35532,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Trascina per cambiare la misura'**
   String get chatPanelResize;
+
+  /// No description provided for @internetOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'Internet funziona'**
+  String get internetOnline;
+
+  /// No description provided for @internetConnected.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegato alla rete'**
+  String get internetConnected;
+
+  /// No description provided for @internetLimited.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegato alla rete, ma internet non risponde'**
+  String get internetLimited;
+
+  /// No description provided for @internetOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza rete'**
+  String get internetOffline;
+
+  /// No description provided for @internetComputerOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Computer senza rete'**
+  String get internetComputerOffline;
+
+  /// No description provided for @internetOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Computer · {status}'**
+  String internetOnComputer(String status);
 
   /// No description provided for @chatBrowserOpen.
   ///
@@ -36496,7 +36724,7 @@ abstract class AppLocalizations {
   /// No description provided for @wzGithubEyebrow.
   ///
   /// In it, this message translates to:
-  /// **'TAPPA 5 · GITHUB'**
+  /// **'TAPPA 6 · GITHUB'**
   String get wzGithubEyebrow;
 
   /// No description provided for @wzGithubTitle.
@@ -37260,6 +37488,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il container dell\'OpenWA personale non c\'è ancora. Crealo una volta con questo comando, poi premi Ricontrolla:'**
   String get waMissing;
+
+  /// No description provided for @waInstallBody.
+  ///
+  /// In it, this message translates to:
+  /// **'OpenWA non c\'è ancora. Lo installo io con Docker: scarico circa 0,6 GB, poi ti mostro il codice da inquadrare col telefono.'**
+  String get waInstallBody;
 
   /// No description provided for @waNotOurs.
   ///
@@ -39439,12 +39673,6 @@ abstract class AppLocalizations {
   /// **'installalo da ollama.com/download'**
   String get jpInstallOllama;
 
-  /// Primo avvio senza Ollama installato.
-  ///
-  /// In it, this message translates to:
-  /// **'Non hai ancora un motore AI? Il più semplice è Ollama: si scarica gratis da ollama.com/download, poi scegli un modello in Impostazioni → Motore.'**
-  String get wzInstallOllama;
-
   /// No description provided for @ghcSwitchBody.
   ///
   /// In it, this message translates to:
@@ -41497,6 +41725,12 @@ abstract class AppLocalizations {
   /// **'La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l\'accesso.'**
   String get gglSvcDevDocs;
 
+  /// No description provided for @gglSvcNotebook.
+  ///
+  /// In it, this message translates to:
+  /// **'NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.'**
+  String get gglSvcNotebook;
+
   /// No description provided for @gglSvcEnableApi.
   ///
   /// In it, this message translates to:
@@ -41550,24 +41784,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Su questo Mac processore e scheda grafica usano la stessa memoria: la GPU non ha una VRAM sua. Un modello caricato sulla GPU occupa questa RAM.'**
   String get machineUnifiedNote;
-
-  /// No description provided for @aiMacEngines.
-  ///
-  /// In it, this message translates to:
-  /// **'Motori su questo Mac'**
-  String get aiMacEngines;
-
-  /// No description provided for @aiMacEnginesSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Ollama e llama.cpp, con la GPU Apple (Metal)'**
-  String get aiMacEnginesSub;
-
-  /// No description provided for @aiMacIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Su un Mac l\'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Tutti e due usano la GPU di Apple Silicon. Niente esce dal Mac.'**
-  String get aiMacIntro;
 
   /// No description provided for @aiMacMemory.
   ///
@@ -41635,12 +41851,6 @@ abstract class AppLocalizations {
   /// **'Scarica {name}'**
   String aiGetEngine(String name);
 
-  /// No description provided for @aiMacCloud.
-  ///
-  /// In it, this message translates to:
-  /// **'Un motore cloud (Anthropic, OpenAI, Gemini, OpenRouter) si accende per progetto, con la chiave nel suo .env: l\'elenco è qui sotto.'**
-  String get aiMacCloud;
-
   /// No description provided for @aiMacChecking.
   ///
   /// In it, this message translates to:
@@ -41664,24 +41874,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non risponde su {address}'**
   String aiMacDown(String address);
-
-  /// No description provided for @aiWinEngines.
-  ///
-  /// In it, this message translates to:
-  /// **'Motori su questo PC'**
-  String get aiWinEngines;
-
-  /// No description provided for @aiWinEnginesSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Ollama e llama.cpp, sul tuo computer'**
-  String get aiWinEnginesSub;
-
-  /// No description provided for @aiWinIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Su Windows l\'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Usano la scheda grafica, se c\'è. Niente esce dal PC.'**
-  String get aiWinIntro;
 
   /// No description provided for @aiWinOllamaHow.
   ///
@@ -41742,6 +41934,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Docker non è installato: i servizi che girano in un container non possono partire.'**
   String get sysDockerMissing;
+
+  /// No description provided for @sysInstallDockerGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Apro Docker al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.'**
+  String get sysInstallDockerGroup;
 
   /// No description provided for @lsKitPrepareStart.
   ///
@@ -42292,7 +42490,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoIntro.
   ///
   /// In it, this message translates to:
-  /// **'Un Echo sbloccato con il progetto libero echo-dot-assist ascolta la sua parola di attivazione e passa la frase a questo computer: la trascrizione, la risposta e la voce sono quelle di BrainiacPlus, e l\'audio non lascia la tua rete. Amazon non c\'entra più. Funziona finché l\'app è aperta.'**
+  /// **'Sblocchi un vecchio Echo una volta sola: da lì ascolta la sua parola e passa la frase a questo computer. Risponde BrainiacPlus, e l\'audio resta nella tua rete. Funziona finché l\'app è aperta.'**
   String get echoIntro;
 
   /// No description provided for @echoNoEars.
@@ -42310,7 +42508,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoLinked.
   ///
   /// In it, this message translates to:
-  /// **'I TUOI ECHO'**
+  /// **'I tuoi Echo'**
   String get echoLinked;
 
   /// No description provided for @echoOnline.
@@ -42418,7 +42616,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoSay.
   ///
   /// In it, this message translates to:
-  /// **'ANNUNCIO'**
+  /// **'Fai un annuncio'**
   String get echoSay;
 
   /// No description provided for @echoSayHint.
@@ -42430,7 +42628,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoSayButton.
   ///
   /// In it, this message translates to:
-  /// **'Dillo su tutti'**
+  /// **'Dillo'**
   String get echoSayButton;
 
   /// No description provided for @echoSaying.
@@ -42454,7 +42652,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoAdd.
   ///
   /// In it, this message translates to:
-  /// **'COLLEGA UN ECHO GIÀ SBLOCCATO'**
+  /// **'Collega un Echo già sbloccato'**
   String get echoAdd;
 
   /// No description provided for @echoFind.
@@ -42529,77 +42727,29 @@ abstract class AppLocalizations {
   /// **'Non riesco a collegarlo: {reason}'**
   String echoLinkFailed(String reason);
 
-  /// No description provided for @echoGuide.
-  ///
-  /// In it, this message translates to:
-  /// **'Come si prepara un Echo'**
-  String get echoGuide;
-
   /// No description provided for @echoGuideRisk.
   ///
   /// In it, this message translates to:
-  /// **'Lo sblocco si fa a mano, da un computer Linux vero, e lo fai tu: BrainiacPlus non lo fa partire mai. Cancella l\'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.'**
+  /// **'Lo sblocco lo fai tu, da un computer Linux vero: BrainiacPlus non lo fa partire mai. Cancella l\'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.'**
   String get echoGuideRisk;
-
-  /// No description provided for @echoGuideStep1.
-  ///
-  /// In it, this message translates to:
-  /// **'Leggi il codice del modello sotto l\'Echo e cercalo nella tabella qui sotto.'**
-  String get echoGuideStep1;
-
-  /// No description provided for @echoGuideStep2.
-  ///
-  /// In it, this message translates to:
-  /// **'Tienilo lontano dal Wi-Fi e dall\'app Alexa: un aggiornamento di Amazon può chiudere la strada.'**
-  String get echoGuideStep2;
-
-  /// No description provided for @echoGuideStep3.
-  ///
-  /// In it, this message translates to:
-  /// **'Su un computer Linux segui la guida del progetto per il tuo modello: prima lo sblocco, poi «scripts/setup.sh».'**
-  String get echoGuideStep3;
-
-  /// No description provided for @echoGuideStep4.
-  ///
-  /// In it, this message translates to:
-  /// **'Conserva la cartella «secrets» che crea: senza la sua chiave non aggiorni più l\'Echo.'**
-  String get echoGuideStep4;
-
-  /// No description provided for @echoGuideStep5.
-  ///
-  /// In it, this message translates to:
-  /// **'Torna qui e premi «Cerca nella rete». Non aggiungerlo a Home Assistant, che ne prenderebbe il posto.'**
-  String get echoGuideStep5;
 
   /// No description provided for @echoEffortUsb.
   ///
   /// In it, this message translates to:
-  /// **'cavo micro-USB, senza aprirlo'**
+  /// **'Cavo USB'**
   String get echoEffortUsb;
-
-  /// No description provided for @echoEffortOpen.
-  ///
-  /// In it, this message translates to:
-  /// **'si apre, contatti senza saldare'**
-  String get echoEffortOpen;
 
   /// No description provided for @echoEffortSolder.
   ///
   /// In it, this message translates to:
-  /// **'si apre e si salda'**
+  /// **'Da saldare'**
   String get echoEffortSolder;
 
   /// No description provided for @echoModelTrial.
   ///
   /// In it, this message translates to:
-  /// **'ancora sperimentale'**
+  /// **'Sperimentale'**
   String get echoModelTrial;
-
-  /// No description provided for @echoModelsNot.
-  ///
-  /// In it, this message translates to:
-  /// **'Non funzionano: Echo Dot 3 del 2019–20 ({a}) ed Echo Dot 3 con orologio ({b}).'**
-  String echoModelsNot(String a, String b);
 
   /// No description provided for @echoOpenGuide.
   ///
@@ -42612,6 +42762,414 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il progetto su GitHub'**
   String get echoOpenProject;
+
+  /// No description provided for @echoWithClock.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} con orologio'**
+  String echoWithClock(String name);
+
+  /// No description provided for @echoHeroTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi vecchi Echo, senza Amazon'**
+  String get echoHeroTitle;
+
+  /// No description provided for @echoHowHear.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'Echo ti ascolta'**
+  String get echoHowHear;
+
+  /// No description provided for @echoHowThink.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer pensa'**
+  String get echoHowThink;
+
+  /// No description provided for @echoHowSpeak.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'Echo risponde'**
+  String get echoHowSpeak;
+
+  /// No description provided for @echoSayAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get echoSayAll;
+
+  /// No description provided for @echoAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso, e sulla stessa rete di questo computer.'**
+  String get echoAddHint;
+
+  /// No description provided for @echoWhich.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale Echo hai?'**
+  String get echoWhich;
+
+  /// No description provided for @echoWhichHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira l\'Echo: il codice è scritto in piccolo sulla base, sei fra lettere e numeri.'**
+  String get echoWhichHint;
+
+  /// No description provided for @echoCodeField.
+  ///
+  /// In it, this message translates to:
+  /// **'Per esempio RS03QR'**
+  String get echoCodeField;
+
+  /// No description provided for @echoCodeKnown.
+  ///
+  /// In it, this message translates to:
+  /// **'È un {name}: si può fare.'**
+  String echoCodeKnown(String name);
+
+  /// No description provided for @echoCodeRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'È un {name}: per questo modello non c\'è ancora un modo.'**
+  String echoCodeRefused(String name);
+
+  /// No description provided for @echoCodeUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non conosco questo codice. Ricontrollalo, o cercalo nella pagina del progetto.'**
+  String get echoCodeUnknown;
+
+  /// No description provided for @echoOpenModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la guida'**
+  String get echoOpenModel;
+
+  /// No description provided for @echoGroupEasy.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza aprirlo'**
+  String get echoGroupEasy;
+
+  /// No description provided for @echoGroupEasyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Basta un cavo micro-USB: comincia da questi.'**
+  String get echoGroupEasyHint;
+
+  /// No description provided for @echoGroupHard.
+  ///
+  /// In it, this message translates to:
+  /// **'Da aprire'**
+  String get echoGroupHard;
+
+  /// No description provided for @echoGroupHardHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tre fili da saldare sulla scheda: serve mano ferma.'**
+  String get echoGroupHardHint;
+
+  /// No description provided for @echoGroupNot.
+  ///
+  /// In it, this message translates to:
+  /// **'Simili, ma non si può'**
+  String get echoGroupNot;
+
+  /// No description provided for @echoGroupNotHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Da fuori sono uguali a un Echo Dot 3: li distingue solo il codice.'**
+  String get echoGroupNotHint;
+
+  /// No description provided for @echoNotYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si può ancora'**
+  String get echoNotYet;
+
+  /// No description provided for @echoGuideFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara il tuo {name}'**
+  String echoGuideFor(String name);
+
+  /// No description provided for @echoGuideBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i modelli'**
+  String get echoGuideBack;
+
+  /// No description provided for @echoGuideProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} passi su {all}'**
+  String echoGuideProgress(int done, int all);
+
+  /// No description provided for @echoGuideFinished.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto: di\' «Alexa» e chiedigli qualcosa.'**
+  String get echoGuideFinished;
+
+  /// No description provided for @echoStepDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get echoStepDone;
+
+  /// No description provided for @echoStepUndo.
+  ///
+  /// In it, this message translates to:
+  /// **'Da rifare'**
+  String get echoStepUndo;
+
+  /// No description provided for @echoCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il comando'**
+  String get echoCopy;
+
+  /// No description provided for @echoCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get echoCopied;
+
+  /// No description provided for @echoStepCode.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla il codice'**
+  String get echoStepCode;
+
+  /// No description provided for @echoStepCodeText.
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto l\'Echo dev\'esserci scritto {code}. Se il codice è un altro, anche con la stessa forma, fermati: questa guida non vale per lui.'**
+  String echoStepCodeText(String code);
+
+  /// No description provided for @echoStepAlone.
+  ///
+  /// In it, this message translates to:
+  /// **'Tienilo lontano da Amazon'**
+  String get echoStepAlone;
+
+  /// No description provided for @echoStepAloneText.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente Wi-Fi, niente app Alexa, e per ora staccato dalla corrente: un aggiornamento può chiudere la strada. Più è vecchio il programma che ha dentro, più è facile che lo sblocco riesca.'**
+  String get echoStepAloneText;
+
+  /// No description provided for @echoStepPc.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara un computer Linux'**
+  String get echoStepPc;
+
+  /// No description provided for @echoStepPcText.
+  ///
+  /// In it, this message translates to:
+  /// **'Linux dev\'essere sul computer vero, anche da una chiavetta USB: macchine virtuali, WSL e macOS non vanno bene. Nel terminale scarica il progetto:'**
+  String get echoStepPcText;
+
+  /// No description provided for @echoHostLinux.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer ha Linux: puoi usare questo.'**
+  String get echoHostLinux;
+
+  /// No description provided for @echoHostMac.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è un Mac: lo sblocco va fatto da un altro computer. Poi l\'Echo si usa anche da qui.'**
+  String get echoHostMac;
+
+  /// No description provided for @echoHostWindows.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è Windows: lo sblocco va fatto da Linux. Poi l\'Echo si usa anche da qui, ma solo per volume, microfono e annunci.'**
+  String get echoHostWindows;
+
+  /// No description provided for @echoOpenWindows.
+  ///
+  /// In it, this message translates to:
+  /// **'Finire da Windows un Echo già sbloccato'**
+  String get echoOpenWindows;
+
+  /// No description provided for @echoStepCable.
+  ///
+  /// In it, this message translates to:
+  /// **'Trova il cavo giusto'**
+  String get echoStepCable;
+
+  /// No description provided for @echoStepCableText.
+  ///
+  /// In it, this message translates to:
+  /// **'Un cavo micro-USB che porti anche i dati, non solo la corrente. Quando attaccarlo te lo dice l\'installazione.'**
+  String get echoStepCableText;
+
+  /// No description provided for @echoStepWires.
+  ///
+  /// In it, this message translates to:
+  /// **'Aprilo e collega tre fili'**
+  String get echoStepWires;
+
+  /// No description provided for @echoStepWiresText.
+  ///
+  /// In it, this message translates to:
+  /// **'Taglia un cavo USB con la spina grande (USB-A) e salda tre fili sulla scheda dell\'Echo. La corrente arriva sempre dal suo alimentatore, mai dal cavo.'**
+  String get echoStepWiresText;
+
+  /// No description provided for @echoWireBlack.
+  ///
+  /// In it, this message translates to:
+  /// **'Nero'**
+  String get echoWireBlack;
+
+  /// No description provided for @echoWireWhite.
+  ///
+  /// In it, this message translates to:
+  /// **'Bianco'**
+  String get echoWireWhite;
+
+  /// No description provided for @echoWireGreen.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde'**
+  String get echoWireGreen;
+
+  /// No description provided for @echoWireRed.
+  ///
+  /// In it, this message translates to:
+  /// **'Rosso'**
+  String get echoWireRed;
+
+  /// No description provided for @echoWireNone.
+  ///
+  /// In it, this message translates to:
+  /// **'A niente: isola la punta'**
+  String get echoWireNone;
+
+  /// No description provided for @echoPadCentre.
+  ///
+  /// In it, this message translates to:
+  /// **'Quella al centro delle nove'**
+  String get echoPadCentre;
+
+  /// No description provided for @echoPadBelow.
+  ///
+  /// In it, this message translates to:
+  /// **'Quella sotto il centro'**
+  String get echoPadBelow;
+
+  /// No description provided for @echoPadBelowLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'angolo a sinistra di quella'**
+  String get echoPadBelowLeft;
+
+  /// No description provided for @echoPadNever.
+  ///
+  /// In it, this message translates to:
+  /// **'{pad} porta 12 volt: coprila col nastro prima di saldare.'**
+  String echoPadNever(String pad);
+
+  /// No description provided for @echoHolderText.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza saldare: un supporto stampato in 3D tiene i fili premuti sulla scheda. Se si muove, lo sblocco si interrompe e si riprova.'**
+  String get echoHolderText;
+
+  /// No description provided for @echoOpenHolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Supporto da stampare'**
+  String get echoOpenHolder;
+
+  /// No description provided for @echoOpenPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina del modello'**
+  String get echoOpenPage;
+
+  /// No description provided for @echoStepSetup.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia l\'installazione guidata'**
+  String get echoStepSetup;
+
+  /// No description provided for @echoStepSetupText.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal terminale, nella cartella del progetto. Ti accompagna passo per passo, controlla l\'Echo e, se la interrompi, riparte da dove eri. Prima di cancellare l\'Echo ti fa scrivere «yes».'**
+  String get echoStepSetupText;
+
+  /// No description provided for @echoStepSetupAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Per questo modello pensa anche allo sblocco: segui quello che chiede, compreso quando staccare e riattaccare la corrente.'**
+  String get echoStepSetupAll;
+
+  /// No description provided for @echoStepUnlock.
+  ///
+  /// In it, this message translates to:
+  /// **'Sblocca a mano'**
+  String get echoStepUnlock;
+
+  /// No description provided for @echoStepUnlockText.
+  ///
+  /// In it, this message translates to:
+  /// **'A un certo punto l\'installazione si ferma e ti manda alla discussione del tuo modello su XDA: lo sblocco lo fai tu, come dice lì, dal primo messaggio. Quando hai finito premi Invio nel terminale: controlla e prosegue.'**
+  String get echoStepUnlockText;
+
+  /// No description provided for @echoOpenThread.
+  ///
+  /// In it, this message translates to:
+  /// **'Discussione su XDA'**
+  String get echoOpenThread;
+
+  /// No description provided for @echoStepHand.
+  ///
+  /// In it, this message translates to:
+  /// **'Segui la pagina del modello'**
+  String get echoStepHand;
+
+  /// No description provided for @echoStepHandText.
+  ///
+  /// In it, this message translates to:
+  /// **'Per questo Echo l\'installazione guidata non c\'è ancora: sblocco e installazione si fanno a mano, un comando alla volta, come dice la sua pagina.'**
+  String get echoStepHandText;
+
+  /// No description provided for @echoStepKeep.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti al sicuro la chiave'**
+  String get echoStepKeep;
+
+  /// No description provided for @echoStepKeepText.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia da parte il file «secrets/update.key» che l\'installazione ha creato: senza, non aggiorni più l\'Echo dal computer.'**
+  String get echoStepKeepText;
+
+  /// No description provided for @echoStepLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegalo a BrainiacPlus'**
+  String get echoStepLink;
+
+  /// No description provided for @echoStepLinkText.
+  ///
+  /// In it, this message translates to:
+  /// **'Con l\'Echo acceso e sulla stessa rete di questo computer. Non aggiungerlo a Home Assistant, che ne prenderebbe il posto: un Echo serve un assistente per volta.'**
+  String get echoStepLinkText;
+
+  /// No description provided for @echoLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Echo e Alexa sono marchi di Amazon, che non c\'entra con BrainiacPlus. Lo sblocco è lavoro di R0rt1z2 e di gamer-firebreak, il programma sull\'Echo di echo-dot-assist. Disegni nostri.'**
+  String get echoLegal;
 
   /// No description provided for @expTabAi.
   ///
@@ -47754,6 +48312,3426 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Rimanda la richiesta'**
   String get pacResend;
+
+  /// No description provided for @igTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram'**
+  String get igTitle;
+
+  /// No description provided for @igSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Reel e storie video sui tuoi profili, dal computer.'**
+  String get igSub;
+
+  /// No description provided for @igStatusTodo.
+  ///
+  /// In it, this message translates to:
+  /// **'da collegare'**
+  String get igStatusTodo;
+
+  /// No description provided for @igStatusKey.
+  ///
+  /// In it, this message translates to:
+  /// **'chiave da rifare'**
+  String get igStatusKey;
+
+  /// No description provided for @igStatusReady.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{un profilo} other{{count} profili}}'**
+  String igStatusReady(int count);
+
+  /// No description provided for @igStatusBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'sto pubblicando'**
+  String get igStatusBusy;
+
+  /// No description provided for @igStatusTrial.
+  ///
+  /// In it, this message translates to:
+  /// **'prova in corso'**
+  String get igStatusTrial;
+
+  /// No description provided for @igHeadTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica su Instagram'**
+  String get igHeadTitle;
+
+  /// No description provided for @igHeadIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Reel e storie video dal tuo computer ai tuoi profili. Niente esce senza il tuo sì.'**
+  String get igHeadIntro;
+
+  /// No description provided for @igChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedo a Instagram come stanno i profili…'**
+  String get igChecking;
+
+  /// No description provided for @igCheckedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllato con Instagram alle {time}.'**
+  String igCheckedAt(String time);
+
+  /// No description provided for @igOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram non risponde: quello che vedi è di prima.'**
+  String get igOffline;
+
+  /// No description provided for @igMenuKey.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia chiave'**
+  String get igMenuKey;
+
+  /// No description provided for @igMenuApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri le tue app su Meta'**
+  String get igMenuApp;
+
+  /// No description provided for @igMenuOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Scollega'**
+  String get igMenuOff;
+
+  /// No description provided for @igOffTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scollegare Instagram?'**
+  String get igOffTitle;
+
+  /// No description provided for @igOffBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tolgo la chiave da questo computer. I post già usciti restano dove sono. Su Meta la chiave vale ancora, finché non la revochi lì.'**
+  String get igOffBody;
+
+  /// No description provided for @igFoundTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è già una chiave di Instagram su questo computer'**
+  String get igFoundTitle;
+
+  /// No description provided for @igFoundBody.
+  ///
+  /// In it, this message translates to:
+  /// **'La usa un altro programma, instagram-mcp. Se vuoi la copio qui: prima chiedo a Meta quali profili apre.'**
+  String get igFoundBody;
+
+  /// No description provided for @igFoundGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa questa chiave'**
+  String get igFoundGo;
+
+  /// No description provided for @igNewKey.
+  ///
+  /// In it, this message translates to:
+  /// **'Preferisco farne una nuova'**
+  String get igNewKey;
+
+  /// No description provided for @igStepsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tre cose da fare una volta sola su Meta'**
+  String get igStepsTitle;
+
+  /// No description provided for @igStepsWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'È la strada ufficiale, gratuita: l\'app e la chiave sono tue, senza altri servizi in mezzo. I nomi fra virgolette sono quelli di Meta, in inglese.'**
+  String get igStepsWhy;
+
+  /// No description provided for @igStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua app su Meta'**
+  String get igStep1;
+
+  /// No description provided for @igStep1How.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea un\'app e collegala a un portfolio business: senza, la scheda che serve non compare. Tra i casi d\'uso scegli «Manage messaging & content on Instagram» e premi «Customize».'**
+  String get igStep1How;
+
+  /// No description provided for @igStep1Open.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tue app'**
+  String get igStep1Open;
+
+  /// No description provided for @igStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'I profili su cui pubblicare'**
+  String get igStep2;
+
+  /// No description provided for @igStep2How.
+  ///
+  /// In it, this message translates to:
+  /// **'Nella scheda «API setup with Unified login» premi «Add account» per ogni profilo: dev\'essere Creator o Business. Poi accetta l\'invito su Instagram, in «Tester Invites».'**
+  String get igStep2How;
+
+  /// No description provided for @igStep2Open.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli inviti'**
+  String get igStep2Open;
+
+  /// No description provided for @igStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave'**
+  String get igStep3;
+
+  /// No description provided for @igStep3How.
+  ///
+  /// In it, this message translates to:
+  /// **'Nella stessa scheda premi «Generate token» accanto al profilo e copiala: Meta la mostra una volta sola. Poi torna qui e incollala.'**
+  String get igStep3How;
+
+  /// No description provided for @igLimitsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di metterla qui'**
+  String get igLimitsTitle;
+
+  /// No description provided for @igLimitsPower.
+  ///
+  /// In it, this message translates to:
+  /// **'Con questa chiave si può pubblicare sui tuoi profili. La tengo in un file che apre solo il tuo utente e la nascondo a ogni modello. La togli quando vuoi, qui o su Meta.'**
+  String get igLimitsPower;
+
+  /// No description provided for @igLimitsClosed.
+  ///
+  /// In it, this message translates to:
+  /// **'I comandi dell\'agente girano in una sandbox dove quella cartella non c\'è. Con un\'eccezione: nei progetti in cui accendi Docker, l\'agente può leggere ogni file, chiave compresa.'**
+  String get igLimitsClosed;
+
+  /// No description provided for @igLimitsOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Su questo computer i comandi dell\'agente non girano in una sandbox: rifiuto quelli che nominano la chiave e la tolgo dalle loro risposte, ma è una difesa più debole. Un comando che la aggira potrebbe leggerla.'**
+  String get igLimitsOpen;
+
+  /// No description provided for @igPaste.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla la chiave dagli appunti'**
+  String get igPaste;
+
+  /// No description provided for @igPasteHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Non compare mai sullo schermo.'**
+  String get igPasteHint;
+
+  /// No description provided for @igPasteFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima leggi qui sopra e premi «Ho capito».'**
+  String get igPasteFirst;
+
+  /// No description provided for @igAsking.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedo a Meta quali profili apre…'**
+  String get igAsking;
+
+  /// No description provided for @igKeyEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Negli appunti non c\'è testo'**
+  String get igKeyEmpty;
+
+  /// No description provided for @igKeySecret.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è il segreto dell\'app, non la chiave'**
+  String get igKeySecret;
+
+  /// No description provided for @igKeyNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è un numero, non la chiave'**
+  String get igKeyNumber;
+
+  /// No description provided for @igKeyOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa non sembra una chiave di Meta'**
+  String get igKeyOther;
+
+  /// No description provided for @igKeyHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Quella giusta comincia con EAA ed è molto lunga: compare quando premi «Generate token».'**
+  String get igKeyHow;
+
+  /// No description provided for @igKeyOld.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa chiave non può mandare un file'**
+  String get igKeyOld;
+
+  /// No description provided for @igKeyOldHow.
+  ///
+  /// In it, this message translates to:
+  /// **'È del vecchio tipo, comincia con IG. Rifalla dalla scheda «API setup with Unified login».'**
+  String get igKeyOldHow;
+
+  /// No description provided for @igNoProfiles.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave è buona, ma non apre nessun profilo'**
+  String get igNoProfiles;
+
+  /// No description provided for @igNoProfilesHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Su Meta premi «Generate token» proprio accanto al profilo su cui vuoi pubblicare.'**
+  String get igNoProfilesHow;
+
+  /// No description provided for @igSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a salvare la chiave'**
+  String get igSaveFailed;
+
+  /// No description provided for @igNewPost.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo post'**
+  String get igNewPost;
+
+  /// No description provided for @igToday.
+  ///
+  /// In it, this message translates to:
+  /// **'oggi {used} su {total}'**
+  String igToday(int used, int total);
+
+  /// No description provided for @igNoPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'la chiave non può pubblicare qui'**
+  String get igNoPublish;
+
+  /// No description provided for @igReel.
+  ///
+  /// In it, this message translates to:
+  /// **'Reel'**
+  String get igReel;
+
+  /// No description provided for @igStory.
+  ///
+  /// In it, this message translates to:
+  /// **'Storia'**
+  String get igStory;
+
+  /// No description provided for @igReelHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a 15 minuti. Resta sul profilo e passa nel feed.'**
+  String get igReelHelp;
+
+  /// No description provided for @igStoryHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a 60 secondi. Sparisce dopo 24 ore, e non ha testo né collaboratori.'**
+  String get igStoryHelp;
+
+  /// No description provided for @igDrop.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina qui il video'**
+  String get igDrop;
+
+  /// No description provided for @igDropHint.
+  ///
+  /// In it, this message translates to:
+  /// **'MP4 o MOV, meglio in verticale 9:16. Le foto non ancora.'**
+  String get igDropHint;
+
+  /// No description provided for @igPick.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il video'**
+  String get igPick;
+
+  /// No description provided for @igPickTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il video da pubblicare'**
+  String get igPickTitle;
+
+  /// No description provided for @igPickOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia video'**
+  String get igPickOther;
+
+  /// No description provided for @igReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo {name}…'**
+  String igReading(String name);
+
+  /// No description provided for @igUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere {name}'**
+  String igUnreadable(String name);
+
+  /// No description provided for @igWatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda il video'**
+  String get igWatch;
+
+  /// No description provided for @igNoSound.
+  ///
+  /// In it, this message translates to:
+  /// **'senza audio'**
+  String get igNoSound;
+
+  /// No description provided for @igVidNotVideo.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è un video MP4 o MOV.'**
+  String get igVidNotVideo;
+
+  /// No description provided for @igVidIncomplete.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file è incompleto: finisce prima del video.'**
+  String get igVidIncomplete;
+
+  /// No description provided for @igVidNoPicture.
+  ///
+  /// In it, this message translates to:
+  /// **'C\'è solo l\'audio, mancano le immagini.'**
+  String get igVidNoPicture;
+
+  /// No description provided for @igVidTooShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Dura {value}: il minimo è 0:03.'**
+  String igVidTooShort(String value);
+
+  /// No description provided for @igVidTooLong.
+  ///
+  /// In it, this message translates to:
+  /// **'Dura {value}: il massimo è {limit}.'**
+  String igVidTooLong(String value, String limit);
+
+  /// No description provided for @igVidTooBig.
+  ///
+  /// In it, this message translates to:
+  /// **'Pesa {value}: il massimo è {limit}.'**
+  String igVidTooBig(String value, String limit);
+
+  /// No description provided for @igVidNoLength.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file non dice quanto dura: Instagram potrebbe rifiutarlo.'**
+  String get igVidNoLength;
+
+  /// No description provided for @igVidCodec.
+  ///
+  /// In it, this message translates to:
+  /// **'Le immagini sono in {value}: Instagram chiede H.264 o HEVC.'**
+  String igVidCodec(String value);
+
+  /// No description provided for @igVidAudio.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'audio è in {value}: Instagram chiede AAC.'**
+  String igVidAudio(String value);
+
+  /// No description provided for @igVidWide.
+  ///
+  /// In it, this message translates to:
+  /// **'È largo {value} pixel: Instagram ne accetta 1920.'**
+  String igVidWide(String value);
+
+  /// No description provided for @igVidFps.
+  ///
+  /// In it, this message translates to:
+  /// **'Va a {value} fotogrammi al secondo: Instagram ne chiede da 23 a 60.'**
+  String igVidFps(String value);
+
+  /// No description provided for @igVidRate.
+  ///
+  /// In it, this message translates to:
+  /// **'Ha {value} megabit al secondo: Instagram ne accetta 25.'**
+  String igVidRate(String value);
+
+  /// No description provided for @igVidShape.
+  ///
+  /// In it, this message translates to:
+  /// **'È {value}, non 9:16: si vedrà tagliato o con le bande.'**
+  String igVidShape(String value);
+
+  /// No description provided for @igVidIndex.
+  ///
+  /// In it, this message translates to:
+  /// **'Se Instagram lo rifiuta, esportalo con «fast start» acceso: l\'indice è in fondo al file.'**
+  String get igVidIndex;
+
+  /// No description provided for @igCaption.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo del reel'**
+  String get igCaption;
+
+  /// No description provided for @igCaptionHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi quello che si leggerà sotto il video'**
+  String get igCaptionHint;
+
+  /// No description provided for @igChars.
+  ///
+  /// In it, this message translates to:
+  /// **'{used} su 2200 caratteri'**
+  String igChars(int used);
+
+  /// No description provided for @igTags.
+  ///
+  /// In it, this message translates to:
+  /// **'{used} hashtag su 30'**
+  String igTags(int used);
+
+  /// No description provided for @igMentions.
+  ///
+  /// In it, this message translates to:
+  /// **'{used} menzioni su 20'**
+  String igMentions(int used);
+
+  /// No description provided for @igCollab.
+  ///
+  /// In it, this message translates to:
+  /// **'Collaboratori, fino a 3'**
+  String get igCollab;
+
+  /// No description provided for @igCollabHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricevono un invito: se lo accettano, il reel esce anche sul loro profilo.'**
+  String get igCollabHelp;
+
+  /// No description provided for @igCollabMany.
+  ///
+  /// In it, this message translates to:
+  /// **'Al massimo 3 collaboratori.'**
+  String get igCollabMany;
+
+  /// No description provided for @igCollabBad.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo nomi di Instagram: lettere, numeri, punti e trattini bassi.'**
+  String get igCollabBad;
+
+  /// No description provided for @igCover.
+  ///
+  /// In it, this message translates to:
+  /// **'Copertina'**
+  String get igCover;
+
+  /// No description provided for @igAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto con l\'AI'**
+  String get igAi;
+
+  /// No description provided for @igNoAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza l\'etichetta dell\'AI'**
+  String get igNoAi;
+
+  /// No description provided for @igAiHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiede a Instagram di mettere la sua etichetta sull\'AI.'**
+  String get igAiHelp;
+
+  /// No description provided for @igPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica su @{name}…'**
+  String igPublish(String name);
+
+  /// No description provided for @igTry.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova senza pubblicare'**
+  String get igTry;
+
+  /// No description provided for @igTryWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'La prova manda il video a Instagram e si ferma prima dell\'ultimo passo: non lo vede nessuno.'**
+  String get igTryWhy;
+
+  /// No description provided for @igFixFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima sistema quello che è segnato in rosso.'**
+  String get igFixFirst;
+
+  /// No description provided for @igPreview.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima'**
+  String get igPreview;
+
+  /// No description provided for @igPreviewEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui vedrai il video'**
+  String get igPreviewEmpty;
+
+  /// No description provided for @igPreviewNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a ricavarne una foto'**
+  String get igPreviewNone;
+
+  /// No description provided for @igPreviewFfmpeg.
+  ///
+  /// In it, this message translates to:
+  /// **'Per vedere una foto del video serve FFmpeg. Per pubblicare no.'**
+  String get igPreviewFfmpeg;
+
+  /// No description provided for @igPreviewNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima di BrainiacPlus: su Instagram avrà il suo aspetto.'**
+  String get igPreviewNote;
+
+  /// No description provided for @igWith.
+  ///
+  /// In it, this message translates to:
+  /// **'con {names}'**
+  String igWith(String names);
+
+  /// No description provided for @igNoCaption.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza testo'**
+  String get igNoCaption;
+
+  /// No description provided for @igConfirmReel.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicare il reel su @{name}?'**
+  String igConfirmReel(String name);
+
+  /// No description provided for @igConfirmStory.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicare la storia su @{name}?'**
+  String igConfirmStory(String name);
+
+  /// No description provided for @igConfirmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo vedranno tutti, subito. Da qui non si può togliere: si elimina da Instagram.'**
+  String get igConfirmBody;
+
+  /// No description provided for @igConfirmTwice.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo video l\'hai già pubblicato qui: {date}.'**
+  String igConfirmTwice(String date);
+
+  /// No description provided for @igConfirmGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica adesso'**
+  String get igConfirmGo;
+
+  /// No description provided for @igGoing.
+  ///
+  /// In it, this message translates to:
+  /// **'Verso @{name}'**
+  String igGoing(String name);
+
+  /// No description provided for @igTrying.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova su @{name}: non la vede nessuno'**
+  String igTrying(String name);
+
+  /// No description provided for @igStageChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo la chiave, i limiti e il file'**
+  String get igStageChecking;
+
+  /// No description provided for @igStageSending.
+  ///
+  /// In it, this message translates to:
+  /// **'Mando il video a Instagram'**
+  String get igStageSending;
+
+  /// No description provided for @igStageProcessing.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram lo prepara'**
+  String get igStageProcessing;
+
+  /// No description provided for @igStageProcessingWait.
+  ///
+  /// In it, this message translates to:
+  /// **'Può volerci qualche minuto. Intanto puoi fare altro nell\'app.'**
+  String get igStageProcessingWait;
+
+  /// No description provided for @igStagePublishing.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo rendo pubblico'**
+  String get igStagePublishing;
+
+  /// No description provided for @igStageReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Mi fermo qui'**
+  String get igStageReady;
+
+  /// No description provided for @igTooLate.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si ferma più: la richiesta è già partita.'**
+  String get igTooLate;
+
+  /// No description provided for @igReadyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'È pronto su Instagram, e non lo vede nessuno'**
+  String get igReadyTitle;
+
+  /// No description provided for @igReadyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram lo tiene per un giorno, poi lo butta da sé.'**
+  String get igReadyBody;
+
+  /// No description provided for @igReadyGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica…'**
+  String get igReadyGo;
+
+  /// No description provided for @igReadyLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Lascia perdere'**
+  String get igReadyLeave;
+
+  /// No description provided for @igDone.
+  ///
+  /// In it, this message translates to:
+  /// **'È su @{name}'**
+  String igDone(String name);
+
+  /// No description provided for @igDoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo vedono tutti da adesso.'**
+  String get igDoneBody;
+
+  /// No description provided for @igCaptionLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram l\'ha pubblicato senza il testo: aggiungilo da lì.'**
+  String get igCaptionLost;
+
+  /// No description provided for @igOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri su Instagram'**
+  String get igOpen;
+
+  /// No description provided for @igOpenProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda il profilo'**
+  String get igOpenProfile;
+
+  /// No description provided for @igAnother.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro post'**
+  String get igAnother;
+
+  /// No description provided for @igBackToPost.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna al post'**
+  String get igBackToPost;
+
+  /// No description provided for @igCheckAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla di nuovo'**
+  String get igCheckAgain;
+
+  /// No description provided for @igErrNetwork.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a raggiungere Instagram'**
+  String get igErrNetwork;
+
+  /// No description provided for @igErrNetworkHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla la connessione e riprova.'**
+  String get igErrNetworkHow;
+
+  /// No description provided for @igErrKey.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave di Instagram non vale più'**
+  String get igErrKey;
+
+  /// No description provided for @igErrKeyHow.
+  ///
+  /// In it, this message translates to:
+  /// **'È scaduta o è stata revocata. Rifalla su Meta con «Generate token» e incollala qui.'**
+  String get igErrKeyHow;
+
+  /// No description provided for @igErrNotAllowed.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa chiave non può pubblicare qui'**
+  String get igErrNotAllowed;
+
+  /// No description provided for @igErrNotAllowedHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Il profilo dev\'essere Creator o Business. Se lo è, rifai la chiave scegliendo quel profilo e il permesso di pubblicare.'**
+  String get igErrNotAllowedHow;
+
+  /// No description provided for @igErrSecret.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua app su Meta chiede anche il segreto'**
+  String get igErrSecret;
+
+  /// No description provided for @igErrSecretHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Nelle impostazioni avanzate della tua app spegni «Require App Secret», poi riprova.'**
+  String get igErrSecretHow;
+
+  /// No description provided for @igErrCalls.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppe richieste in poco tempo'**
+  String get igErrCalls;
+
+  /// No description provided for @igErrCallsHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram chiede di aspettare. Riprova più tardi.'**
+  String get igErrCallsHow;
+
+  /// No description provided for @igErrDaily.
+  ///
+  /// In it, this message translates to:
+  /// **'Per oggi le pubblicazioni sono finite'**
+  String get igErrDaily;
+
+  /// No description provided for @igErrDailyHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram le conta sulle ultime 24 ore. Riprova domani.'**
+  String get igErrDailyHow;
+
+  /// No description provided for @igErrRestricted.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram ha bloccato questa pubblicazione'**
+  String get igErrRestricted;
+
+  /// No description provided for @igErrRestrictedHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Il profilo può avere un limite, o il post gli sembra spam. Apri Instagram e guarda se c\'è un avviso.'**
+  String get igErrRestrictedHow;
+
+  /// No description provided for @igErrVideo.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram non accetta questo video'**
+  String get igErrVideo;
+
+  /// No description provided for @igErrVideoHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Esportalo in MP4, con immagini H.264, audio AAC e da 23 a 60 fotogrammi al secondo.'**
+  String get igErrVideoHow;
+
+  /// No description provided for @igErrCaption.
+  ///
+  /// In it, this message translates to:
+  /// **'Il testo è troppo lungo'**
+  String get igErrCaption;
+
+  /// No description provided for @igErrCaptionHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Il massimo è 2200 caratteri, con 30 hashtag.'**
+  String get igErrCaptionHow;
+
+  /// No description provided for @igErrTags.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppi hashtag'**
+  String get igErrTags;
+
+  /// No description provided for @igErrMentions.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppe menzioni'**
+  String get igErrMentions;
+
+  /// No description provided for @igErrMentionsHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Il massimo è 20.'**
+  String get igErrMentionsHow;
+
+  /// No description provided for @igErrCover.
+  ///
+  /// In it, this message translates to:
+  /// **'La copertina cade dopo la fine del video'**
+  String get igErrCover;
+
+  /// No description provided for @igErrCoverHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un momento prima.'**
+  String get igErrCoverHow;
+
+  /// No description provided for @igErrNotReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram non ha ancora finito col video'**
+  String get igErrNotReady;
+
+  /// No description provided for @igErrNotReadyHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova fra un minuto: riparto da dove eravamo.'**
+  String get igErrNotReadyHow;
+
+  /// No description provided for @igErrExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'Il post preparato è scaduto'**
+  String get igErrExpired;
+
+  /// No description provided for @igErrExpiredHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram lo tiene per un giorno solo. Riprova: lo rimando dal file.'**
+  String get igErrExpiredHow;
+
+  /// No description provided for @igErrTemporary.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram ha un problema'**
+  String get igErrTemporary;
+
+  /// No description provided for @igErrTemporaryHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Non dipende da te. Riprova fra poco.'**
+  String get igErrTemporaryHow;
+
+  /// No description provided for @igErrSlow.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram ci sta mettendo troppo'**
+  String get igErrSlow;
+
+  /// No description provided for @igErrSlowHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Dopo dieci minuti non aveva ancora finito. Riprova più tardi, o con un file più leggero.'**
+  String get igErrSlowHow;
+
+  /// No description provided for @igErrChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file è cambiato'**
+  String get igErrChanged;
+
+  /// No description provided for @igErrChangedHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è più quello che hai visto, quindi non l\'ho pubblicato. Sceglilo di nuovo.'**
+  String get igErrChangedHow;
+
+  /// No description provided for @igErrFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere il file'**
+  String get igErrFile;
+
+  /// No description provided for @igErrFileHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Guarda se è ancora al suo posto.'**
+  String get igErrFileHow;
+
+  /// No description provided for @igErrUnclear.
+  ///
+  /// In it, this message translates to:
+  /// **'Non so se il post è uscito'**
+  String get igErrUnclear;
+
+  /// No description provided for @igErrUnclearHow.
+  ///
+  /// In it, this message translates to:
+  /// **'La richiesta è partita e la risposta si è persa. Guarda il profilo, o fammi controllare di nuovo: non ne faccio mai un secondo.'**
+  String get igErrUnclearHow;
+
+  /// No description provided for @igErrOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram ha risposto di no'**
+  String get igErrOther;
+
+  /// No description provided for @igLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicati dall\'app'**
+  String get igLog;
+
+  /// No description provided for @igLogAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({count})'**
+  String igLogAll(int count);
+
+  /// No description provided for @igLogChat.
+  ///
+  /// In it, this message translates to:
+  /// **'dalla chat'**
+  String get igLogChat;
+
+  /// No description provided for @igLast.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi post di @{name}'**
+  String igLast(String name);
+
+  /// No description provided for @igPlainPost.
+  ///
+  /// In it, this message translates to:
+  /// **'Post'**
+  String get igPlainPost;
+
+  /// No description provided for @igLikes.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 mi piace} other{{count} mi piace}}'**
+  String igLikes(int count);
+
+  /// No description provided for @igComments.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 commento} other{{count} commenti}}'**
+  String igComments(int count);
+
+  /// No description provided for @igLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Instagram e il suo logo sono marchi di Meta Platforms, Inc. BrainiacPlus è un progetto indipendente, non affiliato a Meta né approvato da Meta.'**
+  String get igLegal;
+
+  /// No description provided for @igClosing.
+  ///
+  /// In it, this message translates to:
+  /// **'Un post per Instagram'**
+  String get igClosing;
+
+  /// No description provided for @taInWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'nella finestra aperta'**
+  String get taInWindow;
+
+  /// No description provided for @taNoWindow.
+  ///
+  /// In it, this message translates to:
+  /// **'senza finestra'**
+  String get taNoWindow;
+
+  /// No description provided for @taWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetta il tuo sì'**
+  String get taWaiting;
+
+  /// No description provided for @taThinking.
+  ///
+  /// In it, this message translates to:
+  /// **'Pensa al prossimo passo'**
+  String get taThinking;
+
+  /// No description provided for @taStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermato'**
+  String get taStopped;
+
+  /// No description provided for @taRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Non approvato'**
+  String get taRefused;
+
+  /// No description provided for @taDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get taDone;
+
+  /// No description provided for @taShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra le operazioni'**
+  String get taShow;
+
+  /// No description provided for @taHide.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi le operazioni'**
+  String get taHide;
+
+  /// No description provided for @taPicture.
+  ///
+  /// In it, this message translates to:
+  /// **'Il documento adesso, disegnato dal programma'**
+  String get taPicture;
+
+  /// No description provided for @taOperations.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 operazione} other{{count} operazioni}}'**
+  String taOperations(int count);
+
+  /// No description provided for @taEarlier.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 operazione prima} other{{count} operazioni prima}}'**
+  String taEarlier(int count);
+
+  /// No description provided for @taFailedOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riuscita'**
+  String get taFailedOne;
+
+  /// No description provided for @taFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non riuscita} other{{count} non riuscite}}'**
+  String taFailed(int count);
+
+  /// No description provided for @panelRevert.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla modifiche'**
+  String get panelRevert;
+
+  /// No description provided for @panelUnsaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche non salvate'**
+  String get panelUnsaved;
+
+  /// No description provided for @panelRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}»: tolta'**
+  String panelRemoved(String name);
+
+  /// No description provided for @panelNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente con queste parole.'**
+  String get panelNoMatch;
+
+  /// No description provided for @panelClearSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Pulisci la ricerca'**
+  String get panelClearSearch;
+
+  /// No description provided for @descViewGuided.
+  ///
+  /// In it, this message translates to:
+  /// **'Guidata'**
+  String get descViewGuided;
+
+  /// No description provided for @descViewText.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo'**
+  String get descViewText;
+
+  /// No description provided for @descWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'In una frase'**
+  String get descWhat;
+
+  /// No description provided for @descWhatHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa fa, detto a chi non lo conosce.'**
+  String get descWhatHint;
+
+  /// No description provided for @descWhatExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. Gestionale per palestre: iscritti, abbonamenti, ingressi.'**
+  String get descWhatExample;
+
+  /// No description provided for @descAudience.
+  ///
+  /// In it, this message translates to:
+  /// **'Per chi è'**
+  String get descAudience;
+
+  /// No description provided for @descAudienceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi lo usa, e in quale momento.'**
+  String get descAudienceHint;
+
+  /// No description provided for @descAudienceExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. Chi sta in reception, col cliente davanti.'**
+  String get descAudienceExample;
+
+  /// No description provided for @descDoes.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa fa'**
+  String get descDoes;
+
+  /// No description provided for @descDoesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tre o quattro cose che contano, una per riga.'**
+  String get descDoesHint;
+
+  /// No description provided for @descDoesExample.
+  ///
+  /// In it, this message translates to:
+  /// **'- Iscrive un cliente in due minuti\n- Avvisa quando scade l\'abbonamento'**
+  String get descDoesExample;
+
+  /// No description provided for @descNot.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa non fa'**
+  String get descNot;
+
+  /// No description provided for @descNotHint.
+  ///
+  /// In it, this message translates to:
+  /// **'I confini: così l\'agente non aggiunge ciò che non vuoi.'**
+  String get descNotHint;
+
+  /// No description provided for @descNotExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. Niente pagamenti online, per ora.'**
+  String get descNotExample;
+
+  /// No description provided for @descWords.
+  ///
+  /// In it, this message translates to:
+  /// **'Parole da usare'**
+  String get descWords;
+
+  /// No description provided for @descWordsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si chiamano le cose qui dentro.'**
+  String get descWordsHint;
+
+  /// No description provided for @descWordsExample.
+  ///
+  /// In it, this message translates to:
+  /// **'es. «Iscritto», mai «utente».'**
+  String get descWordsExample;
+
+  /// No description provided for @descBudget.
+  ///
+  /// In it, this message translates to:
+  /// **'{used} di {max} caratteri'**
+  String descBudget(int used, int max);
+
+  /// No description provided for @descOver.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppo lunga: l\'agente ne legge solo la prima parte'**
+  String get descOver;
+
+  /// No description provided for @descFromReadme.
+  ///
+  /// In it, this message translates to:
+  /// **'Prendi dal README'**
+  String get descFromReadme;
+
+  /// No description provided for @plTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Piano del progetto'**
+  String get plTitle;
+
+  /// No description provided for @plSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I passi, dal primo all\'ultimo. Si salva da solo in .brainiac/plan.md.'**
+  String get plSubtitle;
+
+  /// No description provided for @plNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso · passo {n}'**
+  String plNow(int n);
+
+  /// No description provided for @plRunNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui'**
+  String get plRunNow;
+
+  /// No description provided for @plMarkDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna fatto'**
+  String get plMarkDone;
+
+  /// No description provided for @plRunNextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Uno dopo l\'altro: si ferma se qualcosa non va'**
+  String get plRunNextHint;
+
+  /// No description provided for @plWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente ci sta lavorando'**
+  String get plWorking;
+
+  /// No description provided for @plBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'La chat è occupata: aspetta che finisca, poi esegui.'**
+  String get plBusy;
+
+  /// No description provided for @plAllDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i passi sono fatti'**
+  String get plAllDone;
+
+  /// No description provided for @plAllDoneHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi qui sotto quello che viene dopo.'**
+  String get plAllDoneHint;
+
+  /// No description provided for @plHideDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi i fatti'**
+  String get plHideDone;
+
+  /// No description provided for @plShowDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra i fatti'**
+  String get plShowDone;
+
+  /// No description provided for @plGoal.
+  ///
+  /// In it, this message translates to:
+  /// **'Obiettivo'**
+  String get plGoal;
+
+  /// No description provided for @plGoalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove vuoi arrivare, in una riga'**
+  String get plGoalHint;
+
+  /// No description provided for @plMove.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta il passo'**
+  String get plMove;
+
+  /// No description provided for @plEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessun piano'**
+  String get plEmptyTitle;
+
+  /// No description provided for @setTry.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova'**
+  String get setTry;
+
+  /// No description provided for @setTrySave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva, poi prova'**
+  String get setTrySave;
+
+  /// No description provided for @setWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove si apre'**
+  String get setWhere;
+
+  /// No description provided for @rlSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra le regole'**
+  String get rlSearch;
+
+  /// No description provided for @rlAddTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi a «{name}»'**
+  String rlAddTo(String name);
+
+  /// No description provided for @rlFlip.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa da obbligatoria a preferenza e viceversa'**
+  String get rlFlip;
+
+  /// No description provided for @memViewNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatti'**
+  String get memViewNotes;
+
+  /// No description provided for @memSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nella memoria'**
+  String get memSearch;
+
+  /// No description provided for @memAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi il fatto'**
+  String get memAdd;
+
+  /// No description provided for @memAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un fatto da ricordare'**
+  String get memAddHint;
+
+  /// No description provided for @memEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun fatto ancora'**
+  String get memEmptyTitle;
+
+  /// No description provided for @memEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi qui sotto ciò che l\'assistente deve sapere sempre: dove sta il deploy, che database usi, le scelte già fatte.'**
+  String get memEmptyBody;
+
+  /// No description provided for @memNothingYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora vuota'**
+  String get memNothingYet;
+
+  /// No description provided for @memAllRead.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'assistente la legge tutta'**
+  String get memAllRead;
+
+  /// No description provided for @memOver.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Troppo lunga: l\'inizio resta fuori} one{Troppo lunga: 1 fatto vecchio resta fuori} other{Troppo lunga: {count} fatti vecchi restano fuori}}'**
+  String memOver(int count);
+
+  /// No description provided for @memNotRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Non letto'**
+  String get memNotRead;
+
+  /// No description provided for @skEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna skill ancora'**
+  String get skEmptyTitle;
+
+  /// No description provided for @skEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Una skill è una procedura già scritta: la richiami con un clic e l\'assistente la segue passo per passo.'**
+  String get skEmptyBody;
+
+  /// No description provided for @skSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra le skill'**
+  String get skSearch;
+
+  /// No description provided for @skUseHint.
+  ///
+  /// In it, this message translates to:
+  /// **'La mette nella chat, pronta da inviare'**
+  String get skUseHint;
+
+  /// No description provided for @skWhen.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando usarla (facoltativo)'**
+  String get skWhen;
+
+  /// No description provided for @skWhenHint.
+  ///
+  /// In it, this message translates to:
+  /// **'es. prima di ogni rilascio'**
+  String get skWhenHint;
+
+  /// No description provided for @skWhenPill.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando: {when}'**
+  String skWhenPill(String when);
+
+  /// No description provided for @skOnlyYou.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo quando la chiami tu'**
+  String get skOnlyYou;
+
+  /// No description provided for @skOnlyYouTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo quando la chiamo io'**
+  String get skOnlyYouTitle;
+
+  /// No description provided for @skOnlyYouHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento: l\'assistente la usa da solo quando serve.'**
+  String get skOnlyYouHint;
+
+  /// No description provided for @srcEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla qui sotto una pagina che vuoi tenere, o un elenco intero: il titolo lo leggo io. Le ricerche aggiungono le loro da sole.'**
+  String get srcEmptyBody;
+
+  /// No description provided for @srcSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca fra le fonti'**
+  String get srcSearch;
+
+  /// No description provided for @srcAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla uno o più indirizzi https://…'**
+  String get srcAddHint;
+
+  /// No description provided for @srcNotebookHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il taccuino di Google che risponde partendo dalle tue fonti.'**
+  String get srcNotebookHint;
+
+  /// No description provided for @agentsSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un ruolo o un linguaggio'**
+  String get agentsSearch;
+
+  /// No description provided for @agentsWho.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi è'**
+  String get agentsWho;
+
+  /// No description provided for @agentsWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove lavora'**
+  String get agentsWhere;
+
+  /// No description provided for @agentsUses.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa può usare'**
+  String get agentsUses;
+
+  /// No description provided for @agToolRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggere i file'**
+  String get agToolRead;
+
+  /// No description provided for @agToolList.
+  ///
+  /// In it, this message translates to:
+  /// **'Elencare le cartelle'**
+  String get agToolList;
+
+  /// No description provided for @agToolMap.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa del codice'**
+  String get agToolMap;
+
+  /// No description provided for @agToolGrep.
+  ///
+  /// In it, this message translates to:
+  /// **'Cercare nel codice'**
+  String get agToolGrep;
+
+  /// No description provided for @agToolEdit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modificare i file'**
+  String get agToolEdit;
+
+  /// No description provided for @agToolWrite.
+  ///
+  /// In it, this message translates to:
+  /// **'Creare file'**
+  String get agToolWrite;
+
+  /// No description provided for @agToolRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Eseguire comandi'**
+  String get agToolRun;
+
+  /// No description provided for @agToolVerify.
+  ///
+  /// In it, this message translates to:
+  /// **'Verificare il progetto'**
+  String get agToolVerify;
+
+  /// No description provided for @agToolSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cercare sul web'**
+  String get agToolSearch;
+
+  /// No description provided for @agToolFetch.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggere pagine web'**
+  String get agToolFetch;
+
+  /// No description provided for @agToolStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'Stato del computer'**
+  String get agToolStatus;
+
+  /// No description provided for @agToolRemember.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricordare fatti'**
+  String get agToolRemember;
+
+  /// No description provided for @agToolPropose.
+  ///
+  /// In it, this message translates to:
+  /// **'Proporre regole e piani'**
+  String get agToolPropose;
+
+  /// No description provided for @agToolGenerate.
+  ///
+  /// In it, this message translates to:
+  /// **'Generare immagini'**
+  String get agToolGenerate;
+
+  /// No description provided for @agToolImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto dal web'**
+  String get agToolImages;
+
+  /// No description provided for @agToolMcp.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumenti collegati (MCP)'**
+  String get agToolMcp;
+
+  /// No description provided for @envSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca una variabile'**
+  String get envSearch;
+
+  /// No description provided for @envPaste.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla più variabili'**
+  String get envPaste;
+
+  /// No description provided for @envPasteFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Incolla qui le righe di un .env} one{Trovata 1 variabile} other{Trovate {count} variabili}}'**
+  String envPasteFound(int count);
+
+  /// No description provided for @envPasteChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambiano valore: {names}'**
+  String envPasteChanges(String names);
+
+  /// No description provided for @envCopyValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il valore'**
+  String get envCopyValue;
+
+  /// No description provided for @envEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna variabile ancora'**
+  String get envEmptyTitle;
+
+  /// No description provided for @envEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiavi, indirizzi e porte che il progetto legge quando parte. Restano sul tuo computer.'**
+  String get envEmptyBody;
+
+  /// No description provided for @envMissingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Manca 1 variabile} other{Mancano {count} variabili}}'**
+  String envMissingTitle(int count);
+
+  /// No description provided for @envMissingHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file d\'esempio del progetto le chiede. Un clic per scriverne il valore.'**
+  String get envMissingHint;
+
+  /// No description provided for @engineLocalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Gratis e privato: risponde il motore scelto nelle Impostazioni.'**
+  String get engineLocalHint;
+
+  /// No description provided for @engineCloudHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Più potente, a pagamento: usa la chiave di questo progetto.'**
+  String get engineCloudHint;
+
+  /// No description provided for @engineService.
+  ///
+  /// In it, this message translates to:
+  /// **'Servizio'**
+  String get engineService;
+
+  /// No description provided for @engineModelSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello'**
+  String get engineModelSection;
+
+  /// No description provided for @enginePriceOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'{input} \$ letti · {output} \$ scritti, per milione di token'**
+  String enginePriceOnly(String input, String output);
+
+  /// No description provided for @engineKeySection.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave API'**
+  String get engineKeySection;
+
+  /// No description provided for @engineSpendSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto può spendere'**
+  String get engineSpendSection;
+
+  /// No description provided for @engineReadSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto legge ogni volta'**
+  String get engineReadSection;
+
+  /// No description provided for @engineLeavesSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa esce dal computer'**
+  String get engineLeavesSection;
+
+  /// No description provided for @cafHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Le app ArtCraft che aprono e modificano i file di questo progetto · .brainiac/craft.json'**
+  String get cafHint;
+
+  /// No description provided for @cafEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna app collegata'**
+  String get cafEmptyTitle;
+
+  /// No description provided for @cafEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegane una: apre i file con un clic e l\'agente può usarla.'**
+  String get cafEmptyBody;
+
+  /// No description provided for @cafLinkApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega {name}'**
+  String cafLinkApp(String name);
+
+  /// No description provided for @cafUnlinked.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} tolta dal progetto'**
+  String cafUnlinked(String name);
+
+  /// No description provided for @pdbPanelHint.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati del progetto: uno per provare qui, uno vero per i clienti'**
+  String get pdbPanelHint;
+
+  /// No description provided for @thrNewSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo thread'**
+  String get thrNewSection;
+
+  /// No description provided for @thrEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun thread'**
+  String get thrEmptyTitle;
+
+  /// No description provided for @thrEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Dagli un obiettivo qui sopra, o chiedilo alla chat del progetto.'**
+  String get thrEmptyBody;
+
+  /// No description provided for @bpHeroLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brand «{name}» come si vede'**
+  String bpHeroLabel(String name);
+
+  /// No description provided for @bpDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema scuro'**
+  String get bpDark;
+
+  /// No description provided for @bpLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema chiaro'**
+  String get bpLight;
+
+  /// No description provided for @bpSampleTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Un titolo di prova'**
+  String get bpSampleTitle;
+
+  /// No description provided for @bpSampleBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Così si legge un testo con questi colori.'**
+  String get bpSampleBody;
+
+  /// No description provided for @bpSampleButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Pulsante'**
+  String get bpSampleButton;
+
+  /// No description provided for @bpSampleTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Novità'**
+  String get bpSampleTag;
+
+  /// No description provided for @bpOnWhite.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul bianco'**
+  String get bpOnWhite;
+
+  /// No description provided for @bpOnBlack.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul nero'**
+  String get bpOnBlack;
+
+  /// No description provided for @bpOnPrimary.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul tuo colore'**
+  String get bpOnPrimary;
+
+  /// No description provided for @bpSection.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, overview{Panoramica} name{Nome} logo{Logo} colors{Colori} fonts{Caratteri} graphics{Grafiche} use{Usa} other{{name}}}'**
+  String bpSection(String name);
+
+  /// No description provided for @bpStateNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Da creare'**
+  String get bpStateNone;
+
+  /// No description provided for @bpStateNoTagline.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca la tagline'**
+  String get bpStateNoTagline;
+
+  /// No description provided for @bpStateNoLogo.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun logo'**
+  String get bpStateNoLogo;
+
+  /// No description provided for @bpStateLogoWeak.
+  ///
+  /// In it, this message translates to:
+  /// **'Da sistemare per le icone'**
+  String get bpStateLogoWeak;
+
+  /// No description provided for @bpStateFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file} other{{count} file}}'**
+  String bpStateFiles(int count);
+
+  /// No description provided for @bpStateContrast.
+  ///
+  /// In it, this message translates to:
+  /// **'Si legge bene ({grade})'**
+  String bpStateContrast(String grade);
+
+  /// No description provided for @bpStateContrastLow.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo poco leggibile'**
+  String get bpStateContrastLow;
+
+  /// No description provided for @bpStateFonts.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} di 3 scelti'**
+  String bpStateFonts(int count);
+
+  /// No description provided for @bpStateNoGraphics.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna, facoltative'**
+  String get bpStateNoGraphics;
+
+  /// No description provided for @bpAppliedNever.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ancora nel progetto'**
+  String get bpAppliedNever;
+
+  /// No description provided for @bpAppliedStale.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche non ancora nel progetto'**
+  String get bpAppliedStale;
+
+  /// No description provided for @bpAppliedDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Già nel progetto'**
+  String get bpAppliedDone;
+
+  /// No description provided for @bpAppliedNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui non ci sono file da scrivere'**
+  String get bpAppliedNothing;
+
+  /// No description provided for @bpNextTagline.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi la tagline'**
+  String get bpNextTagline;
+
+  /// No description provided for @bpNextLogo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi il logo'**
+  String get bpNextLogo;
+
+  /// No description provided for @bpNextLogoWeak.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema il logo per le icone'**
+  String get bpNextLogoWeak;
+
+  /// No description provided for @bpNextColors.
+  ///
+  /// In it, this message translates to:
+  /// **'Rendi leggibili i colori'**
+  String get bpNextColors;
+
+  /// No description provided for @bpNextFonts.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli i caratteri'**
+  String get bpNextFonts;
+
+  /// No description provided for @bpNextApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta il brand nel progetto'**
+  String get bpNextApply;
+
+  /// No description provided for @bpNextDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brand è completo'**
+  String get bpNextDone;
+
+  /// No description provided for @bpNextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il prossimo passo'**
+  String get bpNextHint;
+
+  /// No description provided for @bpNextDoneHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Usalo: sito, archivio, agente'**
+  String get bpNextDoneHint;
+
+  /// No description provided for @bpEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo progetto non ha ancora un brand'**
+  String get bpEmptyTitle;
+
+  /// No description provided for @bpEmptyText.
+  ///
+  /// In it, this message translates to:
+  /// **'Un nome, un logo, i colori e i caratteri: poi il progetto e l’agente usano sempre quelli.'**
+  String get bpEmptyText;
+
+  /// No description provided for @bpCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea il brand'**
+  String get bpCreate;
+
+  /// No description provided for @bpCreateFromLogo.
+  ///
+  /// In it, this message translates to:
+  /// **'Parti dal logo'**
+  String get bpCreateFromLogo;
+
+  /// No description provided for @bpSaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvo…'**
+  String get bpSaving;
+
+  /// No description provided for @bpNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Da salvare'**
+  String get bpNotSaved;
+
+  /// No description provided for @bpAllSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto salvato'**
+  String get bpAllSaved;
+
+  /// No description provided for @bpUndoTip.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna a prima dell’ultima modifica salvata'**
+  String get bpUndoTip;
+
+  /// No description provided for @bpTaglineHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti serve un’idea?'**
+  String get bpTaglineHelp;
+
+  /// No description provided for @bpTaglineHelpHint.
+  ///
+  /// In it, this message translates to:
+  /// **'L’agente legge il progetto e propone tre tagline.'**
+  String get bpTaglineHelpHint;
+
+  /// No description provided for @bpAskTagline.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi tre tagline'**
+  String get bpAskTagline;
+
+  /// No description provided for @bpAskTaglinePrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi il progetto e proponi tre tagline per «{name}», ognuna sotto i 60 caratteri, con una riga sul perché.'**
+  String bpAskTaglinePrompt(String name);
+
+  /// No description provided for @bpGrounds.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove funziona'**
+  String get bpGrounds;
+
+  /// No description provided for @bpGroundsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Se su uno sfondo sparisce, aggiungi una variante.'**
+  String get bpGroundsHint;
+
+  /// No description provided for @bpSamples.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si vede'**
+  String get bpSamples;
+
+  /// No description provided for @bpSamplesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo, scheda e pulsanti con i tuoi colori.'**
+  String get bpSamplesHint;
+
+  /// No description provided for @bpPairings.
+  ///
+  /// In it, this message translates to:
+  /// **'Abbinamenti pronti'**
+  String get bpPairings;
+
+  /// No description provided for @bpPairingsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tre famiglie che stanno bene insieme, con un tocco.'**
+  String get bpPairingsHint;
+
+  /// No description provided for @bpPairing.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, modern{Moderno} elegant{Elegante} friendly{Amichevole} other{{name}}}'**
+  String bpPairing(String name);
+
+  /// No description provided for @bpRoleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, display{Nome, titoli e numeri grandi} body{Tutto quello che si legge} mono{Codice e dati} other{{name}}}'**
+  String bpRoleHint(String name);
+
+  /// No description provided for @bpShape.
+  ///
+  /// In it, this message translates to:
+  /// **'{name, select, all{Tutte} square{Quadrate} portrait{Verticali} landscape{Orizzontali} other{{name}}}'**
+  String bpShape(String name);
+
+  /// No description provided for @bpShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutte ({count})'**
+  String bpShowAll(int count);
+
+  /// No description provided for @bpDropRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'«{file}» non va bene qui: guarda il tipo di file.'**
+  String bpDropRefused(String file);
+
+  /// No description provided for @bpFontUsed.
+  ///
+  /// In it, this message translates to:
+  /// **'Usato per {roles}'**
+  String bpFontUsed(String roles);
+
+  /// No description provided for @bpFontUnused.
+  ///
+  /// In it, this message translates to:
+  /// **'Non usato da nessun ruolo'**
+  String get bpFontUnused;
+
+  /// No description provided for @bpSourceFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Un file'**
+  String get bpSourceFile;
+
+  /// No description provided for @bpSourceOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca di nuovo per togliere la fonte'**
+  String get bpSourceOff;
+
+  /// No description provided for @bpNoFont.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun font per questo ruolo.'**
+  String get bpNoFont;
+
+  /// No description provided for @bpFontMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'File mancante o non leggibile: «{file}».'**
+  String bpFontMissing(String file);
+
+  /// No description provided for @bpFontFallback.
+  ///
+  /// In it, this message translates to:
+  /// **'Se «{family}» non è installato sul computer, qui vedi il font di default.'**
+  String bpFontFallback(String family);
+
+  /// No description provided for @bpFontSample.
+  ///
+  /// In it, this message translates to:
+  /// **'Ma la volpe, col suo balzo, ha raggiunto il quieto Fido.'**
+  String get bpFontSample;
+
+  /// No description provided for @bpVideoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Brevi video col tuo brand, fatti sul tuo computer.'**
+  String get bpVideoHint;
+
+  /// No description provided for @bpApplyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi ogni modifica prima che venga scritta. I file scritti da te non si toccano.'**
+  String get bpApplyHint;
+
+  /// No description provided for @bpReviewApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Rivedi e applica'**
+  String get bpReviewApply;
+
+  /// No description provided for @bpRowDone.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiornato'**
+  String get bpRowDone;
+
+  /// No description provided for @bpRowStale.
+  ///
+  /// In it, this message translates to:
+  /// **'da aggiornare'**
+  String get bpRowStale;
+
+  /// No description provided for @bpRowTodo.
+  ///
+  /// In it, this message translates to:
+  /// **'da scrivere'**
+  String get bpRowTodo;
+
+  /// No description provided for @bpZip.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta via il brand'**
+  String get bpZip;
+
+  /// No description provided for @bpZipHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Loghi, grafiche, font e colori in un file .zip, da mandare a chi vuoi.'**
+  String get bpZipHint;
+
+  /// No description provided for @bpZipGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta .zip'**
+  String get bpZipGo;
+
+  /// No description provided for @bpZipDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato in {path}'**
+  String bpZipDone(String path);
+
+  /// No description provided for @bpZipSkipped.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Salvato in {path}. Un file non si leggeva ed è rimasto fuori.} other{Salvato in {path}. {count} file non si leggevano e sono rimasti fuori.}}'**
+  String bpZipSkipped(String path, int count);
+
+  /// No description provided for @bpAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Fallo usare all’agente'**
+  String get bpAsk;
+
+  /// No description provided for @bpAskHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivo la richiesta nella chat: la leggi e la mandi tu.'**
+  String get bpAskHint;
+
+  /// No description provided for @bpAskPost.
+  ///
+  /// In it, this message translates to:
+  /// **'Un post per i social'**
+  String get bpAskPost;
+
+  /// No description provided for @bpAskPostPrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara un post per i social con il brand di questo progetto: usa il logo, i colori e i caratteri del kit.'**
+  String get bpAskPostPrompt;
+
+  /// No description provided for @bpAskPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Una pagina di presentazione'**
+  String get bpAskPage;
+
+  /// No description provided for @bpAskPagePrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea una pagina di presentazione di questo progetto con il suo brand: logo, colori, caratteri e tagline del kit.'**
+  String get bpAskPagePrompt;
+
+  /// No description provided for @bpAskReview.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla se il progetto segue il brand'**
+  String get bpAskReview;
+
+  /// No description provided for @bpAskReviewPrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla dove il progetto non segue il suo brand (colori, caratteri, logo, nome) e dimmi cosa cambieresti, senza modificare niente.'**
+  String get bpAskReviewPrompt;
+
+  /// No description provided for @bpAsked.
+  ///
+  /// In it, this message translates to:
+  /// **'La richiesta è nella chat: la mandi tu quando vuoi.'**
+  String get bpAsked;
+
+  /// No description provided for @bpSiteAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricrea il sito'**
+  String get bpSiteAgain;
+
+  /// No description provided for @bpBrand.
+  ///
+  /// In it, this message translates to:
+  /// **'Brand'**
+  String get bpBrand;
+
+  /// No description provided for @pbTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Brand · {name}'**
+  String pbTitle(String name);
+
+  /// No description provided for @pbReadOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Da questo telefono il brand si guarda soltanto: per cambiarlo da qui aggiorna BrainiacPlus sul computer.'**
+  String get pbReadOnly;
+
+  /// No description provided for @pbUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file del brand non si legge: sistemalo sul computer.'**
+  String get pbUnreadable;
+
+  /// No description provided for @pbMerged.
+  ///
+  /// In it, this message translates to:
+  /// **'Intanto il brand era cambiato sul computer: ho tenuto tutte e due le modifiche.'**
+  String get pbMerged;
+
+  /// No description provided for @pbOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Per scriverlo nei file del progetto usa «Applica» sul computer.'**
+  String get pbOnComputer;
+
+  /// No description provided for @pbAddOnComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Per aggiungerne altri usa la pagina Brand sul computer.'**
+  String get pbAddOnComputer;
+
+  /// No description provided for @pbNoGraphics.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna grafica'**
+  String get pbNoGraphics;
+
+  /// No description provided for @pbMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Un altro file si vede sul computer.} other{Altri {count} file si vedono sul computer.}}'**
+  String pbMore(int count);
+
+  /// No description provided for @pbImageFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa immagine non si apre qui: guardala sul computer.'**
+  String get pbImageFailed;
+
+  /// No description provided for @suEyebrow.
+  ///
+  /// In it, this message translates to:
+  /// **'TAPPA 2 · I SERVIZI'**
+  String get suEyebrow;
+
+  /// No description provided for @suTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa installo per te'**
+  String get suTitle;
+
+  /// No description provided for @suIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli e premi un pulsante: scarico, installo e avvio tutto io. Resta tutto sul tuo computer.'**
+  String get suIntro;
+
+  /// No description provided for @suGroupStart.
+  ///
+  /// In it, this message translates to:
+  /// **'PER COMINCIARE'**
+  String get suGroupStart;
+
+  /// No description provided for @suGroupMore.
+  ///
+  /// In it, this message translates to:
+  /// **'SE TI SERVONO'**
+  String get suGroupMore;
+
+  /// No description provided for @suVoiceName.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce (Whisper)'**
+  String get suVoiceName;
+
+  /// No description provided for @suOllamaWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Il cervello: fa girare i modelli AI sul tuo computer.'**
+  String get suOllamaWhat;
+
+  /// No description provided for @suVoiceWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Capisce quello che dici e ti risponde a voce.'**
+  String get suVoiceWhat;
+
+  /// No description provided for @suComfyWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea immagini e video.'**
+  String get suComfyWhat;
+
+  /// No description provided for @suDs4What.
+  ///
+  /// In it, this message translates to:
+  /// **'Un cervello molto più grande, per computer con tanta memoria.'**
+  String get suDs4What;
+
+  /// No description provided for @suSearxngWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca sul web senza account e senza profilarti.'**
+  String get suSearxngWhat;
+
+  /// No description provided for @suN8nWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega BrainiacPlus ad altri servizi con dei flussi automatici.'**
+  String get suN8nWhat;
+
+  /// No description provided for @suSize.
+  ///
+  /// In it, this message translates to:
+  /// **'circa {size} GB'**
+  String suSize(String size);
+
+  /// No description provided for @suWithModel.
+  ///
+  /// In it, this message translates to:
+  /// **'con {model}'**
+  String suWithModel(String model);
+
+  /// No description provided for @suPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'chiede la password'**
+  String get suPassword;
+
+  /// No description provided for @suReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronto'**
+  String get suReady;
+
+  /// No description provided for @suOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Da completare'**
+  String get suOff;
+
+  /// No description provided for @suStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia'**
+  String get suStart;
+
+  /// No description provided for @suQueued.
+  ///
+  /// In it, this message translates to:
+  /// **'In coda'**
+  String get suQueued;
+
+  /// No description provided for @suStopping.
+  ///
+  /// In it, this message translates to:
+  /// **'Mi fermo appena posso…'**
+  String get suStopping;
+
+  /// No description provided for @suCancelled.
+  ///
+  /// In it, this message translates to:
+  /// **'Annullato. Puoi riprovare quando vuoi.'**
+  String get suCancelled;
+
+  /// No description provided for @suPreparing.
+  ///
+  /// In it, this message translates to:
+  /// **'Preparo…'**
+  String get suPreparing;
+
+  /// No description provided for @suStepTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo gli strumenti che mancano…'**
+  String get suStepTools;
+
+  /// No description provided for @suStepDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Preparo Docker…'**
+  String get suStepDocker;
+
+  /// No description provided for @suStepDownload.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico…'**
+  String get suStepDownload;
+
+  /// No description provided for @suStepInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo…'**
+  String get suStepInstall;
+
+  /// No description provided for @suStepBuild.
+  ///
+  /// In it, this message translates to:
+  /// **'Compilo: ci vuole qualche minuto…'**
+  String get suStepBuild;
+
+  /// No description provided for @suStepStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvio e aspetto che risponda…'**
+  String get suStepStart;
+
+  /// No description provided for @suStepModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico il modello…'**
+  String get suStepModel;
+
+  /// No description provided for @suInstallChosen.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa · {size} GB'**
+  String suInstallChosen(String size);
+
+  /// No description provided for @suNothingChosen.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli cosa installare'**
+  String get suNothingChosen;
+
+  /// No description provided for @suGoOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi andare avanti col tour: l\'installazione continua da sola.'**
+  String get suGoOn;
+
+  /// No description provided for @suConfirmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo adesso?'**
+  String get suConfirmTitle;
+
+  /// No description provided for @suConfirmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico circa {size} GB in tutto, dai siti ufficiali. I file che hai già non li tocco.'**
+  String suConfirmBody(String size);
+
+  /// No description provided for @suConfirmPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'Il sistema ti chiederà la password di amministratore per: {names}.'**
+  String suConfirmPassword(String names);
+
+  /// No description provided for @suConfirmDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo anche Docker e lo apro al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.'**
+  String get suConfirmDocker;
+
+  /// No description provided for @suConfirmDockerDesktop.
+  ///
+  /// In it, this message translates to:
+  /// **'Installo anche Docker Desktop: alla prima apertura ti chiede di accettare le sue condizioni.'**
+  String get suConfirmDockerDesktop;
+
+  /// No description provided for @suConfirmNvidia.
+  ///
+  /// In it, this message translates to:
+  /// **'Se manca il driver della scheda NVIDIA, l\'installatore di Ollama aggiunge anche quello.'**
+  String get suConfirmNvidia;
+
+  /// No description provided for @suConfirmDs4.
+  ///
+  /// In it, this message translates to:
+  /// **'DS4 non ha versioni numerate: scarico il codice di oggi e lo compilo qui, senza averlo provato prima.'**
+  String get suConfirmDs4;
+
+  /// No description provided for @suConfirmComfy.
+  ///
+  /// In it, this message translates to:
+  /// **'ComfyUI finisce di prepararsi nella sua finestra: ti dico io cosa scrivere.'**
+  String get suConfirmComfy;
+
+  /// No description provided for @suNoteDockerLogin.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un passo: esci dal tuo utente e rientra (o riavvia il computer), poi torna qui e premi «Avvia». Il tour si riapre da Impostazioni → Sistema.'**
+  String get suNoteDockerLogin;
+
+  /// No description provided for @suNoteDockerDesktop.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un passo: apri Docker Desktop e accetta le condizioni (su Windows può chiedere un riavvio), poi torna qui e premi «Avvia».'**
+  String get suNoteDockerDesktop;
+
+  /// No description provided for @suNoteComfy.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un passo, nella finestra di ComfyUI: finisci la sua preparazione, poi nelle impostazioni di avvio scrivi'**
+  String get suNoteComfy;
+
+  /// No description provided for @suNotHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è per questo computer.'**
+  String get suNotHere;
+
+  /// No description provided for @suNoMemory.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve più memoria: almeno 64 GB.'**
+  String get suNoMemory;
+
+  /// No description provided for @suNoGpu.
+  ///
+  /// In it, this message translates to:
+  /// **'Non funziona con la scheda grafica di questo computer.'**
+  String get suNoGpu;
+
+  /// No description provided for @suNoToolkit.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve il kit di sviluppo della scheda grafica (CUDA per NVIDIA, ROCm per AMD).'**
+  String get suNoToolkit;
+
+  /// No description provided for @suNoXcode.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima servono gli strumenti di Apple: nel Terminale scrivi xcode-select --install.'**
+  String get suNoXcode;
+
+  /// No description provided for @suNoNvidiaDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve NVIDIA Container Toolkit, che fa vedere la scheda a Docker.'**
+  String get suNoNvidiaDocker;
+
+  /// No description provided for @suNoApt.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'installazione automatica usa apt, che questa versione di Linux non ha.'**
+  String get suNoApt;
+
+  /// No description provided for @suNoBrew.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve Homebrew, il programma che installa le app sul Mac: si scarica da brew.sh.'**
+  String get suNoBrew;
+
+  /// No description provided for @suNoWinget.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima serve winget: aggiorna «Programma di installazione app» dal Microsoft Store.'**
+  String get suNoWinget;
+
+  /// No description provided for @suBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Un\'altra installazione è in corso: riprova quando ha finito.'**
+  String get suBusy;
+
+  /// No description provided for @suClosing.
+  ///
+  /// In it, this message translates to:
+  /// **'Installazione di {name}'**
+  String suClosing(String name);
+
+  /// No description provided for @brWzServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimmi cosa ti serve: a installarlo ci penso io.'**
+  String get brWzServices;
+
+  /// No description provided for @suInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Installato'**
+  String get suInstalled;
+
+  /// No description provided for @suConfirmFinish.
+  ///
+  /// In it, this message translates to:
+  /// **'Completo quello che manca. Se serve ancora qualcosa, scarico fino a {size} GB dai siti ufficiali.'**
+  String suConfirmFinish(String size);
+
+  /// No description provided for @suCopyArgs.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia'**
+  String get suCopyArgs;
+
+  /// No description provided for @suCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get suCopied;
+
+  /// No description provided for @efNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso risponde'**
+  String get efNow;
+
+  /// No description provided for @efStepEngine.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il motore'**
+  String get efStepEngine;
+
+  /// No description provided for @efStepModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il modello'**
+  String get efStepModel;
+
+  /// No description provided for @efStepServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo e modello'**
+  String get efStepServer;
+
+  /// No description provided for @efOllamaLine.
+  ///
+  /// In it, this message translates to:
+  /// **'I modelli sul tuo computer: ne scegli uno e risponde.'**
+  String get efOllamaLine;
+
+  /// No description provided for @efOllamaQwenLine.
+  ///
+  /// In it, this message translates to:
+  /// **'I modelli sul tuo computer, Qwen compreso.'**
+  String get efOllamaQwenLine;
+
+  /// No description provided for @efDs4Line.
+  ///
+  /// In it, this message translates to:
+  /// **'Modelli enormi, letti dal disco: più lenti.'**
+  String get efDs4Line;
+
+  /// No description provided for @efCustomLine.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro server, all\'indirizzo che scrivi.'**
+  String get efCustomLine;
+
+  /// No description provided for @efQwenNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Già sul computer. Li fa girare llama.cpp, un programma loro, invece del servizio di Ollama: li scegli e li avvii da qui come gli altri.'**
+  String get efQwenNote;
+
+  /// No description provided for @efInstalled.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricati in Ollama'**
+  String get efInstalled;
+
+  /// No description provided for @efGetMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica altri modelli'**
+  String get efGetMore;
+
+  /// No description provided for @efWith.
+  ///
+  /// In it, this message translates to:
+  /// **'con {engine}'**
+  String efWith(String engine);
+
+  /// No description provided for @efDetailsOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettagli di {model}'**
+  String efDetailsOf(String model);
+
+  /// No description provided for @efShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({count})'**
+  String efShowAll(int count);
+
+  /// No description provided for @efHow.
+  ///
+  /// In it, this message translates to:
+  /// **'Come funziona {engine}'**
+  String efHow(String engine);
+
+  /// No description provided for @efOutside.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso è caricato {file}, avviato da terminale.'**
+  String efOutside(String file);
+
+  /// No description provided for @sysInstallDownloadBody.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus scarica l\'archivio ufficiale, controlla che sia quello giusto e lo mette nella tua cartella. Non serve la password.'**
+  String get sysInstallDownloadBody;
+
+  /// No description provided for @sysInstallManyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus fa questi passi su questo computer, uno dopo l\'altro. Possono scaricare parecchio e durare qualche minuto.'**
+  String get sysInstallManyBody;
+
+  /// No description provided for @depTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dipendenze'**
+  String get depTitle;
+
+  /// No description provided for @depSub.
+  ///
+  /// In it, this message translates to:
+  /// **'I programmi che servono su questo computer: ci sono o mancano, e «Installa»'**
+  String get depSub;
+
+  /// No description provided for @depIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus funziona anche senza molti di questi: ognuno accende la parte scritta accanto. Installo solo quello su cui premi, dai siti ufficiali.'**
+  String get depIntro;
+
+  /// No description provided for @depAllHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Ci sono tutti'**
+  String get depAllHere;
+
+  /// No description provided for @depInstallBasics.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa i consigliati ({n})'**
+  String depInstallBasics(int n);
+
+  /// No description provided for @depBasicsName.
+  ///
+  /// In it, this message translates to:
+  /// **'i programmi consigliati'**
+  String get depBasicsName;
+
+  /// No description provided for @depBasic.
+  ///
+  /// In it, this message translates to:
+  /// **'Consigliato'**
+  String get depBasic;
+
+  /// No description provided for @depMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca'**
+  String get depMissing;
+
+  /// No description provided for @depOurs.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version}, messa da BrainiacPlus'**
+  String depOurs(String version);
+
+  /// No description provided for @depUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna a {version}'**
+  String depUpdate(String version);
+
+  /// No description provided for @depNotSeen.
+  ///
+  /// In it, this message translates to:
+  /// **'Installato, ma non lo vedo ancora: chiudi e riapri BrainiacPlus.'**
+  String get depNotSeen;
+
+  /// No description provided for @depGroupBase.
+  ///
+  /// In it, this message translates to:
+  /// **'Le fondamenta'**
+  String get depGroupBase;
+
+  /// No description provided for @depGroupAi.
+  ///
+  /// In it, this message translates to:
+  /// **'Motori AI e servizi'**
+  String get depGroupAi;
+
+  /// No description provided for @depGroupTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumenti dell\'agente'**
+  String get depGroupTools;
+
+  /// No description provided for @depGroupMedia.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce, video e 3D'**
+  String get depGroupMedia;
+
+  /// No description provided for @depGroupCode.
+  ///
+  /// In it, this message translates to:
+  /// **'Linguaggi e compilatori'**
+  String get depGroupCode;
+
+  /// No description provided for @depGroupPhone.
+  ///
+  /// In it, this message translates to:
+  /// **'Telefono'**
+  String get depGroupPhone;
+
+  /// No description provided for @depUseGit.
+  ///
+  /// In it, this message translates to:
+  /// **'Cronologia dei progetti, thread, GitHub; su Windows porta anche Bash.'**
+  String get depUseGit;
+
+  /// No description provided for @depUseGh.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicare su GitHub e aprire le pull request.'**
+  String get depUseGh;
+
+  /// No description provided for @depUseCurl.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricamenti dei progetti nuovi e delle verifiche.'**
+  String get depUseCurl;
+
+  /// No description provided for @depUseUnzip.
+  ///
+  /// In it, this message translates to:
+  /// **'Aprire gli archivi, anche quelli di Flutter.'**
+  String get depUseUnzip;
+
+  /// No description provided for @depUseBubblewrap.
+  ///
+  /// In it, this message translates to:
+  /// **'Il recinto dei comandi dell\'agente.'**
+  String get depUseBubblewrap;
+
+  /// No description provided for @depUseOpenssl.
+  ///
+  /// In it, this message translates to:
+  /// **'Il certificato con cui il telefono riconosce questo computer.'**
+  String get depUseOpenssl;
+
+  /// No description provided for @depUseAge.
+  ///
+  /// In it, this message translates to:
+  /// **'La copia cifrata delle variabili d\'ambiente.'**
+  String get depUseAge;
+
+  /// No description provided for @depUseOllama.
+  ///
+  /// In it, this message translates to:
+  /// **'Il motore AI più semplice, con i suoi modelli.'**
+  String get depUseOllama;
+
+  /// No description provided for @depUseLlamacpp.
+  ///
+  /// In it, this message translates to:
+  /// **'Il motore AI per i file GGUF, come Qwen.'**
+  String get depUseLlamacpp;
+
+  /// No description provided for @depUseMlx.
+  ///
+  /// In it, this message translates to:
+  /// **'Il motore AI dei Mac con Apple Silicon.'**
+  String get depUseMlx;
+
+  /// No description provided for @depUseLmstudio.
+  ///
+  /// In it, this message translates to:
+  /// **'Un motore AI con la sua finestra.'**
+  String get depUseLmstudio;
+
+  /// No description provided for @depUseDocker.
+  ///
+  /// In it, this message translates to:
+  /// **'I servizi in contenitore: ricerca web, n8n, WhatsApp, SEO e, su Linux, ComfyUI.'**
+  String get depUseDocker;
+
+  /// No description provided for @depUseNode.
+  ///
+  /// In it, this message translates to:
+  /// **'La maggior parte dei server MCP, il browser dell\'agente, i siti web.'**
+  String get depUseNode;
+
+  /// No description provided for @depUseUv.
+  ///
+  /// In it, this message translates to:
+  /// **'I server MCP in Python, Google Workspace, i progetti Python.'**
+  String get depUseUv;
+
+  /// No description provided for @depUsePython3.
+  ///
+  /// In it, this message translates to:
+  /// **'Crawl4AI, Lophius, Heretic, DS4 e gli script.'**
+  String get depUsePython3;
+
+  /// No description provided for @depUseChrome.
+  ///
+  /// In it, this message translates to:
+  /// **'Il browser che l\'agente guida.'**
+  String get depUseChrome;
+
+  /// No description provided for @depUseLychee.
+  ///
+  /// In it, this message translates to:
+  /// **'Il controllo dei link nella pagina SEO.'**
+  String get depUseLychee;
+
+  /// No description provided for @depUseObscura.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggere pagine web senza aprire una finestra (server MCP).'**
+  String get depUseObscura;
+
+  /// No description provided for @depUseAudio.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascoltare il microfono e far parlare BrainiacPlus.'**
+  String get depUseAudio;
+
+  /// No description provided for @depUseHandy.
+  ///
+  /// In it, this message translates to:
+  /// **'La trascrizione più veloce della tua voce.'**
+  String get depUseHandy;
+
+  /// No description provided for @depUseFfmpeg.
+  ///
+  /// In it, this message translates to:
+  /// **'Audio e video: tagli, conversioni, anteprime.'**
+  String get depUseFfmpeg;
+
+  /// No description provided for @depUseBlender.
+  ///
+  /// In it, this message translates to:
+  /// **'Le scene 3D guidate dall\'agente.'**
+  String get depUseBlender;
+
+  /// No description provided for @depUseFlutter.
+  ///
+  /// In it, this message translates to:
+  /// **'App per telefono e computer; porta anche Dart.'**
+  String get depUseFlutter;
+
+  /// No description provided for @depUseGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Go.'**
+  String get depUseGo;
+
+  /// No description provided for @depUseCargo.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Rust e alcuni server MCP; serve anche il compilatore C.'**
+  String get depUseCargo;
+
+  /// No description provided for @depUseJava.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Java e le app Android.'**
+  String get depUseJava;
+
+  /// No description provided for @depUseBun.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti web con Bun.'**
+  String get depUseBun;
+
+  /// No description provided for @depUseGcc.
+  ///
+  /// In it, this message translates to:
+  /// **'Compilare C e C++, e ciò che Rust e Python costruiscono.'**
+  String get depUseGcc;
+
+  /// No description provided for @depUseCmake.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in C e C++, con Ninja.'**
+  String get depUseCmake;
+
+  /// No description provided for @depUseNinja.
+  ///
+  /// In it, this message translates to:
+  /// **'Compilare più in fretta, anche Flutter su Linux.'**
+  String get depUseNinja;
+
+  /// No description provided for @depUseNasm.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti in Assembly.'**
+  String get depUseNasm;
+
+  /// No description provided for @depUseAdb.
+  ///
+  /// In it, this message translates to:
+  /// **'Il telefono Android col cavo: schermo, file e app.'**
+  String get depUseAdb;
+
+  /// No description provided for @depHere.
+  ///
+  /// In it, this message translates to:
+  /// **'{here} su {all} presenti'**
+  String depHere(int here, int all);
+
+  /// No description provided for @barRail.
+  ///
+  /// In it, this message translates to:
+  /// **'Binario'**
+  String get barRail;
+
+  /// No description provided for @barBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Plancia'**
+  String get barBoard;
+
+  /// No description provided for @barProjects.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti'**
+  String get barProjects;
+
+  /// No description provided for @barChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Chat'**
+  String get barChat;
+
+  /// No description provided for @barAgents.
+  ///
+  /// In it, this message translates to:
+  /// **'Agenti'**
+  String get barAgents;
+
+  /// No description provided for @barCore.
+  ///
+  /// In it, this message translates to:
+  /// **'Core: chiedi o crea'**
+  String get barCore;
+
+  /// No description provided for @barCoreQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Core: una domanda per te'**
+  String get barCoreQuestion;
+
+  /// No description provided for @barOpenIsland.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri l\'Isola'**
+  String get barOpenIsland;
+
+  /// No description provided for @barCloseIsland.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi l\'Isola'**
+  String get barCloseIsland;
+
+  /// No description provided for @barQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Una domanda per te'**
+  String get barQuestion;
+
+  /// No description provided for @barIHaveQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho una domanda per te'**
+  String get barIHaveQuestion;
+
+  /// No description provided for @barImHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Sono qui'**
+  String get barImHere;
+
+  /// No description provided for @barAnswer.
+  ///
+  /// In it, this message translates to:
+  /// **'Rispondi'**
+  String get barAnswer;
+
+  /// No description provided for @barSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un progetto o una sezione'**
+  String get barSearch;
+
+  /// No description provided for @barNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è niente con questo nome'**
+  String get barNothing;
+
+  /// No description provided for @barReopen.
+  ///
+  /// In it, this message translates to:
+  /// **'Riapri un progetto'**
+  String get barReopen;
+
+  /// No description provided for @barDestinations.
+  ///
+  /// In it, this message translates to:
+  /// **'Destinazioni'**
+  String get barDestinations;
+
+  /// No description provided for @barSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get barSettings;
+
+  /// No description provided for @barFunctions.
+  ///
+  /// In it, this message translates to:
+  /// **'Funzioni'**
+  String get barFunctions;
+
+  /// No description provided for @barMachine.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchina'**
+  String get barMachine;
+
+  /// No description provided for @barDetachMachine.
+  ///
+  /// In it, this message translates to:
+  /// **'Stacca CPU e RAM'**
+  String get barDetachMachine;
+
+  /// No description provided for @cgCounts.
+  ///
+  /// In it, this message translates to:
+  /// **'{folders, plural, =1{1 cartella} other{{folders} cartelle}} · {files} file'**
+  String cgCounts(int folders, int files);
+
+  /// No description provided for @kgCounts.
+  ///
+  /// In it, this message translates to:
+  /// **'{nodes, plural, =1{1 nodo} other{{nodes} nodi}} · {links, plural, =1{1 collegamento} other{{links} collegamenti}}'**
+  String kgCounts(int nodes, int links);
+
+  /// No description provided for @barWriteHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivilo qui'**
+  String get barWriteHere;
+
+  /// No description provided for @barRunOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove si avvia'**
+  String get barRunOn;
+
+  /// No description provided for @barWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa vuoi fare?'**
+  String get barWhat;
+
+  /// No description provided for @barSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia'**
+  String get barSend;
+
+  /// No description provided for @barCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea'**
+  String get barCreate;
+
+  /// No description provided for @barNewProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetto'**
+  String get barNewProject;
+
+  /// No description provided for @barNewChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Chat'**
+  String get barNewChat;
+
+  /// No description provided for @barNewJob.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavoro'**
+  String get barNewJob;
+
+  /// No description provided for @barNewJobTip.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un lavoro da fare in background'**
+  String get barNewJobTip;
+
+  /// No description provided for @barWhatJob.
+  ///
+  /// In it, this message translates to:
+  /// **'Che lavoro devo fare in background?'**
+  String get barWhatJob;
+
+  /// No description provided for @barJobs.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavori in corso'**
+  String get barJobs;
+
+  /// No description provided for @barNoJobs.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun lavoro in corso'**
+  String get barNoJobs;
+
+  /// No description provided for @barJobWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora'**
+  String get barJobWorking;
+
+  /// No description provided for @barJobQueued.
+  ///
+  /// In it, this message translates to:
+  /// **'In coda'**
+  String get barJobQueued;
+
+  /// No description provided for @barJobWaits.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetta te'**
+  String get barJobWaits;
+
+  /// No description provided for @barAgentsWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{1 agente aspetta te} other{{n} agenti aspettano te}}'**
+  String barAgentsWaiting(int n);
+
+  /// No description provided for @barMeter.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {value} per cento'**
+  String barMeter(String name, int value);
 }
 
 class _AppLocalizationsDelegate

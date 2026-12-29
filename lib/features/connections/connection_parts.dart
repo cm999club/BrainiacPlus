@@ -15,11 +15,15 @@ import '../dashboard/widgets/hud/hud_theme.dart';
 import 'connections_screen.dart' show ConnectionsSection;
 import 'echo/echo_hub.dart' show echoHubProvider;
 import 'github_app_login.dart' show githubAppTokenProvider;
+import 'dependencies/dependencies_providers.dart';
 import 'external_tools/external_tools_providers.dart'
     show externalToolNewsCountProvider;
 import 'google/google_parts.dart' show googleStatus;
 import 'google/google_providers.dart'
     show googleHealthProvider, googleStepProvider;
+import 'instagram/instagram_providers.dart' show instagramLinkProvider;
+import 'instagram/instagram_publisher.dart' show instagramPublisherProvider;
+import 'instagram/instagram_words.dart' show instagramStatus;
 import 'local_services/local_services_section.dart'
     show localServicesUpCountProvider;
 import 'seo/seo_providers.dart' show seoReadyCountProvider;
@@ -48,6 +52,11 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       title: l10n.waTitle,
       subtitle: l10n.waWhere,
     ),
+    ConnectionsSection.instagram => (
+      mark: ServiceMark(logos: const [ServiceLogo.instagram], size: 28 * scale),
+      title: l10n.igTitle,
+      subtitle: l10n.igSub,
+    ),
     ConnectionsSection.google => (
       mark: GoogleArt(kGoogleG, size: 28 * scale),
       title: l10n.gglTitle,
@@ -75,6 +84,15 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
       ),
       title: l10n.lsTitle,
       subtitle: l10n.lsSub,
+    ),
+    ConnectionsSection.dependencies => (
+      mark: Icon(
+        AppIcons.listChecks,
+        size: 26 * scale,
+        color: light ? Colors.white : HudTheme.accent,
+      ),
+      title: l10n.depTitle,
+      subtitle: l10n.depSub,
     ),
     ConnectionsSection.externalTools => (
       mark: Icon(
@@ -106,7 +124,7 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
 Color get _quiet => Colors.white.withValues(alpha: 0.5);
 
 /// Lo stato di una parte che si legge da sola, senza la pagina di
-/// Connessioni intorno: GitHub, WhatsApp, Google, Echo, SEO e
+/// Connessioni intorno: GitHub, WhatsApp, Instagram, Google, Echo, SEO e
 /// Servizi locali. Per le
 /// altre due (Server MCP e Assistenti, che hanno bisogno del binario e
 /// delle ricette della pagina) `null`.
@@ -131,6 +149,16 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
         WhatsappStep.ready => (l10n.waStatusLinked, HudTheme.ok),
         _ => (l10n.waStatusTodo, HudTheme.amber),
       };
+    case ConnectionsSection.instagram:
+      // Quello che la pagina ha già letto: il pannello non chiede niente
+      // alla rete.
+      return instagramStatus(
+        l10n,
+        ref.watch(instagramLinkProvider),
+        leaving: ref.watch(
+          instagramPublisherProvider.select((j) => j?.leaving),
+        ),
+      );
     case ConnectionsSection.google:
       // L'ultimo controllo, se la pagina ne ha fatto uno: il pannello non
       // chiede niente alla rete.
@@ -161,6 +189,14 @@ Color get _quiet => Colors.white.withValues(alpha: 0.5);
           n > 0 ? HudTheme.ok : _quiet,
         ),
       };
+    case ConnectionsSection.dependencies:
+      final all = ref.watch(dependencyStatesProvider);
+      final here = all.where((d) => d.present).length;
+      final lacking = all.any((d) => d.dependency.basic && !d.present);
+      return (
+        here == all.length ? l10n.depAllHere : l10n.depHere(here, all.length),
+        lacking ? HudTheme.amber : HudTheme.ok,
+      );
     case ConnectionsSection.externalTools:
       // Solo quello che si è già chiesto ai registri: il pannello non
       // chiede niente alla rete.

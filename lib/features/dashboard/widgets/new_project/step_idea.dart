@@ -384,7 +384,7 @@ class _StepIdeaState extends ConsumerState<StepIdea>
 
   static OutlineInputBorder _edge(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: color, width: width),
       );
 

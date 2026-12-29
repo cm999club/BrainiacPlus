@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (348 documenti)
+## Catalogo (363 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -53,7 +53,7 @@ Claude Code le carica quando legge un file della loro area; le elenca la «Mappa
 | [`.claude/rules/craft-apps.md`](../.claude/rules/craft-apps.md) | App ArtCraft di un progetto |
 | [`.claude/rules/cronologia.md`](../.claude/rules/cronologia.md) | Cronologia del progetto |
 | [`.claude/rules/database.md`](../.claude/rules/database.md) | Database del progetto |
-| [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra, centro di controllo, estensione GNOME |
+| [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra, barra dell'app, centro di controllo, estensione GNOME |
 | [`.claude/rules/flutter-ui.md`](../.claude/rules/flutter-ui.md) | Flutter 3.50 e Material |
 | [`.claude/rules/gateway.md`](../.claude/rules/gateway.md) | Gateway |
 | [`.claude/rules/github.md`](../.claude/rules/github.md) | GitHub, SafeGit e variabili |
@@ -137,12 +137,13 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`test/README.md`](../test/README.md) | Tests |
 | [`tool/packaging/linux/README.md`](../tool/packaging/linux/README.md) | Pacchetti Linux |
 
-### Documentazione d'uso e architettura (22)
+### Documentazione d'uso e architettura (24)
 
 | Documento | Titolo |
 |---|---|
 | [`docs/AUTOMATION_TEMPLATE_PREFILL.md`](AUTOMATION_TEMPLATE_PREFILL.md) | Partire da un modello |
 | [`docs/DASHBOARD_GUIDE.md`](DASHBOARD_GUIDE.md) | BrainiacPlus Terminal Dashboard — Glassmorphism Edition |
+| [`docs/DIPENDENZE.md`](DIPENDENZE.md) | Le dipendenze di BrainiacPlus, sistema per sistema |
 | [`docs/GPU_OPTIMIZATION.md`](GPU_OPTIMIZATION.md) | GPU Optimization Guide — Radeon AI PRO R9700 |
 | [`docs/SETTINGS_PERSISTENCE.md`](SETTINGS_PERSISTENCE.md) | Settings Persistence |
 | [`docs/architecture/AI_ASSISTANT_INTEGRATION.md`](architecture/AI_ASSISTANT_INTEGRATION.md) | AI Assistant Integration |
@@ -155,6 +156,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/mcp-server.md`](mcp-server.md) | Server MCP di BrainiacPlus |
 | [`docs/paper/2026-11-09-brainiacplus-technical-paper.md`](paper/2026-11-09-brainiacplus-technical-paper.md) | BrainiacPlus: architettura di un assistente personale *local-first* con agente AI esecutivo |
 | [`docs/readme/source/logos/FONTI.md`](readme/source/logos/FONTI.md) | Loghi aggiunti solo per le grafiche del README |
+| [`docs/releases/v2.3.0.md`](releases/v2.3.0.md) | — |
 | [`docs/setup/FACEBOOK_TOKEN_GUIDE.md`](setup/FACEBOOK_TOKEN_GUIDE.md) | 🔐 Guida: Come Ottenere un Token Facebook Valido |
 | [`docs/setup/INSTAGRAM_CLI_SETUP.md`](setup/INSTAGRAM_CLI_SETUP.md) | Instagram CLI Setup |
 | [`docs/setup/INSTAGRAM_QUICK_START.md`](setup/INSTAGRAM_QUICK_START.md) | 📸 INSTAGRAM - Quick Start |
@@ -164,7 +166,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (131)
+## Spec (design) per area (144)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -191,7 +193,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-05 | [`device-target-design.md`](superpowers/specs/2026-11-05-device-target-design.md) | Selettore del dispositivo — PC o telefono come bersaglio |
 | ● | 2026-12-08 | [`device-relay-cloudflare-design.md`](superpowers/specs/2026-12-08-device-relay-cloudflare-design.md) | Telefoni senza Tailscale: punto d'incontro su Cloudflare |
 
-### Gateway, MCP e sicurezza (11)
+### Gateway, MCP e sicurezza (13)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -206,6 +208,8 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-12-08 | [`mcp-catalog-remote-design.md`](superpowers/specs/2026-12-08-mcp-catalog-remote-design.md) | Catalogo MCP e server remoti — design |
 | ● | 2026-12-09 | [`app-control-mcp-design.md`](superpowers/specs/2026-12-09-app-control-mcp-design.md) | Guidare BrainiacPlus da Claude via MCP — design |
 | ● | 2026-12-14 | [`mcp-library-design.md`](superpowers/specs/2026-12-14-mcp-library-design.md) | Libreria MCP e Libreria skill (2026-12-14) |
+| ● | 2026-12-29 | [`mcp-add-dialog-design.md`](superpowers/specs/2026-12-29-mcp-add-dialog-design.md) | La finestra «Aggiungi server MCP» |
+| ● | 2026-12-29 | [`obscura-mcp-design.md`](superpowers/specs/2026-12-29-obscura-mcp-design.md) | Obscura fra i server MCP pronti |
 
 ### Browser e web (14)
 
@@ -247,7 +251,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |---|---|---|---|
 | ● | 2026-11-03 | [`automations-redesign-design.md`](superpowers/specs/2026-11-03-automations-redesign-design.md) | Automazioni — redesign |
 
-### Motori AI e modelli (22)
+### Motori AI e modelli (23)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -273,6 +277,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-05 | [`heretic-design.md`](superpowers/specs/2026-12-05-heretic-design.md) | Heretic in BrainiacPlus — design |
 | ● | 2026-12-22 | [`lophius-design.md`](superpowers/specs/2026-12-22-lophius-design.md) | Lophius in BrainiacPlus — design |
 | ● | 2026-12-26 | [`web-images-design.md`](superpowers/specs/2026-12-26-web-images-design.md) | Immagini dal web nei progetti (2026-12-26) |
+| ● | 2026-12-28 | [`engines-two-steps-design.md`](superpowers/specs/2026-12-28-engines-two-steps-design.md) | I motori in due passi: prima il motore, poi il modello |
 
 ### Impostazioni e finestra (5)
 
@@ -284,7 +289,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-11-15 | [`flutter-3-50-opportunities.md`](superpowers/specs/2026-11-15-flutter-3-50-opportunities.md) | Cosa sblocca Flutter 3.50 per BrainiacPlus |
 | ● | 2026-11-19 | [`settings-ia-design.md`](superpowers/specs/2026-11-19-settings-ia-design.md) | Impostazioni: nuova architettura (macro-categorie, sottocategorie, pagine dedicate) |
 
-### Chat, agente e thread (24)
+### Chat, agente e thread (25)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -312,8 +317,9 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-12-08 | [`chat-bars-undo-design.md`](superpowers/specs/2026-12-08-chat-bars-undo-design.md) | Chat: barre, menu ⋯ del progetto, Ctrl+Z (2026-12-08) |
 | ● | 2026-12-17 | [`background-team-design.md`](superpowers/specs/2026-12-17-background-team-design.md) | Agenti in background come squadra del progetto |
 | ● | 2026-12-26 | [`agents-in-conversations-design.md`](superpowers/specs/2026-12-26-agents-in-conversations-design.md) | Agenti in background tra le conversazioni |
+| ● | 2026-12-28 | [`agents-in-other-programs-design.md`](superpowers/specs/2026-12-28-agents-in-other-programs-design.md) | Vedere cosa fanno gli agenti negli altri programmi |
 
-### Progetti e plancia (17)
+### Progetti e plancia (20)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -334,8 +340,11 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`project-squad-design.md`](superpowers/specs/2026-12-26-project-squad-design.md) | Ogni progetto nasce con la sua squadra |
 | ● | 2026-12-27 | [`dashboard-canvas-design.md`](superpowers/specs/2026-12-27-dashboard-canvas-design.md) | Personalizza plancia: widget liberi e pannelli propri |
 | ● | 2026-12-27 | [`project-console-design.md`](superpowers/specs/2026-12-27-project-console-design.md) | Console dei progetti (2026-12-27) |
+| ● | 2026-12-28 | [`brand-page-design.md`](superpowers/specs/2026-12-28-brand-page-design.md) | La pagina Brand, sul computer e sui telefoni |
+| ● | 2026-12-28 | [`kit-lens-design.md`](superpowers/specs/2026-12-28-kit-lens-design.md) | Il Kit con la Lente |
+| ● | 2026-12-28 | [`kit-panels-glass-design.md`](superpowers/specs/2026-12-28-kit-panels-glass-design.md) | Le schede del Kit in vetro |
 
-### Altro (14)
+### Altro (20)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -353,6 +362,12 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-26 | [`google-section-redesign-design.md`](superpowers/specs/2026-12-26-google-section-redesign-design.md) | La sezione Google e i box dei risultati (2026-12-26) |
 | ● | 2026-12-27 | [`android-tester-updates-design.md`](superpowers/specs/2026-12-27-android-tester-updates-design.md) | Aggiornamenti dell'app Android per i tester |
 | ● | 2026-12-27 | [`save-version-design.md`](superpowers/specs/2026-12-27-save-version-design.md) | «Salva versione»: file, messaggio, GitHub |
+| ● | 2026-12-28 | [`dependencies-design.md`](superpowers/specs/2026-12-28-dependencies-design.md) | Le dipendenze, sistema per sistema |
+| ● | 2026-12-28 | [`first-run-services-design.md`](superpowers/specs/2026-12-28-first-run-services-design.md) | I servizi dal primo avvio |
+| ● | 2026-12-28 | [`instagram-publishing-design.md`](superpowers/specs/2026-12-28-instagram-publishing-design.md) | Pubblicare su Instagram dall'app (2026-12-28) |
+| ● | 2026-12-28 | [`mac-signing-design.md`](superpowers/specs/2026-12-28-mac-signing-design.md) | App per Mac firmata e controllata da Apple |
+| ● | 2026-12-28 | [`notebooklm-google-api-design.md`](superpowers/specs/2026-12-28-notebooklm-google-api-design.md) | NotebookLM con l'API di Google (2026-12-28) |
+| ● | 2026-12-29 | [`barra-unica-design.md`](superpowers/specs/2026-12-29-barra-unica-design.md) | Una barra sola: Isola e Binario |
 
 ## Piani per area (73)
 

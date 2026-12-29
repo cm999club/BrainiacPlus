@@ -25,6 +25,8 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {AgentMarks} from './agent_marks.js';
+
 const APP_NAME = 'com.cm999club.brainiac_plus';
 const HANDS_PATH = '/com/cm999club/brainiac_plus/Hands';
 
@@ -96,6 +98,7 @@ export class CoreHands {
     constructor() {
         this._owner = null;
         this._pausedUntil = 0;
+        this._marks = new AgentMarks();
         const seat = Clutter.get_default_backend().get_default_seat();
         this._pointer = seat.create_virtual_device(
             Clutter.InputDeviceType.POINTER_DEVICE);
@@ -118,6 +121,7 @@ export class CoreHands {
     // Super+Esc or «Ferma» on the Core.
     pause() {
         this._pausedUntil = now() + PAUSE_US;
+        this._marks.hide();
     }
 
     DoAsync([request], invocation) {
@@ -165,6 +169,8 @@ export class CoreHands {
             return this._key(`${req.combo ?? ''}`);
         case 'scroll':
             return this._scroll(req);
+        case 'mark':
+            return this._marks.show(req);
         default:
             return {error: `Unknown op «${op}».`};
         }
@@ -315,6 +321,7 @@ export class CoreHands {
     }
 
     destroy() {
+        this._marks.hide();
         this._impl?.unexport();
         this._impl = null;
         if (this._watchId)

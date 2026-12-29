@@ -192,9 +192,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updMainUnreachable => '无法读取 GitHub 上的项目更新，请稍后再试。';
 
   @override
-  String get settingsHeaderKicker => '设置';
-
-  @override
   String get settingsHeaderTitle => '它如何思考、如何说话、如何行事';
 
   @override
@@ -1819,6 +1816,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyNotSaved => '未保存';
 
   @override
+  String get historyPage => '历史记录';
+
+  @override
   String get historyBranches => '项目分支';
 
   @override
@@ -2102,9 +2102,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get historyUpdate => '更新';
-
-  @override
-  String get historyCloseEsc => '关闭 (Esc)';
 
   @override
   String historyChangesOf(String sha, String title) {
@@ -3467,9 +3464,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get runsNoneFlagged => '没有需要查看的运行：一切正常。';
 
   @override
-  String get runsTitle => '代理运行记录';
-
-  @override
   String get runsGrafana => '在 Grafana 中打开代理仪表板';
 
   @override
@@ -4050,12 +4044,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcLinkNotebook => '关联 NotebookLM';
 
   @override
-  String srcNotebook(String name) {
-    return 'NotebookLM：$name';
-  }
-
-  @override
-  String get srcSendToNotebook => '将来源发送到笔记本';
+  String get srcSendToNotebook => '发送来源';
 
   @override
   String get srcUnlink => '取消关联';
@@ -4067,14 +4056,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcRemove => '移除来源';
 
   @override
-  String get srcAddTitle => '添加来源';
-
-  @override
   String get srcBadUrl => '请输入 http:// 或 https:// 地址';
 
   @override
-  String get srcPrivacy =>
-      '研究问题（由本地模型根据描述和领域生成）以及来源地址会发送到 Google NotebookLM。项目代码不会。';
+  String get srcPrivacy => '问题、来源地址和你选择的文件会发送到 Google。项目代码不会。';
 
   @override
   String get srcReadingNotebooks => '正在读取笔记本…';
@@ -4086,6 +4071,140 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcLink => '关联';
+
+  @override
+  String get srcNbWhat => '只根据你的来源作答，并注明出处。Google 现在称它为 Gemini Notebook。';
+
+  @override
+  String srcNbSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个来源',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个读取中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个读取失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNbRefresh => '重新读取笔记本的来源';
+
+  @override
+  String get srcAsk => '提问';
+
+  @override
+  String srcAskTitle(String name) {
+    return '向“$name”提问';
+  }
+
+  @override
+  String get srcAskHint => '你想从来源中了解什么？';
+
+  @override
+  String get srcAskNote => '问题会发送到 Google。每个问题都是独立的：笔记本不会记住上一个。';
+
+  @override
+  String get srcAskBusy => '笔记本正在查找来源…';
+
+  @override
+  String get srcAskSources => '回答的来源';
+
+  @override
+  String get srcAskCopy => '复制回答';
+
+  @override
+  String get srcAddFile => '添加文件';
+
+  @override
+  String get srcPickFiles => '选择要发送到 NotebookLM 的文件';
+
+  @override
+  String srcFileSending(String name, int n, int total) {
+    return '正在发送 $name（$n/$total）';
+  }
+
+  @override
+  String srcFilesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已向 NotebookLM 发送 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcSending => '正在发送来源…';
+
+  @override
+  String srcAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已存在',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Google 未接受 $count 个',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNeedClient => '需要先设置你的 Google 访问权限：在“连接”中设置一次即可。';
+
+  @override
+  String get srcOpenGoogle => '打开“连接 → Google”';
+
+  @override
+  String get srcStepApi => '1. 启用 Gemini Notebook API';
+
+  @override
+  String get srcStepApiWhy => '将打开 Google Cloud 控制台：选择你的项目并点击“启用”。只需一次。';
+
+  @override
+  String get srcStepSignIn => '2. 使用你的账号登录';
+
+  @override
+  String get srcStepSignInWhy =>
+      '目前 Google 仅支持个人账号。如果你从未使用过 NotebookLM，请先在浏览器中打开一次。登录后，聊天也可以使用你的笔记本，每次都会请你确认。';
+
+  @override
+  String get srcSignInAgainTitle => '重新登录 NotebookLM';
+
+  @override
+  String get srcOpenNotebookSite => '打开 NotebookLM';
+
+  @override
+  String get srcChoose => '此项目使用哪个笔记本？';
+
+  @override
+  String get srcFind => '搜索笔记本';
 
   @override
   String get agentsBadName => '名称无效：需要字母或数字';
@@ -4327,8 +4446,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get idLogo => '徽标';
 
   @override
-  String get idLogoHint =>
-      '将文件拖到这里或选择一个：png、jpg、webp、svg。徽标会立即保存。若尚无已保存的标识，首次添加徽标时也会按当前状态保存表单。';
+  String get idLogoHint => '将文件拖到此处或选择文件：PNG、JPG、WebP 或 SVG，立即保存。';
 
   @override
   String get idRemovePng => '移除 PNG';
@@ -4378,22 +4496,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get idAccent => '强调色';
 
   @override
-  String get idBgLight => '背景 · 浅色';
+  String get pidBackground => '背景';
 
   @override
-  String get idBgDark => '背景 · 深色';
+  String get pidSurface => '表面';
 
   @override
-  String get idSurfaceLight => '表面 · 浅色';
-
-  @override
-  String get idSurfaceDark => '表面 · 深色';
-
-  @override
-  String get idTextLight => '文字 · 浅色';
-
-  @override
-  String get idTextDark => '文字 · 深色';
+  String get pidText => '文字';
 
   @override
   String get idSuggest => '根据主色建议';
@@ -5274,11 +5383,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resUseNlm => '使用 NotebookLM';
 
   @override
-  String get resNlmHint =>
-      '查询项目的笔记本和共享资料库。NotebookLM 的研究会把找到的来源添加到项目笔记本中：这会更改你的 Google 账号。';
+  String get resNlmHint => '也会向项目笔记本和共享资料库提问。问题会发送到 Google。';
 
   @override
-  String get resDeep => '深度研究（约 5 分钟）';
+  String get resFeed => '将找到的有用网页添加到笔记本';
 
   @override
   String get resStop => '停止研究';
@@ -5393,9 +5501,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String skProposedNew(String name) {
     return '提议的新技能：$name';
   }
-
-  @override
-  String get skEmpty => '还没有技能。\n创建项目的第一个操作手册。';
 
   @override
   String get skUse => '使用';
@@ -6672,9 +6777,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mainFromTemplate => '从模板开始';
-
-  @override
-  String get mainEyebrow => '自动化';
 
   @override
   String get mainHeadline => '我自己做什么，以及何时做';
@@ -9203,13 +9305,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpTplFilesLabel => '文件夹中的文件';
 
   @override
-  String get mcpTplFilesNote => '代理只在你于参数中填写的文件夹内读取、写入和移动文件。请替换示例路径。';
+  String get mcpTplFilesNote => '代理只在你在此选择的文件夹内读取、写入和移动文件。';
 
   @override
   String get mcpTplGitLabel => 'Git（单个仓库）';
 
   @override
-  String get mcpTplGitNote => '单个仓库的状态、diff、日志和提交。需要 uv（uvx）；请替换示例路径。';
+  String get mcpTplGitNote => '单个仓库的状态、diff、日志和提交。需要 uv（uvx）。';
 
   @override
   String get mcpTplFetchLabel => '网页';
@@ -9254,7 +9356,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpTplGithubNote =>
-      '在聊天中处理 issue、拉取请求和评审：GitHub 官方远程服务器。将 <GITHUB_PAT> 替换为个人令牌（github.com/settings/personal-access-tokens），只授予你想给的权限。';
+      '在聊天中处理 issue、拉取请求和评审：GitHub 官方远程服务器。在 github.com/settings/personal-access-tokens 创建个人令牌：只授予你想给的权限。';
 
   @override
   String get mcpTplSupabaseNote =>
@@ -9263,6 +9365,151 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get mcpTplFreefallNote =>
       'Freefall（MIT）能看到屏幕，并通过自己的安全闸门执行操作。需要 uv；请先启动 Freefall 的 AppImage，否则只做空运行。在 Linux 上它暂时还不会移动鼠标：只有空运行、引导和一次一个应用。默认使用 Ollama 的视觉模型（qwen2.5vl:7b）并离线决策：在你修改这两个变量之前，什么都不会离开电脑。它用来停止的 Super+Esc 与 Core 相同。';
+
+  @override
+  String get mcpTplObscuraNote =>
+      '用于阅读公开网页的无窗口浏览器：不使用 Chrome（Obscura，Apache-2.0）。初始只启用阅读工具，并以自己的名称访问网站：隐藏身份的模式保持关闭。它不会打开家庭网络地址或电脑上的文件。部分复杂网站无法加载；需要登录的网站请使用应用自带的浏览器。在 Windows 上，请将 zip 解压到 %LOCALAPPDATA%\\Programs\\Obscura。';
+
+  @override
+  String get mcpAddSub => '选择现成的服务器，或添加自己的服务器。';
+
+  @override
+  String get mcpEditSub => '更改将在下次连接时生效。';
+
+  @override
+  String get mcpPickOwn => '自己的服务器';
+
+  @override
+  String get mcpPickOwnSub => '从 README 粘贴或手动填写';
+
+  @override
+  String get mcpPickSearch => '搜索现成服务器';
+
+  @override
+  String get mcpPickNone => '没有匹配的现成服务器。请用“自己的服务器”添加。';
+
+  @override
+  String get mcpGroupComputer => '这台电脑';
+
+  @override
+  String get mcpTplPlaywrightShort => '打开网页、点击并填写表单';
+
+  @override
+  String get mcpTplChromeDevtoolsShort => '查看网页的控制台、网络和性能';
+
+  @override
+  String get mcpTplFetchShort => '以文本形式读取网页';
+
+  @override
+  String get mcpTplObscuraShort => '不用 Chrome 读取公开网页';
+
+  @override
+  String get mcpTplGitShort => '状态、差异和提交';
+
+  @override
+  String get mcpTplGithubShort => '议题、拉取请求和评审';
+
+  @override
+  String get mcpTplSupabaseShort => '数据库和数据表（只读）';
+
+  @override
+  String get mcpTplContext7Short => '最新的库文档';
+
+  @override
+  String get mcpTplFilesShort => '仅在一个文件夹内读写';
+
+  @override
+  String get mcpTplMemoryShort => '在不同聊天之间记住信息';
+
+  @override
+  String get mcpTplTimeShort => '当前时间与时区换算';
+
+  @override
+  String get mcpTplFreefallShort => '查看屏幕并操作（试运行）';
+
+  @override
+  String get mcpTplBlenderShort => '操控已打开的 Blender';
+
+  @override
+  String get mcpTplScultaShort => '无需 Blender 的实体建模与 3D 导出';
+
+  @override
+  String get mcpPasteTitle => '粘贴 README 中的内容';
+
+  @override
+  String get mcpPasteSub => '命令、https 地址或“mcpServers”配置块：字段会自动填写。';
+
+  @override
+  String get mcpPasteButton => '从剪贴板粘贴';
+
+  @override
+  String mcpPasteFound(String name) {
+    return '已识别“$name”。请检查下面的字段。';
+  }
+
+  @override
+  String mcpPasteMany(int count) {
+    return '文本中有 $count 个服务器：请选择要添加的一个。';
+  }
+
+  @override
+  String get mcpPasteUnknown => '未找到命令、https 地址或配置。可以在下面手动填写。';
+
+  @override
+  String get mcpByHand => '或手动填写';
+
+  @override
+  String get mcpNeedsYou => '需要你填写';
+
+  @override
+  String get mcpNeedsNothing => '无需其他设置，可直接添加。';
+
+  @override
+  String mcpSlotSecret(String name) {
+    return '令牌或密钥（$name）';
+  }
+
+  @override
+  String get mcpSlotFolder => '文件夹';
+
+  @override
+  String get mcpSlotRepository => '仓库文件夹';
+
+  @override
+  String get mcpSlotChoose => '选择…';
+
+  @override
+  String get mcpSlotFolderLeft => '请选择文件夹或输入路径。';
+
+  @override
+  String get mcpSetup => '配置';
+
+  @override
+  String get mcpSetupReady => '已自动填写：仅在需要更改时打开。';
+
+  @override
+  String mcpFactTools(int count) {
+    return '初始启用 $count 个工具';
+  }
+
+  @override
+  String mcpFactVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get mcpComesUntrusted => '默认不受信任：每次调用都会先询问。';
+
+  @override
+  String get mcpAllModels => '全部现成服务器';
+
+  @override
+  String get mcpInstallFirst => '请先在终端中安装：';
+
+  @override
+  String mcpProgramMissing(String name) {
+    return '这台电脑上没有 $name：缺少它，服务器无法启动。';
+  }
 
   @override
   String get mcpImport => '粘贴配置';
@@ -9568,7 +9815,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rsNlmMissing => '未找到 nlm';
+  String get rsNlmMissing => '未连接';
 
   @override
   String get rsAuthExpired => '登录已过期';
@@ -9596,20 +9843,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rsOptional => '可选：需要 nlm 命令行工具（notebooklm-mcp-cli）。';
+  String get rsOptional => '可选。使用你的 Google 账号连接，可在此处或项目的“来源”中操作。';
 
   @override
   String get rsNoNotebooks => '账户中没有笔记本。';
 
   @override
-  String rsSources(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个来源',
-    );
-    return '$_temp0 · 共享资料库';
-  }
+  String get rsLibrary => '共享资料库';
 
   @override
   String get rsGone => '已不在账户中';
@@ -10540,12 +10780,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emProvenance => '来源';
 
   @override
-  String get emPickRestartsQwen => '选择它会用此 GGUF 重启 Qwen';
-
-  @override
-  String get emQwenModel => 'Qwen 模型';
-
-  @override
   String emToDownload(String size) {
     return '待下载 · $size';
   }
@@ -11368,11 +11602,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get eiNoAddress => '未保存地址';
 
   @override
-  String eiHowItWorks(String engine) {
-    return '$engine 的工作方式。';
-  }
-
-  @override
   String get eiWhere => '所在位置';
 
   @override
@@ -11402,10 +11631,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get edIntro =>
-      '四个引擎：本机上的三个服务器，以及你输入地址的一个。引擎决定模型放在哪里、运行多快；GPU 一次只能承载一个大模型。';
-
-  @override
   String edNowWatching(String engine) {
     return '正在查看 $engine';
   }
@@ -11414,9 +11639,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String edBadAddress(String error) {
     return '地址无效：$error';
   }
-
-  @override
-  String get emModel => '模型';
 
   @override
   String get emOllamaDown => 'Ollama 没有响应：开启后才能看到它的模型。';
@@ -11434,13 +11656,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emChooseModel => '选择模型';
-
-  @override
-  String get emOllamaFolder =>
-      'Ollama 将模型保存在其服务所选的文件夹中（变量 OLLAMA_MODELS）：无法在此处更改。';
-
-  @override
-  String get emAllModels => '全部模型';
 
   @override
   String get emAddress => '地址';
@@ -11554,7 +11769,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rpNone => '无';
 
   @override
-  String get rpNoReader => '没有 Ollama 模型能读取图片。下面是适合本机的模型。';
+  String get rpNoReader => '没有 Ollama 模型能读取图片。适合本机的模型在推荐列表中。';
 
   @override
   String get rpDontKnow => '不知道它有哪些模型';
@@ -12417,9 +12632,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '几乎所有 MCP 客户端的配置块都相同:变化的是放置它的文件,而不是它的格式。对于不在列表中的客户端,请在其文档中找到配置路径,并把同样的对象粘贴到那里。';
 
   @override
-  String get cnTitle => '连接';
-
-  @override
   String get cnIntro =>
       'BrainiacPlus 可以把自己的工具借给另一个助手:它读取你的项目、对话、记忆和智能体运行记录,还可以请它调查某件事。这与设置中的“MCP 服务器”方向相反,在那里是你使用别人的工具。';
 
@@ -13266,9 +13478,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cafSearch => '搜索 ArtCraft 应用…';
 
   @override
-  String get cafScreenTitle => '创意应用';
-
-  @override
   String get cafScreenIntro =>
       '这台电脑上的 ArtCraft 应用(Flatpak 或 AppImage):可以从这里打开,或让助手打开(“在 PhotoCraft 中打开 photo.png”)。它们通过 ArtCraft Launcher 安装和更新:在那里安装的应用会自动出现在这里。';
 
@@ -13786,48 +13995,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pidLogoSvg => '徽标是 SVG 格式:请在电脑上查看。';
-
-  @override
-  String get pidLogoTooBig => '徽标对手机来说太大:请在电脑上查看。';
-
-  @override
-  String get pidLogoUnreadable => '这里无法读取徽标:请在电脑上查看。';
-
-  @override
-  String pidTitle(String name) {
-    return '标识 · $name';
-  }
-
-  @override
-  String get pidNone => '此项目还没有标识。请在电脑上的“标识”面板中创建。';
-
-  @override
-  String get pidColors => '颜色';
-
-  @override
-  String get pidBackground => '背景';
-
-  @override
-  String get pidSurface => '表面';
-
-  @override
-  String get pidText => '文字';
-
-  @override
-  String get pidMono => '等宽';
-
-  @override
   String pidLogoOf(String name) {
     return '$name 的徽标';
-  }
-
-  @override
-  String get pidNoLogo => '此项目没有徽标。';
-
-  @override
-  String pidNotChosen(String role) {
-    return '$role · 未选择';
   }
 
   @override
@@ -16538,16 +16707,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String sbUnavailable(String what) {
-    return '$what 不可用';
-  }
-
-  @override
-  String sbPercent(String what, int p) {
-    return '$what 百分之 $p';
-  }
-
-  @override
   String get ctSearch => '搜索…';
 
   @override
@@ -16555,9 +16714,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sbCloseMenu => '关闭菜单';
-
-  @override
-  String get sbDestinations => '目的地';
 
   @override
   String get sbWorkspace3d => 'Workspace V.3D';
@@ -16581,9 +16737,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sbConnections => '连接';
 
   @override
-  String get sbMachine => '机器';
-
-  @override
   String get sbCpu => '处理器';
 
   @override
@@ -16594,9 +16747,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sbDisk => '磁盘';
-
-  @override
-  String get sbFunctions => '功能';
 
   @override
   String get sbCustomizeBoard => '自定义仪表板';
@@ -16623,9 +16773,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ctBackToBoard => '返回仪表板';
 
   @override
-  String get ctBrandBack => 'BrainiacPlus，返回仪表板';
-
-  @override
   String get ctGrid => '网格';
 
   @override
@@ -16633,9 +16780,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ctClear => '清空';
-
-  @override
-  String get ctOpenMenu => '打开菜单';
 
   @override
   String ctLogoOf(String name) {
@@ -18068,9 +18212,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cgFoldersCaps => '文件夹';
-
-  @override
   String get cgGrowth => '增长';
 
   @override
@@ -18090,14 +18231,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cgLocal => '邻域';
-
-  @override
-  String get cgCodeCaps => '代码';
-
-  @override
-  String cgTitle(String name) {
-    return '代码图 · $name';
-  }
 
   @override
   String usPeriodName(String p) {
@@ -18403,9 +18536,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usChipTipLower => '本地 AI 的用量和节省';
 
   @override
-  String get usTitleCaps => '用量和节省';
-
-  @override
   String get usNothingYet => '还没有记录';
 
   @override
@@ -18574,15 +18704,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kgOpenCode => '在代码图中打开';
 
   @override
-  String get kgNodes => '节点';
-
-  @override
-  String get kgLinks => '连接';
-
-  @override
-  String get kgTitle => '知识图谱';
-
-  @override
   String get kgAll => '全部';
 
   @override
@@ -18596,9 +18717,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get baRunning => '运行中';
-
-  @override
-  String get raTitle => '最近活动';
 
   @override
   String get raSubtitle => '这台机器上发生的事，最新的在前';
@@ -18855,50 +18973,227 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kitUnreadable => 'identity.json 无法读取';
 
   @override
-  String get kitNoIdentityShort => '没有形象';
-
-  @override
   String get kitApplying => '正在应用…';
 
   @override
   String get kitReapply => '重新应用';
 
   @override
-  String get kitRunSettings => '项目设置：启动命令和端口';
-
-  @override
   String kitPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'identity': '品牌',
       'description': '描述',
-      'rules': '规则',
       'plan': '计划',
-      'settings': '设置',
+      'settings': '启动',
+      'rules': '规则',
+      'skills': '技能',
+      'memory': '记忆',
+      'subagents': '团队',
+      'sources': '来源',
+      'database': '数据库',
+      'env': '变量',
+      'craft': '创意应用',
+      'engine': 'AI 引擎',
+      'add': '添加',
       'other': '$id',
     });
     return '$_temp0';
   }
 
   @override
-  String kitPillDescription(String mark) {
-    return '描述 $mark';
+  String kitWhat(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'identity': '名称、颜色和标志。智能体创建的每个界面都会使用。',
+      'description': '用两行话说明项目做什么。这是智能体最先读的内容。',
+      'plan': '工作的步骤。智能体每完成一步就会勾选。',
+      'settings': '启动项目的命令和端口。',
+      'rules': '你希望智能体在这个项目中如何工作。',
+      'skills': '现成的说明，智能体在需要时遵循。',
+      'memory': '智能体在不同对话之间记住的内容。',
+      'subagents': '在后台工作的专家。没有专家时由通用智能体工作。',
+      'sources': '智能体获取信息的网页。',
+      'database': '使用 Supabase 管理项目的表、登录和文件。',
+      'env': '项目从 .env 文件读取的键和值。',
+      'craft': '智能体在此可用的绘图、照片、视频和 3D 应用。',
+      'engine': '仅供此项目使用的云端模型，使用你自己的密钥。',
+      'add': '此项目尚未使用的服务。',
+      'other': '$id',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillRules(String mark) {
-    return '规则 $mark';
+  String kitState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'toCreate': '待创建',
+      'toWrite': '待编写',
+      'none': '暂无',
+      'empty': '空',
+      'toChoose': '待选择',
+      'applied': '已应用',
+      'saved': '已保存',
+      'written': '已编写',
+      'ready': '就绪',
+      'stale': '需重新应用',
+      'broken': '文件无法读取',
+      'local': '在这台电脑上',
+      'cloud': '在云端',
+      'other': '$state',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillPlan(String progress) {
-    return '计划 $progress';
+  String kitVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'create': '创建',
+      'write': '编写',
+      'add': '添加',
+      'choose': '选择',
+      'open': '打开',
+      'check': '检查',
+      'other': '$verb',
+    });
+    return '$_temp0';
   }
 
   @override
-  String get kitNoRun => '未保存启动命令';
+  String kitGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'project': '项目',
+      'agent': '智能体',
+      'services': '服务',
+      'other': '$group',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get kitNoIdentityOpen => '没有形象：从“形象”中打开';
+  String kitPlanDone(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String kitRulesOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条启用',
+      one: '1 条启用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitSkillsReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项就绪',
+      one: '1 项就绪',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitMemoryNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条笔记',
+      one: '1 条笔记',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个智能体',
+      one: '1 个智能体',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个网页',
+      one: '1 个网页',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitVars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个变量',
+      one: '1 个变量',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitApps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个应用',
+      one: '1 个应用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kitDetach => '分离';
+
+  @override
+  String get kitDetachHint => '分离为独立卡片，放在 Kit 旁边。也可以把它拖出栏外。';
+
+  @override
+  String get kitReattach => '重新归位';
+
+  @override
+  String get kitFront => '置于最前';
+
+  @override
+  String get kitInWindow => '已分离：在独立窗口中。';
+
+  @override
+  String get kitInTile => '已分离：在页面的独立卡片中。';
+
+  @override
+  String get kitDetachedShort => '已分离';
+
+  @override
+  String get kitReading => '正在读取项目…';
+
+  @override
+  String get kitStaleHint => '你更改了品牌：项目文件仍是旧的。';
+
+  @override
+  String get kitBrokenHint => '无法读取品牌文件。请先打开它，再保存新的。';
+
+  @override
+  String kitPort(String port) {
+    return '端口 $port';
+  }
+
+  @override
+  String kitCap(String usd) {
+    return '每月最多 $usd 美元';
+  }
+
+  @override
+  String kitTabOf(String name, String state) {
+    return '$name：$state';
+  }
 
   @override
   String get kitStaleIdentity => '形象已修改，尚未应用';
@@ -18931,40 +19226,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhTitle => '品牌中心';
 
   @override
-  String get bhLogos => '标志';
+  String get bhLogos => '标志变体';
 
   @override
   String get bhAddLogo => '添加标志';
 
   @override
-  String get bhLogosHint => '标志的所有版本。主标志就是项目的标志，与“形象”标签中的相同。';
+  String get bhLogosHint => '将文件拖到此处，或点按标志查看大图。';
 
   @override
   String get bhNoLogos => '没有标志。添加一个：选中的版本会成为主标志。';
 
   @override
-  String get bhGraphics => '图形';
+  String get bhGraphics => '图片';
 
   @override
   String get bhAddGraphic => '添加图形';
 
   @override
-  String get bhGraphicsHint => '用于帖子、快拍和广告的品牌图片。';
+  String get bhGraphicsHint => '用于帖子、快拍和广告的图片：拖到此处。';
 
   @override
   String get bhNoGraphics => '没有图形：用于帖子和广告的品牌图片。';
 
   @override
-  String get bhFonts => '字体';
-
-  @override
   String get bhAddFont => '添加字体';
 
   @override
-  String get bhFontsHint => '从文件加载的字体：TTF、OTF、WOFF 和 WOFF2。';
+  String get bhFontsHint => 'TTF、OTF、WOFF 和 WOFF2：拖到此处。';
 
   @override
-  String get bhNoFonts => '没有上传字体文件：Google Fonts 和系统字体只需在角色旁的菜单中选择。';
+  String get bhNoFonts => '没有文件：仅当字体不是来自 Google 或系统时才需要。';
 
   @override
   String get bhApply => '应用到项目';
@@ -18982,31 +19274,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhIdentityLink => '形象无法读取也无法写入：.brainiac 是符号链接。';
 
   @override
-  String get brTabIdentity => '形象';
-
-  @override
-  String get brTabIdentityHint => '名称、标志、颜色、字体';
-
-  @override
-  String get brTabFiles => '文件';
-
-  @override
-  String get brTabFilesHint => '标志、图形、字体、网站';
-
-  @override
   String get bhSiteCaps => '本地网站';
 
   @override
-  String get bhSiteHint => '用形象生成的静态落地页，可在浏览器中打开。将形象应用到项目文件请在“形象”标签中进行。';
+  String get bhSiteHint => '带有你品牌的现成页面，可在浏览器中打开。';
 
   @override
-  String get bhGoToIdentity => '前往形象';
+  String get bhUploadedFiles => '字体文件';
 
   @override
-  String get bhUploadedFiles => '已上传的文件';
-
-  @override
-  String get bhNoIdentity => '没有保存的形象：网站需要它。请在“形象”标签中创建。';
+  String get bhNoIdentity => '网站需要名称和颜色：请先创建品牌。';
 
   @override
   String get bhIdentityCaps => '形象';
@@ -19027,26 +19304,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhRoleFonts => '按角色的字体';
 
   @override
-  String get bhRoleFontsHint =>
-      '标题、正文和代码：字族名称在“形象”中设置，来源（Google Fonts、系统或文件）在每个角色旁的菜单中选择。';
-
-  @override
-  String get bhRoleSourceTip => '角色的来源';
-
-  @override
   String get bhSystem => '系统';
-
-  @override
-  String get bhUploaded => '已上传…';
-
-  @override
-  String get bhClear => '移除';
 
   @override
   String get bhPickSource => '选择字体来源：Google Fonts、系统，或你上传的文件。';
 
   @override
-  String get bhPrimaryCaps => '主';
+  String get bhPrimaryCaps => '主要';
 
   @override
   String get bhActions => '操作';
@@ -19089,7 +19353,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bhIdentityUnreadable(String reason) {
-    return 'identity.json 无法读取：$reason。这里的文件仍可使用。请在“形象”标签中保存以重写它。';
+    return '无法读取 identity.json：$reason。此处的文件仍可使用。请在“名称”部分保存以重写它。';
   }
 
   @override
@@ -19182,7 +19446,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhUseFor => '用于';
 
   @override
-  String get bdPrimaryCallout => '要更改或移除主标志：在中心点击“编辑形象”。';
+  String get bdPrimaryCallout => '要更换它，请选择其他文件，或将某个变体设为主要标志。';
 
   @override
   String get bdRoleHint => '所选角色将在整个品牌中使用此字体。';
@@ -19195,9 +19459,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bdDeleteHint => '文件将移出品牌：如果它在项目的 Git 中，可以从那里恢复。';
-
-  @override
-  String get bdSvg => 'SVG：此处无法预览，将用系统程序打开。';
 
   @override
   String get bdUnreadable => '无法将文件读取为图片。';
@@ -19950,12 +20211,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get tbBackToBoard => '返回面板（Esc）';
-
-  @override
-  String get tbChats => '你的对话（Ctrl+L）';
-
-  @override
   String get tbDetachVitals => '将监控指标分离到窗口';
 
   @override
@@ -20652,7 +20907,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plSave => '保存';
 
   @override
-  String get plEmpty => '还没有计划。将聊天切换到 Plan 模式并说明你想做什么：步骤会显示在这里。也可以在下方自己写。';
+  String get plEmpty => '把聊天切换到 Plan 模式并说出你想做的事，步骤会出现在这里。也可以在下面自己写。';
 
   @override
   String get plRunNext => '执行接下来的步骤';
@@ -20664,7 +20919,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plRemoveStep => '移除此步骤';
 
   @override
-  String get plAddStep => '添加步骤…';
+  String get plAddStep => '添加步骤，或粘贴一个列表…';
 
   @override
   String plStepN(int n) {
@@ -20945,7 +21200,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wzRecheck => '重新检查';
 
   @override
-  String get wzBrainEyebrow => '第 2 步 · 大脑';
+  String get wzBrainEyebrow => '第 3 步 · 大脑';
 
   @override
   String get wzBrainTitle => '本地 AI，就在你的电脑上';
@@ -20986,7 +21241,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get wzStationEyebrow => '第 6 步 · 工作站';
+  String get wzStationEyebrow => '第 7 步 · 工作站';
 
   @override
   String get wzStationTitle => '随时待命，就在你工作的地方';
@@ -21013,7 +21268,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wzPickRoots => '选择文件夹';
 
   @override
-  String get wzVoiceEyebrow => '第 3 步 · 语音';
+  String get wzVoiceEyebrow => '第 4 步 · 语音';
 
   @override
   String get wzVoiceTitle => '和它说话，听它回答';
@@ -21079,7 +21334,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wzTruthAutomations => '自动化：计划好的操作会真正执行，即使你没在看。';
 
   @override
-  String get wzPhoneEyebrow => '第 4 步 · 手机';
+  String get wzPhoneEyebrow => '第 5 步 · 手机';
 
   @override
   String get wzPhoneTitle => '在另一个房间也能和它说话';
@@ -21955,9 +22210,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thrOpen => '开启线程';
 
   @override
-  String get thrEmpty => '还没有线程。在这里开启一个，或让项目聊天开启。';
-
-  @override
   String get thrAccept => '接受';
 
   @override
@@ -22324,6 +22576,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatPanelResize => '拖动以调整大小';
+
+  @override
+  String get internetOnline => '互联网正常';
+
+  @override
+  String get internetConnected => '已连接网络';
+
+  @override
+  String get internetLimited => '已连接网络，但互联网无响应';
+
+  @override
+  String get internetOffline => '无网络';
+
+  @override
+  String get internetComputerOffline => '电脑无网络';
+
+  @override
+  String internetOnComputer(String status) {
+    return '电脑 · $status';
+  }
 
   @override
   String get chatBrowserOpen => '选择浏览器并打开';
@@ -22983,7 +23255,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '先看摘要和差异，然后「合并」会以 merge --no-ff 合入起始分支；出现冲突会撤销。之后副本和分支会被删除。不会推送：只能通过 github 工具创建拉取请求。';
 
   @override
-  String get wzGithubEyebrow => '第 5 步 · GITHUB';
+  String get wzGithubEyebrow => '第 6 步 · GITHUB';
 
   @override
   String get wzGithubTitle => '你的项目，也在 GitHub 上';
@@ -23469,6 +23741,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get waMissing => '个人 OpenWA 的容器还不存在。用这条命令创建一次，然后点“重新检查”：';
+
+  @override
+  String get waInstallBody =>
+      '还没有 OpenWA。我用 Docker 来安装：大约下载 0.6 GB，然后显示二维码，用手机扫描即可。';
 
   @override
   String get waNotOurs =>
@@ -24732,10 +25008,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get jpInstallOllama => '从 ollama.com/download 安装';
 
   @override
-  String get wzInstallOllama =>
-      '还没有 AI 引擎？最简单的是 Ollama：从 ollama.com/download 免费下载，然后在 设置 → 引擎 中选择一个模型。';
-
-  @override
   String get ghcSwitchBody =>
       '现在 gh 使用你的整个账号。使用 BrainiacPlus 应用时，智能体只在你安装了该应用的仓库中工作，你随时可以在 GitHub 上撤销它。';
 
@@ -25857,6 +26129,9 @@ class AppLocalizationsZh extends AppLocalizations {
       'Android、Flutter、Firebase 和 Google Cloud 的文档。无需登录。';
 
   @override
+  String get gglSvcNotebook => 'NotebookLM：根据你的来源作答，并注明出处。目前仅支持个人账号。';
+
+  @override
   String get gglSvcEnableApi => '启用 API';
 
   @override
@@ -25883,16 +26158,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get machineUnifiedNote =>
       '这台 Mac 的处理器和显卡共用同一块内存：GPU 没有独立显存。加载到 GPU 的模型占用的就是这块内存。';
-
-  @override
-  String get aiMacEngines => '这台 Mac 上的引擎';
-
-  @override
-  String get aiMacEnginesSub => 'Ollama 和 llama.cpp，使用 Apple GPU（Metal）';
-
-  @override
-  String get aiMacIntro =>
-      '在 Mac 上，本地 AI 由在本机响应的程序运行：Ollama 或 llama.cpp。两者都使用 Apple Silicon 的 GPU。数据不会离开这台 Mac。';
 
   @override
   String aiMacMemory(String total, String gpu, String model) {
@@ -25939,10 +26204,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get aiMacCloud =>
-      '云端引擎（Anthropic、OpenAI、Gemini、OpenRouter）按项目开启，密钥放在项目的 .env 中：列表在下方。';
-
-  @override
   String get aiMacChecking => '正在检查…';
 
   @override
@@ -25959,16 +26220,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String aiMacDown(String address) {
     return '$address 无响应';
   }
-
-  @override
-  String get aiWinEngines => '这台电脑上的引擎';
-
-  @override
-  String get aiWinEnginesSub => 'Ollama 和 llama.cpp，在你的电脑上运行';
-
-  @override
-  String get aiWinIntro =>
-      '在 Windows 上，本地 AI 由在本机响应的程序运行：Ollama 或 llama.cpp。有显卡时会使用显卡。数据不会离开这台电脑。';
 
   @override
   String get aiWinOllamaHow =>
@@ -26006,6 +26257,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysDockerMissing => '未安装 Docker：在容器中运行的服务无法启动。';
+
+  @override
+  String get sysInstallDockerGroup =>
+      '我会让你的用户可以使用 Docker：使用你账户的人将拥有与管理员相同的权限。下次登录后生效。';
 
   @override
   String get lsKitPrepareStart => '准备并启动';
@@ -26322,7 +26577,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get echoIntro =>
-      '用开源项目 echo-dot-assist 解锁的 Echo 会监听唤醒词，并把语音交给这台电脑：转写、回答和语音都由 BrainiacPlus 完成，音频不会离开你的网络，也不再经过 Amazon。应用打开时可用。';
+      '旧 Echo 只需解锁一次：之后它听到唤醒词，就把你的话传给这台电脑。由 BrainiacPlus 回答，音频不会离开你的网络。应用打开时有效。';
 
   @override
   String get echoNoEars => '这台电脑还无法识别对 Echo 说的话：音量、麦克风和播报可用，提问不可用。';
@@ -26331,7 +26586,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get echoNoVoice => '这台电脑没有语音合成：Echo 无法回答或播报。';
 
   @override
-  String get echoLinked => '你的 ECHO';
+  String get echoLinked => '你的 Echo';
 
   @override
   String get echoOnline => '在线';
@@ -26387,13 +26642,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get echoForgetLeft => '已忘记，但 Echo 没有响应，仍保留密钥：要连接到别处，请在它的设置页面重置。';
 
   @override
-  String get echoSay => '播报';
+  String get echoSay => '播报通知';
 
   @override
   String get echoSayHint => '例如：晚饭好了';
 
   @override
-  String get echoSayButton => '在所有设备播报';
+  String get echoSayButton => '播报';
 
   @override
   String get echoSaying => '正在播报…';
@@ -26407,7 +26662,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get echoNotSaid => '没有 Echo 播报：请检查是否在线且未开启“勿扰”。';
 
   @override
-  String get echoAdd => '连接已解锁的 ECHO';
+  String get echoAdd => '连接已解锁的 Echo';
 
   @override
   String get echoFind => '在网络中搜索';
@@ -26449,49 +26704,250 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get echoGuide => '如何准备 Echo';
-
-  @override
   String get echoGuideRisk =>
-      '解锁需要你在真正的 Linux 电脑上手动完成，BrainiacPlus 绝不会自动执行。它会清空 Echo、使保修失效，出错时可能导致设备报废。请先用一台可以承受损失的 Echo。';
+      '解锁由你自己在真实的 Linux 电脑上完成：BrainiacPlus 绝不会启动它。解锁会清空 Echo、使保修失效，一旦出错可能使其无法使用。请从一台坏了也不心疼的 Echo 开始。';
 
   @override
-  String get echoGuideStep1 => '查看 Echo 底部的型号代码，并在下表中查找。';
+  String get echoEffortUsb => 'USB 线';
 
   @override
-  String get echoGuideStep2 => '不要让它连接 Wi-Fi 或 Alexa 应用：Amazon 的更新可能会堵住解锁途径。';
+  String get echoEffortSolder => '需焊接';
 
   @override
-  String get echoGuideStep3 => '在 Linux 电脑上按项目指南操作：先解锁，再运行“scripts/setup.sh”。';
-
-  @override
-  String get echoGuideStep4 => '保存它生成的“secrets”文件夹：没有其中的密钥就无法再更新 Echo。';
-
-  @override
-  String get echoGuideStep5 => '回到这里点击“在网络中搜索”。不要把它添加到 Home Assistant，否则会占用位置。';
-
-  @override
-  String get echoEffortUsb => 'micro-USB 线，无需拆机';
-
-  @override
-  String get echoEffortOpen => '需拆机，无需焊接';
-
-  @override
-  String get echoEffortSolder => '需拆机并焊接';
-
-  @override
-  String get echoModelTrial => '仍为实验性';
-
-  @override
-  String echoModelsNot(String a, String b) {
-    return '不支持：2019–20 年的 Echo Dot 3（$a）和带时钟的 Echo Dot 3（$b）。';
-  }
+  String get echoModelTrial => '实验性';
 
   @override
   String get echoOpenGuide => '安装指南';
 
   @override
   String get echoOpenProject => 'GitHub 上的项目';
+
+  @override
+  String echoWithClock(String name) {
+    return '$name 带时钟';
+  }
+
+  @override
+  String get echoHeroTitle => '你的旧 Echo，不再依赖 Amazon';
+
+  @override
+  String get echoHowHear => 'Echo 听你说话';
+
+  @override
+  String get echoHowThink => '这台电脑思考';
+
+  @override
+  String get echoHowSpeak => 'Echo 回答';
+
+  @override
+  String get echoSayAll => '全部';
+
+  @override
+  String get echoAddHint => '已开机，并与这台电脑在同一网络。';
+
+  @override
+  String get echoWhich => '你有哪款 Echo？';
+
+  @override
+  String get echoWhichHint => '把 Echo 翻过来：底部的小字里有六位字母和数字的代码。';
+
+  @override
+  String get echoCodeField => '例如 RS03QR';
+
+  @override
+  String echoCodeKnown(String name) {
+    return '这是 $name：可以解锁。';
+  }
+
+  @override
+  String echoCodeRefused(String name) {
+    return '这是 $name：此型号目前还没有办法解锁。';
+  }
+
+  @override
+  String get echoCodeUnknown => '未知代码。请再核对一次，或在项目页面上查找。';
+
+  @override
+  String get echoOpenModel => '打开指南';
+
+  @override
+  String get echoGroupEasy => '无需拆机';
+
+  @override
+  String get echoGroupEasyHint => '一根 micro-USB 线就够了：先从这些开始。';
+
+  @override
+  String get echoGroupHard => '需要拆机';
+
+  @override
+  String get echoGroupHardHint => '需在电路板上焊三根线：要有稳定的手。';
+
+  @override
+  String get echoGroupNot => '外观相似，但不行';
+
+  @override
+  String get echoGroupNotHint => '外观与 Echo Dot 3 相同：只能靠代码区分。';
+
+  @override
+  String get echoNotYet => '暂不支持';
+
+  @override
+  String echoGuideFor(String name) {
+    return '准备你的 $name';
+  }
+
+  @override
+  String get echoGuideBack => '所有型号';
+
+  @override
+  String echoGuideProgress(int done, int all) {
+    return '已完成 $done/$all 步';
+  }
+
+  @override
+  String get echoGuideFinished => '完成：说“Alexa”，然后提个问题。';
+
+  @override
+  String get echoStepDone => '完成';
+
+  @override
+  String get echoStepUndo => '标为未完成';
+
+  @override
+  String get echoCopy => '复制命令';
+
+  @override
+  String get echoCopied => '已复制';
+
+  @override
+  String get echoStepCode => '核对代码';
+
+  @override
+  String echoStepCodeText(String code) {
+    return 'Echo 底部必须写着 $code。如果是别的代码，即使外形相同也请停下：本指南不适用。';
+  }
+
+  @override
+  String get echoStepAlone => '让它远离 Amazon';
+
+  @override
+  String get echoStepAloneText =>
+      '不连 Wi-Fi，不用 Alexa 应用，并且暂时断电：更新可能会堵住入口。里面的系统越旧，解锁越容易成功。';
+
+  @override
+  String get echoStepPc => '准备一台 Linux 电脑';
+
+  @override
+  String get echoStepPcText =>
+      'Linux 必须直接运行在真实电脑上，U 盘启动也可以：虚拟机、WSL 和 macOS 都不行。在终端中下载项目：';
+
+  @override
+  String get echoHostLinux => '这台电脑运行 Linux：可以用它。';
+
+  @override
+  String get echoHostMac => '这是 Mac：解锁需要用另一台电脑。之后也可以在这里使用 Echo。';
+
+  @override
+  String get echoHostWindows =>
+      '这是 Windows：解锁要在 Linux 上进行。之后也可以在这里使用 Echo，但仅限音量、麦克风和播报。';
+
+  @override
+  String get echoOpenWindows => '在 Windows 上完成已解锁 Echo 的安装';
+
+  @override
+  String get echoStepCable => '找到合适的线';
+
+  @override
+  String get echoStepCableText => '一根能传数据而不只是供电的 micro-USB 线。何时插上，安装程序会告诉你。';
+
+  @override
+  String get echoStepWires => '拆开并连接三根线';
+
+  @override
+  String get echoStepWiresText =>
+      '剪开一根大口（USB-A）USB 线，把三根线焊到 Echo 的电路板上。供电始终来自它自己的电源，绝不来自这根线。';
+
+  @override
+  String get echoWireBlack => '黑线';
+
+  @override
+  String get echoWireWhite => '白线';
+
+  @override
+  String get echoWireGreen => '绿线';
+
+  @override
+  String get echoWireRed => '红线';
+
+  @override
+  String get echoWireNone => '不接：把线头绝缘';
+
+  @override
+  String get echoPadCentre => '九个焊点的正中';
+
+  @override
+  String get echoPadBelow => '正中下方的焊点';
+
+  @override
+  String get echoPadBelowLeft => '其左侧的角落焊点';
+
+  @override
+  String echoPadNever(String pad) {
+    return '$pad 带有 12 伏电压：焊接前请用胶带盖住。';
+  }
+
+  @override
+  String get echoHolderText => '免焊：用 3D 打印支架把线压在电路板上。如果移动了，解锁会中断，需要重试。';
+
+  @override
+  String get echoOpenHolder => '可打印的支架';
+
+  @override
+  String get echoOpenPage => '型号页面';
+
+  @override
+  String get echoStepSetup => '启动引导安装';
+
+  @override
+  String get echoStepSetupText =>
+      '在终端的项目文件夹中运行。它会一步步引导你、检查 Echo，中断后可从原处继续。清除 Echo 之前会让你输入“yes”。';
+
+  @override
+  String get echoStepSetupAll => '对于此型号，它也会完成解锁：按提示操作，包括何时断电和重新通电。';
+
+  @override
+  String get echoStepUnlock => '手动解锁';
+
+  @override
+  String get echoStepUnlockText =>
+      '安装过程中会停下来，让你去看 XDA 上该型号的帖子：解锁由你按帖子从第一楼开始手动完成。完成后在终端按回车：它会检查并继续。';
+
+  @override
+  String get echoOpenThread => 'XDA 帖子';
+
+  @override
+  String get echoStepHand => '按型号页面操作';
+
+  @override
+  String get echoStepHandText => '这款 Echo 还没有引导安装：解锁和安装都要按其页面逐条命令手动完成。';
+
+  @override
+  String get echoStepKeep => '妥善保存密钥';
+
+  @override
+  String get echoStepKeepText =>
+      '备份安装程序生成的“secrets/update.key”文件：没有它就无法再从电脑更新 Echo。';
+
+  @override
+  String get echoStepLink => '连接到 BrainiacPlus';
+
+  @override
+  String get echoStepLinkText =>
+      'Echo 需开机并与这台电脑在同一网络。不要添加到 Home Assistant，否则会占用位置：一台 Echo 一次只服务一个助手。';
+
+  @override
+  String get echoLegal =>
+      'Echo 和 Alexa 是 Amazon 的商标，与 BrainiacPlus 无关。解锁来自 R0rt1z2 和 gamer-firebreak，Echo 上的程序来自 echo-dot-assist。插图为我们自绘。';
 
   @override
   String get expTabAi => 'AI 用量';
@@ -30016,4 +30472,1992 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pacResend => '重新发送请求';
+
+  @override
+  String get igTitle => 'Instagram';
+
+  @override
+  String get igSub => '从电脑把 Reels 和视频快拍发到你的主页。';
+
+  @override
+  String get igStatusTodo => '未连接';
+
+  @override
+  String get igStatusKey => '密钥需更新';
+
+  @override
+  String igStatusReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个主页',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get igStatusBusy => '正在发布';
+
+  @override
+  String get igStatusTrial => '正在试发';
+
+  @override
+  String get igHeadTitle => '发布到 Instagram';
+
+  @override
+  String get igHeadIntro => '把 Reels 和视频快拍从你的电脑发到你的主页。没有你的同意，什么都不会发出。';
+
+  @override
+  String get igChecking => '正在向 Instagram 查询你的主页…';
+
+  @override
+  String igCheckedAt(String time) {
+    return '已于 $time 与 Instagram 核对。';
+  }
+
+  @override
+  String get igOffline => 'Instagram 没有响应：你看到的是之前的信息。';
+
+  @override
+  String get igMenuKey => '更换密钥';
+
+  @override
+  String get igMenuApp => '打开你在 Meta 的应用';
+
+  @override
+  String get igMenuOff => '断开连接';
+
+  @override
+  String get igOffTitle => '断开 Instagram？';
+
+  @override
+  String get igOffBody => '我会从这台电脑移除密钥。已发布的内容保持不变。在 Meta 上密钥仍然有效，直到你在那里撤销它。';
+
+  @override
+  String get igFoundTitle => '这台电脑上已有一个 Instagram 密钥';
+
+  @override
+  String get igFoundBody =>
+      '另一个程序 instagram-mcp 正在使用它。需要的话我可以复制到这里：会先向 Meta 确认它能打开哪些主页。';
+
+  @override
+  String get igFoundGo => '使用此密钥';
+
+  @override
+  String get igNewKey => '我想重新生成一个';
+
+  @override
+  String get igStepsTitle => '在 Meta 上只需做一次的三件事';
+
+  @override
+  String get igStepsWhy => '这是官方且免费的方式：应用和密钥都属于你，中间没有其他服务。引号中的名称是 Meta 的英文名称。';
+
+  @override
+  String get igStep1 => '你在 Meta 的应用';
+
+  @override
+  String get igStep1How =>
+      '创建一个应用并将其关联到商务组合：否则不会出现所需的标签页。在用例中选择“Manage messaging & content on Instagram”，然后点击“Customize”。';
+
+  @override
+  String get igStep1Open => '你的应用';
+
+  @override
+  String get igStep2 => '要发布的主页';
+
+  @override
+  String get igStep2How =>
+      '在“API setup with Unified login”标签页中，为每个主页点击“Add account”：必须是创作者或商家账号。然后在 Instagram 的“Tester Invites”中接受邀请。';
+
+  @override
+  String get igStep2Open => '邀请';
+
+  @override
+  String get igStep3 => '密钥';
+
+  @override
+  String get igStep3How =>
+      '在同一标签页中，点击主页旁的“Generate token”并复制：Meta 只显示一次。然后回到这里粘贴。';
+
+  @override
+  String get igLimitsTitle => '放入之前';
+
+  @override
+  String get igLimitsPower =>
+      '此密钥可以在你的主页上发布内容。我把它保存在只有你的用户能打开的文件中，并对所有模型隐藏。你可以随时在这里或在 Meta 上移除它。';
+
+  @override
+  String get igLimitsClosed =>
+      '智能体的命令在沙盒中运行，那里没有这个文件夹。有一个例外：在你开启 Docker 的项目中，智能体可以读取所有文件，包括密钥。';
+
+  @override
+  String get igLimitsOpen =>
+      '在这台电脑上，智能体的命令不在沙盒中运行：我会拒绝提到密钥的命令，并从输出中去掉它，但这种保护较弱。绕过它的命令可能读到密钥。';
+
+  @override
+  String get igPaste => '从剪贴板粘贴密钥';
+
+  @override
+  String get igPasteHint => '它绝不会显示在屏幕上。';
+
+  @override
+  String get igPasteFirst => '请先阅读上面的说明并点击“我已了解”。';
+
+  @override
+  String get igAsking => '正在向 Meta 查询它能打开哪些主页…';
+
+  @override
+  String get igKeyEmpty => '剪贴板中没有文字';
+
+  @override
+  String get igKeySecret => '这是应用密钥（App Secret），不是访问密钥';
+
+  @override
+  String get igKeyNumber => '这是一个编号，不是密钥';
+
+  @override
+  String get igKeyOther => '这不像是 Meta 的密钥';
+
+  @override
+  String get igKeyHow => '正确的密钥以 EAA 开头且很长：点击“Generate token”时会显示。';
+
+  @override
+  String get igKeyOld => '此密钥无法发送文件';
+
+  @override
+  String get igKeyOldHow =>
+      '它是以 IG 开头的旧类型。请在“API setup with Unified login”标签页重新生成。';
+
+  @override
+  String get igNoProfiles => '密钥有效，但打不开任何主页';
+
+  @override
+  String get igNoProfilesHow => '在 Meta 上，点击要发布的主页旁边的“Generate token”。';
+
+  @override
+  String get igSaveFailed => '无法保存密钥';
+
+  @override
+  String get igNewPost => '新内容';
+
+  @override
+  String igToday(int used, int total) {
+    return '今日 $used/$total';
+  }
+
+  @override
+  String get igNoPublish => '密钥无法在此发布';
+
+  @override
+  String get igReel => 'Reels';
+
+  @override
+  String get igStory => '快拍';
+
+  @override
+  String get igReelHelp => '最长 15 分钟。会保留在主页并出现在动态中。';
+
+  @override
+  String get igStoryHelp => '最长 60 秒。24 小时后消失，没有文案和协作者。';
+
+  @override
+  String get igDrop => '将视频拖到这里';
+
+  @override
+  String get igDropHint => 'MP4 或 MOV，最好是 9:16 竖屏。暂不支持照片。';
+
+  @override
+  String get igPick => '选择视频';
+
+  @override
+  String get igPickTitle => '要发布的视频';
+
+  @override
+  String get igPickOther => '更换视频';
+
+  @override
+  String igReading(String name) {
+    return '正在读取 $name…';
+  }
+
+  @override
+  String igUnreadable(String name) {
+    return '无法读取 $name';
+  }
+
+  @override
+  String get igWatch => '观看视频';
+
+  @override
+  String get igNoSound => '无声音';
+
+  @override
+  String get igVidNotVideo => '这不是 MP4 或 MOV 视频。';
+
+  @override
+  String get igVidIncomplete => '文件不完整：在视频结束前就中断了。';
+
+  @override
+  String get igVidNoPicture => '只有声音，没有画面。';
+
+  @override
+  String igVidTooShort(String value) {
+    return '时长 $value：最短为 0:03。';
+  }
+
+  @override
+  String igVidTooLong(String value, String limit) {
+    return '时长 $value：最长为 $limit。';
+  }
+
+  @override
+  String igVidTooBig(String value, String limit) {
+    return '大小 $value：最大为 $limit。';
+  }
+
+  @override
+  String get igVidNoLength => '文件没有写明时长：Instagram 可能会拒绝。';
+
+  @override
+  String igVidCodec(String value) {
+    return '画面编码为 $value：Instagram 要求 H.264 或 HEVC。';
+  }
+
+  @override
+  String igVidAudio(String value) {
+    return '音频编码为 $value：Instagram 要求 AAC。';
+  }
+
+  @override
+  String igVidWide(String value) {
+    return '宽度为 $value 像素：Instagram 最多接受 1920。';
+  }
+
+  @override
+  String igVidFps(String value) {
+    return '帧率为每秒 $value 帧：Instagram 要求 23 到 60。';
+  }
+
+  @override
+  String igVidRate(String value) {
+    return '码率为每秒 $value 兆比特：Instagram 最多接受 25。';
+  }
+
+  @override
+  String igVidShape(String value) {
+    return '尺寸为 $value，不是 9:16：显示时会被裁剪或带黑边。';
+  }
+
+  @override
+  String get igVidIndex => '如果 Instagram 拒绝，请在导出时开启“fast start”：索引位于文件末尾。';
+
+  @override
+  String get igCaption => 'Reels 文案';
+
+  @override
+  String get igCaptionHint => '写下视频下方显示的文字';
+
+  @override
+  String igChars(int used) {
+    return '$used/2200 个字符';
+  }
+
+  @override
+  String igTags(int used) {
+    return '$used/30 个话题标签';
+  }
+
+  @override
+  String igMentions(int used) {
+    return '$used/20 次提及';
+  }
+
+  @override
+  String get igCollab => '协作者，最多 3 位';
+
+  @override
+  String get igCollabHelp => '他们会收到邀请：接受后，Reels 也会出现在他们的主页。';
+
+  @override
+  String get igCollabMany => '最多 3 位协作者。';
+
+  @override
+  String get igCollabBad => '只能填写 Instagram 用户名：字母、数字、句点和下划线。';
+
+  @override
+  String get igCover => '封面';
+
+  @override
+  String get igAi => '由 AI 制作';
+
+  @override
+  String get igNoAi => '不带 AI 标签';
+
+  @override
+  String get igAiHelp => '请 Instagram 加上它的 AI 标签。';
+
+  @override
+  String igPublish(String name) {
+    return '发布到 @$name…';
+  }
+
+  @override
+  String get igTry => '试发但不公开';
+
+  @override
+  String get igTryWhy => '试发会把视频传到 Instagram，并在最后一步前停下：没有人会看到。';
+
+  @override
+  String get igFixFirst => '请先处理标红的内容。';
+
+  @override
+  String get igPreview => '预览';
+
+  @override
+  String get igPreviewEmpty => '视频会显示在这里';
+
+  @override
+  String get igPreviewNone => '无法截取画面';
+
+  @override
+  String get igPreviewFfmpeg => '查看视频画面需要 FFmpeg，发布则不需要。';
+
+  @override
+  String get igPreviewNote => '这是 BrainiacPlus 的预览：在 Instagram 上会以其自身样式显示。';
+
+  @override
+  String igWith(String names) {
+    return '与 $names';
+  }
+
+  @override
+  String get igNoCaption => '无文案';
+
+  @override
+  String igConfirmReel(String name) {
+    return '将 Reels 发布到 @$name？';
+  }
+
+  @override
+  String igConfirmStory(String name) {
+    return '将快拍发布到 @$name？';
+  }
+
+  @override
+  String get igConfirmBody => '所有人会立即看到。无法从这里撤下：需要在 Instagram 上删除。';
+
+  @override
+  String igConfirmTwice(String date) {
+    return '你已经在这里发布过这个视频：$date。';
+  }
+
+  @override
+  String get igConfirmGo => '立即发布';
+
+  @override
+  String igGoing(String name) {
+    return '正在发往 @$name';
+  }
+
+  @override
+  String igTrying(String name) {
+    return '在 @$name 上试发：没有人会看到';
+  }
+
+  @override
+  String get igStageChecking => '检查密钥、限制和文件';
+
+  @override
+  String get igStageSending => '将视频传到 Instagram';
+
+  @override
+  String get igStageProcessing => 'Instagram 正在处理';
+
+  @override
+  String get igStageProcessingWait => '可能需要几分钟，期间你可以在应用中做别的事。';
+
+  @override
+  String get igStagePublishing => '设为公开';
+
+  @override
+  String get igStageReady => '到此为止';
+
+  @override
+  String get igTooLate => '已无法停止：请求已经发出。';
+
+  @override
+  String get igReadyTitle => '已在 Instagram 上准备好，没有人能看到';
+
+  @override
+  String get igReadyBody => 'Instagram 会保留一天，之后自动丢弃。';
+
+  @override
+  String get igReadyGo => '发布…';
+
+  @override
+  String get igReadyLeave => '算了';
+
+  @override
+  String igDone(String name) {
+    return '已发布到 @$name';
+  }
+
+  @override
+  String get igDoneBody => '现在所有人都能看到。';
+
+  @override
+  String get igCaptionLost => 'Instagram 发布时没有带上文案：请在那里补上。';
+
+  @override
+  String get igOpen => '在 Instagram 上打开';
+
+  @override
+  String get igOpenProfile => '查看主页';
+
+  @override
+  String get igAnother => '再发一条';
+
+  @override
+  String get igBackToPost => '返回内容';
+
+  @override
+  String get igCheckAgain => '再次检查';
+
+  @override
+  String get igErrNetwork => '无法连接 Instagram';
+
+  @override
+  String get igErrNetworkHow => '请检查网络后重试。';
+
+  @override
+  String get igErrKey => 'Instagram 密钥已失效';
+
+  @override
+  String get igErrKeyHow => '它已过期或被撤销。请在 Meta 上用“Generate token”重新生成并粘贴到这里。';
+
+  @override
+  String get igErrNotAllowed => '此密钥无法在此发布';
+
+  @override
+  String get igErrNotAllowedHow => '主页必须是创作者或商家账号。如果是，请重新生成密钥，并选择该主页和发布权限。';
+
+  @override
+  String get igErrSecret => '你的 Meta 应用还要求提供密钥（App Secret）';
+
+  @override
+  String get igErrSecretHow => '在应用的高级设置中关闭“Require App Secret”，然后重试。';
+
+  @override
+  String get igErrCalls => '短时间内请求过多';
+
+  @override
+  String get igErrCallsHow => 'Instagram 要求等待。请稍后再试。';
+
+  @override
+  String get igErrDaily => '今天的发布次数已用完';
+
+  @override
+  String get igErrDailyHow => 'Instagram 按最近 24 小时计算。请明天再试。';
+
+  @override
+  String get igErrRestricted => 'Instagram 阻止了此次发布';
+
+  @override
+  String get igErrRestrictedHow => '主页可能受到限制，或内容被视为垃圾信息。请打开 Instagram 查看是否有通知。';
+
+  @override
+  String get igErrVideo => 'Instagram 不接受此视频';
+
+  @override
+  String get igErrVideoHow => '请导出为 MP4：H.264 画面、AAC 音频、每秒 23 到 60 帧。';
+
+  @override
+  String get igErrCaption => '文案过长';
+
+  @override
+  String get igErrCaptionHow => '最多 2200 个字符、30 个话题标签。';
+
+  @override
+  String get igErrTags => '话题标签过多';
+
+  @override
+  String get igErrMentions => '提及过多';
+
+  @override
+  String get igErrMentionsHow => '最多 20 次。';
+
+  @override
+  String get igErrCover => '封面位置超出视频结尾';
+
+  @override
+  String get igErrCoverHow => '请选择更早的时刻。';
+
+  @override
+  String get igErrNotReady => 'Instagram 还没有处理完视频';
+
+  @override
+  String get igErrNotReadyHow => '请一分钟后重试：我会从中断处继续。';
+
+  @override
+  String get igErrExpired => '准备好的内容已过期';
+
+  @override
+  String get igErrExpiredHow => 'Instagram 只保留一天。请重试：我会从文件重新发送。';
+
+  @override
+  String get igErrTemporary => 'Instagram 出现问题';
+
+  @override
+  String get igErrTemporaryHow => '不是你的问题。请稍后重试。';
+
+  @override
+  String get igErrSlow => 'Instagram 处理时间过长';
+
+  @override
+  String get igErrSlowHow => '十分钟后仍未完成。请稍后再试，或使用更小的文件。';
+
+  @override
+  String get igErrChanged => '文件已更改';
+
+  @override
+  String get igErrChangedHow => '它已不是你看到的那个文件，所以我没有发布。请重新选择。';
+
+  @override
+  String get igErrFile => '无法读取文件';
+
+  @override
+  String get igErrFileHow => '请查看它是否还在原处。';
+
+  @override
+  String get igErrUnclear => '不确定内容是否已发布';
+
+  @override
+  String get igErrUnclearHow => '请求已发出，但回应丢失了。请查看主页，或让我再检查一次：我绝不会重复发布。';
+
+  @override
+  String get igErrOther => 'Instagram 拒绝了';
+
+  @override
+  String get igLog => '通过应用发布的内容';
+
+  @override
+  String igLogAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String get igLogChat => '来自聊天';
+
+  @override
+  String igLast(String name) {
+    return '@$name 的最新内容';
+  }
+
+  @override
+  String get igPlainPost => '帖子';
+
+  @override
+  String igLikes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次赞',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String igComments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条评论',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get igLegal =>
+      'Instagram 及其标志是 Meta Platforms, Inc. 的商标。BrainiacPlus 是独立项目，与 Meta 无关联，也未获其认可。';
+
+  @override
+  String get igClosing => '一条 Instagram 内容';
+
+  @override
+  String get taInWindow => '在已打开的窗口中';
+
+  @override
+  String get taNoWindow => '无窗口';
+
+  @override
+  String get taWaiting => '等待你的同意';
+
+  @override
+  String get taThinking => '正在思考下一步';
+
+  @override
+  String get taStopped => '已停止';
+
+  @override
+  String get taRefused => '未批准';
+
+  @override
+  String get taDone => '完成';
+
+  @override
+  String get taShow => '显示操作';
+
+  @override
+  String get taHide => '隐藏操作';
+
+  @override
+  String get taPicture => '程序绘制的文档当前画面';
+
+  @override
+  String taOperations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个操作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '之前的 $count 个操作',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taFailedOne => '失败';
+
+  @override
+  String taFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get panelRevert => '撤销更改';
+
+  @override
+  String get panelUnsaved => '有未保存的更改';
+
+  @override
+  String panelRemoved(String name) {
+    return '已移除“$name”';
+  }
+
+  @override
+  String get panelNoMatch => '没有匹配的内容。';
+
+  @override
+  String get panelClearSearch => '清除搜索';
+
+  @override
+  String get descViewGuided => '引导';
+
+  @override
+  String get descViewText => '文本';
+
+  @override
+  String get descWhat => '一句话介绍';
+
+  @override
+  String get descWhatHint => '向不了解的人说明它做什么。';
+
+  @override
+  String get descWhatExample => '例如：健身房管理：会员、套餐、进出记录。';
+
+  @override
+  String get descAudience => '面向谁';
+
+  @override
+  String get descAudienceHint => '谁在用，什么时候用。';
+
+  @override
+  String get descAudienceExample => '例如：前台人员，面对顾客时。';
+
+  @override
+  String get descDoes => '功能';
+
+  @override
+  String get descDoesHint => '最重要的三四件事，每行一件。';
+
+  @override
+  String get descDoesExample => '- 两分钟内登记一位顾客\n- 套餐到期时提醒';
+
+  @override
+  String get descNot => '不做什么';
+
+  @override
+  String get descNotHint => '边界：避免智能体添加你不想要的内容。';
+
+  @override
+  String get descNotExample => '例如：暂时没有在线支付。';
+
+  @override
+  String get descWords => '用词';
+
+  @override
+  String get descWordsHint => '这里的事物怎么称呼。';
+
+  @override
+  String get descWordsExample => '例如：用“会员”，不用“用户”。';
+
+  @override
+  String descBudget(int used, int max) {
+    return '$used / $max 字符';
+  }
+
+  @override
+  String get descOver => '太长：智能体只会读取开头部分';
+
+  @override
+  String get descFromReadme => '从 README 获取';
+
+  @override
+  String get plTitle => '项目计划';
+
+  @override
+  String get plSubtitle => '从第一步到最后一步，自动保存到 .brainiac/plan.md。';
+
+  @override
+  String plNow(int n) {
+    return '当前 · 第 $n 步';
+  }
+
+  @override
+  String get plRunNow => '执行';
+
+  @override
+  String get plMarkDone => '标记为完成';
+
+  @override
+  String get plRunNextHint => '逐个执行，出错即停';
+
+  @override
+  String get plWorking => '智能体正在处理';
+
+  @override
+  String get plBusy => '聊天正忙：等它结束后再执行。';
+
+  @override
+  String get plAllDone => '所有步骤都已完成';
+
+  @override
+  String get plAllDoneHint => '在下面添加接下来的步骤。';
+
+  @override
+  String get plHideDone => '隐藏已完成';
+
+  @override
+  String get plShowDone => '显示已完成';
+
+  @override
+  String get plGoal => '目标';
+
+  @override
+  String get plGoalHint => '用一句话说明想达到什么';
+
+  @override
+  String get plMove => '移动步骤';
+
+  @override
+  String get plEmptyTitle => '还没有计划';
+
+  @override
+  String get setTry => '试一下';
+
+  @override
+  String get setTrySave => '先保存，再试';
+
+  @override
+  String get setWhere => '打开地址';
+
+  @override
+  String get rlSearch => '搜索规则';
+
+  @override
+  String rlAddTo(String name) {
+    return '添加到“$name”';
+  }
+
+  @override
+  String get rlFlip => '在“必须”和“偏好”之间切换';
+
+  @override
+  String get memViewNotes => '事实';
+
+  @override
+  String get memSearch => '搜索记忆';
+
+  @override
+  String get memAdd => '添加事实';
+
+  @override
+  String get memAddHint => '要记住的事实';
+
+  @override
+  String get memEmptyTitle => '还没有事实';
+
+  @override
+  String get memEmptyBody => '在下面写下助手应始终知道的内容：部署在哪里、使用什么数据库、已做出的选择。';
+
+  @override
+  String get memNothingYet => '仍为空';
+
+  @override
+  String get memAllRead => '助手会读取全部内容';
+
+  @override
+  String memOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '过长：$count 条旧事实未读取',
+      zero: '过长：开头部分未读取',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memNotRead => '未读取';
+
+  @override
+  String get skEmptyTitle => '还没有技能';
+
+  @override
+  String get skEmptyBody => '技能是写好的流程：一键调用，助手会按步骤执行。';
+
+  @override
+  String get skSearch => '搜索技能';
+
+  @override
+  String get skUseHint => '放入聊天，随时可发送';
+
+  @override
+  String get skWhen => '何时使用（可选）';
+
+  @override
+  String get skWhenHint => '例如：每次发布之前';
+
+  @override
+  String skWhenPill(String when) {
+    return '时机：$when';
+  }
+
+  @override
+  String get skOnlyYou => '仅由你调用';
+
+  @override
+  String get skOnlyYouTitle => '仅由我调用';
+
+  @override
+  String get skOnlyYouHint => '关闭时：助手会在需要时自行使用。';
+
+  @override
+  String get srcEmptyBody => '在下方粘贴要保存的网页或整个列表：标题由我读取。研究会自动添加自己的来源。';
+
+  @override
+  String get srcSearch => '搜索来源';
+
+  @override
+  String get srcAddHint => '粘贴一个或多个 https://… 地址';
+
+  @override
+  String get srcNotebookHint => 'Google 笔记本，根据你的来源回答问题。';
+
+  @override
+  String get agentsSearch => '搜索角色或语言';
+
+  @override
+  String get agentsWho => '身份';
+
+  @override
+  String get agentsWhere => '工作范围';
+
+  @override
+  String get agentsUses => '可用工具';
+
+  @override
+  String get agToolRead => '读取文件';
+
+  @override
+  String get agToolList => '列出文件夹';
+
+  @override
+  String get agToolMap => '代码地图';
+
+  @override
+  String get agToolGrep => '搜索代码';
+
+  @override
+  String get agToolEdit => '修改文件';
+
+  @override
+  String get agToolWrite => '创建文件';
+
+  @override
+  String get agToolRun => '运行命令';
+
+  @override
+  String get agToolVerify => '检查项目';
+
+  @override
+  String get agToolSearch => '搜索网页';
+
+  @override
+  String get agToolFetch => '读取网页';
+
+  @override
+  String get agToolStatus => '电脑状态';
+
+  @override
+  String get agToolRemember => '记住事实';
+
+  @override
+  String get agToolPropose => '提出规则和计划';
+
+  @override
+  String get agToolGenerate => '生成图片';
+
+  @override
+  String get agToolImages => '网络图片';
+
+  @override
+  String get agToolMcp => '已连接的工具（MCP）';
+
+  @override
+  String get envSearch => '搜索变量';
+
+  @override
+  String get envPaste => '粘贴多个变量';
+
+  @override
+  String envPasteFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '找到 $count 个变量',
+      zero: '在此粘贴 .env 的内容',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String envPasteChanges(String names) {
+    return '以下变量的值将改变：$names';
+  }
+
+  @override
+  String get envCopyValue => '复制值';
+
+  @override
+  String get envEmptyTitle => '还没有变量';
+
+  @override
+  String get envEmptyBody => '项目启动时读取的密钥、地址和端口。它们只保存在你的电脑上。';
+
+  @override
+  String envMissingTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '缺少 $count 个变量',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get envMissingHint => '项目的示例文件需要它们。点击即可填写值。';
+
+  @override
+  String get engineLocalHint => '免费且私密：由设置中选择的引擎回答。';
+
+  @override
+  String get engineCloudHint => '更强大，按量付费：使用此项目的密钥。';
+
+  @override
+  String get engineService => '服务';
+
+  @override
+  String get engineModelSection => '模型';
+
+  @override
+  String enginePriceOnly(String input, String output) {
+    return '每百万词元：输入 $input \$ · 输出 $output \$';
+  }
+
+  @override
+  String get engineKeySection => 'API 密钥';
+
+  @override
+  String get engineSpendSection => '可花费多少';
+
+  @override
+  String get engineReadSection => '每次读取多少';
+
+  @override
+  String get engineLeavesSection => '哪些内容会离开电脑';
+
+  @override
+  String get cafHint => '用于打开和编辑此项目文件的 ArtCraft 应用 · .brainiac/craft.json';
+
+  @override
+  String get cafEmptyTitle => '尚未关联应用';
+
+  @override
+  String get cafEmptyBody => '关联一个应用：一键打开文件，智能体也能使用它。';
+
+  @override
+  String cafLinkApp(String name) {
+    return '关联 $name';
+  }
+
+  @override
+  String cafUnlinked(String name) {
+    return '已从项目中移除 $name';
+  }
+
+  @override
+  String get pdbPanelHint => '项目数据：一个在本机测试，一个供客户正式使用';
+
+  @override
+  String get thrNewSection => '新线程';
+
+  @override
+  String get thrEmptyTitle => '没有线程';
+
+  @override
+  String get thrEmptyBody => '在上方填写目标，或在项目聊天中提出。';
+
+  @override
+  String bpHeroLabel(String name) {
+    return '品牌“$name”的外观';
+  }
+
+  @override
+  String get bpDark => '深色主题';
+
+  @override
+  String get bpLight => '浅色主题';
+
+  @override
+  String get bpSampleTitle => '示例标题';
+
+  @override
+  String get bpSampleBody => '使用这些颜色时文字的效果。';
+
+  @override
+  String get bpSampleButton => '按钮';
+
+  @override
+  String get bpSampleTag => '新品';
+
+  @override
+  String get bpOnWhite => '白底';
+
+  @override
+  String get bpOnBlack => '黑底';
+
+  @override
+  String get bpOnPrimary => '主色底';
+
+  @override
+  String bpSection(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'overview': '概览',
+      'name': '名称',
+      'logo': '标志',
+      'colors': '颜色',
+      'fonts': '字体',
+      'graphics': '图片',
+      'use': '使用',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get bpStateNone => '待创建';
+
+  @override
+  String get bpStateNoTagline => '缺少标语';
+
+  @override
+  String get bpStateNoLogo => '没有标志';
+
+  @override
+  String get bpStateLogoWeak => '需调整才能做图标';
+
+  @override
+  String bpStateFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bpStateContrast(String grade) {
+    return '清晰易读（$grade）';
+  }
+
+  @override
+  String get bpStateContrastLow => '文字难以辨认';
+
+  @override
+  String bpStateFonts(int count) {
+    return '已选 $count/3';
+  }
+
+  @override
+  String get bpStateNoGraphics => '没有（可选）';
+
+  @override
+  String get bpAppliedNever => '尚未应用到项目';
+
+  @override
+  String get bpAppliedStale => '更改尚未应用到项目';
+
+  @override
+  String get bpAppliedDone => '已应用到项目';
+
+  @override
+  String get bpAppliedNothing => '此处没有可写入的文件';
+
+  @override
+  String get bpNextTagline => '撰写标语';
+
+  @override
+  String get bpNextLogo => '添加标志';
+
+  @override
+  String get bpNextLogoWeak => '调整标志以便制作图标';
+
+  @override
+  String get bpNextColors => '让颜色清晰易读';
+
+  @override
+  String get bpNextFonts => '选择字体';
+
+  @override
+  String get bpNextApply => '将品牌应用到项目';
+
+  @override
+  String get bpNextDone => '品牌已完成';
+
+  @override
+  String get bpNextHint => '下一步';
+
+  @override
+  String get bpNextDoneHint => '开始使用：网站、压缩包、智能体';
+
+  @override
+  String get bpEmptyTitle => '此项目还没有品牌';
+
+  @override
+  String get bpEmptyText => '名称、标志、颜色和字体：之后项目和智能体都会使用它们。';
+
+  @override
+  String get bpCreate => '创建品牌';
+
+  @override
+  String get bpCreateFromLogo => '从标志开始';
+
+  @override
+  String get bpSaving => '正在保存…';
+
+  @override
+  String get bpNotSaved => '未保存';
+
+  @override
+  String get bpAllSaved => '已全部保存';
+
+  @override
+  String get bpUndoTip => '恢复到上次保存的更改之前';
+
+  @override
+  String get bpTaglineHelp => '需要灵感？';
+
+  @override
+  String get bpTaglineHelpHint => '智能体会阅读项目并提出三条标语。';
+
+  @override
+  String get bpAskTagline => '请求三条标语';
+
+  @override
+  String bpAskTaglinePrompt(String name) {
+    return '阅读项目并为“$name”提出三条标语，每条不超过 60 个字符，并用一句话说明理由。';
+  }
+
+  @override
+  String get bpGrounds => '适用背景';
+
+  @override
+  String get bpGroundsHint => '如果在某种背景上看不清，请添加一个变体。';
+
+  @override
+  String get bpSamples => '效果预览';
+
+  @override
+  String get bpSamplesHint => '用你的颜色显示文字、卡片和按钮。';
+
+  @override
+  String get bpPairings => '现成搭配';
+
+  @override
+  String get bpPairingsHint => '一键选择三种协调的字体。';
+
+  @override
+  String bpPairing(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'modern': '现代',
+      'elegant': '优雅',
+      'friendly': '亲切',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpRoleHint(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'display': '名称、标题和大号数字',
+      'body': '所有正文',
+      'mono': '代码和数据',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShape(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'all': '全部',
+      'square': '方形',
+      'portrait': '竖版',
+      'landscape': '横版',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShowAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String bpDropRefused(String file) {
+    return '“$file”不适合放在这里：请检查文件类型。';
+  }
+
+  @override
+  String bpFontUsed(String roles) {
+    return '用于$roles';
+  }
+
+  @override
+  String get bpFontUnused => '未被任何角色使用';
+
+  @override
+  String get bpSourceFile => '文件';
+
+  @override
+  String get bpSourceOff => '再次点按可清除来源';
+
+  @override
+  String get bpNoFont => '此角色没有字体。';
+
+  @override
+  String bpFontMissing(String file) {
+    return '文件缺失或无法读取：“$file”。';
+  }
+
+  @override
+  String bpFontFallback(String family) {
+    return '如果电脑未安装“$family”，此处会显示默认字体。';
+  }
+
+  @override
+  String get bpFontSample => '天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。';
+
+  @override
+  String get bpVideoHint => '在你的电脑上制作带有品牌的短视频。';
+
+  @override
+  String get bpApplyHint => '写入前你会看到每一处更改。你自己编写的文件不会被改动。';
+
+  @override
+  String get bpReviewApply => '查看并应用';
+
+  @override
+  String get bpRowDone => '最新';
+
+  @override
+  String get bpRowStale => '待更新';
+
+  @override
+  String get bpRowTodo => '待写入';
+
+  @override
+  String get bpZip => '导出品牌';
+
+  @override
+  String get bpZipHint => '标志、图片、字体和颜色打包为一个 .zip 文件，可发送给任何人。';
+
+  @override
+  String get bpZipGo => '导出 .zip';
+
+  @override
+  String bpZipDone(String path) {
+    return '已保存到 $path';
+  }
+
+  @override
+  String bpZipSkipped(String path, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已保存到 $path。$count 个文件无法读取，未包含在内。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bpAsk => '让智能体使用';
+
+  @override
+  String get bpAskHint => '我会把请求写进聊天框，由你查看并发送。';
+
+  @override
+  String get bpAskPost => '社交媒体帖子';
+
+  @override
+  String get bpAskPostPrompt => '用此项目的品牌制作一条社交媒体帖子：使用套件中的标志、颜色和字体。';
+
+  @override
+  String get bpAskPage => '介绍页面';
+
+  @override
+  String get bpAskPagePrompt => '用品牌为此项目制作介绍页面：使用套件中的标志、颜色、字体和标语。';
+
+  @override
+  String get bpAskReview => '检查项目是否符合品牌';
+
+  @override
+  String get bpAskReviewPrompt =>
+      '检查项目中哪些地方不符合品牌（颜色、字体、标志、名称），告诉我你会改什么，但不要做任何修改。';
+
+  @override
+  String get bpAsked => '请求已写入聊天框，你可以随时发送。';
+
+  @override
+  String get bpSiteAgain => '重新生成网站';
+
+  @override
+  String get bpBrand => '品牌';
+
+  @override
+  String pbTitle(String name) {
+    return '品牌 · $name';
+  }
+
+  @override
+  String get pbReadOnly => '在这台手机上只能查看品牌：要在此修改，请更新电脑上的 BrainiacPlus。';
+
+  @override
+  String get pbUnreadable => '无法读取品牌文件：请在电脑上修复。';
+
+  @override
+  String get pbMerged => '品牌同时在电脑上有改动：两处修改均已保留。';
+
+  @override
+  String get pbOnComputer => '要写入项目文件，请在电脑上使用“应用”。';
+
+  @override
+  String get pbAddOnComputer => '要添加更多，请使用电脑上的“品牌”页面。';
+
+  @override
+  String get pbNoGraphics => '没有图片';
+
+  @override
+  String pbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 个文件在电脑上。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pbImageFailed => '此图片无法在这里打开：请在电脑上查看。';
+
+  @override
+  String get suEyebrow => '第 2 步 · 服务';
+
+  @override
+  String get suTitle => '我来为你安装什么';
+
+  @override
+  String get suIntro => '选好后按一个按钮：下载、安装和启动都由我完成。一切都留在你的电脑上。';
+
+  @override
+  String get suGroupStart => '入门必备';
+
+  @override
+  String get suGroupMore => '按需选择';
+
+  @override
+  String get suVoiceName => '语音（Whisper）';
+
+  @override
+  String get suOllamaWhat => '大脑：在你的电脑上运行 AI 模型。';
+
+  @override
+  String get suVoiceWhat => '听懂你说的话，并用语音回答。';
+
+  @override
+  String get suComfyWhat => '生成图片和视频。';
+
+  @override
+  String get suDs4What => '更强大的大脑，适合内存很大的电脑。';
+
+  @override
+  String get suSearxngWhat => '无需账号、不做画像的网络搜索。';
+
+  @override
+  String get suN8nWhat => '通过自动化流程把 BrainiacPlus 连接到其他服务。';
+
+  @override
+  String suSize(String size) {
+    return '约 $size GB';
+  }
+
+  @override
+  String suWithModel(String model) {
+    return '附带 $model';
+  }
+
+  @override
+  String get suPassword => '需要输入密码';
+
+  @override
+  String get suReady => '已就绪';
+
+  @override
+  String get suOff => '待完成';
+
+  @override
+  String get suStart => '启动';
+
+  @override
+  String get suQueued => '排队中';
+
+  @override
+  String get suStopping => '正在尽快停止…';
+
+  @override
+  String get suCancelled => '已取消。随时可以重试。';
+
+  @override
+  String get suPreparing => '准备中…';
+
+  @override
+  String get suStepTools => '正在安装缺少的工具…';
+
+  @override
+  String get suStepDocker => '正在准备 Docker…';
+
+  @override
+  String get suStepDownload => '下载中…';
+
+  @override
+  String get suStepInstall => '安装中…';
+
+  @override
+  String get suStepBuild => '编译中：需要几分钟…';
+
+  @override
+  String get suStepStart => '正在启动并等待响应…';
+
+  @override
+  String get suStepModel => '正在下载模型…';
+
+  @override
+  String suInstallChosen(String size) {
+    return '安装 · $size GB';
+  }
+
+  @override
+  String get suNothingChosen => '请选择要安装的内容';
+
+  @override
+  String get suGoOn => '你可以继续浏览：安装会自动进行。';
+
+  @override
+  String get suConfirmTitle => '现在安装吗？';
+
+  @override
+  String suConfirmBody(String size) {
+    return '总共从官方网站下载约 $size GB。不会改动你已有的文件。';
+  }
+
+  @override
+  String suConfirmPassword(String names) {
+    return '系统会要求输入管理员密码，用于：$names。';
+  }
+
+  @override
+  String get suConfirmDocker =>
+      '还会安装 Docker 并向你的用户开放：使用你账户的人都能以等同管理员的权限使用它。下次登录后生效。';
+
+  @override
+  String get suConfirmDockerDesktop => '还会安装 Docker Desktop：首次打开时会请你接受其条款。';
+
+  @override
+  String get suConfirmNvidia => '如果缺少 NVIDIA 显卡驱动，Ollama 安装程序也会一并安装。';
+
+  @override
+  String get suConfirmDs4 => 'DS4 没有版本号：我会下载当天的代码并在本机编译，事先未经测试。';
+
+  @override
+  String get suConfirmComfy => 'ComfyUI 会在自己的窗口中完成设置：我会告诉你填写什么。';
+
+  @override
+  String get suNoteDockerLogin =>
+      '还差一步：注销并重新登录（或重启电脑），然后回到这里按“启动”。可从 设置 → 系统 重新打开向导。';
+
+  @override
+  String get suNoteDockerDesktop =>
+      '还差一步：打开 Docker Desktop 并接受条款（Windows 可能要求重启），然后回到这里按“启动”。';
+
+  @override
+  String get suNoteComfy => '还差一步，在 ComfyUI 窗口中：完成其设置，然后在启动参数中填写';
+
+  @override
+  String get suNotHere => '不支持这台电脑。';
+
+  @override
+  String get suNoMemory => '需要更多内存：至少 64 GB。';
+
+  @override
+  String get suNoGpu => '不支持这台电脑的显卡。';
+
+  @override
+  String get suNoToolkit => '需要先安装显卡开发套件（NVIDIA 用 CUDA，AMD 用 ROCm）。';
+
+  @override
+  String get suNoXcode => '需要先安装 Apple 工具：在终端输入 xcode-select --install。';
+
+  @override
+  String get suNoNvidiaDocker =>
+      '需要先安装 NVIDIA Container Toolkit，让 Docker 能使用显卡。';
+
+  @override
+  String get suNoApt => '自动安装需要 apt，而此 Linux 系统没有。';
+
+  @override
+  String get suNoBrew => '需要先安装 Homebrew（Mac 上的应用安装工具）：请从 brew.sh 获取。';
+
+  @override
+  String get suNoWinget => '需要先有 winget：请在 Microsoft Store 更新“应用安装程序”。';
+
+  @override
+  String get suBusy => '另一个安装正在进行：完成后再试。';
+
+  @override
+  String suClosing(String name) {
+    return '正在安装 $name';
+  }
+
+  @override
+  String get brWzServices => '告诉我你需要什么：安装交给我。';
+
+  @override
+  String get suInstalled => '已安装';
+
+  @override
+  String suConfirmFinish(String size) {
+    return '补全缺少的部分。如有需要，最多从官方网站下载 $size GB。';
+  }
+
+  @override
+  String get suCopyArgs => '复制';
+
+  @override
+  String get suCopied => '已复制';
+
+  @override
+  String get efNow => '当前回答';
+
+  @override
+  String get efStepEngine => '选择引擎';
+
+  @override
+  String get efStepModel => '选择模型';
+
+  @override
+  String get efStepServer => '地址与模型';
+
+  @override
+  String get efOllamaLine => '你电脑上的模型：选一个即可回答。';
+
+  @override
+  String get efOllamaQwenLine => '你电脑上的模型，包括 Qwen。';
+
+  @override
+  String get efDs4Line => '从磁盘读取的超大模型：速度较慢。';
+
+  @override
+  String get efCustomLine => '其他服务器，使用你输入的地址。';
+
+  @override
+  String get efQwenNote =>
+      '已在电脑上。它们由专用程序 llama.cpp 运行，而不是 Ollama 服务：你可以像其他模型一样在这里选择和启动。';
+
+  @override
+  String get efInstalled => '已在 Ollama 中下载';
+
+  @override
+  String get efGetMore => '下载更多模型';
+
+  @override
+  String efWith(String engine) {
+    return '使用 $engine';
+  }
+
+  @override
+  String efDetailsOf(String model) {
+    return '$model 的详细信息';
+  }
+
+  @override
+  String efShowAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String efHow(String engine) {
+    return '$engine 的工作方式';
+  }
+
+  @override
+  String efOutside(String file) {
+    return '当前已加载 $file，从终端启动。';
+  }
+
+  @override
+  String get sysInstallDownloadBody =>
+      'BrainiacPlus 下载官方压缩包，核对无误后放入你的文件夹。不需要密码。';
+
+  @override
+  String get sysInstallManyBody =>
+      'BrainiacPlus 会在这台电脑上依次执行这些步骤，可能需要大量下载并持续几分钟。';
+
+  @override
+  String get depTitle => '依赖程序';
+
+  @override
+  String get depSub => '这台电脑需要的程序：已有或缺少，并可直接“安装”';
+
+  @override
+  String get depIntro =>
+      '缺少其中许多程序 BrainiacPlus 也能运行：每个程序启用旁边所写的功能。只安装你点击的程序，且来自官方网站。';
+
+  @override
+  String get depAllHere => '全部就绪';
+
+  @override
+  String depInstallBasics(int n) {
+    return '安装推荐程序（$n）';
+  }
+
+  @override
+  String get depBasicsName => '推荐程序';
+
+  @override
+  String get depBasic => '推荐';
+
+  @override
+  String get depMissing => '缺少';
+
+  @override
+  String depOurs(String version) {
+    return '版本 $version，由 BrainiacPlus 安装';
+  }
+
+  @override
+  String depUpdate(String version) {
+    return '更新到 $version';
+  }
+
+  @override
+  String get depNotSeen => '已安装，但尚未检测到：请关闭并重新打开 BrainiacPlus。';
+
+  @override
+  String get depGroupBase => '基础';
+
+  @override
+  String get depGroupAi => 'AI 引擎与服务';
+
+  @override
+  String get depGroupTools => '智能体工具';
+
+  @override
+  String get depGroupMedia => '语音、视频与 3D';
+
+  @override
+  String get depGroupCode => '编程语言与编译器';
+
+  @override
+  String get depGroupPhone => '手机';
+
+  @override
+  String get depUseGit => '项目历史、线程、GitHub；在 Windows 上还附带 Bash。';
+
+  @override
+  String get depUseGh => '发布到 GitHub 并创建拉取请求。';
+
+  @override
+  String get depUseCurl => '新项目与检查所需的下载。';
+
+  @override
+  String get depUseUnzip => '解压压缩包，包括 Flutter 的。';
+
+  @override
+  String get depUseBubblewrap => '隔离智能体命令的沙盒。';
+
+  @override
+  String get depUseOpenssl => '手机识别这台电脑所用的证书。';
+
+  @override
+  String get depUseAge => '环境变量的加密副本。';
+
+  @override
+  String get depUseOllama => '最简单的 AI 引擎，自带模型。';
+
+  @override
+  String get depUseLlamacpp => '用于 GGUF 文件（如 Qwen）的 AI 引擎。';
+
+  @override
+  String get depUseMlx => 'Apple 芯片 Mac 的 AI 引擎。';
+
+  @override
+  String get depUseLmstudio => '带有独立窗口的 AI 引擎。';
+
+  @override
+  String get depUseDocker => '容器服务：网页搜索、n8n、WhatsApp、SEO，以及 Linux 上的 ComfyUI。';
+
+  @override
+  String get depUseNode => '大多数 MCP 服务器、智能体浏览器和网站。';
+
+  @override
+  String get depUseUv => 'Python 的 MCP 服务器、Google Workspace 和 Python 项目。';
+
+  @override
+  String get depUsePython3 => 'Crawl4AI、Lophius、Heretic、DS4 和脚本。';
+
+  @override
+  String get depUseChrome => '智能体操控的浏览器。';
+
+  @override
+  String get depUseLychee => 'SEO 页面的链接检查。';
+
+  @override
+  String get depUseObscura => '无需打开窗口即可阅读网页（MCP 服务器）。';
+
+  @override
+  String get depUseAudio => '收听麦克风并让 BrainiacPlus 说话。';
+
+  @override
+  String get depUseHandy => '最快的语音转写。';
+
+  @override
+  String get depUseFfmpeg => '音频和视频：剪切、转换、预览。';
+
+  @override
+  String get depUseBlender => '智能体操控的 3D 场景。';
+
+  @override
+  String get depUseFlutter => '手机和电脑应用；同时附带 Dart。';
+
+  @override
+  String get depUseGo => 'Go 项目。';
+
+  @override
+  String get depUseCargo => 'Rust 项目和部分 MCP 服务器；还需要 C 编译器。';
+
+  @override
+  String get depUseJava => 'Java 项目和 Android 应用。';
+
+  @override
+  String get depUseBun => '使用 Bun 的网页项目。';
+
+  @override
+  String get depUseGcc => '编译 C 和 C++，以及 Rust 和 Python 所需的构建。';
+
+  @override
+  String get depUseCmake => 'C 和 C++ 项目，配合 Ninja。';
+
+  @override
+  String get depUseNinja => '更快的编译，包括 Linux 上的 Flutter。';
+
+  @override
+  String get depUseNasm => '汇编项目。';
+
+  @override
+  String get depUseAdb => '通过数据线连接的安卓手机：屏幕、文件和应用。';
+
+  @override
+  String depHere(int here, int all) {
+    return '已有 $here/$all';
+  }
+
+  @override
+  String get barRail => '导轨';
+
+  @override
+  String get barBoard => '主面板';
+
+  @override
+  String get barProjects => '项目';
+
+  @override
+  String get barChat => '聊天';
+
+  @override
+  String get barAgents => '智能体';
+
+  @override
+  String get barCore => 'Core：提问或创建';
+
+  @override
+  String get barCoreQuestion => 'Core：有一个问题要问你';
+
+  @override
+  String get barOpenIsland => '打开顶栏菜单';
+
+  @override
+  String get barCloseIsland => '关闭顶栏菜单';
+
+  @override
+  String get barQuestion => '有一个问题要问你';
+
+  @override
+  String get barIHaveQuestion => '我有一个问题要问你';
+
+  @override
+  String get barImHere => '我在这里';
+
+  @override
+  String get barAnswer => '回答';
+
+  @override
+  String get barSearch => '搜索项目或页面';
+
+  @override
+  String get barNothing => '没有这个名称的内容';
+
+  @override
+  String get barReopen => '重新打开项目';
+
+  @override
+  String get barDestinations => '前往';
+
+  @override
+  String get barSettings => '设置';
+
+  @override
+  String get barFunctions => '功能';
+
+  @override
+  String get barMachine => '设备';
+
+  @override
+  String get barDetachMachine => '分离 CPU 和内存';
+
+  @override
+  String cgCounts(int folders, int files) {
+    return '$folders 个文件夹 · $files 个文件';
+  }
+
+  @override
+  String kgCounts(int nodes, int links) {
+    return '$nodes 个节点 · $links 条连接';
+  }
+
+  @override
+  String get barWriteHere => '写在这里';
+
+  @override
+  String get barRunOn => '在哪里启动';
+
+  @override
+  String get barWhat => '你想做什么？';
+
+  @override
+  String get barSend => '发送';
+
+  @override
+  String get barCreate => '创建';
+
+  @override
+  String get barNewProject => '项目';
+
+  @override
+  String get barNewChat => '聊天';
+
+  @override
+  String get barNewJob => '任务';
+
+  @override
+  String get barNewJobTip => '写一个在后台完成的任务';
+
+  @override
+  String get barWhatJob => '要在后台完成什么任务？';
+
+  @override
+  String get barJobs => '进行中的任务';
+
+  @override
+  String get barNoJobs => '没有进行中的任务';
+
+  @override
+  String get barJobWorking => '进行中';
+
+  @override
+  String get barJobQueued => '排队中';
+
+  @override
+  String get barJobWaits => '等你';
+
+  @override
+  String barAgentsWaiting(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个智能体在等你',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String barMeter(String name, int value) {
+    return '$name：百分之$value';
+  }
 }

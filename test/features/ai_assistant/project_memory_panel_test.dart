@@ -16,7 +16,12 @@ void main() {
   testWidgets('typing and Salva writes .brainiac/memory.md', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: ProjectMemoryPanel(projectPath: project.path)),
+        home: Scaffold(
+          body: ProjectMemoryPanel(
+            initialView: MemoryView.text,
+            projectPath: project.path,
+          ),
+        ),
       ),
     );
 
@@ -37,14 +42,21 @@ void main() {
       ..writeAsStringSync('- [2026-08-25] nota esistente');
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: ProjectMemoryPanel(projectPath: project.path)),
+        home: Scaffold(
+          body: ProjectMemoryPanel(
+            initialView: MemoryView.text,
+            projectPath: project.path,
+          ),
+        ),
       ),
     );
     expect(find.textContaining('nota esistente'), findsOneWidget);
   });
 
   Widget host(String path) => MaterialApp(
-    home: Scaffold(body: ProjectMemoryPanel(projectPath: path)),
+    home: Scaffold(
+      body: ProjectMemoryPanel(initialView: MemoryView.text, projectPath: path),
+    ),
   );
 
   testWidgets('wears the shared chrome: a Lucide icon and the hint in the '
@@ -198,7 +210,11 @@ void main() {
     Future<void> mount(WidgetTester tester) => tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ProjectMemoryPanel(projectPath: project.path, dirty: dirty),
+          body: ProjectMemoryPanel(
+            initialView: MemoryView.text,
+            projectPath: project.path,
+            dirty: dirty,
+          ),
         ),
       ),
     );
@@ -260,6 +276,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: ProjectMemoryPanel(
+              initialView: MemoryView.text,
               projectPath: project.path,
               onTidy: () async => asked++,
             ),

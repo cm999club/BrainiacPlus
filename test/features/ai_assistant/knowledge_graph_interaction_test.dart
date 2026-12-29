@@ -7,7 +7,9 @@ import 'package:brainiac_plus/core/graph/graph_view_settings.dart';
 import 'package:brainiac_plus/core/theme/graph_node_style.dart';
 import 'package:brainiac_plus/core/graph/layout_runner.dart';
 import 'package:brainiac_plus/core/graph/layout_runner_provider.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_canvas.dart';
+import 'package:brainiac_plus/core/widgets/graph/graph_filters_section.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_info_bar.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_scene.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_settings_panel.dart';
@@ -159,6 +161,13 @@ List<LayoutInput> _starts(List<FakeLayoutRunner> runners) => [
 ];
 
 final _filter = find.byKey(const ValueKey('graph.filter'));
+
+/// The filters' chip: the whole phrase, or in a narrow window the number
+/// with the phrase in its tooltip.
+Finder _chipSays(String phrase) => find.byWidgetPredicate(
+  (w) =>
+      (w is Text && w.data == phrase) || (w is Tooltip && w.message == phrase),
+);
 
 /// What the memory's settings say right now.
 GraphViewSettings _settings(WidgetTester tester) =>
@@ -492,7 +501,7 @@ void main() {
         tester,
       ) async {
         await open(tester, mixedGraph());
-        expect(find.text('4 NODI · 2 COLLEGAMENTI'), findsOne);
+        expect(find.text('4 nodi · 2 collegamenti'), findsOne);
       });
 
       testWidgets('⚙ floats the settings panel over the map: no scrim, the '
@@ -651,14 +660,15 @@ void main() {
         expect(starts, hasLength(2));
         expect(starts.last.nodeCount, 2);
         expect(starts.last.initialAlpha, warmLayoutAlpha);
-        // I conteggi cedono il posto per primi (a 800 px, con il font dei
-        // test, al filtro e a 🌱 «Crescita»): dove ci sono, sono quelli
-        // della mappa filtrata.
-        final counts = find.textContaining(' NODI · ');
-        if (size.width >= 1366) expect(counts, findsOne);
-        for (final e in counts.evaluate()) {
-          expect((e.widget as Text).data, '2 NODI · 0 COLLEGAMENTI');
-        }
+        // I conteggi, sotto il nome nell'Isola, sono quelli della mappa
+        // filtrata.
+        expect(
+          find.descendant(
+            of: find.byType(IslandBar),
+            matching: find.text('2 nodi · 0 collegamenti'),
+          ),
+          findsOne,
+        );
       });
 
       testWidgets('typing path:lib/core/ key by key restarts nothing; 500 ms '
@@ -719,16 +729,16 @@ void main() {
       testWidgets('the header chip counts the active filters; «Azzera» '
           'resets them', (tester) async {
         await openFake(tester, mixedGraph(), panel: true);
-        expect(find.textContaining('attiv'), findsNothing);
+        expect(find.byType(GraphFiltersChip), findsNothing);
         await applyFilter(tester, 'type:compito');
-        expect(find.text('1 filtro attivo'), findsOne);
+        expect(_chipSays('1 filtro attivo'), findsOne);
         await tester.tap(find.byKey(const ValueKey('graph.filter.orphans')));
         await tester.pump();
-        expect(find.text('2 filtri attivi'), findsOne);
+        expect(_chipSays('2 filtri attivi'), findsOne);
 
         await tester.tap(find.text('Azzera'));
         await tester.pump();
-        expect(find.textContaining('attiv'), findsNothing);
+        expect(find.byType(GraphFiltersChip), findsNothing);
         expect(_node('main.dart'), findsOne);
         expect(tester.widget<TextField>(_filter).controller!.text, isEmpty);
       });
@@ -744,11 +754,11 @@ void main() {
           ),
         });
         await openFake(tester, mixedGraph());
-        expect(find.text('1 filtro attivo'), findsOne);
+        expect(_chipSays('1 filtro attivo'), findsOne);
         tester.semantics.tap(find.semantics.byLabel('Azzera i filtri'));
         await tester.pump();
         expect(_settings(tester).filters, const GraphFilters());
-        expect(find.textContaining('attiv'), findsNothing);
+        expect(find.byType(GraphFiltersChip), findsNothing);
       });
 
       testWidgets('with filters already saved the map is laid out once, '
@@ -765,7 +775,7 @@ void main() {
         final starts = _starts(runners);
         expect(starts, hasLength(1));
         expect(starts.single.nodeCount, 2);
-        expect(find.text('1 filtro attivo'), findsOne);
+        expect(_chipSays('1 filtro attivo'), findsOne);
       });
 
       testWidgets('⏷ turns the search into the «Filtra» query', (tester) async {
@@ -1155,7 +1165,7 @@ void main() {
           expect(_node('old run'), findsNothing);
           expect(_node('fix tests'), findsNothing);
           expect(_inStrip('mostrati 3 di 3'), findsOne);
-          expect(find.text('3 NODI · 2 COLLEGAMENTI'), findsWidgets);
+          expect(find.text('3 nodi · 2 collegamenti'), findsWidgets);
         });
 
         testWidgets('depth 2 adds the second ring, and is saved', (

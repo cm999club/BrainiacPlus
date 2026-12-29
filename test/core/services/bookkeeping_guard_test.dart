@@ -18,6 +18,8 @@ void main() {
     'lib/core/services/cloud/cloud_spend_ledger.dart': 'home',
     'lib/core/browser/browser_choice.dart': 'home',
     'lib/core/app_update/io/app_updater.dart': 'home, ~/.brainiac/updates',
+    'lib/features/craft_apps/craft_appimage_cli.dart':
+        'home, ~/.brainiac/craft_cli: which AppImage a command line is from',
     'lib/features/ai_assistant/services/project_approvals.dart': 'home',
     'lib/features/ai_assistant/mcp/mcp_oauth.dart':
         'home, own exclusive create in a real folder',

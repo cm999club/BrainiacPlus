@@ -469,10 +469,7 @@ void main() {
     await tapKey(tester, 'workspace3d.catalog');
     await closePanel(tester);
     final chip = find.byKey(const ValueKey('workspace3d.notice'));
-    expect(
-      find.descendant(of: chip, matching: find.text('1 avviso')),
-      findsOne,
-    );
+    expect(find.descendant(of: chip, matching: find.text('1')), findsOne);
     // Detto una volta, come un problema: resta sotto la stanza.
     expect(status(tester), startsWith('«Il mio catalogo» era rovinato'));
     await tapKey(tester, 'workspace3d.notice');

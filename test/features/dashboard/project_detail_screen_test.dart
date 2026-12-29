@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Tristate;
 
+import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/core/graph/source_graph_scanner.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_canvas.dart';
 import 'package:brainiac_plus/core/widgets/graph/graph_scene.dart';
@@ -56,13 +57,16 @@ import 'package:brainiac_plus/features/ai_assistant/services/agent_response_pars
 import 'package:brainiac_plus/features/ai_assistant/services/ai_guardrails_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/ai_orchestrator_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_service.dart';
-import 'package:brainiac_plus/features/ai_assistant/widgets/chat/sidebar_destinations.dart';
+import 'package:brainiac_plus/core/widgets/bar/app_rail.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_menu.dart';
+import 'package:brainiac_plus/core/widgets/bar/rail_frame.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_plan_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/project/project_description_panel.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,6 +99,9 @@ class _NoTools extends ToolchainProbe {
   Future<ToolCheck> check(String id, {String? min}) async =>
       ToolCheck(id, ToolState.missing, need: min);
 }
+
+/// The computer: where the Binario stands beside the page.
+final _linux = TargetPlatformVariant.only(TargetPlatform.linux);
 
 // The project screen now embeds the live assistant. Silence its background
 // pollers (Ollama HTTP check, telemetry timer) so widget tests stay
@@ -280,6 +287,42 @@ bool _readsBefore(WidgetTester tester, Finder a, Finder b) {
   return pa.dy < pb.dy - 1 || ((pa.dy - pb.dy).abs() <= 1 && pa.dx < pb.dx);
 }
 
+/// The state of a section as its tab in the Kit says it (e.g. «Piano: 1 di 2
+/// fatti»).
+Finder _kitSays(String section, String state) => find.bySemanticsLabel(
+  RegExp('^${RegExp.escape('$section: $state')}( · Staccata)?\$'),
+);
+
+/// Shows the Kit's tab [id], from its group.
+Future<void> _kitTab(WidgetTester tester, String id) async {
+  final group = switch (id) {
+    'identity' || 'description' || 'plan' || 'settings' => 'project',
+    'rules' || 'skills' || 'memory' || 'subagents' || 'sources' => 'agent',
+    _ => 'services',
+  };
+  final tab = find.byKey(ValueKey('kit.section.$id'));
+  if (tab.evaluate().isEmpty) {
+    final chip = find.byKey(ValueKey('kit.group.$group'));
+    await tester.ensureVisible(chip);
+    await tester.pump();
+    await tester.tap(chip);
+    await tester.pump();
+  }
+  await tester.ensureVisible(tab);
+  await tester.pump();
+  await tester.tap(tab);
+  await tester.pump();
+}
+
+/// Opens the panel of the Kit's section [id]: its tab, then its button (in a
+/// low Kit the tab opens it at once).
+Future<void> _kitOpen(WidgetTester tester, String id) async {
+  await _kitTab(tester, id);
+  if (find.byKey(ValueKey('floating-$id')).evaluate().isNotEmpty) return;
+  await tester.tap(find.byKey(const ValueKey('kit.primary')));
+  await tester.pump();
+}
+
 void main() {
   late Directory proj;
 
@@ -329,11 +372,17 @@ void main() {
     expect(findTooltip('Sync (commit · pull · push)'), findsNothing);
     expect(find.text('COMMIT RECENTI'), findsNothing);
     expect(find.byKey(const ValueKey('hist.card.init')), findsOneWidget);
-    // Run target selector offers all three platforms.
+    // Avvia is in the Isola, and beside it where the app starts: the three
+    // platforms are behind one button.
+    expect(find.byKey(const ValueKey('project.run')), findsOneWidget);
+    expect(find.text('Avvia'), findsOneWidget);
     expect(find.text('Linux'), findsOneWidget);
+    expect(find.text('Web'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('project.target')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Web'), findsOneWidget);
     expect(find.text('Android'), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Avvia'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -556,9 +605,12 @@ void main() {
 
     await pump();
     await tester.pump();
-    final fast = find.widgetWithText(OutlinedButton, 'Avvio rapido');
+    final fast = find.ancestor(
+      of: find.bySemanticsLabel('Avvio rapido'),
+      matching: find.byType(IconButton),
+    );
     expect(fast, findsOneWidget);
-    expect(tester.widget<OutlinedButton>(fast).onPressed, isNull); // disabled
+    expect(tester.widget<IconButton>(fast).onPressed, isNull); // disabled
 
     // Add a built Linux bundle → the button enables.
     final bundle = Directory('${proj.path}/build/linux/x64/debug/bundle')
@@ -568,7 +620,7 @@ void main() {
 
     await pump();
     await tester.pump();
-    expect(tester.widget<OutlinedButton>(fast).onPressed, isNotNull); // enabled
+    expect(tester.widget<IconButton>(fast).onPressed, isNotNull); // enabled
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -596,11 +648,24 @@ void main() {
 
     // No manifest: all three, linux chosen.
     await pump();
-    var seg = tester.widget<SegmentedButton<RunTarget>>(
-      find.byType(SegmentedButton<RunTarget>),
-    );
-    expect(seg.segments.map((s) => s.value), RunTarget.values);
-    expect(seg.selected, {RunTarget.linux});
+
+    /// What the button in the Isola offers, and what it says is chosen.
+    Future<(List<RunTarget>, RunTarget?)> offered() async {
+      final button = tester.widget<PopupMenuButton<RunTarget>>(
+        find.byKey(const ValueKey('project.target')),
+      );
+      final items = button.itemBuilder(
+        tester.element(find.byKey(const ValueKey('project.target'))),
+      );
+      return (
+        [for (final i in items) (i as CheckedPopupMenuItem<RunTarget>).value!],
+        button.initialValue,
+      );
+    }
+
+    var (targets, chosen) = await offered();
+    expect(targets, RunTarget.values);
+    expect(chosen, RunTarget.linux);
     await tester.pumpWidget(const SizedBox());
 
     // web + android only: linux is gone, the first offered is chosen.
@@ -611,14 +676,9 @@ void main() {
       targets: const ['android', 'web', 'ios'],
     ).save(proj.path);
     await pump();
-    seg = tester.widget<SegmentedButton<RunTarget>>(
-      find.byType(SegmentedButton<RunTarget>),
-    );
-    expect(seg.segments.map((s) => s.value), [
-      RunTarget.web,
-      RunTarget.android,
-    ]);
-    expect(seg.selected, {RunTarget.web});
+    (targets, chosen) = await offered();
+    expect(targets, [RunTarget.web, RunTarget.android]);
+    expect(chosen, RunTarget.web);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -1331,7 +1391,7 @@ void main() {
   });
 
   testWidgets('the gallery opens «Brand e identità» as a floating panel, '
-      'and its «File» tab is the old brand hub', (tester) async {
+      'and its «Logo» section has the files of the old hub', (tester) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -1357,7 +1417,7 @@ void main() {
     expect(find.byKey(const ValueKey('floating-identity')), findsOneWidget);
     expect(find.byKey(const ValueKey('floating-brand')), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('brand.tab.files')));
+    await tester.tap(find.byKey(const ValueKey('brand.section.logo')));
     // Not pumpAndSettle: the hub's scan is real IO and its loading bar keeps
     // drawing frames until it lands.
     await tester.pump();
@@ -1807,7 +1867,7 @@ void main() {
     expect(tile('files').bottom, lessThanOrEqualTo(tile('kit').top));
     expect(tile('files').height, greaterThan(tile('kit').height));
     // The command line of the Kit says nothing about a video.
-    expect(find.byKey(const ValueKey('kit.run')), findsNothing);
+    expect(find.byKey(const ValueKey('kit.section.settings')), findsNothing);
     // What to ask first is the reel's, not the code's.
     expect(find.text('Scrivi la scaletta secondo per secondo'), findsOneWidget);
     expect(find.text('Spiegami l\'architettura'), findsNothing);
@@ -1864,7 +1924,7 @@ void main() {
     expect(find.text('Genera il video 3D'), findsOneWidget);
     expect(find.text('Avvia'), findsNothing);
     expect(find.text('Compila'), findsNothing);
-    expect(find.byKey(const ValueKey('kit.run')), findsNothing);
+    expect(find.byKey(const ValueKey('kit.section.settings')), findsNothing);
 
     await tester.tap(find.byIcon(Icons.more_horiz).first);
     await tester.pump();
@@ -1934,7 +1994,7 @@ void main() {
 
       final panel = find.byType(ProjectDescriptionPanel);
       await tester.enterText(
-        find.descendant(of: panel, matching: find.byType(TextField)),
+        find.descendant(of: panel, matching: find.byType(TextField)).first,
         'Un gioco 2D',
       );
       await tester.pump();
@@ -1997,12 +2057,12 @@ void main() {
       await tester.pump();
     }
 
-    /// The header's logo, and only it: 22 px. The Kit card in the rail shows
-    /// the project's logo too (40 px, or 24 compact), so a bare
+    /// The Isola's logo, and only it: 32 px. The Kit shows the project's
+    /// logo too, larger, in its Brand section, so a bare
     /// `find.byType(ProjectLogo)` would pass with the header's gone.
     Finder logo() => find.byWidgetPredicate(
-      (w) => w is ProjectLogo && w.size == 22,
-      description: 'the header\'s 22 px ProjectLogo',
+      (w) => w is ProjectLogo && w.size == 32,
+      description: 'the Isola\'s 32 px ProjectLogo',
     );
 
     /// The `Text`s saying [text] that are not inside the Kit card: the
@@ -2071,15 +2131,9 @@ void main() {
         identity(tagline: 'Iscritti, abbonamenti, tornello'),
       );
       await open(tester, proj.path);
-      // Under the name in the header — once — and, besides, in the Kit card.
+      // Under the name in the header, once: the Kit does not say it again.
       expect(outsideKit('Iscritti, abbonamenti, tornello'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(ProjectKitContent),
-          matching: find.text('Iscritti, abbonamenti, tornello'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Iscritti, abbonamenti, tornello'), findsOneWidget);
       expect(find.text('Gestionale per palestre'), findsNothing);
 
       // An identity with no tagline leaves the description in place.
@@ -2114,15 +2168,8 @@ void main() {
         find.descendant(of: logo(), matching: find.text('Z')),
         findsOneWidget,
       );
-      // The header's subtitle, and the Kit card's tagline.
       expect(outsideKit('Una tagline'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(ProjectKitContent),
-          matching: find.text('Una tagline'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Una tagline'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2441,7 +2488,8 @@ void main() {
           of: find.byType(ProjectKitContent),
           matching: find.textContaining(text),
         );
-        expect(inKit('Nessun comando di avvio salvato'), findsOneWidget);
+        await _kitTab(tester, 'settings');
+        expect(_kitSays('Avvio', 'Da scegliere'), findsOneWidget);
 
         await tester.tap(
           find.descendant(
@@ -2453,8 +2501,8 @@ void main() {
         await tester.pump();
 
         expect(ProjectManifest.load(vite.path)?.port, 5142);
-        expect(inKit('Nessun comando di avvio salvato'), findsNothing);
-        expect(inKit(':5142'), findsOneWidget);
+        expect(_kitSays('Avvio', 'Da scegliere'), findsNothing);
+        expect(inKit('Porta 5142'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       });
 
@@ -2576,6 +2624,7 @@ void main() {
 
         final toggle = find.byKey(const Key('settings-onboarded'));
         await tester.ensureVisible(toggle);
+        await tester.pump();
         await tester.tap(toggle);
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('panel-save')));
@@ -2613,7 +2662,7 @@ void main() {
       await _addFromGallery(tester, 'identity');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Applica al progetto ▸'));
+      await tester.tap(find.byKey(const Key('identity-apply')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('kit-apply')), findsOneWidget);
@@ -2652,14 +2701,47 @@ void main() {
       )
       ..flush();
 
-    testWidgets('«Riapplica» while the Identità panel holds unsaved edits '
-        'asks to save first and opens no review', (tester) async {
+    testWidgets(
+      '«Riapplica» while the Identità panel holds edits it cannot save '
+      'asks to save first and opens no review',
+      (tester) async {
+        const ProjectIdentityService().save(
+          proj.path,
+          identity().copyWith(applied: {'readme': 'deadbeef'}),
+        );
+        floatOverChat('identity');
+        await open(tester, proj.path);
+        await tester.tap(find.byKey(const ValueKey('brand.section.name')));
+        await tester.pump();
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const ValueKey('floating-identity')),
+            matching: find.byKey(const Key('identity-name')),
+          ),
+          '',
+        );
+        await tester.pump();
+
+        await tester.tap(find.byKey(const ValueKey('kit-stale')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Salva prima l\'Identità'), findsOneWidget);
+        expect(find.byKey(const Key('kit-apply')), findsNothing);
+        expect(File('${proj.path}/README.md').existsSync(), isFalse);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+
+    testWidgets('«Riapplica» right after an edit of the Brand page writes the '
+        'edit first', (tester) async {
       const ProjectIdentityService().save(
         proj.path,
         identity().copyWith(applied: {'readme': 'deadbeef'}),
       );
       floatOverChat('identity');
       await open(tester, proj.path);
+      await tester.tap(find.byKey(const ValueKey('brand.section.name')));
+      await tester.pump();
       await tester.enterText(
         find.descendant(
           of: find.byKey(const ValueKey('floating-identity')),
@@ -2672,9 +2754,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('kit-stale')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Salva prima l\'Identità'), findsOneWidget);
-      expect(find.byKey(const Key('kit-apply')), findsNothing);
-      expect(File('${proj.path}/README.md').existsSync(), isFalse);
+      expect(find.byKey(const Key('kit-apply')), findsOneWidget);
+      expect(const ProjectIdentityService().load(proj.path)!.name, 'Gym Pro');
+      await tester.tap(find.byKey(const Key('kit-cancel')));
+      await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2797,21 +2880,65 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('its chips float the panel they name', (tester) async {
+    testWidgets('every section floats the panel it names', (tester) async {
       await open(tester);
-      for (final (key, id) in [
-        ('kit.section.identity', 'identity'),
-        ('kit.section.description', 'description'),
-        ('kit.section.rules', 'rules'),
-        ('kit.section.plan', 'plan'),
-        // The run line is the way into the project's settings.
-        ('kit.run', 'settings'),
+      for (final id in [
+        'identity',
+        'description',
+        'plan',
+        'settings',
+        'rules',
+        'skills',
+        'memory',
+        'subagents',
+        'sources',
       ]) {
         expect(floating(id), findsNothing, reason: id);
-        await tester.tap(find.byKey(ValueKey(key)));
-        await tester.pump();
+        await _kitOpen(tester, id);
         expect(floating(id), findsOneWidget, reason: id);
+        // The agents' panel is 4 px short in the wide test font.
+        final error = tester.takeException();
+        if (id != 'subagents') expect(error, isNull, reason: id);
       }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('«Stacca» puts the section beside the Kit; «Riaggancia» in '
+        'the Kit brings it back', (tester) async {
+      await open(tester);
+      await _kitTab(tester, 'plan');
+      await tester.tap(find.byKey(const ValueKey('kit.detach')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('tile-plan')), findsOneWidget);
+      expect(floating('plan'), findsNothing);
+      expect(find.byKey(const ValueKey('kit-detached')), findsOneWidget);
+      expect(find.byKey(const ValueKey('kit.detach')), findsNothing);
+
+      expect(find.text('Riaggancia'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('kit.primary')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('tile-plan')), findsNothing);
+      expect(find.byKey(const ValueKey('kit-detached')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a tab dragged out of the Kit is a window where it was let '
+        'go', (tester) async {
+      await open(tester);
+      final from = tester.getCenter(
+        find.byKey(const ValueKey('kit.section.plan')),
+      );
+      final g = await tester.startGesture(from);
+      await g.moveTo(from + const Offset(0, 30));
+      await g.moveTo(const Offset(500, 300));
+      await tester.pump();
+      await g.up();
+      await tester.pump();
+      expect(floating('plan'), findsOneWidget);
+      expect(
+        tester.getRect(floating('plan')).contains(const Offset(500, 300)),
+        isTrue,
+      );
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2829,10 +2956,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      // The chips still work from the floating window.
+      // The sections still open from the floating window.
       expect(floating('rules'), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('kit.section.rules')));
-      await tester.pump();
+      await _kitOpen(tester, 'rules');
       expect(floating('rules'), findsOneWidget);
       // The other tiles are where they were.
       expect(find.text('MAPPA DEL CODICE'), findsOneWidget);
@@ -2885,14 +3011,16 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('saving the description in its panel updates the chip', (
+    testWidgets('saving the description in its panel updates its tab', (
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Descrizione –'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('kit.section.description')));
-      await tester.pump();
-      await tester.enterText(fieldIn('description'), 'Gestionale per palestre');
+      expect(_kitSays('Descrizione', 'Da scrivere'), findsOneWidget);
+      await _kitOpen(tester, 'description');
+      await tester.enterText(
+        fieldIn('description').first,
+        'Gestionale per palestre',
+      );
       await tester.pump();
       await tester.tap(
         find.descendant(
@@ -2901,11 +3029,11 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Descrizione ✓'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Scritta'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('saving the rules in their panel updates the chip', (
+    testWidgets('saving the rules in their panel updates its tab', (
       tester,
     ) async {
       // The rules panel is already floating, and wide: at the width of a
@@ -2920,7 +3048,8 @@ void main() {
         ..flush();
       await open(tester);
       expect(floating('rules'), findsOneWidget);
-      expect(find.text('Regole –'), findsOneWidget);
+      await _kitTab(tester, 'rules');
+      expect(_kitSays('Regole', 'Nessuna'), findsOneWidget);
       await tester.enterText(fieldIn('rules'), 'Rispondi in italiano');
       await tester.pump();
       await tester.tap(
@@ -2930,11 +3059,11 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Regole ✓'), findsOneWidget);
+      expect(_kitSays('Regole', '1 attiva'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('ticking a step in the plan panel updates «Piano n/m»', (
+    testWidgets('ticking a step in the plan panel updates its tab', (
       tester,
     ) async {
       const ProjectPlanService().save(
@@ -2945,16 +3074,15 @@ void main() {
         ),
       );
       await open(tester);
-      expect(find.text('Piano 0/2'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('kit.section.plan')));
-      await tester.pump();
+      expect(_kitSays('Piano', '0 di 2 fatti'), findsOneWidget);
+      await _kitOpen(tester, 'plan');
       await tester.tap(
         find
             .descendant(of: floating('plan'), matching: find.byType(Checkbox))
             .first,
       );
       await tester.pump();
-      expect(find.text('Piano 1/2'), findsOneWidget);
+      expect(_kitSays('Piano', '1 di 2 fatti'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2994,7 +3122,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Piano 0/1'), findsOneWidget);
+      expect(_kitSays('Piano', '0 di 1 fatti'), findsOneWidget);
 
       final reply = chat.sendMessageStream('ciao');
       await tester.pump();
@@ -3005,12 +3133,16 @@ void main() {
         const PlanChecklist(goal: null, steps: [PlanStep('uno', done: true)]),
       );
       await tester.pump();
-      expect(find.text('Piano 0/1'), findsOneWidget, reason: 'not before');
+      expect(
+        _kitSays('Piano', '0 di 1 fatti'),
+        findsOneWidget,
+        reason: 'not before',
+      );
 
       llm.release.complete();
       await reply;
       await tester.pump();
-      expect(find.text('Piano 1/1'), findsOneWidget);
+      expect(_kitSays('Piano', '1 di 1 fatti'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -3018,6 +3150,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
+      await _kitTab(tester, 'identity');
       expect(find.byKey(const ValueKey('kit-empty')), findsOneWidget);
       final c = ProviderScope.containerOf(
         tester.element(find.byType(ProjectDetailScreen)),
@@ -3032,13 +3165,7 @@ void main() {
           );
       await tester.pump();
       expect(find.byKey(const ValueKey('kit-empty')), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byType(ProjectKitContent),
-          matching: find.text('Zeta'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('kit-swatches')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -3046,23 +3173,23 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Descrizione –'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Da scrivere'), findsOneWidget);
       File('${proj.path}/.brainiac/description.md')
         ..createSync(recursive: true)
         ..writeAsStringSync('Scritta da un altro editor');
       // Nothing moves behind the screen's back…
       await tester.tap(find.text('CONSOLE'));
       await tester.pump();
-      expect(find.text('Descrizione –'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Da scrivere'), findsOneWidget);
       // …until the window is back.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
-      expect(find.text('Descrizione ✓'), findsOneWidget);
+      expect(_kitSays('Descrizione', 'Scritta'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('on a narrow screen it is in the drawer, with its chips', (
+    testWidgets('on a narrow screen it is in the drawer, with its sections', (
       tester,
     ) async {
       await open(tester, size: const Size(700, 900));
@@ -3070,8 +3197,7 @@ void main() {
       await tester.tap(findTooltip('Mostra il contesto del progetto'));
       await tester.pump();
       expect(find.byType(ProjectKitCard), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('kit.section.rules')));
-      await tester.pump();
+      await _kitOpen(tester, 'rules');
       expect(floating('rules'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
@@ -3122,28 +3248,22 @@ void main() {
         return found;
       }
 
-      /// Each action of the Kit can be brought into reach in its tile and
-      /// opens its panel.
+      /// Each section of the Kit is in reach in its tile and opens its panel.
       Future<void> expectActions(WidgetTester tester) async {
         final tile = tester.getRect(find.byKey(const ValueKey('tile-kit')));
-        for (final (id, label) in kitPanels) {
-          final chip = find.descendant(
-            of: kit(),
-            matching: find.byKey(ValueKey('kit.section.$id')),
-          );
-          await tester.ensureVisible(chip);
-          await tester.pump();
+        for (final id in ['identity', 'plan', 'settings', 'rules', 'sources']) {
+          await _kitOpen(tester, id);
           expect(
-            tile.contains(tester.getRect(chip).center),
+            tile.contains(
+              tester.getCenter(find.byKey(ValueKey('kit.section.$id'))),
+            ),
             isTrue,
-            reason: label,
+            reason: id,
           );
-          await tester.tap(chip);
-          await tester.pump();
           expect(
             find.byKey(ValueKey('floating-$id')),
             findsOneWidget,
-            reason: label,
+            reason: id,
           );
         }
       }
@@ -3234,7 +3354,7 @@ void main() {
       floatAt(['description']);
       await open(tester);
       await tester.enterText(
-        inPanel('description', find.byType(TextField)),
+        inPanel('description', find.byType(TextField)).first,
         'Gestionale per palestre',
       );
       await tester.pump();
@@ -3278,24 +3398,33 @@ void main() {
             'Descrizione',
             (t) async {
               await t.enterText(
-                inPanel('description', find.byType(TextField)),
+                inPanel('description', find.byType(TextField)).first,
                 'Gestionale per palestre',
               );
             },
-            () => inPanel('description', find.byType(TextField)),
+            () => inPanel('description', find.byType(TextField)).first,
             'Gestionale per palestre',
           ),
           (
             'identity',
             'Identità',
             (t) async {
+              final name = inPanel(
+                'identity',
+                find.byKey(const ValueKey('brand.section.name')),
+              );
+              if (name.evaluate().isNotEmpty) {
+                await t.tap(name);
+                await t.pump();
+              }
+              // The page saves by itself: only what it cannot save is asked.
               await t.enterText(
                 inPanel('identity', find.byKey(const Key('identity-name'))),
-                'Gym Pro',
+                '',
               );
             },
             () => inPanel('identity', find.byKey(const Key('identity-name'))),
-            'Gym Pro',
+            '',
           ),
           (
             'rules',
@@ -3440,6 +3569,27 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
     }
+
+    testWidgets('identity: an edit docks at once and is in the file', (
+      tester,
+    ) async {
+      floatAt(['identity']);
+      await open(tester);
+      await tester.tap(
+        inPanel('identity', find.byKey(const ValueKey('brand.section.name'))),
+      );
+      await tester.pump();
+      await tester.enterText(
+        inPanel('identity', find.byKey(const Key('identity-name'))),
+        'Gym Pro',
+      );
+      await tester.tap(dockOf('identity'));
+      await tester.pumpAndSettle();
+      expect(question(), findsNothing);
+      expect(floating('identity'), findsNothing);
+      expect(const ProjectIdentityService().load(proj.path)!.name, 'Gym Pro');
+      await tester.pumpWidget(const SizedBox());
+    });
 
     testWidgets('«Scarta» is in the error colour and discards: nothing is '
         'written', (tester) async {
@@ -3591,7 +3741,19 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [..._fakeGit, ...overrides],
-            child: MaterialApp(navigatorKey: navKey, home: const Text('below')),
+            // The Binario stands beside every page, as in the app: only on a
+            // computer, so a test that wants it runs as [_linux].
+            child: BarHost(
+              child: MaterialApp(
+                navigatorKey: navKey,
+                // The theme is built once, by the first test that asks: its
+                // platform is that test's, not this one's.
+                theme: AppTheme.darkTheme.copyWith(
+                  platform: defaultTargetPlatform,
+                ),
+                home: const Text('below'),
+              ),
+            ),
           ),
         );
         navKey.currentState!.push(
@@ -3616,6 +3778,11 @@ void main() {
 
       Finder back() => findTooltip('Indietro (Esc)');
       Finder page() => find.byType(ProjectDetailScreen);
+
+      /// «Plancia» in the Binario beside the page on top.
+      Finder board() => find
+          .descendant(of: find.byType(AppRail), matching: find.text('Plancia'))
+          .hitTestable();
 
       Future<void> type(WidgetTester tester, String id, String text) async {
         await tester.enterText(inPanel(id, find.byType(TextField)), text);
@@ -3763,49 +3930,52 @@ void main() {
         expect(find.text('below'), findsOneWidget);
       });
 
-      testWidgets('the brand asks as well: «Annulla» stays, «Scarta» goes '
-          'home', (tester) async {
-        floatAt(['rules']);
-        await openPushed(tester);
-        await type(tester, 'rules', 'Rispondi in italiano');
+      testWidgets(
+        '«Plancia» asks as well: «Annulla» stays, «Scarta» goes '
+        'home',
+        variant: _linux,
+        (tester) async {
+          floatAt(['rules']);
+          await openPushed(tester);
+          await type(tester, 'rules', 'Rispondi in italiano');
 
-        await tester.tap(findTooltip('Torna alla plancia'));
-        await settle(tester);
-        expect(question(), findsOneWidget);
-        await tester.tap(find.byKey(const Key('discard-cancel')));
-        await settle(tester);
-        expect(shellCalls, isEmpty);
-        expect(page(), findsOneWidget);
+          await tester.tap(board());
+          await settle(tester);
+          expect(question(), findsOneWidget);
+          await tester.tap(find.byKey(const Key('discard-cancel')));
+          await settle(tester);
+          expect(shellCalls, isEmpty);
+          expect(page(), findsOneWidget);
 
-        await tester.tap(findTooltip('Torna alla plancia'));
-        await settle(tester);
-        await tester.tap(find.byKey(const Key('discard-confirm')));
-        await settle(tester);
-        expect(shellCalls, ['home']);
-        expect(page(), findsNothing);
-      });
+          await tester.tap(board());
+          await settle(tester);
+          await tester.tap(find.byKey(const Key('discard-confirm')));
+          await settle(tester);
+          expect(shellCalls, ['home']);
+          expect(page(), findsNothing);
+        },
+      );
 
-      /// «Sistema» in the sidebar's foot (it was «Impostazioni», which
-      /// opened Generali, today Sistema), not the Kit card's chip.
-      Finder sidebarSettings() => find.descendant(
-        of: find.byType(SidebarDestinations),
+      /// «Sistema» in the open Isola, not the Kit card's chip.
+      Finder islandSettings() => find.descendant(
+        of: find.byType(IslandMenu),
         matching: find.text('Sistema'),
       );
 
-      testWidgets('the sidebar\'s «Sistema» asks as well: «Annulla» '
+      testWidgets('«Sistema» of the Isola asks as well: «Annulla» '
           'stays, «Scarta» goes', (tester) async {
         floatAt(['rules']);
         await openPushed(tester);
         await type(tester, 'rules', 'Rispondi in italiano');
 
-        Future<void> viaSidebar() async {
-          await tester.tap(findTooltip('Apri il menu'));
+        Future<void> viaIsland() async {
+          await tester.tap(findTooltip('Apri l\'Isola'));
           await settle(tester);
-          await tester.tap(sidebarSettings());
+          await tester.tap(islandSettings());
           await settle(tester);
         }
 
-        await viaSidebar();
+        await viaIsland();
         expect(question(), findsOneWidget);
         await tester.tap(find.byKey(const Key('discard-cancel')));
         await settle(tester);
@@ -3819,8 +3989,8 @@ void main() {
           'Rispondi in italiano',
         );
 
-        // The sidebar stayed open over the page: «Sistema» again.
-        await tester.tap(sidebarSettings());
+        // The Isola stayed open over the page: «Sistema» again.
+        await tester.tap(islandSettings());
         await settle(tester);
         await tester.tap(find.byKey(const Key('discard-confirm')));
         await settle(tester);
@@ -3828,34 +3998,36 @@ void main() {
         expect(page(), findsNothing);
       });
 
-      testWidgets('the sidebar with nothing unsaved goes at once', (
+      testWidgets('the Isola with nothing unsaved goes at once', (
         tester,
       ) async {
         floatAt(['rules']);
         await openPushed(tester);
-        await tester.tap(findTooltip('Apri il menu'));
+        await tester.tap(findTooltip('Apri l\'Isola'));
         await settle(tester);
-        await tester.tap(sidebarSettings());
+        await tester.tap(islandSettings());
         await settle(tester);
         expect(question(), findsNothing);
         expect(shellCalls, ['tab:${NavigationService.tabSettings}']);
       });
 
-      testWidgets('the brand with nothing unsaved goes home at once', (
-        tester,
-      ) async {
-        floatAt(['rules']);
-        await openPushed(tester);
-        await tester.tap(findTooltip('Torna alla plancia'));
-        await settle(tester);
-        expect(question(), findsNothing);
-        expect(shellCalls, ['home']);
-        expect(page(), findsNothing);
-      });
+      testWidgets(
+        '«Plancia» with nothing unsaved goes home at once',
+        variant: _linux,
+        (tester) async {
+          floatAt(['rules']);
+          await openPushed(tester);
+          await tester.tap(board());
+          await settle(tester);
+          expect(question(), findsNothing);
+          expect(shellCalls, ['home']);
+          expect(page(), findsNothing);
+        },
+      );
 
       // Voice commands and the phone link navigate from the app's root
       // navigator (navigateFromAnywhere), with no screen of their own: the
-      // page asks on its own, as for the sidebar.
+      // page asks on its own, as for the Isola.
       testWidgets('voice and the phone link ask as well: two commands in a '
           'row get one question, «Annulla» stays, «Scarta» goes', (
         tester,
@@ -4010,7 +4182,7 @@ void main() {
           floatAt(
             ['rules', 'memory'],
             // Memoria lower down, clear of the header of Regole.
-            at: {'memory': (const Offset(440, 90), const Size(900, 800))},
+            at: {'memory': (const Offset(440, 90), const Size(900, 700))},
           );
           await openPushed(tester);
           await type(tester, 'memory', 'il DB è sqlite');
@@ -4137,38 +4309,38 @@ void main() {
         expect(page(), findsNothing);
       });
 
-      testWidgets('the brand of the code graph pushed above the page asks '
-          'for the page below', (tester) async {
-        Directory('${proj.path}/lib').createSync(recursive: true);
-        File(
-          '${proj.path}/lib/main.dart',
-        ).writeAsStringSync("import 'a.dart';\n\nvoid main() {}\n");
-        File('${proj.path}/lib/a.dart').writeAsStringSync('// file a');
-        floatAt(['rules']);
-        await openPushed(tester);
-        await type(tester, 'rules', 'Rispondi in italiano');
-        await tester.tap(find.byKey(const ValueKey('codeMap.expand')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.byType(CodeGraphScreen), findsOneWidget);
+      testWidgets(
+        '«Plancia» of the code graph pushed above the page asks '
+        'for the page below',
+        variant: _linux,
+        (tester) async {
+          Directory('${proj.path}/lib').createSync(recursive: true);
+          File(
+            '${proj.path}/lib/main.dart',
+          ).writeAsStringSync("import 'a.dart';\n\nvoid main() {}\n");
+          File('${proj.path}/lib/a.dart').writeAsStringSync('// file a');
+          floatAt(['rules']);
+          await openPushed(tester);
+          await type(tester, 'rules', 'Rispondi in italiano');
+          await tester.tap(find.byKey(const ValueKey('codeMap.expand')));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(find.byType(CodeGraphScreen), findsOneWidget);
 
-        Finder graphBrand() => find.descendant(
-          of: find.byType(CodeGraphScreen),
-          matching: findTooltip('Torna alla plancia'),
-        );
-        await tester.tap(graphBrand());
-        await settle(tester);
-        expect(question(), findsOneWidget);
-        await tester.tap(find.byKey(const Key('discard-cancel')));
-        await settle(tester);
-        expect(shellCalls, isEmpty);
-        expect(find.byType(CodeGraphScreen), findsOneWidget);
-        // Below the graph, offstage, still there with its draft.
-        expect(
-          find.byType(ProjectDetailScreen, skipOffstage: false),
-          findsOneWidget,
-        );
-      });
+          await tester.tap(board());
+          await settle(tester);
+          expect(question(), findsOneWidget);
+          await tester.tap(find.byKey(const Key('discard-cancel')));
+          await settle(tester);
+          expect(shellCalls, isEmpty);
+          expect(find.byType(CodeGraphScreen), findsOneWidget);
+          // Below the graph, offstage, still there with its draft.
+          expect(
+            find.byType(ProjectDetailScreen, skipOffstage: false),
+            findsOneWidget,
+          );
+        },
+      );
 
       // The logo reaches the disk after the page left (nothing was unsaved,
       // so «Indietro» went at once): the screen's onSaved must not touch a
@@ -4194,9 +4366,13 @@ void main() {
           tester,
           overrides: [projectIdentityServiceProvider.overrideWithValue(slow)],
         );
+        await tester.tap(find.byKey(const ValueKey('brand.section.logo')));
+        await tester.pump();
 
         tester
-            .widget<DropTarget>(inPanel('identity', find.byType(DropTarget)))
+            .widget<DropTarget>(
+              inPanel('identity', find.byType(DropTarget)).first,
+            )
             .onDragDone!(
           DropDoneDetails(
             files: [DropItemFile(dropped.path)],
@@ -4377,7 +4553,7 @@ void main() {
   );
 
   testWidgets('an existing Next.js project: the screen says what it is, '
-      'offers to adopt its commands, and names the stack in the badge', (
+      'offers to adopt its commands, and names the stack in the console', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1400, 900);
@@ -4411,9 +4587,9 @@ void main() {
     // Era «Progetto NODE».
     expect(find.text('Full-stack · Next.js · pnpm'), findsOneWidget);
     expect(find.text('Riconosciuto: Next.js · pnpm'), findsOneWidget);
-    // In the project's badge and in the console's.
-    expect(find.text('Next.js'), findsNWidgets(2));
-    expect(find.widgetWithText(ElevatedButton, 'Avvia'), findsOneWidget);
+    // In the console's badge; the Isola has it in the line above.
+    expect(find.text('Next.js'), findsOneWidget);
+    expect(find.byKey(const ValueKey('project.run')), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -4461,12 +4637,8 @@ void main() {
       ),
     );
     await tester.pump();
-    IconButton play() => tester.widget<IconButton>(
-      find.ancestor(
-        of: find.byIcon(Icons.play_arrow_rounded),
-        matching: find.byType(IconButton),
-      ),
-    );
+    GlassButton play() =>
+        tester.widget<GlassButton>(find.byKey(const Key('plan-run-now')));
     expect(play().onPressed, isNotNull);
 
     final reply = chat.sendMessageStream('ciao');

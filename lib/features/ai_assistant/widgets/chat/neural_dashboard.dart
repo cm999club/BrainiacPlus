@@ -9,7 +9,6 @@ import '../../../../core/providers/inference_activity_provider.dart';
 import '../../../dashboard/controllers/gpu_metrics_provider.dart';
 import '../../models/agent_activity.dart';
 import 'run_card_live.dart';
-import 'run_card_text.dart';
 
 /// The live cockpit that replaces the "Neural response…" spinner while the
 /// local agent works.
@@ -98,10 +97,10 @@ class _NeuralDashboardState extends ConsumerState<NeuralDashboard>
     final gpu = ref.watch(gpuMetricsProvider);
     // Fresh and unthrottled: the spine and the border follow the run's call
     // at this card's own cadence (the clock, the steps).
-    final now = runCardNow(
+    final now = watchRunCardNow(
+      ref,
       a,
       meter.callOf(a.inferenceScope),
-      ref.watch(runCardGpuWorkProvider),
       context.l10n,
     );
     final color = runCardToneColor(now.phase.tone);
@@ -119,7 +118,7 @@ class _NeuralDashboardState extends ConsumerState<NeuralDashboard>
           margin: const EdgeInsets.fromLTRB(_marginH, 4, _marginH, 8),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.32),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(color: color.withValues(alpha: 0.25)),
           ),
           // Not an IntrinsicHeight: it guesses the height of rows that wrap,

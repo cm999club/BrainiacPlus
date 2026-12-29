@@ -57,7 +57,7 @@ class ToolBoxFrame extends StatelessWidget {
               ? AppColors.gradientDarkStart
               : Colors.white.withValues(alpha: 0.05),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(12),
             side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
           ),
           clipBehavior: Clip.antiAlias,

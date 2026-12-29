@@ -28,7 +28,7 @@ class ConsoleMenuItem {
 String consoleKeys(String key) => Platform.isMacOS ? '⌘$key' : 'Ctrl+$key';
 
 final _shape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.circular(12),
+  borderRadius: BorderRadius.circular(8),
   side: BorderSide(color: ConsoleInk.violet.withValues(alpha: 0.4)),
 );
 

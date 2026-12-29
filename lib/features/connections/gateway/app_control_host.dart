@@ -75,6 +75,7 @@ const kAppControlRoutes = [
     AppRoutes.automationCreate,
     enabled: kAutomationsEnabled,
   ),
+  AppControlRoute('projects', 'Progetti', AppRoutes.projects),
   AppControlRoute('packages', 'Pacchetti', AppRoutes.packages),
   AppControlRoute('craft_apps', 'App creative', AppRoutes.craftApps),
   AppControlRoute('connections', 'Connessioni', AppRoutes.connections),

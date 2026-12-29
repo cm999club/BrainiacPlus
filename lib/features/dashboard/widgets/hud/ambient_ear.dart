@@ -97,7 +97,7 @@ class AmbientEar extends ConsumerWidget {
       button: true,
       label: enabled ? context.l10n.aeOnSem : context.l10n.aeOffSem,
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         // Toccare l'orecchio muove il livello di autonomia, non un
         // interruttore parallelo — e chiuderlo torna al livello di prima.
         onTap: () => setAmbientEar(ref.read, on: !enabled),

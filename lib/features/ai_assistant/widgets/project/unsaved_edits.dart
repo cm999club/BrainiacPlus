@@ -110,7 +110,7 @@ Future<bool> confirmDiscardEdits(
       backgroundColor: HudTheme.background,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
       ),
       clipBehavior: Clip.antiAlias,

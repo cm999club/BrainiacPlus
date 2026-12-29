@@ -11,6 +11,7 @@
 #include "control_center.h"
 #include "flutter/generated_plugin_registrant.h"
 #include "frame_watchdog.h"
+#include "network_state.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -40,6 +41,8 @@ struct _MyApplication {
   // brainiac/browser_logins: the web window's cookies on disk, and Chrome's
   // logins brought in site by site (linux/runner/browser_logins.cc).
   BrowserLogins* browser_logins;
+  // Whether the internet works (linux/runner/network_state.cc).
+  NetworkState* network_state;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -250,8 +253,32 @@ static gboolean press_emission_hook(GSignalInvocationHint* hint,
   return TRUE;  // keep the hook
 }
 
+// The desktop says on which side a window keeps its buttons
+// («close,minimize,maximize:» on the left, «appmenu:minimize,maximize,close»
+// on the right): the ones the app draws follow it.
+static gboolean buttons_at_left() {
+  g_autofree gchar* layout = nullptr;
+  g_object_get(gtk_settings_get_default(), "gtk-decoration-layout", &layout,
+               nullptr);
+  if (layout == nullptr) return FALSE;
+  const gchar* close = strstr(layout, "close");
+  const gchar* middle = strchr(layout, ':');
+  return close != nullptr && middle != nullptr && close < middle;
+}
+
+static void decoration_layout_changed_cb(GObject* settings, GParamSpec* spec,
+                                         gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  if (self->chrome_channel == nullptr) return;
+  g_autoptr(FlValue) left = fl_value_new_bool(buttons_at_left());
+  fl_method_channel_invoke_method(self->chrome_channel, "buttonsLeftChanged",
+                                  left, nullptr, nullptr, nullptr);
+}
+
 static FlValue* chrome_state(MyApplication* self) {
   FlValue* state = fl_value_new_map();
+  fl_value_set_string_take(state, "buttonsLeft",
+                           fl_value_new_bool(buttons_at_left()));
   fl_value_set_string_take(state, "custom", fl_value_new_bool(TRUE));
   fl_value_set_string_take(
       state, "maximized",
@@ -259,15 +286,62 @@ static FlValue* chrome_state(MyApplication* self) {
   return state;
 }
 
-// The window manager takes the pointer for the move, and the release of the
-// button goes to it, not to Flutter: Flutter would keep the button pressed
-// and swallow the next click. Flutter gets that release now, first.
-static void start_move_drag(MyApplication* self) {
-  GdkEventButton* press = &self->last_press->button;
+// The window manager takes the pointer for a move or for its menu, and the
+// release of the button goes to it, not to Flutter: Flutter would keep the
+// button pressed and swallow the next click. Flutter gets that release now,
+// first.
+static void release_press_to_flutter(MyApplication* self) {
   GdkEvent* release = gdk_event_copy(self->last_press);
   release->type = GDK_BUTTON_RELEASE;
   gtk_main_do_event(release);
   gdk_event_free(release);
+}
+
+static void toggle_maximize(MyApplication* self) {
+  if (gtk_window_is_maximized(self->window)) {
+    gtk_window_unmaximize(self->window);
+  } else {
+    gtk_window_maximize(self->window);
+  }
+}
+
+// The window's own menu, where the press was: what the secondary button on a
+// title bar opens. The desktop draws it; one that has none does nothing.
+static void show_window_menu(MyApplication* self) {
+  GdkWindow* toplevel = gtk_widget_get_window(GTK_WIDGET(self->window));
+  if (toplevel == nullptr) return;
+  // On Wayland the point is asked in the toplevel's coordinates, shadow
+  // included; the press has those of the view.
+  g_autoptr(GdkEvent) press = gdk_event_copy(self->last_press);
+  GdkWindow* at = press->button.window;
+  while (at != nullptr && at != toplevel) {
+    gdk_window_coords_to_parent(at, press->button.x, press->button.y,
+                                &press->button.x, &press->button.y);
+    at = gdk_window_get_effective_parent(at);
+  }
+  release_press_to_flutter(self);
+  gdk_window_show_window_menu(toplevel, press);
+}
+
+// A double click on the bar: what the person chose for every title bar
+// (GNOME Tweaks and the like), maximize or restore when they did not.
+static void title_double_click(MyApplication* self) {
+  g_autofree gchar* action = nullptr;
+  g_object_get(gtk_settings_get_default(), "gtk-titlebar-double-click",
+               &action, nullptr);
+  if (g_strcmp0(action, "none") == 0) return;
+  if (g_strcmp0(action, "minimize") == 0) {
+    gtk_window_iconify(self->window);
+  } else if (g_strcmp0(action, "menu") == 0 && self->last_press != nullptr) {
+    show_window_menu(self);
+  } else {
+    toggle_maximize(self);
+  }
+}
+
+static void start_move_drag(MyApplication* self) {
+  GdkEventButton* press = &self->last_press->button;
+  release_press_to_flutter(self);
   gtk_window_begin_move_drag(self->window, press->button,
                              static_cast<gint>(press->x_root),
                              static_cast<gint>(press->y_root), press->time);
@@ -511,11 +585,13 @@ static void chrome_channel_method_call_cb(FlMethodChannel* channel,
     gtk_window_iconify(self->window);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (g_strcmp0(method, "toggleMaximize") == 0) {
-    if (gtk_window_is_maximized(self->window)) {
-      gtk_window_unmaximize(self->window);
-    } else {
-      gtk_window_maximize(self->window);
-    }
+    toggle_maximize(self);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "titleDoubleClick") == 0) {
+    title_double_click(self);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "showWindowMenu") == 0) {
+    if (self->last_press != nullptr) show_window_menu(self);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (g_strcmp0(method, "tileWithBrowser") == 0) {
     FlValue* args = fl_method_call_get_args(method_call);
@@ -726,6 +802,7 @@ static void my_application_activate(GApplication* application) {
   FlEngine* engine = fl_view_get_engine(view);
   FlBinaryMessenger* messenger = fl_engine_get_binary_messenger(engine);
   self->browser_logins = browser_logins_new(messenger);
+  self->network_state = network_state_new(messenger, window);
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->window_channel = fl_method_channel_new(messenger, "brainiac/window",
                                                 FL_METHOD_CODEC(codec));
@@ -735,6 +812,8 @@ static void my_application_activate(GApplication* application) {
       messenger, "brainiac/window_chrome", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->chrome_channel, chrome_channel_method_call_cb, self, nullptr);
+  g_signal_connect(gtk_settings_get_default(), "notify::gtk-decoration-layout",
+                   G_CALLBACK(decoration_layout_changed_cb), self);
   self->files_channel = fl_method_channel_new(messenger, "brainiac/files",
                                               FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
@@ -857,6 +936,7 @@ static void my_application_dispose(GObject* object) {
   g_clear_object(&self->indicator);
   g_clear_pointer(&self->control_center, control_center_free);
   g_clear_pointer(&self->browser_logins, browser_logins_free);
+  g_clear_pointer(&self->network_state, network_state_free);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

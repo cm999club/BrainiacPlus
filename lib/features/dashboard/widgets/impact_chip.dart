@@ -85,7 +85,7 @@ class ImpactChip extends ConsumerWidget {
               color: high
                   ? HudTheme.amber.withValues(alpha: 0.12)
                   : HudTheme.panel.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               border: Border.all(color: colour),
             ),
             child: Row(

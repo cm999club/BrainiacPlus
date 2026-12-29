@@ -69,7 +69,7 @@ class _SystemInstallBannerState extends ConsumerState<SystemInstallBanner> {
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
       decoration: BoxDecoration(
         color: amber.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: amber.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -96,25 +96,30 @@ class _SystemInstallBannerState extends ConsumerState<SystemInstallBanner> {
               else
                 // A narrow panel wraps the label instead of cutting it.
                 Flexible(
-                  child: TextButton.icon(
-                    key: ValueKey('sys-install.banner.${widget.id}'),
-                    onPressed: _busy || anyRunning ? null : _go,
-                    icon: _busy
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(
-                            recipe.via == InstallVia.page
-                                ? AppIcons.externalLink
-                                : AppIcons.download,
-                            size: 14,
-                          ),
-                    label: Text(
-                      recipe.via == InstallVia.page
-                          ? t.sysInstallOpenPage
-                          : t.sysInstallVia(installManagerName(recipe.via)),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      key: ValueKey('sys-install.banner.${widget.id}'),
+                      onPressed: _busy || anyRunning ? null : _go,
+                      icon: _busy
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              recipe.via == InstallVia.page
+                                  ? AppIcons.externalLink
+                                  : AppIcons.download,
+                              size: 14,
+                            ),
+                      label: Text(
+                        recipe.via == InstallVia.page
+                            ? t.sysInstallOpenPage
+                            : recipe.via == InstallVia.download
+                            ? t.commonInstall
+                            : t.sysInstallVia(installManagerName(recipe.via)),
+                      ),
                     ),
                   ),
                 ),

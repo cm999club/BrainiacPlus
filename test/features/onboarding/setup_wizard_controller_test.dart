@@ -51,9 +51,9 @@ void main() {
     expect(prefs.getBool('una_chiave_qualsiasi'), isTrue);
   });
 
-  test('la navigazione fa clamp ai due estremi, su sei tappe', () {
+  test('la navigazione fa clamp ai due estremi, su sette tappe', () {
     final controller = SetupWizardController();
-    expect(controller.state.totalSteps, 6);
+    expect(controller.state.totalSteps, 7);
     expect(controller.state.currentStep, 0);
 
     controller.previousStep();
@@ -62,6 +62,6 @@ void main() {
     for (var i = 0; i < 10; i++) {
       controller.nextStep();
     }
-    expect(controller.state.currentStep, 5);
+    expect(controller.state.currentStep, 6);
   });
 }

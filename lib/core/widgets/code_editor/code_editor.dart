@@ -904,11 +904,11 @@ class CodeEditorState extends State<CodeEditor> {
         fillColor: Colors.black.withValues(alpha: 0.3),
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           borderSide: BorderSide(color: Neon.magenta.withValues(alpha: 0.7)),
         ),
       ),

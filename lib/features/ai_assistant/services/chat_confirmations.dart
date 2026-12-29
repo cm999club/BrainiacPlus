@@ -1,10 +1,16 @@
 import '../../../core/browser/compact_page.dart';
+import '../../../core/instagram/instagram_post.dart';
+import '../../../core/instagram/instagram_store.dart' show InstagramRecord;
+import '../../../core/l10n/l10n.dart';
 import '../../../core/whatsapp/openwa_client.dart';
+import '../../connections/instagram/instagram_words.dart'
+    show instagramPostText;
 import '../models/interaction.dart';
 import '../models/package_intent.dart';
 import 'browser_interaction.dart';
 import 'agent_tool_executor.dart'
     show ConfirmPackageAction, ConfirmRiskyCommand, McpConfirmation;
+import 'instagram_tool.dart' show ConfirmInstagramPost;
 import 'interaction_broker.dart';
 import 'whatsapp_tool.dart' show ConfirmWhatsappSend;
 import 'project_approvals.dart';
@@ -389,6 +395,44 @@ ConfirmWhatsappSend whatsappSendConfirmationVia(
         label: 'WhatsApp · $who',
         note: _whatsappNote,
         code: text,
+      ),
+    ),
+    onRecord,
+  );
+  return _allowed(scope);
+};
+
+/// A reel or a story the person asked to publish: the card shows the very
+/// post, with its video, and only «una volta» or «no». Decided here on the
+/// computer, never from a phone, because only here the video can be seen.
+/// Nobody in front of a chat: it does not go out.
+ConfirmInstagramPost instagramPostConfirmationVia(
+  InteractionBroker broker, {
+  required String Function() sessionKey,
+  void Function(InteractionRecord record)? onRecord,
+}) => (InstagramPost post, {InstagramRecord? before}) async {
+  if (broker.viewers == 0) return false;
+  final what = switch (post.kind) {
+    InstagramPostKind.reel => 'questo reel',
+    InstagramPostKind.story => 'questa storia',
+  };
+  final who = '@${post.account.username}';
+  final scope = await _ask(
+    broker,
+    InteractionRequest(
+      id: _approvalId(),
+      kind: InteractionKind.approval,
+      title: 'pubblicare $what su $who',
+      detail:
+          '${instagramPostText(italianL10n, post)}\n\n'
+          '${italianL10n.igConfirmBody}',
+      sessionId: sessionKey(),
+      look: InteractionLook(
+        subject: InteractionSubject.instagram,
+        label: 'Instagram · $who',
+        note: italianL10n.igConfirmBody,
+        code: post.caption.isEmpty ? null : post.caption,
+        instagram: (post: post, before: before),
       ),
     ),
     onRecord,

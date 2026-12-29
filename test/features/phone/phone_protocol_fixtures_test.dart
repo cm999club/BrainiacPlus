@@ -8,6 +8,8 @@ import 'package:brainiac_plus/features/phone/projects/phone_project_gallery.dart
 import 'package:brainiac_plus/features/phone/projects/phone_project_hub.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_project_threads.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_chat_bubbles.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/project_identity_model.dart';
+import 'package:brainiac_plus/features/phone/projects/phone_brand_models.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_session_models.dart';
 import 'package:brainiac_plus/features/phone/projects/phone_agent_access.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,15 +110,66 @@ void main() {
     final result =
         (fixture['message'] as Map<String, Object?>)['result']
             as Map<String, Object?>;
-    final identity = PhoneIdentity.fromJson(result['identity'])!;
+    final identity = phoneBrandIdentity(result['identity'])!;
     final expected = fixture['expect'] as Map<String, Object?>;
     expect(identity.name, expected['name']);
     expect(identity.tagline, expected['tagline']);
-    expect(identity.primary, expected['primary']);
-    expect(identity.hasLogo, expected['hasLogo']);
-    expect(identity.fontDisplay, expected['fontDisplay']);
-    expect(identity.fontBody, expected['fontBody']);
+    expect(identity.primary.hex, expected['primary']);
+    expect(identity.logo != null, expected['hasLogo']);
+    expect(identity.fonts.display, expected['fontDisplay']);
+    expect(identity.fonts.body, expected['fontBody']);
   });
+
+  PhoneBrandData brand() => PhoneBrandData.fromJson(
+    (_read('session_project_brand.json')['message']
+            as Map<String, Object?>)['result']
+        as Map<String, Object?>,
+  );
+
+  test('session_project_brand.json: il brand, la versione e i file', () {
+    final e =
+        _read('session_project_brand.json')['expect'] as Map<String, Object?>;
+    final b = brand();
+    expect(b.identity!.name, e['name']);
+    expect(b.rev, e['rev']);
+    expect(b.canEdit, e['canEdit']);
+    expect(b.applied, e['applied']);
+    expect(b.logos.files.singleWhere((f) => f.main).path, e['mainLogo']);
+    expect(b.logos.count, e['logos']);
+    expect(b.graphics.count, e['graphics']);
+    expect(b.graphics.files, hasLength(e['graphicsHere'] as int));
+  });
+
+  test(
+    'session_project_brand_set.json: parte solo quello che si è cambiato',
+    () {
+      final fixture = _read('session_project_brand_set.json');
+      final edit = fixture['edit'] as Map<String, Object?>;
+      final params = fixture['params'] as Map<String, Object?>;
+      final before = brand().identity!;
+      final fonts = edit['fonts'] as Map<String, Object?>;
+      final now = before.copyWith(
+        name: edit['name'] as String,
+        tagline: edit['tagline'] as String,
+        primary: BrandColor(edit['primary'] as String),
+        secondary: null,
+        accent: null,
+        schemes: ColorSchemes.dark,
+        background: SchemePair(
+          light: before.background.light,
+          dark: BrandColor(edit['backgroundDark'] as String),
+        ),
+        fonts: IdentityFonts(
+          display: fonts['display'] as String?,
+          body: fonts['body'] as String?,
+          mono: fonts['mono'] as String?,
+        ),
+      );
+      expect(phoneBrandChanges(before, now), params['set']);
+      expect(phoneBrandChanges(before, before), isEmpty);
+      expect(phoneBrandMerged(before, params['set'] as Map), now);
+    },
+  );
 
   test('session_project_overview.json: il riepilogo dell\'Hub, percorsi '
       'relativi', () {
@@ -349,6 +402,7 @@ void main() {
         hasLength(expected['subagents'] as int),
       );
       expect(status.services, hasLength(expected['services'] as int));
+      expect(status.internet.name, expected['internet']);
       expect(status.cpu, expected['cpu']);
       expect(status.memory, expected['memory']);
       expect(status.disk, expected['disk']);
