@@ -127,6 +127,7 @@ private struct IsolaOnTop<Accessory: View, Extra: View>: ViewModifier {
     let extra: Extra
 
     @Environment(\.pageIsRoot) private var isRoot
+    @Environment(Router.self) private var router
     @State private var width: CGFloat = 0
 
     func body(content: Content) -> some View {
@@ -140,7 +141,7 @@ private struct IsolaOnTop<Accessory: View, Extra: View>: ViewModifier {
             }
             .readWidth($width)
             .toolbar(.hidden, for: .navigationBar)
-            .background { SwipeBack(enabled: !isRoot && !locked).accessibilityHidden(true) }
+            .background { SwipeBack(enabled: !isRoot && !locked, back: { router.back() }).accessibilityHidden(true) }
     }
 
     private var island: some View {
@@ -189,19 +190,33 @@ private struct IsolaOnTop<Accessory: View, Extra: View>: ViewModifier {
 }
 
 /// Senza la barra di Apple il gesto dal bordo sinistro si spegne: qui si
-/// riaccende, pagina per pagina.
+/// riaccende, pagina per pagina. Sull'iPad il bordo dello schermo è del
+/// Binario, quindi lì il gesto parte dal bordo della pagina.
 private struct SwipeBack: UIViewControllerRepresentable {
     let enabled: Bool
+    let back: () -> Void
 
     func makeUIViewController(context: Context) -> Holder { Holder() }
 
     func updateUIViewController(_ holder: Holder, context: Context) {
         holder.enabled = enabled
+        holder.back = back
         holder.apply()
     }
 
     final class Holder: UIViewController, UIGestureRecognizerDelegate {
+        /// Quanto è larga la striscia da cui parte il gesto sull'iPad, e
+        /// quanta strada deve fare il dito.
+        static let edge: CGFloat = 44
+        static let reach: CGFloat = 90
+
         var enabled = false
+        var back: () -> Void = {}
+        private lazy var pageSwipe: UIPanGestureRecognizer = {
+            let pan = UIPanGestureRecognizer(target: self, action: #selector(swiped))
+            pan.delegate = self
+            return pan
+        }()
 
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
@@ -210,14 +225,46 @@ private struct SwipeBack: UIViewControllerRepresentable {
 
         func apply() {
             // Solo la pagina che si vede comanda il gesto.
-            guard viewIfLoaded?.window != nil, let gesture = navigationController?.interactivePopGestureRecognizer
-            else { return }
-            gesture.delegate = self
-            gesture.isEnabled = enabled
+            guard viewIfLoaded?.window != nil else { return }
+            if traitCollection.userInterfaceIdiom == .pad {
+                if pageSwipe.view == nil { page?.view.addGestureRecognizer(pageSwipe) }
+                pageSwipe.isEnabled = enabled
+            } else if let gesture = navigationController?.interactivePopGestureRecognizer {
+                gesture.delegate = self
+                gesture.isEnabled = enabled
+            }
+        }
+
+        /// La pagina intera: chi, salendo, sta direttamente nella pila.
+        private var page: UIViewController? {
+            var controller: UIViewController? = self
+            while let current = controller, !(current.parent is UINavigationController) {
+                controller = current.parent
+            }
+            return controller
+        }
+
+        @objc private func swiped(_ pan: UIPanGestureRecognizer) {
+            guard pan.state == .ended, enabled, pan.translation(in: pan.view).x > Self.reach else { return }
+            back()
         }
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-            enabled && (navigationController?.viewControllers.count ?? 0) > 1
+            guard gesture === pageSwipe else {
+                return enabled && (navigationController?.viewControllers.count ?? 0) > 1
+            }
+            // `location` è dove sta il dito adesso: la partenza è quella meno
+            // la strada già fatta.
+            let start = pageSwipe.location(in: pageSwipe.view).x - pageSwipe.translation(in: pageSwipe.view).x
+            let speed = pageSwipe.velocity(in: pageSwipe.view)
+            return enabled && start < Self.edge && speed.x > abs(speed.y)
+        }
+
+        /// Chi scorre una lista continua a scorrerla: i due gesti convivono.
+        func gestureRecognizer(
+            _ gesture: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+        ) -> Bool {
+            gesture === pageSwipe
         }
     }
 }
@@ -317,7 +364,8 @@ struct IsolaSheet: View {
     }
 
     private func tiles(_ sections: [AppSection]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 138), spacing: 8)], spacing: 8) {
+        // Due per riga, sempre: a quattro, sull'iPad in piedi, i nomi si tagliano.
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
             ForEach(sections) { section in
                 Button { router.go(section) } label: {
                     HStack(spacing: 10) {
@@ -326,6 +374,7 @@ struct IsolaSheet: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(section.title).font(.subheadline.weight(.semibold))
                             Text(line(section)).font(.caption).foregroundStyle(.secondary)
+                                .minimumScaleFactor(0.85)
                         }
                         .lineLimit(1)
                         Spacer(minLength: 0)

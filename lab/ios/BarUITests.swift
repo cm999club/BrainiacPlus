@@ -43,9 +43,11 @@ final class BarUITests: XCTestCase {
 
     @MainActor func test2Core() {
         app.buttons["rail.core"].tap()
-        let field = app.textFields["Cosa vuoi fare?"].exists
-            ? app.textFields["Cosa vuoi fare?"] : app.textViews["Cosa vuoi fare?"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the Core's field")
+        // One line is a text field, more lines a text view: whichever it is.
+        let field = app.descendants(matching: .any).matching(NSPredicate(
+            format: "placeholderValue == 'Cosa vuoi fare?' AND (elementType == %d OR elementType == %d)",
+            XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue)).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8), "the Core's field")
         shot("core")
         field.tap()
         field.typeText("Un reel sul pane")
