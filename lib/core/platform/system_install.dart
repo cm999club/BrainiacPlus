@@ -309,6 +309,15 @@ const kInstallables = <String, Installable>{
     HostOs.macos: InstallRecipe.brew(['lychee']),
     HostOs.windows: InstallRecipe.winget(['lycheeverse.lychee']),
   }),
+  // Not on winget on 2026-12-29: the zip is unpacked by hand in the folder
+  // `toolDirs` looks in.
+  'obscura': Installable('obscura', 'Obscura', {
+    HostOs.linux: InstallRecipe.download(['obscura']),
+    HostOs.macos: InstallRecipe.brew(['obscura']),
+    HostOs.windows: InstallRecipe.page(
+      'https://github.com/h4ckf0r0day/obscura/releases',
+    ),
+  }),
 };
 
 /// The recipe of [id] on [os], or null when there is none.

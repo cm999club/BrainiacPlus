@@ -9376,6 +9376,15 @@ class AppLocalizationsZh extends AppLocalizations {
       'Freefall（MIT）能看到屏幕，并通过自己的安全闸门执行操作。需要 uv；请先启动 Freefall 的 AppImage，否则只做空运行。在 Linux 上它暂时还不会移动鼠标：只有空运行、引导和一次一个应用。默认使用 Ollama 的视觉模型（qwen2.5vl:7b）并离线决策：在你修改这两个变量之前，什么都不会离开电脑。它用来停止的 Super+Esc 与 Core 相同。';
 
   @override
+  String get mcpTplObscuraNote =>
+      '用于阅读公开网页的无窗口浏览器：不使用 Chrome（Obscura，Apache-2.0）。初始只启用阅读工具，并以自己的名称访问网站：隐藏身份的模式保持关闭。它不会打开家庭网络地址或电脑上的文件。部分复杂网站无法加载；需要登录的网站请使用应用自带的浏览器。在 Windows 上，请将 zip 解压到 %LOCALAPPDATA%\\Programs\\Obscura。';
+
+  @override
+  String mcpProgramMissing(String name) {
+    return '这台电脑上没有 $name：缺少它，服务器无法启动。';
+  }
+
+  @override
   String get mcpImport => '粘贴配置';
 
   @override
@@ -32003,6 +32012,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get depUseLychee => 'SEO 页面的链接检查。';
+
+  @override
+  String get depUseObscura => '无需打开窗口即可阅读网页（MCP 服务器）。';
 
   @override
   String get depUseAudio => '收听麦克风并让 BrainiacPlus 说话。';

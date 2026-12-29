@@ -237,7 +237,7 @@ class ToolDownloadInstaller {
       await _must('${tool.name} non si apre', tar, [
         tool.archive == ToolArchive.tarXz ? '-xJf' : '-xzf',
         archive,
-        '--strip-components=1',
+        if (!tool.flat) '--strip-components=1',
         '--no-same-owner',
         '-C',
         part.path,

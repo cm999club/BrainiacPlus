@@ -224,6 +224,10 @@ loro regole (`github.md`, `gateway.md`).
   1.9.0, MIT, addon BlenderMCP su `127.0.0.1:9876`; di serie i 4 strumenti
   locali, quelli degli asset vanno in rete) e `sculta` (via `npx`; la
   versione sta solo in `scultaPackage`, `sculta3d_files.dart`).
+- `obscura` (Apache-2.0, 0.3.0, dal 2026-12-29) legge pagine pubbliche senza
+  Chrome: mai `--stealth`, sempre un `--user-agent` col suo nome, di serie i soli
+  strumenti di lettura; per i siti con accesso resta lo strumento `browser`.
+  Design: `2026-12-29-obscura-mcp-design.md`.
 - Sculta è GPL-3.0-or-later: solo programma esterno, mai il suo codice qui.
 
 ## Sistemi

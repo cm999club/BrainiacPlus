@@ -9805,6 +9805,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Freefall (MIT) vê a tela e age com seu próprio portão de segurança. Precisa do uv; abra antes a AppImage do Freefall, senão ele só faz testes a seco. No Linux ainda não move o mouse: teste a seco, guia e um app por vez. Por padrão usa um modelo de visão do Ollama (qwen2.5vl:7b) e decide offline: nada sai do PC até você mudar as duas variáveis. O Super+Esc dele para parar é o mesmo do Core.';
 
   @override
+  String get mcpTplObscuraNote =>
+      'Um navegador sem janela para ler páginas públicas: não usa o Chrome (Obscura, Apache-2.0). Começa só com as ferramentas de leitura e se apresenta aos sites com o próprio nome: o modo que o esconde fica desligado. Não abre endereços da rede de casa nem arquivos do computador. Alguns sites complexos não carregam; para os que pedem login use o navegador do app. No Windows, extraia o zip em %LOCALAPPDATA%\\Programs\\Obscura.';
+
+  @override
+  String mcpProgramMissing(String name) {
+    return '$name não está neste computador: sem ele, o servidor não inicia.';
+  }
+
+  @override
   String get mcpImport => 'Colar configuração';
 
   @override
@@ -33642,6 +33651,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get depUseLychee => 'A verificação de links da página SEO.';
+
+  @override
+  String get depUseObscura =>
+      'Ler páginas web sem abrir uma janela (servidor MCP).';
 
   @override
   String get depUseAudio => 'Ouvir o microfone e fazer o BrainiacPlus falar.';

@@ -596,6 +596,7 @@ class AppIcons {
 
   /// I file letti dalla run.
   static const bookOpen = LucideIcons.bookOpen;
+  static const glasses = LucideIcons.glasses;
 
   /// I file scritti dalla run.
   static const filePlus = LucideIcons.filePlus;

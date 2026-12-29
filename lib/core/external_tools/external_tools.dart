@@ -470,6 +470,7 @@ const kTriedVersions = {
   'pypi:lophius 1.0.0',
   'pypi:heretic-llm 2.1.0',
   'github:lycheeverse/lychee 0.24.2',
+  'github:h4ckf0r0day/obscura 0.3.0',
 };
 
 bool wasTried(ToolSource source, String version) =>

@@ -5,6 +5,7 @@ import 'package:brainiac_plus/core/external_tools/external_tools.dart';
 import 'package:brainiac_plus/core/external_tools/io/tool_registry.dart';
 import 'package:brainiac_plus/core/google/google_workspace.dart';
 import 'package:brainiac_plus/core/platform/host_os.dart';
+import 'package:brainiac_plus/core/platform/tool_downloads.dart';
 import 'package:brainiac_plus/core/seo/io/seo_machine.dart';
 import 'package:brainiac_plus/core/services/ollama_admin.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
@@ -260,6 +261,15 @@ void main() {
   test('every ready-made server has a version of ours, and the tried ones '
       'are the ones we fix', () {
     for (final t in McpServerTemplate.all) {
+      if (t.installId != null) {
+        final tool = kToolDownloads[t.installId]!;
+        expect(
+          kTriedVersions.any((v) => v.endsWith('/${tool.id} ${tool.version}')),
+          isTrue,
+          reason: t.id,
+        );
+        continue;
+      }
       if (t.isRemote || t.command == 'blender-mcp-rs' || t.id == 'freefall') {
         continue;
       }

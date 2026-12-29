@@ -25,7 +25,11 @@ void main() {
   tearDown(() => tmp.deleteSync(recursive: true));
 
   /// An archive like the maker's: one folder with the tool inside.
-  Future<void> archive(String path, Map<String, String> files) async {
+  Future<void> archive(
+    String path,
+    Map<String, String> files, {
+    bool flat = false,
+  }) async {
     final src = Directory('${tmp.path}/src')..createSync();
     for (final MapEntry(:key, :value) in files.entries) {
       File('${src.path}/tool-1/$key')
@@ -33,7 +37,13 @@ void main() {
         ..writeAsStringSync(value);
       Process.runSync('/bin/chmod', ['755', '${src.path}/tool-1/$key']);
     }
-    final r = Process.runSync('tar', ['-czf', path, '-C', src.path, 'tool-1']);
+    final r = Process.runSync('tar', [
+      '-czf',
+      path,
+      '-C',
+      flat ? '${src.path}/tool-1' : src.path,
+      if (flat) ...files.keys else 'tool-1',
+    ]);
     expect(r.exitCode, 0, reason: '${r.stderr}');
     src.deleteSync(recursive: true);
   }
@@ -42,13 +52,14 @@ void main() {
     Map<String, String> files, {
     bool arm = false,
     int freeKb = 1 << 40,
+    bool flat = false,
   }) => ToolDownloadInstaller(
     home: home,
     arm: arm,
     fetch: (file, path, {onProgress, cancel}) async {
       asked.add(file.url);
       onProgress?.call(1, 2);
-      await archive(path, files);
+      await archive(path, files, flat: flat);
       onProgress?.call(2, 2);
     },
     run:
@@ -114,6 +125,21 @@ void main() {
     expect(asked, isEmpty);
     expect(mine.readAsStringSync(), 'mine');
     expect(i.versionHere('go'), isNull);
+  });
+
+  test('an archive with no folder around its files', () async {
+    final i = installer({
+      'obscura': '#!/bin/sh\necho obscura',
+      'obscura-worker': '#!/bin/sh\n',
+    }, flat: true);
+    final r = await i.install(['obscura']);
+    expect(r.ok, isTrue, reason: r.message);
+    final tool = kToolDownloads['obscura']!;
+    expect(i.versionHere('obscura'), tool.version);
+    expect(Process.runSync('$home/.local/bin/obscura', []).stdout, 'obscura\n');
+    // Its helper stays beside it, not among the person's commands.
+    expect(File('$home/${tool.place}/obscura-worker').existsSync(), isTrue);
+    expect(Link('$home/.local/bin/obscura-worker').existsSync(), isFalse);
   });
 
   test('a Flutter folder of the person stays', () async {

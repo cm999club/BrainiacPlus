@@ -49,6 +49,7 @@ persona, senza password (`lib/core/platform/tool_downloads.dart`).
 | Python | Crawl4AI, Lophius, Heretic, DS4 e gli script. | app, con apt: python3 | app, con Homebrew: python@3.13 | app, con winget: Python.Python.3.13 |
 | Google Chrome | Il browser che l'agente guida. | a mano: https://www.google.com/chrome/ | app, con Homebrew (cask): google-chrome | app, con winget: Google.Chrome |
 | lychee | Il controllo dei link nella pagina SEO. | app, dalla pagina SEO | app, con Homebrew: lychee | app, con winget: lycheeverse.lychee |
+| Obscura | Leggere pagine web senza aprire una finestra (server MCP). | app, archivio ufficiale | app, con Homebrew: obscura | a mano: https://github.com/h4ckf0r0day/obscura/releases |
 
 ### Voce, video e 3D
 

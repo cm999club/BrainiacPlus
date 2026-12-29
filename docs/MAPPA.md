@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (360 documenti)
+## Catalogo (361 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -166,7 +166,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (141)
+## Spec (design) per area (142)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -193,7 +193,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-11-05 | [`device-target-design.md`](superpowers/specs/2026-11-05-device-target-design.md) | Selettore del dispositivo — PC o telefono come bersaglio |
 | ● | 2026-12-08 | [`device-relay-cloudflare-design.md`](superpowers/specs/2026-12-08-device-relay-cloudflare-design.md) | Telefoni senza Tailscale: punto d'incontro su Cloudflare |
 
-### Gateway, MCP e sicurezza (11)
+### Gateway, MCP e sicurezza (12)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -208,6 +208,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-12-08 | [`mcp-catalog-remote-design.md`](superpowers/specs/2026-12-08-mcp-catalog-remote-design.md) | Catalogo MCP e server remoti — design |
 | ● | 2026-12-09 | [`app-control-mcp-design.md`](superpowers/specs/2026-12-09-app-control-mcp-design.md) | Guidare BrainiacPlus da Claude via MCP — design |
 | ● | 2026-12-14 | [`mcp-library-design.md`](superpowers/specs/2026-12-14-mcp-library-design.md) | Libreria MCP e Libreria skill (2026-12-14) |
+| ● | 2026-12-29 | [`obscura-mcp-design.md`](superpowers/specs/2026-12-29-obscura-mcp-design.md) | Obscura fra i server MCP pronti |
 
 ### Browser e web (14)
 

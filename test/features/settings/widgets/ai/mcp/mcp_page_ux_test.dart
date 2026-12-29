@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:convert';
 
+import 'package:brainiac_plus/core/platform/tool_downloads.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_catalog.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_http_transport.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_providers.dart';
@@ -450,6 +451,11 @@ void main() {
         if (t.isRemote) {
           expect(t.command, isEmpty, reason: t.id);
           expect(Uri.parse(t.url!).scheme, 'https', reason: t.id);
+          continue;
+        }
+        // Uno che l'app scarica da sé ha la versione nel suo archivio.
+        if (t.installId case final id?) {
+          expect(kToolDownloads[id]?.version, isNotNull, reason: t.id);
           continue;
         }
         final install = t.install;

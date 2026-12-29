@@ -7119,6 +7119,15 @@
   "mcpTplGithubNote": "Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Sostituisci <GITHUB_PAT> con un token personale (github.com/settings/personal-access-tokens) con i soli permessi che vuoi dare.",
   "mcpTplSupabaseNote": "Database, tabelle e autenticazione di Supabase chiedendo in chat: il server remoto ufficiale. Si accede con «Accedi» sulla card (OAuth). Parte in sola lettura (read_only=true): toglilo dall'indirizzo per scrivere; con project_ref=<id> resta su un progetto solo.",
   "mcpTplFreefallNote": "Freefall (MIT) vede lo schermo e agisce col suo cancello di sicurezza. Serve uv; prima avvia l'AppImage di Freefall, sennò fa solo prove a secco. Su Linux oggi non muove il mouse: prova a secco, guida e una app alla volta. Di serie usa un modello vision di Ollama (qwen2.5vl:7b) e decide offline: niente esce dal PC finché non cambi le due variabili. Il suo Super+Esc per fermarsi è lo stesso del Core.",
+  "mcpTplObscuraNote": "Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.",
+  "mcpProgramMissing": "{name} non è su questo computer: senza, il server non parte.",
+  "@mcpProgramMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "mcpImport": "Incolla configurazione",
   "mcpJsonHelp": "Incolla il blocco «mcpServers» dal README del server (Claude Desktop, Cursor, VS Code). Solo server locali; arrivano tutti non fidati.",
   "mcpJsonInvalid": "Non è JSON valido: {reason}",
@@ -21460,6 +21469,7 @@
   "depUsePython3": "Crawl4AI, Lophius, Heretic, DS4 e gli script.",
   "depUseChrome": "Il browser che l'agente guida.",
   "depUseLychee": "Il controllo dei link nella pagina SEO.",
+  "depUseObscura": "Leggere pagine web senza aprire una finestra (server MCP).",
   "depUseAudio": "Ascoltare il microfono e far parlare BrainiacPlus.",
   "depUseHandy": "La trascrizione più veloce della tua voce.",
   "depUseFfmpeg": "Audio e video: tagli, conversioni, anteprime.",

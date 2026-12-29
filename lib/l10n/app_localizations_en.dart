@@ -9786,6 +9786,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Freefall (MIT) sees the screen and acts through its own safety gate. Needs uv; start the Freefall AppImage first, or it only dry-runs. On Linux it does not move the mouse yet: dry run, guide and one app at a time. By default it uses an Ollama vision model (qwen2.5vl:7b) and decides offline: nothing leaves the PC until you change the two variables. Its Super+Esc stop key is the same as the Core\'s.';
 
   @override
+  String get mcpTplObscuraNote =>
+      'A windowless browser for reading public pages: it does not use Chrome (Obscura, Apache-2.0). It starts with the reading tools only and tells sites its own name: the mode that hides it stays off. It opens neither home network addresses nor files on this computer. Some complex sites do not load; for those with a login use the app\'s browser. On Windows, extract the zip into %LOCALAPPDATA%\\Programs\\Obscura.';
+
+  @override
+  String mcpProgramMissing(String name) {
+    return '$name is not on this computer: the server cannot start without it.';
+  }
+
+  @override
   String get mcpImport => 'Paste configuration';
 
   @override
@@ -33593,6 +33602,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get depUseLychee => 'The link check on the SEO page.';
+
+  @override
+  String get depUseObscura =>
+      'Reading web pages without opening a window (MCP server).';
 
   @override
   String get depUseAudio =>

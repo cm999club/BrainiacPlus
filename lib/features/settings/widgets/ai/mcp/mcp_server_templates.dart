@@ -47,6 +47,10 @@ class McpServerTemplate {
   /// Shown in the note; the pin is what the template guard checks.
   final String? install;
 
+  /// The same, for a program the app installs itself: its id in
+  /// `kInstallables`. The form offers it while it is missing.
+  final String? installId;
+
   /// A remote server (Streamable HTTP) instead of a program: [command] and
   /// [args] stay empty.
   final String? url;
@@ -72,6 +76,7 @@ class McpServerTemplate {
     this.timeoutSeconds,
     this.hint,
     this.install,
+    this.installId,
   });
 
   /// Its icon: the same rule as a configured server's, so the chip and the
@@ -97,6 +102,7 @@ class McpServerTemplate {
     'github' => 'GitHub',
     'supabase' => 'Supabase',
     'freefall' => 'Freefall',
+    'obscura' => 'Obscura',
     _ => name,
   };
 
@@ -115,6 +121,7 @@ class McpServerTemplate {
     'github' => t.mcpTplGithubNote,
     'supabase' => t.mcpTplSupabaseNote,
     'freefall' => t.mcpTplFreefallNote,
+    'obscura' => t.mcpTplObscuraNote,
     _ => '',
   };
 
@@ -307,6 +314,44 @@ class McpServerTemplate {
         'freefall_set_mode solo se la persona lo chiede.',
   );
 
+  /// A headless browser of its own, without Chrome (Obscura, Apache-2.0,
+  /// github.com/h4ckf0r0day/obscura, 0.3.0 tried on 2026-12-29; spec
+  /// 2026-12-29-obscura-mcp-design). For reading public pages: the `browser`
+  /// tool stays the way to sites with a login, with its confirmations.
+  ///
+  /// Its stealth mode is never asked for. Left alone it still calls itself
+  /// Chrome on Windows, so it is given a name of its own. Local addresses
+  /// and `file://` are refused by the server itself. It starts with the
+  /// tools that read; clicks, forms, scripts and cookies are switched on
+  /// from the card.
+  static const obscura = McpServerTemplate(
+    id: 'obscura',
+    name: 'obscura',
+    command: 'obscura',
+    args: [
+      'mcp',
+      '--user-agent',
+      'Mozilla/5.0 (compatible; Obscura; +https://obscura.sh)',
+    ],
+    installId: 'obscura',
+    allowedTools: [
+      'browser_navigate',
+      'browser_back',
+      'browser_snapshot',
+      'browser_markdown',
+      'browser_links',
+      'browser_search',
+      'browser_wait_for_text',
+      'browser_screenshot',
+      'browser_close',
+    ],
+    onDemand: true,
+    timeoutSeconds: 60,
+    hint:
+        'Obscura legge pagine pubbliche senza finestra. Per un sito con '
+        'accesso, o una pagina che non si apre, usa lo strumento browser.',
+  );
+
   static const all = [
     context7,
     chromeDevtools,
@@ -321,5 +366,6 @@ class McpServerTemplate {
     blender,
     sculta,
     freefall,
+    obscura,
   ];
 }
