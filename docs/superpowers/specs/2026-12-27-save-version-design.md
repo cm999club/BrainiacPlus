@@ -1,5 +1,8 @@
 # «Salva versione»: file, messaggio, GitHub
 
+> Dal 2026-12-29 si pubblica anche su GitLab e su ogni server collegato:
+> `2026-12-29-git-connections-design.md`, §6.
+
 Data: 2026-12-27. Richiesta dell'utente: migliorare molto la finestra e il
 collegamento con l'app di GitHub; i file di `.gitignore` vanno ignorati;
 un clic su un file ne apre l'anteprima, con la ricerca; gestire meglio i

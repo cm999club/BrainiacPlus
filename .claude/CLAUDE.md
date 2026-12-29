@@ -179,7 +179,7 @@ network, providers. `test/` specchia solo `lib/`; indice di `docs/`:
 | **Voce ovunque** | `voce.md` | `lib/features/voice/` |
 | **Automazioni** | `automazioni.md` | `lib/features/automation/` |
 | **Browser** e finestra web | `browser.md` | `lib/core/{browser,webview}/` |
-| **GitHub**, SafeGit, variabili su GitHub | `github.md` | `lib/core/services/{git,github,env_vault}/` |
+| **Git, GitHub, GitLab**, SafeGit, variabili su GitHub | `github.md` | `lib/core/git_hosts/`, `lib/core/services/{git,github,env_vault}/` |
 | **Cronologia del progetto** | `cronologia.md` | `lib/core/git_history/` |
 | **Nuovo progetto** | `nuovo-progetto.md` | `lib/core/project_recipes/` |
 | **Kit del progetto** | `kit-progetto.md` | `lib/core/{brand_hub,services/brand_apply}/` |

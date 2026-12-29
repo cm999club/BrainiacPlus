@@ -1,17 +1,21 @@
 ---
 paths:
   - "lib/core/services/{git,github,env_vault}/**"
+  - "lib/core/services/private_file.dart"
+  - "lib/core/git_hosts/**"
   - "lib/features/connections/*git*.dart"
-  - "lib/features/ai_assistant/services/{github_context,agent_git_identity}.dart"
+  - "lib/features/connections/git/**"
+  - "lib/features/ai_assistant/services/{github_context,agent_git_identity,publish_tool}.dart"
   - "lib/features/**/*github*"
   - "lib/features/**/project_env_panel.dart"
 ---
 
-# GitHub, SafeGit e variabili
+# Git, GitHub, GitLab, SafeGit e variabili
 
-Tre cose: parlare con GitHub attraverso `gh`, far passare ogni git dell'app
-da SafeGit, mandare le variabili del `.env` a GitHub. Codice in
-`lib/core/services/{github,git,env_vault}/`.
+Quattro cose: parlare con GitHub attraverso `gh`, parlare con GitLab e gli
+altri server con un token, far passare ogni git dell'app da SafeGit, mandare le
+variabili del `.env` a GitHub. Codice in
+`lib/core/services/{github,git,env_vault}/` e `lib/core/git_hosts/`.
 
 ## Da non rompere
 
@@ -24,11 +28,14 @@ da SafeGit, mandare le variabili del `.env` a GitHub. Codice in
   rifiuta.
 - I `run` dell'agente non hanno le credenziali di `gh` e `git` (scelta
   dell'utente, 2026-11-24): l'agente pubblica solo dallo strumento `github` o
-  dalla card.
+  dalla card. Lo strumento manda anche a GitLab e agli altri server collegati.
+- Nessun pezzo dà per scontato GitHub: dove sta un progetto lo dice
+  `placeOfRemote`, e le parole sono quelle di quel servizio (*merge request* su
+  GitLab).
 - Il valore di un segreto va a `gh` **solo su stdin**, mai negli argomenti.
 - Il token dell'app è un segreto pieno: cartella coperta, valore fra quelli
   noti degli scrubber, forme `ghu_`/`ghr_`/`gho_`/`ghp_`/`ghs_`/`github_pat_`
-  nascoste anche in Go.
+  nascoste anche in Go. Lo stesso per i token degli altri server (`glpat-`).
 
 ## GitHub
 
@@ -39,7 +46,7 @@ da SafeGit, mandare le variabili del `.env` a GitHub. Codice in
 | Lancia `gh`, col token come `GH_TOKEN` | `runGhProcess` |
 | GitHub App «BrainiacPlus»: device flow, solo Client ID, nessun secret | `github_app.dart`; token in `~/.brainiac/github/app_token.json` |
 | Dove andrebbe un progetto: account, repository, chi lo vede, che cosa manca | `readGithubDestination` in `github_destination.dart` |
-| Scheda in «Connessioni» (stato, mai il token) | `github_connection_card.dart` |
+| Scheda «GitHub» in «Connessioni» (stato, mai il token) | `github_connection_card.dart` |
 
 - L'app crea repository solo se la sua installazione ha il permesso
   (`GhInstallation.canCreateRepos`): non l'ha, ed è una scelta dell'utente.
@@ -48,6 +55,30 @@ da SafeGit, mandare le variabili del `.env` a GitHub. Codice in
 - I commit dell'agente hanno autore `BrainiacPlus (<motore> · <modello>)
   <brainiacplus@local>`, messo dall'ambiente di ogni `run`; il committer è
   l'utente.
+
+## GitLab e gli altri server (`lib/core/git_hosts/`)
+
+| Pezzo | File o nome |
+|---|---|
+| Server, tipo (`gitlab`, `gitea`, `other`), account | `git_host.dart` |
+| Domande uguali per tutti; le due API | `git_host_api.dart`; `gitlab_api.dart`, `gitea_api.dart` |
+| Riconosce un server dall'indirizzo incollato | `git_host_probe.dart` |
+| `origin` senza i suoi segreti; dove va un progetto | `git_remote.dart`; `publish_destination.dart` |
+| Token su disco | `io/git_host_store.dart`: `~/.brainiac/git_hosts/accounts.json` |
+| Chiavi e server SSH | `io/ssh_folder.dart`, `ssh/` |
+| Sezione «Git, GitHub e GitLab» di Connessioni | `lib/features/connections/git/` |
+| Strumento `github` dell'agente | `ai_assistant/services/publish_tool.dart` |
+
+- Un account per server, e un token va **solo all'host a cui appartiene**:
+  SafeGit lo dà a git dal credential helper, mai in argv né in `origin`.
+- Solo https: con `http://` non si manda né un token né una versione.
+- Un file con un segreto si scrive con `private_file.dart`, che funziona anche
+  su Windows (lì non c'è `chmod`).
+- L'app non legge mai una chiave SSH privata, e in `~/.ssh` scrive solo su un
+  clic. Una chiave del server diversa da quella nota non si accetta in silenzio.
+- Le chiavi di `official_host_keys.dart` si copiano dalla pagina scritta
+  accanto, e un test ne ricalcola le impronte.
+- Un'API nuova è una classe `GitHostApi` in più e una voce di `GitHostKind`.
 
 ## SafeGit (`lib/core/services/git/safe_git.dart`)
 
@@ -65,8 +96,8 @@ link, e il git dell'app eseguirebbe ciò che ci trova.
 - **Chiavi che avviano programmi** ricoperte dalla riga di comando (anche
   `gpg.*program` e `merge.verifySignatures`); niente config globale o di
   sistema, salvo identità e poche chiavi passate una a una.
-- **Rete**: solo https e ssh, un solo credential helper, `gh auth
-  git-credential`.
+- **Rete**: solo https e ssh, un solo credential helper: `gh auth
+  git-credential`, e per un server collegato il suo token.
 - **`worktree`** solo per le copie dei thread (`add -b thread/…`, `remove`,
   `prune`, `list --porcelain`), dentro `~/BrainiacPlus/thread` e senza link
   sulla via. Dopo `add` il file `.git` della copia si ripunta sulla cartella
@@ -87,6 +118,8 @@ Rifiuta, e va lasciato rifiutare:
   repository o a un ambiente, o il file intero in `ENV_FILE_B64` (base64).
   Codice: `gh_secrets.dart`, stati e conferma in `github_env_plan.dart`.
 - Pubblica solo un clic della persona sul riepilogo.
+- Un progetto su un altro servizio apre la pagina delle variabili di lì
+  (`PublishPlace.variablesPage`): mandarle da qui c'è solo per GitHub.
 - I segreti non si rileggono: «da aggiornare» viene dalle impronte salate di
   `~/.brainiac/github_env_sync.json`; una `run` che lo nomina è rifiutata.
 
@@ -116,11 +149,14 @@ Rifiuta, e va lasciato rifiutare:
 ## Prove
 
 - `test/core/services/{git,github,env_vault}/`,
-  `test/windows/safe_git_plain_test.dart`.
-- Dal vivo in `test/live/`: `github_live_check_test.dart`,
+  `test/core/git_hosts/`, `test/features/connections/git/`,
+  `test/windows/safe_git_plain_test.dart`, `git_hosts_on_{mac,windows}_test.dart`.
+- Dal vivo in `test/live/`: `git_hosts_live_check_test.dart` (un GitLab o un
+  Gitea vero), `github_live_check_test.dart`,
   `env_github_live_check_test.dart`, `env_vault_live_check_test.dart`.
 
 ## Perché
 
 - In `docs/superpowers/specs/`: `2026-11-05-github-link-design.md`,
-  `2026-11-24-github-app-design.md`, `2026-11-23-env-github-design.md`.
+  `2026-11-24-github-app-design.md`, `2026-11-23-env-github-design.md`,
+  `2026-12-29-git-connections-design.md`.

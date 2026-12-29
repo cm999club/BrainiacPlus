@@ -51,8 +51,9 @@ describe screens that no longer exist. The Instagram CLI runs only through
 - [`DASHBOARD_GUIDE.md`](DASHBOARD_GUIDE.md) — terminal dashboard (metrics, GPU, tasks, launcher); see also [`scripts/README.md`](../scripts/README.md)
 - [`GPU_OPTIMIZATION.md`](GPU_OPTIMIZATION.md) — ROCm / Radeon AI PRO R9700 setup, model config, performance tuning
 
-## I want the agent to publish to GitHub
+## I want to publish to GitHub, GitLab or my own Git server
 
+- [`superpowers/specs/2026-12-29-git-connections-design.md`](superpowers/specs/2026-12-29-git-connections-design.md) — one section of Connessioni for Git, GitHub and GitLab: who signs, SSH keys, accounts on gitlab.com, on your own GitLab, on Gitea, Forgejo, Codeberg or any other server; where a version goes, from «Salva versione» and from the agent, always after a yes
 - [`superpowers/specs/2026-11-05-github-link-design.md`](superpowers/specs/2026-11-05-github-link-design.md) — no GitHub App: the agent uses the `gh` already logged in on the machine, knows the account and the project's repo, and publishes or pushes only after a confirmation (never from an unattended run); OAuth device flow later, where `gh` is missing
 
 ## I want BrainiacPlus to do things on a schedule
