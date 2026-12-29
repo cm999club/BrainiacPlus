@@ -138,7 +138,7 @@ class EditBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.5)),
       ),
       child: Column(
@@ -214,7 +214,7 @@ class EditBar extends StatelessWidget {
   static Widget _group(List<Widget> items) => DecoratedBox(
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.05),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Row(mainAxisSize: MainAxisSize.min, children: items),
   );
@@ -459,7 +459,7 @@ class MultiSelectionBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: HudTheme.panel.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: HudTheme.accent.withValues(alpha: 0.5)),
         ),
         child: Wrap(

@@ -71,7 +71,7 @@ class _IntegrationTile extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           key: ValueKey('tools.integration.${section.name}'),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => ConnectionsScreen(section: section),
@@ -81,7 +81,7 @@ class _IntegrationTile extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.045),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(9),
               border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
             ),
             child: Row(

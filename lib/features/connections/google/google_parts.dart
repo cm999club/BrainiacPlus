@@ -71,7 +71,7 @@ class GoogleNight extends StatelessWidget {
         key: const ValueKey('google.panel'),
         type: light ? MaterialType.canvas : MaterialType.transparency,
         color: light ? AppColors.gradientDarkStart : null,
-        borderRadius: light ? BorderRadius.circular(20) : null,
+        borderRadius: light ? BorderRadius.circular(13) : null,
         child: Padding(
           padding: light ? const EdgeInsets.all(20) : EdgeInsets.zero,
           child: child,
@@ -100,7 +100,7 @@ class GooglePanel extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: Colors.white.withValues(alpha: 0.045),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       side: BorderSide(color: Colors.white.withValues(alpha: 0.09)),
     ),
     child: Container(
@@ -146,7 +146,7 @@ class GooglePill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.13),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: color.withValues(alpha: 0.35)),
     ),
     child: Row(
@@ -194,7 +194,7 @@ class GoogleNotice extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
     decoration: BoxDecoration(
       color: tone.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       border: Border.all(color: tone.withValues(alpha: 0.4)),
     ),
     child: Row(
@@ -269,7 +269,7 @@ class GoogleSignInButton extends StatelessWidget {
         minimumSize: const Size(0, 44),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(15),
           side: const BorderSide(color: line),
         ),
         textStyle: const TextStyle(
@@ -366,7 +366,7 @@ class GoogleServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14);
+    final radius = BorderRadius.circular(9);
     final about = googleServiceAbout(context, service);
     return Semantics(
       toggled: on,

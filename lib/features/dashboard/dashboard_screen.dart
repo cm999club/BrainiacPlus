@@ -36,7 +36,8 @@ import '../settings/providers/comfy_queue_watch.dart';
 import '../settings/providers/extended_settings_provider.dart';
 import 'widgets/hud/core_overlay.dart';
 import 'widgets/hud/hud_background.dart';
-import 'widgets/hud/dashboard_top_bar.dart';
+import 'widgets/hud/dashboard_island.dart';
+import '../../core/widgets/bar/island_bar.dart';
 import 'widgets/hud/docked_composer.dart';
 import '../ai_assistant/widgets/chat/chat_workspace.dart';
 import 'board/board_controller.dart';
@@ -45,7 +46,6 @@ import '../ai_assistant/widgets/agents/background_agents_panel.dart'
 import 'widgets/hud/dashboard_shortcuts.dart';
 import 'widgets/new_project/new_project_wizard.dart';
 import 'providers/project_creation_controller.dart';
-import '../../core/widgets/app_sidebar.dart' show showAppSidebar;
 import 'widgets/hud/jarvis_dashboard.dart';
 import 'widgets/hud/projects_panel.dart' show openProjectDetail;
 import 'controllers/projects_provider.dart';
@@ -129,13 +129,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       });
     },
     goHome: () {
-      if (_currentIndex != NavigationService.tabDashboard || _chatOpen) {
-        setState(() {
-          _currentIndex = NavigationService.tabDashboard;
-          _chatOpen = false;
-        });
+      final chatOpen = _chatOpen;
+      if (_currentIndex != NavigationService.tabDashboard) {
+        setState(() => _currentIndex = NavigationService.tabDashboard);
       }
+      // Dalla conversazione alla plancia: come la sua chiusura, il cursore
+      // torna nel composer.
+      if (chatOpen) _closeChat();
     },
+    openChat: _openChat,
     route: () => mounted ? ModalRoute.of(context) : null,
   );
 
@@ -317,6 +319,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
     });
 
+    // Il Binario accende il posto in cui sei: lo sa la shell, dopo il frame
+    // (la barra non può ricostruirsi mentre si costruisce lei).
+    final view = (tab: _currentIndex, chat: _chatOpen);
+    if (_shell.view.value != view) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _shell.view.value = view;
+      });
+    }
+
     return Scaffold(
       body: Container(
         decoration: AppTheme.backgroundGradient(isDark),
@@ -334,7 +345,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             focusComposer: () =>
                 ref.read(dockedComposerFocusProvider).requestFocus(),
             openChats: _toggleChat,
-            openSidebar: () => showAppSidebar(context),
+            openSidebar: () => IslandBar.openCurrent(context),
             closeChat: () {
               // Esc esce dalla modifica prima di ogni altra cosa.
               final edit = ref.read(boardEditModeProvider.notifier);
@@ -400,11 +411,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 if (_coreFloats && !_chatOpen)
                   const Positioned.fill(child: CoreOverlay()),
 
-                // Niente barra di navigazione, niente FAB: il fondo è
-                // della chat (DockedComposer, dentro la plancia) e ogni
-                // destinazione vive nella sidebar, che l'hamburger apre
-                // da qui e da ogni pagina. Il badge agenti è nella riga
-                // alta, tra gli indicatori di stato.
+                // Il fondo è della chat (DockedComposer, dentro la
+                // plancia): dove si va sta nel Binario a sinistra, cosa si
+                // può fare nell'Isola in alto.
               ],
             ),
           ),
@@ -488,14 +497,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       child: SafeArea(
         child: Column(
           children: [
-            DashboardTopBar(
-              chatOpen: _chatOpen,
-              onOpenChats: _toggleChat,
-              // Grafo e registro sono passati nella sidebar: da lì si
-              // raggiungono anche dalle pagine che non hanno questa
-              // riga alta.
-              onOpenAgents: () => showAgentsSheet(context),
-            ),
+            DashboardIsland(chatOpen: _chatOpen),
             Expanded(
               child: AnimatedSwitcher(
                 duration: MediaQuery.disableAnimationsOf(context)

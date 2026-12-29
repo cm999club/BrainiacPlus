@@ -149,7 +149,7 @@ class _StepCreationState extends ConsumerState<StepCreation> {
                 children: [
                   if (outcomeById(s.request?.outcome ?? '') case final o?) ...[
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       child: SizedBox(
                         width: 104,
                         child: OutcomeStage(
@@ -335,7 +335,7 @@ class _StepCreationState extends ConsumerState<StepCreation> {
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.25),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: SelectableText(
       lines.join('\n'),
@@ -352,7 +352,7 @@ class _StepCreationState extends ConsumerState<StepCreation> {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: tone.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: tone.withValues(alpha: 0.5)),
     ),
     child: Column(

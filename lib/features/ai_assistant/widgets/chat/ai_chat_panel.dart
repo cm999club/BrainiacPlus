@@ -486,7 +486,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
                   opacity: 0.35,
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(13),
                       gradient: LinearGradient(
                         // La luce dei neon in alto a sinistra, che sfuma nel
                         // vetro: viola e magenta del mondo cosmico.
@@ -777,7 +777,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: LayoutBuilder(
@@ -884,7 +884,7 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     padding: const EdgeInsets.symmetric(horizontal: 4),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.04),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: Neon.lilac.withValues(alpha: 0.16)),
     ),
     child: Row(
@@ -1176,11 +1176,12 @@ class _AiChatPanelState extends ConsumerState<AiChatPanel> {
     final accent = _unreadBelow ? HudTheme.amber : Colors.white70;
     return Material(
       color: Colors.black.withValues(alpha: 0.72),
-      shape: StadiumBorder(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: accent.withValues(alpha: 0.45)),
       ),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        borderRadius: BorderRadius.circular(12),
         onTap: () {
           setState(() {
             _atBottom = true;

@@ -374,7 +374,7 @@ class _EchoPainter extends CustomPainter {
     final foot = _ground + 1;
     final face = RRect.fromRectAndRadius(
       Rect.fromLTWH(100 - w / 2, foot - h - 4, w, h),
-      const Radius.circular(9),
+      const Radius.circular(6),
     );
     // The speaker behind shows under the face and at its right.
     final back = Path()

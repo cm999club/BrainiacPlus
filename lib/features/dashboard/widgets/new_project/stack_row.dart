@@ -277,7 +277,7 @@ class _StackRowState extends ConsumerState<StackRow> {
             ? HudTheme.accent.withValues(alpha: 0.12)
             : Colors.white.withValues(alpha: 0.03),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           side: BorderSide(
             color: selected
                 ? HudTheme.accent
@@ -286,7 +286,7 @@ class _StackRowState extends ConsumerState<StackRow> {
         ),
         child: InkWell(
           key: ValueKey('np.stack.${recipe.id}'),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           onTap: usable ? widget.onTap : null,
           child: Padding(
             padding: const EdgeInsets.all(10),

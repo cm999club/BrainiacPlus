@@ -70,7 +70,7 @@ class TimeBar extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
       decoration: BoxDecoration(
         color: kSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: kLine),
       ),
       child: Column(
@@ -217,7 +217,7 @@ class _Arrow extends StatelessWidget {
     color: Colors.white,
     style: IconButton.styleFrom(
       side: BorderSide(color: kLine),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
     ),
   );
 }

@@ -165,7 +165,7 @@ class _PhoneIdeaStepState extends ConsumerState<PhoneIdeaStep> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         child: OutcomeStage(
           outcome: _outcome,
           height: 132,
@@ -280,7 +280,7 @@ class _PhoneIdeaStepState extends ConsumerState<PhoneIdeaStep> {
           minimumSize: const Size.fromHeight(48),
           side: BorderSide(color: Neon.lilac.withValues(alpha: 0.45)),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(11),
           ),
         ),
         icon: const Icon(AppIcons.upload, size: 18, color: Neon.lilac),

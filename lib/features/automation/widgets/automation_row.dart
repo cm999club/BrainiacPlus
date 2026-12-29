@@ -905,7 +905,7 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
       ),
       color: HudTheme.panel,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         side: BorderSide(color: AutomationInk.edge),
       ),
       popUpAnimationStyle: _reducedNow ? AnimationStyle.noAnimation : null,
@@ -1227,7 +1227,7 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
                 onTap: _edit,
                 canRequestFocus: false,
                 excludeFromSemantics: true,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
                 hoverColor: Colors.transparent,
                 onHover: (hovering) => setState(() => _hovered = hovering),
                 highlightColor: Colors.transparent,
@@ -1272,7 +1272,7 @@ class _RowFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(8);
     var fill = AutomationInk.card;
     if (glow > 0) {
       // Al 5 % il corallo del link resta a 4,5:1 anche a luce piena.
@@ -1508,7 +1508,7 @@ class _RowTexts extends StatelessWidget {
             height: 1.4,
           ),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       ).copyWith(
         // La notte del vetro, come le ombre dello storico: al 10 % sotto il
         // puntatore, al 24 % premuto.
@@ -1832,7 +1832,7 @@ class _RowControls extends StatelessWidget {
             // Gli angoli di «Esegui ora» accanto, non il cerchio di Material.
             style: IconButton.styleFrom(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
               ),
             ),
             icon: Icon(
@@ -2066,7 +2066,7 @@ class _DeleteDialogState extends ConsumerState<_DeleteDialog> {
         backgroundColor: HudTheme.background,
         insetPadding: const EdgeInsets.all(24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
         ),
         clipBehavior: Clip.antiAlias,

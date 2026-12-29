@@ -106,7 +106,7 @@ class AvailableTemplatesWidget extends ConsumerWidget {
                     gradient: const LinearGradient(
                       colors: [Colors.purple, Colors.blue],
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(Icons.link, color: Colors.white, size: 20),
                 ),
@@ -141,7 +141,7 @@ class AvailableTemplatesWidget extends ConsumerWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.systemGreen.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '$percentage%',
@@ -194,7 +194,7 @@ class AvailableTemplatesWidget extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -233,7 +233,7 @@ class AvailableTemplatesWidget extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
@@ -317,7 +317,7 @@ class AvailableTemplatesWidget extends ConsumerWidget {
                   vertical: 12,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),

@@ -190,7 +190,7 @@ class _BrandFontPreviewState extends State<BrandFontPreview> {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
     ),
     child: Column(

@@ -1078,7 +1078,7 @@ void main() {
       expect(side.width, 2);
       expect(
         (frame.shape! as RoundedRectangleBorder).borderRadius,
-        BorderRadius.circular(10),
+        BorderRadius.circular(7),
       );
     }, variant: _linux);
 

@@ -30,14 +30,14 @@ BoxDecoration _decorationOf(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the settings surface: dusk panel at half alpha, radius 16', (
+  testWidgets('the settings surface: dusk panel at half alpha, radius 11', (
     tester,
   ) async {
     await _pump(tester, const SettingsCard(child: Text('dentro')));
 
     final deco = _decorationOf(tester);
     expect(deco.color, HudTheme.panel.withValues(alpha: 0.5));
-    expect(deco.borderRadius, BorderRadius.circular(16));
+    expect(deco.borderRadius, BorderRadius.circular(11));
     expect(
       (deco.border! as Border).top,
       BorderSide(color: Colors.white.withValues(alpha: 0.06)),

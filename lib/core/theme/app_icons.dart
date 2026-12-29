@@ -50,9 +50,6 @@ class AppIcons {
   /// Dashboard/Layout icon
   static const dashboard = LucideIcons.layoutDashboard;
 
-  /// Hamburger: apre la sidebar dell'app, da qualunque pagina.
-  static const menu = LucideIcons.menu;
-
   /// RAM is alias for memory
   static const ram = memory;
 

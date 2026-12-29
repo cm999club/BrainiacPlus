@@ -25,7 +25,7 @@ struct AutomationsView: View {
             title: AutomationCopy.title,
             subtitle: "Quello che il computer fa da solo, anche quando non ci sei",
             actions: live.value?.canCreate == true
-                ? [PageAction(title: AutomationCopy.new, symbol: "plus", warm: true, disabled: !session.isOpen) {
+                ? [PageAction(title: AutomationCopy.new, symbol: "plus", kind: .warm, disabled: !session.isOpen) {
                     router.open(.newAutomation)
                 }] : [],
             refresh: { await live.refresh() }

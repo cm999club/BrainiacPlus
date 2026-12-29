@@ -141,7 +141,7 @@ class _LophiusCardState extends ConsumerState<LophiusCard> {
               type: MaterialType.transparency,
               child: InkWell(
                 key: const ValueKey('lophius.fold'),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(11),
                 onTap: () => setState(() => _open = !open),
                 child: Padding(
                   padding: const EdgeInsets.all(16),

@@ -174,7 +174,7 @@ class BrandAssetGrid extends StatelessWidget {
             color: Colors.transparent,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               side: BorderSide(
                 color: isPrimary
                     ? KitTone.action
@@ -281,7 +281,7 @@ class _AddCard extends StatelessWidget {
     foregroundPainter: const _Dashes(),
     child: Material(
       color: Colors.white.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -324,7 +324,7 @@ class _Dashes extends CustomPainter {
       ..addRRect(
         RRect.fromRectAndRadius(
           (Offset.zero & size).deflate(1),
-          const Radius.circular(18),
+          const Radius.circular(12),
         ),
       );
     final paint = Paint()

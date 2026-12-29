@@ -345,7 +345,7 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        expect(find.textContaining('GRAFO DEL CODICE'), findsOne);
+        expect(find.textContaining('Grafo del codice'), findsOne);
         expect(find.byType(GraphCanvas), findsOne);
         // Più di 150 file di codice: si parte dalle cartelle.
         expect(_unit('cartella lib/core/services, 44 file'), findsOne);
@@ -354,9 +354,10 @@ void main() {
         expect(labels, contains('core/services'));
         expect(labels, contains('ai_assistant/services'));
         expect(labels, hasLength(88));
-        if (size.width >= 1366) {
-          expect(find.text('88 CARTELLE · 446 FILE'), findsOne);
-        }
+        expect(
+          find.text('Grafo del codice · 88 cartelle · 446 file'),
+          findsOne,
+        );
 
         await tester.tap(find.byKey(const ValueKey('codeGraph.level.files')));
         await tester.pump();
@@ -600,7 +601,7 @@ void main() {
       final pending = Completer<SourceGraph>();
       await tester.pumpWidget(_screen(_Scanner(() => pending.future)));
       await tester.pump();
-      expect(find.textContaining('GRAFO DEL CODICE'), findsOne);
+      expect(find.textContaining('Grafo del codice'), findsOne);
       expect(find.text('Leggo i file del progetto…'), findsOne);
       expect(find.byType(GraphCanvas), findsNothing);
 
@@ -1009,8 +1010,8 @@ void main() {
     });
   });
 
-  // The header writes its title in three places, one for each shape; the
-  // guard in test/core/window counts them, this hears each one.
+  // The Isola writes the project's name; what the page is and its counts are
+  // the line under it.
   group('the title is the heading of the page (level 1)', () {
     void expectHeading(WidgetTester tester, Finder title, String label) {
       expect(title, findsOne);
@@ -1030,11 +1031,7 @@ void main() {
       await tester.pumpWidget(_screen(_Scanner(() => pending.future)));
       await tester.pump();
       expect(find.text('Leggo i file del progetto…'), findsOne);
-      expectHeading(
-        tester,
-        find.text('GRAFO DEL CODICE · proj'),
-        'GRAFO DEL CODICE · proj',
-      );
+      expectHeading(tester, find.text('proj'), 'proj');
       semantics.dispose();
     });
 
@@ -1048,16 +1045,12 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      expect(find.textContaining('CARTELLE · '), findsOne);
-      expectHeading(
-        tester,
-        find.text('GRAFO DEL CODICE · proj'),
-        'GRAFO DEL CODICE · proj',
-      );
+      expect(find.textContaining(' cartelle · '), findsOne);
+      expectHeading(tester, find.text('proj'), 'proj');
       semantics.dispose();
     });
 
-    testWidgets('narrow (460×380): «CODICE  nome»', (tester) async {
+    testWidgets('narrow (460×380): the name of the project', (tester) async {
       final semantics = tester.ensureSemantics();
       _size(tester, const Size(460, 380));
       await tester.pumpWidget(
@@ -1072,7 +1065,7 @@ void main() {
       expectHeading(
         tester,
         find.textContaining('lumenbistro', findRichText: true),
-        'CODICE  lumenbistro',
+        'lumenbistro',
       );
       semantics.dispose();
     });

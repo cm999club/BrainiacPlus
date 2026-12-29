@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/navigation/automation_navigation_service.dart';
 import '../../../core/navigation/go_home.dart';
 import '../../../core/theme/app_icons.dart';
@@ -16,7 +17,6 @@ import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../../dashboard/widgets/machine/machine_page.dart'
     show MachineSection, MachineText;
 import '../../settings/providers/extended_settings_provider.dart';
-import '../../settings/screens/modern_settings_screen.dart' show SettingsTopBar;
 import '../controllers/automation_controller.dart';
 import '../controllers/automation_view_providers.dart';
 import '../models/automation_templates.dart';
@@ -312,7 +312,14 @@ class _AutomationMainScreenState extends ConsumerState<AutomationMainScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const _PageRegion(order: 0, child: SettingsTopBar()),
+                      _PageRegion(
+                        order: 0,
+                        child: IslandBar(
+                          title: context.l10n.sbAutomations,
+                          leading: const Icon(AppIcons.scheduledWork),
+                          onBack: () => goToDashboard(context),
+                        ),
+                      ),
                       Expanded(
                         child: LayoutBuilder(
                           builder: (context, constraints) {
@@ -475,26 +482,16 @@ class _Content extends StatelessWidget {
   }
 }
 
-/// Le misure dell'intestazione, sulla griglia degli 8: occhiello → titolo,
-/// titolo → promessa, promessa → riassunto. Prima erano 8, 6 e 14, presi a
-/// occhio.
-const double _kEyebrowGap = 8;
+/// Le misure dell'intestazione, sulla griglia degli 8: titolo → promessa,
+/// promessa → riassunto.
 const double _kSubtitleGap = 8;
 const double _kSummaryGap = 16;
 
 /// L'altezza del primario: il suo centro va sul centro del titolo.
 const double _kPrimaryHeight = 44;
 
-/// L'occhiello e il titolo hanno l'interlinea scritta: le loro righe sono
-/// alte esattamente carattere × interlinea, e il centro del titolo si
-/// calcola invece di misurarlo.
-const _eyebrowStyle = TextStyle(
-  color: HudTheme.accent,
-  fontFamily: 'monospace',
-  fontSize: 11,
-  height: 1.3,
-  letterSpacing: 2.5,
-);
+/// Il titolo ha l'interlinea scritta: la sua riga è alta esattamente
+/// carattere × interlinea, e il suo centro si calcola invece di misurarlo.
 const _headlineStyle = TextStyle(
   color: Colors.white,
   fontSize: 22,
@@ -502,7 +499,8 @@ const _headlineStyle = TextStyle(
   height: 1.25,
 );
 
-/// Occhiello, titolo, cosa promette la pagina, il riassunto e il primario.
+/// Il titolo, cosa promette la pagina, il riassunto e il primario. Il nome
+/// dell'area lo dice l'Isola.
 /// Larga, il primario sta a destra del titolo; stretta, va sotto e resta a
 /// portata.
 class _Header extends StatelessWidget {
@@ -516,8 +514,6 @@ class _Header extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.l10n.mainEyebrow, style: _eyebrowStyle),
-        const SizedBox(height: _kEyebrowGap),
         Semantics(
           header: true,
           child: Text(context.l10n.mainHeadline, style: _headlineStyle),
@@ -563,20 +559,24 @@ class _Header extends StatelessWidget {
           // sopra il titolo.
           final scale = MediaQuery.textScalerOf(context);
           final headlineCenter =
-              scale.scale(_eyebrowStyle.fontSize!) * _eyebrowStyle.height! +
-              _kEyebrowGap +
               scale.scale(_headlineStyle.fontSize!) *
-                  _headlineStyle.height! /
-                  2;
+              _headlineStyle.height! /
+              2;
+          // Il più basso dei due scende: il primario, coi caratteri grandi;
+          // il titolo, con quelli di sempre.
+          final drop = headlineCenter - _kPrimaryHeight / 2;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: words),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: math.max(0, -drop)),
+                  child: words,
+                ),
+              ),
               const SizedBox(width: 24),
               Padding(
-                padding: EdgeInsets.only(
-                  top: math.max(0, headlineCenter - _kPrimaryHeight / 2),
-                ),
+                padding: EdgeInsets.only(top: math.max(0, drop)),
                 child: primary,
               ),
             ],
@@ -765,7 +765,7 @@ final ButtonStyle _primaryStyle =
         foregroundColor: onColor(HudTheme.accent),
         minimumSize: const Size(40, _kPrimaryHeight),
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
         // Alto 44 su ogni piattaforma. Su Linux il tema è compatto e toglie
         // 8 px a ogni minimo (44 diventava 36), e su Android lo spazio
         // attorno per il dito lo faceva 48: in entrambi i casi il centro

@@ -89,7 +89,7 @@ class _RelayOwnCloudflareState extends State<RelayOwnCloudflare> {
           expanded: _open,
           child: InkWell(
             key: const ValueKey('settings.devices.relay.own'),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             onTap: () => setState(() => _open = !_open),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),

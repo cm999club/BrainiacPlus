@@ -1,3 +1,4 @@
+import '../../../../core/widgets/bar/bar_places.dart';
 import '../../services/project_runner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -151,6 +152,7 @@ void openProjectDetail(
   Navigator.of(context)
       .push(
         MaterialPageRoute(
+          settings: const RouteSettings(name: BarPlaces.projectRoute),
           builder: (_) => ProjectDetailScreen(
             project: project,
             autoRunTarget: autoRun,
@@ -187,12 +189,12 @@ class _CollapsedProjects extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onOpen,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: HudTheme.panel.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           ),
           child: Row(

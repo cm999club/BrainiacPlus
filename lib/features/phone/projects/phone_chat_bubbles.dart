@@ -112,7 +112,7 @@ class PhoneDayDivider extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
           label,
@@ -185,9 +185,9 @@ class _Question extends StatelessWidget {
                       ],
                     ),
                     borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
-                      bottomLeft: Radius.circular(20),
+                      topLeft: Radius.circular(13),
+                      topRight: Radius.circular(13),
+                      bottomLeft: Radius.circular(13),
                       bottomRight: Radius.circular(6),
                     ),
                     border: Border.all(
@@ -258,9 +258,9 @@ class _Answer extends StatelessWidget {
                   : Neon.deep.withValues(alpha: 0.72),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(6),
-                topRight: Radius.circular(20),
-                bottomLeft: Radius.circular(20),
-                bottomRight: Radius.circular(20),
+                topRight: Radius.circular(13),
+                bottomLeft: Radius.circular(13),
+                bottomRight: Radius.circular(13),
               ),
               border: Border.all(
                 color: error

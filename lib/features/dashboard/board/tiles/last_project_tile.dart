@@ -451,7 +451,7 @@ class _LogoWash extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: wash,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
       ),
       child: ProjectFace(project: project, size: 48),
     );
@@ -493,7 +493,7 @@ class _ProjectChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final radius = BorderRadius.circular(10);
+    final radius = BorderRadius.circular(7);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(

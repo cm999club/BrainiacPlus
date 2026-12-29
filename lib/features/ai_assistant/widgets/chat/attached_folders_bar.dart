@@ -251,7 +251,7 @@ class _FolderChip extends ConsumerWidget {
         padding: const EdgeInsets.only(left: 8, right: 4, top: 3, bottom: 3),
         decoration: BoxDecoration(
           color: color.withValues(alpha: root.writable ? 0.16 : 0.12),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(color: color.withValues(alpha: 0.4)),
           boxShadow: root.writable
               ? [BoxShadow(color: color.withValues(alpha: 0.18), blurRadius: 8)]

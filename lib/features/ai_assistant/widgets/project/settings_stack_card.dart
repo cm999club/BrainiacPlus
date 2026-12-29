@@ -202,7 +202,7 @@ class _Redetected extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: GlassInk.going.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(color: GlassInk.going.withValues(alpha: 0.4)),
       ),
       child: s == null

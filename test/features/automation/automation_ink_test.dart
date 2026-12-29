@@ -119,7 +119,7 @@ void main() {
       expect(style.visualDensity, VisualDensity.standard);
       expect(style.tapTargetSize, MaterialTapTargetSize.shrinkWrap);
       final shape = style.shape!.resolve(const {})! as RoundedRectangleBorder;
-      expect(shape.borderRadius, BorderRadius.circular(10));
+      expect(shape.borderRadius, BorderRadius.circular(7));
       // La famiglia del tema, con la misura dell'area.
       final label = style.textStyle!.resolve(const {})!;
       expect(label.fontSize, 13);
@@ -268,7 +268,7 @@ void main() {
           style.overlayColor!.resolve(states),
           reason: '$states',
         );
-        expect(frame.borderRadius, BorderRadius.circular(10));
+        expect(frame.borderRadius, BorderRadius.circular(7));
         expect(
           AutomationInk.secondaryInk(states),
           style.foregroundColor!.resolve(states),
@@ -308,7 +308,7 @@ void main() {
       ),
     );
 
-    testWidgets('chi rinuncia: parole al 75 %, angoli 10, alto 40 anche sul '
+    testWidgets('chi rinuncia: parole al 75 %, angoli 7, alto 40 anche sul '
         'tema compatto, l\'anello e il velo dell\'area col fuoco', (
       tester,
     ) async {
@@ -316,7 +316,7 @@ void main() {
       final style = AutomationInk.dismiss();
       expect(style.foregroundColor!.resolve(const {}), AutomationInk.body);
       final shape = style.shape!.resolve(const {})! as RoundedRectangleBorder;
-      expect(shape.borderRadius, BorderRadius.circular(10));
+      expect(shape.borderRadius, BorderRadius.circular(7));
       expect(style.side!.resolve(const {WidgetState.focused}), ring);
       expect(
         style.overlayColor!.resolve(const {WidgetState.focused})!.a,
@@ -361,7 +361,7 @@ void main() {
         Colors.white.withValues(alpha: 0.20),
       );
       final shape = style.shape!.resolve(const {})! as RoundedRectangleBorder;
-      expect(shape.borderRadius, BorderRadius.circular(10));
+      expect(shape.borderRadius, BorderRadius.circular(7));
       expect(tester.getSize(find.byKey(const ValueKey('conferma'))).height, 40);
       // Le parole sulla notte delle domande.
       const night = HudTheme.background;
@@ -613,7 +613,7 @@ void main() {
             as BoxDecoration;
 
     testWidgets('col tono: il glifo nel tono, su un fondo all\'8 % e un bordo '
-        'al 28 %; 36 px, raggio 10, il glifo a metà', (tester) async {
+        'al 28 %; 36 px, raggio 7, il glifo a metà', (tester) async {
       await pumpTile(
         tester,
         AutomationStateTile(look: automationStateLook(null)),
@@ -630,7 +630,7 @@ void main() {
         (box.border! as Border).top.color,
         HudTheme.amber.withValues(alpha: 0.28),
       );
-      expect(box.borderRadius, BorderRadius.circular(10));
+      expect(box.borderRadius, BorderRadius.circular(7));
       final glyph = tester.widget<Icon>(
         find.descendant(of: tile, matching: find.byType(Icon)),
       );

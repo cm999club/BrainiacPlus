@@ -170,7 +170,7 @@ class _OwnFace extends StatelessWidget {
     width: 34,
     height: 34,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       color: KitTone.going.withValues(alpha: 0.28),
       border: Border.all(color: GlassInk.going.withValues(alpha: 0.6)),
     ),

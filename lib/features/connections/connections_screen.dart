@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/bar/island_bar.dart';
 import '../../core/gateway/gateway_process.dart';
 import '../../core/layout/breakpoints.dart';
 import '../ai_assistant/mcp/mcp_providers.dart' show mcpConnectionProvider;
@@ -34,8 +35,6 @@ import 'mcpb_sidecar.dart';
 import 'seo/seo_section.dart';
 import 'whatsapp/whatsapp_card.dart';
 import 'local_services/local_services_section.dart';
-import '../../core/window/app_title_bar.dart';
-import '../../core/window/page_title.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
@@ -211,12 +210,12 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
                 final String title;
                 final Widget body;
                 if (columns) {
-                  title = context.l10n.cnTitle;
+                  title = context.l10n.sbConnections;
                   body = _columns(recipes, status);
                 } else {
                   final List<Widget> children;
                   (title, children) = switch (widget.section) {
-                    null => (context.l10n.cnTitle, _hub(recipes, status)),
+                    null => (context.l10n.sbConnections, _hub(recipes, status)),
                     final s => (
                       _titleOf(s, widget.assistant),
                       _content(s, widget.assistant, recipes),
@@ -618,31 +617,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   );
 
   Widget _header(String title) {
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Row(
-          children: [
-            const PageNavCluster(),
-            const SizedBox(width: 4),
-            Flexible(
-              child: PageTitle(
-                child: Text(
-                  title,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 3,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return IslandBar(title: title, leading: const Icon(AppIcons.plug));
   }
 
   Widget _intro(String text) {
@@ -726,7 +701,7 @@ class _GatewayStrip extends ConsumerWidget {
             Colors.white.withValues(alpha: 0.035),
           ],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.28)),
       ),
       child: Row(
@@ -824,7 +799,7 @@ class _MenuItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.all(10),
@@ -832,7 +807,7 @@ class _MenuItem extends StatelessWidget {
               color: selected
                   ? HudTheme.accent.withValues(alpha: 0.14)
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: selected
                     ? HudTheme.accent.withValues(alpha: 0.45)
@@ -923,14 +898,14 @@ class _MenuSubItem extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
                 color: selected
                     ? HudTheme.accent.withValues(alpha: 0.14)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
               ),
               child: Row(
                 children: [
@@ -984,12 +959,12 @@ class _HubTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.045),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(11),
             border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
           ),
           child: Row(
@@ -1078,12 +1053,12 @@ class _AssistantRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.035),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(
               color: Colors.white.withValues(alpha: found ? 0.14 : 0.07),
             ),
@@ -1180,7 +1155,7 @@ class _BinaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: tone.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -1265,7 +1240,7 @@ class _ClientCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.035),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(
           color: Colors.white.withValues(alpha: found ? 0.14 : 0.07),
         ),
@@ -1314,7 +1289,7 @@ class _ClientCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: HudTheme.amber.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
                 border: Border.all(
                   color: HudTheme.amber.withValues(alpha: 0.3),
                 ),
@@ -1422,7 +1397,7 @@ class _Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: tone.withValues(alpha: 0.4)),
       ),
       child: Text(
@@ -1457,7 +1432,7 @@ class _CommandBoxState extends State<CommandBox> {
       padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Row(

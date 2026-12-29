@@ -102,13 +102,13 @@ class CraftFilePreviewDialog extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             border: Border.all(
               color: craftAppColor(app).withValues(alpha: 0.25),
             ),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             child: missing
                 ? _Note(app: app, text: context.l10n.cafFileGone)
                 : _body(context, stat.size),

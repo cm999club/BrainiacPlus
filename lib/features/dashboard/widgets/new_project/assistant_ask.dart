@@ -143,7 +143,7 @@ mixin AssistantAsk<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
         children: [

@@ -361,7 +361,7 @@ class _FilterChip extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(8),
           // Niente `alignment`: un Container allineato prende tutta la
           // larghezza e in un Wrap ogni chip finirebbe su una riga sua.
           child: Container(
@@ -370,7 +370,7 @@ class _FilterChip extends StatelessWidget {
               color: selected
                   ? accent.withValues(alpha: 0.18)
                   : Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: selected
                     ? accent.withValues(alpha: 0.7)
@@ -565,7 +565,7 @@ class _FileGroupState extends ConsumerState<_FileGroup> {
     final all = picked == paths.length;
     final tint = craftAppColor(app);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       side: BorderSide(color: tint.withValues(alpha: 0.25)),
     );
     return Padding(
@@ -604,7 +604,7 @@ class _FileGroupState extends ConsumerState<_FileGroup> {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
               decoration: BoxDecoration(
                 color: tint.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 '${paths.length}',

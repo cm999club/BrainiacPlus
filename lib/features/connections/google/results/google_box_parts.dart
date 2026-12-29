@@ -150,7 +150,7 @@ class BoxButton extends ConsumerWidget {
     style: OutlinedButton.styleFrom(
       foregroundColor: Colors.white,
       side: BorderSide(color: HudTheme.violetSoft.withValues(alpha: 0.5)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       minimumSize: const Size(0, 34),
       textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12.5),

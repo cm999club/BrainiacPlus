@@ -1555,7 +1555,7 @@ Color? _border(WidgetTester tester, String id) {
           w.position == DecorationPosition.background &&
           w.decoration is BoxDecoration &&
           (w.decoration as BoxDecoration).borderRadius ==
-              BorderRadius.circular(12),
+              BorderRadius.circular(8),
     ),
   );
   final box = tester.widget<DecoratedBox>(boxes.first);

@@ -316,7 +316,7 @@ class _AgentRow extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: assigned ? 0.28 : 0.12),
                 ),

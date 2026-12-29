@@ -260,7 +260,7 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
                         : '#RRGGBB',
                     errorText: _valid ? null : context.l10n.hexInvalid,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -290,7 +290,7 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
         child: InkWell(
           key: const Key('hex-chip'),
           focusNode: _chipFocus,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           onTap: _toggle,
           child: Container(
             key: const Key('hex-swatch'),
@@ -299,7 +299,7 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(11),
               border: Border.all(
                 color: _portal.isShowing
                     ? Colors.white
@@ -352,7 +352,7 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
                 elevation: 12,
                 color: HudTheme.panel,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(12),
                   side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
                 ),
                 child: SizedBox(

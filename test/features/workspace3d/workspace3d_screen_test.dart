@@ -86,14 +86,20 @@ void main() {
   });
   tearDown(() => NavigationService().detachShell(shell));
 
+  /// Abbastanza larga perché le azioni stiano per intero accanto all'Isola
+  /// («1 avviso», «Qualità: Piena») e la barra dell'oggetto in una riga sola,
+  /// sotto i cubi che si toccano.
+  const roomy = Size(1600, 1040);
+
   Future<ProviderContainer> pumpRoom(
     WidgetTester tester, {
     FakeWorkspaceStore? store,
     Future<PickedModel?> Function()? picker,
     List<Override> extra = const [],
     bool powerSave = true,
+    Size window = const Size(1280, 800),
   }) async {
-    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.physicalSize = window;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -139,12 +145,9 @@ void main() {
 
     // Il Core sta dove la camera proietta il centro della stanza.
     final room = tester.getRect(
-      find
-          .descendant(
-            of: find.byType(Stack),
-            matching: find.byType(CustomPaint),
-          )
-          .first,
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is RoomPainter,
+      ),
     );
     final core = tester.getCenter(
       find.byKey(const ValueKey('workspace3d.core')),
@@ -354,7 +357,7 @@ void main() {
         ],
       ),
     );
-    final c = await pumpRoom(tester, store: store);
+    final c = await pumpRoom(tester, store: store, window: roomy);
     await settle(tester);
     // Finché non accetto, la stanza è vuota.
     expect(c.read(workspaceSceneProvider).drawable, isEmpty);
@@ -1457,7 +1460,7 @@ void main() {
 
     testWidgets('«N avvisi» si raggiunge con Tab e Invio apre «Avvisi», '
         'una riga per avviso col testo intero', (tester) async {
-      await pumpRoom(tester, store: newerSchema());
+      await pumpRoom(tester, store: newerSchema(), window: roomy);
       await settle(tester);
       final chip = find.byKey(const ValueKey('workspace3d.notice'));
       expect(
@@ -1556,7 +1559,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('workspace3d.notice')),
-          matching: find.text('1 avviso'),
+          matching: find.text('1'),
         ),
         findsOneWidget,
       );
@@ -2592,7 +2595,7 @@ void main() {
           cube('cubo', b, name: 'Cubo'),
         ]),
       );
-      final c = await pumpRoom(tester, store: store);
+      final c = await pumpRoom(tester, store: store, window: roomy);
       await settle(tester);
 
       await shiftTap(tester, a);
@@ -2674,6 +2677,8 @@ void main() {
         store: FakeWorkspaceStore(
           roomWith([cube('dado', a), cube('cubo', b), station]),
         ),
+        // Più alta: con una postazione c'è anche la riga di chi lavora.
+        window: const Size(1600, 1200),
       );
       await settle(tester);
       await shiftTap(tester, a);
@@ -3747,7 +3752,7 @@ void main() {
       '«Qualità: bilanciata.», la spunta è viola e non il verde di «finito»',
       (tester) async {
         final semantics = tester.ensureSemantics();
-        await pumpRoom(tester, powerSave: false);
+        await pumpRoom(tester, powerSave: false, window: roomy);
         await settle(tester);
         expect(
           find.descendant(

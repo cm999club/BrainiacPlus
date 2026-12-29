@@ -215,11 +215,11 @@ class _GraphQueryFieldState extends State<GraphQueryField> {
           filled: true,
           fillColor: HudTheme.panel.withValues(alpha: 0.6),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             borderSide: BorderSide(color: border.withValues(alpha: 0.35)),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             borderSide: BorderSide(color: border.withValues(alpha: 0.75)),
           ),
         ),
@@ -305,7 +305,7 @@ class _GraphQueryFieldState extends State<GraphQueryField> {
       child: TextFieldTapRegion(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.35),
@@ -318,7 +318,7 @@ class _GraphQueryFieldState extends State<GraphQueryField> {
             key: const ValueKey('graph.query.suggestions'),
             color: HudTheme.panel,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.3)),
             ),
             clipBehavior: Clip.antiAlias,

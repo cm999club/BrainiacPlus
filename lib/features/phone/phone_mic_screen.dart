@@ -984,7 +984,7 @@ class _PhoneMicScreenState extends ConsumerState<PhoneMicScreen> {
           };
     return NeonGlass(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      radius: 16,
+      radius: 11,
       glow: live ? color : null,
       border: color.withValues(alpha: 0.4),
       child: Row(
@@ -1384,7 +1384,7 @@ class _PhoneMicScreenState extends ConsumerState<PhoneMicScreen> {
               // sotto passa una scheda chiara.
               child: NeonGlass(
                 padding: const EdgeInsets.all(16),
-                radius: 22,
+                radius: 15,
                 tint: Neon.deep.withValues(alpha: 0.82),
                 glow: Neon.violet,
                 border: Neon.violet.withValues(alpha: 0.5),
@@ -1943,7 +1943,7 @@ class _PhoneMicScreenState extends ConsumerState<PhoneMicScreen> {
                 foregroundColor: Neon.peach,
                 backgroundColor: Neon.orange.withValues(alpha: 0.18),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(11),
                   side: BorderSide(color: Neon.orange.withValues(alpha: 0.55)),
                 ),
               ),
@@ -2087,7 +2087,7 @@ ButtonStyle _neonFilledStyle(double height) => FilledButton.styleFrom(
   disabledForegroundColor: Colors.white.withValues(alpha: 0.7),
   shadowColor: Colors.transparent,
   textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
 );
 
 /// La barra di neon sotto un pulsante: il gradiente e, se acceso, l'alone
@@ -2109,7 +2109,7 @@ class _NeonFilled extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         gradient: gradient,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           if (lit)
             BoxShadow(
@@ -2188,8 +2188,8 @@ class _ConversationBubble extends StatelessWidget {
                   ? HudTheme.violet.withValues(alpha: 0.18)
                   : Colors.white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(12),
-                topRight: const Radius.circular(12),
+                topLeft: const Radius.circular(8),
+                topRight: const Radius.circular(8),
                 bottomLeft: Radius.circular(core ? 3 : 12),
                 bottomRight: Radius.circular(core ? 12 : 3),
               ),

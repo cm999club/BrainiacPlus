@@ -327,7 +327,7 @@ class _AppTile extends StatelessWidget {
             disabledBackgroundColor: Colors.white.withValues(alpha: 0.03),
             overlayColor: tint.withValues(alpha: 0.2),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               side: BorderSide(
                 color: tint.withValues(alpha: installed ? 0.4 : 0.15),
               ),
@@ -448,7 +448,7 @@ class CraftAddAppButton extends StatelessWidget {
           maxHeight: kCraftAddMenuMaxHeight,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           side: BorderSide(color: HudTheme.violetSoft.withValues(alpha: 0.35)),
         ),
         itemBuilder: (_) => [
@@ -520,7 +520,7 @@ class CraftAddAppButton extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: HudTheme.accent.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: HudTheme.accent.withValues(alpha: 0.5),
                   ),

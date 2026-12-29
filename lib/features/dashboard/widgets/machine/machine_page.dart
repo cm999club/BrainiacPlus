@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/bar/island_bar.dart';
 import '../../../../core/widgets/page_nav.dart';
 import '../hud/hud_theme.dart';
-import '../../../../core/window/app_title_bar.dart';
-import '../../../../core/window/page_title.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// Text tones of the machine pages, on [HudTheme.background]. Measured on
@@ -87,46 +86,11 @@ class MachinePage extends StatelessWidget {
   }
 
   Widget _header() {
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 16, 14),
-        child: Row(
-          children: [
-            const PageNavCluster(),
-            const SizedBox(width: 10),
-            Icon(icon, size: 22, color: HudTheme.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PageTitle(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: MachineText.primary,
-                        fontSize: 21,
-                        fontWeight: FontWeight.w600,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                  if (subtitle != null && subtitle!.isNotEmpty)
-                    Text(
-                      subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: MachineText.muted, fontSize: 13),
-                    ),
-                ],
-              ),
-            ),
-            ...trailing,
-          ],
-        ),
-      ),
+    return IslandBar(
+      title: title,
+      subtitle: subtitle,
+      leading: Icon(icon),
+      actions: trailing,
     );
   }
 }
@@ -149,7 +113,7 @@ class MachinePanel extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: HudTheme.panel.withValues(alpha: 0.62),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
     ),
     child: child,
@@ -270,7 +234,7 @@ class _MachineLiveBadgeState extends State<MachineLiveBadge> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: color.withValues(alpha: 0.35)),
         ),
         child: Row(

@@ -135,7 +135,7 @@ class _SeoFrame extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: tone.withValues(alpha: 0.28)),
       ),
       child: Column(
@@ -148,7 +148,7 @@ class _SeoFrame extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   color: HudTheme.violetSoft.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   seoIconOf(tool.id),
@@ -182,7 +182,7 @@ class _SeoFrame extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: tone.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   status,
@@ -235,7 +235,7 @@ class _OutputBox extends StatelessWidget {
     constraints: const BoxConstraints(maxHeight: 320),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
     ),
     child: Stack(
       children: [

@@ -304,7 +304,7 @@ class _ChatBrowserButtonState extends ConsumerState<ChatBrowserButton>
           color: Colors.transparent,
           child: InkWell(
             key: const ValueKey('chat.browser'),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             onTap: _tap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
@@ -313,7 +313,7 @@ class _ChatBrowserButtonState extends ConsumerState<ChatBrowserButton>
                 vertical: 6,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(9),
                 color: internetDropShown
                     ? HudTheme.danger.withValues(alpha: 0.12)
                     : open

@@ -364,7 +364,7 @@ class _HereticCardState extends ConsumerState<HereticCard> {
               type: MaterialType.transparency,
               child: InkWell(
                 key: const ValueKey('heretic.fold'),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(11),
                 onTap: () => setState(() => _open = !open),
                 child: header,
               ),
@@ -435,7 +435,7 @@ class _HereticCardState extends ConsumerState<HereticCard> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: HudTheme.amber.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.amber.withValues(alpha: 0.25)),
       ),
       child: Row(
@@ -1032,7 +1032,7 @@ class _HereticCardState extends ConsumerState<HereticCard> {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
@@ -1264,7 +1264,7 @@ class _HereticCardState extends ConsumerState<HereticCard> {
       padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: badges.isEmpty
               ? Colors.white.withValues(alpha: 0.08)
@@ -1383,7 +1383,7 @@ class _HereticCardState extends ConsumerState<HereticCard> {
       padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
       decoration: BoxDecoration(
         color: HudTheme.ok.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.ok.withValues(alpha: 0.3)),
       ),
       child: Row(
@@ -1475,7 +1475,7 @@ class _HereticCardState extends ConsumerState<HereticCard> {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: SelectableText(
@@ -1522,7 +1522,7 @@ class _SourceTab extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1530,7 +1530,7 @@ class _SourceTab extends StatelessWidget {
               color: selected
                   ? HudTheme.violetSoft.withValues(alpha: 0.14)
                   : Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(13),
               border: Border.all(
                 color: selected
                     ? HudTheme.violetSoft.withValues(alpha: 0.6)

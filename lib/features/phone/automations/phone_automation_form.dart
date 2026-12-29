@@ -145,7 +145,9 @@ class _PhoneAutomationFormState extends ConsumerState<PhoneAutomationForm> {
                             ? Neon.violet
                             : Colors.white.withValues(alpha: 0.18),
                       ),
-                      shape: const StadiumBorder(),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                      ),
                     ),
                 ],
               ),
@@ -182,7 +184,7 @@ class _PhoneAutomationFormState extends ConsumerState<PhoneAutomationForm> {
                 backgroundColor: Neon.violet,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 // Spento si legge lo stesso sul fondo notte.
                 disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),

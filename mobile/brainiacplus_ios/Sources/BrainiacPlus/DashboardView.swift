@@ -12,14 +12,14 @@ struct DashboardView: View {
 
     @Environment(Router.self) private var router
     @Environment(\.horizontalSizeClass) private var width
-    @Environment(\.sheIsBeside) private var sheIsBeside
 
     var body: some View {
         Page(
             title: BoardCopy.title,
             subtitle: BoardCopy.headline(session.status, waiting: session.interactions.count),
-            actions: session.isLinked
-                ? [PageAction(title: CreationCopy.title, symbol: "plus", warm: true, disabled: !session.isOpen) {
+            // Su iPhone si crea dal Core, che è sempre sotto il pollice.
+            actions: session.isLinked && width != .compact
+                ? [PageAction(title: CreationCopy.title, symbol: "plus", kind: .warm, disabled: !session.isOpen) {
                     router.open(.newProject)
                 }] : [],
             refresh: { await session.refresh() }
@@ -39,8 +39,6 @@ struct DashboardView: View {
                     NowCard(session: session, tablet: tablet)
                 }
                 if session.projects.count > 1 { projects }
-            } else if sheIsBeside {
-                NowCard(session: session, tablet: tablet)
             } else {
                 HStack(alignment: .center, spacing: 20) {
                     Lei(pose: .hello, height: width == .compact ? 220 : 320)
@@ -51,11 +49,14 @@ struct DashboardView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            if width == .compact && session.isLinked { more }
         }
         .safeAreaInset(edge: .bottom) {
-            if session.isLinked || tablet.store.firstReady != nil {
-                AskBar(session: session, tablet: tablet).overNight()
+            if width != .compact, session.isLinked || tablet.store.firstReady != nil {
+                AskField(session: session, tablet: tablet, placeholder: BoardCopy.ask)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .readableColumn(1000)
+                    .overNight()
             }
         }
     }
@@ -91,26 +92,6 @@ struct DashboardView: View {
                 .foregroundStyle(Neon.peach)
         } content: {
             ProjectGrid(projects: Array(session.projects.prefix(6)), session: session, minimum: 260)
-        }
-    }
-
-    /// Su iPhone le sezioni senza una scheda in basso si aprono da qui.
-    private var more: some View {
-        VStack(spacing: 10) {
-            ForEach([AppSection.agents, .automations, .machine]) { section in
-                Button { router.go(section) } label: {
-                    HStack(spacing: 14) {
-                        SymbolTile(symbol: section.icon)
-                        Text(section.title).font(.headline)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
-                    }
-                    .padding(12)
-                    .glass(radius: 20)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
         }
     }
 }
@@ -173,7 +154,7 @@ private struct ResumeCard: View {
             }
         }
         .glass()
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var words: some View {
@@ -319,11 +300,12 @@ private struct NowCard: View {
     }
 }
 
-/// Il campo in fondo alla Plancia: quello che si scrive apre una chat, col
+/// Il campo della Plancia e del Core: quello che si scrive apre una chat, col
 /// computer o col modello dell'iPad.
-private struct AskBar: View {
+struct AskField: View {
     let session: SessionClient
     let tablet: TabletChat
+    let placeholder: String
 
     @Environment(Router.self) private var router
     @State private var draft = ""
@@ -338,16 +320,13 @@ private struct AskBar: View {
 
     var body: some View {
         MessageField(
-            placeholder: BoardCopy.ask, draft: $draft, sending: sending,
+            placeholder: placeholder, draft: $draft, sending: sending,
             canSend: ChatCompose.cleaned(draft) != nil && !sending && (inside != nil || session.isOpen)
         ) {
             RoundButton(title: AppSection.voice.title, symbol: "mic") { router.go(.voice) }
         } send: {
             send()
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .readableColumn(1000)
     }
 
     private func send() {
@@ -361,9 +340,12 @@ private struct AskBar: View {
         sending = true
         Task {
             defer { sending = false }
-            guard let chat = await session.newChat(in: nil), await session.send(chat, text: text) else { return }
+            // Dentro un progetto la domanda è per quel progetto.
+            let project = router.project
+            guard let chat = await session.newChat(in: project?.path), await session.send(chat, text: text)
+            else { return }
             draft = ""
-            router.open(.chat(OpenedChat(ref: chat, title: ChatCopy.newChat)))
+            router.showChat(OpenedChat(ref: chat, title: project?.name ?? ChatCopy.newChat))
         }
     }
 }

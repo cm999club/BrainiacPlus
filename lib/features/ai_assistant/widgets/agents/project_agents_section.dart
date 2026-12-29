@@ -276,10 +276,10 @@ class _AgentRow extends StatelessWidget {
           color: _calls(task)
               ? color.withValues(alpha: 0.10)
               : Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           child: InkWell(
             key: ValueKey('project-agent-${task.id}'),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             onTap: onTap,
             child: Padding(
               padding: EdgeInsets.fromLTRB(12, roomy ? 9 : 6, 6, roomy ? 9 : 6),
@@ -381,7 +381,7 @@ class ProjectAgentAtWork extends ConsumerWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Padding(

@@ -215,7 +215,7 @@ class _Lane extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: quiet ? 0.025 : 0.045),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: speedColor.withValues(alpha: 0.28)),
         ),
         child: Column(
@@ -300,7 +300,7 @@ class GpuSpeedChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -626,7 +626,7 @@ class GpuMemoryStatus extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(10, compact ? 7 : 9, 6, compact ? 7 : 9),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: button == null

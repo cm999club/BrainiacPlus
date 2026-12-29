@@ -233,7 +233,7 @@ class _PhoneProjectHubScreenState extends ConsumerState<PhoneProjectHubScreen> {
       isScrollControlled: true,
       backgroundColor: Neon.deep,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => PhoneHubTaskSheet(project: widget.project, overview: o),
     );
@@ -516,7 +516,7 @@ Widget _row({
   key: key,
   type: MaterialType.transparency,
   child: InkWell(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(8),
     onTap: onTap,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
@@ -568,7 +568,7 @@ class _AppChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
       color: Neon.magenta.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       border: Border.all(color: Neon.magenta.withValues(alpha: 0.45)),
     ),
     child: Column(
@@ -891,7 +891,7 @@ class _PhoneProjectFilesScreenState
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: NeonGlass(
-                          radius: 16,
+                          radius: 11,
                           fill: 0.07,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: _row(
@@ -1030,7 +1030,7 @@ class _PhoneFilePreviewScreenState
                   ),
                   const SizedBox(height: 12),
                   NeonGlass(
-                    radius: 20,
+                    radius: 13,
                     fill: 0.08,
                     padding: const EdgeInsets.all(14),
                     child: _body(context, t, f),
@@ -1053,7 +1053,7 @@ class _PhoneFilePreviewScreenState
     );
     if (_image != null && _ratio != null) {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         child: AspectRatio(
           aspectRatio: _ratio!,
           child: Image.memory(
@@ -1128,7 +1128,7 @@ class _Pill extends StatelessWidget {
     child: Material(
       type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
@@ -1137,7 +1137,7 @@ class _Pill extends StatelessWidget {
             color: selected
                 ? Neon.violet.withValues(alpha: 0.55)
                 : Colors.white.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: selected ? Neon.lilac : Colors.white24),
           ),
           child: Text(

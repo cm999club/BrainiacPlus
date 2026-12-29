@@ -57,7 +57,7 @@ class ChatDocPanel extends StatelessWidget {
             onClose: controller.close,
           )
         : ChatFileView(key: contentKey, path: file!, onClose: controller.close);
-    final shape = BorderRadius.circular(22);
+    final shape = BorderRadius.circular(15);
     return DecoratedBox(
       key: const ValueKey('artifact.panel'),
       decoration: BoxDecoration(

@@ -146,7 +146,7 @@ class _PhoneSharePageState extends ConsumerState<PhoneSharePage> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: HudTheme.panel.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(11),
             ),
             child: SelectableText(
               widget.text,

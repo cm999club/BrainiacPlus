@@ -106,7 +106,7 @@ class _PhoneNewProjectScreenState extends ConsumerState<PhoneNewProjectScreen> {
       isScrollControlled: true,
       backgroundColor: Neon.deep,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => _LockSheet(what: item.outcome.labelIn(context.l10n)),
     );

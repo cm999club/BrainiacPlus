@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:brainiac_plus/core/navigation/go_home.dart';
 import 'package:brainiac_plus/core/navigation/leave_guards.dart';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
-import 'package:brainiac_plus/core/widgets/brand_home_button.dart';
 import 'package:brainiac_plus/features/settings/screens/modern_settings_screen.dart';
 import 'package:brainiac_plus/features/settings/settings_tabs.dart';
 import 'package:brainiac_plus/routes/app_routes.dart';
@@ -69,25 +68,6 @@ void main() {
 
   Widget host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
-  testWidgets('the brand is a button that leads to the dashboard', (t) async {
-    await t.pumpWidget(host(const Center(child: BrandHomeButton())));
-    expect(find.text('BRAINIAC'), findsOneWidget);
-    expect(find.text('PLUS'), findsOneWidget);
-    expect(findTooltip('Torna alla plancia'), findsOneWidget);
-
-    await t.tap(find.byType(BrandHomeButton));
-    expect(shell.calls, ['home']);
-  });
-
-  testWidgets('compact: mark only, still a way home', (t) async {
-    await t.pumpWidget(
-      host(const Center(child: BrandHomeButton(compact: true))),
-    );
-    expect(find.text('BRAINIAC'), findsNothing);
-    await t.tap(find.byType(BrandHomeButton));
-    expect(shell.calls, ['home']);
-  });
-
   testWidgets('Esc in a DashboardEscapeScope goes home', (t) async {
     await t.pumpWidget(
       host(const DashboardEscapeScope(child: Text('settings'))),
@@ -115,20 +95,12 @@ void main() {
     expect(shell.calls, ['home']);
   });
 
-  testWidgets('settings top bar: brand and X both go home, narrow keeps '
-      'the mark', (t) async {
+  testWidgets('the settings\' bar: ‹ goes home, there is no page under it', (
+    t,
+  ) async {
     await t.pumpWidget(host(const SettingsTopBar()));
-    await t.tap(findTooltip('Torna alla plancia (Esc)'));
-    await t.tap(find.byType(BrandHomeButton));
-    expect(shell.calls, ['home', 'home']);
-
-    t.view.physicalSize = const Size(360, 800);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(host(const SettingsTopBar()));
-    expect(find.text('BRAINIAC'), findsNothing);
-    expect(find.byType(BrandHomeButton), findsOneWidget);
-    expect(t.takeException(), isNull);
+    await t.tap(findTooltip('Indietro (Esc)'));
+    expect(shell.calls, ['home']);
   });
 
   group('shell registry', () {
@@ -191,12 +163,20 @@ void main() {
       );
       navKey.currentState!.push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              const Scaffold(body: Center(child: BrandHomeButton())),
+          builder: (_) => Scaffold(
+            body: Center(
+              child: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => goToDashboard(context),
+                  child: const Text('go home'),
+                ),
+              ),
+            ),
+          ),
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.byType(BrandHomeButton));
+      await t.tap(find.text('go home'));
       await t.pumpAndSettle();
       expect(find.text('root'), findsOneWidget);
       expect(shell.calls, ['home']);

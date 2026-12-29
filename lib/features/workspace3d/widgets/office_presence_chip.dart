@@ -82,7 +82,7 @@ class OfficePresenceChip extends ConsumerWidget {
             type: MaterialType.transparency,
             child: InkWell(
               onTap: open,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               child: Ink(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -90,7 +90,7 @@ class OfficePresenceChip extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: tint.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: tint.withValues(alpha: 0.5)),
                 ),
                 child: Row(

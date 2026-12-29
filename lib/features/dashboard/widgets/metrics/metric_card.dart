@@ -35,7 +35,7 @@ class MetricCard extends StatelessWidget {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: accentColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(7),
                 ),
                 child: Icon(icon, color: accentColor, size: 24),
               ),
@@ -71,7 +71,7 @@ class MetricCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             child: LinearProgressIndicator(
               value: percentage / 100,
               minHeight: 8,
