@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (359 documenti)
+## Catalogo (360 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -137,7 +137,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`test/README.md`](../test/README.md) | Tests |
 | [`tool/packaging/linux/README.md`](../tool/packaging/linux/README.md) | Pacchetti Linux |
 
-### Documentazione d'uso e architettura (23)
+### Documentazione d'uso e architettura (24)
 
 | Documento | Titolo |
 |---|---|
@@ -156,6 +156,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/mcp-server.md`](mcp-server.md) | Server MCP di BrainiacPlus |
 | [`docs/paper/2026-11-09-brainiacplus-technical-paper.md`](paper/2026-11-09-brainiacplus-technical-paper.md) | BrainiacPlus: architettura di un assistente personale *local-first* con agente AI esecutivo |
 | [`docs/readme/source/logos/FONTI.md`](readme/source/logos/FONTI.md) | Loghi aggiunti solo per le grafiche del README |
+| [`docs/releases/v2.3.0.md`](releases/v2.3.0.md) | — |
 | [`docs/setup/FACEBOOK_TOKEN_GUIDE.md`](setup/FACEBOOK_TOKEN_GUIDE.md) | 🔐 Guida: Come Ottenere un Token Facebook Valido |
 | [`docs/setup/INSTAGRAM_CLI_SETUP.md`](setup/INSTAGRAM_CLI_SETUP.md) | Instagram CLI Setup |
 | [`docs/setup/INSTAGRAM_QUICK_START.md`](setup/INSTAGRAM_QUICK_START.md) | 📸 INSTAGRAM - Quick Start |
