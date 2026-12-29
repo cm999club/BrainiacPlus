@@ -6,6 +6,8 @@ import 'package:brainiac_plus/core/git_history/diff_model.dart';
 import 'package:brainiac_plus/core/git_history/history_reader.dart';
 import 'package:brainiac_plus/core/git_history/save_and_update.dart';
 import 'package:brainiac_plus/core/git_history/time_travel.dart';
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/git_hosts/git_host_api.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
 import 'package:brainiac_plus/core/services/github/gh_publisher.dart';
 import 'package:brainiac_plus/core/services/github/github_destination.dart';
@@ -19,7 +21,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/git_hosts/fake_git_host.dart';
 import 'history_fakes.dart';
 
 Future<ProcessRunResult> _no(List<String> _) async =>
@@ -92,6 +96,16 @@ class _Publisher extends GhPublisher {
   }
 
   @override
+  Future<String?> firstPushRefusal(String root, OutgoingFacts f) async => null;
+
+  @override
+  Future<ProcessRunResult> connectTo(String root, Uri remote) async {
+    did.add('origin $remote');
+    origin = true;
+    return const ProcessRunResult.ok('');
+  }
+
+  @override
   Future<ProcessRunResult> connect(String root, String repo) async {
     did.add('connect $repo');
     origin = true;
@@ -144,12 +158,41 @@ HistoryFakes _fakes({List<WorkingChange>? changes, FakeReader? reader}) =>
 
 final _opened = <Uri>[];
 
+final _studio = GitServer.parse('git.studio.example');
+final _gitlab = PublishPlace.host(_studio, GitHostKind.gitlab);
+final _onGitlabCom = PublishPlace.host(GitServer.gitlabCom, GitHostKind.gitlab);
+final _forge = PublishPlace.host(
+  GitServer.parse('forge.example'),
+  GitHostKind.other,
+);
+
+GitHostAccount _account(PublishPlace p) => GitHostAccount(
+  kind: p.kind!,
+  server: p.server!,
+  username: 'ada',
+  userId: 7,
+  token: 'glpat-x',
+  scopes: const ['api'],
+);
+
+Map<String, Object?> _project(String path) => {
+  'id': 3,
+  'path_with_namespace': path,
+  'web_url': 'https://git.studio.example/$path',
+  'visibility': 'private',
+  'default_branch': 'main',
+  'permissions': {
+    'project_access': {'access_level': 40},
+  },
+};
+
 Future<void> _open(
   WidgetTester t,
   HistoryFakes f, {
   _Publisher? publisher,
   String path = kRoot,
   bool publish = false,
+  GhAuth github = const GhAuth(installed: true, activeLogin: 'me'),
   Size size = const Size(1200, 900),
 }) async {
   _opened.clear();
@@ -161,9 +204,7 @@ Future<void> _open(
       overrides: [
         ...f.overrides,
         historyPublisherProvider.overrideWithValue(publisher ?? _Publisher()),
-        ghAuthProvider.overrideWith(
-          (ref) async => const GhAuth(installed: true, activeLogin: 'me'),
-        ),
+        ghAuthProvider.overrideWith((ref) async => github),
         githubOpenUrlProvider.overrideWithValue((uri) async {
           _opened.add(uri);
           return true;
@@ -202,6 +243,17 @@ Future<void> _tap(WidgetTester t, String key) async {
   await t.pumpAndSettle();
 }
 
+/// The yes, and the made-up server's real time to answer.
+Future<void> _confirm(WidgetTester t) async {
+  await _tap(t, 'hist.publish.confirm');
+  for (var i = 0; i < 6; i++) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await t.pumpAndSettle();
+  }
+}
+
 String _text(WidgetTester t, String key) =>
     t.widget<TextField>(_k(key)).controller!.text;
 
@@ -216,6 +268,7 @@ ButtonStyleButton _button(WidgetTester t, String key) =>
 bool _on(WidgetTester t, String key) => _button(t, key).onPressed != null;
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   group('the files', () {
     testWidgets('a secret stays out and has no tick', (t) async {
       final f = _fakes();
@@ -482,7 +535,7 @@ void main() {
       await _open(t, f, publisher: pub, publish: true);
       await _tap(t, 'hist.save.ok');
       await _tap(t, 'hist.publish.confirm');
-      expect(find.text(kPushBehindText), findsOneWidget);
+      expect(find.text(pushBehindText(PublishPlace.github)), findsOneWidget);
       pub.pushStderr = null;
       await _tap(t, 'hist.publish.retry');
       expect(pub.did, hasLength(1));
@@ -492,11 +545,11 @@ void main() {
 
     testWidgets('a public repository is said in capitals, twice', (t) async {
       final f = _fakes()
-        ..destination = () => const GithubDestination(
+        ..destination = () => const PublishDestination(
           state: DestinationState.ready,
           login: 'me',
           repo: 'me/app',
-          isPrivate: false,
+          visibility: RepoVisibility.public,
           branch: 'main',
           defaultBranch: 'main',
         );
@@ -511,11 +564,11 @@ void main() {
       t,
     ) async {
       final f = _fakes()
-        ..destination = () => const GithubDestination(
+        ..destination = () => const PublishDestination(
           state: DestinationState.ready,
           login: 'me',
           repo: 'me/app',
-          isPrivate: true,
+          visibility: RepoVisibility.private,
           branch: 'prova',
           defaultBranch: 'main',
         );
@@ -529,8 +582,8 @@ void main() {
       expect('${_opened.single}', 'https://github.com/me/app/pull/7');
     });
 
-    GithubDestination none({bool viaApp = false, bool canCreate = true}) =>
-        GithubDestination(
+    PublishDestination none({bool viaApp = false, bool canCreate = true}) =>
+        PublishDestination(
           state: DestinationState.noRepository,
           login: 'me',
           viaApp: viaApp,
@@ -576,7 +629,7 @@ void main() {
       t,
     ) async {
       final f = _fakes()
-        ..destination = () => const GithubDestination(
+        ..destination = () => const PublishDestination(
           state: DestinationState.signedOut,
           repo: 'me/app',
           branch: 'main',
@@ -621,7 +674,7 @@ void main() {
     for (final state in DestinationState.values) {
       testWidgets('${state.name} draws, wide and narrow', (t) async {
         final f = _fakes()
-          ..destination = () => GithubDestination(
+          ..destination = () => PublishDestination(
             state: state,
             login: 'me',
             repo: 'me/app',
@@ -637,6 +690,342 @@ void main() {
         await t.pumpAndSettle();
         expect(t.takeException(), isNull);
       });
+    }
+  });
+
+  group('GitLab and the other servers', () {
+    PublishDestination on(
+      PublishPlace place, {
+      DestinationState state = DestinationState.ready,
+      String branch = 'main',
+      RepoVisibility? visibility = RepoVisibility.private,
+      GitHostRequest? request,
+      bool canCreate = false,
+    }) => PublishDestination(
+      state: state,
+      place: place,
+      login: 'ada',
+      repo: state == DestinationState.noRepository ? null : 'studio/web/app',
+      page: Uri.parse('https://git.studio.example/studio/web/app'),
+      host: place.server?.base.host,
+      visibility: visibility,
+      branch: branch,
+      defaultBranch: 'main',
+      request: request,
+      canCreate: canCreate,
+      owners: canCreate
+          ? const [
+              GitHostOwner(path: 'ada', isPerson: true),
+              GitHostOwner(path: 'studio/web', groupId: 9),
+            ]
+          : const [],
+    );
+
+    HistoryFakes at(PublishPlace place, PublishDestination Function() d) =>
+        _fakes()
+          ..places = [place]
+          ..accounts = [_account(place)]
+          ..there = {place: d};
+
+    HistoryFakes fresh(PublishPlace place, PublishDestination Function() d) =>
+        at(place, d)..places = [PublishPlace.github, place];
+
+    testWidgets('a project on GitLab offers GitLab, and only GitLab', (
+      t,
+    ) async {
+      final f = at(_gitlab, () => on(_gitlab));
+      final pub = _Publisher();
+      await _open(t, f, publisher: pub);
+      expect(_k('hist.save.where.github'), findsNothing);
+      await _tap(t, 'hist.save.where.git.studio.example');
+      expect(f.asked, everyElement(_gitlab));
+      await _tap(t, 'hist.save.ok');
+      expect(find.text('studio/web/app'), findsWidgets);
+      expect(pub.did, isEmpty);
+      await _confirm(t);
+      expect(pub.did, ['push main']);
+      await _tap(t, 'hist.publish.open');
+      expect(
+        '${_opened.single}',
+        'https://git.studio.example/studio/web/app/-/tree/main',
+      );
+    });
+
+    testWidgets('its refusals speak of GitLab', (t) async {
+      final f = at(_onGitlabCom, () => on(_onGitlabCom));
+      await _open(
+        t,
+        f,
+        publish: true,
+        publisher: _Publisher(
+          pushStderr: ' ! [rejected] main -> main (fetch first)',
+        ),
+      );
+      await _tap(t, 'hist.save.ok');
+      await _confirm(t);
+      expect(find.text(pushBehindText(_onGitlabCom)), findsOneWidget);
+      expect(find.textContaining('GitHub'), findsNothing);
+    });
+
+    testWidgets('a new project is made in the group chosen, internal', (
+      t,
+    ) async {
+      final f =
+          fresh(
+              _gitlab,
+              () => on(
+                _gitlab,
+                state: DestinationState.noRepository,
+                canCreate: true,
+              ),
+            )
+            ..server = FakeGitHost({
+              'POST /api/v4/projects': json(
+                _project('studio/web/app'),
+                status: 201,
+              ),
+            });
+      final pub = _Publisher(origin: false);
+      await _open(t, f, publisher: pub, publish: true);
+      // GitHub is signed in: it stays the first choice, the server is only
+      // asked once it is chosen.
+      expect(f.asked, everyElement(PublishPlace.github));
+      await _tap(t, 'hist.save.where.git.studio.example');
+      expect(f.asked, contains(_gitlab));
+      await _tap(t, 'hist.save.owner');
+      await _tap(t, 'hist.save.owner.studio/web');
+      await _tap(t, 'hist.save.repoInternal');
+      await _tap(t, 'hist.save.ok');
+      expect(find.text('studio/web/app'), findsOneWidget);
+      expect(f.server.asked, isEmpty, reason: 'nothing leaves before yes');
+      await _confirm(t);
+      expect(f.server.asked.single.headers['PRIVATE-TOKEN'], 'glpat-x');
+      expect(f.server.asked.single.body, contains('internal'));
+      expect(pub.did, [
+        'origin https://git.studio.example/studio/web/app.git',
+        'push main',
+      ]);
+      expect(_k('hist.publish.ok'), findsOneWidget);
+    });
+
+    testWidgets('gitlab.com has no «internal»', (t) async {
+      final f = fresh(
+        _onGitlabCom,
+        () => on(
+          _onGitlabCom,
+          state: DestinationState.noRepository,
+          canCreate: true,
+        ),
+      );
+      await _open(t, f, publish: true);
+      await _tap(t, 'hist.save.where.gitlab.com');
+      expect(_k('hist.save.repoPrivate'), findsOneWidget);
+      expect(_k('hist.save.repoInternal'), findsNothing);
+    });
+
+    testWidgets('a name already taken is said, nothing is pushed', (t) async {
+      final f =
+          fresh(
+              _gitlab,
+              () => on(
+                _gitlab,
+                state: DestinationState.noRepository,
+                canCreate: true,
+              ),
+            )
+            ..server = FakeGitHost({
+              'POST /api/v4/projects': json({
+                'message': {
+                  'path': ['has already been taken'],
+                },
+              }, status: 400),
+            });
+      final pub = _Publisher(origin: false);
+      await _open(t, f, publisher: pub, publish: true);
+      await _tap(t, 'hist.save.where.git.studio.example');
+      await _tap(t, 'hist.save.ok');
+      await _confirm(t);
+      expect(pub.did, isEmpty);
+      expect(find.textContaining('ada/app'), findsWidgets);
+      expect(_k('hist.publish.retry'), findsOneWidget);
+    });
+
+    testWidgets('made, not pushed: the second try makes no other', (t) async {
+      var made = 0;
+      final f =
+          fresh(
+              _gitlab,
+              () => on(
+                _gitlab,
+                state: DestinationState.noRepository,
+                canCreate: true,
+              ),
+            )
+            ..server = FakeGitHost({
+              'POST /api/v4/projects': (r) {
+                made++;
+                return json(_project('ada/app'), status: 201)(r);
+              },
+            });
+      final pub = _Publisher(
+        origin: false,
+        pushStderr: 'fatal: Could not resolve host: git.studio.example',
+      );
+      await _open(t, f, publisher: pub, publish: true);
+      await _tap(t, 'hist.save.where.git.studio.example');
+      await _tap(t, 'hist.save.ok');
+      await _confirm(t);
+      expect(find.textContaining('non risponde'), findsOneWidget);
+      pub.pushStderr = null;
+      await _tap(t, 'hist.publish.retry');
+      await _confirm(t);
+      expect(_k('hist.publish.ok'), findsOneWidget);
+      expect(made, 1);
+    });
+
+    testWidgets('a branch opens its merge request, only if ticked', (t) async {
+      final f = at(_gitlab, () => on(_gitlab, branch: 'prova'))
+        ..server = FakeGitHost({
+          'GET /api/v4/projects/studio%2Fweb%2Fapp': json(
+            _project('studio/web/app'),
+          ),
+          'POST /api/v4/projects/studio%2Fweb%2Fapp/merge_requests': json({
+            'iid': 5,
+            'title': 'feat: add a',
+            'web_url':
+                'https://git.studio.example/studio/web/app/-/merge_requests/5',
+            'target_branch': 'main',
+          }, status: 201),
+        });
+      final pub = _Publisher();
+      await _open(t, f, publisher: pub, publish: true);
+      await _tap(t, 'hist.save.ok');
+      expect(find.textContaining('merge request'), findsWidgets);
+      expect(find.textContaining('pull request'), findsNothing);
+      await _tap(t, 'hist.publish.pr');
+      await _confirm(t);
+      expect(pub.did, ['push main']);
+      await _tap(t, 'hist.publish.openPr');
+      expect('${_opened.single}', endsWith('/-/merge_requests/5'));
+    });
+
+    testWidgets('the push went, the request did not: both are said', (t) async {
+      final f = at(_gitlab, () => on(_gitlab, branch: 'prova'))
+        ..server = FakeGitHost({
+          'GET /api/v4/projects/studio%2Fweb%2Fapp': json(
+            _project('studio/web/app'),
+          ),
+          'POST /api/v4/projects/studio%2Fweb%2Fapp/merge_requests': json({
+            'message': '403 Forbidden',
+          }, status: 403),
+        });
+      await _open(t, f, publish: true);
+      await _tap(t, 'hist.save.ok');
+      await _tap(t, 'hist.publish.pr');
+      await _confirm(t);
+      expect(_k('hist.publish.ok'), findsOneWidget);
+      expect(find.textContaining('merge request'), findsOneWidget);
+      expect(_k('hist.publish.openPr'), findsNothing);
+    });
+
+    testWidgets('a plain git server takes the address of an empty repository', (
+      t,
+    ) async {
+      final f = fresh(
+        _forge,
+        () => on(_forge, state: DestinationState.noRepository),
+      );
+      final pub = _Publisher(origin: false);
+      await _open(t, f, publisher: pub, publish: true);
+      await _tap(t, 'hist.save.where.forge.example');
+      expect(_on(t, 'hist.save.ok'), isFalse);
+      await t.enterText(
+        _k('hist.save.repoAddress'),
+        'https://elsewhere.example/ada/app.git',
+      );
+      await t.pumpAndSettle();
+      expect(_on(t, 'hist.save.ok'), isFalse);
+      await t.enterText(
+        _k('hist.save.repoAddress'),
+        'git@forge.example:ada/app.git',
+      );
+      await t.pumpAndSettle();
+      await _tap(t, 'hist.save.ok');
+      await _confirm(t);
+      expect(pub.did, [
+        'origin https://forge.example/ada/app.git',
+        'push main',
+      ]);
+    });
+
+    testWidgets('a server nobody connected asks for it, on top', (t) async {
+      final f = _fakes()
+        ..places = [PublishPlace.github, _onGitlabCom]
+        ..there = {
+          _onGitlabCom: () => PublishDestination(
+            state: DestinationState.signedOut,
+            place: _onGitlabCom,
+            branch: 'main',
+          ),
+        };
+      await _open(t, f, publish: true);
+      await _tap(t, 'hist.save.where.gitlab.com');
+      expect(_on(t, 'hist.save.ok'), isFalse);
+      await _tap(t, 'hist.save.connect');
+      expect(_k('git.connect'), findsOneWidget);
+      await _tap(t, 'git.connect.cancel');
+      expect(_k('hist.save.choose'), findsOneWidget);
+    });
+
+    testWidgets('signed out of GitHub, the connected server comes first', (
+      t,
+    ) async {
+      final f = fresh(
+        _gitlab,
+        () =>
+            on(_gitlab, state: DestinationState.noRepository, canCreate: true),
+      );
+      await _open(t, f, publish: true, github: const GhAuth(installed: true));
+      expect(_k('hist.save.host.noRepository'), findsOneWidget);
+    });
+
+    testWidgets('versions that never left: only publishing', (t) async {
+      final f = _fakes(changes: [])
+        ..destination = () => const PublishDestination(
+          state: DestinationState.noRepository,
+          login: 'me',
+          branch: 'main',
+          canCreate: true,
+        );
+      final pub = _Publisher(origin: false);
+      await _open(t, f, publisher: pub, publish: true);
+      expect(_k('hist.save.message'), findsNothing);
+      await _tap(t, 'hist.save.ok');
+      await _confirm(t);
+      expect(f.save.calls, isEmpty);
+      expect(pub.did, ['create app private']);
+    });
+
+    for (final place in [_gitlab, _forge]) {
+      for (final state in DestinationState.values) {
+        // Only GitHub has a program and an app of its own.
+        if (state == DestinationState.ghMissing ||
+            state == DestinationState.appNotAllowed) {
+          continue;
+        }
+        testWidgets('${state.name} on ${place.name} draws, wide and narrow', (
+          t,
+        ) async {
+          final f = at(place, () => on(place, state: state));
+          await _open(t, f, publish: true);
+          expect(t.takeException(), isNull);
+          expect(_k('hist.save.host.${state.name}'), findsOneWidget);
+          expect(find.textContaining('GitHub'), findsNothing);
+          t.view.physicalSize = const Size(560, 640);
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+        });
+      }
     }
   });
 }

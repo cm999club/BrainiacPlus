@@ -2940,7 +2940,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyAheadBehindTooltip.
   ///
   /// In it, this message translates to:
-  /// **'Commit da pubblicare e da scaricare rispetto a GitHub'**
+  /// **'Versioni da pubblicare e da scaricare, rispetto al progetto online'**
   String get historyAheadBehindTooltip;
 
   /// No description provided for @historyAheadBehind.
@@ -2948,12 +2948,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'↑{ahead} da pubblicare · ↓{behind}'**
   String historyAheadBehind(String ahead, String behind);
-
-  /// No description provided for @historyPullFromGithub.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiorna da GitHub ↓'**
-  String get historyPullFromGithub;
 
   /// No description provided for @historySearchHint.
   ///
@@ -3279,12 +3273,6 @@ abstract class AppLocalizations {
   /// **'I commit che solo questa copia tiene non si potranno più riavere.'**
   String get historyDeleteBackupBody;
 
-  /// No description provided for @historyOnGithub.
-  ///
-  /// In it, this message translates to:
-  /// **'SU GITHUB'**
-  String get historyOnGithub;
-
   /// No description provided for @historyFilesCount.
   ///
   /// In it, this message translates to:
@@ -3360,25 +3348,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornato da GitHub.'**
+  /// **'Aggiornato: qui c\'è tutto quello che era online.'**
   String get historyUpdated;
-
-  /// No description provided for @historyUpdateTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiorna da GitHub'**
-  String get historyUpdateTitle;
-
-  /// No description provided for @historyAskingGithub.
-  ///
-  /// In it, this message translates to:
-  /// **'Chiedo a GitHub cosa c\'è di nuovo…'**
-  String get historyAskingGithub;
 
   /// No description provided for @historyNoUpstream.
   ///
   /// In it, this message translates to:
-  /// **'Questo ramo non segue nessun ramo su GitHub: non c\'è niente da scaricare.'**
+  /// **'Questo ramo non è ancora online: non c\'è niente da scaricare.'**
   String get historyNoUpstream;
 
   /// No description provided for @historyTerminalCommands.
@@ -3390,7 +3366,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyUpToDate.
   ///
   /// In it, this message translates to:
-  /// **'Sei già aggiornato con GitHub.'**
+  /// **'Sei già aggiornato.'**
   String get historyUpToDate;
 
   /// No description provided for @historyIncoming.
@@ -3402,7 +3378,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyThrownAwayBack.
   ///
   /// In it, this message translates to:
-  /// **'Tornano dei commit che avevi buttato via con «Butta via»: GitHub li ha ancora.'**
+  /// **'Tornano dei commit che avevi buttato via con «Butta via»: online ci sono ancora.'**
   String get historyThrownAwayBack;
 
   /// No description provided for @historyBringThemBack.
@@ -3704,12 +3680,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Versione salvata. Non pubblicata: {reason}'**
   String historySavedNotPublishedWhy(String reason);
-
-  /// No description provided for @historyPublishTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Pubblicare su GitHub?'**
-  String get historyPublishTitle;
 
   /// No description provided for @historyNotNow.
   ///
@@ -47179,36 +47149,6 @@ abstract class AppLocalizations {
   /// **'Niente va su internet. Puoi pubblicarla dopo.'**
   String get saveVWhereLocalHint;
 
-  /// No description provided for @saveVWhereGithub.
-  ///
-  /// In it, this message translates to:
-  /// **'Anche su GitHub'**
-  String get saveVWhereGithub;
-
-  /// No description provided for @saveVWhereGithubHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Prima di pubblicare ti mostro che cosa parte.'**
-  String get saveVWhereGithubHint;
-
-  /// No description provided for @saveVShortNoRepo.
-  ///
-  /// In it, this message translates to:
-  /// **'Il progetto non è ancora su GitHub.'**
-  String get saveVShortNoRepo;
-
-  /// No description provided for @saveVShortSignIn.
-  ///
-  /// In it, this message translates to:
-  /// **'Serve l\'accesso a GitHub.'**
-  String get saveVShortSignIn;
-
-  /// No description provided for @saveVShortElsewhere.
-  ///
-  /// In it, this message translates to:
-  /// **'Il progetto è su {host}, non su GitHub.'**
-  String saveVShortElsewhere(String host);
-
   /// No description provided for @saveVShortNotRepo.
   ///
   /// In it, this message translates to:
@@ -47263,41 +47203,17 @@ abstract class AppLocalizations {
   /// **'Dai l\'accesso su GitHub'**
   String get saveVGiveAccess;
 
-  /// No description provided for @saveVNotFound.
-  ///
-  /// In it, this message translates to:
-  /// **'GitHub non trova {repo} con l\'account {login}: può essere di un altro account, o non esserci più.'**
-  String saveVNotFound(String repo, String login);
-
   /// No description provided for @saveVReadOnly.
   ///
   /// In it, this message translates to:
   /// **'L\'account {login} può leggere questo repository, non scriverci.'**
   String saveVReadOnly(String login);
 
-  /// No description provided for @saveVArchived.
-  ///
-  /// In it, this message translates to:
-  /// **'Il repository è archiviato: su GitHub si può solo leggere.'**
-  String get saveVArchived;
-
   /// No description provided for @saveVElsewhereSsh.
   ///
   /// In it, this message translates to:
   /// **'Il progetto è su {host}. Pubblica lì con la tua chiave ssh; chi può leggerlo lo sai solo da lì.'**
   String saveVElsewhereSsh(String host);
-
-  /// No description provided for @saveVElsewhere.
-  ///
-  /// In it, this message translates to:
-  /// **'Il progetto è su {host}: da qui si pubblica solo su GitHub.'**
-  String saveVElsewhere(String host);
-
-  /// No description provided for @saveVUnreachable.
-  ///
-  /// In it, this message translates to:
-  /// **'GitHub non risponde. Puoi salvare sul computer e pubblicare dopo.'**
-  String get saveVUnreachable;
 
   /// No description provided for @saveVNotRepo.
   ///
@@ -47329,18 +47245,6 @@ abstract class AppLocalizations {
   /// **'Nessun ramo attivo: aprine uno dalla cronologia.'**
   String get saveVNoBranch;
 
-  /// No description provided for @saveVBranchNew.
-  ///
-  /// In it, this message translates to:
-  /// **'{branch}, nuovo su GitHub'**
-  String saveVBranchNew(String branch);
-
-  /// No description provided for @saveVPr.
-  ///
-  /// In it, this message translates to:
-  /// **'Pull request'**
-  String get saveVPr;
-
   /// No description provided for @saveVPrUpdates.
   ///
   /// In it, this message translates to:
@@ -47359,12 +47263,6 @@ abstract class AppLocalizations {
   /// **'La n. {number} si aggiorna con queste versioni.'**
   String saveVPrUpdated(String number);
 
-  /// No description provided for @saveVPrFailed.
-  ///
-  /// In it, this message translates to:
-  /// **'Le versioni sono su GitHub, la pull request no: {why}'**
-  String saveVPrFailed(String why);
-
   /// No description provided for @saveVWaiting.
   ///
   /// In it, this message translates to:
@@ -47376,18 +47274,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 versione già salvata parte insieme a questa.} other{{count} versioni già salvate partono insieme a questa.}}'**
   String saveVAlready(int count);
-
-  /// No description provided for @saveVBehind.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, =1{Su GitHub c\'è 1 versione che qui manca: aggiorna prima di pubblicare.} other{Su GitHub ci sono {count} versioni che qui mancano: aggiorna prima di pubblicare.}}'**
-  String saveVBehind(int count);
-
-  /// No description provided for @saveVNewRepoWhy.
-  ///
-  /// In it, this message translates to:
-  /// **'Il progetto non è ancora su GitHub: scegli il nome e chi può vederlo.'**
-  String get saveVNewRepoWhy;
 
   /// No description provided for @saveVFindInText.
   ///
@@ -47461,12 +47347,6 @@ abstract class AppLocalizations {
   /// **'Prima finisci i tre passi su GitHub.'**
   String get saveVFinishRepo;
 
-  /// No description provided for @saveVFinishGithub.
-  ///
-  /// In it, this message translates to:
-  /// **'Prima completa il collegamento a GitHub, o salva solo sul computer.'**
-  String get saveVFinishGithub;
-
   /// No description provided for @saveVWhere.
   ///
   /// In it, this message translates to:
@@ -47491,12 +47371,6 @@ abstract class AppLocalizations {
   /// **'Chiunque su internet.'**
   String get saveVReadersPublic;
 
-  /// No description provided for @saveVReadersUnknown.
-  ///
-  /// In it, this message translates to:
-  /// **'GitHub non l\'ha detto: controlla prima di pubblicare.'**
-  String get saveVReadersUnknown;
-
   /// No description provided for @saveVLeaves.
   ///
   /// In it, this message translates to:
@@ -47515,35 +47389,17 @@ abstract class AppLocalizations {
   /// **'repository nuovo'**
   String get saveVNewRepoTag;
 
-  /// No description provided for @saveVOpenPr.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri anche una pull request verso {base}'**
-  String saveVOpenPr(String base);
-
   /// No description provided for @saveVOpenPrHint.
   ///
   /// In it, this message translates to:
   /// **'Chiede di unire questo ramo a {base}. Non lo unisce da sola.'**
   String saveVOpenPrHint(String base);
 
-  /// No description provided for @saveVSeePr.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri la pull request'**
-  String get saveVSeePr;
-
   /// No description provided for @saveVPublishedOn.
   ///
   /// In it, this message translates to:
   /// **'Salvata e pubblicata su {repo}.'**
   String saveVPublishedOn(String repo);
-
-  /// No description provided for @saveVSavedNotSent.
-  ///
-  /// In it, this message translates to:
-  /// **'La versione è al sicuro sul computer, ma non è arrivata su GitHub.'**
-  String get saveVSavedNotSent;
 
   /// No description provided for @saveVNotSentTitle.
   ///
@@ -52572,6 +52428,294 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il token è scaduto: con uno nuovo riprendi da dove eri.'**
   String get gitcErrOver;
+
+  /// No description provided for @historyPullFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna da {service} ↓'**
+  String historyPullFrom(String service);
+
+  /// No description provided for @historyPull.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna ↓'**
+  String get historyPull;
+
+  /// No description provided for @historyOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'ONLINE'**
+  String get historyOnline;
+
+  /// No description provided for @historyUpdateFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna da {service}'**
+  String historyUpdateFrom(String service);
+
+  /// No description provided for @historyUpdatePlain.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna il progetto'**
+  String get historyUpdatePlain;
+
+  /// No description provided for @historyAskingServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedo al server che cosa c\'è di nuovo…'**
+  String get historyAskingServer;
+
+  /// No description provided for @historyPublishOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblicare su {service}?'**
+  String historyPublishOn(String service);
+
+  /// No description provided for @saveVWhereOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche su {service}'**
+  String saveVWhereOn(String service);
+
+  /// No description provided for @saveVWhereOnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di pubblicare ti mostro che cosa parte.'**
+  String get saveVWhereOnHint;
+
+  /// No description provided for @saveVShortNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Un repository nuovo, come {user}.'**
+  String saveVShortNew(String user);
+
+  /// No description provided for @saveVShortNotYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto non è ancora su {service}.'**
+  String saveVShortNotYet(String service);
+
+  /// No description provided for @saveVShortAccess.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve l\'accesso a {service}.'**
+  String saveVShortAccess(String service);
+
+  /// No description provided for @saveVShortUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Un server non ancora collegato.'**
+  String get saveVShortUnknown;
+
+  /// No description provided for @saveVShortTokenOver.
+  ///
+  /// In it, this message translates to:
+  /// **'Il token non vale più.'**
+  String get saveVShortTokenOver;
+
+  /// No description provided for @saveVShortPlain.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo non cifrato.'**
+  String get saveVShortPlain;
+
+  /// No description provided for @saveVReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo {service}…'**
+  String saveVReading(String service);
+
+  /// No description provided for @saveVUnread.
+  ///
+  /// In it, this message translates to:
+  /// **'{service} non risponde ora.'**
+  String saveVUnread(String service);
+
+  /// No description provided for @saveVOpenOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri su {service}'**
+  String saveVOpenOn(String service);
+
+  /// No description provided for @saveVNoSuchRepo.
+  ///
+  /// In it, this message translates to:
+  /// **'{service} non trova {repo} con l\'account {login}: può essere di un altro account, o non esserci più.'**
+  String saveVNoSuchRepo(String service, String repo, String login);
+
+  /// No description provided for @saveVReadOnlyThere.
+  ///
+  /// In it, this message translates to:
+  /// **'Il repository è archiviato: su {service} si può solo leggere.'**
+  String saveVReadOnlyThere(String service);
+
+  /// No description provided for @saveVNotConnected.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto è su {host}, che qui non è collegato. Collegalo con un token, e pubblichi da qui.'**
+  String saveVNotConnected(String host);
+
+  /// No description provided for @saveVNoServer.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'indirizzo del progetto non è quello di un server: da qui non si pubblica.'**
+  String get saveVNoServer;
+
+  /// No description provided for @saveVPlainHttp.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'indirizzo del progetto su {host} comincia per http: password e codice viaggerebbero in chiaro. Cambialo in https dal terminale, con git remote set-url origin.'**
+  String saveVPlainHttp(String host);
+
+  /// No description provided for @saveVConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega {service}'**
+  String saveVConnect(String service);
+
+  /// No description provided for @saveVConnectWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega {service} una volta, con un token che resta su questo computer: poi pubblichi sempre da qui.'**
+  String saveVConnectWhy(String service);
+
+  /// No description provided for @saveVTokenOver.
+  ///
+  /// In it, this message translates to:
+  /// **'{service} non accetta più il token: è scaduto o è stato revocato. Con uno nuovo riprendi da qui.'**
+  String saveVTokenOver(String service);
+
+  /// No description provided for @saveVSilent.
+  ///
+  /// In it, this message translates to:
+  /// **'{service} non risponde. Puoi salvare sul computer e pubblicare dopo.'**
+  String saveVSilent(String service);
+
+  /// No description provided for @saveVBranchNewOn.
+  ///
+  /// In it, this message translates to:
+  /// **'{branch}, nuovo su {service}'**
+  String saveVBranchNewOn(String branch, String service);
+
+  /// No description provided for @saveVMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Su {service} c\'è 1 versione che qui manca: aggiorna prima di pubblicare.} other{Su {service} ci sono {count} versioni che qui mancano: aggiorna prima di pubblicare.}}'**
+  String saveVMissing(int count, String service);
+
+  /// No description provided for @saveVNewOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto non è ancora su {service}: scegli il nome e chi può vederlo.'**
+  String saveVNewOn(String service);
+
+  /// No description provided for @saveVFinishOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima completa il collegamento a {service}, o salva solo sul computer.'**
+  String saveVFinishOn(String service);
+
+  /// No description provided for @saveVRequestFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Le versioni sono su {service}, la {request} no: {why}'**
+  String saveVRequestFailed(String service, String request, String why);
+
+  /// No description provided for @saveVOpenRequest.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri anche una {request} verso {base}'**
+  String saveVOpenRequest(String request, String base);
+
+  /// No description provided for @saveVSeeRequest.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la {request}'**
+  String saveVSeeRequest(String request);
+
+  /// No description provided for @saveVReadersUntold.
+  ///
+  /// In it, this message translates to:
+  /// **'{service} non lo dice: controlla prima di pubblicare.'**
+  String saveVReadersUntold(String service);
+
+  /// No description provided for @saveVReadersInternal.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiunque abbia un account su {service}.'**
+  String saveVReadersInternal(String service);
+
+  /// No description provided for @saveVInternalWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Interno: legge il codice chiunque abbia un account su {service}.'**
+  String saveVInternalWhy(String service);
+
+  /// No description provided for @saveVNotArrived.
+  ///
+  /// In it, this message translates to:
+  /// **'La versione è al sicuro sul computer, ma non è arrivata su {service}.'**
+  String saveVNotArrived(String service);
+
+  /// No description provided for @saveVOwner.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove metterlo'**
+  String get saveVOwner;
+
+  /// No description provided for @saveVOwnerMine.
+  ///
+  /// In it, this message translates to:
+  /// **'{user}, il tuo spazio'**
+  String saveVOwnerMine(String user);
+
+  /// No description provided for @saveVPasteWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea il repository su {service}, vuoto, e incolla qui il suo indirizzo.'**
+  String saveVPasteWhy(String service);
+
+  /// No description provided for @saveVPasteLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo del repository'**
+  String get saveVPasteLabel;
+
+  /// No description provided for @saveVPasteBad.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo non è l\'indirizzo di un repository su {service}.'**
+  String saveVPasteBad(String service);
+
+  /// No description provided for @saveVNameTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'Su {service} c\'è già {repo}: scegli un altro nome.'**
+  String saveVNameTaken(String service, String repo);
+
+  /// No description provided for @saveVNotMade.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a creare {repo}: {why}'**
+  String saveVNotMade(String repo, String why);
+
+  /// No description provided for @saveVPullRequest.
+  ///
+  /// In it, this message translates to:
+  /// **'pull request'**
+  String get saveVPullRequest;
+
+  /// No description provided for @saveVMergeRequest.
+  ///
+  /// In it, this message translates to:
+  /// **'merge request'**
+  String get saveVMergeRequest;
+
+  /// No description provided for @saveVWhereOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche online'**
+  String get saveVWhereOnline;
 }
 
 class _AppLocalizationsDelegate

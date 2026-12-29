@@ -1396,7 +1396,7 @@
   "historyNotSaved": "non salvato",
   "historyBranches": "Rami del progetto",
   "historyDetached": "versione staccata",
-  "historyAheadBehindTooltip": "Commit da pubblicare e da scaricare rispetto a GitHub",
+  "historyAheadBehindTooltip": "Versioni da pubblicare e da scaricare, rispetto al progetto online",
   "historyAheadBehind": "↑{ahead} da pubblicare · ↓{behind}",
   "@historyAheadBehind": {
     "placeholders": {
@@ -1408,7 +1408,6 @@
       }
     }
   },
-  "historyPullFromGithub": "Aggiorna da GitHub ↓",
   "historySearchHint": "Cerca commit, file, autore…",
   "historyNoGitBody": "Questa cartella non ha ancora una cronologia: con git ogni versione salvata resta, e ci puoi tornare.",
   "historyInitGit": "Inizializza git",
@@ -1525,7 +1524,6 @@
     }
   },
   "historyDeleteBackupBody": "I commit che solo questa copia tiene non si potranno più riavere.",
-  "historyOnGithub": "SU GITHUB",
   "historyFilesCount": "{count, plural, =1{1 FILE} other{{count} FILE}}",
   "@historyFilesCount": {
     "placeholders": {
@@ -1552,12 +1550,10 @@
   "historyModelBusy": "Il modello è occupato: chiedi il riassunto quando vuoi.",
   "historySummarize": "Riassumi",
   "historyReadingCommit": "Leggo il commit…",
-  "historyUpdated": "Aggiornato da GitHub.",
-  "historyUpdateTitle": "Aggiorna da GitHub",
-  "historyAskingGithub": "Chiedo a GitHub cosa c'è di nuovo…",
-  "historyNoUpstream": "Questo ramo non segue nessun ramo su GitHub: non c'è niente da scaricare.",
+  "historyUpdated": "Aggiornato: qui c'è tutto quello che era online.",
+  "historyNoUpstream": "Questo ramo non è ancora online: non c'è niente da scaricare.",
   "historyTerminalCommands": "Comandi per il terminale",
-  "historyUpToDate": "Sei già aggiornato con GitHub.",
+  "historyUpToDate": "Sei già aggiornato.",
   "historyIncoming": "{count, plural, =1{Arriva 1 commit:} other{Arrivano {count} commit:}}",
   "@historyIncoming": {
     "placeholders": {
@@ -1566,7 +1562,7 @@
       }
     }
   },
-  "historyThrownAwayBack": "Tornano dei commit che avevi buttato via con «Butta via»: GitHub li ha ancora.",
+  "historyThrownAwayBack": "Tornano dei commit che avevi buttato via con «Butta via»: online ci sono ancora.",
   "historyBringThemBack": "Sì, riportali",
   "historyUpdate": "Aggiorna",
   "historyCloseEsc": "Chiudi (Esc)",
@@ -1723,7 +1719,6 @@
       }
     }
   },
-  "historyPublishTitle": "Pubblicare su GitHub?",
   "historyNotNow": "Non ora",
   "historyPublish": "Pubblica",
   "historySavedNotPublished": "Versione salvata, non pubblicata.",
@@ -20456,18 +20451,6 @@
   "saveVVisibilityUnknown": "Visibilità sconosciuta",
   "saveVWhereLocal": "Solo su questo computer",
   "saveVWhereLocalHint": "Niente va su internet. Puoi pubblicarla dopo.",
-  "saveVWhereGithub": "Anche su GitHub",
-  "saveVWhereGithubHint": "Prima di pubblicare ti mostro che cosa parte.",
-  "saveVShortNoRepo": "Il progetto non è ancora su GitHub.",
-  "saveVShortSignIn": "Serve l'accesso a GitHub.",
-  "saveVShortElsewhere": "Il progetto è su {host}, non su GitHub.",
-  "@saveVShortElsewhere": {
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
-  },
   "saveVShortNotRepo": "Prima serve un repository git.",
   "saveVViaApp": "con l'app BrainiacPlus",
   "saveVViaGh": "con il programma gh",
@@ -20484,17 +20467,6 @@
     }
   },
   "saveVGiveAccess": "Dai l'accesso su GitHub",
-  "saveVNotFound": "GitHub non trova {repo} con l'account {login}: può essere di un altro account, o non esserci più.",
-  "@saveVNotFound": {
-    "placeholders": {
-      "repo": {
-        "type": "String"
-      },
-      "login": {
-        "type": "String"
-      }
-    }
-  },
   "saveVReadOnly": "L'account {login} può leggere questo repository, non scriverci.",
   "@saveVReadOnly": {
     "placeholders": {
@@ -20503,7 +20475,6 @@
       }
     }
   },
-  "saveVArchived": "Il repository è archiviato: su GitHub si può solo leggere.",
   "saveVElsewhereSsh": "Il progetto è su {host}. Pubblica lì con la tua chiave ssh; chi può leggerlo lo sai solo da lì.",
   "@saveVElsewhereSsh": {
     "placeholders": {
@@ -20512,29 +20483,11 @@
       }
     }
   },
-  "saveVElsewhere": "Il progetto è su {host}: da qui si pubblica solo su GitHub.",
-  "@saveVElsewhere": {
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
-  },
-  "saveVUnreachable": "GitHub non risponde. Puoi salvare sul computer e pubblicare dopo.",
   "saveVNotRepo": "Questa cartella non è un repository git suo: crealo dal pannello GIT del progetto.",
   "saveVPublicWhy": "Pubblico: chiunque su internet legge il codice e tutte le versioni.",
   "saveVPrivateWhy": "Privato: lo vedi solo tu e chi inviti.",
   "saveVBranch": "Ramo",
   "saveVNoBranch": "Nessun ramo attivo: aprine uno dalla cronologia.",
-  "saveVBranchNew": "{branch}, nuovo su GitHub",
-  "@saveVBranchNew": {
-    "placeholders": {
-      "branch": {
-        "type": "String"
-      }
-    }
-  },
-  "saveVPr": "Pull request",
   "saveVPrUpdates": "N. {number}, si aggiorna da sola: {title}",
   "@saveVPrUpdates": {
     "placeholders": {
@@ -20562,14 +20515,6 @@
       }
     }
   },
-  "saveVPrFailed": "Le versioni sono su GitHub, la pull request no: {why}",
-  "@saveVPrFailed": {
-    "placeholders": {
-      "why": {
-        "type": "String"
-      }
-    }
-  },
   "saveVWaiting": "In attesa",
   "saveVAlready": "{count, plural, =1{1 versione già salvata parte insieme a questa.} other{{count} versioni già salvate partono insieme a questa.}}",
   "@saveVAlready": {
@@ -20579,15 +20524,6 @@
       }
     }
   },
-  "saveVBehind": "{count, plural, =1{Su GitHub c'è 1 versione che qui manca: aggiorna prima di pubblicare.} other{Su GitHub ci sono {count} versioni che qui mancano: aggiorna prima di pubblicare.}}",
-  "@saveVBehind": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "saveVNewRepoWhy": "Il progetto non è ancora su GitHub: scegli il nome e chi può vederlo.",
   "saveVFindInText": "Cerca nel testo",
   "saveVRepoName": "Nome del repository",
   "saveVRepoNameBad": "Usa lettere, numeri, punto, trattino.",
@@ -20614,12 +20550,10 @@
     }
   },
   "saveVFinishRepo": "Prima finisci i tre passi su GitHub.",
-  "saveVFinishGithub": "Prima completa il collegamento a GitHub, o salva solo sul computer.",
   "saveVWhere": "Dove",
   "saveVWhoReads": "Chi lo vede",
   "saveVReadersPrivate": "Solo tu e chi hai invitato.",
   "saveVReadersPublic": "Chiunque su internet.",
-  "saveVReadersUnknown": "GitHub non l'ha detto: controlla prima di pubblicare.",
   "saveVLeaves": "Che cosa parte",
   "saveVVersions": "{count, plural, =1{1 versione} other{{count} versioni}}",
   "@saveVVersions": {
@@ -20630,14 +20564,6 @@
     }
   },
   "saveVNewRepoTag": "repository nuovo",
-  "saveVOpenPr": "Apri anche una pull request verso {base}",
-  "@saveVOpenPr": {
-    "placeholders": {
-      "base": {
-        "type": "String"
-      }
-    }
-  },
   "saveVOpenPrHint": "Chiede di unire questo ramo a {base}. Non lo unisce da sola.",
   "@saveVOpenPrHint": {
     "placeholders": {
@@ -20646,7 +20572,6 @@
       }
     }
   },
-  "saveVSeePr": "Apri la pull request",
   "saveVPublishedOn": "Salvata e pubblicata su {repo}.",
   "@saveVPublishedOn": {
     "placeholders": {
@@ -20655,7 +20580,6 @@
       }
     }
   },
-  "saveVSavedNotSent": "La versione è al sicuro sul computer, ma non è arrivata su GitHub.",
   "saveVNotSentTitle": "Non pubblicata",
   "saveVDoneTitle": "Pubblicata",
   "saveVAlreadySafe": "La versione è già salvata sul computer.",
@@ -21816,5 +21740,87 @@
   "giLinkGitlabDocs": "Guida di GitLab ai token",
   "gitcEnded": "scaduto {day}",
   "@gitcEnded": {"placeholders": {"day": {"type": "String"}}},
-  "gitcErrOver": "Il token è scaduto: con uno nuovo riprendi da dove eri."
+  "gitcErrOver": "Il token è scaduto: con uno nuovo riprendi da dove eri.",
+  "historyPullFrom": "Aggiorna da {service} ↓",
+  "@historyPullFrom": {"placeholders": {"service": {"type": "String"}}},
+  "historyPull": "Aggiorna ↓",
+  "historyOnline": "ONLINE",
+  "historyUpdateFrom": "Aggiorna da {service}",
+  "@historyUpdateFrom": {"placeholders": {"service": {"type": "String"}}},
+  "historyUpdatePlain": "Aggiorna il progetto",
+  "historyAskingServer": "Chiedo al server che cosa c'è di nuovo…",
+  "historyPublishOn": "Pubblicare su {service}?",
+  "@historyPublishOn": {"placeholders": {"service": {"type": "String"}}},
+  "saveVWhereOn": "Anche su {service}",
+  "@saveVWhereOn": {"placeholders": {"service": {"type": "String"}}},
+  "saveVWhereOnHint": "Prima di pubblicare ti mostro che cosa parte.",
+  "saveVShortNew": "Un repository nuovo, come {user}.",
+  "@saveVShortNew": {"placeholders": {"user": {"type": "String"}}},
+  "saveVShortNotYet": "Il progetto non è ancora su {service}.",
+  "@saveVShortNotYet": {"placeholders": {"service": {"type": "String"}}},
+  "saveVShortAccess": "Serve l'accesso a {service}.",
+  "@saveVShortAccess": {"placeholders": {"service": {"type": "String"}}},
+  "saveVShortUnknown": "Un server non ancora collegato.",
+  "saveVShortTokenOver": "Il token non vale più.",
+  "saveVShortPlain": "Indirizzo non cifrato.",
+  "saveVReading": "Leggo {service}…",
+  "@saveVReading": {"placeholders": {"service": {"type": "String"}}},
+  "saveVUnread": "{service} non risponde ora.",
+  "@saveVUnread": {"placeholders": {"service": {"type": "String"}}},
+  "saveVOpenOn": "Apri su {service}",
+  "@saveVOpenOn": {"placeholders": {"service": {"type": "String"}}},
+  "saveVNoSuchRepo": "{service} non trova {repo} con l'account {login}: può essere di un altro account, o non esserci più.",
+  "@saveVNoSuchRepo": {"placeholders": {"service": {"type": "String"}, "repo": {"type": "String"}, "login": {"type": "String"}}},
+  "saveVReadOnlyThere": "Il repository è archiviato: su {service} si può solo leggere.",
+  "@saveVReadOnlyThere": {"placeholders": {"service": {"type": "String"}}},
+  "saveVNotConnected": "Il progetto è su {host}, che qui non è collegato. Collegalo con un token, e pubblichi da qui.",
+  "@saveVNotConnected": {"placeholders": {"host": {"type": "String"}}},
+  "saveVNoServer": "L'indirizzo del progetto non è quello di un server: da qui non si pubblica.",
+  "saveVPlainHttp": "L'indirizzo del progetto su {host} comincia per http: password e codice viaggerebbero in chiaro. Cambialo in https dal terminale, con git remote set-url origin.",
+  "@saveVPlainHttp": {"placeholders": {"host": {"type": "String"}}},
+  "saveVConnect": "Collega {service}",
+  "@saveVConnect": {"placeholders": {"service": {"type": "String"}}},
+  "saveVConnectWhy": "Collega {service} una volta, con un token che resta su questo computer: poi pubblichi sempre da qui.",
+  "@saveVConnectWhy": {"placeholders": {"service": {"type": "String"}}},
+  "saveVTokenOver": "{service} non accetta più il token: è scaduto o è stato revocato. Con uno nuovo riprendi da qui.",
+  "@saveVTokenOver": {"placeholders": {"service": {"type": "String"}}},
+  "saveVSilent": "{service} non risponde. Puoi salvare sul computer e pubblicare dopo.",
+  "@saveVSilent": {"placeholders": {"service": {"type": "String"}}},
+  "saveVBranchNewOn": "{branch}, nuovo su {service}",
+  "@saveVBranchNewOn": {"placeholders": {"branch": {"type": "String"}, "service": {"type": "String"}}},
+  "saveVMissing": "{count, plural, =1{Su {service} c'è 1 versione che qui manca: aggiorna prima di pubblicare.} other{Su {service} ci sono {count} versioni che qui mancano: aggiorna prima di pubblicare.}}",
+  "@saveVMissing": {"placeholders": {"count": {"type": "int"}, "service": {"type": "String"}}},
+  "saveVNewOn": "Il progetto non è ancora su {service}: scegli il nome e chi può vederlo.",
+  "@saveVNewOn": {"placeholders": {"service": {"type": "String"}}},
+  "saveVFinishOn": "Prima completa il collegamento a {service}, o salva solo sul computer.",
+  "@saveVFinishOn": {"placeholders": {"service": {"type": "String"}}},
+  "saveVRequestFailed": "Le versioni sono su {service}, la {request} no: {why}",
+  "@saveVRequestFailed": {"placeholders": {"service": {"type": "String"}, "request": {"type": "String"}, "why": {"type": "String"}}},
+  "saveVOpenRequest": "Apri anche una {request} verso {base}",
+  "@saveVOpenRequest": {"placeholders": {"request": {"type": "String"}, "base": {"type": "String"}}},
+  "saveVSeeRequest": "Apri la {request}",
+  "@saveVSeeRequest": {"placeholders": {"request": {"type": "String"}}},
+  "saveVReadersUntold": "{service} non lo dice: controlla prima di pubblicare.",
+  "@saveVReadersUntold": {"placeholders": {"service": {"type": "String"}}},
+  "saveVReadersInternal": "Chiunque abbia un account su {service}.",
+  "@saveVReadersInternal": {"placeholders": {"service": {"type": "String"}}},
+  "saveVInternalWhy": "Interno: legge il codice chiunque abbia un account su {service}.",
+  "@saveVInternalWhy": {"placeholders": {"service": {"type": "String"}}},
+  "saveVNotArrived": "La versione è al sicuro sul computer, ma non è arrivata su {service}.",
+  "@saveVNotArrived": {"placeholders": {"service": {"type": "String"}}},
+  "saveVOwner": "Dove metterlo",
+  "saveVOwnerMine": "{user}, il tuo spazio",
+  "@saveVOwnerMine": {"placeholders": {"user": {"type": "String"}}},
+  "saveVPasteWhy": "Crea il repository su {service}, vuoto, e incolla qui il suo indirizzo.",
+  "@saveVPasteWhy": {"placeholders": {"service": {"type": "String"}}},
+  "saveVPasteLabel": "Indirizzo del repository",
+  "saveVPasteBad": "Questo non è l'indirizzo di un repository su {service}.",
+  "@saveVPasteBad": {"placeholders": {"service": {"type": "String"}}},
+  "saveVNameTaken": "Su {service} c'è già {repo}: scegli un altro nome.",
+  "@saveVNameTaken": {"placeholders": {"service": {"type": "String"}, "repo": {"type": "String"}}},
+  "saveVNotMade": "Non riesco a creare {repo}: {why}",
+  "@saveVNotMade": {"placeholders": {"repo": {"type": "String"}, "why": {"type": "String"}}},
+  "saveVPullRequest": "pull request",
+  "saveVMergeRequest": "merge request",
+  "saveVWhereOnline": "Anche online"
 }

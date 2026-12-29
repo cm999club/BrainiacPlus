@@ -191,6 +191,22 @@ abstract class GitHostApi {
   void close();
 }
 
+/// Asks the server of [account] something, and closes the way after it.
+/// Throws [GitHostException], also for a server with no API.
+Future<T> askHost<T>(
+  GitHostAccount account,
+  Future<T> Function(GitHostApi api) ask, {
+  http.Client Function() open = http.Client.new,
+}) async {
+  final api = GitHostApi.of(account, open: open);
+  if (api == null) throw const GitHostException(GitHostProblem.notTheApi);
+  try {
+    return await ask(api);
+  } finally {
+    api.close();
+  }
+}
+
 /// The requests of a [GitHostApi]: the token travels only in a header, only
 /// to its own server, and a redirect is never followed.
 class GitHostHttp {

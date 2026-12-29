@@ -360,6 +360,13 @@ class GhPublisher {
       return 'Nome di repo non valido: «$name». Solo lettere, cifre, '
           '«.», «_» e «-», senza owner e senza «-» iniziale.';
     }
+    return firstPushRefusal(root, f);
+  }
+
+  /// Why [root] cannot leave this computer for the first time, on any
+  /// service, or null: the checks of [publishRefusal] but the name's.
+  Future<String?> firstPushRefusal(String root, OutgoingFacts f) async {
+    if (f.refusal != null) return f.refusal;
     if (f.repo.hasOrigin) {
       return 'Il progetto ha già un remote origin: usa action "push".';
     }
@@ -544,14 +551,18 @@ class GhPublisher {
     if (!isGithubRepoName(repo)) {
       throw ArgumentError.value(repo, 'repo', 'not owner/name');
     }
-    return git([
-      '-C',
-      root,
-      'remote',
-      'add',
-      'origin',
-      'https://github.com/$repo.git',
-    ]);
+    return connectTo(root, Uri.parse('https://github.com/$repo.git'));
+  }
+
+  /// `git remote add origin REMOTE`, on any service: https, with no user
+  /// and no password in it.
+  Future<ProcessRunResult> connectTo(String root, Uri remote) {
+    if (!remote.isScheme('https') ||
+        remote.host.isEmpty ||
+        remote.userInfo.isNotEmpty) {
+      throw ArgumentError.value(remote.host, 'remote', 'not a plain https URL');
+    }
+    return git(['-C', root, 'remote', 'add', 'origin', '$remote']);
   }
 
   /// Opens a pull request from [head] into [base], both branches of [repo];

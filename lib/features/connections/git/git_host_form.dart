@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +23,7 @@ class GitHostForm extends ConsumerStatefulWidget {
     super.key,
     this.gitlabCom = false,
     this.server,
+    this.address,
     required this.onDone,
     this.onClose,
   });
@@ -30,6 +33,9 @@ class GitHostForm extends ConsumerStatefulWidget {
 
   /// A server known already: only its token is asked for.
   final GitHostFound? server;
+
+  /// An address to start from, looked at at once.
+  final String? address;
 
   /// The account is kept.
   final ValueChanged<GitHostAccount> onDone;
@@ -47,7 +53,7 @@ class _GitHostFormState extends ConsumerState<GitHostForm> {
     kind: GitHostKind.gitlab,
   );
 
-  final _address = TextEditingController();
+  late final _address = TextEditingController(text: widget.address);
   final _token = TextEditingController();
   final _user = TextEditingController();
   final _repo = TextEditingController();
@@ -62,6 +68,17 @@ class _GitHostFormState extends ConsumerState<GitHostForm> {
 
   /// The address is GitHub's, which has a tab of its own.
   bool _isGithub = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.address != null) {
+      // The words of an error need the context, which is not there yet.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_look());
+      });
+    }
+  }
 
   @override
   void dispose() {

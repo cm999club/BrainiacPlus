@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
 import 'package:brainiac_plus/core/services/github/gh_publisher.dart';
 import 'package:brainiac_plus/core/services/github/github_app.dart';
@@ -47,7 +48,7 @@ void main() {
   tearDown(() => repo.dispose());
 
   /// GitHub answering [api] by path; anything else is a 404.
-  Future<GithubDestination> read(
+  Future<PublishDestination> read(
     Map<String, Object?> api, {
     bool viaApp = false,
     GhAuth auth = const GhAuth(installed: true, activeLogin: 'me'),
@@ -73,11 +74,11 @@ void main() {
     final d = await read({'repos/me/shop': _repo(private: false)});
     expect(d.state, DestinationState.ready);
     expect(
-      (d.login, d.repo, d.isPrivate, d.branch),
-      ('me', 'me/shop', false, 'main'),
+      (d.login, d.repo, d.visibility, d.branch),
+      ('me', 'me/shop', RepoVisibility.public, 'main'),
     );
     expect(d.canPush, isTrue);
-    expect(d.canOpenPr, isFalse, reason: 'on the main branch');
+    expect(d.canOpenRequest, isFalse, reason: 'on the main branch');
   });
 
   test(
@@ -87,7 +88,7 @@ void main() {
       await repo.git(['switch', '-q', '-c', 'menu/new']);
       const pulls = 'repos/me/shop/pulls?state=open&head=me%3Amenu%2Fnew';
       final fresh = await read({'repos/me/shop': _repo(), pulls: <Object>[]});
-      expect(fresh.canOpenPr, isTrue);
+      expect(fresh.canOpenRequest, isTrue);
       final fed = await read({
         'repos/me/shop': _repo(),
         pulls: [
@@ -99,8 +100,8 @@ void main() {
           },
         ],
       });
-      expect(fed.pr?.number, 12);
-      expect(fed.canOpenPr, isFalse);
+      expect(fed.request?.number, 12);
+      expect(fed.canOpenRequest, isFalse);
     },
   );
 
@@ -137,7 +138,7 @@ void main() {
       },
     }, viaApp: true);
     expect(d.state, DestinationState.appNotAllowed);
-    expect(d.isPrivate, isFalse);
+    expect(d.visibility, RepoVisibility.public);
     expect(d.canPush, isFalse);
 
     // A private one it cannot see: a 404, the same meaning.
@@ -191,7 +192,7 @@ void main() {
     final d = await read({
       'repos/me/shop': {..._repo(), 'private': null},
     });
-    expect(d.isPrivate, isNull);
+    expect(d.visibility, isNull);
   });
 
   test('over ssh the push goes with the person\'s key', () async {

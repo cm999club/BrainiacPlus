@@ -79,6 +79,6 @@ void main() {
 
   testWidgets('up to date', (t) async {
     await _open(t, _fakes(), _update);
-    expect(find.text('Sei già aggiornato con GitHub.'), findsOneWidget);
+    expect(find.text('Sei già aggiornato.'), findsOneWidget);
   });
 }

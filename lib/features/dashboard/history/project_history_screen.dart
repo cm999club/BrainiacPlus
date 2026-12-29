@@ -213,6 +213,7 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final branch = ref.watch(headBranchProvider(projectPath)).valueOrNull;
     final ab = ref.watch(aheadBehindProvider(projectPath)).valueOrNull;
+    final online = ref.watch(onlinePlaceProvider(projectPath));
     final filter = ref.watch(historyFilterProvider(projectPath));
     void setFilter(AuthorFilter f) =>
         ref.read(historyFilterProvider(projectPath).notifier).state = (
@@ -270,7 +271,11 @@ class _Header extends ConsumerWidget {
               key: const ValueKey('hist.update.open'),
               onPressed: () => showUpdate(context, projectPath),
               icon: const Icon(AppIcons.download, size: 16),
-              label: Text(context.l10n.historyPullFromGithub),
+              label: Text(
+                online == null
+                    ? context.l10n.historyPull
+                    : context.l10n.historyPullFrom(online.name),
+              ),
             ),
           ],
         ),

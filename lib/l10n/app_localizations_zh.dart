@@ -1825,15 +1825,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyDetached => '分离的版本';
 
   @override
-  String get historyAheadBehindTooltip => '相对 GitHub 待发布和待下载的提交';
+  String get historyAheadBehindTooltip => '相对于线上项目，待发布和待下载的版本';
 
   @override
   String historyAheadBehind(String ahead, String behind) {
     return '↑$ahead 待发布 · ↓$behind';
   }
-
-  @override
-  String get historyPullFromGithub => '从 GitHub 更新 ↓';
 
   @override
   String get historySearchHint => '搜索提交、文件、作者…';
@@ -2019,9 +2016,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyDeleteBackupBody => '只有这个副本保存的提交将无法再恢复。';
 
   @override
-  String get historyOnGithub => 'GITHUB 上';
-
-  @override
   String historyFilesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2067,22 +2061,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyReadingCommit => '正在读取提交…';
 
   @override
-  String get historyUpdated => '已从 GitHub 更新。';
+  String get historyUpdated => '已更新：线上的内容都在这里了。';
 
   @override
-  String get historyUpdateTitle => '从 GitHub 更新';
-
-  @override
-  String get historyAskingGithub => '正在向 GitHub 查询新内容…';
-
-  @override
-  String get historyNoUpstream => '此分支没有跟踪 GitHub 上的任何分支：没有可下载的内容。';
+  String get historyNoUpstream => '这个分支还没有上线：没有可下载的内容。';
 
   @override
   String get historyTerminalCommands => '终端命令';
 
   @override
-  String get historyUpToDate => '你已与 GitHub 保持同步。';
+  String get historyUpToDate => '已经是最新的了。';
 
   @override
   String historyIncoming(int count) {
@@ -2095,7 +2083,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get historyThrownAwayBack => '你用“丢弃”丢掉的一些提交会回来：GitHub 上还保留着它们。';
+  String get historyThrownAwayBack => '你用“丢弃”扔掉的一些提交会回来：它们在线上还在。';
 
   @override
   String get historyBringThemBack => '是，恢复它们';
@@ -2272,9 +2260,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String historySavedNotPublishedWhy(String reason) {
     return '版本已保存。未发布：$reason';
   }
-
-  @override
-  String get historyPublishTitle => '发布到 GitHub？';
 
   @override
   String get historyNotNow => '暂不';
@@ -29744,23 +29729,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveVWhereLocalHint => '不会上传到网络，可以稍后发布。';
 
   @override
-  String get saveVWhereGithub => '同时发布到 GitHub';
-
-  @override
-  String get saveVWhereGithubHint => '发布前会显示要上传的内容。';
-
-  @override
-  String get saveVShortNoRepo => '该项目尚未在 GitHub 上。';
-
-  @override
-  String get saveVShortSignIn => '需要登录 GitHub。';
-
-  @override
-  String saveVShortElsewhere(String host) {
-    return '该项目位于 $host，不在 GitHub 上。';
-  }
-
-  @override
   String get saveVShortNotRepo => '需要先创建 git 仓库。';
 
   @override
@@ -29790,30 +29758,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveVGiveAccess => '在 GitHub 上授权';
 
   @override
-  String saveVNotFound(String repo, String login) {
-    return '使用账号 $login 在 GitHub 上找不到 $repo：可能属于其他账号或已被删除。';
-  }
-
-  @override
   String saveVReadOnly(String login) {
     return '账号 $login 只能读取此仓库，无法写入。';
   }
 
   @override
-  String get saveVArchived => '该仓库已归档：在 GitHub 上只能读取。';
-
-  @override
   String saveVElsewhereSsh(String host) {
     return '该项目位于 $host，将使用你的 ssh 密钥发布；谁能读取只能在该站点查看。';
   }
-
-  @override
-  String saveVElsewhere(String host) {
-    return '该项目位于 $host：此处只能发布到 GitHub。';
-  }
-
-  @override
-  String get saveVUnreachable => 'GitHub 无响应。可以先保存到电脑，稍后再发布。';
 
   @override
   String get saveVNotRepo => '此文件夹不是独立的 git 仓库：请从项目的 GIT 面板创建。';
@@ -29831,14 +29783,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveVNoBranch => '没有活动分支：请从历史记录中打开一个。';
 
   @override
-  String saveVBranchNew(String branch) {
-    return '$branch（GitHub 上的新分支）';
-  }
-
-  @override
-  String get saveVPr => '拉取请求';
-
-  @override
   String saveVPrUpdates(String number, String title) {
     return '第 $number 号，将自动更新：$title';
   }
@@ -29854,11 +29798,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String saveVPrFailed(String why) {
-    return '版本已上传到 GitHub，但拉取请求未创建：$why';
-  }
-
-  @override
   String get saveVWaiting => '等待中';
 
   @override
@@ -29870,19 +29809,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String saveVBehind(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'GitHub 上有 $count 个本地缺少的版本：请先更新再发布。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get saveVNewRepoWhy => '该项目尚未在 GitHub 上：请选择名称和可见范围。';
 
   @override
   String get saveVFindInText => '在文本中搜索';
@@ -29926,9 +29852,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveVFinishRepo => '请先完成 GitHub 上的三个步骤。';
 
   @override
-  String get saveVFinishGithub => '请先完成 GitHub 连接，或仅保存到电脑。';
-
-  @override
   String get saveVWhere => '位置';
 
   @override
@@ -29939,9 +29862,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveVReadersPublic => '互联网上的任何人。';
-
-  @override
-  String get saveVReadersUnknown => 'GitHub 未说明：发布前请确认。';
 
   @override
   String get saveVLeaves => '上传内容';
@@ -29960,25 +29880,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveVNewRepoTag => '新仓库';
 
   @override
-  String saveVOpenPr(String base) {
-    return '同时创建合并到 $base 的拉取请求';
-  }
-
-  @override
   String saveVOpenPrHint(String base) {
     return '请求将此分支合并到 $base，不会自动合并。';
   }
 
   @override
-  String get saveVSeePr => '打开拉取请求';
-
-  @override
   String saveVPublishedOn(String repo) {
     return '已保存并发布到 $repo。';
   }
-
-  @override
-  String get saveVSavedNotSent => '版本已安全保存在电脑上，但未上传到 GitHub。';
 
   @override
   String get saveVNotSentTitle => '未发布';
@@ -32973,4 +32882,221 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gitcErrOver => '令牌已过期：换一个新的即可继续。';
+
+  @override
+  String historyPullFrom(String service) {
+    return '从 $service 更新 ↓';
+  }
+
+  @override
+  String get historyPull => '更新 ↓';
+
+  @override
+  String get historyOnline => '线上';
+
+  @override
+  String historyUpdateFrom(String service) {
+    return '从 $service 更新';
+  }
+
+  @override
+  String get historyUpdatePlain => '更新项目';
+
+  @override
+  String get historyAskingServer => '正在询问服务器有什么新内容…';
+
+  @override
+  String historyPublishOn(String service) {
+    return '发布到 $service？';
+  }
+
+  @override
+  String saveVWhereOn(String service) {
+    return '同时放到 $service';
+  }
+
+  @override
+  String get saveVWhereOnHint => '发布前会先给你看要发出的内容。';
+
+  @override
+  String saveVShortNew(String user) {
+    return '以 $user 的身份新建一个仓库。';
+  }
+
+  @override
+  String saveVShortNotYet(String service) {
+    return '项目还没有放到 $service。';
+  }
+
+  @override
+  String saveVShortAccess(String service) {
+    return '需要登录 $service。';
+  }
+
+  @override
+  String get saveVShortUnknown => '尚未连接的服务器。';
+
+  @override
+  String get saveVShortTokenOver => '令牌已失效。';
+
+  @override
+  String get saveVShortPlain => '地址未加密。';
+
+  @override
+  String saveVReading(String service) {
+    return '正在读取 $service…';
+  }
+
+  @override
+  String saveVUnread(String service) {
+    return '$service 暂时没有回应。';
+  }
+
+  @override
+  String saveVOpenOn(String service) {
+    return '在 $service 上打开';
+  }
+
+  @override
+  String saveVNoSuchRepo(String service, String repo, String login) {
+    return '$service 用账号 $login 找不到 $repo：它可能属于别的账号，或已不存在。';
+  }
+
+  @override
+  String saveVReadOnlyThere(String service) {
+    return '仓库已归档：在 $service 上只能读取。';
+  }
+
+  @override
+  String saveVNotConnected(String host) {
+    return '项目在 $host 上，但这里还没有连接它。用令牌连接后，就能从这里发布。';
+  }
+
+  @override
+  String get saveVNoServer => '项目的地址不是服务器地址：无法从这里发布。';
+
+  @override
+  String saveVPlainHttp(String host) {
+    return '项目在 $host 上的地址以 http 开头：密码和代码会以明文传输。请在终端用 git remote set-url origin 改成 https。';
+  }
+
+  @override
+  String saveVConnect(String service) {
+    return '连接 $service';
+  }
+
+  @override
+  String saveVConnectWhy(String service) {
+    return '只需连接一次 $service，令牌留在这台电脑上：之后都从这里发布。';
+  }
+
+  @override
+  String saveVTokenOver(String service) {
+    return '$service 不再接受这个令牌：它已过期或被撤销。换一个新的就能从这里继续。';
+  }
+
+  @override
+  String saveVSilent(String service) {
+    return '$service 没有回应。你可以先保存在电脑上，稍后再发布。';
+  }
+
+  @override
+  String saveVBranchNewOn(String branch, String service) {
+    return '$branch，在 $service 上是新的';
+  }
+
+  @override
+  String saveVMissing(int count, String service) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$service 上有 $count 个版本这里没有：请先更新再发布。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveVNewOn(String service) {
+    return '项目还没有放到 $service：选好名称和谁能看到。';
+  }
+
+  @override
+  String saveVFinishOn(String service) {
+    return '请先完成与 $service 的连接，或只保存在电脑上。';
+  }
+
+  @override
+  String saveVRequestFailed(String service, String request, String why) {
+    return '版本已在 $service 上，但 $request 没有创建：$why';
+  }
+
+  @override
+  String saveVOpenRequest(String request, String base) {
+    return '同时创建合入 $base 的 $request';
+  }
+
+  @override
+  String saveVSeeRequest(String request) {
+    return '打开 $request';
+  }
+
+  @override
+  String saveVReadersUntold(String service) {
+    return '$service 没有说明：发布前请先确认。';
+  }
+
+  @override
+  String saveVReadersInternal(String service) {
+    return '任何在 $service 有账号的人。';
+  }
+
+  @override
+  String saveVInternalWhy(String service) {
+    return '内部：任何在 $service 有账号的人都能读代码。';
+  }
+
+  @override
+  String saveVNotArrived(String service) {
+    return '版本已安全保存在电脑上，但没有送达 $service。';
+  }
+
+  @override
+  String get saveVOwner => '放在哪里';
+
+  @override
+  String saveVOwnerMine(String user) {
+    return '$user，你自己的空间';
+  }
+
+  @override
+  String saveVPasteWhy(String service) {
+    return '在 $service 上新建一个空仓库，再把它的地址粘贴到这里。';
+  }
+
+  @override
+  String get saveVPasteLabel => '仓库地址';
+
+  @override
+  String saveVPasteBad(String service) {
+    return '这不是 $service 上仓库的地址。';
+  }
+
+  @override
+  String saveVNameTaken(String service, String repo) {
+    return '$service 上已经有 $repo：请换个名称。';
+  }
+
+  @override
+  String saveVNotMade(String repo, String why) {
+    return '无法创建 $repo：$why';
+  }
+
+  @override
+  String get saveVPullRequest => '拉取请求';
+
+  @override
+  String get saveVMergeRequest => '合并请求';
+
+  @override
+  String get saveVWhereOnline => '同时放到线上';
 }

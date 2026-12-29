@@ -23,8 +23,10 @@ import 'package:brainiac_plus/core/git_hosts/git_host.dart';
 import 'package:brainiac_plus/core/git_hosts/git_host_api.dart';
 import 'package:brainiac_plus/core/git_hosts/git_host_connect.dart';
 import 'package:brainiac_plus/core/git_hosts/git_host_probe.dart';
+import 'package:brainiac_plus/core/git_hosts/git_remote.dart';
 import 'package:brainiac_plus/core/git_hosts/gitlab_api.dart';
 import 'package:brainiac_plus/core/git_hosts/io/ssh_folder.dart';
+import 'package:brainiac_plus/core/git_hosts/publish_destination.dart';
 import 'package:brainiac_plus/core/git_hosts/ssh/known_hosts.dart';
 import 'package:brainiac_plus/core/services/git/safe_git.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +72,19 @@ void main() {
         expect(account.expiresAt, next.expiresAt);
         stdout.writeln('renewed until ${next.expiresAt}');
       }
+
+      final place = PublishPlace.host(account.server, account.kind);
+      Future<PublishDestination> look(String? origin, String? branch) =>
+          readHostDestination(
+            place,
+            origin: origin == null ? null : GitRemote.tryParse(origin),
+            branch: branch,
+            account: account,
+            now: DateTime.now(),
+          );
+      final fresh = await look(null, 'main');
+      expect(fresh.state, DestinationState.noRepository);
+      expect(fresh.canCreate, isTrue);
 
       final api = GitHostApi.of(account)!;
       addTearDown(api.close);
@@ -126,7 +141,8 @@ void main() {
       File('$root/README.md').writeAsStringSync('# Live check\n');
       await git(['add', '-A']);
       await git(['commit', '-q', '-m', 'one']);
-      await git(['remote', 'add', 'origin', '${made.page}.git']);
+      final origin = '${httpsRemote(account.server, made.path)}';
+      await git(['remote', 'add', 'origin', origin]);
       await git(['push', '-u', 'origin', 'main']);
       await git(['switch', '-c', 'step']);
       File('$root/README.md').writeAsStringSync('# Live check\n\nTwo.\n');
@@ -151,6 +167,14 @@ void main() {
         body: 'From the live check.',
       );
       expect((await api.requestOf(there, 'step'))!.number, request.number);
+      final seen = await look(origin, 'step');
+      expect(seen.state, DestinationState.ready);
+      expect(seen.visibility, RepoVisibility.private);
+      expect(seen.request!.number, request.number);
+      expect(
+        (await look('$origin-missing', 'main')).state,
+        DestinationState.notFound,
+      );
       expect([for (final r in await api.recent()) r.path], contains(made.path));
       stdout.writeln('request: ${request.page}');
 

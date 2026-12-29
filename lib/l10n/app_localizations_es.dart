@@ -1893,15 +1893,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyAheadBehindTooltip =>
-      'Commits por publicar y por descargar respecto a GitHub';
+      'Versiones por publicar y por descargar, respecto al proyecto en línea';
 
   @override
   String historyAheadBehind(String ahead, String behind) {
     return '↑$ahead por publicar · ↓$behind';
   }
-
-  @override
-  String get historyPullFromGithub => 'Actualizar desde GitHub ↓';
 
   @override
   String get historySearchHint => 'Buscar commits, archivos, autor…';
@@ -2097,9 +2094,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los commits que solo guarda esta copia no se podrán recuperar.';
 
   @override
-  String get historyOnGithub => 'EN GITHUB';
-
-  @override
   String historyFilesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2147,23 +2141,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyReadingCommit => 'Leyendo el commit…';
 
   @override
-  String get historyUpdated => 'Actualizado desde GitHub.';
-
-  @override
-  String get historyUpdateTitle => 'Actualizar desde GitHub';
-
-  @override
-  String get historyAskingGithub => 'Preguntando a GitHub qué hay de nuevo…';
+  String get historyUpdated =>
+      'Actualizado: aquí está todo lo que había en línea.';
 
   @override
   String get historyNoUpstream =>
-      'Esta rama no sigue ninguna rama en GitHub: no hay nada que descargar.';
+      'Esta rama aún no está en línea: no hay nada que descargar.';
 
   @override
   String get historyTerminalCommands => 'Comandos para la terminal';
 
   @override
-  String get historyUpToDate => 'Ya estás al día con GitHub.';
+  String get historyUpToDate => 'Ya estás al día.';
 
   @override
   String historyIncoming(int count) {
@@ -2178,7 +2167,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyThrownAwayBack =>
-      'Vuelven commits que habías descartado con «Descartar»: GitHub todavía los tiene.';
+      'Vuelven commits que habías descartado con «Descartar»: en línea siguen estando.';
 
   @override
   String get historyBringThemBack => 'Sí, recupéralos';
@@ -2361,9 +2350,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String historySavedNotPublishedWhy(String reason) {
     return 'Versión guardada. No publicada: $reason';
   }
-
-  @override
-  String get historyPublishTitle => '¿Publicar en GitHub?';
 
   @override
   String get historyNotNow => 'Ahora no';
@@ -31338,23 +31324,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nada va a internet. Puedes publicarla después.';
 
   @override
-  String get saveVWhereGithub => 'También en GitHub';
-
-  @override
-  String get saveVWhereGithubHint => 'Antes de publicar te muestro qué sale.';
-
-  @override
-  String get saveVShortNoRepo => 'El proyecto aún no está en GitHub.';
-
-  @override
-  String get saveVShortSignIn => 'Hace falta acceder a GitHub.';
-
-  @override
-  String saveVShortElsewhere(String host) {
-    return 'El proyecto está en $host, no en GitHub.';
-  }
-
-  @override
   String get saveVShortNotRepo => 'Primero hace falta un repositorio git.';
 
   @override
@@ -31387,32 +31356,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveVGiveAccess => 'Dar acceso en GitHub';
 
   @override
-  String saveVNotFound(String repo, String login) {
-    return 'GitHub no encuentra $repo con la cuenta $login: puede ser de otra cuenta o ya no existir.';
-  }
-
-  @override
   String saveVReadOnly(String login) {
     return 'La cuenta $login puede leer este repositorio, no escribir en él.';
   }
 
   @override
-  String get saveVArchived =>
-      'El repositorio está archivado: en GitHub solo se puede leer.';
-
-  @override
   String saveVElsewhereSsh(String host) {
     return 'El proyecto está en $host. Publica allí con tu clave ssh; solo allí se ve quién puede leerlo.';
   }
-
-  @override
-  String saveVElsewhere(String host) {
-    return 'El proyecto está en $host: desde aquí solo se publica en GitHub.';
-  }
-
-  @override
-  String get saveVUnreachable =>
-      'GitHub no responde. Puedes guardar en el equipo y publicar después.';
 
   @override
   String get saveVNotRepo =>
@@ -31433,14 +31384,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ninguna rama activa: abre una desde el historial.';
 
   @override
-  String saveVBranchNew(String branch) {
-    return '$branch, nueva en GitHub';
-  }
-
-  @override
-  String get saveVPr => 'Pull request';
-
-  @override
   String saveVPrUpdates(String number, String title) {
     return 'N.º $number, se actualiza sola: $title';
   }
@@ -31456,11 +31399,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String saveVPrFailed(String why) {
-    return 'Las versiones están en GitHub, la pull request no: $why';
-  }
-
-  @override
   String get saveVWaiting => 'En espera';
 
   @override
@@ -31473,23 +31411,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String saveVBehind(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'En GitHub hay $count versiones que faltan aquí: actualiza antes de publicar.',
-      one:
-          'En GitHub hay 1 versión que falta aquí: actualiza antes de publicar.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get saveVNewRepoWhy =>
-      'El proyecto aún no está en GitHub: elige el nombre y quién puede verlo.';
 
   @override
   String get saveVFindInText => 'Buscar en el texto';
@@ -31534,10 +31455,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveVFinishRepo => 'Primero termina los tres pasos en GitHub.';
 
   @override
-  String get saveVFinishGithub =>
-      'Primero completa la conexión con GitHub, o guarda solo en el equipo.';
-
-  @override
   String get saveVWhere => 'Dónde';
 
   @override
@@ -31548,10 +31465,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saveVReadersPublic => 'Cualquiera en internet.';
-
-  @override
-  String get saveVReadersUnknown =>
-      'GitHub no lo ha dicho: compruébalo antes de publicar.';
 
   @override
   String get saveVLeaves => 'Qué sale';
@@ -31571,26 +31484,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveVNewRepoTag => 'repositorio nuevo';
 
   @override
-  String saveVOpenPr(String base) {
-    return 'Abrir también una pull request hacia $base';
-  }
-
-  @override
   String saveVOpenPrHint(String base) {
     return 'Pide unir esta rama a $base. No la une por sí sola.';
   }
 
   @override
-  String get saveVSeePr => 'Abrir la pull request';
-
-  @override
   String saveVPublishedOn(String repo) {
     return 'Guardada y publicada en $repo.';
   }
-
-  @override
-  String get saveVSavedNotSent =>
-      'La versión está a salvo en el equipo, pero no llegó a GitHub.';
 
   @override
   String get saveVNotSentTitle => 'No publicada';
@@ -34748,4 +34649,225 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get gitcErrOver =>
       'El token ha caducado: con uno nuevo sigues donde estabas.';
+
+  @override
+  String historyPullFrom(String service) {
+    return 'Actualizar desde $service ↓';
+  }
+
+  @override
+  String get historyPull => 'Actualizar ↓';
+
+  @override
+  String get historyOnline => 'EN LÍNEA';
+
+  @override
+  String historyUpdateFrom(String service) {
+    return 'Actualizar desde $service';
+  }
+
+  @override
+  String get historyUpdatePlain => 'Actualizar el proyecto';
+
+  @override
+  String get historyAskingServer => 'Pregunto al servidor qué hay de nuevo…';
+
+  @override
+  String historyPublishOn(String service) {
+    return '¿Publicar en $service?';
+  }
+
+  @override
+  String saveVWhereOn(String service) {
+    return 'También en $service';
+  }
+
+  @override
+  String get saveVWhereOnHint => 'Antes de publicar te muestro qué sale.';
+
+  @override
+  String saveVShortNew(String user) {
+    return 'Un repositorio nuevo, como $user.';
+  }
+
+  @override
+  String saveVShortNotYet(String service) {
+    return 'El proyecto aún no está en $service.';
+  }
+
+  @override
+  String saveVShortAccess(String service) {
+    return 'Hace falta acceder a $service.';
+  }
+
+  @override
+  String get saveVShortUnknown => 'Un servidor aún sin conectar.';
+
+  @override
+  String get saveVShortTokenOver => 'El token ya no vale.';
+
+  @override
+  String get saveVShortPlain => 'Dirección sin cifrar.';
+
+  @override
+  String saveVReading(String service) {
+    return 'Leyendo $service…';
+  }
+
+  @override
+  String saveVUnread(String service) {
+    return '$service no responde ahora.';
+  }
+
+  @override
+  String saveVOpenOn(String service) {
+    return 'Abrir en $service';
+  }
+
+  @override
+  String saveVNoSuchRepo(String service, String repo, String login) {
+    return '$service no encuentra $repo con la cuenta $login: puede ser de otra cuenta, o ya no existir.';
+  }
+
+  @override
+  String saveVReadOnlyThere(String service) {
+    return 'El repositorio está archivado: en $service solo se puede leer.';
+  }
+
+  @override
+  String saveVNotConnected(String host) {
+    return 'El proyecto está en $host, que aquí no está conectado. Conéctalo con un token y publicas desde aquí.';
+  }
+
+  @override
+  String get saveVNoServer =>
+      'La dirección del proyecto no es la de un servidor: desde aquí no se publica.';
+
+  @override
+  String saveVPlainHttp(String host) {
+    return 'La dirección del proyecto en $host empieza por http: contraseña y código viajarían sin cifrar. Cámbiala a https desde la terminal, con git remote set-url origin.';
+  }
+
+  @override
+  String saveVConnect(String service) {
+    return 'Conectar $service';
+  }
+
+  @override
+  String saveVConnectWhy(String service) {
+    return 'Conecta $service una vez, con un token que se queda en este ordenador: luego publicas siempre desde aquí.';
+  }
+
+  @override
+  String saveVTokenOver(String service) {
+    return '$service ya no acepta el token: ha caducado o se ha revocado. Con uno nuevo sigues desde aquí.';
+  }
+
+  @override
+  String saveVSilent(String service) {
+    return '$service no responde. Puedes guardar en el ordenador y publicar después.';
+  }
+
+  @override
+  String saveVBranchNewOn(String branch, String service) {
+    return '$branch, nueva en $service';
+  }
+
+  @override
+  String saveVMissing(int count, String service) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'En $service hay $count versiones que aquí faltan: actualiza antes de publicar.',
+      one:
+          'En $service hay 1 versión que aquí falta: actualiza antes de publicar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveVNewOn(String service) {
+    return 'El proyecto aún no está en $service: elige el nombre y quién puede verlo.';
+  }
+
+  @override
+  String saveVFinishOn(String service) {
+    return 'Primero completa la conexión con $service, o guarda solo en el ordenador.';
+  }
+
+  @override
+  String saveVRequestFailed(String service, String request, String why) {
+    return 'Las versiones están en $service, la $request no: $why';
+  }
+
+  @override
+  String saveVOpenRequest(String request, String base) {
+    return 'Abrir también una $request hacia $base';
+  }
+
+  @override
+  String saveVSeeRequest(String request) {
+    return 'Abrir la $request';
+  }
+
+  @override
+  String saveVReadersUntold(String service) {
+    return '$service no lo dice: compruébalo antes de publicar.';
+  }
+
+  @override
+  String saveVReadersInternal(String service) {
+    return 'Cualquiera con una cuenta en $service.';
+  }
+
+  @override
+  String saveVInternalWhy(String service) {
+    return 'Interno: lee el código cualquiera con una cuenta en $service.';
+  }
+
+  @override
+  String saveVNotArrived(String service) {
+    return 'La versión está a salvo en el ordenador, pero no ha llegado a $service.';
+  }
+
+  @override
+  String get saveVOwner => 'Dónde ponerlo';
+
+  @override
+  String saveVOwnerMine(String user) {
+    return '$user, tu espacio';
+  }
+
+  @override
+  String saveVPasteWhy(String service) {
+    return 'Crea el repositorio en $service, vacío, y pega aquí su dirección.';
+  }
+
+  @override
+  String get saveVPasteLabel => 'Dirección del repositorio';
+
+  @override
+  String saveVPasteBad(String service) {
+    return 'Esta no es la dirección de un repositorio en $service.';
+  }
+
+  @override
+  String saveVNameTaken(String service, String repo) {
+    return 'En $service ya existe $repo: elige otro nombre.';
+  }
+
+  @override
+  String saveVNotMade(String repo, String why) {
+    return 'No consigo crear $repo: $why';
+  }
+
+  @override
+  String get saveVPullRequest => 'pull request';
+
+  @override
+  String get saveVMergeRequest => 'merge request';
+
+  @override
+  String get saveVWhereOnline => 'También en línea';
 }
