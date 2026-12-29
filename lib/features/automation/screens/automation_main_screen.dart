@@ -562,15 +562,21 @@ class _Header extends StatelessWidget {
               scale.scale(_headlineStyle.fontSize!) *
               _headlineStyle.height! /
               2;
+          // Il più basso dei due scende: il primario, coi caratteri grandi;
+          // il titolo, con quelli di sempre.
+          final drop = headlineCenter - _kPrimaryHeight / 2;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: words),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: math.max(0, -drop)),
+                  child: words,
+                ),
+              ),
               const SizedBox(width: 24),
               Padding(
-                padding: EdgeInsets.only(
-                  top: math.max(0, headlineCenter - _kPrimaryHeight / 2),
-                ),
+                padding: EdgeInsets.only(top: math.max(0, drop)),
                 child: primary,
               ),
             ],

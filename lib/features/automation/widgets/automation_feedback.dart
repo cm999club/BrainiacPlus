@@ -220,7 +220,7 @@ final _pressShade = HudTheme.background.withValues(alpha: 0.24);
 /// Scaffold della radice, fuori dal tema di ogni pagina: qui lo stile si
 /// scrive tutto.
 ///
-/// Le parole corallo di prima; alto 40, angoli 10; col fuoco l'anello viola
+/// Le parole corallo di prima; alto 40, angoli 7; col fuoco l'anello viola
 /// tenue dell'area; sotto il puntatore, col fuoco e premuto un velo di
 /// notte, che scurisce: mai un velo chiaro, che toglierebbe contrasto
 /// proprio alle parole.

@@ -1302,7 +1302,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
               message: context.l10n.histCloseEsc,
               excludeFromSemantics: true,
               // La «Chiudi» dell'area, come quella dello storico: 40×40,
-              // gli angoli 10 e i veli bianchi all'8 e al 14 %, il fuoco
+              // gli angoli 7 e i veli bianchi all'8 e al 14 %, il fuoco
               // dell'area. Prima era il cerchio di Material, coi suoi veli,
               // accanto agli angoli di tutti gli altri pulsanti a icona.
               child: IconButton(
@@ -2301,7 +2301,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
         _tabStop(
           3,
           // Il pulsante che rinuncia delle domande dell'area: le parole al
-          // 75 %, gli angoli 10. Prima era la pillola di Material accanto ai
+          // 75 %, gli angoli 7. Prima era la pillola di Material accanto ai
           // pulsanti squadrati della pagina e dei dialoghi.
           TextButton(
             key: const ValueKey('auto.editor.cancel'),
@@ -2335,7 +2335,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
                   disabledForegroundColor: Colors.white.withValues(alpha: 0.6),
                   minimumSize: const Size(64, 40),
                   visualDensity: VisualDensity.standard,
-                  // Gli angoli 10 dei pulsanti dell'area, come «Nuova
+                  // Gli angoli 7 dei pulsanti dell'area, come «Nuova
                   // automazione» della pagina: non la pillola di Material.
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(7),

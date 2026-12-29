@@ -230,3 +230,37 @@ class BarField extends StatelessWidget {
     ),
   );
 }
+
+/// An icon button of the bar with its name in the label: on Linux Orca reads
+/// labels, not tooltips.
+class BarIconButton extends StatelessWidget {
+  final String name;
+  final Widget icon;
+  final VoidCallback? onPressed;
+  final ButtonStyle? style;
+
+  const BarIconButton({
+    super.key,
+    required this.name,
+    required this.icon,
+    required this.onPressed,
+    this.style,
+  });
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    enabled: onPressed != null,
+    label: name,
+    onTap: onPressed,
+    excludeSemantics: true,
+    child: IconButton(
+      tooltip: name,
+      onPressed: onPressed,
+      icon: icon,
+      color: Colors.white,
+      style: style,
+    ),
+  );
+}

@@ -159,7 +159,7 @@ abstract final class AutomationInk {
   /// Il pulsante che rinuncia, nelle domande prima di un gesto che non si
   /// disfa: «Tienila» di «Eliminare «nome»?» e «Tieni il mio» di
   /// «Sostituire quello che hai scritto?», che dicono cosa tengono (spec
-  /// §9). Parole al 75 %, come «Annulla» dell'editor; angoli 10; alto 40
+  /// §9). Parole al 75 %, come «Annulla» dell'editor; angoli 7; alto 40
   /// anche sul tema compatto di Linux; il fuoco dell'area.
   ///
   /// Prima ognuna aveva il suo: uno al 92 % con gli angoli a 10, l'altro al
