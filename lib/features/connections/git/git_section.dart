@@ -31,7 +31,7 @@ class GitSection extends ConsumerWidget {
     final tab = tabs.contains(open) ? open : tabs.first;
     return ClipRRect(
       key: const ValueKey('git.section'),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(14),
       child: GlassPane(
         child: Padding(
           padding: const EdgeInsets.all(16),

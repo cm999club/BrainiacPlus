@@ -123,7 +123,7 @@ class DestinationCard extends StatelessWidget {
         ? HudTheme.violet.withValues(alpha: 0.16)
         : Colors.white.withValues(alpha: 0.035),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       side: BorderSide(
         color: chosen ? HudTheme.violetSoft : kLine,
         width: chosen ? 1.4 : 1,

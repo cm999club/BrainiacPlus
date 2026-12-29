@@ -363,7 +363,7 @@ class _GitCodeState extends State<GitCode> {
     padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
     decoration: BoxDecoration(
       color: const Color.fromRGBO(10, 5, 36, .55),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
     ),
     child: Row(

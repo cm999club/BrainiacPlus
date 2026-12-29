@@ -66,7 +66,7 @@ class VisibilityBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(5),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(
@@ -233,9 +233,9 @@ InputDecoration destinationField({
   prefixStyle: TextStyle(color: kTextDim, fontSize: 14),
   errorText: error,
   errorMaxLines: 2,
-  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(7)),
   focusedBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(10),
+    borderRadius: BorderRadius.circular(7),
     borderSide: const BorderSide(color: HudTheme.violetSoft, width: 1.6),
   ),
   floatingLabelStyle: WidgetStateTextStyle.resolveWith(

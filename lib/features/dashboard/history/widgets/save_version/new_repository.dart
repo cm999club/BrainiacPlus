@@ -165,7 +165,7 @@ class NewRepositoryForm extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: HudTheme.violetSoft.withValues(alpha: 0.7),
               ),
