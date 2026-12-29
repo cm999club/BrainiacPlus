@@ -53,10 +53,16 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 
 ## Preparare una release stabile
 
-1. `tool/packaging/` crea file **con la versione nel nome**: rinominali coi nomi
-   fissi.
-2. Rigenera `SHA256SUMS` dopo averli rinominati.
-3. Pubblica come release normale, non «pre-release».
+Solo su richiesta scritta dell'utente.
+
+1. Alza `version:` nel pubspec e i due ripieghi in
+   `lib/core/config/app_version.dart`, scrivi le note in `docs/releases/`
+   (un file per versione, «vX.Y.Z.md»), unisci.
+2. Avvia a mano `beta-release` sul main con `stable`: costruisce, firma e lascia
+   una **bozza** con le note. Si ferma se la versione non è nuova, se mancano le
+   note o uno dei quattro file che il sito e il README scaricano.
+3. Prova i file della bozza, poi pubblicala come release normale, non
+   «pre-release»: il tag nasce lì.
 
 ## Come funziona
 
@@ -139,8 +145,8 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
   `macos/Runner/Release.entitlements` e la frase in `Info.plist`, o sul Mac
   firmato non funziona e su quello non firmato sì. Le librerie da caricare
   devono stare nel pacchetto, firmate con lui.
-- Con la prima **stabile** firmata il sito passa a `brainiac-plus-macos.zip`
-  (`src/content/beta.ts` del sito, file e nota per il Mac).
+- La prima stabile firmata è la 2.3.0. I nomi dei file che il sito scarica
+  stanno in `src/content/brainiacplus.ts` del suo repository.
 
 ## Prove
 
