@@ -233,6 +233,8 @@ class _IslandState extends State<Island> {
     height: 1.2,
   );
 
+  /// Heard on its own, like the page's name: the button around it says only
+  /// what it opens.
   Widget _line(String line, String? spoken) {
     final text = Text(
       line,
@@ -246,9 +248,12 @@ class _IslandState extends State<Island> {
         height: 1.3,
       ),
     );
-    return spoken == null
-        ? text
-        : Tooltip(message: spoken, excludeFromSemantics: true, child: text);
+    return Semantics(
+      container: true,
+      child: spoken == null
+          ? text
+          : Tooltip(message: spoken, excludeFromSemantics: true, child: text),
+    );
   }
 
   Widget _name(BuildContext context) {

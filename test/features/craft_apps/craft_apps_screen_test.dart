@@ -126,7 +126,7 @@ void main() {
         'pannello in alto, non una scheda', (tester) async {
       await pump(tester, _FakeCraftService());
 
-      expect(find.text('APP CREATIVE'), findsOneWidget);
+      expect(find.text('App creative'), findsOneWidget);
       for (final app in craftSuite) {
         expect(card(app.id), findsOneWidget, reason: app.id);
         expect(
@@ -431,13 +431,13 @@ void main() {
         MaterialPageRoute<void>(builder: (_) => const CraftAppsScreen()),
       );
       await tester.pumpAndSettle();
-      expect(find.text('APP CREATIVE'), findsOneWidget);
+      expect(find.text('App creative'), findsOneWidget);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 
       expect(find.text('below'), findsOneWidget);
-      expect(find.text('APP CREATIVE'), findsNothing);
+      expect(find.text('App creative'), findsNothing);
     });
 
     Finder agentSwitch(String id) => find.byKey(ValueKey('craft-agent-$id'));
