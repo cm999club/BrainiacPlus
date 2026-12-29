@@ -35,6 +35,14 @@ import '../../support/find_tooltip.dart';
 // three runs; lumenbistro a history and no runs; meteolab_app neither.
 
 final _open = find.byKey(const ValueKey('timeline.open'));
+
+/// 🌱 can be pressed: on a narrow bar it is a sign alone, on a wide one it
+/// has its name.
+bool _isOn(WidgetTester tester) => switch (tester.widget(_open)) {
+  IconButton(:final onPressed) => onPressed != null,
+  ButtonStyleButton(:final enabled) => enabled,
+  final other => fail('$other'),
+};
 final _strip = find.byKey(const ValueKey('timeline.strip'));
 final _reading = find.byKey(const ValueKey('codeGraph.readingGit'));
 final _bar = find.byKey(const ValueKey('graph.infoBar'));
@@ -242,7 +250,7 @@ void main() {
           'rete7',
           births: () => null,
         );
-        expect(tester.widget<ButtonStyleButton>(_open).enabled, isTrue);
+        expect(_isOn(tester), isTrue);
         expect(findTooltip('Riproduci la crescita'), findsOne);
         final normal = _model(tester);
         final starts = runners.last.inputs.length;
@@ -451,7 +459,7 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(_strip, findsNothing);
-        expect(tester.widget<ButtonStyleButton>(_open).enabled, isFalse);
+        expect(_isOn(tester), isFalse);
         const why =
             'Servono almeno 3 esecuzioni con una data o 10 momenti di git '
             '(qui: 0 esecuzioni, 0 momenti di git)';
