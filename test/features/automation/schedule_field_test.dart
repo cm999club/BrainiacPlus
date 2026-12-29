@@ -343,7 +343,7 @@ void main() {
         final edge = border! as OutlineInputBorder;
         expect(edge.borderSide.color, HudTheme.violetSoft);
         expect(edge.borderSide.width, 2);
-        expect(edge.borderRadius, BorderRadius.circular(12));
+        expect(edge.borderRadius, BorderRadius.circular(8));
       }
       const icon = Icon(AppIcons.clock);
       expect(automationFieldDecoration(prefixIcon: icon).prefixIcon, icon);
@@ -915,7 +915,7 @@ void main() {
         expect(shape, isA<RoundedRectangleBorder>());
         expect(
           (shape! as RoundedRectangleBorder).borderRadius,
-          BorderRadius.circular(10),
+          BorderRadius.circular(7),
         );
       },
       variant: TargetPlatformVariant.only(TargetPlatform.linux),

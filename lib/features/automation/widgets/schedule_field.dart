@@ -388,7 +388,7 @@ final kStillChips = ChipAnimationStyle(
 /// 2 px e un velo al 20 %. Il solo velo bianco al 12 % di GlassChips, su un
 /// chip scelto (il corallo al 30 %), non si vedeva.
 ///
-/// Le etichette a 13 px medio, il raggio 10 dei pulsanti: prima erano a 14
+/// Le etichette a 13 px medio, il raggio 7 dei pulsanti: prima erano a 14
 /// col raggio 8, più grandi dell'etichetta del campo che li sceglie
 /// («Quando», 13), e le scelte pesavano più della domanda.
 class EditorChipTheme extends StatelessWidget {

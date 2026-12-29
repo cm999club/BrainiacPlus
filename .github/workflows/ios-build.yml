@@ -1,80 +1,57 @@
-# The iPhone and iPad app (mobile/brainiacplus_ios). Two jobs:
-# - protocol: `swift test` of BrainiacLink on Linux, against the fixtures
-#   shared with the desktop (cheap, runs on every change of the folder);
-# - app: on a Mac, compiles the SwiftUI target for the iOS Simulator from
-#   Package.swift, so without MLX (the build xtool makes). Then builds the
-#   Xcode project (with MLX, which `ios-testflight` also compiles for a real
-#   device), runs it in the iPad and iPhone simulators with the example
-#   answers of the protocol fixtures and keeps the screenshots (artifact
-#   `ios-screens`), so a layout can be looked at without a device. It does
-#   not prove that the app works on an iPhone. macOS minutes are free on
-#   public repositories only, so on a private copy this job runs when
-#   started by hand.
-#   One job, not two: when GitHub is short of Macs it cancels a job that
-#   waited 15 minutes, and every job asks for a Mac of its own.
+# LAB BRANCH ONLY, never merged: the iPhone and iPad app with the new bar, in
+# the simulators: the pictures and the gestures.
 name: ios-build
-
 on:
-  push:
-    branches: [main]
-    paths: ['mobile/brainiacplus_ios/**', '.github/workflows/ios-build.yml']
-  pull_request:
-    paths: ['mobile/brainiacplus_ios/**', '.github/workflows/ios-build.yml']
   workflow_dispatch:
-
+    inputs:
+      os: { description: Which Mac, default: macos-latest }
 permissions:
   contents: read
-
-# A newer commit of the same branch makes the older run useless: its Mac is
-# for someone else.
-concurrency:
-  group: ios-build-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  protocol:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    container: swift:6.1
-    defaults:
-      run:
-        working-directory: mobile/brainiacplus_ios
-    steps:
-      - uses: actions/checkout@v4
-      - run: swift test
-
   app:
-    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
-    runs-on: macos-latest
-    timeout-minutes: 60
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: mobile/brainiacplus_ios
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - run: xcodebuild -version
-      - run: >-
-          xcodebuild build
-          -scheme BrainiacPlus
-          -destination 'generic/platform=iOS Simulator'
-          -skipPackagePluginValidation
-          CODE_SIGNING_ALLOWED=NO
       - run: brew install xcodegen
-      - run: xcodegen generate --spec project.yml
-      # Xcode 26 ships without the Metal compiler; MLX needs it.
-      - name: Install the Metal toolchain
-        run: xcodebuild -downloadComponent MetalToolchain
-      - name: Build for the simulator (debug)
+      - run: |
+          python3 ../../lab/ios/add_tests.py project.yml
+          xcodegen generate --spec project.yml
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - name: Build
         run: |
+          set -o pipefail
           xcodebuild -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 60
-          exit "${PIPESTATUS[0]}"
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build-for-testing > build.log 2>&1 || {
+              grep -E "error:|warning: .*Bar|\*\*" build.log | sort -u | head -60; exit 1; }
+          grep -E "Sources/BrainiacPlus.*warning:" build.log | sort -u | head -30
       - name: Take the screenshots
         run: tool/screens.sh build/Build/Products/Debug-iphonesimulator/BrainiacPlus.app screens
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: ios-screens
-          path: mobile/brainiacplus_ios/screens
-          if-no-files-found: warn
+        with: { name: ios-screens, path: mobile/brainiacplus_ios/screens, if-no-files-found: warn, retention-days: 5 }
+      - name: The gestures
+        if: always()
+        run: |
+          export TEST_RUNNER_BRAINIAC_DEMO="$(jq -c --slurpfile r Tests/BrainiacLinkTests/Fixtures/session_project_recipes.json '. + {"project.recipes": $r[0].message.result}' tool/demo.json)"
+          pick() { xcrun simctl list devices available --json | jq -r --arg n "$1" '[.devices[][] | select(.name | startswith($n))][0].udid'; }
+          code=0
+          for kind in "iPhone 1" "iPad Pro 13-inch"; do
+            name="${kind%% *}"
+            xcodebuild test-without-building -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \
+              -destination "id=$(pick "$kind")" -derivedDataPath build -resultBundlePath "$name.xcresult" \
+              CODE_SIGNING_ALLOWED=NO > "test-$name.log" 2>&1 || code=1
+            grep -E "Test Case|error:" "test-$name.log" | sed 's/^.*BarUITests.swift/BarUITests.swift/' | head -80
+            mkdir -p "out/$name"; cp "test-$name.log" out/
+            xcrun xcresulttool export attachments --path "$name.xcresult" --output-path "out/$name" || true
+          done
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-gestures, path: mobile/brainiacplus_ios/out, if-no-files-found: warn, retention-days: 5 }

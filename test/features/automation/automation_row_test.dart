@@ -2467,7 +2467,7 @@ void main() {
       expect(dialog.insetPadding, const EdgeInsets.all(24));
       expect(dialog.clipBehavior, Clip.antiAlias);
       final shape = dialog.shape! as RoundedRectangleBorder;
-      expect(shape.borderRadius, BorderRadius.circular(16));
+      expect(shape.borderRadius, BorderRadius.circular(11));
       expect(shape.side.color, HudTheme.accent.withValues(alpha: 0.35));
       // Al più 420 di larghezza: il foglio del dialogo, non lo schermo
       // intorno.

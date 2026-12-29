@@ -44,7 +44,7 @@ struct ChatInteraction: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glass(radius: 22, stroke: tint.opacity(0.55))
+        .glass(radius: 14, stroke: tint.opacity(0.55))
     }
 
     private var tint: Color { item.isApproval ? Neon.amber : Neon.lilac }
@@ -180,7 +180,7 @@ private struct QuestionCard: View {
 
     private func choice(_ option: PhoneOptionItem) -> some View {
         let picked = picks[question.question]?.contains(option.label) == true
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
         return Button { toggle(option.label) } label: {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: picked
@@ -196,7 +196,7 @@ private struct QuestionCard: View {
                                 .foregroundStyle(Neon.green)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(Neon.green.opacity(0.16), in: Capsule())
+                                .background(Neon.green.opacity(0.16), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                         }
                     }
                     if let description = option.description, !description.isEmpty {
@@ -257,7 +257,7 @@ private struct DecisionCard: View {
                 Text(detail)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Neon.green.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Neon.green.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             }
             if session.canAnswer {
                 HStack(spacing: 10) {

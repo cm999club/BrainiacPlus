@@ -13,6 +13,7 @@ import '../../window/window_controls.dart';
 import '../../window/window_drag_area.dart';
 import 'bar_glass.dart';
 import 'bar_metrics.dart';
+import 'bar_panel.dart';
 import 'island_menu.dart';
 import 'rail_frame.dart';
 
@@ -215,6 +216,14 @@ class Island extends StatefulWidget {
 class _IslandState extends State<Island> {
   bool _hovered = false;
   bool _focused = false;
+  final _node = FocusNode(debugLabel: 'island');
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
   Offset? _downAt;
 
   static const _title = TextStyle(
@@ -224,6 +233,8 @@ class _IslandState extends State<Island> {
     height: 1.2,
   );
 
+  /// Heard on its own, like the page's name: the button around it says only
+  /// what it opens.
   Widget _line(String line, String? spoken) {
     final text = Text(
       line,
@@ -237,9 +248,12 @@ class _IslandState extends State<Island> {
         height: 1.3,
       ),
     );
-    return spoken == null
-        ? text
-        : Tooltip(message: spoken, excludeFromSemantics: true, child: text);
+    return Semantics(
+      container: true,
+      child: spoken == null
+          ? text
+          : Tooltip(message: spoken, excludeFromSemantics: true, child: text),
+    );
   }
 
   Widget _name(BuildContext context) {
@@ -269,6 +283,7 @@ class _IslandState extends State<Island> {
     // The name is the button that opens the Isola, and a handle of the
     // window: a press that moves drags, one that stays opens.
     final handle = FocusableActionDetector(
+      focusNode: _node,
       mouseCursor: SystemMouseCursors.click,
       onShowHoverHighlight: (on) => setState(() => _hovered = on),
       onShowFocusHighlight: (on) => setState(() => _focused = on),
@@ -288,7 +303,7 @@ class _IslandState extends State<Island> {
         container: true,
         button: true,
         expanded: widget.open,
-        hint: widget.open ? t.barCloseIsland : t.barOpenIsland,
+        label: widget.open ? t.barCloseIsland : t.barOpenIsland,
         onTap: widget.onToggle,
         child: WindowDragThrough(
           child: Listener(
@@ -304,8 +319,17 @@ class _IslandState extends State<Island> {
               }
             },
             onPointerCancel: (_) => _downAt = null,
-            child: ConstrainedBox(
+            child: Container(
               constraints: const BoxConstraints(minHeight: 48),
+              // Closed, the whole piece lights up; open, the name does.
+              foregroundDecoration: widget.open && _focused
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(
+                        BarMetrics.buttonRadius,
+                      ),
+                      border: Border.all(color: Colors.white, width: 2),
+                    )
+                  : null,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -353,11 +377,10 @@ class _IslandState extends State<Island> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (back != null)
-          IconButton(
-            tooltip: t.ctBackEsc,
+          BarIconButton(
+            name: t.ctBackEsc,
             onPressed: back,
             icon: const Icon(AppIcons.chevronLeft, size: 20),
-            color: Colors.white,
             style: _round,
           )
         else
@@ -372,16 +395,22 @@ class _IslandState extends State<Island> {
       children: [
         Flexible(child: where),
         for (final w in bar.inside) ...[w, const SizedBox(width: 6)],
-        IconButton(
-          key: const ValueKey('island.toggle'),
-          tooltip: widget.open ? t.barCloseIsland : t.barOpenIsland,
-          onPressed: widget.onToggle,
-          icon: Icon(
-            widget.open ? AppIcons.chevronUp : AppIcons.chevronDown,
-            size: 18,
+        // For the mouse: the name beside it is the same button, and it is
+        // the one the keyboard and a screen reader stop at.
+        ExcludeSemantics(
+          child: ExcludeFocus(
+            child: IconButton(
+              key: const ValueKey('island.toggle'),
+              tooltip: widget.open ? t.barCloseIsland : t.barOpenIsland,
+              onPressed: widget.onToggle,
+              icon: Icon(
+                widget.open ? AppIcons.chevronUp : AppIcons.chevronDown,
+                size: 18,
+              ),
+              color: Colors.white,
+              style: _round,
+            ),
           ),
-          color: Colors.white,
-          style: _round,
         ),
       ],
     );

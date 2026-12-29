@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:brainiac_plus/core/whatsapp/openwa_web.dart';
-import 'package:brainiac_plus/core/window/app_title_bar.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
 import 'package:brainiac_plus/features/connections/whatsapp/whatsapp_providers.dart';
 import 'package:brainiac_plus/features/connections/whatsapp/whatsapp_web_screen.dart';
@@ -112,8 +112,8 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    // − □ × live in AppTitleBar: a plain AppBar had none (user, 2026-12-14).
-    expect(find.byType(AppTitleBar), findsOneWidget);
+    // − □ × live in the Isola's row: a plain AppBar had none (user, 2026-12-14).
+    expect(find.byType(IslandBar), findsOneWidget);
     final bar = tester.widget<ColoredBox>(find.byKey(const ValueKey('wa.bar')));
     expect(bar.color, HudTheme.background);
     expect(bar.color.a, 1.0);

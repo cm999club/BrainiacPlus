@@ -169,7 +169,7 @@ struct ModelMark: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: size * 0.18, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.12, style: .continuous))
                     .padding(size * 0.16)
             } else {
                 Image(systemName: "cpu")
@@ -178,38 +178,13 @@ struct ModelMark: View {
             }
         }
         .frame(width: size, height: size)
-        .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+        .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: size * 0.2, style: .continuous))
         .accessibilityHidden(true)
     }
 
     private var image: UIImage? {
         if let maker = ModelBrand.logo(of: model) { return Art.image("model-\(maker)") }
         return engine == "ollama" ? Art.image("engine-ollama", type: "png") : nil
-    }
-}
-
-/// Il simbolo e il nome di BrainiacPlus.
-struct Brand: View {
-    var nameShown = true
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if let mark = Art.image("brand-mark") {
-                Image(uiImage: mark).resizable().scaledToFit().frame(height: 30)
-            }
-            if nameShown {
-                HStack(spacing: 5) {
-                    Text("BRAINIAC").fontWeight(.heavy)
-                    Text("PLUS").fontWeight(.light).foregroundStyle(Neon.coral)
-                }
-                .font(.subheadline)
-                .tracking(1)
-                .lineLimit(1)
-                .fixedSize()
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("BrainiacPlus")
     }
 }
 
@@ -272,9 +247,9 @@ struct Bubble: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .padding(.vertical, 11)
-            .background(Neon.night.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Neon.night.opacity(0.85), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .strokeBorder(Neon.orange.opacity(0.6), lineWidth: 1)
             }
     }
@@ -297,8 +272,8 @@ private struct PageIsRootKey: EnvironmentKey {
     static let defaultValue = false
 }
 
-private struct SheIsBesideKey: EnvironmentKey {
-    static let defaultValue = false
+private struct RailRoomKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
 }
 
 private struct OnGlassKey: EnvironmentKey {
@@ -311,17 +286,16 @@ extension EnvironmentValues {
         set { self[SkyPlaceKey.self] = newValue }
     }
 
-    /// La pagina è la prima della sua sezione: niente «indietro», titolo
-    /// grande.
+    /// La pagina è la prima della sua sezione: niente «indietro».
     var pageIsRoot: Bool {
         get { self[PageIsRootKey.self] }
         set { self[PageIsRootKey.self] = newValue }
     }
 
-    /// «Lei» è già nella barra accanto: la pagina non la ripete.
-    var sheIsBeside: Bool {
-        get { self[SheIsBesideKey.self] }
-        set { self[SheIsBesideKey.self] = newValue }
+    /// Lo spazio che il Binario prende in fondo allo schermo (iPhone).
+    var railRoom: CGFloat {
+        get { self[RailRoomKey.self] }
+        set { self[RailRoomKey.self] = newValue }
     }
 
     /// Dentro una scheda di vetro: il fondo che ferma le stelle c'è già.
@@ -410,12 +384,12 @@ struct CosmicBackdrop: View {
 
 extension View {
     /// Il vetro di una scheda.
-    func glass(radius: CGFloat = 24, stroke: Color = .white.opacity(0.18)) -> some View {
+    func glass(radius: CGFloat = 16, stroke: Color = .white.opacity(0.18)) -> some View {
         modifier(Glass(radius: radius, stroke: stroke))
     }
 
     /// Un campo in cui si scrive.
-    func fieldGlass(radius: CGFloat = 18) -> some View {
+    func fieldGlass(radius: CGFloat = 12) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -547,7 +521,7 @@ struct SymbolTile: View {
             .font(.system(size: size * 0.42, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: size * 0.2, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -565,7 +539,7 @@ struct Tag: View {
             .fixedSize()
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
-            .background(tint.opacity(0.16), in: Capsule())
+            .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
     }
 }
 
@@ -595,7 +569,7 @@ struct Warning: View {
         .font(.subheadline)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Neon.amber.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Neon.amber.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 }
 
@@ -654,10 +628,14 @@ private struct NeonButtonBody: View {
             .padding(.horizontal, sides)
             .frame(maxWidth: style.wide ? .infinity : nil, minHeight: height)
             .background { shape }
-            .contentShape(Capsule())
+            .contentShape(outline)
             .offset(y: configuration.isPressed ? 2 : 0)
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+
+    private var outline: RoundedRectangle {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
     }
 
     @ViewBuilder private var shape: some View {
@@ -665,11 +643,11 @@ private struct NeonButtonBody: View {
         case .warm:
             ZStack {
                 // Il gradino sotto, che si schiaccia quando si preme.
-                Capsule().fill(Color(hex: 0x9A4A2C)).offset(y: configuration.isPressed ? 2 : 4)
-                Capsule().fill(Neon.warm)
+                outline.fill(Color(hex: 0x9A4A2C)).offset(y: configuration.isPressed ? 2 : 4)
+                outline.fill(Neon.warm)
             }
         case .violet:
-            Capsule().fill(Neon.cool)
+            outline.fill(Neon.cool)
         case .quiet:
             quiet(.white)
         case .danger:
@@ -678,9 +656,9 @@ private struct NeonButtonBody: View {
     }
 
     private func quiet(_ tint: Color) -> some View {
-        Capsule()
+        outline
             .fill(tint.opacity(configuration.isPressed ? 0.2 : 0.1))
-            .overlay { Capsule().strokeBorder(tint.opacity(0.22), lineWidth: 1) }
+            .overlay { outline.strokeBorder(tint.opacity(0.22), lineWidth: 1) }
     }
 
     private var font: Font {
@@ -706,9 +684,17 @@ private struct NeonButtonBody: View {
         case .large: return 52
         }
     }
+
+    private var radius: CGFloat {
+        switch style.size {
+        case .small: return 11
+        case .regular: return 13
+        case .large: return 15
+        }
+    }
 }
 
-/// Un pulsante tondo con solo il simbolo.
+/// Un pulsante con solo il simbolo.
 struct RoundButton: View {
     let title: String
     let symbol: String
@@ -716,19 +702,20 @@ struct RoundButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        return Button(action: action) {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(selected ? .white : Neon.lilac)
                 .frame(width: 44, height: 44)
                 .background {
                     if selected {
-                        Circle().fill(Neon.cool)
+                        shape.fill(Neon.cool)
                     } else {
-                        Circle().fill(.white.opacity(0.1))
+                        shape.fill(.white.opacity(0.1))
                     }
                 }
-                .contentShape(Circle())
+                .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -745,7 +732,8 @@ struct ChoiceChip: View {
     @Environment(\.onGlass) private var onGlass
 
     var body: some View {
-        Button(action: action) {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
@@ -753,27 +741,29 @@ struct ChoiceChip: View {
                 .frame(minHeight: 40)
                 .background {
                     ZStack {
-                        if !onGlass { Capsule().fill(Neon.pane) }
-                        Capsule().fill(selected ? Neon.coral.opacity(0.5) : .white.opacity(0.1))
+                        if !onGlass { shape.fill(Neon.pane) }
+                        shape.fill(selected ? Neon.coral.opacity(0.5) : .white.opacity(0.1))
                     }
                 }
                 .overlay {
-                    Capsule().strokeBorder(selected ? Neon.coral : .white.opacity(0.18), lineWidth: 1)
+                    shape.strokeBorder(selected ? Neon.coral : .white.opacity(0.18), lineWidth: 1)
                 }
-                .contentShape(Capsule())
+                .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Le voci di un interruttore a più posti, in una pillola di vetro.
+/// Le voci di un interruttore a più posti, in una casella di vetro.
 struct GlassPicker<Value: Hashable>: View {
     let options: [(value: Value, label: String)]
     @Binding var selection: Value
 
     var body: some View {
-        HStack(spacing: 4) {
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        let inner = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        return HStack(spacing: 4) {
             ForEach(options, id: \.value) { option in
                 let selected = option.value == selection
                 Button { selection = option.value } label: {
@@ -785,145 +775,86 @@ struct GlassPicker<Value: Hashable>: View {
                         .padding(.horizontal, 6)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background {
-                            if selected { Capsule().fill(.white.opacity(0.22)) }
+                            if selected { inner.fill(.white.opacity(0.22)) }
                         }
-                        .contentShape(Capsule())
+                        .contentShape(inner)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
         .padding(4)
-        .background(Neon.night.opacity(0.72), in: Capsule())
-        .overlay { Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1).allowsHitTesting(false) }
+        .background(Neon.night.opacity(0.72), in: shape)
+        .overlay { shape.strokeBorder(.white.opacity(0.14), lineWidth: 1).allowsHitTesting(false) }
     }
 }
 
 // MARK: - Pagina
 
-/// Un comando in cima a una pagina: pulsante sulla prima pagina di una
-/// sezione, icona nella barra di Apple su quelle dopo.
+/// Un comando in cima a una pagina: icona nell'Isola, o pulsante con la sua
+/// scritta accanto a lei dove c'è posto.
 struct PageAction: Identifiable {
     let title: String
     let symbol: String
-    var warm = false
+    var kind: NeonButtonStyle.Kind = .quiet
     var disabled = false
     let run: () -> Void
 
     var id: String { title }
+
+    /// Il fondo dell'icona nell'Isola.
+    var fill: AnyShapeStyle {
+        switch kind {
+        case .warm: return AnyShapeStyle(Neon.warm)
+        case .violet: return AnyShapeStyle(Neon.cool)
+        case .quiet: return AnyShapeStyle(.white.opacity(0.12))
+        case .danger: return AnyShapeStyle(Color(hex: 0xD6402F))
+        }
+    }
 }
 
-/// La cornice di ogni pagina: il cielo, il titolo, i comandi e il contenuto
-/// che scorre. La prima pagina di una sezione ha il titolo grande; le altre
-/// tengono la barra di Apple, col gesto per tornare indietro.
+/// La cornice di ogni pagina: il cielo, l'Isola col titolo e i comandi, e il
+/// contenuto che le scorre sotto.
 struct Page<Accessory: View, Content: View>: View {
     let title: String
     var subtitle: String?
     var actions: [PageAction] = []
     /// Quanto è larga al massimo la colonna del contenuto.
     var column: CGFloat = 1280
+    /// Indietro non si torna.
+    var locked = false
     var refresh: (@MainActor () async -> Void)?
     @ViewBuilder var accessory: Accessory
     @ViewBuilder var content: Content
 
-    @Environment(\.pageIsRoot) private var isRoot
-    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.horizontalSizeClass) private var size
+    @State private var width: CGFloat = 0
 
-    private var side: CGFloat { width == .compact ? 16 : 24 }
+    private var side: CGFloat { size == .compact ? 16 : 24 }
+    private var isWide: Bool { width >= IsolaPlace.wide }
+
+    /// Una frase lunga nell'Isola di un iPhone si taglierebbe: sta nella
+    /// pagina.
+    private var isLong: Bool { size == .compact && (subtitle?.count ?? 0) > 46 }
 
     var body: some View {
-        if isRoot {
-            VStack(spacing: 0) {
-                header
-                    .padding(.horizontal, side)
-                    .padding(.top, 12)
-                    .padding(.bottom, 8)
-                    .readableColumn(column + side * 2)
-                scroll(top: 10)
-                    // Le schede sfumano sotto il titolo invece di tagliarsi.
-                    .mask {
-                        VStack(spacing: 0) {
-                            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                                .frame(height: 10)
-                            Color.black
-                        }
-                        .ignoresSafeArea()
-                    }
+        scroll
+            .isola(title, subtitle: isLong ? nil : subtitle, actions: actions, locked: locked) {
+                accessory
             }
             .background { CosmicBackdrop() }
-            .toolbar(.hidden, for: .navigationBar)
-        } else {
-            scroll(top: 8)
-                .background { CosmicBackdrop() }
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItemGroup(placement: .primaryAction) {
-                        ForEach(actions) { action in
-                            Button(action: action.run) { Label(action.title, systemImage: action.symbol) }
-                                .disabled(action.disabled)
-                        }
-                    }
-                }
-        }
+            .readWidth($width)
     }
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.largeTitle.weight(.heavy))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                }
-            }
-            Spacer(minLength: 8)
-            if width != .compact { accessory }
-            ForEach(actions) { action in
-                if width == .compact {
-                    compactAction(action)
-                } else {
-                    Button(action: action.run) { Label(action.title, systemImage: action.symbol) }
-                        .buttonStyle(.neon(action.warm ? .warm : .quiet))
-                        .disabled(action.disabled)
-                }
-            }
-        }
-    }
-
-    private func compactAction(_ action: PageAction) -> some View {
-        Button(action: action.run) {
-            Image(systemName: action.symbol)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 46, height: 46)
-                .background {
-                    Circle().fill(action.warm ? AnyShapeStyle(Neon.warm) : AnyShapeStyle(.white.opacity(0.12)))
-                }
-        }
-        .buttonStyle(.plain)
-        .opacity(action.disabled ? 0.45 : 1)
-        .disabled(action.disabled)
-        .accessibilityLabel(action.title)
-    }
-
-    @ViewBuilder private func scroll(top: CGFloat) -> some View {
+    @ViewBuilder private var scroll: some View {
         let view = ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if !isRoot {
-                    if let subtitle { Hint(text: subtitle) }
-                }
-                if !isRoot || width == .compact { accessory }
+                if isLong, let subtitle { Hint(text: subtitle) }
+                if !isWide { accessory }
                 content
             }
             .padding(.horizontal, side)
-            .padding(.top, top)
+            .padding(.top, 6)
             .padding(.bottom, 24)
             .readableColumn(column + side * 2)
         }
@@ -939,10 +870,10 @@ struct Page<Accessory: View, Content: View>: View {
 extension Page where Accessory == EmptyView {
     init(
         title: String, subtitle: String? = nil, actions: [PageAction] = [], column: CGFloat = 1280,
-        refresh: (@MainActor () async -> Void)? = nil, @ViewBuilder content: () -> Content
+        locked: Bool = false, refresh: (@MainActor () async -> Void)? = nil, @ViewBuilder content: () -> Content
     ) {
         self.init(
-            title: title, subtitle: subtitle, actions: actions, column: column, refresh: refresh,
+            title: title, subtitle: subtitle, actions: actions, column: column, locked: locked, refresh: refresh,
             accessory: { EmptyView() }, content: content)
     }
 }

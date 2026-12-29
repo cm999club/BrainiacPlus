@@ -2148,7 +2148,7 @@ class _MoreNote extends StatelessWidget {
 }
 
 /// Gli altri pulsanti del foglio (il primario «Correggi», «Dettagli
-/// tecnici», «Chiudi»): alti almeno 40, angoli 10, e il fuoco da tastiera
+/// tecnici», «Chiudi»): alti almeno 40, angoli 7, e il fuoco da tastiera
 /// sempre visibile. I secondari sono quelli dell'area
 /// ([AutomationInk.secondary]).
 ///
