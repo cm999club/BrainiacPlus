@@ -18,6 +18,7 @@ import '../../../core/platform/package_service.dart';
 import '../../../core/services/automation_engine.dart' show AgentTaskDispatcher;
 import '../../automation/models/automation.dart';
 import '../models/package_intent.dart';
+import '../models/publish_ask.dart' show ConfirmPublish;
 import '../../../core/project_recipes/recipe.dart';
 import '../../dashboard/services/workspace_scanner.dart';
 import 'projects_tool.dart';
@@ -430,6 +431,10 @@ class AgentToolExecutor {
   /// watching (background run): a flagged command is refused, not run.
   final ConfirmRiskyCommand? confirmRiskyCommand;
 
+  /// Who says yes to a publish or a push of the `github` tool, shown fact by
+  /// fact. Null: [confirmRiskyCommand] asks with its command and words.
+  final ConfirmPublish? confirmPublish;
+
   /// Where the run says what it wrote: every file `write_file` or
   /// `edit_file` changed, every folder a `run` command ran in (it may have
   /// written there). The code map and the code graph read the project
@@ -539,6 +544,7 @@ class AgentToolExecutor {
     this.mcpServerAllowed,
     this.assessRisk,
     this.confirmRiskyCommand,
+    this.confirmPublish,
     this.askPerson,
     this.suspendOnAsk = false,
     this.policy,
@@ -1109,6 +1115,7 @@ class AgentToolExecutor {
             'publish and leave it to the person.',
       );
     }
+    final plain = confirmRiskyCommand;
     final said =
         await PublishTool(
           publisher: publisher,
@@ -1118,7 +1125,9 @@ class AgentToolExecutor {
           call,
           root: Directory(workspaceRoot).absolute.path,
           readOnly: readOnly,
-          confirm: confirmRiskyCommand,
+          confirm:
+              confirmPublish ??
+              (plain == null ? null : (ask) => plain(ask.command, ask.reason)),
         );
     return ToolResult(call: call, ok: said.ok, output: said.output);
   }

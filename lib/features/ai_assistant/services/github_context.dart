@@ -5,7 +5,7 @@ import '../../../core/git_hosts/publish_destination.dart';
 import '../../../core/services/github/gh_client.dart';
 import '../../../core/services/github/project_repo.dart';
 import '../../connections/git/git_providers.dart';
-import 'publish_tool.dart' show placeLabel;
+import '../models/publish_ask.dart' show placeLabel;
 
 /// The GITHUB block of a project run's prompt (spec 2026-11-05 §4.2): who
 /// `gh` acts as, and whether the project has a repo. A machine state, not

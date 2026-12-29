@@ -8883,5 +8883,8 @@
   "ghInstallGh": "Instalar o gh",
   "envElsewhere": "O projeto está no {service}. Daqui as variáveis vão para as Actions do GitHub: no {service} você as adiciona na página dele.",
   "envElsewhereOpen": "Abrir as variáveis no {service}",
-  "toolPublish": "Publicar online"
+  "toolPublish": "Publicar online",
+  "publishAskNew": "novo",
+  "publishAskGo": "Publicar",
+  "publishAskPush": "Enviar"
 }

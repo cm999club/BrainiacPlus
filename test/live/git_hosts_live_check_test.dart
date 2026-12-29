@@ -9,9 +9,10 @@
 ///     [GIT_HOSTS_LIVE_SSH=1] \
 ///     flutter test test/live/git_hosts_live_check_test.dart
 ///
-/// It creates ONE new **private** repository, `brainiacplus-live-check-…`, in
-/// the token's own space, pushes two branches and opens one request there. It
-/// never deletes it: the person does, from the site. With
+/// It creates two new **private** repositories, `brainiacplus-live-check-…`
+/// and the one of the agent's tool (`…-agent`), in the token's own space,
+/// pushes there and opens one request. It never deletes them: the person
+/// does, from the site. With
 /// `GIT_HOSTS_LIVE_RENEW=1` it also renews the token (GitLab: the old one
 /// stops working) and writes the new one over the file.
 @Tags(['live'])
@@ -29,7 +30,13 @@ import 'package:brainiac_plus/core/git_hosts/io/ssh_folder.dart';
 import 'package:brainiac_plus/core/git_hosts/publish_destination.dart';
 import 'package:brainiac_plus/core/git_hosts/ssh/known_hosts.dart';
 import 'package:brainiac_plus/core/services/git/safe_git.dart';
+import 'package:brainiac_plus/core/services/github/gh_publisher.dart';
+import 'package:brainiac_plus/core/services/process_runner.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/agent_tool_call.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/publish_ask.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/publish_tool.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 final _env = Platform.environment;
 final _live = _env['GIT_HOSTS_LIVE'] == '1';
@@ -177,6 +184,68 @@ void main() {
       );
       expect([for (final r in await api.recent()) r.path], contains(made.path));
       stdout.writeln('request: ${request.page}');
+
+      // The agent's own tool, on a project of its own that is nowhere yet.
+      final work = (Directory('${dir.path}/agent')..createSync()).path;
+      Future<ProcessRunResult> run(List<String> args) =>
+          runSafeGit(args, safeGit: safe);
+      File('$work/README.md').writeAsStringSync('# From the agent\n');
+      for (final args in [
+        ['init', '-q', '-b', 'main'],
+        ['add', '-A'],
+        ['commit', '-q', '-m', 'one'],
+      ]) {
+        final r = await run(['-C', work, ...args]);
+        expect(r.exitCode, 0, reason: r.stderr);
+      }
+      final asked = <PublishAsk>[];
+      final tool = PublishTool(
+        publisher: GhPublisher(
+          gh: (_, _) async => fail('gh has no part here'),
+          git: run,
+        ),
+        hosts: (
+          accounts: () => [account],
+          open: http.Client.new,
+          now: DateTime.now,
+        ),
+      );
+      Future<PublishSaid> agent(AgentToolCall call) => tool.run(
+        call,
+        root: work,
+        readOnly: false,
+        confirm: (ask) async {
+          asked.add(ask);
+          return true;
+        },
+      );
+      final out = await agent(
+        AgentToolCall(
+          tool: ToolType.github,
+          action: 'publish',
+          taskName: '$name-agent',
+          server: account.server.label,
+        ),
+      );
+      expect(out.ok, isTrue, reason: out.output);
+      stdout.writeln(out.output);
+      expect(asked.single.repo, '${account.username}/$name-agent');
+      expect(asked.single.visibility, RepoVisibility.private);
+      expect(
+        (await api.repo(asked.single.repo)).visibility,
+        RepoVisibility.private,
+      );
+      File('$work/README.md').writeAsStringSync('# From the agent\n\n2\n');
+      await run(['-C', work, 'commit', '-q', '-a', '-m', 'two']);
+      final sent = await agent(
+        const AgentToolCall(tool: ToolType.github, action: 'push'),
+      );
+      expect(sent.ok, isTrue, reason: sent.output);
+      expect((asked.last.first, asked.last.commits), (false, 1));
+      stdout.writeln(sent.output);
+      final heads = await run(['-C', work, 'ls-remote', 'origin', 'main']);
+      final here = await run(['-C', work, 'rev-parse', 'HEAD']);
+      expect(heads.stdout, startsWith(here.stdout.trim()));
 
       if (_env['GIT_HOSTS_LIVE_SSH'] != '1') return;
       final ssh = SshPlace.tryParse(there.sshUrl!)!;

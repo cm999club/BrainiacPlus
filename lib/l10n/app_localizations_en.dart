@@ -34747,4 +34747,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolPublish => 'Publish online';
+
+  @override
+  String get publishAskNew => 'new';
+
+  @override
+  String get publishAskGo => 'Publish';
+
+  @override
+  String get publishAskPush => 'Send';
 }

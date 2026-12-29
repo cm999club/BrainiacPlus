@@ -34850,4 +34850,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get toolPublish => 'Pubblica online';
+
+  @override
+  String get publishAskNew => 'nuovo';
+
+  @override
+  String get publishAskGo => 'Pubblica';
+
+  @override
+  String get publishAskPush => 'Invia';
 }

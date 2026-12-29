@@ -764,6 +764,34 @@
           ]
         }
       ]
+    },
+    "gitlab": {
+      "key": "5eb3f647",
+      "source": "git.example.com",
+      "icon": "gitlab",
+      "kind": "github",
+      "title": "web/rete7",
+      "change": "published",
+      "link": "https://git.example.com/web/rete7",
+      "count": 1,
+      "rows": [
+        {
+          "facts": [
+            {
+              "kind": "branch",
+              "value": "main"
+            },
+            {
+              "kind": "commits",
+              "value": "12"
+            },
+            {
+              "kind": "visibility",
+              "value": "internal"
+            }
+          ]
+        }
+      ]
     }
   }
 }

@@ -3,7 +3,6 @@
 import 'dart:io';
 
 import 'package:brainiac_plus/core/git_hosts/git_host.dart';
-import 'package:brainiac_plus/core/git_hosts/git_host_api.dart';
 import 'package:brainiac_plus/core/git_hosts/git_remote.dart';
 import 'package:brainiac_plus/core/git_hosts/publish_destination.dart';
 import 'package:flutter_test/flutter_test.dart';

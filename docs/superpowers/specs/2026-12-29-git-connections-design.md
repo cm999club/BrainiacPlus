@@ -89,8 +89,9 @@ committer non si inventa mai: senza firma la pubblicazione si ferma e lo dice.
   `visibility` conosce `internal`.
 - Senza `server`: GitHub se c'è l'accesso, altrimenti l'unico account; con più
   account chiede quale, non indovina.
-- La persona conferma servizio, account, repository, chi lo vede, ramo e numero
-  di versioni. Quello che manca si dice **prima** di chiederle qualcosa. Dopo il
+- La persona conferma su una card sua (`publish_ask_view.dart`): servizio col
+  suo logo, account, repository, chi lo vede, ramo e numero di versioni, e sotto
+  il comando. Rossa solo se nasce un repository che leggono tutti. Quello che manca si dice **prima** di chiederle qualcosa. Dopo il
   sì si rilegge tutto: un commit, un ramo o un `origin` cambiato ferma l'invio.
 - Il contesto ha un blocco `GIT` solo se c'è un account oltre a GitHub, o se il
   progetto sta altrove: servizio, account e percorso, mai un token o un
@@ -124,8 +125,8 @@ riquadro di ciò che l'agente ha pubblicato, col servizio giusto.
   il git, la shell e lo `ssh-keygen` che la macchina ha davvero.
 - Dal vivo su un server vero: `GIT_HOSTS_LIVE=1 flutter test
   test/live/git_hosts_live_check_test.dart` (server e file del token in
-  `GIT_HOSTS_LIVE_SERVER` e `GIT_HOSTS_LIVE_TOKEN_FILE`). Crea un repository
-  privato di prova, che poi si cancella a mano dal sito.
+  `GIT_HOSTS_LIVE_SERVER` e `GIT_HOSTS_LIVE_TOKEN_FILE`). Crea due repository
+  privati di prova, uno dall'agente: si cancellano poi a mano dal sito.
 
 ## 11. Resta aperto
 

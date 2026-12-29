@@ -1,4 +1,4 @@
-// I box di WhatsApp, Instagram, database, web e GitHub nella chat del
+// I box di WhatsApp, Instagram, database, web, GitHub e GitLab nella chat del
 // computer. PNG:
 //   APP_BOXES_PNG=<cartella> flutter test test/features/ai_assistant/tool_boxes/app_boxes_in_chat_test.dart
 import 'dart:io';
@@ -33,6 +33,7 @@ const _names = [
   'righe',
   'web',
   'github',
+  'gitlab',
 ];
 
 void main() {

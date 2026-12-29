@@ -21829,5 +21829,8 @@
   "@envElsewhere": {"placeholders": {"service": {"type": "String"}}},
   "envElsewhereOpen": "Apri le variabili su {service}",
   "@envElsewhereOpen": {"placeholders": {"service": {"type": "String"}}},
-  "toolPublish": "Pubblica online"
+  "toolPublish": "Pubblica online",
+  "publishAskNew": "nuovo",
+  "publishAskGo": "Pubblica",
+  "publishAskPush": "Invia"
 }

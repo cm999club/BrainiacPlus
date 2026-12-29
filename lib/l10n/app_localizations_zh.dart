@@ -33117,4 +33117,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolPublish => '发布到线上';
+
+  @override
+  String get publishAskNew => '新建';
+
+  @override
+  String get publishAskGo => '发布';
+
+  @override
+  String get publishAskPush => '推送';
 }

@@ -52740,6 +52740,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pubblica online'**
   String get toolPublish;
+
+  /// No description provided for @publishAskNew.
+  ///
+  /// In it, this message translates to:
+  /// **'nuovo'**
+  String get publishAskNew;
+
+  /// No description provided for @publishAskGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica'**
+  String get publishAskGo;
+
+  /// No description provided for @publishAskPush.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia'**
+  String get publishAskPush;
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,7 @@ import '../../../core/services/github/gh_publisher.dart';
 import '../../../core/services/github/project_repo.dart';
 import '../../../core/services/process_runner.dart';
 import '../models/agent_tool_call.dart';
+import '../models/publish_ask.dart';
 
 /// The Git servers the person connected, for the agent's tool: who the app
 /// is there, how it reaches them, and the clock of the tokens' ends.
@@ -30,13 +31,6 @@ typedef PublishSaid = ({bool ok, String output});
 
 /// Where the person fixes an account that is missing or over.
 const _connections = 'Connessioni → Git';
-
-/// A place as the model reads it and gives it back in `server`: its name,
-/// with the service when the name is only an address.
-String placeLabel(PublishPlace place) =>
-    place.kind == GitHostKind.gitlab && place.server != GitServer.gitlabCom
-    ? '${place.name} (GitLab)'
-    : place.name;
 
 String _visibilityWord(RepoVisibility v) => switch (v) {
   RepoVisibility.private => 'privato',
@@ -60,13 +54,13 @@ class PublishTool {
   List<GitHostAccount> get _accounts => hosts?.accounts() ?? const [];
 
   /// Runs [call] on the project at [root]. [readOnly] says what it would do
-  /// and stops; [confirm] asks the person (command, words), and null means
-  /// there is nobody to ask.
+  /// and stops; [confirm] asks the person, and null means there is nobody to
+  /// ask.
   Future<PublishSaid> run(
     AgentToolCall call, {
     required String root,
     required bool readOnly,
-    required Future<bool> Function(String command, String reason)? confirm,
+    required ConfirmPublish? confirm,
   }) async {
     final action = call.action?.trim().toLowerCase() ?? '';
     if (!const {'status', 'publish', 'push'}.contains(action)) {
@@ -100,16 +94,17 @@ class PublishTool {
     final job = prepared.job;
     if (job == null) return _no(prepared.refusal!);
 
-    if (readOnly) return (ok: true, output: 'PLAN: would ${job.reason}');
+    final ask = job.ask;
+    if (readOnly) return (ok: true, output: 'PLAN: would ${ask.reason}');
     if (confirm == null) {
       return _no(
         'Not done: publishing needs a person to confirm it, and nobody can '
         'here. Say what is ready to publish instead.',
       );
     }
-    if (!await confirm(job.command, job.reason)) {
+    if (!await confirm(ask)) {
       return _no(
-        'The user declined: ${job.reason} Do not retry it; say what is ready '
+        'The user declined: ${ask.reason} Do not retry it; say what is ready '
         'and leave it to them.',
       );
     }
@@ -140,6 +135,35 @@ class PublishTool {
       return _no('github $action failed: $e');
     }
   }
+
+  /// The question, with its facts and the same in words.
+  static PublishAsk _ask(
+    OutgoingFacts facts,
+    PublishPlace place, {
+    required bool first,
+    required String? login,
+    required RepoVisibility? visibility,
+    required String command,
+    String? newName,
+  }) => PublishAsk(
+    place: place,
+    login: login,
+    repo: first ? newName! : outgoingRepoName(facts),
+    branch: facts.branch,
+    commits: facts.commits.length,
+    first: first,
+    visibility: visibility,
+    notes: outgoingNotes(facts),
+    command: command,
+    reason: describeOutgoing(
+      facts,
+      first: first,
+      login: login,
+      newName: newName,
+      visibility: visibility,
+      place: place,
+    ),
+  );
 
   static bool _sameOrigin(ProjectRepo a, ProjectRepo b) =>
       a.hasOrigin == b.hasOrigin &&
@@ -235,17 +259,18 @@ class PublishTool {
 
     final public = wanted == RepoVisibility.public;
     return _Prepared.job((
-      reason: describeOutgoing(
+      ask: _ask(
         facts,
+        PublishPlace.github,
         first: first,
         login: login,
         newName: name,
         visibility: first ? wanted : null,
+        command: first
+            ? 'gh repo create $name ${public ? '--public' : '--private'} '
+                  '--source . --remote origin --push'
+            : 'git push -u origin ${facts.branch}',
       ),
-      command: first
-          ? 'gh repo create $name ${public ? '--public' : '--private'} '
-                '--source . --remote origin --push'
-          : 'git push -u origin ${facts.branch}',
       go: () async {
         final r = first
             ? await publisher.publish(root, name, private: !public)
@@ -290,14 +315,14 @@ class PublishTool {
     if (!first) {
       if (!d.canPush) return _Prepared.no(_why(d));
       return _Prepared.job((
-        reason: describeOutgoing(
+        ask: _ask(
           facts,
+          place,
           first: false,
           login: d.overSsh ? null : d.login,
-          place: place,
           visibility: d.visibility,
+          command: 'git push -u origin ${facts.branch}',
         ),
-        command: 'git push -u origin ${facts.branch}',
         go: () async {
           final r = await publisher.push(root, facts.branch);
           return r.ok
@@ -348,17 +373,17 @@ class PublishTool {
     }
     final path = '${owner.path}/$name';
     return _Prepared.job((
-      reason: describeOutgoing(
+      ask: _ask(
         facts,
+        place,
         first: true,
         login: d.login,
         newName: path,
         visibility: wanted,
-        place: place,
+        command:
+            'git remote add origin ${httpsRemote(place.server!, path)}\n'
+            'git push -u origin ${facts.branch}',
       ),
-      command:
-          'git remote add origin ${httpsRemote(place.server!, path)}\n'
-          'git push -u origin ${facts.branch}',
       go: () => _create(root, facts, place, account!, owner, name, wanted),
     ));
   }
@@ -610,11 +635,7 @@ class PublishTool {
 }
 
 /// A publish or a push that can go, once the person says yes.
-typedef _Job = ({
-  String reason,
-  String command,
-  Future<PublishSaid> Function() go,
-});
+typedef _Job = ({PublishAsk ask, Future<PublishSaid> Function() go});
 
 class _Prepared {
   const _Prepared.job(_Job this.job) : refusal = null;

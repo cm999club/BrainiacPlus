@@ -102,15 +102,21 @@ String describeOutgoing(
       'interno (lo legge chi ha un account su ${place.name})',
     _ => 'privato',
   };
-  final path = f.repo.repo ?? f.repo.remote?.path;
-  final where = path == null || !isRepoPath(path) ? 'origin' : path;
   final what = first
       ? 'Pubblica su ${place.name}$who: nuovo repo $readers '
             '«${newName ?? ''}», branch ${f.branch}, $commits.'
-      : 'Push su ${place.name}$who: $where'
+      : 'Push su ${place.name}$who: ${outgoingRepoName(f)}'
             '${visibility == null ? '' : ' ($readers)'}, branch '
             '${f.branch}, $commits.';
   return [what, ...outgoingNotes(f)].join(' ');
+}
+
+/// The repository a push goes to, as the person reads it: its path, or
+/// `origin` for one that is not made like a path (the project writes it, not
+/// the person).
+String outgoingRepoName(OutgoingFacts f) {
+  final path = f.repo.repo ?? f.repo.remote?.path;
+  return path == null || !isRepoPath(path) ? 'origin' : path;
 }
 
 /// What the person should know of what leaves, beyond where it goes: old or

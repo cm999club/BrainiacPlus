@@ -34794,4 +34794,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get toolPublish => 'Publicar online';
+
+  @override
+  String get publishAskNew => 'novo';
+
+  @override
+  String get publishAskGo => 'Publicar';
+
+  @override
+  String get publishAskPush => 'Enviar';
 }

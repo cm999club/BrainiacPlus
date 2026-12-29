@@ -34889,4 +34889,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toolPublish => 'Publicar en línea';
+
+  @override
+  String get publishAskNew => 'nuevo';
+
+  @override
+  String get publishAskGo => 'Publicar';
+
+  @override
+  String get publishAskPush => 'Enviar';
 }
