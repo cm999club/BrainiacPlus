@@ -201,7 +201,7 @@ BoxDecoration _decoration({required bool high}) => BoxDecoration(
   color: high
       ? HudTheme.amber.withValues(alpha: 0.12)
       : HudTheme.panel.withValues(alpha: 0.9),
-  borderRadius: BorderRadius.circular(12),
+  borderRadius: BorderRadius.circular(8),
   border: Border.all(
     color: high ? HudTheme.amber : Colors.white.withValues(alpha: 0.45),
   ),
@@ -225,7 +225,7 @@ class _ImpactFileChip extends StatelessWidget {
       label: file.saysIn(context.l10n).replaceFirst(' · ', ', '),
       hint: context.l10n.imShowDependents,
       onTap: onTap,
-      radius: 12,
+      radius: 8,
       child: Tooltip(
         message:
             '${file.relative} · '

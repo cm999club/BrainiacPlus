@@ -171,7 +171,7 @@ class _DeltaPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.07),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,

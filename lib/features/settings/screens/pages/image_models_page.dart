@@ -330,7 +330,7 @@ class _Menu<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(color: Colors.white24),
       ),
       child: Row(

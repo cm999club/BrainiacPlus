@@ -191,7 +191,7 @@ class _PhoneHubThreadsSectionState
       isScrollControlled: true,
       backgroundColor: Neon.deep,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) =>
           PhoneThreadSheet(project: widget.project, threadId: thread.id),
@@ -292,7 +292,7 @@ class _PhoneThreadRow extends StatelessWidget {
       key: ValueKey('phone.hub.thread.${thread.id}'),
       type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
@@ -473,7 +473,7 @@ class _PhoneThreadSheetState extends ConsumerState<PhoneThreadSheet> {
                   const SizedBox(height: 14),
                   NeonGlass(
                     padding: const EdgeInsets.all(12),
-                    radius: 16,
+                    radius: 11,
                     fill: 0.08,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +498,7 @@ class _PhoneThreadSheetState extends ConsumerState<PhoneThreadSheet> {
                       child: NeonGlass(
                         key: ValueKey('phone.thread.round.${r.number}'),
                         padding: const EdgeInsets.all(12),
-                        radius: 16,
+                        radius: 11,
                         fill: 0.06,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

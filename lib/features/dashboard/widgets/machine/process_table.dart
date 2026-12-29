@@ -452,7 +452,7 @@ class _ProcessRowState extends State<_ProcessRow> {
         padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
         decoration: BoxDecoration(
           color: _hover ? Colors.white.withValues(alpha: 0.045) : null,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
         ),
         child: Row(
           children: [

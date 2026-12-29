@@ -194,15 +194,15 @@ class _RoomCard extends ConsumerWidget {
         child: InkWell(
           key: ValueKey('workspace3d.overview.${room.id}'),
           onTap: onOpen,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           child: Ink(
             decoration: BoxDecoration(
               color: HudTheme.background,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(9),
               border: Border.all(color: edge, width: current ? 2 : 1),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(9),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

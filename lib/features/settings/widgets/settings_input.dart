@@ -22,7 +22,7 @@ InputDecoration settingsInputDecoration({
   Widget? prefixIcon,
   String? errorText,
 }) {
-  final shape = BorderRadius.circular(12);
+  final shape = BorderRadius.circular(8);
   final focused = OutlineInputBorder(
     borderRadius: shape,
     borderSide: const BorderSide(color: HudTheme.accent, width: 2),

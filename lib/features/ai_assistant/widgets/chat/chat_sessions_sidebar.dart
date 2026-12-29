@@ -145,7 +145,7 @@ class _ChatSessionsSidebarState extends ConsumerState<ChatSessionsSidebar> {
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -347,9 +347,9 @@ class _SessionTileState extends State<_SessionTile> {
           color: active
               ? Colors.white.withValues(alpha: 0.08)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             onTap: widget.locked ? null : widget.onTap,
             child: Padding(
               padding: widget.roomy

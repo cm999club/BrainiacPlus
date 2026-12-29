@@ -624,7 +624,7 @@ class _LibraryCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
               decoration: BoxDecoration(
                 color: HudTheme.ok.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
                 border: Border.all(color: HudTheme.ok.withValues(alpha: 0.3)),
               ),
               child: Row(
@@ -707,7 +707,7 @@ class _LibraryCard extends StatelessWidget {
                   message: t.mcpLibraryGlamaTip,
                   child: InkWell(
                     key: ValueKey('mcp.library.glama.${e.id}'),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(13),
                     onTap: () => launchUrl(
                       Uri.parse(e.glamaUrl),
                       mode: LaunchMode.externalApplication,
@@ -769,13 +769,13 @@ class _Command extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(6),
     onTap: () => Clipboard.setData(ClipboardData(text: text)),
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Row(
@@ -812,7 +812,7 @@ class _Badge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: color.withValues(alpha: 0.3)),
     ),
     child: Row(

@@ -92,7 +92,7 @@ class GraphInfoBar<N> extends StatelessWidget {
           child: DecoratedBox(
             // Come il pannello: un'ombra morbida la stacca dalla mappa.
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.35),
@@ -104,7 +104,7 @@ class GraphInfoBar<N> extends StatelessWidget {
             child: Material(
               color: HudTheme.panel.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
                 side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.3)),
               ),
               clipBehavior: Clip.antiAlias,
@@ -353,7 +353,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: GraphInfoPill._padding),
       decoration: BoxDecoration(
         color: pill.colour.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: pill.colour),
       ),
       child: Row(

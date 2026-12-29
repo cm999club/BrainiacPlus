@@ -599,14 +599,14 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
         selected: on,
         child: InkWell(
           key: ValueKey('cp.kind.${c.name}'),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onTap: () => _pickKind(c),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: on ? hue.withValues(alpha: 0.16) : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: on ? hue.withValues(alpha: 0.85) : Colors.transparent,
               ),
@@ -703,7 +703,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: HudTheme.background.withValues(alpha: 0.75),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
@@ -733,7 +733,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
             constraints: const BoxConstraints(minHeight: 380),
             decoration: BoxDecoration(
               color: HudTheme.panel,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(11),
               border: Border.all(
                 color: color.withValues(alpha: 0.8),
                 width: 1.2,
@@ -743,7 +743,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.circular(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [_panelHeader(color), _panelBody(color)],
@@ -1011,7 +1011,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     selected: on,
     child: InkWell(
       key: ValueKey(key),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
@@ -1021,7 +1021,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           color: on
               ? color.withValues(alpha: 0.16)
               : Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: on
                 ? color.withValues(alpha: 0.9)
@@ -1066,7 +1066,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: switch (l) {
         PanelLayout.free => Center(
@@ -1164,7 +1164,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Row(
@@ -1230,7 +1230,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     selected: on,
     child: InkWell(
       key: ValueKey(key),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(13),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -1238,7 +1238,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           color: on
               ? color.withValues(alpha: 0.16)
               : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(
             color: on
                 ? color.withValues(alpha: 0.75)
@@ -1376,7 +1376,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
               ),
               child: Row(
                 children: [
@@ -1513,14 +1513,14 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     selected: on,
     child: InkWell(
       key: ValueKey(key),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         decoration: BoxDecoration(
           color: on ? color : Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: on ? color : Colors.white.withValues(alpha: 0.22),
           ),
@@ -1556,7 +1556,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     padding: const EdgeInsets.fromLTRB(12, 4, 2, 4),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       border: Border.all(color: color.withValues(alpha: 0.6)),
     ),
     child: Row(
@@ -1732,7 +1732,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
             height: 250,
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: entries.isEmpty
@@ -1773,7 +1773,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
   Widget _crumb(String key, String label, String rel, IconData? icon) =>
       InkWell(
         key: ValueKey(key),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         onTap: () => setState(() => _browse = rel),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -1820,13 +1820,13 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
       selected: on,
       child: InkWell(
         key: ValueKey('cp.browse.${e.rel}'),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         onTap: tap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: on ? color.withValues(alpha: 0.18) : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Row(
             children: [
@@ -2031,7 +2031,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: HudTheme.amber.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       border: Border.all(color: HudTheme.amber.withValues(alpha: 0.45)),
     ),
     child: Row(
@@ -2106,7 +2106,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     selected: on,
     child: InkWell(
       key: ValueKey(key),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(13),
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 360),
@@ -2115,7 +2115,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           color: on
               ? hue.withValues(alpha: 0.2)
               : Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(
             color: on
                 ? hue.withValues(alpha: 0.85)
@@ -2153,7 +2153,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
     selected: on,
     child: InkWell(
       key: ValueKey(key),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
@@ -2163,7 +2163,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
           color: on
               ? hue.withValues(alpha: 0.18)
               : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           border: Border.all(
             color: on
                 ? hue.withValues(alpha: 0.9)
@@ -2248,15 +2248,15 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
         vertical: dense ? 10 : 14,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: color, width: 1.5),
       ),
     ),
@@ -2295,11 +2295,11 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
               vertical: 11,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: color, width: 1.5),
             ),
           ),
@@ -2317,7 +2317,7 @@ class _CreatePanelDialogState extends State<CreatePanelDialog> {
             backgroundColor: color,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
           child: Text(context.l10n.cpListAdd),

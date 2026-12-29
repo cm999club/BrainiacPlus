@@ -262,7 +262,7 @@ class _TemplateCardState extends State<_TemplateCard> {
     // Il fuoco si mostra solo quando arriva dalla tastiera: un clic non
     // accende l'anello.
     final ring = _focused && _highlight;
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(8);
 
     return Semantics(
       key: ValueKey('auto.template.${template.id}'),

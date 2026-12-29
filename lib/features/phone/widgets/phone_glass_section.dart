@@ -70,7 +70,7 @@ class PhoneGlassSection extends StatelessWidget {
     );
     final glass = NeonGlass(
       padding: const EdgeInsets.all(14),
-      radius: 20,
+      radius: 13,
       fill: 0.08,
       glow: glow ? color : null,
       border: glow ? color.withValues(alpha: 0.55) : null,
@@ -85,7 +85,7 @@ class PhoneGlassSection extends StatelessWidget {
               child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(13),
                   onTap: onTap,
                   child: glass,
                 ),

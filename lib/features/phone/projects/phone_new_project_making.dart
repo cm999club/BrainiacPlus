@@ -38,7 +38,7 @@ class PhoneMakingStep extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(15),
               child: OutcomeStage(
                 outcome: outcome,
                 height: 200,
@@ -257,7 +257,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const shape = BorderRadius.all(Radius.circular(16));
+    const shape = BorderRadius.all(Radius.circular(11));
     return MergeSemantics(
       child: Material(
         color: Color.alphaBlend(Neon.lilac.withValues(alpha: 0.1), Neon.night),
@@ -358,7 +358,7 @@ class _DoneBurstState extends State<_DoneBurst>
                 end: Alignment.bottomRight,
                 colors: [Neon.orange, Neon.coral],
               ),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
                   color: Neon.orange.withValues(alpha: 0.7),

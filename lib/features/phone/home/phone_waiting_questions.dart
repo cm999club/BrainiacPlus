@@ -159,7 +159,7 @@ class _QuestionRow extends StatelessWidget {
         button: true,
         child: InkWell(
           key: ValueKey('phone.home.question.${i.id}'),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => PhoneChatView(

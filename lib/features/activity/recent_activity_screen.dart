@@ -155,7 +155,7 @@ class _RecentActivityScreenState extends ConsumerState<RecentActivityScreen> {
                 gradient: LinearGradient(
                   colors: _getGradientColors(activity.type),
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 _getIcon(activity.type),

@@ -677,7 +677,7 @@ class _CornerMark extends StatelessWidget {
         decoration: BoxDecoration(
           color: HudTheme.panel.withValues(alpha: 0.94),
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(8),
+            topLeft: Radius.circular(6),
             bottomRight: Radius.circular(TileFrame.radius),
           ),
         ),

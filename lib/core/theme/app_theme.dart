@@ -63,6 +63,21 @@ class AppTheme {
   static final _elevated = ElevatedButtonThemeData(style: _buttonStyle);
   static final _outlined = OutlinedButtonThemeData(style: _buttonStyle);
   static final _text = TextButtonThemeData(style: _buttonStyle);
+  static final _segmented = SegmentedButtonThemeData(style: _buttonStyle);
+
+  /// Windows that open over a page, and sheets that rise from the bottom:
+  /// Material draws both at 28.
+  static const double dialogCorner = 18;
+  static final _dialog = DialogThemeData(
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(dialogCorner),
+    ),
+  );
+  static const _sheet = BottomSheetThemeData(
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(dialogCorner)),
+    ),
+  );
 
   // Light Theme
   static ThemeData lightTheme = ThemeData(
@@ -75,6 +90,9 @@ class AppTheme {
     elevatedButtonTheme: _elevated,
     outlinedButtonTheme: _outlined,
     textButtonTheme: _text,
+    segmentedButtonTheme: _segmented,
+    dialogTheme: _dialog,
+    bottomSheetTheme: _sheet,
     colorScheme: ColorScheme.light(
       primary: AppColors.brandCoral,
       secondary: AppColors.brandViolet,
@@ -131,6 +149,9 @@ class AppTheme {
     elevatedButtonTheme: _elevated,
     outlinedButtonTheme: _outlined,
     textButtonTheme: _text,
+    segmentedButtonTheme: _segmented,
+    dialogTheme: _dialog,
+    bottomSheetTheme: _sheet,
     colorScheme: ColorScheme.dark(
       primary: AppColors.brandCoral,
       secondary: AppColors.brandViolet,

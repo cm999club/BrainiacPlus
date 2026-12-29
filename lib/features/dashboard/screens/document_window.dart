@@ -162,7 +162,7 @@ class _DocumentEditorState extends State<_DocumentEditor> {
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                       border: Border.all(
                         color: HudTheme.accent.withValues(alpha: 0.12),
                       ),

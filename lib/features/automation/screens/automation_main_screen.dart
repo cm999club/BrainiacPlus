@@ -759,7 +759,7 @@ final ButtonStyle _primaryStyle =
         foregroundColor: onColor(HudTheme.accent),
         minimumSize: const Size(40, _kPrimaryHeight),
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
         // Alto 44 su ogni piattaforma. Su Linux il tema è compatto e toglie
         // 8 px a ogni minimo (44 diventava 36), e su Android lo spazio
         // attorno per il dito lo faceva 48: in entrambi i casi il centro

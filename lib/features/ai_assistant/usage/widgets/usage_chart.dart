@@ -178,7 +178,7 @@ class _UsageChartState extends State<UsageChart> {
               builder: (context, child) => DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: _focus.hasPrimaryFocus
                         ? Colors.white.withValues(alpha: 0.35)

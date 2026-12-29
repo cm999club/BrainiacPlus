@@ -563,7 +563,7 @@ class _Switch extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: SupabaseLook.page,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: SupabaseLook.line),
       ),
       child: Row(

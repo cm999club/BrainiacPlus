@@ -53,7 +53,7 @@ class ChatFileRow extends StatelessWidget {
     final row = Material(
       type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         hoverColor: Neon.violet.withValues(alpha: 0.12),
         splashColor: Neon.magenta.withValues(alpha: 0.12),
         onTap: onTap,
@@ -62,7 +62,7 @@ class ChatFileRow extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560, minHeight: height),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             color: Colors.white.withValues(alpha: isOpen ? 0.09 : 0.045),
             border: Border.all(
               color: isOpen

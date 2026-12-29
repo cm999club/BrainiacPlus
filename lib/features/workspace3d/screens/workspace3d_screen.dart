@@ -4525,7 +4525,7 @@ class _ReadOnlyBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: HudTheme.amber.withValues(alpha: 0.1),
           border: Border.all(color: HudTheme.amber.withValues(alpha: 0.55)),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -4591,7 +4591,7 @@ class _StatusLine extends StatelessWidget {
           // sopra non si legge.
           decoration: BoxDecoration(
             color: HudTheme.background.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

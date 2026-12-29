@@ -23,7 +23,7 @@ abstract final class SupabaseLook {
 
   static ThemeData theme(ThemeData base) {
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
     );
     return base.copyWith(
       colorScheme: base.colorScheme.copyWith(
@@ -119,7 +119,7 @@ class DbCard extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: SupabaseLook.dark,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       border: Border.all(color: border ?? SupabaseLook.line),
     ),
     child: child,
@@ -157,7 +157,7 @@ class DbPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: color.withValues(alpha: 0.45)),
     ),
     child: Row(
@@ -203,7 +203,7 @@ class DbNotice extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: color.withValues(alpha: 0.4)),
     ),
     child: Row(

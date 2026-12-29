@@ -534,7 +534,7 @@ class _InteractionQuestionsFormState extends State<InteractionQuestionsForm> {
                 ? const EdgeInsets.symmetric(horizontal: 14, vertical: 13)
                 : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(9),
             ),
             backgroundColor: selected
                 ? HudTheme.violet.withValues(alpha: 0.35)
@@ -621,7 +621,7 @@ class RecommendedBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
     decoration: BoxDecoration(
       color: HudTheme.ok.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: HudTheme.ok.withValues(alpha: 0.55)),
     ),
     child: Row(

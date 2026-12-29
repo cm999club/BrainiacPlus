@@ -132,7 +132,7 @@ class _FloatingPanelState extends State<FloatingPanel> {
         height: _size.height,
         decoration: BoxDecoration(
           color: HudTheme.background,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: HudTheme.accent.withValues(alpha: 0.4)),
           boxShadow: [
             BoxShadow(
@@ -143,7 +143,7 @@ class _FloatingPanelState extends State<FloatingPanel> {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: Column(
             children: [
               _titleBar(),

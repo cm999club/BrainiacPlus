@@ -79,7 +79,7 @@ class RunsSheet extends ConsumerWidget {
       margin: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xF0101418),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -178,7 +178,7 @@ class _RunLine extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           child: Row(

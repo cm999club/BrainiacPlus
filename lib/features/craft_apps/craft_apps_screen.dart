@@ -454,7 +454,7 @@ class _Notice extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: tone.withValues(alpha: 0.3)),
       ),
       child: Row(

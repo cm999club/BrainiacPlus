@@ -214,12 +214,12 @@ class _RunRow extends StatelessWidget {
     final meta = _ToneLook.of(run, tone);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: meta.color.withValues(alpha: 0.35)),
         ),
         child: Row(
@@ -316,7 +316,7 @@ void showRunDetailSheet(
       margin: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: background ?? const Color(0xF0101418),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       clipBehavior: Clip.antiAlias,

@@ -187,7 +187,7 @@ class _BrandAssetDialog extends StatelessWidget {
       height: 260,
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(11)),
       child: BrandAssetPicture(
         projectPath: projectPath,
         rel: rel,
@@ -203,7 +203,7 @@ class _BrandAssetDialog extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.035),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
     ),
     child: Column(
@@ -257,7 +257,7 @@ class _BrandAssetDialog extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: HudTheme.amber.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: HudTheme.amber.withValues(alpha: 0.25)),
     ),
     child: Row(

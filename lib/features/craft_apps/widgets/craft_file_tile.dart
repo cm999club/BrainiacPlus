@@ -57,7 +57,7 @@ class CraftFileTile extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       decoration: BoxDecoration(
         color: selected ? tint.withValues(alpha: 0.12) : null,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(
           color: selected ? tint.withValues(alpha: 0.45) : Colors.transparent,
         ),
@@ -80,7 +80,7 @@ class CraftFileTile extends ConsumerWidget {
             message: context.l10n.cafPreview,
             child: InkWell(
               key: ValueKey('craft.file.preview.$path'),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               onTap: () => showCraftFilePreview(
                 context,
                 path: path,
@@ -189,7 +189,7 @@ class _CraftFileThumbState extends State<CraftFileThumb> {
       CraftPreviewKind.other => tile,
     };
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: SizedBox(width: size, height: size, child: child),
     );
   }
@@ -211,7 +211,7 @@ class _CraftFileThumbState extends State<CraftFileThumb> {
   );
 }
 
-/// Il bottone da pannello: pillola rotonda, del colore dato. Per le azioni
+/// Il bottone da pannello: angoli stretti, del colore dato. Per le azioni
 /// generiche il colore è l'accento dell'HUD; per quelle di un'app, il suo.
 ButtonStyle craftPillStyle(Color color) => TextButton.styleFrom(
   foregroundColor: color,
@@ -219,7 +219,9 @@ ButtonStyle craftPillStyle(Color color) => TextButton.styleFrom(
   backgroundColor: color.withValues(alpha: 0.10),
   disabledBackgroundColor: Colors.white.withValues(alpha: 0.04),
   side: BorderSide(color: color.withValues(alpha: 0.5)),
-  shape: const StadiumBorder(),
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(9)),
+  ),
   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
   visualDensity: VisualDensity.compact,
 );
@@ -431,7 +433,7 @@ class CraftSelectionBar extends ConsumerWidget {
           ? BoxDecoration(
               color: HudTheme.panel,
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(14),
+                top: Radius.circular(9),
               ),
               border: Border(
                 top: BorderSide(color: HudTheme.accent.withValues(alpha: 0.5)),
@@ -446,7 +448,7 @@ class CraftSelectionBar extends ConsumerWidget {
             )
           : BoxDecoration(
               color: HudTheme.accent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(9),
               border: Border.all(color: HudTheme.accent.withValues(alpha: 0.4)),
             ),
       child: content,
@@ -563,7 +565,7 @@ class _OpenWithTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
       decoration: BoxDecoration(
         color: tint.withValues(alpha: installed ? 0.14 : 0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: tint.withValues(
             alpha: recommended ? 0.8 : (installed ? 0.4 : 0.15),
@@ -625,7 +627,7 @@ class _OpenWithTile extends StatelessWidget {
           app.name,
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onTap: onTogether,
           child: tile,
         ),
@@ -638,7 +640,7 @@ class _OpenWithTile extends StatelessWidget {
       color: HudTheme.panel,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         side: BorderSide(color: tint.withValues(alpha: 0.4)),
       ),
       onSelected: (mode) => switch (mode) {

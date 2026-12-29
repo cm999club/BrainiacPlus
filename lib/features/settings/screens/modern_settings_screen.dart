@@ -300,7 +300,7 @@ class SettingsTabStrip extends ConsumerWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: TabBar(
@@ -314,12 +314,12 @@ class SettingsTabStrip extends ConsumerWidget {
         // pallino «non risponde», corallo anche lui, ci spariva dentro.
         indicator: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: HudTheme.accent.withValues(alpha: 0.55)),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        splashBorderRadius: BorderRadius.circular(12),
+        splashBorderRadius: BorderRadius.circular(8),
         labelColor: Colors.white,
         unselectedLabelColor: unselectedLabelColorOf(context),
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),

@@ -301,7 +301,7 @@ class _Summary extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: HudTheme.accent.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.3)),
       ),
       child: Column(

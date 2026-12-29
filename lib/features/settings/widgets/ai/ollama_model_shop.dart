@@ -52,7 +52,7 @@ class OllamaModelShop extends ConsumerStatefulWidget {
 /// The colour belongs to the rows' states, not to the frame.
 final _groupInset = BoxDecoration(
   color: Colors.white.withValues(alpha: 0.04),
-  borderRadius: BorderRadius.circular(10),
+  borderRadius: BorderRadius.circular(7),
 );
 
 const _groupHeading = TextStyle(
@@ -721,7 +721,7 @@ class _PickedModelCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         border: Border.all(color: color.withValues(alpha: 0.3)),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

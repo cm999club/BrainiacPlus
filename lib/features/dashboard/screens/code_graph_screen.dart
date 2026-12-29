@@ -3082,7 +3082,7 @@ class _OpeningChip extends StatelessWidget {
         padding: const EdgeInsets.only(left: 8),
         decoration: BoxDecoration(
           color: HudTheme.panel.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: colour.withValues(alpha: 0.4)),
         ),
         child: Row(
@@ -3133,7 +3133,7 @@ class _Notice extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: HudTheme.amber.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: HudTheme.amber.withValues(alpha: 0.35)),
         ),
         child: Row(
@@ -3249,7 +3249,7 @@ class _LevelSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.3)),
       ),
       child: Row(

@@ -599,7 +599,7 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
         color: (failed ? HudTheme.danger : Colors.white).withValues(
           alpha: failed ? 0.08 : 0.04,
         ),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -951,7 +951,7 @@ class _HopBox extends StatelessWidget {
             Colors.white.withValues(alpha: 0.03),
           ],
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: Column(

@@ -113,7 +113,7 @@ class MachinePanel extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: HudTheme.panel.withValues(alpha: 0.62),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
     ),
     child: child,
@@ -234,7 +234,7 @@ class _MachineLiveBadgeState extends State<MachineLiveBadge> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: color.withValues(alpha: 0.35)),
         ),
         child: Row(

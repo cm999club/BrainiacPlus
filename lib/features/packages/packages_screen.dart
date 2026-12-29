@@ -265,7 +265,7 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
             color: isSelected
                 ? AppColors.systemBlue
                 : Colors.white.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             label,

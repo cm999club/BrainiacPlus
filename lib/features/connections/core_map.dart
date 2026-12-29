@@ -162,7 +162,7 @@ class CoreMapButton extends StatelessWidget {
       child: InkWell(
         key: const ValueKey('connections.coreMap'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
@@ -172,7 +172,7 @@ class CoreMapButton extends StatelessWidget {
                 Brand.coral.withValues(alpha: 0.18),
               ],
             ),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(
               color: selected
                   ? HudTheme.accent.withValues(alpha: 0.6)

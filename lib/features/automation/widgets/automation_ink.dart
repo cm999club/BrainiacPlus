@@ -196,7 +196,7 @@ abstract final class AutomationInk {
     ),
   );
 
-  static final _secondaryRadius = BorderRadius.circular(10);
+  static final _secondaryRadius = BorderRadius.circular(7);
 
   /// L'ingrandimento del testo di [context]; nessuno senza un MediaQuery.
   static TextScaler _textScaler(BuildContext context) =>
@@ -459,7 +459,7 @@ class AutomationStateTile extends StatelessWidget {
         decoration: BoxDecoration(
           color:
               tone?.withValues(alpha: AutomationInk.tileTint) ?? _neutralFill,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(
             color: tone?.withValues(alpha: 0.28) ?? _neutralEdge,
           ),
@@ -585,7 +585,7 @@ class AutomationMenuItemFace extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       foregroundDecoration: focused
           ? BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               border: Border.all(color: HudTheme.violetSoft, width: 2),
             )
           : null,

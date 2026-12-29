@@ -785,7 +785,7 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(

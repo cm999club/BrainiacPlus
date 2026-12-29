@@ -76,7 +76,7 @@ class TodaySavingsChip extends ConsumerWidget {
         if (alert) l.usChipAlert,
       ].join('\n'),
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),

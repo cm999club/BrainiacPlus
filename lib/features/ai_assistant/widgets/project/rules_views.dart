@@ -283,7 +283,7 @@ class _RuleRow extends StatelessWidget {
                 message: t.rlFlip,
                 child: InkWell(
                   key: ValueKey('rules.strength.$index'),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(6),
                   onTap: onFlip,
                   child: GlassPill(
                     item.isMust ? t.rlMust : t.rlPreference,

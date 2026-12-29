@@ -104,7 +104,7 @@ class CraftLauncherPanel extends ConsumerWidget {
             HudTheme.violet.withValues(alpha: 0.10),
           ],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(color: tint.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -114,7 +114,7 @@ class CraftLauncherPanel extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
                 child: icon == null
                     ? Container(
                         width: 46,

@@ -193,7 +193,7 @@ class MarkdownText extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(
               color: callout.$1.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               border: Border(left: BorderSide(color: callout.$1, width: 3)),
             ),
             child: Row(
@@ -375,7 +375,7 @@ class _CodeBlockState extends State<_CodeBlock> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
@@ -516,7 +516,7 @@ class _Table extends StatelessWidget {
   /// La griglia; una colonna è larga al massimo [cap].
   Widget _grid(int columns, double cap) => Container(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
     ),
     clipBehavior: Clip.antiAlias,

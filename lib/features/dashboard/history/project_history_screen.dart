@@ -196,7 +196,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: kSurface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       border: Border.all(color: kLine),
     ),
     clipBehavior: Clip.antiAlias,
@@ -279,7 +279,7 @@ class _Header extends ConsumerWidget {
                     hintText: context.l10n.historySearchHint,
                     hintStyle: TextStyle(color: kTextFaint),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                     ),
                   ),
                   onChanged: (q) =>
