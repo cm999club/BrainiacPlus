@@ -221,11 +221,11 @@ void main() {
       ConnectionsSection? section,
       String? assistant,
     }) async {
-      // «Server MCP» is a long page (gateway, servers, clients): tall
-      // enough that the lazy list builds all of it.
+      // The panel, and «Server MCP» more (gateway, servers, clients), are
+      // long pages: tall enough that the lazy list builds all of it.
       tester.view.physicalSize = Size(
         900,
-        section == ConnectionsSection.mcpServers ? 4000 : 1400,
+        section == ConnectionsSection.mcpServers ? 4000 : 1600,
       );
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
