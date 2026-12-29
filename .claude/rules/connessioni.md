@@ -220,6 +220,10 @@ loro regole (`github.md`, `gateway.md`).
 
 ## 3D
 
+- Finestra «Aggiungi server MCP» (`mcp_server_dialog.dart`): un segnaposto di
+  un modello (`/percorso/…`, `<…>`) diventa da solo un campo da riempire
+  (`mcp_form_slots.dart`); un modello nuovo vuole anche gruppo e frase breve
+  (`group`, `shortOf`). Spec `2026-12-29-mcp-add-dialog-design`.
 - Modelli pronti in `mcp_server_templates.dart`: `blender` (`blender-mcp-rs`
   1.9.0, MIT, addon BlenderMCP su `127.0.0.1:9876`; di serie i 4 strumenti
   locali, quelli degli asset vanno in rete) e `sculta` (via `npx`; la

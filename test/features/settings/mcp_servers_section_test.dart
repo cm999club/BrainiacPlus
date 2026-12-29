@@ -945,22 +945,26 @@ void main() {
     Future<List<McpServerConfig?>> open(
       WidgetTester tester, {
       Set<String> existing = const {},
+      bool own = true,
     }) async {
       final result = <McpServerConfig?>[];
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  result.add(
-                    await showDialog<McpServerConfig>(
-                      context: context,
-                      builder: (_) => McpServerDialog(existingNames: existing),
-                    ),
-                  );
-                },
-                child: const Text('open'),
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => ElevatedButton(
+                  onPressed: () async {
+                    result.add(
+                      await showDialog<McpServerConfig>(
+                        context: context,
+                        builder: (_) =>
+                            McpServerDialog(existingNames: existing),
+                      ),
+                    );
+                  },
+                  child: const Text('open'),
+                ),
               ),
             ),
           ),
@@ -968,6 +972,10 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
+      if (own) {
+        await tester.tap(find.byKey(const ValueKey('mcp.form.own')));
+        await tester.pumpAndSettle();
+      }
       return result;
     }
 
@@ -977,7 +985,8 @@ void main() {
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Servono sia il nome'), findsOneWidget);
+      // Sotto ognuno dei due campi vuoti.
+      expect(find.textContaining('Servono sia il nome'), findsNWidgets(2));
     });
 
     testWidgets('a duplicate name is refused — it would share a namespace', (
@@ -985,8 +994,14 @@ void main() {
     ) async {
       await open(tester, existing: {'files'});
 
-      await tester.enterText(find.byType(TextField).at(0), 'files');
-      await tester.enterText(find.byType(TextField).at(1), 'npx');
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.name')),
+        'files',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.command')),
+        'npx',
+      );
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
 
@@ -1001,13 +1016,22 @@ void main() {
       // truncates tokens.
       final result = await open(tester);
 
-      await tester.enterText(find.byType(TextField).at(0), 'files');
-      await tester.enterText(find.byType(TextField).at(1), 'npx');
       await tester.enterText(
-        find.byType(TextField).at(2),
+        find.byKey(const ValueKey('mcp.form.name')),
+        'files',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.command')),
+        'npx',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.args')),
         '-y\n/home/me/My Projects',
       );
-      await tester.enterText(find.byType(TextField).at(3), 'API_KEY=a=b=c');
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.env.0.key')),
+        'API_KEY=a=b=c',
+      );
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
 
@@ -1019,9 +1043,9 @@ void main() {
 
     testWidgets('the Playwright template fills a pinned, isolated, untrusted '
         'browser server', (tester) async {
-      final result = await open(tester);
+      final result = await open(tester, own: false);
 
-      await tester.tap(find.text('Browser (Playwright)'));
+      await tester.tap(find.byKey(const ValueKey('mcp.template.playwright')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();

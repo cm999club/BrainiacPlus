@@ -9314,13 +9314,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpTplFilesLabel => '文件夹中的文件';
 
   @override
-  String get mcpTplFilesNote => '代理只在你于参数中填写的文件夹内读取、写入和移动文件。请替换示例路径。';
+  String get mcpTplFilesNote => '代理只在你在此选择的文件夹内读取、写入和移动文件。';
 
   @override
   String get mcpTplGitLabel => 'Git（单个仓库）';
 
   @override
-  String get mcpTplGitNote => '单个仓库的状态、diff、日志和提交。需要 uv（uvx）；请替换示例路径。';
+  String get mcpTplGitNote => '单个仓库的状态、diff、日志和提交。需要 uv（uvx）。';
 
   @override
   String get mcpTplFetchLabel => '网页';
@@ -9365,7 +9365,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpTplGithubNote =>
-      '在聊天中处理 issue、拉取请求和评审：GitHub 官方远程服务器。将 <GITHUB_PAT> 替换为个人令牌（github.com/settings/personal-access-tokens），只授予你想给的权限。';
+      '在聊天中处理 issue、拉取请求和评审：GitHub 官方远程服务器。在 github.com/settings/personal-access-tokens 创建个人令牌：只授予你想给的权限。';
 
   @override
   String get mcpTplSupabaseNote =>
@@ -9378,6 +9378,142 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get mcpTplObscuraNote =>
       '用于阅读公开网页的无窗口浏览器：不使用 Chrome（Obscura，Apache-2.0）。初始只启用阅读工具，并以自己的名称访问网站：隐藏身份的模式保持关闭。它不会打开家庭网络地址或电脑上的文件。部分复杂网站无法加载；需要登录的网站请使用应用自带的浏览器。在 Windows 上，请将 zip 解压到 %LOCALAPPDATA%\\Programs\\Obscura。';
+
+  @override
+  String get mcpAddSub => '选择现成的服务器，或添加自己的服务器。';
+
+  @override
+  String get mcpEditSub => '更改将在下次连接时生效。';
+
+  @override
+  String get mcpPickOwn => '自己的服务器';
+
+  @override
+  String get mcpPickOwnSub => '从 README 粘贴或手动填写';
+
+  @override
+  String get mcpPickSearch => '搜索现成服务器';
+
+  @override
+  String get mcpPickNone => '没有匹配的现成服务器。请用“自己的服务器”添加。';
+
+  @override
+  String get mcpGroupComputer => '这台电脑';
+
+  @override
+  String get mcpTplPlaywrightShort => '打开网页、点击并填写表单';
+
+  @override
+  String get mcpTplChromeDevtoolsShort => '查看网页的控制台、网络和性能';
+
+  @override
+  String get mcpTplFetchShort => '以文本形式读取网页';
+
+  @override
+  String get mcpTplObscuraShort => '不用 Chrome 读取公开网页';
+
+  @override
+  String get mcpTplGitShort => '状态、差异和提交';
+
+  @override
+  String get mcpTplGithubShort => '议题、拉取请求和评审';
+
+  @override
+  String get mcpTplSupabaseShort => '数据库和数据表（只读）';
+
+  @override
+  String get mcpTplContext7Short => '最新的库文档';
+
+  @override
+  String get mcpTplFilesShort => '仅在一个文件夹内读写';
+
+  @override
+  String get mcpTplMemoryShort => '在不同聊天之间记住信息';
+
+  @override
+  String get mcpTplTimeShort => '当前时间与时区换算';
+
+  @override
+  String get mcpTplFreefallShort => '查看屏幕并操作（试运行）';
+
+  @override
+  String get mcpTplBlenderShort => '操控已打开的 Blender';
+
+  @override
+  String get mcpTplScultaShort => '无需 Blender 的实体建模与 3D 导出';
+
+  @override
+  String get mcpPasteTitle => '粘贴 README 中的内容';
+
+  @override
+  String get mcpPasteSub => '命令、https 地址或“mcpServers”配置块：字段会自动填写。';
+
+  @override
+  String get mcpPasteButton => '从剪贴板粘贴';
+
+  @override
+  String mcpPasteFound(String name) {
+    return '已识别“$name”。请检查下面的字段。';
+  }
+
+  @override
+  String mcpPasteMany(int count) {
+    return '文本中有 $count 个服务器：请选择要添加的一个。';
+  }
+
+  @override
+  String get mcpPasteUnknown => '未找到命令、https 地址或配置。可以在下面手动填写。';
+
+  @override
+  String get mcpByHand => '或手动填写';
+
+  @override
+  String get mcpNeedsYou => '需要你填写';
+
+  @override
+  String get mcpNeedsNothing => '无需其他设置，可直接添加。';
+
+  @override
+  String mcpSlotSecret(String name) {
+    return '令牌或密钥（$name）';
+  }
+
+  @override
+  String get mcpSlotFolder => '文件夹';
+
+  @override
+  String get mcpSlotRepository => '仓库文件夹';
+
+  @override
+  String get mcpSlotChoose => '选择…';
+
+  @override
+  String get mcpSlotFolderLeft => '请选择文件夹或输入路径。';
+
+  @override
+  String get mcpSetup => '配置';
+
+  @override
+  String get mcpSetupReady => '已自动填写：仅在需要更改时打开。';
+
+  @override
+  String mcpFactTools(int count) {
+    return '初始启用 $count 个工具';
+  }
+
+  @override
+  String mcpFactVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get mcpComesUntrusted => '默认不受信任：每次调用都会先询问。';
+
+  @override
+  String get mcpAllModels => '全部现成服务器';
+
+  @override
+  String get mcpInstallFirst => '请先在终端中安装：';
 
   @override
   String mcpProgramMissing(String name) {
