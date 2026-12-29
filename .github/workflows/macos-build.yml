@@ -108,7 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15]
+        os: [macos-26-intel, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     # A draft release can be read only by who may write.
@@ -145,8 +145,10 @@ jobs:
           defaults write $d flutter.setup_completed -bool true
           defaults write $d flutter.app_language -string it
           mv dl/BrainiacPlus.app /Applications/
-          open /Applications/BrainiacPlus.app & sleep 12
-          screencapture -x out/1-prima-apertura.png; ./hand list > out/1.txt; cat out/1.txt
+          open /Applications/BrainiacPlus.app &
+          # The first check of an app of 160 MB takes minutes on a slow Mac.
+          for _ in $(seq 40); do sleep 6; ./hand list > out/1.txt; grep -qi 'downloaded from the internet' out/1.txt && break; done
+          screencapture -x out/1-prima-apertura.png; cat out/1.txt
           # The button is the last «Open» on the screen; the first is the question.
           ./hand click Open -1 || ./hand click Apri -1 || true
           sleep 12; screencapture -x out/2-dopo-apri.png; ./hand list > out/2.txt
