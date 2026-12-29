@@ -11,6 +11,9 @@ on:
       sha:
         description: Commit to build and test on an Intel Mac, with the steps of the real macos-build
         default: ''
+      intel:
+        description: Release whose signed app is opened on an Intel Mac, next to the unsigned beta.65
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -37,7 +40,7 @@ jobs:
           plutil -extract NSAppleEventsUsageDescription raw "$app/Contents/Info.plist"
           codesign -d --entitlements - --xml "$app" | plutil -convert xml1 -o - -
   script:
-    if: inputs.draft == '' && inputs.sha == ''
+    if: inputs.draft == '' && inputs.sha == '' && inputs.intel == ''
     runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
@@ -103,6 +106,43 @@ jobs:
           [ ! -e release/no.zip ] && echo "no zip after a no"
           security list-keychains -d user | diff before.txt -
 
+  intel:
+    if: inputs.intel != ''
+    runs-on: macos-26-intel
+    timeout-minutes: 14
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: The signed app and the unsigned one, side by side
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW: ${{ inputs.intel }}
+        run: |
+          mkdir -p out new old
+          gh release download "$NEW" -p brainiac-plus-macos.zip -D new
+          gh release download v2.2.2-beta.65 -p brainiac-plus-macos-unsigned.zip -D old
+          for d in new old; do ( cd $d && ditto -x -k *.zip . ); done
+          d=com.cm999club.brainiacPlus
+          defaults write $d flutter.setup_completed -bool true
+          defaults write $d flutter.app_language -string it
+          for w in new old; do
+            echo "== $w"; file $w/BrainiacPlus.app/Contents/MacOS/brainiac_plus
+            open $w/BrainiacPlus.app || true
+            for i in 15 30 60 90; do
+              sleep $([ $i -gt 30 ] && echo 30 || echo 15)
+              perl -e 'alarm 20; exec @ARGV' screencapture -x out/$w-$i.png || echo "no photo at $i"
+              ps -Ao pid,stat,time,comm | grep brainiac_plus | grep -v grep || echo "$i: not running"
+            done
+            osascript -e 'tell application "System Events" to get {name, size} of windows of process "brainiac_plus"' 2>&1 | head -3 || true
+            perl -e 'alarm 40; exec @ARGV' sample brainiac_plus 3 -file out/$w-sample.txt > /dev/null 2>&1 || true
+            pkill -9 -f BrainiacPlus.app/Contents/MacOS || true; sleep 4
+          done
+          ls ~/Library/Logs/DiagnosticReports | grep -i brainiac || echo "no crash"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: intel, path: out, retention-days: 5 }
   person:
     if: inputs.draft != ''
     strategy:
