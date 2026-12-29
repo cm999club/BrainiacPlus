@@ -9744,14 +9744,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mcpTplFilesNote =>
-      'L\'agente legge, scrive e sposta file solo dentro la cartella che scrivi negli argomenti. Sostituisci il percorso d\'esempio.';
+      'L\'agente legge, scrive e sposta file solo dentro la cartella che scegli qui.';
 
   @override
   String get mcpTplGitLabel => 'Git (un repository)';
 
   @override
   String get mcpTplGitNote =>
-      'Stato, diff, log e commit di un repository. Serve uv (uvx); sostituisci il percorso d\'esempio.';
+      'Stato, diff, log e commit di un repository. Serve uv (uvx).';
 
   @override
   String get mcpTplFetchLabel => 'Pagine web';
@@ -9799,7 +9799,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mcpTplGithubNote =>
-      'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Sostituisci <GITHUB_PAT> con un token personale (github.com/settings/personal-access-tokens) con i soli permessi che vuoi dare.';
+      'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Il token personale si crea su github.com/settings/personal-access-tokens: dagli i soli permessi che vuoi concedere.';
 
   @override
   String get mcpTplSupabaseNote =>
@@ -9812,6 +9812,150 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get mcpTplObscuraNote =>
       'Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell\'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.';
+
+  @override
+  String get mcpAddSub =>
+      'Scegli un modello pronto, oppure porta il tuo server.';
+
+  @override
+  String get mcpEditSub => 'Le modifiche valgono dal prossimo collegamento.';
+
+  @override
+  String get mcpPickOwn => 'Il tuo server';
+
+  @override
+  String get mcpPickOwnSub => 'Incolla dal README o scrivi a mano';
+
+  @override
+  String get mcpPickSearch => 'Cerca un modello';
+
+  @override
+  String get mcpPickNone =>
+      'Nessun modello con queste parole. Aggiungilo come «Il tuo server».';
+
+  @override
+  String get mcpGroupComputer => 'Questo computer';
+
+  @override
+  String get mcpTplPlaywrightShort => 'Apre pagine, clicca e compila moduli';
+
+  @override
+  String get mcpTplChromeDevtoolsShort =>
+      'Console, rete e prestazioni di una pagina';
+
+  @override
+  String get mcpTplFetchShort => 'Legge una pagina come testo';
+
+  @override
+  String get mcpTplObscuraShort => 'Legge pagine pubbliche senza Chrome';
+
+  @override
+  String get mcpTplGitShort => 'Stato, differenze e commit';
+
+  @override
+  String get mcpTplGithubShort => 'Issue, pull request e revisioni';
+
+  @override
+  String get mcpTplSupabaseShort => 'Database e tabelle, in sola lettura';
+
+  @override
+  String get mcpTplContext7Short => 'Documentazione aggiornata delle librerie';
+
+  @override
+  String get mcpTplFilesShort => 'Legge e scrive in una cartella sola';
+
+  @override
+  String get mcpTplMemoryShort => 'Ricorda i fatti fra una chat e l\'altra';
+
+  @override
+  String get mcpTplTimeShort => 'Ora di adesso e conversioni';
+
+  @override
+  String get mcpTplFreefallShort => 'Vede lo schermo e agisce, in prova';
+
+  @override
+  String get mcpTplBlenderShort => 'Guida il Blender che hai aperto';
+
+  @override
+  String get mcpTplScultaShort => 'Solidi ed export 3D, senza Blender';
+
+  @override
+  String get mcpPasteTitle => 'Incolla quello che dice il README';
+
+  @override
+  String get mcpPasteSub =>
+      'Un comando, un indirizzo https o il blocco «mcpServers»: i campi si riempiono da soli.';
+
+  @override
+  String get mcpPasteButton => 'Incolla dagli appunti';
+
+  @override
+  String mcpPasteFound(String name) {
+    return 'Riconosciuto «$name». Controlla i campi qui sotto.';
+  }
+
+  @override
+  String mcpPasteMany(int count) {
+    return 'Nel testo ci sono $count server: scegli quale aggiungere.';
+  }
+
+  @override
+  String get mcpPasteUnknown =>
+      'Non ci trovo un comando, un indirizzo https o una configurazione. Puoi scriverli qui sotto.';
+
+  @override
+  String get mcpByHand => 'Oppure a mano';
+
+  @override
+  String get mcpNeedsYou => 'Serve da te';
+
+  @override
+  String get mcpNeedsNothing =>
+      'Non serve altro: puoi aggiungerlo così com\'è.';
+
+  @override
+  String mcpSlotSecret(String name) {
+    return 'Token o chiave ($name)';
+  }
+
+  @override
+  String get mcpSlotFolder => 'Cartella';
+
+  @override
+  String get mcpSlotRepository => 'Cartella del repository';
+
+  @override
+  String get mcpSlotChoose => 'Scegli…';
+
+  @override
+  String get mcpSlotFolderLeft =>
+      'Scegli una cartella, o scrivi il suo percorso.';
+
+  @override
+  String get mcpSetup => 'Configurazione';
+
+  @override
+  String get mcpSetupReady => 'Già compilata: aprila solo se vuoi cambiarla.';
+
+  @override
+  String mcpFactTools(int count) {
+    return 'Parte con $count strumenti';
+  }
+
+  @override
+  String mcpFactVersion(String version) {
+    return 'Versione $version';
+  }
+
+  @override
+  String get mcpComesUntrusted =>
+      'Entra non fidato: ogni chiamata chiede conferma.';
+
+  @override
+  String get mcpAllModels => 'Tutti i modelli';
+
+  @override
+  String get mcpInstallFirst => 'Prima va installato dal terminale:';
 
   @override
   String mcpProgramMissing(String name) {

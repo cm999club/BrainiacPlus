@@ -3,6 +3,21 @@ import 'package:brainiac_plus/core/project_recipes/sculta3d_files.dart';
 
 import 'mcp_server_brand.dart';
 
+/// What a ready-made server is for: how the add form groups them.
+enum McpTemplateGroup {
+  web,
+  code,
+  computer,
+  creative;
+
+  String labelOf(AppLocalizations t) => switch (this) {
+    web => t.mcpCatWeb,
+    code => t.mcpCatCode,
+    computer => t.mcpGroupComputer,
+    creative => t.mcpCatCreative,
+  };
+}
+
 /// A ready-made server the add form can fill in.
 ///
 /// Versions are pinned: `npx` and `uvx` would otherwise fetch whatever was
@@ -106,7 +121,36 @@ class McpServerTemplate {
     _ => name,
   };
 
-  /// What it does and what it needs, under the chips once chosen.
+  McpTemplateGroup get group => switch (id) {
+    'playwright' ||
+    'chrome-devtools' ||
+    'fetch' ||
+    'obscura' => McpTemplateGroup.web,
+    'context7' || 'github' || 'supabase' || 'git' => McpTemplateGroup.code,
+    'blender' || 'sculta' => McpTemplateGroup.creative,
+    _ => McpTemplateGroup.computer,
+  };
+
+  /// What it does in a few words, on its tile.
+  String shortOf(AppLocalizations t) => switch (id) {
+    'playwright' => t.mcpTplPlaywrightShort,
+    'chrome-devtools' => t.mcpTplChromeDevtoolsShort,
+    'fetch' => t.mcpTplFetchShort,
+    'obscura' => t.mcpTplObscuraShort,
+    'context7' => t.mcpTplContext7Short,
+    'github' => t.mcpTplGithubShort,
+    'supabase' => t.mcpTplSupabaseShort,
+    'git' => t.mcpTplGitShort,
+    'files' => t.mcpTplFilesShort,
+    'memory' => t.mcpTplMemoryShort,
+    'time' => t.mcpTplTimeShort,
+    'freefall' => t.mcpTplFreefallShort,
+    'blender' => t.mcpTplBlenderShort,
+    'sculta' => t.mcpTplScultaShort,
+    _ => '',
+  };
+
+  /// What it does and what it needs, in full once chosen.
   String noteOf(AppLocalizations t) => switch (id) {
     'playwright' => t.mcpPlaywrightNote,
     'files' => t.mcpTplFilesNote,

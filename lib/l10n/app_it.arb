@@ -7094,9 +7094,9 @@
     }
   },
   "mcpTplFilesLabel": "File di una cartella",
-  "mcpTplFilesNote": "L'agente legge, scrive e sposta file solo dentro la cartella che scrivi negli argomenti. Sostituisci il percorso d'esempio.",
+  "mcpTplFilesNote": "L'agente legge, scrive e sposta file solo dentro la cartella che scegli qui.",
   "mcpTplGitLabel": "Git (un repository)",
-  "mcpTplGitNote": "Stato, diff, log e commit di un repository. Serve uv (uvx); sostituisci il percorso d'esempio.",
+  "mcpTplGitNote": "Stato, diff, log e commit di un repository. Serve uv (uvx).",
   "mcpTplFetchLabel": "Pagine web",
   "mcpTplFetchNote": "Scarica una pagina web e la passa all'agente come testo. Esce su internet; serve uv (uvx).",
   "mcpTplMemoryLabel": "Memoria a grafo",
@@ -7116,10 +7116,87 @@
   "mcpTplScultaNote": "Modellazione 3D senza Blender: solidi, booleane, rendering di prova ed export STL, 3MF, GLB, STEP. Serve Node (npx). Licenza GPL-3.0: gira come programma a parte, fuori dall'app.",
   "mcpTplContext7Note": "Documentazione aggiornata delle librerie, presa al momento invece che dalla memoria del modello. Server remoto (Upstash): le domande escono su internet. Funziona senza chiave; per più richieste aggiungi l'intestazione Authorization: Bearer <chiave> (chiave gratuita su context7.com).",
   "mcpTplChromeDevtoolsNote": "Un Chrome da guardare dentro: console, rete, prestazioni, clic e schermate (Google, Apache-2.0). Profilo temporaneo (--isolated) e statistiche d'uso spente. Servono Node (npx) e Chrome.",
-  "mcpTplGithubNote": "Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Sostituisci <GITHUB_PAT> con un token personale (github.com/settings/personal-access-tokens) con i soli permessi che vuoi dare.",
+  "mcpTplGithubNote": "Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Il token personale si crea su github.com/settings/personal-access-tokens: dagli i soli permessi che vuoi concedere.",
   "mcpTplSupabaseNote": "Database, tabelle e autenticazione di Supabase chiedendo in chat: il server remoto ufficiale. Si accede con «Accedi» sulla card (OAuth). Parte in sola lettura (read_only=true): toglilo dall'indirizzo per scrivere; con project_ref=<id> resta su un progetto solo.",
   "mcpTplFreefallNote": "Freefall (MIT) vede lo schermo e agisce col suo cancello di sicurezza. Serve uv; prima avvia l'AppImage di Freefall, sennò fa solo prove a secco. Su Linux oggi non muove il mouse: prova a secco, guida e una app alla volta. Di serie usa un modello vision di Ollama (qwen2.5vl:7b) e decide offline: niente esce dal PC finché non cambi le due variabili. Il suo Super+Esc per fermarsi è lo stesso del Core.",
   "mcpTplObscuraNote": "Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.",
+  "mcpAddSub": "Scegli un modello pronto, oppure porta il tuo server.",
+  "mcpEditSub": "Le modifiche valgono dal prossimo collegamento.",
+  "mcpPickOwn": "Il tuo server",
+  "mcpPickOwnSub": "Incolla dal README o scrivi a mano",
+  "mcpPickSearch": "Cerca un modello",
+  "mcpPickNone": "Nessun modello con queste parole. Aggiungilo come «Il tuo server».",
+  "mcpGroupComputer": "Questo computer",
+  "mcpTplPlaywrightShort": "Apre pagine, clicca e compila moduli",
+  "mcpTplChromeDevtoolsShort": "Console, rete e prestazioni di una pagina",
+  "mcpTplFetchShort": "Legge una pagina come testo",
+  "mcpTplObscuraShort": "Legge pagine pubbliche senza Chrome",
+  "mcpTplGitShort": "Stato, differenze e commit",
+  "mcpTplGithubShort": "Issue, pull request e revisioni",
+  "mcpTplSupabaseShort": "Database e tabelle, in sola lettura",
+  "mcpTplContext7Short": "Documentazione aggiornata delle librerie",
+  "mcpTplFilesShort": "Legge e scrive in una cartella sola",
+  "mcpTplMemoryShort": "Ricorda i fatti fra una chat e l'altra",
+  "mcpTplTimeShort": "Ora di adesso e conversioni",
+  "mcpTplFreefallShort": "Vede lo schermo e agisce, in prova",
+  "mcpTplBlenderShort": "Guida il Blender che hai aperto",
+  "mcpTplScultaShort": "Solidi ed export 3D, senza Blender",
+  "mcpPasteTitle": "Incolla quello che dice il README",
+  "mcpPasteSub": "Un comando, un indirizzo https o il blocco «mcpServers»: i campi si riempiono da soli.",
+  "mcpPasteButton": "Incolla dagli appunti",
+  "mcpPasteFound": "Riconosciuto «{name}». Controlla i campi qui sotto.",
+  "@mcpPasteFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpPasteMany": "Nel testo ci sono {count} server: scegli quale aggiungere.",
+  "@mcpPasteMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpPasteUnknown": "Non ci trovo un comando, un indirizzo https o una configurazione. Puoi scriverli qui sotto.",
+  "mcpByHand": "Oppure a mano",
+  "mcpNeedsYou": "Serve da te",
+  "mcpNeedsNothing": "Non serve altro: puoi aggiungerlo così com'è.",
+  "mcpSlotSecret": "Token o chiave ({name})",
+  "@mcpSlotSecret": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpSlotFolder": "Cartella",
+  "mcpSlotRepository": "Cartella del repository",
+  "mcpSlotChoose": "Scegli…",
+  "mcpSlotFolderLeft": "Scegli una cartella, o scrivi il suo percorso.",
+  "mcpSetup": "Configurazione",
+  "mcpSetupReady": "Già compilata: aprila solo se vuoi cambiarla.",
+  "mcpFactTools": "Parte con {count} strumenti",
+  "@mcpFactTools": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpFactVersion": "Versione {version}",
+  "@mcpFactVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpComesUntrusted": "Entra non fidato: ogni chiamata chiede conferma.",
+  "mcpAllModels": "Tutti i modelli",
+  "mcpInstallFirst": "Prima va installato dal terminale:",
   "mcpProgramMissing": "{name} non è su questo computer: senza, il server non parte.",
   "@mcpProgramMissing": {
     "placeholders": {

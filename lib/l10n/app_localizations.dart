@@ -15322,7 +15322,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpTplFilesNote.
   ///
   /// In it, this message translates to:
-  /// **'L\'agente legge, scrive e sposta file solo dentro la cartella che scrivi negli argomenti. Sostituisci il percorso d\'esempio.'**
+  /// **'L\'agente legge, scrive e sposta file solo dentro la cartella che scegli qui.'**
   String get mcpTplFilesNote;
 
   /// No description provided for @mcpTplGitLabel.
@@ -15334,7 +15334,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpTplGitNote.
   ///
   /// In it, this message translates to:
-  /// **'Stato, diff, log e commit di un repository. Serve uv (uvx); sostituisci il percorso d\'esempio.'**
+  /// **'Stato, diff, log e commit di un repository. Serve uv (uvx).'**
   String get mcpTplGitNote;
 
   /// No description provided for @mcpTplFetchLabel.
@@ -15412,7 +15412,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpTplGithubNote.
   ///
   /// In it, this message translates to:
-  /// **'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Sostituisci <GITHUB_PAT> con un token personale (github.com/settings/personal-access-tokens) con i soli permessi che vuoi dare.'**
+  /// **'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Il token personale si crea su github.com/settings/personal-access-tokens: dagli i soli permessi che vuoi concedere.'**
   String get mcpTplGithubNote;
 
   /// No description provided for @mcpTplSupabaseNote.
@@ -15432,6 +15432,258 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell\'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.'**
   String get mcpTplObscuraNote;
+
+  /// No description provided for @mcpAddSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un modello pronto, oppure porta il tuo server.'**
+  String get mcpAddSub;
+
+  /// No description provided for @mcpEditSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Le modifiche valgono dal prossimo collegamento.'**
+  String get mcpEditSub;
+
+  /// No description provided for @mcpPickOwn.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo server'**
+  String get mcpPickOwn;
+
+  /// No description provided for @mcpPickOwnSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla dal README o scrivi a mano'**
+  String get mcpPickOwnSub;
+
+  /// No description provided for @mcpPickSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un modello'**
+  String get mcpPickSearch;
+
+  /// No description provided for @mcpPickNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun modello con queste parole. Aggiungilo come «Il tuo server».'**
+  String get mcpPickNone;
+
+  /// No description provided for @mcpGroupComputer.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer'**
+  String get mcpGroupComputer;
+
+  /// No description provided for @mcpTplPlaywrightShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Apre pagine, clicca e compila moduli'**
+  String get mcpTplPlaywrightShort;
+
+  /// No description provided for @mcpTplChromeDevtoolsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Console, rete e prestazioni di una pagina'**
+  String get mcpTplChromeDevtoolsShort;
+
+  /// No description provided for @mcpTplFetchShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge una pagina come testo'**
+  String get mcpTplFetchShort;
+
+  /// No description provided for @mcpTplObscuraShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge pagine pubbliche senza Chrome'**
+  String get mcpTplObscuraShort;
+
+  /// No description provided for @mcpTplGitShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Stato, differenze e commit'**
+  String get mcpTplGitShort;
+
+  /// No description provided for @mcpTplGithubShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Issue, pull request e revisioni'**
+  String get mcpTplGithubShort;
+
+  /// No description provided for @mcpTplSupabaseShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Database e tabelle, in sola lettura'**
+  String get mcpTplSupabaseShort;
+
+  /// No description provided for @mcpTplContext7Short.
+  ///
+  /// In it, this message translates to:
+  /// **'Documentazione aggiornata delle librerie'**
+  String get mcpTplContext7Short;
+
+  /// No description provided for @mcpTplFilesShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge e scrive in una cartella sola'**
+  String get mcpTplFilesShort;
+
+  /// No description provided for @mcpTplMemoryShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricorda i fatti fra una chat e l\'altra'**
+  String get mcpTplMemoryShort;
+
+  /// No description provided for @mcpTplTimeShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora di adesso e conversioni'**
+  String get mcpTplTimeShort;
+
+  /// No description provided for @mcpTplFreefallShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Vede lo schermo e agisce, in prova'**
+  String get mcpTplFreefallShort;
+
+  /// No description provided for @mcpTplBlenderShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Guida il Blender che hai aperto'**
+  String get mcpTplBlenderShort;
+
+  /// No description provided for @mcpTplScultaShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Solidi ed export 3D, senza Blender'**
+  String get mcpTplScultaShort;
+
+  /// No description provided for @mcpPasteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla quello che dice il README'**
+  String get mcpPasteTitle;
+
+  /// No description provided for @mcpPasteSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Un comando, un indirizzo https o il blocco «mcpServers»: i campi si riempiono da soli.'**
+  String get mcpPasteSub;
+
+  /// No description provided for @mcpPasteButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla dagli appunti'**
+  String get mcpPasteButton;
+
+  /// No description provided for @mcpPasteFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconosciuto «{name}». Controlla i campi qui sotto.'**
+  String mcpPasteFound(String name);
+
+  /// No description provided for @mcpPasteMany.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel testo ci sono {count} server: scegli quale aggiungere.'**
+  String mcpPasteMany(int count);
+
+  /// No description provided for @mcpPasteUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ci trovo un comando, un indirizzo https o una configurazione. Puoi scriverli qui sotto.'**
+  String get mcpPasteUnknown;
+
+  /// No description provided for @mcpByHand.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure a mano'**
+  String get mcpByHand;
+
+  /// No description provided for @mcpNeedsYou.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve da te'**
+  String get mcpNeedsYou;
+
+  /// No description provided for @mcpNeedsNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non serve altro: puoi aggiungerlo così com\'è.'**
+  String get mcpNeedsNothing;
+
+  /// No description provided for @mcpSlotSecret.
+  ///
+  /// In it, this message translates to:
+  /// **'Token o chiave ({name})'**
+  String mcpSlotSecret(String name);
+
+  /// No description provided for @mcpSlotFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella'**
+  String get mcpSlotFolder;
+
+  /// No description provided for @mcpSlotRepository.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella del repository'**
+  String get mcpSlotRepository;
+
+  /// No description provided for @mcpSlotChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli…'**
+  String get mcpSlotChoose;
+
+  /// No description provided for @mcpSlotFolderLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli una cartella, o scrivi il suo percorso.'**
+  String get mcpSlotFolderLeft;
+
+  /// No description provided for @mcpSetup.
+  ///
+  /// In it, this message translates to:
+  /// **'Configurazione'**
+  String get mcpSetup;
+
+  /// No description provided for @mcpSetupReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Già compilata: aprila solo se vuoi cambiarla.'**
+  String get mcpSetupReady;
+
+  /// No description provided for @mcpFactTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte con {count} strumenti'**
+  String mcpFactTools(int count);
+
+  /// No description provided for @mcpFactVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version}'**
+  String mcpFactVersion(String version);
+
+  /// No description provided for @mcpComesUntrusted.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra non fidato: ogni chiamata chiede conferma.'**
+  String get mcpComesUntrusted;
+
+  /// No description provided for @mcpAllModels.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i modelli'**
+  String get mcpAllModels;
+
+  /// No description provided for @mcpInstallFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima va installato dal terminale:'**
+  String get mcpInstallFirst;
 
   /// No description provided for @mcpProgramMissing.
   ///
