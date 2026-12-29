@@ -121,6 +121,15 @@ final class Router {
     private(set) var compact = false
     private(set) var panel: BarPanel?
 
+    /// Nelle pagine dei progetti dell'iPad e nella chat col suo modello chi
+    /// risponde è già deciso: lo scambio nel Binario direbbe altro.
+    var answersHere: Bool {
+        switch paths[section]?.last {
+        case .tabletChat, .tabletProject, .tabletFolder, .tabletFile, .tabletWork: return true
+        default: return false
+        }
+    }
+
     private static let brainKey = "brainiacplus.brain"
 
     /// Il modello locale c'è solo su iPad, e solo se l'app porta il motore
