@@ -56,6 +56,19 @@ def call(method, path, body=None, ok_conflict=False):
         sys.exit(f"{method} {path} -> {e.code}: {detail[:800]}")
 
 
+every = call("GET", f"/v1/builds?filter[app]={APP_ID}&limit=50&sort=-uploadedDate"
+                    "&fields[builds]=version,processingState,usesNonExemptEncryption,expired")["data"]
+for b in every:
+    a = b["attributes"]
+    print(f"on App Store Connect: build {a['version']} {a['processingState']}"
+          f" expired={a.get('expired')} encryption={a.get('usesNonExemptEncryption')}")
+    if a["processingState"] == "VALID" and not a.get("expired") \
+            and a.get("usesNonExemptEncryption") is None:
+        call("PATCH", f"/v1/builds/{b['id']}", {"data": {
+            "type": "builds", "id": b["id"],
+            "attributes": {"usesNonExemptEncryption": False}}})
+        print(f"  export compliance answered for build {a['version']}")
+
 builds = call("GET", f"/v1/builds?filter[app]={APP_ID}&filter[version]={BUILD_NUMBER}"
                      "&fields[builds]=version,processingState,usesNonExemptEncryption")["data"]
 if not builds:
