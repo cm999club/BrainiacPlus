@@ -104,7 +104,8 @@ struct NewTabletProjectView: View {
     @State private var failure: String?
 
     var body: some View {
-        Page(title: "Nuovo progetto sull'iPad", subtitle: TabletCopy.projects, column: 640) {
+        Page(title: "Nuovo progetto sull'iPad", column: 640) {
+            Hint(text: TabletCopy.projects)
             GlassSection(title: "Come si chiama?", symbol: "folder.badge.plus") {
                 TextField("Il nome", text: $name).fieldGlass().submitLabel(.done)
                 TextField("Di cosa parla? Puoi anche lasciarlo vuoto.", text: $about, axis: .vertical)
