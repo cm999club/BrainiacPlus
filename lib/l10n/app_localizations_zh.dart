@@ -28209,6 +28209,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectsStartWith => '想做什么？选一个起点。';
 
   @override
+  String get firstProjectStart => '开始使用';
+
+  @override
+  String get firstProjectTitle => '创建你的第一个项目';
+
+  @override
+  String get firstProjectStep3 => '所有内容都在项目文件夹里，之后在聊天中继续。';
+
+  @override
+  String get firstProjectHave => '这台电脑上已有项目？';
+
+  @override
+  String get firstProjectFolder => '选择文件夹';
+
+  @override
   String get pnpNoMatch => '从这些文字看不出该从哪张卡片开始：请在下面选一张，或者从自由创意开始。';
 
   @override
