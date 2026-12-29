@@ -4760,13 +4760,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ghNotInstalled => '未安装 gh。';
 
   @override
-  String get ghInstallApt => '安装（apt）';
+  String get ghNotLinked => 'GitHub 未连接：请在“连接”的“GitHub”中登录，或在终端中运行';
 
   @override
-  String get ghNotLinked => 'GitHub 未连接：请在终端中运行';
-
-  @override
-  String get ghNotOnGithubProject => '项目不在 GitHub 上：请从 GIT 卡片发布。';
+  String get ghNotOnGithubProject => '项目还没有上线：请从 GIT 卡片发布。';
 
   @override
   String ghOnlyOnGithub(String names) {
@@ -23192,7 +23189,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get giGithubWhat =>
-      'BrainiacPlus 不直接与 GitHub 通信，而是交给 GitHub 官方命令行工具 gh。通过 gh 它读取你的仓库、发布项目（gh repo create 和 git push）、把 .env 变量发送到 Actions，并通过智能体的 github 工具创建拉取请求。';
+      'BrainiacPlus 不直接与 GitHub 通信，而是交给 GitHub 官方命令行工具 gh。通过 gh 它读取你的仓库、发布项目（gh repo create 和 git push）、把 .env 变量发送到 Actions，并在“保存版本”中创建拉取请求。';
 
   @override
   String get giGithubLoginH => '两种登录方式';
@@ -23295,7 +23292,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get giThreadsMerge =>
-      '先看摘要和差异，然后「合并」会以 merge --no-ff 合入起始分支；出现冲突会撤销。之后副本和分支会被删除。不会推送：只能通过 github 工具创建拉取请求。';
+      '先看摘要和差异，然后「合并」会以 merge --no-ff 合入起始分支；出现冲突会撤销。之后副本和分支会被删除。不会自动推送：保存并发布项目时才会上线。';
 
   @override
   String get wzGithubEyebrow => '第 6 步 · GITHUB 和 GITLAB';
@@ -24005,7 +24002,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cnHubIntro =>
-      '在这里把 BrainiacPlus 与其他一切连接起来：你的 GitHub 账号、使用它工具的 AI 助手，以及为它们提供服务的网关。打开卡片查看详情。';
+      '在这里把 BrainiacPlus 与其他一切连接起来：你在 GitHub、GitLab 和其他 Git 服务器上的账号、使用它工具的 AI 助手，以及为它们提供服务的网关。打开卡片查看详情。';
 
   @override
   String get cnSecAssistants => 'AI 助手';
@@ -24074,7 +24071,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cnLinkConn => '连接';
 
   @override
-  String get cnLinkConnSub => 'GitHub、MCP 服务器、AI 助手和网关集中在一处';
+  String get cnLinkConnSub => 'GitHub、GitLab、MCP 服务器、AI 助手和网关集中在一处';
 
   @override
   String get cmTitle => '核心地图';
@@ -25082,7 +25079,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brWzPhone => '如果愿意，也可以从另一个房间用手机和我说话。';
 
   @override
-  String get brWzGithub => '如果愿意，连接 GitHub：你的项目仍然属于你。';
+  String get brWzGithub => '如果愿意，连接 GitHub 或 GitLab：你的项目仍然属于你。';
 
   @override
   String get brWzStation => '最后一件事：告诉我你在哪里工作，我随时准备好。';
@@ -32179,7 +32176,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get depGroupPhone => '手机';
 
   @override
-  String get depUseGit => '项目历史、线程、GitHub；在 Windows 上还附带 Bash。';
+  String get depUseGit => '项目历史、线程、GitHub 和 GitLab；在 Windows 上还附带 Bash。';
 
   @override
   String get depUseGh => '发布到 GitHub 并创建拉取请求。';
@@ -33099,4 +33096,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveVWhereOnline => '同时放到线上';
+
+  @override
+  String abxInternal(String service) {
+    return '内部：在 $service 有账号的人可见';
+  }
+
+  @override
+  String get ghInstallGh => '安装 gh';
+
+  @override
+  String envElsewhere(String service) {
+    return '项目在 $service 上。这里只能把变量发送到 GitHub Actions：在 $service 上请到它自己的页面添加。';
+  }
+
+  @override
+  String envElsewhereOpen(String service) {
+    return '在 $service 上打开变量页面';
+  }
+
+  @override
+  String get toolPublish => '发布到线上';
 }

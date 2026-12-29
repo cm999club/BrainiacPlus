@@ -7771,22 +7771,16 @@ abstract class AppLocalizations {
   /// **'gh non è installato.'**
   String get ghNotInstalled;
 
-  /// No description provided for @ghInstallApt.
-  ///
-  /// In it, this message translates to:
-  /// **'Installa (apt)'**
-  String get ghInstallApt;
-
   /// No description provided for @ghNotLinked.
   ///
   /// In it, this message translates to:
-  /// **'GitHub non è collegato: nel terminale'**
+  /// **'GitHub non è collegato: accedi da Connessioni, sotto «GitHub», o nel terminale con'**
   String get ghNotLinked;
 
   /// No description provided for @ghNotOnGithubProject.
   ///
   /// In it, this message translates to:
-  /// **'Il progetto non è su GitHub: pubblicalo dalla card GIT.'**
+  /// **'Il progetto non è ancora online: pubblicalo dalla card GIT.'**
   String get ghNotOnGithubProject;
 
   /// No description provided for @ghOnlyOnGithub.
@@ -36610,7 +36604,7 @@ abstract class AppLocalizations {
   /// No description provided for @giGithubWhat.
   ///
   /// In it, this message translates to:
-  /// **'BrainiacPlus non parla con GitHub da sé: delega a gh, la CLI ufficiale di GitHub. Con gh legge i tuoi repository, pubblica un progetto (gh repo create e git push), manda le variabili del .env alle Actions e apre le pull request dallo strumento github dell\'agente.'**
+  /// **'BrainiacPlus non parla con GitHub da sé: delega a gh, la CLI ufficiale di GitHub. Con gh legge i tuoi repository, pubblica un progetto (gh repo create e git push), manda le variabili del .env alle Actions e, da «Salva versione», apre le pull request.'**
   String get giGithubWhat;
 
   /// No description provided for @giGithubLoginH.
@@ -36796,7 +36790,7 @@ abstract class AppLocalizations {
   /// No description provided for @giThreadsMerge.
   ///
   /// In it, this message translates to:
-  /// **'Riepilogo e differenze, poi «Unisci» fa un merge --no-ff nel ramo di partenza; un conflitto si annulla. Dopo, copia e ramo si tolgono. Niente push: una pull request solo dallo strumento github.'**
+  /// **'Riepilogo e differenze, poi «Unisci» fa un merge --no-ff nel ramo di partenza; un conflitto si annulla. Dopo, copia e ramo si tolgono. Niente parte da solo: online ci va quando salvi e pubblichi il progetto.'**
   String get giThreadsMerge;
 
   /// No description provided for @wzGithubEyebrow.
@@ -37954,7 +37948,7 @@ abstract class AppLocalizations {
   /// No description provided for @cnHubIntro.
   ///
   /// In it, this message translates to:
-  /// **'Qui colleghi BrainiacPlus al resto: il tuo account GitHub, gli assistenti AI che usano i suoi strumenti e il gateway che glieli serve. Apri una scheda per i dettagli.'**
+  /// **'Qui colleghi BrainiacPlus al resto: i tuoi account su GitHub, GitLab e gli altri server Git, gli assistenti AI che usano i suoi strumenti e il gateway che glieli serve. Apri una scheda per i dettagli.'**
   String get cnHubIntro;
 
   /// No description provided for @cnSecAssistants.
@@ -38074,7 +38068,7 @@ abstract class AppLocalizations {
   /// No description provided for @cnLinkConnSub.
   ///
   /// In it, this message translates to:
-  /// **'GitHub, server MCP, assistenti AI e gateway in un posto solo'**
+  /// **'GitHub, GitLab, server MCP, assistenti AI e gateway in un posto solo'**
   String get cnLinkConnSub;
 
   /// No description provided for @cmTitle.
@@ -39820,7 +39814,7 @@ abstract class AppLocalizations {
   /// No description provided for @brWzGithub.
   ///
   /// In it, this message translates to:
-  /// **'Collega GitHub, se vuoi: i tuoi progetti restano tuoi.'**
+  /// **'Collega GitHub o GitLab, se vuoi: i tuoi progetti restano tuoi.'**
   String get brWzGithub;
 
   /// No description provided for @brWzStation.
@@ -51238,7 +51232,7 @@ abstract class AppLocalizations {
   /// No description provided for @depUseGit.
   ///
   /// In it, this message translates to:
-  /// **'Cronologia dei progetti, thread, GitHub; su Windows porta anche Bash.'**
+  /// **'Cronologia dei progetti, thread, GitHub e GitLab; su Windows porta anche Bash.'**
   String get depUseGit;
 
   /// No description provided for @depUseGh.
@@ -52716,6 +52710,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Anche online'**
   String get saveVWhereOnline;
+
+  /// No description provided for @abxInternal.
+  ///
+  /// In it, this message translates to:
+  /// **'Interno: lo vede chi ha un account su {service}'**
+  String abxInternal(String service);
+
+  /// No description provided for @ghInstallGh.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa gh'**
+  String get ghInstallGh;
+
+  /// No description provided for @envElsewhere.
+  ///
+  /// In it, this message translates to:
+  /// **'Il progetto è su {service}. Da qui le variabili si mandano alle Actions di GitHub: su {service} le aggiungi nella sua pagina.'**
+  String envElsewhere(String service);
+
+  /// No description provided for @envElsewhereOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri le variabili su {service}'**
+  String envElsewhereOpen(String service);
+
+  /// No description provided for @toolPublish.
+  ///
+  /// In it, this message translates to:
+  /// **'Pubblica online'**
+  String get toolPublish;
 }
 
 class _AppLocalizationsDelegate

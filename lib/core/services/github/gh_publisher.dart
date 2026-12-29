@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../git_hosts/git_host.dart' show RepoVisibility;
+import '../../git_hosts/publish_destination.dart' show PublishPlace, isRepoPath;
 import '../env_vault/age_cli.dart' show isAgeFile;
 import '../git/safe_git.dart';
 import '../../web_images/image_credits.dart';
@@ -79,23 +81,34 @@ bool _isSecret(String name) {
 }
 
 /// What a publish or push is about to do, in the words the person
-/// confirms: account, repo (or new repo with its visibility), branch,
-/// how many commits, and notes on old or unexpected authors. One text for
-/// the agent's `github` tool and for «Salva e pubblica» in the history.
+/// confirms: service, account, repo (or new repo with its visibility),
+/// branch, how many commits, and notes on old or unexpected authors. The
+/// text of the agent's `github` tool. [visibility] of a push is who reads
+/// the repository there; null when the service has not said.
 String describeOutgoing(
   OutgoingFacts f, {
   required bool first,
   String? login,
   String? newName,
-  bool public = false,
+  RepoVisibility? visibility,
+  PublishPlace place = PublishPlace.github,
 }) {
   final count = f.commits.length;
   final commits = count == 1 ? '1 commit' : '$count commit';
   final who = login == null ? '' : ' come $login';
+  final readers = switch (visibility) {
+    RepoVisibility.public => 'PUBBLICO',
+    RepoVisibility.internal =>
+      'interno (lo legge chi ha un account su ${place.name})',
+    _ => 'privato',
+  };
+  final path = f.repo.repo ?? f.repo.remote?.path;
+  final where = path == null || !isRepoPath(path) ? 'origin' : path;
   final what = first
-      ? 'Pubblica su GitHub$who: nuovo repo ${public ? 'PUBBLICO' : 'privato'} '
+      ? 'Pubblica su ${place.name}$who: nuovo repo $readers '
             '«${newName ?? ''}», branch ${f.branch}, $commits.'
-      : 'Push su GitHub$who: ${f.repo.repo ?? 'origin'}, branch '
+      : 'Push su ${place.name}$who: $where'
+            '${visibility == null ? '' : ' ($readers)'}, branch '
             '${f.branch}, $commits.';
   return [what, ...outgoingNotes(f)].join(' ');
 }
@@ -486,7 +499,7 @@ class GhPublisher {
     if (f.refusal != null) return f.refusal;
     if (!f.repo.hasOrigin) {
       return 'Il progetto non ha un remote origin: usa action "publish" per '
-          'crearlo su GitHub.';
+          'crearlo.';
     }
     if (f.commits.isEmpty) return 'Niente da pushare: è tutto su origin.';
     return null;

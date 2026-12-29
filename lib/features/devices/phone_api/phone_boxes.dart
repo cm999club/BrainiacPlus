@@ -521,9 +521,10 @@ Map<String, Object?> _app(AppResult result) => switch (result) {
         _row(h.title, detail: h.site, note: h.about, link: h.url),
     ]),
   },
-  final GitHubDone r => {
-    'source': 'GitHub',
-    'icon': 'github',
+  // The kind stays `github`, which the phones know for «put online».
+  final PublishDone r => {
+    'source': r.where,
+    'icon': r.service.name,
     'kind': 'github',
     'title': r.repo,
     'change': r.published ? 'published' : 'pushed',
@@ -534,7 +535,7 @@ Map<String, Object?> _app(AppResult result) => switch (result) {
         facts: {
           'branch': r.branch,
           'commits': r.commits,
-          if (r.public != null) 'visibility': r.public! ? 'public' : 'private',
+          'visibility': ?r.visibility?.name,
         },
       ),
     ]),

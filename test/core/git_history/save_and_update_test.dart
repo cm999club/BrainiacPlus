@@ -646,7 +646,12 @@ void main() {
       'né modello: escono così.',
     );
     expect(
-      describeOutgoing(facts, first: true, newName: 'app', public: true),
+      describeOutgoing(
+        facts,
+        first: true,
+        newName: 'app',
+        visibility: RepoVisibility.public,
+      ),
       startsWith('Pubblica su GitHub: nuovo repo PUBBLICO «app», branch main'),
     );
   });

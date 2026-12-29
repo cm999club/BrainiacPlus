@@ -4951,14 +4951,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ghNotInstalled => 'O gh não está instalado.';
 
   @override
-  String get ghInstallApt => 'Instalar (apt)';
-
-  @override
-  String get ghNotLinked => 'O GitHub não está conectado: no terminal';
+  String get ghNotLinked =>
+      'O GitHub não está conectado: entre em Conexões, em “GitHub”, ou no terminal com';
 
   @override
   String get ghNotOnGithubProject =>
-      'O projeto não está no GitHub: publique-o pelo cartão GIT.';
+      'O projeto ainda não está online: publique-o pelo cartão GIT.';
 
   @override
   String ghOnlyOnGithub(String names) {
@@ -24319,7 +24317,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get giGithubWhat =>
-      'O BrainiacPlus não fala com o GitHub sozinho: delega ao gh, a CLI oficial do GitHub. Com o gh ele lê seus repositórios, publica um projeto (gh repo create e git push), envia as variáveis do .env para o Actions e abre pull requests pela ferramenta github do agente.';
+      'O BrainiacPlus não fala com o GitHub sozinho: delega ao gh, a CLI oficial do GitHub. Com o gh ele lê seus repositórios, publica um projeto (gh repo create e git push), envia as variáveis do .env para o Actions e, em “Salvar versão”, abre pull requests.';
 
   @override
   String get giGithubLoginH => 'Duas formas de entrar';
@@ -24424,7 +24422,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get giThreadsMerge =>
-      'Resumo e diferenças, depois «Mesclar» faz um merge --no-ff na branch de partida; um conflito é desfeito. Depois a cópia e a branch são removidas. Sem push: uma pull request só pela ferramenta github.';
+      'Resumo e diferenças, depois «Mesclar» faz um merge --no-ff na branch de partida; um conflito é desfeito. Depois a cópia e a branch são removidas. Nada sai sozinho: vai para o ar quando você salva e publica o projeto.';
 
   @override
   String get wzGithubEyebrow => 'ETAPA 6 · GITHUB E GITLAB';
@@ -25175,7 +25173,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cnHubIntro =>
-      'Aqui você conecta o BrainiacPlus a todo o resto: sua conta do GitHub, os assistentes de IA que usam as ferramentas dele e o gateway que as serve. Abra um cartão para ver os detalhes.';
+      'Aqui você conecta o BrainiacPlus a todo o resto: suas contas no GitHub, no GitLab e em outros servidores Git, os assistentes de IA que usam as ferramentas dele e o gateway que as serve. Abra um cartão para ver os detalhes.';
 
   @override
   String get cnSecAssistants => 'Assistentes de IA';
@@ -25247,7 +25245,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cnLinkConnSub =>
-      'GitHub, servidores MCP, assistentes de IA e gateway em um só lugar';
+      'GitHub, GitLab, servidores MCP, assistentes de IA e gateway em um só lugar';
 
   @override
   String get cmTitle => 'Mapa do Core';
@@ -26299,7 +26297,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brWzGithub =>
-      'Conecte o GitHub se quiser: seus projetos continuam seus.';
+      'Conecte o GitHub ou o GitLab se quiser: seus projetos continuam seus.';
 
   @override
   String get brWzStation =>
@@ -33816,7 +33814,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get depUseGit =>
-      'Histórico dos projetos, threads, GitHub; no Windows traz também o Bash.';
+      'Histórico dos projetos, threads, GitHub e GitLab; no Windows traz também o Bash.';
 
   @override
   String get depUseGh => 'Publicar no GitHub e abrir pull requests.';
@@ -34775,4 +34773,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get saveVWhereOnline => 'Também online';
+
+  @override
+  String abxInternal(String service) {
+    return 'Interno: vê quem tem uma conta no $service';
+  }
+
+  @override
+  String get ghInstallGh => 'Instalar o gh';
+
+  @override
+  String envElsewhere(String service) {
+    return 'O projeto está no $service. Daqui as variáveis vão para as Actions do GitHub: no $service você as adiciona na página dele.';
+  }
+
+  @override
+  String envElsewhereOpen(String service) {
+    return 'Abrir as variáveis no $service';
+  }
+
+  @override
+  String get toolPublish => 'Publicar online';
 }

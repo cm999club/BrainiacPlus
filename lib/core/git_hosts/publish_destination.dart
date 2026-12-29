@@ -63,6 +63,21 @@ class PublishPlace {
     ],
   );
 
+  /// Where on this server the automatic jobs of a repository keep their
+  /// variables and secrets; [page] is the repository's. Null where nobody
+  /// knows.
+  Uri? variablesPage(Uri page) => switch (kind) {
+    null => page.replace(path: '${page.path}/settings/secrets/actions'),
+    GitHostKind.gitlab => page.replace(
+      path: '${page.path}/-/settings/ci_cd',
+      fragment: 'js-cicd-variables-settings',
+    ),
+    GitHostKind.gitea => page.replace(
+      path: '${page.path}/settings/actions/secrets',
+    ),
+    GitHostKind.other => null,
+  };
+
   @override
   bool operator ==(Object other) =>
       other is PublishPlace && other.server == server && other.kind == kind;
@@ -334,12 +349,16 @@ Uri httpsRemote(GitServer server, String path) =>
 /// is; null when the address is not one of that server's.
 String? pastedRepository(PublishPlace place, String typed) {
   final path = GitRemote.tryParse(typed)?.pathOn(place.server!);
-  if (path == null || path.length > 255) return null;
-  final parts = path.split('/');
+  if (path == null) return null;
   // A bare git server may have no owners.
-  if (parts.length < 2 && place.kind != GitHostKind.other) return null;
-  return parts.every(_segment.hasMatch) ? path : null;
+  if (!path.contains('/') && place.kind != GitHostKind.other) return null;
+  return isRepoPath(path) ? path : null;
 }
+
+/// Whether [path] is made like a repository's path, so that it can be shown
+/// and put in a prompt: `origin` is text a project brings along.
+bool isRepoPath(String path) =>
+    path.length <= 255 && path.split('/').every(_segment.hasMatch);
 
 /// A piece of a repository's path: letters, digits, `.`, `_`, `~`, `+` and
 /// `-`; never an option, never `.` or `..`.

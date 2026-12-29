@@ -31,6 +31,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../../../core/widgets/service_mark.dart';
+import '../../../connections/git/git_providers.dart' show gitHostsProvider;
 import '../../services/project_file_io.dart';
 import 'env_git_ops.dart';
 import 'env_github_ops.dart';
@@ -222,7 +223,8 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
   bool get hasUnsavedEdits => _env.serialize() != _onDisk;
 
   late final EnvGithubOps _githubOps =
-      widget.githubOps ?? ProcessEnvGithubOps();
+      widget.githubOps ??
+      ProcessEnvGithubOps(accounts: () => ref.read(gitHostsProvider));
   late final EnvGithubController _github = EnvGithubController(
     _githubOps,
     widget.projectPath,
@@ -700,7 +702,9 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
               onRecheck: _github.reload,
               onOpen: () {
                 final repo = _github.snapshot?.repo;
+                final page = _github.snapshot?.page;
                 if (repo != null) _githubOps.openSettings(repo);
+                if (page != null) _githubOps.openPage(page);
               },
               onInstall: _installGh,
             ),
