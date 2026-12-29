@@ -36,9 +36,9 @@ abstract final class BarMetrics {
   /// Below this height the Binario draws its pieces closer together.
   static const double shortWindow = 740;
 
-  /// The centre of the first traffic light of a Mac: three lights of 14, 20
-  /// apart, in the middle of the Binario's top.
-  static const double lightsX = margin + railWidth / 2 - 20;
+  /// The centre of a Mac's three traffic lights, the yellow one: the middle of
+  /// the Binario's top. How far apart they are is macOS' own.
+  static const double lightsX = margin + railWidth / 2;
   static const double lightsY = margin + 22;
 
   /// The room they take at the top of the Binario.

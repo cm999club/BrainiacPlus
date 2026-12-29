@@ -17,7 +17,12 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, flutter-version: 3.50.0, cache: true }
       - run: flutter pub get
-      - run: flutter build macos --release
+      # For this Mac's processor alone: half the time of the universal app.
+      - name: Build
+        run: |
+          flutter build macos --release --config-only
+          xcodebuild -quiet -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \
+            -derivedDataPath build/macos ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES build || flutter build macos --release
       - name: The gestures
         run: bash lab/gestures.sh
       - if: always()

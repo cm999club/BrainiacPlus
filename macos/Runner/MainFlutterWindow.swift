@@ -20,8 +20,9 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   /// Last zoom state sent to Dart, so a resize only speaks on a change.
   private var lastZoomed = false
 
-  /// Centre of the red light, from the window's top left corner; nil leaves
-  /// the lights where macOS puts them.
+  /// Centre of the yellow light, the middle one, from the window's top left
+  /// corner; nil leaves the lights where macOS puts them. The space between
+  /// them is macOS' own: 20 points up to macOS 15, 23 from macOS 26.
   private var lights: NSPoint?
 
   override func awakeFromNib() {
@@ -130,7 +131,7 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     room.size.height = height
     room.origin.y = self.frame.height - height
     strip.frame = room
-    var x = at.x - red.frame.width / 2
+    var x = at.x - step - red.frame.width / 2
     for light in [red, yellow, green] {
       light.setFrameOrigin(
         NSPoint(x: x, y: (height - light.frame.height) / 2))
