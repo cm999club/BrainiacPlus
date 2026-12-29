@@ -317,7 +317,8 @@ struct IsolaSheet: View {
     }
 
     private func tiles(_ sections: [AppSection]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 138), spacing: 8)], spacing: 8) {
+        // Due per riga, sempre: a quattro, sull'iPad in piedi, i nomi si tagliano.
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
             ForEach(sections) { section in
                 Button { router.go(section) } label: {
                     HStack(spacing: 10) {
@@ -326,6 +327,7 @@ struct IsolaSheet: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(section.title).font(.subheadline.weight(.semibold))
                             Text(line(section)).font(.caption).foregroundStyle(.secondary)
+                                .minimumScaleFactor(0.85)
                         }
                         .lineLimit(1)
                         Spacer(minLength: 0)
