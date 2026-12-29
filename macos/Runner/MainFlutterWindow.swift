@@ -18,6 +18,9 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   /// Whether there is a network (NetworkState.swift).
   private var networkState: NetworkState?
 
+  /// The Core on the desktop (CoreWindow.swift).
+  private var coreWindow: CoreWindow?
+
   /// Last zoom state sent to Dart, so a resize only speaks on a change.
   private var lastZoomed = false
 
@@ -42,6 +45,9 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     chromeChannel = channel
     networkState = NetworkState(
       messenger: flutterViewController.engine.binaryMessenger)
+    coreWindow = CoreWindow(
+      messenger: flutterViewController.engine.binaryMessenger,
+      mainWindow: self)
     self.delegate = self
     lastZoomed = self.isZoomed
 
@@ -93,6 +99,11 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     if zoomed == lastZoomed { return }
     lastZoomed = zoomed
     chromeChannel?.invokeMethod("maximizedChanged", arguments: zoomed)
+  }
+
+  /// The app ends with its last window: the Core must not be that one.
+  func windowWillClose(_ notification: Notification) {
+    coreWindow?.close()
   }
 
   func windowDidResize(_ notification: Notification) {

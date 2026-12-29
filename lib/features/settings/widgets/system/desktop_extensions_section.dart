@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/platform/host_os.dart';
 import '../../../../core/services/desktop/gnome_extension.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../providers/desktop_extensions_provider.dart';
@@ -14,13 +15,13 @@ import '../settings_spacing.dart';
 import '../settings_status_line.dart';
 
 /// «ESTENSIONI»: what BrainiacPlus adds to the desktop around its window.
-/// Today one, the icon in GNOME's top bar that opens the control center;
-/// a new one is a card more in this column.
-class DesktopExtensionsSection extends StatelessWidget {
+/// On Linux the icon in GNOME's top bar, with the Core in it; on macOS and
+/// Windows the Core alone, in a window of its own.
+class DesktopExtensionsSection extends ConsumerWidget {
   const DesktopExtensionsSection({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -30,7 +31,13 @@ class DesktopExtensionsSection extends StatelessWidget {
           key: const ValueKey('settings.system.group.extensions'),
           description: l10n.extensionsGroupDescription,
         ),
-        const GnomeExtensionCard(),
+        if (ref.watch(hostOsProvider) != HostOs.linux)
+          const SettingsCard(
+            key: ValueKey('settings.extensions.core'),
+            child: _CoreSwitches(hands: false),
+          )
+        else
+          const GnomeExtensionCard(),
       ],
     );
   }
@@ -175,12 +182,14 @@ class _GnomeExtensionCardState extends ConsumerState<GnomeExtensionCard> {
 
 /// «Core sullo schermo» and «Controllo del PC, senza sandbox».
 class _CoreSwitches extends ConsumerWidget {
-  const _CoreSwitches();
+  /// «Controllo del PC» works through the GNOME extension only.
+  final bool hands;
+  const _CoreSwitches({this.hands = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final (onScreen, hands) = ref.watch(
+    final (onScreen, control) = ref.watch(
       extendedSettingsProvider.select(
         (s) => (s.coreOnScreen, s.computerControl),
       ),
@@ -200,17 +209,18 @@ class _CoreSwitches extends ConsumerWidget {
             ref.read(extendedSettingsProvider).copyWith(coreOnScreen: v),
           ),
         ),
-        SettingsSwitchRow(
-          key: const ValueKey('settings.extensions.core.computer'),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          icon: AppIcons.mousePointer,
-          title: l10n.computerControlTitle,
-          subtitle: l10n.computerControlSubtitle,
-          value: hands,
-          onChanged: (v) => settings.setSettings(
-            ref.read(extendedSettingsProvider).copyWith(computerControl: v),
+        if (hands)
+          SettingsSwitchRow(
+            key: const ValueKey('settings.extensions.core.computer'),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            icon: AppIcons.mousePointer,
+            title: l10n.computerControlTitle,
+            subtitle: l10n.computerControlSubtitle,
+            value: control,
+            onChanged: (v) => settings.setSettings(
+              ref.read(extendedSettingsProvider).copyWith(computerControl: v),
+            ),
           ),
-        ),
       ],
     );
   }

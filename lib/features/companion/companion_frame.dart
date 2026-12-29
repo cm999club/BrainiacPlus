@@ -96,6 +96,10 @@ class CompanionInputs {
   /// How many times the app asked for her: a new number opens her panel.
   final int calls;
 
+  /// Where the Core's own window was left (macOS and Windows); null where the
+  /// desktop's shell remembers it by itself.
+  final Map<String, Object?>? place;
+
   const CompanionInputs({
     this.on = false,
     this.hands = false,
@@ -113,6 +117,7 @@ class CompanionInputs {
     this.talk = const [],
     this.ear = false,
     this.calls = 0,
+    this.place,
   });
 }
 
@@ -189,6 +194,7 @@ Map<String, Object?> companionFrameOf(
     'menu': menu,
     'ear': x.ear,
     'calls': x.calls,
+    'place': ?x.place,
     'notices': [
       for (final n in x.notices)
         {

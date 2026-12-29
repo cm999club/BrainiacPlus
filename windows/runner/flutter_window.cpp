@@ -27,6 +27,8 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   network_state_ = std::make_unique<NetworkState>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  core_window_ = std::make_unique<CoreWindow>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -42,6 +44,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  core_window_ = nullptr;
   network_state_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;

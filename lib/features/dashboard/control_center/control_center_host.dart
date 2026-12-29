@@ -100,12 +100,17 @@ class ControlCenterHost {
 
   /// The desktop's shell draws a panel of its own (the GNOME extension):
   /// it gets the status while it is there.
-  bool get hosted => _statusTimer != null;
+  bool get hosted => _hosted;
+  bool _hosted = false;
 
-  void start() {
+  /// [tray]: only Linux has a tray menu and a control center to feed; on
+  /// macOS and Windows the channel carries the Core's window alone.
+  void start({bool tray = true}) {
     _channel.setMethodCallHandler(_handle);
-    sendTray();
-    _trayTimer = Timer.periodic(trayEvery, (_) => sendTray());
+    if (tray) {
+      sendTray();
+      _trayTimer = Timer.periodic(trayEvery, (_) => sendTray());
+    }
     // The extension may have been there before this engine: ask.
     _send(ControlCenterWire.panelReady, null);
   }
@@ -132,15 +137,16 @@ class ControlCenterHost {
       case ControlCenterWire.action:
         _act(call.arguments);
       case ControlCenterWire.panelHost:
+        _hosted = call.arguments == true;
         _statusTimer?.cancel();
         _statusTimer = null;
         _lastStatus = null;
-        if (call.arguments == true && _readStatus != null) {
+        if (_hosted && _readStatus != null) {
           _statusTimer = Timer.periodic(statusEvery, (_) => sendStatus());
           sendStatus();
         }
         // The Core on the screen lives in the same extension.
-        _onHost?.call(call.arguments == true);
+        _onHost?.call(_hosted);
       case ControlCenterWire.panelAction:
         // From the shell, as JSON text: it crosses D-Bus, not a codec.
         final text = call.arguments;
@@ -476,6 +482,8 @@ void runControlAction(Ref ref, String name, Map<Object?, Object?> args) {
       }
     case ControlAction.coreNewChat:
       unawaited(companionNewChat(ref));
+    case ControlAction.corePlaced:
+      unawaited(ref.read(corePlaceProvider.notifier).save(args));
   }
 }
 
@@ -485,8 +493,12 @@ final controlCenterHostProvider = Provider<ControlCenterHost>((ref) {
     readTray: () =>
         controlTrayOf(buildControlPulse(ref), ref.read(appL10nProvider)),
     onAction: (name, args) => runControlAction(ref, name, args),
-    readStatus: () =>
-        controlStatusOf(buildControlPulse(ref), ref.read(appL10nProvider)),
+    readStatus: coreHasOwnWindow
+        ? null
+        : () => controlStatusOf(
+            buildControlPulse(ref),
+            ref.read(appL10nProvider),
+          ),
     onHost: (hosted) {
       if (hosted) {
         ref.read(companionHostedProvider.notifier).state++;
@@ -501,13 +513,16 @@ final controlCenterHostProvider = Provider<ControlCenterHost>((ref) {
 });
 
 /// Eager-init, kept alive by the shell (DashboardScreen) like
-/// linuxWindowLifecycleStartProvider. Only on Linux, where the tray and
-/// its window exist; never in a test, where its timers would outlive the
+/// linuxWindowLifecycleStartProvider. The tray and its window exist only on
+/// Linux; macOS and Windows have the Core's window on the same channel; never in a test, where its timers would outlive the
 /// widget that mounted the shell.
 final controlCenterStartProvider = Provider<void>((ref) {
-  if (!Platform.isLinux || Platform.environment['FLUTTER_TEST'] == 'true') {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return;
+  if (coreHasOwnWindow) {
+    ref.read(controlCenterHostProvider).start(tray: false);
     return;
   }
+  if (!Platform.isLinux) return;
   // The machine's history is the panel's traces: kept running even while
   // no page of the app is drawing it.
   ref.listen(machineHistoryProvider, (_, _) {});

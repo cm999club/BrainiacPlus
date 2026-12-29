@@ -169,6 +169,7 @@ CompanionInputs readCompanionInputs(Ref ref) {
     ],
     ear: ref.read(ambientListeningProvider) != AmbientState.off,
     calls: ref.read(coreCallsProvider),
+    place: coreHasOwnWindow ? ref.read(corePlaceProvider) : null,
   );
 }
 
@@ -277,10 +278,12 @@ final companionHostProvider = Provider<CompanionHost>((ref) {
   return host;
 });
 
-/// Eager-init, kept alive by the dashboard like the control center. Only
-/// on Linux, never in a test.
+/// Eager-init, kept alive by the dashboard like the control center: on
+/// Linux for the GNOME extension, on macOS and Windows for the Core's own
+/// window. Never on the phones, never in a test.
 final companionStartProvider = Provider<void>((ref) {
-  if (!Platform.isLinux || Platform.environment['FLUTTER_TEST'] == 'true') {
+  if (!(Platform.isLinux || coreHasOwnWindow) ||
+      Platform.environment['FLUTTER_TEST'] == 'true') {
     return;
   }
   final host = ref.read(companionHostProvider);
@@ -301,6 +304,9 @@ final companionStartProvider = Provider<void>((ref) {
   );
   ref.listen(coreNoticesProvider, (_, _) => changed());
   ref.listen(coreCallsProvider, (_, _) => changed());
+  if (coreHasOwnWindow) {
+    ref.listen(corePlaceProvider, (_, _) => changed());
+  }
   ref.listen(ambientListeningProvider, (_, _) => changed());
   // While the Core is out there it shows what waits: a question asked with
   // no chat on the screen has someone who sees it.

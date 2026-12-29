@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +9,7 @@ import '../ai_assistant/controllers/background_agents_provider.dart';
 import '../ai_assistant/controllers/interaction_broker_provider.dart';
 import '../settings/providers/extended_settings_provider.dart';
 import 'core_notices.dart';
+import 'window/core_window_frame.dart';
 
 /// The Core outside the window has said it is there and that it is the only
 /// one: the GNOME extension with its first frame, the Core's own window on
@@ -24,6 +26,50 @@ final coreOutsideProvider = Provider<bool>(
       ref.watch(coreAliveProvider) &&
       ref.watch(extendedSettingsProvider.select((s) => s.coreOnScreen)),
 );
+
+/// The systems where the Core has a window of its own, made by the runner:
+/// their desktops cannot be drawn in, as GNOME's can.
+bool get coreHasOwnWindow => Platform.isMacOS || Platform.isWindows;
+
+const kCorePlacePrefsKey = 'core_place_v1';
+
+/// Where the person left that window, and how they keep it. Null until the
+/// disk has answered: a frame sent before would put her in the usual corner
+/// and then move her.
+class CorePlaceNotifier extends StateNotifier<Map<String, Object?>?> {
+  CorePlaceNotifier() : super(null) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    Map<String, Object?> saved = const {};
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(kCorePlacePrefsKey);
+      final json = raw == null ? null : jsonDecode(raw);
+      if (json is Map) saved = CoreFramePlace.of(json).toJson();
+    } on Object {
+      // Unreadable: the usual corner, closed.
+    }
+    if (mounted && state == null) state = saved;
+  }
+
+  Future<void> save(Map<Object?, Object?> raw) async {
+    final place = CoreFramePlace.of(raw).toJson();
+    state = place;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(kCorePlacePrefsKey, jsonEncode(place));
+    } on Object {
+      // A Core that cannot remember its place still works.
+    }
+  }
+}
+
+final corePlaceProvider =
+    StateNotifierProvider<CorePlaceNotifier, Map<String, Object?>?>(
+      (ref) => CorePlaceNotifier(),
+    );
 
 const kCoreSeenPrefsKey = 'core_notices_seen_v1';
 

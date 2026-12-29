@@ -53,6 +53,30 @@ abstract final class ControlCenterWire {
   /// 2026-12-16-core-companion-design); the runner puts it in the state of
   /// the `core-state` action, where the extension reads it.
   static const core = 'core';
+
+  // The Core's own window on macOS and Windows (lib/features/companion/
+  // window/), through the runner. It hears [core] and answers with
+  // [panelAction], as the extension does; the rest is about the window.
+  // Every number is in logical pixels from the corner of the work area.
+
+  /// Runner → window: `{x, y, width, height}`, where the window is and how
+  /// large the work area; at the start, after a drag, when screens change.
+  static const coreScreen = 'coreScreen';
+
+  /// Window → runner: go there, `{x, y}`.
+  static const coreMove = 'coreMove';
+
+  /// Window → runner: `start`, `move`, `end`. The runner follows the
+  /// pointer itself: a position read by Flutter is relative to a window
+  /// that is moving under it.
+  static const coreDrag = 'coreDrag';
+
+  /// Window → runner: the rectangles that answer the pointer, as
+  /// `[left, top, right, bottom, …]`; a click elsewhere is not ours.
+  static const coreHit = 'coreHit';
+
+  /// Window → runner: whether it may take the keyboard, `{on, now}`.
+  static const coreKeyboard = 'coreKeyboard';
 }
 
 /// What the panel may ask the app to do.
@@ -94,6 +118,11 @@ abstract final class ControlAction {
   /// «Progetto» and «Chat» in the Core's panel.
   static const coreNewProject = 'coreNewProject';
   static const coreNewChat = 'coreNewChat';
+
+  /// The Core's own window: where the person put it and how they keep it,
+  /// `{x, y, open, quiet}`. The app remembers it: the window's engine must
+  /// not write the same preferences file.
+  static const corePlaced = 'corePlaced';
 }
 
 /// The card, and the window around it: the margin is where the glow is
