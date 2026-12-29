@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../widgets/bar/rail_frame.dart' show BarHost, RailLights;
 import 'screen_capture.dart';
 import 'window_chrome.dart';
 
@@ -13,9 +14,12 @@ import 'window_chrome.dart';
 /// No clip when the window keeps its system bar ([WindowChromeState.custom]
 /// false: tests, Android, panel windows) or fills the screen
 /// ([WindowChromeState.maximized]): a maximized window has square corners.
+/// None on macOS and Windows, which round their windows themselves.
 ///
 /// Inside the clip sits [AppScreenCapture]: the picture of the app a paired
-/// computer may ask the phone for (`phone.screen`).
+/// computer may ask the phone for (`phone.screen`). On a computer the pages
+/// also learn from here that this is the app's own window ([BarHost]): they
+/// put the Binario beside them.
 class WindowCorners extends StatelessWidget {
   final Widget child;
 
@@ -29,16 +33,23 @@ class WindowCorners extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = this.chrome ?? WindowChrome.instance;
     return ValueListenableBuilder<WindowChromeState>(
-      valueListenable: (chrome ?? WindowChrome.instance).state,
+      valueListenable: chrome.state,
       builder: (context, s, child) {
-        if (!s.custom || s.maximized) return child!;
+        if (!chrome.roundsCorners || !s.custom || s.maximized) return child!;
         return ClipRRect(
           borderRadius: BorderRadius.circular(radius),
           child: child,
         );
       },
-      child: AppScreenCapture(child: child),
+      child: AppScreenCapture(
+        child: BarHost.desktop
+            ? BarHost(
+                child: RailLights(chrome: chrome, child: child),
+              )
+            : child,
+      ),
     );
   }
 }

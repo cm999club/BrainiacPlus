@@ -47,7 +47,7 @@ class _NewProjectButtonState extends State<NewProjectButton> {
     final keys = shortcutFor('Nuovo progetto');
     final large = widget.large;
     final height = large ? 44.0 : 36.0;
-    final radius = BorderRadius.circular(height / 2);
+    final radius = BorderRadius.circular(large ? 14 : 12);
     return Semantics(
       button: true,
       label: label,

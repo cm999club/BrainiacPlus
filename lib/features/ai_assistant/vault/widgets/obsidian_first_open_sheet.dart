@@ -196,7 +196,7 @@ class _ObsidianFirstOpenSheetState
         constraints: const BoxConstraints(maxWidth: 640),
         decoration: BoxDecoration(
           color: const Color(0xF0101418),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         child: Material(

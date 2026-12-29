@@ -144,7 +144,7 @@ class _UploadTile extends StatelessWidget {
         container: true,
         label: '${item.name}. $line',
         child: NeonGlass(
-          radius: 18,
+          radius: 12,
           fill: 0.08,
           padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
           child: Row(

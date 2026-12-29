@@ -401,7 +401,7 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
 
   Widget _searchField() {
     OutlineInputBorder outline(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       borderSide: BorderSide(color: color),
     );
     final border = outline(Colors.white.withValues(alpha: 0.07));
@@ -488,7 +488,7 @@ class _Segments<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
       ),
       child: Row(
@@ -508,7 +508,7 @@ class _Segments<T> extends StatelessWidget {
       selected: on,
       child: InkWell(
         onTap: () => onSelected(value),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         child: Container(
           constraints: const BoxConstraints(minHeight: 38),
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -516,7 +516,7 @@ class _Segments<T> extends StatelessWidget {
           decoration: on
               ? BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(6),
                 )
               : null,
           child: Row(
@@ -568,7 +568,7 @@ class _SortButton extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
         ),
         child: Row(

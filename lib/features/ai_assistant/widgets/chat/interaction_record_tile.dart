@@ -53,7 +53,7 @@ class InteractionRecordTile extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 9, 12, 10),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: _tone.withValues(alpha: 0.35)),
               ),
               child: Row(
@@ -113,7 +113,7 @@ class InteractionRecordTile extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: _tone.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: _approval
         ? look != null
@@ -230,7 +230,7 @@ class _AnswerChip extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(5, 4, 10, 4),
     decoration: BoxDecoration(
       color: tone.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: tone.withValues(alpha: 0.45)),
     ),
     child: Row(
@@ -282,7 +282,7 @@ class _StatusChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(
       color: tone.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: tone.withValues(alpha: 0.45)),
     ),
     child: Row(

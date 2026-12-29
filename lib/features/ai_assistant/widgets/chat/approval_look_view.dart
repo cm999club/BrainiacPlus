@@ -147,7 +147,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: _tone.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(color: _tone.withValues(alpha: 0.5)),
         ),
         child: _subjectIcon(),
@@ -178,7 +178,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: _tone.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: _tone.withValues(alpha: 0.6)),
       ),
       child: Row(
@@ -318,9 +318,9 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
       decoration: BoxDecoration(
         color: const Color(0xFF1F5C4A),
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(14),
-          topRight: Radius.circular(14),
-          bottomLeft: Radius.circular(14),
+          topLeft: Radius.circular(9),
+          topRight: Radius.circular(9),
+          bottomLeft: Radius.circular(9),
           bottomRight: Radius.circular(4),
         ),
         border: Border.all(color: HudTheme.ok.withValues(alpha: 0.35)),
@@ -336,7 +336,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.3),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: _tone.withValues(alpha: 0.4)),
     ),
     child: Row(
@@ -366,7 +366,7 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       border: Border(left: BorderSide(color: _tone, width: 3)),
     ),
     child: child,

@@ -100,7 +100,7 @@ class _ErrorBannerState extends State<ErrorBanner> {
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFF2A0E12).withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           border: Border.all(color: Colors.redAccent.withValues(alpha: 0.55)),
           boxShadow: const [
             BoxShadow(color: Colors.black54, blurRadius: 18, spreadRadius: -4),
@@ -190,7 +190,7 @@ class _ErrorBannerState extends State<ErrorBanner> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: SingleChildScrollView(
         child: Text(

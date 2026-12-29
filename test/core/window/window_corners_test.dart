@@ -49,6 +49,18 @@ void main() {
     expect(find.byType(ClipRRect), findsNothing);
   });
 
+  testWidgets('no clip on macOS and Windows: they round their windows, and '
+      'ours would leave four black corners', (tester) async {
+    for (final platform in [TargetPlatform.macOS, TargetPlatform.windows]) {
+      chrome = WindowChrome(
+        channel: const MethodChannel('test_window_chrome'),
+        platform: platform,
+      )..state.value = const WindowChromeState(custom: true, maximized: false);
+      await pump(tester);
+      expect(find.byType(ClipRRect), findsNothing, reason: platform.name);
+    }
+  });
+
   testWidgets('follows maximize and restore', (tester) async {
     chrome.state.value = const WindowChromeState(
       custom: true,

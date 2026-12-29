@@ -167,7 +167,7 @@ class _CommandCard extends StatelessWidget {
       child: Material(
         color: ConsoleInk.raised.withValues(alpha: 0.92),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           side: BorderSide(color: color.withValues(alpha: 0.28)),
         ),
         clipBehavior: Clip.antiAlias,

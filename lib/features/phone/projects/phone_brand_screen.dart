@@ -1002,7 +1002,7 @@ class _BrandCard extends StatelessWidget {
     button: true,
     label: file.name,
     child: InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       onTap: onOpen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1015,7 +1015,7 @@ class _BrandCard extends StatelessWidget {
             decoration: BoxDecoration(
               // Un grigio di mezzo: un logo bianco e uno nero si vedono.
               color: const Color(0xFF8E8AA6),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: file.main
                     ? Colors.white

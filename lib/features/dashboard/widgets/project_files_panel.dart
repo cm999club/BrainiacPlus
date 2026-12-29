@@ -158,7 +158,7 @@ class _ProjectFilesPanelState extends ConsumerState<ProjectFilesPanel> {
       maxHeight: 680,
       body: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 480),
             child: InteractiveViewer(
@@ -213,7 +213,7 @@ class _ProjectFilesPanelState extends ConsumerState<ProjectFilesPanel> {
         key: const ValueKey('files.drop'),
         color: _over ? Neon.violet.withValues(alpha: 0.18) : Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           side: BorderSide(color: _over ? Neon.lilac : Colors.transparent),
         ),
         clipBehavior: Clip.antiAlias,
@@ -346,7 +346,9 @@ class _ProjectFilesPanelState extends ConsumerState<ProjectFilesPanel> {
       foregroundColor: Neon.lilac,
       backgroundColor: Neon.lilac.withValues(alpha: 0.08),
       side: BorderSide(color: Neon.lilac.withValues(alpha: 0.35)),
-      shape: const StadiumBorder(),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(9)),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       visualDensity: VisualDensity.compact,
     ),
@@ -426,7 +428,7 @@ class _FileCard extends StatelessWidget {
             label: file.name,
             excludeSemantics: true,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               onTap: onTap,
               child: CraftFileDraggable(
                 path: file.path,
@@ -434,7 +436,7 @@ class _FileCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       child: Container(
                         width: _width,
                         height: _height,

@@ -682,7 +682,7 @@ class _NotebookLinkDialogState extends ConsumerState<_NotebookLinkDialog> {
               ? HudTheme.violet.withValues(alpha: 0.28)
               : Colors.white.withValues(alpha: 0.05),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             side: BorderSide(
               color: on
                   ? HudTheme.violetSoft
@@ -691,7 +691,7 @@ class _NotebookLinkDialogState extends ConsumerState<_NotebookLinkDialog> {
           ),
           child: InkWell(
             key: Key('nlm-notebook-${id ?? 'new'}'),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             onTap: _busy ? null : () => setState(() => _choice = id),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -938,7 +938,7 @@ class _AskNotebookDialogState extends ConsumerState<_AskNotebookDialog> {
     final title = r.title.isEmpty ? (url?.host ?? r.sourceId) : r.title;
     return InkWell(
       key: Key('nlm-ref-$answer-$n'),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       onTap: web ? () => widget.openAddress(url) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),

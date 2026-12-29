@@ -207,7 +207,7 @@ class _PanelGalleryState extends State<PanelGallery> {
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.05),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               borderSide: BorderSide.none,
             ),
           ),
@@ -251,7 +251,7 @@ class _CreateCard extends StatelessWidget {
       onEnter: (_) => onHover(),
       child: InkWell(
         key: const ValueKey('gallery.create'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(14),
@@ -259,7 +259,7 @@ class _CreateCard extends StatelessWidget {
             color: HudTheme.accentGlow.withValues(
               alpha: selected ? 0.16 : 0.08,
             ),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(
               color: HudTheme.accentGlow.withValues(
                 alpha: selected ? 0.9 : 0.4,
@@ -329,7 +329,7 @@ class _EntryCard extends StatelessWidget {
         selected: selected,
         child: InkWell(
           key: ValueKey('gallery.entry.${entry.id}'),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
@@ -343,7 +343,7 @@ class _EntryCard extends StatelessWidget {
               color: selected
                   ? c.withValues(alpha: 0.16)
                   : Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(9),
               border: Border.all(
                 color: selected
                     ? c.withValues(alpha: 0.9)
@@ -438,7 +438,7 @@ class _PreviewPane extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -470,14 +470,14 @@ class _PreviewPane extends StatelessWidget {
           const SizedBox(height: 14),
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: HudTheme.background,
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.08),
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: e == null || !e.livePreview
                     ? Center(

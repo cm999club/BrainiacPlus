@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_icons.dart';
+import '../../core/widgets/bar/island_bar.dart';
 import '../../core/services/model_maker.dart';
 import '../../core/services/service_logo.dart';
 import '../../core/theme/app_theme.dart';
@@ -9,8 +11,6 @@ import '../../core/theme/brand.dart';
 import '../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../../core/widgets/logo_tile.dart';
 import '../../core/widgets/page_nav.dart';
-import '../../core/window/app_title_bar.dart';
-import '../../core/window/page_title.dart';
 import '../dashboard/widgets/hud/hud_theme.dart';
 import 'connections_screen.dart' show ConnectionsSection;
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -162,7 +162,7 @@ class CoreMapButton extends StatelessWidget {
       child: InkWell(
         key: const ValueKey('connections.coreMap'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
@@ -172,7 +172,7 @@ class CoreMapButton extends StatelessWidget {
                 Brand.coral.withValues(alpha: 0.18),
               ],
             ),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             border: Border.all(
               color: selected
                   ? HudTheme.accent.withValues(alpha: 0.6)
@@ -234,30 +234,9 @@ class CoreMapPage extends StatelessWidget {
             child: SafeArea(
               child: Column(
                 children: [
-                  AppTitleBar(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                      child: Row(
-                        children: [
-                          const PageNavCluster(),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: PageTitle(
-                              child: Text(
-                                context.l10n.cmTitle.toUpperCase(),
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  IslandBar(
+                    title: context.l10n.cmTitle,
+                    leading: const Icon(AppIcons.network),
                   ),
                   Expanded(
                     child: CoreMapView(

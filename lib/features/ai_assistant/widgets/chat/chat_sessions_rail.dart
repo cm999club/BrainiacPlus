@@ -61,7 +61,7 @@ class ChatSessionsRail extends StatelessWidget {
                 label: label,
                 child: InkWell(
                   key: const ValueKey('chat-sessions-toggle'),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(7),
                   onTap: () => onChanged(!open),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
@@ -71,7 +71,7 @@ class ChatSessionsRail extends StatelessWidget {
                       color: open
                           ? HudTheme.accentGlow.withValues(alpha: 0.16)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                       border: Border.all(
                         color: HudTheme.accentGlow.withValues(
                           alpha: open ? 0.55 : 0.18,

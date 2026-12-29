@@ -299,7 +299,7 @@ class _HtmlPanelViewState extends State<HtmlPanelView> {
     }
     if (_error != null) return _Notice(t.cpPageError(_error!));
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
       child: _UnderRoute(child: _view!.view),
     );
   }
@@ -343,7 +343,7 @@ class _WebPanelState extends State<_WebPanel> {
   Widget build(BuildContext context) {
     if (_error != null) return _Notice(context.l10n.cpPageError(_error!));
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
       child: _UnderRoute(child: _view.view),
     );
   }
@@ -427,7 +427,7 @@ class _Thumb extends StatelessWidget {
       button: onTap != null,
       label: name,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(4),
@@ -435,7 +435,7 @@ class _Thumb extends StatelessWidget {
             children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(7),
                   child: SizedBox.expand(child: thumb),
                 ),
               ),

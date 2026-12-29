@@ -248,7 +248,7 @@ Widget _stripShell(
   height: height,
   child: DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       boxShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: 0.35),
@@ -260,7 +260,7 @@ Widget _stripShell(
     child: Material(
       color: HudTheme.panel.withValues(alpha: 0.96),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.3)),
       ),
       clipBehavior: Clip.antiAlias,

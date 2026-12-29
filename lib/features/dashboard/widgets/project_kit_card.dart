@@ -241,7 +241,7 @@ class _StaleDot extends StatelessWidget {
           : '${context.l10n.kitStaleIdentity} · ${context.l10n.kitReapply}',
       child: InkResponse(
         onTap: onReapply,
-        radius: 12,
+        radius: 8,
         child: const Padding(
           padding: EdgeInsets.all(6),
           child: DecoratedBox(

@@ -23,7 +23,7 @@ struct ProjectsView: View {
         Page(
             title: AppSection.projects.title,
             subtitle: count,
-            actions: [PageAction(title: CreationCopy.title, symbol: "plus", warm: true, disabled: !session.isOpen) {
+            actions: [PageAction(title: CreationCopy.title, symbol: "plus", kind: .warm, disabled: !session.isOpen) {
                 router.open(.newProject)
             }],
             refresh: { await session.refresh() }
@@ -138,8 +138,8 @@ private struct ProjectCard: View {
             .buttonStyle(.plain)
         }
         .overlay(alignment: .bottomTrailing) { menu.padding(6) }
-        .glass(radius: 20)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .glass(radius: 13)
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
     private func words(name: String, kind: String) -> some View {
@@ -184,7 +184,7 @@ struct ProjectCoverView: View {
                         .scaledToFit()
                         .padding(5)
                         .frame(width: 44, height: 44)
-                        .background(Neon.night.opacity(0.7), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(Neon.night.opacity(0.7), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .padding(10)
                         .accessibilityHidden(true)
                 }
@@ -262,13 +262,12 @@ struct ProjectView: View {
             }
         }
         .glass()
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let label = ProjectCover.label(project, in: session.gallery) { Eyebrow(text: label) }
-            Text(project.name).font(.title.weight(.heavy)).fixedSize(horizontal: false, vertical: true)
             if let about = overview.value?.description ?? project.description, !about.isEmpty {
                 Text(about).font(.body).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -303,7 +302,7 @@ struct ProjectView: View {
     // MARK: Lavori
 
     @ViewBuilder private var jobs: some View {
-        GlassSection(title: "Lavori", symbol: "checklist") {
+        GlassSection(title: ProjectPlace.threads.title, symbol: ProjectPlace.threads.icon) {
             LiveContent(live: threads) { list in
                 if list.threads.isEmpty {
                     Hint(text: "Ancora nessun lavoro. Chiedi qualcosa di grande nella chat del progetto: il Core lo divide e lo affida agli agenti.")
@@ -362,7 +361,7 @@ struct ProjectView: View {
                             }
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -741,7 +740,7 @@ struct FileView: View {
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .frame(maxWidth: .infinity)
                             .accessibilityLabel(preview.name)
                     } else {
@@ -808,7 +807,7 @@ struct SkillsView: View {
                             .disabled(using != nil)
                     }
                     .padding(14)
-                    .glass(radius: 20)
+                    .glass(radius: 13)
                 }
             }
         }

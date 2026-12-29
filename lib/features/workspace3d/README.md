@@ -138,9 +138,10 @@ cosa, cosa aspetta l'utente) sono in
 - `room_dialog.dart` — alias verso `lib/core/widgets/dialogs/room_dialog.dart` per i vecchi import.
 
 ### Fuori da questa cartella
-- L'ingresso è la rotta `/workspace-3d`; la testata della dashboard
-  (`lib/features/dashboard/widgets/hud/dashboard_top_bar.dart`) ha la voce di
-  menu e il chip dell'ufficio.
+- L'ingresso è la rotta `/workspace-3d`: la voce è nell'Isola aperta
+  (`lib/core/widgets/bar/island_menu.dart`); il chip dell'ufficio sta
+  nell'Isola della plancia
+  (`lib/features/dashboard/widgets/hud/dashboard_island.dart`).
 
 ## Test e misure
 

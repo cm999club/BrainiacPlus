@@ -87,7 +87,7 @@ class IdentityLogoSection extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: dragging ? HudTheme.accent.withValues(alpha: 0.12) : null,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: dragging ? HudTheme.accent : AppColors.glassBorderDark,
             width: dragging ? 2 : 1,
@@ -183,7 +183,7 @@ class IdentityLogoSection extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(8, 3, 3, 3),
     decoration: BoxDecoration(
       color: AppColors.glassBgDark,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -201,7 +201,7 @@ class IdentityLogoSection extends StatelessWidget {
           child: InkResponse(
             key: removeKey,
             onTap: onRemove,
-            radius: 10,
+            radius: 7,
             child: Padding(
               padding: const EdgeInsets.all(2),
               child: Icon(
@@ -269,7 +269,7 @@ Future<bool> confirmRemoveLogo(
       backgroundColor: HudTheme.background,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
       ),
       clipBehavior: Clip.antiAlias,

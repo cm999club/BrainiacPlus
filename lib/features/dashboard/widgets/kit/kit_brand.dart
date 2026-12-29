@@ -118,7 +118,7 @@ class _Grade extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Padding(

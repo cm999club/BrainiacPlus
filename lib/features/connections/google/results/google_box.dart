@@ -279,7 +279,7 @@ class _EventLine extends StatelessWidget {
                 color: HudTheme.violetSoft.withValues(
                   alpha: e.cancelled ? 0.05 : 0.12,
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,7 +603,7 @@ class _FileLine extends StatelessWidget {
               height: 34,
               decoration: BoxDecoration(
                 color: _fileInk(file.kind).withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
                 googleFileIcon(file.kind),
@@ -670,7 +670,7 @@ class _Deck extends StatelessWidget {
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.07),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.12),
                         ),
@@ -1063,7 +1063,7 @@ class _Run extends StatelessWidget {
             constraints: const BoxConstraints(maxHeight: 240),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
             ),
             child: SingleChildScrollView(
               // From the bottom: the last lines are the result.

@@ -121,10 +121,10 @@ class MessageBubble extends StatelessWidget {
                 ],
               ),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-                bottomLeft: Radius.circular(20),
-                bottomRight: Radius.circular(6),
+                topLeft: Radius.circular(13),
+                topRight: Radius.circular(13),
+                bottomLeft: Radius.circular(13),
+                bottomRight: Radius.circular(4),
               ),
               border: Border.all(color: Neon.lilac.withValues(alpha: 0.30)),
               boxShadow: [
@@ -630,7 +630,7 @@ class MessageBubble extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.blueGrey.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: Colors.blueGrey.withValues(alpha: 0.5)),
       ),
       child: Text(
@@ -669,7 +669,7 @@ class _UnreadImageChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: HudTheme.amber.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

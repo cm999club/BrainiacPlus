@@ -517,7 +517,7 @@ class _EngineRow extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: inUse ? 0.08 : 0.04),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: inUse
               ? const Color(0xFF34D399).withValues(alpha: 0.5)

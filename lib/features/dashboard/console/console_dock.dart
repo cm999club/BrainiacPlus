@@ -703,7 +703,7 @@ class _ConsoleDockState extends ConsumerState<ConsoleDock> {
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       color: const Color(0x99080411),
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(7),
                       border: Border.all(color: ConsoleInk.line),
                     ),
                     child: Row(
@@ -1038,7 +1038,8 @@ class _ConsoleDockState extends ConsumerState<ConsoleDock> {
                     ConsoleInk.night,
                   )
                 : ConsoleInk.raised,
-            shape: StadiumBorder(
+            shape: RoundedRectangleBorder(
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
               side: BorderSide(color: color.withValues(alpha: on ? 0.9 : 0.25)),
             ),
             clipBehavior: Clip.antiAlias,
@@ -1238,7 +1239,7 @@ class _ConsoleDockState extends ConsumerState<ConsoleDock> {
       padding: const EdgeInsets.fromLTRB(10, 2, 4, 2),
       decoration: BoxDecoration(
         color: const Color(0xFF241019),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: ConsoleInk.error.withValues(alpha: 0.5)),
       ),
       child: Row(
@@ -1433,7 +1434,7 @@ class _ConsolePromptState extends ConsumerState<ConsolePrompt> {
               tooltip: t.conQuick,
               color: ConsoleInk.raised,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
                 side: BorderSide(
                   color: ConsoleInk.violet.withValues(alpha: 0.45),
                 ),
@@ -1534,7 +1535,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.11),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1581,7 +1582,7 @@ class _TabPill extends StatelessWidget {
     this.countColor,
   });
 
-  static const _radius = BorderRadius.all(Radius.circular(8));
+  static const _radius = BorderRadius.all(Radius.circular(6));
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -1627,7 +1628,7 @@ class _TabPill extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
                       color: countColor,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       '$count',

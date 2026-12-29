@@ -144,7 +144,7 @@ class _InteractionCardState extends ConsumerState<InteractionCard> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: HudTheme.panel,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color:
                   (_isQuestion

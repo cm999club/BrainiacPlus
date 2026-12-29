@@ -110,7 +110,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showAutomationToast(
       width: math.min(560, screen - 32),
       backgroundColor: HudTheme.panel,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
       ),
       persist: hasAction && readerNavigates,
@@ -220,7 +220,7 @@ final _pressShade = HudTheme.background.withValues(alpha: 0.24);
 /// Scaffold della radice, fuori dal tema di ogni pagina: qui lo stile si
 /// scrive tutto.
 ///
-/// Le parole corallo di prima; alto 40, angoli 10; col fuoco l'anello viola
+/// Le parole corallo di prima; alto 40, angoli 7; col fuoco l'anello viola
 /// tenue dell'area; sotto il puntatore, col fuoco e premuto un velo di
 /// notte, che scurisce: mai un velo chiaro, che toglierebbe contrasto
 /// proprio alle parole.
@@ -270,7 +270,7 @@ class _ToastActionState extends State<_ToastAction> {
         ),
         shape: const WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
+            borderRadius: BorderRadius.all(Radius.circular(7)),
           ),
         ),
         elevation: const WidgetStatePropertyAll(0),

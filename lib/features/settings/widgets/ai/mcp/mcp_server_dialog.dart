@@ -508,11 +508,11 @@ class _McpServerDialogState extends State<McpServerDialog> {
             ),
             child: Container(
               foregroundDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(17),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(17),
                 child: GlassPane(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1263,7 +1263,7 @@ class _CopyLine extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
       decoration: BoxDecoration(
         color: const Color.fromRGBO(10, 5, 36, .5),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
       ),
       child: Row(

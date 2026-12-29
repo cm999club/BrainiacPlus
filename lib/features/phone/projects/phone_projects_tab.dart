@@ -245,7 +245,7 @@ class _PhoneProjectsTabState extends ConsumerState<PhoneProjectsTab> {
               backgroundColor: Neon.violet.withValues(alpha: 0.32),
               side: BorderSide(color: Neon.violet.withValues(alpha: 0.6)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(11),
               ),
               // Spento si legge lo stesso: «aspetta il computer», non un
               // rettangolo vuoto.
@@ -415,7 +415,7 @@ class _PhoneProjectsTabState extends ConsumerState<PhoneProjectsTab> {
       key: const ValueKey('phone.projects.first'),
       padding: const EdgeInsets.only(top: 12),
       child: NeonGlass(
-        radius: 22,
+        radius: 15,
         fill: 0.08,
         glow: Neon.violet,
         border: Neon.violet.withValues(alpha: 0.5),
@@ -544,10 +544,10 @@ class _PhoneProjectsTabState extends ConsumerState<PhoneProjectsTab> {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               onTap: onTap,
               child: NeonGlass(
-                radius: 18,
+                radius: 12,
                 fill: 0.08,
                 // Dove sta il computer adesso si riconosce dal bordo.
                 border: onPc ? HudTheme.ok.withValues(alpha: 0.55) : null,

@@ -60,7 +60,7 @@ class PhoneGetAppCard extends StatelessWidget {
                       height: 28,
                       decoration: BoxDecoration(
                         color: HudTheme.violet.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Icon(icon, size: 15, color: HudTheme.violetSoft),
                     ),
@@ -123,7 +123,7 @@ class _Hero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -212,7 +212,7 @@ class _StoreTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(
           color: url != null
               ? HudTheme.violetSoft.withValues(alpha: 0.35)
@@ -293,7 +293,7 @@ class _Soon extends StatelessWidget {
       constraints: BoxConstraints(minHeight: size),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
         color: Colors.white.withValues(alpha: 0.02),
       ),

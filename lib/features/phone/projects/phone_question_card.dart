@@ -238,7 +238,9 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard>
                 disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),
                 disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
                 minimumSize: const Size(120, 48),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
               ),
               iconAlignment: IconAlignment.end,
               icon: _sending
@@ -269,7 +271,7 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard>
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: HudTheme.ok.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             d,
@@ -327,7 +329,7 @@ class _PhoneQuestionCardState extends ConsumerState<PhoneQuestionCard>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Column(

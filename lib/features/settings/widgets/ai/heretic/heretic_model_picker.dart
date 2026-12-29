@@ -124,7 +124,7 @@ class _HereticModelPickerState extends State<HereticModelPicker> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Column(
@@ -173,7 +173,7 @@ class _HereticModelPickerState extends State<HereticModelPicker> {
           const SizedBox(height: 10),
           InkWell(
             key: const ValueKey('heretic.unfit'),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             onTap: () => setState(() => _unfit = !_unfit),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
@@ -263,7 +263,7 @@ class _ModelTile extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           key: ValueKey('heretic.local.${model.path}'),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onTap: enabled ? onTap : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
@@ -272,7 +272,7 @@ class _ModelTile extends StatelessWidget {
               color: selected
                   ? HudTheme.violetSoft.withValues(alpha: 0.12)
                   : Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: selected
                     ? HudTheme.violetSoft.withValues(alpha: 0.7)

@@ -20,7 +20,7 @@ Widget docAction({
     disabledForegroundColor: Colors.white30,
     textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
     visualDensity: VisualDensity.compact,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
   ),
 );
 

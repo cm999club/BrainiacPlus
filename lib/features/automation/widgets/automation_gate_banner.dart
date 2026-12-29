@@ -118,7 +118,7 @@ class _AutomationGateBannerState extends ConsumerState<AutomationGateBanner> {
           // primario della pagina. Poi un pannello al 55 %, appena diverso
           // da quello delle righe al 62 % che stavano subito sotto.
           color: AutomationInk.card,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AutomationGateBanner.edge),
         ),
         child: Column(
@@ -439,7 +439,7 @@ class _AutonomyChoiceState extends State<_AutonomyChoice> {
     ),
   };
 
-  static final _radius = BorderRadius.circular(10);
+  static final _radius = BorderRadius.circular(7);
 
   @override
   Widget build(BuildContext context) {

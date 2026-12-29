@@ -107,7 +107,7 @@ class CodeMapOverlay extends StatelessWidget {
 
 BoxDecoration _chipBox({required Color border}) => BoxDecoration(
   color: HudTheme.panel.withValues(alpha: 0.92),
-  borderRadius: BorderRadius.circular(8),
+  borderRadius: BorderRadius.circular(6),
   border: Border.all(color: border),
 );
 
@@ -216,7 +216,7 @@ class _More extends StatelessWidget {
         excludeSemantics: true,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           child: Container(
             height: CodeMapOverlay._height,
             padding: const EdgeInsets.symmetric(horizontal: 7),
@@ -278,7 +278,7 @@ class _Runs extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               child: Container(
                 height: CodeMapOverlay._height,
                 width: words ? null : CodeMapOverlay._height,
@@ -372,7 +372,7 @@ class _Expand extends StatelessWidget {
         excludeSemantics: true,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           child: Container(
             width: CodeMapOverlay._height,
             height: CodeMapOverlay._height,

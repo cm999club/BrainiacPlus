@@ -205,9 +205,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não consigo ler as novidades do projeto no GitHub: tente de novo mais tarde.';
 
   @override
-  String get settingsHeaderKicker => 'CONFIGURAÇÕES';
-
-  @override
   String get settingsHeaderTitle => 'Como pensa, como fala, como se comporta';
 
   @override
@@ -1883,6 +1880,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get historyNotSaved => 'não salvo';
 
   @override
+  String get historyPage => 'Histórico';
+
+  @override
   String get historyBranches => 'Branches do projeto';
 
   @override
@@ -2182,9 +2182,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get historyUpdate => 'Atualizar';
-
-  @override
-  String get historyCloseEsc => 'Fechar (Esc)';
 
   @override
   String historyChangesOf(String sha, String title) {
@@ -3582,9 +3579,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get runsNoneFlagged => 'Nenhuma execução para ver: tudo certo.';
-
-  @override
-  String get runsTitle => 'EXECUÇÕES DOS AGENTES';
 
   @override
   String get runsGrafana => 'Abrir o painel dos agentes no Grafana';
@@ -7070,9 +7064,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mainFromTemplate => 'Comece por um modelo';
-
-  @override
-  String get mainEyebrow => 'AUTOMAÇÕES';
 
   @override
   String get mainHeadline => 'O que faço sozinho, e quando';
@@ -13266,9 +13257,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'O bloco é o mesmo para quase todo cliente MCP: muda o arquivo onde ele vai, não o formato. Para um cliente que não está na lista, procure o caminho de configuração na documentação dele e cole ali o mesmo objeto.';
 
   @override
-  String get cnTitle => 'CONEXÕES';
-
-  @override
   String get cnIntro =>
       'O BrainiacPlus pode emprestar suas ferramentas a outro assistente: ele lê seus projetos, as conversas, a memória e as execuções dos agentes, e pode pedir que investigue algo. É o sentido oposto dos “Servidores MCP” nas configurações, onde é você quem usa ferramentas de outros.';
 
@@ -14149,9 +14137,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cafSearch => 'Procure um app do ArtCraft…';
-
-  @override
-  String get cafScreenTitle => 'APPS CRIATIVOS';
 
   @override
   String get cafScreenIntro =>
@@ -17523,16 +17508,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String sbUnavailable(String what) {
-    return '$what indisponível';
-  }
-
-  @override
-  String sbPercent(String what, int p) {
-    return '$what $p por cento';
-  }
-
-  @override
   String get ctSearch => 'Buscar…';
 
   @override
@@ -17540,9 +17515,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sbCloseMenu => 'Fechar o menu';
-
-  @override
-  String get sbDestinations => 'DESTINOS';
 
   @override
   String get sbWorkspace3d => 'Workspace V.3D';
@@ -17566,9 +17538,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sbConnections => 'Conexões';
 
   @override
-  String get sbMachine => 'MÁQUINA';
-
-  @override
   String get sbCpu => 'Processador';
 
   @override
@@ -17579,9 +17548,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sbDisk => 'Disco';
-
-  @override
-  String get sbFunctions => 'FUNÇÕES';
 
   @override
   String get sbCustomizeBoard => 'Personalizar painel';
@@ -17608,9 +17574,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ctBackToBoard => 'Voltar ao painel';
 
   @override
-  String get ctBrandBack => 'BrainiacPlus, voltar ao painel';
-
-  @override
   String get ctGrid => 'Grade';
 
   @override
@@ -17618,9 +17581,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ctClear => 'Limpar';
-
-  @override
-  String get ctOpenMenu => 'Abrir o menu';
 
   @override
   String ctLogoOf(String name) {
@@ -19112,9 +19072,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get cgFoldersCaps => 'PASTAS';
-
-  @override
   String get cgGrowth => 'Crescimento';
 
   @override
@@ -19134,14 +19091,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cgLocal => 'Vizinhança';
-
-  @override
-  String get cgCodeCaps => 'CÓDIGO';
-
-  @override
-  String cgTitle(String name) {
-    return 'GRAFO DO CÓDIGO · $name';
-  }
 
   @override
   String usPeriodName(String p) {
@@ -19460,9 +19409,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get usChipTipLower => 'consumo e economia da IA local';
 
   @override
-  String get usTitleCaps => 'CONSUMO E ECONOMIA';
-
-  @override
   String get usNothingYet => 'Ainda nada';
 
   @override
@@ -19634,15 +19580,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get kgOpenCode => 'Abrir no grafo do código';
 
   @override
-  String get kgNodes => 'NÓS';
-
-  @override
-  String get kgLinks => 'LIGAÇÕES';
-
-  @override
-  String get kgTitle => 'GRAFO DE CONHECIMENTO';
-
-  @override
   String get kgAll => 'Tudo';
 
   @override
@@ -19656,9 +19593,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get baRunning => 'Em andamento';
-
-  @override
-  String get raTitle => 'Atividade recente';
 
   @override
   String get raSubtitle => 'O que aconteceu na máquina, do mais recente';
@@ -21256,12 +21190,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String rtMissing(String path) {
     return 'A pasta $path não existe.';
   }
-
-  @override
-  String get tbBackToBoard => 'Voltar ao painel (Esc)';
-
-  @override
-  String get tbChats => 'Suas conversas (Ctrl+L)';
 
   @override
   String get tbDetachVitals => 'Destacar os sinais vitais numa janela';
@@ -34052,5 +33980,163 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String depHere(int here, int all) {
     return '$here de $all presentes';
+  }
+
+  @override
+  String get barRail => 'Trilho';
+
+  @override
+  String get barBoard => 'Painel';
+
+  @override
+  String get barProjects => 'Projetos';
+
+  @override
+  String get barChat => 'Chat';
+
+  @override
+  String get barAgents => 'Agentes';
+
+  @override
+  String get barCore => 'Core: pergunte ou crie';
+
+  @override
+  String get barCoreQuestion => 'Core: uma pergunta para você';
+
+  @override
+  String get barOpenIsland => 'Abrir a Ilha';
+
+  @override
+  String get barCloseIsland => 'Fechar a Ilha';
+
+  @override
+  String get barQuestion => 'Uma pergunta para você';
+
+  @override
+  String get barIHaveQuestion => 'Tenho uma pergunta para você';
+
+  @override
+  String get barImHere => 'Estou aqui';
+
+  @override
+  String get barAnswer => 'Responder';
+
+  @override
+  String get barSearch => 'Busque um projeto ou uma seção';
+
+  @override
+  String get barNothing => 'Não há nada com este nome';
+
+  @override
+  String get barReopen => 'Reabra um projeto';
+
+  @override
+  String get barDestinations => 'Destinos';
+
+  @override
+  String get barSettings => 'Configurações';
+
+  @override
+  String get barFunctions => 'Funções';
+
+  @override
+  String get barMachine => 'Máquina';
+
+  @override
+  String get barDetachMachine => 'Destacar CPU e RAM';
+
+  @override
+  String cgCounts(int folders, int files) {
+    String _temp0 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$folders pastas',
+      one: '1 pasta',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$files arquivos',
+      one: '1 arquivo',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String kgCounts(int nodes, int links) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nodes,
+      locale: localeName,
+      other: '$nodes nós',
+      one: '1 nó',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      links,
+      locale: localeName,
+      other: '$links ligações',
+      one: '1 ligação',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get barWriteHere => 'Escreva aqui';
+
+  @override
+  String get barRunOn => 'Onde inicia';
+
+  @override
+  String get barWhat => 'O que você quer fazer?';
+
+  @override
+  String get barSend => 'Enviar';
+
+  @override
+  String get barCreate => 'Criar';
+
+  @override
+  String get barNewProject => 'Projeto';
+
+  @override
+  String get barNewChat => 'Chat';
+
+  @override
+  String get barNewJob => 'Trabalho';
+
+  @override
+  String get barNewJobTip => 'Escreva um trabalho para fazer em segundo plano';
+
+  @override
+  String get barWhatJob => 'Que trabalho devo fazer em segundo plano?';
+
+  @override
+  String get barJobs => 'Trabalhos em andamento';
+
+  @override
+  String get barNoJobs => 'Nenhum trabalho em andamento';
+
+  @override
+  String get barJobWorking => 'Trabalhando';
+
+  @override
+  String get barJobQueued => 'Na fila';
+
+  @override
+  String get barJobWaits => 'Espera você';
+
+  @override
+  String barAgentsWaiting(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n agentes esperam você',
+      one: '1 agente espera você',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String barMeter(String name, int value) {
+    return '$name: $value por cento';
   }
 }

@@ -294,7 +294,7 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
         color: onGlass
             ? Color.alphaBlend(tint, HudTheme.panel.withValues(alpha: 0.5))
             : tint,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       // Icona, titolo e «Ricontrolla» su una riga, centrati fra loro; le

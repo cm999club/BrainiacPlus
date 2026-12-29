@@ -190,7 +190,7 @@ class DestinationCard extends StatelessWidget {
         ? HudTheme.violet.withValues(alpha: 0.16)
         : Colors.white.withValues(alpha: 0.035),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       side: BorderSide(
         color: chosen ? HudTheme.violetSoft : kLine,
         width: chosen ? 1.4 : 1,
@@ -479,7 +479,7 @@ class DestinationCard extends StatelessWidget {
           prefixStyle: TextStyle(color: kTextDim, fontSize: 14),
           errorText: bad ? l10n.saveVRepoNameBad : null,
           errorMaxLines: 2,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(7)),
         ),
       ),
       if (!done) ...[

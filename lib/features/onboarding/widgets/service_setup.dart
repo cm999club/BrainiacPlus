@@ -250,7 +250,7 @@ class ServiceSetupTile extends ConsumerWidget {
         type: MaterialType.transparency,
         child: InkWell(
           key: ValueKey('setup.pick.${service.name}'),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           onTap: () => onSelect!(!selected),
           child: tile,
         ),

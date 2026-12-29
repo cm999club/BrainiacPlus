@@ -122,7 +122,7 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(8);
     return Material(
       color: SupabaseLook.dark,
       shape: RoundedRectangleBorder(

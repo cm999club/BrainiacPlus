@@ -298,7 +298,7 @@ class _PhoneChatsListState extends ConsumerState<PhoneChatsList> {
                     backgroundColor: Neon.violet,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     disabledForegroundColor: Colors.white.withValues(
                       alpha: 0.5,
@@ -350,10 +350,10 @@ class _PhoneChatsListState extends ConsumerState<PhoneChatsList> {
             type: MaterialType.transparency,
             child: InkWell(
               key: ValueKey('phone.chats.tile.${chat.id}'),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               onTap: () => _openChat(chat.id, chat.title),
               child: NeonGlass(
-                radius: 18,
+                radius: 12,
                 fill: 0.08,
                 // La chat che sta rispondendo si accende.
                 glow: chat.running ? Neon.violet : null,
@@ -501,7 +501,7 @@ class _SendFilesButton extends ConsumerWidget {
               backgroundColor: Neon.orange.withValues(alpha: 0.28),
               side: BorderSide(color: Neon.orange.withValues(alpha: 0.6)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(11),
               ),
               disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
               disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),

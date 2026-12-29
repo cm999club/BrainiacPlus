@@ -180,7 +180,7 @@ class _PhoneAutomationsTabState extends ConsumerState<PhoneAutomationsTab> {
                 backgroundColor: Neon.violet.withValues(alpha: 0.32),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(11),
                 ),
                 // Spenta resta leggibile anche col tema chiaro del sistema.
                 disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),
@@ -268,7 +268,7 @@ class _Summary extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: NeonGlass(
-        radius: 20,
+        radius: 13,
         fill: 0.08,
         child: Column(
           key: const ValueKey('phone.automations.summary'),
@@ -436,7 +436,7 @@ class _AutomationCard extends StatelessWidget {
         // Le spente pesano meno: si vedono, ma non chiamano.
         opacity: a.paused ? 0.78 : 1,
         child: NeonGlass(
-          radius: 20,
+          radius: 13,
           fill: 0.08,
           border: a.awaitsConfirmation
               ? HudTheme.amber.withValues(alpha: 0.5)
@@ -491,7 +491,7 @@ class _AutomationCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: stateColor.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(13),
                             border: Border.all(
                               color: stateColor.withValues(alpha: 0.5),
                             ),
@@ -709,7 +709,9 @@ class _FilterBar extends StatelessWidget {
                     ? Neon.violet
                     : Colors.white.withValues(alpha: 0.18),
               ),
-              shape: const StadiumBorder(),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(8)),
+              ),
             ),
         ],
       ),
@@ -730,7 +732,7 @@ class _Empty extends StatelessWidget {
       key: const ValueKey('phone.automations.empty'),
       padding: const EdgeInsets.only(top: 4),
       child: NeonGlass(
-        radius: 22,
+        radius: 15,
         fill: 0.08,
         padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
         child: Column(

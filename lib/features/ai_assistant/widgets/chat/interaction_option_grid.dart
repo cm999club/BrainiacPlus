@@ -231,7 +231,7 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = option.title ?? option.label;
-    final radius = BorderRadius.circular(14);
+    final radius = BorderRadius.circular(9);
     return Semantics(
       button: true,
       selected: selected,
@@ -502,7 +502,7 @@ class _Badge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: pair ? 3 : 2),
       decoration: BoxDecoration(
         color: HudTheme.background,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
       ),
       child: Row(

@@ -58,9 +58,7 @@ class UpdatesSection extends ConsumerWidget {
           value: value,
           selected: value == channel,
           selectedTileColor: HudTheme.violet.withValues(alpha: 0.18),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
           fillColor: SettingsRadio.fillOf(context),
           title: Text(title, style: SettingsRadio.title),
           subtitle: Text(subtitle, style: SettingsText.helper),

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/bar/island_bar.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/page_nav.dart';
-import '../../../../core/window/app_title_bar.dart';
-import '../../../../core/window/page_title.dart';
 import '../../widgets/settings_card.dart';
 import '../../widgets/settings_focus.dart';
 import '../../widgets/settings_spacing.dart';
@@ -115,29 +115,9 @@ class _SettingsSubpageState extends State<SettingsSubpage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Fuori dalla lista: − □ × della finestra non scorrono via.
-                  AppTitleBar(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                      child: Row(
-                        children: [
-                          const PageNavCluster(),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: PageTitle(
-                              child: Text(
-                                widget.title,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  IslandBar(
+                    title: widget.title,
+                    leading: const Icon(AppIcons.settings),
                   ),
                   readable(
                     Padding(
