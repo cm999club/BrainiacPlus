@@ -15,6 +15,7 @@ import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/widgets/outcomes/outcome_card.dart';
 import '../../../controllers/projects_provider.dart';
 import '../../../providers/last_project.dart';
+import '../../../providers/project_creation_controller.dart';
 import '../../../providers/project_git_facts_provider.dart';
 import '../../../providers/project_size_provider.dart';
 import '../../../services/project_words.dart';
@@ -25,6 +26,7 @@ import '../../../widgets/hud/project_roots_sheet.dart';
 import '../../../widgets/hud/projects_panel.dart'
     show refreshProjects, rescanProjects;
 import '../../../widgets/new_project/creation_ghost_row.dart';
+import '../../../widgets/new_project/first_project_invite.dart';
 import '../../../widgets/new_project/new_project_button.dart';
 import '../../../widgets/new_project/new_project_wizard.dart';
 import 'project_card.dart';
@@ -35,6 +37,14 @@ final TextStyle _body = TextStyle(
   fontSize: 13,
   height: 1.45,
   color: Colors.white.withValues(alpha: 0.75),
+);
+
+/// Una domanda che apre una fila di scelte.
+final TextStyle _heading = TextStyle(
+  fontSize: 15,
+  height: 1.35,
+  fontWeight: FontWeight.w600,
+  color: Colors.white.withValues(alpha: 0.92),
 );
 
 /// La lista dei progetti con la sua barra.
@@ -53,6 +63,7 @@ class ProjectsView extends ConsumerStatefulWidget {
     required this.onConfig,
     this.detachable = true,
     this.scrollable = true,
+    this.invite = true,
   });
 
   /// Sotto questa larghezza la barra tiene la ricerca e il conteggio, e il
@@ -63,6 +74,10 @@ class ProjectsView extends ConsumerStatefulWidget {
   final ValueChanged<ProjectsViewConfig> onConfig;
   final bool detachable;
   final bool scrollable;
+
+  /// Senza progetti, mostra l'invito a creare il primo. No dove lo fa già
+  /// un altro widget accanto.
+  final bool invite;
 
   @override
   ConsumerState<ProjectsView> createState() => _ProjectsViewState();
@@ -150,11 +165,14 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
                 : MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (width < ProjectsView.narrowBelow)
-                _narrowToolbar(list?.length)
-              else
-                _toolbar(list?.length),
-              const SizedBox(height: 10),
+              // Senza progetti non c'è niente da ordinare né da cercare.
+              if (list == null || list.isNotEmpty) ...[
+                if (width < ProjectsView.narrowBelow)
+                  _narrowToolbar(list?.length)
+                else
+                  _toolbar(list?.length),
+                const SizedBox(height: 10),
+              ],
               const CreationGhostRow(),
               if (widget.scrollable) Expanded(child: body) else body,
             ],
@@ -201,22 +219,54 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
     ),
   );
 
-  /// Nessun progetto: cosa fare, e dove si può, la porta per farlo.
-  Widget _empty() => _scrolling(
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (!widget.detachable)
-          Text(context.l10n.projectsNoneYet.withKeys, style: _body)
-        else ...[
-          Text(context.l10n.projectsStartWith, style: _body),
-          const SizedBox(height: 12),
-          const _StartWith(),
+  /// Nessun progetto: l'invito a creare il primo, poi qualche cosa da cui
+  /// partire. Nella finestra staccata, dove non si crea, solo le parole.
+  Widget _empty() {
+    final t = context.l10n;
+    // Mentre il primo nasce lo dice già la riga qui sopra.
+    final making = ref.watch(
+      projectCreationProvider.select((s) => s.isRunning),
+    );
+    return _scrolling(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.detachable && widget.invite && !making) ...[
+            const _InviteCard(),
+            const SizedBox(height: 16),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.detachable
+                      ? t.projectsStartWith
+                      : t.projectsNoneYet.withKeys,
+                  style: widget.detachable ? _heading : _body,
+                ),
+              ),
+              _iconButton(
+                AppIcons.refresh,
+                t.projectsRescan,
+                () => refreshProjects(ref),
+              ),
+              if (widget.detachable)
+                _iconButton(
+                  AppIcons.createFolder,
+                  t.projectsRoots,
+                  () => unawaited(ProjectRootsSheet.show(context)),
+                ),
+            ],
+          ),
+          if (widget.detachable) ...[
+            const SizedBox(height: 8),
+            const _StartWith(),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   ScrollPhysics? get _physics =>
       widget.scrollable ? null : const NeverScrollableScrollPhysics();
@@ -608,35 +658,67 @@ extension ProjectsDensityLabel on ProjectsDensity {
       context.l10n.projectsDensity(name, label);
 }
 
+/// L'invito sul suo vetro, dove non c'è già la cornice di un widget.
+class _InviteCard extends StatelessWidget {
+  const _InviteCard();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(14),
+      color: HudTheme.panel.withValues(alpha: 0.55),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+    ),
+    child: const FirstProjectInvite(),
+  );
+}
+
 /// Qualche cosa da creare, una per scaffale: un tocco apre il percorso già
 /// su quella. Il resto della galleria è dietro «Nuovo progetto».
 class _StartWith extends StatelessWidget {
   const _StartWith();
 
   static const _ids = ['reel', 'post', 'logo', 'site', 'telegram-bot', 'free'];
-  static const double _card = 158, _gap = 10;
+  static const double _gap = 10;
+
+  /// Tutte in fila, o a metà, o in coppia: mai una sola a capo.
+  static int _columns(double width) => width >= 980
+      ? 6
+      : width >= 460
+      ? 3
+      : width >= 290
+      ? 2
+      : 1;
 
   @override
-  Widget build(BuildContext context) {
-    final height = OutcomeCard.heightOf(context, dense: true);
-    return Wrap(
-      spacing: _gap,
-      runSpacing: _gap,
-      children: [
-        for (final id in _ids)
-          if (outcomeById(id) case final outcome?)
-            SizedBox(
-              width: _card,
-              height: height,
-              child: OutcomeCard(
-                key: ValueKey('projects.start.$id'),
-                outcome: outcome,
-                dense: true,
-                onTap: () =>
-                    unawaited(NewProjectWizard.show(context, outcome: outcome)),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final columns = _columns(box.maxWidth);
+      // In una fila sola c'è posto anche per la riga che la spiega.
+      final dense = columns < 6;
+      final height = OutcomeCard.heightOf(context, dense: dense);
+      final width = (box.maxWidth - _gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: _gap,
+        runSpacing: _gap,
+        children: [
+          for (final id in _ids)
+            if (outcomeById(id) case final outcome?)
+              SizedBox(
+                width: width.floorToDouble(),
+                height: height,
+                child: OutcomeCard(
+                  key: ValueKey('projects.start.$id'),
+                  outcome: outcome,
+                  dense: dense,
+                  onTap: () => unawaited(
+                    NewProjectWizard.show(context, outcome: outcome),
+                  ),
+                ),
               ),
-            ),
-      ],
-    );
-  }
+        ],
+      );
+    },
+  );
 }
