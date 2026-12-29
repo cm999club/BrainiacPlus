@@ -170,7 +170,12 @@ loro regole (`github.md`, `gateway.md`).
   suo protocollo (API nativa ESPHome, TCP 26053, Noise NNpsk0) al posto di Home
   Assistant. Un Echo serve un assistente per volta.
 - **Lo sblocco non parte mai dall'app**: può rendere l'Echo inutilizzabile. La
-  card spiega i passi e apre la guida del progetto.
+  pagina mostra i comandi da copiare e apre le pagine del progetto.
+- Un modello nuovo è una riga di `kEchoModels` (`echo_models.dart`): griglia,
+  codice sotto l'Echo, passi della guida e disegno vengono da lì. I fatti (piazzole,
+  discussione, stato) si rileggono dalla sua pagina in `devices/`, mai a memoria:
+  una piazzola sbagliata rovina un Echo.
+- I disegni sono nostri (`echo_art.dart`): niente foto né logo di Amazon.
 - Si esce solo verso IPv4 privati o nomi `.local` (`isEchoHost`), e senza Echo
   collegati non si apre niente.
 - La porta 9468 (`EchoReplyServer`) esiste solo mentre una risposta aspetta,
@@ -253,6 +258,8 @@ loro regole (`github.md`, `gateway.md`).
   sui Mac e Windows di GitHub. PNG della pagina: `INSTAGRAM_PNG=<cartella>
   [INSTAGRAM_STILL=<foto 9:16>] flutter test
   test/features/connections/instagram/instagram_png_test.dart`.
+- PNG della pagina degli Echo: `ECHO_PNG=<cartella> flutter test
+  test/features/connections/echo/echo_png_test.dart`.
 - Col programma vero degli Echo, su Linux: `ECHO_LIVE=<copia di
   echo-dot-assist> flutter test test/live/echo_live_check_test.dart`.
 - Registri veri e un vero passaggio di versione: `EXTERNAL_TOOLS_LIVE=1

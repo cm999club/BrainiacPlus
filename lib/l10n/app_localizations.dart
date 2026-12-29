@@ -42358,7 +42358,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoIntro.
   ///
   /// In it, this message translates to:
-  /// **'Un Echo sbloccato con il progetto libero echo-dot-assist ascolta la sua parola di attivazione e passa la frase a questo computer: la trascrizione, la risposta e la voce sono quelle di BrainiacPlus, e l\'audio non lascia la tua rete. Amazon non c\'entra più. Funziona finché l\'app è aperta.'**
+  /// **'Sblocchi un vecchio Echo una volta sola: da lì ascolta la sua parola e passa la frase a questo computer. Risponde BrainiacPlus, e l\'audio resta nella tua rete. Funziona finché l\'app è aperta.'**
   String get echoIntro;
 
   /// No description provided for @echoNoEars.
@@ -42376,7 +42376,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoLinked.
   ///
   /// In it, this message translates to:
-  /// **'I TUOI ECHO'**
+  /// **'I tuoi Echo'**
   String get echoLinked;
 
   /// No description provided for @echoOnline.
@@ -42484,7 +42484,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoSay.
   ///
   /// In it, this message translates to:
-  /// **'ANNUNCIO'**
+  /// **'Fai un annuncio'**
   String get echoSay;
 
   /// No description provided for @echoSayHint.
@@ -42496,7 +42496,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoSayButton.
   ///
   /// In it, this message translates to:
-  /// **'Dillo su tutti'**
+  /// **'Dillo'**
   String get echoSayButton;
 
   /// No description provided for @echoSaying.
@@ -42520,7 +42520,7 @@ abstract class AppLocalizations {
   /// No description provided for @echoAdd.
   ///
   /// In it, this message translates to:
-  /// **'COLLEGA UN ECHO GIÀ SBLOCCATO'**
+  /// **'Collega un Echo già sbloccato'**
   String get echoAdd;
 
   /// No description provided for @echoFind.
@@ -42595,77 +42595,29 @@ abstract class AppLocalizations {
   /// **'Non riesco a collegarlo: {reason}'**
   String echoLinkFailed(String reason);
 
-  /// No description provided for @echoGuide.
-  ///
-  /// In it, this message translates to:
-  /// **'Come si prepara un Echo'**
-  String get echoGuide;
-
   /// No description provided for @echoGuideRisk.
   ///
   /// In it, this message translates to:
-  /// **'Lo sblocco si fa a mano, da un computer Linux vero, e lo fai tu: BrainiacPlus non lo fa partire mai. Cancella l\'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.'**
+  /// **'Lo sblocco lo fai tu, da un computer Linux vero: BrainiacPlus non lo fa partire mai. Cancella l\'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.'**
   String get echoGuideRisk;
-
-  /// No description provided for @echoGuideStep1.
-  ///
-  /// In it, this message translates to:
-  /// **'Leggi il codice del modello sotto l\'Echo e cercalo nella tabella qui sotto.'**
-  String get echoGuideStep1;
-
-  /// No description provided for @echoGuideStep2.
-  ///
-  /// In it, this message translates to:
-  /// **'Tienilo lontano dal Wi-Fi e dall\'app Alexa: un aggiornamento di Amazon può chiudere la strada.'**
-  String get echoGuideStep2;
-
-  /// No description provided for @echoGuideStep3.
-  ///
-  /// In it, this message translates to:
-  /// **'Su un computer Linux segui la guida del progetto per il tuo modello: prima lo sblocco, poi «scripts/setup.sh».'**
-  String get echoGuideStep3;
-
-  /// No description provided for @echoGuideStep4.
-  ///
-  /// In it, this message translates to:
-  /// **'Conserva la cartella «secrets» che crea: senza la sua chiave non aggiorni più l\'Echo.'**
-  String get echoGuideStep4;
-
-  /// No description provided for @echoGuideStep5.
-  ///
-  /// In it, this message translates to:
-  /// **'Torna qui e premi «Cerca nella rete». Non aggiungerlo a Home Assistant, che ne prenderebbe il posto.'**
-  String get echoGuideStep5;
 
   /// No description provided for @echoEffortUsb.
   ///
   /// In it, this message translates to:
-  /// **'cavo micro-USB, senza aprirlo'**
+  /// **'Cavo USB'**
   String get echoEffortUsb;
-
-  /// No description provided for @echoEffortOpen.
-  ///
-  /// In it, this message translates to:
-  /// **'si apre, contatti senza saldare'**
-  String get echoEffortOpen;
 
   /// No description provided for @echoEffortSolder.
   ///
   /// In it, this message translates to:
-  /// **'si apre e si salda'**
+  /// **'Da saldare'**
   String get echoEffortSolder;
 
   /// No description provided for @echoModelTrial.
   ///
   /// In it, this message translates to:
-  /// **'ancora sperimentale'**
+  /// **'Sperimentale'**
   String get echoModelTrial;
-
-  /// No description provided for @echoModelsNot.
-  ///
-  /// In it, this message translates to:
-  /// **'Non funzionano: Echo Dot 3 del 2019–20 ({a}) ed Echo Dot 3 con orologio ({b}).'**
-  String echoModelsNot(String a, String b);
 
   /// No description provided for @echoOpenGuide.
   ///
@@ -42678,6 +42630,414 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il progetto su GitHub'**
   String get echoOpenProject;
+
+  /// No description provided for @echoWithClock.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} con orologio'**
+  String echoWithClock(String name);
+
+  /// No description provided for @echoHeroTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi vecchi Echo, senza Amazon'**
+  String get echoHeroTitle;
+
+  /// No description provided for @echoHowHear.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'Echo ti ascolta'**
+  String get echoHowHear;
+
+  /// No description provided for @echoHowThink.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer pensa'**
+  String get echoHowThink;
+
+  /// No description provided for @echoHowSpeak.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'Echo risponde'**
+  String get echoHowSpeak;
+
+  /// No description provided for @echoSayAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get echoSayAll;
+
+  /// No description provided for @echoAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso, e sulla stessa rete di questo computer.'**
+  String get echoAddHint;
+
+  /// No description provided for @echoWhich.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale Echo hai?'**
+  String get echoWhich;
+
+  /// No description provided for @echoWhichHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira l\'Echo: il codice è scritto in piccolo sulla base, sei fra lettere e numeri.'**
+  String get echoWhichHint;
+
+  /// No description provided for @echoCodeField.
+  ///
+  /// In it, this message translates to:
+  /// **'Per esempio RS03QR'**
+  String get echoCodeField;
+
+  /// No description provided for @echoCodeKnown.
+  ///
+  /// In it, this message translates to:
+  /// **'È un {name}: si può fare.'**
+  String echoCodeKnown(String name);
+
+  /// No description provided for @echoCodeRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'È un {name}: per questo modello non c\'è ancora un modo.'**
+  String echoCodeRefused(String name);
+
+  /// No description provided for @echoCodeUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non conosco questo codice. Ricontrollalo, o cercalo nella pagina del progetto.'**
+  String get echoCodeUnknown;
+
+  /// No description provided for @echoOpenModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la guida'**
+  String get echoOpenModel;
+
+  /// No description provided for @echoGroupEasy.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza aprirlo'**
+  String get echoGroupEasy;
+
+  /// No description provided for @echoGroupEasyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Basta un cavo micro-USB: comincia da questi.'**
+  String get echoGroupEasyHint;
+
+  /// No description provided for @echoGroupHard.
+  ///
+  /// In it, this message translates to:
+  /// **'Da aprire'**
+  String get echoGroupHard;
+
+  /// No description provided for @echoGroupHardHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tre fili da saldare sulla scheda: serve mano ferma.'**
+  String get echoGroupHardHint;
+
+  /// No description provided for @echoGroupNot.
+  ///
+  /// In it, this message translates to:
+  /// **'Simili, ma non si può'**
+  String get echoGroupNot;
+
+  /// No description provided for @echoGroupNotHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Da fuori sono uguali a un Echo Dot 3: li distingue solo il codice.'**
+  String get echoGroupNotHint;
+
+  /// No description provided for @echoNotYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si può ancora'**
+  String get echoNotYet;
+
+  /// No description provided for @echoGuideFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara il tuo {name}'**
+  String echoGuideFor(String name);
+
+  /// No description provided for @echoGuideBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i modelli'**
+  String get echoGuideBack;
+
+  /// No description provided for @echoGuideProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} passi su {all}'**
+  String echoGuideProgress(int done, int all);
+
+  /// No description provided for @echoGuideFinished.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto: di\' «Alexa» e chiedigli qualcosa.'**
+  String get echoGuideFinished;
+
+  /// No description provided for @echoStepDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get echoStepDone;
+
+  /// No description provided for @echoStepUndo.
+  ///
+  /// In it, this message translates to:
+  /// **'Da rifare'**
+  String get echoStepUndo;
+
+  /// No description provided for @echoCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il comando'**
+  String get echoCopy;
+
+  /// No description provided for @echoCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copiato'**
+  String get echoCopied;
+
+  /// No description provided for @echoStepCode.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla il codice'**
+  String get echoStepCode;
+
+  /// No description provided for @echoStepCodeText.
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto l\'Echo dev\'esserci scritto {code}. Se il codice è un altro, anche con la stessa forma, fermati: questa guida non vale per lui.'**
+  String echoStepCodeText(String code);
+
+  /// No description provided for @echoStepAlone.
+  ///
+  /// In it, this message translates to:
+  /// **'Tienilo lontano da Amazon'**
+  String get echoStepAlone;
+
+  /// No description provided for @echoStepAloneText.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente Wi-Fi, niente app Alexa, e per ora staccato dalla corrente: un aggiornamento può chiudere la strada. Più è vecchio il programma che ha dentro, più è facile che lo sblocco riesca.'**
+  String get echoStepAloneText;
+
+  /// No description provided for @echoStepPc.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara un computer Linux'**
+  String get echoStepPc;
+
+  /// No description provided for @echoStepPcText.
+  ///
+  /// In it, this message translates to:
+  /// **'Linux dev\'essere sul computer vero, anche da una chiavetta USB: macchine virtuali, WSL e macOS non vanno bene. Nel terminale scarica il progetto:'**
+  String get echoStepPcText;
+
+  /// No description provided for @echoHostLinux.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo computer ha Linux: puoi usare questo.'**
+  String get echoHostLinux;
+
+  /// No description provided for @echoHostMac.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è un Mac: lo sblocco va fatto da un altro computer. Poi l\'Echo si usa anche da qui.'**
+  String get echoHostMac;
+
+  /// No description provided for @echoHostWindows.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è Windows: lo sblocco va fatto da Linux. Poi l\'Echo si usa anche da qui, ma solo per volume, microfono e annunci.'**
+  String get echoHostWindows;
+
+  /// No description provided for @echoOpenWindows.
+  ///
+  /// In it, this message translates to:
+  /// **'Finire da Windows un Echo già sbloccato'**
+  String get echoOpenWindows;
+
+  /// No description provided for @echoStepCable.
+  ///
+  /// In it, this message translates to:
+  /// **'Trova il cavo giusto'**
+  String get echoStepCable;
+
+  /// No description provided for @echoStepCableText.
+  ///
+  /// In it, this message translates to:
+  /// **'Un cavo micro-USB che porti anche i dati, non solo la corrente. Quando attaccarlo te lo dice l\'installazione.'**
+  String get echoStepCableText;
+
+  /// No description provided for @echoStepWires.
+  ///
+  /// In it, this message translates to:
+  /// **'Aprilo e collega tre fili'**
+  String get echoStepWires;
+
+  /// No description provided for @echoStepWiresText.
+  ///
+  /// In it, this message translates to:
+  /// **'Taglia un cavo USB con la spina grande (USB-A) e salda tre fili sulla scheda dell\'Echo. La corrente arriva sempre dal suo alimentatore, mai dal cavo.'**
+  String get echoStepWiresText;
+
+  /// No description provided for @echoWireBlack.
+  ///
+  /// In it, this message translates to:
+  /// **'Nero'**
+  String get echoWireBlack;
+
+  /// No description provided for @echoWireWhite.
+  ///
+  /// In it, this message translates to:
+  /// **'Bianco'**
+  String get echoWireWhite;
+
+  /// No description provided for @echoWireGreen.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde'**
+  String get echoWireGreen;
+
+  /// No description provided for @echoWireRed.
+  ///
+  /// In it, this message translates to:
+  /// **'Rosso'**
+  String get echoWireRed;
+
+  /// No description provided for @echoWireNone.
+  ///
+  /// In it, this message translates to:
+  /// **'A niente: isola la punta'**
+  String get echoWireNone;
+
+  /// No description provided for @echoPadCentre.
+  ///
+  /// In it, this message translates to:
+  /// **'Quella al centro delle nove'**
+  String get echoPadCentre;
+
+  /// No description provided for @echoPadBelow.
+  ///
+  /// In it, this message translates to:
+  /// **'Quella sotto il centro'**
+  String get echoPadBelow;
+
+  /// No description provided for @echoPadBelowLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'angolo a sinistra di quella'**
+  String get echoPadBelowLeft;
+
+  /// No description provided for @echoPadNever.
+  ///
+  /// In it, this message translates to:
+  /// **'{pad} porta 12 volt: coprila col nastro prima di saldare.'**
+  String echoPadNever(String pad);
+
+  /// No description provided for @echoHolderText.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza saldare: un supporto stampato in 3D tiene i fili premuti sulla scheda. Se si muove, lo sblocco si interrompe e si riprova.'**
+  String get echoHolderText;
+
+  /// No description provided for @echoOpenHolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Supporto da stampare'**
+  String get echoOpenHolder;
+
+  /// No description provided for @echoOpenPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina del modello'**
+  String get echoOpenPage;
+
+  /// No description provided for @echoStepSetup.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia l\'installazione guidata'**
+  String get echoStepSetup;
+
+  /// No description provided for @echoStepSetupText.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal terminale, nella cartella del progetto. Ti accompagna passo per passo, controlla l\'Echo e, se la interrompi, riparte da dove eri. Prima di cancellare l\'Echo ti fa scrivere «yes».'**
+  String get echoStepSetupText;
+
+  /// No description provided for @echoStepSetupAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Per questo modello pensa anche allo sblocco: segui quello che chiede, compreso quando staccare e riattaccare la corrente.'**
+  String get echoStepSetupAll;
+
+  /// No description provided for @echoStepUnlock.
+  ///
+  /// In it, this message translates to:
+  /// **'Sblocca a mano'**
+  String get echoStepUnlock;
+
+  /// No description provided for @echoStepUnlockText.
+  ///
+  /// In it, this message translates to:
+  /// **'A un certo punto l\'installazione si ferma e ti manda alla discussione del tuo modello su XDA: lo sblocco lo fai tu, come dice lì, dal primo messaggio. Quando hai finito premi Invio nel terminale: controlla e prosegue.'**
+  String get echoStepUnlockText;
+
+  /// No description provided for @echoOpenThread.
+  ///
+  /// In it, this message translates to:
+  /// **'Discussione su XDA'**
+  String get echoOpenThread;
+
+  /// No description provided for @echoStepHand.
+  ///
+  /// In it, this message translates to:
+  /// **'Segui la pagina del modello'**
+  String get echoStepHand;
+
+  /// No description provided for @echoStepHandText.
+  ///
+  /// In it, this message translates to:
+  /// **'Per questo Echo l\'installazione guidata non c\'è ancora: sblocco e installazione si fanno a mano, un comando alla volta, come dice la sua pagina.'**
+  String get echoStepHandText;
+
+  /// No description provided for @echoStepKeep.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti al sicuro la chiave'**
+  String get echoStepKeep;
+
+  /// No description provided for @echoStepKeepText.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia da parte il file «secrets/update.key» che l\'installazione ha creato: senza, non aggiorni più l\'Echo dal computer.'**
+  String get echoStepKeepText;
+
+  /// No description provided for @echoStepLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegalo a BrainiacPlus'**
+  String get echoStepLink;
+
+  /// No description provided for @echoStepLinkText.
+  ///
+  /// In it, this message translates to:
+  /// **'Con l\'Echo acceso e sulla stessa rete di questo computer. Non aggiungerlo a Home Assistant, che ne prenderebbe il posto: un Echo serve un assistente per volta.'**
+  String get echoStepLinkText;
+
+  /// No description provided for @echoLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Echo e Alexa sono marchi di Amazon, che non c\'entra con BrainiacPlus. Lo sblocco è lavoro di R0rt1z2 e di gamer-firebreak, il programma sull\'Echo di echo-dot-assist. Disegni nostri.'**
+  String get echoLegal;
 
   /// No description provided for @expTabAi.
   ///
