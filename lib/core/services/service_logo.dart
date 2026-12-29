@@ -203,11 +203,7 @@ const imageEngineLogos = [ServiceLogo.comfyUi];
 /// (history, branches, commits), GitHub's where it speaks of GitHub (the
 /// card in «Connessioni», publishing, Actions secrets, the onboarding),
 /// GitLab's where a project or an account lives there.
-const codeHostLogos = [
-  ServiceLogo.git,
-  ServiceLogo.github,
-  ServiceLogo.gitlab,
-];
+const codeHostLogos = [ServiceLogo.git, ServiceLogo.github, ServiceLogo.gitlab];
 
 /// The logos of Connessioni's own sections that no engine shows: WhatsApp
 /// and Instagram, in its list and on their pages.
