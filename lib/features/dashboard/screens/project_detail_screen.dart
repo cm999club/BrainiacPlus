@@ -1027,6 +1027,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   Size get _pageSize =>
       MediaQuery.paddingOf(context).deflateSize(MediaQuery.sizeOf(context));
 
+  /// Where the floating panels live: the page under the bar.
+  Size get _floatSize {
+    final page = _pageSize;
+    return Size(page.width, math.max(0, page.height - BarMetrics.rowHeight));
+  }
+
   /// Too narrow for the Isola to hold the project's name and the words of
   /// its buttons.
   bool get _barIsTight => _pageSize.width < 860;
@@ -1496,8 +1502,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                           ],
                         ),
                       ),
-                    // Panels the user popped out into floating windows.
-                    ..._floatingPanels(),
+                    // Panels the user popped out into floating windows:
+                    // under the bar, so that none of them covers the Isola
+                    // or − ◾ ×.
+                    Positioned.fill(
+                      top: BarMetrics.rowHeight,
+                      child: Stack(children: _floatingPanels()),
+                    ),
                   ],
                 ),
               ),
@@ -1941,9 +1952,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     }
     // Under the pointer, by its title bar.
     final offset = clampToBounds(
-      at - MediaQuery.paddingOf(context).topLeft - Offset(size.width / 2, 18),
+      at -
+          MediaQuery.paddingOf(context).topLeft -
+          Offset(size.width / 2, BarMetrics.rowHeight + 18),
       size,
-      _pageSize,
+      _floatSize,
     );
     _float(id);
     if (_floating.contains(id)) {
@@ -2745,7 +2758,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
 
   List<Widget> _floatingPanels() {
     final specs = _panelSpecs();
-    final bounds = _pageSize;
+    final bounds = _floatSize;
     final panels = <Widget>[];
     var i = 0;
     for (final id in _floating) {
@@ -2759,11 +2772,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           // picked from, not over them.
           ? (id == _pAgentRun || id == _pAgents
                 ? clampToBounds(
-                    Offset(bounds.width - size.width - 24, 90),
+                    Offset(bounds.width - size.width - 24, 12),
                     size,
                     bounds,
                   )
-                : Offset(120.0 + i * 36, 90.0 + i * 36))
+                : Offset(120.0 + i * 36, 12.0 + i * 36))
           : clampToBounds(saved.offset, size, bounds);
       i++;
       panels.add(
@@ -3026,6 +3039,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             icon: Icons.fact_check_outlined,
             label: _t.pdTest,
             onTap: _testProject,
+          ),
+        if (!running &&
+            _kind == ProjectKind.flutter &&
+            ProjectRunner.canFastLaunch(project.path, _target))
+          IslandCommand(
+            icon: AppIcons.zap,
+            label: _t.pdFastLaunch,
+            onTap: _fastLaunch,
           ),
         IslandCommand(
           icon: Icons.folder_open,

@@ -9,6 +9,7 @@ import 'package:brainiac_plus/core/window/window_chrome.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/agents/background_agents_panel.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
 import 'package:brainiac_plus/routes/app_routes.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +59,7 @@ void main() {
     }
     Widget app = MaterialApp(
       navigatorKey: nav,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.darkTheme.copyWith(platform: defaultTargetPlatform),
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         minScaleFactor: textScale,
         maxScaleFactor: textScale,
