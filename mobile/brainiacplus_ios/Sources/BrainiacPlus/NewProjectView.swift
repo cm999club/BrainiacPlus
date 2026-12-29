@@ -61,7 +61,7 @@ struct NewProjectView: View {
 
     private func field(_ gallery: PhoneProjectGallery) -> some View {
         let best = gallery.matching(text).first
-        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 17, style: .continuous)
         return HStack(spacing: 8) {
             TextField(CreationCopy.example(CreationCopy.searchPrompt.lowercased()), text: $text)
                 .font(.title3)
@@ -84,7 +84,7 @@ struct NewProjectView: View {
                     .font(.body.weight(.bold))
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
-                    .background { Circle().fill(Neon.send) }
+                    .background { RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Neon.send) }
             }
             .buttonStyle(.plain)
             .opacity(best == nil ? 0.45 : 1)
@@ -162,7 +162,7 @@ private struct OutcomeTile: View {
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             Cover(art: outcome.id)
                 .aspectRatio(16.0 / 9.0, contentMode: .fit)
@@ -189,7 +189,7 @@ private struct OutcomeTile: View {
             .padding(14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glass(radius: 20)
+        .glass(radius: 13)
         .clipShape(shape)
         .contentShape(shape)
         .accessibilityElement(children: .combine)
@@ -255,7 +255,7 @@ struct NewProjectIdeaView: View {
     }
 
     var body: some View {
-        Page(title: idea.outcome.label, actions: actions, column: 860) {
+        Page(title: idea.outcome.label, actions: actions, column: 860, locked: isUnderWay) {
             switch creation {
             case .running(let progress, let step, let waiting)?:
                 making(progress: progress, step: step, waiting: waiting)
@@ -267,7 +267,6 @@ struct NewProjectIdeaView: View {
                 form(failure: nil)
             }
         }
-        .navigationBarBackButtonHidden(isUnderWay)
         .safeAreaInset(edge: .bottom) { bottom }
         .onDisappear { work?.cancel() }
     }
@@ -377,7 +376,7 @@ struct NewProjectIdeaView: View {
             }
         }
         .glass()
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func create() {
@@ -436,7 +435,7 @@ struct NewProjectIdeaView: View {
             .frame(maxWidth: .infinity)
         }
         .glass()
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         if !project.agentStarted && !idea.outcome.requests.isEmpty {
             GlassSection(title: CreationCopy.whatNow, symbol: "sparkles") {
                 VStack(spacing: 10) {
@@ -448,7 +447,7 @@ struct NewProjectIdeaView: View {
                                 Image(systemName: "arrow.right").foregroundStyle(Neon.peach)
                             }
                             .padding(14)
-                            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

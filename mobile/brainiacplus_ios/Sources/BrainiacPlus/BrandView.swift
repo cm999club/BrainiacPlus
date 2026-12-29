@@ -332,9 +332,9 @@ struct BrandView: View {
         // Un fondo suo, quasi pieno: sotto scorre il testo della pagina.
         .background(
             Color(red: 0.06, green: 0.04, blue: 0.14).opacity(0.94),
-            in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
                 .allowsHitTesting(false)
         }
@@ -441,9 +441,9 @@ struct BrandView: View {
             .accessibilityHidden(true)
         }
         .background(colour(ground))
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.22), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.22), lineWidth: 1)
         }
     }
 
@@ -475,11 +475,11 @@ struct BrandView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(colour(surface ?? "#FFFFFF"), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(colour(surface ?? "#FFFFFF"), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         .foregroundStyle(colour(text ?? "#000000"))
         .padding(14)
-        .background(colour(ground ?? "#FFFFFF"), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(colour(ground ?? "#FFFFFF"), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
     private func pill(_ text: String, _ hex: String) -> some View {
@@ -488,7 +488,7 @@ struct BrandView: View {
             .foregroundStyle(colour(PhoneBrandEdit.ink(on: hex)))
             .padding(.horizontal, 14)
             .frame(minHeight: 34)
-            .background(colour(hex), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .background(colour(hex), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
     }
 
     /// Una chat nuova del progetto con la richiesta già scritta: la manda la
@@ -613,7 +613,7 @@ struct BrandView: View {
                         }
                         .multilineTextAlignment(.leading)
                         .padding(14)
-                        .glass(radius: 18, stroke: chosen ? Neon.violet : .white.opacity(0.18))
+                        .glass(radius: 12, stroke: chosen ? Neon.violet : .white.opacity(0.18))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -661,7 +661,7 @@ struct BrandView: View {
                             Image(uiImage: logo).resizable().scaledToFit().padding(16)
                                 .frame(maxWidth: .infinity)
                                 .aspectRatio(1, contentMode: .fit)
-                                .background(colour(ground.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(colour(ground.1), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                                 .accessibilityHidden(true)
                             Text(ground.0).font(.caption).foregroundStyle(.secondary)
                         }
@@ -701,7 +701,7 @@ struct BrandView: View {
     }
 
     private func card(_ file: PhoneBrandFile, cover: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return VStack(alignment: .leading, spacing: 6) {
             // Un grigio di mezzo: un logo bianco e uno nero si vedono.
             Color(hex: 0x8E8AA6)
@@ -750,11 +750,11 @@ private struct ColourField: View {
                         .accessibilityLabel("Togli \(title.lowercased())")
                 }
             }
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(hex.flatMap { Color(hexText: $0) } ?? .white.opacity(0.06))
                 .frame(height: 60)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .strokeBorder(.white.opacity(0.25), lineWidth: 1)
                 }
                 .overlay(alignment: .bottomTrailing) {
@@ -768,10 +768,10 @@ private struct ColourField: View {
                 .textInputAutocapitalization(.characters)
                 .submitLabel(.done)
                 .focused($writing)
-                .fieldGlass(radius: 14)
+                .fieldGlass(radius: 9)
                 .overlay {
                     if wrong {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Neon.red, lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Neon.red, lineWidth: 1.5)
                     }
                 }
                 .accessibilityLabel("Codice di \(title.lowercased())")
@@ -822,7 +822,7 @@ struct BrandPictureView: View {
                         .frame(maxWidth: .infinity)
                         .padding(16)
                         .background(Color(hex: 0x8E8AA6))
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .gesture(
                             MagnifyGesture()
                                 .updating($pinch) { value, state, _ in state = value.magnification }
