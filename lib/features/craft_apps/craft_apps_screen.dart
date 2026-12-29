@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'widgets/craft_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_icons.dart';
+import '../../core/widgets/bar/island_bar.dart';
 import '../../core/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,8 +19,6 @@ import 'widgets/craft_agent_switch.dart';
 import 'widgets/craft_app_card.dart';
 import 'widgets/craft_app_tiles.dart';
 import 'widgets/craft_launcher_panel.dart';
-import '../../core/window/app_title_bar.dart';
-import '../../core/window/page_title.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// Le app creative di ArtCraft e il Launcher che le installa e le aggiorna.
@@ -221,36 +221,17 @@ class _CraftAppsScreenState extends ConsumerState<CraftAppsScreen> {
   }
 
   Widget _header({required bool loading}) {
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Row(
-          children: [
-            const PageNavCluster(),
-            const SizedBox(width: 4),
-            Expanded(
-              child: PageTitle(
-                child: Text(
-                  context.l10n.cafScreenTitle,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 3,
-                  ),
-                ),
-              ),
-            ),
-            IconButton(
-              onPressed: loading ? null : _refresh,
-              icon: const Icon(Icons.refresh, size: 18),
-              color: Colors.white.withValues(alpha: 0.6),
-              tooltip: context.l10n.cnRecheck,
-            ),
-          ],
+    return IslandBar(
+      title: context.l10n.pkCreativeApps,
+      leading: const Icon(AppIcons.palette),
+      actions: [
+        IconButton(
+          onPressed: loading ? null : _refresh,
+          icon: const Icon(AppIcons.refresh, size: 18),
+          color: Colors.white,
+          tooltip: context.l10n.cnRecheck,
         ),
-      ),
+      ],
     );
   }
 

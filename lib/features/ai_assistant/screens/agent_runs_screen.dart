@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/utils/relative_time.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,8 +31,6 @@ import '../../settings/settings_paths.dart';
 import '../../settings/settings_tabs.dart';
 import '../../../core/widgets/page_nav.dart';
 import '../../../routes/app_routes.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
 /// Run history screen: every agent run recorded in the knowledge graph —
@@ -151,56 +150,30 @@ class _AgentRunsScreenState extends ConsumerState<AgentRunsScreen> {
   }
 
   Widget _header(BuildContext context, int count) {
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Row(
-          children: [
-            const PageNavCluster(),
-            const SizedBox(width: 4),
-            // Il titolo cede lo spazio, non il resto della riga: a larghezza
-            // fissa, su un telefono spingeva fuori schermo il conteggio e il
-            // pulsante del dashboard.
-            Expanded(
-              child: PageTitle(
-                child: Text(
-                  context.l10n.runsTitle,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 3,
-                  ),
-                ),
-              ),
-            ),
-            Text(
-              '$count',
-              style: TextStyle(
-                color: HudTheme.accent,
-                fontFamily: 'monospace',
-                fontSize: 11,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(width: 4),
-            // La storia oltre questa lista vive nel dashboard agenti di
-            // Grafana: prima nessuna schermata lo apriva, l'unico link era
-            // quello GPU dal chip della chat.
-            IconButton(
-              tooltip: context.l10n.runsGrafana,
-              icon: const Icon(AppIcons.activity, size: 18),
-              color: Colors.white70,
-              onPressed: () =>
-                  ref.read(grafanaLauncherProvider)(grafanaAgentsDashboard),
-            ),
-            if (ref.watch(vaultSupportedProvider)) _vaultButton(context),
-          ],
+    return IslandBar(
+      title: context.l10n.sbRunHistory,
+      leading: const Icon(AppIcons.history),
+      status: Text(
+        '$count',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
         ),
       ),
+      actions: [
+        // La storia oltre questa lista vive nel dashboard agenti di
+        // Grafana: prima nessuna schermata lo apriva, l'unico link era
+        // quello GPU dal chip della chat.
+        IconButton(
+          tooltip: context.l10n.runsGrafana,
+          icon: const Icon(AppIcons.activity, size: 18),
+          color: Colors.white,
+          onPressed: () =>
+              ref.read(grafanaLauncherProvider)(grafanaAgentsDashboard),
+        ),
+        if (ref.watch(vaultSupportedProvider)) _vaultButton(context),
+      ],
     );
   }
 

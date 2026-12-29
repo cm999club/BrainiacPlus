@@ -258,20 +258,26 @@ class MachinePreviewCard extends ConsumerWidget {
   }
 }
 
-/// Shows [MachinePreviewCard] under [child] while the pointer rests on it.
+/// Shows [MachinePreviewCard] under [child] while the pointer rests on it, or
+/// [beside] it: the Binario keeps its numbers at the foot of the window,
+/// where under them there is no room.
 ///
-/// After a short wait, so a pointer crossing the top bar does not flash
-/// four cards; gone as soon as it leaves. Hover only: on touch the number
+/// After a short wait, so a pointer crossing the bar does not flash four
+/// cards; gone as soon as it leaves. Hover only: on touch the number
 /// opens the page directly, as it always did.
 class MachineHoverPreview extends StatefulWidget {
   final MachinePart part;
   final Widget child;
   final Duration delay;
 
+  /// At the right of [child], their feet on the same line.
+  final bool beside;
+
   const MachineHoverPreview({
     super.key,
     required this.part,
     required this.child,
+    this.beside = false,
     this.delay = const Duration(milliseconds: 350),
   });
 
@@ -313,8 +319,13 @@ class _MachineHoverPreviewState extends State<MachineHoverPreview> {
           top: 0,
           child: CompositedTransformFollower(
             link: _link,
-            targetAnchor: Alignment.bottomLeft,
-            offset: const Offset(-8, 6),
+            targetAnchor: widget.beside
+                ? Alignment.bottomRight
+                : Alignment.bottomLeft,
+            followerAnchor: widget.beside
+                ? Alignment.bottomLeft
+                : Alignment.topLeft,
+            offset: widget.beside ? const Offset(20, 0) : const Offset(-8, 6),
             child: IgnorePointer(
               child: _FadeIn(child: MachinePreviewCard(part: widget.part)),
             ),

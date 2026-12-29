@@ -173,35 +173,41 @@ class _LocalWebScreenState extends ConsumerState<LocalWebScreen> {
               ),
           ],
         ),
-        body: Column(
-          children: [
-            if (_problem case final p?)
-              Container(
-                key: const ValueKey('localweb.problem'),
-                width: double.infinity,
-                color: HudTheme.danger.withValues(alpha: 0.14),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                child: Text(
-                  t.lsOpenFailed(widget.service.name, p),
-                  style: const TextStyle(color: HudTheme.danger, fontSize: 12),
-                ),
-              ),
-            Expanded(
-              child: view == null
-                  ? Center(
-                      key: const ValueKey('localweb.unsupported'),
-                      child: Text(t.waOpenWebOnlyLinux),
-                    )
-                  : Offstage(
-                      key: const ValueKey('localweb.view'),
-                      offstage: !onTop,
-                      child: view.view,
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              if (_problem case final p?)
+                Container(
+                  key: const ValueKey('localweb.problem'),
+                  width: double.infinity,
+                  color: HudTheme.danger.withValues(alpha: 0.14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    t.lsOpenFailed(widget.service.name, p),
+                    style: const TextStyle(
+                      color: HudTheme.danger,
+                      fontSize: 12,
                     ),
-            ),
-          ],
+                  ),
+                ),
+              Expanded(
+                child: view == null
+                    ? Center(
+                        key: const ValueKey('localweb.unsupported'),
+                        child: Text(t.waOpenWebOnlyLinux),
+                      )
+                    : Offstage(
+                        key: const ValueKey('localweb.view'),
+                        offstage: !onTop,
+                        child: view.view,
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

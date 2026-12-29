@@ -121,10 +121,10 @@ class MessageBubble extends StatelessWidget {
                 ],
               ),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-                bottomLeft: Radius.circular(20),
-                bottomRight: Radius.circular(6),
+                topLeft: Radius.circular(13),
+                topRight: Radius.circular(13),
+                bottomLeft: Radius.circular(13),
+                bottomRight: Radius.circular(4),
               ),
               border: Border.all(color: Neon.lilac.withValues(alpha: 0.30)),
               boxShadow: [

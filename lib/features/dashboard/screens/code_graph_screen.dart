@@ -10,6 +10,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/graph/blast_radius.dart';
 import '../../../core/graph/code_graph_query.dart';
 import '../../../core/graph/code_graph_view.dart';
@@ -65,8 +66,6 @@ import '../widgets/code_graph_badge.dart';
 import '../widgets/runs_sheet.dart';
 import '../widgets/hud/hud_background.dart';
 import '../widgets/hud/hud_theme.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
 /// Opens a detached OS window (see [openPanelWindow]).
@@ -1571,7 +1570,7 @@ class _CodeGraphScreenState extends ConsumerState<CodeGraphScreen> {
     _applyQuery();
   }
 
-  /// A tap on «◯ N FILE SCRITTI DA AGENTI»: every file a run wrote,
+  /// A tap on «◯ N file scritti da agenti»: every file a run wrote,
   /// highlighted, and «Test» on when one of them is a test the filters
   /// hide (a change of the filters, seen in their chip and undone there).
   void _highlightRuns() {
@@ -2557,10 +2556,9 @@ class _CodeGraphScreenState extends ConsumerState<CodeGraphScreen> {
     );
   }
 
-  /// Below this width the header leads with the project's name, drops the
-  /// counts and the symbols' badge and shortens the chip, so the name
-  /// reads whole.
-  static const _compactHeader = 700.0;
+  /// In a window narrower than this the bar's actions show their glyphs and
+  /// the symbols' badge is not there.
+  static const _compactWindow = 1200.0;
 
   Widget _header(
     CodeGraphModel? code,
@@ -2571,85 +2569,64 @@ class _CodeGraphScreenState extends ConsumerState<CodeGraphScreen> {
   }) {
     final open = settings?.panelOpen ?? false;
     final active = settings == null ? 0 : activeFilterCount(settings.filters);
-    final folders = code?.view.folderSizes.length ?? 0;
-    final files = code?.view.visibleFileCount ?? 0;
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxWidth < _compactHeader;
-            final growth = _growthButton(
-              code,
-              timeline,
-              playing: playing,
-              compact: compact,
-            );
-            // Il badge dei simboli sta con il titolo e cede il posto prima di
-            // lui (i conteggi prima ancora): serve sapere quanto è largo.
-            final badge = code == null || compact
-                ? null
-                : ref
-                      .watch(codeGraphFreshnessProvider(widget.projectPath))
-                      .valueOrNull
-                      ?.label;
-            return Row(
-              children: [
-                const PageNavCluster(),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: compact
-                      ? _compactTitle(growth)
-                      : _titleAndRuns(
-                          code,
-                          badge: badge,
-                          counts: code == null
-                              ? null
-                              : '$folders ${folders == 1 ? 'CARTELLA' : context.l10n.cgFoldersCaps} · '
-                                    '$files FILE',
-                        ),
+    final compact = MediaQuery.sizeOf(context).width < _compactWindow;
+    // graphify's badge: on the bar when its symbols are there to talk about.
+    final badge = code == null || compact
+        ? null
+        : ref
+              .watch(codeGraphFreshnessProvider(widget.projectPath))
+              .valueOrNull
+              ?.label;
+    final runs = code == null ? null : _markedWith;
+    final written = runs?.touchedFiles ?? 0;
+    return IslandBar(
+      title: widget.projectName,
+      subtitle: code == null
+          ? _t.projectCodeGraph
+          : '${_t.projectCodeGraph} · ${_t.cgCounts(code.view.folderSizes.length, code.view.visibleFileCount)}',
+      leading: const Icon(AppIcons.network),
+      actions: [
+        if (refreshing)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                _t.cgRefreshing,
+                key: const ValueKey('codeGraph.refreshing'),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.8),
+                  fontSize: 12,
                 ),
-                if (refreshing) ...[
-                  const SizedBox(width: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _t.cgRefreshing,
-                      key: const ValueKey('codeGraph.refreshing'),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontFamily: 'monospace',
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-                ],
-                if (active > 0) ...[
-                  const SizedBox(width: 8),
-                  GraphFiltersChip(
-                    count: active,
-                    onReset: _resetFilters,
-                    compact: compact,
-                  ),
-                ],
-                if (!compact) ...[const SizedBox(width: 4), growth],
-                IconButton(
-                  tooltip: _t.cgGraphSettings,
-                  isSelected: open,
-                  onPressed: settings == null ? null : () => _setPanel(!open),
-                  icon: const Icon(AppIcons.slidersHorizontal, size: 18),
-                  color: HudTheme.accent,
-                  style: IconButton.styleFrom(
-                    backgroundColor: open
-                        ? HudTheme.accent.withValues(alpha: 0.18)
-                        : Colors.transparent,
-                  ),
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+          ),
+        if (written > 0) _runsHeader(runs!, compact: compact),
+        if (badge != null)
+          CodeGraphBadge(
+            projectPath: widget.projectPath,
+            maxWidth: _badgeMaxWidth,
+          ),
+        if (active > 0)
+          GraphFiltersChip(
+            count: active,
+            onReset: _resetFilters,
+            compact: compact,
+          ),
+        _growthButton(code, timeline, playing: playing, compact: compact),
+        IconButton(
+          tooltip: _t.cgGraphSettings,
+          isSelected: open,
+          onPressed: settings == null ? null : () => _setPanel(!open),
+          icon: const Icon(AppIcons.slidersHorizontal, size: 18),
+          color: HudTheme.accent,
+          style: IconButton.styleFrom(
+            backgroundColor: open
+                ? HudTheme.accent.withValues(alpha: 0.18)
+                : Colors.transparent,
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -2818,203 +2795,16 @@ class _CodeGraphScreenState extends ConsumerState<CodeGraphScreen> {
     ];
   }
 
-  static const _titleStyle = TextStyle(
-    color: Colors.white,
-    fontSize: 18,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 3,
-  );
-
   /// The symbols' badge is never wider than this.
   static const _badgeMaxWidth = 220.0;
 
-  static const _countsStyle = TextStyle(
-    color: HudTheme.accent,
-    fontFamily: 'monospace',
-    fontSize: 11,
-    letterSpacing: 1,
-  );
-
-  static const _compactKindStyle = TextStyle(
-    color: HudTheme.accent,
-    fontSize: 10,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 1.5,
-  );
-
-  static const _compactNameStyle = TextStyle(
-    color: Colors.white,
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 0.5,
-  );
-
-  /// How wide [span] is on one line, in this [context]'s text style and
-  /// scale.
-  static double _widthOf(BuildContext context, InlineSpan span) {
-    final painter = TextPainter(
-      text: TextSpan(
-        style: DefaultTextStyle.of(context).style,
-        children: [span],
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
-  }
-
-  /// A narrow header: «CODICE  rete7», whole before anything else, then
-  /// 🌱 ([growth]) when it fits beside it.
-  Widget _compactTitle(Widget growth) {
-    final span = TextSpan(
-      children: [
-        TextSpan(text: '${_t.cgCodeCaps}  ', style: _compactKindStyle),
-        TextSpan(text: widget.projectName),
-      ],
-      style: _compactNameStyle,
-    );
-    final title = PageTitle(
-      child: Text.rich(span, maxLines: 1, overflow: TextOverflow.ellipsis),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Il glifo compatto di 🌱 e il suo spazio.
-        const room = 4.0 + 48;
-        if (_widthOf(context, span) + room > constraints.maxWidth) {
-          return title;
-        }
-        return Row(
-          children: [
-            Flexible(child: title),
-            const SizedBox(width: 4),
-            growth,
-          ],
-        );
-      },
-    );
-  }
-
-  static const _runsHeaderStyle = TextStyle(
-    color: Colors.white,
-    fontFamily: 'monospace',
-    fontSize: 11,
-    letterSpacing: 1,
-  );
-
-  /// The title, whole, then «◯ 6 FILE SCRITTI DA AGENTI» in what is left:
-  /// «◯ 6 DA AGENTI» or «◯ 6» when that is all that fits (the tooltip and
-  /// the screen reader say it whole), nothing when not even that does: the
-  /// title never gives way to it. Then, at the end of the room and when
-  /// they still fit, graphify's [badge] (its label: [CodeGraphBadge]) and
-  /// [counts] («2 CARTELLE · 6 FILE»), which give way first (the legend
-  /// says them again). Below 700 px none of them shows.
-  Widget _titleAndRuns(CodeGraphModel? code, {String? badge, String? counts}) {
-    final title = _t.cgTitle(widget.projectName);
-    final runs = code == null ? null : _markedWith;
-    final n = runs?.touchedFiles ?? 0;
-    if (n == 0 && counts == null && badge == null) {
-      return PageTitle(
-        child: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: _titleStyle,
-        ),
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final scaler = MediaQuery.textScalerOf(context);
-        // Lo stile che il Text userà davvero: con quello del tema sotto.
-        final base = DefaultTextStyle.of(context).style;
-        double width(String text, TextStyle style) {
-          final tp = TextPainter(
-            text: TextSpan(text: text, style: base.merge(style)),
-            textDirection: TextDirection.ltr,
-            textScaler: scaler,
-            maxLines: 1,
-          )..layout();
-          final w = tp.width;
-          tp.dispose();
-          return w;
-        }
-
-        const gap = 14.0;
-        // Il glifo dell'anello e il suo spazio.
-        const glyph = 12.0 + 5;
-        final titleWidth = width(title, _titleStyle);
-        var free = constraints.maxWidth - titleWidth;
-        final label = n == 0
-            ? null
-            : ['$n FILE SCRITTI DA AGENTI', '$n DA AGENTI', '$n'].where((l) {
-                return width(l, _runsHeaderStyle) <= free - gap - glyph - 2;
-              }).firstOrNull;
-        if (label != null) {
-          free -= gap + glyph + width(label, _runsHeaderStyle) + 2;
-        }
-        // Il badge, poi i conteggi, che cedono per primi: la legenda li
-        // ripete.
-        const badgeGap = 8.0;
-        final badgeWidth = badge == null
-            ? 0.0
-            : math.min(
-                _badgeMaxWidth,
-                width(badge, CodeGraphBadge.labelStyle) + CodeGraphBadge.chrome,
-              );
-        final showBadge = badge != null && badgeWidth + badgeGap + 2 <= free;
-        if (showBadge) free -= badgeWidth + badgeGap;
-        const countsGap = 10.0;
-        final showCounts =
-            counts != null &&
-            width(counts, _countsStyle) + countsGap + 2 <= free;
-        final name = PageTitle(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _titleStyle,
-          ),
-        );
-        if (label == null && !showCounts && !showBadge) return name;
-        final lead = label == null
-            ? name
-            : Row(
-                children: [
-                  Flexible(child: name),
-                  const SizedBox(width: gap),
-                  _runsHeader(runs!, label),
-                ],
-              );
-        return Row(
-          children: [
-            Expanded(child: lead),
-            if (showBadge) ...[
-              const SizedBox(width: badgeGap),
-              CodeGraphBadge(
-                projectPath: widget.projectPath,
-                maxWidth: _badgeMaxWidth,
-              ),
-            ],
-            if (showCounts) ...[
-              const SizedBox(width: countsGap),
-              Text(counts, maxLines: 1, softWrap: false, style: _countsStyle),
-            ],
-          ],
-        );
-      },
-    );
-  }
-
-  /// «◯ 6 FILE SCRITTI DA AGENTI» (F4 spec §5.1), when a run wrote a file
-  /// of the project ([label]: that, or shorter); its tooltip says what the
+  /// «◯ 6 file scritti da agenti» (F4 spec §5.1), when a run wrote a file
+  /// of the project, or «◯ 6» in a [compact] window; its tooltip says what the
   /// map does not show (tests the filters hide, writes made by commands,
   /// files no longer there), the energy of the writers' windows, as an
   /// upper bound, and which memory file the runs come from. A tap
   /// highlights them all.
-  Widget _runsHeader(ProjectRunOverlay runs, String label) {
+  Widget _runsHeader(ProjectRunOverlay runs, {required bool compact}) {
     final n = runs.touchedFiles;
     // Il suo Consumer: lo storico si legge solo finché l'intestazione c'è.
     return Consumer(
@@ -3030,17 +2820,25 @@ class _CodeGraphScreenState extends ConsumerState<CodeGraphScreen> {
         hint: _t.cgHighlight,
         onTap: _highlightRuns,
         radius: 4,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              AppIcons.runPresence,
-              size: 12,
-              color: GraphNodeStyle.runRing,
-            ),
-            const SizedBox(width: 5),
-            Text(label, maxLines: 1, softWrap: false, style: _runsHeaderStyle),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                AppIcons.runPresence,
+                size: 12,
+                color: GraphNodeStyle.runRing,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                compact ? '$n' : _t.cgAgentFiles(n),
+                maxLines: 1,
+                softWrap: false,
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -3058,7 +2856,7 @@ class _CodeGraphScreenState extends ConsumerState<CodeGraphScreen> {
     );
   }
 
-  // Il testo del tooltip di «◯ N FILE SCRITTI DA AGENTI»: costruito a
+  // Il testo del tooltip di «◯ N file scritti da agenti»: costruito a
   // ogni build (ogni passo del time-lapse, ogni selezione) sommava tutte
   // le scritture del progetto e passava ogni file, per un tooltip che
   // nessuno guardava. Ora si rifà solo quando cambia ciò che dice

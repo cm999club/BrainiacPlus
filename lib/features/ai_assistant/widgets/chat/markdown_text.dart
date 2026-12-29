@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/widgets/bar/rail_frame.dart';
+import '../../../../core/widgets/bar/island_bar.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -564,15 +566,26 @@ class _TablePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.gradientDarkStart,
-    appBar: AppBar(
-      backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
-      title: Text(context.l10n.ggrRows(rows)),
-    ),
+    // The Isola belongs to the computer: a phone keeps its own bar.
+    appBar: BarHost.desktop
+        ? null
+        : AppBar(
+            backgroundColor: Colors.transparent,
+            foregroundColor: Colors.white,
+            title: Text(context.l10n.ggrRows(rows)),
+          ),
     body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-        child: HorizontalScrollArea(child: child),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (BarHost.desktop) IslandBar(title: context.l10n.ggrRows(rows)),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+              child: HorizontalScrollArea(child: child),
+            ),
+          ),
+        ],
       ),
     ),
   );

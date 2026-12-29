@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/widgets/bar/island_bar.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/glass_chips.dart';
@@ -10,8 +12,6 @@ import 'models/activity_entry.dart';
 import '../../core/utils/relative_time.dart';
 import '../dashboard/widgets/hud/hud_theme.dart';
 import '../../core/widgets/page_nav.dart';
-import '../../core/window/app_title_bar.dart';
-import '../../core/window/page_title.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 class RecentActivityScreen extends ConsumerStatefulWidget {
@@ -59,37 +59,10 @@ class _RecentActivityScreenState extends ConsumerState<RecentActivityScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            const PageNavCluster(),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PageTitle(
-                    child: Text(
-                      context.l10n.raTitle,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    context.l10n.raSubtitle,
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return IslandBar(
+      title: context.l10n.sbActivityLog,
+      subtitle: context.l10n.raSubtitle,
+      leading: const Icon(AppIcons.activity),
     );
   }
 

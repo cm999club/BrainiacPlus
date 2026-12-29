@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/go_home.dart';
 import '../../../core/providers/ai_settings_providers.dart';
@@ -8,8 +9,6 @@ import '../../../core/providers/linux_desktop_integration_provider.dart';
 import '../../../core/services/local_ai_presets.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/brand_home_button.dart';
-import '../../../core/widgets/sidebar_button.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../providers/ai_health_provider.dart';
 import '../providers/ds4_providers.dart';
@@ -17,15 +16,12 @@ import '../providers/voice_status_provider.dart';
 import '../settings_tabs.dart';
 import '../widgets/settings_card.dart';
 import '../widgets/settings_focus.dart';
-import '../widgets/settings_section_label.dart';
 import 'tabs/agent_tab.dart';
 import 'tabs/ai_services_tab.dart';
 import 'tabs/devices_tab.dart';
 import 'tabs/system_tab.dart';
 import 'tabs/tools_tab.dart';
 import 'tabs/voice_tab.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
 
 /// Verde «funziona», lo stesso già in uso nella plancia e nel tour.
 const Color _ok = HudTheme.ok;
@@ -178,7 +174,6 @@ class _ModernSettingsScreenState extends ConsumerState<ModernSettingsScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SettingsTopBar(),
-                  const _Header(),
                   SettingsTabStrip(
                     controller: _tabController,
                     tabKeys: _tabKeys,
@@ -227,97 +222,18 @@ class _ModernSettingsScreenState extends ConsumerState<ModernSettingsScreen>
   }
 }
 
-/// La strada di casa, sempre nello stesso posto: il marchio a sinistra
-/// porta alla plancia, la X a destra fa lo stesso per chi la cerca lì.
+/// L'Isola delle schede della shell che non sono la plancia: il nome della
+/// pagina e la strada di casa, che è anche Esc.
 class SettingsTopBar extends StatelessWidget {
   const SettingsTopBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 520;
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 12, 0),
-        child: Row(
-          children: [
-            const SidebarButton(size: 22),
-            BrandHomeButton(compact: narrow),
-            const Spacer(),
-            IconButton(
-              tooltip: 'Torna alla plancia (Esc)',
-              icon: const Icon(AppIcons.close, size: 20),
-              color: Colors.white70,
-              onPressed: () => goToDashboard(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
-      // Il nome della pagina e la frase sotto sono un titolo solo per chi
-      // legge lo schermo: «Impostazioni, come ragiona…», a cui si salta.
-      child: PageTitle(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Corallo pieno, come gli occhielli delle schede: al 70% era
-            // 3,2:1 sulla pagina. Nel tema chiaro bianco, come loro.
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Nel tema chiaro la parola sta sull'indaco da cui parte il
-                // gradiente (#6366F1), dove il bianco arriva solo a 4,47:1.
-                // Un velo del vetro delle card al 12%, appena più largo della
-                // parola, la porta a 5,1:1 senza toccare il colore del
-                // marchio né l'impaginazione: sborda dalla parola senza
-                // occupare spazio. Nel tema scuro non serve, e non c'è.
-                if (Theme.of(context).brightness == Brightness.light)
-                  Positioned(
-                    left: -8,
-                    top: -3,
-                    right: -8,
-                    bottom: -3,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: HudTheme.panel.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                Text(
-                  context.l10n.settingsHeaderKicker,
-                  style: TextStyle(
-                    color: SettingsSectionLabel.colorOf(context),
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    letterSpacing: 2.5,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.settingsHeaderTitle,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IslandBar(
+    title: context.l10n.barSettings,
+    subtitle: context.l10n.settingsHeaderTitle,
+    leading: const Icon(AppIcons.settings),
+    onBack: () => goToDashboard(context),
+  );
 }
 
 /// La striscia delle schede. Ogni scheda che governa un sottosistema vivo

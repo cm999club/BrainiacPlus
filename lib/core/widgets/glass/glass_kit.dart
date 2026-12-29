@@ -116,7 +116,7 @@ ButtonStyle glassButtonStyle({
   bool solid = false,
   Color? tone,
   double height = 44,
-  double radius = 20,
+  double radius = 13,
   EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
     horizontal: 18,
     vertical: 8,
@@ -174,7 +174,7 @@ Color _film(double alpha) => Colors.white.withValues(alpha: alpha);
 ThemeData glassTheme(ThemeData base) {
   OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(color: color, width: width),
       );
   final quiet = Colors.white.withValues(alpha: 0.22);
@@ -205,7 +205,7 @@ ThemeData glassTheme(ThemeData base) {
         visualDensity: VisualDensity.standard,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
         side: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.focused)
@@ -267,7 +267,7 @@ ThemeData glassTheme(ThemeData base) {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       side: BorderSide(color: _film(0.3)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
     progressIndicatorTheme: base.progressIndicatorTheme.copyWith(
       color: Colors.white,
@@ -284,7 +284,7 @@ ThemeData glassTheme(ThemeData base) {
     ),
     checkboxTheme: base.checkboxTheme.copyWith(
       side: BorderSide(color: Colors.white.withValues(alpha: 0.7), width: 1.6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       fillColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected)
             ? KitTone.done
@@ -389,7 +389,7 @@ class GlassButton extends StatelessWidget {
         solid: primary,
         tone: tone,
         height: hint == null ? 46 : 60,
-        radius: hint == null ? 22 : 20,
+        radius: hint == null ? 14 : 13,
       ),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -438,7 +438,7 @@ class GlassIconButton extends StatelessWidget {
       style: glassButtonStyle(
         tone: selected ? (tone ?? KitTone.going) : tone,
         height: size,
-        radius: size / 2,
+        radius: size * .3,
         padding: EdgeInsets.zero,
       ),
     ),
@@ -565,7 +565,7 @@ class _GlassSectionState extends State<GlassSection> {
           button: true,
           expanded: _open,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             onTap: () => setState(() => _open = !_open),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
@@ -579,7 +579,7 @@ class _GlassSectionState extends State<GlassSection> {
       padding: widget.margin,
       child: RepaintBoundary(
         child: KitGlass(
-          radius: 22,
+          radius: 14,
           depth: 5,
           tone: widget.tone ?? KitTone.plain,
           lit: widget.tone != null,
@@ -648,7 +648,7 @@ class GlassTabs<T> extends StatelessWidget {
         return SizedBox(
           height: height,
           child: KitGlass(
-            radius: 25,
+            radius: 16,
             child: Stack(
               children: [
                 if (at >= 0)
@@ -662,7 +662,7 @@ class GlassTabs<T> extends StatelessWidget {
                     bottom: 3,
                     width: cell,
                     child: const KitGlass(
-                      radius: 22,
+                      radius: 13,
                       depth: 5,
                       bright: true,
                       lit: true,
@@ -743,7 +743,7 @@ class GlassTabs<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       child: InkWell(
         key: tab.key,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(14),
         onTap: () => onSelect(tab.value),
         child: Center(
           child: Padding(
@@ -807,7 +807,7 @@ class _GlassTileState extends State<GlassTile> {
   Widget build(BuildContext context) {
     final w = widget;
     final tone = w.tone ?? KitTone.going;
-    final radius = BorderRadius.circular(17);
+    final radius = BorderRadius.circular(11);
     final alive = _hovered && w.onTap != null;
     final row = Row(
       children: [
@@ -923,7 +923,7 @@ class GlassPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(
@@ -1024,7 +1024,7 @@ class GlassNotice extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 42),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.13),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(10),
       border: Border.all(color: color.withValues(alpha: 0.5)),
     ),
     child: action == null
@@ -1118,7 +1118,7 @@ class GlassEmpty extends StatelessWidget {
     child: Column(
       children: [
         KitGlass(
-          radius: 30,
+          radius: 19,
           lit: true,
           tone: KitTone.going,
           child: SizedBox(

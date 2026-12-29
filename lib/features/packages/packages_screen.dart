@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/widgets/bar/island_bar.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/colors.dart';
-import '../../core/theme/glassmorphism.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/app_icon_image.dart';
 import '../../core/widgets/app_tiles.dart';
-import '../../core/widgets/page_nav.dart';
 import '../../core/platform/homebrew_packages.dart';
 import '../../core/platform/host_os.dart';
 import '../../core/platform/package_service.dart';
@@ -14,8 +13,6 @@ import '../../routes/app_routes.dart';
 import '../craft_apps/widgets/craft_launcher_panel.dart';
 import 'controllers/package_controller.dart';
 import 'widgets/package_error_banner.dart';
-import '../../core/window/app_title_bar.dart';
-import '../../core/window/page_title.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 class PackagesScreen extends ConsumerStatefulWidget {
@@ -140,128 +137,97 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
     final blocked = ref
         .read(packageProvider.notifier)
         .privilegedUnavailableReason;
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              // Lo stesso grappolo di tutte le pagine spinte: hamburger,
-              // «Indietro» e la strada di casa. Qui c'era una freccia nuda
-              // con un pop() grezzo, e nessuna via verso la plancia.
-              const PageNavCluster(),
-              const Icon(
-                AppIcons.apps,
-                color: Colors.white,
-                size: AppIcons.defaultSize,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: PageTitle(
-                  child: Text(
-                    context.l10n.sbPackages,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-              PopupMenuButton<String>(
-                icon: const Icon(
-                  AppIcons.moreVert,
-                  color: Colors.white,
-                  size: AppIcons.defaultSize,
-                ),
-                onSelected: (value) {
-                  switch (value) {
-                    case 'update':
-                      ref.read(packageProvider.notifier).updateLists();
-                      break;
-                    case 'upgrade':
-                      ref.read(packageProvider.notifier).upgradeAll();
-                      break;
-                    case 'refresh':
-                      ref.read(packageProvider.notifier).loadPackages();
-                      break;
-                    case 'craft_apps':
-                      Navigator.of(context).pushNamed(AppRoutes.craftApps);
-                      break;
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'update',
-                    enabled: blocked == null,
-                    child: Row(
-                      children: [
-                        Icon(AppIcons.update),
-                        SizedBox(width: 12),
-                        Text(context.l10n.pkRefreshLists),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'upgrade',
-                    enabled: blocked == null,
-                    child: Row(
-                      children: [
-                        Icon(AppIcons.upgrade),
-                        SizedBox(width: 12),
-                        Text(context.l10n.pkUpgradeAll),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'refresh',
-                    child: Row(
-                      children: [
-                        Icon(AppIcons.refresh),
-                        SizedBox(width: 12),
-                        Text(context.l10n.pkReload),
-                      ],
-                    ),
-                  ),
-                  // Un comando spento senza spiegazione è un vicolo cieco: la
-                  // ragione sta accanto ai comandi che ha spento.
-                  if (blocked != null)
-                    PopupMenuItem(
-                      enabled: false,
-                      child: SizedBox(
-                        width: 260,
-                        child: Text(
-                          blocked,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ),
-                  if (_onLinux) const PopupMenuDivider(),
-                  // La porta per le app creative. Nella sidebar una riga in
-                  // più non entra a 722 px con i caratteri a 1.15 (misurato:
-                  // 22 px sotto la piega). Un bottone in più nell'intestazione
-                  // toglie 48 px al titolo: a 320 px deborda di 11, a 412
-                  // il titolo va a capo a metà parola. Nel menu non
-                  // costa posto, e la suite si installa e si aggiorna come un
-                  // pacchetto.
-                  if (_onLinux)
-                    PopupMenuItem(
-                      value: 'craft_apps',
-                      child: Row(
-                        children: [
-                          Icon(AppIcons.palette),
-                          SizedBox(width: 12),
-                          Text(context.l10n.pkCreativeApps),
-                        ],
-                      ),
-                    ),
+    return IslandBar(
+      title: context.l10n.sbPackages,
+      leading: const Icon(AppIcons.apps),
+      actions: [
+        PopupMenuButton<String>(
+          icon: const Icon(
+            AppIcons.moreVert,
+            color: Colors.white,
+            size: AppIcons.defaultSize,
+          ),
+          onSelected: (value) {
+            switch (value) {
+              case 'update':
+                ref.read(packageProvider.notifier).updateLists();
+                break;
+              case 'upgrade':
+                ref.read(packageProvider.notifier).upgradeAll();
+                break;
+              case 'refresh':
+                ref.read(packageProvider.notifier).loadPackages();
+                break;
+              case 'craft_apps':
+                Navigator.of(context).pushNamed(AppRoutes.craftApps);
+                break;
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: 'update',
+              enabled: blocked == null,
+              child: Row(
+                children: [
+                  Icon(AppIcons.update),
+                  SizedBox(width: 12),
+                  Text(context.l10n.pkRefreshLists),
                 ],
               ),
-            ],
-          ),
+            ),
+            PopupMenuItem(
+              value: 'upgrade',
+              enabled: blocked == null,
+              child: Row(
+                children: [
+                  Icon(AppIcons.upgrade),
+                  SizedBox(width: 12),
+                  Text(context.l10n.pkUpgradeAll),
+                ],
+              ),
+            ),
+            PopupMenuItem(
+              value: 'refresh',
+              child: Row(
+                children: [
+                  Icon(AppIcons.refresh),
+                  SizedBox(width: 12),
+                  Text(context.l10n.pkReload),
+                ],
+              ),
+            ),
+            // Un comando spento senza spiegazione è un vicolo cieco: la
+            // ragione sta accanto ai comandi che ha spento.
+            if (blocked != null)
+              PopupMenuItem(
+                enabled: false,
+                child: SizedBox(
+                  width: 260,
+                  child: Text(blocked, style: const TextStyle(fontSize: 12)),
+                ),
+              ),
+            if (_onLinux) const PopupMenuDivider(),
+            // La porta per le app creative. Nella sidebar una riga in
+            // più non entra a 722 px con i caratteri a 1.15 (misurato:
+            // 22 px sotto la piega). Un bottone in più nell'intestazione
+            // toglie 48 px al titolo: a 320 px deborda di 11, a 412
+            // il titolo va a capo a metà parola. Nel menu non
+            // costa posto, e la suite si installa e si aggiorna come un
+            // pacchetto.
+            if (_onLinux)
+              PopupMenuItem(
+                value: 'craft_apps',
+                child: Row(
+                  children: [
+                    Icon(AppIcons.palette),
+                    SizedBox(width: 12),
+                    Text(context.l10n.pkCreativeApps),
+                  ],
+                ),
+              ),
+          ],
         ),
-      ),
+      ],
     );
   }
 

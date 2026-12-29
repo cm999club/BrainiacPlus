@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/bar/island_bar.dart';
+import '../../../core/widgets/bar/rail_frame.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
@@ -63,9 +65,21 @@ void openArtifact(BuildContext context, ChatArtifact artifact) {
       builder: (_) => Scaffold(
         backgroundColor: HudTheme.background,
         body: SafeArea(
-          child: ArtifactView(
-            artifact: artifact,
-            onClose: () => Navigator.of(context).maybePop(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (BarHost.desktop)
+                IslandBar(
+                  title: artifact.title,
+                  leading: Icon(artifactIcon(artifact.type)),
+                ),
+              Expanded(
+                child: ArtifactView(
+                  artifact: artifact,
+                  onClose: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ],
           ),
         ),
       ),

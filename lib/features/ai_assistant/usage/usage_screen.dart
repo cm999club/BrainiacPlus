@@ -2,11 +2,10 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/cosmic/cosmic_backdrop.dart';
 import '../../../core/widgets/page_nav.dart';
-import '../../../core/window/app_title_bar.dart';
-import '../../../core/window/page_title.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../../settings/providers/cloud_engine_providers.dart';
 import 'expenses/expenses_view.dart';
@@ -116,31 +115,10 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
             child: SafeArea(
               child: Column(
                 children: [
-                  // Out of the scroll: the window's − □ × must not go away.
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: AppTitleBar(
-                      child: Row(
-                        children: [
-                          const PageNavCluster(),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: PageTitle(
-                              child: Text(
-                                l.usTitleCaps,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  // Out of the scroll: the bar must not go away.
+                  IslandBar(
+                    title: l.usChip,
+                    leading: const Icon(AppIcons.savings),
                   ),
                   Expanded(
                     child: SingleChildScrollView(

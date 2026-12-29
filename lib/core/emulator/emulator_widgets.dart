@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/app_icons.dart';
+import '../widgets/bar/island_bar.dart';
 import '../../features/dashboard/widgets/hud/hud_theme.dart';
 import 'android_devices.dart';
 import 'emulator_controller.dart';
@@ -208,12 +210,22 @@ class EmulatorPage extends ConsumerWidget {
     final s = ref.watch(emulatorProvider);
     return Scaffold(
       backgroundColor: HudTheme.background,
-      appBar: AppBar(
-        backgroundColor: HudTheme.background,
-        foregroundColor: Colors.white,
-        title: Text(s.avd ?? context.l10n.emAndroidEmu),
+      body: SafeArea(
+        child: Column(
+          children: [
+            IslandBar(
+              title: s.avd ?? context.l10n.emAndroidEmu,
+              leading: const Icon(AppIcons.smartphone),
+            ),
+            const Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: EmulatorScreen(),
+              ),
+            ),
+          ],
+        ),
       ),
-      body: const Padding(padding: EdgeInsets.all(12), child: EmulatorScreen()),
     );
   }
 }

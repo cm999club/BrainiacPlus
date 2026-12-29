@@ -4,6 +4,7 @@ import 'dart:io' show FileSystemEntity;
 
 import 'package:brainiac_plus/core/services/voice_input_service.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
+import 'package:brainiac_plus/core/widgets/bar/bar_metrics.dart';
 import 'package:brainiac_plus/core/widgets/brainiac/brainiac_overlay.dart'
     show BrainiacDockTarget;
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
@@ -1107,7 +1108,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
       duration: const Duration(milliseconds: 180),
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(BarMetrics.radius),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1143,7 +1144,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(_corner),
         ),
         child: TextField(
           controller: _controller,
@@ -1330,9 +1331,14 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     );
   }
 
-  /// Il cerchio di vetro di microfono e «+»: erano due dischi grigi pieni,
-  /// fuori dalla capsula neon intorno. [glow] lo accende (si registra).
-  ShapeBorder _toolShape(Color? glow) => CircleBorder(
+  /// The corners of what is inside the capsule: less round than the capsule
+  /// itself, like the buttons in the Isola.
+  static const double _corner = 12;
+
+  /// Il vetro di microfono e «+»: erano due dischi grigi pieni, fuori dalla
+  /// capsula neon intorno. [glow] lo accende (si registra).
+  ShapeBorder _toolShape(Color? glow) => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(_corner),
     side: BorderSide(
       color: (glow ?? Neon.lilac).withValues(alpha: glow == null ? 0.22 : 0.7),
       width: glow == null ? 1 : 1.5,
@@ -1372,7 +1378,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
           // Long press = which microphone. Discoverable without stealing a
           // slot in a composer that is already busy.
           onLongPress: widget.enabled ? _openMicMenu : null,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(_corner),
           child: Container(
             width: 44,
             height: 44,
@@ -1396,7 +1402,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
         shape: _toolShape(null),
         child: InkWell(
           onTap: widget.enabled ? _openAttachMenu : null,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(_corner),
           child: Container(
             width: 44,
             height: 44,
@@ -1419,10 +1425,10 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
         message: context.l10n.chatStopAnswer,
         child: Material(
           color: HudTheme.danger.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(_corner),
           child: InkWell(
             onTap: stop,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(_corner),
             child: const SizedBox(
               width: 48,
               height: 48,
@@ -1440,10 +1446,10 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
           : context.l10n.chatSendEmptyTip,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(_corner),
         child: InkWell(
           onTap: active ? _handleSubmit : null,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(_corner),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             width: 48,
@@ -1451,7 +1457,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
             alignment: Alignment.center,
             // Acceso: la barra di neon del mondo cosmico, viola → magenta.
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(_corner),
               gradient: active ? Neon.buttonGradient : null,
               color: active ? null : Colors.white.withValues(alpha: 0.08),
               boxShadow: [

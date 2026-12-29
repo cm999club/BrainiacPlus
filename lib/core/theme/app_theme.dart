@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../widgets/bar/rail_frame.dart' show BarPageTransitionsBuilder;
 import 'colors.dart';
 
 class AppTheme {
@@ -38,12 +39,42 @@ class AppTheme {
     );
   }
 
+  /// The pages of the computer come in with the Binario beside them
+  /// ([BarPageTransitionsBuilder]); on a phone nothing changes.
+  static final PageTransitionsTheme pageTransitions = PageTransitionsTheme(
+    builders: {
+      ...const PageTransitionsTheme().builders,
+      TargetPlatform.linux: const BarPageTransitionsBuilder(),
+      TargetPlatform.macOS: const BarPageTransitionsBuilder(),
+      TargetPlatform.windows: const BarPageTransitionsBuilder(),
+    },
+  );
+
+  /// Every button of the app that does not say its own shape: Material's are
+  /// half circles at the ends, ours are soft corners like the glass around
+  /// them (the user, 2026-12-29: at least 30 % less round).
+  static const double buttonCorner = 12;
+  static final _buttonStyle = ButtonStyle(
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(buttonCorner)),
+    ),
+  );
+  static final _filled = FilledButtonThemeData(style: _buttonStyle);
+  static final _elevated = ElevatedButtonThemeData(style: _buttonStyle);
+  static final _outlined = OutlinedButtonThemeData(style: _buttonStyle);
+  static final _text = TextButtonThemeData(style: _buttonStyle);
+
   // Light Theme
   static ThemeData lightTheme = ThemeData(
     brightness: Brightness.light,
     fontFamily: fontFamily,
+    pageTransitionsTheme: pageTransitions,
     useMaterial3: true,
     switchTheme: switchTheme(Brightness.light),
+    filledButtonTheme: _filled,
+    elevatedButtonTheme: _elevated,
+    outlinedButtonTheme: _outlined,
+    textButtonTheme: _text,
     colorScheme: ColorScheme.light(
       primary: AppColors.brandCoral,
       secondary: AppColors.brandViolet,
@@ -65,7 +96,7 @@ class AppTheme {
     cardTheme: CardThemeData(
       color: AppColors.glassBg,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
     ),
     textTheme: const TextTheme(
       displayLarge: TextStyle(
@@ -93,8 +124,13 @@ class AppTheme {
   static ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     fontFamily: fontFamily,
+    pageTransitionsTheme: pageTransitions,
     useMaterial3: true,
     switchTheme: switchTheme(Brightness.dark),
+    filledButtonTheme: _filled,
+    elevatedButtonTheme: _elevated,
+    outlinedButtonTheme: _outlined,
+    textButtonTheme: _text,
     colorScheme: ColorScheme.dark(
       primary: AppColors.brandCoral,
       secondary: AppColors.brandViolet,
@@ -118,7 +154,7 @@ class AppTheme {
     cardTheme: CardThemeData(
       color: AppColors.glassBgDark,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
     ),
     textTheme: const TextTheme(
       displayLarge: TextStyle(

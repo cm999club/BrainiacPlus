@@ -5,6 +5,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/theme/app_theme.dart';
+import 'package:brainiac_plus/core/widgets/bar/rail_frame.dart';
+import 'package:brainiac_plus/core/window/window_chrome.dart';
+import 'package:brainiac_plus/routes/route_generator.dart';
 import 'package:brainiac_plus/features/dashboard/dashboard_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -21,6 +24,7 @@ const dashboardPngSizes = [
   Size(1440, 900),
   Size(1280, 720),
   Size(1100, 760),
+  Size(800, 600),
   Size(560, 900),
   Size(375, 812),
 ];
@@ -80,13 +84,22 @@ Future<void> drawDashboardPng(
   required String dir,
 }) async {
   const frame = ValueKey('dashboard.png');
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
+  // DASHBOARD_PNG_SCALE=2 for pictures a person will look at.
+  final scale =
+      double.tryParse(Platform.environment['DASHBOARD_PNG_SCALE'] ?? '') ?? 1;
+  tester.view.physicalSize = size * scale;
+  tester.view.devicePixelRatio = scale;
   addTearDown(tester.view.reset);
 
   final container = ProviderContainer(
     overrides: [...dashboardShellOverrides(), ...scenario.overrides],
   );
+
+  // The window as the runner says it is: the app draws − ◾ × itself.
+  final window = WindowChrome.instance;
+  WindowChrome.instance = WindowChrome(platform: TargetPlatform.linux)
+    ..state.value = const WindowChromeState(custom: true, maximized: false);
+  addTearDown(() => WindowChrome.instance = window);
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -102,8 +115,9 @@ Future<void> drawDashboardPng(
           // picture every run.
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
-            child: child!,
+            child: size.width < 800 ? child! : BarHost(child: child!),
           ),
+          onGenerateRoute: RouteGenerator.generateRoute,
           home: const DashboardScreen(),
         ),
       ),
@@ -137,7 +151,9 @@ Future<void> drawDashboardPng(
     final boundary = tester.renderObject<RenderRepaintBoundary>(
       find.byKey(frame),
     );
-    final image = await boundary.toImage();
+    final image = await boundary.toImage(
+      pixelRatio: tester.view.devicePixelRatio,
+    );
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     File(
       p.join(

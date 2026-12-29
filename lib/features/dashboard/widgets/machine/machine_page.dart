@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/bar/island_bar.dart';
 import '../../../../core/widgets/page_nav.dart';
 import '../hud/hud_theme.dart';
-import '../../../../core/window/app_title_bar.dart';
-import '../../../../core/window/page_title.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// Text tones of the machine pages, on [HudTheme.background]. Measured on
@@ -87,46 +86,11 @@ class MachinePage extends StatelessWidget {
   }
 
   Widget _header() {
-    return AppTitleBar(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 16, 14),
-        child: Row(
-          children: [
-            const PageNavCluster(),
-            const SizedBox(width: 10),
-            Icon(icon, size: 22, color: HudTheme.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PageTitle(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: MachineText.primary,
-                        fontSize: 21,
-                        fontWeight: FontWeight.w600,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                  if (subtitle != null && subtitle!.isNotEmpty)
-                    Text(
-                      subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: MachineText.muted, fontSize: 13),
-                    ),
-                ],
-              ),
-            ),
-            ...trailing,
-          ],
-        ),
-      ),
+    return IslandBar(
+      title: title,
+      subtitle: subtitle,
+      leading: Icon(icon),
+      actions: trailing,
     );
   }
 }

@@ -418,12 +418,6 @@ abstract class AppLocalizations {
   /// **'Non riesco a leggere le novità del progetto su GitHub: riprova più tardi.'**
   String get updMainUnreachable;
 
-  /// No description provided for @settingsHeaderKicker.
-  ///
-  /// In it, this message translates to:
-  /// **'IMPOSTAZIONI'**
-  String get settingsHeaderKicker;
-
   /// No description provided for @settingsHeaderTitle.
   ///
   /// In it, this message translates to:
@@ -2925,6 +2919,12 @@ abstract class AppLocalizations {
   /// **'non salvato'**
   String get historyNotSaved;
 
+  /// No description provided for @historyPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Cronologia'**
+  String get historyPage;
+
   /// No description provided for @historyBranches.
   ///
   /// In it, this message translates to:
@@ -3416,12 +3416,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Aggiorna'**
   String get historyUpdate;
-
-  /// No description provided for @historyCloseEsc.
-  ///
-  /// In it, this message translates to:
-  /// **'Chiudi (Esc)'**
-  String get historyCloseEsc;
 
   /// No description provided for @historyChangesOf.
   ///
@@ -5694,12 +5688,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna esecuzione da guardare: tutte a posto.'**
   String get runsNoneFlagged;
-
-  /// No description provided for @runsTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'ESECUZIONI DEGLI AGENTI'**
-  String get runsTitle;
 
   /// No description provided for @runsGrafana.
   ///
@@ -10944,12 +10932,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Parti da un modello'**
   String get mainFromTemplate;
-
-  /// No description provided for @mainEyebrow.
-  ///
-  /// In it, this message translates to:
-  /// **'AUTOMAZIONI'**
-  String get mainEyebrow;
 
   /// No description provided for @mainHeadline.
   ///
@@ -20737,12 +20719,6 @@ abstract class AppLocalizations {
   /// **'Il blocco è lo stesso per quasi ogni client MCP: cambia il file in cui va, non la sua forma. Per un client che non è in elenco, cercane il percorso di configurazione nella sua documentazione e incolla lì lo stesso oggetto.'**
   String get cnSameBlock;
 
-  /// No description provided for @cnTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'CONNESSIONI'**
-  String get cnTitle;
-
   /// No description provided for @cnIntro.
   ///
   /// In it, this message translates to:
@@ -22140,12 +22116,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cerca un\'app ArtCraft…'**
   String get cafSearch;
-
-  /// No description provided for @cafScreenTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'APP CREATIVE'**
-  String get cafScreenTitle;
 
   /// No description provided for @cafScreenIntro.
   ///
@@ -26749,18 +26719,6 @@ abstract class AppLocalizations {
   /// **'{day, select, 1{lun} 2{mar} 3{mer} 4{gio} 5{ven} 6{sab} other{dom}}'**
   String sbWeekdayShort(String day);
 
-  /// No description provided for @sbUnavailable.
-  ///
-  /// In it, this message translates to:
-  /// **'{what} non disponibile'**
-  String sbUnavailable(String what);
-
-  /// No description provided for @sbPercent.
-  ///
-  /// In it, this message translates to:
-  /// **'{what} {p} per cento'**
-  String sbPercent(String what, int p);
-
   /// No description provided for @ctSearch.
   ///
   /// In it, this message translates to:
@@ -26778,12 +26736,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Chiudi il menu'**
   String get sbCloseMenu;
-
-  /// No description provided for @sbDestinations.
-  ///
-  /// In it, this message translates to:
-  /// **'DESTINAZIONI'**
-  String get sbDestinations;
 
   /// No description provided for @sbWorkspace3d.
   ///
@@ -26827,12 +26779,6 @@ abstract class AppLocalizations {
   /// **'Connessioni'**
   String get sbConnections;
 
-  /// No description provided for @sbMachine.
-  ///
-  /// In it, this message translates to:
-  /// **'MACCHINA'**
-  String get sbMachine;
-
   /// No description provided for @sbCpu.
   ///
   /// In it, this message translates to:
@@ -26856,12 +26802,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Disco'**
   String get sbDisk;
-
-  /// No description provided for @sbFunctions.
-  ///
-  /// In it, this message translates to:
-  /// **'FUNZIONI'**
-  String get sbFunctions;
 
   /// No description provided for @sbCustomizeBoard.
   ///
@@ -26911,12 +26851,6 @@ abstract class AppLocalizations {
   /// **'Torna alla plancia'**
   String get ctBackToBoard;
 
-  /// No description provided for @ctBrandBack.
-  ///
-  /// In it, this message translates to:
-  /// **'BrainiacPlus, torna alla plancia'**
-  String get ctBrandBack;
-
   /// No description provided for @ctGrid.
   ///
   /// In it, this message translates to:
@@ -26934,12 +26868,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Svuota'**
   String get ctClear;
-
-  /// No description provided for @ctOpenMenu.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri il menu'**
-  String get ctOpenMenu;
 
   /// No description provided for @ctLogoOf.
   ///
@@ -29209,12 +29137,6 @@ abstract class AppLocalizations {
   /// **'Nascondi i simboli di {path}'**
   String cgHideSymbolsOf(String path);
 
-  /// No description provided for @cgFoldersCaps.
-  ///
-  /// In it, this message translates to:
-  /// **'CARTELLE'**
-  String get cgFoldersCaps;
-
   /// No description provided for @cgGrowth.
   ///
   /// In it, this message translates to:
@@ -29256,18 +29178,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Vicinato'**
   String get cgLocal;
-
-  /// No description provided for @cgCodeCaps.
-  ///
-  /// In it, this message translates to:
-  /// **'CODICE'**
-  String get cgCodeCaps;
-
-  /// No description provided for @cgTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'GRAFO DEL CODICE · {name}'**
-  String cgTitle(String name);
 
   /// No description provided for @usPeriodName.
   ///
@@ -29689,12 +29599,6 @@ abstract class AppLocalizations {
   /// **'consumi e risparmio dell\'AI locale'**
   String get usChipTipLower;
 
-  /// No description provided for @usTitleCaps.
-  ///
-  /// In it, this message translates to:
-  /// **'CONSUMI E RISPARMIO'**
-  String get usTitleCaps;
-
   /// No description provided for @usNothingYet.
   ///
   /// In it, this message translates to:
@@ -29995,24 +29899,6 @@ abstract class AppLocalizations {
   /// **'Apri nel grafo del codice'**
   String get kgOpenCode;
 
-  /// No description provided for @kgNodes.
-  ///
-  /// In it, this message translates to:
-  /// **'NODI'**
-  String get kgNodes;
-
-  /// No description provided for @kgLinks.
-  ///
-  /// In it, this message translates to:
-  /// **'COLLEGAMENTI'**
-  String get kgLinks;
-
-  /// No description provided for @kgTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'GRAFO DELLA CONOSCENZA'**
-  String get kgTitle;
-
   /// No description provided for @kgAll.
   ///
   /// In it, this message translates to:
@@ -30042,12 +29928,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'In corso'**
   String get baRunning;
-
-  /// No description provided for @raTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Attività recenti'**
-  String get raTitle;
 
   /// No description provided for @raSubtitle.
   ///
@@ -31968,18 +31848,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La cartella {path} non esiste.'**
   String rtMissing(String path);
-
-  /// No description provided for @tbBackToBoard.
-  ///
-  /// In it, this message translates to:
-  /// **'Torna alla plancia (Esc)'**
-  String get tbBackToBoard;
-
-  /// No description provided for @tbChats.
-  ///
-  /// In it, this message translates to:
-  /// **'Le tue conversazioni (Ctrl+L)'**
-  String get tbChats;
 
   /// No description provided for @tbDetachVitals.
   ///
@@ -51624,6 +51492,246 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{here} su {all} presenti'**
   String depHere(int here, int all);
+
+  /// No description provided for @barRail.
+  ///
+  /// In it, this message translates to:
+  /// **'Binario'**
+  String get barRail;
+
+  /// No description provided for @barBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Plancia'**
+  String get barBoard;
+
+  /// No description provided for @barProjects.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetti'**
+  String get barProjects;
+
+  /// No description provided for @barChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Chat'**
+  String get barChat;
+
+  /// No description provided for @barAgents.
+  ///
+  /// In it, this message translates to:
+  /// **'Agenti'**
+  String get barAgents;
+
+  /// No description provided for @barCore.
+  ///
+  /// In it, this message translates to:
+  /// **'Core: chiedi o crea'**
+  String get barCore;
+
+  /// No description provided for @barCoreQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Core: una domanda per te'**
+  String get barCoreQuestion;
+
+  /// No description provided for @barOpenIsland.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri l\'Isola'**
+  String get barOpenIsland;
+
+  /// No description provided for @barCloseIsland.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi l\'Isola'**
+  String get barCloseIsland;
+
+  /// No description provided for @barQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Una domanda per te'**
+  String get barQuestion;
+
+  /// No description provided for @barIHaveQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho una domanda per te'**
+  String get barIHaveQuestion;
+
+  /// No description provided for @barImHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Sono qui'**
+  String get barImHere;
+
+  /// No description provided for @barAnswer.
+  ///
+  /// In it, this message translates to:
+  /// **'Rispondi'**
+  String get barAnswer;
+
+  /// No description provided for @barSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un progetto o una sezione'**
+  String get barSearch;
+
+  /// No description provided for @barNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è niente con questo nome'**
+  String get barNothing;
+
+  /// No description provided for @barReopen.
+  ///
+  /// In it, this message translates to:
+  /// **'Riapri un progetto'**
+  String get barReopen;
+
+  /// No description provided for @barDestinations.
+  ///
+  /// In it, this message translates to:
+  /// **'Destinazioni'**
+  String get barDestinations;
+
+  /// No description provided for @barSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get barSettings;
+
+  /// No description provided for @barFunctions.
+  ///
+  /// In it, this message translates to:
+  /// **'Funzioni'**
+  String get barFunctions;
+
+  /// No description provided for @barMachine.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchina'**
+  String get barMachine;
+
+  /// No description provided for @barDetachMachine.
+  ///
+  /// In it, this message translates to:
+  /// **'Stacca CPU e RAM'**
+  String get barDetachMachine;
+
+  /// No description provided for @cgCounts.
+  ///
+  /// In it, this message translates to:
+  /// **'{folders, plural, =1{1 cartella} other{{folders} cartelle}} · {files} file'**
+  String cgCounts(int folders, int files);
+
+  /// No description provided for @kgCounts.
+  ///
+  /// In it, this message translates to:
+  /// **'{nodes, plural, =1{1 nodo} other{{nodes} nodi}} · {links, plural, =1{1 collegamento} other{{links} collegamenti}}'**
+  String kgCounts(int nodes, int links);
+
+  /// No description provided for @barWriteHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivilo qui'**
+  String get barWriteHere;
+
+  /// No description provided for @barRunOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove si avvia'**
+  String get barRunOn;
+
+  /// No description provided for @barWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa vuoi fare?'**
+  String get barWhat;
+
+  /// No description provided for @barSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia'**
+  String get barSend;
+
+  /// No description provided for @barCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea'**
+  String get barCreate;
+
+  /// No description provided for @barNewProject.
+  ///
+  /// In it, this message translates to:
+  /// **'Progetto'**
+  String get barNewProject;
+
+  /// No description provided for @barNewChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Chat'**
+  String get barNewChat;
+
+  /// No description provided for @barNewJob.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavoro'**
+  String get barNewJob;
+
+  /// No description provided for @barNewJobTip.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un lavoro da fare in background'**
+  String get barNewJobTip;
+
+  /// No description provided for @barWhatJob.
+  ///
+  /// In it, this message translates to:
+  /// **'Che lavoro devo fare in background?'**
+  String get barWhatJob;
+
+  /// No description provided for @barJobs.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavori in corso'**
+  String get barJobs;
+
+  /// No description provided for @barNoJobs.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun lavoro in corso'**
+  String get barNoJobs;
+
+  /// No description provided for @barJobWorking.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavora'**
+  String get barJobWorking;
+
+  /// No description provided for @barJobQueued.
+  ///
+  /// In it, this message translates to:
+  /// **'In coda'**
+  String get barJobQueued;
+
+  /// No description provided for @barJobWaits.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetta te'**
+  String get barJobWaits;
+
+  /// No description provided for @barAgentsWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{1 agente aspetta te} other{{n} agenti aspettano te}}'**
+  String barAgentsWaiting(int n);
+
+  /// No description provided for @barMeter.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {value} per cento'**
+  String barMeter(String name, int value);
 }
 
 class _AppLocalizationsDelegate

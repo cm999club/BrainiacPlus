@@ -85,14 +85,14 @@ class DayRecapStrip extends ConsumerWidget {
     // Un riassunto che non porta da nessuna parte lascia la domanda
     // successiva senza risposta: quali run, e cosa hanno fatto.
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(9),
       onTap: () => Navigator.of(context).pushNamed(AppRoutes.agentRuns),
       child: framed
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               decoration: BoxDecoration(
                 color: HudTheme.panel.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(9),
                 border: Border.all(color: accent.withValues(alpha: 0.20)),
               ),
               child: content,

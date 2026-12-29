@@ -268,7 +268,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
         final cell = (bar.width - 12) / tabs.length;
 
         final stage = ClipRRect(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           child: SizedBox.fromSize(
             size: size,
             child: Stack(
@@ -386,7 +386,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: KitGlass(
-        radius: m.groups / 2,
+        radius: m.groups * .32,
         depth: 3,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -417,7 +417,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
         : group == KitGroup.services
         ? '$there'
         : '$there/${mine.length}';
-    final radius = BorderRadius.circular(m.groups / 2);
+    final radius = BorderRadius.circular(m.groups * .32);
     return Semantics(
       selected: on,
       child: Material(
@@ -588,7 +588,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
             margin: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(13),
               color: !on && _hovered == s.id
                   ? Colors.white.withValues(alpha: 0.1)
                   : null,
@@ -876,13 +876,13 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
   Widget _service(AppLocalizations t, String id) => Tooltip(
     message: t.kitWhat(id),
     child: KitGlass(
-      radius: 15,
+      radius: 10,
       depth: 3,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           key: ValueKey('kit.add.$id'),
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(10),
           onTap: () => widget.onOpen(id),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
@@ -945,7 +945,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
                 ? 'kit-stale'
                 : 'kit.primary',
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(13),
           onTap: action,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -1024,13 +1024,13 @@ class _DragFace extends StatelessWidget {
     translation: const Offset(-0.5, -0.5),
     child: KitGlass(
       bright: true,
-      radius: 22,
+      radius: 14,
       child: Material(
         type: MaterialType.transparency,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(14),
             color: const Color(0xCC241D57),
           ),
           child: Row(
@@ -1100,7 +1100,7 @@ class _Scenery {
   void paintBar(Canvas canvas) => paintGlass(
     canvas,
     bar,
-    radius: 32,
+    radius: 20,
     depth: 8,
     behind: night,
     behindSize: drawn,
@@ -1128,14 +1128,14 @@ class _StagePainter extends CustomPainter {
     paintGlass(
       canvas,
       sheet,
-      radius: 22,
+      radius: 14,
       depth: 6,
       behind: scenery.night,
       behindSize: scenery.drawn,
     );
     // Darker than the bar: there is text to read on it.
     canvas.drawRRect(
-      RRect.fromRectAndRadius(sheet, const Radius.circular(22)),
+      RRect.fromRectAndRadius(sheet, const Radius.circular(14)),
       Paint()..color = const Color.fromRGBO(16, 9, 48, .34),
     );
   }
@@ -1165,7 +1165,7 @@ class _LensPainter extends CustomPainter {
         cell + 2,
         bar.height + 6,
       ),
-      radius: 26,
+      radius: 18,
       depth: 9,
       bright: true,
       lit: mood != KitMood.todo,

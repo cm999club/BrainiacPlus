@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/widgets/bar/island_bar.dart';
+import '../../../core/widgets/bar/rail_frame.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/cosmic/cosmic_backdrop.dart' show Neon;
@@ -229,9 +231,21 @@ void openChatFile(BuildContext context, String absolutePath) {
       builder: (_) => Scaffold(
         backgroundColor: HudTheme.background,
         body: SafeArea(
-          child: ChatFileView(
-            path: absolutePath,
-            onClose: () => Navigator.of(context).maybePop(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (BarHost.desktop)
+                IslandBar(
+                  title: p.basename(absolutePath),
+                  leading: Icon(fileIconOf(absolutePath)),
+                ),
+              Expanded(
+                child: ChatFileView(
+                  path: absolutePath,
+                  onClose: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ],
           ),
         ),
       ),

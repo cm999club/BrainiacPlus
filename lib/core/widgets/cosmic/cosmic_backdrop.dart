@@ -275,7 +275,7 @@ class NeonGlass extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(14),
-    this.radius = 20,
+    this.radius = 13,
     this.glow,
     this.border,
     this.fill = 0.07,
@@ -326,7 +326,7 @@ InputDecoration neonFieldDecoration({
 }) {
   OutlineInputBorder edge(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         borderSide: BorderSide(color: color, width: width),
       );
   return InputDecoration(
@@ -384,7 +384,7 @@ class NeonButton extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: gradient,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(12),
             boxShadow: [
               if (enabled)
                 BoxShadow(
@@ -397,7 +397,7 @@ class NeonButton extends StatelessWidget {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               onTap: enabled ? onPressed : null,
               child: SizedBox(
                 height: 56,

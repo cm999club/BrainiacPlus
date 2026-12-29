@@ -12,7 +12,7 @@ import '../../features/dashboard/controllers/chat_overlay_request_provider.dart'
 import '../../routes/app_routes.dart';
 import '../navigation/navigation_service.dart';
 import '../services/notification_service.dart' show navigatorKey;
-import '../widgets/app_sidebar.dart' show showAppSidebar;
+import '../widgets/bar/island_bar.dart' show IslandBar;
 import '../../features/dashboard/widgets/new_project/new_project_wizard.dart'
     show NewProjectWizard;
 import '../../features/devices/widgets/link_device_sheet.dart'
@@ -28,7 +28,7 @@ final uiCommandSpoolDirProvider = Provider<Future<Directory> Function()>((ref) {
 });
 
 /// Esegue un comando usando le stesse strade della UI, non scorciatoie
-/// parallele: la sidebar si apre con `showAppSidebar`, le destinazioni
+/// parallele: il menu è l'Isola della pagina a schermo (`IslandBar.openCurrent`), le destinazioni
 /// passano da `NavigationService`. Così un comando da fuori non può
 /// finire in uno stato che un dito non potrebbe raggiungere.
 ///
@@ -44,7 +44,7 @@ void executeUiCommand(Ref ref, UiAction action) {
   }
   switch (action) {
     case UiAction.openSidebar:
-      showAppSidebar(context);
+      unawaited(IslandBar.openCurrent(context));
     case UiAction.goHome:
       NavigationService().goHome(context);
     case UiAction.openSettings:

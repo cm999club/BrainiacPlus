@@ -144,112 +144,115 @@ class _WhatsappPageState extends ConsumerState<WhatsappPage> {
       ),
       body: Container(
         decoration: AppTheme.backgroundGradient(isDark),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          children: [
-            Text(
-              t.wapIntro,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.65),
-                fontSize: 12.5,
-                height: 1.45,
-              ),
-            ),
-            if (_note case final n?) ...[
-              const SizedBox(height: 10),
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            children: [
               Text(
-                n,
-                key: const ValueKey('wap.note'),
-                style: const TextStyle(color: HudTheme.ok, fontSize: 12.5),
-              ),
-            ],
-            _heading(t.wapDrafts),
-            if (drafts.isEmpty) _empty(t.wapNoDrafts),
-            for (final d in drafts)
-              _Box(
-                key: ValueKey('wap.draft.${d.id}'),
-                title: d.chatName,
-                subtitle: d.replyTo == null ? null : '«${d.replyTo}»',
-                body: d.text,
-                actions: [
-                  FilledButton(
-                    key: ValueKey('wap.draft.send.${d.id}'),
-                    onPressed: _busy.contains(d.id)
-                        ? null
-                        : () => _sendDraft(d),
-                    child: Text(t.wapSend),
-                  ),
-                  OutlinedButton(
-                    key: ValueKey('wap.draft.edit.${d.id}'),
-                    onPressed: () => _editDraft(d),
-                    child: Text(t.wapEdit),
-                  ),
-                  TextButton(
-                    key: ValueKey('wap.draft.drop.${d.id}'),
-                    onPressed: () => _dropDraft(d),
-                    child: Text(t.wapDrop),
-                  ),
-                ],
-              ),
-            _heading(t.wapScheduled),
-            if (scheduled.isEmpty) _empty(t.wapNoScheduled),
-            for (final s in scheduled)
-              _Box(
-                key: ValueKey('wap.scheduled.${s.id}'),
-                title: '${s.chatName} · ${_when(s.at)}',
-                body: s.text,
-                actions: [
-                  TextButton(
-                    key: ValueKey('wap.scheduled.cancel.${s.id}'),
-                    onPressed: () => _cancelScheduled(s),
-                    child: Text(t.commonCancel),
-                  ),
-                ],
-              ),
-            _heading(t.wapWaiting),
-            if (_readError case final e?)
-              _empty(e)
-            else if (_waiting == null)
-              _empty(t.cnChecking)
-            else if (_waiting!.isEmpty)
-              _empty(t.wapNoneWaiting)
-            else
-              for (final c in _waiting!)
-                _Box(
-                  key: ValueKey('wap.waiting.${c.id}'),
-                  title: '${c.name} · ${t.wapUnread(c.unread)}',
-                  body: c.lastMessage ?? '',
+                t.wapIntro,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.65),
+                  fontSize: 12.5,
+                  height: 1.45,
                 ),
-            _heading(t.wapLog),
-            if (log.isEmpty) _empty(t.wapNoLog),
-            for (final r in log)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      r.ok ? AppIcons.check : AppIcons.warning,
-                      size: 13,
-                      color: r.ok ? HudTheme.ok : HudTheme.danger,
+              ),
+              if (_note case final n?) ...[
+                const SizedBox(height: 10),
+                Text(
+                  n,
+                  key: const ValueKey('wap.note'),
+                  style: const TextStyle(color: HudTheme.ok, fontSize: 12.5),
+                ),
+              ],
+              _heading(t.wapDrafts),
+              if (drafts.isEmpty) _empty(t.wapNoDrafts),
+              for (final d in drafts)
+                _Box(
+                  key: ValueKey('wap.draft.${d.id}'),
+                  title: d.chatName,
+                  subtitle: d.replyTo == null ? null : '«${d.replyTo}»',
+                  body: d.text,
+                  actions: [
+                    FilledButton(
+                      key: ValueKey('wap.draft.send.${d.id}'),
+                      onPressed: _busy.contains(d.id)
+                          ? null
+                          : () => _sendDraft(d),
+                      child: Text(t.wapSend),
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        '${_when(r.at)} · ${r.chatName} · '
-                        '${r.ok ? r.text : t.waActionFailed(r.error!)}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 12,
-                        ),
-                      ),
+                    OutlinedButton(
+                      key: ValueKey('wap.draft.edit.${d.id}'),
+                      onPressed: () => _editDraft(d),
+                      child: Text(t.wapEdit),
+                    ),
+                    TextButton(
+                      key: ValueKey('wap.draft.drop.${d.id}'),
+                      onPressed: () => _dropDraft(d),
+                      child: Text(t.wapDrop),
                     ),
                   ],
                 ),
-              ),
-          ],
+              _heading(t.wapScheduled),
+              if (scheduled.isEmpty) _empty(t.wapNoScheduled),
+              for (final s in scheduled)
+                _Box(
+                  key: ValueKey('wap.scheduled.${s.id}'),
+                  title: '${s.chatName} · ${_when(s.at)}',
+                  body: s.text,
+                  actions: [
+                    TextButton(
+                      key: ValueKey('wap.scheduled.cancel.${s.id}'),
+                      onPressed: () => _cancelScheduled(s),
+                      child: Text(t.commonCancel),
+                    ),
+                  ],
+                ),
+              _heading(t.wapWaiting),
+              if (_readError case final e?)
+                _empty(e)
+              else if (_waiting == null)
+                _empty(t.cnChecking)
+              else if (_waiting!.isEmpty)
+                _empty(t.wapNoneWaiting)
+              else
+                for (final c in _waiting!)
+                  _Box(
+                    key: ValueKey('wap.waiting.${c.id}'),
+                    title: '${c.name} · ${t.wapUnread(c.unread)}',
+                    body: c.lastMessage ?? '',
+                  ),
+              _heading(t.wapLog),
+              if (log.isEmpty) _empty(t.wapNoLog),
+              for (final r in log)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        r.ok ? AppIcons.check : AppIcons.warning,
+                        size: 13,
+                        color: r.ok ? HudTheme.ok : HudTheme.danger,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${_when(r.at)} · ${r.chatName} · '
+                          '${r.ok ? r.text : t.waActionFailed(r.error!)}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
