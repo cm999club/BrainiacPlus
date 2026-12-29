@@ -151,6 +151,8 @@ void main() {
     final c = app(canSend: false);
     final out = await route(c, 'crea una stella blu');
     expect(out.route, VoiceRoute.busy);
+    // Said as it is: «still working» would have the person wait for nothing.
+    expect(out.said, contains('non risponde'));
     expect(sent, isEmpty);
   });
 

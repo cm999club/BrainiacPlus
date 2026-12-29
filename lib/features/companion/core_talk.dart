@@ -4,6 +4,7 @@
 library;
 
 import '../ai_assistant/models/ai_message.dart';
+import '../ai_assistant/services/agent_turn.dart';
 
 class CoreLine {
   final bool you;
@@ -17,16 +18,24 @@ const kCoreTurnsMax = 3;
 /// Longer than this, the panel shows the start and the chat has the rest.
 const kCoreLineMax = 1200;
 
-List<CoreLine> coreTalkOf(List<AiMessage> messages) {
+/// [running]: a run is still at work on the last question, so what it wrote
+/// so far is not the answer yet. A finished run answers with what the chat
+/// shows as its answer ([AgentTurn.answer]), not with its status line.
+List<CoreLine> coreTalkOf(List<AiMessage> messages, {bool running = false}) {
   final turns = <(String, String?)>[];
-  for (final m in messages) {
-    if (m.opensTurn) {
+  for (final entry in groupChat(messages, running: running)) {
+    final m = entry.message;
+    if (m != null && m.opensTurn) {
       turns.add((m.content, null));
-    } else if (turns.isNotEmpty &&
-        m.role == 'assistant' &&
-        m.interaction == null &&
-        m.content.trim().isNotEmpty) {
-      turns.last = (turns.last.$1, m.content);
+      continue;
+    }
+    final said = m == null
+        ? entry.turn!.answer
+        : m.role == 'assistant' && m.interaction == null
+        ? m.content
+        : '';
+    if (turns.isNotEmpty && said.trim().isNotEmpty) {
+      turns.last = (turns.last.$1, said);
     }
   }
   final from = turns.length > kCoreTurnsMax ? turns.length - kCoreTurnsMax : 0;

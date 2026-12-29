@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/widgets/bar/core_elsewhere.dart';
 import '../../../core/widgets/bar/island_bar.dart';
 import '../../../core/navigation/navigation_service.dart';
 import '../../../core/theme/app_icons.dart';
@@ -21,7 +22,6 @@ import '../../../core/widgets/page_nav.dart';
 import '../../ai_assistant/controllers/agent_renames_provider.dart';
 import '../../ai_assistant/controllers/ambient_listening_provider.dart';
 import '../../ai_assistant/controllers/project_agents_provider.dart';
-import '../../companion/core_providers.dart';
 import '../../dashboard/board/tiles/core_tile.dart';
 import '../../dashboard/controllers/chat_overlay_request_provider.dart';
 import '../../dashboard/controllers/system_health_provider.dart';
@@ -4019,8 +4019,9 @@ class _Workspace3dScreenState extends ConsumerState<Workspace3dScreen> {
         children: [
           roomLayer,
           farLayer,
-          // One Core only: out on the desktop, the room keeps its place empty.
-          if (core != null && !ref.watch(coreOutsideProvider))
+          // One Core only: with it on the desktop or in the Binario, the
+          // room keeps its place empty.
+          if (core != null && !coreElsewhere(context, ref))
             Positioned(
               left: core.x - core.size / 2,
               top: core.y - core.size / 2,

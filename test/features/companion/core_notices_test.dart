@@ -171,4 +171,28 @@ void main() {
     ]);
     expect(lines.last.text, hasLength(kCoreLineMax));
   });
+
+  test('a run that only talked answers with its words, not with «no file '
+      'changed»', () {
+    AiMessage m(String role, String content, String agent) => AiMessage(
+      id: '$agent$content',
+      role: role,
+      content: content,
+      timestamp: _now,
+      agentId: agent,
+      intent: 'action',
+    );
+    final messages = [
+      AiMessage(id: 'q', role: 'user', content: 'Ciao', timestamp: _now),
+      m('assistant', 'Ciao! Dimmi cosa ti serve.', 'action'),
+      m(
+        'assistant',
+        'ℹ️ **Finito senza cambiare nessun file.**',
+        'coordinator',
+      ),
+    ];
+    expect(coreTalkOf(messages).last.text, 'Ciao! Dimmi cosa ti serve.');
+    // Still at work: no answer yet.
+    expect(coreTalkOf(messages.take(2).toList(), running: true), hasLength(1));
+  });
 }

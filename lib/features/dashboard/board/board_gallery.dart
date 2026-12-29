@@ -22,6 +22,7 @@ import 'board_controller.dart';
 import 'board_layout.dart';
 import 'board_packing.dart';
 import 'board_shown.dart';
+import '../../../core/widgets/bar/rail_frame.dart';
 import 'tile_registry.dart';
 import 'tiles/custom_panel_tile.dart';
 
@@ -56,7 +57,7 @@ Future<void> showTileCatalogue(BuildContext context, {BoardRect? at}) async {
   final page = Navigator.of(context, rootNavigator: true).context;
   final board = container.read(boardControllerProvider);
   final registry = container.read(tileRegistryProvider);
-  final floats = container.read(coreFloatsProvider);
+  final floats = BarHost.of(context) || container.read(coreFloatsProvider);
   final t = context.l10n;
 
   final own = {
@@ -132,7 +133,7 @@ Future<void> showTileCatalogue(BuildContext context, {BoardRect? at}) async {
         : here.tiles.where((tile) => tile.type == id).firstOrNull?.id;
     return;
   }
-  _place(container, type, at: at);
+  _place(container, type, at: at, floats: floats);
 }
 
 /// Mette un widget di [type] sulla plancia, grande quanto il posto [at] nei
@@ -140,6 +141,7 @@ Future<void> showTileCatalogue(BuildContext context, {BoardRect? at}) async {
 void _place(
   ProviderContainer container,
   TileType type, {
+  required bool floats,
   BoardRect? at,
   Map<String, Object?> config = const {},
 }) {
@@ -171,7 +173,7 @@ void _place(
         : (board) => asShown(
             board,
             container.read(tileRegistryProvider),
-            coreFloats: container.read(coreFloatsProvider),
+            coreFloats: floats,
           ),
   );
   unawaited(controller.flush());
@@ -188,6 +190,7 @@ Future<void> createBoardPanel(BuildContext context, {BoardRect? at}) async {
   final type = container.read(tileRegistryProvider).byId(kCustomTileType);
   if (type == null) return;
 
+  final floats = BarHost.of(context) || container.read(coreFloatsProvider);
   final home = boardPanelsFolder();
   final projects = await container
       .read(workspaceProjectsProvider.future)
@@ -221,6 +224,7 @@ Future<void> createBoardPanel(BuildContext context, {BoardRect? at}) async {
     writeFirstPanelContent(made.root, rel, first);
   }
   _place(
+    floats: floats,
     container,
     type,
     at: at,

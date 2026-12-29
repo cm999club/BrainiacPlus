@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-import '../../companion/core_providers.dart';
+import '../../../core/widgets/bar/core_elsewhere.dart';
 import '../../../core/widgets/bar/bar_metrics.dart';
 import '../../../core/widgets/bar/rail_frame.dart';
 import '../../../core/widgets/bar/island_bar.dart';
@@ -1521,7 +1521,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   }
 
   bool get _brainiacFloats =>
-      !ref.watch(coreOutsideProvider) &&
+      !coreElsewhere(context, ref) &&
       ref.watch(
         extendedSettingsProvider.select(
           (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,

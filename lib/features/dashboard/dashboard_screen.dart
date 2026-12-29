@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/bar/core_elsewhere.dart';
 import '../workspace3d/providers/room_agent_provider.dart';
 import '../connections/echo/echo_hub.dart' show echoHubSyncProvider;
 import '../connections/whatsapp/whatsapp_providers.dart'
@@ -15,7 +16,6 @@ import '../connections/gateway/gateway_providers.dart';
 import '../../core/providers/linux_window_lifecycle_provider.dart';
 import 'controllers/window_bus_provider.dart';
 import 'control_center/control_center_host.dart';
-import '../companion/core_providers.dart';
 import '../companion/companion_host.dart' show companionStartProvider;
 import 'controllers/chat_overlay_request_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -440,7 +440,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   bool get _coreFloats =>
-      !ref.watch(coreOutsideProvider) &&
+      !coreElsewhere(context, ref) &&
       ref.watch(
         extendedSettingsProvider.select(
           (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,

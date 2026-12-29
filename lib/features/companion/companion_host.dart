@@ -140,6 +140,7 @@ CompanionInputs readCompanionInputs(Ref ref) {
   final settings = ref.read(extendedSettingsProvider);
   final capture = ref.read(voiceCaptureProvider);
   final tasks = ref.read(backgroundAgentQueueProvider).tasks;
+  final chat = ref.read(aiChatControllerProvider);
   final now = DateTime.now();
   return CompanionInputs(
     on: settings.coreOnScreen,
@@ -148,7 +149,7 @@ CompanionInputs readCompanionInputs(Ref ref) {
     recording: capture == VoiceCaptureState.recording,
     transcribing: capture == VoiceCaptureState.transcribing,
     level: ref.read(ambientLevelProvider).valueOrNull ?? 0,
-    chatBusy: ref.read(aiChatControllerProvider).isLoading,
+    chatBusy: chat.isLoading,
     agentsRunning: tasks.where((t) => t.status == TaskStatus.running).length,
     needsYou: tasks.any((t) => t.status == TaskStatus.needsInput),
     justDone: tasks.any(
@@ -164,7 +165,7 @@ CompanionInputs readCompanionInputs(Ref ref) {
     caption: ref.read(companionCaptionProvider),
     notices: ref.read(coreNoticesProvider),
     talk: [
-      for (final l in coreTalkOf(ref.read(aiChatControllerProvider).messages))
+      for (final l in coreTalkOf(chat.messages, running: chat.isLoading))
         CoreLine(you: l.you, text: _outside(l.text)),
     ],
     ear: ref.read(ambientListeningProvider) != AmbientState.off,

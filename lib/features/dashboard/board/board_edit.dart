@@ -12,6 +12,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/widgets/bar/rail_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_icons.dart';
@@ -290,6 +292,7 @@ class TileMenu {
           ),
         );
       case TileAction.size:
+        final inBar = BarHost.of(context);
         final span = await showTileSizeDialog(
           context,
           type: type!,
@@ -298,7 +301,7 @@ class TileMenu {
         );
         if (span == null || !controller.mounted) return;
         final registry = ref.read(tileRegistryProvider);
-        final floats = ref.read(coreFloatsProvider);
+        final floats = inBar || ref.read(coreFloatsProvider);
         controller.resize(
           tile.id,
           span,
