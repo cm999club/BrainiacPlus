@@ -957,12 +957,21 @@ void main() {
         ),
       );
 
-      final result = await runner.run('tre comandi', signal: signal);
+      final told = <AgentStep>[];
+      final result = await runner.run(
+        'tre comandi',
+        signal: signal,
+        onStep: told.add,
+      );
 
       expect(ran, hasLength(1));
       expect(ran.single, contains('echo 1'));
       expect(result.endReason, SegmentEndReason.cancelled);
       expect(result.resume, isNull);
+      // What was already under way is told all the same: a post that went out
+      // while the person pressed «Ferma» must not stay unsaid.
+      expect(told.single.results.single.output, contains('ran: echo 1'));
+      expect(result.steps.single.results.single.ok, isTrue);
     });
 
     test('Ferma during the verify the runner runs at done: the task is not '

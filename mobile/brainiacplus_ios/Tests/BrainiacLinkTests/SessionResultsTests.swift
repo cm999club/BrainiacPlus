@@ -135,6 +135,9 @@ final class ComputerReadsTests: XCTestCase {
         XCTAssertEqual(ComputerCopy.machine(status), "CPU 42 % · memoria 67 % · disco 55 %")
         XCTAssertEqual(ComputerCopy.agentStatus("running"), "al lavoro")
         XCTAssertNil(ComputerCopy.engine(nil))
+        XCTAssertEqual(
+            status.internet.map(ComputerCopy.internet),
+            "Computer · Collegato alla rete, ma internet non risponde")
         XCTAssertNil(ComputerCopy.projectName(nil))
     }
 }

@@ -30,13 +30,13 @@ class _FloatingGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(11),
     child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Neon.deep.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           border: Border.all(color: Neon.lilac.withValues(alpha: 0.22)),
         ),
         child: Padding(padding: const EdgeInsets.all(3), child: child),
@@ -60,7 +60,7 @@ Widget _toolButton({
   disabledColor: Colors.white24,
   style: IconButton.styleFrom(
     backgroundColor: active ? Neon.violet.withValues(alpha: 0.65) : null,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
   ),
   visualDensity: VisualDensity.compact,
   constraints: const BoxConstraints.tightFor(width: 32, height: 32),

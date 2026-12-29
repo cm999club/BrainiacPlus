@@ -30,6 +30,8 @@ class Ds4ActionResult {
 class Ds4ControlService {
   final ProcessRunner _runner;
   final String _home;
+
+  /// Linux, or a Mac: `ds4ctl` is a script for both.
   final bool _isLinux;
   final bool Function(String path) _pathExists;
 
@@ -60,7 +62,7 @@ class Ds4ControlService {
        _gpuHolder = gpuHolder ?? _probeGpuHolders,
        _runner = runner ?? const SystemProcessRunner(),
        _home = home ?? (userHomeDir() ?? ''),
-       _isLinux = isLinux ?? Platform.isLinux,
+       _isLinux = isLinux ?? (Platform.isLinux || Platform.isMacOS),
        _pathExists = pathExists ?? ((p) => File(p).existsSync());
 
   /// Fixed location of the control script.
@@ -92,12 +94,12 @@ class Ds4ControlService {
     return (id: id, name: name == null || name.isEmpty ? null : name);
   }
 
-  /// Whether lifecycle control can work here at all (Linux + script present).
+  /// Whether lifecycle control can work here at all (Linux or macOS, script present).
   bool get isAvailable => _isLinux && _pathExists(scriptPath);
 
   /// Why control is unavailable, phrased for the user; null when available.
   String? get unavailableReason {
-    if (!_isLinux) return 'Il controllo di DS4 funziona solo su Linux.';
+    if (!_isLinux) return 'Il controllo di DS4 funziona solo su Linux e Mac.';
     if (!_pathExists(scriptPath)) {
       return 'Script di controllo non trovato in $scriptPath: avvia DS4 '
           'da terminale, o ripristina la cartella ~/ai.';
@@ -180,12 +182,14 @@ class Ds4ControlService {
     }
   }
 
-  /// Whether a model id is one ds4 serves (DeepSeek, GLM, Qwen Flash Next).
+  /// Whether a model id is one ds4 serves (DeepSeek, GLM, Qwen Flash Next and
+  /// Qwen4-35B).
   static bool isDs4Model(String id) {
     final lower = id.toLowerCase();
     return lower.contains('deepseek') ||
         lower.contains('glm') ||
-        lower.contains('flash-next');
+        lower.contains('flash-next') ||
+        lower.contains('qwen4');
   }
 
   /// Start the DS4 server. `ds4ctl start` blocks until the server answers its

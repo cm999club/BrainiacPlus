@@ -410,7 +410,7 @@ class _RouteSteps extends StatelessWidget {
               color: l == now
                   ? color.withValues(alpha: 0.22)
                   : Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: l == now
                     ? color.withValues(alpha: 0.8)

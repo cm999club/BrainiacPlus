@@ -203,7 +203,7 @@ class WireframeView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: HudTheme.accent,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         label,
@@ -261,7 +261,7 @@ class _Box extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
     ),
     child: child,
@@ -280,7 +280,7 @@ class _ImageSlot extends StatelessWidget {
     height: height,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      borderRadius: flat ? null : BorderRadius.circular(8),
+      borderRadius: flat ? null : BorderRadius.circular(6),
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
@@ -333,7 +333,7 @@ class PreviewThumb extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: const Color(0xFF14112A),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: selected
               ? HudTheme.violetSoft
@@ -410,7 +410,7 @@ class OptionPreviewPane extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: const Color(0xFF14112A),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: HudTheme.violetSoft.withValues(alpha: 0.4)),
         boxShadow: [
           BoxShadow(

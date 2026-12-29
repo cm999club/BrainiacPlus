@@ -15,8 +15,8 @@ import '../widgets/chat/tool_presenter.dart';
 import 'app_results.dart';
 import 'tool_box_frame.dart';
 
-/// The boxes of the app's own tools: WhatsApp, the database, the search on
-/// the web and GitHub.
+/// The boxes of the app's own tools: WhatsApp, Instagram, the database, the
+/// search on the web and GitHub.
 class AppToolPresenter extends ToolPresenter {
   const AppToolPresenter();
 
@@ -24,6 +24,7 @@ class AppToolPresenter extends ToolPresenter {
   bool handles(ToolOutcome outcome) =>
       const {
         ToolType.whatsapp,
+        ToolType.instagram,
         ToolType.search,
         ToolType.github,
       }.contains(outcome.tool) ||
@@ -33,6 +34,7 @@ class AppToolPresenter extends ToolPresenter {
   Widget? icon(BuildContext context, ToolOutcome outcome, double size) {
     final logo = switch (outcome.tool) {
       ToolType.whatsapp => ServiceLogo.whatsApp,
+      ToolType.instagram => ServiceLogo.instagram,
       ToolType.github => ServiceLogo.github,
       _ => null,
     };
@@ -64,6 +66,16 @@ class AppResultBox extends StatelessWidget {
       ),
       final WaConversation r => _whatsapp(context, r.name, _Conversation(r)),
       final WaOutgoing r => _outgoing(context, r),
+      final IgPublished r => _instagram(
+        t.igDone(r.account),
+        (r.opens, r.link == null ? t.igOpenProfile : t.igOpen),
+        _Published(r),
+        status: (AppIcons.check, HudTheme.ok),
+      ),
+      final IgPosts r => _instagram(t.igLast(r.account), (
+        r.profile,
+        t.igOpenProfile,
+      ), BoxLines(children: [for (final one in r.posts) _PostLine(one)])),
       final DbMigration r => _Migration(r),
       final DbRows r => ToolBoxFrame(
         name: r.label,
@@ -130,7 +142,7 @@ class _IconTile extends StatelessWidget {
     height: 34,
     decoration: BoxDecoration(
       color: HudTheme.violetSoft.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Icon(icon, size: 18, color: HudTheme.violetSoft),
   );
@@ -210,7 +222,7 @@ class _ChatLine extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: HudTheme.ok,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(7),
                           ),
                           child: Text(
                             '${chat.unread}',
@@ -327,8 +339,8 @@ class _Bubble extends StatelessWidget {
                   ? HudTheme.ok.withValues(alpha: 0.2)
                   : Colors.white.withValues(alpha: 0.09),
               borderRadius: BorderRadiusDirectional.only(
-                topStart: const Radius.circular(14),
-                topEnd: const Radius.circular(14),
+                topStart: const Radius.circular(9),
+                topEnd: const Radius.circular(9),
                 bottomStart: Radius.circular(m.mine ? 14 : 4),
                 bottomEnd: Radius.circular(m.mine ? 4 : 14),
               ),
@@ -413,6 +425,138 @@ Widget _outgoing(BuildContext context, WaOutgoing r) {
   );
 }
 
+// --------------------------------------------------------------- Instagram
+
+Widget _instagram(
+  String headline,
+  (Uri, String) open,
+  Widget child, {
+  (IconData, Color)? status,
+}) => ToolBoxFrame(
+  name: ServiceLogo.instagram.label,
+  mark: const ServiceMark(logos: [ServiceLogo.instagram], size: 34),
+  headline: headline,
+  status: status,
+  action: BoxLink(url: open.$1, tooltip: open.$2, icon: AppIcons.externalLink),
+  child: child,
+);
+
+const _postText = TextStyle(fontSize: 13.5, height: 1.4);
+
+/// What went public: its words, the file, who was invited.
+class _Published extends StatelessWidget {
+  const _Published(this.post);
+  final IgPublished post;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final p = post;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 11, 14, 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Its words are under it all the same: they are to be added there.
+          if (p.captionLost)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: BoxFact(
+                AppIcons.warning,
+                t.igCaptionLost,
+                color: HudTheme.amber,
+                maxLines: 3,
+              ),
+            ),
+          if (p.text case final text?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Text(
+                text,
+                maxLines: p.captionLost ? null : 4,
+                overflow: p.captionLost ? null : TextOverflow.ellipsis,
+                style: _postText,
+              ),
+            ),
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            children: [
+              BoxFact(
+                p.story ? AppIcons.timer : AppIcons.fileVideo,
+                '${p.story ? t.igStory : t.igReel} · ${p.file}',
+              ),
+              if (p.collaborators.isNotEmpty)
+                BoxFact(
+                  AppIcons.people,
+                  t.igWith([for (final c in p.collaborators) '@$c'].join(', ')),
+                  maxLines: 2,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PostLine extends StatelessWidget {
+  const _PostLine(this.post);
+  final IgPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final p = post;
+    Widget count(IconData icon, int n, String said) => Semantics(
+      label: said,
+      excludeSemantics: true,
+      child: BoxFact(icon, MaterialLocalizations.of(context).formatDecimal(n)),
+    );
+    return BoxTap(
+      link: p.link,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _IconTile(p.reel ? AppIcons.fileVideo : AppIcons.fileImage),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  p.text ?? t.igNoCaption,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: p.text == null ? boxQuiet(13.5) : _postText,
+                ),
+                const SizedBox(height: 3),
+                Wrap(
+                  spacing: 13,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      [
+                        p.reel ? t.igReel : t.igPlainPost,
+                        if (p.at case final at?) stampOf(context, at),
+                      ].join(' · '),
+                      style: boxQuiet(12),
+                    ),
+                    if (p.likes case final n?)
+                      count(AppIcons.likes, n, t.igLikes(n)),
+                    if (p.comments case final n?)
+                      count(AppIcons.comments, n, t.igComments(n)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ---------------------------------------------------------------- Database
 
 Widget _databaseMark(String server) => server.toLowerCase().contains('supabase')
@@ -495,7 +639,7 @@ class _ChangeLine extends StatelessWidget {
               height: 26,
               decoration: BoxDecoration(
                 color: tone.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(sign, size: 14, color: tone),
             ),

@@ -22,12 +22,20 @@ class EngineMark extends ConsumerWidget {
   final double size;
   final double gap;
 
+  /// How far apart in height Personalizzato's three logos sit
+  /// ([ServiceMark.stagger]); nothing for an engine with one logo.
+  final double stagger;
+
   const EngineMark({
     super.key,
     required this.engine,
     this.size = 16,
     this.gap = 0,
+    this.stagger = 0,
   });
+
+  /// The stagger of an engine card: its title and its watermark.
+  static const double cardStagger = 0.45;
 
   /// The width of [engine]'s mark at [size], without the gap: one logo is
   /// [size] wide, Personalizzato's three [ServiceMark.widthOf].
@@ -36,6 +44,20 @@ class EngineMark extends ConsumerWidget {
         ServiceLogos(:final logos) => ServiceMark.widthOf(logos.length, size),
         ModelBrandLogo() => size,
       };
+
+  /// The height of [engine]'s mark at [size], staggered by [stagger].
+  static double heightOf(
+    LocalAiBackend engine, {
+    required double size,
+    double stagger = 0,
+  }) => switch (engineLogo(engine)) {
+    ServiceLogos(:final logos) => ServiceMark.heightOf(
+      logos.length,
+      size,
+      stagger: stagger,
+    ),
+    ModelBrandLogo() => size,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,6 +73,7 @@ class EngineMark extends ConsumerWidget {
         logos: logos,
         size: size,
         gap: gap,
+        stagger: stagger,
       ),
       ModelBrandLogo(:final brand) => ModelMark.brand(
         brand: brand,

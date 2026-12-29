@@ -674,7 +674,7 @@ class _Row extends StatelessWidget {
     ];
     return InkWell(
       key: ValueKey('expense.row.${e.id}'),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       onTap: () => list.onOpen(e),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(4, 8, 0, 8),
@@ -685,7 +685,7 @@ class _Row extends StatelessWidget {
               height: 34,
               decoration: BoxDecoration(
                 color: expenseKindColor(e.kind).withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
               ),
               child: Icon(
                 entryIcon(e),

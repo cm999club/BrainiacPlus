@@ -60,6 +60,23 @@ class ToolMachine {
     }
   }
 
+  /// What [program] answers to `--version` («obscura 0.3.0»), when its first
+  /// word is [name]; null without it, or without a version.
+  Future<String?> saysVersion(String? program, String name) async {
+    if (program == null) return null;
+    try {
+      final r = await _runner.run(program, const [
+        '--version',
+      ], timeout: const Duration(seconds: 10));
+      final words = r.stdout.trim().split(RegExp(r'\s+'));
+      return words.length > 1 && words.first == name && isToolVersion(words[1])
+          ? words[1]
+          : null;
+    } on Object {
+      return null;
+    }
+  }
+
   /// `pip install` of [packages] (`name==version`) with [python], then
   /// [after] (a tool's own setup).
   Future<ToolOutcome> pipInstall(

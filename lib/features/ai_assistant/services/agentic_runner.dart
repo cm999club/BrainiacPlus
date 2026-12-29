@@ -2307,6 +2307,7 @@ aggiungere altre chiamate nella stessa risposta.''';
       case ToolType.threads:
       case ToolType.room:
       case ToolType.whatsapp:
+      case ToolType.instagram:
       case ToolType.seo:
       case ToolType.computer:
       // Un'immagine non è codice da verificare.

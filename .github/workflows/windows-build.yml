@@ -31,6 +31,14 @@ jobs:
           flutter-version: 3.50.0
           cache: true
       - run: flutter pub get
+      # winget is on the machine but not yet registered for its user: without
+      # this the tests that install a real program find no winget.
+      - name: winget for this user
+        shell: powershell
+        run: |
+          Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
+          Get-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe" | Format-List FullName, Attributes, LinkType
+          & "$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe" --version
       # Git and the .env writers in plain mode, with the real Git for
       # Windows of the runner.
       - name: Git and .env writers in plain mode

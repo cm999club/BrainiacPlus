@@ -47,7 +47,7 @@ class HudPanel extends StatelessWidget {
           : const EdgeInsets.fromLTRB(18, 14, 18, 16),
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.14)),
       ),
       child: Column(

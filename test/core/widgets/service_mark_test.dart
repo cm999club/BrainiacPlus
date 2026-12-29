@@ -73,6 +73,46 @@ void main() {
     ]);
   });
 
+  testWidgets('staggered: the one on top sits lower, the box holds them all, '
+      'and one logo alone stays put', (tester) async {
+    Future<List<Rect>> tiles(List<ServiceLogo> logos) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: ServiceMark(logos: logos, size: 40, stagger: 0.45),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(ServiceMark));
+      return [
+        for (final l in logos)
+          tester
+              .getRect(
+                find.byWidgetPredicate(
+                  (w) => w is LogoTile && w.asset == l.asset,
+                ),
+              )
+              .shift(-box.topLeft),
+        Offset.zero & box.size,
+      ];
+    }
+
+    final three = await tiles([
+      ServiceLogo.claude,
+      ServiceLogo.chatGpt,
+      ServiceLogo.google,
+    ]);
+    expect([for (final r in three.take(3)) r.top], [0, 18, 0]);
+    expect(three.last.height, 58);
+    expect(
+      ServiceMark.heightOf(3, 40, stagger: 0.45),
+      moreOrLessEquals(three.last.height),
+    );
+    final one = await tiles([ServiceLogo.dwarfStar]);
+    expect(one.first.top, 0);
+    expect(one.last.height, 40);
+  });
+
   testWidgets('a tile under another is cut around it, so the surface shows '
       'through', (t) async {
     await t.pumpWidget(_host(const ServiceMark(logos: _trio, size: 24)));

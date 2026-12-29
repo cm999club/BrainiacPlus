@@ -19,8 +19,14 @@ void main() {
     'lib/features/ai_assistant/widgets/chat/message_bubble.dart',
     'lib/features/ai_assistant/widgets/chat/chat_workspace.dart',
     'lib/features/ai_assistant/widgets/chat/chat_sessions_sidebar.dart',
-    'lib/features/ai_assistant/widgets/chat/sidebar_destinations.dart',
-    'lib/core/widgets/app_sidebar.dart',
+    // La barra unica: Isola e Binario.
+    ...(Directory('lib/core/widgets/bar')
+        .listSync()
+        .whereType<File>()
+        .map((f) => f.path)
+        .where((p) => p.endsWith('.dart'))
+        .toList()
+      ..sort()),
     'lib/features/settings/screens/tabs/voice_tab.dart',
     'lib/features/settings/screens/tabs/system_tab.dart',
     'lib/features/settings/screens/modern_settings_screen.dart',

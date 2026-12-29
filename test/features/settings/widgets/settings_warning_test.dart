@@ -56,7 +56,7 @@ void main() {
 
     final box = _box(tester)!;
     expect(box.color, HudTheme.amber.withValues(alpha: 0.08));
-    expect(box.borderRadius, BorderRadius.circular(8));
+    expect(box.borderRadius, BorderRadius.circular(6));
     expect(
       box.border,
       Border.all(color: HudTheme.amber.withValues(alpha: 0.3)),

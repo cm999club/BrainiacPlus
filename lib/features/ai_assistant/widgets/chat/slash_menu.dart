@@ -48,7 +48,7 @@ class SlashMenu extends StatelessWidget {
       constraints: const BoxConstraints(maxHeight: 420),
       decoration: BoxDecoration(
         color: HudTheme.background,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 24),

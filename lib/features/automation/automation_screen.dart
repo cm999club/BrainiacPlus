@@ -57,7 +57,7 @@ class AutomationScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(13),
             ),
             child: Row(
               children: [
@@ -109,7 +109,7 @@ class AutomationScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
               ),
               child: Column(
@@ -151,7 +151,7 @@ class AutomationScreen extends ConsumerWidget {
                         ),
                         decoration: BoxDecoration(
                           color: _getStatusColor(automation.status),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           automation.status.label,
@@ -194,7 +194,7 @@ class AutomationScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(11),
               border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
             ),
             child: Row(

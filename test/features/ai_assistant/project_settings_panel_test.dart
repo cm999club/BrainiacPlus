@@ -13,7 +13,7 @@ import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/project/project_settings_panel.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/adopt_stack_card.dart';
-import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
+import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -254,7 +254,7 @@ void main() {
       expect(find.byKey(const Key('tool-go-missing')), findsOneWidget);
       expect(find.byKey(const Key('tool-go-ok')), findsNothing);
       final icon = t.widget<Icon>(find.byKey(const Key('tool-go-missing')));
-      expect(icon.color, HudTheme.danger);
+      expect(icon.color, GlassInk.danger);
       expect(find.textContaining('go'), findsWidgets);
       expect(find.textContaining('1.22'), findsWidgets);
     });
@@ -268,7 +268,7 @@ void main() {
         probe: _FakeProbe({'go': const ToolCheck('go', ToolState.ok)}),
       );
       final ok = t.widget<Icon>(find.byKey(const Key('tool-go-ok')));
-      expect(ok.color, HudTheme.ok);
+      expect(ok.color, GlassInk.done);
       expect(find.byKey(const Key('tool-go-missing')), findsNothing);
     });
 
@@ -512,7 +512,7 @@ void main() {
       );
       final accented = <String>[];
       span.visitChildren((s) {
-        if (s is TextSpan && s.style?.color == HudTheme.accent) {
+        if (s is TextSpan && s.style?.color == GlassInk.going) {
           accented.add(s.text ?? '');
         }
         return true;

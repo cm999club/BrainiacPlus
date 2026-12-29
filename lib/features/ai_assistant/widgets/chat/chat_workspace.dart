@@ -122,7 +122,7 @@ class _ChatWorkspaceState extends ConsumerState<ChatWorkspace> {
     final withSidebar = prefs.sidebarVisible && available >= sidebarWidth + 640;
     final chatArea = withSidebar ? available - sidebarWidth : available;
     final width = math.min(prefs.readingWidth, chatArea);
-    final radius = BorderRadius.circular(narrow ? 0 : 26);
+    final radius = BorderRadius.circular(narrow ? 0 : 17);
     final chat = Padding(
       padding: EdgeInsets.fromLTRB(
         narrow ? 0 : 16,

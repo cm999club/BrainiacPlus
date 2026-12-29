@@ -32,7 +32,7 @@ import '../../support/find_tooltip.dart';
 // F4 spec §3.7, §5.1, commit 24: the code graph marks the files agents'
 // runs wrote (a ring, and a badge with the last run's tone), with a
 // legend row, a «Esecuzioni sui file» switch in Display and a header
-// «◯ N FILE SCRITTI DA AGENTI». A tap on the header or on a legend entry
+// «◯ N file scritti da agenti». A tap on the header or on a legend entry
 // highlights them («Evidenzia», transient, D14); nothing else is saved.
 
 int _m(RunTone tone) => tone.index + 1;
@@ -361,7 +361,7 @@ void main() {
       expect(
         find.descendant(
           of: _header,
-          matching: find.text('6 FILE SCRITTI DA AGENTI'),
+          matching: find.text('6 file scritti da agenti'),
         ),
         findsOne,
       );
@@ -407,14 +407,10 @@ void main() {
 
     testWidgets('where the title leaves less room, the header is shorter; '
         'the title never gives way to it', (tester) async {
-      // The test font is wide: at 1100 the whole phrase does not fit.
-      await _open(tester, _screen(), const Size(1100, 768));
-      expect(
-        find.descendant(of: _header, matching: find.text('6 DA AGENTI')),
-        findsOne,
-      );
+      await _open(tester, _screen(), const Size(900, 768));
+      expect(find.descendant(of: _header, matching: find.text('6')), findsOne);
       expect(tester.getSemantics(_header).label, '6 file scritti da agenti');
-      expect(find.text('GRAFO DEL CODICE · rete7'), findsOne);
+      expect(find.text('rete7'), findsOne);
     });
 
     testWidgets('no header without runs on the project, nor below 700 px', (

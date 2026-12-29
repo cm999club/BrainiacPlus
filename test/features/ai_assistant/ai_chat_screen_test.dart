@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/services/cloud/cloud_engine_store.dart';
 import 'package:brainiac_plus/core/services/cloud/cloud_provider.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
 import 'package:brainiac_plus/core/widgets/service_mark.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_sessions_controller.dart';
@@ -115,11 +116,11 @@ void main() {
     );
     await tester.pump();
 
-    final appBar = find.byType(AppBar);
+    final bar = find.byType(IslandBar);
     expect(
       find.descendant(
-        of: appBar,
-        matching: findModelLogo(ModelMaker.deepseek, size: 14),
+        of: bar,
+        matching: findModelLogo(ModelMaker.deepseek, size: 20),
       ),
       findsOneWidget,
     );
@@ -182,16 +183,13 @@ void main() {
     );
     await tester.pump();
 
-    final appBar = find.byType(AppBar);
+    final bar = find.byType(IslandBar);
     expect(
-      find.descendant(
-        of: appBar,
-        matching: find.text('claude-opus-5-5 · cloud'),
-      ),
+      find.descendant(of: bar, matching: find.text('claude-opus-5-5 · cloud')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: appBar, matching: find.byType(ServiceMark)),
+      find.descendant(of: bar, matching: find.byType(ServiceMark)),
       findsOneWidget,
     );
     expect(

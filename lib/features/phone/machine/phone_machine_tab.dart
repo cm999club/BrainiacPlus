@@ -188,7 +188,7 @@ class _Verdict extends StatelessWidget {
       key: const ValueKey('phone.machine.verdict'),
       padding: const EdgeInsets.only(bottom: 12),
       child: NeonGlass(
-        radius: 20,
+        radius: 13,
         fill: 0.08,
         glow: hot.isEmpty ? null : color,
         border: hot.isEmpty ? null : color.withValues(alpha: 0.55),
@@ -307,7 +307,7 @@ class _RingTile extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(13),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) =>
@@ -315,7 +315,7 @@ class _RingTile extends StatelessWidget {
               ),
             ),
             child: NeonGlass(
-              radius: 20,
+              radius: 13,
               fill: 0.08,
               padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
               child: Column(
@@ -646,7 +646,7 @@ class _GaugeBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: NeonGlass(
-          radius: 18,
+          radius: 12,
           fill: 0.08,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,7 +706,7 @@ class _FactsGrid extends StatelessWidget {
           SizedBox(
             width: (MediaQuery.sizeOf(context).width - 42) / 2,
             child: NeonGlass(
-              radius: 14,
+              radius: 9,
               fill: 0.06,
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -753,7 +753,7 @@ class _SeriesCard extends StatelessWidget {
       key: ValueKey('phone.machine.spark.${series.label}'),
       padding: const EdgeInsets.only(bottom: 10),
       child: NeonGlass(
-        radius: 18,
+        radius: 12,
         fill: 0.08,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -801,7 +801,7 @@ class _DetailsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NeonGlass(
-      radius: 18,
+      radius: 12,
       fill: 0.06,
       padding: const EdgeInsets.symmetric(horizontal: 4),
       // Il tocco della riga si disegna sul suo Material, sopra il vetro.

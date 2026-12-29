@@ -42,6 +42,8 @@ void main() {
     for (final method in [
       'state',
       'startDrag',
+      'titleDoubleClick',
+      'showWindowMenu',
       'minimize',
       'toggleMaximize',
       'tileWithBrowser',
@@ -56,13 +58,28 @@ void main() {
     expect(source.contains('"maximizedChanged"'), isTrue);
   });
 
-  test('a drag gives Flutter the release before the window manager the '
-      'pointer', () {
+  test('the desktop chooses the side of the buttons and the double click', () {
     final source = code();
-    final release = source.indexOf('release->type=GDK_BUTTON_RELEASE;');
-    final move = source.indexOf('gtk_window_begin_move_drag(');
-    expect(release, isNonNegative);
-    expect(move, greaterThan(release));
+    expect(source.contains('"notify::gtk-decoration-layout"'), isTrue);
+    expect(source.contains('"buttonsLeft"'), isTrue);
+    expect(source.contains('"buttonsLeftChanged"'), isTrue);
+    expect(source.contains('"gtk-titlebar-double-click"'), isTrue);
+  });
+
+  test('a drag and the window menu give Flutter the release before the '
+      'window manager the pointer', () {
+    final source = code();
+    expect(source.contains('release->type=GDK_BUTTON_RELEASE;'), isTrue);
+    for (final (body, taken) in [
+      ('voidstart_move_drag(', 'gtk_window_begin_move_drag('),
+      ('voidshow_window_menu(', 'gdk_window_show_window_menu('),
+    ]) {
+      final from = source.indexOf(body);
+      final release = source.indexOf('release_press_to_flutter(self);', from);
+      expect(from, isNonNegative, reason: body);
+      expect(release, isNonNegative, reason: body);
+      expect(source.indexOf(taken), greaterThan(release), reason: body);
+    }
   });
 
   test('the window is transparent so the rounded corners show through', () {

@@ -159,7 +159,7 @@ abstract final class AutomationInk {
   /// Il pulsante che rinuncia, nelle domande prima di un gesto che non si
   /// disfa: «Tienila» di «Eliminare «nome»?» e «Tieni il mio» di
   /// «Sostituire quello che hai scritto?», che dicono cosa tengono (spec
-  /// §9). Parole al 75 %, come «Annulla» dell'editor; angoli 10; alto 40
+  /// §9). Parole al 75 %, come «Annulla» dell'editor; angoli 7; alto 40
   /// anche sul tema compatto di Linux; il fuoco dell'area.
   ///
   /// Prima ognuna aveva il suo: uno al 92 % con gli angoli a 10, l'altro al
@@ -196,7 +196,7 @@ abstract final class AutomationInk {
     ),
   );
 
-  static final _secondaryRadius = BorderRadius.circular(10);
+  static final _secondaryRadius = BorderRadius.circular(7);
 
   /// L'ingrandimento del testo di [context]; nessuno senza un MediaQuery.
   static TextScaler _textScaler(BuildContext context) =>
@@ -459,7 +459,7 @@ class AutomationStateTile extends StatelessWidget {
         decoration: BoxDecoration(
           color:
               tone?.withValues(alpha: AutomationInk.tileTint) ?? _neutralFill,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(
             color: tone?.withValues(alpha: 0.28) ?? _neutralEdge,
           ),
@@ -585,7 +585,7 @@ class AutomationMenuItemFace extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       foregroundDecoration: focused
           ? BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               border: Border.all(color: HudTheme.violetSoft, width: 2),
             )
           : null,

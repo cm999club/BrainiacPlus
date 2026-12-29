@@ -6,6 +6,7 @@ import '../../../../core/brand_hub/brand_assets.dart';
 import '../../../../core/brand_hub/brand_font_roles.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../hud/hud_theme.dart';
+import 'brand_asset_grid.dart';
 import 'brand_font_preview.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
@@ -90,7 +91,6 @@ class _BrandAssetDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final bytes = _bytes;
     final isFont = kind == BrandAssetKind.font;
-    final isRaster = !rel.endsWith('.svg') && !isFont;
     final canMakePrimary = kind == BrandAssetKind.logo && !isPrimary;
     final isPrimaryLogo = kind == BrandAssetKind.logo && isPrimary;
 
@@ -105,7 +105,7 @@ class _BrandAssetDialog extends StatelessWidget {
         onPressed: () => Navigator.of(context).pop(),
       ),
       body: [
-        _preview(context, isFont: isFont, isRaster: isRaster),
+        _preview(isFont: isFont),
         const SizedBox(height: 14),
         _facts(context, bytes),
         if (isPrimaryLogo) ...[
@@ -175,11 +175,7 @@ class _BrandAssetDialog extends StatelessWidget {
     );
   }
 
-  Widget _preview(
-    BuildContext context, {
-    required bool isFont,
-    required bool isRaster,
-  }) {
+  Widget _preview({required bool isFont}) {
     if (isFont) {
       return BrandFontPreview(
         family: fontFamily ?? _name,
@@ -187,51 +183,18 @@ class _BrandAssetDialog extends StatelessWidget {
         file: BrandAssets.fileIn(projectPath, rel),
       );
     }
-    if (isRaster) {
-      return Container(
-        height: 240,
-        width: double.infinity,
-        clipBehavior: Clip.antiAlias,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          // A checkerboard-free dark well: a transparent logo reads on it.
-          color: Colors.black.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        child: Image.file(
-          File(BrandAssets.fileIn(projectPath, rel)),
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => _unreadable(context),
-        ),
-      );
-    }
     return Container(
-      height: 120,
+      height: 260,
       width: double.infinity,
-      alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Text(
-        context.l10n.bdSvg,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.75),
-          fontSize: 12.5,
-          height: 1.4,
-        ),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(11)),
+      child: BrandAssetPicture(
+        projectPath: projectPath,
+        rel: rel,
+        padding: const EdgeInsets.all(12),
       ),
     );
   }
-
-  Widget _unreadable(BuildContext context) => Text(
-    context.l10n.bdUnreadable,
-    style: TextStyle(color: HudTheme.danger, fontSize: 13),
-  );
 
   /// I dati del file come una scheda a righe: etichetta fissa, valore che va
   /// a capo (un percorso lungo sta su un telefono).
@@ -240,7 +203,7 @@ class _BrandAssetDialog extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.035),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
     ),
     child: Column(
@@ -294,7 +257,7 @@ class _BrandAssetDialog extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: HudTheme.amber.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: HudTheme.amber.withValues(alpha: 0.25)),
     ),
     child: Row(

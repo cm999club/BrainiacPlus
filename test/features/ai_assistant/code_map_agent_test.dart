@@ -290,6 +290,7 @@ void main() {
             'threads',
             'workspace3d',
             'whatsapp',
+            'instagram',
             'seo',
             'computer',
             'generate',

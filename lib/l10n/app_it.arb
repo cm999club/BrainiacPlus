@@ -111,7 +111,6 @@
   "updMainChooseBeta": "Passa alla Beta",
   "updMainOpen": "Vedi su GitHub",
   "updMainUnreachable": "Non riesco a leggere le novità del progetto su GitHub: riprova più tardi.",
-  "settingsHeaderKicker": "IMPOSTAZIONI",
   "settingsHeaderTitle": "Come ragiona, come parla, come si comporta",
   "settingsTabEngine": "Motore",
   "settingsTabAgent": "Agente",
@@ -1394,6 +1393,7 @@
   "commonRestore": "Ripristina",
   "historyUnsavedChanges": "Modifiche non salvate",
   "historyNotSaved": "non salvato",
+  "historyPage": "Cronologia",
   "historyBranches": "Rami del progetto",
   "historyDetached": "versione staccata",
   "historyAheadBehindTooltip": "Commit da pubblicare e da scaricare rispetto a GitHub",
@@ -1569,7 +1569,6 @@
   "historyThrownAwayBack": "Tornano dei commit che avevi buttato via con «Butta via»: GitHub li ha ancora.",
   "historyBringThemBack": "Sì, riportali",
   "historyUpdate": "Aggiorna",
-  "historyCloseEsc": "Chiudi (Esc)",
   "historyChangesOf": "Modifiche di {sha} · {title}",
   "@historyChangesOf": {
     "placeholders": {
@@ -2682,7 +2681,6 @@
     }
   },
   "runsNoneFlagged": "Nessuna esecuzione da guardare: tutte a posto.",
-  "runsTitle": "ESECUZIONI DEGLI AGENTI",
   "runsGrafana": "Apri la dashboard degli agenti in Grafana",
   "runsOpenObsidian": "Apri le esecuzioni in Obsidian",
   "runsVaultWhere": "Vault Obsidian: in {where}",
@@ -3125,21 +3123,12 @@
   "srcNone": "Nessuna fonte ancora.",
   "srcAddUrl": "Aggiungi URL",
   "srcLinkNotebook": "Collega NotebookLM",
-  "srcNotebook": "NotebookLM: {name}",
-  "@srcNotebook": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "srcSendToNotebook": "Invia fonti al notebook",
+  "srcSendToNotebook": "Invia le fonti",
   "srcUnlink": "Scollega",
   "srcOpenInBrowser": "Apri nel browser",
   "srcRemove": "Rimuovi la fonte",
-  "srcAddTitle": "Aggiungi una fonte",
   "srcBadUrl": "Inserisci un indirizzo http:// o https://",
-  "srcPrivacy": "Le domande di ricerca (generate dal modello locale da descrizione e campo) e gli indirizzi delle fonti vanno a Google NotebookLM. Il codice del progetto no.",
+  "srcPrivacy": "A Google vanno le domande, gli indirizzi delle fonti e i file che scegli tu. Il codice del progetto no.",
   "srcReadingNotebooks": "Leggo i notebook…",
   "srcCreateNotebook": "Crea \"{title}\"",
   "@srcCreateNotebook": {
@@ -3150,6 +3139,97 @@
     }
   },
   "srcLink": "Collega",
+  "srcNbWhat": "Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.",
+  "srcNbSources": "{count, plural, =1{1 fonte} other{{count} fonti}}",
+  "@srcNbSources": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbReading": "{count, plural, =1{1 in lettura} other{{count} in lettura}}",
+  "@srcNbReading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbFailed": "{count, plural, =1{1 non letta} other{{count} non lette}}",
+  "@srcNbFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNbRefresh": "Rileggi le fonti del notebook",
+  "srcAsk": "Chiedi",
+  "srcAskTitle": "Chiedi a «{name}»",
+  "@srcAskTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "srcAskHint": "Cosa vuoi sapere dalle tue fonti?",
+  "srcAskNote": "La domanda va a Google. Ognuna è a sé: il notebook non ricorda quella prima.",
+  "srcAskBusy": "Il notebook cerca nelle sue fonti…",
+  "srcAskSources": "Fonti della risposta",
+  "srcAskCopy": "Copia la risposta",
+  "srcAddFile": "Aggiungi file",
+  "srcPickFiles": "Scegli i file per NotebookLM",
+  "srcFileSending": "Invio {name} ({n} di {total})",
+  "@srcFileSending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "srcFilesSent": "{count, plural, =1{1 file inviato a NotebookLM} other{{count} file inviati a NotebookLM}}",
+  "@srcFilesSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcSending": "Invio le fonti…",
+  "srcAlready": "{count, plural, =1{1 c'era già} other{{count} c'erano già}}",
+  "@srcAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcRefused": "{count, plural, =1{Google non ne ha presa 1} other{Google non ne ha prese {count}}}",
+  "@srcRefused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcNeedClient": "Serve prima il tuo accesso a Google: si prepara una volta sola, in Connessioni.",
+  "srcOpenGoogle": "Apri Connessioni → Google",
+  "srcStepApi": "1. Abilita l'API di Gemini Notebook",
+  "srcStepApiWhy": "Si apre la console di Google Cloud: scegli il tuo progetto e premi «Abilita». Basta una volta.",
+  "srcStepSignIn": "2. Accedi con il tuo account",
+  "srcStepSignInWhy": "Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.",
+  "srcSignInAgainTitle": "Accedi di nuovo a NotebookLM",
+  "srcOpenNotebookSite": "Apri NotebookLM",
+  "srcChoose": "Quale notebook usa questo progetto?",
+  "srcFind": "Cerca fra i notebook",
   "agentsBadName": "Nome non valido: servono lettere o numeri",
   "agentsNameTaken": "Un sottoagente «{id}» esiste già: scegli un altro nome",
   "@agentsNameTaken": {
@@ -3271,7 +3351,7 @@
   "idCantSavePng": "Non sono riuscito a salvare il PNG",
   "idCantRemoveLogo": "Non sono riuscito a togliere il logo",
   "idLogo": "Logo",
-  "idLogoHint": "Trascina un file qui o scegline uno: png, jpg, webp, svg. Il logo si salva subito. Senza un'identità salvata, al primo logo viene salvato anche il modulo com'è.",
+  "idLogoHint": "Trascina qui un file o sceglilo: PNG, JPG, WebP o SVG. Si salva subito.",
   "idRemovePng": "Togli il PNG",
   "idRemoveSvg": "Togli l'SVG",
   "idNoLogo": "Nessun logo: il monogramma sta al suo posto.",
@@ -3294,12 +3374,9 @@
   "idPrimary": "Primario",
   "idSecondary": "Secondario",
   "idAccent": "Accento",
-  "idBgLight": "Sfondo · chiaro",
-  "idBgDark": "Sfondo · scuro",
-  "idSurfaceLight": "Superficie · chiara",
-  "idSurfaceDark": "Superficie · scura",
-  "idTextLight": "Testo · chiaro",
-  "idTextDark": "Testo · scuro",
+  "pidBackground": "Sfondo",
+  "pidSurface": "Superficie",
+  "pidText": "Testo",
   "idSuggest": "Suggerisci dal primario",
   "idUndoSuggest": "Rimetti la palette di prima del suggerimento",
   "idNeedsPng": "Serve un PNG",
@@ -3833,8 +3910,8 @@
   "resIntro": "Cerco sul web, leggo le fonti e ti propongo una versione migliorata, con le fonti citate. Niente cambia finché non accetti.",
   "resFocusHint": "Su cosa concentrarmi? (facoltativo)",
   "resUseNlm": "Usa NotebookLM",
-  "resNlmHint": "Interroga il notebook del progetto e le biblioteche condivise. La ricerca di NotebookLM aggiunge al notebook del progetto le fonti che trova: è una modifica del tuo account Google.",
-  "resDeep": "Ricerca profonda (~5 min)",
+  "resNlmHint": "Fa le domande anche al notebook del progetto e alle biblioteche condivise. Le domande vanno a Google.",
+  "resFeed": "Aggiungi al notebook le pagine utili trovate",
   "resStop": "Ferma la ricerca",
   "stkType": "Tipo",
   "stkLanguage": "Linguaggio",
@@ -3937,7 +4014,6 @@
       }
     }
   },
-  "skEmpty": "Nessuna skill ancora.\nCrea il primo playbook del progetto.",
   "skUse": "Usa",
   "skNew": "Nuova skill",
   "skPending": "Proposta in attesa: rivedi",
@@ -5215,7 +5291,6 @@
   "mainEditorOpen": "C'è già un editor aperto: chiudilo, poi «Apri» apre la nuova automazione.",
   "mainYours": "Le tue automazioni",
   "mainFromTemplate": "Parti da un modello",
-  "mainEyebrow": "AUTOMAZIONI",
   "mainHeadline": "Quello che faccio da solo, e quando",
   "mainSubtitle": "Partono solo mentre BrainiacPlus è aperto, una alla volta sulla GPU.",
   "mainNewTip": "Nuova automazione (Ctrl+Maiusc+N)",
@@ -7016,9 +7091,9 @@
     }
   },
   "mcpTplFilesLabel": "File di una cartella",
-  "mcpTplFilesNote": "L'agente legge, scrive e sposta file solo dentro la cartella che scrivi negli argomenti. Sostituisci il percorso d'esempio.",
+  "mcpTplFilesNote": "L'agente legge, scrive e sposta file solo dentro la cartella che scegli qui.",
   "mcpTplGitLabel": "Git (un repository)",
-  "mcpTplGitNote": "Stato, diff, log e commit di un repository. Serve uv (uvx); sostituisci il percorso d'esempio.",
+  "mcpTplGitNote": "Stato, diff, log e commit di un repository. Serve uv (uvx).",
   "mcpTplFetchLabel": "Pagine web",
   "mcpTplFetchNote": "Scarica una pagina web e la passa all'agente come testo. Esce su internet; serve uv (uvx).",
   "mcpTplMemoryLabel": "Memoria a grafo",
@@ -7038,9 +7113,95 @@
   "mcpTplScultaNote": "Modellazione 3D senza Blender: solidi, booleane, rendering di prova ed export STL, 3MF, GLB, STEP. Serve Node (npx). Licenza GPL-3.0: gira come programma a parte, fuori dall'app.",
   "mcpTplContext7Note": "Documentazione aggiornata delle librerie, presa al momento invece che dalla memoria del modello. Server remoto (Upstash): le domande escono su internet. Funziona senza chiave; per più richieste aggiungi l'intestazione Authorization: Bearer <chiave> (chiave gratuita su context7.com).",
   "mcpTplChromeDevtoolsNote": "Un Chrome da guardare dentro: console, rete, prestazioni, clic e schermate (Google, Apache-2.0). Profilo temporaneo (--isolated) e statistiche d'uso spente. Servono Node (npx) e Chrome.",
-  "mcpTplGithubNote": "Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Sostituisci <GITHUB_PAT> con un token personale (github.com/settings/personal-access-tokens) con i soli permessi che vuoi dare.",
+  "mcpTplGithubNote": "Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Il token personale si crea su github.com/settings/personal-access-tokens: dagli i soli permessi che vuoi concedere.",
   "mcpTplSupabaseNote": "Database, tabelle e autenticazione di Supabase chiedendo in chat: il server remoto ufficiale. Si accede con «Accedi» sulla card (OAuth). Parte in sola lettura (read_only=true): toglilo dall'indirizzo per scrivere; con project_ref=<id> resta su un progetto solo.",
   "mcpTplFreefallNote": "Freefall (MIT) vede lo schermo e agisce col suo cancello di sicurezza. Serve uv; prima avvia l'AppImage di Freefall, sennò fa solo prove a secco. Su Linux oggi non muove il mouse: prova a secco, guida e una app alla volta. Di serie usa un modello vision di Ollama (qwen2.5vl:7b) e decide offline: niente esce dal PC finché non cambi le due variabili. Il suo Super+Esc per fermarsi è lo stesso del Core.",
+  "mcpTplObscuraNote": "Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.",
+  "mcpAddSub": "Scegli un modello pronto, oppure porta il tuo server.",
+  "mcpEditSub": "Le modifiche valgono dal prossimo collegamento.",
+  "mcpPickOwn": "Il tuo server",
+  "mcpPickOwnSub": "Incolla dal README o scrivi a mano",
+  "mcpPickSearch": "Cerca un modello",
+  "mcpPickNone": "Nessun modello con queste parole. Aggiungilo come «Il tuo server».",
+  "mcpGroupComputer": "Questo computer",
+  "mcpTplPlaywrightShort": "Apre pagine, clicca e compila moduli",
+  "mcpTplChromeDevtoolsShort": "Console, rete e prestazioni di una pagina",
+  "mcpTplFetchShort": "Legge una pagina come testo",
+  "mcpTplObscuraShort": "Legge pagine pubbliche senza Chrome",
+  "mcpTplGitShort": "Stato, differenze e commit",
+  "mcpTplGithubShort": "Issue, pull request e revisioni",
+  "mcpTplSupabaseShort": "Database e tabelle, in sola lettura",
+  "mcpTplContext7Short": "Documentazione aggiornata delle librerie",
+  "mcpTplFilesShort": "Legge e scrive in una cartella sola",
+  "mcpTplMemoryShort": "Ricorda i fatti fra una chat e l'altra",
+  "mcpTplTimeShort": "Ora di adesso e conversioni",
+  "mcpTplFreefallShort": "Vede lo schermo e agisce, in prova",
+  "mcpTplBlenderShort": "Guida il Blender che hai aperto",
+  "mcpTplScultaShort": "Solidi ed export 3D, senza Blender",
+  "mcpPasteTitle": "Incolla quello che dice il README",
+  "mcpPasteSub": "Un comando, un indirizzo https o il blocco «mcpServers»: i campi si riempiono da soli.",
+  "mcpPasteButton": "Incolla dagli appunti",
+  "mcpPasteFound": "Riconosciuto «{name}». Controlla i campi qui sotto.",
+  "@mcpPasteFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpPasteMany": "Nel testo ci sono {count} server: scegli quale aggiungere.",
+  "@mcpPasteMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpPasteUnknown": "Non ci trovo un comando, un indirizzo https o una configurazione. Puoi scriverli qui sotto.",
+  "mcpByHand": "Oppure a mano",
+  "mcpNeedsYou": "Serve da te",
+  "mcpNeedsNothing": "Non serve altro: puoi aggiungerlo così com'è.",
+  "mcpSlotSecret": "Token o chiave ({name})",
+  "@mcpSlotSecret": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpSlotFolder": "Cartella",
+  "mcpSlotRepository": "Cartella del repository",
+  "mcpSlotChoose": "Scegli…",
+  "mcpSlotFolderLeft": "Scegli una cartella, o scrivi il suo percorso.",
+  "mcpSetup": "Configurazione",
+  "mcpSetupReady": "Già compilata: aprila solo se vuoi cambiarla.",
+  "mcpFactTools": "Parte con {count} strumenti",
+  "@mcpFactTools": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpFactVersion": "Versione {version}",
+  "@mcpFactVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpComesUntrusted": "Entra non fidato: ogni chiamata chiede conferma.",
+  "mcpAllModels": "Tutti i modelli",
+  "mcpInstallFirst": "Prima va installato dal terminale:",
+  "mcpProgramMissing": "{name} non è su questo computer: senza, il server non parte.",
+  "@mcpProgramMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "mcpImport": "Incolla configurazione",
   "mcpJsonHelp": "Incolla il blocco «mcpServers» dal README del server (Claude Desktop, Cursor, VS Code). Solo server locali; arrivano tutti non fidati.",
   "mcpJsonInvalid": "Non è JSON valido: {reason}",
@@ -7223,7 +7384,7 @@
       }
     }
   },
-  "rsNlmMissing": "nlm non trovato",
+  "rsNlmMissing": "da collegare",
   "rsAuthExpired": "accesso scaduto",
   "rsNotAnswering": "non risponde",
   "rsCheckNlm": "Controlla NotebookLM",
@@ -7237,16 +7398,9 @@
       }
     }
   },
-  "rsOptional": "Facoltativo: serve la CLI nlm (notebooklm-mcp-cli).",
+  "rsOptional": "Facoltativo. Si collega con il tuo account Google, da qui o dalle Fonti di un progetto.",
   "rsNoNotebooks": "Nessun notebook nell'account.",
-  "rsSources": "{count, plural, =1{1 fonte} other{{count} fonti}} · Biblioteca condivisa",
-  "@rsSources": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "rsLibrary": "Biblioteca condivisa",
   "rsGone": "non più nell'account",
   "rsLibrariesOnly": "Le biblioteche sono interrogate solo nei progetti collegati a NotebookLM",
   "rrVlmNote": "Il suo encoder è un modello che vede (Qwen-VL): in ComfyUI può scrivere un prompt da una foto. Per la chat usa il lettore di «Leggere le immagini».",
@@ -8132,8 +8286,6 @@
   "emRefusals": "Rifiuti",
   "emLicense": "Licenza",
   "emProvenance": "Provenienza",
-  "emPickRestartsQwen": "Sceglierlo riavvia Qwen con questo GGUF",
-  "emQwenModel": "Modello di Qwen",
   "emToDownload": "Da scaricare · {size}",
   "@emToDownload": {
     "placeholders": {
@@ -8926,14 +9078,6 @@
   "mmLoaded": "Caricato",
   "mmNextStart": "Al prossimo avvio",
   "eiNoAddress": "nessun indirizzo salvato",
-  "eiHowItWorks": "Come funziona {engine}. ",
-  "@eiHowItWorks": {
-    "placeholders": {
-      "engine": {
-        "type": "String"
-      }
-    }
-  },
   "eiWhere": "Dove vive",
   "eiArchitecture": "Architettura",
   "eiLive": "dal vivo",
@@ -8953,7 +9097,6 @@
       }
     }
   },
-  "edIntro": "Quattro motori: tre server su questa macchina e uno all'indirizzo che scrivi. Il motore decide dove vive il modello e quanto va veloce; la GPU ne regge uno grande per volta.",
   "edNowWatching": "Ora guardi {engine}",
   "@edNowWatching": {
     "placeholders": {
@@ -8970,7 +9113,6 @@
       }
     }
   },
-  "emModel": "Modello",
   "emOllamaDown": "Ollama non risponde: i suoi modelli si vedono quando è acceso.",
   "emReadingOllama": "Leggo i modelli di Ollama…",
   "emNotInstalled": "{model} (non installato)",
@@ -8983,8 +9125,6 @@
   },
   "emNoChatModel": "Nessun modello di chat installato: scaricane uno in «Modelli di Ollama».",
   "emChooseModel": "Scegli un modello",
-  "emOllamaFolder": "Ollama tiene i modelli nella cartella scelta dal suo servizio (variabile OLLAMA_MODELS): da qui non si cambia.",
-  "emAllModels": "Tutti i modelli",
   "emAddress": "Indirizzo",
   "emServerModels": "Modelli del server",
   "emServerDown": "Il server non risponde: non so quali modelli ha. Scrivi il nome.",
@@ -9079,7 +9219,7 @@
   "rpReader": "Lettore in Ollama",
   "rpChoose": "Scegli chi legge le immagini",
   "rpNone": "Nessuno",
-  "rpNoReader": "Nessun modello di Ollama legge le immagini. Qui sotto quelli adatti a questa macchina.",
+  "rpNoReader": "Nessun modello di Ollama legge le immagini. Quelli adatti a questa macchina sono fra i consigliati.",
   "rpDontKnow": "non so quali modelli ha",
   "riManual": "Scrivi un nome a mano",
   "riReaderName": "Nome del lettore",
@@ -9929,7 +10069,6 @@
   "gwSocialLabel": "Può chiedere pubblicazioni social (sempre con la tua approvazione)",
   "cnAssistants": "GLI ASSISTENTI",
   "cnSameBlock": "Il blocco è lo stesso per quasi ogni client MCP: cambia il file in cui va, non la sua forma. Per un client che non è in elenco, cercane il percorso di configurazione nella sua documentazione e incolla lì lo stesso oggetto.",
-  "cnTitle": "CONNESSIONI",
   "cnIntro": "BrainiacPlus può prestare i propri strumenti a un altro assistente: legge i tuoi progetti, le conversazioni, la memoria e le esecuzioni degli agenti, e può chiedergli di indagare qualcosa. È il verso opposto dei «Server MCP» nelle impostazioni, dove sei tu a consumare strumenti altrui.",
   "cnServerBuilt": "Il server è compilato",
   "cnRebuildBinary": "Ricostruisci il binario: quello di prima non nasconde i segreti come questa versione",
@@ -10606,7 +10745,6 @@
   "cafSelectGroup": "Seleziona il gruppo",
   "cafNotLaunchable": "Non avviabile: vedi l'avviso in alto.",
   "cafSearch": "Cerca un'app ArtCraft…",
-  "cafScreenTitle": "APP CREATIVE",
   "cafScreenIntro": "Le app di ArtCraft su questo PC, Flatpak o AppImage: aprile da qui, o chiedi all'assistente («apri foto.png in PhotoCraft»). Si installano e si aggiornano con l'ArtCraft Launcher: quello che installa lì compare qui da solo.",
   "cafToolsCost": "Ogni app accesa aggiunge i suoi strumenti a ogni richiesta dell'agente: accendi solo quelle che usi. La fiducia si decide in {path}.",
   "@cafToolsCost": {
@@ -10964,36 +11102,10 @@
       }
     }
   },
-  "pidLogoSvg": "Il logo è in SVG: si vede sul computer.",
-  "pidLogoTooBig": "Il logo è troppo grande per il telefono: si vede sul computer.",
-  "pidLogoUnreadable": "Il logo non si legge qui: si vede sul computer.",
-  "pidTitle": "Identità · {name}",
-  "@pidTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "pidNone": "Questo progetto non ha ancora un'identità. Creala sul computer, nel pannello Identità.",
-  "pidColors": "Colori",
-  "pidBackground": "Sfondo",
-  "pidSurface": "Superficie",
-  "pidText": "Testo",
-  "pidMono": "Monospazio",
   "pidLogoOf": "Logo di {name}",
   "@pidLogoOf": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "pidNoLogo": "Nessun logo per questo progetto.",
-  "pidNotChosen": "{role} · non scelto",
-  "@pidNotChosen": {
-    "placeholders": {
-      "role": {
         "type": "String"
       }
     }
@@ -13344,29 +13456,9 @@
       }
     }
   },
-  "sbUnavailable": "{what} non disponibile",
-  "@sbUnavailable": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      }
-    }
-  },
-  "sbPercent": "{what} {p} per cento",
-  "@sbPercent": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      },
-      "p": {
-        "type": "int"
-      }
-    }
-  },
   "ctSearch": "Cerca…",
   "ctDiscardDefault": "Quello che hai cambiato qui non viene applicato.",
   "sbCloseMenu": "Chiudi il menu",
-  "sbDestinations": "DESTINAZIONI",
   "sbWorkspace3d": "Workspace V.3D",
   "sbWorkspace3dTip": "La stanza 3D e l'ufficio degli agenti",
   "sbKnowledgeGraph": "Grafo della conoscenza",
@@ -13374,12 +13466,10 @@
   "sbActivityLog": "Registro attività",
   "sbPackages": "Pacchetti",
   "sbConnections": "Connessioni",
-  "sbMachine": "MACCHINA",
   "sbCpu": "Processore",
   "sbMemory": "Memoria",
   "sbGpu": "Scheda grafica",
   "sbDisk": "Disco",
-  "sbFunctions": "FUNZIONI",
   "sbCustomizeBoard": "Personalizza plancia",
   "sbProjectFolders": "Cartelle dei progetti",
   "sbShortcuts": "Scorciatoie da tastiera",
@@ -13388,11 +13478,9 @@
   "ctDiscard": "Scarta",
   "ctCloseEsc": "Chiudi (Esc)",
   "ctBackToBoard": "Torna alla plancia",
-  "ctBrandBack": "BrainiacPlus, torna alla plancia",
   "ctGrid": "Griglia",
   "ctList": "Lista",
   "ctClear": "Svuota",
-  "ctOpenMenu": "Apri il menu",
   "ctLogoOf": "Logo di {name}",
   "@ctLogoOf": {
     "placeholders": {
@@ -14272,7 +14360,6 @@
       }
     }
   },
-  "cgFoldersCaps": "CARTELLE",
   "cgGrowth": "Crescita",
   "cgFolders": "Cartelle",
   "cgBubblePerFolder": "Una bolla per cartella",
@@ -14280,15 +14367,6 @@
   "cgLocalHint": "I file attorno al selezionato",
   "cgLocalPick": "Seleziona un nodo, poi Vicinato",
   "cgLocal": "Vicinato",
-  "cgCodeCaps": "CODICE",
-  "cgTitle": "GRAFO DEL CODICE · {name}",
-  "@cgTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "usPeriodName": "{p, select, today{Oggi} week{7 giorni} month{30 giorni} year{Quest'anno} other{Sempre}}",
   "@usPeriodName": {
     "placeholders": {
@@ -14604,7 +14682,6 @@
   },
   "usChipTip": "Consumi e risparmio dell'AI locale",
   "usChipTipLower": "consumi e risparmio dell'AI locale",
-  "usTitleCaps": "CONSUMI E RISPARMIO",
   "usNothingYet": "Ancora niente",
   "usEmptyBody": "Nessuna risposta registrata finora. Da adesso ogni risposta del modello locale — chat, agenti, automazioni — finisce qui con i suoi token e la corrente che ha usato.",
   "usTokensOut": "Token generati",
@@ -14709,15 +14786,11 @@
   },
   "kgOpen": "Apri",
   "kgOpenCode": "Apri nel grafo del codice",
-  "kgNodes": "NODI",
-  "kgLinks": "COLLEGAMENTI",
-  "kgTitle": "GRAFO DELLA CONOSCENZA",
   "kgAll": "Tutto",
   "kgAllHint": "Tutto il grafo",
   "kgLocalHint": "I nodi attorno al selezionato",
   "baQueued": "In coda",
   "baRunning": "In corso",
-  "raTitle": "Attività recenti",
   "raSubtitle": "Cosa è successo sulla macchina, dal più recente",
   "raEmpty": "Ancora nessuna attività",
   "raEmptyBody": "Comandi, pacchetti e automazioni compariranno qui.",
@@ -14861,11 +14934,9 @@
   "kitUnavailable": "Kit non disponibile",
   "kitLink": "identity.json: collegamento simbolico",
   "kitUnreadable": "identity.json illeggibile",
-  "kitNoIdentityShort": "Nessuna identità",
   "kitApplying": "Applicazione in corso…",
   "kitReapply": "Riapplica",
-  "kitRunSettings": "Impostazioni del progetto: comando di avvio e porta",
-  "kitPanel": "{id, select, identity{Brand} description{Descrizione} rules{Regole} plan{Piano} settings{Impostazioni} other{{id}}}",
+  "kitPanel": "{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Fonti} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}",
   "@kitPanel": {
     "placeholders": {
       "id": {
@@ -14873,32 +14944,142 @@
       }
     }
   },
-  "kitPillDescription": "Descrizione {mark}",
-  "@kitPillDescription": {
+  "kitWhat": "{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Le pagine web da cui l’agente prende le informazioni.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}",
+  "@kitWhat": {
     "placeholders": {
-      "mark": {
+      "id": {
         "type": "String"
       }
     }
   },
-  "kitPillRules": "Regole {mark}",
-  "@kitPillRules": {
+  "kitState": "{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} other{{state}}}",
+  "@kitState": {
     "placeholders": {
-      "mark": {
+      "state": {
         "type": "String"
       }
     }
   },
-  "kitPillPlan": "Piano {progress}",
-  "@kitPillPlan": {
+  "kitVerb": "{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} other{{verb}}}",
+  "@kitVerb": {
     "placeholders": {
-      "progress": {
+      "verb": {
         "type": "String"
       }
     }
   },
-  "kitNoRun": "Nessun comando di avvio salvato",
-  "kitNoIdentityOpen": "Nessuna identità: aprila da Identità",
+  "kitGroup": "{group, select, project{Progetto} agent{Agente} services{Servizi} other{{group}}}",
+  "@kitGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "kitPlanDone": "{done} di {total} fatti",
+  "@kitPlanDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kitRulesOn": "{count, plural, =1{1 attiva} other{{count} attive}}",
+  "@kitRulesOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitSkillsReady": "{count, plural, =1{1 pronta} other{{count} pronte}}",
+  "@kitSkillsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitMemoryNotes": "{count, plural, =1{1 nota} other{{count} note}}",
+  "@kitMemoryNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitAgents": "{count, plural, =1{1 agente} other{{count} agenti}}",
+  "@kitAgents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitPages": "{count, plural, =1{1 pagina} other{{count} pagine}}",
+  "@kitPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitVars": "{count, plural, =1{1 variabile} other{{count} variabili}}",
+  "@kitVars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitApps": "{count, plural, =1{1 app} other{{count} app}}",
+  "@kitApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitDetach": "Stacca",
+  "kitDetachHint": "Stacca come scheda sua, accanto al Kit. Puoi anche trascinarla fuori dalla barra.",
+  "kitReattach": "Riaggancia",
+  "kitFront": "Porta davanti",
+  "kitInWindow": "È staccata: sta in una finestra sua.",
+  "kitInTile": "È staccata: sta in una scheda sua, nella pagina.",
+  "kitDetachedShort": "Staccata",
+  "kitReading": "Leggo il progetto…",
+  "kitStaleHint": "Hai cambiato il brand: i file del progetto hanno ancora quello vecchio.",
+  "kitBrokenHint": "Il file del brand non si legge. Aprilo prima di salvarne uno nuovo.",
+  "kitPort": "Porta {port}",
+  "@kitPort": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "kitCap": "Fino a {usd} $ al mese",
+  "@kitCap": {
+    "placeholders": {
+      "usd": {
+        "type": "String"
+      }
+    }
+  },
+  "kitTabOf": "{name}: {state}",
+  "@kitTabOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
   "kitStaleIdentity": "Identità modificata, non applicata",
   "kitContrast": "Contrasto testo/sfondo {ratio}:1",
   "@kitContrast": {
@@ -14915,45 +15096,35 @@
   "bhFontsLink": "Non riesco a salvare i font: .brainiac è un collegamento simbolico.",
   "bhReplaceBody": "Il file nuovo prende il suo posto nel brand, e questo esce. Se è nel Git del progetto si recupera da lì; altrimenti no.",
   "bhTitle": "HUB DEL BRAND",
-  "bhLogos": "LOGHI",
+  "bhLogos": "Varianti del logo",
   "bhAddLogo": "Aggiungi logo",
-  "bhLogosHint": "Tutte le varianti del logo. La principale è il logo del progetto, lo stesso della scheda Identità.",
+  "bhLogosHint": "Trascina qui un file, o tocca un logo per vederlo grande.",
   "bhNoLogos": "Nessun logo. Aggiungine uno: la variante scelta diventa quella principale.",
-  "bhGraphics": "GRAFICHE",
+  "bhGraphics": "Grafiche",
   "bhAddGraphic": "Aggiungi grafica",
-  "bhGraphicsHint": "Immagini del brand per post, storie e annunci.",
+  "bhGraphicsHint": "Immagini per post, storie e annunci: trascinale qui.",
   "bhNoGraphics": "Nessuna grafica: immagini del brand per post e annunci.",
-  "bhFonts": "FONT",
   "bhAddFont": "Aggiungi font",
-  "bhFontsHint": "Font caricati da file: TTF, OTF, WOFF e WOFF2.",
-  "bhNoFonts": "Nessun file di font caricato: per Google Fonts e i font di sistema basta il menu accanto a un ruolo.",
+  "bhFontsHint": "TTF, OTF, WOFF e WOFF2: trascinali qui.",
+  "bhNoFonts": "Nessun file: servono solo se il font non è di Google né del sistema.",
   "bhApply": "Applica al progetto",
   "bhBuildSite": "Crea sito locale",
   "bhNeedsIdentity": "Serve l'identità del progetto.",
   "bhFooter": "Applica scrive il kit nel progetto, dopo la tua revisione. Crea sito fa una landing statica da aprire nel browser.",
   "bhIdentityLink": "L'identità non si legge né si scrive: .brainiac è un collegamento simbolico.",
-  "brTabIdentity": "Identità",
-  "brTabIdentityHint": "Nome, logo, colori, font",
-  "brTabFiles": "File",
-  "brTabFilesHint": "Loghi, grafiche, font, sito",
-  "bhSiteCaps": "SITO LOCALE",
-  "bhSiteHint": "Una landing statica fatta con l'identità, da aprire nel browser. L'identità si applica ai file del progetto dalla scheda Identità.",
-  "bhGoToIdentity": "Vai a Identità",
-  "bhUploadedFiles": "FILE CARICATI",
-  "bhNoIdentity": "Nessuna identità salvata: il sito ne ha bisogno. Creala nella scheda Identità.",
+  "bhSiteCaps": "Sito locale",
+  "bhSiteHint": "Una pagina pronta col tuo brand, da aprire nel browser.",
+  "bhUploadedFiles": "File dei font",
+  "bhNoIdentity": "Il sito ha bisogno di un nome e dei colori: crea prima il brand.",
   "bhIdentityCaps": "IDENTITÀ",
   "bhIdentityHint": "Nome, tagline e colori del kit: il progetto li legge da qui.",
   "bhShowIdentity": "Mostra il pannello Identità",
   "bhCreateIdentity": "Crea identità",
   "bhEditIdentity": "Modifica identità",
   "bhRoleFonts": "FONT PER RUOLO",
-  "bhRoleFontsHint": "Titoli, Testo e Codice: il nome della famiglia si dà in Identità, la fonte (Google Fonts, sistema o un file) si sceglie dal menu accanto a ogni ruolo.",
-  "bhRoleSourceTip": "Fonte del ruolo",
   "bhSystem": "Sistema",
-  "bhUploaded": "Caricato…",
-  "bhClear": "Togli",
   "bhPickSource": "Scegli da dove prendere il font: Google Fonts, il sistema, o un file che carichi.",
-  "bhPrimaryCaps": "PRINCIPALE",
+  "bhPrimaryCaps": "Principale",
   "bhActions": "Azioni",
   "bhDeleteEllipsis": "Elimina…",
   "bhUploadedFile": "file caricato",
@@ -14986,7 +15157,7 @@
       }
     }
   },
-  "bhIdentityUnreadable": "identity.json non si legge: {reason}. I file qui funzionano lo stesso. Salvala dalla scheda Identità per riscriverlo.",
+  "bhIdentityUnreadable": "identity.json non si legge: {reason}. I file qui funzionano lo stesso. Salva dalla sezione Nome per riscriverlo.",
   "@bhIdentityUnreadable": {
     "placeholders": {
       "reason": {
@@ -15112,12 +15283,11 @@
     }
   },
   "bhUseFor": "Usalo per",
-  "bdPrimaryCallout": "Per cambiare o togliere il logo principale: «Modifica identità» nell'hub.",
+  "bdPrimaryCallout": "Per cambiarlo scegli un altro file, o rendi principale una variante.",
   "bdRoleHint": "Il ruolo scelto usa questo font in tutto il brand.",
   "bdPrimaryHint": "Il logo principale è quello che il kit e il sito usano.",
   "bdReplaceHint": "Un file nuovo prende il suo posto nel brand.",
   "bdDeleteHint": "Il file esce dal brand: se è nel Git del progetto si recupera da lì.",
-  "bdSvg": "SVG: l'anteprima grafica non è disponibile qui, si apre con il programma di sistema.",
   "bdUnreadable": "Il file non si legge come immagine.",
   "bdType": "Tipo",
   "bdSize": "Dimensione",
@@ -15749,8 +15919,6 @@
       }
     }
   },
-  "tbBackToBoard": "Torna alla plancia (Esc)",
-  "tbChats": "Le tue conversazioni (Ctrl+L)",
   "tbDetachVitals": "Stacca i vitali in una finestra",
   "tbNoAgents": "Nessun agente al lavoro",
   "tbDetail": "Dettaglio {part}",
@@ -16343,11 +16511,11 @@
   "rfPending": "Non ancora letto: la scansione del progetto è di prima dell'esecuzione, o è in corso",
   "rfGraph": "Grafo",
   "plSave": "Salva",
-  "plEmpty": "Nessun piano ancora. Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.",
+  "plEmpty": "Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.",
   "plRunNext": "Esegui i prossimi",
   "plRunStep": "Esegui questo passo",
   "plRemoveStep": "Togli il passo",
-  "plAddStep": "Aggiungi un passo…",
+  "plAddStep": "Aggiungi un passo, o incolla un elenco…",
   "plStepN": "Passo {n}",
   "@plStepN": {
     "placeholders": {
@@ -16572,7 +16740,7 @@
     }
   },
   "wzRecheck": "Ricontrolla",
-  "wzBrainEyebrow": "TAPPA 2 · IL CERVELLO",
+  "wzBrainEyebrow": "TAPPA 3 · IL CERVELLO",
   "wzBrainTitle": "Un'AI locale, sulla tua macchina",
   "wzLocalAi": "AI LOCALE",
   "wzBackend": "Backend",
@@ -16592,7 +16760,7 @@
       }
     }
   },
-  "wzStationEyebrow": "TAPPA 6 · LA POSTAZIONE",
+  "wzStationEyebrow": "TAPPA 7 · LA POSTAZIONE",
   "wzStationTitle": "Sempre pronto, dove lavori tu",
   "wzEnterBoard": "Entra nella plancia",
   "wzStartup": "AVVIO",
@@ -16601,7 +16769,7 @@
   "wzProjects": "PROGETTI",
   "wzDefaultRoots": "Cartelle di serie: agent_workspace e ~/sviluppo.",
   "wzPickRoots": "Scegli cartelle",
-  "wzVoiceEyebrow": "TAPPA 3 · LA VOCE",
+  "wzVoiceEyebrow": "TAPPA 4 · LA VOCE",
   "wzVoiceTitle": "Parlargli, e sentirlo rispondere",
   "wzTools": "STRUMENTI",
   "wzCheckingVoice": "Controllo gli strumenti della voce…",
@@ -16623,7 +16791,7 @@
   "wzTruthChat": "Parla ed esegue: la chat lancia comandi e agenti veri, con un'AI che gira tutta in locale.",
   "wzTruthProjects": "Progetti: crea, costruisce e verifica codice in più linguaggi, dalla stessa plancia.",
   "wzTruthAutomations": "Automazioni: azioni pianificate che partono davvero, anche quando non stai guardando.",
-  "wzPhoneEyebrow": "TAPPA 4 · IL TELEFONO",
+  "wzPhoneEyebrow": "TAPPA 5 · IL TELEFONO",
   "wzPhoneTitle": "Parlargli anche da un'altra stanza",
   "wzLater": "Più tardi",
   "wzPhoneHint": "Facoltativo. Un telefono Android o un iPhone diventa il microfono del Core: parli dal divano, il telefono legge la risposta. Si può fare anche dopo, da {where}.",
@@ -17248,7 +17416,6 @@
   "thrTitle": "Titolo",
   "thrGoal": "Obiettivo: cosa deve fare il thread",
   "thrOpen": "Apri thread",
-  "thrEmpty": "Nessun thread. Aprine uno qui o chiedilo alla chat del progetto.",
   "thrAccept": "Accetta",
   "thrStop": "Ferma",
   "thrSend": "Invia",
@@ -17365,6 +17532,13 @@
   "chatPanelDock": "Rimetti a lato",
   "chatPanelFloat": "Stacca il pannello",
   "chatPanelResize": "Trascina per cambiare la misura",
+  "internetOnline": "Internet funziona",
+  "internetConnected": "Collegato alla rete",
+  "internetLimited": "Collegato alla rete, ma internet non risponde",
+  "internetOffline": "Senza rete",
+  "internetComputerOffline": "Computer senza rete",
+  "internetOnComputer": "Computer · {status}",
+  "@internetOnComputer": {"placeholders": {"status": {"type": "String"}}},
   "chatBrowserOpen": "Scegli un browser e aprilo",
   "chatBrowserBeside": "{host}: rimetti il browser accanto alla chat",
   "@chatBrowserBeside": {"placeholders": {"host": {"type": "String"}}},
@@ -17590,7 +17764,7 @@
   "giThreadsBranch": "In un progetto con git ogni thread lavora sul suo ramo thread/<titolo>-<id>, in una copia a parte (un worktree in ~/BrainiacPlus/thread): la tua cartella non cambia.",
   "giThreadsMergeH": "Rivedi e unisci",
   "giThreadsMerge": "Riepilogo e differenze, poi «Unisci» fa un merge --no-ff nel ramo di partenza; un conflitto si annulla. Dopo, copia e ramo si tolgono. Niente push: una pull request solo dallo strumento github.",
-  "wzGithubEyebrow": "TAPPA 5 · GITHUB",
+  "wzGithubEyebrow": "TAPPA 6 · GITHUB",
   "wzGithubTitle": "I tuoi progetti, anche su GitHub",
   "wzGithubHint": "Facoltativo. Con GitHub collegato l'agente pubblica i tuoi progetti, apre pull request e manda i segreti del .env alle Actions, sempre chiedendoti conferma. Si può fare anche dopo, da Connessioni.",
   "extensionsGroupTitle": "ESTENSIONI",
@@ -17813,6 +17987,7 @@
   "waNoDocker": "Docker non è installato su questo PC: senza, l'OpenWA personale non parte.",
   "waDockerUnavailable": "Docker non risponde. Controlla che sia acceso e che tu sia nel gruppo docker.",
   "waMissing": "Il container dell'OpenWA personale non c'è ancora. Crealo una volta con questo comando, poi premi Ricontrolla:",
+  "waInstallBody": "OpenWA non c'è ancora. Lo installo io con Docker: scarico circa 0,6 GB, poi ti mostro il codice da inquadrare col telefono.",
   "waNotOurs": "Il container openwa-personale non viene da ~/ai/compose/whatsapp.yml: l'app non lo comanda.",
   "waStopped": "L'OpenWA personale è spento.",
   "waStarting": "OpenWA si sta avviando…",
@@ -18260,7 +18435,6 @@
   "@jpInstallOllama": {
     "description": "Primo avvio senza Ollama installato."
   },
-  "wzInstallOllama": "Non hai ancora un motore AI? Il più semplice è Ollama: si scarica gratis da ollama.com/download, poi scegli un modello in Impostazioni → Motore.",
   "@wzInstallOllama": {
     "description": "Primo avvio senza Ollama installato."
   },
@@ -18641,6 +18815,7 @@
   "gglSvcCloudRun": "Pubblica e controlla i tuoi servizi online.",
   "gglSvcCloudStorage": "Legge, scrive e cancella i file nei tuoi bucket.",
   "gglSvcDevDocs": "La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l'accesso.",
+  "gglSvcNotebook": "NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.",
   "gglSvcEnableApi": "Abilita l'API",
   "gglSvcConnect": "Collega",
   "gglSvcSignIn": "Accedi",
@@ -18650,9 +18825,6 @@
   "gglSvcOff": "spento nella pagina MCP",
   "machineUnifiedTitle": "Memoria unificata",
   "machineUnifiedNote": "Su questo Mac processore e scheda grafica usano la stessa memoria: la GPU non ha una VRAM sua. Un modello caricato sulla GPU occupa questa RAM.",
-  "aiMacEngines": "Motori su questo Mac",
-  "aiMacEnginesSub": "Ollama e llama.cpp, con la GPU Apple (Metal)",
-  "aiMacIntro": "Su un Mac l'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Tutti e due usano la GPU di Apple Silicon. Niente esce dal Mac.",
   "aiMacMemory": "Memoria unificata: {total} GB, la GPU ne può usare circa {gpu}. Stanno comodi i modelli fino a circa {model} GB.",
   "@aiMacMemory": {"placeholders": {"total": {"type": "String"}, "gpu": {"type": "String"}, "model": {"type": "String"}}},
   "aiMacOllamaHow": "Scarica l'app di Ollama per Mac e aprila: resta nella barra dei menu e risponde qui. Poi scegli un modello qui sotto.",
@@ -18669,7 +18841,6 @@
   "aiLmStudioHow": "Apri LM Studio, scarica un modello e accendi il server locale dalla scheda «Developer»: risponde qui.",
   "aiGetEngine": "Scarica {name}",
   "@aiGetEngine": {"placeholders": {"name": {"type": "String"}}},
-  "aiMacCloud": "Un motore cloud (Anthropic, OpenAI, Gemini, OpenRouter) si accende per progetto, con la chiave nel suo .env: l'elenco è qui sotto.",
   "aiMacChecking": "Controllo…",
   "aiMacInUse": "In uso · risponde su {address}",
   "@aiMacInUse": {"placeholders": {"address": {"type": "String"}}},
@@ -18677,9 +18848,6 @@
   "@aiMacAnswers": {"placeholders": {"address": {"type": "String"}}},
   "aiMacDown": "Non risponde su {address}",
   "@aiMacDown": {"placeholders": {"address": {"type": "String"}}},
-  "aiWinEngines": "Motori su questo PC",
-  "aiWinEnginesSub": "Ollama e llama.cpp, sul tuo computer",
-  "aiWinIntro": "Su Windows l'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Usano la scheda grafica, se c'è. Niente esce dal PC.",
   "aiWinOllamaHow": "Scarica Ollama per Windows e installalo: resta nell'area di notifica e risponde qui. Poi scegli un modello qui sotto.",
   "aiWinLlamaHow": "Con winget, in PowerShell o nel Terminale (il modello d'esempio pesa circa 3 GB):",
   "sysInstallVia": "Installa con {manager}",
@@ -18693,6 +18861,7 @@
   "sysInstallNotHere": "Su questo sistema non c'è un modo per installarlo.",
   "lsLinuxOnly": "Solo su Linux",
   "sysDockerMissing": "Docker non è installato: i servizi che girano in un container non possono partire.",
+  "sysInstallDockerGroup": "Apro Docker al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.",
   "lsKitPrepareStart": "Prepara e avvia",
   "lsKitStart": "Avvia",
   "lsKitTheirs": "File di avvio tuo: l'app non lo tocca",
@@ -18808,10 +18977,10 @@
   "echoStatusNone": "Nessun Echo collegato",
   "echoStatusUp": "{on} di {all} in linea",
   "@echoStatusUp": {"placeholders": {"on": {"type": "int"}, "all": {"type": "int"}}},
-  "echoIntro": "Un Echo sbloccato con il progetto libero echo-dot-assist ascolta la sua parola di attivazione e passa la frase a questo computer: la trascrizione, la risposta e la voce sono quelle di BrainiacPlus, e l'audio non lascia la tua rete. Amazon non c'entra più. Funziona finché l'app è aperta.",
+  "echoIntro": "Sblocchi un vecchio Echo una volta sola: da lì ascolta la sua parola e passa la frase a questo computer. Risponde BrainiacPlus, e l'audio resta nella tua rete. Funziona finché l'app è aperta.",
   "echoNoEars": "Questo computer non può ancora capire le frasi degli Echo: volume, microfono e annunci funzionano, le domande no.",
   "echoNoVoice": "Questo computer non ha una voce: gli Echo non possono rispondere né fare annunci.",
-  "echoLinked": "I TUOI ECHO",
+  "echoLinked": "I tuoi Echo",
   "echoOnline": "In linea",
   "echoListening": "Ascolta…",
   "echoThinking": "Sta rispondendo…",
@@ -18830,14 +18999,14 @@
   "@echoForgetTitle": {"placeholders": {"name": {"type": "String"}}},
   "echoForgetBody": "La app gli toglie la sua chiave e smette di rispondergli. Potrai collegarlo di nuovo, a BrainiacPlus o ad altro.",
   "echoForgetLeft": "Dimenticato, ma l'Echo non ha risposto e tiene ancora la chiave: per collegarlo altrove serve il ripristino dalla sua pagina delle impostazioni.",
-  "echoSay": "ANNUNCIO",
+  "echoSay": "Fai un annuncio",
   "echoSayHint": "Per esempio: la cena è pronta",
-  "echoSayButton": "Dillo su tutti",
+  "echoSayButton": "Dillo",
   "echoSaying": "Lo sto dicendo…",
   "echoSaid": "Detto su {n} Echo",
   "@echoSaid": {"placeholders": {"n": {"type": "int"}}},
   "echoNotSaid": "Nessun Echo l'ha detto: guarda se sono in linea e senza «non disturbare».",
-  "echoAdd": "COLLEGA UN ECHO GIÀ SBLOCCATO",
+  "echoAdd": "Collega un Echo già sbloccato",
   "echoFind": "Cerca nella rete",
   "echoFinding": "Cerco…",
   "echoNoneFound": "Nessun Echo sbloccato risponde. Scrivi il suo indirizzo: lo dice l'installazione, o il tuo router.",
@@ -18851,21 +19020,87 @@
   "echoTaken": "Questo Echo ha già una chiave di un altro sistema, per esempio Home Assistant. Toglilo da lì, oppure scrivi qui la sua chiave. Un Echo serve un assistente per volta.",
   "echoLinkFailed": "Non riesco a collegarlo: {reason}",
   "@echoLinkFailed": {"placeholders": {"reason": {"type": "String"}}},
-  "echoGuide": "Come si prepara un Echo",
-  "echoGuideRisk": "Lo sblocco si fa a mano, da un computer Linux vero, e lo fai tu: BrainiacPlus non lo fa partire mai. Cancella l'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.",
-  "echoGuideStep1": "Leggi il codice del modello sotto l'Echo e cercalo nella tabella qui sotto.",
-  "echoGuideStep2": "Tienilo lontano dal Wi-Fi e dall'app Alexa: un aggiornamento di Amazon può chiudere la strada.",
-  "echoGuideStep3": "Su un computer Linux segui la guida del progetto per il tuo modello: prima lo sblocco, poi «scripts/setup.sh».",
-  "echoGuideStep4": "Conserva la cartella «secrets» che crea: senza la sua chiave non aggiorni più l'Echo.",
-  "echoGuideStep5": "Torna qui e premi «Cerca nella rete». Non aggiungerlo a Home Assistant, che ne prenderebbe il posto.",
-  "echoEffortUsb": "cavo micro-USB, senza aprirlo",
-  "echoEffortOpen": "si apre, contatti senza saldare",
-  "echoEffortSolder": "si apre e si salda",
-  "echoModelTrial": "ancora sperimentale",
-  "echoModelsNot": "Non funzionano: Echo Dot 3 del 2019–20 ({a}) ed Echo Dot 3 con orologio ({b}).",
-  "@echoModelsNot": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "echoGuideRisk": "Lo sblocco lo fai tu, da un computer Linux vero: BrainiacPlus non lo fa partire mai. Cancella l'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.",
+  "echoEffortUsb": "Cavo USB",
+  "echoEffortSolder": "Da saldare",
+  "echoModelTrial": "Sperimentale",
   "echoOpenGuide": "Guida all'installazione",
   "echoOpenProject": "Il progetto su GitHub",
+  "echoWithClock": "{name} con orologio",
+  "@echoWithClock": {"placeholders": {"name": {"type": "String"}}},
+  "echoHeroTitle": "I tuoi vecchi Echo, senza Amazon",
+  "echoHowHear": "L'Echo ti ascolta",
+  "echoHowThink": "Questo computer pensa",
+  "echoHowSpeak": "L'Echo risponde",
+  "echoSayAll": "Tutti",
+  "echoAddHint": "Acceso, e sulla stessa rete di questo computer.",
+  "echoWhich": "Quale Echo hai?",
+  "echoWhichHint": "Gira l'Echo: il codice è scritto in piccolo sulla base, sei fra lettere e numeri.",
+  "echoCodeField": "Per esempio RS03QR",
+  "echoCodeKnown": "È un {name}: si può fare.",
+  "@echoCodeKnown": {"placeholders": {"name": {"type": "String"}}},
+  "echoCodeRefused": "È un {name}: per questo modello non c'è ancora un modo.",
+  "@echoCodeRefused": {"placeholders": {"name": {"type": "String"}}},
+  "echoCodeUnknown": "Non conosco questo codice. Ricontrollalo, o cercalo nella pagina del progetto.",
+  "echoOpenModel": "Apri la guida",
+  "echoGroupEasy": "Senza aprirlo",
+  "echoGroupEasyHint": "Basta un cavo micro-USB: comincia da questi.",
+  "echoGroupHard": "Da aprire",
+  "echoGroupHardHint": "Tre fili da saldare sulla scheda: serve mano ferma.",
+  "echoGroupNot": "Simili, ma non si può",
+  "echoGroupNotHint": "Da fuori sono uguali a un Echo Dot 3: li distingue solo il codice.",
+  "echoNotYet": "Non si può ancora",
+  "echoGuideFor": "Prepara il tuo {name}",
+  "@echoGuideFor": {"placeholders": {"name": {"type": "String"}}},
+  "echoGuideBack": "Tutti i modelli",
+  "echoGuideProgress": "{done} passi su {all}",
+  "@echoGuideProgress": {"placeholders": {"done": {"type": "int"}, "all": {"type": "int"}}},
+  "echoGuideFinished": "Fatto: di' «Alexa» e chiedigli qualcosa.",
+  "echoStepDone": "Fatto",
+  "echoStepUndo": "Da rifare",
+  "echoCopy": "Copia il comando",
+  "echoCopied": "Copiato",
+  "echoStepCode": "Controlla il codice",
+  "echoStepCodeText": "Sotto l'Echo dev'esserci scritto {code}. Se il codice è un altro, anche con la stessa forma, fermati: questa guida non vale per lui.",
+  "@echoStepCodeText": {"placeholders": {"code": {"type": "String"}}},
+  "echoStepAlone": "Tienilo lontano da Amazon",
+  "echoStepAloneText": "Niente Wi-Fi, niente app Alexa, e per ora staccato dalla corrente: un aggiornamento può chiudere la strada. Più è vecchio il programma che ha dentro, più è facile che lo sblocco riesca.",
+  "echoStepPc": "Prepara un computer Linux",
+  "echoStepPcText": "Linux dev'essere sul computer vero, anche da una chiavetta USB: macchine virtuali, WSL e macOS non vanno bene. Nel terminale scarica il progetto:",
+  "echoHostLinux": "Questo computer ha Linux: puoi usare questo.",
+  "echoHostMac": "Questo è un Mac: lo sblocco va fatto da un altro computer. Poi l'Echo si usa anche da qui.",
+  "echoHostWindows": "Questo è Windows: lo sblocco va fatto da Linux. Poi l'Echo si usa anche da qui, ma solo per volume, microfono e annunci.",
+  "echoOpenWindows": "Finire da Windows un Echo già sbloccato",
+  "echoStepCable": "Trova il cavo giusto",
+  "echoStepCableText": "Un cavo micro-USB che porti anche i dati, non solo la corrente. Quando attaccarlo te lo dice l'installazione.",
+  "echoStepWires": "Aprilo e collega tre fili",
+  "echoStepWiresText": "Taglia un cavo USB con la spina grande (USB-A) e salda tre fili sulla scheda dell'Echo. La corrente arriva sempre dal suo alimentatore, mai dal cavo.",
+  "echoWireBlack": "Nero",
+  "echoWireWhite": "Bianco",
+  "echoWireGreen": "Verde",
+  "echoWireRed": "Rosso",
+  "echoWireNone": "A niente: isola la punta",
+  "echoPadCentre": "Quella al centro delle nove",
+  "echoPadBelow": "Quella sotto il centro",
+  "echoPadBelowLeft": "L'angolo a sinistra di quella",
+  "echoPadNever": "{pad} porta 12 volt: coprila col nastro prima di saldare.",
+  "@echoPadNever": {"placeholders": {"pad": {"type": "String"}}},
+  "echoHolderText": "Senza saldare: un supporto stampato in 3D tiene i fili premuti sulla scheda. Se si muove, lo sblocco si interrompe e si riprova.",
+  "echoOpenHolder": "Supporto da stampare",
+  "echoOpenPage": "Pagina del modello",
+  "echoStepSetup": "Avvia l'installazione guidata",
+  "echoStepSetupText": "Dal terminale, nella cartella del progetto. Ti accompagna passo per passo, controlla l'Echo e, se la interrompi, riparte da dove eri. Prima di cancellare l'Echo ti fa scrivere «yes».",
+  "echoStepSetupAll": "Per questo modello pensa anche allo sblocco: segui quello che chiede, compreso quando staccare e riattaccare la corrente.",
+  "echoStepUnlock": "Sblocca a mano",
+  "echoStepUnlockText": "A un certo punto l'installazione si ferma e ti manda alla discussione del tuo modello su XDA: lo sblocco lo fai tu, come dice lì, dal primo messaggio. Quando hai finito premi Invio nel terminale: controlla e prosegue.",
+  "echoOpenThread": "Discussione su XDA",
+  "echoStepHand": "Segui la pagina del modello",
+  "echoStepHandText": "Per questo Echo l'installazione guidata non c'è ancora: sblocco e installazione si fanno a mano, un comando alla volta, come dice la sua pagina.",
+  "echoStepKeep": "Metti al sicuro la chiave",
+  "echoStepKeepText": "Copia da parte il file «secrets/update.key» che l'installazione ha creato: senza, non aggiorni più l'Echo dal computer.",
+  "echoStepLink": "Collegalo a BrainiacPlus",
+  "echoStepLinkText": "Con l'Echo acceso e sulla stessa rete di questo computer. Non aggiungerlo a Home Assistant, che ne prenderebbe il posto: un Echo serve un assistente per volta.",
+  "echoLegal": "Echo e Alexa sono marchi di Amazon, che non c'entra con BrainiacPlus. Lo sblocco è lavoro di R0rt1z2 e di gamer-firebreak, il programma sull'Echo di echo-dot-assist. Disegni nostri.",
   "expTabAi": "Consumi AI",
   "expTab": "Le mie spese",
   "expUpload": "Carica una bolletta",
@@ -20739,5 +20974,667 @@
   "pacUseAgent": "Passa ad Agente",
   "pacReadyTitle": "Ora l'agente può lavorare",
   "pacReadyBody": "Rimanda la richiesta di prima e la esegue sul computer.",
-  "pacResend": "Rimanda la richiesta"
+  "pacResend": "Rimanda la richiesta",
+  "igTitle": "Instagram",
+  "igSub": "Reel e storie video sui tuoi profili, dal computer.",
+  "igStatusTodo": "da collegare",
+  "igStatusKey": "chiave da rifare",
+  "igStatusReady": "{count, plural, one{un profilo} other{{count} profili}}",
+  "@igStatusReady": {"placeholders": {"count": {"type": "int"}}},
+  "igStatusBusy": "sto pubblicando",
+  "igStatusTrial": "prova in corso",
+  "igHeadTitle": "Pubblica su Instagram",
+  "igHeadIntro": "Reel e storie video dal tuo computer ai tuoi profili. Niente esce senza il tuo sì.",
+  "igChecking": "Chiedo a Instagram come stanno i profili…",
+  "igCheckedAt": "Controllato con Instagram alle {time}.",
+  "@igCheckedAt": {"placeholders": {"time": {"type": "String"}}},
+  "igOffline": "Instagram non risponde: quello che vedi è di prima.",
+  "igMenuKey": "Cambia chiave",
+  "igMenuApp": "Apri le tue app su Meta",
+  "igMenuOff": "Scollega",
+  "igOffTitle": "Scollegare Instagram?",
+  "igOffBody": "Tolgo la chiave da questo computer. I post già usciti restano dove sono. Su Meta la chiave vale ancora, finché non la revochi lì.",
+  "igFoundTitle": "C'è già una chiave di Instagram su questo computer",
+  "igFoundBody": "La usa un altro programma, instagram-mcp. Se vuoi la copio qui: prima chiedo a Meta quali profili apre.",
+  "igFoundGo": "Usa questa chiave",
+  "igNewKey": "Preferisco farne una nuova",
+  "igStepsTitle": "Tre cose da fare una volta sola su Meta",
+  "igStepsWhy": "È la strada ufficiale, gratuita: l'app e la chiave sono tue, senza altri servizi in mezzo. I nomi fra virgolette sono quelli di Meta, in inglese.",
+  "igStep1": "La tua app su Meta",
+  "igStep1How": "Crea un'app e collegala a un portfolio business: senza, la scheda che serve non compare. Tra i casi d'uso scegli «Manage messaging & content on Instagram» e premi «Customize».",
+  "igStep1Open": "Le tue app",
+  "igStep2": "I profili su cui pubblicare",
+  "igStep2How": "Nella scheda «API setup with Unified login» premi «Add account» per ogni profilo: dev'essere Creator o Business. Poi accetta l'invito su Instagram, in «Tester Invites».",
+  "igStep2Open": "Gli inviti",
+  "igStep3": "La chiave",
+  "igStep3How": "Nella stessa scheda premi «Generate token» accanto al profilo e copiala: Meta la mostra una volta sola. Poi torna qui e incollala.",
+  "igLimitsTitle": "Prima di metterla qui",
+  "igLimitsPower": "Con questa chiave si può pubblicare sui tuoi profili. La tengo in un file che apre solo il tuo utente e la nascondo a ogni modello. La togli quando vuoi, qui o su Meta.",
+  "igLimitsClosed": "I comandi dell'agente girano in una sandbox dove quella cartella non c'è. Con un'eccezione: nei progetti in cui accendi Docker, l'agente può leggere ogni file, chiave compresa.",
+  "igLimitsOpen": "Su questo computer i comandi dell'agente non girano in una sandbox: rifiuto quelli che nominano la chiave e la tolgo dalle loro risposte, ma è una difesa più debole. Un comando che la aggira potrebbe leggerla.",
+  "igPaste": "Incolla la chiave dagli appunti",
+  "igPasteHint": "Non compare mai sullo schermo.",
+  "igPasteFirst": "Prima leggi qui sopra e premi «Ho capito».",
+  "igAsking": "Chiedo a Meta quali profili apre…",
+  "igKeyEmpty": "Negli appunti non c'è testo",
+  "igKeySecret": "Questo è il segreto dell'app, non la chiave",
+  "igKeyNumber": "Questo è un numero, non la chiave",
+  "igKeyOther": "Questa non sembra una chiave di Meta",
+  "igKeyHow": "Quella giusta comincia con EAA ed è molto lunga: compare quando premi «Generate token».",
+  "igKeyOld": "Questa chiave non può mandare un file",
+  "igKeyOldHow": "È del vecchio tipo, comincia con IG. Rifalla dalla scheda «API setup with Unified login».",
+  "igNoProfiles": "La chiave è buona, ma non apre nessun profilo",
+  "igNoProfilesHow": "Su Meta premi «Generate token» proprio accanto al profilo su cui vuoi pubblicare.",
+  "igSaveFailed": "Non riesco a salvare la chiave",
+  "igNewPost": "Nuovo post",
+  "igToday": "oggi {used} su {total}",
+  "@igToday": {"placeholders": {"used": {"type": "int"}, "total": {"type": "int"}}},
+  "igNoPublish": "la chiave non può pubblicare qui",
+  "igReel": "Reel",
+  "igStory": "Storia",
+  "igReelHelp": "Fino a 15 minuti. Resta sul profilo e passa nel feed.",
+  "igStoryHelp": "Fino a 60 secondi. Sparisce dopo 24 ore, e non ha testo né collaboratori.",
+  "igDrop": "Trascina qui il video",
+  "igDropHint": "MP4 o MOV, meglio in verticale 9:16. Le foto non ancora.",
+  "igPick": "Scegli il video",
+  "igPickTitle": "Il video da pubblicare",
+  "igPickOther": "Cambia video",
+  "igReading": "Leggo {name}…",
+  "@igReading": {"placeholders": {"name": {"type": "String"}}},
+  "igUnreadable": "Non riesco a leggere {name}",
+  "@igUnreadable": {"placeholders": {"name": {"type": "String"}}},
+  "igWatch": "Guarda il video",
+  "igNoSound": "senza audio",
+  "igVidNotVideo": "Non è un video MP4 o MOV.",
+  "igVidIncomplete": "Il file è incompleto: finisce prima del video.",
+  "igVidNoPicture": "C'è solo l'audio, mancano le immagini.",
+  "igVidTooShort": "Dura {value}: il minimo è 0:03.",
+  "@igVidTooShort": {"placeholders": {"value": {"type": "String"}}},
+  "igVidTooLong": "Dura {value}: il massimo è {limit}.",
+  "@igVidTooLong": {"placeholders": {"value": {"type": "String"}, "limit": {"type": "String"}}},
+  "igVidTooBig": "Pesa {value}: il massimo è {limit}.",
+  "@igVidTooBig": {"placeholders": {"value": {"type": "String"}, "limit": {"type": "String"}}},
+  "igVidNoLength": "Il file non dice quanto dura: Instagram potrebbe rifiutarlo.",
+  "igVidCodec": "Le immagini sono in {value}: Instagram chiede H.264 o HEVC.",
+  "@igVidCodec": {"placeholders": {"value": {"type": "String"}}},
+  "igVidAudio": "L'audio è in {value}: Instagram chiede AAC.",
+  "@igVidAudio": {"placeholders": {"value": {"type": "String"}}},
+  "igVidWide": "È largo {value} pixel: Instagram ne accetta 1920.",
+  "@igVidWide": {"placeholders": {"value": {"type": "String"}}},
+  "igVidFps": "Va a {value} fotogrammi al secondo: Instagram ne chiede da 23 a 60.",
+  "@igVidFps": {"placeholders": {"value": {"type": "String"}}},
+  "igVidRate": "Ha {value} megabit al secondo: Instagram ne accetta 25.",
+  "@igVidRate": {"placeholders": {"value": {"type": "String"}}},
+  "igVidShape": "È {value}, non 9:16: si vedrà tagliato o con le bande.",
+  "@igVidShape": {"placeholders": {"value": {"type": "String"}}},
+  "igVidIndex": "Se Instagram lo rifiuta, esportalo con «fast start» acceso: l'indice è in fondo al file.",
+  "igCaption": "Testo del reel",
+  "igCaptionHint": "Scrivi quello che si leggerà sotto il video",
+  "igChars": "{used} su 2200 caratteri",
+  "@igChars": {"placeholders": {"used": {"type": "int"}}},
+  "igTags": "{used} hashtag su 30",
+  "@igTags": {"placeholders": {"used": {"type": "int"}}},
+  "igMentions": "{used} menzioni su 20",
+  "@igMentions": {"placeholders": {"used": {"type": "int"}}},
+  "igCollab": "Collaboratori, fino a 3",
+  "igCollabHelp": "Ricevono un invito: se lo accettano, il reel esce anche sul loro profilo.",
+  "igCollabMany": "Al massimo 3 collaboratori.",
+  "igCollabBad": "Solo nomi di Instagram: lettere, numeri, punti e trattini bassi.",
+  "igCover": "Copertina",
+  "igAi": "Fatto con l'AI",
+  "igNoAi": "Senza l'etichetta dell'AI",
+  "igAiHelp": "Chiede a Instagram di mettere la sua etichetta sull'AI.",
+  "igPublish": "Pubblica su @{name}…",
+  "@igPublish": {"placeholders": {"name": {"type": "String"}}},
+  "igTry": "Prova senza pubblicare",
+  "igTryWhy": "La prova manda il video a Instagram e si ferma prima dell'ultimo passo: non lo vede nessuno.",
+  "igFixFirst": "Prima sistema quello che è segnato in rosso.",
+  "igPreview": "Anteprima",
+  "igPreviewEmpty": "Qui vedrai il video",
+  "igPreviewNone": "Non riesco a ricavarne una foto",
+  "igPreviewFfmpeg": "Per vedere una foto del video serve FFmpeg. Per pubblicare no.",
+  "igPreviewNote": "Anteprima di BrainiacPlus: su Instagram avrà il suo aspetto.",
+  "igWith": "con {names}",
+  "@igWith": {"placeholders": {"names": {"type": "String"}}},
+  "igNoCaption": "Senza testo",
+  "igConfirmReel": "Pubblicare il reel su @{name}?",
+  "@igConfirmReel": {"placeholders": {"name": {"type": "String"}}},
+  "igConfirmStory": "Pubblicare la storia su @{name}?",
+  "@igConfirmStory": {"placeholders": {"name": {"type": "String"}}},
+  "igConfirmBody": "Lo vedranno tutti, subito. Da qui non si può togliere: si elimina da Instagram.",
+  "igConfirmTwice": "Questo video l'hai già pubblicato qui: {date}.",
+  "@igConfirmTwice": {"placeholders": {"date": {"type": "String"}}},
+  "igConfirmGo": "Pubblica adesso",
+  "igGoing": "Verso @{name}",
+  "@igGoing": {"placeholders": {"name": {"type": "String"}}},
+  "igTrying": "Prova su @{name}: non la vede nessuno",
+  "@igTrying": {"placeholders": {"name": {"type": "String"}}},
+  "igStageChecking": "Controllo la chiave, i limiti e il file",
+  "igStageSending": "Mando il video a Instagram",
+  "igStageProcessing": "Instagram lo prepara",
+  "igStageProcessingWait": "Può volerci qualche minuto. Intanto puoi fare altro nell'app.",
+  "igStagePublishing": "Lo rendo pubblico",
+  "igStageReady": "Mi fermo qui",
+  "igTooLate": "Non si ferma più: la richiesta è già partita.",
+  "igReadyTitle": "È pronto su Instagram, e non lo vede nessuno",
+  "igReadyBody": "Instagram lo tiene per un giorno, poi lo butta da sé.",
+  "igReadyGo": "Pubblica…",
+  "igReadyLeave": "Lascia perdere",
+  "igDone": "È su @{name}",
+  "@igDone": {"placeholders": {"name": {"type": "String"}}},
+  "igDoneBody": "Lo vedono tutti da adesso.",
+  "igCaptionLost": "Instagram l'ha pubblicato senza il testo: aggiungilo da lì.",
+  "igOpen": "Apri su Instagram",
+  "igOpenProfile": "Guarda il profilo",
+  "igAnother": "Un altro post",
+  "igBackToPost": "Torna al post",
+  "igCheckAgain": "Controlla di nuovo",
+  "igErrNetwork": "Non riesco a raggiungere Instagram",
+  "igErrNetworkHow": "Controlla la connessione e riprova.",
+  "igErrKey": "La chiave di Instagram non vale più",
+  "igErrKeyHow": "È scaduta o è stata revocata. Rifalla su Meta con «Generate token» e incollala qui.",
+  "igErrNotAllowed": "Questa chiave non può pubblicare qui",
+  "igErrNotAllowedHow": "Il profilo dev'essere Creator o Business. Se lo è, rifai la chiave scegliendo quel profilo e il permesso di pubblicare.",
+  "igErrSecret": "La tua app su Meta chiede anche il segreto",
+  "igErrSecretHow": "Nelle impostazioni avanzate della tua app spegni «Require App Secret», poi riprova.",
+  "igErrCalls": "Troppe richieste in poco tempo",
+  "igErrCallsHow": "Instagram chiede di aspettare. Riprova più tardi.",
+  "igErrDaily": "Per oggi le pubblicazioni sono finite",
+  "igErrDailyHow": "Instagram le conta sulle ultime 24 ore. Riprova domani.",
+  "igErrRestricted": "Instagram ha bloccato questa pubblicazione",
+  "igErrRestrictedHow": "Il profilo può avere un limite, o il post gli sembra spam. Apri Instagram e guarda se c'è un avviso.",
+  "igErrVideo": "Instagram non accetta questo video",
+  "igErrVideoHow": "Esportalo in MP4, con immagini H.264, audio AAC e da 23 a 60 fotogrammi al secondo.",
+  "igErrCaption": "Il testo è troppo lungo",
+  "igErrCaptionHow": "Il massimo è 2200 caratteri, con 30 hashtag.",
+  "igErrTags": "Troppi hashtag",
+  "igErrMentions": "Troppe menzioni",
+  "igErrMentionsHow": "Il massimo è 20.",
+  "igErrCover": "La copertina cade dopo la fine del video",
+  "igErrCoverHow": "Scegli un momento prima.",
+  "igErrNotReady": "Instagram non ha ancora finito col video",
+  "igErrNotReadyHow": "Riprova fra un minuto: riparto da dove eravamo.",
+  "igErrExpired": "Il post preparato è scaduto",
+  "igErrExpiredHow": "Instagram lo tiene per un giorno solo. Riprova: lo rimando dal file.",
+  "igErrTemporary": "Instagram ha un problema",
+  "igErrTemporaryHow": "Non dipende da te. Riprova fra poco.",
+  "igErrSlow": "Instagram ci sta mettendo troppo",
+  "igErrSlowHow": "Dopo dieci minuti non aveva ancora finito. Riprova più tardi, o con un file più leggero.",
+  "igErrChanged": "Il file è cambiato",
+  "igErrChangedHow": "Non è più quello che hai visto, quindi non l'ho pubblicato. Sceglilo di nuovo.",
+  "igErrFile": "Non riesco a leggere il file",
+  "igErrFileHow": "Guarda se è ancora al suo posto.",
+  "igErrUnclear": "Non so se il post è uscito",
+  "igErrUnclearHow": "La richiesta è partita e la risposta si è persa. Guarda il profilo, o fammi controllare di nuovo: non ne faccio mai un secondo.",
+  "igErrOther": "Instagram ha risposto di no",
+  "igLog": "Pubblicati dall'app",
+  "igLogAll": "Mostra tutti ({count})",
+  "@igLogAll": {"placeholders": {"count": {"type": "int"}}},
+  "igLogChat": "dalla chat",
+  "igLast": "Ultimi post di @{name}",
+  "@igLast": {"placeholders": {"name": {"type": "String"}}},
+  "igPlainPost": "Post",
+  "igLikes": "{count, plural, one{1 mi piace} other{{count} mi piace}}",
+  "@igLikes": {"placeholders": {"count": {"type": "int"}}},
+  "igComments": "{count, plural, one{1 commento} other{{count} commenti}}",
+  "@igComments": {"placeholders": {"count": {"type": "int"}}},
+  "igLegal": "Instagram e il suo logo sono marchi di Meta Platforms, Inc. BrainiacPlus è un progetto indipendente, non affiliato a Meta né approvato da Meta.",
+  "igClosing": "Un post per Instagram",
+  "taInWindow": "nella finestra aperta",
+  "taNoWindow": "senza finestra",
+  "taWaiting": "Aspetta il tuo sì",
+  "taThinking": "Pensa al prossimo passo",
+  "taStopped": "Fermato",
+  "taRefused": "Non approvato",
+  "taDone": "Fatto",
+  "taShow": "Mostra le operazioni",
+  "taHide": "Nascondi le operazioni",
+  "taPicture": "Il documento adesso, disegnato dal programma",
+  "taOperations": "{count, plural, one{1 operazione} other{{count} operazioni}}",
+  "@taOperations": {"placeholders": {"count": {"type": "int"}}},
+  "taEarlier": "{count, plural, one{1 operazione prima} other{{count} operazioni prima}}",
+  "@taEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "taFailedOne": "Non riuscita",
+  "taFailed": "{count, plural, one{1 non riuscita} other{{count} non riuscite}}",
+  "@taFailed": {"placeholders": {"count": {"type": "int"}}},
+  "panelRevert": "Annulla modifiche",
+  "panelUnsaved": "Modifiche non salvate",
+  "panelRemoved": "«{name}»: tolta",
+  "@panelRemoved": {"placeholders": {"name": {"type": "String"}}},
+  "panelNoMatch": "Niente con queste parole.",
+  "panelClearSearch": "Pulisci la ricerca",
+  "descViewGuided": "Guidata",
+  "descViewText": "Testo",
+  "descWhat": "In una frase",
+  "descWhatHint": "Cosa fa, detto a chi non lo conosce.",
+  "descWhatExample": "es. Gestionale per palestre: iscritti, abbonamenti, ingressi.",
+  "descAudience": "Per chi è",
+  "descAudienceHint": "Chi lo usa, e in quale momento.",
+  "descAudienceExample": "es. Chi sta in reception, col cliente davanti.",
+  "descDoes": "Cosa fa",
+  "descDoesHint": "Le tre o quattro cose che contano, una per riga.",
+  "descDoesExample": "- Iscrive un cliente in due minuti\n- Avvisa quando scade l'abbonamento",
+  "descNot": "Cosa non fa",
+  "descNotHint": "I confini: così l'agente non aggiunge ciò che non vuoi.",
+  "descNotExample": "es. Niente pagamenti online, per ora.",
+  "descWords": "Parole da usare",
+  "descWordsHint": "Come si chiamano le cose qui dentro.",
+  "descWordsExample": "es. «Iscritto», mai «utente».",
+  "descBudget": "{used} di {max} caratteri",
+  "@descBudget": {"placeholders": {"used": {"type": "int"}, "max": {"type": "int"}}},
+  "descOver": "Troppo lunga: l'agente ne legge solo la prima parte",
+  "descFromReadme": "Prendi dal README",
+  "plTitle": "Piano del progetto",
+  "plSubtitle": "I passi, dal primo all'ultimo. Si salva da solo in .brainiac/plan.md.",
+  "plNow": "Adesso · passo {n}",
+  "@plNow": {"placeholders": {"n": {"type": "int"}}},
+  "plRunNow": "Esegui",
+  "plMarkDone": "Segna fatto",
+  "plRunNextHint": "Uno dopo l'altro: si ferma se qualcosa non va",
+  "plWorking": "L'agente ci sta lavorando",
+  "plBusy": "La chat è occupata: aspetta che finisca, poi esegui.",
+  "plAllDone": "Tutti i passi sono fatti",
+  "plAllDoneHint": "Aggiungi qui sotto quello che viene dopo.",
+  "plHideDone": "Nascondi i fatti",
+  "plShowDone": "Mostra i fatti",
+  "plGoal": "Obiettivo",
+  "plGoalHint": "Dove vuoi arrivare, in una riga",
+  "plMove": "Sposta il passo",
+  "plEmptyTitle": "Ancora nessun piano",
+  "setTry": "Prova",
+  "setTrySave": "Salva, poi prova",
+  "setWhere": "Dove si apre",
+  "rlSearch": "Cerca fra le regole",
+  "rlAddTo": "Aggiungi a «{name}»",
+  "@rlAddTo": {"placeholders": {"name": {"type": "String"}}},
+  "rlFlip": "Passa da obbligatoria a preferenza e viceversa",
+  "memViewNotes": "Fatti",
+  "memSearch": "Cerca nella memoria",
+  "memAdd": "Aggiungi il fatto",
+  "memAddHint": "Un fatto da ricordare",
+  "memEmptyTitle": "Nessun fatto ancora",
+  "memEmptyBody": "Scrivi qui sotto ciò che l'assistente deve sapere sempre: dove sta il deploy, che database usi, le scelte già fatte.",
+  "memNothingYet": "Ancora vuota",
+  "memAllRead": "L'assistente la legge tutta",
+  "memOver": "{count, plural, =0{Troppo lunga: l'inizio resta fuori} one{Troppo lunga: 1 fatto vecchio resta fuori} other{Troppo lunga: {count} fatti vecchi restano fuori}}",
+  "@memOver": {"placeholders": {"count": {"type": "int"}}},
+  "memNotRead": "Non letto",
+  "skEmptyTitle": "Nessuna skill ancora",
+  "skEmptyBody": "Una skill è una procedura già scritta: la richiami con un clic e l'assistente la segue passo per passo.",
+  "skSearch": "Cerca fra le skill",
+  "skUseHint": "La mette nella chat, pronta da inviare",
+  "skWhen": "Quando usarla (facoltativo)",
+  "skWhenHint": "es. prima di ogni rilascio",
+  "skWhenPill": "Quando: {when}",
+  "@skWhenPill": {"placeholders": {"when": {"type": "String"}}},
+  "skOnlyYou": "Solo quando la chiami tu",
+  "skOnlyYouTitle": "Solo quando la chiamo io",
+  "skOnlyYouHint": "Spento: l'assistente la usa da solo quando serve.",
+  "srcEmptyBody": "Incolla qui sotto una pagina che vuoi tenere, o un elenco intero: il titolo lo leggo io. Le ricerche aggiungono le loro da sole.",
+  "srcSearch": "Cerca fra le fonti",
+  "srcAddHint": "Incolla uno o più indirizzi https://…",
+  "srcNotebookHint": "Il taccuino di Google che risponde partendo dalle tue fonti.",
+  "agentsSearch": "Cerca un ruolo o un linguaggio",
+  "agentsWho": "Chi è",
+  "agentsWhere": "Dove lavora",
+  "agentsUses": "Cosa può usare",
+  "agToolRead": "Leggere i file",
+  "agToolList": "Elencare le cartelle",
+  "agToolMap": "Mappa del codice",
+  "agToolGrep": "Cercare nel codice",
+  "agToolEdit": "Modificare i file",
+  "agToolWrite": "Creare file",
+  "agToolRun": "Eseguire comandi",
+  "agToolVerify": "Verificare il progetto",
+  "agToolSearch": "Cercare sul web",
+  "agToolFetch": "Leggere pagine web",
+  "agToolStatus": "Stato del computer",
+  "agToolRemember": "Ricordare fatti",
+  "agToolPropose": "Proporre regole e piani",
+  "agToolGenerate": "Generare immagini",
+  "agToolImages": "Foto dal web",
+  "agToolMcp": "Strumenti collegati (MCP)",
+  "envSearch": "Cerca una variabile",
+  "envPaste": "Incolla più variabili",
+  "envPasteFound": "{count, plural, =0{Incolla qui le righe di un .env} one{Trovata 1 variabile} other{Trovate {count} variabili}}",
+  "@envPasteFound": {"placeholders": {"count": {"type": "int"}}},
+  "envPasteChanges": "Cambiano valore: {names}",
+  "@envPasteChanges": {"placeholders": {"names": {"type": "String"}}},
+  "envCopyValue": "Copia il valore",
+  "envEmptyTitle": "Nessuna variabile ancora",
+  "envEmptyBody": "Chiavi, indirizzi e porte che il progetto legge quando parte. Restano sul tuo computer.",
+  "envMissingTitle": "{count, plural, one{Manca 1 variabile} other{Mancano {count} variabili}}",
+  "@envMissingTitle": {"placeholders": {"count": {"type": "int"}}},
+  "envMissingHint": "Il file d'esempio del progetto le chiede. Un clic per scriverne il valore.",
+  "engineLocalHint": "Gratis e privato: risponde il motore scelto nelle Impostazioni.",
+  "engineCloudHint": "Più potente, a pagamento: usa la chiave di questo progetto.",
+  "engineService": "Servizio",
+  "engineModelSection": "Modello",
+  "enginePriceOnly": "{input} $ letti · {output} $ scritti, per milione di token",
+  "@enginePriceOnly": {"placeholders": {"input": {"type": "String"}, "output": {"type": "String"}}},
+  "engineKeySection": "Chiave API",
+  "engineSpendSection": "Quanto può spendere",
+  "engineReadSection": "Quanto legge ogni volta",
+  "engineLeavesSection": "Cosa esce dal computer",
+  "cafHint": "Le app ArtCraft che aprono e modificano i file di questo progetto · .brainiac/craft.json",
+  "cafEmptyTitle": "Nessuna app collegata",
+  "cafEmptyBody": "Collegane una: apre i file con un clic e l'agente può usarla.",
+  "cafLinkApp": "Collega {name}",
+  "@cafLinkApp": {"placeholders": {"name": {"type": "String"}}},
+  "cafUnlinked": "{name} tolta dal progetto",
+  "@cafUnlinked": {"placeholders": {"name": {"type": "String"}}},
+  "pdbPanelHint": "I dati del progetto: uno per provare qui, uno vero per i clienti",
+  "thrNewSection": "Nuovo thread",
+  "thrEmptyTitle": "Nessun thread",
+  "thrEmptyBody": "Dagli un obiettivo qui sopra, o chiedilo alla chat del progetto.",
+  "bpHeroLabel": "Il brand «{name}» come si vede",
+  "@bpHeroLabel": {"placeholders": {"name": {"type": "String"}}},
+  "bpDark": "Tema scuro",
+  "bpLight": "Tema chiaro",
+  "bpSampleTitle": "Un titolo di prova",
+  "bpSampleBody": "Così si legge un testo con questi colori.",
+  "bpSampleButton": "Pulsante",
+  "bpSampleTag": "Novità",
+  "bpOnWhite": "Sul bianco",
+  "bpOnBlack": "Sul nero",
+  "bpOnPrimary": "Sul tuo colore",
+  "bpSection": "{name, select, overview{Panoramica} name{Nome} logo{Logo} colors{Colori} fonts{Caratteri} graphics{Grafiche} use{Usa} other{{name}}}",
+  "@bpSection": {"placeholders": {"name": {"type": "String"}}},
+  "bpStateNone": "Da creare",
+  "bpStateNoTagline": "Manca la tagline",
+  "bpStateNoLogo": "Nessun logo",
+  "bpStateLogoWeak": "Da sistemare per le icone",
+  "bpStateFiles": "{count, plural, one{1 file} other{{count} file}}",
+  "@bpStateFiles": {"placeholders": {"count": {"type": "int"}}},
+  "bpStateContrast": "Si legge bene ({grade})",
+  "@bpStateContrast": {"placeholders": {"grade": {"type": "String"}}},
+  "bpStateContrastLow": "Testo poco leggibile",
+  "bpStateFonts": "{count} di 3 scelti",
+  "@bpStateFonts": {"placeholders": {"count": {"type": "int"}}},
+  "bpStateNoGraphics": "Nessuna, facoltative",
+  "bpAppliedNever": "Non ancora nel progetto",
+  "bpAppliedStale": "Modifiche non ancora nel progetto",
+  "bpAppliedDone": "Già nel progetto",
+  "bpAppliedNothing": "Qui non ci sono file da scrivere",
+  "bpNextTagline": "Scrivi la tagline",
+  "bpNextLogo": "Aggiungi il logo",
+  "bpNextLogoWeak": "Sistema il logo per le icone",
+  "bpNextColors": "Rendi leggibili i colori",
+  "bpNextFonts": "Scegli i caratteri",
+  "bpNextApply": "Porta il brand nel progetto",
+  "bpNextDone": "Il brand è completo",
+  "bpNextHint": "Il prossimo passo",
+  "bpNextDoneHint": "Usalo: sito, archivio, agente",
+  "bpEmptyTitle": "Questo progetto non ha ancora un brand",
+  "bpEmptyText": "Un nome, un logo, i colori e i caratteri: poi il progetto e l’agente usano sempre quelli.",
+  "bpCreate": "Crea il brand",
+  "bpCreateFromLogo": "Parti dal logo",
+  "bpSaving": "Salvo…",
+  "bpNotSaved": "Da salvare",
+  "bpAllSaved": "Tutto salvato",
+  "bpUndoTip": "Torna a prima dell’ultima modifica salvata",
+  "bpTaglineHelp": "Ti serve un’idea?",
+  "bpTaglineHelpHint": "L’agente legge il progetto e propone tre tagline.",
+  "bpAskTagline": "Chiedi tre tagline",
+  "bpAskTaglinePrompt": "Leggi il progetto e proponi tre tagline per «{name}», ognuna sotto i 60 caratteri, con una riga sul perché.",
+  "@bpAskTaglinePrompt": {"placeholders": {"name": {"type": "String"}}},
+  "bpGrounds": "Dove funziona",
+  "bpGroundsHint": "Se su uno sfondo sparisce, aggiungi una variante.",
+  "bpSamples": "Come si vede",
+  "bpSamplesHint": "Testo, scheda e pulsanti con i tuoi colori.",
+  "bpPairings": "Abbinamenti pronti",
+  "bpPairingsHint": "Tre famiglie che stanno bene insieme, con un tocco.",
+  "bpPairing": "{name, select, modern{Moderno} elegant{Elegante} friendly{Amichevole} other{{name}}}",
+  "@bpPairing": {"placeholders": {"name": {"type": "String"}}},
+  "bpRoleHint": "{name, select, display{Nome, titoli e numeri grandi} body{Tutto quello che si legge} mono{Codice e dati} other{{name}}}",
+  "@bpRoleHint": {"placeholders": {"name": {"type": "String"}}},
+  "bpShape": "{name, select, all{Tutte} square{Quadrate} portrait{Verticali} landscape{Orizzontali} other{{name}}}",
+  "@bpShape": {"placeholders": {"name": {"type": "String"}}},
+  "bpShowAll": "Mostra tutte ({count})",
+  "@bpShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "bpDropRefused": "«{file}» non va bene qui: guarda il tipo di file.",
+  "@bpDropRefused": {"placeholders": {"file": {"type": "String"}}},
+  "bpFontUsed": "Usato per {roles}",
+  "@bpFontUsed": {"placeholders": {"roles": {"type": "String"}}},
+  "bpFontUnused": "Non usato da nessun ruolo",
+  "bpSourceFile": "Un file",
+  "bpSourceOff": "Tocca di nuovo per togliere la fonte",
+  "bpNoFont": "Nessun font per questo ruolo.",
+  "bpFontMissing": "File mancante o non leggibile: «{file}».",
+  "@bpFontMissing": {"placeholders": {"file": {"type": "String"}}},
+  "bpFontFallback": "Se «{family}» non è installato sul computer, qui vedi il font di default.",
+  "@bpFontFallback": {"placeholders": {"family": {"type": "String"}}},
+  "bpFontSample": "Ma la volpe, col suo balzo, ha raggiunto il quieto Fido.",
+  "bpVideoHint": "Brevi video col tuo brand, fatti sul tuo computer.",
+  "bpApplyHint": "Vedi ogni modifica prima che venga scritta. I file scritti da te non si toccano.",
+  "bpReviewApply": "Rivedi e applica",
+  "bpRowDone": "aggiornato",
+  "bpRowStale": "da aggiornare",
+  "bpRowTodo": "da scrivere",
+  "bpZip": "Porta via il brand",
+  "bpZipHint": "Loghi, grafiche, font e colori in un file .zip, da mandare a chi vuoi.",
+  "bpZipGo": "Esporta .zip",
+  "bpZipDone": "Salvato in {path}",
+  "@bpZipDone": {"placeholders": {"path": {"type": "String"}}},
+  "bpZipSkipped": "{count, plural, one{Salvato in {path}. Un file non si leggeva ed è rimasto fuori.} other{Salvato in {path}. {count} file non si leggevano e sono rimasti fuori.}}",
+  "@bpZipSkipped": {"placeholders": {"path": {"type": "String"}, "count": {"type": "int"}}},
+  "bpAsk": "Fallo usare all’agente",
+  "bpAskHint": "Scrivo la richiesta nella chat: la leggi e la mandi tu.",
+  "bpAskPost": "Un post per i social",
+  "bpAskPostPrompt": "Prepara un post per i social con il brand di questo progetto: usa il logo, i colori e i caratteri del kit.",
+  "bpAskPage": "Una pagina di presentazione",
+  "bpAskPagePrompt": "Crea una pagina di presentazione di questo progetto con il suo brand: logo, colori, caratteri e tagline del kit.",
+  "bpAskReview": "Controlla se il progetto segue il brand",
+  "bpAskReviewPrompt": "Controlla dove il progetto non segue il suo brand (colori, caratteri, logo, nome) e dimmi cosa cambieresti, senza modificare niente.",
+  "bpAsked": "La richiesta è nella chat: la mandi tu quando vuoi.",
+  "bpSiteAgain": "Ricrea il sito",
+  "bpBrand": "Brand",
+  "pbTitle": "Brand · {name}",
+  "@pbTitle": {"placeholders": {"name": {"type": "String"}}},
+  "pbReadOnly": "Da questo telefono il brand si guarda soltanto: per cambiarlo da qui aggiorna BrainiacPlus sul computer.",
+  "pbUnreadable": "Il file del brand non si legge: sistemalo sul computer.",
+  "pbMerged": "Intanto il brand era cambiato sul computer: ho tenuto tutte e due le modifiche.",
+  "pbOnComputer": "Per scriverlo nei file del progetto usa «Applica» sul computer.",
+  "pbAddOnComputer": "Per aggiungerne altri usa la pagina Brand sul computer.",
+  "pbNoGraphics": "Nessuna grafica",
+  "pbMore": "{count, plural, one{Un altro file si vede sul computer.} other{Altri {count} file si vedono sul computer.}}",
+  "@pbMore": {"placeholders": {"count": {"type": "int"}}},
+  "pbImageFailed": "Questa immagine non si apre qui: guardala sul computer.",
+  "suEyebrow": "TAPPA 2 · I SERVIZI",
+  "suTitle": "Cosa installo per te",
+  "suIntro": "Scegli e premi un pulsante: scarico, installo e avvio tutto io. Resta tutto sul tuo computer.",
+  "suGroupStart": "PER COMINCIARE",
+  "suGroupMore": "SE TI SERVONO",
+  "suVoiceName": "Voce (Whisper)",
+  "suOllamaWhat": "Il cervello: fa girare i modelli AI sul tuo computer.",
+  "suVoiceWhat": "Capisce quello che dici e ti risponde a voce.",
+  "suComfyWhat": "Crea immagini e video.",
+  "suDs4What": "Un cervello molto più grande, per computer con tanta memoria.",
+  "suSearxngWhat": "Cerca sul web senza account e senza profilarti.",
+  "suN8nWhat": "Collega BrainiacPlus ad altri servizi con dei flussi automatici.",
+  "suSize": "circa {size} GB",
+  "@suSize": {"placeholders": {"size": {"type": "String"}}},
+  "suWithModel": "con {model}",
+  "@suWithModel": {"placeholders": {"model": {"type": "String"}}},
+  "suPassword": "chiede la password",
+  "suReady": "Pronto",
+  "suOff": "Da completare",
+  "suStart": "Avvia",
+  "suQueued": "In coda",
+  "suStopping": "Mi fermo appena posso…",
+  "suCancelled": "Annullato. Puoi riprovare quando vuoi.",
+  "suPreparing": "Preparo…",
+  "suStepTools": "Installo gli strumenti che mancano…",
+  "suStepDocker": "Preparo Docker…",
+  "suStepDownload": "Scarico…",
+  "suStepInstall": "Installo…",
+  "suStepBuild": "Compilo: ci vuole qualche minuto…",
+  "suStepStart": "Avvio e aspetto che risponda…",
+  "suStepModel": "Scarico il modello…",
+  "suInstallChosen": "Installa · {size} GB",
+  "@suInstallChosen": {"placeholders": {"size": {"type": "String"}}},
+  "suNothingChosen": "Scegli cosa installare",
+  "suGoOn": "Puoi andare avanti col tour: l'installazione continua da sola.",
+  "suConfirmTitle": "Installo adesso?",
+  "suConfirmBody": "Scarico circa {size} GB in tutto, dai siti ufficiali. I file che hai già non li tocco.",
+  "@suConfirmBody": {"placeholders": {"size": {"type": "String"}}},
+  "suConfirmPassword": "Il sistema ti chiederà la password di amministratore per: {names}.",
+  "@suConfirmPassword": {"placeholders": {"names": {"type": "String"}}},
+  "suConfirmDocker": "Installo anche Docker e lo apro al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.",
+  "suConfirmDockerDesktop": "Installo anche Docker Desktop: alla prima apertura ti chiede di accettare le sue condizioni.",
+  "suConfirmNvidia": "Se manca il driver della scheda NVIDIA, l'installatore di Ollama aggiunge anche quello.",
+  "suConfirmDs4": "DS4 non ha versioni numerate: scarico il codice di oggi e lo compilo qui, senza averlo provato prima.",
+  "suConfirmComfy": "ComfyUI finisce di prepararsi nella sua finestra: ti dico io cosa scrivere.",
+  "suNoteDockerLogin": "Manca un passo: esci dal tuo utente e rientra (o riavvia il computer), poi torna qui e premi «Avvia». Il tour si riapre da Impostazioni → Sistema.",
+  "suNoteDockerDesktop": "Manca un passo: apri Docker Desktop e accetta le condizioni (su Windows può chiedere un riavvio), poi torna qui e premi «Avvia».",
+  "suNoteComfy": "Manca un passo, nella finestra di ComfyUI: finisci la sua preparazione, poi nelle impostazioni di avvio scrivi",
+  "suNotHere": "Non c'è per questo computer.",
+  "suNoMemory": "Serve più memoria: almeno 64 GB.",
+  "suNoGpu": "Non funziona con la scheda grafica di questo computer.",
+  "suNoToolkit": "Prima serve il kit di sviluppo della scheda grafica (CUDA per NVIDIA, ROCm per AMD).",
+  "suNoXcode": "Prima servono gli strumenti di Apple: nel Terminale scrivi xcode-select --install.",
+  "suNoNvidiaDocker": "Prima serve NVIDIA Container Toolkit, che fa vedere la scheda a Docker.",
+  "suNoApt": "L'installazione automatica usa apt, che questa versione di Linux non ha.",
+  "suNoBrew": "Prima serve Homebrew, il programma che installa le app sul Mac: si scarica da brew.sh.",
+  "suNoWinget": "Prima serve winget: aggiorna «Programma di installazione app» dal Microsoft Store.",
+  "suBusy": "Un'altra installazione è in corso: riprova quando ha finito.",
+  "suClosing": "Installazione di {name}",
+  "@suClosing": {"placeholders": {"name": {"type": "String"}}},
+  "brWzServices": "Dimmi cosa ti serve: a installarlo ci penso io.",
+  "suInstalled": "Installato",
+  "suConfirmFinish": "Completo quello che manca. Se serve ancora qualcosa, scarico fino a {size} GB dai siti ufficiali.",
+  "@suConfirmFinish": {"placeholders": {"size": {"type": "String"}}},
+  "suCopyArgs": "Copia",
+  "suCopied": "Copiato",
+  "efNow": "Adesso risponde",
+  "efStepEngine": "Scegli il motore",
+  "efStepModel": "Scegli il modello",
+  "efStepServer": "Indirizzo e modello",
+  "efOllamaLine": "I modelli sul tuo computer: ne scegli uno e risponde.",
+  "efOllamaQwenLine": "I modelli sul tuo computer, Qwen compreso.",
+  "efDs4Line": "Modelli enormi, letti dal disco: più lenti.",
+  "efCustomLine": "Un altro server, all'indirizzo che scrivi.",
+  "efQwenNote": "Già sul computer. Li fa girare llama.cpp, un programma loro, invece del servizio di Ollama: li scegli e li avvii da qui come gli altri.",
+  "efInstalled": "Scaricati in Ollama",
+  "efGetMore": "Scarica altri modelli",
+  "efWith": "con {engine}",
+  "@efWith": {"placeholders": {"engine": {"type": "String"}}},
+  "efDetailsOf": "Dettagli di {model}",
+  "@efDetailsOf": {"placeholders": {"model": {"type": "String"}}},
+  "efShowAll": "Mostra tutti ({count})",
+  "@efShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "efHow": "Come funziona {engine}",
+  "@efHow": {"placeholders": {"engine": {"type": "String"}}},
+  "efOutside": "Adesso è caricato {file}, avviato da terminale.",
+  "@efOutside": {"placeholders": {"file": {"type": "String"}}},
+  "sysInstallDownloadBody": "BrainiacPlus scarica l'archivio ufficiale, controlla che sia quello giusto e lo mette nella tua cartella. Non serve la password.",
+  "sysInstallManyBody": "BrainiacPlus fa questi passi su questo computer, uno dopo l'altro. Possono scaricare parecchio e durare qualche minuto.",
+  "depTitle": "Dipendenze",
+  "depSub": "I programmi che servono su questo computer: ci sono o mancano, e «Installa»",
+  "depIntro": "BrainiacPlus funziona anche senza molti di questi: ognuno accende la parte scritta accanto. Installo solo quello su cui premi, dai siti ufficiali.",
+  "depAllHere": "Ci sono tutti",
+  "depInstallBasics": "Installa i consigliati ({n})",
+  "@depInstallBasics": {"placeholders": {"n": {"type": "int"}}},
+  "depBasicsName": "i programmi consigliati",
+  "depBasic": "Consigliato",
+  "depMissing": "Manca",
+  "depOurs": "Versione {version}, messa da BrainiacPlus",
+  "@depOurs": {"placeholders": {"version": {"type": "String"}}},
+  "depUpdate": "Aggiorna a {version}",
+  "@depUpdate": {"placeholders": {"version": {"type": "String"}}},
+  "depNotSeen": "Installato, ma non lo vedo ancora: chiudi e riapri BrainiacPlus.",
+  "depGroupBase": "Le fondamenta",
+  "depGroupAi": "Motori AI e servizi",
+  "depGroupTools": "Strumenti dell'agente",
+  "depGroupMedia": "Voce, video e 3D",
+  "depGroupCode": "Linguaggi e compilatori",
+  "depGroupPhone": "Telefono",
+  "depUseGit": "Cronologia dei progetti, thread, GitHub; su Windows porta anche Bash.",
+  "depUseGh": "Pubblicare su GitHub e aprire le pull request.",
+  "depUseCurl": "Scaricamenti dei progetti nuovi e delle verifiche.",
+  "depUseUnzip": "Aprire gli archivi, anche quelli di Flutter.",
+  "depUseBubblewrap": "Il recinto dei comandi dell'agente.",
+  "depUseOpenssl": "Il certificato con cui il telefono riconosce questo computer.",
+  "depUseAge": "La copia cifrata delle variabili d'ambiente.",
+  "depUseOllama": "Il motore AI più semplice, con i suoi modelli.",
+  "depUseLlamacpp": "Il motore AI per i file GGUF, come Qwen.",
+  "depUseMlx": "Il motore AI dei Mac con Apple Silicon.",
+  "depUseLmstudio": "Un motore AI con la sua finestra.",
+  "depUseDocker": "I servizi in contenitore: ricerca web, n8n, WhatsApp, SEO e, su Linux, ComfyUI.",
+  "depUseNode": "La maggior parte dei server MCP, il browser dell'agente, i siti web.",
+  "depUseUv": "I server MCP in Python, Google Workspace, i progetti Python.",
+  "depUsePython3": "Crawl4AI, Lophius, Heretic, DS4 e gli script.",
+  "depUseChrome": "Il browser che l'agente guida.",
+  "depUseLychee": "Il controllo dei link nella pagina SEO.",
+  "depUseObscura": "Leggere pagine web senza aprire una finestra (server MCP).",
+  "depUseAudio": "Ascoltare il microfono e far parlare BrainiacPlus.",
+  "depUseHandy": "La trascrizione più veloce della tua voce.",
+  "depUseFfmpeg": "Audio e video: tagli, conversioni, anteprime.",
+  "depUseBlender": "Le scene 3D guidate dall'agente.",
+  "depUseFlutter": "App per telefono e computer; porta anche Dart.",
+  "depUseGo": "Progetti in Go.",
+  "depUseCargo": "Progetti in Rust e alcuni server MCP; serve anche il compilatore C.",
+  "depUseJava": "Progetti in Java e le app Android.",
+  "depUseBun": "Progetti web con Bun.",
+  "depUseGcc": "Compilare C e C++, e ciò che Rust e Python costruiscono.",
+  "depUseCmake": "Progetti in C e C++, con Ninja.",
+  "depUseNinja": "Compilare più in fretta, anche Flutter su Linux.",
+  "depUseNasm": "Progetti in Assembly.",
+  "depUseAdb": "Il telefono Android col cavo: schermo, file e app.",
+  "depHere": "{here} su {all} presenti",
+  "@depHere": {"placeholders": {"here": {"type": "int"}, "all": {"type": "int"}}},
+  "barRail": "Binario",
+  "barBoard": "Plancia",
+  "barProjects": "Progetti",
+  "barChat": "Chat",
+  "barAgents": "Agenti",
+  "barCore": "Core: chiedi o crea",
+  "barCoreQuestion": "Core: una domanda per te",
+  "barOpenIsland": "Apri l'Isola",
+  "barCloseIsland": "Chiudi l'Isola",
+  "barQuestion": "Una domanda per te",
+  "barIHaveQuestion": "Ho una domanda per te",
+  "barImHere": "Sono qui",
+  "barAnswer": "Rispondi",
+  "barSearch": "Cerca un progetto o una sezione",
+  "barNothing": "Non c'è niente con questo nome",
+  "barReopen": "Riapri un progetto",
+  "barDestinations": "Destinazioni",
+  "barSettings": "Impostazioni",
+  "barFunctions": "Funzioni",
+  "barMachine": "Macchina",
+  "barDetachMachine": "Stacca CPU e RAM",
+  "cgCounts": "{folders, plural, =1{1 cartella} other{{folders} cartelle}} · {files} file",
+  "@cgCounts": {
+    "placeholders": {
+      "folders": { "type": "int" },
+      "files": { "type": "int" }
+    }
+  },
+  "kgCounts": "{nodes, plural, =1{1 nodo} other{{nodes} nodi}} · {links, plural, =1{1 collegamento} other{{links} collegamenti}}",
+  "@kgCounts": {
+    "placeholders": {
+      "nodes": { "type": "int" },
+      "links": { "type": "int" }
+    }
+  },
+  "barWriteHere": "Scrivilo qui",
+  "barRunOn": "Dove si avvia",
+  "barWhat": "Cosa vuoi fare?",
+  "barSend": "Invia",
+  "barCreate": "Crea",
+  "barNewProject": "Progetto",
+  "barNewChat": "Chat",
+  "barNewJob": "Lavoro",
+  "barNewJobTip": "Scrivi un lavoro da fare in background",
+  "barWhatJob": "Che lavoro devo fare in background?",
+  "barJobs": "Lavori in corso",
+  "barNoJobs": "Nessun lavoro in corso",
+  "barJobWorking": "Lavora",
+  "barJobQueued": "In coda",
+  "barJobWaits": "Aspetta te",
+  "barAgentsWaiting": "{n, plural, =1{1 agente aspetta te} other{{n} agenti aspettano te}}",
+  "barMeter": "{name}: {value} per cento",
+  "@barAgentsWaiting": {"placeholders": {"n": {"type": "int"}}},
+  "@barMeter": {"placeholders": {"name": {"type": "String"}, "value": {"type": "int"}}}
 }

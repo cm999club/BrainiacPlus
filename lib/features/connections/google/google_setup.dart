@@ -55,7 +55,7 @@ class GoogleSteps extends StatelessWidget {
       selected: here,
       child: InkWell(
         key: ValueKey('google.step.$i'),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         onTap: open == null ? null : () => open(i),
         child: Padding(
           padding: const EdgeInsets.all(4),
@@ -401,7 +401,7 @@ class _GoogleSetupState extends ConsumerState<GoogleSetup> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
       decoration: BoxDecoration(
         color: HudTheme.violetSoft.withValues(alpha: _dragging ? 0.16 : 0.05),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         border: Border.all(
           color: HudTheme.violetSoft.withValues(alpha: _dragging ? 1 : 0.35),
           width: 1.5,
@@ -461,7 +461,7 @@ class _GoogleSetupState extends ConsumerState<GoogleSetup> {
         key: const ValueKey('google.client.field'),
         controller: _id,
         style: _fieldText,
-        decoration: _field(t.gglFieldId),
+        decoration: googleField(t.gglFieldId),
       ),
       const SizedBox(height: 10),
       TextField(
@@ -469,7 +469,7 @@ class _GoogleSetupState extends ConsumerState<GoogleSetup> {
         controller: _secret,
         obscureText: true,
         style: _fieldText,
-        decoration: _field(t.gglFieldSecret),
+        decoration: googleField(t.gglFieldSecret),
         onSubmitted: (_) => _readHand(),
       ),
       const SizedBox(height: 10),
@@ -492,7 +492,7 @@ class _GoogleSetupState extends ConsumerState<GoogleSetup> {
         style: _fieldText,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
-        decoration: _field(
+        decoration: googleField(
           t.gglFieldAccount,
           helper: t.gglFieldAccountHelp,
           error: _accountBad ? t.gglAccountBad : null,
@@ -534,9 +534,10 @@ final googleQuietButton = OutlinedButton.styleFrom(
 );
 final _quietButton = googleQuietButton;
 
-InputDecoration _field(String label, {String? helper, String? error}) {
+/// A text field of the page, with its label, a word of help and its error.
+InputDecoration googleField(String label, {String? helper, String? error}) {
   OutlineInputBorder line(Color c, [double w = 1]) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(8),
     borderSide: BorderSide(color: c, width: w),
   );
   return InputDecoration(

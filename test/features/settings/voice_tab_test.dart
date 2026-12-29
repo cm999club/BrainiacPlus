@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:brainiac_plus/features/onboarding/providers/setup_installs_provider.dart';
+import 'package:brainiac_plus/core/setup/setup_plan.dart';
 import 'package:brainiac_plus/core/config/feature_flags.dart';
 import 'package:brainiac_plus/core/layout/breakpoints.dart';
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
@@ -55,6 +57,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/device_link/tls_support.dart';
 
 import '../../support/find_tooltip.dart';
+import '../onboarding/wizard_test_utils.dart' show FakeSetupMachine, newPc;
 
 const _fullInput = VoiceTooling(
   recorder: '/usr/bin/pw-record',
@@ -219,6 +222,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        setupMachineProvider.overrideWithValue(FakeSetupMachine()),
+        if (extra.isEmpty)
+          setupFactsProvider.overrideWith((ref) async => newPc),
         ...extra,
         if (voice != null) voiceInputServiceProvider.overrideWithValue(voice),
         if (speaker != null)
@@ -562,19 +568,17 @@ void main() {
   // Il suggerimento d'installazione compariva due volte: intero sotto il
   // titolo e di nuovo nella sua sezione. Sotto il titolo ora c'è solo dove
   // guardare; i comandi restano nella sezione.
-  testWidgets('i comandi d\'installazione compaiono una volta sola, nella '
-      'loro sezione', (tester) async {
-    await _pump(
-      tester,
-      const VoiceStatus(
-        input: VoiceTooling(recorder: '/usr/bin/pw-record'),
-        output: TtsTooling(),
-        mic: MicDiagnosis(health: MicHealth.none, sources: []),
-      ),
+  testWidgets('quel che manca si installa da un pulsante solo, senza comandi '
+      'da copiare', (tester) async {
+    const missing = VoiceStatus(
+      input: VoiceTooling(recorder: '/usr/bin/pw-record'),
+      output: TtsTooling(),
+      mic: MicDiagnosis(health: MicHealth.none, sources: []),
     );
+    await _pump(tester, missing);
 
-    expect(find.textContaining('cmake'), findsOneWidget);
-    expect(find.textContaining('it_IT-paola'), findsOneWidget);
+    expect(find.byKey(const ValueKey('setup.install.voice')), findsOneWidget);
+    expect(find.textContaining('cmake'), findsNothing);
     expect(
       find.text('Manca qualcosa per l\'ascolto: vedi «Trascrizione».'),
       findsOneWidget,
@@ -583,9 +587,27 @@ void main() {
       find.text('Manca qualcosa per la voce del Core: vedi «Voce del Core».'),
       findsOneWidget,
     );
-    // E in italiano: era «un player audio».
-    expect(find.textContaining('riproduttore audio'), findsOneWidget);
-    expect(find.textContaining('player audio'), findsNothing);
+  });
+
+  testWidgets('dove l\'app non può installarli dice cosa manca, per ciascuno', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const VoiceStatus(
+        input: VoiceTooling(recorder: '/usr/bin/pw-record'),
+        output: TtsTooling(),
+        mic: MicDiagnosis(health: MicHealth.none, sources: []),
+      ),
+      extra: [
+        setupFactsProvider.overrideWith(
+          (ref) async => const SetupFacts(os: HostOs.macos),
+        ),
+      ],
+    );
+    expect(find.byKey(const ValueKey('setup.install.voice')), findsNothing);
+    expect(find.textContaining('Per l\'ascolto manca'), findsOneWidget);
+    expect(find.textContaining('Per la voce del Core manca'), findsOneWidget);
   });
 
   // Le righe dicevano «Registratore / whisper.cpp / Modello ggml» e

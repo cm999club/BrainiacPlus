@@ -26,6 +26,14 @@ class CollapsibleSection extends StatefulWidget {
   /// for «Modelli di Ollama»). Folding stays the reader's choice.
   final Listenable? openOn;
 
+  /// The header's icon on a glass tile ([SettingsCardHeader.badge]).
+  final bool badge;
+
+  /// An always-open section with little to say, on a wide page: what it
+  /// says beside its header instead of under it, so one sentence does not
+  /// take a card three lines tall.
+  final bool beside;
+
   const CollapsibleSection({
     super.key,
     required this.icon,
@@ -35,7 +43,9 @@ class CollapsibleSection extends StatefulWidget {
     this.initiallyExpanded = false,
     this.collapsible = true,
     this.openOn,
-  });
+    this.badge = false,
+    this.beside = false,
+  }) : assert(!beside || !collapsible);
 
   @override
   State<CollapsibleSection> createState() => _CollapsibleSectionState();
@@ -88,6 +98,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
               icon: widget.icon,
               title: widget.title,
               subtitle: widget.subtitle,
+              badge: widget.badge,
             ),
           ),
           if (widget.collapsible) ...[
@@ -116,6 +127,24 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
     // La superficie delle impostazioni, come Voce e Generali: era un
     // GlassCard bianco a raggio 20, una seconda superficie nella stessa
     // pagina.
+    if (widget.beside) {
+      return SettingsCard(
+        padding: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            Expanded(flex: 2, child: _header()),
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 14, 16, 14),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return SettingsCard(
       padding: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -132,7 +161,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
               child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(11),
                   onTap: () => setState(() => _expanded = !_expanded),
                   child: _header(),
                 ),

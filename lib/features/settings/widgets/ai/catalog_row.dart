@@ -75,6 +75,7 @@ class CatalogRow extends StatelessWidget {
     this.failure,
     this.note,
     this.details = const [],
+    this.actionBesideFrom,
   });
 
   final ModelCatalogEntry entry;
@@ -149,9 +150,33 @@ class CatalogRow extends StatelessWidget {
   /// it shares with another recipe.
   final List<Widget> details;
 
+  /// The action at the row's end instead of under the facts: for a row wide
+  /// enough that the words keep their room.
+  ///
+  /// From this width of the row; null: always under them (a row in a grid
+  /// that asks its height).
+  final double? actionBesideFrom;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (actionBesideFrom) {
+    null => _face(actionBeside: false),
+    final from => LayoutBuilder(
+      builder: (context, c) => _face(
+        actionBeside:
+            c.maxWidth >= MediaQuery.textScalerOf(context).scale(from),
+      ),
+    ),
+  };
+
+  Widget _face({required bool actionBeside}) {
     final licence = entry.licence.chip;
+    final hasAction = action != null || secondary != null;
+    final actions = Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [?action, ?secondary],
+    );
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -230,14 +255,9 @@ class CatalogRow extends StatelessWidget {
               // Under the facts, not beside them: on the right the button
               // took the width the words need, and in the column of the
               // wide layout each row wrapped to a dozen lines.
-              if (action != null || secondary != null) ...[
+              if (hasAction && !actionBeside) ...[
                 const SizedBox(height: 6),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [?action, ?secondary],
-                ),
+                actions,
               ],
               if (progressLine != null) ...[
                 const SizedBox(height: 6),
@@ -259,13 +279,14 @@ class CatalogRow extends StatelessWidget {
             ],
           ),
         ),
+        if (hasAction && actionBeside) ...[const SizedBox(width: 12), actions],
       ],
     );
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: switch (cover) {
         null => row,

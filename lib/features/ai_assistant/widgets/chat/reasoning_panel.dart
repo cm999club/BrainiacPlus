@@ -111,7 +111,7 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
         });
         widget.onExpandedChanged?.call(_expanded);
       },
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
         child: Row(

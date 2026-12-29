@@ -20,8 +20,8 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 /// where there is no room for a column.
 ///
 /// Only the conversations: everything that is not a conversation moved to
-/// the app's own sidebar (`lib/core/widgets/app_sidebar.dart`), reachable
-/// with the hamburger from every page instead of from this one column.
+/// the bar (`lib/core/widgets/bar/`), which every page has, instead of this
+/// one column.
 class ChatSessionsSidebar extends ConsumerStatefulWidget {
   /// Inside a project page: see [ChatSessionsMenu.lockScope].
   final bool lockScope;
@@ -145,7 +145,7 @@ class _ChatSessionsSidebarState extends ConsumerState<ChatSessionsSidebar> {
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -347,9 +347,9 @@ class _SessionTileState extends State<_SessionTile> {
           color: active
               ? Colors.white.withValues(alpha: 0.08)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             onTap: widget.locked ? null : widget.onTap,
             child: Padding(
               padding: widget.roomy

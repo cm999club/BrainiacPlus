@@ -270,8 +270,8 @@ class _Bubble extends StatelessWidget {
       gradient: mine ? Neon.buttonGradient : null,
       color: mine ? null : Colors.white.withValues(alpha: 0.1),
       borderRadius: BorderRadius.only(
-        topLeft: const Radius.circular(14),
-        topRight: const Radius.circular(14),
+        topLeft: const Radius.circular(9),
+        topRight: const Radius.circular(9),
         bottomLeft: Radius.circular(mine ? 14 : 4),
         bottomRight: Radius.circular(mine ? 4 : 14),
       ),
@@ -325,7 +325,7 @@ class _FilesSceneState extends State<_FilesScene>
                     child: Container(
                       height: 72,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(9),
                         color: Colors.white.withValues(alpha: 0.08),
                         border: Border.all(color: _kinds[i].$3),
                         boxShadow: [

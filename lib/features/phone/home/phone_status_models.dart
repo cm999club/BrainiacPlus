@@ -1,5 +1,6 @@
 // Lo stato del PC come lo mostra la Home del telefono (`status.get`). Il JSON
 // si legge qui e da nessun'altra parte; un campo che manca non rompe la Home.
+import '../../../core/network/internet_status.dart';
 
 class PhoneCore {
   final bool busy;
@@ -74,6 +75,9 @@ class PhoneStatus {
   final int? disk;
   final List<PhoneError> errors;
 
+  /// Internet del computer; sconosciuto da un computer di prima.
+  final InternetStatus internet;
+
   const PhoneStatus({
     required this.core,
     this.engine,
@@ -83,6 +87,7 @@ class PhoneStatus {
     this.memory,
     this.disk,
     this.errors = const [],
+    this.internet = InternetStatus.unknown,
   });
 
   /// Senza la parte del Core non c'è stato: nil.
@@ -94,6 +99,7 @@ class PhoneStatus {
     final machine = raw['machine'] is Map ? raw['machine'] as Map : const {};
     final engineRaw = raw['engine'];
     return PhoneStatus(
+      internet: InternetStatus.parse(raw['internet']),
       // Stesso contratto di Swift: senza `busy` booleano il blocco non c'è, e
       // una velocità che non è un numero non si legge.
       engine: engineRaw is Map && engineRaw['busy'] is bool

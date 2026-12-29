@@ -37,6 +37,7 @@ bool _hasBox(ToolOutcome o) =>
     isDatabaseOutcome(o) ||
     const {
       ToolType.whatsapp,
+      ToolType.instagram,
       ToolType.search,
       ToolType.github,
     }.contains(o.tool);
@@ -451,6 +452,40 @@ Map<String, Object?> _app(AppResult result) => switch (result) {
     if (r.text != null) 'text': _clip(r.text!, _maxText),
     if (r.at != null) 'at': _stamp(r.at!),
   },
+  final IgPublished r => {
+    ..._instagram,
+    'kind': 'done',
+    'change': 'published',
+    'link': '${r.opens}',
+    ..._rows([
+      _row(
+        '@${r.account}',
+        detail: r.text,
+        facts: {
+          r.story ? 'story' : 'reel': r.file,
+          if (r.collaborators.isNotEmpty)
+            'with': [for (final c in r.collaborators) '@$c'].join(', '),
+        },
+      ),
+    ]),
+    if (r.captionLost) 'flags': ['captionLost'],
+  },
+  final IgPosts r => {
+    ..._instagram,
+    'kind': 'results',
+    'title': '@${r.account}',
+    'link': '${r.profile}',
+    ..._rows([
+      for (final p in r.posts)
+        _row(
+          p.reel ? 'Reel' : 'Post',
+          detail: p.text,
+          at: p.at == null ? null : _stamp(p.at!),
+          link: p.link,
+          facts: {'likes': ?p.likes, 'comments': ?p.comments},
+        ),
+    ]),
+  },
   final DbMigration r => {
     'source': 'Supabase',
     'icon': 'supabase',
@@ -507,3 +542,4 @@ Map<String, Object?> _app(AppResult result) => switch (result) {
 };
 
 const _whatsapp = {'source': 'WhatsApp', 'icon': 'whatsapp'};
+const _instagram = {'source': 'Instagram', 'icon': 'instagram'};

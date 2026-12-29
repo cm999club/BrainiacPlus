@@ -183,7 +183,7 @@ class OfficeTag extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: HudTheme.background.withValues(alpha: 0.85),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(
                   color: presenceGlyphColor(p).withValues(alpha: 0.6),
                 ),
@@ -412,7 +412,7 @@ class OfficeRenameBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         decoration: BoxDecoration(
           color: HudTheme.background.withValues(alpha: 0.94),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: HudTheme.amber.withValues(alpha: 0.6)),
         ),
         child: LayoutBuilder(
@@ -530,7 +530,7 @@ class OfficeStrip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         minimumSize: const Size(0, 30),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           side: BorderSide(color: presenceGlyphColor(p).withValues(alpha: 0.5)),
         ),
       ),

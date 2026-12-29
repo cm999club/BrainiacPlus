@@ -309,6 +309,10 @@ void main() {
       expect(find.textContaining('su 4 trovati su questo PC'), findsOne);
       expect(find.textContaining('Client collegati al gateway: 0'), findsOne);
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('connections.hub.assistants')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey('connections.hub.assistants')),
       );
@@ -336,7 +340,16 @@ void main() {
       final cursor = find.byKey(
         const ValueKey('connections.menu.assistant.Cursor'),
       );
-      await tester.ensureVisible(cursor);
+      await tester.scrollUntilVisible(
+        cursor,
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey('connections.menu')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(cursor);
       await tester.pumpAndSettle();

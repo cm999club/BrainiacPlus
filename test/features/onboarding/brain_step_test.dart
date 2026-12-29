@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:brainiac_plus/core/services/ds4_control_service.dart';
-import 'package:brainiac_plus/features/dashboard/widgets/hud/jarvis_presence_provider.dart';
 import 'package:brainiac_plus/features/onboarding/widgets/brain_step.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/ds4_providers.dart';
@@ -25,7 +24,6 @@ void main() {
     required ({bool primary, bool? fallback}) probe,
     required ExtendedAppSettings settings,
     bool ds4Present = false,
-    bool ollamaInstalled = true,
     FakeEngineControl? control,
   }) async {
     await tester.pumpWidget(
@@ -35,7 +33,7 @@ void main() {
             (ref) => FixedSettings(settings),
           ),
           backendStatusProvider.overrideWith((ref) async => probe),
-          ollamaInstalledProbeProvider.overrideWithValue(() => ollamaInstalled),
+          ...setupOverrides(),
           ds4ControlServiceProvider.overrideWithValue(
             Ds4ControlService(
               isLinux: true,
@@ -151,24 +149,7 @@ void main() {
     expect(find.text('deepseek-v4-flash'), findsOneWidget);
   });
 
-  testWidgets(
-    'PC appena installato: nessun motore e niente Ollama, la tappa dice dove '
-    'scaricarlo',
-    (tester) async {
-      await pump(
-        tester,
-        probe: (primary: false, fallback: false),
-        settings: ExtendedAppSettings(aiBackendPreset: 'ollama'),
-        ollamaInstalled: false,
-      );
-      expect(
-        find.byKey(const ValueKey('wizard.installOllama')),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets('Ollama installato ma spento: niente invito a scaricarlo', (
+  testWidgets('nessun motore risponde: Ollama si installa da qui', (
     tester,
   ) async {
     await pump(
@@ -176,6 +157,17 @@ void main() {
       probe: (primary: false, fallback: false),
       settings: ExtendedAppSettings(aiBackendPreset: 'ollama'),
     );
-    expect(find.byKey(const ValueKey('wizard.installOllama')), findsNothing);
+    expect(find.byKey(const ValueKey('setup.install.ollama')), findsOneWidget);
+  });
+
+  testWidgets('un motore risponde: niente invito a installarne un altro', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      probe: (primary: true, fallback: null),
+      settings: ExtendedAppSettings(aiBackendPreset: 'ollama'),
+    );
+    expect(find.byKey(const ValueKey('setup.install.ollama')), findsNothing);
   });
 }

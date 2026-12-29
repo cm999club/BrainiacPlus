@@ -15,19 +15,21 @@ class ShellService {
   /// session's PATH lacks. Without them «Avvia», the scaffolder and the
   /// agent's `run`/`verify` failed with «command not found» whenever the app
   /// was started from the menu instead of a terminal.
-  final Map<String, String> environment;
+  ///
+  /// Read at every command: a tool installed while the app is open may be
+  /// in a folder that was not there before.
+  Map<String, String> get environment => _environment ?? toolEnv();
+  final Map<String, String>? _environment;
 
   /// The Bash the commands go to; on Windows the one of Git for Windows,
   /// or none ([HostShell.missingReason] is then what every command says).
   final HostShell shell;
 
   ShellService({Map<String, String>? environment, HostShell? shell})
-    : environment = environment ?? _sharedToolEnv,
+    : _environment = environment,
       shell = shell ?? _hostShell;
 
   static final HostShell _hostShell = hostShell();
-
-  static final Map<String, String> _sharedToolEnv = toolEnv();
 
   /// UTF-8 on every system: it is what node, flutter, python and git write,
   /// also on Windows, where the system's own decoder read «➜» as three

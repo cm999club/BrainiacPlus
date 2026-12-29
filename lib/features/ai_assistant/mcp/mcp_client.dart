@@ -355,6 +355,35 @@ String _flattenContent(Object? raw) {
   return parts.where((p) => p.isNotEmpty).join('\n');
 }
 
+/// How far a call is: 0 to 1 when the server knows, and what it says.
+typedef McpProgress = void Function(double? value, String? message);
+
+/// The longest base64 picture worth decoding for a card: about 6 MB.
+const _maxImageChars = 8 << 20;
+
+/// The first picture among the content blocks, if any the app can draw.
+Uint8List? _firstImage(Object? raw) {
+  if (raw is! List) return null;
+  for (final block in raw) {
+    if (block is! Map || block['type'] != 'image') continue;
+    final data = block['data'];
+    if (data is! String || data.length > _maxImageChars) continue;
+    if (!const {
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+    }.contains(block['mimeType'])) {
+      continue;
+    }
+    try {
+      return base64Decode(data);
+    } on FormatException {
+      continue;
+    }
+  }
+  return null;
+}
+
 /// Thrown when a server call fails — a protocol error, a timeout, or a server
 /// that died. Always carries something the model can read and act on.
 class McpException implements Exception {
@@ -428,6 +457,9 @@ class McpClient {
 
   /// The ids of [callToolRaw] requests: their completer gets the line.
   final Set<int> _raw = {};
+
+  /// Who hears the progress of a request, by its id: the token sent with it.
+  final Map<int, McpProgress> _progress = {};
   StreamSubscription<String>? _sub;
   bool _disposed = false;
   bool _ended = false;
@@ -501,11 +533,26 @@ class McpClient {
   /// A tool that fails *its own* work reports `isError: true` with the reason
   /// in the content — that is a result, not an exception, and it comes back as
   /// a string the model can read. Only protocol-level failures throw.
+  ///
+  /// [onProgress] hears how far the server says it is, while it works (0 to 1
+  /// when it gives a total, and its own words); [onImage] the first picture
+  /// of the result, which the text only announces.
   Future<({String text, bool isError})> callTool(
     String name,
-    Map<String, dynamic> arguments,
-  ) async {
-    final r = await callToolData(name, arguments);
+    Map<String, dynamic> arguments, {
+    McpProgress? onProgress,
+    void Function(Uint8List bytes)? onImage,
+  }) async {
+    final result =
+        await _call('tools/call', {
+              'name': name,
+              'arguments': arguments,
+            }, onProgress: onProgress)
+            as Map<String, dynamic>;
+    final r = mcpToolResult(result);
+    if (onImage != null && !r.isError) {
+      if (_firstImage(result['content']) case final bytes?) onImage(bytes);
+    }
     return (text: r.text, isError: r.isError);
   }
 
@@ -595,6 +642,7 @@ class McpClient {
     String method,
     Map<String, dynamic> params, {
     bool raw = false,
+    McpProgress? onProgress,
   }) {
     if (_disposed) {
       return Future.error(const McpException('client disposed'));
@@ -603,14 +651,25 @@ class McpClient {
     final completer = Completer<Object>();
     _pending[id] = completer;
     if (raw) _raw.add(id);
+    if (onProgress != null) {
+      _progress[id] = onProgress;
+      params = {
+        ...params,
+        '_meta': {'progressToken': id},
+      };
+    }
     _send({'jsonrpc': '2.0', 'id': id, 'method': method, 'params': params});
 
     final limit = timeout;
-    return completer.future.timeout(
+    final answer = onProgress == null
+        ? completer.future
+        : completer.future.whenComplete(() => _progress.remove(id));
+    return answer.timeout(
       limit,
       onTimeout: () {
         _pending.remove(id);
         _raw.remove(id);
+        _progress.remove(id);
         throw McpException(
           '${config.name}: no response to "$method" within '
           '${limit.inSeconds}s',
@@ -653,7 +712,11 @@ class McpClient {
     if (decoded is! Map) return;
 
     final id = decoded['id'];
-    if (id is! int) return; // a notification from the server; nothing to route
+    if (id is! int) {
+      // A notification: only the progress of a call has someone listening.
+      if (decoded['method'] == 'notifications/progress') _onProgress(decoded);
+      return;
+    }
     final completer = _pending.remove(id);
     final raw = _raw.remove(id);
     if (completer == null || completer.isCompleted) return;
@@ -672,6 +735,21 @@ class McpClient {
           : result is Map
           ? result.cast<String, dynamic>()
           : <String, dynamic>{},
+    );
+  }
+
+  void _onProgress(Map<dynamic, dynamic> notification) {
+    final params = notification['params'];
+    if (params is! Map) return;
+    final hear = _progress[params['progressToken']];
+    if (hear == null) return;
+    final done = params['progress'], total = params['total'];
+    final message = params['message'];
+    hear(
+      done is num && total is num && total > 0
+          ? (done / total).clamp(0, 1).toDouble()
+          : null,
+      message is String && message.trim().isNotEmpty ? message.trim() : null,
     );
   }
 

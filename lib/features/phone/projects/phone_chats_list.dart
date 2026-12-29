@@ -12,7 +12,7 @@ import 'phone_chat_view.dart';
 import 'phone_link_banner.dart';
 import 'phone_retry_state.dart';
 import 'phone_session_models.dart';
-import 'phone_identity_screen.dart';
+import 'phone_brand_screen.dart';
 import 'phone_project_hub.dart';
 import '../widgets/phone_glass_section.dart';
 import 'phone_project_engine.dart';
@@ -170,11 +170,11 @@ class _PhoneChatsListState extends ConsumerState<PhoneChatsList> {
           if (widget.project != null)
             IconButton(
               key: const ValueKey('phone.chats.identity'),
-              tooltip: context.l10n.idTitle,
+              tooltip: context.l10n.bpBrand,
               icon: const Icon(AppIcons.glow, size: 20),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => PhoneIdentityScreen(
+                  builder: (_) => PhoneBrandScreen(
                     project: widget.project!,
                     projectName: widget.projectName,
                   ),
@@ -298,7 +298,7 @@ class _PhoneChatsListState extends ConsumerState<PhoneChatsList> {
                     backgroundColor: Neon.violet,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     disabledForegroundColor: Colors.white.withValues(
                       alpha: 0.5,
@@ -350,10 +350,10 @@ class _PhoneChatsListState extends ConsumerState<PhoneChatsList> {
             type: MaterialType.transparency,
             child: InkWell(
               key: ValueKey('phone.chats.tile.${chat.id}'),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               onTap: () => _openChat(chat.id, chat.title),
               child: NeonGlass(
-                radius: 18,
+                radius: 12,
                 fill: 0.08,
                 // La chat che sta rispondendo si accende.
                 glow: chat.running ? Neon.violet : null,
@@ -501,7 +501,7 @@ class _SendFilesButton extends ConsumerWidget {
               backgroundColor: Neon.orange.withValues(alpha: 0.28),
               side: BorderSide(color: Neon.orange.withValues(alpha: 0.6)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(11),
               ),
               disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
               disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),

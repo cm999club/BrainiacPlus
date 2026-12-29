@@ -305,7 +305,8 @@ class ToolCallParser {
       if (call.tool == ToolType.mcp) 'arguments': _jsonOrRaw(call.mcpArguments),
       // Le domande di `ask` tornano com'erano arrivate: la forma breve o
       // `questions`.
-      if (call.tool == ToolType.ask) ..._askFields(call.askJson),
+      if (call.tool == ToolType.ask) ..._ownFields(call.askJson),
+      if (call.tool == ToolType.instagram) ..._ownFields(call.postJson),
       if (call.tool == ToolType.skill)
         'arguments': _jsonOrRaw(call.skillArgsJson),
       // Ultimo, come chiede il prompt: è il campo che il recupero lenient
@@ -329,9 +330,21 @@ class ToolCallParser {
 
   /// I campi di `ask` che servono a `parseAskQuestions`, rimessi in JSON:
   /// le domande non entrano nei campi fissi di [AgentToolCall].
-  static String? _askJson(Map decoded) {
+  static String? _askJson(Map decoded) =>
+      _keep(decoded, const ['questions', 'question', 'options', 'header']);
+
+  /// I campi che ha solo `instagram`, letti da `InstagramAsk`.
+  static String? _postJson(Map decoded) => _keep(decoded, const [
+    'account',
+    'kind',
+    'collaborators',
+    'cover_seconds',
+    'made_with_ai',
+  ]);
+
+  static String? _keep(Map decoded, List<String> keys) {
     final fields = {
-      for (final key in const ['questions', 'question', 'options', 'header'])
+      for (final key in keys)
         if (decoded[key] != null) key: decoded[key],
     };
     return fields.isEmpty ? null : jsonEncode(fields);
@@ -343,8 +356,8 @@ class ToolCallParser {
     return args is Map && args.isNotEmpty ? jsonEncode(args) : null;
   }
 
-  static Map<String, Object?> _askFields(String? askJson) {
-    final decoded = _jsonOrRaw(askJson);
+  static Map<String, Object?> _ownFields(String? json) {
+    final decoded = _jsonOrRaw(json);
     return decoded is Map ? Map<String, Object?>.from(decoded) : const {};
   }
 
@@ -400,6 +413,7 @@ class ToolCallParser {
       submit: _asBool(decoded['submit']),
       shape: decoded['shape']?.toString(),
       seconds: _asInt(decoded['seconds']),
+      postJson: type == ToolType.instagram ? _postJson(decoded) : null,
     );
   }
 
@@ -448,6 +462,7 @@ class ToolCallParser {
       submit: _asBool(decoded['submit']),
       shape: decoded['shape']?.toString(),
       seconds: _asInt(decoded['seconds']),
+      postJson: type == ToolType.instagram ? _postJson(decoded) : null,
     );
   }
 
@@ -466,6 +481,12 @@ class ToolCallParser {
   /// (which sniffs the type out of the JSON) and the native path (which is
   /// handed the type by the backend).
   AgentToolCall _fieldsFrom(String raw, ToolType type) {
+    // A caption has newlines and the model writes them raw. With those put
+    // right the whole call reads as it was meant.
+    if (type == ToolType.instagram) {
+      final repaired = _nativeStrict(type, _escapeNewlines(raw));
+      if (repaired != null) return repaired;
+    }
     // `content` is the hard one: take everything from the first `"content":`
     // up to the trailing `"}` at the end of the block, then unescape. Assumes
     // content is the last field, which is how models emit write_file.
@@ -475,9 +496,19 @@ class ToolCallParser {
       dotAll: true,
     ).firstMatch(raw);
     if (contentMatch != null) content = _unescape(contentMatch.group(1)!);
+    // What a post says around its text (a story, made with AI) must not get
+    // lost with it: when the text has no sure end nothing of it is read, and
+    // a post with no action is refused.
+    final post =
+        type == ToolType.instagram &&
+            content != null &&
+            !_postFieldPattern.hasMatch(content)
+        ? _beforeContent(raw)
+        : const {};
 
     return AgentToolCall(
       tool: type,
+      action: post['action']?.toString(),
       path: _field(raw, 'path'),
       content: content,
       oldText: _field(raw, 'old_text'),
@@ -499,7 +530,30 @@ class ToolCallParser {
       submit: type == ToolType.browser
           ? RegExp(r'"submit"\s*:\s*true').hasMatch(raw)
           : null,
+      postJson: _postJson(post),
     );
+  }
+
+  /// A field of a post, where only its text should be.
+  static final _postFieldPattern = RegExp(
+    r'",\s*"(?:action|path|account|kind|collaborators|cover_seconds'
+    r'|made_with_ai)"\s*:',
+  );
+
+  /// [json] with the raw newlines inside its strings written as `\n`.
+  static String _escapeNewlines(String json) =>
+      json.replaceAllMapped(RegExp(r'"(?:[^"\\]|\\.)*"'), (m) {
+        return m[0]!.replaceAll('\r', '').replaceAll('\n', r'\n');
+      });
+
+  /// The fields written before `content`, the one that broke the JSON.
+  static Map _beforeContent(String raw) {
+    final at = raw.indexOf('"content"');
+    if (at < 0) return const {};
+    final head = raw.substring(0, at).trimRight();
+    final cut = head.endsWith(',') ? head.length - 1 : head.length;
+    final decoded = _jsonOrRaw('${head.substring(0, cut)}}');
+    return decoded is Map ? decoded : const {};
   }
 
   /// A field that should be text but arrived as a JSON value: an object or a

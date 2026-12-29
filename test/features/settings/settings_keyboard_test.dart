@@ -14,6 +14,8 @@ import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/screens/modern_settings_screen.dart';
 import 'package:brainiac_plus/features/settings/screens/pages/settings_subpage.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/ollama_models_section.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/reading_images_section.dart';
+import 'package:brainiac_plus/features/settings/widgets/ai/routing_section.dart';
 import 'package:brainiac_plus/features/settings/screens/tabs/ai_services_tab.dart';
 import 'package:brainiac_plus/features/settings/settings_tabs.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_deck.dart';
@@ -312,18 +314,17 @@ void main() {
     });
   }
 
-  // The wide Motore (reordered 2026-12-14): the content is one block after
-  // the header, in the order of the code: the engine deck, the route row (R:
-  // the route on the left, the cloud projects and the image reader on the
-  // right), Ollama's installation and models (M), then the image engine's
-  // deck and the model workshop, folded. The row is a traversal group of
-  // its own, and so is each of its columns (each keeps its own order
-  // inside); the strip and the title bar never come in between. With
+  // The wide Motore (every section across, 2026-12-29): the content is one
+  // block after the header, in the order of the code: the engine deck, the
+  // route (R), the cloud projects, Ollama's models (M) and installation, the
+  // image reader (I), then the image engine's deck and the model workshop,
+  // folded. The two columns of the route and of the reader are a traversal
+  // group each; the strip and the title bar never come in between. With
   // ComfyUI in use the image deck holds the big card's controls and its
   // three small cards; with «Nessuno», «Usa ComfyUI».
   for (final comfy in [false, true]) {
     testWidgets('Motore largo a 1280×800${comfy ? ', con ComfyUI' : ''}: '
-        'motori, riga dell\'instradamento, modelli, motore delle immagini; '
+        'motori, instradamento, modelli, immagini, motore delle immagini; '
         'la testata mai in mezzo', (t) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
       try {
@@ -341,10 +342,11 @@ void main() {
         _focusStripTab(t, 'Motore');
         await _settle(t);
 
-        // The row's own group. Part of it may be built below the view.
+        // Part of them may be built below the view.
         Element rowOf(Finder f) => t.element(f);
-        final route = rowOf(
-          find.byKey(const ValueKey('engine.row.routing'), skipOffstage: false),
+        final route = rowOf(find.byType(RoutingSection, skipOffstage: false));
+        final reading = rowOf(
+          find.byType(ReadingImagesSection, skipOffstage: false),
         );
         final models = rowOf(
           find.byType(OllamaModelsSection, skipOffstage: false),
@@ -359,6 +361,7 @@ void main() {
           e.visitAncestorElements((a) {
             if (a == route) at = 'R';
             if (a == models) at = 'M';
+            if (a == reading) at = 'I';
             if (a == deck) return false;
             for (final door in ImageDeckDoor.values) {
               if (a.widget.key == ValueKey('image.deck.${door.name}')) {
@@ -375,14 +378,14 @@ void main() {
         final pass = await _pass(t, tag: where);
         final classes = pass.map((s) => s.tag).join();
         expect(
-          RegExp(r'^-+R+-*M+-+$').hasMatch(classes),
+          RegExp(r'^-+R+-*M+-*I+-+$').hasMatch(classes),
           isTrue,
           reason: '${_names(pass)} → $classes',
         );
-        // After Ollama's models: the image deck, then the workshop.
+        // After the image reader: the image deck, then the workshop.
         final after = [
           for (final (i, s) in pass.indexed)
-            if (i > classes.lastIndexOf('M')) s.name,
+            if (i > classes.lastIndexOf('I')) s.name,
         ];
         expect(
           after,

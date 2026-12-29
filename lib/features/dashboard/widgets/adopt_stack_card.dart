@@ -119,7 +119,7 @@ class _AdoptStackCardState extends ConsumerState<AdoptStackCard> {
       padding: const EdgeInsets.fromLTRB(14, 2, 2, 2),
       decoration: BoxDecoration(
         color: HudTheme.violet.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.violet.withValues(alpha: 0.4)),
       ),
       // Una riga sola, che scorre di lato: come «Primi passi», non ruba

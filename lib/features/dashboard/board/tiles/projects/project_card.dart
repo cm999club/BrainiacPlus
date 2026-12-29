@@ -132,7 +132,7 @@ class ProjectCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final compact = density == ProjectsDensity.compact;
     final description = project.description?.trim() ?? '';
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(8);
     return _Tappable(
       radius: 12,
       onTap: () => _open(context, ref, project),

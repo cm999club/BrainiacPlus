@@ -12,9 +12,9 @@ import '../settings_text.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// The machine the image rows are rated on, under the IMMAGINI header (spec
-/// 2026-11-20-images-settings, «Layout»): one wrapped line — the OS, the
+/// 2026-11-20-images-settings, «Layout»): one line — the OS, the
 /// GPU with what is free on it now and who holds the rest, the RAM, the
-/// disk of the models — and «Dettagli» to Sistema → «Il tuo sistema».
+/// disk of the models — and, beside it, «Dettagli» to Sistema → «Il tuo sistema».
 ///
 /// On the page, outside a card, in the colour of the group header's line:
 /// the facts before the choices. A value that could not be read says so,
@@ -48,36 +48,43 @@ class MachineStrip extends ConsumerWidget {
     return Padding(
       // On the 24 (+4) grid of the header above it.
       padding: const EdgeInsets.only(left: 4, bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          // One node for a screen reader: the line, not three icons in it.
-          Semantics(
-            container: true,
-            label: line,
-            child: ExcludeSemantics(
-              child: Text.rich(
-                key: const ValueKey('images.machine.line'),
-                TextSpan(
-                  children: [
-                    TextSpan(text: context.l10n.msThisMachine(facts.os)),
-                    icon(AppIcons.gpu),
-                    TextSpan(text: [facts.gpu, ?facts.live].join(' · ')),
-                    const TextSpan(text: ' · '),
-                    icon(AppIcons.memory),
-                    TextSpan(text: '${facts.ram} · '),
-                    icon(AppIcons.disk),
-                    TextSpan(text: facts.disk),
-                  ],
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // One node for a screen reader: the line, not three icons in it.
+                Semantics(
+                  container: true,
+                  label: line,
+                  child: ExcludeSemantics(
+                    child: Text.rich(
+                      key: const ValueKey('images.machine.line'),
+                      TextSpan(
+                        children: [
+                          TextSpan(text: context.l10n.msThisMachine(facts.os)),
+                          icon(AppIcons.gpu),
+                          TextSpan(text: [facts.gpu, ?facts.live].join(' · ')),
+                          const TextSpan(text: ' · '),
+                          icon(AppIcons.memory),
+                          TextSpan(text: '${facts.ram} · '),
+                          icon(AppIcons.disk),
+                          TextSpan(text: facts.disk),
+                        ],
+                      ),
+                      style: style,
+                    ),
+                  ),
                 ),
-                style: style,
-              ),
+                if (noGpu != null) ...[
+                  const SizedBox(height: 4),
+                  Text(noGpu, style: style),
+                ],
+              ],
             ),
           ),
-          if (noGpu != null) ...[
-            const SizedBox(height: 4),
-            Text(noGpu, style: style),
-          ],
+          const SizedBox(width: 8),
           TextButton(
             key: const ValueKey('images.machine.details'),
             // White on the light theme's gradient, as the header above it:

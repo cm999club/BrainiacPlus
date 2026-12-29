@@ -132,6 +132,16 @@ final _whatsapp = _approval(
   ),
 );
 
+final _instagram = _approval(
+  'r7',
+  'pubblicare questo reel su @casa.di.prova',
+  ApprovalScope.once,
+  const InteractionLook(
+    subject: InteractionSubject.instagram,
+    label: 'Instagram · @casa.di.prova',
+  ),
+);
+
 final _skipped = InteractionRecord(
   request: const InteractionRequest(
     id: 'r6',
@@ -151,7 +161,15 @@ final _skipped = InteractionRecord(
   answer: const InteractionAnswer(skipped: true),
 );
 
-final _all = [_browser, _layout, _command, _mcp, _whatsapp, _skipped];
+final _all = [
+  _browser,
+  _layout,
+  _command,
+  _mcp,
+  _whatsapp,
+  _instagram,
+  _skipped,
+];
 
 /// La riga di prima (la vecchia `_InteractionRecordLine`), per la PNG.
 class _OldLine extends StatelessWidget {

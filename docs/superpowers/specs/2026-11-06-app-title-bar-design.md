@@ -1,5 +1,8 @@
 # Barra del titolo dell'app
 
+> La riga in alto è cambiata il 2026-12-29: vale
+> `2026-12-29-barra-unica-design.md`. Qui resta il perché del runner Linux.
+
 Data: 2026-11-06. Richiesta dell'utente, guardando la pagina del progetto
 «prova_fotografo»: portare le azioni rapide (Vite, Avvia, Compila, Test, ⋯)
 nella riga di ☰ ← titolo, e recuperare spazio con menu e azioni nella

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/core/services/cloud/cloud_bridge_adapter.dart';
 import 'package:brainiac_plus/core/services/cloud/cloud_provider.dart';
 import 'package:brainiac_plus/core/services/cloud/project_env_file.dart';
@@ -300,6 +301,60 @@ void main() {
     expect(saved.valueOf('ANTHROPIC_API_KEY'), isNull);
     expect(env.readAsStringSync(), startsWith('# chiavi\n'));
     expect(dirty.value, isFalse);
+  });
+
+  testWidgets('a pasted block brings its names in, over the old values', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('env-paste')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('env-paste-field')),
+      '# commento\nPORT=9000\nexport HOST=localhost\n',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('env-paste-ok')));
+    await tester.pumpAndSettle();
+    await save(tester);
+    final saved = ProjectEnvFile.parse(env.readAsStringSync());
+    expect(saved.valueOf('PORT'), '9000');
+    expect(saved.valueOf('HOST'), 'localhost');
+    expect(saved.valueOf('ANTHROPIC_API_KEY'), _key);
+  });
+
+  testWidgets('what the example file asks for and is not there, by name', (
+    tester,
+  ) async {
+    File(
+      '${project.path}/.env.example',
+    ).writeAsStringSync('PORT=1\nSMTP_HOST=valore-di-esempio\n');
+    await pump(tester);
+    expect(find.byKey(const ValueKey('env-missing-PORT')), findsNothing);
+    expect(find.textContaining('valore-di-esempio'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('env-missing-SMTP_HOST')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('valore-di-esempio'), findsNothing);
+    await tester.enterText(
+      find.byKey(const ValueKey('env-value-field')),
+      'posta',
+    );
+    await tester.tap(find.byKey(const ValueKey('env-dialog-ok')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('env-missing')), findsNothing);
+  });
+
+  testWidgets('a variable just removed comes back with its value', (
+    tester,
+  ) async {
+    final dirty = ValueNotifier(false);
+    await pump(tester, dirty: dirty);
+    await tester.tap(find.byKey(const ValueKey('env-delete-PORT')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('env-row-PORT')), findsNothing);
+    await tester.tap(find.text('Ripristina'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('env-row-PORT')), findsOneWidget);
   });
 
   // Review of 055dbb9e, evr3-panel-multiline-single-line-field: a one-line
@@ -911,7 +966,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('env-dialog-ok')));
     await tester.pumpAndSettle();
 
-    final send = tester.widget<ButtonStyleButton>(
+    final send = tester.widget<GlassButton>(
       find.byKey(const ValueKey('env-gh-send')),
     );
     expect(send.onPressed, isNull);

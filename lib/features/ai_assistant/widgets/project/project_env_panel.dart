@@ -16,6 +16,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -27,8 +28,10 @@ import '../../../../core/services/cloud/project_env_store.dart';
 import '../../../../core/services/github/github_env_plan.dart';
 import '../../../../core/services/service_logo.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../../../core/widgets/service_mark.dart';
+import '../../services/project_file_io.dart';
 import 'env_git_ops.dart';
 import 'env_github_ops.dart';
 import 'env_github_section.dart';
@@ -112,6 +115,64 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
   ValueNotifier<bool>? get unsavedEditsNotifier => widget.dirty;
 
   late ProjectEnvFile _env;
+
+  final _search = TextEditingController();
+
+  /// Below this the whole list is seen at a glance.
+  static const _worthSearching = 8;
+
+  /// The names the project's example file asks for. Its values are samples:
+  /// only the names are read.
+  List<String> _asked = const [];
+
+  /// The variable just taken away, and the file with it.
+  ({String name, ProjectEnvFile before})? _removed;
+
+  static const _exampleFiles = ['.env.example', '.env.sample', '.env.template'];
+
+  void _readExample() {
+    for (final name in _exampleFiles) {
+      String? text;
+      try {
+        text = readProjectFileText('${widget.projectPath}/$name');
+      } catch (_) {
+        // Not readable: as if it were not there.
+      }
+      if (text == null) continue;
+      _asked = {
+        for (final e in ProjectEnvFile.parse(text).entries) e.name,
+      }.toList();
+      return;
+    }
+  }
+
+  void _delete(String name) {
+    final before = _env;
+    _change(_env.without(name));
+    setState(() => _removed = (name: name, before: before));
+  }
+
+  Future<void> _copy(String value) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final copied = context.l10n.commonCopied;
+    await Clipboard.setData(ClipboardData(text: value));
+    messenger?.showSnackBar(SnackBar(content: Text(copied)));
+  }
+
+  /// «Incolla più variabili»: the lines of a `.env` copied from elsewhere.
+  Future<void> _pasteDialog() async {
+    final pasted = await showRoomDialog<ProjectEnvFile>(
+      context,
+      builder: (_) => _EnvPasteDialog(already: _env),
+    );
+    if (pasted == null) return;
+    var next = _env;
+    for (final e in pasted.entries) {
+      next = next.withValue(e.name, e.value);
+    }
+    _change(next);
+  }
+
   late String _onDisk;
   final Set<String> _revealed = {};
 
@@ -178,6 +239,8 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
     super.initState();
     _env = _readForWrite();
     _onDisk = _env.serialize();
+    _readExample();
+    _search.addListener(_onGithub);
     _refreshTracked();
     _github.addListener(_onGithub);
     _github.reload();
@@ -187,6 +250,7 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
 
   @override
   void dispose() {
+    _search.dispose();
     _github.removeListener(_onGithub);
     _github.dispose();
     _vault.removeListener(_onGithub);
@@ -361,6 +425,7 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
   void _change(ProjectEnvFile next) {
     setState(() {
       _env = next;
+      _removed = null;
       _justSaved = false;
       _refusal = null;
     });
@@ -456,6 +521,8 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
   void _reload() {
     setState(() {
       _env = _readForWrite();
+      _removed = null;
+      _readExample();
       _onDisk = _env.serialize();
       _changedOnDisk = false;
       _justSaved = false;
@@ -480,11 +547,12 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
   }
 
   /// The dialog that adds a variable ([name] null) or changes one.
-  Future<void> _editDialog({String? name}) async {
+  Future<void> _editDialog({String? name, String suggested = ''}) async {
     final result = await showRoomDialog<(String, String)>(
       context,
       builder: (context) => _EnvVarDialog(
         name: name,
+        suggested: suggested,
         value: name == null ? '' : (_env.valueOf(name) ?? ''),
       ),
     );
@@ -525,182 +593,184 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
             secrets: snapshot.secrets,
             variables: snapshot.variables,
           );
-    return ProjectPanelSaveShortcut(
-      enabled: dirty,
-      onSave: _save,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProjectPanelHeader(
-            icon: AppIcons.key,
-            title: context.l10n.envTitle,
-            hint: context.l10n.envHint,
-          ),
-          if (_tracked)
+    final t = context.l10n;
+    final searchable = names.length >= _worthSearching;
+    final asked = searchable ? _search.text.trim().toLowerCase() : '';
+    final shown = [
+      for (final n in names)
+        if (n.toLowerCase().contains(asked)) n,
+    ];
+    final missing = [
+      for (final n in _asked)
+        if ((_env.valueOf(n) ?? '').trim().isEmpty) n,
+    ];
+    final removed = _removed;
+    Widget danger(String text, {Widget? action}) =>
+        GlassNotice(text: text, color: GlassInk.danger, action: action);
+    return GlassPane(
+      child: ProjectPanelSaveShortcut(
+        enabled: dirty,
+        onSave: _save,
+        child: ProjectPanelBody(
+          top: [
+            ProjectPanelHeader(
+              icon: AppIcons.key,
+              title: t.envTitle,
+              hint: t.envHint,
+            ),
+            if (_tracked)
+              danger(
+                t.engineEnvInRepo,
+                action: OutlinedButton(
+                  key: const ValueKey('env-untrack'),
+                  onPressed: _untrack,
+                  child: Text(t.engineStopTracking),
+                ),
+              ),
+            if (_leftoverTracked)
+              danger(
+                t.envLeftover,
+                action: OutlinedButton(
+                  key: const ValueKey('env-untrack-leftover'),
+                  onPressed: _untrackLeftover,
+                  child: Text(t.engineStopTracking),
+                ),
+              ),
+            if (_unreadable) danger(t.envUnreadable),
+            if (_linkTarget case final target?) danger(t.envIsLink(target)),
+            if (_refusal case final why?) danger(why),
+            if (_changedOnDisk)
+              GlassNotice(
+                text: t.envChangedOnDisk,
+                action: OutlinedButton(
+                  key: const ValueKey('env-reload'),
+                  onPressed: _reload,
+                  child: Text(t.envReload),
+                ),
+              ),
+            for (final d in _env.duplicateNames)
+              GlassNotice(text: t.envDuplicate(d)),
+          ],
+          content: [
+            if (missing.isNotEmpty && !_readOnly) _missingSection(missing),
+            if (names.isEmpty && !_readOnly)
+              GlassEmpty(
+                icon: AppIcons.key,
+                title: t.envEmptyTitle,
+                text: t.envEmptyBody,
+              ),
+            if (searchable)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: GlassSearch(
+                  controller: _search,
+                  hint: t.envSearch,
+                  clearLabel: t.panelClearSearch,
+                ),
+              ),
+            if (names.isNotEmpty && shown.isEmpty) Text(t.panelNoMatch),
+            for (final name in shown) _row(name, github[name], both),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(0, 6, 0, 18),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  const Icon(
-                    AppIcons.warning,
-                    size: 16,
-                    color: Colors.redAccent,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      context.l10n.engineEnvInRepo,
-                      style: TextStyle(color: Colors.redAccent, fontSize: 12),
-                    ),
-                  ),
-                  TextButton(
-                    key: const ValueKey('env-untrack'),
-                    onPressed: _untrack,
-                    child: Text(context.l10n.engineStopTracking),
-                  ),
-                ],
-              ),
-            ),
-          if (_leftoverTracked)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Row(
-                children: [
-                  const Icon(
-                    AppIcons.warning,
-                    size: 16,
-                    color: Colors.redAccent,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      context.l10n.envLeftover,
-                      style: TextStyle(color: Colors.redAccent, fontSize: 12),
-                    ),
-                  ),
-                  TextButton(
-                    key: const ValueKey('env-untrack-leftover'),
-                    onPressed: _untrackLeftover,
-                    child: Text(context.l10n.engineStopTracking),
-                  ),
-                ],
-              ),
-            ),
-          if (_unreadable)
-            Padding(
-              padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Text(
-                context.l10n.envUnreadable,
-                style: TextStyle(color: Colors.redAccent, fontSize: 12),
-              ),
-            ),
-          if (_linkTarget case final target?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Text(
-                context.l10n.envIsLink(target),
-                style: const TextStyle(color: Colors.redAccent, fontSize: 12),
-              ),
-            ),
-          if (_refusal case final why?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Text(
-                why,
-                style: const TextStyle(color: Colors.redAccent, fontSize: 12),
-              ),
-            ),
-          if (_changedOnDisk)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Row(
-                children: [
-                  const Icon(AppIcons.warning, size: 16, color: Colors.amber),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      context.l10n.envChangedOnDisk,
-                      style: TextStyle(color: Colors.amber, fontSize: 12),
-                    ),
-                  ),
-                  TextButton(
-                    key: const ValueKey('env-reload'),
-                    onPressed: _reload,
-                    child: Text(context.l10n.envReload),
-                  ),
-                ],
-              ),
-            ),
-          for (final d in _env.duplicateNames)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-              child: Text(
-                context.l10n.envDuplicate(d),
-                style: const TextStyle(color: Colors.amber, fontSize: 12),
-              ),
-            ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                for (final name in names) _row(name, github[name], both),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
+                  GlassButton(
                     key: const ValueKey('env-add'),
+                    label: t.envAddVariable,
+                    icon: AppIcons.add,
                     onPressed: _editDialog,
-                    icon: const Icon(AppIcons.add, size: 16),
-                    label: Text(context.l10n.envAddVariable),
                   ),
-                ),
-                EnvGithubSection(
-                  snapshot: _github.snapshot,
-                  loading: _github.loading,
-                  saved: saved,
-                  dirty: dirty,
-                  onSend: _sendToGithub,
-                  onRecheck: _github.reload,
-                  onOpen: () {
-                    final repo = _github.snapshot?.repo;
-                    if (repo != null) _githubOps.openSettings(repo);
-                  },
-                  onInstall: _installGh,
-                ),
-                EnvVaultSection(
-                  status: _vault.status,
-                  loading: _vault.loading,
-                  notice: _vault.notice,
-                  isPublic: _github.snapshot?.isPublic,
-                  onInstall: _installAge,
-                  onCreateKey: () => _keyDialog(VaultKeyMode.create),
-                  onImportKey: () => _keyDialog(VaultKeyMode.paste),
-                  onShowKey: () => _keyDialog(VaultKeyMode.show),
-                  onRefresh: _refreshCopy,
-                  onRestore: _restoreFromCopy,
-                  onReplace: _replaceCopy,
-                ),
-              ],
+                  GlassButton(
+                    key: const ValueKey('env-paste'),
+                    label: t.envPaste,
+                    icon: AppIcons.paste,
+                    onPressed: _pasteDialog,
+                  ),
+                ],
+              ),
             ),
+            EnvGithubSection(
+              snapshot: _github.snapshot,
+              loading: _github.loading,
+              saved: saved,
+              dirty: dirty,
+              onSend: _sendToGithub,
+              onRecheck: _github.reload,
+              onOpen: () {
+                final repo = _github.snapshot?.repo;
+                if (repo != null) _githubOps.openSettings(repo);
+              },
+              onInstall: _installGh,
+            ),
+            EnvVaultSection(
+              status: _vault.status,
+              loading: _vault.loading,
+              notice: _vault.notice,
+              isPublic: _github.snapshot?.isPublic,
+              onInstall: _installAge,
+              onCreateKey: () => _keyDialog(VaultKeyMode.create),
+              onImportKey: () => _keyDialog(VaultKeyMode.paste),
+              onShowKey: () => _keyDialog(VaultKeyMode.show),
+              onRefresh: _refreshCopy,
+              onRestore: _restoreFromCopy,
+              onReplace: _replaceCopy,
+            ),
+          ],
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (removed != null)
+                GlassUndo(
+                  text: t.panelRemoved(removed.name),
+                  label: t.commonRestore,
+                  onUndo: () => _change(removed.before),
+                ),
+              ProjectPanelSaveBar(
+                dirty: dirty,
+                justSaved: _justSaved,
+                failedFile: _saveFailed ? '.env' : null,
+                onSave: _save,
+                onRevert: _reload,
+              ),
+            ],
           ),
-          ProjectPanelSaveBar(
-            dirty: dirty,
-            justSaved: _justSaved,
-            failedFile: _saveFailed ? '.env' : null,
-            onSave: _save,
-          ),
-        ],
+        ),
       ),
     );
   }
 
+  /// What the example file asks for and the `.env` has no value for.
+  Widget _missingSection(List<String> missing) => GlassSection(
+    key: const ValueKey('env-missing'),
+    title: context.l10n.envMissingTitle(missing.length),
+    icon: AppIcons.warning,
+    tone: GlassInk.warn,
+    hint: context.l10n.envMissingHint,
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final name in missing)
+          ActionChip(
+            key: ValueKey('env-missing-$name'),
+            avatar: const Icon(AppIcons.add, size: 14),
+            label: Text(name),
+            onPressed: () => _env.valueOf(name) == null
+                ? _editDialog(suggested: name)
+                : _editDialog(name: name),
+          ),
+      ],
+    ),
+  );
+
   /// One variable; [github] is where its saved value stands on GitHub,
   /// [both] the names GitHub has as a secret and as a variable.
   Widget _row(String name, GithubRowState? github, Set<String> both) {
+    final t = context.l10n;
     final value = _env.valueOf(name) ?? '';
-    final badge = github == null
-        ? ''
-        : githubBadgeIn(context.l10n, name, github, both);
+    final badge = github == null ? '' : githubBadgeIn(t, name, github, both);
     final revealed = _revealed.contains(name);
     final provider = _providerOf(name);
     final logo = provider == null ? null : cloudServiceLogo(provider.id);
@@ -708,80 +778,166 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
     final check = checked != null && checked.value == value.trim()
         ? checked.result
         : null;
-    return Padding(
+    return GlassTile(
       key: ValueKey('env-row-$name'),
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
+      onTap: () => _editDialog(name: name),
+      icon: AppIcons.key,
+      leading: logo == null ? null : ServiceMark(logos: [logo], size: 18),
+      titleWidget: Text(
+        name,
+        style: const TextStyle(
+          fontFamily: 'monospace',
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (logo != null) ...[
-            ServiceMark(logos: [logo], size: 14),
-            const SizedBox(width: 6),
-          ],
+          const SizedBox(height: 4),
           Text(
-            name,
-            style: const TextStyle(
+            revealed ? value : _masked,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
               fontFamily: 'monospace',
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: 12.5,
+              color: GlassInk.soft,
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              revealed ? value : _masked,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-            ),
-          ),
-          if (badge.isNotEmpty)
+          if (badge.isNotEmpty || check != null || provider != null)
             Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Text(
-                badge,
-                key: ValueKey('env-gh-badge-$name'),
-                style: const TextStyle(fontSize: 11),
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (provider != null)
+                    GlassButton(
+                      key: ValueKey('env-verify-$name'),
+                      label: t.engineVerify,
+                      icon: AppIcons.check,
+                      onPressed: () => _verify(name, provider),
+                    ),
+                  if (check != null)
+                    GlassPill(
+                      keyCheckLabel(check, t),
+                      color: check == KeyCheck.valid
+                          ? GlassInk.done
+                          : GlassInk.warn,
+                    ),
+                  if (badge.isNotEmpty)
+                    GlassPill(badge, key: ValueKey('env-gh-badge-$name')),
+                ],
               ),
             ),
-          if (check != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Text(
-                keyCheckLabel(check, context.l10n),
-                style: const TextStyle(fontSize: 11),
-              ),
-            ),
-          if (provider != null)
-            TextButton(
-              key: ValueKey('env-verify-$name'),
-              onPressed: () => _verify(name, provider),
-              child: Text(context.l10n.engineVerify),
-            ),
+        ],
+      ),
+      trailing: Wrap(
+        children: [
           IconButton(
             key: ValueKey('env-reveal-$name'),
-            tooltip: revealed
-                ? context.l10n.commonHide
-                : context.l10n.commonShow,
+            tooltip: revealed ? t.commonHide : t.commonShow,
             icon: Icon(
               revealed ? AppIcons.visibilityOff : AppIcons.visibilityOn,
-              size: 16,
+              size: 17,
             ),
             onPressed: () => setState(() {
               revealed ? _revealed.remove(name) : _revealed.add(name);
             }),
           ),
           IconButton(
+            key: ValueKey('env-copy-$name'),
+            tooltip: t.envCopyValue,
+            icon: const Icon(AppIcons.copy, size: 17),
+            onPressed: value.isEmpty ? null : () => _copy(value),
+          ),
+          IconButton(
             key: ValueKey('env-edit-$name'),
-            tooltip: context.l10n.commonEdit,
-            icon: const Icon(AppIcons.edit, size: 16),
+            tooltip: t.commonEdit,
+            icon: const Icon(AppIcons.edit, size: 17),
             onPressed: () => _editDialog(name: name),
           ),
           IconButton(
             key: ValueKey('env-delete-$name'),
-            tooltip: context.l10n.envRemove,
-            icon: const Icon(AppIcons.delete, size: 16),
-            onPressed: () => _change(_env.without(name)),
+            tooltip: t.envRemove,
+            icon: const Icon(AppIcons.delete, size: 17),
+            onPressed: () => _delete(name),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The lines of a `.env` pasted in one go. It says how many variables it
+/// reads and which ones it would change, before anything changes.
+class _EnvPasteDialog extends StatefulWidget {
+  const _EnvPasteDialog({required this.already});
+
+  final ProjectEnvFile already;
+
+  @override
+  State<_EnvPasteDialog> createState() => _EnvPasteDialogState();
+}
+
+class _EnvPasteDialogState extends State<_EnvPasteDialog> {
+  final _text = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final read = ProjectEnvFile.parse(_text.text);
+    final names = {for (final e in read.entries) e.name};
+    final changed = [
+      for (final n in names)
+        if (widget.already.valueOf(n) case final old?
+            when old != read.valueOf(n))
+          n,
+    ];
+    return RoomDialog(
+      title: t.envPaste,
+      size: RoomDialogSize.compact,
+      body: [
+        TextField(
+          key: const ValueKey('env-paste-field'),
+          controller: _text,
+          autofocus: true,
+          minLines: 6,
+          maxLines: 12,
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+          decoration: const InputDecoration(hintText: 'NOME=valore\nPORT=3000'),
+        ),
+        Text(t.envPasteFound(names.length)),
+        if (changed.isNotEmpty)
+          Text(
+            t.envPasteChanges(changed.join(', ')),
+            style: const TextStyle(color: GlassInk.warn),
+          ),
+      ],
+      cancel: RoomAction(
+        key: const ValueKey('env-paste-cancel'),
+        label: t.commonCancel,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      primary: RoomAction(
+        key: const ValueKey('env-paste-ok'),
+        label: t.envAdd,
+        tone: RoomActionTone.primary,
+        onPressed: names.isEmpty ? null : () => Navigator.of(context).pop(read),
       ),
     );
   }
@@ -790,9 +946,16 @@ class _ProjectEnvPanelState extends ConsumerState<ProjectEnvPanel>
 /// Adds a variable ([name] null) or changes one. Owns its fields, so they
 /// outlive the dialog's closing animation.
 class _EnvVarDialog extends StatefulWidget {
-  const _EnvVarDialog({required this.name, required this.value});
+  const _EnvVarDialog({
+    required this.name,
+    required this.value,
+    this.suggested = '',
+  });
 
   final String? name;
+
+  /// The name to start from when it is a new one.
+  final String suggested;
   final String value;
 
   @override
@@ -801,7 +964,7 @@ class _EnvVarDialog extends StatefulWidget {
 
 class _EnvVarDialogState extends State<_EnvVarDialog> {
   late final TextEditingController _name = TextEditingController(
-    text: widget.name ?? '',
+    text: widget.name ?? widget.suggested,
   );
   late final TextEditingController _value = TextEditingController(
     text: widget.value,

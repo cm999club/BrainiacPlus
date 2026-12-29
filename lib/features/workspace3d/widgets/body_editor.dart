@@ -172,7 +172,7 @@ class _BodyEditorState extends State<_BodyEditor> {
           height: 260,
           decoration: BoxDecoration(
             color: HudTheme.background,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
           clipBehavior: Clip.antiAlias,

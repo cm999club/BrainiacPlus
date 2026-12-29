@@ -10,6 +10,7 @@ import 'package:brainiac_plus/core/navigation/automation_navigation_service.dart
 import 'package:brainiac_plus/core/navigation/navigation_service.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
 import 'package:brainiac_plus/core/theme/contrast.dart';
 import 'package:brainiac_plus/features/automation/controllers/automation_controller.dart';
 import 'package:brainiac_plus/features/automation/models/automation_templates.dart';
@@ -159,16 +160,21 @@ void main() {
       Size(560, 900),
     ]) {
       testWidgets('a ${size.width.toInt()} px dice cosa è e come se ne crea '
-          'una: occhiello, titolo, promessa, primario e le due sezioni', (
-        tester,
-      ) async {
+          'una: titolo, promessa, primario e le due sezioni', (tester) async {
         await bench.seed([
           automation('a1'),
           automation('a2', name: 'Guardia del disco', cron: '0 20 * * *'),
         ]);
         await pumpPage(tester, size: size);
 
-        expect(find.text('AUTOMAZIONI'), findsOneWidget);
+        // Il nome dell'area lo dice l'Isola.
+        expect(
+          find.descendant(
+            of: find.byType(IslandBar),
+            matching: find.text('Automazioni'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text(_title), findsOneWidget);
         expect(find.text(_subtitle), findsOneWidget);
         expect(find.text('Le tue automazioni'), findsOneWidget);
@@ -194,8 +200,8 @@ void main() {
       expect(find.byIcon(Icons.facebook), findsNothing);
       expect(find.byIcon(Icons.search), findsNothing);
       // La strada di casa delle impostazioni, nello stesso posto.
-      expect(findTooltip('Torna alla plancia (Esc)'), findsOneWidget);
-      expect(findTooltip('Apri il menu'), findsOneWidget);
+      expect(findTooltip('Indietro (Esc)'), findsOneWidget);
+      expect(findTooltip('Apri l\'Isola'), findsOneWidget);
     });
 
     testWidgets('il riassunto conta anche quelle da sistemare, in cifre '
@@ -622,7 +628,7 @@ void main() {
                       w.position == DecorationPosition.background &&
                       w.decoration is BoxDecoration &&
                       (w.decoration as BoxDecoration).borderRadius ==
-                          BorderRadius.circular(12),
+                          BorderRadius.circular(8),
                 ),
                 matchRoot: true,
               )
@@ -1146,7 +1152,7 @@ void main() {
           // Prima, con la pagina scorsa fino ai modelli, l'ordine si
           // decideva dalla posizione sullo schermo: «Nuova automazione»,
           // scorsa via sopra la finestra, prendeva il fuoco a y = -470 e non
-          // si vedeva, e il menu e «Torna alla plancia» non tornavano più.
+          // si vedeva, e l'Isola e la freccia indietro non tornavano più.
           _compactTheme();
           await seedThree();
           await pumpPage(tester);
@@ -1163,15 +1169,11 @@ void main() {
           for (var i = 0; i < 25; i++) {
             await tab(tester, back: back);
             final node = FocusManager.instance.primaryFocus!;
+            if (node.debugLabel == 'island') bar.add('isola');
             if (_focusUnder(
-              (w) => w is Tooltip && w.message == 'Apri il menu',
+              (w) => w is Tooltip && w.message == 'Indietro (Esc)',
             )) {
-              bar.add('menu');
-            }
-            if (_focusUnder(
-              (w) => w is Tooltip && w.message == 'Torna alla plancia (Esc)',
-            )) {
-              bar.add('plancia');
+              bar.add('indietro');
             }
             if (_focusUnder(
               (w) => w.key == const ValueKey('auto.page.scroll'),
@@ -1182,7 +1184,7 @@ void main() {
               expect(rect.bottom, lessThanOrEqualTo(900.5), reason: said);
             }
           }
-          expect(bar, {'menu', 'plancia'});
+          expect(bar, {'isola', 'indietro'});
         },
         variant: TargetPlatformVariant.only(TargetPlatform.linux),
       );
@@ -1247,8 +1249,8 @@ void main() {
   });
 
   group('l\'ordine del Tab', () {
-    const menu = 'tooltip:Apri il menu';
-    const home = 'tooltip:Torna alla plancia (Esc)';
+    const arrow = 'tooltip:Indietro (Esc)';
+    const island = 'island';
     const templates = [
       'auto.template.tmpl_projects_checkup',
       'auto.template.tmpl_disk_watch',
@@ -1261,8 +1263,8 @@ void main() {
       automation('a2', name: 'Beta', cron: '0 20 * * *'),
     ]);
 
-    /// Un giro intero di Tab (di Maiusc+Tab con [back]): dal menu della
-    /// barra in alto fino al fermo prima di tornarci.
+    /// Un giro intero di Tab (di Maiusc+Tab con [back]): dalla freccia
+    /// della barra in alto fino al fermo prima di tornarci.
     Future<List<String>> lap(WidgetTester tester, {bool back = false}) async {
       final seen = <String>[];
       for (var i = 0; i < 40; i++) {
@@ -1272,8 +1274,8 @@ void main() {
         await tester.pumpAndSettle();
         seen.add(_stop());
       }
-      final start = seen.indexOf(menu);
-      final end = seen.indexOf(menu, start + 1);
+      final start = seen.indexOf(arrow);
+      final end = seen.indexOf(arrow, start + 1);
       expect(start, greaterThanOrEqualTo(0), reason: '$seen');
       expect(end, greaterThan(start), reason: '$seen');
       return seen.sublist(start, end);
@@ -1295,9 +1297,9 @@ void main() {
         expected,
         reason: '$forward',
       );
-      expect(forward, contains(home));
+      expect(forward, contains(island));
       expect(
-        forward.indexOf(home),
+        forward.indexOf(island),
         lessThan(forward.indexOf('auto.page.new')),
         reason: '$forward',
       );
@@ -1976,7 +1978,7 @@ String _stop() {
   final node = FocusManager.instance.primaryFocus;
   if (node == null) return 'nessuno';
   final label = node.debugLabel ?? '';
-  if (label.startsWith('auto.')) return label;
+  if (label.startsWith('auto.') || label == 'island') return label;
   String? found;
   node.context?.visitAncestorElements((element) {
     final widget = element.widget;

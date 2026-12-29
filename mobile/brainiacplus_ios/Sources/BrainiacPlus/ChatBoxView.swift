@@ -25,7 +25,7 @@ struct ChatBoxView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
-        .glass(radius: 22, stroke: .white.opacity(0.16))
+        .glass(radius: 14, stroke: .white.opacity(0.16))
     }
 
     // MARK: - In cima
@@ -139,12 +139,9 @@ struct ChatBoxView: View {
 
     @ViewBuilder private var notes: some View {
         if let action = box.action { LinkPill(action: action) }
+        if box.flags.contains("captionLost") { warning(BoxCopy.captionLost) }
         if box.kind == .migration {
-            if box.flags.contains("losesData") {
-                Label(BoxCopy.losesData, systemImage: "exclamationmark.triangle")
-                    .font(.subheadline)
-                    .foregroundStyle(Neon.amber)
-            }
+            if box.flags.contains("losesData") { warning(BoxCopy.losesData) }
             small(BoxCopy.applyOnComputer)
         }
         if box.kind == .message {
@@ -154,6 +151,12 @@ struct ChatBoxView: View {
             if box.change == "draft" { small(BoxCopy.draftWhere) }
         }
         if box.hasMore { small(BoxCopy.more) }
+    }
+
+    private func warning(_ text: String) -> some View {
+        Label(text, systemImage: "exclamationmark.triangle")
+            .font(.subheadline)
+            .foregroundStyle(Neon.amber)
     }
 
     private func small(_ text: String) -> some View {
@@ -178,7 +181,7 @@ private struct ServiceTile: View {
                 .scaledToFit()
                 .padding(6)
                 .frame(width: 40, height: 40)
-                .background(.white, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(.white, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .accessibilityHidden(true)
         } else {
             SymbolTile(symbol: Self.symbols[icon] ?? "puzzlepiece.extension")
@@ -215,9 +218,9 @@ private struct LinkPill: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
-                .background(Neon.violet.opacity(0.28), in: Capsule())
-                .overlay { Capsule().strokeBorder(Neon.lilac.opacity(0.6), lineWidth: 1) }
-                .contentShape(Capsule())
+                .background(Neon.violet.opacity(0.28), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(Neon.lilac.opacity(0.6), lineWidth: 1) }
+                .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         }
     }
 
@@ -312,7 +315,7 @@ private struct BoxLine: View {
 
     private var time: String? {
         switch kind {
-        case .mails, .mail, .chats: return row.at.map { BoxCopy.recent($0) }
+        case .mails, .mail, .chats, .results: return row.at.map { BoxCopy.recent($0) }
         default: return nil
         }
     }
@@ -395,7 +398,7 @@ private struct BoxLine: View {
                 .foregroundStyle(Neon.night)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(Neon.green, in: Capsule())
+                .background(Neon.green, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .accessibilityLabel("\(unread) non letti")
         }
         if let action = row.action, action.kind == "directions" {
@@ -438,7 +441,7 @@ private struct EventLine: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 isOff ? Color.white.opacity(0.05) : Neon.violet.opacity(0.24),
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .opacity(isOff ? 0.75 : 1)
         }
     }
@@ -481,7 +484,7 @@ private struct WhatsAppBubble: View {
         .padding(.vertical, 8)
         .background(
             isMine ? Neon.green.opacity(0.22) : Color.white.opacity(0.1),
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .frame(maxWidth: 420, alignment: isMine ? .trailing : .leading)
         .padding(isMine ? .leading : .trailing, 36)
         .frame(maxWidth: .infinity, alignment: isMine ? .trailing : .leading)
@@ -528,7 +531,7 @@ private struct SlideTile: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
-        .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -649,7 +652,7 @@ private struct TableGrid: View {
     var widest: CGFloat = 200
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
             line(columns, isHeader: true)
             ForEach(Array(rows.enumerated()), id: \.offset) { _, cells in
@@ -731,7 +734,7 @@ struct RecordTile: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glass(radius: 18, stroke: tint.opacity(0.4))
+        .glass(radius: 12, stroke: tint.opacity(0.4))
         .accessibilityElement(children: .combine)
     }
 

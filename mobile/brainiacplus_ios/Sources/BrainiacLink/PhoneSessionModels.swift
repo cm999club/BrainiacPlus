@@ -186,8 +186,8 @@ public struct PhoneInteractionItem: Equatable, Sendable {
 
 /// Un colore dell'identità: chiaro e scuro, hex `#RRGGBB`.
 public struct PhoneIdentityPairItem: Equatable, Sendable {
-    public let light: String
-    public let dark: String
+    public var light: String
+    public var dark: String
 
     public init(light: String, dark: String) {
         self.light = light
@@ -203,24 +203,24 @@ public struct PhoneIdentityPairItem: Equatable, Sendable {
     }
 }
 
-/// L'identità del progetto in sola lettura: testo, colori, font, e se ci sono i
-/// file del logo. Niente byte del logo: il logo ha la sua lettura (vedi
+/// L'identità del progetto: testo, colori, font, e se ci sono i file del logo.
+/// La pagina «Brand» ne modifica una copia (vedi `PhoneBrand`). Niente byte del logo: il logo ha la sua lettura (vedi
 /// `PhoneLogoItem`).
 public struct PhoneIdentityItem: Equatable, Sendable {
-    public let name: String
-    public let tagline: String
-    public let primary: String
-    public let secondary: String?
-    public let accent: String?
-    public let schemes: String
-    public let background: PhoneIdentityPairItem?
-    public let surface: PhoneIdentityPairItem?
-    public let text: PhoneIdentityPairItem?
-    public let fontDisplay: String?
-    public let fontBody: String?
-    public let fontMono: String?
-    public let hasPngLogo: Bool
-    public let hasSvgLogo: Bool
+    public var name: String
+    public var tagline: String
+    public var primary: String
+    public var secondary: String?
+    public var accent: String?
+    public var schemes: String
+    public var background: PhoneIdentityPairItem?
+    public var surface: PhoneIdentityPairItem?
+    public var text: PhoneIdentityPairItem?
+    public var fontDisplay: String?
+    public var fontBody: String?
+    public var fontMono: String?
+    public var hasPngLogo: Bool
+    public var hasSvgLogo: Bool
 
     public init(
         name: String,
@@ -411,6 +411,14 @@ public struct PhoneEngineItem: Equatable, Sendable {
     }
 }
 
+/// Se internet funziona sul computer, come lo dice il suo sistema. Un
+/// computer di prima, o che non lo sa: nil, e non si mostra niente.
+public enum PhoneInternet: String, Equatable, Sendable {
+    case online, connected, limited, offline
+
+    public var works: Bool { self == .online || self == .connected }
+}
+
 /// Lo stato del PC per la Home (`status.get`).
 public struct PhoneStatusItem: Equatable, Sendable {
     public let busy: Bool
@@ -422,9 +430,11 @@ public struct PhoneStatusItem: Equatable, Sendable {
     public let disk: Int?
     public let errors: [PhoneErrorItem]
     public let engine: PhoneEngineItem?
+    public let internet: PhoneInternet?
 
-    public init(busy: Bool, project: String?, agents: [PhoneAgentItem], services: [(name: String, up: Bool?)], cpu: Int?, memory: Int?, disk: Int?, errors: [PhoneErrorItem], engine: PhoneEngineItem? = nil) {
+    public init(busy: Bool, project: String?, agents: [PhoneAgentItem], services: [(name: String, up: Bool?)], cpu: Int?, memory: Int?, disk: Int?, errors: [PhoneErrorItem], engine: PhoneEngineItem? = nil, internet: PhoneInternet? = nil) {
         self.engine = engine
+        self.internet = internet
         self.busy = busy
         self.project = project
         self.agents = agents
@@ -439,6 +449,7 @@ public struct PhoneStatusItem: Equatable, Sendable {
         lhs.busy == rhs.busy && lhs.project == rhs.project && lhs.agents == rhs.agents
             && lhs.cpu == rhs.cpu && lhs.memory == rhs.memory && lhs.disk == rhs.disk
             && lhs.errors == rhs.errors && lhs.engine == rhs.engine
+            && lhs.internet == rhs.internet
             && lhs.services.map { "\($0.name)|\(String(describing: $0.up))" }
                 == rhs.services.map { "\($0.name)|\(String(describing: $0.up))" }
     }
@@ -460,7 +471,8 @@ public struct PhoneStatusItem: Equatable, Sendable {
             memory: machine?["memory"]?.int,
             disk: machine?["disk"]?.int,
             errors: (raw?["errors"]?.array ?? []).compactMap(PhoneErrorItem.parse),
-            engine: PhoneEngineItem.parse(raw?["engine"])
+            engine: PhoneEngineItem.parse(raw?["engine"]),
+            internet: raw?["internet"]?.string.flatMap(PhoneInternet.init)
         )
     }
 }

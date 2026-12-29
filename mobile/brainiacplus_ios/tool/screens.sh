@@ -49,11 +49,11 @@ udid_of() {
     jq -r --arg name "$1" '[.devices[][] | select(.name | startswith($name))][0].udid // empty'
 }
 
-# shoot <udid> <file> <sezione> [pagina] [landscape]
+# shoot <udid> <file> <sezione> [pagina] [landscape] [island|core]
 # Senza risposte ($answers vuoto) l'app è ancora da collegare a un computer.
 # $settle: quanti secondi aspettare prima della foto.
 shoot() {
-  local udid="$1" file="$out/$2.png" section="$3" page="${4:-}" side="${5:-}"
+  local udid="$1" file="$out/$2.png" section="$3" page="${4:-}" side="${5:-}" bar="${6:-}"
   if [ -n "${ONLY:-}" ] && ! [[ "$2" =~ $ONLY ]]; then return; fi
   if [ "$ready" != "$udid" ]; then prepare "$udid"; fi
   xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
@@ -68,6 +68,12 @@ shoot() {
     export SIMCTL_CHILD_BRAINIAC_DEMO_LANDSCAPE=1
   else
     unset SIMCTL_CHILD_BRAINIAC_DEMO_LANDSCAPE
+  fi
+  # La barra aperta: l'Isola o il pannello del Core.
+  if [ -n "$bar" ]; then
+    export SIMCTL_CHILD_BRAINIAC_DEMO_BAR="$bar"
+  else
+    unset SIMCTL_CHILD_BRAINIAC_DEMO_BAR
   fi
   local pid
   pid="$(xcrun simctl launch "$udid" "$bundle" | awk '{ print $NF }')"
@@ -143,11 +149,14 @@ shoot "$ipad" ipad-14-macchina machine "" landscape
 shoot "$ipad" ipad-15-voce voice "" landscape
 shoot "$ipad" ipad-20-plancia-verticale dashboard
 shoot "$ipad" ipad-21-anteprima-verticale projects file
-shoot "$ipad" ipad-22-identita-verticale projects identity
+shoot "$ipad" ipad-22-brand-verticale projects brand
 shoot "$ipad" ipad-23-skill-verticale projects skills
 shoot "$ipad" ipad-24-nuova-attivita-verticale automations new-automation
 shoot "$ipad" ipad-25-modelli-verticale models
 shoot "$ipad" ipad-26-computer-verticale dashboard link
+shoot "$ipad" ipad-27-isola dashboard "" landscape island
+shoot "$ipad" ipad-28-core dashboard "" landscape core
+shoot "$ipad" ipad-29-isola-verticale projects project "" island
 answers="$(boxes_of "calendario fogli")"
 shoot "$ipad" ipad-16-box-google chat chat landscape
 answers="$(boxes_of "whatsapp database")"
@@ -185,6 +194,16 @@ shoot "$iphone" iphone-08-modelli models
 shoot "$iphone" iphone-09-voce voice
 shoot "$iphone" iphone-10-agenti agents
 shoot "$iphone" iphone-11-macchina machine
+shoot "$iphone" iphone-16-brand projects brand
+shoot "$iphone" iphone-17-brand-colori projects brand-colours
+shoot "$iphone" iphone-18-brand-caratteri projects brand-fonts
+shoot "$iphone" iphone-19-brand-logo projects brand-logo
+shoot "$iphone" iphone-21-brand-grafiche projects brand-graphics
+shoot "$iphone" iphone-22-isola dashboard "" "" island
+shoot "$iphone" iphone-23-core dashboard "" "" core
+shoot "$iphone" iphone-24-isola-progetto projects project "" island
+shoot "$iphone" iphone-25-file projects files
+shoot "$iphone" iphone-26-automazioni automations
 for name in calendario posta drive fogli meteo analytics whatsapp conversazione database righe web github; do
   answers="$(boxes_of "$name")"
   shoot "$iphone" "iphone-12-box-$name" chat chat

@@ -300,7 +300,7 @@ class _EmulatorScreenState extends ConsumerState<EmulatorScreen> {
                       height: picture.height,
                       decoration: BoxDecoration(
                         color: Colors.black,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: _image == null

@@ -209,7 +209,7 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(9),
       color: Colors.white.withValues(alpha: 0.08),
       border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
     ),

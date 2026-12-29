@@ -4,13 +4,16 @@ import 'package:brainiac_plus/core/browser/browser_choice.dart';
 import 'package:brainiac_plus/core/browser/browser_opener.dart';
 import 'package:brainiac_plus/core/browser/dedicated_chrome.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:brainiac_plus/core/network/internet_status.dart';
 import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/webview/app_webview.dart';
 import 'package:brainiac_plus/core/webview/chrome_logins.dart';
+import 'package:brainiac_plus/core/widgets/internet_globe.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/browser_pick_dialog.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chrome_logins_dialog.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Il pulsante del browser nella testata della chat (spec
@@ -23,9 +26,14 @@ import 'package:material_ui/material_ui.dart';
 /// della pagina, un punto che pulsa mentre carica; un clic la rimette
 /// accanto e davanti, e «Scegli il browser…» nel menu richiede.
 ///
-/// Solo dove c'è la finestra web ([appWebviewSupported], Linux): altrove non
-/// disegna niente.
-class ChatBrowserButton extends StatefulWidget {
+/// Sul globo un pallino dice se internet funziona ([internetStatusProvider]):
+/// verde sì, rosso no; quando la rete cade il pulsante si allarga per un
+/// momento con «Senza rete».
+///
+/// Il pulsante c'è solo dove c'è la finestra web ([appWebviewSupported],
+/// Linux). Altrove resta il globo col suo pallino, che non si preme; e niente
+/// se il sistema non sa dire com'è la rete.
+class ChatBrowserButton extends ConsumerStatefulWidget {
   /// Le finestre; per default quelle dell'app. I test ne passano di finte.
   final AppWebviewWindows? windows;
 
@@ -82,10 +90,11 @@ class ChatBrowserButton extends StatefulWidget {
   }
 
   @override
-  State<ChatBrowserButton> createState() => _ChatBrowserButtonState();
+  ConsumerState<ChatBrowserButton> createState() => _ChatBrowserButtonState();
 }
 
-class _ChatBrowserButtonState extends State<ChatBrowserButton> {
+class _ChatBrowserButtonState extends ConsumerState<ChatBrowserButton>
+    with InternetDropState {
   AppWebviewWindows get _windows => widget.windows ?? AppWebviewWindows.shared;
   var _opening = false;
 
@@ -142,8 +151,19 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
 
   @override
   Widget build(BuildContext context) {
+    final internet = ref.watch(internetStatusProvider);
+    ref.listen(internetStatusProvider, (before, now) {
+      internetChanged(
+        before ?? InternetStatus.unknown,
+        now,
+        internetWords(now, context.l10n),
+      );
+    });
+    final words = internetWords(internet, context.l10n);
     if (!(widget.supported ?? appWebviewSupported)) {
-      return const SizedBox.shrink();
+      return words == null
+          ? const SizedBox.shrink()
+          : _internetOnly(internet, words);
     }
     return ListenableBuilder(
       listenable: _windows,
@@ -153,14 +173,15 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
         final host = state == null ? '' : ChatBrowserButton.hostOf(state.url);
         final open = page != null;
         final loading = _opening || (state?.loading ?? false);
-        final tooltip = open && host.isNotEmpty
+        final action = open && host.isNotEmpty
             ? context.l10n.chatBrowserBeside(host)
             : context.l10n.chatBrowserOpen;
+        final tooltip = words == null ? action : '$action\n$words';
         final tint = open ? HudTheme.accent : Colors.white70;
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _pill(context, tooltip, open, host, loading, tint),
+            _pill(context, tooltip, open, host, loading, tint, internet),
             _menu(context, page),
           ],
         );
@@ -240,6 +261,30 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
     );
   }
 
+  /// macOS e Windows: la chat non apre un browser da qui, ma se internet
+  /// funziona si vuole sapere lo stesso.
+  Widget _internetOnly(InternetStatus internet, String words) => Tooltip(
+    message: words,
+    child: Semantics(
+      key: const ValueKey('chat.internet'),
+      label: words,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InternetDropLabel(
+              shown: internetDropShown,
+              text: context.l10n.internetOffline,
+            ),
+            InternetGlobe(status: internet),
+          ],
+        ),
+      ),
+    ),
+  );
+
   Widget _pill(
     BuildContext context,
     String tooltip,
@@ -247,6 +292,7 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
     String host,
     bool loading,
     Color tint,
+    InternetStatus internet,
   ) {
     return Tooltip(
       message: tooltip,
@@ -258,7 +304,7 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
           color: Colors.transparent,
           child: InkWell(
             key: const ValueKey('chat.browser'),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             onTap: _tap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
@@ -267,12 +313,16 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
                 vertical: 6,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: open
+                borderRadius: BorderRadius.circular(9),
+                color: internetDropShown
+                    ? HudTheme.danger.withValues(alpha: 0.12)
+                    : open
                     ? HudTheme.accent.withValues(alpha: 0.14)
                     : Colors.transparent,
                 border: Border.all(
-                  color: open
+                  color: internetDropShown
+                      ? HudTheme.danger
+                      : open
                       ? HudTheme.accent.withValues(alpha: 0.45)
                       : Colors.transparent,
                 ),
@@ -280,9 +330,13 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(AppIcons.globe, size: 17, color: tint),
+                  InternetDropLabel(
+                    shown: internetDropShown,
+                    text: context.l10n.internetOffline,
+                  ),
+                  InternetGlobe(status: internet, color: tint),
                   if (open) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 120),
                       child: Text(
@@ -296,11 +350,15 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    _Dot(loading: loading),
+                    // Ferma, la pagina la dice già il sito: un punto fisso
+                    // accanto a quello di internet si leggeva come il suo.
+                    if (loading) ...[
+                      const SizedBox(width: 6),
+                      const _LoadingDot(),
+                    ],
                   ] else if (_opening) ...[
-                    const SizedBox(width: 6),
-                    const _Dot(loading: true),
+                    const SizedBox(width: 8),
+                    const _LoadingDot(),
                   ],
                 ],
               ),
@@ -312,35 +370,28 @@ class _ChatBrowserButtonState extends State<ChatBrowserButton> {
   }
 }
 
-/// Acceso fisso: la pagina c'è. Pulsa mentre carica.
-class _Dot extends StatelessWidget {
-  final bool loading;
-  const _Dot({required this.loading});
+/// Pulsa mentre la pagina carica, o il browser si apre.
+class _LoadingDot extends StatelessWidget {
+  const _LoadingDot();
 
   @override
-  Widget build(BuildContext context) {
-    final dot = Container(
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0.35, end: 1),
+    duration: const Duration(milliseconds: 700),
+    builder: (context, v, child) => Opacity(opacity: v, child: child),
+    child: Container(
       width: 7,
       height: 7,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: loading ? HudTheme.amber : HudTheme.accent,
+        color: HudTheme.amber,
         boxShadow: [
           BoxShadow(
-            color: (loading ? HudTheme.amber : HudTheme.accent).withValues(
-              alpha: 0.6,
-            ),
+            color: HudTheme.amber.withValues(alpha: 0.6),
             blurRadius: 6,
           ),
         ],
       ),
-    );
-    if (!loading) return dot;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.35, end: 1),
-      duration: const Duration(milliseconds: 700),
-      builder: (context, v, child) => Opacity(opacity: v, child: child),
-      child: dot,
-    );
-  }
+    ),
+  );
 }

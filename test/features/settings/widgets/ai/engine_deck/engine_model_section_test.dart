@@ -1,29 +1,22 @@
-import 'dart:async';
-
 import 'package:brainiac_plus/core/providers/ai_settings_providers.dart';
+import 'package:brainiac_plus/core/services/engine_family.dart';
 import 'package:brainiac_plus/core/services/engine_live.dart';
 import 'package:brainiac_plus/core/services/local_ai_presets.dart';
-import 'package:brainiac_plus/core/services/model_maker.dart';
 import 'package:brainiac_plus/core/services/ollama_admin.dart';
 import 'package:brainiac_plus/core/services/ollama_service.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
-import 'package:brainiac_plus/features/settings/providers/engine_controller.dart';
 import 'package:brainiac_plus/features/settings/providers/engines_live_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
-import 'package:brainiac_plus/features/settings/providers/ollama_inventory_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/ds4_model_dropdown.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_big_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_card_actions.dart';
-import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_info.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_model_section.dart';
-import 'package:brainiac_plus/features/settings/widgets/ai/qwen_model_dropdown.dart';
 import 'package:brainiac_plus/features/settings/widgets/settings_input.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../support/fake_ollama_service.dart';
-import '../../../../../support/find_model_logo.dart';
 import '../engine_test_harness.dart';
 
 const _ollamaUp = EngineLive(up: {LocalAiBackend.ollama: true});
@@ -32,14 +25,8 @@ OllamaModel _served(String name) =>
 
 void main() {
   group('EngineModelSection', () {
-    testWidgets('DS4 and Qwen keep their GGUF menus, also when not in use; '
-        'without their script, none', (t) async {
-      await pumpEnginePart(
-        t,
-        const EngineModelSection(engine: LocalAiBackend.llamacpp),
-        settings: const ExtendedAppSettings(aiBackendPreset: 'ds4'),
-      );
-      expect(find.byType(QwenModelDropdown), findsOneWidget);
+    testWidgets('DS4 keeps its GGUF menu, also when not in use; without its '
+        'script, nothing to choose', (t) async {
       await pumpEnginePart(
         t,
         const EngineModelSection(engine: LocalAiBackend.ds4),
@@ -48,114 +35,11 @@ void main() {
       expect(find.byType(Ds4ModelDropdown), findsOneWidget);
       await pumpEnginePart(
         t,
-        const EngineModelSection(engine: LocalAiBackend.llamacpp),
-        scripts: false,
-      );
-      expect(find.byType(QwenModelDropdown), findsNothing);
-      expect(find.byType(TextField), findsNothing);
-      // DS4 without ds4ctl likewise, and no name typed by hand.
-      await pumpEnginePart(
-        t,
         const EngineModelSection(engine: LocalAiBackend.ds4),
         scripts: false,
       );
       expect(find.byType(Ds4ModelDropdown), findsNothing);
       expect(find.byType(TextField), findsNothing);
-    });
-
-    testWidgets('Ollama: its chat models with their logos, also those Ollama '
-        'said nothing of; a pick saves ollamaModelName alone', (t) async {
-      final c = await pumpEnginePart(
-        t,
-        const EngineModelSection(engine: LocalAiBackend.ollama),
-        settings: const ExtendedAppSettings(
-          aiBackendPreset: 'custom',
-          ollamaEndpoint: 'http://127.0.0.1:9000/v1',
-          customModelName: 'gpt-oss:20b',
-        ),
-        live: _ollamaUp,
-        ollamaModels: const [
-          OllamaInstalledModel(
-            name: 'qwen3:32b',
-            sizeBytes: 20 << 30,
-            capabilities: ['completion'],
-          ),
-          OllamaInstalledModel(name: 'llama3.3', sizeBytes: 40 << 30),
-          OllamaInstalledModel(
-            name: 'nomic-embed-text',
-            sizeBytes: 1 << 28,
-            capabilities: ['embedding'],
-          ),
-        ],
-      );
-      await t.tap(find.byKey(const ValueKey('ollama-model.menu')));
-      await t.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('ollama-model.item.llama3.3')),
-        findsWidgets,
-      );
-      expect(
-        find.byKey(const ValueKey('ollama-model.item.nomic-embed-text')),
-        findsNothing,
-      );
-      expect(findModelLogo(ModelMaker.qwen, size: 16), findsWidgets);
-      await t.tap(
-        find.byKey(const ValueKey('ollama-model.item.qwen3:32b')).last,
-      );
-      await t.pumpAndSettle();
-      final s = c.read(extendedSettingsProvider);
-      expect(
-        (s.ollamaModelName, s.customModelName),
-        ('qwen3:32b', 'gpt-oss:20b'),
-      );
-    });
-
-    testWidgets('Ollama: a saved model it lacks is said; down, the menu waits '
-        'and says why; up and still reading, it says so', (t) async {
-      await pumpEnginePart(
-        t,
-        const EngineModelSection(engine: LocalAiBackend.ollama),
-        settings: const ExtendedAppSettings(ollamaModelName: 'llama3.3'),
-        live: _ollamaUp,
-        ollamaModels: const [
-          OllamaInstalledModel(
-            name: 'qwen3:32b',
-            sizeBytes: 20 << 30,
-            capabilities: ['completion'],
-          ),
-        ],
-      );
-      expect(find.text('llama3.3 (non installato)'), findsOneWidget);
-      await pumpEnginePart(
-        t,
-        const EngineModelSection(engine: LocalAiBackend.ollama),
-        ollamaModels: null,
-      );
-      expect(
-        find.text(
-          'Ollama non risponde: i suoi modelli si vedono quando è acceso.',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        t
-            .widget<DropdownButtonFormField<String>>(
-              find.byKey(const ValueKey('ollama-model.menu')),
-            )
-            .onChanged,
-        isNull,
-      );
-      await pumpEnginePart(
-        t,
-        const EngineModelSection(engine: LocalAiBackend.ollama),
-        live: _ollamaUp,
-        extra: [
-          ollamaInventoryProvider.overrideWith(
-            (ref) => Completer<List<OllamaInstalledModel>?>().future,
-          ),
-        ],
-      );
-      expect(find.text('Leggo i modelli di Ollama…'), findsOneWidget);
     });
 
     testWidgets('Ollama up with no chat model: where to get one', (t) async {
@@ -170,58 +54,6 @@ void main() {
           'Ollama».',
         ),
         findsOneWidget,
-      );
-    });
-
-    testWidgets('«Avvia Ollama»: the menu opens at once, without waiting for '
-        'the inventory\'s round', (t) async {
-      var up = false;
-      final c = await pumpEnginePart(
-        t,
-        const EngineModelSection(engine: LocalAiBackend.ollama),
-        liveNow: () => EngineLive(up: {LocalAiBackend.ollama: up}),
-        // The controller says «avviato» once the port answers.
-        probe: EngineProbe(
-          getJson: (u) async =>
-              up && u.port == 11434 ? <String, Object?>{'data': []} : null,
-        ),
-        extra: [
-          ollamaInventoryProvider.overrideWith(
-            (ref) async => up
-                ? const [
-                    OllamaInstalledModel(
-                      name: 'qwen3:32b',
-                      sizeBytes: 20 << 30,
-                      capabilities: ['completion'],
-                    ),
-                  ]
-                : null,
-          ),
-        ],
-      );
-      expect(
-        find.text(
-          'Ollama non risponde: i suoi modelli si vedono quando è acceso.',
-        ),
-        findsOneWidget,
-      );
-      up = true;
-      await c
-          .read(engineControllerProvider.notifier)
-          .start(LocalAiBackend.ollama);
-      await t.pump();
-      await t.pump();
-      expect(
-        find.text(
-          'Ollama non risponde: i suoi modelli si vedono quando è acceso.',
-        ),
-        findsNothing,
-      );
-      await t.tap(find.byKey(const ValueKey('ollama-model.menu')));
-      await t.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('ollama-model.item.qwen3:32b')),
-        findsWidgets,
       );
     });
 
@@ -446,13 +278,6 @@ void main() {
     // focus the pick left on them fell to another control.
     for (final (engine, key, settings, item, menuItems) in [
       (
-        LocalAiBackend.ollama,
-        'ollama-model',
-        const ExtendedAppSettings(ollamaModelName: 'llama3.3'),
-        'qwen3:32b',
-        null,
-      ),
-      (
         LocalAiBackend.custom,
         'custom-model',
         const ExtendedAppSettings(
@@ -483,9 +308,7 @@ void main() {
               capabilities: ['completion'],
             ),
           ],
-          serverModels: menuItems == null
-              ? null
-              : (url) async => [for (final n in menuItems) _served(n)],
+          serverModels: (url) async => [for (final n in menuItems) _served(n)],
         );
         final menu = find.byKey(ValueKey('$key.menu'));
         final before = t.element(menu);
@@ -580,36 +403,6 @@ void main() {
       expect(asked, everyElement('http://127.0.0.1:9000/v1'));
     });
 
-    // From ai_services_tab.dart's «Modelli», gone with the deck: where
-    // Ollama keeps its models is its service's choice, not a field here.
-    testWidgets('Ollama says where its models live, and that it is not '
-        'changed here; the other engines say nothing of it', (t) async {
-      await pumpEnginePart(
-        t,
-        const EngineModelSection(engine: LocalAiBackend.ollama),
-        live: _ollamaUp,
-      );
-      expect(
-        find.text(
-          'Ollama tiene i modelli nella cartella scelta dal suo servizio '
-          '(variabile OLLAMA_MODELS): da qui non si cambia.',
-        ),
-        findsOneWidget,
-      );
-      for (final e in [
-        LocalAiBackend.ds4,
-        LocalAiBackend.llamacpp,
-        LocalAiBackend.custom,
-      ]) {
-        await pumpEnginePart(t, EngineModelSection(engine: e));
-        expect(
-          find.textContaining('OLLAMA_MODELS'),
-          findsNothing,
-          reason: e.name,
-        );
-      }
-    });
-
     group('ported', () {
       // From runtime_hero_card_test.dart: 'installato: nessun avviso', and
       // model_picker_section_test.dart: 'con modelli: l'elenco, senza
@@ -634,31 +427,6 @@ void main() {
         expect(find.textContaining('Leggo'), findsNothing);
         expect(find.textContaining('Nessun modello'), findsNothing);
         expect(find.text('qwen3:32b'), findsOneWidget);
-      });
-
-      // From ai_services_tab_test.dart: '«qwen3» salvato è «qwen3:latest»
-      // installato…'.
-      testWidgets('a saved «qwen3» is the installed «qwen3:latest»: chosen, '
-          'not «(non installato)»', (t) async {
-        await pumpEnginePart(
-          t,
-          const EngineModelSection(engine: LocalAiBackend.ollama),
-          settings: const ExtendedAppSettings(ollamaModelName: 'qwen3'),
-          live: _ollamaUp,
-          ollamaModels: const [
-            OllamaInstalledModel(name: 'qwen3:latest', sizeBytes: 5 << 30),
-            OllamaInstalledModel(name: 'llama3.3', sizeBytes: 40 << 30),
-          ],
-        );
-        expect(find.textContaining('non installato'), findsNothing);
-        expect(
-          t
-              .widget<DropdownButtonFormField<String>>(
-                find.byKey(const ValueKey('ollama-model.menu')),
-              )
-              .initialValue,
-          'qwen3:latest',
-        );
       });
 
       // From runtime_hero_card_test.dart: 'personalizzato: l'indirizzo veste
@@ -719,17 +487,6 @@ void main() {
     });
 
     group('in the big card', () {
-      testWidgets('the model comes after who the engine is', (t) async {
-        await pumpEnginePart(
-          t,
-          const EngineBigCard(engine: LocalAiBackend.llamacpp),
-        );
-        expect(
-          t.getTopLeft(find.byType(QwenModelDropdown)).dy,
-          greaterThan(t.getBottomLeft(find.byType(EngineInfo)).dy),
-        );
-      });
-
       testWidgets('the big card hands the page\'s address and callbacks on', (
         t,
       ) async {
@@ -739,7 +496,7 @@ void main() {
         await pumpEnginePart(
           t,
           EngineBigCard(
-            engine: LocalAiBackend.custom,
+            family: EngineFamily.custom,
             customAddress: address,
             addressError: 'Indirizzo non valido: x',
             onSaveAddress: () => saved++,
@@ -758,7 +515,7 @@ void main() {
         await pumpEnginePart(
           t,
           EngineBigCard(
-            engine: LocalAiBackend.ollama,
+            family: EngineFamily.ollama,
             onShowOllamaModels: () => shown++,
           ),
         );

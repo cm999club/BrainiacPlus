@@ -123,7 +123,7 @@ class _BrainiacBubbleState extends State<BrainiacBubble> {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Neon.deep.withValues(alpha: 0.82),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(11),
             border: Border.all(color: Neon.orange.withValues(alpha: 0.45)),
             boxShadow: [
               BoxShadow(

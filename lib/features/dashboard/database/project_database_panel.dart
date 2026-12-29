@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/supabase/io/supabase_machine.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/glass/glass_kit.dart';
+import '../../ai_assistant/widgets/project/panel_chrome.dart';
 import 'project_database_provider.dart';
 import 'project_database_screen.dart';
 import 'supabase_look.dart';
@@ -48,113 +50,68 @@ class _ProjectDatabasePanelState extends ConsumerState<ProjectDatabasePanel> {
         .watch(supabaseCloudProvider)
         .store
         .read(widget.projectPath);
-    return Theme(
-      data: SupabaseLook.theme(Theme.of(context)),
-      child: ColoredBox(
-        color: SupabaseLook.page,
-        child: ListView(
-          padding: const EdgeInsets.all(18),
-          children: [
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SupabaseWordmark(height: 24),
-            ),
-            const SizedBox(height: 18),
-            _Side(
-              key: const ValueKey('db.panel.local'),
-              icon: AppIcons.home,
-              name: t.pdbLocal,
-              text: switch (here) {
-                DbOn(:final tables?, :final pending?) =>
-                  '${t.pdbTableCount(tables.length)} · '
-                      '${t.pdbToApply(pending.length)}',
-                _ => t.pdbLocalHint,
-              },
-              state: here is DbOn ? t.pdbOn : t.pdbOff,
-              color: here is DbOn ? SupabaseLook.green : SupabaseLook.muted,
-              onTap: () => _open(DbPlace.local),
-            ),
-            const SizedBox(height: 10),
-            _Side(
-              key: const ValueKey('db.panel.cloud'),
-              icon: AppIcons.cloud,
-              name: t.pdbCloud,
-              text: t.pdbCloudHint,
-              state: cloud?.name ?? t.pdbCloudNone,
-              color: cloud == null
-                  ? SupabaseLook.muted
-                  : SupabaseLook.production,
-              onTap: () => _open(DbPlace.cloud),
-            ),
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              key: const ValueKey('db.open'),
-              onPressed: () => _open(DbPlace.local),
-              icon: const Icon(AppIcons.database, size: 16),
-              label: Text(t.pdbOpenPage),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Side extends StatelessWidget {
-  const _Side({
-    super.key,
-    required this.icon,
-    required this.name,
-    required this.text,
-    required this.state,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String name;
-  final String text;
-  final String state;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(12);
-    return Material(
-      color: SupabaseLook.dark,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: const BorderSide(color: SupabaseLook.line),
-      ),
-      child: InkWell(
-        borderRadius: radius,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: color),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DbHeading(name),
-                    const SizedBox(height: 2),
-                    DbText(text, dim: true),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 150),
-                child: DbPill(state, color: color),
-              ),
-            ],
+    return GlassPane(
+      child: ProjectPanelBody(
+        top: [
+          ProjectPanelHeader(
+            icon: AppIcons.database,
+            title: 'Database',
+            hint: t.pdbPanelHint,
           ),
-        ),
+        ],
+        content: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: 14),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SupabaseWordmark(height: 22),
+            ),
+          ),
+          GlassTile(
+            key: const ValueKey('db.panel.local'),
+            icon: AppIcons.home,
+            title: t.pdbLocal,
+            subtitle: switch (here) {
+              DbOn(:final tables?, :final pending?) =>
+                '${t.pdbTableCount(tables.length)} · '
+                    '${t.pdbToApply(pending.length)}',
+              _ => t.pdbLocalHint,
+            },
+            padding: _roomy,
+            trailing: GlassPill(
+              here is DbOn ? t.pdbOn : t.pdbOff,
+              color: here is DbOn ? SupabaseLook.green : null,
+            ),
+            onTap: () => _open(DbPlace.local),
+          ),
+          GlassTile(
+            key: const ValueKey('db.panel.cloud'),
+            icon: AppIcons.cloud,
+            title: t.pdbCloud,
+            subtitle: t.pdbCloudHint,
+            padding: _roomy,
+            trailing: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: GlassPill(
+                cloud?.name ?? t.pdbCloudNone,
+                color: cloud == null ? null : SupabaseLook.production,
+              ),
+            ),
+            onTap: () => _open(DbPlace.cloud),
+          ),
+          const SizedBox(height: 8),
+          GlassButton(
+            key: const ValueKey('db.open'),
+            icon: AppIcons.database,
+            label: t.pdbOpenPage,
+            tone: SupabaseLook.green,
+            expand: true,
+            onPressed: () => _open(DbPlace.local),
+          ),
+        ],
       ),
     );
   }
+
+  static const _roomy = EdgeInsets.fromLTRB(16, 18, 14, 18);
 }

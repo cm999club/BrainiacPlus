@@ -875,7 +875,7 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       color: HudTheme.amber.withValues(alpha: 0.12),
       border: Border.all(color: HudTheme.amber.withValues(alpha: 0.4)),
     ),
@@ -1407,7 +1407,7 @@ class CopyBlock extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       color: Colors.black.withValues(alpha: 0.25),
       border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
     ),

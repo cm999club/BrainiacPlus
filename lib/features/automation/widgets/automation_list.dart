@@ -687,7 +687,7 @@ class _Calm extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       decoration: BoxDecoration(
         color: AutomationInk.card,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AutomationInk.hairline),
       ),
       child: child,
@@ -908,7 +908,7 @@ class _UnreadableState extends ConsumerState<_Unreadable> {
                                 ),
                               ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(7),
                           ),
                         ),
                       ),
@@ -925,7 +925,7 @@ class _UnreadableState extends ConsumerState<_Unreadable> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
                 border: Border.all(color: AutomationInk.hairline),
               ),
               child: SelectableText(

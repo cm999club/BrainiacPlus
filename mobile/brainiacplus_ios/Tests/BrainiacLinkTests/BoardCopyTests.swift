@@ -100,6 +100,8 @@ final class BoardCopyTests: XCTestCase {
         XCTAssertFalse(SessionResults.skills(from: try answer("skills.list")).isEmpty)
         XCTAssertNotNil(SessionResults.skillBody(from: try answer("skills.get")))
         XCTAssertNotNil(SessionResults.identity(from: try answer("project.identity")))
+        XCTAssertNotNil(PhoneBrand.parse(try answer("project.brand")).identity)
+        XCTAssertNotNil(SessionResults.brandImage(from: try answer("project.brand.image")))
         XCTAssertFalse(PhoneModelsState.parse(try answer("models.get")).engines.isEmpty)
     }
 }

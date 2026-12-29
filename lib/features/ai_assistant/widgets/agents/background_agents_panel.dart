@@ -43,7 +43,7 @@ Future<void> showAgentsSheet(BuildContext context) {
         color: Theme.of(context).brightness == Brightness.dark
             ? const Color(0xF0101418)
             : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -80,7 +80,7 @@ class BackgroundAgentsPanel extends ConsumerStatefulWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.18),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
     ),
     child: Text(
       text,
@@ -343,7 +343,7 @@ class _BackgroundAgentsPanelState extends ConsumerState<BackgroundAgentsPanel> {
       waitDuration: const Duration(milliseconds: 600),
       child: InkWell(
         key: ValueKey('bg-group-${g.key}'),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         onTap: () => setState(() => _toggled[g.key] = !open),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -565,7 +565,7 @@ class _GroupBody extends ConsumerWidget {
                   AppColors.brandViolet.withValues(alpha: 0.04),
                 ],
               ),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(9),
               border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
             ),
             child: TeamStrip(
@@ -609,7 +609,7 @@ class _FilterChip extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -617,7 +617,7 @@ class _FilterChip extends StatelessWidget {
             color: selected
                 ? accent.withValues(alpha: 0.22)
                 : Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: selected
                   ? accent.withValues(alpha: 0.75)
@@ -702,7 +702,7 @@ class _BackgroundTaskTile extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: meta.color.withValues(alpha: 0.35)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1336,7 +1336,7 @@ class BackgroundAgentsBadge extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
           color: AppColors.systemPurple,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

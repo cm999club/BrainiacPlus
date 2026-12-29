@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/widgets/bar/rail_frame.dart';
+import '../../../../core/widgets/bar/island_bar.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -191,7 +193,7 @@ class MarkdownText extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(
               color: callout.$1.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               border: Border(left: BorderSide(color: callout.$1, width: 3)),
             ),
             child: Row(
@@ -373,7 +375,7 @@ class _CodeBlockState extends State<_CodeBlock> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
@@ -514,7 +516,7 @@ class _Table extends StatelessWidget {
   /// La griglia; una colonna è larga al massimo [cap].
   Widget _grid(int columns, double cap) => Container(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
     ),
     clipBehavior: Clip.antiAlias,
@@ -564,15 +566,26 @@ class _TablePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.gradientDarkStart,
-    appBar: AppBar(
-      backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
-      title: Text(context.l10n.ggrRows(rows)),
-    ),
+    // The Isola belongs to the computer: a phone keeps its own bar.
+    appBar: BarHost.desktop
+        ? null
+        : AppBar(
+            backgroundColor: Colors.transparent,
+            foregroundColor: Colors.white,
+            title: Text(context.l10n.ggrRows(rows)),
+          ),
     body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-        child: HorizontalScrollArea(child: child),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (BarHost.desktop) IslandBar(title: context.l10n.ggrRows(rows)),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+              child: HorizontalScrollArea(child: child),
+            ),
+          ),
+        ],
       ),
     ),
   );

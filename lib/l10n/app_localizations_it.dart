@@ -204,9 +204,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non riesco a leggere le novità del progetto su GitHub: riprova più tardi.';
 
   @override
-  String get settingsHeaderKicker => 'IMPOSTAZIONI';
-
-  @override
   String get settingsHeaderTitle =>
       'Come ragiona, come parla, come si comporta';
 
@@ -1883,6 +1880,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get historyNotSaved => 'non salvato';
 
   @override
+  String get historyPage => 'Cronologia';
+
+  @override
   String get historyBranches => 'Rami del progetto';
 
   @override
@@ -2180,9 +2180,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyUpdate => 'Aggiorna';
-
-  @override
-  String get historyCloseEsc => 'Chiudi (Esc)';
 
   @override
   String historyChangesOf(String sha, String title) {
@@ -3584,9 +3581,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna esecuzione da guardare: tutte a posto.';
 
   @override
-  String get runsTitle => 'ESECUZIONI DEGLI AGENTI';
-
-  @override
   String get runsGrafana => 'Apri la dashboard degli agenti in Grafana';
 
   @override
@@ -4204,12 +4198,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get srcLinkNotebook => 'Collega NotebookLM';
 
   @override
-  String srcNotebook(String name) {
-    return 'NotebookLM: $name';
-  }
-
-  @override
-  String get srcSendToNotebook => 'Invia fonti al notebook';
+  String get srcSendToNotebook => 'Invia le fonti';
 
   @override
   String get srcUnlink => 'Scollega';
@@ -4221,14 +4210,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get srcRemove => 'Rimuovi la fonte';
 
   @override
-  String get srcAddTitle => 'Aggiungi una fonte';
-
-  @override
   String get srcBadUrl => 'Inserisci un indirizzo http:// o https://';
 
   @override
   String get srcPrivacy =>
-      'Le domande di ricerca (generate dal modello locale da descrizione e campo) e gli indirizzi delle fonti vanno a Google NotebookLM. Il codice del progetto no.';
+      'A Google vanno le domande, gli indirizzi delle fonti e i file che scegli tu. Il codice del progetto no.';
 
   @override
   String get srcReadingNotebooks => 'Leggo i notebook…';
@@ -4240,6 +4226,150 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get srcLink => 'Collega';
+
+  @override
+  String get srcNbWhat =>
+      'Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.';
+
+  @override
+  String srcNbSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fonti',
+      one: '1 fonte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in lettura',
+      one: '1 in lettura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcNbFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non lette',
+      one: '1 non letta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNbRefresh => 'Rileggi le fonti del notebook';
+
+  @override
+  String get srcAsk => 'Chiedi';
+
+  @override
+  String srcAskTitle(String name) {
+    return 'Chiedi a «$name»';
+  }
+
+  @override
+  String get srcAskHint => 'Cosa vuoi sapere dalle tue fonti?';
+
+  @override
+  String get srcAskNote =>
+      'La domanda va a Google. Ognuna è a sé: il notebook non ricorda quella prima.';
+
+  @override
+  String get srcAskBusy => 'Il notebook cerca nelle sue fonti…';
+
+  @override
+  String get srcAskSources => 'Fonti della risposta';
+
+  @override
+  String get srcAskCopy => 'Copia la risposta';
+
+  @override
+  String get srcAddFile => 'Aggiungi file';
+
+  @override
+  String get srcPickFiles => 'Scegli i file per NotebookLM';
+
+  @override
+  String srcFileSending(String name, int n, int total) {
+    return 'Invio $name ($n di $total)';
+  }
+
+  @override
+  String srcFilesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file inviati a NotebookLM',
+      one: '1 file inviato a NotebookLM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcSending => 'Invio le fonti…';
+
+  @override
+  String srcAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count c\'erano già',
+      one: '1 c\'era già',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String srcRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Google non ne ha prese $count',
+      one: 'Google non ne ha presa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcNeedClient =>
+      'Serve prima il tuo accesso a Google: si prepara una volta sola, in Connessioni.';
+
+  @override
+  String get srcOpenGoogle => 'Apri Connessioni → Google';
+
+  @override
+  String get srcStepApi => '1. Abilita l\'API di Gemini Notebook';
+
+  @override
+  String get srcStepApiWhy =>
+      'Si apre la console di Google Cloud: scegli il tuo progetto e premi «Abilita». Basta una volta.';
+
+  @override
+  String get srcStepSignIn => '2. Accedi con il tuo account';
+
+  @override
+  String get srcStepSignInWhy =>
+      'Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l\'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.';
+
+  @override
+  String get srcSignInAgainTitle => 'Accedi di nuovo a NotebookLM';
+
+  @override
+  String get srcOpenNotebookSite => 'Apri NotebookLM';
+
+  @override
+  String get srcChoose => 'Quale notebook usa questo progetto?';
+
+  @override
+  String get srcFind => 'Cerca fra i notebook';
 
   @override
   String get agentsBadName => 'Nome non valido: servono lettere o numeri';
@@ -4498,7 +4628,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get idLogoHint =>
-      'Trascina un file qui o scegline uno: png, jpg, webp, svg. Il logo si salva subito. Senza un\'identità salvata, al primo logo viene salvato anche il modulo com\'è.';
+      'Trascina qui un file o sceglilo: PNG, JPG, WebP o SVG. Si salva subito.';
 
   @override
   String get idRemovePng => 'Togli il PNG';
@@ -4551,22 +4681,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get idAccent => 'Accento';
 
   @override
-  String get idBgLight => 'Sfondo · chiaro';
+  String get pidBackground => 'Sfondo';
 
   @override
-  String get idBgDark => 'Sfondo · scuro';
+  String get pidSurface => 'Superficie';
 
   @override
-  String get idSurfaceLight => 'Superficie · chiara';
-
-  @override
-  String get idSurfaceDark => 'Superficie · scura';
-
-  @override
-  String get idTextLight => 'Testo · chiaro';
-
-  @override
-  String get idTextDark => 'Testo · scuro';
+  String get pidText => 'Testo';
 
   @override
   String get idSuggest => 'Suggerisci dal primario';
@@ -5499,10 +5620,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get resNlmHint =>
-      'Interroga il notebook del progetto e le biblioteche condivise. La ricerca di NotebookLM aggiunge al notebook del progetto le fonti che trova: è una modifica del tuo account Google.';
+      'Fa le domande anche al notebook del progetto e alle biblioteche condivise. Le domande vanno a Google.';
 
   @override
-  String get resDeep => 'Ricerca profonda (~5 min)';
+  String get resFeed => 'Aggiungi al notebook le pagine utili trovate';
 
   @override
   String get resStop => 'Ferma la ricerca';
@@ -5623,10 +5744,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String skProposedNew(String name) {
     return 'Nuova skill proposta: $name';
   }
-
-  @override
-  String get skEmpty =>
-      'Nessuna skill ancora.\nCrea il primo playbook del progetto.';
 
   @override
   String get skUse => 'Usa';
@@ -6950,9 +7067,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mainFromTemplate => 'Parti da un modello';
-
-  @override
-  String get mainEyebrow => 'AUTOMAZIONI';
 
   @override
   String get mainHeadline => 'Quello che faccio da solo, e quando';
@@ -9621,14 +9735,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mcpTplFilesNote =>
-      'L\'agente legge, scrive e sposta file solo dentro la cartella che scrivi negli argomenti. Sostituisci il percorso d\'esempio.';
+      'L\'agente legge, scrive e sposta file solo dentro la cartella che scegli qui.';
 
   @override
   String get mcpTplGitLabel => 'Git (un repository)';
 
   @override
   String get mcpTplGitNote =>
-      'Stato, diff, log e commit di un repository. Serve uv (uvx); sostituisci il percorso d\'esempio.';
+      'Stato, diff, log e commit di un repository. Serve uv (uvx).';
 
   @override
   String get mcpTplFetchLabel => 'Pagine web';
@@ -9676,7 +9790,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mcpTplGithubNote =>
-      'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Sostituisci <GITHUB_PAT> con un token personale (github.com/settings/personal-access-tokens) con i soli permessi che vuoi dare.';
+      'Issue, pull request e revisioni dalla chat: il server remoto ufficiale di GitHub. Il token personale si crea su github.com/settings/personal-access-tokens: dagli i soli permessi che vuoi concedere.';
 
   @override
   String get mcpTplSupabaseNote =>
@@ -9685,6 +9799,159 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get mcpTplFreefallNote =>
       'Freefall (MIT) vede lo schermo e agisce col suo cancello di sicurezza. Serve uv; prima avvia l\'AppImage di Freefall, sennò fa solo prove a secco. Su Linux oggi non muove il mouse: prova a secco, guida e una app alla volta. Di serie usa un modello vision di Ollama (qwen2.5vl:7b) e decide offline: niente esce dal PC finché non cambi le due variabili. Il suo Super+Esc per fermarsi è lo stesso del Core.';
+
+  @override
+  String get mcpTplObscuraNote =>
+      'Un browser senza finestra per leggere pagine pubbliche: non usa Chrome (Obscura, Apache-2.0). Parte con i soli strumenti di lettura e si presenta ai siti col suo nome: la modalità che lo nasconde resta spenta. Non apre indirizzi di casa né file del computer. Alcuni siti complessi non si caricano; per quelli con accesso usa il browser dell\'app. Su Windows estrai lo zip in %LOCALAPPDATA%\\Programs\\Obscura.';
+
+  @override
+  String get mcpAddSub =>
+      'Scegli un modello pronto, oppure porta il tuo server.';
+
+  @override
+  String get mcpEditSub => 'Le modifiche valgono dal prossimo collegamento.';
+
+  @override
+  String get mcpPickOwn => 'Il tuo server';
+
+  @override
+  String get mcpPickOwnSub => 'Incolla dal README o scrivi a mano';
+
+  @override
+  String get mcpPickSearch => 'Cerca un modello';
+
+  @override
+  String get mcpPickNone =>
+      'Nessun modello con queste parole. Aggiungilo come «Il tuo server».';
+
+  @override
+  String get mcpGroupComputer => 'Questo computer';
+
+  @override
+  String get mcpTplPlaywrightShort => 'Apre pagine, clicca e compila moduli';
+
+  @override
+  String get mcpTplChromeDevtoolsShort =>
+      'Console, rete e prestazioni di una pagina';
+
+  @override
+  String get mcpTplFetchShort => 'Legge una pagina come testo';
+
+  @override
+  String get mcpTplObscuraShort => 'Legge pagine pubbliche senza Chrome';
+
+  @override
+  String get mcpTplGitShort => 'Stato, differenze e commit';
+
+  @override
+  String get mcpTplGithubShort => 'Issue, pull request e revisioni';
+
+  @override
+  String get mcpTplSupabaseShort => 'Database e tabelle, in sola lettura';
+
+  @override
+  String get mcpTplContext7Short => 'Documentazione aggiornata delle librerie';
+
+  @override
+  String get mcpTplFilesShort => 'Legge e scrive in una cartella sola';
+
+  @override
+  String get mcpTplMemoryShort => 'Ricorda i fatti fra una chat e l\'altra';
+
+  @override
+  String get mcpTplTimeShort => 'Ora di adesso e conversioni';
+
+  @override
+  String get mcpTplFreefallShort => 'Vede lo schermo e agisce, in prova';
+
+  @override
+  String get mcpTplBlenderShort => 'Guida il Blender che hai aperto';
+
+  @override
+  String get mcpTplScultaShort => 'Solidi ed export 3D, senza Blender';
+
+  @override
+  String get mcpPasteTitle => 'Incolla quello che dice il README';
+
+  @override
+  String get mcpPasteSub =>
+      'Un comando, un indirizzo https o il blocco «mcpServers»: i campi si riempiono da soli.';
+
+  @override
+  String get mcpPasteButton => 'Incolla dagli appunti';
+
+  @override
+  String mcpPasteFound(String name) {
+    return 'Riconosciuto «$name». Controlla i campi qui sotto.';
+  }
+
+  @override
+  String mcpPasteMany(int count) {
+    return 'Nel testo ci sono $count server: scegli quale aggiungere.';
+  }
+
+  @override
+  String get mcpPasteUnknown =>
+      'Non ci trovo un comando, un indirizzo https o una configurazione. Puoi scriverli qui sotto.';
+
+  @override
+  String get mcpByHand => 'Oppure a mano';
+
+  @override
+  String get mcpNeedsYou => 'Serve da te';
+
+  @override
+  String get mcpNeedsNothing =>
+      'Non serve altro: puoi aggiungerlo così com\'è.';
+
+  @override
+  String mcpSlotSecret(String name) {
+    return 'Token o chiave ($name)';
+  }
+
+  @override
+  String get mcpSlotFolder => 'Cartella';
+
+  @override
+  String get mcpSlotRepository => 'Cartella del repository';
+
+  @override
+  String get mcpSlotChoose => 'Scegli…';
+
+  @override
+  String get mcpSlotFolderLeft =>
+      'Scegli una cartella, o scrivi il suo percorso.';
+
+  @override
+  String get mcpSetup => 'Configurazione';
+
+  @override
+  String get mcpSetupReady => 'Già compilata: aprila solo se vuoi cambiarla.';
+
+  @override
+  String mcpFactTools(int count) {
+    return 'Parte con $count strumenti';
+  }
+
+  @override
+  String mcpFactVersion(String version) {
+    return 'Versione $version';
+  }
+
+  @override
+  String get mcpComesUntrusted =>
+      'Entra non fidato: ogni chiamata chiede conferma.';
+
+  @override
+  String get mcpAllModels => 'Tutti i modelli';
+
+  @override
+  String get mcpInstallFirst => 'Prima va installato dal terminale:';
+
+  @override
+  String mcpProgramMissing(String name) {
+    return '$name non è su questo computer: senza, il server non parte.';
+  }
 
   @override
   String get mcpImport => 'Incolla configurazione';
@@ -10008,7 +10275,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get rsNlmMissing => 'nlm non trovato';
+  String get rsNlmMissing => 'da collegare';
 
   @override
   String get rsAuthExpired => 'accesso scaduto';
@@ -10039,21 +10306,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rsOptional =>
-      'Facoltativo: serve la CLI nlm (notebooklm-mcp-cli).';
+      'Facoltativo. Si collega con il tuo account Google, da qui o dalle Fonti di un progetto.';
 
   @override
   String get rsNoNotebooks => 'Nessun notebook nell\'account.';
 
   @override
-  String rsSources(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fonti',
-      one: '1 fonte',
-    );
-    return '$_temp0 · Biblioteca condivisa';
-  }
+  String get rsLibrary => 'Biblioteca condivisa';
 
   @override
   String get rsGone => 'non più nell\'account';
@@ -11022,12 +11281,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get emProvenance => 'Provenienza';
 
   @override
-  String get emPickRestartsQwen => 'Sceglierlo riavvia Qwen con questo GGUF';
-
-  @override
-  String get emQwenModel => 'Modello di Qwen';
-
-  @override
   String emToDownload(String size) {
     return 'Da scaricare · $size';
   }
@@ -11932,11 +12185,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eiNoAddress => 'nessun indirizzo salvato';
 
   @override
-  String eiHowItWorks(String engine) {
-    return 'Come funziona $engine. ';
-  }
-
-  @override
   String get eiWhere => 'Dove vive';
 
   @override
@@ -11966,10 +12214,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get edIntro =>
-      'Quattro motori: tre server su questa macchina e uno all\'indirizzo che scrivi. Il motore decide dove vive il modello e quanto va veloce; la GPU ne regge uno grande per volta.';
-
-  @override
   String edNowWatching(String engine) {
     return 'Ora guardi $engine';
   }
@@ -11978,9 +12222,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String edBadAddress(String error) {
     return 'Indirizzo non valido: $error';
   }
-
-  @override
-  String get emModel => 'Modello';
 
   @override
   String get emOllamaDown =>
@@ -12000,13 +12241,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get emChooseModel => 'Scegli un modello';
-
-  @override
-  String get emOllamaFolder =>
-      'Ollama tiene i modelli nella cartella scelta dal suo servizio (variabile OLLAMA_MODELS): da qui non si cambia.';
-
-  @override
-  String get emAllModels => 'Tutti i modelli';
 
   @override
   String get emAddress => 'Indirizzo';
@@ -12123,7 +12357,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rpNoReader =>
-      'Nessun modello di Ollama legge le immagini. Qui sotto quelli adatti a questa macchina.';
+      'Nessun modello di Ollama legge le immagini. Quelli adatti a questa macchina sono fra i consigliati.';
 
   @override
   String get rpDontKnow => 'non so quali modelli ha';
@@ -13033,9 +13267,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il blocco è lo stesso per quasi ogni client MCP: cambia il file in cui va, non la sua forma. Per un client che non è in elenco, cercane il percorso di configurazione nella sua documentazione e incolla lì lo stesso oggetto.';
 
   @override
-  String get cnTitle => 'CONNESSIONI';
-
-  @override
   String get cnIntro =>
       'BrainiacPlus può prestare i propri strumenti a un altro assistente: legge i tuoi progetti, le conversazioni, la memoria e le esecuzioni degli agenti, e può chiedergli di indagare qualcosa. È il verso opposto dei «Server MCP» nelle impostazioni, dove sei tu a consumare strumenti altrui.';
 
@@ -13914,9 +14145,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get cafSearch => 'Cerca un\'app ArtCraft…';
 
   @override
-  String get cafScreenTitle => 'APP CREATIVE';
-
-  @override
   String get cafScreenIntro =>
       'Le app di ArtCraft su questo PC, Flatpak o AppImage: aprile da qui, o chiedi all\'assistente («apri foto.png in PhotoCraft»). Si installano e si aggiornano con l\'ArtCraft Launcher: quello che installa lì compare qui da solo.';
 
@@ -14447,51 +14675,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get pidLogoSvg => 'Il logo è in SVG: si vede sul computer.';
-
-  @override
-  String get pidLogoTooBig =>
-      'Il logo è troppo grande per il telefono: si vede sul computer.';
-
-  @override
-  String get pidLogoUnreadable =>
-      'Il logo non si legge qui: si vede sul computer.';
-
-  @override
-  String pidTitle(String name) {
-    return 'Identità · $name';
-  }
-
-  @override
-  String get pidNone =>
-      'Questo progetto non ha ancora un\'identità. Creala sul computer, nel pannello Identità.';
-
-  @override
-  String get pidColors => 'Colori';
-
-  @override
-  String get pidBackground => 'Sfondo';
-
-  @override
-  String get pidSurface => 'Superficie';
-
-  @override
-  String get pidText => 'Testo';
-
-  @override
-  String get pidMono => 'Monospazio';
-
-  @override
   String pidLogoOf(String name) {
     return 'Logo di $name';
-  }
-
-  @override
-  String get pidNoLogo => 'Nessun logo per questo progetto.';
-
-  @override
-  String pidNotChosen(String role) {
-    return '$role · non scelto';
   }
 
   @override
@@ -17333,16 +17518,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String sbUnavailable(String what) {
-    return '$what non disponibile';
-  }
-
-  @override
-  String sbPercent(String what, int p) {
-    return '$what $p per cento';
-  }
-
-  @override
   String get ctSearch => 'Cerca…';
 
   @override
@@ -17351,9 +17526,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sbCloseMenu => 'Chiudi il menu';
-
-  @override
-  String get sbDestinations => 'DESTINAZIONI';
 
   @override
   String get sbWorkspace3d => 'Workspace V.3D';
@@ -17377,9 +17549,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sbConnections => 'Connessioni';
 
   @override
-  String get sbMachine => 'MACCHINA';
-
-  @override
   String get sbCpu => 'Processore';
 
   @override
@@ -17390,9 +17559,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sbDisk => 'Disco';
-
-  @override
-  String get sbFunctions => 'FUNZIONI';
 
   @override
   String get sbCustomizeBoard => 'Personalizza plancia';
@@ -17419,9 +17585,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ctBackToBoard => 'Torna alla plancia';
 
   @override
-  String get ctBrandBack => 'BrainiacPlus, torna alla plancia';
-
-  @override
   String get ctGrid => 'Griglia';
 
   @override
@@ -17429,9 +17592,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ctClear => 'Svuota';
-
-  @override
-  String get ctOpenMenu => 'Apri il menu';
 
   @override
   String ctLogoOf(String name) {
@@ -18931,9 +19091,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get cgFoldersCaps => 'CARTELLE';
-
-  @override
   String get cgGrowth => 'Crescita';
 
   @override
@@ -18953,14 +19110,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get cgLocal => 'Vicinato';
-
-  @override
-  String get cgCodeCaps => 'CODICE';
-
-  @override
-  String cgTitle(String name) {
-    return 'GRAFO DEL CODICE · $name';
-  }
 
   @override
   String usPeriodName(String p) {
@@ -19280,9 +19429,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get usChipTipLower => 'consumi e risparmio dell\'AI locale';
 
   @override
-  String get usTitleCaps => 'CONSUMI E RISPARMIO';
-
-  @override
   String get usNothingYet => 'Ancora niente';
 
   @override
@@ -19454,15 +19600,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get kgOpenCode => 'Apri nel grafo del codice';
 
   @override
-  String get kgNodes => 'NODI';
-
-  @override
-  String get kgLinks => 'COLLEGAMENTI';
-
-  @override
-  String get kgTitle => 'GRAFO DELLA CONOSCENZA';
-
-  @override
   String get kgAll => 'Tutto';
 
   @override
@@ -19476,9 +19613,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get baRunning => 'In corso';
-
-  @override
-  String get raTitle => 'Attività recenti';
 
   @override
   String get raSubtitle => 'Cosa è successo sulla macchina, dal più recente';
@@ -19748,51 +19882,235 @@ class AppLocalizationsIt extends AppLocalizations {
   String get kitUnreadable => 'identity.json illeggibile';
 
   @override
-  String get kitNoIdentityShort => 'Nessuna identità';
-
-  @override
   String get kitApplying => 'Applicazione in corso…';
 
   @override
   String get kitReapply => 'Riapplica';
 
   @override
-  String get kitRunSettings =>
-      'Impostazioni del progetto: comando di avvio e porta';
-
-  @override
   String kitPanel(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'identity': 'Brand',
       'description': 'Descrizione',
-      'rules': 'Regole',
       'plan': 'Piano',
-      'settings': 'Impostazioni',
+      'settings': 'Avvio',
+      'rules': 'Regole',
+      'skills': 'Skill',
+      'memory': 'Memoria',
+      'subagents': 'Squadra',
+      'sources': 'Fonti',
+      'database': 'Database',
+      'env': 'Variabili',
+      'craft': 'App creative',
+      'engine': 'Motore AI',
+      'add': 'Aggiungi',
       'other': '$id',
     });
     return '$_temp0';
   }
 
   @override
-  String kitPillDescription(String mark) {
-    return 'Descrizione $mark';
+  String kitWhat(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'identity':
+          'Nome, colori e logo. L’agente li usa in ogni schermata che crea.',
+      'description':
+          'Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.',
+      'plan': 'I passi del lavoro. L’agente li spunta man mano che li finisce.',
+      'settings': 'Il comando che avvia il progetto, e la porta.',
+      'rules': 'Come vuoi che l’agente lavori in questo progetto.',
+      'skills': 'Istruzioni pronte che l’agente segue quando servono.',
+      'memory': 'Quello che l’agente ricorda da una chat all’altra.',
+      'subagents':
+          'Gli specialisti che lavorano in background. Senza, lavora un agente generico.',
+      'sources': 'Le pagine web da cui l’agente prende le informazioni.',
+      'database': 'Tabelle, accessi e file del progetto con Supabase.',
+      'env': 'Chiavi e valori che il progetto legge dal suo file .env.',
+      'craft':
+          'Le app per disegno, foto, video e 3D che l’agente può usare qui.',
+      'engine':
+          'Un modello nel cloud solo per questo progetto, con la tua chiave.',
+      'add': 'I servizi che questo progetto non usa ancora.',
+      'other': '$id',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillRules(String mark) {
-    return 'Regole $mark';
+  String kitState(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'toCreate': 'Da creare',
+      'toWrite': 'Da scrivere',
+      'none': 'Nessuna',
+      'empty': 'Vuota',
+      'toChoose': 'Da scegliere',
+      'applied': 'Applicato',
+      'saved': 'Salvato',
+      'written': 'Scritta',
+      'ready': 'Pronto',
+      'stale': 'Da riapplicare',
+      'broken': 'File illeggibile',
+      'local': 'Su questo computer',
+      'cloud': 'Nel cloud',
+      'other': '$state',
+    });
+    return '$_temp0';
   }
 
   @override
-  String kitPillPlan(String progress) {
-    return 'Piano $progress';
+  String kitVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'create': 'Crea',
+      'write': 'Scrivi',
+      'add': 'Aggiungi',
+      'choose': 'Scegli',
+      'open': 'Apri',
+      'check': 'Controlla',
+      'other': '$verb',
+    });
+    return '$_temp0';
   }
 
   @override
-  String get kitNoRun => 'Nessun comando di avvio salvato';
+  String kitGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'project': 'Progetto',
+      'agent': 'Agente',
+      'services': 'Servizi',
+      'other': '$group',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get kitNoIdentityOpen => 'Nessuna identità: aprila da Identità';
+  String kitPlanDone(int done, int total) {
+    return '$done di $total fatti';
+  }
+
+  @override
+  String kitRulesOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attive',
+      one: '1 attiva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitSkillsReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pronte',
+      one: '1 pronta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitMemoryNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count note',
+      one: '1 nota',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agenti',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pagine',
+      one: '1 pagina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitVars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variabili',
+      one: '1 variabile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitApps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count app',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kitDetach => 'Stacca';
+
+  @override
+  String get kitDetachHint =>
+      'Stacca come scheda sua, accanto al Kit. Puoi anche trascinarla fuori dalla barra.';
+
+  @override
+  String get kitReattach => 'Riaggancia';
+
+  @override
+  String get kitFront => 'Porta davanti';
+
+  @override
+  String get kitInWindow => 'È staccata: sta in una finestra sua.';
+
+  @override
+  String get kitInTile => 'È staccata: sta in una scheda sua, nella pagina.';
+
+  @override
+  String get kitDetachedShort => 'Staccata';
+
+  @override
+  String get kitReading => 'Leggo il progetto…';
+
+  @override
+  String get kitStaleHint =>
+      'Hai cambiato il brand: i file del progetto hanno ancora quello vecchio.';
+
+  @override
+  String get kitBrokenHint =>
+      'Il file del brand non si legge. Aprilo prima di salvarne uno nuovo.';
+
+  @override
+  String kitPort(String port) {
+    return 'Porta $port';
+  }
+
+  @override
+  String kitCap(String usd) {
+    return 'Fino a $usd \$ al mese';
+  }
+
+  @override
+  String kitTabOf(String name, String state) {
+    return '$name: $state';
+  }
 
   @override
   String get kitStaleIdentity => 'Identità modificata, non applicata';
@@ -19829,44 +20147,42 @@ class AppLocalizationsIt extends AppLocalizations {
   String get bhTitle => 'HUB DEL BRAND';
 
   @override
-  String get bhLogos => 'LOGHI';
+  String get bhLogos => 'Varianti del logo';
 
   @override
   String get bhAddLogo => 'Aggiungi logo';
 
   @override
   String get bhLogosHint =>
-      'Tutte le varianti del logo. La principale è il logo del progetto, lo stesso della scheda Identità.';
+      'Trascina qui un file, o tocca un logo per vederlo grande.';
 
   @override
   String get bhNoLogos =>
       'Nessun logo. Aggiungine uno: la variante scelta diventa quella principale.';
 
   @override
-  String get bhGraphics => 'GRAFICHE';
+  String get bhGraphics => 'Grafiche';
 
   @override
   String get bhAddGraphic => 'Aggiungi grafica';
 
   @override
-  String get bhGraphicsHint => 'Immagini del brand per post, storie e annunci.';
+  String get bhGraphicsHint =>
+      'Immagini per post, storie e annunci: trascinale qui.';
 
   @override
   String get bhNoGraphics =>
       'Nessuna grafica: immagini del brand per post e annunci.';
 
   @override
-  String get bhFonts => 'FONT';
-
-  @override
   String get bhAddFont => 'Aggiungi font';
 
   @override
-  String get bhFontsHint => 'Font caricati da file: TTF, OTF, WOFF e WOFF2.';
+  String get bhFontsHint => 'TTF, OTF, WOFF e WOFF2: trascinali qui.';
 
   @override
   String get bhNoFonts =>
-      'Nessun file di font caricato: per Google Fonts e i font di sistema basta il menu accanto a un ruolo.';
+      'Nessun file: servono solo se il font non è di Google né del sistema.';
 
   @override
   String get bhApply => 'Applica al progetto';
@@ -19886,33 +20202,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'identità non si legge né si scrive: .brainiac è un collegamento simbolico.';
 
   @override
-  String get brTabIdentity => 'Identità';
-
-  @override
-  String get brTabIdentityHint => 'Nome, logo, colori, font';
-
-  @override
-  String get brTabFiles => 'File';
-
-  @override
-  String get brTabFilesHint => 'Loghi, grafiche, font, sito';
-
-  @override
-  String get bhSiteCaps => 'SITO LOCALE';
+  String get bhSiteCaps => 'Sito locale';
 
   @override
   String get bhSiteHint =>
-      'Una landing statica fatta con l\'identità, da aprire nel browser. L\'identità si applica ai file del progetto dalla scheda Identità.';
+      'Una pagina pronta col tuo brand, da aprire nel browser.';
 
   @override
-  String get bhGoToIdentity => 'Vai a Identità';
-
-  @override
-  String get bhUploadedFiles => 'FILE CARICATI';
+  String get bhUploadedFiles => 'File dei font';
 
   @override
   String get bhNoIdentity =>
-      'Nessuna identità salvata: il sito ne ha bisogno. Creala nella scheda Identità.';
+      'Il sito ha bisogno di un nome e dei colori: crea prima il brand.';
 
   @override
   String get bhIdentityCaps => 'IDENTITÀ';
@@ -19934,27 +20235,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get bhRoleFonts => 'FONT PER RUOLO';
 
   @override
-  String get bhRoleFontsHint =>
-      'Titoli, Testo e Codice: il nome della famiglia si dà in Identità, la fonte (Google Fonts, sistema o un file) si sceglie dal menu accanto a ogni ruolo.';
-
-  @override
-  String get bhRoleSourceTip => 'Fonte del ruolo';
-
-  @override
   String get bhSystem => 'Sistema';
-
-  @override
-  String get bhUploaded => 'Caricato…';
-
-  @override
-  String get bhClear => 'Togli';
 
   @override
   String get bhPickSource =>
       'Scegli da dove prendere il font: Google Fonts, il sistema, o un file che carichi.';
 
   @override
-  String get bhPrimaryCaps => 'PRINCIPALE';
+  String get bhPrimaryCaps => 'Principale';
 
   @override
   String get bhActions => 'Azioni';
@@ -19998,7 +20286,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String bhIdentityUnreadable(String reason) {
-    return 'identity.json non si legge: $reason. I file qui funzionano lo stesso. Salvala dalla scheda Identità per riscriverlo.';
+    return 'identity.json non si legge: $reason. I file qui funzionano lo stesso. Salva dalla sezione Nome per riscriverlo.';
   }
 
   @override
@@ -20092,7 +20380,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get bdPrimaryCallout =>
-      'Per cambiare o togliere il logo principale: «Modifica identità» nell\'hub.';
+      'Per cambiarlo scegli un altro file, o rendi principale una variante.';
 
   @override
   String get bdRoleHint => 'Il ruolo scelto usa questo font in tutto il brand.';
@@ -20107,10 +20395,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get bdDeleteHint =>
       'Il file esce dal brand: se è nel Git del progetto si recupera da lì.';
-
-  @override
-  String get bdSvg =>
-      'SVG: l\'anteprima grafica non è disponibile qui, si apre con il programma di sistema.';
 
   @override
   String get bdUnreadable => 'Il file non si legge come immagine.';
@@ -20937,12 +21221,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get tbBackToBoard => 'Torna alla plancia (Esc)';
-
-  @override
-  String get tbChats => 'Le tue conversazioni (Ctrl+L)';
-
-  @override
   String get tbDetachVitals => 'Stacca i vitali in una finestra';
 
   @override
@@ -21670,7 +21948,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get plEmpty =>
-      'Nessun piano ancora. Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.';
+      'Passa la chat in modalità Plan e chiedi cosa vuoi fare: i passi finiscono qui. Oppure scrivili tu qui sotto.';
 
   @override
   String get plRunNext => 'Esegui i prossimi';
@@ -21682,7 +21960,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plRemoveStep => 'Togli il passo';
 
   @override
-  String get plAddStep => 'Aggiungi un passo…';
+  String get plAddStep => 'Aggiungi un passo, o incolla un elenco…';
 
   @override
   String plStepN(int n) {
@@ -21968,7 +22246,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wzRecheck => 'Ricontrolla';
 
   @override
-  String get wzBrainEyebrow => 'TAPPA 2 · IL CERVELLO';
+  String get wzBrainEyebrow => 'TAPPA 3 · IL CERVELLO';
 
   @override
   String get wzBrainTitle => 'Un\'AI locale, sulla tua macchina';
@@ -22010,7 +22288,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get wzStationEyebrow => 'TAPPA 6 · LA POSTAZIONE';
+  String get wzStationEyebrow => 'TAPPA 7 · LA POSTAZIONE';
 
   @override
   String get wzStationTitle => 'Sempre pronto, dove lavori tu';
@@ -22039,7 +22317,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wzPickRoots => 'Scegli cartelle';
 
   @override
-  String get wzVoiceEyebrow => 'TAPPA 3 · LA VOCE';
+  String get wzVoiceEyebrow => 'TAPPA 4 · LA VOCE';
 
   @override
   String get wzVoiceTitle => 'Parlargli, e sentirlo rispondere';
@@ -22112,7 +22390,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Automazioni: azioni pianificate che partono davvero, anche quando non stai guardando.';
 
   @override
-  String get wzPhoneEyebrow => 'TAPPA 4 · IL TELEFONO';
+  String get wzPhoneEyebrow => 'TAPPA 5 · IL TELEFONO';
 
   @override
   String get wzPhoneTitle => 'Parlargli anche da un\'altra stanza';
@@ -23046,10 +23324,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get thrOpen => 'Apri thread';
 
   @override
-  String get thrEmpty =>
-      'Nessun thread. Aprine uno qui o chiedilo alla chat del progetto.';
-
-  @override
   String get thrAccept => 'Accetta';
 
   @override
@@ -23438,6 +23712,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatPanelResize => 'Trascina per cambiare la misura';
+
+  @override
+  String get internetOnline => 'Internet funziona';
+
+  @override
+  String get internetConnected => 'Collegato alla rete';
+
+  @override
+  String get internetLimited => 'Collegato alla rete, ma internet non risponde';
+
+  @override
+  String get internetOffline => 'Senza rete';
+
+  @override
+  String get internetComputerOffline => 'Computer senza rete';
+
+  @override
+  String internetOnComputer(String status) {
+    return 'Computer · $status';
+  }
 
   @override
   String get chatBrowserOpen => 'Scegli un browser e aprilo';
@@ -24120,7 +24414,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riepilogo e differenze, poi «Unisci» fa un merge --no-ff nel ramo di partenza; un conflitto si annulla. Dopo, copia e ramo si tolgono. Niente push: una pull request solo dallo strumento github.';
 
   @override
-  String get wzGithubEyebrow => 'TAPPA 5 · GITHUB';
+  String get wzGithubEyebrow => 'TAPPA 6 · GITHUB';
 
   @override
   String get wzGithubTitle => 'I tuoi progetti, anche su GitHub';
@@ -24638,6 +24932,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get waMissing =>
       'Il container dell\'OpenWA personale non c\'è ancora. Crealo una volta con questo comando, poi premi Ricontrolla:';
+
+  @override
+  String get waInstallBody =>
+      'OpenWA non c\'è ancora. Lo installo io con Docker: scarico circa 0,6 GB, poi ti mostro il codice da inquadrare col telefono.';
 
   @override
   String get waNotOurs =>
@@ -25951,10 +26249,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get jpInstallOllama => 'installalo da ollama.com/download';
 
   @override
-  String get wzInstallOllama =>
-      'Non hai ancora un motore AI? Il più semplice è Ollama: si scarica gratis da ollama.com/download, poi scegli un modello in Impostazioni → Motore.';
-
-  @override
   String get ghcSwitchBody =>
       'Ora gh usa il tuo account intero. Con l\'app BrainiacPlus l\'agente lavora solo sui repository dove installi l\'app, e la revochi quando vuoi da GitHub.';
 
@@ -27152,6 +27446,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l\'accesso.';
 
   @override
+  String get gglSvcNotebook =>
+      'NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.';
+
+  @override
   String get gglSvcEnableApi => 'Abilita l\'API';
 
   @override
@@ -27178,16 +27476,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get machineUnifiedNote =>
       'Su questo Mac processore e scheda grafica usano la stessa memoria: la GPU non ha una VRAM sua. Un modello caricato sulla GPU occupa questa RAM.';
-
-  @override
-  String get aiMacEngines => 'Motori su questo Mac';
-
-  @override
-  String get aiMacEnginesSub => 'Ollama e llama.cpp, con la GPU Apple (Metal)';
-
-  @override
-  String get aiMacIntro =>
-      'Su un Mac l\'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Tutti e due usano la GPU di Apple Silicon. Niente esce dal Mac.';
 
   @override
   String aiMacMemory(String total, String gpu, String model) {
@@ -27237,10 +27525,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get aiMacCloud =>
-      'Un motore cloud (Anthropic, OpenAI, Gemini, OpenRouter) si accende per progetto, con la chiave nel suo .env: l\'elenco è qui sotto.';
-
-  @override
   String get aiMacChecking => 'Controllo…';
 
   @override
@@ -27257,16 +27541,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String aiMacDown(String address) {
     return 'Non risponde su $address';
   }
-
-  @override
-  String get aiWinEngines => 'Motori su questo PC';
-
-  @override
-  String get aiWinEnginesSub => 'Ollama e llama.cpp, sul tuo computer';
-
-  @override
-  String get aiWinIntro =>
-      'Su Windows l\'AI locale gira con un programma che risponde su questa macchina: Ollama oppure llama.cpp. Usano la scheda grafica, se c\'è. Niente esce dal PC.';
 
   @override
   String get aiWinOllamaHow =>
@@ -27308,6 +27582,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sysDockerMissing =>
       'Docker non è installato: i servizi che girano in un container non possono partire.';
+
+  @override
+  String get sysInstallDockerGroup =>
+      'Apro Docker al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.';
 
   @override
   String get lsKitPrepareStart => 'Prepara e avvia';
@@ -27641,7 +27919,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get echoIntro =>
-      'Un Echo sbloccato con il progetto libero echo-dot-assist ascolta la sua parola di attivazione e passa la frase a questo computer: la trascrizione, la risposta e la voce sono quelle di BrainiacPlus, e l\'audio non lascia la tua rete. Amazon non c\'entra più. Funziona finché l\'app è aperta.';
+      'Sblocchi un vecchio Echo una volta sola: da lì ascolta la sua parola e passa la frase a questo computer. Risponde BrainiacPlus, e l\'audio resta nella tua rete. Funziona finché l\'app è aperta.';
 
   @override
   String get echoNoEars =>
@@ -27652,7 +27930,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo computer non ha una voce: gli Echo non possono rispondere né fare annunci.';
 
   @override
-  String get echoLinked => 'I TUOI ECHO';
+  String get echoLinked => 'I tuoi Echo';
 
   @override
   String get echoOnline => 'In linea';
@@ -27711,13 +27989,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dimenticato, ma l\'Echo non ha risposto e tiene ancora la chiave: per collegarlo altrove serve il ripristino dalla sua pagina delle impostazioni.';
 
   @override
-  String get echoSay => 'ANNUNCIO';
+  String get echoSay => 'Fai un annuncio';
 
   @override
   String get echoSayHint => 'Per esempio: la cena è pronta';
 
   @override
-  String get echoSayButton => 'Dillo su tutti';
+  String get echoSayButton => 'Dillo';
 
   @override
   String get echoSaying => 'Lo sto dicendo…';
@@ -27732,7 +28010,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun Echo l\'ha detto: guarda se sono in linea e senza «non disturbare».';
 
   @override
-  String get echoAdd => 'COLLEGA UN ECHO GIÀ SBLOCCATO';
+  String get echoAdd => 'Collega un Echo già sbloccato';
 
   @override
   String get echoFind => 'Cerca nella rete';
@@ -27777,54 +28055,260 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get echoGuide => 'Come si prepara un Echo';
-
-  @override
   String get echoGuideRisk =>
-      'Lo sblocco si fa a mano, da un computer Linux vero, e lo fai tu: BrainiacPlus non lo fa partire mai. Cancella l\'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.';
+      'Lo sblocco lo fai tu, da un computer Linux vero: BrainiacPlus non lo fa partire mai. Cancella l\'Echo, toglie la garanzia e, se va storto, può renderlo inutilizzabile. Comincia da un Echo che puoi permetterti di perdere.';
 
   @override
-  String get echoGuideStep1 =>
-      'Leggi il codice del modello sotto l\'Echo e cercalo nella tabella qui sotto.';
+  String get echoEffortUsb => 'Cavo USB';
 
   @override
-  String get echoGuideStep2 =>
-      'Tienilo lontano dal Wi-Fi e dall\'app Alexa: un aggiornamento di Amazon può chiudere la strada.';
+  String get echoEffortSolder => 'Da saldare';
 
   @override
-  String get echoGuideStep3 =>
-      'Su un computer Linux segui la guida del progetto per il tuo modello: prima lo sblocco, poi «scripts/setup.sh».';
-
-  @override
-  String get echoGuideStep4 =>
-      'Conserva la cartella «secrets» che crea: senza la sua chiave non aggiorni più l\'Echo.';
-
-  @override
-  String get echoGuideStep5 =>
-      'Torna qui e premi «Cerca nella rete». Non aggiungerlo a Home Assistant, che ne prenderebbe il posto.';
-
-  @override
-  String get echoEffortUsb => 'cavo micro-USB, senza aprirlo';
-
-  @override
-  String get echoEffortOpen => 'si apre, contatti senza saldare';
-
-  @override
-  String get echoEffortSolder => 'si apre e si salda';
-
-  @override
-  String get echoModelTrial => 'ancora sperimentale';
-
-  @override
-  String echoModelsNot(String a, String b) {
-    return 'Non funzionano: Echo Dot 3 del 2019–20 ($a) ed Echo Dot 3 con orologio ($b).';
-  }
+  String get echoModelTrial => 'Sperimentale';
 
   @override
   String get echoOpenGuide => 'Guida all\'installazione';
 
   @override
   String get echoOpenProject => 'Il progetto su GitHub';
+
+  @override
+  String echoWithClock(String name) {
+    return '$name con orologio';
+  }
+
+  @override
+  String get echoHeroTitle => 'I tuoi vecchi Echo, senza Amazon';
+
+  @override
+  String get echoHowHear => 'L\'Echo ti ascolta';
+
+  @override
+  String get echoHowThink => 'Questo computer pensa';
+
+  @override
+  String get echoHowSpeak => 'L\'Echo risponde';
+
+  @override
+  String get echoSayAll => 'Tutti';
+
+  @override
+  String get echoAddHint => 'Acceso, e sulla stessa rete di questo computer.';
+
+  @override
+  String get echoWhich => 'Quale Echo hai?';
+
+  @override
+  String get echoWhichHint =>
+      'Gira l\'Echo: il codice è scritto in piccolo sulla base, sei fra lettere e numeri.';
+
+  @override
+  String get echoCodeField => 'Per esempio RS03QR';
+
+  @override
+  String echoCodeKnown(String name) {
+    return 'È un $name: si può fare.';
+  }
+
+  @override
+  String echoCodeRefused(String name) {
+    return 'È un $name: per questo modello non c\'è ancora un modo.';
+  }
+
+  @override
+  String get echoCodeUnknown =>
+      'Non conosco questo codice. Ricontrollalo, o cercalo nella pagina del progetto.';
+
+  @override
+  String get echoOpenModel => 'Apri la guida';
+
+  @override
+  String get echoGroupEasy => 'Senza aprirlo';
+
+  @override
+  String get echoGroupEasyHint =>
+      'Basta un cavo micro-USB: comincia da questi.';
+
+  @override
+  String get echoGroupHard => 'Da aprire';
+
+  @override
+  String get echoGroupHardHint =>
+      'Tre fili da saldare sulla scheda: serve mano ferma.';
+
+  @override
+  String get echoGroupNot => 'Simili, ma non si può';
+
+  @override
+  String get echoGroupNotHint =>
+      'Da fuori sono uguali a un Echo Dot 3: li distingue solo il codice.';
+
+  @override
+  String get echoNotYet => 'Non si può ancora';
+
+  @override
+  String echoGuideFor(String name) {
+    return 'Prepara il tuo $name';
+  }
+
+  @override
+  String get echoGuideBack => 'Tutti i modelli';
+
+  @override
+  String echoGuideProgress(int done, int all) {
+    return '$done passi su $all';
+  }
+
+  @override
+  String get echoGuideFinished => 'Fatto: di\' «Alexa» e chiedigli qualcosa.';
+
+  @override
+  String get echoStepDone => 'Fatto';
+
+  @override
+  String get echoStepUndo => 'Da rifare';
+
+  @override
+  String get echoCopy => 'Copia il comando';
+
+  @override
+  String get echoCopied => 'Copiato';
+
+  @override
+  String get echoStepCode => 'Controlla il codice';
+
+  @override
+  String echoStepCodeText(String code) {
+    return 'Sotto l\'Echo dev\'esserci scritto $code. Se il codice è un altro, anche con la stessa forma, fermati: questa guida non vale per lui.';
+  }
+
+  @override
+  String get echoStepAlone => 'Tienilo lontano da Amazon';
+
+  @override
+  String get echoStepAloneText =>
+      'Niente Wi-Fi, niente app Alexa, e per ora staccato dalla corrente: un aggiornamento può chiudere la strada. Più è vecchio il programma che ha dentro, più è facile che lo sblocco riesca.';
+
+  @override
+  String get echoStepPc => 'Prepara un computer Linux';
+
+  @override
+  String get echoStepPcText =>
+      'Linux dev\'essere sul computer vero, anche da una chiavetta USB: macchine virtuali, WSL e macOS non vanno bene. Nel terminale scarica il progetto:';
+
+  @override
+  String get echoHostLinux => 'Questo computer ha Linux: puoi usare questo.';
+
+  @override
+  String get echoHostMac =>
+      'Questo è un Mac: lo sblocco va fatto da un altro computer. Poi l\'Echo si usa anche da qui.';
+
+  @override
+  String get echoHostWindows =>
+      'Questo è Windows: lo sblocco va fatto da Linux. Poi l\'Echo si usa anche da qui, ma solo per volume, microfono e annunci.';
+
+  @override
+  String get echoOpenWindows => 'Finire da Windows un Echo già sbloccato';
+
+  @override
+  String get echoStepCable => 'Trova il cavo giusto';
+
+  @override
+  String get echoStepCableText =>
+      'Un cavo micro-USB che porti anche i dati, non solo la corrente. Quando attaccarlo te lo dice l\'installazione.';
+
+  @override
+  String get echoStepWires => 'Aprilo e collega tre fili';
+
+  @override
+  String get echoStepWiresText =>
+      'Taglia un cavo USB con la spina grande (USB-A) e salda tre fili sulla scheda dell\'Echo. La corrente arriva sempre dal suo alimentatore, mai dal cavo.';
+
+  @override
+  String get echoWireBlack => 'Nero';
+
+  @override
+  String get echoWireWhite => 'Bianco';
+
+  @override
+  String get echoWireGreen => 'Verde';
+
+  @override
+  String get echoWireRed => 'Rosso';
+
+  @override
+  String get echoWireNone => 'A niente: isola la punta';
+
+  @override
+  String get echoPadCentre => 'Quella al centro delle nove';
+
+  @override
+  String get echoPadBelow => 'Quella sotto il centro';
+
+  @override
+  String get echoPadBelowLeft => 'L\'angolo a sinistra di quella';
+
+  @override
+  String echoPadNever(String pad) {
+    return '$pad porta 12 volt: coprila col nastro prima di saldare.';
+  }
+
+  @override
+  String get echoHolderText =>
+      'Senza saldare: un supporto stampato in 3D tiene i fili premuti sulla scheda. Se si muove, lo sblocco si interrompe e si riprova.';
+
+  @override
+  String get echoOpenHolder => 'Supporto da stampare';
+
+  @override
+  String get echoOpenPage => 'Pagina del modello';
+
+  @override
+  String get echoStepSetup => 'Avvia l\'installazione guidata';
+
+  @override
+  String get echoStepSetupText =>
+      'Dal terminale, nella cartella del progetto. Ti accompagna passo per passo, controlla l\'Echo e, se la interrompi, riparte da dove eri. Prima di cancellare l\'Echo ti fa scrivere «yes».';
+
+  @override
+  String get echoStepSetupAll =>
+      'Per questo modello pensa anche allo sblocco: segui quello che chiede, compreso quando staccare e riattaccare la corrente.';
+
+  @override
+  String get echoStepUnlock => 'Sblocca a mano';
+
+  @override
+  String get echoStepUnlockText =>
+      'A un certo punto l\'installazione si ferma e ti manda alla discussione del tuo modello su XDA: lo sblocco lo fai tu, come dice lì, dal primo messaggio. Quando hai finito premi Invio nel terminale: controlla e prosegue.';
+
+  @override
+  String get echoOpenThread => 'Discussione su XDA';
+
+  @override
+  String get echoStepHand => 'Segui la pagina del modello';
+
+  @override
+  String get echoStepHandText =>
+      'Per questo Echo l\'installazione guidata non c\'è ancora: sblocco e installazione si fanno a mano, un comando alla volta, come dice la sua pagina.';
+
+  @override
+  String get echoStepKeep => 'Metti al sicuro la chiave';
+
+  @override
+  String get echoStepKeepText =>
+      'Copia da parte il file «secrets/update.key» che l\'installazione ha creato: senza, non aggiorni più l\'Echo dal computer.';
+
+  @override
+  String get echoStepLink => 'Collegalo a BrainiacPlus';
+
+  @override
+  String get echoStepLinkText =>
+      'Con l\'Echo acceso e sulla stessa rete di questo computer. Non aggiungerlo a Home Assistant, che ne prenderebbe il posto: un Echo serve un assistente per volta.';
+
+  @override
+  String get echoLegal =>
+      'Echo e Alexa sono marchi di Amazon, che non c\'entra con BrainiacPlus. Lo sblocco è lavoro di R0rt1z2 e di gamer-firebreak, il programma sull\'Echo di echo-dot-assist. Disegni nostri.';
 
   @override
   String get expTabAi => 'Consumi AI';
@@ -31587,4 +32071,2122 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pacResend => 'Rimanda la richiesta';
+
+  @override
+  String get igTitle => 'Instagram';
+
+  @override
+  String get igSub => 'Reel e storie video sui tuoi profili, dal computer.';
+
+  @override
+  String get igStatusTodo => 'da collegare';
+
+  @override
+  String get igStatusKey => 'chiave da rifare';
+
+  @override
+  String igStatusReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count profili',
+      one: 'un profilo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get igStatusBusy => 'sto pubblicando';
+
+  @override
+  String get igStatusTrial => 'prova in corso';
+
+  @override
+  String get igHeadTitle => 'Pubblica su Instagram';
+
+  @override
+  String get igHeadIntro =>
+      'Reel e storie video dal tuo computer ai tuoi profili. Niente esce senza il tuo sì.';
+
+  @override
+  String get igChecking => 'Chiedo a Instagram come stanno i profili…';
+
+  @override
+  String igCheckedAt(String time) {
+    return 'Controllato con Instagram alle $time.';
+  }
+
+  @override
+  String get igOffline => 'Instagram non risponde: quello che vedi è di prima.';
+
+  @override
+  String get igMenuKey => 'Cambia chiave';
+
+  @override
+  String get igMenuApp => 'Apri le tue app su Meta';
+
+  @override
+  String get igMenuOff => 'Scollega';
+
+  @override
+  String get igOffTitle => 'Scollegare Instagram?';
+
+  @override
+  String get igOffBody =>
+      'Tolgo la chiave da questo computer. I post già usciti restano dove sono. Su Meta la chiave vale ancora, finché non la revochi lì.';
+
+  @override
+  String get igFoundTitle =>
+      'C\'è già una chiave di Instagram su questo computer';
+
+  @override
+  String get igFoundBody =>
+      'La usa un altro programma, instagram-mcp. Se vuoi la copio qui: prima chiedo a Meta quali profili apre.';
+
+  @override
+  String get igFoundGo => 'Usa questa chiave';
+
+  @override
+  String get igNewKey => 'Preferisco farne una nuova';
+
+  @override
+  String get igStepsTitle => 'Tre cose da fare una volta sola su Meta';
+
+  @override
+  String get igStepsWhy =>
+      'È la strada ufficiale, gratuita: l\'app e la chiave sono tue, senza altri servizi in mezzo. I nomi fra virgolette sono quelli di Meta, in inglese.';
+
+  @override
+  String get igStep1 => 'La tua app su Meta';
+
+  @override
+  String get igStep1How =>
+      'Crea un\'app e collegala a un portfolio business: senza, la scheda che serve non compare. Tra i casi d\'uso scegli «Manage messaging & content on Instagram» e premi «Customize».';
+
+  @override
+  String get igStep1Open => 'Le tue app';
+
+  @override
+  String get igStep2 => 'I profili su cui pubblicare';
+
+  @override
+  String get igStep2How =>
+      'Nella scheda «API setup with Unified login» premi «Add account» per ogni profilo: dev\'essere Creator o Business. Poi accetta l\'invito su Instagram, in «Tester Invites».';
+
+  @override
+  String get igStep2Open => 'Gli inviti';
+
+  @override
+  String get igStep3 => 'La chiave';
+
+  @override
+  String get igStep3How =>
+      'Nella stessa scheda premi «Generate token» accanto al profilo e copiala: Meta la mostra una volta sola. Poi torna qui e incollala.';
+
+  @override
+  String get igLimitsTitle => 'Prima di metterla qui';
+
+  @override
+  String get igLimitsPower =>
+      'Con questa chiave si può pubblicare sui tuoi profili. La tengo in un file che apre solo il tuo utente e la nascondo a ogni modello. La togli quando vuoi, qui o su Meta.';
+
+  @override
+  String get igLimitsClosed =>
+      'I comandi dell\'agente girano in una sandbox dove quella cartella non c\'è. Con un\'eccezione: nei progetti in cui accendi Docker, l\'agente può leggere ogni file, chiave compresa.';
+
+  @override
+  String get igLimitsOpen =>
+      'Su questo computer i comandi dell\'agente non girano in una sandbox: rifiuto quelli che nominano la chiave e la tolgo dalle loro risposte, ma è una difesa più debole. Un comando che la aggira potrebbe leggerla.';
+
+  @override
+  String get igPaste => 'Incolla la chiave dagli appunti';
+
+  @override
+  String get igPasteHint => 'Non compare mai sullo schermo.';
+
+  @override
+  String get igPasteFirst => 'Prima leggi qui sopra e premi «Ho capito».';
+
+  @override
+  String get igAsking => 'Chiedo a Meta quali profili apre…';
+
+  @override
+  String get igKeyEmpty => 'Negli appunti non c\'è testo';
+
+  @override
+  String get igKeySecret => 'Questo è il segreto dell\'app, non la chiave';
+
+  @override
+  String get igKeyNumber => 'Questo è un numero, non la chiave';
+
+  @override
+  String get igKeyOther => 'Questa non sembra una chiave di Meta';
+
+  @override
+  String get igKeyHow =>
+      'Quella giusta comincia con EAA ed è molto lunga: compare quando premi «Generate token».';
+
+  @override
+  String get igKeyOld => 'Questa chiave non può mandare un file';
+
+  @override
+  String get igKeyOldHow =>
+      'È del vecchio tipo, comincia con IG. Rifalla dalla scheda «API setup with Unified login».';
+
+  @override
+  String get igNoProfiles => 'La chiave è buona, ma non apre nessun profilo';
+
+  @override
+  String get igNoProfilesHow =>
+      'Su Meta premi «Generate token» proprio accanto al profilo su cui vuoi pubblicare.';
+
+  @override
+  String get igSaveFailed => 'Non riesco a salvare la chiave';
+
+  @override
+  String get igNewPost => 'Nuovo post';
+
+  @override
+  String igToday(int used, int total) {
+    return 'oggi $used su $total';
+  }
+
+  @override
+  String get igNoPublish => 'la chiave non può pubblicare qui';
+
+  @override
+  String get igReel => 'Reel';
+
+  @override
+  String get igStory => 'Storia';
+
+  @override
+  String get igReelHelp =>
+      'Fino a 15 minuti. Resta sul profilo e passa nel feed.';
+
+  @override
+  String get igStoryHelp =>
+      'Fino a 60 secondi. Sparisce dopo 24 ore, e non ha testo né collaboratori.';
+
+  @override
+  String get igDrop => 'Trascina qui il video';
+
+  @override
+  String get igDropHint =>
+      'MP4 o MOV, meglio in verticale 9:16. Le foto non ancora.';
+
+  @override
+  String get igPick => 'Scegli il video';
+
+  @override
+  String get igPickTitle => 'Il video da pubblicare';
+
+  @override
+  String get igPickOther => 'Cambia video';
+
+  @override
+  String igReading(String name) {
+    return 'Leggo $name…';
+  }
+
+  @override
+  String igUnreadable(String name) {
+    return 'Non riesco a leggere $name';
+  }
+
+  @override
+  String get igWatch => 'Guarda il video';
+
+  @override
+  String get igNoSound => 'senza audio';
+
+  @override
+  String get igVidNotVideo => 'Non è un video MP4 o MOV.';
+
+  @override
+  String get igVidIncomplete =>
+      'Il file è incompleto: finisce prima del video.';
+
+  @override
+  String get igVidNoPicture => 'C\'è solo l\'audio, mancano le immagini.';
+
+  @override
+  String igVidTooShort(String value) {
+    return 'Dura $value: il minimo è 0:03.';
+  }
+
+  @override
+  String igVidTooLong(String value, String limit) {
+    return 'Dura $value: il massimo è $limit.';
+  }
+
+  @override
+  String igVidTooBig(String value, String limit) {
+    return 'Pesa $value: il massimo è $limit.';
+  }
+
+  @override
+  String get igVidNoLength =>
+      'Il file non dice quanto dura: Instagram potrebbe rifiutarlo.';
+
+  @override
+  String igVidCodec(String value) {
+    return 'Le immagini sono in $value: Instagram chiede H.264 o HEVC.';
+  }
+
+  @override
+  String igVidAudio(String value) {
+    return 'L\'audio è in $value: Instagram chiede AAC.';
+  }
+
+  @override
+  String igVidWide(String value) {
+    return 'È largo $value pixel: Instagram ne accetta 1920.';
+  }
+
+  @override
+  String igVidFps(String value) {
+    return 'Va a $value fotogrammi al secondo: Instagram ne chiede da 23 a 60.';
+  }
+
+  @override
+  String igVidRate(String value) {
+    return 'Ha $value megabit al secondo: Instagram ne accetta 25.';
+  }
+
+  @override
+  String igVidShape(String value) {
+    return 'È $value, non 9:16: si vedrà tagliato o con le bande.';
+  }
+
+  @override
+  String get igVidIndex =>
+      'Se Instagram lo rifiuta, esportalo con «fast start» acceso: l\'indice è in fondo al file.';
+
+  @override
+  String get igCaption => 'Testo del reel';
+
+  @override
+  String get igCaptionHint => 'Scrivi quello che si leggerà sotto il video';
+
+  @override
+  String igChars(int used) {
+    return '$used su 2200 caratteri';
+  }
+
+  @override
+  String igTags(int used) {
+    return '$used hashtag su 30';
+  }
+
+  @override
+  String igMentions(int used) {
+    return '$used menzioni su 20';
+  }
+
+  @override
+  String get igCollab => 'Collaboratori, fino a 3';
+
+  @override
+  String get igCollabHelp =>
+      'Ricevono un invito: se lo accettano, il reel esce anche sul loro profilo.';
+
+  @override
+  String get igCollabMany => 'Al massimo 3 collaboratori.';
+
+  @override
+  String get igCollabBad =>
+      'Solo nomi di Instagram: lettere, numeri, punti e trattini bassi.';
+
+  @override
+  String get igCover => 'Copertina';
+
+  @override
+  String get igAi => 'Fatto con l\'AI';
+
+  @override
+  String get igNoAi => 'Senza l\'etichetta dell\'AI';
+
+  @override
+  String get igAiHelp =>
+      'Chiede a Instagram di mettere la sua etichetta sull\'AI.';
+
+  @override
+  String igPublish(String name) {
+    return 'Pubblica su @$name…';
+  }
+
+  @override
+  String get igTry => 'Prova senza pubblicare';
+
+  @override
+  String get igTryWhy =>
+      'La prova manda il video a Instagram e si ferma prima dell\'ultimo passo: non lo vede nessuno.';
+
+  @override
+  String get igFixFirst => 'Prima sistema quello che è segnato in rosso.';
+
+  @override
+  String get igPreview => 'Anteprima';
+
+  @override
+  String get igPreviewEmpty => 'Qui vedrai il video';
+
+  @override
+  String get igPreviewNone => 'Non riesco a ricavarne una foto';
+
+  @override
+  String get igPreviewFfmpeg =>
+      'Per vedere una foto del video serve FFmpeg. Per pubblicare no.';
+
+  @override
+  String get igPreviewNote =>
+      'Anteprima di BrainiacPlus: su Instagram avrà il suo aspetto.';
+
+  @override
+  String igWith(String names) {
+    return 'con $names';
+  }
+
+  @override
+  String get igNoCaption => 'Senza testo';
+
+  @override
+  String igConfirmReel(String name) {
+    return 'Pubblicare il reel su @$name?';
+  }
+
+  @override
+  String igConfirmStory(String name) {
+    return 'Pubblicare la storia su @$name?';
+  }
+
+  @override
+  String get igConfirmBody =>
+      'Lo vedranno tutti, subito. Da qui non si può togliere: si elimina da Instagram.';
+
+  @override
+  String igConfirmTwice(String date) {
+    return 'Questo video l\'hai già pubblicato qui: $date.';
+  }
+
+  @override
+  String get igConfirmGo => 'Pubblica adesso';
+
+  @override
+  String igGoing(String name) {
+    return 'Verso @$name';
+  }
+
+  @override
+  String igTrying(String name) {
+    return 'Prova su @$name: non la vede nessuno';
+  }
+
+  @override
+  String get igStageChecking => 'Controllo la chiave, i limiti e il file';
+
+  @override
+  String get igStageSending => 'Mando il video a Instagram';
+
+  @override
+  String get igStageProcessing => 'Instagram lo prepara';
+
+  @override
+  String get igStageProcessingWait =>
+      'Può volerci qualche minuto. Intanto puoi fare altro nell\'app.';
+
+  @override
+  String get igStagePublishing => 'Lo rendo pubblico';
+
+  @override
+  String get igStageReady => 'Mi fermo qui';
+
+  @override
+  String get igTooLate => 'Non si ferma più: la richiesta è già partita.';
+
+  @override
+  String get igReadyTitle => 'È pronto su Instagram, e non lo vede nessuno';
+
+  @override
+  String get igReadyBody =>
+      'Instagram lo tiene per un giorno, poi lo butta da sé.';
+
+  @override
+  String get igReadyGo => 'Pubblica…';
+
+  @override
+  String get igReadyLeave => 'Lascia perdere';
+
+  @override
+  String igDone(String name) {
+    return 'È su @$name';
+  }
+
+  @override
+  String get igDoneBody => 'Lo vedono tutti da adesso.';
+
+  @override
+  String get igCaptionLost =>
+      'Instagram l\'ha pubblicato senza il testo: aggiungilo da lì.';
+
+  @override
+  String get igOpen => 'Apri su Instagram';
+
+  @override
+  String get igOpenProfile => 'Guarda il profilo';
+
+  @override
+  String get igAnother => 'Un altro post';
+
+  @override
+  String get igBackToPost => 'Torna al post';
+
+  @override
+  String get igCheckAgain => 'Controlla di nuovo';
+
+  @override
+  String get igErrNetwork => 'Non riesco a raggiungere Instagram';
+
+  @override
+  String get igErrNetworkHow => 'Controlla la connessione e riprova.';
+
+  @override
+  String get igErrKey => 'La chiave di Instagram non vale più';
+
+  @override
+  String get igErrKeyHow =>
+      'È scaduta o è stata revocata. Rifalla su Meta con «Generate token» e incollala qui.';
+
+  @override
+  String get igErrNotAllowed => 'Questa chiave non può pubblicare qui';
+
+  @override
+  String get igErrNotAllowedHow =>
+      'Il profilo dev\'essere Creator o Business. Se lo è, rifai la chiave scegliendo quel profilo e il permesso di pubblicare.';
+
+  @override
+  String get igErrSecret => 'La tua app su Meta chiede anche il segreto';
+
+  @override
+  String get igErrSecretHow =>
+      'Nelle impostazioni avanzate della tua app spegni «Require App Secret», poi riprova.';
+
+  @override
+  String get igErrCalls => 'Troppe richieste in poco tempo';
+
+  @override
+  String get igErrCallsHow =>
+      'Instagram chiede di aspettare. Riprova più tardi.';
+
+  @override
+  String get igErrDaily => 'Per oggi le pubblicazioni sono finite';
+
+  @override
+  String get igErrDailyHow =>
+      'Instagram le conta sulle ultime 24 ore. Riprova domani.';
+
+  @override
+  String get igErrRestricted => 'Instagram ha bloccato questa pubblicazione';
+
+  @override
+  String get igErrRestrictedHow =>
+      'Il profilo può avere un limite, o il post gli sembra spam. Apri Instagram e guarda se c\'è un avviso.';
+
+  @override
+  String get igErrVideo => 'Instagram non accetta questo video';
+
+  @override
+  String get igErrVideoHow =>
+      'Esportalo in MP4, con immagini H.264, audio AAC e da 23 a 60 fotogrammi al secondo.';
+
+  @override
+  String get igErrCaption => 'Il testo è troppo lungo';
+
+  @override
+  String get igErrCaptionHow => 'Il massimo è 2200 caratteri, con 30 hashtag.';
+
+  @override
+  String get igErrTags => 'Troppi hashtag';
+
+  @override
+  String get igErrMentions => 'Troppe menzioni';
+
+  @override
+  String get igErrMentionsHow => 'Il massimo è 20.';
+
+  @override
+  String get igErrCover => 'La copertina cade dopo la fine del video';
+
+  @override
+  String get igErrCoverHow => 'Scegli un momento prima.';
+
+  @override
+  String get igErrNotReady => 'Instagram non ha ancora finito col video';
+
+  @override
+  String get igErrNotReadyHow =>
+      'Riprova fra un minuto: riparto da dove eravamo.';
+
+  @override
+  String get igErrExpired => 'Il post preparato è scaduto';
+
+  @override
+  String get igErrExpiredHow =>
+      'Instagram lo tiene per un giorno solo. Riprova: lo rimando dal file.';
+
+  @override
+  String get igErrTemporary => 'Instagram ha un problema';
+
+  @override
+  String get igErrTemporaryHow => 'Non dipende da te. Riprova fra poco.';
+
+  @override
+  String get igErrSlow => 'Instagram ci sta mettendo troppo';
+
+  @override
+  String get igErrSlowHow =>
+      'Dopo dieci minuti non aveva ancora finito. Riprova più tardi, o con un file più leggero.';
+
+  @override
+  String get igErrChanged => 'Il file è cambiato';
+
+  @override
+  String get igErrChangedHow =>
+      'Non è più quello che hai visto, quindi non l\'ho pubblicato. Sceglilo di nuovo.';
+
+  @override
+  String get igErrFile => 'Non riesco a leggere il file';
+
+  @override
+  String get igErrFileHow => 'Guarda se è ancora al suo posto.';
+
+  @override
+  String get igErrUnclear => 'Non so se il post è uscito';
+
+  @override
+  String get igErrUnclearHow =>
+      'La richiesta è partita e la risposta si è persa. Guarda il profilo, o fammi controllare di nuovo: non ne faccio mai un secondo.';
+
+  @override
+  String get igErrOther => 'Instagram ha risposto di no';
+
+  @override
+  String get igLog => 'Pubblicati dall\'app';
+
+  @override
+  String igLogAll(int count) {
+    return 'Mostra tutti ($count)';
+  }
+
+  @override
+  String get igLogChat => 'dalla chat';
+
+  @override
+  String igLast(String name) {
+    return 'Ultimi post di @$name';
+  }
+
+  @override
+  String get igPlainPost => 'Post';
+
+  @override
+  String igLikes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mi piace',
+      one: '1 mi piace',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String igComments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commenti',
+      one: '1 commento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get igLegal =>
+      'Instagram e il suo logo sono marchi di Meta Platforms, Inc. BrainiacPlus è un progetto indipendente, non affiliato a Meta né approvato da Meta.';
+
+  @override
+  String get igClosing => 'Un post per Instagram';
+
+  @override
+  String get taInWindow => 'nella finestra aperta';
+
+  @override
+  String get taNoWindow => 'senza finestra';
+
+  @override
+  String get taWaiting => 'Aspetta il tuo sì';
+
+  @override
+  String get taThinking => 'Pensa al prossimo passo';
+
+  @override
+  String get taStopped => 'Fermato';
+
+  @override
+  String get taRefused => 'Non approvato';
+
+  @override
+  String get taDone => 'Fatto';
+
+  @override
+  String get taShow => 'Mostra le operazioni';
+
+  @override
+  String get taHide => 'Nascondi le operazioni';
+
+  @override
+  String get taPicture => 'Il documento adesso, disegnato dal programma';
+
+  @override
+  String taOperations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operazioni',
+      one: '1 operazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operazioni prima',
+      one: '1 operazione prima',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taFailedOne => 'Non riuscita';
+
+  @override
+  String taFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non riuscite',
+      one: '1 non riuscita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get panelRevert => 'Annulla modifiche';
+
+  @override
+  String get panelUnsaved => 'Modifiche non salvate';
+
+  @override
+  String panelRemoved(String name) {
+    return '«$name»: tolta';
+  }
+
+  @override
+  String get panelNoMatch => 'Niente con queste parole.';
+
+  @override
+  String get panelClearSearch => 'Pulisci la ricerca';
+
+  @override
+  String get descViewGuided => 'Guidata';
+
+  @override
+  String get descViewText => 'Testo';
+
+  @override
+  String get descWhat => 'In una frase';
+
+  @override
+  String get descWhatHint => 'Cosa fa, detto a chi non lo conosce.';
+
+  @override
+  String get descWhatExample =>
+      'es. Gestionale per palestre: iscritti, abbonamenti, ingressi.';
+
+  @override
+  String get descAudience => 'Per chi è';
+
+  @override
+  String get descAudienceHint => 'Chi lo usa, e in quale momento.';
+
+  @override
+  String get descAudienceExample =>
+      'es. Chi sta in reception, col cliente davanti.';
+
+  @override
+  String get descDoes => 'Cosa fa';
+
+  @override
+  String get descDoesHint => 'Le tre o quattro cose che contano, una per riga.';
+
+  @override
+  String get descDoesExample =>
+      '- Iscrive un cliente in due minuti\n- Avvisa quando scade l\'abbonamento';
+
+  @override
+  String get descNot => 'Cosa non fa';
+
+  @override
+  String get descNotHint =>
+      'I confini: così l\'agente non aggiunge ciò che non vuoi.';
+
+  @override
+  String get descNotExample => 'es. Niente pagamenti online, per ora.';
+
+  @override
+  String get descWords => 'Parole da usare';
+
+  @override
+  String get descWordsHint => 'Come si chiamano le cose qui dentro.';
+
+  @override
+  String get descWordsExample => 'es. «Iscritto», mai «utente».';
+
+  @override
+  String descBudget(int used, int max) {
+    return '$used di $max caratteri';
+  }
+
+  @override
+  String get descOver => 'Troppo lunga: l\'agente ne legge solo la prima parte';
+
+  @override
+  String get descFromReadme => 'Prendi dal README';
+
+  @override
+  String get plTitle => 'Piano del progetto';
+
+  @override
+  String get plSubtitle =>
+      'I passi, dal primo all\'ultimo. Si salva da solo in .brainiac/plan.md.';
+
+  @override
+  String plNow(int n) {
+    return 'Adesso · passo $n';
+  }
+
+  @override
+  String get plRunNow => 'Esegui';
+
+  @override
+  String get plMarkDone => 'Segna fatto';
+
+  @override
+  String get plRunNextHint => 'Uno dopo l\'altro: si ferma se qualcosa non va';
+
+  @override
+  String get plWorking => 'L\'agente ci sta lavorando';
+
+  @override
+  String get plBusy => 'La chat è occupata: aspetta che finisca, poi esegui.';
+
+  @override
+  String get plAllDone => 'Tutti i passi sono fatti';
+
+  @override
+  String get plAllDoneHint => 'Aggiungi qui sotto quello che viene dopo.';
+
+  @override
+  String get plHideDone => 'Nascondi i fatti';
+
+  @override
+  String get plShowDone => 'Mostra i fatti';
+
+  @override
+  String get plGoal => 'Obiettivo';
+
+  @override
+  String get plGoalHint => 'Dove vuoi arrivare, in una riga';
+
+  @override
+  String get plMove => 'Sposta il passo';
+
+  @override
+  String get plEmptyTitle => 'Ancora nessun piano';
+
+  @override
+  String get setTry => 'Prova';
+
+  @override
+  String get setTrySave => 'Salva, poi prova';
+
+  @override
+  String get setWhere => 'Dove si apre';
+
+  @override
+  String get rlSearch => 'Cerca fra le regole';
+
+  @override
+  String rlAddTo(String name) {
+    return 'Aggiungi a «$name»';
+  }
+
+  @override
+  String get rlFlip => 'Passa da obbligatoria a preferenza e viceversa';
+
+  @override
+  String get memViewNotes => 'Fatti';
+
+  @override
+  String get memSearch => 'Cerca nella memoria';
+
+  @override
+  String get memAdd => 'Aggiungi il fatto';
+
+  @override
+  String get memAddHint => 'Un fatto da ricordare';
+
+  @override
+  String get memEmptyTitle => 'Nessun fatto ancora';
+
+  @override
+  String get memEmptyBody =>
+      'Scrivi qui sotto ciò che l\'assistente deve sapere sempre: dove sta il deploy, che database usi, le scelte già fatte.';
+
+  @override
+  String get memNothingYet => 'Ancora vuota';
+
+  @override
+  String get memAllRead => 'L\'assistente la legge tutta';
+
+  @override
+  String memOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Troppo lunga: $count fatti vecchi restano fuori',
+      one: 'Troppo lunga: 1 fatto vecchio resta fuori',
+      zero: 'Troppo lunga: l\'inizio resta fuori',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memNotRead => 'Non letto';
+
+  @override
+  String get skEmptyTitle => 'Nessuna skill ancora';
+
+  @override
+  String get skEmptyBody =>
+      'Una skill è una procedura già scritta: la richiami con un clic e l\'assistente la segue passo per passo.';
+
+  @override
+  String get skSearch => 'Cerca fra le skill';
+
+  @override
+  String get skUseHint => 'La mette nella chat, pronta da inviare';
+
+  @override
+  String get skWhen => 'Quando usarla (facoltativo)';
+
+  @override
+  String get skWhenHint => 'es. prima di ogni rilascio';
+
+  @override
+  String skWhenPill(String when) {
+    return 'Quando: $when';
+  }
+
+  @override
+  String get skOnlyYou => 'Solo quando la chiami tu';
+
+  @override
+  String get skOnlyYouTitle => 'Solo quando la chiamo io';
+
+  @override
+  String get skOnlyYouHint =>
+      'Spento: l\'assistente la usa da solo quando serve.';
+
+  @override
+  String get srcEmptyBody =>
+      'Incolla qui sotto una pagina che vuoi tenere, o un elenco intero: il titolo lo leggo io. Le ricerche aggiungono le loro da sole.';
+
+  @override
+  String get srcSearch => 'Cerca fra le fonti';
+
+  @override
+  String get srcAddHint => 'Incolla uno o più indirizzi https://…';
+
+  @override
+  String get srcNotebookHint =>
+      'Il taccuino di Google che risponde partendo dalle tue fonti.';
+
+  @override
+  String get agentsSearch => 'Cerca un ruolo o un linguaggio';
+
+  @override
+  String get agentsWho => 'Chi è';
+
+  @override
+  String get agentsWhere => 'Dove lavora';
+
+  @override
+  String get agentsUses => 'Cosa può usare';
+
+  @override
+  String get agToolRead => 'Leggere i file';
+
+  @override
+  String get agToolList => 'Elencare le cartelle';
+
+  @override
+  String get agToolMap => 'Mappa del codice';
+
+  @override
+  String get agToolGrep => 'Cercare nel codice';
+
+  @override
+  String get agToolEdit => 'Modificare i file';
+
+  @override
+  String get agToolWrite => 'Creare file';
+
+  @override
+  String get agToolRun => 'Eseguire comandi';
+
+  @override
+  String get agToolVerify => 'Verificare il progetto';
+
+  @override
+  String get agToolSearch => 'Cercare sul web';
+
+  @override
+  String get agToolFetch => 'Leggere pagine web';
+
+  @override
+  String get agToolStatus => 'Stato del computer';
+
+  @override
+  String get agToolRemember => 'Ricordare fatti';
+
+  @override
+  String get agToolPropose => 'Proporre regole e piani';
+
+  @override
+  String get agToolGenerate => 'Generare immagini';
+
+  @override
+  String get agToolImages => 'Foto dal web';
+
+  @override
+  String get agToolMcp => 'Strumenti collegati (MCP)';
+
+  @override
+  String get envSearch => 'Cerca una variabile';
+
+  @override
+  String get envPaste => 'Incolla più variabili';
+
+  @override
+  String envPasteFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trovate $count variabili',
+      one: 'Trovata 1 variabile',
+      zero: 'Incolla qui le righe di un .env',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String envPasteChanges(String names) {
+    return 'Cambiano valore: $names';
+  }
+
+  @override
+  String get envCopyValue => 'Copia il valore';
+
+  @override
+  String get envEmptyTitle => 'Nessuna variabile ancora';
+
+  @override
+  String get envEmptyBody =>
+      'Chiavi, indirizzi e porte che il progetto legge quando parte. Restano sul tuo computer.';
+
+  @override
+  String envMissingTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mancano $count variabili',
+      one: 'Manca 1 variabile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get envMissingHint =>
+      'Il file d\'esempio del progetto le chiede. Un clic per scriverne il valore.';
+
+  @override
+  String get engineLocalHint =>
+      'Gratis e privato: risponde il motore scelto nelle Impostazioni.';
+
+  @override
+  String get engineCloudHint =>
+      'Più potente, a pagamento: usa la chiave di questo progetto.';
+
+  @override
+  String get engineService => 'Servizio';
+
+  @override
+  String get engineModelSection => 'Modello';
+
+  @override
+  String enginePriceOnly(String input, String output) {
+    return '$input \$ letti · $output \$ scritti, per milione di token';
+  }
+
+  @override
+  String get engineKeySection => 'Chiave API';
+
+  @override
+  String get engineSpendSection => 'Quanto può spendere';
+
+  @override
+  String get engineReadSection => 'Quanto legge ogni volta';
+
+  @override
+  String get engineLeavesSection => 'Cosa esce dal computer';
+
+  @override
+  String get cafHint =>
+      'Le app ArtCraft che aprono e modificano i file di questo progetto · .brainiac/craft.json';
+
+  @override
+  String get cafEmptyTitle => 'Nessuna app collegata';
+
+  @override
+  String get cafEmptyBody =>
+      'Collegane una: apre i file con un clic e l\'agente può usarla.';
+
+  @override
+  String cafLinkApp(String name) {
+    return 'Collega $name';
+  }
+
+  @override
+  String cafUnlinked(String name) {
+    return '$name tolta dal progetto';
+  }
+
+  @override
+  String get pdbPanelHint =>
+      'I dati del progetto: uno per provare qui, uno vero per i clienti';
+
+  @override
+  String get thrNewSection => 'Nuovo thread';
+
+  @override
+  String get thrEmptyTitle => 'Nessun thread';
+
+  @override
+  String get thrEmptyBody =>
+      'Dagli un obiettivo qui sopra, o chiedilo alla chat del progetto.';
+
+  @override
+  String bpHeroLabel(String name) {
+    return 'Il brand «$name» come si vede';
+  }
+
+  @override
+  String get bpDark => 'Tema scuro';
+
+  @override
+  String get bpLight => 'Tema chiaro';
+
+  @override
+  String get bpSampleTitle => 'Un titolo di prova';
+
+  @override
+  String get bpSampleBody => 'Così si legge un testo con questi colori.';
+
+  @override
+  String get bpSampleButton => 'Pulsante';
+
+  @override
+  String get bpSampleTag => 'Novità';
+
+  @override
+  String get bpOnWhite => 'Sul bianco';
+
+  @override
+  String get bpOnBlack => 'Sul nero';
+
+  @override
+  String get bpOnPrimary => 'Sul tuo colore';
+
+  @override
+  String bpSection(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'overview': 'Panoramica',
+      'name': 'Nome',
+      'logo': 'Logo',
+      'colors': 'Colori',
+      'fonts': 'Caratteri',
+      'graphics': 'Grafiche',
+      'use': 'Usa',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get bpStateNone => 'Da creare';
+
+  @override
+  String get bpStateNoTagline => 'Manca la tagline';
+
+  @override
+  String get bpStateNoLogo => 'Nessun logo';
+
+  @override
+  String get bpStateLogoWeak => 'Da sistemare per le icone';
+
+  @override
+  String bpStateFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bpStateContrast(String grade) {
+    return 'Si legge bene ($grade)';
+  }
+
+  @override
+  String get bpStateContrastLow => 'Testo poco leggibile';
+
+  @override
+  String bpStateFonts(int count) {
+    return '$count di 3 scelti';
+  }
+
+  @override
+  String get bpStateNoGraphics => 'Nessuna, facoltative';
+
+  @override
+  String get bpAppliedNever => 'Non ancora nel progetto';
+
+  @override
+  String get bpAppliedStale => 'Modifiche non ancora nel progetto';
+
+  @override
+  String get bpAppliedDone => 'Già nel progetto';
+
+  @override
+  String get bpAppliedNothing => 'Qui non ci sono file da scrivere';
+
+  @override
+  String get bpNextTagline => 'Scrivi la tagline';
+
+  @override
+  String get bpNextLogo => 'Aggiungi il logo';
+
+  @override
+  String get bpNextLogoWeak => 'Sistema il logo per le icone';
+
+  @override
+  String get bpNextColors => 'Rendi leggibili i colori';
+
+  @override
+  String get bpNextFonts => 'Scegli i caratteri';
+
+  @override
+  String get bpNextApply => 'Porta il brand nel progetto';
+
+  @override
+  String get bpNextDone => 'Il brand è completo';
+
+  @override
+  String get bpNextHint => 'Il prossimo passo';
+
+  @override
+  String get bpNextDoneHint => 'Usalo: sito, archivio, agente';
+
+  @override
+  String get bpEmptyTitle => 'Questo progetto non ha ancora un brand';
+
+  @override
+  String get bpEmptyText =>
+      'Un nome, un logo, i colori e i caratteri: poi il progetto e l’agente usano sempre quelli.';
+
+  @override
+  String get bpCreate => 'Crea il brand';
+
+  @override
+  String get bpCreateFromLogo => 'Parti dal logo';
+
+  @override
+  String get bpSaving => 'Salvo…';
+
+  @override
+  String get bpNotSaved => 'Da salvare';
+
+  @override
+  String get bpAllSaved => 'Tutto salvato';
+
+  @override
+  String get bpUndoTip => 'Torna a prima dell’ultima modifica salvata';
+
+  @override
+  String get bpTaglineHelp => 'Ti serve un’idea?';
+
+  @override
+  String get bpTaglineHelpHint =>
+      'L’agente legge il progetto e propone tre tagline.';
+
+  @override
+  String get bpAskTagline => 'Chiedi tre tagline';
+
+  @override
+  String bpAskTaglinePrompt(String name) {
+    return 'Leggi il progetto e proponi tre tagline per «$name», ognuna sotto i 60 caratteri, con una riga sul perché.';
+  }
+
+  @override
+  String get bpGrounds => 'Dove funziona';
+
+  @override
+  String get bpGroundsHint =>
+      'Se su uno sfondo sparisce, aggiungi una variante.';
+
+  @override
+  String get bpSamples => 'Come si vede';
+
+  @override
+  String get bpSamplesHint => 'Testo, scheda e pulsanti con i tuoi colori.';
+
+  @override
+  String get bpPairings => 'Abbinamenti pronti';
+
+  @override
+  String get bpPairingsHint =>
+      'Tre famiglie che stanno bene insieme, con un tocco.';
+
+  @override
+  String bpPairing(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'modern': 'Moderno',
+      'elegant': 'Elegante',
+      'friendly': 'Amichevole',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpRoleHint(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'display': 'Nome, titoli e numeri grandi',
+      'body': 'Tutto quello che si legge',
+      'mono': 'Codice e dati',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShape(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'all': 'Tutte',
+      'square': 'Quadrate',
+      'portrait': 'Verticali',
+      'landscape': 'Orizzontali',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bpShowAll(int count) {
+    return 'Mostra tutte ($count)';
+  }
+
+  @override
+  String bpDropRefused(String file) {
+    return '«$file» non va bene qui: guarda il tipo di file.';
+  }
+
+  @override
+  String bpFontUsed(String roles) {
+    return 'Usato per $roles';
+  }
+
+  @override
+  String get bpFontUnused => 'Non usato da nessun ruolo';
+
+  @override
+  String get bpSourceFile => 'Un file';
+
+  @override
+  String get bpSourceOff => 'Tocca di nuovo per togliere la fonte';
+
+  @override
+  String get bpNoFont => 'Nessun font per questo ruolo.';
+
+  @override
+  String bpFontMissing(String file) {
+    return 'File mancante o non leggibile: «$file».';
+  }
+
+  @override
+  String bpFontFallback(String family) {
+    return 'Se «$family» non è installato sul computer, qui vedi il font di default.';
+  }
+
+  @override
+  String get bpFontSample =>
+      'Ma la volpe, col suo balzo, ha raggiunto il quieto Fido.';
+
+  @override
+  String get bpVideoHint =>
+      'Brevi video col tuo brand, fatti sul tuo computer.';
+
+  @override
+  String get bpApplyHint =>
+      'Vedi ogni modifica prima che venga scritta. I file scritti da te non si toccano.';
+
+  @override
+  String get bpReviewApply => 'Rivedi e applica';
+
+  @override
+  String get bpRowDone => 'aggiornato';
+
+  @override
+  String get bpRowStale => 'da aggiornare';
+
+  @override
+  String get bpRowTodo => 'da scrivere';
+
+  @override
+  String get bpZip => 'Porta via il brand';
+
+  @override
+  String get bpZipHint =>
+      'Loghi, grafiche, font e colori in un file .zip, da mandare a chi vuoi.';
+
+  @override
+  String get bpZipGo => 'Esporta .zip';
+
+  @override
+  String bpZipDone(String path) {
+    return 'Salvato in $path';
+  }
+
+  @override
+  String bpZipSkipped(String path, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Salvato in $path. $count file non si leggevano e sono rimasti fuori.',
+      one: 'Salvato in $path. Un file non si leggeva ed è rimasto fuori.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bpAsk => 'Fallo usare all’agente';
+
+  @override
+  String get bpAskHint =>
+      'Scrivo la richiesta nella chat: la leggi e la mandi tu.';
+
+  @override
+  String get bpAskPost => 'Un post per i social';
+
+  @override
+  String get bpAskPostPrompt =>
+      'Prepara un post per i social con il brand di questo progetto: usa il logo, i colori e i caratteri del kit.';
+
+  @override
+  String get bpAskPage => 'Una pagina di presentazione';
+
+  @override
+  String get bpAskPagePrompt =>
+      'Crea una pagina di presentazione di questo progetto con il suo brand: logo, colori, caratteri e tagline del kit.';
+
+  @override
+  String get bpAskReview => 'Controlla se il progetto segue il brand';
+
+  @override
+  String get bpAskReviewPrompt =>
+      'Controlla dove il progetto non segue il suo brand (colori, caratteri, logo, nome) e dimmi cosa cambieresti, senza modificare niente.';
+
+  @override
+  String get bpAsked => 'La richiesta è nella chat: la mandi tu quando vuoi.';
+
+  @override
+  String get bpSiteAgain => 'Ricrea il sito';
+
+  @override
+  String get bpBrand => 'Brand';
+
+  @override
+  String pbTitle(String name) {
+    return 'Brand · $name';
+  }
+
+  @override
+  String get pbReadOnly =>
+      'Da questo telefono il brand si guarda soltanto: per cambiarlo da qui aggiorna BrainiacPlus sul computer.';
+
+  @override
+  String get pbUnreadable =>
+      'Il file del brand non si legge: sistemalo sul computer.';
+
+  @override
+  String get pbMerged =>
+      'Intanto il brand era cambiato sul computer: ho tenuto tutte e due le modifiche.';
+
+  @override
+  String get pbOnComputer =>
+      'Per scriverlo nei file del progetto usa «Applica» sul computer.';
+
+  @override
+  String get pbAddOnComputer =>
+      'Per aggiungerne altri usa la pagina Brand sul computer.';
+
+  @override
+  String get pbNoGraphics => 'Nessuna grafica';
+
+  @override
+  String pbMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Altri $count file si vedono sul computer.',
+      one: 'Un altro file si vede sul computer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pbImageFailed =>
+      'Questa immagine non si apre qui: guardala sul computer.';
+
+  @override
+  String get suEyebrow => 'TAPPA 2 · I SERVIZI';
+
+  @override
+  String get suTitle => 'Cosa installo per te';
+
+  @override
+  String get suIntro =>
+      'Scegli e premi un pulsante: scarico, installo e avvio tutto io. Resta tutto sul tuo computer.';
+
+  @override
+  String get suGroupStart => 'PER COMINCIARE';
+
+  @override
+  String get suGroupMore => 'SE TI SERVONO';
+
+  @override
+  String get suVoiceName => 'Voce (Whisper)';
+
+  @override
+  String get suOllamaWhat =>
+      'Il cervello: fa girare i modelli AI sul tuo computer.';
+
+  @override
+  String get suVoiceWhat => 'Capisce quello che dici e ti risponde a voce.';
+
+  @override
+  String get suComfyWhat => 'Crea immagini e video.';
+
+  @override
+  String get suDs4What =>
+      'Un cervello molto più grande, per computer con tanta memoria.';
+
+  @override
+  String get suSearxngWhat => 'Cerca sul web senza account e senza profilarti.';
+
+  @override
+  String get suN8nWhat =>
+      'Collega BrainiacPlus ad altri servizi con dei flussi automatici.';
+
+  @override
+  String suSize(String size) {
+    return 'circa $size GB';
+  }
+
+  @override
+  String suWithModel(String model) {
+    return 'con $model';
+  }
+
+  @override
+  String get suPassword => 'chiede la password';
+
+  @override
+  String get suReady => 'Pronto';
+
+  @override
+  String get suOff => 'Da completare';
+
+  @override
+  String get suStart => 'Avvia';
+
+  @override
+  String get suQueued => 'In coda';
+
+  @override
+  String get suStopping => 'Mi fermo appena posso…';
+
+  @override
+  String get suCancelled => 'Annullato. Puoi riprovare quando vuoi.';
+
+  @override
+  String get suPreparing => 'Preparo…';
+
+  @override
+  String get suStepTools => 'Installo gli strumenti che mancano…';
+
+  @override
+  String get suStepDocker => 'Preparo Docker…';
+
+  @override
+  String get suStepDownload => 'Scarico…';
+
+  @override
+  String get suStepInstall => 'Installo…';
+
+  @override
+  String get suStepBuild => 'Compilo: ci vuole qualche minuto…';
+
+  @override
+  String get suStepStart => 'Avvio e aspetto che risponda…';
+
+  @override
+  String get suStepModel => 'Scarico il modello…';
+
+  @override
+  String suInstallChosen(String size) {
+    return 'Installa · $size GB';
+  }
+
+  @override
+  String get suNothingChosen => 'Scegli cosa installare';
+
+  @override
+  String get suGoOn =>
+      'Puoi andare avanti col tour: l\'installazione continua da sola.';
+
+  @override
+  String get suConfirmTitle => 'Installo adesso?';
+
+  @override
+  String suConfirmBody(String size) {
+    return 'Scarico circa $size GB in tutto, dai siti ufficiali. I file che hai già non li tocco.';
+  }
+
+  @override
+  String suConfirmPassword(String names) {
+    return 'Il sistema ti chiederà la password di amministratore per: $names.';
+  }
+
+  @override
+  String get suConfirmDocker =>
+      'Installo anche Docker e lo apro al tuo utente: chi usa il tuo account potrà usarlo con gli stessi poteri di un amministratore. Vale dal prossimo accesso al computer.';
+
+  @override
+  String get suConfirmDockerDesktop =>
+      'Installo anche Docker Desktop: alla prima apertura ti chiede di accettare le sue condizioni.';
+
+  @override
+  String get suConfirmNvidia =>
+      'Se manca il driver della scheda NVIDIA, l\'installatore di Ollama aggiunge anche quello.';
+
+  @override
+  String get suConfirmDs4 =>
+      'DS4 non ha versioni numerate: scarico il codice di oggi e lo compilo qui, senza averlo provato prima.';
+
+  @override
+  String get suConfirmComfy =>
+      'ComfyUI finisce di prepararsi nella sua finestra: ti dico io cosa scrivere.';
+
+  @override
+  String get suNoteDockerLogin =>
+      'Manca un passo: esci dal tuo utente e rientra (o riavvia il computer), poi torna qui e premi «Avvia». Il tour si riapre da Impostazioni → Sistema.';
+
+  @override
+  String get suNoteDockerDesktop =>
+      'Manca un passo: apri Docker Desktop e accetta le condizioni (su Windows può chiedere un riavvio), poi torna qui e premi «Avvia».';
+
+  @override
+  String get suNoteComfy =>
+      'Manca un passo, nella finestra di ComfyUI: finisci la sua preparazione, poi nelle impostazioni di avvio scrivi';
+
+  @override
+  String get suNotHere => 'Non c\'è per questo computer.';
+
+  @override
+  String get suNoMemory => 'Serve più memoria: almeno 64 GB.';
+
+  @override
+  String get suNoGpu =>
+      'Non funziona con la scheda grafica di questo computer.';
+
+  @override
+  String get suNoToolkit =>
+      'Prima serve il kit di sviluppo della scheda grafica (CUDA per NVIDIA, ROCm per AMD).';
+
+  @override
+  String get suNoXcode =>
+      'Prima servono gli strumenti di Apple: nel Terminale scrivi xcode-select --install.';
+
+  @override
+  String get suNoNvidiaDocker =>
+      'Prima serve NVIDIA Container Toolkit, che fa vedere la scheda a Docker.';
+
+  @override
+  String get suNoApt =>
+      'L\'installazione automatica usa apt, che questa versione di Linux non ha.';
+
+  @override
+  String get suNoBrew =>
+      'Prima serve Homebrew, il programma che installa le app sul Mac: si scarica da brew.sh.';
+
+  @override
+  String get suNoWinget =>
+      'Prima serve winget: aggiorna «Programma di installazione app» dal Microsoft Store.';
+
+  @override
+  String get suBusy =>
+      'Un\'altra installazione è in corso: riprova quando ha finito.';
+
+  @override
+  String suClosing(String name) {
+    return 'Installazione di $name';
+  }
+
+  @override
+  String get brWzServices => 'Dimmi cosa ti serve: a installarlo ci penso io.';
+
+  @override
+  String get suInstalled => 'Installato';
+
+  @override
+  String suConfirmFinish(String size) {
+    return 'Completo quello che manca. Se serve ancora qualcosa, scarico fino a $size GB dai siti ufficiali.';
+  }
+
+  @override
+  String get suCopyArgs => 'Copia';
+
+  @override
+  String get suCopied => 'Copiato';
+
+  @override
+  String get efNow => 'Adesso risponde';
+
+  @override
+  String get efStepEngine => 'Scegli il motore';
+
+  @override
+  String get efStepModel => 'Scegli il modello';
+
+  @override
+  String get efStepServer => 'Indirizzo e modello';
+
+  @override
+  String get efOllamaLine =>
+      'I modelli sul tuo computer: ne scegli uno e risponde.';
+
+  @override
+  String get efOllamaQwenLine => 'I modelli sul tuo computer, Qwen compreso.';
+
+  @override
+  String get efDs4Line => 'Modelli enormi, letti dal disco: più lenti.';
+
+  @override
+  String get efCustomLine => 'Un altro server, all\'indirizzo che scrivi.';
+
+  @override
+  String get efQwenNote =>
+      'Già sul computer. Li fa girare llama.cpp, un programma loro, invece del servizio di Ollama: li scegli e li avvii da qui come gli altri.';
+
+  @override
+  String get efInstalled => 'Scaricati in Ollama';
+
+  @override
+  String get efGetMore => 'Scarica altri modelli';
+
+  @override
+  String efWith(String engine) {
+    return 'con $engine';
+  }
+
+  @override
+  String efDetailsOf(String model) {
+    return 'Dettagli di $model';
+  }
+
+  @override
+  String efShowAll(int count) {
+    return 'Mostra tutti ($count)';
+  }
+
+  @override
+  String efHow(String engine) {
+    return 'Come funziona $engine';
+  }
+
+  @override
+  String efOutside(String file) {
+    return 'Adesso è caricato $file, avviato da terminale.';
+  }
+
+  @override
+  String get sysInstallDownloadBody =>
+      'BrainiacPlus scarica l\'archivio ufficiale, controlla che sia quello giusto e lo mette nella tua cartella. Non serve la password.';
+
+  @override
+  String get sysInstallManyBody =>
+      'BrainiacPlus fa questi passi su questo computer, uno dopo l\'altro. Possono scaricare parecchio e durare qualche minuto.';
+
+  @override
+  String get depTitle => 'Dipendenze';
+
+  @override
+  String get depSub =>
+      'I programmi che servono su questo computer: ci sono o mancano, e «Installa»';
+
+  @override
+  String get depIntro =>
+      'BrainiacPlus funziona anche senza molti di questi: ognuno accende la parte scritta accanto. Installo solo quello su cui premi, dai siti ufficiali.';
+
+  @override
+  String get depAllHere => 'Ci sono tutti';
+
+  @override
+  String depInstallBasics(int n) {
+    return 'Installa i consigliati ($n)';
+  }
+
+  @override
+  String get depBasicsName => 'i programmi consigliati';
+
+  @override
+  String get depBasic => 'Consigliato';
+
+  @override
+  String get depMissing => 'Manca';
+
+  @override
+  String depOurs(String version) {
+    return 'Versione $version, messa da BrainiacPlus';
+  }
+
+  @override
+  String depUpdate(String version) {
+    return 'Aggiorna a $version';
+  }
+
+  @override
+  String get depNotSeen =>
+      'Installato, ma non lo vedo ancora: chiudi e riapri BrainiacPlus.';
+
+  @override
+  String get depGroupBase => 'Le fondamenta';
+
+  @override
+  String get depGroupAi => 'Motori AI e servizi';
+
+  @override
+  String get depGroupTools => 'Strumenti dell\'agente';
+
+  @override
+  String get depGroupMedia => 'Voce, video e 3D';
+
+  @override
+  String get depGroupCode => 'Linguaggi e compilatori';
+
+  @override
+  String get depGroupPhone => 'Telefono';
+
+  @override
+  String get depUseGit =>
+      'Cronologia dei progetti, thread, GitHub; su Windows porta anche Bash.';
+
+  @override
+  String get depUseGh => 'Pubblicare su GitHub e aprire le pull request.';
+
+  @override
+  String get depUseCurl => 'Scaricamenti dei progetti nuovi e delle verifiche.';
+
+  @override
+  String get depUseUnzip => 'Aprire gli archivi, anche quelli di Flutter.';
+
+  @override
+  String get depUseBubblewrap => 'Il recinto dei comandi dell\'agente.';
+
+  @override
+  String get depUseOpenssl =>
+      'Il certificato con cui il telefono riconosce questo computer.';
+
+  @override
+  String get depUseAge => 'La copia cifrata delle variabili d\'ambiente.';
+
+  @override
+  String get depUseOllama => 'Il motore AI più semplice, con i suoi modelli.';
+
+  @override
+  String get depUseLlamacpp => 'Il motore AI per i file GGUF, come Qwen.';
+
+  @override
+  String get depUseMlx => 'Il motore AI dei Mac con Apple Silicon.';
+
+  @override
+  String get depUseLmstudio => 'Un motore AI con la sua finestra.';
+
+  @override
+  String get depUseDocker =>
+      'I servizi in contenitore: ricerca web, n8n, WhatsApp, SEO e, su Linux, ComfyUI.';
+
+  @override
+  String get depUseNode =>
+      'La maggior parte dei server MCP, il browser dell\'agente, i siti web.';
+
+  @override
+  String get depUseUv =>
+      'I server MCP in Python, Google Workspace, i progetti Python.';
+
+  @override
+  String get depUsePython3 => 'Crawl4AI, Lophius, Heretic, DS4 e gli script.';
+
+  @override
+  String get depUseChrome => 'Il browser che l\'agente guida.';
+
+  @override
+  String get depUseLychee => 'Il controllo dei link nella pagina SEO.';
+
+  @override
+  String get depUseObscura =>
+      'Leggere pagine web senza aprire una finestra (server MCP).';
+
+  @override
+  String get depUseAudio =>
+      'Ascoltare il microfono e far parlare BrainiacPlus.';
+
+  @override
+  String get depUseHandy => 'La trascrizione più veloce della tua voce.';
+
+  @override
+  String get depUseFfmpeg => 'Audio e video: tagli, conversioni, anteprime.';
+
+  @override
+  String get depUseBlender => 'Le scene 3D guidate dall\'agente.';
+
+  @override
+  String get depUseFlutter => 'App per telefono e computer; porta anche Dart.';
+
+  @override
+  String get depUseGo => 'Progetti in Go.';
+
+  @override
+  String get depUseCargo =>
+      'Progetti in Rust e alcuni server MCP; serve anche il compilatore C.';
+
+  @override
+  String get depUseJava => 'Progetti in Java e le app Android.';
+
+  @override
+  String get depUseBun => 'Progetti web con Bun.';
+
+  @override
+  String get depUseGcc =>
+      'Compilare C e C++, e ciò che Rust e Python costruiscono.';
+
+  @override
+  String get depUseCmake => 'Progetti in C e C++, con Ninja.';
+
+  @override
+  String get depUseNinja => 'Compilare più in fretta, anche Flutter su Linux.';
+
+  @override
+  String get depUseNasm => 'Progetti in Assembly.';
+
+  @override
+  String get depUseAdb => 'Il telefono Android col cavo: schermo, file e app.';
+
+  @override
+  String depHere(int here, int all) {
+    return '$here su $all presenti';
+  }
+
+  @override
+  String get barRail => 'Binario';
+
+  @override
+  String get barBoard => 'Plancia';
+
+  @override
+  String get barProjects => 'Progetti';
+
+  @override
+  String get barChat => 'Chat';
+
+  @override
+  String get barAgents => 'Agenti';
+
+  @override
+  String get barCore => 'Core: chiedi o crea';
+
+  @override
+  String get barCoreQuestion => 'Core: una domanda per te';
+
+  @override
+  String get barOpenIsland => 'Apri l\'Isola';
+
+  @override
+  String get barCloseIsland => 'Chiudi l\'Isola';
+
+  @override
+  String get barQuestion => 'Una domanda per te';
+
+  @override
+  String get barIHaveQuestion => 'Ho una domanda per te';
+
+  @override
+  String get barImHere => 'Sono qui';
+
+  @override
+  String get barAnswer => 'Rispondi';
+
+  @override
+  String get barSearch => 'Cerca un progetto o una sezione';
+
+  @override
+  String get barNothing => 'Non c\'è niente con questo nome';
+
+  @override
+  String get barReopen => 'Riapri un progetto';
+
+  @override
+  String get barDestinations => 'Destinazioni';
+
+  @override
+  String get barSettings => 'Impostazioni';
+
+  @override
+  String get barFunctions => 'Funzioni';
+
+  @override
+  String get barMachine => 'Macchina';
+
+  @override
+  String get barDetachMachine => 'Stacca CPU e RAM';
+
+  @override
+  String cgCounts(int folders, int files) {
+    String _temp0 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$folders cartelle',
+      one: '1 cartella',
+    );
+    return '$_temp0 · $files file';
+  }
+
+  @override
+  String kgCounts(int nodes, int links) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nodes,
+      locale: localeName,
+      other: '$nodes nodi',
+      one: '1 nodo',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      links,
+      locale: localeName,
+      other: '$links collegamenti',
+      one: '1 collegamento',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get barWriteHere => 'Scrivilo qui';
+
+  @override
+  String get barRunOn => 'Dove si avvia';
+
+  @override
+  String get barWhat => 'Cosa vuoi fare?';
+
+  @override
+  String get barSend => 'Invia';
+
+  @override
+  String get barCreate => 'Crea';
+
+  @override
+  String get barNewProject => 'Progetto';
+
+  @override
+  String get barNewChat => 'Chat';
+
+  @override
+  String get barNewJob => 'Lavoro';
+
+  @override
+  String get barNewJobTip => 'Scrivi un lavoro da fare in background';
+
+  @override
+  String get barWhatJob => 'Che lavoro devo fare in background?';
+
+  @override
+  String get barJobs => 'Lavori in corso';
+
+  @override
+  String get barNoJobs => 'Nessun lavoro in corso';
+
+  @override
+  String get barJobWorking => 'Lavora';
+
+  @override
+  String get barJobQueued => 'In coda';
+
+  @override
+  String get barJobWaits => 'Aspetta te';
+
+  @override
+  String barAgentsWaiting(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n agenti aspettano te',
+      one: '1 agente aspetta te',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String barMeter(String name, int value) {
+    return '$name: $value per cento';
+  }
 }

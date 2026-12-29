@@ -137,6 +137,18 @@ public enum ComputerCopy {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
+    /// Internet del computer, in parole: il colore del pallino non basta.
+    public static func internet(_ internet: PhoneInternet) -> String {
+        switch internet {
+        case .online: return "Computer · Internet funziona"
+        case .connected: return "Computer · Collegato alla rete"
+        case .limited: return "Computer · Collegato alla rete, ma internet non risponde"
+        case .offline: return "Computer · Senza rete"
+        }
+    }
+
+    public static let internetDropped = "Computer senza rete"
+
     public static func agentStatus(_ status: String) -> String {
         switch status {
         case "running": return "al lavoro"

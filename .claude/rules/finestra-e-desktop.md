@@ -1,6 +1,7 @@
 ---
 paths:
   - "lib/core/window/**"
+  - "lib/core/widgets/bar/**"
   - "lib/core/services/{linux_window_lifecycle_service,close_reminder,linux_desktop_integration}.dart"
   - "lib/core/services/desktop/**"
   - "lib/features/dashboard/control_center/**"
@@ -11,10 +12,11 @@ paths:
   - "windows/runner/**"
 ---
 
-# Finestra, centro di controllo, estensione GNOME
+# Finestra, barra dell'app, centro di controllo, estensione GNOME
 
-La cornice dell'app, cosa succede alla chiusura, la tray, il Centro di
-controllo e l'icona nella barra di GNOME. Codice in `lib/core/window/`,
+La cornice dell'app, la sua barra, cosa succede alla chiusura, la tray, il
+Centro di controllo e l'icona nella barra di GNOME. Codice in
+`lib/core/window/`, `lib/core/widgets/bar/`,
 `lib/features/dashboard/control_center/`, `linux/runner/`,
 `linux/gnome-extension/`.
 
@@ -43,12 +45,30 @@ controllo e l'icona nella barra di GNOME. Codice in `lib/core/window/`,
 - X11 è una scelta (`backendPrefix` in `linux_desktop_integration.dart`): su
   Wayland nessun agente può vedere né guidare la finestra.
 
-## Barra del titolo
+## La barra: Isola e Binario (scelta dell'utente, 2026-12-29)
 
-- La prima riga di ogni pagina è la barra del titolo (`app_title_bar.dart`;
-  titolo e azioni su una o due righe in `title_with_actions.dart`);
-  `window_corners.dart` arrotonda gli angoli, `window_chrome.dart` parla col
-  runner.
+- L'**Isola** (`IslandBar`) è la prima riga di ogni pagina: dove sei e cosa
+  puoi fare qui; aperta porta ogni sezione dell'app (Ctrl+B). Il **Binario**
+  (`AppRail`) a sinistra dice dove vai. Una pagina nuova usa `IslandBar`, mai
+  una testata sua: senza, la finestra non si sposta né si chiude
+  (`page_bar_guard_test.dart`, con le eccezioni e il perché).
+- Il Binario arriva alla pagina come margine sinistro della `MediaQuery`: basta
+  un `SafeArea`. Lo mette `rail_frame.dart` nella finestra principale.
+- Il marchio sta solo sul Core, al centro del Binario.
+- Misure e angoli solo da `BarMetrics`: pezzi 18, Binario e pannelli 22,
+  pulsanti e card 14, righe 9 (l'utente ha chiesto almeno il 30% in meno di
+  arrotondamento). Le stesse misure stanno in `BarRail.swift` e `Look.swift`.
+- Il vetro è dipinto (`bar_glass.dart`), mai sfocato dal vivo.
+- `IslandBar` non usa Riverpod: i test montano le pagine senza `ProviderScope`.
+- I gesti di − ◾ × sono quelli del sistema: su Linux lato dei pulsanti e doppio
+  clic vengono dalle scelte del desktop, sul Mac i semafori restano di Apple
+  (`placeLights` li sposta soltanto), su Windows il quadrato risponde
+  `HTMAXBUTTON` per i riquadri di aggancio. L'Isola aperta non li copre mai.
+- Prima di dare il puntatore al window manager il runner Linux consegna a
+  Flutter il rilascio del tasto (`release_press_to_flutter`): senza, il clic
+  dopo si perde.
+- `window_corners.dart` arrotonda gli angoli della finestra, `window_chrome.dart`
+  parla col runner, `AppTitleBar` resta solo alla configurazione guidata.
 
 ## Chiusura
 
@@ -98,7 +118,7 @@ controllo e l'icona nella barra di GNOME. Codice in `lib/core/window/`,
 
 | | Linux | macOS | Windows |
 |---|---|---|---|
-| Barra del titolo | disegnata dall'app (− □ ×), GTK nascosta | trasparente, coi pulsanti di sistema: l'app lascia lo spazio (`nativeControlsInset`) | quella di sistema |
+| − ◾ × | disegnati dall'app, GTK nascosta | i semafori di Apple, in cima al Binario | disegnati dall'app; di Windows restano bordi e ombra |
 | Dialogo di chiusura, tray, Centro, estensione | sì | no | no |
 | Provata su macchina vera | sì | aperta su un Mac M1; i ritocchi successivi solo sul runner | mai, solo sul runner |
 
@@ -109,6 +129,8 @@ controllo e l'icona nella barra di GNOME. Codice in `lib/core/window/`,
 
 ## Prove
 
+- Barra: `test/core/widgets/bar/`, `test/core/window/`,
+  `test/{linux,macos,windows}/runner_window_chrome_test.dart`.
 - `test/linux/runner_{window_chrome,control_center,shell_panel}_test.dart`,
   `test/core/window/min_window_size_guard_test.dart`.
 - PNG del Centro: `CONTROL_CENTER_PNG=<cartella> flutter test
@@ -118,4 +140,6 @@ controllo e l'icona nella barra di GNOME. Codice in `lib/core/window/`,
 
 ## Perché
 
-- `docs/superpowers/specs/2026-11-06-app-title-bar-design.md`.
+- `docs/superpowers/specs/2026-12-29-barra-unica-design.md` (la barra),
+  `docs/superpowers/specs/2026-11-06-app-title-bar-design.md` (perché la
+  finestra non ha una barra di sistema).

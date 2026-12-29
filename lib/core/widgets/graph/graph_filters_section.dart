@@ -264,11 +264,16 @@ class GraphFiltersChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phrase = context.l10n.grActiveFilters(count);
+    const ink = TextStyle(
+      color: Colors.white,
+      fontFamily: 'monospace',
+      fontSize: 11,
+    );
     return Container(
       padding: const EdgeInsets.only(left: 10),
       decoration: BoxDecoration(
         color: HudTheme.accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -279,14 +284,12 @@ class GraphFiltersChip extends StatelessWidget {
           Semantics(
             label: phrase,
             excludeSemantics: true,
-            child: Text(
-              compact ? '$count' : phrase,
-              style: const TextStyle(
-                color: Colors.white,
-                fontFamily: 'monospace',
-                fontSize: 11,
-              ),
-            ),
+            child: compact
+                ? Tooltip(
+                    message: phrase,
+                    child: Text('$count', style: ink),
+                  )
+                : Text(phrase, style: ink),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -307,7 +310,7 @@ class GraphFiltersChip extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               onTap: onReset,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(0, 4, 10, 4),
                 child: Text(

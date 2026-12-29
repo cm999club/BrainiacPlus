@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/bar/island_bar.dart';
 import '../../../../core/git_history/ai_context.dart';
 import '../../../../core/git_history/diff_model.dart';
 import '../../../../core/git_history/diff_rows.dart';
@@ -292,79 +293,96 @@ class _DiffScreenState extends ConsumerState<DiffScreen> {
         autofocus: true,
         onKeyEvent: _onKey,
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _topBar(starts.length),
-                const SizedBox(height: 10),
-                _fileTabs(),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: kSurface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: kLine),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: _body()),
-                        Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: DiffChangeMap(
-                            rows: _rows,
-                            current: _block,
-                            onBlock: _goBlock,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IslandBar(
+                title: widget.sha7.isEmpty
+                    ? widget.title
+                    : context.l10n.historyChangesOf(widget.sha7, widget.title),
+                leading: const Icon(AppIcons.gitBranch),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _tools(starts.length),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: kSurface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: kLine),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: _body()),
+                              Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: DiffChangeMap(
+                                  rows: _rows,
+                                  current: _block,
+                                  onBlock: _goBlock,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 10),
+                      AskPanel(
+                        contextText: _context,
+                        sha7: widget.sha7,
+                        path: _stat.path,
+                        focusNode: _askFocus,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                AskPanel(
-                  contextText: _context,
-                  sha7: widget.sha7,
-                  path: _stat.path,
-                  focusNode: _askFocus,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _topBar(int blocks) {
+  /// The files, and beside them what the diff can do; on a narrow window one
+  /// row each.
+  Widget _tools(int blocks) => LayoutBuilder(
+    builder: (context, box) {
+      final views = _views(blocks);
+      return box.maxWidth >= 1100
+          ? Row(
+              children: [
+                Expanded(child: _fileTabs()),
+                const SizedBox(width: 12),
+                views,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(alignment: Alignment.centerRight, child: views),
+                const SizedBox(height: 6),
+                _fileTabs(),
+              ],
+            );
+    },
+  );
+
+  Widget _views(int blocks) {
     final commits = widget.preloaded == null
         ? ref.watch(historyPageProvider(widget.projectPath)).commits
         : const [];
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          tooltip: context.l10n.historyCloseEsc,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(AppIcons.arrowBack),
-          color: Colors.white,
-        ),
-        Expanded(
-          child: Text(
-            widget.sha7.isEmpty
-                ? widget.title
-                : context.l10n.historyChangesOf(widget.sha7, widget.title),
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: kText,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
         if (commits.isNotEmpty)
           PopupMenuButton<String>(
             key: const ValueKey('hist.diff.compare'),

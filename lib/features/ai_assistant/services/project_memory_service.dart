@@ -88,11 +88,18 @@ class ProjectMemoryService {
   /// the newest are at the end: those stay, and the oldest go. It kept the
   /// head before, and a full memory hid every fact saved after it filled.
   String _capped(String memory) {
-    if (memory.length <= maxInjectedChars) return memory;
-    var tail = memory.substring(memory.length - maxInjectedChars);
-    final nl = tail.indexOf('\n');
-    if (nl >= 0 && nl < tail.length - 1) tail = tail.substring(nl + 1);
-    return '$olderNotShown\n$tail';
+    final from = injectedFrom(memory);
+    return from == 0 ? memory : '$olderNotShown\n${memory.substring(from)}';
+  }
+
+  /// Where the part the assistant reads begins in [memory]: 0 when it all
+  /// fits, otherwise the first whole line within [maxInjectedChars] of the
+  /// end.
+  static int injectedFrom(String memory) {
+    if (memory.length <= maxInjectedChars) return 0;
+    final from = memory.length - maxInjectedChars;
+    final nl = memory.indexOf('\n', from);
+    return nl >= 0 && nl < memory.length - 1 ? nl + 1 : from;
   }
 
   /// The line in place of the facts that did not fit.

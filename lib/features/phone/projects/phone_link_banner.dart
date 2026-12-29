@@ -24,7 +24,7 @@ class PhoneLinkBanner extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
       decoration: BoxDecoration(
         color: HudTheme.amber.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: HudTheme.amber.withValues(alpha: 0.5)),
       ),
       child: Row(

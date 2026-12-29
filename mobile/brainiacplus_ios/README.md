@@ -1,16 +1,19 @@
 # BrainiacPlus per iPhone e iPad
 
 L'app del telefono e del tablet, con l'aspetto del computer: la notte con le
-stelle, il vetro, «lei». Su un iPad in orizzontale le sezioni stanno in una
-barra accanto, in verticale in una barra in alto, su iPhone nelle schede in
-basso (Agenti, Automazioni e Macchina si aprono dalla Plancia).
+stelle, il vetro, «lei». La barra è la stessa del computer: in alto l'**Isola**
+dice dove sei e aperta porta ogni sezione; il **Binario** dice dove vai
+(Plancia, Progetti, Core, Chat, Agenti), in colonna a sinistra su iPad, sotto
+il pollice su iPhone. Dentro un progetto, su iPhone, diventa Thread, File,
+Core, Brand, Skill.
 
 - **Plancia**: cosa ti aspetta, il progetto da cui ripartire, cosa succede
   adesso, i progetti. In fondo il campo per chiedere: apre una chat col
   computer o col modello dell'iPad («Chi risponde»).
 - **Progetti**: le copertine di quello che stai creando. Dentro un progetto
   la chat, i file (cartelle, immagini, testi in sola lettura), i lavori degli
-  agenti (si scrive, si accetta, si ferma), le skill e l'identità.
+  agenti (si scrive, si accetta, si ferma), le skill e il brand (nome, colori e
+  caratteri si cambiano da qui; loghi e grafiche si guardano).
 - **Nuovo progetto**: la galleria di cosa si può creare, la stessa del
   computer, con la ricerca; due domande (di cosa parla, il formato o il
   tono), poi il computer crea e l'app racconta a che punto è. Alla fine si
@@ -69,7 +72,7 @@ certificato. Il QR è più sicuro, perché l'impronta la porta lui.
 | Parte | Cosa fa | Dove si verifica |
 |---|---|---|
 | `Sources/BrainiacLink` | Protocollo: link del QR (v1 e v2, impronta del certificato, punto d'incontro), messaggi `pair`/`stream`/`session`, rifiuti, eventi, letture della sessione dati, creazione di un progetto (`ProjectCreation`), elenco e tokenizer dei modelli per iPad, conversione PCM, backoff, registro della conversazione | `swift test`, anche su Linux |
-| `Sources/BrainiacPlus` | App SwiftUI. Cornice: `RootView` (barra accanto, barra in alto, schede), `Router` (sezioni e pagine), `Look` (colori, cielo, vetro, pulsanti, `Page`: ogni pagina nasce da qui). Una vista per sezione (`DashboardView`, `ProjectsView`, `ChatView`…). Collegamento: `SessionClient` (sessione dati), `LinkClient` (voce), scanner QR, socket `wss://` col pinning dell'impronta, `RelayBridge`, Portachiavi. Modello dentro l'iPad: `Tablet*.swift` | Solo con l'SDK iOS (vedi sotto) |
+| `Sources/BrainiacPlus` | App SwiftUI. Cornice: `BarIsland` (l'Isola, `.isola(…)`), `BarRail` (il Binario, il pannello del Core), `RootView` (dove stanno), `Router` (sezioni, pagine, pannelli), `Look` (colori, cielo, vetro, pulsanti, `Page`: ogni pagina nasce da qui). Una vista per sezione (`DashboardView`, `ProjectsView`, `ChatView`…). Collegamento: `SessionClient` (sessione dati), `LinkClient` (voce), scanner QR, socket `wss://` col pinning dell'impronta, `RelayBridge`, Portachiavi. Modello dentro l'iPad: `Tablet*.swift` | Solo con l'SDK iOS (vedi sotto) |
 | `Sources/BrainiacPlus/Art` | Le copertine della galleria, «lei», i loghi dei modelli e i segni dei servizi (`app-*`: Google com'è, WhatsApp, Supabase e GitHub dai loro SVG), copiati dagli asset del computer | `test/core/widgets/outcomes/ios_covers_test.dart` |
 | `tool/screens.sh`, `tool/demo.json` | Le foto della CI: un computer d'esempio, risposta per risposta | `swift test` legge `demo.json` |
 | `Tests/BrainiacLinkTests/Fixtures` | Le fixture JSON del protocollo, condivise col desktop | Fonte di verità: se Swift e Dart divergono, ha ragione la fixture |

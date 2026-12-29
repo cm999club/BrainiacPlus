@@ -4,8 +4,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import '../../../../core/services/project_kind.dart';
 import '../../../../core/services/stack_detector.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/colors.dart';
-import 'identity_section.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import 'panel_chrome.dart';
 
 /// What the Impostazioni panel shows for a project that has no
@@ -52,27 +51,30 @@ class SettingsWithoutManifest extends StatelessWidget {
   }
 
   List<Widget> _offerBlock(DetectedStack stack, AppLocalizations t) => [
-    IdentitySection(
+    GlassSection(
       title: t.setNoManifest,
-      icon: AppIcons.fileText,
+      icon: AppIcons.terminal,
       hint: t.setNoManifestHint,
-      child: const SizedBox.shrink(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (label, cmd) in [
+            (t.cmdRun, stack.run),
+            (t.cmdBuild, stack.build),
+            (t.cmdTest, stack.test),
+            (t.cmdVerify, stack.verify),
+          ])
+            if (cmd != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  '$label: $cmd',
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                ),
+              ),
+        ],
+      ),
     ),
-    for (final (label, cmd) in [
-      (t.cmdRun, stack.run),
-      (t.cmdBuild, stack.build),
-      (t.cmdTest, stack.test),
-      (t.cmdVerify, stack.verify),
-    ])
-      if (cmd != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Text(
-            '$label: $cmd',
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-          ),
-        ),
-    const SizedBox(height: 8),
     ProjectPanelSaveStatus(
       justSaved: false,
       failedFile: failed ? 'project.json' : null,
@@ -90,13 +92,12 @@ class SettingsWithoutManifest extends StatelessWidget {
 
   Widget _nothingToAdopt(AppLocalizations t) {
     final flutter = detected?.kind == ProjectKind.flutter;
-    return Padding(
+    return GlassNotice(
       key: const Key('settings-no-manifest'),
-      padding: const EdgeInsets.only(top: 4),
-      child: Text(
-        flutter ? t.setFlutterNoManifest : t.setNoStackLanguage,
-        style: const TextStyle(color: AppColors.textTertiary, fontSize: 12),
-      ),
+      text: flutter ? t.setFlutterNoManifest : t.setNoStackLanguage,
+      icon: AppIcons.info,
+      color: GlassInk.going,
+      margin: EdgeInsets.zero,
     );
   }
 }

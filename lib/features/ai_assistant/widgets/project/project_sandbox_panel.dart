@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../providers/agent_sandbox_provider.dart';
 import '../../services/run_sandbox.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import 'panel_chrome.dart';
 
 class ProjectSandboxPanel extends ConsumerStatefulWidget {
@@ -55,77 +56,66 @@ class _ProjectSandboxPanelState extends ConsumerState<ProjectSandboxPanel> {
     final state = readyState.hasError
         ? const SandboxUnavailable()
         : readyState.asData?.value;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ProjectPanelHeader(
-          icon: AppIcons.shieldCheck,
-          title: context.l10n.sbxTitle,
-          hint: state is! SandboxReady
-              ? '~/.brainiac/agent_sandbox.json'
-              : _docker
-              ? context.l10n.sbxOnDocker
-              : context.l10n.sbxOn,
-        ),
-        if (state is SandboxReady)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Text(
+    final t = context.l10n;
+    return GlassPane(
+      child: ProjectPanelBody(
+        top: [
+          ProjectPanelHeader(
+            icon: AppIcons.shieldCheck,
+            title: t.sbxTitle,
+            hint: state is! SandboxReady
+                ? '~/.brainiac/agent_sandbox.json'
+                : _docker
+                ? t.sbxOnDocker
+                : t.sbxOn,
+          ),
+          if (state case SandboxReady(:final landlockAbi))
+            GlassNotice(
               key: const ValueKey('sandbox-landlock'),
-              state.landlockAbi > 0
-                  ? context.l10n.sbxLandlockOn(state.landlockAbi)
-                  : context.l10n.sbxLandlockOff,
-              style: TextStyle(
-                color: state.landlockAbi > 0 ? Colors.white70 : Colors.amber,
-                fontSize: 12,
-              ),
+              icon: AppIcons.shieldCheck,
+              color: landlockAbi > 0 ? GlassInk.done : GlassInk.warn,
+              text: landlockAbi > 0
+                  ? t.sbxLandlockOn(landlockAbi)
+                  : t.sbxLandlockOff,
             ),
-          ),
-        if (state is SandboxUnavailable)
-          Padding(
-            padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Text(
-              key: ValueKey('sandbox-unavailable'),
-              context.l10n.sbxNoSandbox,
-              style: TextStyle(color: Colors.amber, fontSize: 12),
+          if (state is SandboxUnavailable)
+            GlassNotice(
+              key: const ValueKey('sandbox-unavailable'),
+              text: t.sbxNoSandbox,
             ),
-          ),
-        if (state is SandboxRefusing)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Text(
+          if (state case SandboxRefusing(:final reason))
+            GlassNotice(
               key: const ValueKey('sandbox-refusing'),
-              context.l10n.sbxRefusing(state.reason),
-              style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+              color: GlassInk.danger,
+              text: t.sbxRefusing(reason),
+            ),
+          if (_failed)
+            GlassNotice(color: GlassInk.danger, text: t.sbxWriteFailed),
+        ],
+        content: [
+          GlassSection(
+            title: 'Docker',
+            icon: AppIcons.packageSearch,
+            tone: _docker ? GlassInk.warn : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SwitchListTile(
+                  key: const ValueKey('sandbox-docker'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.sbxDockerSwitch),
+                  value: _docker,
+                  onChanged: _set,
+                ),
+                Text(
+                  key: const ValueKey('sandbox-docker-warning'),
+                  t.sbxDockerWarning,
+                ),
+              ],
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: SwitchListTile(
-            key: const ValueKey('sandbox-docker'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.sbxDockerSwitch),
-            value: _docker,
-            onChanged: _set,
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Text(
-            key: ValueKey('sandbox-docker-warning'),
-            context.l10n.sbxDockerWarning,
-            style: TextStyle(color: Colors.amber, fontSize: 12),
-          ),
-        ),
-        if (_failed)
-          Padding(
-            padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Text(
-              context.l10n.sbxWriteFailed,
-              style: TextStyle(color: Colors.redAccent, fontSize: 12),
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

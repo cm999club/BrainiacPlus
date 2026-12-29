@@ -296,7 +296,7 @@ class _ChatFileViewState extends State<ChatFileView> {
       padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
       decoration: BoxDecoration(
         color: Neon.orange.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Neon.orange.withValues(alpha: 0.45)),
       ),
       child: Wrap(

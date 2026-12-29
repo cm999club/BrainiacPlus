@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/brand_hub/brand_font_roles.dart';
 import '../../../../core/services/brand_apply/generators.dart'
     show kitStackHasNoInterface;
 import '../../../../core/services/brand_apply/project_probe.dart'
@@ -32,15 +34,95 @@ import 'unsaved_edits.dart';
 
 export 'identity_logo_controller.dart' show PickedLogo;
 
+/// The identity being edited, as the Brand page lays it out: the draft, how
+/// it is doing, what can be done with it, and its fields one block at a time.
+/// Built by [ProjectIdentityPanel] at every change and good for that build.
+class IdentityForm {
+  const IdentityForm({
+    required this.draft,
+    required this.saved,
+    required this.unsaved,
+    required this.canSave,
+    required this.justSaved,
+    required this.saveFailed,
+    required this.busy,
+    required this.applying,
+    required this.notices,
+    required this.name,
+    required this.logo,
+    required this.palette,
+    required this.schemes,
+    required this.fontField,
+    required this.setFonts,
+    required this.importLogo,
+    required this.autosaves,
+    required this.save,
+    required this.undo,
+    required this.apply,
+  });
+
+  /// What the fields say now.
+  final ProjectIdentity draft;
+
+  /// What the file says; null while the project has no identity.
+  final ProjectIdentity? saved;
+  final bool unsaved;
+  final bool canSave;
+  final bool justSaved;
+  final bool saveFailed;
+
+  /// A write is under way.
+  final bool busy;
+  final bool applying;
+
+  /// The proposal waiting, and what is wrong with the file.
+  final List<Widget> notices;
+
+  final Widget name;
+  final Widget logo;
+  final Widget palette;
+  final Widget schemes;
+  final Widget Function(FontRole role) fontField;
+  final void Function({
+    required String display,
+    required String body,
+    required String mono,
+  })
+  setFonts;
+
+  /// Makes the image at a path the project's logo, writing the identity too.
+  final Future<void> Function(String path) importLogo;
+  final Future<void> Function() save;
+
+  /// What is not saved yet is about to be, by itself: «Salva» is not needed.
+  final bool autosaves;
+
+  /// Takes back the last save; null when there is none to take back.
+  final VoidCallback? undo;
+
+  /// Writes what is pending, then «Applica»; null while there is nothing to
+  /// apply, or no way to.
+  final VoidCallback? apply;
+}
+
+/// Asks an open panel to write now what it would save by itself in a moment:
+/// whoever reads the file next (the Kit's «Riapplica») reads the last edit.
+class IdentityFlush {
+  Future<void> Function()? _now;
+
+  /// Done at once with no panel open or nothing to write.
+  Future<void> call() async => _now?.call();
+}
+
 /// Editor for a project's identity — name, tagline, logo, palette with its
 /// contrast, schemes and fonts — saved to `.brainiac/identity.json`. It
 /// shares `projectIdentityProvider` with the header and the Kit card.
 /// Frame-less: lives inside a docked or floating panel that supplies the
 /// title bar.
 ///
-/// What the form edits is a draft; the file only changes on «Salva» — except
-/// the logo, whose files are written the moment they are chosen (the logo is
-/// a file, not a field). The draft is never replaced under the user's hands:
+/// What the form edits is a draft; the file only changes on «Salva», or by
+/// itself with [autosave] — except the logo, whose files are written the
+/// moment they are chosen (the logo is a file, not a field). The draft is never replaced under the user's hands:
 /// when the file changes while it has unsaved edits, the form keeps them and
 /// says the file moved on.
 class ProjectIdentityPanel extends ConsumerStatefulWidget {
@@ -61,6 +143,19 @@ class ProjectIdentityPanel extends ConsumerStatefulWidget {
   /// [ReportsUnsavedEdits]): the screen asks before it closes the window.
   final ValueNotifier<bool>? dirty;
 
+  /// Saves by itself [autosaveDelay] after the last edit, and when the panel
+  /// closes. Never over a file that is not an identity or that changed
+  /// meanwhile: those wait for «Salva».
+  final bool autosave;
+
+  /// Lets the screen have the pending edits written (see [IdentityFlush]).
+  final IdentityFlush? flush;
+
+  /// How the page is laid out; null puts the blocks one under another.
+  final Widget Function(BuildContext context, IdentityForm form)? layout;
+
+  static const autosaveDelay = Duration(milliseconds: 800);
+
   const ProjectIdentityPanel({
     super.key,
     required this.projectPath,
@@ -68,6 +163,9 @@ class ProjectIdentityPanel extends ConsumerStatefulWidget {
     this.onApply,
     this.pickLogo,
     this.dirty,
+    this.autosave = false,
+    this.flush,
+    this.layout,
   });
 
   @override
@@ -80,6 +178,12 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
     implements IdentityLogoHost {
   @override
   ValueNotifier<bool>? get unsavedEditsNotifier => widget.dirty;
+
+  /// What would be lost by closing: with [ProjectIdentityPanel.autosave]
+  /// only what cannot be saved by itself.
+  @override
+  void reportUnsavedEdits(bool unsaved) =>
+      super.reportUnsavedEdits(unsaved && !_canAutosave);
 
   /// The logo block: choosing, importing, converting and removing the logo
   /// files, and what the block shows meanwhile.
@@ -156,20 +260,131 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
   bool _noInterface = false;
   bool _paletteOpen = false;
 
+  // ── Saving by itself ──────────────────────────────────────────────────
+
+  Timer? _autosave;
+
+  /// What the file said before each save of this form, the last one on top:
+  /// what «Annulla» goes back to.
+  final List<ProjectIdentity> _undo = [];
+  static const _maxUndo = 30;
+
+  /// The fields the last save changed, and when: typing on in the same one
+  /// is one step back, not ten.
+  ({Set<String> fields, DateTime at})? _lastStep;
+  static const _sameStep = Duration(seconds: 6);
+
+  /// Read while the panel is alive, for the save made as it closes.
+  late ProjectIdentityService _service;
+  late ProjectIdentityNotifier _writer;
+
+  /// The edits can go in the file without asking: it is there or can be
+  /// made, it is an identity, and it has not changed under the form.
+  bool get _canAutosave =>
+      widget.autosave &&
+      hasUnsavedEdits &&
+      _formOk &&
+      !_fileMoved &&
+      !_saveFailed &&
+      !_writer.isCorrupt;
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _planAutosave();
+  }
+
+  void _planAutosave() {
+    _autosave?.cancel();
+    _autosave = null;
+    if (!_canAutosave) return;
+    _autosave = Timer(ProjectIdentityPanel.autosaveDelay, () {
+      if (!mounted || !_canAutosave) return;
+      // A logo is being written: after it.
+      _busy ? _planAutosave() : unawaited(_save());
+    });
+  }
+
+  Future<void> _flushNow() async {
+    if (mounted && _canAutosave && !_busy) await _save();
+  }
+
+  /// Remembers [before], what the file said until this save.
+  void _pushUndo(ProjectIdentity? before) {
+    if (!widget.autosave || before == null) return;
+    final x = before.toJson(), y = _draft.toJson();
+    final fields = {
+      for (final key in _formKeys)
+        if ('${x[key]}' != '${y[key]}') key,
+    };
+    if (fields.isEmpty) return;
+    final now = DateTime.now();
+    final last = _lastStep;
+    final same =
+        last != null &&
+        _undo.isNotEmpty &&
+        now.difference(last.at) < _sameStep &&
+        setEquals(last.fields, fields);
+    _lastStep = (fields: fields, at: now);
+    if (same) return;
+    _undo.add(before);
+    if (_undo.length > _maxUndo) _undo.removeAt(0);
+  }
+
+  /// «Annulla»: the form as it was before the last save, saved again.
+  Future<void> _undoSave() async {
+    if (_undo.isEmpty || _busy) return;
+    final back = _undo.removeLast();
+    _lastStep = null;
+    _autosave?.cancel();
+    setState(() {
+      final baseline = _baseline;
+      _seed(back);
+      _baseline = baseline;
+    });
+    await _save(remember: false);
+  }
+
   @override
   void initState() {
     super.initState();
     _attach();
+    widget.flush?._now = _flushNow;
   }
 
   @override
   void didUpdateWidget(ProjectIdentityPanel old) {
     super.didUpdateWidget(old);
     if (old.projectPath != widget.projectPath) _attach();
+    if (old.flush != widget.flush) {
+      if (old.flush?._now == _flushNow) old.flush?._now = null;
+      widget.flush?._now = _flushNow;
+    }
   }
 
   @override
   void dispose() {
+    _autosave?.cancel();
+    if (widget.flush?._now == _flushNow) widget.flush?._now = null;
+    // Closed before the timer: the edits go in the file all the same.
+    if (_canAutosave && !_busy) {
+      final path = widget.projectPath;
+      final disk = _service.load(path);
+      _service.save(
+        path,
+        _draft.copyWith(logo: disk?.logo, applied: disk?.applied ?? const {}),
+      );
+      final notifier = _writer, onSaved = widget.onSaved;
+      // Not while the tree is being taken down.
+      scheduleMicrotask(() {
+        try {
+          notifier.reload();
+        } catch (_) {
+          // Nobody shows this identity any more.
+        }
+        onSaved?.call();
+      });
+    }
     _subscription?.close();
     _logo.dispose();
     for (final c in [_name, _tagline, _fontDisplay, _fontBody, _fontMono]) {
@@ -188,6 +403,10 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
   /// first time, and again for another project.
   void _attach() {
     _subscription?.close();
+    _service = ref.read(projectIdentityServiceProvider);
+    _writer = _notifier;
+    _undo.clear();
+    _lastStep = null;
     _known = ref.read(_provider);
     _seed(_known);
     _justSaved = false;
@@ -260,9 +479,13 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
         _justSaved = false;
         _saveFailed = false;
         _fileMoved = false;
+        // Someone else wrote the file: our steps back are not its own.
+        _undo.clear();
       });
     }
   }
+
+  static const _formKeys = ['name', 'tagline', 'colors', 'schemes', 'fonts'];
 
   /// Whether [a] and [b] differ in anything the form edits (not the logo,
   /// the ledger or the timestamp).
@@ -270,7 +493,7 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
     if (a == null || b == null) return a != b;
     final x = a.toJson();
     final y = b.toJson();
-    for (final key in const ['name', 'tagline', 'colors', 'schemes', 'fonts']) {
+    for (final key in _formKeys) {
       if ('${x[key]}' != '${y[key]}') return true;
     }
     return false;
@@ -281,7 +504,19 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
   void _edit(ProjectIdentity next) => setState(() {
     _draft = next;
     _justSaved = false;
+    _saveFailed = false;
   });
+
+  void _setFonts({
+    required String display,
+    required String body,
+    required String mono,
+  }) {
+    _fontDisplay.text = display;
+    _fontBody.text = body;
+    _fontMono.text = mono;
+    _editFonts();
+  }
 
   void _editFonts() => _edit(
     _draft.copyWith(
@@ -426,7 +661,8 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
     return ok;
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool remember = true}) async {
+    if (remember) _pushUndo(_known);
     setState(() => _saving = true);
     final ok = await _persist(
       ref.read(projectIdentityServiceProvider),
@@ -449,6 +685,15 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
     if (ok) widget.onSaved?.call();
   }
 
+  /// «Applica»: what is still to be saved goes first.
+  Future<void> _apply() async {
+    if (hasUnsavedEdits) {
+      await _save();
+      if (!mounted || hasUnsavedEdits) return;
+    }
+    widget.onApply?.call();
+  }
+
   /// A proposal was accepted or discarded from the banner: the file may have
   /// changed, and the form follows it unless it holds edits.
   void _proposalChanged() {
@@ -459,6 +704,23 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
   // ── Logo ──────────────────────────────────────────────────────────────
   // The logo block is [IdentityLogoController]; what follows is what it asks
   // of the form.
+
+  /// The image at [path] as the only logo: the other format of the one
+  /// before would be another logo, and an SVG gives the PNG icons need.
+  Future<void> _makeLogo(String path) async {
+    if (_logo.blocked) return;
+    final service = _service, project = widget.projectPath;
+    await _logo.importDropped(path);
+    if (!mounted || _logo.message != null) return;
+    final svg = p.extension(path).toLowerCase() == '.svg';
+    final logo = _known?.logo;
+    if ((svg ? logo?.png : logo?.svg) != null) {
+      service.removeLogo(project, kind: svg ? LogoKind.png : LogoKind.svg);
+      _writer.reload();
+      widget.onSaved?.call();
+    }
+    if (svg) await _logo.convertSvg();
+  }
 
   void _onDrop(DropDoneDetails details) {
     _logo.setDragging(false);
@@ -558,6 +820,221 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
     final canSave = (unsaved || noIdentity) && _formOk && !_busy && !linked;
     final canApply = identity != null && !unsaved && !_busy;
 
+    final layout = widget.layout;
+    final notices = [
+      ProposalBanner(
+        projectPath: widget.projectPath,
+        field: ContextField.identity,
+        onChanged: _proposalChanged,
+        reloadToken: proposalsToken,
+      ),
+      if (corrupt)
+        IdentityNotice(
+          key: const Key('identity-corrupt'),
+          text: !linked
+              ? context.l10n.idUnreadable
+              : linkedFolder
+              ? context.l10n.idFolderLink
+              : context.l10n.idFileLink,
+        ),
+      if (_fileMoved)
+        IdentityNotice(
+          key: Key('identity-file-moved'),
+          text: context.l10n.idFileMoved,
+        ),
+    ];
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        IdentitySection(
+          title: context.l10n.idName,
+          icon: AppIcons.edit,
+          hint: context.l10n.idNameHint,
+          child: TextField(
+            key: const Key('identity-name'),
+            controller: _name,
+            maxLength: ProjectIdentity.maxNameChars,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
+            onChanged: (v) => _edit(_draft.copyWith(name: v)),
+            decoration: identityInputDecoration(
+              hint: context.l10n.idNameField,
+              error: _draft.name.trim().isEmpty
+                  ? context.l10n.idNameRequired
+                  : _tooLong(_draft.name, ProjectIdentity.maxNameChars)
+                  ? context.l10n.idTooLong
+                  : null,
+            ),
+          ),
+        ),
+        IdentitySection(
+          title: context.l10n.idTagline,
+          icon: AppIcons.stickyNote,
+          hint: context.l10n.idTaglineHint,
+          child: TextField(
+            key: const Key('identity-tagline'),
+            controller: _tagline,
+            maxLength: ProjectIdentity.maxTaglineChars,
+            // Counted as identity.json counts it (code points, as
+            // «Troppo lungo» does), not as the field does (what
+            // the screen shows: a flag is one there and two here).
+            buildCounter:
+                (
+                  context, {
+                  required currentLength,
+                  required isFocused,
+                  maxLength,
+                }) => Text(
+                  '${_draft.tagline.runes.length}/'
+                  '${ProjectIdentity.maxTaglineChars}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            onChanged: (v) => _edit(_draft.copyWith(tagline: v)),
+            decoration: identityInputDecoration(
+              hint: context.l10n.idTaglineField,
+              error: _tooLong(_draft.tagline, ProjectIdentity.maxTaglineChars)
+                  ? context.l10n.idTooLong
+                  : null,
+            ),
+          ),
+        ),
+      ],
+    );
+    final logo = DropTarget(
+      onDragEntered: (_) => _logo.setDragging(true),
+      onDragExited: (_) => _logo.setDragging(false),
+      onDragDone: _onDrop,
+      child: IdentityLogoSection(
+        projectPath: widget.projectPath,
+        // The monogram that stands in for a missing logo wears
+        // the colour and the name being edited; the logo files
+        // are the saved identity's.
+        identity: (identity ?? _draft.copyWith(logo: null)).copyWith(
+          name: _draft.name,
+          primary: _draft.primary,
+        ),
+        svgBytes: _logo.svgBytes,
+        dragging: _logo.dragging,
+        busy: _busy,
+        message: _logo.message,
+        onPick: _logo.pick,
+        onRemove: _logo.remove,
+        onRemovePng: () => _logo.remove(kind: LogoKind.png),
+        onRemoveSvg: () => _logo.remove(kind: LogoKind.svg),
+        onConvertSvg: _logo.rsvg == null ? null : _logo.convertSvg,
+      ),
+    );
+    final palette = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_noInterface)
+          _NoInterfaceLine(
+            open: _paletteOpen,
+            onToggle: () => setState(() {
+              _paletteOpen = !_paletteOpen;
+              // Closed, the colour fields leave the tree and take
+              // their typing with them, as when a scheme goes away.
+              if (!_paletteOpen) {
+                _invalid.clear();
+                _gen++;
+              }
+            }),
+          ),
+        if (!_noInterface || _paletteOpen)
+          KeyedSubtree(
+            key: ValueKey(_gen),
+            child: IdentityPaletteSection(
+              draft: _draft,
+              onChanged: _editPalette,
+              onValidChanged: _markValid,
+              onSuggest: _suggest,
+              onUndoSuggest: _beforeSuggest == null ? null : _undoSuggest,
+              onExtract: identity?.logo?.png != null && !_extracting
+                  ? _extract
+                  : null,
+              message: _paletteMessage,
+            ),
+          ),
+      ],
+    );
+    final schemes = IdentitySection(
+      title: context.l10n.idSchemes,
+      icon: AppIcons.sunrise,
+      hint: context.l10n.idSchemesHint,
+      child: SegmentedButton<ColorSchemes>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(
+            value: ColorSchemes.both,
+            label: Text(context.l10n.idLightDark),
+          ),
+          ButtonSegment(
+            value: ColorSchemes.light,
+            label: Text(context.l10n.idLightOnly),
+          ),
+          ButtonSegment(
+            value: ColorSchemes.dark,
+            label: Text(context.l10n.idDarkOnly),
+          ),
+        ],
+        selected: {_draft.schemes},
+        onSelectionChanged: (s) => setState(() {
+          _draft = _draft.copyWith(schemes: s.single);
+          _justSaved = false;
+          // The fields of a scheme that went away take their
+          // typing with them.
+          _invalid.clear();
+          _gen++;
+        }),
+      ),
+    );
+
+    if (layout != null) {
+      final apply = widget.onApply != null && identity != null && !_busy;
+      return ProjectPanelSaveShortcut(
+        enabled: canSave,
+        onSave: _save,
+        child: layout(
+          context,
+          IdentityForm(
+            draft: _draft,
+            saved: identity,
+            unsaved: unsaved,
+            canSave: canSave,
+            justSaved: _justSaved && !unsaved,
+            saveFailed: _saveFailed,
+            busy: _busy,
+            applying: applying,
+            notices: notices,
+            name: name,
+            logo: logo,
+            palette: palette,
+            schemes: schemes,
+            fontField: (role) => IdentityFontField(
+              role: role,
+              controller: switch (role) {
+                FontRole.display => _fontDisplay,
+                FontRole.body => _fontBody,
+                FontRole.mono => _fontMono,
+              },
+              onChanged: _editFonts,
+            ),
+            setFonts: _setFonts,
+            importLogo: _makeLogo,
+            autosaves: _canAutosave,
+            save: _save,
+            undo: _undo.isEmpty || _busy ? null : _undoSave,
+            apply: apply && _formOk && !applying && (!unsaved || canSave)
+                ? _apply
+                : null,
+          ),
+        ),
+      );
+    }
+
     return ProjectPanelSaveShortcut(
       enabled: canSave,
       onSave: _save,
@@ -570,186 +1047,17 @@ class _ProjectIdentityPanelState extends ConsumerState<ProjectIdentityPanel>
             hint: context.l10n.idHint,
             trailing: IdentitySaveChip(unsaved: unsaved || noIdentity),
           ),
-          ProposalBanner(
-            projectPath: widget.projectPath,
-            field: ContextField.identity,
-            onChanged: _proposalChanged,
-            reloadToken: proposalsToken,
-          ),
-          if (corrupt)
-            IdentityNotice(
-              key: const Key('identity-corrupt'),
-              text: !linked
-                  ? context.l10n.idUnreadable
-                  : linkedFolder
-                  ? context.l10n.idFolderLink
-                  : context.l10n.idFileLink,
-            ),
-          if (_fileMoved)
-            IdentityNotice(
-              key: Key('identity-file-moved'),
-              text: context.l10n.idFileMoved,
-            ),
+          ...notices,
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  IdentitySection(
-                    title: context.l10n.idName,
-                    icon: AppIcons.edit,
-                    hint: context.l10n.idNameHint,
-                    child: TextField(
-                      key: const Key('identity-name'),
-                      controller: _name,
-                      maxLength: ProjectIdentity.maxNameChars,
-                      buildCounter:
-                          (
-                            _, {
-                            required currentLength,
-                            required isFocused,
-                            maxLength,
-                          }) => null,
-                      onChanged: (v) => _edit(_draft.copyWith(name: v)),
-                      decoration: identityInputDecoration(
-                        hint: context.l10n.idNameField,
-                        error: _draft.name.trim().isEmpty
-                            ? context.l10n.idNameRequired
-                            : _tooLong(
-                                _draft.name,
-                                ProjectIdentity.maxNameChars,
-                              )
-                            ? context.l10n.idTooLong
-                            : null,
-                      ),
-                    ),
-                  ),
-                  IdentitySection(
-                    title: context.l10n.idTagline,
-                    icon: AppIcons.stickyNote,
-                    hint: context.l10n.idTaglineHint,
-                    child: TextField(
-                      key: const Key('identity-tagline'),
-                      controller: _tagline,
-                      maxLength: ProjectIdentity.maxTaglineChars,
-                      // Counted as identity.json counts it (code points, as
-                      // «Troppo lungo» does), not as the field does (what
-                      // the screen shows: a flag is one there and two here).
-                      buildCounter:
-                          (
-                            context, {
-                            required currentLength,
-                            required isFocused,
-                            maxLength,
-                          }) => Text(
-                            '${_draft.tagline.runes.length}/'
-                            '${ProjectIdentity.maxTaglineChars}',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                      onChanged: (v) => _edit(_draft.copyWith(tagline: v)),
-                      decoration: identityInputDecoration(
-                        hint: context.l10n.idTaglineField,
-                        error:
-                            _tooLong(
-                              _draft.tagline,
-                              ProjectIdentity.maxTaglineChars,
-                            )
-                            ? context.l10n.idTooLong
-                            : null,
-                      ),
-                    ),
-                  ),
-                  DropTarget(
-                    onDragEntered: (_) => _logo.setDragging(true),
-                    onDragExited: (_) => _logo.setDragging(false),
-                    onDragDone: _onDrop,
-                    child: IdentityLogoSection(
-                      projectPath: widget.projectPath,
-                      // The monogram that stands in for a missing logo wears
-                      // the colour and the name being edited; the logo files
-                      // are the saved identity's.
-                      identity: (identity ?? _draft.copyWith(logo: null))
-                          .copyWith(name: _draft.name, primary: _draft.primary),
-                      svgBytes: _logo.svgBytes,
-                      dragging: _logo.dragging,
-                      busy: _busy,
-                      message: _logo.message,
-                      onPick: _logo.pick,
-                      onRemove: _logo.remove,
-                      onRemovePng: () => _logo.remove(kind: LogoKind.png),
-                      onRemoveSvg: () => _logo.remove(kind: LogoKind.svg),
-                      onConvertSvg: _logo.rsvg == null
-                          ? null
-                          : _logo.convertSvg,
-                    ),
-                  ),
-                  if (_noInterface)
-                    _NoInterfaceLine(
-                      open: _paletteOpen,
-                      onToggle: () => setState(() {
-                        _paletteOpen = !_paletteOpen;
-                        // Closed, the colour fields leave the tree and take
-                        // their typing with them, as when a scheme goes away.
-                        if (!_paletteOpen) {
-                          _invalid.clear();
-                          _gen++;
-                        }
-                      }),
-                    ),
-                  if (!_noInterface || _paletteOpen)
-                    KeyedSubtree(
-                      key: ValueKey(_gen),
-                      child: IdentityPaletteSection(
-                        draft: _draft,
-                        onChanged: _editPalette,
-                        onValidChanged: _markValid,
-                        onSuggest: _suggest,
-                        onUndoSuggest: _beforeSuggest == null
-                            ? null
-                            : _undoSuggest,
-                        onExtract: identity?.logo?.png != null && !_extracting
-                            ? _extract
-                            : null,
-                        message: _paletteMessage,
-                      ),
-                    ),
-                  IdentitySection(
-                    title: context.l10n.idSchemes,
-                    icon: AppIcons.sunrise,
-                    hint: context.l10n.idSchemesHint,
-                    child: SegmentedButton<ColorSchemes>(
-                      showSelectedIcon: false,
-                      segments: [
-                        ButtonSegment(
-                          value: ColorSchemes.both,
-                          label: Text(context.l10n.idLightDark),
-                        ),
-                        ButtonSegment(
-                          value: ColorSchemes.light,
-                          label: Text(context.l10n.idLightOnly),
-                        ),
-                        ButtonSegment(
-                          value: ColorSchemes.dark,
-                          label: Text(context.l10n.idDarkOnly),
-                        ),
-                      ],
-                      selected: {_draft.schemes},
-                      onSelectionChanged: (s) => setState(() {
-                        _draft = _draft.copyWith(schemes: s.single);
-                        _justSaved = false;
-                        // The fields of a scheme that went away take their
-                        // typing with them.
-                        _invalid.clear();
-                        _gen++;
-                      }),
-                    ),
-                  ),
+                  name,
+                  logo,
+                  palette,
+                  schemes,
                   IdentityFontsSection(
                     display: _fontDisplay,
                     body: _fontBody,

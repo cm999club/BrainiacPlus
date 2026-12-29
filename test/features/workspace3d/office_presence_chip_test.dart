@@ -13,7 +13,7 @@ import 'package:brainiac_plus/features/ai_assistant/knowledge/knowledge_graph_co
 import 'package:brainiac_plus/features/ai_assistant/models/agent_ref.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/project_agent.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/project_agent_listing.dart';
-import 'package:brainiac_plus/features/dashboard/widgets/hud/dashboard_top_bar.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/hud/dashboard_island.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
 import 'package:brainiac_plus/features/workspace3d/data/workspace_store.dart';
@@ -405,7 +405,7 @@ void main() {
     });
   });
 
-  testWidgets('nella testata della plancia, a 1000 px, senza overflow', (
+  testWidgets('accanto all\'Isola della plancia, a 1000 px, senza overflow', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 700);
@@ -430,16 +430,14 @@ void main() {
       UncontrolledProviderScope(
         container: c,
         child: MaterialApp(
-          home: Scaffold(
-            body: DashboardTopBar(onOpenChats: () {}, onOpenAgents: () {}),
-          ),
+          home: Scaffold(body: Column(children: [DashboardIsland()])),
         ),
       ),
     );
     await settle(tester);
     expect(tester.takeException(), isNull);
     expect(chip, findsOneWidget);
-    final bar = tester.getRect(find.byType(DashboardTopBar));
+    final bar = tester.getRect(find.byType(DashboardIsland));
     final at = tester.getRect(chip);
     expect(at.right, lessThanOrEqualTo(bar.right));
     expect(at.bottom, lessThanOrEqualTo(bar.bottom));
