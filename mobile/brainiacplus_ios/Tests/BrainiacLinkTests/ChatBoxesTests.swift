@@ -71,6 +71,10 @@ final class ChatBoxesTests: XCTestCase {
         ])
         XCTAssertTrue(sql.flags.contains("losesData"))
         XCTAssertEqual(try box("github").rows.first.map { BoxCopy.facts($0).map(\.text) }, ["main", "3 commit"])
+        XCTAssertEqual(try box("gitlab").rows.first.map { BoxCopy.facts($0).map(\.text) }, [
+            "main", "12 commit", "Interno: lo vede chi ha un account lì",
+        ])
+        XCTAssertEqual(try BoxCopy.name(box("gitlab")), "git.example.com")
     }
 
     func testInstagramSaysWhatWentOutAndHowItGoes() throws {

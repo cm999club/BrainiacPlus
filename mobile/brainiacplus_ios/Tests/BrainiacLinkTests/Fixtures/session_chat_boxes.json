@@ -24,7 +24,8 @@
     "database": "prenotazioni",
     "righe": "3 righe",
     "web": "regolamento torneo pallanuoto",
-    "github": "Commit inviati a esempio/rete7"
+    "github": "Commit inviati a esempio/rete7",
+    "gitlab": "Pubblicato: web/rete7"
   },
   "boxes": {
     "calendario": {
