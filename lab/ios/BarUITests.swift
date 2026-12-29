@@ -3,11 +3,11 @@ import XCTest
 
 final class BarUITests: XCTestCase {
     // Made in `start`, on the main actor.
-    private var app: XCUIApplication!
+    @MainActor private var app: XCUIApplication!
 
-    override func setUp() {
+    @MainActor override func setUp() async throws {
         continueAfterFailure = true
-        MainActor.assumeIsolated { start() }
+        start()
     }
 
     @MainActor private func start(_ section: String = "dashboard") {

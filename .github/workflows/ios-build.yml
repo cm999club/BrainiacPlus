@@ -18,7 +18,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: xcodebuild -version
-      - run: brew install xcodegen
+      - name: XcodeGen
+        run: |
+          # On Intel Homebrew builds it from source, 14 minutes: its own release instead.
+          if [ "$(uname -m)" = arm64 ]; then brew install xcodegen; else
+            curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+            unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          fi
       - run: |
           python3 ../../lab/ios/add_tests.py project.yml
           xcodegen generate --spec project.yml
@@ -28,16 +34,20 @@ jobs:
           set -o pipefail
           xcodebuild -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build-for-testing > build.log 2>&1 || {
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" build-for-testing > build.log 2>&1 || {
               grep -E "error:|warning: .*Bar|\*\*" build.log | sort -u | head -60; exit 1; }
           grep -E "Sources/BrainiacPlus.*warning:" build.log | sort -u | head -30
       - name: Take the screenshots
+        id: shots
         run: tool/screens.sh build/Build/Products/Debug-iphonesimulator/BrainiacPlus.app screens
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios-screens, path: mobile/brainiacplus_ios/screens, if-no-files-found: warn, retention-days: 5 }
-      - name: The gestures
+      - uses: actions/upload-artifact@v4
         if: always()
+        with: { name: ios-log, path: mobile/brainiacplus_ios/build.log, if-no-files-found: warn, retention-days: 5 }
+      - name: The gestures
+        if: success() || steps.shots.outcome == 'failure'
         run: |
           export TEST_RUNNER_BRAINIAC_DEMO="$(jq -c --slurpfile r Tests/BrainiacLinkTests/Fixtures/session_project_recipes.json '. + {"project.recipes": $r[0].message.result}' tool/demo.json)"
           pick() { xcrun simctl list devices available --json | jq -r --arg n "$1" '[.devices[][] | select(.name | startswith($n))][0].udid'; }
