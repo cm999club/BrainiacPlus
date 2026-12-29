@@ -1,13 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/contrast.dart';
+import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../services/project_identity_service.dart';
 
-/// One brand colour in the Identità panel: a swatch chip, a `#RRGGBB` field
-/// and, from the chip, a popover with three HSL sliders, «Incolla» and — for
+/// One brand colour in the Identità panel: a big swatch, a `#RRGGBB` field
+/// under it and, from the swatch, a popover with three HSL sliders, «Incolla» and — for
 /// an optional colour — «Nessuno». A tap outside or Esc closes the popover
 /// and leaves the colour as the sliders left it; with the popover closed, Esc
 /// goes on to whoever holds the field (a panel, the page).
@@ -54,8 +58,8 @@ class HexSwatchField extends StatefulWidget {
 }
 
 class _HexSwatchFieldState extends State<HexSwatchField> {
-  static const double _chip = 28;
-  static const double _popoverWidth = 264;
+  static const double _chip = 58;
+  static const double _popoverWidth = 300;
 
   late final TextEditingController _controller;
   final LayerLink _link = LayerLink();
@@ -229,41 +233,38 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
           overlayChildBuilder: _popover,
           child: TapRegion(
             groupId: _region,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: _chipButton(context),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    key: const Key('hex-input'),
-                    controller: _controller,
-                    onChanged: _onTyped,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp('[#0-9a-fA-F]')),
-                      LengthLimitingTextInputFormatter(7),
-                    ],
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontFamily: 'monospace',
+                _chipButton(context),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('hex-input'),
+                  controller: _controller,
+                  onChanged: _onTyped,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp('[#0-9a-fA-F]')),
+                    LengthLimitingTextInputFormatter(7),
+                  ],
+                  style: const TextStyle(fontSize: 13, fontFamily: 'monospace'),
+                  decoration: InputDecoration(
+                    // A size down: three fields side by side on a phone
+                    // leave «Secondario» barely 80 px.
+                    label: Text(
+                      widget.label,
+                      style: const TextStyle(fontSize: 13.5),
                     ),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      labelText: widget.label,
-                      hintText: widget.nullable
-                          ? context.l10n.hexNone
-                          : '#RRGGBB',
-                      errorText: _valid ? null : context.l10n.hexInvalid,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 10,
-                      ),
+                    hintText: widget.nullable
+                        ? context.l10n.hexNone
+                        : '#RRGGBB',
+                    errorText: _valid ? null : context.l10n.hexInvalid,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
                     ),
                   ),
                 ),
@@ -277,7 +278,6 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
 
   Widget _chipButton(BuildContext context) {
     final color = widget.value?.color;
-    final border = Theme.of(context).dividerColor;
     // A swatch is only a colour to the eye: the screen reader hears whose
     // colour it is and what it holds.
     return Semantics(
@@ -290,24 +290,41 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
         child: InkWell(
           key: const Key('hex-chip'),
           focusNode: _chipFocus,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(11),
           onTap: _toggle,
           child: Container(
             key: const Key('hex-swatch'),
-            width: _chip,
             height: _chip,
+            alignment: Alignment.bottomRight,
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: border),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                color: _portal.isShowing
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.35),
+                width: _portal.isShowing ? 2 : 1,
+              ),
             ),
-            child: color == null
-                ? Icon(AppIcons.close, size: 14, color: border)
-                : null,
+            child: Icon(
+              color == null ? AppIcons.add : AppIcons.pipette,
+              size: 15,
+              color: color == null ? Colors.white : onColor(color),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  /// How far left the popover goes to stay in the window.
+  double _inside(BuildContext context) {
+    final box = this.context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return 0;
+    final left = box.localToGlobal(Offset.zero).dx;
+    final room = MediaQuery.sizeOf(context).width - 12 - _popoverWidth - left;
+    return room >= 0 ? 0 : math.max(room, 12 - left);
   }
 
   Widget _popover(BuildContext context) {
@@ -318,7 +335,7 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
         showWhenUnlinked: false,
         targetAnchor: Alignment.bottomLeft,
         followerAnchor: Alignment.topLeft,
-        offset: const Offset(0, 4),
+        offset: Offset(_inside(context), 4),
         child: TapRegion(
           groupId: _region,
           onTapOutside: (_) {
@@ -332,34 +349,36 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
               explicitChildNodes: true,
               label: context.l10n.hexColorOf(widget.label),
               child: Material(
-                elevation: 8,
-                borderRadius: BorderRadius.circular(12),
+                elevation: 12,
+                color: HudTheme.panel,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                ),
                 child: SizedBox(
                   width: _popoverWidth,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _slider(
-                          context.l10n.hexHue,
-                          _hsl.hue,
-                          360,
-                          (v) => _slide(hue: v),
-                        ),
+                        _slider(context.l10n.hexHue, _hsl.hue, 360, [
+                          for (var h = 0; h <= 360; h += 60)
+                            HSLColor.fromAHSL(1, h % 360, 0.9, 0.55),
+                        ], (v) => _slide(hue: v)),
                         _slider(
                           context.l10n.hexSaturation,
                           _hsl.saturation,
                           1,
+                          [_hsl.withSaturation(0), _hsl.withSaturation(1)],
                           (v) => _slide(saturation: v),
                         ),
-                        _slider(
-                          context.l10n.hexLightness,
-                          _hsl.lightness,
-                          1,
-                          (v) => _slide(lightness: v),
-                        ),
+                        _slider(context.l10n.hexLightness, _hsl.lightness, 1, [
+                          _hsl.withLightness(0),
+                          _hsl.withLightness(0.5),
+                          _hsl.withLightness(1),
+                        ], (v) => _slide(lightness: v)),
                         Wrap(
                           children: [
                             TextButton.icon(
@@ -401,6 +420,7 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
     String label,
     double value,
     double max,
+    List<HSLColor> track,
     ValueChanged<double> onChanged,
   ) {
     // One node: the slider is read with the channel written beside it.
@@ -411,12 +431,42 @@ class _HexSwatchFieldState extends State<HexSwatchField> {
             width: 84,
             child: Text(label, style: const TextStyle(fontSize: 12)),
           ),
+          // The track shows where the thumb would take the colour.
           Expanded(
-            child: Slider(
-              value: value.clamp(0, max).toDouble(),
-              min: 0,
-              max: max,
-              onChanged: onChanged,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  height: 12,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      gradient: LinearGradient(
+                        colors: [for (final c in track) c.toColor()],
+                      ),
+                    ),
+                  ),
+                ),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 12,
+                    activeTrackColor: Colors.transparent,
+                    inactiveTrackColor: Colors.transparent,
+                    thumbColor: Colors.white,
+                    overlayShape: const RoundSliderOverlayShape(
+                      overlayRadius: 20,
+                    ),
+                  ),
+                  child: Slider(
+                    value: value.clamp(0, max).toDouble(),
+                    min: 0,
+                    max: max,
+                    onChanged: onChanged,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

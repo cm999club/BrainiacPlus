@@ -628,7 +628,7 @@ class _HistorySheetState extends ConsumerState<_HistorySheet> {
             ),
             decoration: BoxDecoration(
               color: HudTheme.background.withValues(alpha: 0.97),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(13),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Material(
@@ -1387,14 +1387,14 @@ class _RunRowState extends State<_RunRow> {
       position: DecorationPosition.foreground,
       decoration: _ring
           ? BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: HudTheme.violetSoft, width: 2),
             )
           : const BoxDecoration(),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: _rowGlass,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: edge),
         ),
         child: content,
@@ -1806,7 +1806,7 @@ class _Technical extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: _rowGlass,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: _hairline),
       ),
       child: SelectableText(
@@ -2202,7 +2202,7 @@ ButtonStyle _buttonStyle(
     padding: WidgetStatePropertyAll(padding),
     shape: const WidgetStatePropertyAll(
       RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
+        borderRadius: BorderRadius.all(Radius.circular(7)),
       ),
     ),
     iconSize: WidgetStatePropertyAll(

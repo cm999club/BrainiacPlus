@@ -1275,6 +1275,9 @@ class RunSandbox {
     // L'accesso all'account Supabase della persona: con quello un comando
     // cambierebbe il database in produzione senza passare dalla conferma.
     '$home/.supabase',
+    // La chiave di Instagram di `instagram-mcp`: apre gli stessi profili
+    // della copia dell'app, che sta fra i suoi token.
+    '$home/.config/instagram-mcp',
     '$home/.git-credential-cache',
     '$home/.cache/git/credential',
     '$xdgCacheHome/git/credential',

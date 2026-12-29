@@ -1,0 +1,25 @@
+{
+  "description": "Le modifiche del brand che un telefono manda con project.brand.set, partendo dall'identità di session_project_brand.json: solo i campi toccati, null per togliere un colore facoltativo o un carattere. La risposta ha la forma di project.brand.",
+  "edit": {
+    "name": "Palestra Pro Max",
+    "tagline": "Iscritti, abbonamenti",
+    "primary": "#F97316",
+    "secondary": null,
+    "accent": null,
+    "schemes": "dark",
+    "backgroundDark": "#101018",
+    "fonts": {"display": null, "body": "Lora", "mono": null}
+  },
+  "params": {
+    "project": "/work/rete7",
+    "rev": "1f2e3d4c5b6a7980",
+    "set": {
+      "name": "Palestra Pro Max",
+      "primary": "#F97316",
+      "accent": null,
+      "schemes": "dark",
+      "colors": {"background": {"dark": "#101018"}},
+      "fonts": {"display": null, "body": "Lora"}
+    }
+  }
+}

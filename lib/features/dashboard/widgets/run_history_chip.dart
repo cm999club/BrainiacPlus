@@ -69,7 +69,7 @@ class RunHistoryChip extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               color: style.color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
               border: Border.all(color: style.color),
             ),
             child: Row(

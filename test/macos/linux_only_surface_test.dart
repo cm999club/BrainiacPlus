@@ -8,6 +8,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 const linuxOnlySurface = <String, Set<String>>{
   '/usr/bin/': {
+    // Le dipendenze (28/12/2026): apt e systemctl, e df e tar per gli archivi
+    // scaricati, solo sul ramo Linux; su macOS passa Homebrew, su Windows
+    // winget. Il probe riconosce i finti git e python3 di macOS.
+    'lib/core/platform/system_installer.dart',
+    'lib/core/platform/tool_download_installer.dart',
+    'lib/core/platform/dependency_probe.dart',
+    // I servizi del primo avvio: ogni sistema ha il suo ramo (Mac: open e
+    // ditto; Windows: winget), quello Linux passa da pkexec, make e docker.
+    'lib/core/setup/io/setup_machine.dart',
+    // Gli script del ramo Linux: PATH fisso di root, e l'entrypoint che gira
+    // nel contenitore di ComfyUI.
+    'lib/core/setup/setup_scripts.dart',
     // Ha già i rami macOS e Windows: il percorso Linux è uno dei candidati.
     'lib/core/browser/dedicated_chrome.dart',
     'lib/core/platform/docker_locator.dart',
@@ -101,6 +113,10 @@ const linuxOnlySurface = <String, Set<String>>{
     // Linux il file manca e la funzione dice solo se la porta è libera.
     'lib/core/gateway/gateway_process.dart',
     'lib/core/platform/linux_platform.dart',
+    // La finestra aperta di un'app ArtCraft (2026-12-28): /proc/net/tcp dice
+    // se l'agente ci è collegato. Le app sono solo Linux; altrove il file
+    // manca e la card non dice dove sta lavorando.
+    'lib/features/craft_apps/craft_window_link.dart',
     'lib/core/services/ambient_listening.dart',
     'lib/core/services/ds4_binary_info.dart',
     'lib/core/services/system_metrics_service.dart',
@@ -147,6 +163,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/dashboard/machine/kernel_probe.dart',
   },
   'pkexec': {
+    // Solo nel ramo Linux dei servizi del primo avvio.
+    'lib/core/setup/io/setup_machine.dart',
     // Aggiornamento del .deb (vedi la voce in «/usr/bin/»); app_update.dart
     // lo nomina solo nei commenti.
     'lib/core/app_update/app_update.dart',
@@ -165,6 +183,8 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/terminal/services/legacy_command_guard.dart',
   },
   'flatpak': {
+    // Dove un'app ArtCraft in Flatpak scrive la sua porta per gli agenti.
+    'lib/features/craft_apps/craft_window_link.dart',
     // Il comando del progetto 3D cerca Blender: ha i rami dei tre sistemi.
     'lib/core/project_recipes/sculta3d_files.dart',
     // Le traduzioni generate da gen-l10n: solo testo.
@@ -196,6 +216,9 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/craft_apps/craft_launcher_discovery.dart',
     'lib/features/craft_apps/craft_launcher_files.dart',
     'lib/features/craft_apps/craft_mcp.dart',
+    'lib/features/craft_apps/craft_mcp_controller.dart',
+    // Solo il nome della finestra di un'app ArtCraft, per l'estensione GNOME.
+    'lib/features/ai_assistant/tool_activity/window_pointer.dart',
     'lib/features/craft_apps/craft_suite.dart',
     'lib/features/craft_apps/craft_suite_provider.dart',
     'lib/features/craft_apps/craft_suite_service.dart',
@@ -210,6 +233,10 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/features/ai_assistant/vault/obsidian_app.dart',
   },
   'pw-record': {
+    // La mappa delle dipendenze: la riga compare solo su Linux.
+    'lib/core/platform/dependencies.dart',
+    // Solo nel ramo Linux dei servizi del primo avvio.
+    'lib/core/setup/io/setup_machine.dart',
     'lib/core/services/ambient_listening.dart',
     'lib/core/services/audio_source.dart',
     'lib/core/services/voice_input_service.dart',

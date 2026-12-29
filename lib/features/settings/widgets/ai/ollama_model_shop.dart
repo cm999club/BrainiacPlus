@@ -52,7 +52,7 @@ class OllamaModelShop extends ConsumerStatefulWidget {
 /// The colour belongs to the rows' states, not to the frame.
 final _groupInset = BoxDecoration(
   color: Colors.white.withValues(alpha: 0.04),
-  borderRadius: BorderRadius.circular(10),
+  borderRadius: BorderRadius.circular(7),
 );
 
 const _groupHeading = TextStyle(
@@ -178,55 +178,15 @@ class _OllamaModelShopState extends ConsumerState<OllamaModelShop> {
     final log = jobs.log?.trim() ?? '';
     final showLog = jobs.lastJob == OllamaJob.download && log.isNotEmpty;
 
-    return Column(
+    final label = Text(
+      context.l10n.osDownloadNew,
+      style: SettingsText.fieldLabel,
+    );
+    // The two ways to a new model: from the catalog, or by its name. Side by
+    // side where there is room ([_twoWays]), each with its label.
+    final fromCatalog = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.l10n.osDownloadNew, style: SettingsText.fieldLabel),
-        const SizedBox(height: 6),
-        if (recommended.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(8),
-            decoration: _groupInset,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    // A recommendation is a thumb up; green only the icon.
-                    Icon(AppIcons.thumbsUp, size: 13, color: HudTheme.ok),
-                    SizedBox(width: 6),
-                    Text(context.l10n.osRecommended, style: _groupHeading),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                for (final m in recommended)
-                  _RecommendedRow(
-                    key: ValueKey('ollama-shop.recommended.${m.name}'),
-                    model: m,
-                    installed: installedNames == null
-                        ? null
-                        : isInstalled(m.name),
-                    down: up == false,
-                    uses: ollamaInUse,
-                    pulling: jobs.downloadingModel == m.name,
-                    failed: jobs.failedDownload == m.name,
-                    onDownload: canPull
-                        ? () => _download(
-                            m.name,
-                            activate: true,
-                            sizeGB: m.sizeGB,
-                          )
-                        : null,
-                  ),
-              ],
-            ),
-          )
-        else if (recommendedAsync.isLoading)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(context.l10n.osSearching, style: SettingsText.helper),
-          ),
         if (catalogAsync.hasError && !catalogAsync.hasValue)
           Text(context.l10n.osNoCatalog, style: SettingsText.helper)
         else ...[
@@ -252,29 +212,118 @@ class _OllamaModelShopState extends ConsumerState<OllamaModelShop> {
             ),
           ],
         ],
-        const SizedBox(height: 12),
+      ],
+    );
+    final byName = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Text(context.l10n.osByName, style: SettingsText.fieldLabel),
         const SizedBox(height: 6),
         _freeName(canPull: canPull, down: up == false),
-        if (showLog) ...[
-          const SizedBox(height: 10),
-          // The outcome of the last pull, under the shop that started it:
-          // red when it failed, as every outcome of the tab.
-          SelectableText(
-            log,
-            key: const ValueKey('ollama-shop.outcome'),
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.4,
-              color: jobs.failedDownload != null
-                  ? SettingsText.errorColor
-                  : Colors.white.withValues(alpha: 0.6),
-            ),
-          ),
-        ],
       ],
     );
+
+    return LayoutBuilder(
+      builder: (context, c) {
+        // «Scrivi il nome qui sotto»: without a catalog, one under the
+        // other.
+        final wide =
+            c.maxWidth >= MediaQuery.textScalerOf(context).scale(_twoWays) &&
+            !(catalogAsync.hasError && !catalogAsync.hasValue);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!wide) ...[label, const SizedBox(height: 6)],
+            if (recommended.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(8),
+                decoration: _groupInset,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        // A recommendation is a thumb up; green only the icon.
+                        Icon(AppIcons.thumbsUp, size: 13, color: HudTheme.ok),
+                        SizedBox(width: 6),
+                        Text(context.l10n.osRecommended, style: _groupHeading),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    for (final m in recommended)
+                      _RecommendedRow(
+                        key: ValueKey('ollama-shop.recommended.${m.name}'),
+                        model: m,
+                        installed: installedNames == null
+                            ? null
+                            : isInstalled(m.name),
+                        down: up == false,
+                        uses: ollamaInUse,
+                        pulling: jobs.downloadingModel == m.name,
+                        failed: jobs.failedDownload == m.name,
+                        onDownload: canPull
+                            ? () => _download(
+                                m.name,
+                                activate: true,
+                                sizeGB: m.sizeGB,
+                              )
+                            : null,
+                      ),
+                  ],
+                ),
+              )
+            else if (recommendedAsync.isLoading)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  context.l10n.osSearching,
+                  style: SettingsText.helper,
+                ),
+              ),
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [label, const SizedBox(height: 6), fromCatalog],
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(child: byName),
+                ],
+              )
+            else ...[
+              fromCatalog,
+              const SizedBox(height: 12),
+              byName,
+            ],
+            if (showLog) ...[
+              const SizedBox(height: 10),
+              // The outcome of the last pull, under the shop that started it:
+              // red when it failed, as every outcome of the tab.
+              SelectableText(
+                log,
+                key: const ValueKey('ollama-shop.outcome'),
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: jobs.failedDownload != null
+                      ? SettingsText.errorColor
+                      : Colors.white.withValues(alpha: 0.6),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
+
+  /// From this width the catalog and the name to type stand side by side.
+  static const double _twoWays = 900;
 
   /// The catalog: what Ollama runs and does not have yet. A pick shows the
   /// model's card and its «Scarica»; it does not choose the chat model.
@@ -672,7 +721,7 @@ class _PickedModelCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         border: Border.all(color: color.withValues(alpha: 0.3)),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -9,19 +9,17 @@ import 'research_prompts.dart';
 /// source of notes for the research pipeline: NotebookLM's own grounded
 /// answers, one per question and notebook, each citing where it comes from.
 ///
-/// Only for a project the user linked to NotebookLM. The questions and the
-/// first search query leave the machine; nothing of the project's code does.
+/// Only for a project the user linked to NotebookLM. The questions leave the
+/// machine, and the addresses of the pages when the person asked to add them;
+/// nothing of the project's code does.
 class NotebookLmResearch implements NotebookResearch {
   /// A note is cut to this many characters: the pipeline does not cap them.
   static const maxNoteChars = 1500;
 
-  /// At most this many cited passages go after an answer, each cut to
-  /// [maxCitedChars].
-  static const maxCitations = 3;
-  static const maxCitedChars = 300;
+  /// How long NotebookLM gets to read the pages just added.
+  static const readingAllowance = Duration(minutes: 2);
 
-  /// On top of the NotebookLM research's own cap (3 or 8 minutes), the whole
-  /// gather gets this long for its questions.
+  /// The whole gather gets this long for its questions.
   static const questionsAllowance = Duration(minutes: 4);
 
   final NotebookLmClient client;
@@ -38,26 +36,25 @@ class NotebookLmResearch implements NotebookResearch {
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
-  /// With no link, nothing. Otherwise the project notebook first grows from a
-  /// NotebookLM research on [firstQuery] (it only says so when that fails),
-  /// then every question goes to the project notebook and to each shared one.
+  /// With no link, nothing. Otherwise [pages] join the project notebook (it
+  /// only says so when that fails) and, once NotebookLM has read them, every
+  /// question goes to the project notebook and to each shared one.
   ///
-  /// A question that fails is skipped. An expired login or a missing `nlm`
-  /// ends the gather with the [NlmException]: the next call would fail the
-  /// same way. When every question failed the last failure is thrown too, so
-  /// the research can say that NotebookLM gave nothing and why.
+  /// A question that fails is skipped. An access that does not work ends the
+  /// gather with the [NlmException]: the next call would fail the same way.
+  /// When every question failed the last failure is thrown too, so the
+  /// research can say that NotebookLM gave nothing and why.
   ///
-  /// [signal] is checked before every call to `nlm`, and handed to it: a
-  /// cancel kills the call in hand and ends the gather with
-  /// [AgentRunCancelled]. The whole gather has a deadline too, the research's
-  /// own cap plus [questionsAllowance]: past it no new question is asked and
-  /// the notes already in hand come back, with a status that says so.
+  /// [signal] is checked before every call, and handed to it: a cancel stops
+  /// the call in hand and ends the gather with [AgentRunCancelled]. The
+  /// questions have a deadline too, [questionsAllowance]: past it no new
+  /// question is asked and the notes already in hand come back, with a status
+  /// that says so.
   @override
   Future<List<SourceNote>> gather({
     required String projectPath,
     required List<String> questions,
-    required String firstQuery,
-    required bool deep,
+    List<String> pages = const [],
     void Function(String message)? onStatus,
     CancellationSignal? signal,
   }) async {
@@ -71,31 +68,30 @@ class NotebookLmResearch implements NotebookResearch {
       onStatus?.call('Progetto non collegato a NotebookLM');
       return const [];
     }
-    final deadline = _now().add(
-      (deep
-              ? NotebookLmClient.deepResearchTimeout
-              : NotebookLmClient.fastResearchTimeout) +
-          questionsAllowance,
-    );
 
-    if (firstQuery.trim().isNotEmpty) {
-      onStatus?.call(
-        deep
-            ? 'NotebookLM: ricerca profonda, può volerci qualche minuto'
-            : 'NotebookLM: ricerca',
-      );
+    if (pages.isNotEmpty) {
+      onStatus?.call('NotebookLM: aggiungo le pagine lette');
       try {
-        await client.research(
+        final sent = await client.addUrls(
           link.notebookId,
-          firstQuery,
-          deep: deep,
+          pages,
           signal: signal,
         );
+        if (sent.added > 0) {
+          onStatus?.call('NotebookLM: legge le pagine nuove');
+          await client.settle(
+            link.notebookId,
+            most: readingAllowance,
+            signal: signal,
+          );
+        }
       } on NlmException catch (e) {
-        if (_endsTheGather(e)) rethrow;
-        onStatus?.call('NotebookLM: la ricerca non è riuscita (${e.message})');
+        if (e.failure.endsEverything) rethrow;
+        onStatus?.call('NotebookLM: pagine non aggiunte (${e.message})');
       }
     }
+    checkpoint();
+    final deadline = _now().add(questionsAllowance);
 
     final shared = <String>[];
     for (final id in sharedNotebookIds) {
@@ -107,7 +103,6 @@ class NotebookLmResearch implements NotebookResearch {
       }
       shared.add(clean);
     }
-    checkpoint();
     final titles = shared.isEmpty
         ? const <String, String>{}
         : await _titles(signal);
@@ -127,7 +122,6 @@ class NotebookLmResearch implements NotebookResearch {
     var late = false;
     for (final nb in notebooks) {
       if (late) break;
-      Map<String, NlmSource>? known; // read once per notebook, when needed
       for (final question in asked) {
         checkpoint();
         if (_now().isAfter(deadline)) {
@@ -139,28 +133,18 @@ class NotebookLmResearch implements NotebookResearch {
         }
         done++;
         onStatus?.call('NotebookLM $done/$total');
-        final NlmAnswer answer;
         try {
-          answer = await client.query(nb.id, question, signal: signal);
+          final answer = await client.query(nb.id, question, signal: signal);
+          notes.add(_note(nb, answer, isProject: nb.id == link.notebookId));
         } on NlmException catch (e) {
-          if (_endsTheGather(e)) rethrow;
+          if (e.failure.endsEverything) rethrow;
           lastFailure = e;
-          continue;
         }
-        checkpoint();
-        known ??= await _sourcesOf(nb.id, signal);
-        notes.add(
-          _note(nb, answer, known, isProject: nb.id == link.notebookId),
-        );
       }
     }
     if (notes.isEmpty && lastFailure != null) throw lastFailure;
     return notes;
   }
-
-  /// What retrying would not change: the login or the binary is the problem.
-  static bool _endsTheGather(NlmException e) =>
-      e.failure == NlmFailure.authExpired || e.failure == NlmFailure.missing;
 
   /// Notebook id → title, from the account. Titles are only for the notes:
   /// a list that cannot be read leaves them with a plain name.
@@ -171,66 +155,29 @@ class NotebookLmResearch implements NotebookResearch {
           nb.id: nb.title,
       };
     } on NlmException catch (e) {
-      if (_endsTheGather(e)) rethrow;
+      if (e.failure.endsEverything) rethrow;
       return const {};
     }
   }
 
-  /// The sources of a notebook by id, to name and address what an answer
-  /// cites. A list that cannot be read only costs the notes their own address.
-  Future<Map<String, NlmSource>> _sourcesOf(
-    String notebookId,
-    CancellationSignal? signal,
-  ) async {
-    try {
-      return {
-        for (final s in await client.sources(notebookId, signal: signal))
-          s.id: s,
-      };
-    } on NlmException catch (e) {
-      if (_endsTheGather(e)) rethrow;
-      return const {};
-    }
-  }
-
-  SourceNote _note(
-    _Target nb,
-    NlmAnswer answer,
-    Map<String, NlmSource> known, {
-    required bool isProject,
-  }) {
-    NlmSource? cited;
-    for (final r in answer.references) {
-      cited = known[r.sourceId];
-      if (cited != null) break;
-    }
-    final own = cited?.url;
-    final label = cited == null || cited.title.trim().isEmpty
+  SourceNote _note(_Target nb, NlmAnswer answer, {required bool isProject}) {
+    final cited = answer.references.firstOrNull;
+    final label = cited == null || cited.title.isEmpty
         ? 'risposta'
-        : cited.title.trim();
+        : cited.title;
     final name = nb.title.trim().isNotEmpty
         ? nb.title.trim()
         : (isProject ? 'NotebookLM' : 'Biblioteca condivisa');
 
-    // NotebookLM's own [1] markers would be read as the research's [n].
+    // A [1] of NotebookLM's would be read as the research's [n].
     final text = _withoutCitationMarkers(answer.answer, {
-      for (final r in answer.references)
-        if (r.number > 0) r.number,
+      for (var i = 1; i <= answer.references.length; i++) i,
     }).trim();
-    final passages = <String>[];
-    for (final r in answer.references) {
-      final passage = _cut(r.citedText.trim(), maxCitedChars);
-      if (passage.isEmpty || passages.contains(passage)) continue;
-      passages.add(passage);
-      if (passages.length == maxCitations) break;
-    }
     return SourceNote(
-      url: own != null && own.isNotEmpty
-          ? own
-          : NotebookLmClient.notebookUrl(nb.id),
+      url: cited?.url ?? NotebookLmClient.notebookUrl(nb.id),
       title: '$name: $label',
       provider: 'notebooklm',
-      note: _cut([text, ...passages].join('\n'), maxNoteChars),
+      note: _cut(text, maxNoteChars),
     );
   }
 

@@ -1496,7 +1496,7 @@ class _StepPlanState extends ConsumerState<StepPlan>
     // Opaque: no star of the sky behind the words.
     fillColor: Color.alphaBlend(Neon.lilac.withValues(alpha: 0.11), Neon.night),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(7),
       borderSide: BorderSide.none,
     ),
   );

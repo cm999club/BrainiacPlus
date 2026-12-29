@@ -7,6 +7,7 @@ import '../../../../../core/model_params/backend_caps.dart';
 import '../../../../../core/model_params/model_profile.dart';
 import '../../../../../core/model_params/param_probe.dart';
 import '../../../../../core/model_params/rejection.dart';
+import '../../../../../core/services/engine_family.dart';
 import '../../../../../core/services/local_ai_presets.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../ai_assistant/controllers/chat_scope.dart'
@@ -400,13 +401,13 @@ class _Result extends StatelessWidget {
     );
   }
 
-  /// «Qwen (llama.cpp) · qwen3.8-27b · Profilo Chat · Risposta» and, on the
+  /// «Ollama · qwen3.8-27b · Profilo Chat · Risposta» and, on the
   /// next line of thought, the HTTP status, the time, the tokens and why it
   /// stopped.
   static String _summary(_Ran ran, AppLocalizations t) {
     final r = ran.report;
     final what = t.ppWhat(
-      LocalAiPresets.label(ran.engine),
+      EngineFamily.of(ran.engine).label,
       ran.model,
       profileLabel(ran.profile, t),
       useLabel(ran.use, t),

@@ -81,6 +81,9 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   `ChatTurns.swift` e `ChatMarkdown.swift`: cambiano insieme, il contratto è
   `turns` in `session_chat_read.json`. Senza `run` (computer di prima) un
   passo si riconosce dalle intestazioni di `toolResultMarkdown`.
+- Il globo nella chat del telefono dice internet **del computer** (`internet`
+  in `status.get`, evento `internet.changed`), dove lavora l'agente; la rete
+  del telefono la dice il collegamento quando cade.
 - `focus.get` dice `readsWhileWorking`: un messaggio mandato mentre l'agente
   lavora in quella chat entra nel compito.
 - **Box e domande in chat** (utente, 2026-12-27: la chat del telefono allineata
@@ -147,6 +150,12 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
   `project.files`, `project.file` in sola lettura. Percorsi relativi
   controllati pezzo per pezzo senza seguire link, niente nascosti né chiavi,
   testo filtrato da `scrubOutgoing`, immagini come miniatura PNG.
+- **Brand** (`phone_brand.dart`, dal 2026-12-28): `project.brand` e
+  `project.brand.image` in lettura; `project.brand.set` cambia nome, frase,
+  colori, temi e caratteri da ogni telefono collegato (mai uno «legacy»),
+  solo i campi toccati e solo sulla versione letta (`rev`, se no `changed`:
+  il telefono rilegge e rimette le sue modifiche sopra). File, logo e
+  «Applica» restano sul computer.
 - «Affida un compito» è `chat.new` + `chat.send` con l'app nominata.
 - **Thread** (`phone_project_threads.dart`, `phone_api/phone_threads.dart`):
   `threads.list` e `threads.get` per ogni telefono, evento `thread.changed`.
@@ -169,14 +178,6 @@ del codice sul computer: `lib/features/devices/README.md`; per iPhone:
 | Android | app completa; «Modelli» si apre dalla Home (`phone/models/`), con le stesse azioni dell'iPhone |
 | iPhone, iPad | le stesse sezioni del computer (`Router.swift`): Plancia, Progetti, Chat, Agenti, Automazioni, Modelli, Macchina, Voce, nuovo progetto, fuori casa. Mancano invio dei file e strada diretta. `ios-build` la compila e fotografa le schermate nel Simulatore; su un dispositivo vero l'ha aperta solo l'utente (iPad M4, 2026-12-26, versione di prima) |
 
-- **App creative dentro l'iPad** (`CraftWeb.swift`, `Craft*.swift`): solo la
-  versione per il web di chi le fa, a versione e SHA-256 fissati, servita
-  dall'app su `127.0.0.1:9470`. iPadOS non lascia avviare altri programmi:
-  niente Docker, npm né terminale.
-- **Progetti dentro l'iPad** (`Tablet{Workspace,Command,Work,Projects}.swift`):
-  il modello locale ci lavora coi comandi dell'app, solo nella cartella del
-  progetto; ogni riscrittura passa da `TabletWorkspace.write`, che tiene la
-  versione di prima.
 - **Aspetto di iPhone e iPad** (scelta dell'utente del 2026-12-26): l'identità
   di BrainiacPlus si sente sempre (notte, vetro, «lei», copertine), un po' di
   stile Apple resta in navigazione, tastiera e gesti; mai schermate bianche di

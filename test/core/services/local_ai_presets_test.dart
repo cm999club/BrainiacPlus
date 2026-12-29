@@ -72,10 +72,10 @@ void main() {
   group('llamacpp preset (Qwen3.8-27B on :8081)', () {
     test('parses and labels', () {
       expect(LocalAiPresets.parse('llamacpp'), LocalAiBackend.llamacpp);
-      expect(LocalAiPresets.label(LocalAiBackend.llamacpp), 'Qwen (llama.cpp)');
+      expect(LocalAiPresets.label(LocalAiBackend.llamacpp), 'Qwen');
       expect(
         LocalAiPresets.labelForUrl('${LocalAiPresets.llamacppBaseUrl}/v1'),
-        'Qwen (llama.cpp)',
+        'Qwen',
       );
     });
 

@@ -409,6 +409,12 @@ struct ChatView: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // Scollegato, l'ultima lettura non è più vera.
+            if session.isOpen, let internet = session.status?.internet {
+                ToolbarItem(placement: .primaryAction) {
+                    ComputerInternetGlobe(internet: internet)
+                }
+            }
             if isRunning {
                 ToolbarItem(placement: .primaryAction) {
                     Button {

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/bar/bar_metrics.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../providers/device_link_providers.dart';
 import '../target/device_target.dart';
@@ -74,7 +75,7 @@ class DeviceTargetSelector extends ConsumerWidget {
         ),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(BarMetrics.buttonRadius),
           border: Border.all(color: color.withValues(alpha: 0.45)),
         ),
         child: Row(

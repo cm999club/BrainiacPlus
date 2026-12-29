@@ -254,7 +254,7 @@ class _ModelRowState extends ConsumerState<_ModelRow> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(
           color: m.isLoaded
               ? HudTheme.ok.withValues(alpha: 0.5)

@@ -1,5 +1,5 @@
-// Edit mode from the shell: Ctrl+Shift+P and the sidebar open it (closing the
-// chat; from a pushed page the sidebar goes back to the board first), Esc
+// Edit mode from the shell: Ctrl+Shift+P and the Isola open it (closing the
+// chat; from a pushed page the Isola goes back to the board first), Esc
 // leaves it before anything else, opening the chat, another tab or a pushed
 // page leaves it and writes a drag still waiting for its debounce, and the
 // shortcuts keep answering once it is gone.
@@ -12,7 +12,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:brainiac_plus/core/navigation/leave_guards.dart';
-import 'package:brainiac_plus/core/widgets/app_sidebar.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_menu.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_workspace.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_controller.dart';
 import 'package:brainiac_plus/features/dashboard/board/board_grid.dart';
@@ -38,7 +38,7 @@ Future<ProviderContainer> _pumpShell(WidgetTester tester) async {
   final container = ProviderContainer(
     overrides: [
       ...dashboardShellOverrides(),
-      // The sidebar's footer asks the backend: not from a widget test.
+      // The open Isola asks the backend: not from a widget test.
       backendStatusProvider.overrideWith(
         (ref) async => (primary: true, fallback: null),
       ),
@@ -54,7 +54,7 @@ Future<ProviderContainer> _pumpShell(WidgetTester tester) async {
   return container;
 }
 
-/// A frame, then long enough for the chat, the sidebar or a switch to land.
+/// A frame, then long enough for the chat, the Isola or a switch to land.
 Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
@@ -139,17 +139,17 @@ void main() {
     await _drain(tester, container);
   });
 
-  testWidgets('the sidebar «Personalizza plancia» enters edit mode', (
+  testWidgets('«Personalizza plancia» in the open Isola enters edit mode', (
     tester,
   ) async {
     final container = await _pumpShell(tester);
 
     await _press(tester, [_ctrl, LogicalKeyboardKey.keyB]);
-    // The row of the sidebar: «Azioni rapide» on the board has a button of
+    // The row of the Isola: «Azioni rapide» on the board has a button of
     // the same name.
     await tester.tap(
       find.descendant(
-        of: find.byType(AppSidebar),
+        of: find.byType(IslandMenu),
         matching: find.text('Personalizza plancia'),
       ),
     );
@@ -166,7 +166,7 @@ void main() {
     final container = await _pumpShell(tester);
     await _pushPage(tester);
 
-    await tester.tap(find.text('Apri il menu'));
+    await tester.tap(find.text('Apri l\'Isola'));
     await _settle(tester);
     await tester.tap(find.text('Personalizza plancia'));
     await _settle(tester);
@@ -249,7 +249,7 @@ void main() {
     });
     addTearDown(remove);
 
-    await tester.tap(find.text('Apri il menu'));
+    await tester.tap(find.text('Apri l\'Isola'));
     await _settle(tester);
     await tester.tap(find.text('Personalizza plancia'));
     await _settle(tester);
@@ -266,7 +266,7 @@ void main() {
 const _pageTransition = Duration(milliseconds: 100);
 
 /// Pushes an opaque page over the shell, with a button that opens the
-/// sidebar the way its hamburger would; pumps nothing. Its own short
+/// Isola; pumps nothing. Its own short
 /// transition, not the platform's, so a test knows when it covers the shell.
 void _startPush(WidgetTester tester) {
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -280,8 +280,8 @@ void _startPush(WidgetTester tester) {
             children: [
               const Text('Pagina spinta'),
               TextButton(
-                onPressed: () => showAppSidebar(context),
-                child: const Text('Apri il menu'),
+                onPressed: () => showIslandMenu(context),
+                child: const Text('Apri l\'Isola'),
               ),
             ],
           ),

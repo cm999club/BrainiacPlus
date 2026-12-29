@@ -692,7 +692,7 @@ class _ShapeTiles extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.25),
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 4,

@@ -496,7 +496,7 @@ class _Stat extends StatelessWidget {
           color: (accent ?? Colors.white).withValues(
             alpha: accent == null ? 0.05 : 0.1,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: (accent ?? Colors.white).withValues(alpha: 0.1),
           ),
@@ -874,12 +874,12 @@ class _GalleryTileState extends State<_GalleryTile> {
           onTap: widget.onTap,
           onHover: (v) => setState(() => _hot = v),
           onFocusChange: (v) => setState(() => _hot = v),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(9),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(9),
               color: Colors.white.withValues(alpha: _hot ? 0.08 : 0.04),
               border: Border.all(
                 color: _hot

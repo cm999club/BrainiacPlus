@@ -164,11 +164,12 @@ void main() {
       }
     });
 
-    test('one phrase per wizard step but GitHub, then none', () {
+    test('one phrase per wizard step but services and GitHub, then none', () {
       expect(
-        [for (var i = 0; i < 7; i++) BrandVoiceLine.forWizardStep(i)],
+        [for (var i = 0; i < 8; i++) BrandVoiceLine.forWizardStep(i)],
         [
           BrandVoiceLine.welcome,
+          null,
           BrandVoiceLine.brain,
           BrandVoiceLine.voice,
           BrandVoiceLine.phone,

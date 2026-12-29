@@ -61,6 +61,7 @@ final _run = <Map<String, Object?>>[
 
 void main() {
   final skip = phonePngSetup();
+  late FakeSessionClient client;
 
   Future<void> chat(
     WidgetTester tester,
@@ -72,7 +73,7 @@ void main() {
     Map<String, Object?> Function()? access,
     void Function(FakeSessionClient)? onClient,
   }) async {
-    final client = pngClient();
+    client = pngClient();
     onClient?.call(client);
     if (access != null) {
       client.handlers['agent.access'] = (_) async => access();
@@ -121,6 +122,26 @@ void main() {
   testWidgets('chat-risposta', skip: skip, (tester) async {
     await chat(tester, 'chat-risposta', _run, height: 1000);
   });
+
+  for (final (name, internet) in [
+    ('chat-rete-ok', 'online'),
+    ('chat-rete-cade', 'offline'),
+  ]) {
+    testWidgets(name, skip: skip, (tester) async {
+      await chat(
+        tester,
+        name,
+        _run,
+        prepare: (tester) async {
+          for (final state in {'online', internet}) {
+            client.push('internet.changed', {'internet': state});
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+        },
+      );
+    });
+  }
 
   testWidgets('chat-passaggi', skip: skip, (tester) async {
     await chat(

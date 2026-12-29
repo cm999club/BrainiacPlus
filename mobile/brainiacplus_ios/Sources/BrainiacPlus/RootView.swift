@@ -10,7 +10,6 @@ struct RootView: View {
     @Bindable var client: LinkClient
     @Bindable var session: SessionClient
     let tablet: TabletChat
-    let craft: CraftStore
     let router: Router
 
     @Environment(\.horizontalSizeClass) private var width
@@ -93,12 +92,11 @@ struct RootView: View {
     @ViewBuilder private func root(_ section: AppSection) -> some View {
         switch section {
         case .dashboard: DashboardView(session: session, client: client, tablet: tablet)
-        case .projects: ProjectsView(session: session, tablet: tablet)
+        case .projects: ProjectsView(session: session)
         case .chat: ChatHomeView(session: session, tablet: tablet)
         case .agents: AgentsView(session: session)
         case .automations: AutomationsView(session: session)
         case .models: ModelsView(session: session, tablet: tablet)
-        case .apps: CraftAppsView(store: craft)
         case .machine: MachineView(session: session)
         case .voice: VoiceView(client: client)
         }
@@ -115,15 +113,12 @@ struct RootView: View {
         case .thread(let project, let id, let title):
             ThreadView(project: project, id: id, title: title, session: session)
         case .skills(let project): SkillsView(project: project, session: session)
-        case .identity(let project): IdentityView(project: project, session: session)
+        case .brand(let project): BrandView(project: project, session: session)
+        case .brandPicture(let project, let file):
+            BrandPictureView(project: project, file: file, session: session)
         case .chats(let project): ChatsListView(project: project, session: session)
         case .chat(let chat): ChatView(chat: chat.ref, title: chat.title, draft: chat.draft, session: session)
         case .tabletChat(let model): TabletChatView(chat: tablet, model: model)
-        case .newTabletProject: NewTabletProjectView(store: tablet.projects)
-        case .tabletProject(let project): TabletProjectView(project: project, chat: tablet)
-        case .tabletFolder(let project, let dir): TabletFolderView(project: project, dir: dir)
-        case .tabletFile(let project, let path): TabletFileView(project: project, path: path)
-        case .tabletWork(let project, let model): TabletChatView(chat: tablet, model: model, project: project)
         case .newAutomation: NewAutomationView(session: session)
         case .link: LinkView(client: client)
         case .licences: LicencesView()
@@ -150,7 +145,7 @@ private struct Sidebar: View {
         VStack(alignment: .leading, spacing: 0) {
             Brand().padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 14)
             VStack(spacing: 2) {
-                ForEach(AppSection.here) { section in
+                ForEach(AppSection.allCases) { section in
                     SidebarRow(
                         section: section, selected: router.section == section,
                         badge: section == .agents ? session.interactions.count : 0
@@ -276,7 +271,7 @@ private struct TopBar: View {
     static let height: CGFloat = 68
 
     private static let pill: [AppSection] = [.dashboard, .projects, .chat, .agents, .models]
-    private static let icons: [AppSection] = [.automations, .apps, .machine, .voice].filter(AppSection.here.contains)
+    private static let icons: [AppSection] = [.automations, .machine, .voice]
 
     var body: some View {
         ViewThatFits(in: .horizontal) {

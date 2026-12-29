@@ -17,8 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'research_panel_harness.dart';
 
-import '../../support/find_tooltip.dart';
-
 void main() {
   late Directory proj;
   setUp(() => proj = Directory.systemTemp.createTempSync('descpanel'));
@@ -27,7 +25,12 @@ void main() {
   Widget host({List<Override> overrides = const []}) => ProviderScope(
     overrides: overrides,
     child: MaterialApp(
-      home: Scaffold(body: ProjectDescriptionPanel(projectPath: proj.path)),
+      home: Scaffold(
+        body: ProjectDescriptionPanel(
+          initialView: DescriptionView.text,
+          projectPath: proj.path,
+        ),
+      ),
     ),
   );
 
@@ -63,7 +66,10 @@ void main() {
                 child: SizedBox(
                   width: width,
                   height: 600,
-                  child: ProjectDescriptionPanel(projectPath: proj.path),
+                  child: ProjectDescriptionPanel(
+                    initialView: DescriptionView.text,
+                    projectPath: proj.path,
+                  ),
                 ),
               ),
             ),
@@ -72,11 +78,11 @@ void main() {
       );
     }
 
-    /// The header's title row: what the 60 % share is a share of.
-    double rowWidth(double panel) => panel - 24;
+    /// The header's width inside its margins.
+    double rowWidth(double panel) => panel - 32;
 
-    testWidgets('at 240 px it is the icon alone, with «Approfondisci» as its '
-        'tooltip, within its 60 % of the header', (t) async {
+    testWidgets('at 240 px it has a line of its own under the title, label '
+        'and all, and the badge still has some room beside it', (t) async {
       File(
         '${proj.path}/pubspec.yaml',
       ).writeAsStringSync('name: app\ndescription: A rainbow demo\n');
@@ -84,15 +90,9 @@ void main() {
       expect(t.takeException(), isNull);
       final button = find.byType(ResearchButton);
       expect(
-        find.descendant(of: button, matching: find.text('Approfondisci')),
-        findsNothing,
+        t.getTopLeft(button).dy,
+        greaterThan(t.getBottomLeft(find.text('Descrizione del progetto')).dy),
       );
-      expect(
-        find.descendant(of: button, matching: findTooltip('Approfondisci')),
-        findsOneWidget,
-      );
-      expect(t.getSize(button).width, lessThanOrEqualTo(rowWidth(240) * 0.6));
-      // The badge still has some room beside it.
       expect(
         t.getSize(find.text('da pubspec.yaml / package.json')).width,
         greaterThan(0),
@@ -124,7 +124,7 @@ void main() {
           expect(t.takeException(), isNull, reason: 'badge $badge at $width');
           expect(
             t.getSize(find.byType(ResearchButton)).width,
-            lessThanOrEqualTo(rowWidth(width) * 0.6),
+            lessThanOrEqualTo(rowWidth(width)),
             reason: 'badge $badge at $width',
           );
         }
@@ -139,7 +139,7 @@ void main() {
         expect(t.takeException(), isNull, reason: 'at $width');
         expect(
           t.getSize(find.byType(ResearchButton)).width,
-          lessThanOrEqualTo(rowWidth(width) * 0.6),
+          lessThanOrEqualTo(rowWidth(width)),
           reason: 'at $width',
         );
       }
@@ -310,6 +310,7 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: ProjectDescriptionPanel(
+              initialView: DescriptionView.text,
               projectPath: proj.path,
               onSaved: () => saved++,
             ),
@@ -429,6 +430,7 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: ProjectDescriptionPanel(
+                initialView: DescriptionView.text,
                 projectPath: proj.path,
                 onSaved: () => saved++,
               ),
@@ -465,6 +467,7 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: ProjectDescriptionPanel(
+                initialView: DescriptionView.text,
                 projectPath: proj.path,
                 onSaved: () => saved++,
               ),
@@ -491,6 +494,7 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: ProjectDescriptionPanel(
+                initialView: DescriptionView.text,
                 projectPath: proj.path,
                 onSaved: () => saved.add(1),
               ),
@@ -753,7 +757,11 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           home: Scaffold(
-            body: ProjectDescriptionPanel(projectPath: proj.path, dirty: dirty),
+            body: ProjectDescriptionPanel(
+              initialView: DescriptionView.text,
+              projectPath: proj.path,
+              dirty: dirty,
+            ),
           ),
         ),
       ),

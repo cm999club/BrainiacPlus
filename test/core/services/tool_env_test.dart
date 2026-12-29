@@ -98,7 +98,7 @@ void main() {
       expect((await p.check('go')).state, ToolState.ok);
       final rust = await p.check('cargo');
       expect(rust.state, ToolState.missing);
-      expect(rust.installHint, contains('apt install cargo'));
+      expect(rust.installHint, contains('rustup.rs'));
     });
 
     test('a minimum version is checked only when asked', () async {
@@ -196,10 +196,38 @@ void main() {
     expect(dirs, contains('/usr/local/bin'));
   });
 
-  test('Windows: no unix tool folders are added', () {
-    expect(
-      toolDirs(env: {'USERPROFILE': r'C:\Users\u'}, os: HostOs.windows),
-      isEmpty,
-    );
+  group('Windows', () {
+    const env = {
+      'USERPROFILE': r'C:\Users\u',
+      'LocalAppData': r'C:\Users\u\AppData\Local',
+      'ProgramFiles': r'C:\Program Files',
+      'Path': r'C:\Windows;C:\PROGRAM FILES\nodejs',
+    };
+
+    test('no folder that is not there, and no unix one', () {
+      expect(toolDirs(env: env, os: HostOs.windows), isEmpty);
+    });
+
+    test('what winget installed after the app opened is found', () {
+      final there = {
+        r'C:\Users\u\AppData\Local\Microsoft\WinGet\Links',
+        r'C:\Program Files\nodejs',
+        r'C:\Program Files\Go\bin',
+      };
+      final result = toolEnv(
+        base: env,
+        jdkCandidates: const [],
+        os: HostOs.windows,
+        isDirectory: there.contains,
+      );
+      // Same name of the variable, `;` between folders, none twice.
+      expect(result.containsKey('PATH'), isFalse);
+      expect(
+        result['Path'],
+        r'C:\Windows;C:\PROGRAM FILES\nodejs;'
+        r'C:\Users\u\AppData\Local\Microsoft\WinGet\Links;'
+        r'C:\Program Files\Go\bin',
+      );
+    });
   });
 }

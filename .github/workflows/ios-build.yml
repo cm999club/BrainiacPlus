@@ -1,69 +1,80 @@
-# Trial branch only: a Mac prepares, once, the parts of the iPad app that
-# cannot be compiled elsewhere (icon catalog and MLX's Metal shaders).
-# Nothing is signed or uploaded to Apple here, and no secret is read.
+# The iPhone and iPad app (mobile/brainiacplus_ios). Two jobs:
+# - protocol: `swift test` of BrainiacLink on Linux, against the fixtures
+#   shared with the desktop (cheap, runs on every change of the folder);
+# - app: on a Mac, compiles the SwiftUI target for the iOS Simulator from
+#   Package.swift, so without MLX (the build xtool makes). Then builds the
+#   Xcode project (with MLX, which `ios-testflight` also compiles for a real
+#   device), runs it in the iPad and iPhone simulators with the example
+#   answers of the protocol fixtures and keeps the screenshots (artifact
+#   `ios-screens`), so a layout can be looked at without a device. It does
+#   not prove that the app works on an iPhone. macOS minutes are free on
+#   public repositories only, so on a private copy this job runs when
+#   started by hand.
+#   One job, not two: when GitHub is short of Macs it cancels a job that
+#   waited 15 minutes, and every job asks for a Mac of its own.
 name: ios-build
 
 on:
+  push:
+    branches: [main]
+    paths: ['mobile/brainiacplus_ios/**', '.github/workflows/ios-build.yml']
+  pull_request:
+    paths: ['mobile/brainiacplus_ios/**', '.github/workflows/ios-build.yml']
   workflow_dispatch:
-    inputs:
-      only:
-        required: false
-        default: ''
-      mac:
-        description: Which of GitHub's Macs to ask for
-        required: false
-        default: macos-latest
 
 permissions:
   contents: read
 
+# A newer commit of the same branch makes the older run useless: its Mac is
+# for someone else.
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  parts:
-    runs-on: ${{ inputs.mac }}
-    timeout-minutes: 45
+  protocol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.1
     defaults:
       run:
         working-directory: mobile/brainiacplus_ios
     steps:
       - uses: actions/checkout@v4
-      - name: Use the newest Xcode on this Mac
-        run: |
-          ls -d /Applications/Xcode*.app
-          newest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)
-          sudo xcode-select -s "$newest"
-          xcodebuild -version
-      - name: Install XcodeGen
-        run: |
-          # Homebrew has no ready-made copy for Intel Macs: take the project's own.
-          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
-            https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version
-      - name: Generate the Xcode project
-        run: xcodegen generate --spec project.yml
+      - run: swift test
+
+  app:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile/brainiacplus_ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: >-
+          xcodebuild build
+          -scheme BrainiacPlus
+          -destination 'generic/platform=iOS Simulator'
+          -skipPackagePluginValidation
+          CODE_SIGNING_ALLOWED=NO
+      - run: brew install xcodegen
+      - run: xcodegen generate --spec project.yml
+      # Xcode 26 ships without the Metal compiler; MLX needs it.
       - name: Install the Metal toolchain
         run: xcodebuild -downloadComponent MetalToolchain
-      - name: Compile for iPhone (unsigned)
+      - name: Build for the simulator (debug)
         run: |
           xcodebuild -project BrainiacPlus.xcodeproj -scheme BrainiacPlus \
-            -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 60
           exit "${PIPESTATUS[0]}"
-      - name: Collect everything but the program
-        run: |
-          app="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/BrainiacPlus.app"
-          mkdir -p "$RUNNER_TEMP/parts"
-          (cd "$app" && find . -type f -exec ls -l {} \; ) > "$RUNNER_TEMP/parts/list.txt"
-          otool -l "$app/BrainiacPlus" | grep -A6 LC_BUILD_VERSION > "$RUNNER_TEMP/parts/build-version.txt"
-          rsync -a --exclude /BrainiacPlus "$app/" "$RUNNER_TEMP/parts/app/"
-          plutil -convert xml1 "$RUNNER_TEMP/parts/app/Info.plist"
-          cd "$RUNNER_TEMP/parts" && find . -type f -exec shasum -a 256 {} \; > ../SHA256SUMS && mv ../SHA256SUMS .
-          cat list.txt build-version.txt
+      - name: Take the screenshots
+        run: tool/screens.sh build/Build/Products/Debug-iphonesimulator/BrainiacPlus.app screens
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: ios-parts
-          path: ${{ runner.temp }}/parts
-          if-no-files-found: error
-          retention-days: 30
+          name: ios-screens
+          path: mobile/brainiacplus_ios/screens
+          if-no-files-found: warn

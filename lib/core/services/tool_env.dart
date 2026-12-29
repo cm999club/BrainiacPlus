@@ -14,11 +14,25 @@ import 'package:brainiac_plus/core/platform/user_home.dart';
 /// On macOS also Homebrew's folders: an app opened from the Finder gets
 /// `/usr/bin:/bin:/usr/sbin:/sbin` only, and node, uv, go and docker from
 /// Homebrew answered «command not found».
-List<String> toolDirs({Map<String, String>? env, HostOs? os}) {
+///
+/// On Windows the folders winget's installers use: PATH is read once, when
+/// the app opens, so what was installed after that is not on it until the
+/// app is opened again.
+List<String> toolDirs({
+  Map<String, String>? env,
+  HostOs? os,
+  bool Function(String path)? isDirectory,
+}) {
+  final there = isDirectory ?? (d) => Directory(d).existsSync();
   final e = env ?? Platform.environment;
   final host = os ?? hostOsFrom(Platform.operatingSystem);
   final home = userHomeFrom(e) ?? '';
-  if (host == HostOs.windows) return const [];
+  if (host == HostOs.windows) {
+    return [
+      for (final d in _windowsToolDirs(e, home))
+        if (there(d)) d,
+    ];
+  }
   final candidates = <String>[
     if (host == HostOs.macos) ...['/opt/homebrew/bin', '/usr/local/bin'],
     if (home.isNotEmpty) ...[
@@ -36,8 +50,47 @@ List<String> toolDirs({Map<String, String>? env, HostOs? os}) {
   final seen = <String>{};
   return [
     for (final c in candidates)
-      if (seen.add(c) && Directory(c).existsSync()) c,
+      if (seen.add(c) && there(c)) c,
   ];
+}
+
+Set<String> _windowsToolDirs(Map<String, String> env, String home) {
+  final local = windowsVariable(env, 'LOCALAPPDATA');
+  final programs = windowsVariable(env, 'ProgramFiles') ?? r'C:\Program Files';
+  return {
+    if (local != null) ...[
+      // One link per program that comes as a plain file: uv, Bun, Ninja,
+      // FFmpeg, age, adb, llama-server, lychee.
+      '$local\\Microsoft\\WinGet\\Links',
+      '$local\\Programs\\Python\\Python313',
+      '$local\\Programs\\Ollama',
+      // Unpacked by hand: winget does not have it.
+      '$local\\Programs\\Obscura',
+      '$local\\bin\\NASM',
+    ],
+    '$programs\\nodejs',
+    '$programs\\Go\\bin',
+    '$programs\\Git\\cmd',
+    '$programs\\GitHub CLI',
+    '$programs\\CMake\\bin',
+    '$programs\\NASM',
+    if (home.isNotEmpty) ...[
+      '$home\\.cargo\\bin',
+      '$home\\.bun\\bin',
+      '$home\\go\\bin',
+      '$home\\flutter\\bin',
+    ],
+  };
+}
+
+/// Windows spells its variables as it likes (`Path`, `ProgramFiles`).
+String? windowsVariable(Map<String, String> env, String name) {
+  for (final MapEntry(:key, :value) in env.entries) {
+    if (key.toUpperCase() == name.toUpperCase() && value.isNotEmpty) {
+      return value;
+    }
+  }
+  return null;
 }
 
 /// nvm's node for this user: the version the `default` alias pins when it
@@ -103,11 +156,20 @@ String? javaHomeFor(Map<String, String> env, {List<String>? jdkCandidates}) {
 }
 
 /// The tool folders [base]'s PATH doesn't already contain.
-List<String> _missing(Map<String, String> base, String? javaHome) {
-  final have = (base['PATH'] ?? '').split(':').toSet();
+List<String> _missing(
+  Map<String, String> base,
+  String? javaHome, {
+  HostOs? os,
+  bool Function(String path)? isDirectory,
+}) {
+  final windows =
+      (os ?? hostOsFrom(Platform.operatingSystem)) == HostOs.windows;
+  final path = base[pathVariableName(base)] ?? '';
+  String same(String d) => windows ? d.toLowerCase() : d;
+  final have = splitPathList(path, windows: windows).map(same).toSet();
   return [
-    for (final d in toolDirs(env: base))
-      if (!have.contains(d)) d,
+    for (final d in toolDirs(env: base, os: os, isDirectory: isDirectory))
+      if (!have.contains(same(d))) d,
     if (javaHome != null && !have.contains('$javaHome/bin')) '$javaHome/bin',
   ];
 }
@@ -122,14 +184,22 @@ List<String> _missing(Map<String, String> base, String? javaHome) {
 Map<String, String> toolEnv({
   Map<String, String>? base,
   List<String>? jdkCandidates,
+  HostOs? os,
+  bool Function(String path)? isDirectory,
 }) {
   final env = Map<String, String>.of(base ?? Platform.environment);
   final javaHome = javaHomeFor(env, jdkCandidates: jdkCandidates);
   if (javaHome != null) env['JAVA_HOME'] = javaHome;
-  final extra = _missing(env, javaHome);
+  final extra = _missing(env, javaHome, os: os, isDirectory: isDirectory);
   if (extra.isEmpty) return env;
-  final path = env['PATH'] ?? '';
-  env['PATH'] = [if (path.isNotEmpty) path, ...extra].join(':');
+  final name = pathVariableName(env);
+  final path = env[name] ?? '';
+  final windows =
+      (os ?? hostOsFrom(Platform.operatingSystem)) == HostOs.windows;
+  env[name] = [
+    if (path.isNotEmpty) path,
+    ...extra,
+  ].join(pathListSeparator(windows: windows));
   return env;
 }
 
@@ -139,7 +209,11 @@ Map<String, String> toolEnv({
 String toolPathPrefix({Map<String, String>? env, List<String>? jdkCandidates}) {
   final base = env ?? Platform.environment;
   final javaHome = javaHomeFor(base, jdkCandidates: jdkCandidates);
-  final extra = _missing(base, javaHome);
+  // A `C:\…` folder means nothing in a Bash PATH: there the environment
+  // of the process ([toolEnv]) carries them.
+  final extra = hostOsFrom(Platform.operatingSystem) == HostOs.windows
+      ? const <String>[]
+      : _missing(base, javaHome);
   if (extra.isEmpty) return '';
   final joined = extra.map((d) => d.replaceAll(r'"', r'\"')).join(':');
   final java = javaHome == null

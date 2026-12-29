@@ -1189,13 +1189,9 @@ void main() {
             linuxAutostartControllerProvider.overrideWith(
               (ref) => _FixedAutostart(),
             ),
-            // The tab's «Ricerca» probes `nlm` (the user's Google account)
+            // The tab's «Ricerca» probes NotebookLM (the user's Google account)
             // and SearXNG as it is built: neither from a test.
-            notebookLmClientProvider.overrideWithValue(
-              NotebookLmClient(
-                run: (_, _) async => ProcessResult(1, 0, '[]', ''),
-              ),
-            ),
+            notebookLmClientProvider.overrideWithValue(NotebookLmClient()),
             searxngProbeProvider.overrideWithValue((_) async => false),
           ],
           child: RepaintBoundary(

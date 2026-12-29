@@ -5,6 +5,7 @@ import '../../../core/services/bookkeeping_io.dart';
 import '../../../core/services/github/github_app_token.dart';
 import '../../../core/google/google_workspace.dart' show GoogleStore;
 import '../../../core/echo/echo_store.dart' show EchoStore;
+import '../../../core/instagram/instagram_store.dart' show InstagramStore;
 import '../../../core/n8n/n8n_client.dart' show N8nStore;
 import '../../../core/whatsapp/whatsapp_store.dart';
 import '../mcp/mcp_oauth.dart' show McpOAuthStore;
@@ -30,9 +31,8 @@ export '../../../core/services/bookkeeping_io.dart'
 
 /// The values of the gateway tokens to hide under [home]: the bridge tokens
 /// of the desktop and of Claude Code, and the BrainiacPlus GitHub App's user
-/// token, the remote MCP logins and the personal OpenWA's keys. (The Meta
-/// tokens join them when the social store exists.) Short or
-/// unreadable ones are skipped.
+/// token, the remote MCP logins and the keys of the services the app is
+/// linked to. Short or unreadable ones are skipped.
 List<String> gatewayKnownSecrets([String? home]) {
   final h = home ?? appHomeDir();
   if (h == null || h.isEmpty) return const [];
@@ -53,6 +53,8 @@ List<String> gatewayKnownSecrets([String? home]) {
   found.addAll(GoogleStore(h).knownSecrets());
   // Le chiavi degli Echo collegati.
   found.addAll(EchoStore(h).knownSecrets());
+  // La chiave di Instagram.
+  found.addAll(InstagramStore(h).knownSecrets());
   return found;
 }
 

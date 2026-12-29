@@ -90,7 +90,9 @@ class ForwardButton extends StatelessWidget {
         disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),
         disabledForegroundColor: Colors.white.withValues(alpha: 0.4),
         padding: const EdgeInsets.fromLTRB(20, 10, 10, 10),
-        shape: const StadiumBorder(),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -139,7 +141,9 @@ class BackOffButton extends StatelessWidget {
       foregroundColor: Colors.white.withValues(alpha: 0.85),
       side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      shape: const StadiumBorder(),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
     ),
     icon: Icon(icon, size: 17),
     label: Text(label),
@@ -166,7 +170,7 @@ class AlwaysAllowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(13.5),
       gradient: const LinearGradient(
         colors: [HudTheme.violetSoft, HudTheme.ok],
       ),
@@ -175,7 +179,9 @@ class AlwaysAllowButton extends StatelessWidget {
       padding: const EdgeInsets.all(1.5),
       child: Material(
         color: const Color(0xFF1E1A3C),
-        shape: const StadiumBorder(),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,

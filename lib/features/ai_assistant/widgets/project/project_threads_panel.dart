@@ -15,6 +15,7 @@ import '../../../../core/services/service_logo.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../../core/widgets/service_mark.dart';
 import '../../../connections/git_github_info.dart';
 import '../../../dashboard/history/widgets/diff_view.dart';
@@ -102,94 +103,79 @@ class _ProjectThreadsPanelState extends ConsumerState<ProjectThreadsPanel> {
     final threads = sortThreads(state.of(widget.projectPath), stateOf);
     final unreadable = state.unreadable.contains(widget.projectPath);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ProjectPanelHeader(
-          icon: AppIcons.listChecks,
-          title: l10n.pdThreads,
-          hint: l10n.thrHint,
-          trailing: const GitInfoButton(GitInfoTopic.threads, size: 14),
-        ),
-        if (unreadable)
-          _note(l10n.thrUnreadable, Colors.redAccent, 'threads-unreadable'),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                key: const ValueKey('thread-new-title'),
-                controller: _title,
-                decoration: InputDecoration(
-                  isDense: true,
-                  labelText: l10n.thrTitle,
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                key: const ValueKey('thread-new-goal'),
-                controller: _goal,
-                minLines: 1,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  isDense: true,
-                  labelText: l10n.thrGoal,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  key: const ValueKey('thread-open'),
-                  onPressed: _busy || unreadable ? null : _open,
-                  icon: const Icon(AppIcons.add, size: 16),
-                  label: Text(l10n.thrOpen),
-                ),
-              ),
-            ],
+    return GlassPane(
+      child: ProjectPanelBody(
+        top: [
+          ProjectPanelHeader(
+            icon: AppIcons.listChecks,
+            title: l10n.pdThreads,
+            hint: l10n.thrHint,
+            trailing: const GitInfoButton(GitInfoTopic.threads, size: 14),
           ),
-        ),
-        if (_error != null) _note(_error!, Colors.redAccent, 'threads-error'),
-        const Divider(height: 1),
-        Expanded(
-          child: threads.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      l10n.thrEmpty,
-                      key: const ValueKey('threads-empty'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textTertiary),
-                    ),
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  itemCount: threads.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) => _ThreadRow(
-                    key: ValueKey('thread-${threads[i].id}'),
-                    thread: threads[i],
-                    state: stateOf(threads[i]),
-                    task: byId[threads[i].latestTaskId],
-                    onError: (m) => setState(() => _error = m),
-                  ),
+          if (unreadable)
+            GlassNotice(
+              key: const ValueKey('threads-unreadable'),
+              color: GlassInk.danger,
+              text: l10n.thrUnreadable,
+            ),
+          if (_error case final error?)
+            GlassNotice(
+              key: const ValueKey('threads-error'),
+              color: GlassInk.danger,
+              text: error,
+            ),
+        ],
+        content: [
+          GlassSection(
+            title: l10n.thrNewSection,
+            icon: AppIcons.add,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  key: const ValueKey('thread-new-title'),
+                  controller: _title,
+                  decoration: InputDecoration(labelText: l10n.thrTitle),
                 ),
-        ),
-      ],
+                const SizedBox(height: 10),
+                TextField(
+                  key: const ValueKey('thread-new-goal'),
+                  controller: _goal,
+                  minLines: 1,
+                  maxLines: 4,
+                  decoration: InputDecoration(labelText: l10n.thrGoal),
+                ),
+                const SizedBox(height: 12),
+                GlassButton(
+                  key: const ValueKey('thread-open'),
+                  icon: AppIcons.add,
+                  label: l10n.thrOpen,
+                  primary: true,
+                  expand: true,
+                  onPressed: _busy || unreadable ? null : _open,
+                ),
+              ],
+            ),
+          ),
+          if (threads.isEmpty)
+            GlassEmpty(
+              key: const ValueKey('threads-empty'),
+              icon: AppIcons.threads,
+              title: l10n.thrEmptyTitle,
+              text: l10n.thrEmptyBody,
+            ),
+          for (final t in threads)
+            _ThreadRow(
+              key: ValueKey('thread-${t.id}'),
+              thread: t,
+              state: stateOf(t),
+              task: byId[t.latestTaskId],
+              onError: (m) => setState(() => _error = m),
+            ),
+        ],
+      ),
     );
   }
-
-  Widget _note(String text, Color color, String key) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-    child: Text(
-      text,
-      key: ValueKey(key),
-      style: TextStyle(color: color, fontSize: 12),
-    ),
-  );
 }
 
 class _ThreadRow extends ConsumerStatefulWidget {
@@ -307,52 +293,36 @@ class _ThreadRowState extends ConsumerState<_ThreadRow> {
     final s = widget.state;
     final summary = widget.task?.summary?.trim();
     final branch = t.branch;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Column(
+    return GlassTile(
+      leading: Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: threadStateColor(s),
+          shape: BoxShape.circle,
+        ),
+      ),
+      title: t.title,
+      subtitle: t.goal,
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: threadStateColor(s),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  t.title,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-              Text(
-                '${l10n.thrState(s.name)} · ${l10n.thrRounds(t.taskIds.length)}',
-                key: ValueKey('thread-state-${t.id}'),
-                style: TextStyle(color: threadStateColor(s), fontSize: 11),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            t.goal,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: GlassPill(
+              '${l10n.thrState(s.name)} · ${l10n.thrRounds(t.taskIds.length)}',
+              key: ValueKey('thread-state-${t.id}'),
+              // Lighter than the dot: words on glass must read.
+              color: Color.lerp(threadStateColor(s), Colors.white, 0.45),
             ),
           ),
           if (branch != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Row(
               children: [
                 // Git's official logo where the thread's branch is named.
-                const ServiceMark(logos: [ServiceLogo.git], size: 12, gap: 5),
+                const ServiceMark(logos: [ServiceLogo.git], size: 14, gap: 6),
                 Flexible(
                   child: Text(
                     t.merge == ThreadMerge.merged
@@ -360,61 +330,61 @@ class _ThreadRowState extends ConsumerState<_ThreadRow> {
                         : branch,
                     key: ValueKey('thread-branch-${t.id}'),
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textTertiary,
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: GlassInk.soft, fontSize: 12),
                   ),
                 ),
               ],
             ),
           ],
           if (summary != null && summary.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Text(
               summary,
-              maxLines: 3,
+              maxLines: 4,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textTertiary,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: GlassInk.body, fontSize: 12.5),
             ),
           ],
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
           Wrap(
-            spacing: 6,
-            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               if (branch != null &&
                   t.merge != ThreadMerge.merged &&
                   s != ThreadState.working)
-                TextButton(
+                GlassButton(
                   key: ValueKey('thread-merge-${t.id}'),
+                  icon: AppIcons.gitBranch,
+                  label: l10n.thrReviewMerge,
                   onPressed: _reviewAndMerge,
-                  child: Text(l10n.thrReviewMerge),
                 ),
               if (s == ThreadState.reviewReady)
-                TextButton(
+                GlassButton(
                   key: ValueKey('thread-accept-${t.id}'),
+                  icon: AppIcons.check,
+                  label: l10n.thrAccept,
+                  tone: GlassInk.done,
                   onPressed: () => _resolve(accepted: true),
-                  child: Text(l10n.thrAccept),
                 ),
               if (s != ThreadState.working)
-                TextButton(
+                GlassButton(
                   key: ValueKey('thread-write-${t.id}'),
+                  icon: AppIcons.edit,
+                  label: l10n.thrMessage,
                   onPressed: () => setState(() => _writing = !_writing),
-                  child: Text(l10n.thrMessage),
                 ),
               if (s.isOpen)
-                TextButton(
+                GlassButton(
                   key: ValueKey('thread-stop-${t.id}'),
+                  icon: AppIcons.stop,
+                  label: l10n.thrStop,
                   onPressed: () => _resolve(accepted: false),
-                  child: Text(l10n.thrStop),
                 ),
             ],
           ),
-          if (_writing && s != ThreadState.working)
+          if (_writing && s != ThreadState.working) ...[
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -423,27 +393,23 @@ class _ThreadRowState extends ConsumerState<_ThreadRow> {
                     controller: _message,
                     minLines: 1,
                     maxLines: 4,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      hintText: l10n.thrMessage,
-                    ),
+                    decoration: InputDecoration(hintText: l10n.thrMessage),
                   ),
                 ),
-                IconButton(
+                const SizedBox(width: 8),
+                GlassIconButton(
                   key: ValueKey('thread-send-${t.id}'),
+                  icon: AppIcons.send,
                   tooltip: l10n.thrSend,
                   onPressed: _send,
-                  icon: const Icon(AppIcons.send, size: 18),
                 ),
               ],
             ),
+          ],
           if (s == ThreadState.working && _writing)
             Text(
               l10n.thrBusy,
-              style: const TextStyle(
-                color: AppColors.textTertiary,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: GlassInk.soft, fontSize: 12),
             ),
         ],
       ),

@@ -9,7 +9,8 @@
 // di Material 8 px più basso) e senza lo spazio per il dito di Android. Con
 // il default dei test le PNG mostravano bottoni più alti di quelli veri.
 import 'package:brainiac_plus/core/services/gpu_metrics_service.dart';
-import 'package:brainiac_plus/core/widgets/app_sidebar.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_bar.dart';
+import 'package:brainiac_plus/core/widgets/bar/island_menu.dart';
 import 'package:brainiac_plus/features/automation/models/automation.dart';
 import 'package:brainiac_plus/features/automation/screens/automation_main_screen.dart';
 import 'package:brainiac_plus/features/automation/services/automation_gate.dart';
@@ -315,31 +316,27 @@ void main() {
   }
 
   for (final (name, seed) in [
-    ('sidebar-active', _week.take(3).toList()),
-    ('sidebar-needs-fix', _week),
+    ('island-active', _week.take(3).toList()),
+    ('island-needs-fix', _week),
   ]) {
     testWidgets(
-      'barra laterale con la riga «Automazioni»: $name',
+      'Isola aperta con la riga «Automazioni»: $name',
       (tester) async {
         await bench.seed(seed);
         await drawAutomationPng(
           tester,
           bench: bench,
           name: name,
-          size: const Size(560, 760),
+          size: const Size(1100, 760),
           home: Scaffold(
             backgroundColor: HudTheme.background,
             body: Align(
-              alignment: Alignment.centerLeft,
+              alignment: Alignment.topCenter,
               child: SizedBox(
-                width: 300,
-                height: double.infinity,
-                child: Material(
-                  color: HudTheme.panel,
-                  borderRadius: const BorderRadius.horizontal(
-                    right: Radius.circular(18),
-                  ),
-                  child: SafeArea(child: AppSidebar(tabEnabled: (_) => true)),
+                width: 1010,
+                child: IslandMenu(
+                  bar: const IslandBar(title: 'Plancia'),
+                  tabEnabled: (_) => true,
                 ),
               ),
             ),

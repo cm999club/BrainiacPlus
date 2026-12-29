@@ -60,8 +60,7 @@ class _FakeNotebook implements NotebookResearch {
   void Function(Duration)? advance;
   int calls = 0;
   List<String>? gotQuestions;
-  String? gotFirstQuery;
-  bool? gotDeep;
+  List<String>? gotPages;
   String? gotPath;
   CancellationSignal? gotSignal;
 
@@ -76,8 +75,7 @@ class _FakeNotebook implements NotebookResearch {
   Future<List<SourceNote>> gather({
     required String projectPath,
     required List<String> questions,
-    required String firstQuery,
-    required bool deep,
+    List<String> pages = const [],
     void Function(String message)? onStatus,
     CancellationSignal? signal,
   }) async {
@@ -85,8 +83,7 @@ class _FakeNotebook implements NotebookResearch {
     gotSignal = signal;
     gotPath = projectPath;
     gotQuestions = questions;
-    gotFirstQuery = firstQuery;
-    gotDeep = deep;
+    gotPages = pages;
     onStatus?.call('NotebookLM 1/1');
     advance?.call(spends);
     if (error != null) throw error!;
@@ -206,13 +203,13 @@ void main() {
   ResearchRequest rules({
     String? focus,
     bool useNotebook = false,
-    bool deep = false,
+    bool feedNotebook = false,
   }) => ResearchRequest(
     projectPath: proj.path,
     field: ContextField.rules,
     focus: focus,
     useNotebook: useNotebook,
-    deep: deep,
+    feedNotebook: feedNotebook,
   );
 
   group('what goes to the model', () {
@@ -1248,6 +1245,12 @@ void main() {
   });
 
   group('NotebookLM', () {
+    test('its notebook gets no page unless the person asked', () async {
+      final nb = _FakeNotebook();
+      await pipeline(notebook: nb).run(rules(useNotebook: true));
+      expect(nb.gotPages, isEmpty);
+    });
+
     test(
       'its notes join the web ones with no model call of their own',
       () async {
@@ -1255,7 +1258,7 @@ void main() {
         final stages = <ResearchStage>[];
         final messages = <String>[];
         final out = await pipeline(notebook: nb).run(
-          rules(useNotebook: true, deep: true),
+          rules(useNotebook: true, feedNotebook: true),
           onProgress: (p) {
             if (stages.isEmpty || stages.last != p.stage) stages.add(p.stage);
             if (p.stage == ResearchStage.notebook) messages.add(p.message);
@@ -1266,9 +1269,9 @@ void main() {
         // Two web pages → two note calls; the notebook's answer needs none.
         expect(calls.where((c) => c.isNote), hasLength(2));
         expect(nb.calls, 1);
-        expect(nb.gotDeep, isTrue);
         expect(nb.gotPath, proj.path);
-        expect(nb.gotFirstQuery, 'flutter state management 2026');
+        // Only the page that was useful, for the notebook to keep.
+        expect(nb.gotPages, ['https://riverpod.dev/docs']);
         expect(nb.gotQuestions, ['Quale state management?']);
         expect(messages, contains('NotebookLM 1/1'));
         expect(stages, [

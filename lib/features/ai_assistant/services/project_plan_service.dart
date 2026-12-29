@@ -51,6 +51,15 @@ class PlanChecklist {
 
   PlanChecklist added(String text) => _with([...steps, PlanStep(text.trim())]);
 
+  /// The step [step] put back (or in) at [i].
+  PlanChecklist inserted(int i, PlanStep step) =>
+      _with([...steps]..insert(i.clamp(0, steps.length), step));
+
+  PlanChecklist withGoal(String? text) => PlanChecklist(
+    goal: text == null || text.trim().isEmpty ? null : text.trim(),
+    steps: steps,
+  );
+
   PlanChecklist removed(int i) => _with([...steps]..removeAt(i));
 
   PlanChecklist moved(int from, int to) {
@@ -115,6 +124,21 @@ List<String> extractPlanSteps(String reply) {
   final last = lists.isEmpty ? const <String>[] : lists.last;
   return last.length >= 2 ? last : const [];
 }
+
+final _bullet = RegExp(r'^\s*(?:\d+[.)]|[-*•](?:\s+\[( |x|X)\])?)\s+');
+
+/// The steps in what somebody typed or pasted: one per line, without the
+/// numbers, dots and ticks of the list it came from (a ticked line stays
+/// ticked).
+List<PlanStep> planStepsIn(String text) => [
+  for (final line in text.split('\n'))
+    if (line.replaceFirst(_bullet, '').trim() case final words
+        when words.isNotEmpty)
+      PlanStep(
+        words,
+        done: _bullet.firstMatch(line)?.group(1)?.toLowerCase() == 'x',
+      ),
+];
 
 /// Reads and writes `<project>/.brainiac/plan.md`.
 class ProjectPlanService {

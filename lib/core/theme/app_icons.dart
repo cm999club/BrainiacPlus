@@ -596,6 +596,7 @@ class AppIcons {
 
   /// I file letti dalla run.
   static const bookOpen = LucideIcons.bookOpen;
+  static const glasses = LucideIcons.glasses;
 
   /// I file scritti dalla run.
   static const filePlus = LucideIcons.filePlus;
@@ -793,6 +794,8 @@ class AppIcons {
 
   // Nei box dei risultati.
   static const mapPin = LucideIcons.mapPin;
+  static const likes = LucideIcons.heart;
+  static const comments = LucideIcons.messageCircle;
   static const people = LucideIcons.users;
   static const attached = LucideIcons.paperclip;
   static const videoCall = LucideIcons.video;

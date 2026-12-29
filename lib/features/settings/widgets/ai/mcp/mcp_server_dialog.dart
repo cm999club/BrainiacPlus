@@ -1,18 +1,35 @@
+import 'dart:math' as math;
+
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../core/platform/primary_shortcut.dart';
+import '../../../../../core/platform/system_install.dart';
 import '../../../../../core/theme/app_icons.dart';
-import '../../../../../core/theme/glass_chips.dart';
+import '../../../../../core/widgets/dialogs/room_dialog.dart';
+import '../../../../../core/widgets/glass/glass_kit.dart';
+import '../../../../../core/widgets/heading_semantics.dart';
+import '../../../../../core/widgets/install/system_install_banner.dart';
+import '../../../../ai_assistant/mcp/mcp_paste.dart';
 import '../../../../ai_assistant/mcp/mcp_server_config.dart';
-import '../../../../dashboard/widgets/hud/hud_theme.dart';
-import '../../settings_field_label.dart';
-import '../../settings_input.dart';
-import '../../settings_text.dart';
+import '../../../../connections/dependencies/dependencies_providers.dart';
+import 'mcp_form_slots.dart';
 import 'mcp_server_avatar.dart';
 import 'mcp_server_brand.dart';
+import 'mcp_server_picker.dart';
 import 'mcp_server_templates.dart';
 
 /// The form of one MCP server: adds a new one, or edits [initial].
+///
+/// Adding starts from a list ([McpServerPicker]): ready-made servers, or the
+/// person's own, pasted from a README or typed. Beside it (after it, in a
+/// narrow window) the chosen server says what it does and asks only for what
+/// it cannot start without; the rest is filled in and folded away (design
+/// 2026-12-29-mcp-add-dialog). Editing, or a server from the catalogue
+/// ([draft]), goes straight to the fields.
 ///
 /// Kept public so a widget test can pump it directly. Pops the server, or
 /// nothing on «Annulla». Editing keeps what the form does not show (switch,
@@ -36,7 +53,7 @@ class McpServerDialog extends StatefulWidget {
   final McpServerConfig? initial;
 
   /// A ready-made server to start from, chosen in the page's gallery: the
-  /// form opens filled in, the chip selected. Ignored when editing.
+  /// form opens filled in, its tile chosen. Ignored when editing.
   final McpServerTemplate? template;
 
   /// A server to add, already written (from the catalogue): the form opens
@@ -68,182 +85,354 @@ class _EnvRow {
   }
 }
 
+/// Asks the person for a folder of theirs. Tests override it.
+final mcpFolderPickerProvider = Provider<Future<String?> Function(String)>(
+  (ref) =>
+      (title) => FilePicker.platform.getDirectoryPath(dialogTitle: title),
+);
+
 class _McpServerDialogState extends State<McpServerDialog> {
+  /// The list and the form side by side from this window width.
+  static const _wide = 900.0;
+  static const _mono = TextStyle(fontFamily: 'monospace', fontSize: 13);
+
   final _name = TextEditingController();
   final _command = TextEditingController();
   final _args = TextEditingController();
   final _timeout = TextEditingController();
   final _hint = TextEditingController();
-  final _env = <_EnvRow>[];
   final _url = TextEditingController();
+  final _paste = TextEditingController();
+  final _env = <_EnvRow>[];
   final _headers = <_EnvRow>[];
+
+  /// What the chosen server still needs, and where each answer is written.
+  var _slots = <McpFormSlot>[];
+  final _answers = <String, TextEditingController>{};
+  final _shown = <String>{};
+
+  /// Servers found in the pasted text; null while the box is empty.
+  List<McpServerConfig>? _pasted;
 
   /// Remote server (an address) instead of a program to launch.
   bool _remote = false;
-  String? _error;
   McpServerTemplate? _template;
-  late bool _advanced;
+
+  /// Narrow window: the list is on screen, not the form.
+  late bool _picking;
+
+  /// Whether the filled-in configuration, and the rarer fields, are open.
+  bool _setupOpen = true;
+  bool _advanced = false;
+
+  /// What is wrong, by field. The first one scrolls into view.
+  final _errors = <String, String>{};
+  final _anchors = <String, GlobalKey>{};
+
+  /// The fields as the app wrote them: different means the person typed.
+  String _clean = '';
+  bool _asking = false;
 
   bool get _editing => widget.initial != null;
+
+  /// Whether the form has the list beside or before it.
+  bool get _hasPicker => !_editing && widget.draft == null;
 
   @override
   void initState() {
     super.initState();
-    final s = widget.initial ?? widget.draft;
-    if (s != null) {
-      _remote = s.isRemote;
-      _url.text = s.url ?? '';
-      for (final h in s.headers.entries) {
-        _headers.add(_EnvRow(h.key, h.value));
-      }
-      _name.text = s.name;
-      _command.text = s.command;
-      _args.text = s.args.join('\n');
-      _timeout.text = s.timeoutSeconds?.toString() ?? '';
-      _hint.text = s.hint ?? '';
-      for (final e in s.env.entries) {
-        _env.add(_EnvRow(e.key, e.value));
-      }
-    }
-    // Una riga vuota pronta: la variabile si scrive senza cercare il «+».
-    if (_env.isEmpty) _env.add(_EnvRow());
-    if (_headers.isEmpty) _headers.add(_EnvRow());
-    _advanced = s != null && (s.timeoutSeconds != null || s.hint != null);
     final tpl = widget.template;
-    if (widget.initial == null && widget.draft == null && tpl != null) {
+    if (widget.initial ?? widget.draft case final s?) {
+      _write(s);
+      _advanced = s.timeoutSeconds != null || s.hint != null;
+      _setupOpen = _editing;
+    } else if (tpl != null) {
       _fillFrom(tpl);
+    } else {
+      _write(const McpServerConfig(name: '', command: ''));
     }
+    _picking = _hasPicker && tpl == null;
   }
 
   @override
   void dispose() {
-    _name.dispose();
-    _command.dispose();
-    _args.dispose();
-    _timeout.dispose();
-    _hint.dispose();
-    _url.dispose();
+    for (final c in [
+      _name,
+      _command,
+      _args,
+      _timeout,
+      _hint,
+      _url,
+      _paste,
+      ..._answers.values,
+    ]) {
+      c.dispose();
+    }
     for (final row in [..._env, ..._headers]) {
       row.dispose();
     }
     super.dispose();
   }
 
-  void _applyTemplate(McpServerTemplate t) => setState(() => _fillFrom(t));
+  // ── Filling in ────────────────────────────────────────────────────────
+
+  /// Every field takes what [s] says, and the slots are looked for again.
+  void _write(McpServerConfig s) {
+    _remote = s.isRemote;
+    _name.text = s.name;
+    _command.text = s.command;
+    _args.text = s.args.join('\n');
+    _url.text = s.url ?? '';
+    _timeout.text = s.timeoutSeconds?.toString() ?? '';
+    _hint.text = s.hint ?? '';
+    _fillRows(_headers, s.headers);
+    _fillRows(_env, s.env);
+    _slots = _editing
+        ? const []
+        : mcpSlotsIn([s.command, ...s.args], secrets: s.headers.values);
+    _later([..._answers.values]);
+    _answers.clear();
+    for (final slot in _slots) {
+      _answers[slot.token] = TextEditingController();
+    }
+    _shown.clear();
+    _errors.clear();
+    _clean = _snapshot();
+  }
 
   void _fillFrom(McpServerTemplate t) {
     _template = t;
-    _remote = t.isRemote;
-    _name.text = t.name;
-    _command.text = t.command;
-    _args.text = t.args.join('\n');
-    _url.text = t.url ?? '';
-    _fillRows(_headers, t.headers);
-    _fillRows(_env, t.env);
-    // Tempo e suggerimento del modello finiscono nei campi avanzati, dove si
-    // vedono e si cambiano prima di aggiungere.
-    _timeout.text = t.timeoutSeconds?.toString() ?? '';
-    _hint.text = t.hint ?? '';
-    if (t.timeoutSeconds != null || t.hint != null) _advanced = true;
-    _error = null;
-  }
-
-  /// The rows of [rows] become [values], plus one empty row to write in.
-  /// The old rows' fields may still be on screen until the next frame:
-  /// they are let go after it.
-  void _fillRows(List<_EnvRow> rows, Map<String, String> values) {
-    final old = [...rows];
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (final row in old) {
-        row.dispose();
-      }
-    });
-    rows
-      ..clear()
-      ..addAll([for (final e in values.entries) _EnvRow(e.key, e.value)])
-      ..add(_EnvRow());
-  }
-
-  void _submit() {
-    final t = context.l10n;
-    final name = _name.text.trim();
-    final command = _remote ? '' : _command.text.trim();
-    final url = _url.text.trim();
-    if (name.isEmpty || (_remote ? url.isEmpty : command.isEmpty)) {
-      setState(() => _error = _remote ? t.mcpNeedNameUrl : t.mcpNeedNameCmd);
-      return;
-    }
-    if (widget.existingNames.contains(name)) {
-      setState(() => _error = t.mcpExists(name));
-      return;
-    }
-    if (_remote) {
-      final refusal = remoteUrlRefusal(url);
-      if (refusal != null) {
-        setState(() => _error = t.mcpUrlInvalid(refusal));
-        return;
-      }
-    }
-    final args = _remote ? const <String>[] : _splitLines(_args.text);
-    final env = _remote ? const <String, String>{} : _envOf(_env);
-    final headers = _remote ? _envOf(_headers) : const <String, String>{};
-    final missing = widget.required
-        .where((k) => (env[k] ?? headers[k] ?? '').isEmpty)
-        .firstOrNull;
-    if (missing != null) {
-      setState(() => _error = t.mcpRequiredLeft(missing));
-      return;
-    }
-    // Un segnaposto lasciato negli argomenti: quelli dei modelli pronti, e
-    // i «<valore>» del catalogo.
-    final placeholder =
-        [
-          McpServerTemplate.filesPlaceholder,
-          McpServerTemplate.gitPlaceholder,
-        ].where(args.contains).firstOrNull ??
-        // Il programma da indicare (`<percorso di …>` della libreria).
-        (_catalogPlaceholder.hasMatch(command) ? command : null) ??
-        args.where(_catalogPlaceholder.hasMatch).firstOrNull ??
-        // Il token di un modello remoto (`Bearer <GITHUB_PAT>`).
-        headers.values.where(_catalogPlaceholder.hasMatch).firstOrNull;
-    if (placeholder != null) {
-      setState(() => _error = t.mcpPlaceholderLeft(placeholder));
-      return;
-    }
-    final timeoutText = _timeout.text.trim();
-    final timeout = int.tryParse(timeoutText);
-    if (timeoutText.isNotEmpty &&
-        (timeout == null || timeout < 1 || timeout > 3600)) {
-      setState(() {
-        _advanced = true;
-        _error = t.mcpTimeoutInvalid;
-      });
-      return;
-    }
-    final hint = _hint.text.trim();
-    final old = widget.initial;
-    Navigator.of(context).pop(
+    _setupOpen = false;
+    _write(
       McpServerConfig(
-        name: name,
-        command: command,
-        url: _remote ? url : null,
-        headers: headers,
-        args: args,
-        env: env,
-        enabled: old?.enabled ?? true,
-        // Aggiunto o modificato, la fiducia non arriva dal modulo: un
-        // server nuovo non è fidato finché non lo dici tu dalla sua card.
-        trusted: old?.trusted ?? false,
-        onDemand: old?.onDemand ?? _template?.onDemand ?? false,
-        allowedTools: old?.allowedTools ?? _template?.allowedTools,
-        timeoutSeconds: timeoutText.isEmpty ? null : timeout,
-        hint: hint.isEmpty ? null : hint,
+        // Two folders are two «files» servers: the second gets a free name.
+        name: mcpFreeName(t.name, widget.existingNames),
+        command: t.command,
+        args: t.args,
+        url: t.url,
+        headers: t.headers,
+        env: t.env,
+        timeoutSeconds: t.timeoutSeconds,
+        hint: t.hint,
       ),
     );
   }
 
-  /// A value the catalogue could not fill: `<valore>`.
-  static final _catalogPlaceholder = RegExp(r'<[^<>]+>');
+  void _chooseTemplate(McpServerTemplate t) => setState(() {
+    _picking = false;
+    if (!identical(t, _template)) _fillFrom(t);
+  });
+
+  void _chooseOwn() => setState(() {
+    _picking = false;
+    if (_template == null) return;
+    _template = null;
+    _setupOpen = true;
+    _paste.clear();
+    _pasted = null;
+    _write(const McpServerConfig(name: '', command: ''));
+  });
+
+  /// The rows of [rows] become [values], or one empty row to write in.
+  void _fillRows(List<_EnvRow> rows, Map<String, String> values) {
+    _later([for (final row in rows) row]);
+    rows
+      ..clear()
+      ..addAll([for (final e in values.entries) _EnvRow(e.key, e.value)]);
+    if (rows.isEmpty) rows.add(_EnvRow());
+  }
+
+  /// Lets go of [old] after the next frame: their fields may still be on
+  /// screen until then.
+  void _later(List<Object> old) {
+    if (old.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final o in old) {
+        o is _EnvRow ? o.dispose() : (o as TextEditingController).dispose();
+      }
+    });
+  }
+
+  void _readPaste(String text) => setState(() {
+    if (text.trim().isEmpty) {
+      _pasted = null;
+      return;
+    }
+    final found = parseMcpPaste(text).servers;
+    _pasted = found;
+    if (found.length == 1) _takePasted(found.single);
+  });
+
+  void _takePasted(McpServerConfig s) {
+    _write(s.copyWith(name: mcpFreeName(s.name.trim(), widget.existingNames)));
+    // Pasted text is the person's: leaving asks first.
+    _clean = '';
+  }
+
+  Future<void> _pasteClipboard() async {
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    if (text == null || !mounted) return;
+    _paste.text = text;
+    _readPaste(text);
+  }
+
+  Future<void> _pickFolder(McpFormSlot slot, String title) async {
+    final pick = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(mcpFolderPickerProvider);
+    final path = await pick(title);
+    if (path == null || !mounted) return;
+    setState(() {
+      _answers[slot.token]?.text = path;
+      _errors.remove(slot.token);
+    });
+  }
+
+  // ── Leaving ───────────────────────────────────────────────────────────
+
+  String _snapshot() => [
+    _name.text,
+    _command.text,
+    _args.text,
+    _timeout.text,
+    _hint.text,
+    _url.text,
+    for (final c in _answers.values) c.text,
+    for (final r in [..._env, ..._headers]) ...[r.key.text, r.value.text],
+  ].join('\u0000');
+
+  Future<void> _leave() async {
+    if (_asking) return;
+    if (_snapshot() != _clean) {
+      _asking = true;
+      final drop = await roomConfirmDiscard(
+        context,
+        message: context.l10n.ctDiscardDefault,
+      );
+      _asking = false;
+      if (!drop) return;
+    }
+    if (mounted) roomClose<McpServerConfig>(context);
+  }
+
+  // ── Adding ────────────────────────────────────────────────────────────
+
+  Map<String, String> get _answered => {
+    for (final e in _answers.entries) e.key: e.value.text.trim(),
+  };
+
+  /// The server as the fields say it now, the answers in their place.
+  McpServerConfig _compose() {
+    final answers = _answered;
+    String fill(String s) => mcpFillSlots(s, answers);
+    final old = widget.initial;
+    final hint = _hint.text.trim();
+    return McpServerConfig(
+      name: _name.text.trim(),
+      command: _remote ? '' : fill(_command.text.trim()),
+      url: _remote ? _url.text.trim() : null,
+      headers: _remote
+          ? {for (final e in _envOf(_headers).entries) e.key: fill(e.value)}
+          : const {},
+      args: _remote ? const [] : _splitLines(_args.text).map(fill).toList(),
+      env: _remote ? const {} : _envOf(_env),
+      enabled: old?.enabled ?? true,
+      // Aggiunto o modificato, la fiducia non arriva dal modulo: un server
+      // nuovo non è fidato finché non lo dici tu dalla sua card.
+      trusted: old?.trusted ?? false,
+      onDemand: old?.onDemand ?? _template?.onDemand ?? false,
+      allowedTools: old?.allowedTools ?? _template?.allowedTools,
+      timeoutSeconds: int.tryParse(_timeout.text.trim()),
+      hint: hint.isEmpty ? null : hint,
+    );
+  }
+
+  /// What stops [s] from being added, by field, in the order they stand.
+  Map<String, String> _problems(McpServerConfig s) {
+    final t = context.l10n;
+    final out = <String, String>{};
+    final answers = _answered;
+    final texts = [s.command, ...s.args, ...s.headers.values];
+    for (final slot in _slots) {
+      if (answers[slot.token]!.isEmpty &&
+          texts.any((x) => x.contains(slot.token))) {
+        out[slot.token] = switch (slot.kind) {
+          McpSlotKind.folder || McpSlotKind.repository => t.mcpSlotFolderLeft,
+          _ => t.mcpRequiredLeft(slot.name),
+        };
+      }
+    }
+    for (final key in widget.required) {
+      if ((s.env[key] ?? s.headers[key] ?? '').isEmpty) {
+        out['env:$key'] = t.mcpRequiredLeft(key);
+      }
+    }
+    if (s.name.isEmpty) {
+      out['name'] = _remote ? t.mcpNeedNameUrl : t.mcpNeedNameCmd;
+    } else if (widget.existingNames.contains(s.name)) {
+      out['name'] = t.mcpExists(s.name);
+    }
+    if (_remote) {
+      final refusal = remoteUrlRefusal(s.url!);
+      if (s.url!.isEmpty) {
+        out['url'] = t.mcpNeedNameUrl;
+      } else if (refusal != null) {
+        out['url'] = t.mcpUrlInvalid(refusal);
+      }
+    } else if (s.command.isEmpty) {
+      out['command'] = t.mcpNeedNameCmd;
+    }
+    // Un segnaposto scritto dopo, a mano o tornato modificando un server.
+    if (out.isEmpty) {
+      final left = mcpSlotsIn([
+        s.command,
+        ...s.args,
+      ], secrets: s.headers.values).firstOrNull;
+      if (left != null) {
+        out[_remote ? 'headers' : 'args'] = t.mcpPlaceholderLeft(left.token);
+      }
+    }
+    final timeout = _timeout.text.trim();
+    final seconds = int.tryParse(timeout);
+    if (timeout.isNotEmpty &&
+        (seconds == null || seconds < 1 || seconds > 3600)) {
+      out['timeout'] = t.mcpTimeoutInvalid;
+    }
+    return out;
+  }
+
+  static const _setupFields = {
+    'name',
+    'command',
+    'args',
+    'url',
+    'headers',
+    'timeout',
+  };
+
+  void _submit() {
+    final server = _compose();
+    final problems = _problems(server);
+    if (problems.isEmpty) {
+      roomClose<McpServerConfig>(context, server);
+      return;
+    }
+    setState(() {
+      _picking = false;
+      _errors
+        ..clear()
+        ..addAll(problems);
+      if (problems.keys.any(_setupFields.contains)) _setupOpen = true;
+      if (problems.containsKey('timeout')) _advanced = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = _anchors[problems.keys.first]?.currentContext;
+      if (at != null && at.mounted) {
+        Scrollable.ensureVisible(at, alignment: 0.2);
+      }
+    });
+  }
 
   /// One argument per line — args routinely contain spaces (paths, flags with
   /// values), so splitting on whitespace would corrupt them.
@@ -271,250 +460,732 @@ class _McpServerDialogState extends State<McpServerDialog> {
     return out;
   }
 
-  McpBrand? get _titleBrand {
-    final s = widget.initial ?? widget.draft;
-    if (s != null) {
-      return mcpBrandOfConfig(s);
-    }
-    return _template?.brand;
-  }
+  // ── Drawing ───────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final template = _template;
-    return AlertDialog(
-      titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 4),
-      title: Row(
-        children: [
-          // L'icona del server che si sta scrivendo: quella del modello
-          // scelto, o del server modificato; altrimenti la spina.
-          if (_titleBrand case final brand?)
-            McpServerAvatar(brand: brand, size: 26)
-          else
-            Icon(AppIcons.plug, size: 20, color: HudTheme.accent),
-          const SizedBox(width: 10),
-          Expanded(child: Text(_editing ? t.mcpEditTitle : t.mcpAdd)),
-        ],
-      ),
-      content: SizedBox(
-        width: 560,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!_editing) ...[
-                _KindSwitch(
-                  remote: _remote,
-                  onChanged: (v) => setState(() {
-                    _remote = v;
-                    _error = null;
-                    if (_template?.isRemote != v) _template = null;
-                  }),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (!_editing && widget.draft == null) ...[
-                SettingsFieldLabel(t.mcpTemplates, icon: AppIcons.sparkles),
-                const SizedBox(height: 8),
-                GlassChipTheme(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+    final window = MediaQuery.sizeOf(context);
+    final phone = window.width < 600;
+    final inset = phone ? 10.0 : 24.0;
+    final beside = _hasPicker && window.width >= _wide;
+    final listOnly = _hasPicker && !beside && _picking;
+    final picker = McpServerPicker(
+      selected: listOnly ? null : _template,
+      ownSelected: !listOnly && _template == null,
+      existingNames: widget.existingNames,
+      onTemplate: _chooseTemplate,
+      onOwn: _chooseOwn,
+    );
+    final form = SingleChildScrollView(
+      // Un altro server ricomincia dall'alto.
+      key: ValueKey('mcp.form.scroll.${_template?.id}'),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      child: _form(t),
+    );
+    final height = math.min(760.0, window.height - inset * 2);
+    return CallbackShortcuts(
+      bindings: {
+        if (!listOnly) primaryActivator(LogicalKeyboardKey.enter): _submit,
+      },
+      child: PopScope<McpServerConfig>(
+        canPop: false,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) _leave();
+        },
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: EdgeInsets.all(inset),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: beside ? 1040 : 640,
+              maxHeight: height,
+              // With the list, one size for every choice: nothing jumps.
+              minHeight: _hasPicker ? height : 0,
+            ),
+            child: Container(
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(17),
+                child: GlassPane(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final tpl in McpServerTemplate.all)
-                        if (tpl.isRemote == _remote)
-                          ChoiceChip(
-                            key: ValueKey('mcp.template.${tpl.id}'),
-                            avatar: McpServerAvatar(brand: tpl.brand, size: 18),
-                            label: Text(tpl.labelOf(t)),
-                            selected: identical(tpl, template),
-                            showCheckmark: false,
-                            onSelected: (_) => _applyTemplate(tpl),
+                      _header(t, listOnly: listOnly),
+                      if (beside)
+                        Expanded(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SizedBox(
+                                width: 348,
+                                child: FocusTraversalGroup(child: picker),
+                              ),
+                              VerticalDivider(
+                                width: 1,
+                                thickness: 1,
+                                color: Colors.white.withValues(alpha: 0.16),
+                              ),
+                              Expanded(child: FocusTraversalGroup(child: form)),
+                            ],
                           ),
+                        )
+                      else if (listOnly)
+                        Expanded(child: picker)
+                      else if (_hasPicker)
+                        Expanded(child: form)
+                      else
+                        Flexible(child: form),
+                      if (!listOnly) _footer(t),
                     ],
                   ),
-                ),
-                if (template != null) ...[
-                  const SizedBox(height: 10),
-                  _Note(text: template.noteOf(t)),
-                ],
-                const SizedBox(height: 18),
-              ],
-              _labelled(
-                t.mcpName,
-                AppIcons.plug,
-                TextField(
-                  controller: _name,
-                  style: settingsInputText,
-                  decoration: settingsInputDecoration(hint: 'files'),
                 ),
               ),
-              if (_remote) ...[
-                _labelled(
-                  t.mcpUrl,
-                  AppIcons.globe,
-                  TextField(
-                    key: const ValueKey('mcp.form.url'),
-                    controller: _url,
-                    style: settingsInputText.copyWith(fontFamily: 'monospace'),
-                    decoration: settingsInputDecoration(
-                      hint: 'https://mcp.example.com/mcp',
-                    ),
-                  ),
-                ),
-                _labelled(
-                  t.mcpHeadersTitle,
-                  AppIcons.shieldCheck,
-                  _rowsEditor(
-                    t,
-                    _headers,
-                    keyHint: 'Authorization',
-                    addKey: 'mcp.form.headerAdd',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _Note(text: t.mcpRemoteNote),
-              ] else ...[
-                _labelled(
-                  t.mcpCommand,
-                  AppIcons.terminal,
-                  TextField(
-                    controller: _command,
-                    style: settingsInputText.copyWith(fontFamily: 'monospace'),
-                    decoration: settingsInputDecoration(hint: 'npx'),
-                  ),
-                ),
-                _labelled(
-                  t.mcpArgs,
-                  AppIcons.list,
-                  TextField(
-                    controller: _args,
-                    minLines: 2,
-                    maxLines: 6,
-                    style: settingsInputText.copyWith(fontFamily: 'monospace'),
-                    decoration: settingsInputDecoration(
-                      hint:
-                          '-y\n@modelcontextprotocol/server-filesystem\n'
-                          '/home/me/projects',
-                    ),
-                  ),
-                ),
-                _labelled(
-                  t.mcpEnvTitle,
-                  AppIcons.key,
-                  _rowsEditor(
-                    t,
-                    _env,
-                    keyHint: 'API_KEY',
-                    addKey: 'mcp.form.envAdd',
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-              _advancedToggle(t),
-              if (_advanced) ...[
-                _labelled(
-                  t.mcpTimeoutField,
-                  AppIcons.timer,
-                  SizedBox(
-                    width: 200,
-                    child: TextField(
-                      key: const ValueKey('mcp.form.timeout'),
-                      controller: _timeout,
-                      keyboardType: TextInputType.number,
-                      style: settingsInputText,
-                      decoration: settingsInputDecoration(
-                        hint: '${McpServerConfig.defaultTimeoutSeconds}',
-                      ),
-                    ),
-                  ),
-                ),
-                _labelled(
-                  t.mcpHint,
-                  AppIcons.stickyNote,
-                  TextField(
-                    key: const ValueKey('mcp.form.hint'),
-                    controller: _hint,
-                    maxLines: 2,
-                    minLines: 1,
-                    style: settingsInputText,
-                    decoration: settingsInputDecoration(hint: t.mcpHintHelp),
-                  ),
-                ),
-              ],
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        AppIcons.error,
-                        size: 16,
-                        color: SettingsText.errorColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _error!,
-                          style: TextStyle(
-                            color: SettingsText.errorColor,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(t.commonCancel),
+    );
+  }
+
+  Widget _header(AppLocalizations t, {required bool listOnly}) {
+    final back =
+        _hasPicker && !listOnly && MediaQuery.sizeOf(context).width < _wide;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 14, 12, 14),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
         ),
-        FilledButton.icon(
-          onPressed: _submit,
-          icon: Icon(_editing ? AppIcons.save : AppIcons.add, size: 16),
-          label: Text(_editing ? t.mcpSave : t.mpAdd),
-        ),
+      ),
+      child: Row(
+        children: [
+          if (back) ...[
+            GlassIconButton(
+              key: const ValueKey('mcp.form.back'),
+              icon: AppIcons.arrowBack,
+              tooltip: t.mcpAllModels,
+              onPressed: () => setState(() => _picking = true),
+              size: 38,
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HeadingSemantics(
+                  level: 2,
+                  child: Text(
+                    _editing ? t.mcpEditTitle : t.mcpAdd,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+                if (_editing || _hasPicker)
+                  Text(
+                    _editing ? t.mcpEditSub : t.mcpAddSub,
+                    style: TextStyle(color: GlassInk.soft, fontSize: 12.5),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            key: const ValueKey('mcp.form.close'),
+            tooltip: t.commonClose,
+            onPressed: _leave,
+            icon: const Icon(AppIcons.close, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _footer(AppLocalizations t) => GlassBar(
+    status: _editing
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              children: [
+                Icon(AppIcons.shieldCheck, size: 15, color: GlassInk.soft),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    t.mcpComesUntrusted,
+                    style: TextStyle(color: GlassInk.soft, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+    actions: [
+      TextButton(onPressed: _leave, child: Text(t.commonCancel)),
+      GlassButton(
+        key: const ValueKey('mcp.form.submit'),
+        label: _editing ? t.mcpSave : t.mpAdd,
+        icon: _editing ? AppIcons.save : AppIcons.add,
+        primary: true,
+        onPressed: _submit,
+      ),
+    ],
+  );
+
+  Widget _form(AppLocalizations t) {
+    final tpl = _template;
+    final own = _hasPicker && tpl == null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (own) ..._pasteBox(t) else _hero(t),
+        ?_program(t),
+        ..._needs(t),
+        if (!own && !_editing) _setupToggle(t),
+        if (_setupOpen) ...[
+          if (own) ...[
+            GlassTabs<bool>(
+              tabs: [
+                GlassTab(
+                  false,
+                  t.mcpKindLocal,
+                  AppIcons.terminal,
+                  key: const ValueKey('mcp.form.kind.local'),
+                ),
+                GlassTab(
+                  true,
+                  t.mcpKindRemote,
+                  AppIcons.globe,
+                  key: const ValueKey('mcp.form.kind.remote'),
+                ),
+              ],
+              selected: _remote,
+              onSelect: (v) => setState(() {
+                _remote = v;
+                _errors.clear();
+              }),
+            ),
+            const SizedBox(height: 16),
+          ],
+          ..._setup(t),
+        ],
       ],
     );
   }
 
-  Widget _labelled(String label, IconData icon, Widget field) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SettingsFieldLabel(label, icon: icon),
-        const SizedBox(height: 6),
-        field,
+  /// Who the server is, what it does, and how it comes in.
+  Widget _hero(AppLocalizations t) {
+    final tpl = _template;
+    final s = _compose();
+    final version = tpl?.installId != null ? null : mcpPinnedVersion(s);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              McpServerAvatar(
+                brand: tpl?.brand ?? mcpBrandOfConfig(s),
+                size: 48,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tpl?.labelOf(t) ?? s.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                    if (tpl != null)
+                      Text(
+                        tpl.shortOf(t),
+                        style: TextStyle(color: GlassInk.soft, fontSize: 13),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              GlassPill(
+                _remote ? t.mcpKindRemote : t.mcpKindLocal,
+                icon: _remote ? AppIcons.globe : AppIcons.terminal,
+              ),
+              if (version != null) GlassPill(t.mcpFactVersion(version)),
+              if (tpl?.allowedTools case final tools?)
+                GlassPill(t.mcpFactTools(tools.length)),
+              if (s.onDemand) GlassPill(t.mcpOnDemandTitle),
+            ],
+          ),
+          if (tpl != null) ...[
+            const SizedBox(height: 14),
+            Text(
+              tpl.noteOf(t),
+              style: TextStyle(
+                color: GlassInk.body,
+                fontSize: 13.5,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _pasteBox(AppLocalizations t) {
+    final found = _pasted;
+    return [
+      GlassSection(
+        title: t.mcpPasteTitle,
+        icon: AppIcons.paste,
+        hint: t.mcpPasteSub,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const ValueKey('mcp.form.paste'),
+              controller: _paste,
+              minLines: 2,
+              maxLines: 6,
+              style: _mono,
+              onChanged: _readPaste,
+              decoration: const InputDecoration(
+                hintText:
+                    'npx -y @modelcontextprotocol/server-memory\n'
+                    'https://mcp.example.com/mcp',
+              ),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const ValueKey('mcp.form.pasteClipboard'),
+              onPressed: _pasteClipboard,
+              icon: const Icon(AppIcons.paste, size: 16),
+              label: Text(t.mcpPasteButton),
+            ),
+            if (found != null) ...[
+              const SizedBox(height: 12),
+              Semantics(
+                liveRegion: true,
+                child: switch (found.length) {
+                  0 => _line(AppIcons.info, GlassInk.warn, t.mcpPasteUnknown),
+                  1 => _line(
+                    AppIcons.checkCircle,
+                    GlassInk.done,
+                    t.mcpPasteFound(found.single.name),
+                  ),
+                  final n => _line(
+                    AppIcons.list,
+                    GlassInk.going,
+                    t.mcpPasteMany(n),
+                  ),
+                },
+              ),
+              if (found.length > 1) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final s in found)
+                      ActionChip(
+                        key: ValueKey('mcp.form.pasted.${s.name}'),
+                        avatar: McpServerAvatar(
+                          brand: mcpBrandOfConfig(s),
+                          size: 18,
+                        ),
+                        label: Text(s.name),
+                        onPressed: () => setState(() => _takePasted(s)),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 6, 2, 12),
+        child: HeadingSemantics(
+          level: 3,
+          child: Text(
+            t.mcpByHand,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _line(IconData icon, Color color, String text) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Icon(icon, size: 15, color: color),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(text, style: TextStyle(color: color, fontSize: 12.5)),
+      ),
+    ],
+  );
+
+  /// The program the server runs on: how to get it, only while missing.
+  Widget? _program(AppLocalizations t) {
+    if (_editing || _remote) return null;
+    if (_template?.install case final install?) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t.mcpInstallFirst,
+              style: TextStyle(color: GlassInk.soft, fontSize: 12.5),
+            ),
+            const SizedBox(height: 8),
+            _CopyLine(install),
+          ],
+        ),
+      );
+    }
+    final id = _template?.installId ?? mcpRuntimeOf(_command.text);
+    return id == null ? null : _MissingProgram(id);
+  }
+
+  /// The fields only the person can fill, out in the open.
+  List<Widget> _needs(AppLocalizations t) {
+    final rows = _remote ? _headers : _env;
+    final asked = [
+      for (final slot in _slots) _slotField(t, slot),
+      for (final row in rows)
+        if (widget.required.contains(row.key.text))
+          _labelled(
+            row.key.text,
+            AppIcons.key,
+            _secretField(
+              t,
+              id: 'env:${row.key.text}',
+              controller: row.value,
+              visible: row.visible,
+              onToggle: () => row.visible = !row.visible,
+            ),
+          ),
+    ];
+    if (asked.isEmpty) {
+      return [
+        if (_template != null || widget.draft != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _line(AppIcons.check, GlassInk.done, t.mcpNeedsNothing),
+          ),
+      ];
+    }
+    return [
+      GlassSection(
+        title: t.mcpNeedsYou,
+        icon: AppIcons.stickyNote,
+        tone: KitTone.going,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, field) in asked.indexed) ...[
+              if (i > 0) const SizedBox(height: 14),
+              field,
+            ],
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _slotField(AppLocalizations t, McpFormSlot slot) {
+    final controller = _answers[slot.token]!;
+    final folder =
+        slot.kind == McpSlotKind.folder || slot.kind == McpSlotKind.repository;
+    final label = switch (slot.kind) {
+      McpSlotKind.secret => t.mcpSlotSecret(slot.name),
+      _ when slot.name.isNotEmpty =>
+        slot.name[0].toUpperCase() + slot.name.substring(1),
+      McpSlotKind.repository => t.mcpSlotRepository,
+      _ => t.mcpSlotFolder,
+    };
+    if (slot.kind == McpSlotKind.secret) {
+      return _labelled(
+        label,
+        AppIcons.key,
+        _secretField(
+          t,
+          id: slot.token,
+          controller: controller,
+          visible: _shown.contains(slot.token),
+          onToggle: () => _shown.contains(slot.token)
+              ? _shown.remove(slot.token)
+              : _shown.add(slot.token),
+        ),
+      );
+    }
+    final field = _field(slot.token, controller, mono: true);
+    return _labelled(
+      label,
+      folder ? AppIcons.folderOpen : AppIcons.list,
+      !folder
+          ? field
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: field),
+                const SizedBox(width: 10),
+                OutlinedButton.icon(
+                  key: ValueKey('mcp.form.pick.${slot.token}'),
+                  onPressed: () => _pickFolder(slot, label),
+                  icon: const Icon(AppIcons.folderOpen, size: 16),
+                  label: Text(t.mcpSlotChoose),
+                ),
+              ],
+            ),
+    );
+  }
+
+  /// «Configurazione», folded: what will run, in one line.
+  Widget _setupToggle(AppLocalizations t) {
+    final s = _compose();
+    return Padding(
+      padding: EdgeInsets.only(bottom: _setupOpen ? 16 : 0),
+      child: Semantics(
+        expanded: _setupOpen,
+        child: GlassTile(
+          key: const ValueKey('mcp.form.setup'),
+          margin: EdgeInsets.zero,
+          icon: AppIcons.settings,
+          title: t.mcpSetup,
+          subtitle: t.mcpSetupReady,
+          onTap: () => setState(() => _setupOpen = !_setupOpen),
+          trailing: Icon(
+            _setupOpen ? AppIcons.chevronUp : AppIcons.chevronDown,
+            size: 18,
+          ),
+          body: _setupOpen
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 8, right: 4),
+                  child: Text(
+                    s.url ?? '${s.command} ${s.args.join(' ')}'.trim(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _mono.copyWith(fontSize: 12, color: GlassInk.soft),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _setup(AppLocalizations t) {
+    const gap = SizedBox(height: 16);
+    return [
+      _labelled(t.mcpName, AppIcons.plug, _field('name', _name, hint: 'files')),
+      gap,
+      if (_remote) ...[
+        _labelled(
+          t.mcpUrl,
+          AppIcons.globe,
+          _field('url', _url, hint: 'https://mcp.example.com/mcp', mono: true),
+        ),
+        gap,
+        _labelled(
+          t.mcpHeadersTitle,
+          AppIcons.shieldCheck,
+          _rowsEditor(
+            t,
+            _headers,
+            id: 'headers',
+            keyHint: 'Authorization',
+            addKey: 'mcp.form.headerAdd',
+          ),
+        ),
+        const SizedBox(height: 12),
+        _line(AppIcons.info, GlassInk.soft, t.mcpRemoteNote),
+      ] else ...[
+        _labelled(
+          t.mcpCommand,
+          AppIcons.terminal,
+          _field('command', _command, hint: 'npx', mono: true),
+        ),
+        gap,
+        _labelled(
+          t.mcpArgs,
+          AppIcons.list,
+          _field(
+            'args',
+            _args,
+            hint:
+                '-y\n@modelcontextprotocol/server-filesystem\n'
+                '/home/me/projects',
+            mono: true,
+            minLines: 2,
+            maxLines: 8,
+          ),
+        ),
+        gap,
+        _labelled(
+          t.mcpEnvTitle,
+          AppIcons.key,
+          _rowsEditor(
+            t,
+            _env,
+            id: 'env',
+            keyHint: 'API_KEY',
+            addKey: 'mcp.form.envAdd',
+          ),
+        ),
       ],
+      const SizedBox(height: 8),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          key: const ValueKey('mcp.form.advanced'),
+          onPressed: () => setState(() => _advanced = !_advanced),
+          icon: Icon(
+            _advanced ? AppIcons.chevronUp : AppIcons.chevronDown,
+            size: 16,
+          ),
+          label: Text(t.mcpAdvanced),
+        ),
+      ),
+      if (_advanced) ...[
+        const SizedBox(height: 8),
+        _labelled(
+          t.mcpTimeoutField,
+          AppIcons.timer,
+          _field(
+            'timeout',
+            _timeout,
+            hint: '${McpServerConfig.defaultTimeoutSeconds}',
+            number: true,
+          ),
+        ),
+        gap,
+        _labelled(
+          t.mcpHint,
+          AppIcons.stickyNote,
+          _field('hint', _hint, hint: t.mcpHintHelp, minLines: 1, maxLines: 3),
+        ),
+      ],
+    ];
+  }
+
+  Widget _labelled(String label, IconData icon, Widget field) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          Icon(icon, size: 14, color: GlassInk.soft),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: GlassInk.body,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 7),
+      field,
+    ],
+  );
+
+  /// The field [id]: its error under it, gone as soon as it is written in.
+  Widget _field(
+    String id,
+    TextEditingController controller, {
+    String? hint,
+    bool mono = false,
+    bool number = false,
+    int? minLines,
+    int maxLines = 1,
+    bool obscure = false,
+    Widget? suffix,
+  }) => KeyedSubtree(
+    key: _anchors[id] ??= GlobalKey(),
+    child: TextField(
+      key: ValueKey('mcp.form.$id'),
+      controller: controller,
+      minLines: minLines,
+      maxLines: maxLines,
+      obscureText: obscure,
+      keyboardType: number ? TextInputType.number : null,
+      style: mono ? _mono : const TextStyle(fontSize: 13.5),
+      onChanged: (_) => setState(() => _errors.remove(id)),
+      decoration: InputDecoration(
+        hintText: hint,
+        errorText: _errors[id],
+        errorMaxLines: 4,
+        suffixIcon: suffix,
+      ),
     ),
   );
 
-  Widget _advancedToggle(AppLocalizations t) => TextButton.icon(
-    key: const ValueKey('mcp.form.advanced'),
-    onPressed: () => setState(() => _advanced = !_advanced),
-    icon: Icon(_advanced ? AppIcons.chevronUp : AppIcons.chevronDown, size: 16),
-    label: Text(t.mcpAdvanced),
-    style: TextButton.styleFrom(
-      foregroundColor: Colors.white.withValues(alpha: 0.85),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+  Widget _secretField(
+    AppLocalizations t, {
+    required String id,
+    required TextEditingController controller,
+    required bool visible,
+    required VoidCallback onToggle,
+  }) => _field(
+    id,
+    controller,
+    mono: true,
+    obscure: !visible,
+    suffix: IconButton(
+      tooltip: visible ? t.mcpEnvHide : t.mcpEnvShow,
+      onPressed: () => setState(onToggle),
+      icon: Icon(
+        visible ? AppIcons.visibilityOff : AppIcons.visibilityOn,
+        size: 16,
+      ),
     ),
   );
 
   Widget _rowsEditor(
     AppLocalizations t,
     List<_EnvRow> rows, {
+    required String id,
     required String keyHint,
     required String addKey,
   }) => Column(
+    key: _anchors[id] ??= GlobalKey(),
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       for (final (i, row) in rows.indexed)
@@ -525,112 +1196,122 @@ class _McpServerDialogState extends State<McpServerDialog> {
               Expanded(
                 flex: 2,
                 child: TextField(
+                  key: ValueKey('mcp.form.$id.$i.key'),
                   controller: row.key,
-                  style: settingsInputText.copyWith(fontFamily: 'monospace'),
-                  decoration: settingsInputDecoration(hint: keyHint),
+                  style: _mono,
+                  decoration: InputDecoration(hintText: keyHint),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 flex: 3,
                 child: TextField(
+                  key: ValueKey('mcp.form.$id.$i.value'),
                   controller: row.value,
                   obscureText: !row.visible,
-                  style: settingsInputText.copyWith(fontFamily: 'monospace'),
-                  decoration: settingsInputDecoration(hint: t.mcpEnvValue),
+                  style: _mono,
+                  decoration: InputDecoration(
+                    hintText: t.mcpEnvValue,
+                    suffixIcon: IconButton(
+                      tooltip: row.visible ? t.mcpEnvHide : t.mcpEnvShow,
+                      onPressed: () =>
+                          setState(() => row.visible = !row.visible),
+                      icon: Icon(
+                        row.visible
+                            ? AppIcons.visibilityOff
+                            : AppIcons.visibilityOn,
+                        size: 16,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: row.visible ? t.mcpEnvHide : t.mcpEnvShow,
-                onPressed: () => setState(() => row.visible = !row.visible),
-                icon: Icon(
-                  row.visible ? AppIcons.visibilityOff : AppIcons.visibilityOn,
-                  size: 16,
-                ),
-                color: Colors.white70,
               ),
               IconButton(
                 tooltip: t.mcpEnvRemove,
-                onPressed: () => setState(() {
-                  rows.removeAt(i).dispose();
-                }),
-                icon: Icon(AppIcons.close, size: 16),
-                color: Colors.white70,
+                onPressed: () => setState(() => _later([rows.removeAt(i)])),
+                icon: const Icon(AppIcons.close, size: 16),
               ),
             ],
           ),
         ),
-      const SizedBox(height: 6),
+      if (_errors[id] case final error?)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: _line(AppIcons.error, GlassInk.danger, error),
+        ),
+      const SizedBox(height: 4),
       TextButton.icon(
         key: ValueKey(addKey),
         onPressed: () => setState(() => rows.add(_EnvRow())),
-        icon: Icon(AppIcons.add, size: 16),
+        icon: const Icon(AppIcons.add, size: 16),
         label: Text(t.mcpEnvAdd),
-        style: TextButton.styleFrom(
-          foregroundColor: Colors.white.withValues(alpha: 0.85),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-        ),
       ),
     ],
   );
 }
 
-/// A short note in a soft box: what a template does and what it needs.
-class _Note extends StatelessWidget {
-  const _Note({required this.text});
+/// A command to run by hand, with the way to copy it.
+class _CopyLine extends StatelessWidget {
+  const _CopyLine(this.text);
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: HudTheme.indigo.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(AppIcons.info, size: 16, color: Colors.white70),
-        const SizedBox(width: 10),
-        Expanded(child: Text(text, style: SettingsText.helper)),
-      ],
-    ),
-  );
-}
-
-/// «Programma locale» or «Server remoto», on top of the add form.
-class _KindSwitch extends StatelessWidget {
-  const _KindSwitch({required this.remote, required this.onChanged});
-
-  final bool remote;
-  final ValueChanged<bool> onChanged;
-
-  @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    return GlassChipTheme(
-      child: Wrap(
-        spacing: 8,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
+      decoration: BoxDecoration(
+        color: const Color.fromRGBO(10, 5, 36, .5),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Row(
         children: [
-          ChoiceChip(
-            key: const ValueKey('mcp.form.kind.local'),
-            avatar: Icon(AppIcons.terminal, size: 15),
-            label: Text(t.mcpKindLocal),
-            selected: !remote,
-            showCheckmark: false,
-            onSelected: (_) => onChanged(false),
+          Expanded(
+            child: SelectableText(
+              text,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+            ),
           ),
-          ChoiceChip(
-            key: const ValueKey('mcp.form.kind.remote'),
-            avatar: Icon(AppIcons.globe, size: 15),
-            label: Text(t.mcpKindRemote),
-            selected: remote,
-            showCheckmark: false,
-            onSelected: (_) => onChanged(true),
+          IconButton(
+            tooltip: t.mcpCopyCommand,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: text));
+              ScaffoldMessenger.maybeOf(
+                context,
+              )?.showSnackBar(SnackBar(content: Text(t.mcpCopied)));
+            },
+            icon: const Icon(AppIcons.copy, size: 16),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The program a server runs on, while it is not on this computer, with the
+/// way to install it.
+class _MissingProgram extends ConsumerWidget {
+  const _MissingProgram(this.id);
+
+  /// Its id in `kInstallables`.
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final missing = ref
+        .watch(dependencyStatesProvider)
+        .any((s) => s.dependency.id == id && !s.present);
+    if (!missing) return const SizedBox.shrink();
+    final name = kInstallables[id]!.name;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: SystemInstallBanner(
+        id: id,
+        name: name,
+        message: context.l10n.mcpProgramMissing(name),
+        onInstalled: () => recheckDependencies(ref),
       ),
     );
   }

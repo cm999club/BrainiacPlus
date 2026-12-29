@@ -112,6 +112,14 @@ const List<_Known> _known = [
     tint: McpTint.cyan,
   ),
   (
+    id: 'obscura',
+    label: 'Obscura',
+    match: ['obscura'],
+    logo: null,
+    icon: AppIcons.glasses,
+    tint: McpTint.violet,
+  ),
+  (
     id: 'files',
     label: 'Filesystem',
     match: ['server-filesystem', 'mcp-filesystem', 'filesystem'],

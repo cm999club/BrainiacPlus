@@ -37,6 +37,7 @@ import '../../widgets/settings_switch_row.dart';
 import '../../widgets/settings_text.dart';
 import '../../widgets/voice/voice_commands_dialog.dart';
 import '../modern_settings_screen.dart';
+import '../../../onboarding/widgets/service_setup.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// The one place that answers "can I talk to BrainiacPlus, and why not".
@@ -293,7 +294,7 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
         color: onGlass
             ? Color.alphaBlend(tint, HudTheme.panel.withValues(alpha: 0.5))
             : tint,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       // Icona, titolo e «Ricontrolla» su una riga, centrati fra loro; le
@@ -603,12 +604,14 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
           // Il colore, come le righe sopra: senza era il bodyMedium del
           // tema, il grigio scuro delle pagine bianche nel tema chiaro,
           // 1,3:1 sulla card viola.
-          SelectableText(
-            s.input.missingHint,
-            style: const TextStyle(
-              fontSize: 12.5,
-              height: 1.4,
-              color: AppColors.textSecondaryDark,
+          VoiceSetup(
+            hint: SelectableText(
+              s.input.missingHint,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: AppColors.textSecondaryDark,
+              ),
             ),
           ),
         ],
@@ -720,14 +723,18 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
           label: context.l10n.vcItalianVoice,
         ),
         StatusLine(ok: s.output.player != null, label: context.l10n.vcPlayback),
+        // One row for both: without listening it is already above.
         if (!s.canSpeak) ...[
           const SizedBox(height: 8),
-          SelectableText(
-            s.output.missingHint,
-            style: const TextStyle(
-              fontSize: 12.5,
-              height: 1.4,
-              color: AppColors.textSecondaryDark,
+          VoiceSetup(
+            offered: !s.input.ready,
+            hint: SelectableText(
+              s.output.missingHint,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: AppColors.textSecondaryDark,
+              ),
             ),
           ),
         ],

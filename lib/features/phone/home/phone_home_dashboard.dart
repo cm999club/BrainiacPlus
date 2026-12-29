@@ -391,7 +391,7 @@ class _EngineRow extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           key: const ValueKey('phone.home.engine'),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onTap: () => openPhoneModels(context),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
@@ -493,10 +493,10 @@ class _Shortcuts extends StatelessWidget {
                   type: MaterialType.transparency,
                   child: InkWell(
                     key: ValueKey('phone.home.go.$id'),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(12),
                     onTap: onTap,
                     child: NeonGlass(
-                      radius: 18,
+                      radius: 12,
                       padding: const EdgeInsets.symmetric(
                         vertical: 12,
                         horizontal: 6,
@@ -577,7 +577,7 @@ class _ErrorRow extends StatelessWidget {
         button: true,
         child: InkWell(
           key: ValueKey('phone.home.error.$session'),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(7),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => PhoneChatView(

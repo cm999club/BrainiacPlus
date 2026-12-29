@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../research/context_field.dart';
 import '../../research/project_research_link.dart';
 import '../../research/research_controller.dart';
@@ -52,7 +54,8 @@ class ResearchButton extends ConsumerWidget {
   /// text size and weight of [context] — what [ResearchHeaderTrailing]
   /// holds the room it has against.
   static double fullWidth(BuildContext context) {
-    var style = _labelStyle(context);
+    final glass = GlassPane.of(context);
+    var style = glass ? GlassButton.labelStyle : _labelStyle(context);
     if (MediaQuery.boldTextOf(context)) {
       style = (style ?? const TextStyle()).merge(
         const TextStyle(fontWeight: FontWeight.bold),
@@ -66,7 +69,7 @@ class ResearchButton extends ConsumerWidget {
     )..layout();
     final width = painter.width;
     painter.dispose();
-    return (width + _chrome).ceilToDouble();
+    return (width + (glass ? GlassButton.chromeWidth : _chrome)).ceilToDouble();
   }
 
   @override
@@ -87,6 +90,23 @@ class ResearchButton extends ConsumerWidget {
         ? context.l10n.resBusy
         : (enabled ? null : disabledHint);
 
+    if (GlassPane.of(context)) {
+      // The Kit's own button, and round when there is no room for the word.
+      return compact
+          ? GlassIconButton(
+              key: const Key('research-open'),
+              icon: AppIcons.teamResearch,
+              tooltip: hint ?? context.l10n.resLabel,
+              onPressed: onPressed,
+            )
+          : GlassButton(
+              key: const Key('research-open'),
+              icon: AppIcons.teamResearch,
+              label: context.l10n.resLabel,
+              tooltip: hint,
+              onPressed: onPressed,
+            );
+    }
     if (compact) {
       return IconButton(
         key: const Key('research-open'),
@@ -187,7 +207,7 @@ Future<void> showResearchDialog(
       skill: skill,
       focus: choice.focus.isEmpty ? null : choice.focus,
       useNotebook: choice.useNotebook,
-      deep: choice.deep,
+      feedNotebook: choice.feedNotebook,
     ),
   );
   if (reason != null) {
@@ -196,16 +216,16 @@ Future<void> showResearchDialog(
 }
 
 /// What the dialog answers: what to look into and, for a project linked to
-/// NotebookLM, whether to ask it and whether its research goes deep.
+/// NotebookLM, whether to ask it and whether to add to it the pages that were useful.
 class _ResearchChoice {
   final String focus;
   final bool useNotebook;
-  final bool deep;
+  final bool feedNotebook;
 
   const _ResearchChoice({
     required this.focus,
     required this.useNotebook,
-    required this.deep,
+    required this.feedNotebook,
   });
 }
 
@@ -230,11 +250,10 @@ class _ResearchDialogState extends State<_ResearchDialog> {
   /// The project has a NotebookLM notebook: the options are offered.
   late final bool _linked =
       const ProjectResearchLinkService().read(widget.projectPath) != null;
-  // Off until the user ticks it: NotebookLM's research adds the sources it
-  // finds to the project's notebook, a change on their Google account, and
-  // that is not something a default should do.
+  // Both off until the person ticks them: the questions go to Google, and
+  // the pages change a notebook of their account.
   bool _useNotebook = false;
-  bool _deep = false;
+  bool _feed = false;
 
   @override
   void dispose() {
@@ -246,7 +265,7 @@ class _ResearchDialogState extends State<_ResearchDialog> {
     _ResearchChoice(
       focus: _focus.text.trim(),
       useNotebook: _linked && _useNotebook,
-      deep: _linked && _useNotebook && _deep,
+      feedNotebook: _linked && _useNotebook && _feed,
     ),
   );
 
@@ -297,12 +316,12 @@ class _ResearchDialogState extends State<_ResearchDialog> {
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               CheckboxListTile(
-                key: const Key('research-deep'),
-                value: _useNotebook && _deep,
+                key: const Key('research-feed'),
+                value: _useNotebook && _feed,
                 onChanged: _useNotebook
-                    ? (v) => setState(() => _deep = v ?? false)
+                    ? (v) => setState(() => _feed = v ?? false)
                     : null,
-                title: Text(context.l10n.resDeep),
+                title: Text(context.l10n.resFeed),
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
@@ -356,6 +375,7 @@ class ResearchStatusLine extends ConsumerWidget {
     final outcome = state.outcome;
     if (progress != null) {
       return _frame(
+        context,
         AppColors.systemBlue,
         Row(
           children: [
@@ -388,6 +408,7 @@ class ResearchStatusLine extends ConsumerWidget {
     if (outcome == null) return const SizedBox.shrink();
     final (icon, color) = _look(outcome.kind);
     return _frame(
+      context,
       color,
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,16 +448,19 @@ class ResearchStatusLine extends ConsumerWidget {
     );
   }
 
-  Widget _frame(Color color, Widget child) => Container(
-    margin: margin,
-    padding: const EdgeInsets.fromLTRB(10, 2, 4, 2),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: color.withValues(alpha: 0.45)),
-    ),
-    child: child,
-  );
+  Widget _frame(BuildContext context, Color color, Widget child) {
+    final glass = GlassPane.of(context);
+    return Container(
+      margin: glass ? const EdgeInsets.fromLTRB(16, 0, 16, 10) : margin,
+      padding: EdgeInsets.fromLTRB(glass ? 14 : 10, 2, 4, 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: glass ? 0.22 : 0.12),
+        borderRadius: BorderRadius.circular(glass ? 16 : 10),
+        border: Border.all(color: color.withValues(alpha: glass ? 0.7 : 0.45)),
+      ),
+      child: child,
+    );
+  }
 
   static (IconData, Color) _look(ResearchOutcomeKind kind) => switch (kind) {
     ResearchOutcomeKind.proposed => (

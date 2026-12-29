@@ -268,7 +268,7 @@ class GraphFiltersChip extends StatelessWidget {
       padding: const EdgeInsets.only(left: 10),
       decoration: BoxDecoration(
         color: HudTheme.accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HudTheme.accent.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -307,7 +307,7 @@ class GraphFiltersChip extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               onTap: onReset,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(0, 4, 10, 4),
                 child: Text(

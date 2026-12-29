@@ -231,7 +231,7 @@ void main() {
       expect(v.tooltip, startsWith('Ultimi 2 s, stimata dal flusso'));
       expect(v.tooltip, contains('~21 token finora'));
       expect(v.tooltip, contains('prima parola dopo 3 s'));
-      expect(v.tooltip, contains('Qwen (llama.cpp)'));
+      expect(v.tooltip, contains('Ollama · '));
       expect(v.tooltip, contains(_model));
       expect(v.tooltip, isNot(contains('riserva')));
 

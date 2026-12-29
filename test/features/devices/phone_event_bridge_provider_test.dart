@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:brainiac_plus/core/network/internet_status.dart';
 import 'package:brainiac_plus/core/services/device_link/device_link_server.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_scope.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/chat_sessions_controller.dart';
@@ -68,6 +69,15 @@ void main() {
   }
 
   Iterable<String> names() => server.events.map((e) => e.$1);
+
+  test('internet che cade o torna sul PC arriva al telefono', () async {
+    await start();
+    h.container.read(internetStatusProvider.notifier).state =
+        InternetStatus.limited;
+    await h.settle();
+    final event = server.events.singleWhere((e) => e.$1 == 'internet.changed');
+    expect(event.$2, {'internet': 'limited'});
+  });
 
   test('una risposta sul PC arriva al telefono: messaggio, risposta, fine, '
       'e il Core occupato fra i due', () async {

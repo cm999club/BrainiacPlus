@@ -232,7 +232,7 @@ Future<Automation?> _showAutomationEditor(
             backgroundColor: HudTheme.background,
             insetPadding: const EdgeInsets.all(24),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(11),
               side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
             ),
             clipBehavior: Clip.antiAlias,
@@ -1313,7 +1313,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
                     minimumSize: const Size(40, 40),
                     visualDensity: VisualDensity.standard,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(7),
                     ),
                   ).copyWith(overlayColor: _closeVeils),
                 ),
@@ -1608,7 +1608,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
             padding: const EdgeInsets.fromLTRB(12, 0, 14, 0),
             visualDensity: VisualDensity.standard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(7),
             ),
           ),
         ),
@@ -1814,11 +1814,11 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: _hairline),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                   child: Theme(
                     data: Theme.of(context).copyWith(focusColor: _focusVeil),
                     child: SettingsSwitchRow(
@@ -2053,7 +2053,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
@@ -2338,7 +2338,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
                   // Gli angoli 10 dei pulsanti dell'area, come «Nuova
                   // automazione» della pagina: non la pillola di Material.
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(7),
                   ),
                 ),
               ),
@@ -2554,7 +2554,7 @@ class _Question extends StatelessWidget {
       backgroundColor: HudTheme.background,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(11),
         side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
       ),
       clipBehavior: Clip.antiAlias,

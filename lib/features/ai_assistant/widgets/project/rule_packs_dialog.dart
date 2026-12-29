@@ -204,14 +204,14 @@ class _PackTile extends StatelessWidget {
     final color = Color(pack.color);
     return InkWell(
       key: ValueKey('packs.tile.${pack.id}'),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
         width: 200,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: selected ? 0.10 : 0.04),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: selected
                 ? HudTheme.accentGlow
@@ -228,7 +228,7 @@ class _PackTile extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 pack.mark,
@@ -313,7 +313,7 @@ class _PackDetail extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(0, 4, 20, 20),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: p == null
@@ -378,7 +378,7 @@ class _PackRuleRow extends StatelessWidget {
     final t = context.l10n;
     return InkWell(
       onTap: present ? null : onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
         child: Row(

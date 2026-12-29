@@ -32,6 +32,8 @@
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>BrainiacPlus uses the microphone for voice commands (⌘M) and transcribes them on this Mac.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>BrainiacPlus asks the Finder to move to the Trash the folders you delete.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>BrainiacPlus talks to your phones and to your unlocked Echo speakers on your home network.</string>
 	<key>NSBonjourServices</key>

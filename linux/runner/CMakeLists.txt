@@ -13,6 +13,7 @@ add_executable(${BINARY_NAME}
   "shell_panel.cc"
   "browser_logins.cc"
   "frame_watchdog.cc"
+  "network_state.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 

@@ -1,3 +1,4 @@
+import '../../../core/network/internet_status.dart';
 import '../../ai_assistant/models/background_task.dart';
 
 /// La Home del telefono: che cosa sta facendo il Core, quali agenti e
@@ -63,6 +64,9 @@ class PhoneStatusInput {
   final List<PhoneErrorRow> chatErrors;
   final PhoneEngineInput? engine;
 
+  /// Se internet funziona sul computer.
+  final InternetStatus internet;
+
   /// L'istante di riferimento per la finestra degli errori (in test si fissa).
   final DateTime? now;
 
@@ -78,6 +82,7 @@ class PhoneStatusInput {
     this.chatErrors = const [],
     this.now,
     this.engine,
+    this.internet = InternetStatus.unknown,
   });
 }
 
@@ -112,6 +117,11 @@ List<Map<Object?, Object?>> _untitled(Object? subagents) => [
     for (final (i, s) in subagents.indexed)
       if (s is Map) {...s, 'title': 'Sottoagente ${i + 1}'},
 ];
+
+/// Internet del computer come lo legge il telefono, in `status.get` e
+/// nell'evento `internet.changed`.
+String? phoneInternetJson(InternetStatus status) =>
+    status == InternetStatus.unknown ? null : status.name;
 
 /// Il JSON di `status.get`.
 Map<String, Object?> phoneStatusJson(PhoneStatusInput input) {
@@ -185,6 +195,8 @@ Map<String, Object?> phoneStatusJson(PhoneStatusInput input) {
       if (input.engineFallback != null)
         {'name': 'Riserva', 'up': input.engineFallback},
     ],
+    // Null = il computer non lo sa: il telefono non mostra il pallino.
+    'internet': phoneInternetJson(input.internet),
     'machine': {
       'cpu': input.cpuPercent?.round(),
       'memory': input.memoryPercent?.round(),

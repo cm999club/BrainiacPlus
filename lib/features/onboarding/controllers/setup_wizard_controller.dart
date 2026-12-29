@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// La spina dorsale del wizard di primo avvio: avanzamento tra le sei
-/// tappe (identità, cervello, voce, telefono, GitHub, postazione) e flag di completamento.
+/// La spina dorsale del wizard di primo avvio: avanzamento tra le sette
+/// tappe (identità, servizi, cervello, voce, telefono, GitHub, postazione) e flag di completamento.
 /// Ogni tappa legge i propri provider di stato REALI (backendStatus,
 /// voiceStatus, autostart…) — qui non vive nessuna copia di quegli stati:
 /// una copia sarebbe solo un'occasione per mentire.
@@ -60,7 +60,7 @@ class SetupWizardState {
   final bool isSetupCompleted;
   final int currentStep;
 
-  /// Identità, cervello, voce, telefono, GitHub, postazione.
+  /// Identità, servizi, cervello, voce, telefono, GitHub, postazione.
   final int totalSteps;
 
   SetupWizardState({
@@ -70,7 +70,7 @@ class SetupWizardState {
   });
 
   factory SetupWizardState.initial() =>
-      SetupWizardState(isSetupCompleted: false, currentStep: 0, totalSteps: 6);
+      SetupWizardState(isSetupCompleted: false, currentStep: 0, totalSteps: 7);
 
   SetupWizardState copyWith({bool? isSetupCompleted, int? currentStep}) {
     return SetupWizardState(

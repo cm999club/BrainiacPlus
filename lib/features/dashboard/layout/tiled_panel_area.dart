@@ -289,19 +289,19 @@ class _PanelFrameState extends State<_PanelFrame> {
       body = DecoratedBox(
         decoration: BoxDecoration(
           color: HudTheme.background.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: HudTheme.violetSoft.withValues(alpha: 0.22),
           ),
         ),
-        child: ClipRRect(borderRadius: BorderRadius.circular(12), child: body),
+        child: ClipRRect(borderRadius: BorderRadius.circular(8), child: body),
       );
     }
     if (widget.floating || widget.dragging) {
       body = DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: HudTheme.accentGlow.withValues(
               alpha: widget.dragging ? 0.8 : 0.5,
@@ -464,7 +464,7 @@ class _PanelFrameState extends State<_PanelFrame> {
               color: lit
                   ? HudTheme.accentGlow.withValues(alpha: 0.25)
                   : HudTheme.panel.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: HudTheme.accentGlow.withValues(alpha: 0.6),
               ),
@@ -542,7 +542,7 @@ class _PanelFrameState extends State<_PanelFrame> {
                     color: dragging
                         ? HudTheme.accentGlow.withValues(alpha: 0.25)
                         : HudTheme.panel.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: HudTheme.accentGlow.withValues(alpha: 0.6),
                     ),
@@ -748,7 +748,7 @@ class _DashedFrame extends CustomPainter {
       ..addRRect(
         RRect.fromRectAndRadius(
           (Offset.zero & size).deflate(1),
-          const Radius.circular(14),
+          const Radius.circular(9),
         ),
       );
     for (final metric in path.computeMetrics()) {

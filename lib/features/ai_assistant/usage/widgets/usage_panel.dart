@@ -76,7 +76,7 @@ class UsagePanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: HudTheme.panel.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
       ),
       child: name == null

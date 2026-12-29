@@ -237,7 +237,7 @@ class _GithubConnectionCardState extends ConsumerState<GithubConnectionCard> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cardTone.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: cardTone.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -492,7 +492,7 @@ class _GithubConnectionCardState extends ConsumerState<GithubConnectionCard> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: HudTheme.violet.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: HudTheme.violetSoft.withValues(alpha: 0.35),
                 ),
@@ -591,7 +591,7 @@ class _StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: tone.withValues(alpha: 0.4)),
       ),
       child: Text(

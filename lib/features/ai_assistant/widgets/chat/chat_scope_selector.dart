@@ -38,7 +38,7 @@ class ChatScopeSelector extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: HudTheme.indigo.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: HudTheme.indigo.withValues(alpha: 0.45)),
       ),
       child: Row(

@@ -50,7 +50,7 @@ class RoomWelcome extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
         decoration: BoxDecoration(
           color: HudTheme.panel.withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           border: Border.all(
             color: HudTheme.violetSoft.withValues(alpha: 0.35),
           ),

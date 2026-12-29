@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../tool_activity/tool_work_card.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/providers/inference_activity_provider.dart';
 import '../../../../core/services/inference_activity.dart';
-import '../../../../core/services/local_ai_presets.dart';
+import '../../../../core/services/engine_family.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/widgets/model_logo.dart';
 import '../../../../routes/app_routes.dart';
@@ -92,6 +93,13 @@ class ProjectAgentRunPanel extends ConsumerWidget {
                   _ModelLine(scope: view.activity.inferenceScope),
                   NeuralDashboard(activity: view.activity),
                 ],
+                if (view?.activity.inferenceScope case final scope?)
+                  running
+                      ? ToolWorkCards.live(scope: scope.id)
+                      : ToolWorkCards.finished(
+                          messageIds: [for (final s in view!.steps) s.id],
+                          saved: const [],
+                        ),
                 ?_ending(context, task, turn),
                 if (task.teamSubtasks case final parts?
                     when parts.isNotEmpty) ...[
@@ -229,7 +237,7 @@ class ProjectAgentRunPanel extends ConsumerWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Column(
@@ -321,7 +329,7 @@ class _ModelLine extends ConsumerWidget {
         final call = snapshot.callOf(scope);
         if (call == null) return const SizedBox.shrink();
         final model = trueModelName(call.backendUrl, call.model, loaded);
-        final engine = LocalAiPresets.labelForUrl(call.backendUrl);
+        final engine = EngineFamily.labelForUrl(call.backendUrl);
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(

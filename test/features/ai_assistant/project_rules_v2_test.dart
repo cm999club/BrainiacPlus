@@ -92,8 +92,8 @@ void main() {
   ) async {
     rulesFile().writeAsStringSync(_rules);
     await pump(t, size: const Size(1100, 720));
-    expect(find.text('COME RISPONDE'), findsOneWidget);
-    expect(find.text('CODICE'), findsOneWidget);
+    expect(find.text('Come risponde'), findsOneWidget);
+    expect(find.text('Codice'), findsOneWidget);
     expect(find.text('Rispondi breve, in italiano.'), findsOneWidget);
     expect(find.text('Obbligatoria'), findsOneWidget);
     expect(find.text('Chat · Agente'), findsOneWidget);
@@ -122,6 +122,8 @@ void main() {
     rulesFile().writeAsStringSync(_rules);
     await pump(t);
     await t.tap(find.byKey(const ValueKey('rules.edit.1')));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const ValueKey('rules.editor.done')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('rules.editor.strength.must')));
     await t.tap(find.byKey(const ValueKey('rules.editor.scope.agent')));

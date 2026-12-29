@@ -57,37 +57,29 @@ void main() {
     expect(find.text('use riverpod always'), findsOneWidget);
   });
 
-  testWidgets(
-    'empty project shows "nessuna regola ancora" and a disabled Salva',
-    (t) async {
-      await t.pumpWidget(host());
-      expect(find.text('nessuna regola ancora'), findsOneWidget);
-      final save = t.widget<FilledButton>(find.byType(FilledButton));
-      expect(save.onPressed, isNull, reason: 'nothing edited yet');
-    },
-  );
+  testWidgets('an empty project has nothing to save', (t) async {
+    await t.pumpWidget(host());
+    final save = t.widget<FilledButton>(find.byType(FilledButton));
+    expect(save.onPressed, isNull, reason: 'nothing edited yet');
+  });
 
-  testWidgets(
-    'editing then Salva writes .brainiac/rules.md and updates badge',
-    (t) async {
-      await t.pumpWidget(host());
+  testWidgets('editing then Salva writes .brainiac/rules.md', (t) async {
+    await t.pumpWidget(host());
 
-      await t.enterText(find.byType(TextField), 'API is on :8080');
-      await t.pump();
+    await t.enterText(find.byType(TextField), 'API is on :8080');
+    await t.pump();
 
-      final save = find.widgetWithText(FilledButton, 'Salva');
-      expect(t.widget<FilledButton>(save).onPressed, isNotNull);
-      await t.tap(save);
-      await t.pump();
+    final save = find.widgetWithText(FilledButton, 'Salva');
+    expect(t.widget<FilledButton>(save).onPressed, isNotNull);
+    await t.tap(save);
+    await t.pump();
 
-      expect(
-        File('${proj.path}/.brainiac/rules.md').readAsStringSync(),
-        'API is on :8080',
-      );
-      expect(find.text('.brainiac/rules.md'), findsOneWidget);
-      expect(find.text('Salvato'), findsOneWidget);
-    },
-  );
+    expect(
+      File('${proj.path}/.brainiac/rules.md').readAsStringSync(),
+      'API is on :8080',
+    );
+    expect(find.text('Salvato'), findsOneWidget);
+  });
 
   group('the research button in a narrow window', () {
     Future<void> pumpAt(WidgetTester t, double width) async {
@@ -137,7 +129,8 @@ void main() {
         expect(t.takeException(), isNull, reason: 'at $width');
         expect(
           t.getSize(find.byType(ResearchButton)).width,
-          lessThanOrEqualTo(rowWidth(width) * 0.6),
+          // Under the title it has the whole row.
+          lessThanOrEqualTo(width - 32),
           reason: 'at $width',
         );
       }
@@ -152,7 +145,7 @@ void main() {
   });
 
   testWidgets('wears the shared chrome: a Lucide icon, the hint and the '
-      'research button and the source badge in the header', (t) async {
+      'research button in the header', (t) async {
     await t.pumpWidget(host());
 
     final header = find.byKey(const ValueKey('panel-header'));
@@ -173,11 +166,6 @@ void main() {
     expect(
       find.descendant(of: header, matching: find.byType(ResearchButton)),
       findsOneWidget,
-    );
-    expect(
-      find.descendant(of: header, matching: find.text('nessuna regola ancora')),
-      findsOneWidget,
-      reason: 'the source badge is the header\'s trailing widget',
     );
     expect(find.byKey(const ValueKey('panel-save')), findsOneWidget);
   });

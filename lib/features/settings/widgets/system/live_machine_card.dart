@@ -233,7 +233,7 @@ class _GpuPanel extends StatelessWidget {
             Colors.white.withValues(alpha: 0.03),
           ],
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: HudTheme.violetSoft.withValues(alpha: 0.22)),
       ),
       child: Column(
@@ -250,7 +250,7 @@ class _GpuPanel extends StatelessWidget {
               type: MaterialType.transparency,
               child: InkWell(
                 key: const ValueKey('settings.system.live.gpu'),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(9),
                 onFocusChange: (focused) => _revealOnFocus(context, focused),
                 onTap: () =>
                     Navigator.of(context).pushNamed(AppRoutes.gpuDetail),
@@ -487,7 +487,7 @@ class _PoolTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: quiet ? 0.10 : 0.18),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: color.withValues(alpha: 0.30)),
       ),
       child: Column(
@@ -678,7 +678,7 @@ class _LiveBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: HudTheme.ok.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: HudTheme.ok.withValues(alpha: 0.35)),
       ),
       child: Row(
@@ -756,14 +756,14 @@ class _CompactMeter extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onFocusChange: (focused) => _revealOnFocus(context, focused),
           onTap: () => Navigator.of(context).pushNamed(route),
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(
@@ -835,7 +835,7 @@ class _AgentsLine extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         key: const ValueKey('settings.system.live.agents'),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         onFocusChange: (focused) => _revealOnFocus(context, focused),
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.agentRuns),
         child: Padding(

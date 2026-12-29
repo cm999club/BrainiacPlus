@@ -259,7 +259,7 @@ class _PhoneConfirmDialogState extends State<_PhoneConfirmDialog> {
         backgroundColor: HudTheme.background,
         insetPadding: const EdgeInsets.all(24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(11),
           side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.35)),
         ),
         clipBehavior: Clip.antiAlias,
@@ -410,7 +410,7 @@ class _PhoneConfirmDialogState extends State<_PhoneConfirmDialog> {
   Widget _instructionBox() => DecoratedBox(
     decoration: BoxDecoration(
       color: AutomationInk.card,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       border: Border.all(
         color: _boxFocused ? HudTheme.violetSoft : AutomationInk.hairline,
         width: _boxFocused ? 2 : 1,

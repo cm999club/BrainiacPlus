@@ -726,7 +726,7 @@ class _AgentCardState extends ConsumerState<AgentCard> {
           // Opaca: la stanza dietro non si legge attraverso le parole.
           color: HudTheme.panel,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(9),
             side: BorderSide(
               color: HudTheme.violetSoft.withValues(alpha: 0.25),
             ),

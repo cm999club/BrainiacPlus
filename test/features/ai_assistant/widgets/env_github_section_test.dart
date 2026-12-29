@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/core/services/cloud/project_env_file.dart';
 import 'package:brainiac_plus/core/services/github/gh_secrets.dart';
 import 'package:brainiac_plus/core/services/github/github_env_plan.dart';
@@ -188,7 +189,7 @@ void main() {
     tester,
   ) async {
     final taps = await pump(tester, ready, dirty: true);
-    final button = tester.widget<ButtonStyleButton>(
+    final button = tester.widget<GlassButton>(
       find.byKey(const ValueKey('env-gh-send')),
     );
     expect(button.onPressed, isNull);

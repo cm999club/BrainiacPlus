@@ -6,6 +6,7 @@ import '../core/navigation/navigation_service.dart';
 import '../features/automation/services/automation_create_args.dart';
 import '../features/settings/settings_tabs.dart';
 import '../features/dashboard/dashboard_screen.dart';
+import '../features/dashboard/screens/projects_screen.dart';
 import '../features/dashboard/screens/cpu_detail_screen.dart';
 import '../features/dashboard/screens/ram_detail_screen.dart';
 import '../features/dashboard/screens/disk_detail_screen.dart';
@@ -67,6 +68,10 @@ class AppRoutes {
 
   /// GPU detail screen
   static const String gpuDetail = '/gpu-detail';
+
+  /// Every project of the workspace, on a page of its own: «Progetti» of the
+  /// Binario.
+  static const String projects = '/projects';
 
   /// Knowledge graph (agent memory) screen
   static const String knowledgeGraph = '/knowledge-graph';
@@ -225,6 +230,7 @@ class AppRoutes {
       ramDetail: (context) => const RamDetailScreen(),
       diskDetail: (context) => const DiskDetailScreen(),
       gpuDetail: (context) => const GpuDetailScreen(),
+      projects: (context) => const ProjectsScreen(),
       knowledgeGraph: (context) => const KnowledgeGraphScreen(),
       connections: (context) => ConnectionsScreen(),
       craftApps: (context) => const CraftAppsScreen(),

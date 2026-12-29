@@ -5,6 +5,7 @@ library;
 import '../models/agent_activity.dart';
 import '../models/agent_tool_call.dart';
 import '../models/ai_message.dart';
+import '../tool_activity/tool_activity.dart';
 import 'agent_turn.dart' show toolArgsOf;
 import 'agentic_runner.dart' show AgentStep;
 import 'tool_result_format.dart';
@@ -67,6 +68,7 @@ AgentActivity applyAgentStep(AgentActivity? prev, AgentStep step) {
       case ToolType.threads:
       case ToolType.room:
       case ToolType.whatsapp:
+      case ToolType.instagram:
       case ToolType.seo:
       case ToolType.computer:
         // Automazioni, progetti, pacchetti e app aperte non sono scritture
@@ -151,11 +153,16 @@ AiMessage agentStepMessage(AgentStep step) {
     }
     buf.writeln('\n${toolResultMarkdown(r)}');
   }
-  return assistantMessage(
+  final message = assistantMessage(
     buf.toString().trim(),
     agentId: 'action',
     intent: 'action',
     reasoning: split.reasoning,
     toolArgs: toolArgsOf(step.results),
   );
+  // So the answer finds again the pictures and times of its operations.
+  ToolActivity.instance.bind(message.id, [
+    for (final r in step.results) r.call,
+  ]);
+  return message;
 }

@@ -10,7 +10,6 @@ struct BrainiacPlusApp: App {
     @State private var client: LinkClient
     @State private var session: SessionClient
     @State private var tablet: TabletChat
-    @State private var craft = CraftStore()
     @State private var router: Router
     @Environment(\.scenePhase) private var scenePhase
 
@@ -55,10 +54,10 @@ struct BrainiacPlusApp: App {
     }
 
     private var root: some View {
-        RootView(client: client, session: session, tablet: tablet, craft: craft, router: router)
+        RootView(client: client, session: session, tablet: tablet, router: router)
             #if DEBUG
             .modifier(Demo.Sideways())
-            .task { await Demo.open(router, session, tablet) }
+            .task { await Demo.open(router, session) }
             #endif
     }
 }
@@ -91,19 +90,6 @@ private enum Demo {
         tablet.store.showDemo(
             [TabletModel.all[0].id: .ready, TabletModel.all[1].id: .downloading(1_300_000_000)],
             memory: 11_000_000_000)
-        if environment["BRAINIAC_DEMO_ROUTE"]?.hasPrefix("tablet-project") == true {
-            tablet.showDemo(
-                TabletModel.all[0],
-                messages: [
-                    PhoneChatMessage(id: "1", role: "user", content: "Metti il tram 28 nel programma"),
-                    PhoneChatMessage(id: "2", role: "assistant", content: "Fatto: il tram 28 è nel primo giorno."),
-                ],
-                project: tablet.projects.showDemo(),
-                steps: ["2": [
-                    TabletStep(label: "Leggo appunti/primo-giorno.md", changes: false, ok: true),
-                    TabletStep(label: "Cambio programma.md", changes: true, ok: true),
-                ]])
-        }
         guard environment["BRAINIAC_DEMO_ROUTE"] == "tablet-chat" else { return }
         tablet.showDemo(
             TabletModel.all[0],
@@ -117,25 +103,20 @@ private enum Demo {
     }
 
     /// Apre la pagina chiesta, appena le risposte d'esempio sono lette.
-    static func open(_ router: Router, _ session: SessionClient, _ tablet: TabletChat) async {
+    static func open(_ router: Router, _ session: SessionClient) async {
         guard let wanted = environment["BRAINIAC_DEMO_ROUTE"] else { return }
         while session.isLinked && (session.gallery == nil || session.projects.isEmpty) {
             do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
         }
-        for route in routes(wanted, session, tablet) { router.open(route) }
+        for route in routes(wanted, session) { router.open(route) }
     }
 
-    private static func routes(_ wanted: String, _ session: SessionClient, _ tablet: TabletChat) -> [Route] {
+    private static func routes(_ wanted: String, _ session: SessionClient) -> [Route] {
         switch wanted {
         case "new": return [.newProject]
         case "link": return [.link]
         case "tablet-chat": return [.tabletChat(TabletModel.all[0])]
         case "new-automation": return [.newAutomation]
-        case "tablet-project", "tablet-project-file", "tablet-project-chat":
-            guard let project = tablet.project else { return [] }
-            if wanted.hasSuffix("file") { return [.tabletProject(project), .tabletFile(project, path: "programma.md")] }
-            if wanted.hasSuffix("chat") { return [.tabletProject(project), .tabletWork(project, TabletModel.all[0])] }
-            return [.tabletProject(project)]
         default: break
         }
         guard let project = session.projects.first else { return [] }
@@ -147,7 +128,8 @@ private enum Demo {
         case "files": return [.project(project), .files(project, dir: "")]
         case "file": return [.project(project), .file(project, path: "brief.md")]
         case "thread": return [.project(project), .thread(project, id: "t-1", title: "Copertina del reel")]
-        case "identity": return [.project(project), .identity(project)]
+        case "brand", "brand-colours", "brand-fonts", "brand-logo", "brand-graphics":
+            return [.project(project), .brand(project)]
         case "skills": return [.project(project), .skills(project)]
         case "chats": return [.chats(project)]
         case "chat":

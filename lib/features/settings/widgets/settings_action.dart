@@ -90,7 +90,7 @@ class SettingsAction extends StatelessWidget {
         disabledForegroundColor: disabledColor,
         minimumSize: const Size(0, 36),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         textStyle: Theme.of(context).textTheme.labelLarge,
       );
       return leading == null
@@ -203,7 +203,7 @@ class ActionGroup extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: _ActionGroupScope(

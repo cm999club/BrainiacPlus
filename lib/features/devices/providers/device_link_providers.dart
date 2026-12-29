@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/internet_status.dart';
 import '../../../core/services/device_link/device_link_server.dart';
 import '../../../core/services/device_link/link_upload.dart';
 import '../../../core/services/device_link/phone_inbox.dart';
@@ -51,6 +52,8 @@ import '../../../core/services/device_link/relay/relay_protocol.dart'
     show RelayEndpoint;
 import '../phone_api/phone_event_bridge.dart';
 import '../target/device_target.dart';
+import '../../dashboard/providers/project_identity_provider.dart';
+import '../phone_api/phone_brand.dart';
 import '../phone_api/phone_session_api.dart';
 import '../phone_api/phone_status.dart';
 import '../phone_api/phone_project_engine.dart';
@@ -253,6 +256,15 @@ final phoneSessionApiProvider = Provider<PhoneSessionApi>(
         RunStart.failed => PhoneRunOutcome.failed,
       };
     },
+    brand: PhoneBrand(
+      onSaved: (project) {
+        // Solo se qualcuno la mostra: il provider si rilegge da sé quando
+        // nasce.
+        if (ref.exists(projectIdentityProvider(project))) {
+          ref.read(projectIdentityProvider(project).notifier).reload();
+        }
+      },
+    ),
     machineFigures: (part) => buildMachineFigures(
       part,
       ref.read(systemMetricsProvider),
@@ -277,6 +289,7 @@ final phoneSessionApiProvider = Provider<PhoneSessionApi>(
         diskPercent: read && metrics.totalDiskGB > 0 ? metrics.diskUsage : null,
         chatErrors: chatErrors,
         engine: _engineNow(ref),
+        internet: ref.read(internetStatusProvider),
       );
     },
     // Lo stesso git delle card dei progetti: in coda, in cache per percorso.
@@ -478,6 +491,17 @@ Future<Map<String, Object?>> routePhoneRequest(
           .read(phoneSessionApiProvider)
           .handle(method, params)
           .then((r) => {...r, 'canRunAgent': hubCanRun});
+    case 'project.brand':
+      final canEdit = phoneMayEditBrand(_linkedDeviceOf(ref, deviceId));
+      return ref
+          .read(phoneSessionApiProvider)
+          .handle(method, params)
+          .then((r) => {...r, 'canEdit': canEdit});
+    case 'project.brand.set':
+      return ref
+          .read(phoneSessionApiProvider)
+          .setBrand(params, by: _linkedDeviceOf(ref, deviceId))
+          .then((r) => {...r, 'canEdit': true});
     case 'automations.pause':
       return ref
           .read(phoneSessionApiProvider)
@@ -1024,6 +1048,15 @@ final phoneEventBridgeProvider = Provider<void>((ref) {
   }, fireImmediately: true);
   ref.listen(deviceTargetProvider, (_, target) {
     bridge.onTargetChanged(target.toJson());
+  });
+  // Internet del computer: il telefono in casa resta collegato anche quando
+  // la linea cade, e il suo pallino cambia subito.
+  ref.listen(internetStatusProvider, (_, status) {
+    if (server.sessionCount > 0) {
+      server.broadcast('internet.changed', <String, Object?>{
+        'internet': phoneInternetJson(status),
+      });
+    }
   });
 
   // Le chat della chat libera e del progetto mostrato; il cambio di

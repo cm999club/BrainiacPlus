@@ -206,7 +206,7 @@ class _ActionChipState extends ConsumerState<_ActionChip> {
         side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         textStyle: const TextStyle(fontSize: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       ),
     );
     return a.tooltip == null

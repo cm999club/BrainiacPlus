@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
+import '../../../../core/brand_hub/brand_font_catalogue.dart';
+import '../../../../core/brand_hub/brand_font_roles.dart';
+
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../services/project_identity_service.dart';
 
 /// A block of a Kit settings panel (Identità, Impostazioni): a card with a
 /// tinted glyph, the title, one line saying what the block is for, and the
-/// content. [trailing] sits at the end of the title row.
+/// content. [trailing] sits at the end of the title row. On a glass ground
+/// ([GlassPane]) it is a slab of glass like the others.
 class IdentitySection extends StatelessWidget {
   final String title;
   final String? hint;
@@ -29,12 +34,21 @@ class IdentitySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (GlassPane.of(context)) {
+      return GlassSection(
+        title: title,
+        icon: icon,
+        hint: hint,
+        actions: [?trailing],
+        child: child,
+      );
+    }
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: AppColors.glassBgDark,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.glassBorderDark),
       ),
       child: Column(
@@ -97,7 +111,7 @@ class IdentityIconTile extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: HudTheme.violet.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Icon(icon, size: 14, color: HudTheme.violetSoft),
   );
@@ -118,7 +132,7 @@ class IdentitySaveChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(
@@ -171,12 +185,11 @@ InputDecoration identityInputDecoration({
   String? hint,
   String? error,
 }) => InputDecoration(
-  isDense: true,
   labelText: label,
   hintText: hint,
   errorText: error,
+  // On glass the theme's own borders win over this one.
   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
 );
 
 /// A one-line notice above the form («identity.json illeggibile»).
@@ -193,7 +206,7 @@ class IdentityNotice extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [
@@ -291,49 +304,123 @@ class IdentityFontsSection extends StatelessWidget {
       hint: context.l10n.idFontHint,
       child: Column(
         children: [
-          _field(
-            context,
-            const Key('identity-font-display'),
-            context.l10n.idFontHeadings,
-            display,
-          ),
-          const SizedBox(height: 10),
-          _field(
-            context,
-            const Key('identity-font-body'),
-            context.l10n.idFontBody,
-            body,
-          ),
-          const SizedBox(height: 10),
-          _field(
-            context,
-            const Key('identity-font-mono'),
-            context.l10n.idFontCode,
-            mono,
-          ),
+          for (final (i, role) in FontRole.values.indexed) ...[
+            if (i > 0) const SizedBox(height: 10),
+            IdentityFontField(
+              role: role,
+              controller: switch (role) {
+                FontRole.display => display,
+                FontRole.body => body,
+                FontRole.mono => mono,
+              },
+              onChanged: onChanged,
+            ),
+          ],
         ],
       ),
     );
   }
+}
 
-  Widget _field(
-    BuildContext context,
-    Key key,
-    String label,
-    TextEditingController c,
-  ) => TextField(
-    key: key,
-    controller: c,
-    maxLength: 60,
-    buildCounter:
-        (_, {required currentLength, required isFocused, maxLength}) => null,
-    onChanged: (_) => onChanged(),
-    decoration: identityInputDecoration(
-      label: label,
-      hint: context.l10n.idFontFamilyHint,
-      error: identityFontOk(identityFamilyOf(c.text))
-          ? null
-          : context.l10n.idBadName,
+/// The family of one role of the text. While a name is being typed it offers
+/// the known ones that start like it ([BrandFontCatalogue]); any other name
+/// goes too.
+class IdentityFontField extends StatefulWidget {
+  final FontRole role;
+  final TextEditingController controller;
+  final VoidCallback onChanged;
+
+  const IdentityFontField({
+    super.key,
+    required this.role,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  @override
+  State<IdentityFontField> createState() => _IdentityFontFieldState();
+}
+
+class _IdentityFontFieldState extends State<IdentityFontField> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => RawAutocomplete<String>(
+      textEditingController: widget.controller,
+      focusNode: _focus,
+      optionsBuilder: (value) =>
+          BrandFontCatalogue.suggest(widget.role, value.text),
+      onSelected: (_) => widget.onChanged(),
+      optionsViewBuilder: (context, choose, options) => Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Material(
+            elevation: 10,
+            color: HudTheme.panel,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(11),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: box.maxWidth,
+                maxHeight: 264,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                shrinkWrap: true,
+                children: [
+                  for (final (i, family) in options.indexed)
+                    ListTile(
+                      key: ValueKey('font-option-$family'),
+                      minTileHeight: 44,
+                      // The one Enter would take.
+                      tileColor: AutocompleteHighlightedOption.of(context) == i
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : null,
+                      title: Text(
+                        family,
+                        style: TextStyle(fontFamily: family, fontSize: 15),
+                      ),
+                      onTap: () => choose(family),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      fieldViewBuilder: (context, controller, focus, submit) => TextField(
+        key: Key('identity-font-${widget.role.name}'),
+        controller: controller,
+        focusNode: focus,
+        maxLength: 60,
+        buildCounter:
+            (_, {required currentLength, required isFocused, maxLength}) =>
+                null,
+        onChanged: (_) => widget.onChanged(),
+        onSubmitted: (_) => submit(),
+        decoration: identityInputDecoration(
+          label: switch (widget.role) {
+            FontRole.display => context.l10n.idFontHeadings,
+            FontRole.body => context.l10n.idFontBody,
+            FontRole.mono => context.l10n.idFontCode,
+          },
+          hint: context.l10n.idFontFamilyHint,
+          error: identityFontOk(identityFamilyOf(controller.text))
+              ? null
+              : context.l10n.idBadName,
+        ),
+      ),
     ),
   );
 }

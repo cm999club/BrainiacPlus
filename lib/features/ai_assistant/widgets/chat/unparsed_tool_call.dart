@@ -58,7 +58,7 @@ class _UnparsedToolCallNoticeState extends State<UnparsedToolCallNotice> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: HudTheme.amber.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: HudTheme.amber.withValues(alpha: 0.28)),
       ),
       child: Column(
@@ -131,7 +131,7 @@ class _UnparsedToolCallNoticeState extends State<UnparsedToolCallNotice> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.28),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(7),
               ),
               // Scorre in orizzontale: una riga lunga di una chiamata non
               // deve traboccare la bolla.

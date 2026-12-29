@@ -110,7 +110,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showAutomationToast(
       width: math.min(560, screen - 32),
       backgroundColor: HudTheme.panel,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
       ),
       persist: hasAction && readerNavigates,
@@ -270,7 +270,7 @@ class _ToastActionState extends State<_ToastAction> {
         ),
         shape: const WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
+            borderRadius: BorderRadius.all(Radius.circular(7)),
           ),
         ),
         elevation: const WidgetStatePropertyAll(0),

@@ -138,7 +138,7 @@ class _ControlCenterPanelState extends State<ControlCenterPanel> {
 
 /// The numbers of the look, in one place.
 abstract final class _Look {
-  static const cardRadius = 24.0;
+  static const cardRadius = 16.0;
   static const gutter = 16.0;
 
   static final glass = Colors.white.withValues(alpha: 0.065);
@@ -319,7 +319,7 @@ class _StatePill extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(7, 3, 9, 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: color.withValues(alpha: 0.42)),
       ),
       child: Row(
@@ -939,7 +939,7 @@ class _DiskBar extends StatelessWidget {
         message: t.machineOpenInBoard(title),
         child: _Glass(
           onTap: onOpen,
-          radius: 14,
+          radius: 9,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
@@ -1086,7 +1086,7 @@ class _TaskRow extends StatelessWidget {
     final detail = task.detail;
     return _Glass(
       onTap: onOpen,
-      radius: 14,
+      radius: 9,
       tint: task.needsInput ? _Look.amber.withValues(alpha: 0.10) : null,
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
       child: Row(
@@ -1188,7 +1188,7 @@ class _WorkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Glass(
-    radius: 14,
+    radius: 9,
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     child: Row(
       children: [
@@ -1304,7 +1304,7 @@ class _LinkChip extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(9, 5, 11, 5),
     decoration: BoxDecoration(
       color: _Look.glass,
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: _Look.edge),
     ),
     child: Row(
@@ -1433,7 +1433,7 @@ class _PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       gradient: Neon.buttonGradient,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(9),
       boxShadow: [
         BoxShadow(
           color: Neon.magenta.withValues(alpha: 0.28),
@@ -1447,7 +1447,7 @@ class _PrimaryButton extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(9),
         child: SizedBox(
           height: 42,
           child: Row(
@@ -1494,7 +1494,7 @@ class _GhostButton extends StatelessWidget {
     return Material(
       color: danger ? Neon.coral.withValues(alpha: 0.12) : _Look.glassStrong,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(9),
         side: BorderSide(
           color: danger ? Neon.coral.withValues(alpha: 0.40) : _Look.edge,
         ),

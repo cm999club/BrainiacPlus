@@ -80,7 +80,7 @@ class ChatModeSelector extends ConsumerWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Neon.lilac.withValues(alpha: 0.18)),
         ),
         child: Row(
@@ -154,7 +154,7 @@ class ChatModeSelector extends ConsumerWidget {
         onTap: locked ? null : () => _choose(ref, m),
         child: InkWell(
           key: ValueKey('chat.mode.${m.name}'),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(8),
           onTap: locked ? null : () => _choose(ref, m),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
@@ -164,7 +164,7 @@ class ChatModeSelector extends ConsumerWidget {
               color: selected
                   ? color.withValues(alpha: 0.18)
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: selected
                     ? color.withValues(alpha: 0.5)

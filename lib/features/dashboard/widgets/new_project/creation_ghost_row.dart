@@ -21,12 +21,12 @@ class CreationGhostRow extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: InkWell(
         key: const ValueKey('np.ghost'),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(7),
         onTap: () => NewProjectWizard.show(context),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             border: Border.all(color: HudTheme.accent.withValues(alpha: 0.4)),
             color: HudTheme.accent.withValues(alpha: 0.06),
           ),

@@ -12,7 +12,7 @@ paths:
 Il Core disegnato fuori dalla finestra e lo strumento con cui l'agente usa le
 app del computer. Codice in `lib/features/companion/`, `linux/hands/` e
 nell'estensione GNOME (`core.js`, `core_paint.js`, `core_sight.js`,
-`hands.js`).
+`hands.js`, `agent_marks.js`).
 
 ## Da non rompere
 
@@ -23,6 +23,9 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `core_sight.js`,
 - Gira **senza sandbox né conferma**, per scelta dell'utente (2026-12-14): non
   aggiungere conferme e non allargare dove è offerto.
 - `hands.js` risponde solo al proprietario del nome dell'app sul bus.
+- `agent_marks.js` (operazione `mark` di `hands.js`) disegna il puntatore
+  dell'agente dentro la finestra di un'app: si muove con lei, non prende i clic
+  e non disegna niente se la misura della finestra non torna.
 - Super+Esc ferma tutto, sempre.
 - I tasti del browser dei comandi istantanei partono solo con un browser
   davanti.

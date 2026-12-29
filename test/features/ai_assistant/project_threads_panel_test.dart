@@ -170,6 +170,8 @@ void main() {
       find.byKey(ValueKey('thread-message-${t.id}')),
       'usa il blu',
     );
+    await tester.ensureVisible(find.byKey(ValueKey('thread-send-${t.id}')));
+    await tester.pump();
     await tester.runAsync(() async {
       await tester.tap(find.byKey(ValueKey('thread-send-${t.id}')));
       await Future<void>.delayed(const Duration(milliseconds: 50));

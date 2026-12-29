@@ -129,7 +129,7 @@ void main() {
       status: (primary: true, fallback: false),
       probe: _Probe('/tmp/altro.gguf'),
     );
-    expect(find.text('Qwen (llama.cpp)'), findsOneWidget);
+    expect(find.text('Qwen'), findsOneWidget);
     expect(find.textContaining('3.8'), findsNothing);
   });
 
@@ -169,7 +169,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('chat.engine')));
     await tester.pumpAndSettle();
     expect(
-      find.text('Qwen (llama.cpp) · ${LocalAiPresets.llamacppBaseUrl}'),
+      find.text('Ollama · ${LocalAiPresets.llamacppBaseUrl}'),
       findsOneWidget,
     );
     expect(find.text('acceso'), findsOneWidget);

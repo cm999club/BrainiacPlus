@@ -96,7 +96,7 @@ class GraphSettingsPanel extends StatelessWidget {
       // Un'ombra morbida lo stacca dalla mappa; l'elevation di Material
       // disegnava un bordo nero pieno sul fondo scuro.
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.35),
@@ -110,7 +110,7 @@ class GraphSettingsPanel extends StatelessWidget {
         // si legge sopra gli archi.
         color: HudTheme.panel.withValues(alpha: 0.96),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           side: BorderSide(color: HudTheme.accent.withValues(alpha: 0.3)),
         ),
         clipBehavior: Clip.antiAlias,

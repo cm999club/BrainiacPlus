@@ -112,8 +112,8 @@ public struct ChatBox: Equatable, Sendable, Identifiable {
     public let kind: Kind
     /// Il servizio: «Google Calendar», «WhatsApp», il nome di un server.
     public let source: String
-    /// Il segno: un file di Google, o `whatsapp`, `supabase`, `database`,
-    /// `github`, `web`.
+    /// Il segno: un file di Google, o `whatsapp`, `instagram`, `supabase`,
+    /// `database`, `github`, `web`.
     public let icon: String
     public let title: String?
     public let count: Int
@@ -166,6 +166,7 @@ public enum BoxCopy {
     public static let applyOnComputer =
         "Il database non è ancora cambiato: la provi e la applichi sul computer, in Database → Modifiche."
     public static let draftWhere = "Non è partito niente: la invii dalla pagina WhatsApp del computer."
+    public static let captionLost = "Instagram l'ha pubblicato senza il testo: aggiungilo da lì."
 
     public static func showMore(_ count: Int) -> String { "Mostra altri \(count)" }
     public static let showLess = "Mostra meno"
@@ -192,7 +193,9 @@ public enum BoxCopy {
         case .tasks: return box.count == 0 ? "Tutto fatto" : counted(box.count, "1 cosa da fare", "cose da fare")
         case .people: return counted(box.count, "1 contatto", "contatti")
         case .places: return counted(box.count, "1 luogo", "luoghi")
-        case .results: return counted(box.count, "1 risultato", "risultati")
+        case .results:
+            return box.icon == "instagram"
+                ? "Ultimi post di \(title)" : counted(box.count, "1 risultato", "risultati")
         case .chats: return counted(box.count, "1 chat", "chat")
         case .done: return changes[box.change ?? ""] ?? "Fatto"
         case .route: return title.isEmpty ? "Percorso" : "Verso \(title)"
@@ -214,7 +217,7 @@ public enum BoxCopy {
         "created": "Creazione riuscita", "changed": "Modifica salvata", "deleted": "Eliminazione riuscita",
         "sent": "Messaggio inviato", "draft": "Bozza salvata", "shared": "Condivisione aggiornata",
         "copied": "Copia creata", "saved": "File salvato", "started": "Macchina accesa",
-        "stopped": "Macchina spenta",
+        "stopped": "Macchina spenta", "published": "È su Instagram",
     ]
 
     /// Se il titolo dice com'è andata: vero bene, falso male, nil niente.
@@ -323,6 +326,11 @@ public enum BoxCopy {
             ("branch", "arrow.triangle.branch", { $0 }),
             ("commits", "checkmark", { "\($0) commit" }),
             ("visibility", "eye", { $0 == "public" ? "Pubblico: lo vedono tutti" : "Privato" }),
+            ("reel", "video", { "Reel · \($0)" }),
+            ("story", "timer", { "Storia · \($0)" }),
+            ("with", "person.2", { "con \($0)" }),
+            ("likes", "heart", { Int($0).map { counted($0, "1 mi piace", "mi piace") } }),
+            ("comments", "bubble.left", { Int($0).map { counted($0, "1 commento", "commenti") } }),
         ]
         return shown.compactMap { kind, symbol, say in
             row.facts[kind].flatMap(say).map { Fact(symbol: symbol, text: $0) }

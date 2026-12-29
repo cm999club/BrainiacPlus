@@ -10,7 +10,8 @@ basso (Agenti, Automazioni e Macchina si aprono dalla Plancia).
   computer o col modello dell'iPad («Chi risponde»).
 - **Progetti**: le copertine di quello che stai creando. Dentro un progetto
   la chat, i file (cartelle, immagini, testi in sola lettura), i lavori degli
-  agenti (si scrive, si accetta, si ferma), le skill e l'identità.
+  agenti (si scrive, si accetta, si ferma), le skill e il brand (nome, colori e
+  caratteri si cambiano da qui; loghi e grafiche si guardano).
 - **Nuovo progetto**: la galleria di cosa si può creare, la stessa del
   computer, con la ricerca; due domande (di cosa parla, il formato o il
   tono), poi il computer crea e l'app racconta a che punto è. Alla fine si
@@ -113,45 +114,6 @@ modello, `expected.json` e `expected_chats.json` (testi e numeri attesi):
 ```bash
 QWEN_TOKENIZER_DIR=<cartella> swift test --filter QwenTokenizerTests
 ```
-
-## Progetti dentro l'iPad
-
-In Progetti, «Questo iPad»: cartelle in `Documenti/Progetti`, che si vedono
-anche nell'app File. Il modello dell'iPad ci lavora con sette comandi diretti
-(elencare, leggere, cercare, scrivere, cambiare un pezzo, spostare, eseguire
-un programmino), che sono codice dell'app: iPadOS non lascia avviare altri
-programmi.
-
-- **Confine**: ogni percorso resta nella cartella del progetto
-  (`TabletWorkspace`); collegamenti e nomi col punto davanti sono rifiutati.
-- **Niente si perde**: prima di riscrivere un file l'app ne tiene la versione
-  di prima in `.prima/`, e la pagina del file ha «Com'era prima».
-- **I programmini** (`TabletScript`, `TabletScriptRunner`) sono JavaScript nel
-  motore di Safari: niente rete, dieci secondi al massimo, ricevono i testi e
-  li restituiscono. Sul disco scrive solo l'app.
-- **Un lavoro** (`TabletWork`) va avanti finché il modello chiede comandi, al
-  massimo dodici giri; dopo «Ferma» non si scrive più niente.
-- **Dove**: `TabletWorkspace`, `TabletCommand`, `TabletWork`, `TabletScript`, `TabletProjects`
-  (solo Foundation, si provano su Linux), `TabletProjectsView`.
-- **Mai provati su un iPad vero**: quanto bene lavori un modello da 4 o 8
-  miliardi di parametri è da vedere lì.
-
-## App creative dentro l'iPad
-
-PhotoCraft 0.24.6 (33 MB, MIT o Apache 2.0) nella versione per il web di chi
-la fa. L'app scarica l'archivio a versione fissa, controlla lo SHA-256, lo
-apre (`ZipArchive`) e serve i file su `127.0.0.1:9470` (`CraftSite`) finché la
-pagina è aperta. Dopo funziona senza rete e senza computer.
-
-- **Dove**: `CraftWeb.swift` (elenco, archivio, risposte del sito: solo
-  Foundation, si prova su Linux), `CraftSite`,
-  `CraftStore`, `CraftView`.
-- **Salvare** apre «File»: la pagina non vede altro dell'iPad. I link fuori
-  dal suo indirizzo si aprono in Safari.
-- **Limiti di iPadOS**: fuori dal primo piano il sito si ferma, e la pagina
-  può chiudersi se manca la memoria.
-- **Mai provata su un iPad vero.** In CI `tool/screens.sh` la scarica e la
-  apre nel Simulatore (`ipad-41-photocraft`).
 
 ## Provare il protocollo (su Linux, subito)
 

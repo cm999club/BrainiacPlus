@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:brainiac_plus/core/network/internet_status.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
 import 'package:brainiac_plus/features/devices/phone_api/phone_status.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,14 @@ void main() {
       expect(errors.last['text'], contains('sono sul computer'));
     },
   );
+
+  test('internet del computer: null se non lo sa', () {
+    Object? internet(InternetStatus s) => phoneStatusJson(
+      PhoneStatusInput(coreBusy: false, internet: s),
+    )['internet'];
+    expect(internet(InternetStatus.unknown), isNull);
+    expect(internet(InternetStatus.limited), 'limited');
+  });
 
   test('machine: percentuali arrotondate, o null se non lette', () {
     final json = phoneStatusJson(

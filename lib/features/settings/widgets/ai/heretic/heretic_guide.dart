@@ -146,7 +146,7 @@ class _Callout extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: tint.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: tint.withValues(alpha: 0.25)),
       ),
       child: HereticNote(icon: icon, color: tint, text: text),
@@ -249,7 +249,7 @@ class _Fact extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.035),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Row(
@@ -349,7 +349,7 @@ class _SuggestionTile extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           key: ValueKey('heretic.suggest.${model.id}'),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onTap: enabled ? onTap : null,
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
@@ -357,7 +357,7 @@ class _SuggestionTile extends StatelessWidget {
               color: selected
                   ? HudTheme.violetSoft.withValues(alpha: 0.12)
                   : Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: selected
                     ? HudTheme.violetSoft.withValues(alpha: 0.7)

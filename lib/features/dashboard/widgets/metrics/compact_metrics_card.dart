@@ -27,7 +27,7 @@ class CompactMetricsCard extends ConsumerWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.2),
           width: 1,
@@ -143,7 +143,7 @@ class CompactMetricsCard extends ConsumerWidget {
       context: context,
       backgroundColor: const Color(0xFF16213E),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(13)),
       ),
       builder: (context) => Padding(
         padding: const EdgeInsets.all(24),
@@ -273,7 +273,7 @@ class _MetricItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(

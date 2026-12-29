@@ -1,16 +1,19 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:brainiac_plus/core/browser/browser_choice.dart';
 
 import 'package:brainiac_plus/core/browser/chrome_profiles.dart';
+import 'package:brainiac_plus/core/network/internet_status.dart';
 import 'package:brainiac_plus/core/webview/app_webview.dart';
 import 'package:brainiac_plus/core/webview/chrome_logins.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chrome_logins_dialog.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/chat_browser_button.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brainiac_plus/core/widgets/dialogs/room_dialog.dart';
+import 'package:brainiac_plus/core/widgets/internet_globe.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../support/find_tooltip.dart';
@@ -61,10 +64,27 @@ class _Page implements WebviewPage {
   Future<void> close() => closeByPerson();
 }
 
+/// La rete che il test decide.
+class _Internet extends InternetStatusNotifier {
+  _Internet(this.first);
+  final InternetStatus first;
+
+  @override
+  InternetStatus build() => first;
+
+  void now(InternetStatus status) => state = status;
+}
+
 void main() {
-  Widget host(Widget child) => MaterialApp(
-    home: Scaffold(body: Center(child: child)),
-  );
+  Widget host(Widget child, {InternetStatus internet = .unknown}) =>
+      ProviderScope(
+        overrides: [
+          internetStatusProvider.overrideWith(() => _Internet(internet)),
+        ],
+        child: MaterialApp(
+          home: Scaffold(body: Center(child: child)),
+        ),
+      );
 
   late Directory home;
   late BrowserChoiceStore store;
@@ -230,6 +250,116 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('chat.browser.choose')));
     await tester.pumpAndSettle();
     expect(asked, 2);
+  });
+
+  group('internet', () {
+    final on = find.byKey(const ValueKey('internet.dot.on'));
+    final off = find.byKey(const ValueKey('internet.dot.off'));
+    _Internet net(WidgetTester tester) =>
+        ProviderScope.containerOf(
+              tester.element(find.byType(ChatBrowserButton)),
+            ).read(internetStatusProvider.notifier)
+            as _Internet;
+
+    testWidgets('verde se funziona; quando cade si apre «Senza rete», poi '
+        'resta il pallino rosso, e chi non vede lo sente', (tester) async {
+      final said = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler(
+        SystemChannels.accessibility,
+        (message) async {
+          if (message case {
+            'type': 'announce',
+            'data': {'message': final String text},
+          }) {
+            said.add(text);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler(SystemChannels.accessibility, null),
+      );
+      await tester.pumpWidget(
+        host(
+          ChatBrowserButton(supported: true, store: store),
+          internet: InternetStatus.online,
+        ),
+      );
+      expect(on, findsOneWidget);
+      expect(
+        findTooltip('Scegli un browser e aprilo\nInternet funziona'),
+        findsOneWidget,
+      );
+      expect(find.text('Senza rete'), findsNothing);
+
+      net(tester).now(InternetStatus.offline);
+      await tester.pump();
+      await tester.pump();
+      expect(off, findsOneWidget);
+      expect(find.text('Senza rete'), findsOneWidget);
+      expect(said, ['Senza rete']);
+
+      await tester.pump(InternetDropState.shownFor);
+      await tester.pump();
+      expect(find.text('Senza rete'), findsNothing);
+      expect(off, findsOneWidget);
+      expect(
+        findTooltip('Scegli un browser e aprilo\nSenza rete'),
+        findsOneWidget,
+      );
+
+      net(tester).now(InternetStatus.online);
+      await tester.pumpAndSettle();
+      expect(on, findsOneWidget);
+      expect(said, ['Senza rete', 'Internet funziona']);
+    });
+
+    testWidgets('se torna mentre la scritta è aperta, si chiude subito', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          ChatBrowserButton(supported: true, store: store),
+          internet: InternetStatus.online,
+        ),
+      );
+      net(tester).now(InternetStatus.limited);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Senza rete'), findsOneWidget);
+      net(tester).now(InternetStatus.online);
+      await tester.pumpAndSettle();
+      expect(find.text('Senza rete'), findsNothing);
+    });
+
+    testWidgets('aperta già senza rete: solo il pallino rosso', (tester) async {
+      await tester.pumpWidget(
+        host(ChatBrowserButton(supported: true, store: store)),
+      );
+      net(tester).now(InternetStatus.offline);
+      await tester.pumpAndSettle();
+      expect(off, findsOneWidget);
+      expect(find.text('Senza rete'), findsNothing);
+    });
+
+    testWidgets('dove la chat non apre il browser (macOS, Windows) resta il '
+        'globo col pallino, che non si preme', (tester) async {
+      await tester.pumpWidget(
+        host(
+          const ChatBrowserButton(supported: false),
+          internet: InternetStatus.connected,
+        ),
+      );
+      expect(on, findsOneWidget);
+      expect(findTooltip('Collegato alla rete'), findsOneWidget);
+      expect(find.byKey(const ValueKey('chat.browser')), findsNothing);
+      net(tester).now(InternetStatus.offline);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Senza rete'), findsOneWidget);
+      await tester.pump(InternetDropState.shownFor);
+    });
   });
 
   test('il sito di un indirizzo', () {

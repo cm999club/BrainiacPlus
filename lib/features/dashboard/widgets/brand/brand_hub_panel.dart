@@ -1,21 +1,27 @@
 import 'dart:io';
 
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../../core/brand_hub/brand_assets.dart';
 import '../../../../core/brand_hub/brand_assets_editor.dart';
 import '../../../../core/brand_hub/brand_assets_replacer.dart';
 import '../../../../core/brand_hub/brand_assets_scanner.dart';
 import '../../../../core/brand_hub/brand_font_roles.dart';
+import '../../../../core/brand_hub/brand_image_size.dart';
 import '../../../../core/brand_hub/brand_site.dart';
+import '../../../../core/platform/system_open.dart';
 import '../../../../core/services/nullmotion/nullmotion_service.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../ai_assistant/services/project_identity_model.dart';
 import '../../../ai_assistant/services/project_identity_store.dart';
-import '../hud/hud_theme.dart';
 import 'brand_asset_dialog.dart';
+import 'brand_asset_grid.dart';
 import 'brand_font_preview.dart';
 import 'nullmotion_panel.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -25,13 +31,14 @@ import 'package:brainiac_plus/core/platform/user_home.dart';
 /// annulla. Iniettata nei test; in app apre il selettore di sistema.
 typedef BrandFilePick = Future<String?> Function(BrandAssetKind kind);
 
-/// I file del brand di un progetto (piano 2026-11-15; dal 2026-12-19 la
-/// scheda «File» del pannello Brand, accanto a «Identità»): loghi, grafiche
-/// e font letti da `identity/`, con l'editing (aggiungi, logo principale,
-/// elimina, tutti su richiesta dell'utente), da dove viene ogni font, la
-/// generazione del sito locale e lo strumento NullMotion per le bozze video.
-/// L'identità non si mostra né si modifica qui, e «Applica» sta nella scheda
-/// Identità: una cosa, un posto.
+/// The parts of the hub: the Brand page shows one or two at a time, each in
+/// its own section.
+enum BrandHubPart { logos, graphics, fonts, site, video }
+
+/// The files of a project's brand (plan 2026-11-15; since 2026-12-28 inside
+/// the sections of the Brand page): logos, graphics and fonts read from
+/// `identity/`, added by picking or dropping, replaced and removed; where
+/// each font comes from; the local site and NullMotion for video drafts.
 class BrandHubPanel extends StatefulWidget {
   final String projectPath;
 
@@ -49,6 +56,15 @@ class BrandHubPanel extends StatefulWidget {
   /// its own to edit, and says where it lives when the site needs one.
   final VoidCallback? onShowIdentity;
 
+  final Set<BrandHubPart> parts;
+
+  /// Makes the image at a path the project's logo, with its place in
+  /// `identity.json`; without it the hub only copies the file.
+  final Future<void> Function(String path)? onMakeLogo;
+
+  /// The field for a role's family, where the identity can be edited.
+  final Widget Function(FontRole role)? fontField;
+
   const BrandHubPanel({
     super.key,
     required this.projectPath,
@@ -57,6 +73,9 @@ class BrandHubPanel extends StatefulWidget {
     this.pickFile,
     this.onChanged,
     this.onShowIdentity,
+    this.parts = const {...BrandHubPart.values},
+    this.onMakeLogo,
+    this.fontField,
   });
 
   /// Il sito in base all'identità: nome, tagline, colori del kit (sfondo e
@@ -84,15 +103,21 @@ class BrandHubPanel extends StatefulWidget {
 void forgetBrandImage(String path) =>
     PaintingBinding.instance.imageCache.evict(FileImage(File(path)));
 
-enum _AssetAction { primary, delete }
-
-enum _RoleAction { google, system, uploaded, clear }
-
 class _BrandHubPanelState extends State<BrandHubPanel> {
   late BrandAssets _assets;
   late BrandFontRoles _roles;
   late final NullMotionService _nullMotion;
   bool _busy = false;
+
+  /// The sizes the images say they have, read once per listing.
+  Map<String, ({int width, int height})?> _sizes = const {};
+
+  /// Where a file is being dragged over.
+  BrandAssetKind? _dragging;
+
+  /// The gallery's filter; null shows every shape.
+  BrandImageShape? _shape;
+  bool _allGraphics = false;
 
   /// The identity the hub shows: read from `identity.json` each time the
   /// editor closes or the Kit applies, so the hub and the Identità editor
@@ -107,7 +132,7 @@ class _BrandHubPanelState extends State<BrandHubPanel> {
   void initState() {
     super.initState();
     _identity = widget.identity;
-    _assets = BrandAssetsScanner.scanNow(widget.projectPath);
+    _scan();
     _roles = BrandFontRolesStore.load(widget.projectPath);
     _nullMotion =
         widget.nullMotion ??
@@ -125,17 +150,26 @@ class _BrandHubPanelState extends State<BrandHubPanel> {
   /// La lingua dopo un'attesa: quella dell'app, italiano a pagina chiusa.
   AppLocalizations get _t => mounted ? context.l10n : italianL10n;
 
+  void _scan() {
+    _assets = BrandAssetsScanner.scanNow(widget.projectPath);
+    _sizes = {
+      for (final f in [..._assets.logos, ..._assets.graphics])
+        f: readBrandImageSize(BrandAssets.fileIn(widget.projectPath, f)),
+    };
+  }
+
   void _reload() {
-    setState(() {
-      _assets = BrandAssetsScanner.scanNow(widget.projectPath);
-    });
+    if (mounted) setState(_scan);
     widget.onChanged?.call();
   }
 
-  void _say(String text, {bool error = false}) => setState(() {
-    _note = text;
-    _noteIsError = error;
-  });
+  void _say(String text, {bool error = false}) {
+    if (!mounted) return;
+    setState(() {
+      _note = text;
+      _noteIsError = error;
+    });
+  }
 
   /// An outcome the user must not miss: the line under the hub (which may be
   /// off screen), a snackbar, and the same words to a screen reader.
@@ -176,17 +210,28 @@ class _BrandHubPanelState extends State<BrandHubPanel> {
       ),
     );
     if (rel == null) return;
-    _say(_t.bhAdded(rel));
+    _say(_t.bhAdded(rel.split('/').last));
     _reload();
   }
 
   Future<void> _makePrimary(String rel) async {
+    final toLogo = widget.onMakeLogo;
+    final old = _assets.primaryLogo;
     final ok = await _guard(() async {
-      await BrandAssetsEditor.makePrimary(widget.projectPath, rel);
+      // The logo this one takes the place of stays among the variants.
+      if (old != null) {
+        await BrandAssetsEditor.keepPrimary(widget.projectPath, old);
+      }
+      toLogo == null
+          ? await BrandAssetsEditor.makePrimary(widget.projectPath, rel)
+          : await toLogo(BrandAssets.fileIn(widget.projectPath, rel));
       return true;
     });
     if (ok == null) return;
-    _say(_t.bhPrimaryIs(rel));
+    for (final name in const ['identity/logo.png', 'identity/logo.svg']) {
+      forgetBrandImage(BrandAssets.fileIn(widget.projectPath, name));
+    }
+    _say(_t.bhPrimaryIs(rel.split('/').last));
     _reload();
   }
 
@@ -358,9 +403,7 @@ class _BrandHubPanelState extends State<BrandHubPanel> {
       ),
     );
     if (r == null) return;
-    var note = _t.bhSiteAt(
-      '${widget.projectPath}/${BrandSite.folder}/index.html',
-    );
+    var note = _t.bhSiteAt(_sitePath);
     if (r.skipped.isNotEmpty) {
       note += _t.bhSkipped(r.skipped.join(', '));
     }
@@ -382,110 +425,386 @@ class _BrandHubPanelState extends State<BrandHubPanel> {
     return result?.files.singleOrNull?.path;
   }
 
+  // ── Dropping ──────────────────────────────────────────────────────────
+
+  /// What each file dropped on the page is, from its extension: a font, or
+  /// an image that goes where it was dropped.
+  Future<void> _drop(DropDoneDetails details, BrandAssetKind kind) async {
+    setState(() => _dragging = null);
+    if (_busy) return;
+    final t = context.l10n;
+    final added = <String>[];
+    String? refused;
+    for (final item in details.files) {
+      if (item is DropItemDirectory || item.path.isEmpty) {
+        refused = item.name;
+        continue;
+      }
+      final rel = await _guard(
+        () => BrandAssetsEditor.import(
+          projectPath: widget.projectPath,
+          sourcePath: item.path,
+          kind: kind,
+        ),
+      );
+      rel == null ? refused = item.name : added.add(rel);
+    }
+    if (!mounted) return;
+    if (added.isNotEmpty) _reload();
+    if (refused != null) {
+      _say(t.bpDropRefused(refused), error: true);
+    } else if (added.isNotEmpty) {
+      _say(t.bhAdded(added.map((r) => r.split('/').last).join(', ')));
+    }
+  }
+
+  Widget _dropZone(BrandAssetKind kind, Widget child) => DropTarget(
+    onDragEntered: (_) => setState(() => _dragging = kind),
+    onDragExited: (_) => setState(() => _dragging = null),
+    onDragDone: (d) => _drop(d, kind),
+    child: child,
+  );
+
+  // ── Building ──────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
-    final a = _assets;
     // The listing is read in place (a handful of files): an action changes
     // the list at once, with no loading frame to wait for. A write in
     // progress shows as a thin bar over the list.
+    final parts = [
+      if (_busy)
+        const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: LinearProgressIndicator(minHeight: 2),
+        ),
+      if (_note != null)
+        GlassNotice(
+          key: const ValueKey('brand.note'),
+          text: _note!,
+          icon: _noteIsError ? AppIcons.warning : AppIcons.checkCircle,
+          color: _noteIsError ? GlassInk.warn : GlassInk.done,
+          margin: const EdgeInsets.only(bottom: 14),
+          action: GlassIconButton(
+            icon: AppIcons.close,
+            tooltip: context.l10n.commonClose,
+            size: 34,
+            onPressed: () => setState(() => _note = null),
+          ),
+        ),
+      if (widget.parts.contains(BrandHubPart.logos)) _logos(),
+      if (widget.parts.contains(BrandHubPart.graphics)) _graphics(),
+      if (widget.parts.contains(BrandHubPart.fonts)) _fonts(),
+      if (widget.parts.contains(BrandHubPart.site)) _site(),
+      if (widget.parts.contains(BrandHubPart.video))
+        NullMotionPanel(service: _nullMotion),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [
-        if (_busy)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
-            child: LinearProgressIndicator(minHeight: 2),
-          ),
-        _section(
-          context.l10n.bhLogos,
-          key: const ValueKey('brand.add.logo'),
-          addLabel: context.l10n.bhAddLogo,
-          icon: Icons.hexagon_outlined,
-          accent: HudTheme.indigo,
-          description: context.l10n.bhLogosHint,
-          kind: BrandAssetKind.logo,
-          files: a.logos,
-          empty: context.l10n.bhNoLogos,
-          primary: a.primaryLogo,
-        ),
-        _section(
-          context.l10n.bhGraphics,
-          key: const ValueKey('brand.add.graphic'),
-          addLabel: context.l10n.bhAddGraphic,
-          icon: Icons.image_outlined,
-          accent: HudTheme.amber,
-          description: context.l10n.bhGraphicsHint,
-          kind: BrandAssetKind.graphic,
-          files: a.graphics,
-          empty: context.l10n.bhNoGraphics,
-        ),
-        // One card for the fonts: the three roles first (which family, where
-        // it comes from, how it looks), then the files that are uploaded.
-        _section(
-          context.l10n.bhFonts,
-          key: const ValueKey('brand.add.font'),
-          addLabel: context.l10n.bhAddFont,
-          icon: Icons.font_download_outlined,
-          accent: HudTheme.violetSoft,
-          description: context.l10n.bhRoleFontsHint,
-          kind: BrandAssetKind.font,
-          files: a.fonts,
-          empty: context.l10n.bhNoFonts,
-          lead: _roleRows(),
-        ),
-        _footer(),
-        if (_note != null) ...[
-          const SizedBox(height: 10),
-          _NoteLine(text: _note!, error: _noteIsError),
-        ],
-        const SizedBox(height: 12),
-        NullMotionPanel(service: _nullMotion),
-      ],
+      children: parts,
     );
   }
 
-  /// The hub's own action: the site, made from the identity. «Applica» is
-  /// the Identità tab's, beside «Salva».
-  Widget _footer() => _BrandCard(
-    icon: Icons.language,
-    accent: HudTheme.accentGlow,
-    title: context.l10n.bhSiteCaps,
-    description: context.l10n.bhSiteHint,
-    action: FilledButton.icon(
-      key: const ValueKey('brand.site'),
-      onPressed: _identity == null || _busy ? null : _buildSite,
-      style: FilledButton.styleFrom(
-        backgroundColor: HudTheme.accent,
-        foregroundColor: Colors.white,
+  Widget _logos() => _dropZone(
+    BrandAssetKind.logo,
+    GlassSection(
+      key: const ValueKey('brand.add.logo'),
+      title: context.l10n.bhLogos,
+      icon: AppIcons.brand,
+      count: _assets.logos.isEmpty ? null : '${_assets.logos.length}',
+      hint: _assets.logos.isEmpty
+          ? context.l10n.bhNoLogos
+          : context.l10n.bhLogosHint,
+      tone: _dragging == BrandAssetKind.logo ? KitTone.going : null,
+      child: BrandAssetGrid(
+        projectPath: widget.projectPath,
+        files: [
+          // The project's own first.
+          ?_assets.primaryLogo,
+          for (final f in _assets.logos)
+            if (f != _assets.primaryLogo) f,
+        ],
+        sizes: _sizes,
+        primary: _assets.primaryLogo,
+        addLabel: context.l10n.bhAddLogo,
+        onAdd: _busy ? null : () => _add(BrandAssetKind.logo),
+        onOpen: (rel) => _openAsset(rel, BrandAssetKind.logo),
+        onDelete: _delete,
+        onMakePrimary: _makePrimary,
       ),
-      icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-      label: Text(context.l10n.bhBuildSite),
     ),
-    child: _identity != null
-        ? const SizedBox.shrink()
-        : Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _missingIdentityLine(),
-                  key: const ValueKey('brand.identity.state'),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 12.5,
-                    height: 1.4,
-                  ),
-                ),
+  );
+
+  /// Over this many the gallery opens on the first ones.
+  static const _fewGraphics = 12;
+
+  Widget _graphics() {
+    final t = context.l10n;
+    final all = _assets.graphics;
+    final byShape = <BrandImageShape, List<String>>{};
+    for (final f in all) {
+      if (_sizes[f] case final s?) {
+        byShape
+            .putIfAbsent(BrandImageShape.of(s.width, s.height), () => [])
+            .add(f);
+      }
+    }
+    // A shape whose last picture was removed filters nothing any more.
+    final shape = byShape.containsKey(_shape) ? _shape : null;
+    final chosen = shape == null ? all : byShape[shape]!;
+    final cut = !_allGraphics && chosen.length > _fewGraphics;
+    return _dropZone(
+      BrandAssetKind.graphic,
+      GlassSection(
+        key: const ValueKey('brand.add.graphic'),
+        title: t.bhGraphics,
+        icon: AppIcons.fileImage,
+        count: all.isEmpty ? null : '${all.length}',
+        hint: all.isEmpty ? t.bhNoGraphics : t.bhGraphicsHint,
+        tone: _dragging == BrandAssetKind.graphic ? KitTone.going : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // One shape alone leaves nothing to filter.
+            if (byShape.length > 1) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (value, count) in [
+                    (null, all.length),
+                    for (final s in BrandImageShape.values)
+                      if (byShape[s] case final f?) (s, f.length),
+                  ])
+                    ChoiceChip(
+                      key: ValueKey('brand.shape.${value?.name ?? 'all'}'),
+                      label: _chipLabel(
+                        '${t.bpShape(value?.name ?? 'all')} $count',
+                      ),
+                      selected: shape == value,
+                      onSelected: (_) => setState(() => _shape = value),
+                    ),
+                ],
               ),
-              if (widget.onShowIdentity != null)
-                TextButton(
-                  key: const ValueKey('brand.identity.show'),
-                  onPressed: widget.onShowIdentity,
-                  child: Text(context.l10n.bhGoToIdentity),
+              const SizedBox(height: 14),
+            ],
+            BrandAssetGrid(
+              projectPath: widget.projectPath,
+              files: cut ? chosen.take(_fewGraphics).toList() : chosen,
+              sizes: _sizes,
+              cover: true,
+              side: 164,
+              addLabel: t.bhAddGraphic,
+              onAdd: _busy ? null : () => _add(BrandAssetKind.graphic),
+              onOpen: (rel) => _openAsset(rel, BrandAssetKind.graphic),
+              onDelete: _delete,
+            ),
+            if (cut) ...[
+              const SizedBox(height: 14),
+              GlassButton(
+                key: const ValueKey('brand.graphics.all'),
+                label: t.bpShowAll(chosen.length),
+                icon: AppIcons.layoutGrid,
+                expand: true,
+                onPressed: () => setState(() => _allGraphics = true),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The three roles first (which family, where it comes from, how it
+  /// looks), then the files that are uploaded.
+  Widget _fonts() {
+    final t = context.l10n;
+    final used = {for (final r in FontRole.values) ?_roles.of(r)?.file};
+    return _dropZone(
+      BrandAssetKind.font,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final role in FontRole.values) _roleCard(role),
+          GlassSection(
+            key: const ValueKey('brand.add.font'),
+            title: t.bhUploadedFiles,
+            icon: AppIcons.file,
+            count: _assets.fonts.isEmpty ? null : '${_assets.fonts.length}',
+            hint: _assets.fonts.isEmpty ? t.bhNoFonts : t.bhFontsHint,
+            tone: _dragging == BrandAssetKind.font ? KitTone.going : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final rel in _assets.fonts)
+                  GlassTile(
+                    icon: AppIcons.textSize,
+                    title: rel.split('/').last,
+                    subtitle: used.contains(rel)
+                        ? t.bpFontUsed(
+                            [
+                              for (final r in FontRole.values)
+                                if (_roles.of(r)?.file == rel)
+                                  t.bhFontRole(r.name),
+                            ].join(', '),
+                          )
+                        : t.bpFontUnused,
+                    onTap: () => _openAsset(rel, BrandAssetKind.font),
+                    trailing: PopupMenuButton<VoidCallback>(
+                      key: ValueKey('asset.menu.$rel'),
+                      tooltip: t.bhActions,
+                      icon: Icon(AppIcons.moreHorizontal, size: 18),
+                      onSelected: (go) => go(),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: () => _delete(rel),
+                          child: Text(t.bhDeleteEllipsis),
+                        ),
+                      ],
+                    ),
+                  ),
+                GlassButton(
+                  label: t.bhAddFont,
+                  icon: AppIcons.add,
+                  expand: true,
+                  onPressed: _busy ? null : () => _add(BrandAssetKind.font),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chipLabel(String text) =>
+      Text(text, style: Theme.of(context).textTheme.labelLarge);
+
+  /// A role of the text: the family, where it comes from in three buttons,
+  /// and how it looks big and small.
+  Widget _roleCard(FontRole role) {
+    final t = context.l10n;
+    final font = _roles.of(role);
+    // The kit's family, else the one the role was given when it was set.
+    final family = _familyOf(role) ?? font?.family;
+    final field = widget.fontField;
+    return GlassSection(
+      key: ValueKey('role.row.${role.name}'),
+      title: t.bhFontRole(role.name),
+      icon: role == FontRole.mono ? AppIcons.code : AppIcons.textSize,
+      hint: field == null ? family ?? t.bhNameInKit : t.bpRoleHint(role.name),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (field != null) ...[
+            // The field's own label stands over its border.
+            const SizedBox(height: 8),
+            field(role),
+            const SizedBox(height: 12),
+          ],
+          Wrap(
+            key: ValueKey('role.${role.name}'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final source in FontSource.values)
+                Tooltip(
+                  message: font?.source == source ? t.bpSourceOff : '',
+                  child: ChoiceChip(
+                    key: ValueKey('role.${role.name}.${source.name}'),
+                    label: _chipLabel(switch (source) {
+                      FontSource.google => 'Google Fonts',
+                      FontSource.system => t.bhSystem,
+                      FontSource.uploaded => t.bpSourceFile,
+                    }),
+                    selected: font?.source == source,
+                    onSelected: _busy
+                        ? null
+                        : (on) => !on
+                              ? _setRole(role, null)
+                              : source == FontSource.uploaded
+                              ? _uploadFor(role)
+                              : _setRole(
+                                  role,
+                                  BrandFont(
+                                    family: family ?? role.label,
+                                    source: source,
+                                  ),
+                                ),
+                  ),
                 ),
             ],
           ),
-  );
+          const SizedBox(height: 12),
+          if (font == null && family == null)
+            Text(
+              t.bhPickSource,
+              style: TextStyle(color: GlassInk.soft, fontSize: 12.5),
+            )
+          else
+            BrandFontPreview(
+              family: family!,
+              source: font?.source ?? FontSource.system,
+              mono: role == FontRole.mono,
+              file: font?.file == null
+                  ? null
+                  : BrandAssets.fileIn(widget.projectPath, font!.file!),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The hub's own action: the site, made from the identity.
+  Widget _site() {
+    final t = context.l10n;
+    final built = File(_sitePath).existsSync();
+    return GlassSection(
+      title: t.bhSiteCaps,
+      icon: AppIcons.typeWeb,
+      hint: t.bhSiteHint,
+      child: _identity == null
+          ? Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _missingIdentityLine(),
+                    key: const ValueKey('brand.identity.state'),
+                  ),
+                ),
+                if (widget.onShowIdentity != null)
+                  GlassButton(
+                    key: const ValueKey('brand.identity.show'),
+                    onPressed: widget.onShowIdentity,
+                    label: t.bpCreate,
+                  ),
+              ],
+            )
+          : Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                GlassButton(
+                  key: const ValueKey('brand.site'),
+                  label: built ? t.bpSiteAgain : t.bhBuildSite,
+                  icon: built ? AppIcons.refresh : AppIcons.sparkles,
+                  onPressed: _busy ? null : _buildSite,
+                ),
+                if (built)
+                  GlassButton(
+                    key: const ValueKey('brand.site.open'),
+                    label: t.nmOpenBrowser,
+                    icon: AppIcons.externalLink,
+                    onPressed: () => openWithSystem(_sitePath),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  String get _sitePath =>
+      p.join(widget.projectPath, BrandSite.folder, 'index.html');
 
   /// Why there is no identity to make the site with, in one sentence per
   /// state: a link that nothing reads through, a file that does not read, or
@@ -497,510 +816,7 @@ class _BrandHubPanelState extends State<BrandHubPanel> {
     if (reason == ProjectIdentityStore.linkReason) {
       return context.l10n.bhIdentityLink;
     }
-    if (reason != null) {
-      return context.l10n.bhIdentityUnreadable(reason);
-    }
+    if (reason != null) return context.l10n.bhIdentityUnreadable(reason);
     return context.l10n.bhNoIdentity;
   }
-
-  /// Per ogni ruolo del testo (Titoli, Testo, Codice): la famiglia del kit, da
-  /// dove viene il font, e un'anteprima. Si cambia la fonte dal menu.
-  Widget _roleRows() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: [for (final role in FontRole.values) _roleRow(role)],
-  );
-
-  Widget _roleRow(FontRole role) {
-    final font = _roles.of(role);
-    // The kit's family, else the one the role was given when it was set.
-    final family = _familyOf(role) ?? font?.family;
-    return Container(
-      key: ValueKey('role.row.${role.name}'),
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.l10n.bhRoleLine(
-                    context.l10n.bhFontRole(role.name),
-                    family ?? context.l10n.bhNameInKit,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (font != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: _Pill(_sourceLabel(font.source).toUpperCase()),
-                ),
-              PopupMenuButton<_RoleAction>(
-                key: ValueKey('role.${role.name}'),
-                tooltip: context.l10n.bhRoleSourceTip,
-                icon: Icon(
-                  Icons.more_horiz,
-                  size: 18,
-                  color: Colors.white.withValues(alpha: 0.7),
-                ),
-                onSelected: (a) => switch (a) {
-                  _RoleAction.google => _setRole(
-                    role,
-                    BrandFont(
-                      family: family ?? role.label,
-                      source: FontSource.google,
-                    ),
-                  ),
-                  _RoleAction.system => _setRole(
-                    role,
-                    BrandFont(
-                      family: family ?? role.label,
-                      source: FontSource.system,
-                    ),
-                  ),
-                  _RoleAction.uploaded => _uploadFor(role),
-                  _RoleAction.clear => _setRole(role, null),
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _RoleAction.google,
-                    child: Text('Google Fonts'),
-                  ),
-                  PopupMenuItem(
-                    value: _RoleAction.system,
-                    child: Text(context.l10n.bhSystem),
-                  ),
-                  PopupMenuItem(
-                    value: _RoleAction.uploaded,
-                    child: Text(context.l10n.bhUploaded),
-                  ),
-                  PopupMenuItem(
-                    value: _RoleAction.clear,
-                    child: Text(context.l10n.bhClear),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (font == null)
-            Text(
-              context.l10n.bhPickSource,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.7),
-                fontSize: 12,
-                height: 1.4,
-              ),
-            )
-          else
-            BrandFontPreview(
-              family: font.family,
-              source: font.source,
-              file: font.file == null
-                  ? null
-                  : BrandAssets.fileIn(widget.projectPath, font.file!),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// Una sezione dell'hub: un'icona nel colore della sezione, il titolo, il
-  /// conteggio, l'unica azione di aggiunta accanto, una riga che dice a cosa
-  /// serve, e i file (o uno stato vuoto che spiega cosa fare).
-  Widget _section(
-    String title, {
-    required Key key,
-    required String addLabel,
-    required IconData icon,
-    required Color accent,
-    required String description,
-    required BrandAssetKind kind,
-    required List<String> files,
-    required String empty,
-    String? primary,
-    Widget? lead,
-  }) => _BrandCard(
-    key: key,
-    icon: icon,
-    accent: accent,
-    title: title,
-    count: files.isEmpty ? null : files.length,
-    description: description,
-    action: OutlinedButton.icon(
-      onPressed: _busy ? null : () => _add(kind),
-      icon: const Icon(Icons.add, size: 15),
-      label: Text(addLabel),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ?lead,
-        if (lead != null && files.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 6),
-            child: _SectionLabel(
-              context.l10n.bhUploadedFiles,
-              accent: HudTheme.violetSoft,
-            ),
-          ),
-        if (files.isEmpty)
-          _EmptyState(text: empty)
-        else
-          for (final f in files)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: _tile(f, kind: kind, primary: primary),
-            ),
-      ],
-    ),
-  );
-
-  /// L'anteprima quadrata di un file: l'immagine per i raster (il logo intero,
-  /// la grafica ritagliata), un'icona per l'SVG (l'immagine di Flutter non lo
-  /// disegna) e per i font.
-  Widget _preview(String rel, BrandAssetKind kind) {
-    const size = 56.0;
-    final ext = rel.split('.').last.toLowerCase();
-    final raster = const {'png', 'jpg', 'jpeg', 'webp'}.contains(ext);
-    final box = BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(8),
-    );
-    if (raster && kind != BrandAssetKind.font) {
-      return Container(
-        key: ValueKey('asset.thumb.$rel'),
-        width: size,
-        height: size,
-        clipBehavior: Clip.antiAlias,
-        decoration: box,
-        child: Image.file(
-          File(BrandAssets.fileIn(widget.projectPath, rel)),
-          width: size,
-          height: size,
-          fit: kind == BrandAssetKind.logo ? BoxFit.contain : BoxFit.cover,
-          errorBuilder: (_, _, _) =>
-              const Icon(Icons.broken_image_outlined, size: 20),
-        ),
-      );
-    }
-    return Container(
-      key: ValueKey('asset.thumb.$rel'),
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: box,
-      child: Icon(
-        kind == BrandAssetKind.font
-            ? Icons.font_download_outlined
-            : Icons.draw_outlined,
-        size: 22,
-        color: Colors.white.withValues(alpha: 0.75),
-      ),
-    );
-  }
-
-  /// Una riga del brand, con l'anteprima: il nome e la cartella, lo stato
-  /// («PRINCIPALE») e il menu delle azioni. Il tocco sull'anteprima o sul nome
-  /// apre il dettaglio del file.
-  Widget _tile(String rel, {required BrandAssetKind kind, String? primary}) {
-    final isPrimary = rel == primary;
-    final name = rel.split('/').last;
-    final folder = rel.substring(0, rel.length - name.length - 1);
-    final canMakePrimary = kind == BrandAssetKind.logo && !isPrimary;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 8, 2, 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.035),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isPrimary
-              ? HudTheme.accent.withValues(alpha: 0.6)
-              : Colors.white.withValues(alpha: 0.08),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => _openAsset(rel, kind),
-              child: Row(
-                children: [
-                  _preview(rel, kind),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Tooltip(
-                          message: rel,
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          folder,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
-                            fontSize: 11,
-                          ),
-                        ),
-                        if (isPrimary) ...[
-                          const SizedBox(height: 4),
-                          _Pill(
-                            context.l10n.bhPrimaryCaps,
-                            accent: HudTheme.accent,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          PopupMenuButton<_AssetAction>(
-            key: ValueKey('asset.menu.$rel'),
-            tooltip: context.l10n.bhActions,
-            icon: Icon(
-              Icons.more_horiz,
-              size: 18,
-              color: Colors.white.withValues(alpha: 0.7),
-            ),
-            onSelected: (a) => switch (a) {
-              _AssetAction.primary => _makePrimary(rel),
-              _AssetAction.delete => _delete(rel),
-            },
-            itemBuilder: (context) => [
-              if (canMakePrimary)
-                PopupMenuItem(
-                  value: _AssetAction.primary,
-                  child: Text(context.l10n.bhMakePrimary),
-                ),
-              PopupMenuItem(
-                value: _AssetAction.delete,
-                child: Text(context.l10n.bhDeleteEllipsis),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Una scheda dell'hub: sfondo appena rialzato, un'intestazione con l'icona
-/// nel colore della sezione, il titolo, il conteggio e l'azione accanto (va a
-/// capo su un telefono), una riga di descrizione e il contenuto.
-class _BrandCard extends StatelessWidget {
-  final IconData icon;
-  final Color accent;
-  final String title;
-  final String description;
-  final int? count;
-  final Widget child;
-  final Widget? action;
-
-  const _BrandCard({
-    super.key,
-    required this.icon,
-    required this.accent,
-    required this.title,
-    required this.description,
-    required this.child,
-    this.count,
-    this.action,
-  });
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.035),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(icon, size: 15, color: accent),
-                ),
-                const SizedBox(width: 8),
-                _SectionLabel(title, accent: accent),
-                if (count != null) ...[
-                  const SizedBox(width: 8),
-                  _Pill('$count', accent: accent),
-                ],
-              ],
-            ),
-            ?action,
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          description,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.7),
-            fontSize: 12,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 10),
-        child,
-      ],
-    ),
-  );
-}
-
-/// L'intestazione in maiuscolo di una scheda o di un blocco.
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  final Color accent;
-
-  const _SectionLabel(this.text, {required this.accent});
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(
-      color: Colors.white.withValues(alpha: 0.92),
-      fontSize: 11.5,
-      letterSpacing: 1.5,
-      fontWeight: FontWeight.w700,
-    ),
-  );
-}
-
-/// Un'etichetta piccola e colorata: lo stato di un file o un conteggio.
-class _Pill extends StatelessWidget {
-  final String text;
-  final Color accent;
-
-  const _Pill(this.text, {this.accent = HudTheme.violetSoft});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-    decoration: BoxDecoration(
-      color: accent.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        color: accent,
-        fontSize: 10,
-        letterSpacing: 1.1,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-  );
-}
-
-/// Lo stato vuoto di una sezione: una riga che dice cosa fare.
-class _EmptyState extends StatelessWidget {
-  final String text;
-
-  const _EmptyState({required this.text});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.03),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.add_circle_outline,
-          size: 16,
-          color: Colors.white.withValues(alpha: 0.55),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
-              fontSize: 12.5,
-              height: 1.4,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-/// La riga dell'ultimo esito: verde-neutra se va bene, ambra se è un errore.
-class _NoteLine extends StatelessWidget {
-  final String text;
-  final bool error;
-
-  const _NoteLine({required this.text, required this.error});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: (error ? HudTheme.danger : HudTheme.ok).withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        color: Colors.white.withValues(alpha: 0.9),
-        fontSize: 12.5,
-        height: 1.4,
-      ),
-    ),
-  );
 }

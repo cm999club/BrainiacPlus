@@ -205,7 +205,8 @@ Win32Window::MessageHandler(HWND hwnd,
     }
     case WM_GETMINMAXINFO: {
       // Windows wants the outer size in physical pixels: scale the logical
-      // minimum by the window's DPI, then add the frame.
+      // minimum by the window's DPI, then add the frame. No frame at the top:
+      // the app draws that row itself (window_chrome.cpp).
       auto info = reinterpret_cast<MINMAXINFO*>(lparam);
       const double scale = FlutterDesktopGetDpiForHWND(hwnd) / 96.0;
       RECT frame = {0, 0, Scale(kMinClientWidth, scale),
@@ -215,7 +216,7 @@ Win32Window::MessageHandler(HWND hwnd,
                          FALSE,
                          static_cast<DWORD>(GetWindowLong(hwnd, GWL_EXSTYLE)));
       info->ptMinTrackSize.x = frame.right - frame.left;
-      info->ptMinTrackSize.y = frame.bottom - frame.top;
+      info->ptMinTrackSize.y = frame.bottom;
       return 0;
     }
     case WM_SIZE: {

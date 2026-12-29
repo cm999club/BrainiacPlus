@@ -2,13 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/glass/glass_kit.dart';
+import '../../models/memory_doc.dart';
 import '../../research/context_field.dart';
 import '../../research/context_proposal.dart';
 import '../../services/project_memory_service.dart';
+import 'memory_views.dart';
 import 'panel_chrome.dart';
 import 'proposal_banner.dart';
 import 'proposal_review_dialog.dart' show confirmReplaceDraft;
 import 'unsaved_edits.dart';
+
+/// How the memory is shown: fact by fact, or as the file it is.
+enum MemoryView { notes, text }
 
 /// Editor for a project's memory — long-lived notes injected into every chat
 /// and agent run (rules say HOW, memory says WHAT we know). Saved to
@@ -30,6 +36,8 @@ class ProjectMemoryPanel extends StatefulWidget {
   /// task of the queue that ended): the banner reads the proposals again.
   final Object? proposalsToken;
 
+  final MemoryView initialView;
+
   const ProjectMemoryPanel({
     super.key,
     required this.projectPath,
@@ -37,6 +45,7 @@ class ProjectMemoryPanel extends StatefulWidget {
     this.dirty,
     this.onTidy,
     this.proposalsToken,
+    this.initialView = MemoryView.notes,
   });
 
   @override
@@ -49,6 +58,15 @@ class _ProjectMemoryPanelState extends State<ProjectMemoryPanel>
   ValueNotifier<bool>? get unsavedEditsNotifier => widget.dirty;
 
   late final TextEditingController _controller;
+  late MemoryView _view = widget.initialView;
+
+  /// A fact typed at the foot of the list and not added yet: it is an edit
+  /// like any other, and «Salva» adds it.
+  final _add = TextEditingController();
+
+  /// The fact just taken away, and the text that brings it back.
+  ({String name, String before})? _removed;
+
   bool _justSaved = false;
 
   /// What the memory said the last time the editor loaded or saved it. A
@@ -59,7 +77,10 @@ class _ProjectMemoryPanelState extends State<ProjectMemoryPanel>
   /// moves are not edits. «Salva», Ctrl+S and the guard that asks before the
   /// panel closes all read this.
   @override
-  bool get hasUnsavedEdits => _controller.text != _saved || _pending != null;
+  bool get hasUnsavedEdits =>
+      _controller.text != _saved ||
+      _pending != null ||
+      _add.text.trim().isNotEmpty;
 
   /// The proposal whose text «Modifica» put in the editor; saving settles it.
   ContextProposal? _pending;
@@ -84,28 +105,56 @@ class _ProjectMemoryPanelState extends State<ProjectMemoryPanel>
     super.initState();
     _saved = widget.service.read(widget.projectPath);
     _controller = TextEditingController(text: _saved);
-    _controller.addListener(() {
-      final unsaved = hasUnsavedEdits;
-      // The screen hears of the keystroke now, whether or not the panel
-      // has to rebuild for it.
-      reportUnsavedEdits(unsaved);
-      if (unsaved == _shownUnsaved) return;
-      setState(() {
-        if (unsaved) _justSaved = false;
-      });
+    _controller.addListener(_edited);
+    _add.addListener(_edited);
+  }
+
+  void _edited() {
+    final unsaved = hasUnsavedEdits;
+    // The screen hears of the keystroke now, whether or not the panel
+    // has to rebuild for it.
+    reportUnsavedEdits(unsaved);
+    if (unsaved == _shownUnsaved) return;
+    setState(() {
+      if (unsaved) _justSaved = false;
     });
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _add.dispose();
     super.dispose();
   }
 
   /// Vero quando l'ultimo salvataggio non è riuscito.
   bool _saveFailed = false;
 
+  /// The list writes the whole file back; the panel draws it again.
+  void _write(String text, {({String name, String before})? removed}) {
+    _controller.text = text;
+    setState(() => _removed = removed);
+  }
+
+  void _addTyped() {
+    if (_add.text.trim().isEmpty) return;
+    final text = MemoryDoc.parse(_controller.text).adding(_add.text);
+    _add.clear();
+    _write(text);
+  }
+
+  void _revert() {
+    _add.clear();
+    _controller.text = _saved;
+    setState(() {
+      _pending = null;
+      _saveFailed = false;
+      _removed = null;
+    });
+  }
+
   void _save() {
+    _addTyped();
     final ok = widget.service.save(widget.projectPath, _controller.text);
     if (ok) {
       _saved = _controller.text;
@@ -196,58 +245,114 @@ class _ProjectMemoryPanelState extends State<ProjectMemoryPanel>
     _shownUnsaved = hasUnsavedEdits;
     reportUnsavedEdits(_shownUnsaved);
     if (!_shownUnsaved) _draftKept = false;
-    return ProjectPanelSaveShortcut(
-      enabled: _shownUnsaved,
-      onSave: _save,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProjectPanelHeader(
-            icon: AppIcons.brain,
-            title: context.l10n.memTitle,
-            hint: context.l10n.memSubtitle,
-            trailing: widget.onTidy == null
-                ? null
-                : TextButton.icon(
-                    onPressed: _tidying ? null : _tidy,
-                    icon: const Icon(AppIcons.propose, size: 15),
-                    label: Text(context.l10n.memTidy),
+    final t = context.l10n;
+    final removed = _removed;
+    return GlassPane(
+      child: ProjectPanelSaveShortcut(
+        enabled: _shownUnsaved,
+        onSave: _save,
+        child: ProjectPanelBody(
+          top: [
+            ProjectPanelHeader(
+              icon: AppIcons.brain,
+              title: t.memTitle,
+              hint: t.memSubtitle,
+              trailing: widget.onTidy == null
+                  ? null
+                  : GlassButton(
+                      label: t.memTidy,
+                      icon: AppIcons.propose,
+                      busy: _tidying,
+                      onPressed: _tidying ? null : _tidy,
+                    ),
+            ),
+            ProposalBanner(
+              projectPath: widget.projectPath,
+              field: ContextField.memory,
+              onChanged: _proposalChanged,
+              reloadToken: (widget.proposalsToken, _proposalsSettled),
+              onEdit: _editProposal,
+            ),
+            if (_draftKept) const ProposalDraftNotice(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: GlassTabs<MemoryView>(
+                selected: _view,
+                onSelect: (v) => setState(() => _view = v),
+                tabs: [
+                  GlassTab(
+                    MemoryView.notes,
+                    t.memViewNotes,
+                    AppIcons.list,
+                    key: const ValueKey('memory.view.notes'),
                   ),
-          ),
-          ProposalBanner(
-            projectPath: widget.projectPath,
-            field: ContextField.memory,
-            onChanged: _proposalChanged,
-            reloadToken: (widget.proposalsToken, _proposalsSettled),
-            onEdit: _editProposal,
-          ),
-          if (_draftKept) const ProposalDraftNotice(),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: TextField(
-                controller: _controller,
-                maxLines: null,
-                expands: true,
-                textAlignVertical: TextAlignVertical.top,
-                style: const TextStyle(fontSize: 13, height: 1.4),
-                decoration: InputDecoration(
-                  hintText: context.l10n.memHint,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  GlassTab(
+                    MemoryView.text,
+                    t.descViewText,
+                    AppIcons.fileText,
+                    key: const ValueKey('memory.view.text'),
                   ),
-                  contentPadding: const EdgeInsets.all(10),
-                ),
+                ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => MemoryBudget(text: _controller.text),
+              ),
+            ),
+          ],
+          content: _view == MemoryView.text
+              ? const []
+              : [
+                  MemoryNotesView(
+                    text: _controller.text,
+                    onChanged: _write,
+                    onRemoved: (note, after) => _write(
+                      after,
+                      removed: (name: note.text, before: _controller.text),
+                    ),
+                  ),
+                ],
+          fill: _view == MemoryView.notes
+              ? null
+              : TextField(
+                  controller: _controller,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: const TextStyle(fontSize: 13.5, height: 1.5),
+                  decoration: InputDecoration(hintText: t.memHint),
+                ),
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (removed != null)
+                GlassUndo(
+                  text: t.panelRemoved(removed.name),
+                  label: t.commonRestore,
+                  onUndo: () => _write(removed.before),
+                ),
+              if (_view == MemoryView.notes)
+                PanelAddField(
+                  controller: _add,
+                  hint: t.memAddHint,
+                  addLabel: t.memAdd,
+                  onAdd: _addTyped,
+                  fieldKey: const ValueKey('memory.add.field'),
+                  addKey: const ValueKey('memory.add.button'),
+                ),
+              ProjectPanelSaveBar(
+                dirty: _shownUnsaved,
+                justSaved: _justSaved,
+                failedFile: _saveFailed ? '.brainiac/memory.md' : null,
+                onSave: _save,
+                onRevert: _revert,
+              ),
+            ],
           ),
-          ProjectPanelSaveBar(
-            dirty: _shownUnsaved,
-            justSaved: _justSaved,
-            failedFile: _saveFailed ? '.brainiac/memory.md' : null,
-            onSave: _save,
-          ),
-        ],
+        ),
       ),
     );
   }

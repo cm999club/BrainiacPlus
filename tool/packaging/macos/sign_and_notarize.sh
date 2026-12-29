@@ -63,7 +63,7 @@ printf '%s\n' "$ASC_KEY_P8" > "$work/key.p8"
 ask=(--key "$work/key.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
 ditto -c -k --keepParent "$app" "$work/app.zip"
 xcrun notarytool submit "$work/app.zip" "${ask[@]}" \
-  --wait --timeout 30m --output-format json > "$work/answer.json" || true
+  --wait --timeout 45m --output-format json > "$work/answer.json" || true
 field() { plutil -extract "$1" raw -o - "$work/answer.json" 2>/dev/null || true; }
 echo "Apple: $(field status)"
 if [ "$(field status)" != Accepted ]; then

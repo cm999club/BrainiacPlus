@@ -115,8 +115,6 @@ private struct TabletModelCard: View {
 struct TabletChatView: View {
     let chat: TabletChat
     let model: TabletModel
-    /// Il progetto dell'iPad in cui lavora; senza, conversa soltanto.
-    var project: TabletProject?
 
     @State private var draft = ""
 
@@ -125,16 +123,10 @@ struct TabletChatView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if chat.messages.isEmpty {
-                        EmptyChat(text: project == nil ? TabletCopy.empty : TabletCopy.emptyWork)
+                        EmptyChat(text: TabletCopy.empty)
                     }
                     ForEach(chat.messages) { message in
-                        VStack(alignment: .leading, spacing: 8) {
-                            if let steps = chat.steps[message.id] { TabletSteps(steps: steps) }
-                            if !message.content.isEmpty || chat.running {
-                                MessageBubble(message: message, speaker: model.title)
-                            }
-                        }
-                        .id(message.id)
+                        MessageBubble(message: message, speaker: model.title).id(message.id)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -149,14 +141,14 @@ struct TabletChatView: View {
         }
         .safeAreaInset(edge: .bottom) { composer.overNight() }
         .background { CosmicBackdrop() }
-        .navigationTitle(project?.name ?? model.title)
+        .navigationTitle(model.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 8) {
                     ModelMark(model: model.title, size: 28)
                     Text(model.title).font(.headline)
-                    Text(project?.name ?? "su questo iPad").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    Text("su questo iPad").font(.subheadline).foregroundStyle(.secondary)
                 }
             }
             ToolbarItem(placement: .primaryAction) {
@@ -170,7 +162,7 @@ struct TabletChatView: View {
                 }
             }
         }
-        .onAppear { chat.open(model, in: project) }
+        .onAppear { chat.open(model) }
         .onDisappear { chat.close() }
     }
 

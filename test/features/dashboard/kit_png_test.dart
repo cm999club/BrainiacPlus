@@ -11,14 +11,21 @@ import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/graph/source_graph_scanner.dart';
 import 'package:brainiac_plus/core/providers/inference_telemetry_provider.dart';
+import 'package:brainiac_plus/core/l10n/l10n.dart';
+import 'package:brainiac_plus/core/services/cloud/cloud_engine_store.dart';
+import 'package:brainiac_plus/core/services/cloud/cloud_provider.dart';
+import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_model.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_store.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/project_plan_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ai_chat_controller.dart';
 import 'package:brainiac_plus/features/dashboard/controllers/project_detail_provider.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_kit_provider.dart';
 import 'package:brainiac_plus/features/dashboard/screens/project_detail_screen.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/kit/kit_lens.dart';
 import 'package:brainiac_plus/features/settings/providers/llm_client_provider.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +70,11 @@ const _panels = String.fromEnvironment('KIT_PANELS');
 
 void main() {
   final dir = Platform.environment['KIT_PNG'];
+
+  // Once: a second load waits for ever on the first test's clock.
+  setUpAll(() async {
+    if (dir != null) await loadDashboardPngFonts();
+  });
 
   void writeProject(String root) {
     Directory('$root/lib').createSync(recursive: true);
@@ -143,7 +155,6 @@ void main() {
 
   testWidgets('the Kit of a project, drawn', skip: dir == null, (t) async {
     SharedPreferences.setMockInitialValues({});
-    await loadDashboardPngFonts();
     t.view.physicalSize = const Size(1600, 1000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -183,14 +194,18 @@ void main() {
     await page();
     await shoot(t, 'page');
 
+    // A tab taken out: a tile of its own beside the others.
+    await t.tap(find.byKey(const ValueKey('kit.detach')));
+    await t.pump(const Duration(milliseconds: 400));
+    await shoot(t, 'page-detached');
+    await page();
+
     await openGallery(t);
     final first = _panels.isEmpty ? 'identity' : _panels.split(',').first;
     await select(t, first);
     await shoot(t, 'gallery');
 
-    for (final id in (_panels.isEmpty ? 'kit,identity,brand' : _panels).split(
-      ',',
-    )) {
+    for (final id in (_panels.isEmpty ? 'kit,identity' : _panels).split(',')) {
       await page();
       await openGallery(t);
       await select(t, id);
@@ -206,6 +221,142 @@ void main() {
       }
     }
     await t.pump(const Duration(seconds: 2));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  // Every face of the Kit by itself: the groups, the states, the sizes.
+  testWidgets('the Kit\'s glass, drawn', skip: dir == null, (t) async {
+    SharedPreferences.setMockInitialValues({});
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    const steps = [
+      PlanStep('Schermata di accesso', done: true),
+      PlanStep('Elenco dei corsi', done: true),
+      PlanStep('Prenota un posto'),
+      PlanStep('Pagamenti'),
+    ];
+    final brand = ProjectIdentity.defaults(
+      name: 'Palestra Pro',
+      primary: BrandColor('#F4634E'),
+    );
+    KitStatus going({List<String> stale = const []}) => KitStatus(
+      identity: brand.copyWith(applied: {'readme': 'x'}),
+      staleGenerators: stale,
+      description:
+          'Gestione delle prenotazioni di una palestra: corsi, posti '
+          'liberi, abbonamenti e promemoria ai clienti.',
+      plan: steps,
+      runCommand: 'flutter run -d linux',
+      port: 8080,
+      kind: ProjectKind.flutter,
+      rules: const ['Rispondi breve', 'Usa Riverpod', 'Un test per funzione'],
+      skills: const ['Interfacce', 'Revisione del codice'],
+      notes: const ['I corsi durano 50 minuti'],
+      sources: const ['Documentazione di Flutter'],
+      database: KitDatabase.local,
+      envNames: const ['SUPABASE_URL', 'SUPABASE_KEY', 'STRIPE_KEY'],
+      craftApps: const ['PhotoCraft'],
+      engine: ProjectCloudEngine(
+        provider: CloudProviderId.anthropic,
+        model: 'claude-opus-5-6',
+        acceptedAt: DateTime(2026),
+      ),
+    );
+
+    Future<void> kit(
+      String name,
+      KitStatus? status, {
+      Size size = const Size(560, 260),
+      String? tap,
+      String? group,
+      Set<String> out = const {},
+      Locale locale = const Locale('it'),
+    }) async {
+      t.view.physicalSize = size * 2;
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: const ValueKey('kit.png'),
+          child: ProviderScope(
+            key: UniqueKey(),
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.darkTheme,
+              locale: locale,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: KitLens(
+                  projectPath: '/palestra',
+                  status: status,
+                  reading: status == null,
+                  onOpen: (_) {},
+                  onReapply: () {},
+                  detached: out,
+                  windows: out,
+                  onDetach: (_, {at}) {},
+                  onReattach: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      if (group != null) {
+        await t.tap(find.byKey(ValueKey('kit.group.$group')));
+        await t.pump();
+      }
+      if (tap != null) {
+        await t.tap(find.byKey(ValueKey('kit.section.$tap')));
+        await t.pump();
+      }
+      // The logo of a service is a file: it lands outside fake time.
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
+      await t.pump();
+      await t.runAsync(() async {
+        final image = await t
+            .renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('kit.png')),
+            )
+            .toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File(
+          '$dir/lens-$name.png',
+        ).writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    await kit('nuovo', const KitStatus());
+    await kit('piano', going());
+    await kit('brand', going(), tap: 'identity');
+    await kit('avvio', going(), tap: 'settings');
+    await kit('brand-da-riapplicare', going(stale: const ['readme']));
+    await kit('agente', going(), group: 'agent');
+    await kit('agente-squadra', going(), group: 'agent', tap: 'subagents');
+    await kit('servizi', going(), group: 'services');
+    await kit('servizi-motore', going(), group: 'services', tap: 'engine');
+    await kit('servizi-vuoti', const KitStatus(), group: 'services');
+    await kit('staccata', going(), out: {'plan'});
+    await kit('lettura', null);
+    const narrow = Size(330, 310);
+    await kit('stretto', going(), size: narrow);
+    await kit('stretto-agente', going(), size: narrow, group: 'agent');
+    await kit('basso', going(), size: const Size(560, 150));
+    await kit('alto', going(), size: const Size(420, 420), tap: 'plan');
+    for (final l in ['en', 'es', 'pt', 'zh']) {
+      await kit(
+        'lingua-$l',
+        going(),
+        size: const Size(420, 260),
+        group: 'agent',
+        locale: Locale(l),
+      );
+    }
     await t.pumpWidget(const SizedBox());
   });
 }

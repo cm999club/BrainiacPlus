@@ -64,6 +64,17 @@ void main() {
         '/c/x.png',
       ]);
     });
+
+    test('il momento e la larghezza che si chiedono', () {
+      final args = ffmpegFrameArgs(
+        '/v/a.mp4',
+        '/c/x.png',
+        at: const Duration(milliseconds: 2050),
+        width: 540,
+      );
+      expect(args[args.indexOf('-ss') + 1], '2.050');
+      expect(args[args.indexOf('-vf') + 1], 'scale=540:-2');
+    });
   });
 
   group('videoFrame', () {
@@ -118,6 +129,27 @@ void main() {
         expect(run.args, ffmpegFrameArgs(video.path, run.args!.last));
       },
     );
+
+    test('un altro momento dello stesso video è un altro fotogramma', () async {
+      final run = fakeRun();
+      Future<String?> at(int seconds) => videoFrame(
+        video.path,
+        at: Duration(seconds: seconds),
+        width: 540,
+        run: run.call,
+        cacheDir: cache,
+      );
+      final small = await videoFrame(
+        video.path,
+        run: run.call,
+        cacheDir: cache,
+      );
+      // Anche al secondo della miniatura, ma più largo.
+      final frames = {small, await at(1), await at(2)};
+      expect(frames, hasLength(3));
+      expect(frames, contains(await at(2)));
+      expect(run.calls, 3);
+    });
 
     test('cache hit: la seconda volta ffmpeg non parte', () async {
       final run = fakeRun();

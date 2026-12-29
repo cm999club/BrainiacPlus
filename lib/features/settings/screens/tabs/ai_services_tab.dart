@@ -21,7 +21,6 @@ import 'package:brainiac_plus/features/settings/widgets/ai/engine_deck/engine_de
 import 'package:brainiac_plus/features/settings/widgets/ai/heretic/heretic_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/lophius/lophius_card.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/image_engine/image_engine_deck.dart';
-import 'package:brainiac_plus/features/settings/widgets/ai/mac_engine_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/machine_strip.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/ollama_models_section.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/routing_section.dart';
@@ -42,10 +41,8 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 /// nothing).
 ///
 /// Five groups, each with the question it answers (spec
-/// 2026-11-19-settings-ia, reordered 2026-12-14): MOTORE (the engine deck —
-/// a big card for the engine you look at, with who it is, its model and its
-/// actions, and the three others small beside it (spec
-/// 2026-11-21-engine-deck) — then the route and the projects on a cloud
+/// 2026-11-19-settings-ia, reordered 2026-12-14): MOTORE (who answers,
+/// which engine, which model: spec 2026-12-28-engines-two-steps; then the route and the projects on a cloud
 /// engine), MODELLI (Ollama's installation and Ollama's models), IMMAGINI
 /// (the model that reads images), then the GPU programs that do not answer
 /// in chat: MOTORE DELLE IMMAGINI (ComfyUI's deck, spec
@@ -107,7 +104,7 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
           return _buildWideLayout(settings);
         }
         if ((isMac || isWindows) && constraints.isWideDesktop) {
-          return _buildWideEngines(settings, isMac: isMac);
+          return _buildWideEngines(settings);
         }
         // Larghezza leggibile, in alto a sinistra, come Voce e Sistema:
         // fra 760 e 1199 px la colonna andava da bordo a bordo, con
@@ -247,22 +244,6 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
     final host = Uri.tryParse(url)?.host ?? '';
     return host.isEmpty ? null : host;
   }
-
-  /// I motori locali di un Mac (Ollama e llama-server, con Metal).
-  _AiSection _sectionMacEngines() => _AiSection(
-    icon: AppIcons.machine,
-    title: context.l10n.aiMacEngines,
-    subtitle: context.l10n.aiMacEnginesSub,
-    build: () => const MacEngineSection(),
-  );
-
-  /// Gli stessi due motori su un PC Windows (installatore e winget).
-  _AiSection _sectionWindowsEngines() => _AiSection(
-    icon: AppIcons.machine,
-    title: context.l10n.aiWinEngines,
-    subtitle: context.l10n.aiWinEnginesSub,
-    build: () => const MacEngineSection(windows: true),
-  );
 
   /// Dove va una richiesta e dove ripiega: sempre aperta, nel gruppo del
   /// motore. La riserva era un interruttore nella card del motore, col
@@ -425,31 +406,6 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
   /// and Sistema, so it fills an ultra-wide monitor with panels rather than
   /// smearing one column.
   Widget _buildWideLayout(ExtendedAppSettings settings) {
-    // Il gruppo del motore finisce prima che cominci quello del motore
-    // delle immagini: l'instradamento e i progetti cloud stavano nella
-    // colonna sinistra della riga che aveva MODELLI e IMMAGINI a destra, e
-    // sotto la testata nuova sembrerebbero parte del motore delle immagini.
-    // A destra dell'instradamento, che è lungo, i progetti cloud e chi
-    // legge le immagini (2026-12-14): prima sotto i progetti cloud restava
-    // mezza riga vuota alta quanto l'instradamento, e IMMAGINI stava una
-    // schermata più in basso. «Chi risponde», in fondo all'instradamento,
-    // dice anche chi legge le immagini: ora sono una accanto all'altra.
-    final routeRow = _row(
-      key: const ValueKey('engine.row.routing'),
-      left: _sectionRouting().toSection(collapsible: false),
-      right: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _sectionCloudProjects().toSection(collapsible: false),
-          _betweenGroups,
-          _groupImages,
-          // La macchina su cui si giudicano i modelli, prima delle scelte.
-          const MachineStrip(),
-          _sectionVision().toSection(collapsible: false),
-        ],
-      ),
-    );
-
     // A sinistra, non al centro: oltre i 1600 px la scheda partiva a metà
     // dello spazio libero, 160 px più a destra di Voce e Sistema a 1920.
     return Align(
@@ -462,26 +418,37 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
           scrollCacheExtent: settingsWholeTabCache,
           padding: SettingsSpacing.page,
           children: [
-            // Il motore che guardi in grande, gli altri tre accanto: a
-            // tutta larghezza, in cima.
+            // Chi risponde, i motori, i modelli: a tutta larghezza, in cima.
             _groupEngine,
-            EngineDeck(wide: true, onShowOllamaModels: _showOllamaModels),
+            EngineDeck(onShowOllamaModels: _showOllamaModels),
             ?_remoteNote(settings),
             _inGroup,
-            routeRow,
+            // Every section across (the user's request of 2026-12-29). The
+            // route shared its row with the cloud projects and the images:
+            // the right column was twice as long, and under the route half
+            // a screen stayed empty. Each now lays itself out in the width:
+            // the route's two stops side by side, the reader beside the
+            // models suggested for it.
+            _sectionRouting().toSection(collapsible: false),
+            _inGroup,
+            _sectionCloudProjects().toSection(collapsible: false, beside: true),
             // I modelli di linguaggio subito sotto il loro motore
             // (2026-12-14): prima stavano sotto ComfyUI e Heretic, e chi
             // cercava i modelli di Ollama attraversava due programmi che
-            // con la chat non c'entrano.
-            // MODELLI a tutta larghezza: l'installazione di Ollama (una riga
-            // quasi sempre) e l'elenco che cresce con quello che c'è sul
-            // disco. In colonna lasciava metà della riga vuota per uno o due
-            // schermi.
+            // con la chat non c'entrano. L'installazione, una riga quasi
+            // sempre, sotto l'elenco, come nel layout stretto.
             _betweenGroups,
             _groupModels,
-            _sectionRuntime(fullWidth: false).toSection(collapsible: false),
-            _inGroup,
             _ollamaModels(collapsible: false),
+            _inGroup,
+            _sectionRuntime(
+              fullWidth: false,
+            ).toSection(collapsible: false, beside: true),
+            _betweenGroups,
+            _groupImages,
+            // La macchina su cui si giudicano i modelli, prima delle scelte.
+            const MachineStrip(),
+            _sectionVision().toSection(collapsible: false),
             // Poi i programmi della GPU che non rispondono in chat: ComfyUI
             // in grande con le sue tre porte, e l'officina chiusa alla sua
             // testata finché non lavora.
@@ -499,13 +466,10 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
     );
   }
 
-  /// The wide layout of a Mac and of Windows: the engines on the left, what
-  /// goes with them on the right (cloud projects, Ollama's models, the
-  /// workshop). It was one column with the right half of the window empty.
-  Widget _buildWideEngines(
-    ExtendedAppSettings settings, {
-    required bool isMac,
-  }) => Align(
+  /// The wide layout of a Mac and of Windows: the engines across, as on
+  /// Linux; under them Ollama's models on the left and, on the right, the
+  /// projects on a cloud engine and the workshop.
+  Widget _buildWideEngines(ExtendedAppSettings settings) => Align(
     alignment: Alignment.topLeft,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: Breakpoints.maxContent),
@@ -515,23 +479,19 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
         scrollCacheExtent: settingsWholeTabCache,
         padding: SettingsSpacing.page,
         children: [
+          _groupEngine,
+          EngineDeck(onShowOllamaModels: _showOllamaModels),
+          ?_remoteNote(settings),
+          _betweenGroups,
           _row(
             key: const ValueKey('engine.row.engines'),
             left: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _groupEngine,
-                (isMac ? _sectionMacEngines() : _sectionWindowsEngines())
-                    .toSection(collapsible: false),
-                ?_remoteNote(settings),
-              ],
+              children: [_groupModels, _ollamaModels(collapsible: false)],
             ),
             right: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _groupModels,
-                _ollamaModels(collapsible: false),
-                _inGroup,
                 _sectionCloudProjects().toSection(collapsible: false),
                 _betweenGroups,
                 _groupHeretic,
@@ -584,8 +544,7 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
 
     if (isLinux) {
       cards.add(_groupEngine);
-      // Il motore che guardi in grande, gli altri tre sotto.
-      cards.add(EngineDeck(wide: false, onShowOllamaModels: _showOllamaModels));
+      cards.add(EngineDeck(onShowOllamaModels: _showOllamaModels));
       final remoteNote = _remoteNote(settings);
       if (remoteNote != null) cards.add(remoteNote);
       cards.add(_inGroup);
@@ -627,31 +586,12 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
       cards.add(const HereticCard(foldable: true));
       cards.add(_inGroup);
       cards.add(const LophiusCard());
-    } else if (isWindows) {
-      // Come sul Mac, senza la riga della memoria unificata: prima su
-      // Windows la scheda diceva solo dove gira l'AI, senza un modo per
-      // installare o scegliere un motore.
+    } else if (isMac || isWindows) {
+      // Lo stesso mazzo di Linux: qui l'app non avvia i motori, e la loro
+      // card dice come si installano (MacEngineSection). Poi i progetti sul
+      // cloud e i modelli di Ollama.
       cards.add(_groupEngine);
-      cards.add(_sectionWindowsEngines().toSection(collapsible: false));
-      final remoteNote = _remoteNote(settings);
-      if (remoteNote != null) cards.add(remoteNote);
-      cards.add(_inGroup);
-      cards.add(_sectionCloudProjects().toSection(collapsible: false));
-      cards.add(_betweenGroups);
-      cards.add(_groupModels);
-      cards.add(_ollamaModels(initiallyExpanded: true));
-      // Heretic resta di Linux; Lophius gira anche qui.
-      cards.add(_betweenGroups);
-      cards.add(_groupHeretic);
-      cards.add(const LophiusCard());
-    } else if (isMac) {
-      // Sul Mac il mazzo di Linux non ha niente da comandare (systemd,
-      // qwenctl, DS4): i due motori locali che girano con Metal, la
-      // memoria che dividono col processore, poi i progetti sul cloud e i
-      // modelli di Ollama, valutati sulla memoria unificata. Prima la
-      // scheda diceva una riga sola.
-      cards.add(_groupEngine);
-      cards.add(_sectionMacEngines().toSection(collapsible: false));
+      cards.add(EngineDeck(onShowOllamaModels: _showOllamaModels));
       final remoteNote = _remoteNote(settings);
       if (remoteNote != null) cards.add(remoteNote);
       cards.add(_inGroup);
@@ -888,7 +828,7 @@ class _AIServicesTabState extends ConsumerState<AIServicesTab> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -955,7 +895,10 @@ class _AiSection {
     bool collapsible = true,
     bool initiallyExpanded = false,
     Listenable? openOn,
+    bool beside = false,
   }) => CollapsibleSection(
+    badge: true,
+    beside: beside,
     key: ValueKey(title),
     collapsible: collapsible,
     initiallyExpanded: initiallyExpanded,

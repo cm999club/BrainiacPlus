@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:convert';
 
+import 'package:brainiac_plus/core/platform/tool_downloads.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_catalog.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_http_transport.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_providers.dart';
@@ -80,6 +81,14 @@ class _Connected extends MapBase<String, int> {
 
   @override
   int? remove(Object? key) => throw UnsupportedError('');
+}
+
+/// Taps the template [id] in the list of the form, scrolling to it.
+Future<void> choose(WidgetTester tester, String id) async {
+  final tile = find.byKey(ValueKey('mcp.template.$id'));
+  await tester.ensureVisible(tile);
+  await tester.pumpAndSettle();
+  await tester.tap(tile);
 }
 
 void main() {
@@ -417,22 +426,17 @@ void main() {
       final c = await pump(tester, servers: const [], registry: _Registry());
       await tester.tap(find.text('Aggiungi server MCP'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('mcp.template.files')));
+      await choose(tester, 'files');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('/percorso/della/cartella'), findsWidgets);
+      // Detto sotto il campo della cartella, non con un segnaposto.
+      expect(find.textContaining('Scegli una cartella'), findsOneWidget);
       expect(saved(c), isEmpty);
 
-      final args = find
-          .descendant(
-            of: find.byType(McpServerDialog),
-            matching: find.byType(TextField),
-          )
-          .at(2);
       await tester.enterText(
-        args,
-        '-y\n@modelcontextprotocol/server-filesystem@2.4.1\n/home/me/docs',
+        find.byKey(const ValueKey('mcp.form./percorso/della/cartella')),
+        '/home/me/docs',
       );
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
@@ -450,6 +454,11 @@ void main() {
         if (t.isRemote) {
           expect(t.command, isEmpty, reason: t.id);
           expect(Uri.parse(t.url!).scheme, 'https', reason: t.id);
+          continue;
+        }
+        // Uno che l'app scarica da sé ha la versione nel suo archivio.
+        if (t.installId case final id?) {
+          expect(kToolDownloads[id]?.version, isNotNull, reason: t.id);
           continue;
         }
         final install = t.install;
@@ -471,7 +480,7 @@ void main() {
       final c = await pump(tester, servers: const [], registry: _Registry());
       await tester.tap(find.text('Aggiungi server MCP'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('mcp.template.blender')));
+      await choose(tester, 'blender');
       await tester.pumpAndSettle();
       // Nel modulo: la stessa nota sta anche nella galleria della pagina.
       expect(
@@ -481,7 +490,8 @@ void main() {
             'cargo install blender-mcp-rs --version 1.9.0',
           ),
         ),
-        findsOneWidget,
+        // Nella nota, e da copiare da sola.
+        findsNWidgets(2),
       );
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
@@ -505,7 +515,7 @@ void main() {
       final c = await pump(tester, servers: const [], registry: _Registry());
       await tester.tap(find.text('Aggiungi server MCP'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('mcp.template.sculta')));
+      await choose(tester, 'sculta');
       await tester.pumpAndSettle();
       expect(
         find.descendant(
@@ -518,7 +528,7 @@ void main() {
       await tester.pumpAndSettle();
       final s = saved(c).single;
       expect(s.command, 'npx');
-      expect(s.args, ['-y', 'sculta-3d@0.5.0', 'mcp']);
+      expect(s.args, ['-y', 'sculta-3d@0.5.1', 'mcp']);
       expect(s.trusted, isFalse);
       expect(s.allowedTools, isNull);
       expect(s.hint, contains('progetto'));
@@ -526,23 +536,24 @@ void main() {
   });
 
   group('the five of 2026-12-14', () {
-    testWidgets('remote templates sit under «remote»; a token left in '
+    testWidgets('remote and local templates sit together; a token left in '
         '<…> is refused, Supabase goes in read-only', (tester) async {
       final c = await pump(tester, servers: const [], registry: _Registry());
       await tester.tap(find.text('Aggiungi server MCP'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mcp.template.github')), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('mcp.form.kind.remote')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mcp.template.files')), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('mcp.template.github')));
+      expect(find.byKey(const ValueKey('mcp.template.files')), findsOneWidget);
+      await choose(tester, 'github');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('<GITHUB_PAT>'), findsWidgets);
+      expect(find.text('Manca un valore per «GITHUB_PAT».'), findsOneWidget);
       expect(saved(c), isEmpty);
 
-      await tester.tap(find.byKey(const ValueKey('mcp.template.supabase')));
+      if (find.byKey(const ValueKey('mcp.form.back')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const ValueKey('mcp.form.back')));
+        await tester.pumpAndSettle();
+      }
+      await choose(tester, 'supabase');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
@@ -558,9 +569,7 @@ void main() {
       final c = await pump(tester, servers: const [], registry: _Registry());
       await tester.tap(find.text('Aggiungi server MCP'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('mcp.form.kind.remote')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('mcp.template.context7')));
+      await choose(tester, 'context7');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
@@ -573,9 +582,7 @@ void main() {
       final c = await pump(tester, servers: const [], registry: _Registry());
       await tester.tap(find.text('Aggiungi server MCP'));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('mcp.template.chrome-devtools')),
-      );
+      await choose(tester, 'chrome-devtools');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
@@ -583,7 +590,7 @@ void main() {
       expect(s.command, 'npx');
       expect(s.args, [
         '-y',
-        'chrome-devtools-mcp@1.16.0',
+        'chrome-devtools-mcp@1.17.0',
         '--isolated',
         '--no-usage-statistics',
       ]);
@@ -739,7 +746,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('mcp.gallery.fetch')));
       await tester.pumpAndSettle();
       expect(find.byType(McpServerDialog), findsOneWidget);
-      expect(find.text('fetch'), findsWidgets);
+      expect(find.byKey(const ValueKey('mcp.form.submit')), findsOneWidget);
       await tester.tap(find.text('Aggiungi').last);
       await tester.pumpAndSettle();
       expect(saved(c).map((s) => s.name), ['time', 'fetch']);
@@ -779,19 +786,23 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('mcp.form.kind.remote')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mcp.template.files')), findsNothing);
 
-      final fields = find.descendant(
-        of: find.byType(McpServerDialog),
-        matching: find.byType(TextField),
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.name')),
+        'notion',
       );
-      await tester.enterText(fields.at(0), 'notion');
       await tester.enterText(
         find.byKey(const ValueKey('mcp.form.url')),
         'http://mcp.notion.com/mcp',
       );
-      await tester.enterText(fields.at(2), 'Authorization');
-      await tester.enterText(fields.at(3), 'Bearer k');
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.headers.0.key')),
+        'Authorization',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('mcp.form.headers.0.value')),
+        'Bearer k',
+      );
       await tester.tap(find.text('Aggiungi'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Indirizzo non accettato'), findsOneWidget);
