@@ -55,6 +55,10 @@ loghi. Codice in `lib/core/services/`, pagina Impostazioni → Motore.
 | `llamacpp` (Qwen, alias `qwen3.8-27b`) | 8081 | `~/ai/scripts/qwenctl` | `/props` → `model_path` |
 | `custom` | a scelta | la persona | `customModelName` |
 
+- Pagina Motore larga (≥ 1200 px, dal 2026-12-29): ogni sezione a tutta
+  larghezza, stesso ordine del layout stretto; le due colonne stanno *dentro*
+  le sezioni (principale → riserva, lettore | consigliati) e tornano una sotto
+  l'altra quando manca spazio, contando anche la scala del testo.
 - Riserva (failover): Impostazioni → Motore → «Instradamento»
   (`aiFallbackBackend`/`aiFallbackModel`, il modello solo fra quelli che
   Ollama elenca). Senza scelta la decide `defaultFallback`: ds4 → ollama,

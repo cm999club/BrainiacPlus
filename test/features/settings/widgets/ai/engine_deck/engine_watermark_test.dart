@@ -182,6 +182,36 @@ void main() {
       }
     });
 
+    // The user, 2026-12-29: DwarfStar's logo bigger and lower on the right,
+    // Personalizzato's icons staggered.
+    testWidgets('DwarfStar stands large on the lower right; the three logos '
+        'of Personalizzato are staggered', (t) async {
+      await _pumpDeck(t);
+      final card = t.getRect(_card(LocalAiBackend.ds4));
+      final ds4 = t.getRect(_watermarkLogo(LocalAiBackend.ds4));
+      final ollama = t.getRect(_watermarkLogo(LocalAiBackend.ollama));
+      expect(ds4.height, greaterThan(ollama.height * 1.5));
+      // The peaks, inside their tile (dwarfstar.svg): their base on the
+      // card's lower edge, all but their tip end inside it.
+      final base = ds4.top + ds4.height * 0.742;
+      expect(base, greaterThanOrEqualTo(card.bottom));
+      expect(base, lessThan(card.bottom + card.height * 0.1));
+      expect(ds4.top + ds4.height * 0.26, greaterThan(card.top));
+
+      final marks = t
+          .widgetList<EngineMark>(
+            find.descendant(
+              of: _card(LocalAiBackend.custom),
+              matching: find.byType(EngineMark),
+            ),
+          )
+          .toList();
+      expect(marks, hasLength(2));
+      for (final m in marks) {
+        expect(m.stagger, EngineMark.cardStagger);
+      }
+    });
+
     testWidgets('Orca: each card is still one node with its name and state; '
         'the watermark says nothing', (t) async {
       final semantics = t.ensureSemantics();

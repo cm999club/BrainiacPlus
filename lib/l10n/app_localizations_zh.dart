@@ -11633,7 +11633,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rpNone => '无';
 
   @override
-  String get rpNoReader => '没有 Ollama 模型能读取图片。下面是适合本机的模型。';
+  String get rpNoReader => '没有 Ollama 模型能读取图片。适合本机的模型在推荐列表中。';
 
   @override
   String get rpDontKnow => '不知道它有哪些模型';

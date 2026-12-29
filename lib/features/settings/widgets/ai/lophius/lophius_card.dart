@@ -150,6 +150,7 @@ class _LophiusCardState extends ConsumerState<LophiusCard> {
                     children: [
                       Expanded(
                         child: SettingsCardHeader(
+                          badge: true,
                           icon: AppIcons.packageSearch,
                           title: 'Lophius',
                           subtitle: t.lophiusSubtitle,

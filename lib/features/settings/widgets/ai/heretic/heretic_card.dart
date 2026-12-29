@@ -274,6 +274,7 @@ class _HereticCardState extends ConsumerState<HereticCard> {
         children: [
           Expanded(
             child: SettingsCardHeader(
+              badge: true,
               icon: AppIcons.shieldOff,
               title: t.hrTitle,
               subtitle: t.hrSubtitle,

@@ -208,6 +208,39 @@ void main() {
     );
   });
 
+  // 2026-12-29: across the page the two stops stand side by side, with who
+  // answers under the engine in use; with large text, or in a narrow
+  // section, one under the other.
+  testWidgets('wide: the two stops side by side; large text or a narrow '
+      'section: one under the other', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester);
+    Future<bool> beside(double width, double scale) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.view.physicalSize = Size(width, 2400);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$width at $scale');
+      final first = tester.getRect(_hop('primary'));
+      final second = tester.getRect(_hop('reserve'));
+      final who = tester.getRect(
+        find.byKey(const ValueKey('route-who-answers')),
+      );
+      if (second.top == first.top) {
+        expect(second.left, greaterThan(first.right));
+        expect(who.left, first.left);
+        expect(who.top, greaterThan(first.bottom));
+        return true;
+      }
+      expect(second.top, greaterThan(first.bottom));
+      return false;
+    }
+
+    expect(await beside(1200, 1), isTrue);
+    expect(await beside(960, 1), isTrue);
+    expect(await beside(940, 1), isFalse);
+    expect(await beside(1200, 2), isFalse);
+  });
+
   testWidgets('the 2026-10-11 state: the reserve asks Ollama for a model it '
       'does not have — said where the route is drawn, fixed in one tap', (
     tester,
@@ -690,7 +723,7 @@ void main() {
       expect(
         find.descendant(
           of: primary,
-          matching: findModelLogo(ModelMaker.qwen, size: 20),
+          matching: findModelLogo(ModelMaker.qwen, size: 24),
         ),
         findsOneWidget,
       );
@@ -707,14 +740,14 @@ void main() {
       expect(
         find.descendant(
           of: reserve,
-          matching: findServiceMark([ServiceLogo.ollama], size: 20),
+          matching: findServiceMark([ServiceLogo.ollama], size: 24),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: reserve,
-          matching: findModelLogo(ModelMaker.mistral, size: 20),
+          matching: findModelLogo(ModelMaker.mistral, size: 24),
         ),
         findsNothing,
       );
@@ -769,7 +802,7 @@ void main() {
             ServiceLogo.claude,
             ServiceLogo.chatGpt,
             ServiceLogo.google,
-          ], size: 20),
+          ], size: 24),
         ),
         findsOneWidget,
       );
@@ -843,7 +876,7 @@ void main() {
       expect(
         find.descendant(
           of: reserve,
-          matching: findServiceMark([ServiceLogo.dwarfStar], size: 20),
+          matching: findServiceMark([ServiceLogo.dwarfStar], size: 24),
         ),
         findsOneWidget,
       );
@@ -936,7 +969,7 @@ void main() {
       expect(
         find.descendant(
           of: _hop('reserve'),
-          matching: findServiceMark([ServiceLogo.ollama], size: 20),
+          matching: findServiceMark([ServiceLogo.ollama], size: 24),
         ),
         findsOneWidget,
       );

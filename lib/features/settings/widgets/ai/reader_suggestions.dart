@@ -24,6 +24,7 @@ import '../../providers/reading_status_provider.dart';
 import '../../services/reading_status.dart';
 import '../settings_action.dart';
 import '../settings_text.dart';
+import '../settings_warning.dart';
 import 'catalog_row.dart';
 import 'gpu_block_note.dart';
 import 'model_params/param_controls.dart';
@@ -172,6 +173,19 @@ class _ReaderSuggestionsState extends ConsumerState<ReaderSuggestions> {
       gpuShortName: profile.usableGpu?.shortName,
       ollamaVersion: software.ollamaUp ? software.ollamaVersion : null,
     );
+    // Ollama off holds every download back for the same reason: said once,
+    // over the rows, not again on each.
+    final offNote =
+        suitable.any(
+          (r) =>
+              r.$2.downloadBlocker == ollamaOffBlocker &&
+              !installedIds.contains(r.$1.id),
+        )
+        ? ollamaOffNote(
+            ref.watch(ollamaUnitProvider).valueOrNull,
+            l10n: context.l10n,
+          )
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -184,6 +198,10 @@ class _ReaderSuggestionsState extends ConsumerState<ReaderSuggestions> {
           ),
         ),
         const SizedBox(height: 8),
+        if (offNote != null) ...[
+          SettingsWarning(offNote),
+          const SizedBox(height: 8),
+        ],
         for (final r in top) ...[_row(r, row), const SizedBox(height: 6)],
         if (noteOnTop) _gpuNote(block),
         ParamExpansion(
@@ -345,6 +363,7 @@ class _ReaderSuggestionsState extends ConsumerState<ReaderSuggestions> {
     final total = job?.totalBytes;
     return CatalogRow(
       key: ValueKey('reading.row.$tag'),
+      actionBesideFrom: 520,
       entry: entry,
       name: tag,
       fit: fit,
@@ -353,7 +372,8 @@ class _ReaderSuggestionsState extends ConsumerState<ReaderSuggestions> {
       action: action,
       secondary: secondary,
       underLine: underLine,
-      blocker: blocker,
+      // Ollama off is said over the rows, for all of them.
+      blocker: fit.downloadBlocker == ollamaOffBlocker ? null : blocker,
       blockerAction: blockerAction,
       progressLine: job?.progressLineAt(ref.read(downloadClockProvider)()),
       progress: total == null || total <= 0

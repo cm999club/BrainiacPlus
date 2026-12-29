@@ -292,8 +292,8 @@ void main() {
     await _pump(t, models: const [_qwen3]);
     expect(
       find.text(
-        'Nessun modello di Ollama legge le immagini. Qui sotto quelli adatti '
-        'a questa macchina.',
+        'Nessun modello di Ollama legge le immagini. Quelli adatti a '
+        'questa macchina sono fra i consigliati.',
       ),
       findsOneWidget,
     );

@@ -22,6 +22,7 @@ import '../../providers/reading_status_provider.dart';
 import '../../services/model_catalog.dart';
 import '../../settings_paths.dart';
 import '../settings_action.dart';
+import '../settings_focus.dart';
 import '../settings_input.dart';
 import '../settings_text.dart';
 import '../settings_warning.dart';
@@ -84,24 +85,76 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
       settings.aiFallbackBackend,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(context.l10n.rtIntro, style: SettingsText.helper),
-        const SizedBox(height: 12),
-        _primaryHop(primary, target, live),
-        _handOverLine(),
-        if (reserve == null)
-          _note(context.l10n.rtCustomNoReserve)
-        else
-          _reserveHop(settings, primary, reserve, target, live, installed),
-        const SizedBox(height: 14),
-        _lastFailover(),
-        const SizedBox(height: 16),
-        _whoAnswers(settings, target, primary),
-      ],
+    final first = _primaryHop(primary, target, live);
+    final second = reserve == null
+        ? _note(context.l10n.rtCustomNoReserve)
+        : _reserveHop(settings, primary, reserve, target, live, installed);
+    final last = _lastFailover();
+    final who = _whoAnswers(settings, target, primary);
+
+    return LayoutBuilder(
+      builder: (context, c) {
+        // Across the page, the way a request goes: the engine in use on the
+        // left, the arrow, the reserve on the right. In a column, one under the other.
+        if (c.maxWidth >= MediaQuery.textScalerOf(context).scale(_sideBySide)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(context.l10n.rtIntro, style: SettingsText.helper),
+              const SizedBox(height: 12),
+              // Who answers under the engine in use, the last hand-over
+              // under the reserve: the reserve, with its menus, is the
+              // taller. A traversal group per column: by the reading order
+              // Tab would jump between the two at every line they share.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    key: const ValueKey('route.column.first'),
+                    flex: 10,
+                    child: SettingsTraversalGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [first, const SizedBox(height: 18), who],
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 108, child: _handOverArrow()),
+                  Expanded(
+                    key: const ValueKey('route.column.second'),
+                    flex: 12,
+                    child: SettingsTraversalGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [second, const SizedBox(height: 14), last],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.l10n.rtIntro, style: SettingsText.helper),
+            const SizedBox(height: 12),
+            first,
+            _handOverLine(),
+            second,
+            const SizedBox(height: 14),
+            last,
+            const SizedBox(height: 16),
+            who,
+          ],
+        );
+      },
     );
   }
+
+  /// From this width, larger with larger text, the two stops stand side by side.
+  static const double _sideBySide = 960;
 
   // ── hops ────────────────────────────────────────────────────────────
 
@@ -115,7 +168,7 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
       key: const ValueKey('route-hop-primary'),
       number: 1,
       eyebrow: context.l10n.rtMainEyebrow,
-      mark: EngineMark(engine: primary, size: 20, gap: 8),
+      mark: EngineMark(engine: primary, size: 24, gap: 10),
       title: EngineFamily.placeOf(primary),
       pill: _enginePill(primary, live),
       children: [
@@ -180,7 +233,7 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
       key: const ValueKey('route-hop-reserve'),
       number: 2,
       eyebrow: context.l10n.rtReserveEyebrow,
-      mark: EngineMark(engine: reserve, size: 20, gap: 8),
+      mark: EngineMark(engine: reserve, size: 24, gap: 10),
       title: EngineFamily.placeOf(reserve),
       pill: _enginePill(reserve, live),
       children: [
@@ -733,6 +786,26 @@ class _RoutingSectionState extends ConsumerState<RoutingSection> {
 
   // ── bits ────────────────────────────────────────────────────────────
 
+  /// Between the two stops side by side: the arrow, and when it is taken.
+  Widget _handOverArrow() => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 20, 8, 0),
+    child: Column(
+      children: [
+        Icon(
+          AppIcons.arrowRight,
+          size: 20,
+          color: Colors.white.withValues(alpha: 0.75),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          context.l10n.rtIfNoAnswer,
+          textAlign: TextAlign.center,
+          style: SettingsText.detail,
+        ),
+      ],
+    ),
+  );
+
   Widget _handOverLine() => Padding(
     padding: const EdgeInsets.fromLTRB(12, 6, 0, 6),
     child: Row(
@@ -868,11 +941,18 @@ class _HopBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.09),
+            Colors.white.withValues(alpha: 0.03),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

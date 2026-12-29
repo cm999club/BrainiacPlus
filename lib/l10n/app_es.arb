@@ -3175,7 +3175,7 @@
   "rpReader": "Lector en Ollama",
   "rpChoose": "Elige quién lee las imágenes",
   "rpNone": "Ninguno",
-  "rpNoReader": "Ningún modelo de Ollama lee imágenes. Aquí abajo, los adecuados para esta máquina.",
+  "rpNoReader": "Ningún modelo de Ollama lee imágenes. Los adecuados para esta máquina están entre los recomendados.",
   "rpDontKnow": "no sé qué modelos tiene",
   "riManual": "Escribe un nombre a mano",
   "riReaderName": "Nombre del lector",

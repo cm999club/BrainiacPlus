@@ -173,6 +173,7 @@ class EngineTile extends ConsumerWidget {
       leading: EngineMark(
         engine: mark,
         size: family == EngineFamily.custom ? 20 : 34,
+        stagger: EngineMark.cardStagger,
       ),
       title: family.label,
       subtitle: switch (family) {
