@@ -14,9 +14,11 @@ Elenco generato il 18/12/2026 da `pubspec.lock` e `gateway/go.mod`.
 
 ## Marchi e loghi · Trademarks and logos
 
-I loghi in `assets/images/model_logos`, `assets/images/engine_logos` e `assets/images/language_logos` (modelli AI, servizi, linguaggi) sono marchi dei rispettivi titolari: compaiono solo per indicare il modello, il servizio o il linguaggio in uso, senza implicare affiliazione o approvazione. Fonte e data di ciascuno sono nel codice (`model_maker.dart`, `service_logo.dart`).
+I loghi in `assets/images/model_logos`, `assets/images/engine_logos`, `assets/images/language_logos` e `assets/images/stack_logos` (modelli AI, servizi, linguaggi, stack) sono marchi dei rispettivi titolari: compaiono solo per indicare il modello, il servizio o il linguaggio in uso, senza implicare affiliazione o approvazione. Fonte e data di ciascuno sono nel codice (`model_maker.dart`, `service_logo.dart`, `stack_logo.dart`).
 
 The logos in those folders are trademarks of their owners, shown only to identify the model, service or language in use; no affiliation or endorsement is implied.
+
+I disegni di `stack_logos` vengono in gran parte da [Devicon](https://github.com/devicons/devicon) 2.18.0 (MIT, Copyright (c) 2015 konpa) e da [simple-icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0 1.0). Gli altri dai repository dei loro progetti (Blood e WXT, MIT; marimo, Apache 2.0). Il testo della licenza MIT è quello riportato più sotto, col titolare di ognuno: konpa, Anomaly, Aaron per WXT, Umami Software per il segno di Umami.
 
 Le icone in `assets/images/google_apps` sono marchi di Google LLC, file originali presi dai suoi server, non modificati e **fuori dalla licenza Apache 2.0** del progetto ([NOTICE](NOTICE)). Fonte e data di ciascuna sono in `lib/core/google/google_product.dart`.
 
@@ -36,6 +38,36 @@ The method of that skill is adapted from MotionSites' work, under this licence; 
 MIT License
 
 Copyright (c) 2026 MotionSites
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Skill «Blood»
+
+La guida che un progetto in Blood riceve (`lib/core/project_recipes/blood_files.dart`)
+è accorciata dalla skill ufficiale del linguaggio
+([anomalyco/blood](https://github.com/anomalyco/blood)), con licenza MIT:
+
+```
+MIT License
+
+Copyright (c) 2026 Anomaly
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

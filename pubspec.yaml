@@ -130,6 +130,7 @@ flutter:
     - assets/images/model_logos/
     - assets/images/engine_logos/
     - assets/images/language_logos/
+    - assets/images/stack_logos/
     # Icone dei prodotti Google: marchi di Google LLC, fuori dalla licenza
     # (NOTICE); fonti in google_product.dart.
     - assets/images/google_apps/

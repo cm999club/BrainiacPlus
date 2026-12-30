@@ -29,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../support/precache_images.dart';
 import 'dashboard_png.dart';
 
 const _sizes = [Size(1440, 900), Size(1100, 760), Size(480, 860)];
@@ -234,6 +235,68 @@ void main() {
           },
         );
       });
+
+      // Blood, chosen among the technologies: the command, the MCP server, the
+      // API.
+      for (final (outcome, stack) in const [
+        ('terminal-tool', 'cli.blood'),
+        ('terminal-tool', 'cli.blood-mcp'),
+        ('api', 'api.blood'),
+      ]) {
+        testWidgets('plan $stack ${size.width.toInt()}', (tester) async {
+          await draw(
+            tester,
+            scene: 'plan-$stack',
+            size: size,
+            prepare: (tester) async {
+              final tool = find.byKey(ValueKey('np.outcome.$outcome'));
+              await tester.scrollUntilVisible(
+                tool,
+                200,
+                scrollable: find
+                    .descendant(
+                      of: find.byKey(const ValueKey('np.idea')),
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
+              );
+              await Scrollable.ensureVisible(
+                tester.element(tool),
+                alignment: .5,
+              );
+              await tester.pump();
+              await tester.tap(tool);
+              await tester.pump();
+              await tester.pump(const Duration(milliseconds: 300));
+              await tester.enterText(
+                find.byKey(const ValueKey('np.description')),
+                'rinomina le foto con la data in cui le ho fatte',
+              );
+              // Both are built only when they come near the window.
+              Future<void> tapBelow(String key) async {
+                final it = find.byKey(ValueKey(key));
+                for (
+                  var n = 0;
+                  n < 40 && it.hitTestable().evaluate().isEmpty;
+                  n++
+                ) {
+                  await tester.dragFrom(
+                    Offset(size.width * .6, size.height * .6),
+                    const Offset(0, -100),
+                  );
+                  await tester.pump(const Duration(milliseconds: 100));
+                }
+                await tester.tap(it);
+                await tester.pump(const Duration(milliseconds: 400));
+              }
+
+              await tapBelow('np.options');
+              await tapBelow('np.stack.$stack');
+              await precacheShownImages(tester);
+            },
+          );
+        });
+      }
 
       testWidgets('creation ${size.width.toInt()}', (tester) async {
         await draw(

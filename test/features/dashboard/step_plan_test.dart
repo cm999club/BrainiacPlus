@@ -1382,6 +1382,16 @@ void main() {
       expect(find.text('Manca uv. installa uv'), findsOneWidget);
     });
 
+    testWidgets('an experimental stack is never picked by itself, not even '
+        'when it is the only one that can be built', (tester) async {
+      await pump(tester, webIdea, missingTools: {'uv', 'cargo'});
+      await showTypes(tester);
+      await tapVisible(tester, find.byKey(const ValueKey('np.planType.cli')));
+
+      expect(find.byKey(const ValueKey('np.stack.cli.blood')), findsOneWidget);
+      expect(selectedRow('cli.blood'), findsNothing);
+    });
+
     testWidgets('a draft\'s own stack wins over the auto-pick, even unusable', (
       tester,
     ) async {

@@ -583,7 +583,7 @@ void main() {
     expect(find.text('valida'), findsNothing);
   });
 
-  testWidgets('le chiavi degli altri servizi: «Verifica», e il logo se c\'è', (
+  testWidgets('le chiavi degli altri servizi: «Verifica», e il logo', (
     tester,
   ) async {
     env.writeAsStringSync(
@@ -605,7 +605,7 @@ void main() {
     );
     expect(markIn('OPENAI_API_KEY'), findsOneWidget);
     expect(markIn('GEMINI_API_KEY'), findsOneWidget);
-    expect(markIn('OPENROUTER_API_KEY'), findsNothing);
+    expect(markIn('OPENROUTER_API_KEY'), findsOneWidget);
     for (final name in [
       'OPENAI_API_KEY',
       'GEMINI_API_KEY',

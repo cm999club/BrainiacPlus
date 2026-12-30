@@ -12,6 +12,8 @@ import 'console_theme.dart';
 import 'project_console.dart';
 import 'project_sdks.dart';
 import 'project_toolbox.dart';
+import '../../../core/services/stack_logo.dart';
+import '../../../core/widgets/stack_mark.dart';
 
 /// The programs the project is made with: which version is here, which one
 /// the project asks for and where it says so, and how to get or renew it.
@@ -118,6 +120,8 @@ class ConsoleSdkTab extends ConsumerWidget {
       ),
       child: Row(
         children: [
+          StackMark(toolLogo(need.id), size: 24),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

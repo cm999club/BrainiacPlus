@@ -2,6 +2,8 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/project_recipes/blood_files.dart' show bloodSkillName;
+import '../../../../core/services/project_kind.dart';
 import '../../../../core/project_recipes/plan_recipe.dart';
 import '../../../../core/project_recipes/recipe.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -60,6 +62,8 @@ class PlanSummary extends StatelessWidget {
       '.brainiac/rules.md',
       '.brainiac/project.json',
       if (hasFeatures) '.brainiac/plan.md',
+      if (recipe.kind == ProjectKind.blood)
+        '.brainiac/skills/$bloodSkillName.md',
       for (final id in team) '.brainiac/agents/$id.md',
       if (postgres) ...['compose.yaml', t.nppEnvNever, '.env.example'],
       if (materials > 0) 'inbox/ ($materials)',

@@ -123,6 +123,10 @@ DetectedStack? detectStackFromFiles(
   if (names.contains('Cargo.toml') && !names.contains('go.mod')) {
     return _rust(names, read);
   }
+  if ((names.contains('package.blood') || names.contains('workspace.blood')) &&
+      !names.contains('go.mod')) {
+    return _blood(names);
+  }
   if (names.contains('pyproject.toml') ||
       names.contains('requirements.txt') ||
       names.contains('manage.py')) {
@@ -482,6 +486,32 @@ DetectedStack _gradle(Set<String> names, String script) {
     verify: '$gradle test',
     clean: '$gradle clean',
     notes: _javaNotes(gradle, 'Gradle'),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Blood
+
+DetectedStack _blood(Set<String> names) {
+  final workspace = names.contains('workspace.blood');
+  return DetectedStack(
+    id: 'blood',
+    label: workspace ? 'Blood (workspace)' : 'Blood',
+    kind: ProjectKind.blood,
+    type: AppType.cli,
+    shape: RunShape.oneShot,
+    run: 'blood run',
+    build: 'blood build',
+    test: 'blood test',
+    verify: bloodVerify,
+    notes:
+        'Blood, a young language you do not know from training: it is not '
+        'Rust. Before writing any, read `blood guide list` and the topics '
+        'you need (`blood guide language`, `std`, `effects`): they are '
+        'offline and of the version in use. Add packages with `blood pkg '
+        'add`. Leave `toolchain:` as it is: it fixes the version of this '
+        'project. The app runs it once in the console; if it serves, never '
+        'start it yourself, it would not return. There is no formatter.',
   );
 }
 

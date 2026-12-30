@@ -29,6 +29,28 @@ class _Runner implements ProcessRunner {
   }
 }
 
+/// A `blood` that says it is [version].
+class _Blood implements ProcessRunner {
+  _Blood(this.version);
+  final String version;
+  final calls = <List<String>>[];
+
+  @override
+  Future<ProcessRunResult> run(
+    String executable,
+    List<String> args, {
+    Duration? timeout,
+    Map<String, String>? environment,
+  }) async {
+    calls.add([executable, ...args]);
+    return ProcessRunResult(
+      exitCode: 0,
+      stdout: 'blood $version (#de7e0ab5)\n',
+      stderr: '',
+    );
+  }
+}
+
 void main() {
   group('the registries', () {
     test('are asked by package name only', () {
@@ -169,6 +191,27 @@ void main() {
       final bad = await m.pipInstall('/v/python', ['x==1.0 --evil']);
       expect(bad.ok, isFalse);
       expect(r.calls, isEmpty);
+    });
+
+    test('Blood adds the version, then uses it, and is asked', () async {
+      final r = _Blood('0.0.29');
+      final m = ToolMachine(runner: r);
+      expect((await m.moveBlood('/b/blood', '0.0.29')).ok, isTrue);
+      expect(r.calls, [
+        ['/b/blood', 'toolchain', 'install', '0.0.29'],
+        ['/b/blood', 'toolchain', 'default', '0.0.29'],
+        ['/b/blood', '--version'],
+      ]);
+      // One that is not in ~/.blood does not follow.
+      final elsewhere = await m.moveBlood('/b/blood', '0.0.30');
+      expect(elsewhere.ok, isFalse);
+      expect(elsewhere.message, contains('0.0.29'));
+      r.calls.clear();
+      expect((await m.moveBlood('/b/blood', '1.0 --evil')).ok, isFalse);
+      expect(r.calls, isEmpty);
+      final refused = _Runner(exitCode: 1);
+      await ToolMachine(runner: refused).moveBlood('/b/blood', '0.0.29');
+      expect(refused.calls, hasLength(1), reason: 'no switch without it');
     });
 
     test('an image moves only in a file of the app', () async {

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/external_tools/external_tools.dart';
+import 'package:brainiac_plus/core/external_tools/io/tool_machine.dart';
 import 'package:brainiac_plus/core/external_tools/io/tool_registry.dart';
 import 'package:brainiac_plus/core/google/google_workspace.dart';
 import 'package:brainiac_plus/core/platform/host_os.dart';
@@ -9,6 +10,7 @@ import 'package:brainiac_plus/core/platform/tool_downloads.dart';
 import 'package:brainiac_plus/core/seo/io/seo_machine.dart';
 import 'package:brainiac_plus/core/services/ollama_admin.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
+import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_library.dart';
 import 'package:brainiac_plus/features/ai_assistant/mcp/mcp_server_config.dart';
@@ -22,12 +24,14 @@ import 'package:brainiac_plus/features/settings/providers/mcp_servers_controller
 import 'package:brainiac_plus/features/settings/providers/ollama_inventory_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/mcp/mcp_server_templates.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/png_fonts.dart';
+import '../../../support/precache_images.dart';
 
 class _Registry extends ToolRegistryClient {
   _Registry(this.answers);
@@ -49,6 +53,19 @@ class _NoRunner implements ProcessRunner {
     Duration? timeout,
     Map<String, String>? environment,
   }) async => const ProcessRunResult(exitCode: 1, stdout: '', stderr: 'no');
+}
+
+class _SaysVersion implements ProcessRunner {
+  _SaysVersion(this.answer);
+  final String answer;
+
+  @override
+  Future<ProcessRunResult> run(
+    String executable,
+    List<String> args, {
+    Duration? timeout,
+    Map<String, String>? environment,
+  }) async => ProcessRunResult(exitCode: 0, stdout: answer, stderr: '');
 }
 
 const _frame = ValueKey('ext.frame');
@@ -92,7 +109,15 @@ void main() {
     Map<String, String> answers = const {},
     HostOs os = HostOs.linux,
     Size size = const Size(960, 2600),
+    String? blood,
   }) async {
+    final bin = '${home.path}/bin';
+    if (blood != null) {
+      File('$bin/blood')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('');
+      Process.runSync('chmod', ['755', '$bin/blood']);
+    }
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -100,6 +125,12 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         hostOsProvider.overrideWithValue(os),
+        toolMachineProvider.overrideWithValue(
+          ToolMachine(runner: _SaysVersion('blood $blood (#de7e0ab5)')),
+        ),
+        toolchainProbeProvider.overrideWithValue(
+          ToolchainProbe(env: {'PATH': bin, 'HOME': home.path}),
+        ),
         externalToolsHomeProvider.overrideWithValue(home.path),
         toolRegistryClientProvider.overrideWithValue(registry),
         ollamaAdminProvider.overrideWithValue(
@@ -231,19 +262,58 @@ void main() {
     expect(k('ext.ours.playwright'), findsNothing);
   });
 
-  for (final width in [380.0, 960.0]) {
+  testWidgets('Blood: a click where it can, a command to copy on Windows', (
+    tester,
+  ) async {
+    const answers = {'anomalyco/blood': '0.0.29'};
+    await pump(tester, answers: answers, blood: '0.0.28');
+    await _settle(tester, until: k('ext.latest.blood'));
+    expect(k('ext.latest.blood'), findsOneWidget);
+    expect(k('ext.copy.blood'), findsNothing);
+    expect(
+      find.text('I progetti che hai già restano alla loro versione.'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, answers: answers, blood: '0.0.28', os: HostOs.windows);
+    await _settle(tester, until: k('ext.copy.blood'));
+    expect(k('ext.latest.blood'), findsNothing);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    await tester.ensureVisible(k('ext.copy.blood'));
+    await tester.tap(k('ext.copy.blood'));
+    await tester.pump();
+    expect(copied, bloodOnWindows('0.0.29'), reason: 'for the newest');
+  }, skip: Platform.isWindows);
+
+  for (final width in [380.0, 620.0, 960.0]) {
     testWidgets('fits at $width', (tester) async {
       if (Platform.environment['EXTERNAL_TOOLS_PNG'] != null) {
         await tester.runAsync(loadPngFonts);
       }
       await pump(
         tester,
-        answers: {'mcp-server-fetch': '2026.12.30', 'unlighthouse': '0.21.0'},
+        answers: {
+          'mcp-server-fetch': '2026.12.30',
+          'unlighthouse': '0.21.0',
+          'anomalyco/blood': '0.0.29',
+        },
+        blood: '0.0.28',
         size: Size(width, 3000),
       );
       expect(tester.takeException(), isNull);
       final out = Platform.environment['EXTERNAL_TOOLS_PNG'];
       if (out == null) return;
+      await precacheShownImages(tester);
       await tester.runAsync(() async {
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(_frame),

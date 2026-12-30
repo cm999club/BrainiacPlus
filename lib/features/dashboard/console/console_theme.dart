@@ -86,6 +86,7 @@ String? serviceName(ServiceKind kind) => switch (kind) {
   ServiceKind.java => 'Java',
   ServiceKind.go => 'Go',
   ServiceKind.rust => 'Rust',
+  ServiceKind.blood => 'Blood',
   ServiceKind.docker => 'Docker',
   ServiceKind.site || ServiceKind.other => null,
 };

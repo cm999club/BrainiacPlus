@@ -20,6 +20,8 @@ enum _Stack {
   pythonLib('libreria Python'),
   rustCli('CLI Rust'),
   rustLib('libreria Rust'),
+  bloodCli('programma Blood'),
+  bloodServer('programma Blood'),
   dartLib('libreria Dart'),
   cmake('progetto CMake'),
   marimo('notebook marimo'),
@@ -72,6 +74,11 @@ const Map<String, _Stack> _byStack = {
   'rust.bin': _Stack.rustCli,
   'library.rust': _Stack.rustLib,
   'rust.lib': _Stack.rustLib,
+  // Before `cli.blood`, its prefix.
+  'cli.blood-mcp': _Stack.bloodServer,
+  'api.blood': _Stack.bloodServer,
+  'cli.blood': _Stack.bloodCli,
+  'blood': _Stack.bloodCli,
   'library.dart': _Stack.dartLib,
   'native.cmake': _Stack.cmake,
   'data.marimo': _Stack.marimo,
@@ -499,6 +506,13 @@ List<String> _steps(
       return [
         'In Cargo.toml: description = ${_dq(tagline.isEmpty ? name : tagline)}.',
       ];
+    case _Stack.bloodCli:
+      return [
+        'In main.blood: il nome «$name» e $describe nel testo d\'uso, quello '
+            'che si legge senza argomenti.',
+      ];
+    case _Stack.bloodServer:
+      return ['In main.blood: $describe nel commento in cima al file.'];
     case _Stack.dartLib:
       return ['In pubspec.yaml: `description:` = $describe.'];
     case _Stack.cmake:

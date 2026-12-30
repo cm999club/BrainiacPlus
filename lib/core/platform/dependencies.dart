@@ -204,6 +204,18 @@ const kDependencies = <Dependency>[
     programs: ['cargo'],
   ),
   Dependency(
+    'blood',
+    DependencyGroup.code,
+    'Progetti in Blood, un linguaggio ancora in canale alfa; serve anche Clang.',
+    programs: ['blood'],
+  ),
+  Dependency(
+    'clang',
+    DependencyGroup.code,
+    'Il compilatore con cui Blood costruisce i programmi.',
+    programs: ['clang'],
+  ),
+  Dependency(
     'java',
     DependencyGroup.code,
     'Progetti in Java e le app Android.',

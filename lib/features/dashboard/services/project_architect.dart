@@ -7,6 +7,7 @@ import '../../../core/project_recipes/app_type.dart';
 import '../../../core/project_recipes/catalogue.dart';
 import '../../../core/project_recipes/recipe.dart';
 import '../../../core/services/ollama_service.dart';
+import '../../../core/services/project_kind.dart';
 
 /// Toglie il recinto ```json ... ``` che i modelli locali aggiungono spesso
 /// attorno a un blocco che hanno comunque scritto come JSON puro.
@@ -333,7 +334,13 @@ class ProjectArchitect {
     AppType? pinned,
     CancelToken? cancel,
   }) async {
-    final offer = recipes ?? offeredRecipes;
+    // An experimental stack only for who names it.
+    final offer = [
+      for (final r in recipes ?? offeredRecipes)
+        if (!r.experimental ||
+            intent.toLowerCase().contains(r.kind.displayName.toLowerCase()))
+          r,
+    ];
     try {
       final reply = await _ollama.chat(
         [

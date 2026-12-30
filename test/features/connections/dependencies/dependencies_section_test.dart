@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/png_fonts.dart';
+import '../../../support/precache_images.dart';
 
 const _frame = ValueKey('dep.frame');
 
@@ -169,6 +170,7 @@ void main() {
 
   Future<void> shot(WidgetTester tester, String name) async {
     if (png == null) return;
+    await precacheShownImages(tester);
     await tester.runAsync(() async {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(_frame),

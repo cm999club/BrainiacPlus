@@ -54,6 +54,11 @@ enum ToolChange {
   /// A Python environment of its own: `pip` installs the version in it.
   venv,
 
+  /// A language that keeps several versions side by side and says which one
+  /// is in use when a project does not name its own: moving installs the
+  /// other and leaves the ones that are there.
+  toolchain,
+
   /// A Docker image in a compose file of the app. Only up to our version:
   /// its data moves to the new format and an older image may not read it,
   /// so there is no way back to offer.
@@ -177,7 +182,10 @@ ToolMoves movesOf(ExternalTool t, String? latest) {
   final standing = standingOf(t);
   if (standing == ToolStanding.absent) return const ToolMoves();
   final free = switch (t.change) {
-    ToolChange.mcpServer || ToolChange.npx || ToolChange.venv => true,
+    ToolChange.mcpServer ||
+    ToolChange.npx ||
+    ToolChange.venv ||
+    ToolChange.toolchain => true,
     ToolChange.image || ToolChange.app || ToolChange.outside => false,
   };
   final toOurs = switch (standing) {
@@ -471,6 +479,7 @@ const kTriedVersions = {
   'pypi:heretic-llm 2.1.0',
   'github:lycheeverse/lychee 0.24.2',
   'github:h4ckf0r0day/obscura 0.3.0',
+  'github:anomalyco/blood 0.0.28',
 };
 
 bool wasTried(ToolSource source, String version) =>

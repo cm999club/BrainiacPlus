@@ -23,6 +23,8 @@ Map<String, String> legacyFilesFor({
     case ProjectKind.dart:
       return const {};
     case ProjectKind.rust:
+    // Has one recipe, `cli.blood`, and no bare skeleton.
+    case ProjectKind.blood:
       return const {};
     case ProjectKind.go:
       return {

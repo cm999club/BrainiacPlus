@@ -284,6 +284,7 @@ const _languages = {
   'py': 'Python',
   'go': 'Go',
   'rs': 'Rust',
+  'blood': 'Blood',
   'java': 'Java',
   'kt': 'Kotlin',
   'kts': 'Kotlin',

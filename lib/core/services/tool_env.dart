@@ -43,6 +43,7 @@ List<String> toolDirs({
       if ((e['GOPATH'] ?? '').isNotEmpty) '${e['GOPATH']}/bin',
       '$home/.bun/bin',
       '$home/.cargo/bin',
+      '$home/.blood/bin',
       '$home/.deno/bin',
       ?_nvmBin(home),
     ],
@@ -66,6 +67,8 @@ Set<String> _windowsToolDirs(Map<String, String> env, String home) {
       '$local\\Programs\\Ollama',
       // Unpacked by hand: winget does not have it.
       '$local\\Programs\\Obscura',
+      // Its own installer: winget does not have it.
+      '$local\\Programs\\Blood\\bin',
       '$local\\bin\\NASM',
     ],
     '$programs\\nodejs',
@@ -73,6 +76,7 @@ Set<String> _windowsToolDirs(Map<String, String> env, String home) {
     '$programs\\Git\\cmd',
     '$programs\\GitHub CLI',
     '$programs\\CMake\\bin',
+    '$programs\\LLVM\\bin',
     '$programs\\NASM',
     if (home.isNotEmpty) ...[
       '$home\\.cargo\\bin',

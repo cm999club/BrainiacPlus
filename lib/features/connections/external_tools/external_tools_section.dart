@@ -12,6 +12,8 @@ import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/widgets/settings_action.dart';
 import 'external_tools_providers.dart';
+import '../../../core/services/stack_logo.dart';
+import '../../../core/widgets/stack_mark.dart';
 
 /// «Strumenti esterni» in Connessioni (spec
 /// 2026-12-24-external-tools-design): every program of others the app runs,
@@ -132,7 +134,11 @@ class _ExternalToolsSectionState extends ConsumerState<ExternalToolsSection> {
                 )
               : null,
         ),
-        ...group(t.extGroupLocal, {ToolChange.npx, ToolChange.venv}),
+        ...group(t.extGroupLocal, {
+          ToolChange.npx,
+          ToolChange.venv,
+          ToolChange.toolchain,
+        }),
         ...group(t.extGroupImages, {
           ToolChange.image,
         }, note: t.extGroupImagesNote),
@@ -257,10 +263,7 @@ class _ToolRowState extends ConsumerState<_ToolRow> {
     final package = tool.source?.name;
 
     // The command for the newest, when there is one: the person runs it.
-    final command = tool.command?.replaceFirst(
-      '--version $ours',
-      '--version ${newer ? latest : ours}',
-    );
+    final command = tool.command?.replaceAll(ours, newer ? latest : ours);
 
     Widget button(String key, String label, String version, ActionWeight w) =>
         SettingsAction(
@@ -352,6 +355,8 @@ class _ToolRowState extends ConsumerState<_ToolRow> {
                       ),
                     ),
                     const SizedBox(width: 12),
+                    StackMark(toolLogo(tool.id)),
+                    const SizedBox(width: 12),
                     Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,6 +393,18 @@ class _ToolRowState extends ConsumerState<_ToolRow> {
                           if (tool.change == ToolChange.image &&
                               moves.toOurs != null)
                             Text(t.extImageMoves, style: _quiet(11.5)),
+                          if (tool.id == 'blood') ...[
+                            Text(
+                              t.nppAlphaShort,
+                              style: const TextStyle(
+                                color: HudTheme.amber,
+                                fontSize: 11.5,
+                                height: 1.4,
+                              ),
+                            ),
+                            if (tool.present)
+                              Text(t.extBloodProjects, style: _quiet(11.5)),
+                          ],
                         ],
                       ),
                     ),

@@ -143,6 +143,15 @@ void main() {
     expect(f.prompts.single, isNot(contains('api.fastapi')));
   });
 
+  test('an experimental stack is offered only to who names it', () async {
+    final f = await fake(_fastapi);
+    await f.architect().propose('un programma per rinominare le foto');
+    await f.architect().propose('un programma in Blood');
+    expect(f.prompts.first, isNot(contains('cli.blood')));
+    expect(f.prompts.last, contains('cli.blood'));
+    expect(f.prompts.last, contains('api.blood'));
+  });
+
   test('prose with no proposal is unreadable', () async {
     final f = await fake('Certo! Ti consiglio FastAPI.');
     final out = await f.architect().propose('api');

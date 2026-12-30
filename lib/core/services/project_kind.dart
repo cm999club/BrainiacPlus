@@ -16,6 +16,7 @@ enum ProjectKind {
   asm,
   go,
   rust,
+  blood,
 
   /// Un sito statico: index.html, niente toolchain di build.
   web,
@@ -39,6 +40,7 @@ extension ProjectKindX on ProjectKind {
     ProjectKind.asm => 'ASM x86',
     ProjectKind.go => 'GO',
     ProjectKind.rust => 'RUST',
+    ProjectKind.blood => 'BLOOD',
     ProjectKind.web => 'WEB',
     ProjectKind.generic => 'GENERICO',
     ProjectKind.unknown => '—',
@@ -56,6 +58,7 @@ extension ProjectKindX on ProjectKind {
     ProjectKind.asm => 'Assembly',
     ProjectKind.go => 'Go',
     ProjectKind.rust => 'Rust',
+    ProjectKind.blood => 'Blood',
     ProjectKind.web => 'Web',
     ProjectKind.generic => 'Generico',
     ProjectKind.unknown => 'sconosciuto',
@@ -73,6 +76,8 @@ const kindMarkers = <(ProjectKind, String)>[
   (ProjectKind.java, 'build.gradle.kts'),
   (ProjectKind.go, 'go.mod'),
   (ProjectKind.rust, 'Cargo.toml'),
+  (ProjectKind.blood, 'package.blood'),
+  (ProjectKind.blood, 'workspace.blood'),
   (ProjectKind.python, 'pyproject.toml'),
   (ProjectKind.python, 'requirements.txt'),
   (ProjectKind.python, 'setup.py'),
@@ -262,6 +267,12 @@ ProjectCommands commandsForKind(
         build: '$cd && exec cargo build',
         test: '$cd && exec cargo test',
       );
+    case ProjectKind.blood:
+      return ProjectCommands(
+        run: '$cd && exec blood run',
+        build: '$cd && exec blood build',
+        test: '$cd && exec blood test',
+      );
     case ProjectKind.web:
       // Un sito statico si serve, non si compila: l'URL compare in console
       // e Stop uccide il server. python3 c'è su questa macchina per tutto
@@ -272,6 +283,9 @@ ProjectCommands commandsForKind(
       return const ProjectCommands();
   }
 }
+
+/// The check of a Blood project: types and ownership, advice, tests.
+const bloodVerify = 'blood check && blood lint && blood test';
 
 /// The check a Rust project is held to: format, clippy as errors, tests.
 /// The Rust recipes use it as their `verify`.
@@ -388,6 +402,7 @@ String? verifyCommandForKind(ProjectKind kind, String projectPath) {
           'ctest --test-dir build --output-on-failure',
     ProjectKind.go => 'cd $quotedPath && go vet ./... && go test ./...',
     ProjectKind.rust => 'cd $quotedPath && ${currentRustVerify()}',
+    ProjectKind.blood => 'cd $quotedPath && $bloodVerify',
     ProjectKind.asm || ProjectKind.unknown => null,
   };
 }
@@ -405,6 +420,7 @@ String? verifyDescriptionForKind(ProjectKind kind) => switch (kind) {
   ProjectKind.go => 'go vet + go test',
   // The command itself, as a manifest's verify is when the prompt quotes it.
   ProjectKind.rust => currentRustVerify(),
+  ProjectKind.blood => bloodVerify,
   ProjectKind.web ||
   ProjectKind.generic ||
   ProjectKind.asm ||

@@ -28,11 +28,12 @@ import '../../ai_assistant/services/project_agents_service.dart';
 import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
 import '../../ai_assistant/services/skill_library.dart'
-    show installCinematicScroll;
+    show installBloodSkill, installCinematicScroll;
 import '../../craft_apps/project_craft_link.dart';
 import '../../terminal/services/command_guard.dart';
 import '../controllers/projects_provider.dart';
 import 'last_creation.dart';
+import '../../../core/project_recipes/blood_files.dart' show bloodSkillName;
 import '../../../core/project_recipes/cinematic_scroll.dart';
 import '../../../core/project_recipes/postgres_addon.dart';
 import '../../../core/project_recipes/slug.dart';
@@ -670,6 +671,14 @@ class ProjectCreationController extends StateNotifier<CreationState> {
         _log(
           'Non riesco a scrivere la skill «$cinematicScrollSkillName»: '
           'aggiungila dal pannello «Skill», «Dalla libreria».',
+        );
+      }
+      // Blood's guide: no model knows the language from its training.
+      if (recipe.kind == ProjectKind.blood &&
+          !installBloodSkill(plan.targetPath)) {
+        _log(
+          'Non riesco a scrivere la skill «$bloodSkillName»: senza, gli '
+          'agenti scrivono Blood a memoria e sbagliano.',
         );
       }
       // The team, before the first commit and before the first task: the

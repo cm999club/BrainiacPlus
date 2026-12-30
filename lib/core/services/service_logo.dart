@@ -101,6 +101,9 @@ import 'qwen_model.dart';
 ///   file `Instagram_Glyph_Gradient.png` of `IG_brand_asset_pack_2023.zip`),
 ///   only made smaller to 256×256, taken on 2026-12-28 for the page that
 ///   publishes on the person's own profiles.
+/// - [openRouter]: the glyph and its colour from simple-icons 16.42.0 (CC0),
+///   and [meta], the file of [ModelMaker.meta], on 2026-12-30: every cloud
+///   engine has its service's logo (user's request).
 ///
 /// The logos are their owners' trademarks, used only to say which service
 /// it is, and never recoloured. One exception, decorative: the small engine
@@ -129,7 +132,9 @@ enum ServiceLogo {
   whatsApp('WhatsApp', 'assets/images/engine_logos/whatsapp.svg'),
   artCraft('ArtCraft', 'assets/images/engine_logos/artcraft.svg'),
   supabase('Supabase', 'assets/images/engine_logos/supabase.svg'),
-  instagram('Instagram', 'assets/images/engine_logos/instagram.png');
+  instagram('Instagram', 'assets/images/engine_logos/instagram.png'),
+  openRouter('OpenRouter', 'assets/images/engine_logos/openrouter.svg'),
+  meta('Meta', 'assets/images/model_logos/meta.webp');
 
   const ServiceLogo(this.label, this.asset);
 
@@ -183,14 +188,14 @@ EngineLogo engineLogo(LocalAiBackend engine, {QwenModel? qwenGguf}) =>
     };
 
 /// The logo of a cloud engine's service, where a project's cloud engine is
-/// named (chat chip, «Variabili d'ambiente», Settings). Null for a service
-/// without a bundled logo.
+/// named (chat chip, «Variabili d'ambiente», Settings). Null for a
+/// service without a bundled logo: none today.
 ServiceLogo? cloudServiceLogo(CloudProviderId id) => switch (id) {
   CloudProviderId.anthropic => ServiceLogo.claude,
   CloudProviderId.openai => ServiceLogo.chatGpt,
   CloudProviderId.gemini => ServiceLogo.google,
-  CloudProviderId.openrouter => null,
-  CloudProviderId.meta => null,
+  CloudProviderId.openrouter => ServiceLogo.openRouter,
+  CloudProviderId.meta => ServiceLogo.meta,
 };
 
 /// The logo of the image engine's program (spec

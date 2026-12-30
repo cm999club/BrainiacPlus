@@ -22692,6 +22692,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'creative_docs': 'Documentos y presentaciones',
       'creative_cad': 'Dibujo técnico',
       'creative_custom': 'Elige tú las apps',
+      'cli_blood_mcp': 'Blood (servidor MCP)',
+      'api_blood': 'Blood (SQLite)',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -22715,6 +22717,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'cli_python': 'Un comando con sus opciones, pruebas y lint listos.',
       'cli_rust':
           'Un comando con sus subcomandos, la lógica en una biblioteca.',
+      'cli_blood':
+          'Un lenguaje nuevo y todavía experimental, hecho para los agentes: comprueba en un instante.',
+      'cli_blood_mcp':
+          'Herramientas nuevas para los agentes, incluidos Claude y BrainiacPlus, en un solo programa.',
+      'api_blood':
+          'API local con los datos en SQLite, en un lenguaje nuevo hecho para los agentes.',
       'site_static':
           'Páginas simples, sin build ni dependencias: se abren y listo.',
       'site_astro':
@@ -22926,6 +22934,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nppExperimental => 'Experimental';
+
+  @override
+  String get nppAlpha => 'Canal alfa';
+
+  @override
+  String get nppAlphaShort =>
+      'Canal alfa: todavía no ha llegado a la beta ni a la 1.0.';
+
+  @override
+  String get nppAlphaNote =>
+      'Canal alfa: todavía no ha llegado a la beta ni a la 1.0. Puede cambiar con cada versión: no lo uses para contraseñas, pagos ni datos personales.';
 
   @override
   String get nppInstallApt => 'Instalar (apt)';
@@ -29413,6 +29432,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los datos pasan al formato nuevo: haz antes una copia.';
 
   @override
+  String get extBloodProjects =>
+      'Los proyectos que ya tienes se quedan en su versión.';
+
+  @override
   String outcomeLabel(String id, String fallback) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'reel': 'Reel o historia',
@@ -34209,6 +34232,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get depUseCargo =>
       'Proyectos en Rust y algunos servidores MCP; hace falta también el compilador de C.';
+
+  @override
+  String get depUseBlood =>
+      'Proyectos en Blood, un lenguaje aún en canal alfa; también necesita Clang.';
+
+  @override
+  String get depUseClang =>
+      'El compilador con el que Blood construye los programas.';
 
   @override
   String get depUseJava => 'Proyectos en Java y las aplicaciones Android.';

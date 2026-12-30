@@ -22628,6 +22628,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'creative_docs': 'Documentos e apresentações',
       'creative_cad': 'Desenho técnico',
       'creative_custom': 'Escolha você os apps',
+      'cli_blood_mcp': 'Blood (servidor MCP)',
+      'api_blood': 'Blood (SQLite)',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -22649,6 +22651,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'cli_python': 'Um comando com suas opções, testes e lint prontos.',
       'cli_rust':
           'Um comando com seus subcomandos, a lógica em uma biblioteca.',
+      'cli_blood':
+          'Uma linguagem nova e ainda experimental, feita para os agentes: verifica num instante.',
+      'cli_blood_mcp':
+          'Ferramentas novas para os agentes, incluindo Claude e BrainiacPlus, num só programa.',
+      'api_blood':
+          'API local com os dados em SQLite, numa linguagem nova feita para os agentes.',
       'site_static': 'Páginas simples, sem build nem dependências: é só abrir.',
       'site_astro':
           'Site rápido de páginas e componentes, com JavaScript só onde precisa.',
@@ -22856,6 +22864,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nppExperimental => 'Experimental';
+
+  @override
+  String get nppAlpha => 'Canal alfa';
+
+  @override
+  String get nppAlphaShort => 'Canal alfa: ainda não chegou à beta nem à 1.0.';
+
+  @override
+  String get nppAlphaNote =>
+      'Canal alfa: ainda não chegou à beta nem à 1.0. Pode mudar a cada versão: não use para senhas, pagamentos ou dados pessoais.';
 
   @override
   String get nppInstallApt => 'Instalar (apt)';
@@ -29335,6 +29353,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os dados passam para o formato novo: faça uma cópia antes.';
 
   @override
+  String get extBloodProjects =>
+      'Os projetos que você já tem ficam na versão deles.';
+
+  @override
   String outcomeLabel(String id, String fallback) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'reel': 'Reel ou story',
@@ -34116,6 +34138,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get depUseCargo =>
       'Projetos em Rust e alguns servidores MCP; precisa também do compilador C.';
+
+  @override
+  String get depUseBlood =>
+      'Projetos em Blood, uma linguagem ainda em canal alfa; também precisa do Clang.';
+
+  @override
+  String get depUseClang =>
+      'O compilador com que o Blood constrói os programas.';
 
   @override
   String get depUseJava => 'Projetos em Java e os apps Android.';

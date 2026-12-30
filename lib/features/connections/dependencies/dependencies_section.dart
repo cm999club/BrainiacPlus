@@ -10,6 +10,8 @@ import '../../dashboard/widgets/hud/hud_theme.dart';
 import '../../settings/widgets/settings_action.dart';
 import 'dependencies_providers.dart';
 import 'dependency_words.dart';
+import '../../../core/services/stack_logo.dart';
+import '../../../core/widgets/stack_mark.dart';
 
 /// «Dipendenze» in Connessioni (spec 2026-12-28-dependencies-design): every
 /// program of others this system can have, whether it is here, what it is
@@ -236,7 +238,7 @@ class _DependencyRowState extends ConsumerState<_DependencyRow>
     }
 
     // Beside the words only where they keep room to be read.
-    final narrow = MediaQuery.sizeOf(context).width < 560;
+    final narrow = MediaQuery.sizeOf(context).width < 660;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
       decoration: BoxDecoration(
@@ -259,6 +261,8 @@ class _DependencyRowState extends ConsumerState<_DependencyRow>
                   ),
                 ),
               ),
+              const SizedBox(width: 12),
+              StackMark(toolLogo(d.id)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

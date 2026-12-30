@@ -13,6 +13,7 @@ Recipe _recipe(
   Map<String, String> files = const {},
   List<String> removeAfter = const [],
   bool filesFirst = false,
+  String? pinsTool,
 }) => Recipe(
   id: 'test',
   type: AppType.other,
@@ -23,6 +24,7 @@ Recipe _recipe(
   files: (_) => files,
   removeAfter: removeAfter,
   filesFirst: filesFirst,
+  pinsTool: pinsTool,
 );
 
 void main() {
@@ -69,6 +71,25 @@ void main() {
     expect(Directory('${root.path}/demo/.git').existsSync(), isTrue);
     expect(lines, contains('false'));
     expect(File('${root.path}/demo/src/a.txt').readAsStringSync(), 'ciao');
+  });
+
+  test('the version of the tool on this computer goes in the files; one '
+      'that does not say it stops the creation', () async {
+    RecipePlan pinned(String tool) => planRecipe(
+      _recipe(const [], files: {'a.txt': 'v$kToolVersionMark'}, pinsTool: tool),
+      slug: 'demo',
+      root: root.path,
+    );
+    final silent = await ScaffoldRunner().run(pinned('true'));
+    expect(silent.ok, isFalse);
+    expect(silent.message, contains('versione di true'));
+    expect(Directory('${root.path}/demo').existsSync(), isFalse);
+
+    final git = '${Process.runSync('git', ['--version']).stdout}';
+    final version = RegExp(r'\d+\.\d+\.\d+').firstMatch(git)!.group(0);
+    final ok = await ScaffoldRunner().run(pinned('git'));
+    expect(ok.ok, isTrue, reason: ok.message);
+    expect(File('${root.path}/demo/a.txt').readAsStringSync(), 'v$version');
   });
 
   test('what a generator downloaded to unpack is removed afterwards: the '

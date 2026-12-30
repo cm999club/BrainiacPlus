@@ -111,12 +111,12 @@ public enum ProjectCover {
     private static let byKind = [
         "flutter": "phone-app", "dart": "terminal-tool", "node": "web-app", "python": "data",
         "java": "account-app", "cpp": "native", "asm": "native", "go": "api", "rust": "native",
-        "web": "site",
+        "blood": "terminal-tool", "web": "site",
     ]
 
     private static let kinds = [
         "flutter": "App Flutter", "dart": "Dart", "node": "Node", "python": "Python", "java": "Java",
-        "cpp": "C e C++", "asm": "Assembly", "go": "Go", "rust": "Rust", "web": "Sito",
+        "cpp": "C e C++", "asm": "Assembly", "go": "Go", "rust": "Rust", "blood": "Blood", "web": "Sito",
         "generic": "Cartella di file",
     ]
 }

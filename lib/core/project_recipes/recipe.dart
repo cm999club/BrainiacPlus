@@ -103,8 +103,14 @@ class Recipe {
   final bool recommended;
 
   /// Its scaffolder may turn interactive or change flags: shown with a
-  /// «Sperimentale» badge until the smoke tool has passed it.
+  /// «Sperimentale» badge until the smoke tool has passed it. A language
+  /// still changing is one too. The app never picks it by itself, not even
+  /// when it is the only one this computer can build: the person does.
   final bool experimental;
+
+  /// Built on something still in its alpha channel, before a first beta and
+  /// a 1.0: the wizard says so, with what not to use it for.
+  final bool alpha;
 
   /// Passed `tool/recipe_smoke.dart` (scaffold + its own verify).
   final bool verified;
@@ -132,6 +138,12 @@ class Recipe {
 
   /// Path the browser opens on a server («/docs»).
   final String? openPath;
+
+  /// The tool whose version, as it is on this computer, is written in the
+  /// files in place of [kToolVersionMark]: for a language that changes from
+  /// one version to the next, so the project stays with the one it was made
+  /// with. A tool of [requires]; null for the others.
+  final String? pinsTool;
 
   /// `flutter run` device targets this recipe supports.
   final List<String> targets;
@@ -171,6 +183,7 @@ class Recipe {
     required this.files,
     this.recommended = false,
     this.experimental = false,
+    this.alpha = false,
     this.verified = false,
     this.hidden = false,
     this.requires = const [],
@@ -180,6 +193,7 @@ class Recipe {
     this.shape = RunShape.none,
     this.needsPort = false,
     this.openPath,
+    this.pinsTool,
     this.targets = const [],
     this.run,
     this.build,
@@ -195,6 +209,9 @@ class Recipe {
   bool get usesNetwork => steps.any((s) => s.network);
 }
 
+/// Where a recipe's files want the version of [Recipe.pinsTool].
+const kToolVersionMark = '__TOOL_VERSION__';
+
 /// Binary → the tool that provides it. A step's argv[0] must map to a tool
 /// the recipe declares in [Recipe.requires] (git is the wizard's own).
 const stepBinaries = <String, String>{
@@ -209,6 +226,7 @@ const stepBinaries = <String, String>{
   'go': 'go',
   'cmake': 'cmake',
   'cargo': 'cargo',
+  'blood': 'blood',
   'curl': 'curl',
   'unzip': 'unzip',
   'git': 'git',

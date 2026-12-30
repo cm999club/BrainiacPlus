@@ -82,11 +82,13 @@ void main() {
     expect(ServiceLogo.comfyUi.asset, 'assets/images/engine_logos/comfyui.png');
   });
 
-  test('a cloud engine shows its service; OpenRouter has no bundled file', () {
+  test('every cloud engine shows its service', () {
     expect(cloudServiceLogo(CloudProviderId.anthropic), ServiceLogo.claude);
     expect(cloudServiceLogo(CloudProviderId.openai), ServiceLogo.chatGpt);
     expect(cloudServiceLogo(CloudProviderId.gemini), ServiceLogo.google);
-    expect(cloudServiceLogo(CloudProviderId.openrouter), isNull);
+    for (final id in CloudProviderId.values) {
+      expect(cloudServiceLogo(id), isNotNull, reason: id.name);
+    }
   });
 
   group('engineLogo', () {

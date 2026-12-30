@@ -68,6 +68,9 @@ gateway hanno le loro regole (`github.md`, `gateway.md`).
   `kTriedVersions`; senza, la pagina dice «non ancora provata».
 - I servizi Docker salgono solo alla nostra versione: tengono dati e non si
   torna indietro.
+- Blood tiene più versioni insieme (`ToolChange.toolchain`): si aggiunge la
+  nuova e i progetti restano su quella scritta nel loro `package.blood`. Su
+  Windows il suo comando non sa farlo: la riga dà quello da copiare.
 - La versione scelta dalla persona vince su quella dell'app: chi riscrive una
   configurazione (come Google) la conserva.
 

@@ -53,11 +53,20 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 | Una cosa da creare | un `ProjectOutcome` in `projectOutcomes`, le sue parole nelle cinque lingue (`outcome_words.dart`), un disegno (`outcome_art.dart`), il simbolo e il disegno per l'iPhone (`ProjectCreation.swift`, `ios_covers_test.dart`) e, se la ricetta non basta, la squadra (`kSquadByOutcome`) |
 | Uno stack | una `Recipe` in `catalogue.dart`, la sua squadra in `kSquadByRecipe` (`ai_assistant/models/project_squad.dart`), poi `dart run tool/recipe_smoke.dart --only <id>` |
 | Un linguaggio riconosciuto | una riga in `kindMarkers` + i suoi comandi (`project_kind.dart`) |
+| Il logo di uno stack o di un programma | un `StackLogo` (`core/services/stack_logo.dart`, file ufficiale, mai ricolorato) e la sua riga in `recipeLogo`, `kindLogo` o `toolLogo` |
 | Un programma necessario | un `ToolSpec` coi pacchetti apt e la ricetta di `system_install.dart` per macOS e Windows |
 
 ## Da sapere
 
 - Rust: `api.axum`, `cli.rust`, `library.rust`.
+- **Blood** (`cli.blood`, `api.blood`, `cli.blood-mcp`; scelta dell'utente,
+  2026-12-30: solo sperimentale, e `Recipe.alpha` lo dice dove si sceglie)
+  cambia a ogni versione: `Recipe.pinsTool` scrive in `package.blood` quella
+  del computer, e il progetto nasce con la guida `blood_files.dart` in
+  `.brainiac/skills/`, anch'essa sotto `maxSkillChars`. Alzare la versione:
+  spec `2026-12-30-blood-stack-design`.
+- Uno stack `experimental` lo sceglie solo la persona: wizard, telefono e
+  proposta non ci arrivano da soli (la proposta sì, se la persona lo nomina).
 - «Progetto creativo» (`AppType.creative`, `creative_recipes.dart`): solo file
   (`brief.md`, `assets/<app>/`, `exports/`), le app in `Recipe.craftApps`.
 - `site.scroll` («Sito animato») parte da una storia che scorre già:
