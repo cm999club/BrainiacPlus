@@ -6,7 +6,7 @@ paths:
   - "linux/gnome-extension/**/{core,core_paint,core_panel,hands}.js"
   - "linux/gnome-extension/**/core-*.png"
   - "macos/Runner/CoreWindow.swift"
-  - "windows/runner/core_window.*"
+  - "windows/runner/core_*"
   - "lib/core/widgets/bar/core_elsewhere.dart"
 ---
 
@@ -92,9 +92,14 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `core_panel.js`,
   (`CoreWindow.swift`, `core_window.cpp`) con un motore Flutter suo
   (`CoreWindowApp`). Stessi fotogrammi e stesse azioni; i nomi in più sono in
   `ControlCenterWire`. Il posto lo ricorda l'app (`corePlaced`): il secondo
-  motore non scrive nelle preferenze. **Mai aperta su un Mac o un Windows
-  vero** (2026-12-29): trasparenza, clic che passano e tastiera sono da
-  provare.
+  motore non scrive nelle preferenze. Clic che passano e tastiera sono da
+  provare su macchine vere; su un Mac non è mai stata aperta.
+- **Su Windows il Core è un processo suo** (`core_process.cpp`, lo stesso
+  `.exe` con `--brainiac-core`): due motori Flutter nello stesso processo
+  usano un solo renderer di ANGLE da due thread, e su un PC vero l'app si
+  chiudeva pochi secondi dopo la plancia (2026-12-30). Se cade lui, l'app lo
+  riapre fino a due volte e poi mostra la sua sfera. macOS disegna con Metal e
+  Linux con un contesto per finestra: lì non succede.
 - **Altri desktop Linux, telefoni, iPad**: il Core resta nell'app, uno.
 - Provato su GNOME Shell 46 senza schermo, anche con l'app vera. La 50 rifiuta
   `affectsInputRegion` di `addTopChrome`, e un errore lì spegne l'intera

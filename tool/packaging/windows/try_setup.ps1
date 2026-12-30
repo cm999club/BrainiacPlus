@@ -58,10 +58,64 @@ foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
   Assert ($from -and $from.StartsWith($app, 'OrdinalIgnoreCase')) "$dll comes from the app: $from"
 }
 
+# After the first run: the dashboard, with the Core on the desktop. On a real
+# PC the app died here within seconds (2026-12-30): two Flutter engines in one
+# process. So: it stays open, and the Core is a process of its own.
+Add-Type -Namespace Try -Name Win -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string type, string title);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+[DllImport("kernel32.dll")] public static extern IntPtr CreateRemoteThread(IntPtr process, IntPtr security, UIntPtr stack, IntPtr start, IntPtr argument, uint flags, IntPtr id);
+'@
+function Core-Process($seconds, $not = 0) {
+  foreach ($i in 1..$seconds) {
+    $id = [uint32]0
+    $window = [Try.Win]::FindWindow('BRAINIACPLUS_CORE_WINDOW', [NullString]::Value)
+    [void][Try.Win]::GetWindowThreadProcessId($window, [ref]$id)
+    if ($id -and $id -ne $not -and [Try.Win]::IsWindowVisible($window)) { return [int]$id }
+    Start-Sleep 1
+  }
+}
+$logs = "$env:USERPROFILE\.brainiac\logs"
+function Crash-Reports { @(Get-ChildItem "$logs\crash-*.txt" -ErrorAction Ignore) }
+
+$p.Kill(); $p.WaitForExit()
+$settings = New-Item -ItemType Directory -Force "$env:APPDATA\cm999club\BrainiacPlus"
+[IO.File]::WriteAllText("$settings\shared_preferences.json", '{"flutter.setup_completed":true}')
+$p = Start-Process $exe -PassThru
+$core = Core-Process 40
+Picture 'dashboard'
+foreach ($i in 1..9) { if (-not $p.HasExited) { Start-Sleep 10 } }
+Picture 'dashboard-after-90-seconds'
+foreach ($r in Crash-Reports) { Write-Host $r.Name; Get-Content $r | Write-Host }
+Assert (-not $p.HasExited) 'with the dashboard and the Core on the desktop the app stays open'
+Assert $core 'the Core is on the desktop'
+Assert ($core -ne $p.Id) "and is a process of its own ($core, the app is $($p.Id))"
+Assert ((Crash-Reports).Count -eq 0) 'nothing crashed'
+
+# The Core falls: the app does not, the reason is written, she comes back.
+[void][Try.Win]::CreateRemoteThread((Get-Process -Id $core).Handle, 0, [UIntPtr]::Zero, 0x10, 0, 0, 0)
+$again = Core-Process 30 $core
+$report = Crash-Reports
+if ($report) { Get-Content $report | Write-Host }
+Assert ($report.Count -eq 1 -and (Get-Content $report -Raw) -match '0xc0000005') 'a crash leaves its report'
+Assert ((Get-Content $report -Raw) -notmatch [regex]::Escape($env:USERNAME)) 'without the person''s name'
+Assert (-not $p.HasExited) 'the app outlives the Core'
+Assert $again "the Core comes back ($again)"
+Start-Sleep 3
+Picture 'core-again'
+
+$p.Kill(); $p.WaitForExit()
+Start-Sleep 3
+Assert (-not (Get-Process brainiac_plus -ErrorAction Ignore)) 'an app that is killed leaves no Core behind'
+$p = Start-Process $exe -PassThru
+Assert (Core-Process 40) 'the Core is on the desktop when the update comes'
+
 Set-Content "$app\data\flutter_assets\of-an-older-version" 'x'
 $mine = New-Item -ItemType File -Force "$env:USERPROFILE\.brainiac\of-the-person"
 Run-Setup $Setup 'update.log'
 Assert ($p.WaitForExit(5000)) 'an update closes the open app'
+Assert (-not (Get-Process brainiac_plus -ErrorAction Ignore)) 'and the Core'
 Assert (-not (Test-Path "$app\data\flutter_assets\of-an-older-version")) 'old assets are gone'
 
 Run-Setup "$app\unins000.exe" 'remove.log'

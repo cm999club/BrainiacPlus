@@ -6,7 +6,7 @@
 
 #include <memory>
 
-#include "core_window.h"
+#include "core_process.h"
 #include "network_state.h"
 #include "window_chrome.h"
 #include "win32_window.h"
@@ -38,8 +38,8 @@ class FlutterWindow : public Win32Window {
   // Whether the internet works. After the controller, too.
   std::unique_ptr<NetworkState> network_state_;
 
-  // The Core on the desktop. It goes away first too.
-  std::unique_ptr<CoreWindow> core_window_;
+  // The Core on the desktop, in a process of its own. It goes away first too.
+  std::unique_ptr<CoreProcess> core_process_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

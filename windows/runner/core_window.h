@@ -1,31 +1,39 @@
 #ifndef RUNNER_CORE_WINDOW_H_
 #define RUNNER_CORE_WINDOW_H_
 
-#include <flutter/binary_messenger.h>
 #include <flutter/encodable_value.h>
 #include <flutter/flutter_view_controller.h>
 #include <flutter/method_channel.h>
 #include <windows.h>
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "core_pipe.h"
+
 // The Core on the desktop of Windows: a transparent window above every app,
 // with a Flutter engine of its own (spec
-// docs/superpowers/specs/2026-12-29-one-core-design.md). It passes the app's
-// frames to that engine and what is asked there back to the app; all it
-// knows itself is where a window goes and what of it is there.
+// docs/superpowers/specs/2026-12-29-one-core-design.md), in a process of its
+// own (core_process.h says why). It passes the app's frames to that engine
+// and what is asked there back to the app; all it knows itself is where a
+// window goes and what of it is there.
 //
 // Names of lib/features/dashboard/control_center/control_center_wire.dart.
-// Written on Linux, never opened on Windows.
 class CoreWindow {
  public:
-  CoreWindow(flutter::BinaryMessenger* app, HWND main_window);
+  // Carries a message to the app.
+  using Tell = std::function<void(CoreMessage)>;
+
+  explicit CoreWindow(Tell tell);
   ~CoreWindow();
 
   CoreWindow(const CoreWindow&) = delete;
   CoreWindow& operator=(const CoreWindow&) = delete;
+
+  // A frame of the app; false when the window cannot be made.
+  bool Show(const std::string& frame);
 
  private:
   using Channel = flutter::MethodChannel<flutter::EncodableValue>;
@@ -36,11 +44,8 @@ class CoreWindow {
                                   LPARAM lparam) noexcept;
   LRESULT Handle(UINT message, WPARAM wparam, LPARAM lparam) noexcept;
 
-  void FromApp(const Call& call, std::unique_ptr<Result> result);
   void FromCore(const Call& call, std::unique_ptr<Result> result);
 
-  void Show(const std::string& frame);
-  void ShowMain();
   bool Create();
   void Move(double x, double y);
   void Report();
@@ -51,8 +56,7 @@ class CoreWindow {
   double Scale() const;
   RECT Area() const;
 
-  HWND main_window_;
-  std::unique_ptr<Channel> app_;
+  Tell tell_;
 
   HWND window_ = nullptr;
   std::unique_ptr<flutter::FlutterViewController> controller_;

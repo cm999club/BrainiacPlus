@@ -120,8 +120,15 @@ Centro di controllo e l'icona nella barra di GNOME. Codice in
 |---|---|---|---|
 | − ◾ × | disegnati dall'app, GTK nascosta | i semafori di Apple, in cima al Binario | disegnati dall'app; di Windows restano bordi e ombra |
 | Dialogo di chiusura, tray, Centro, estensione | sì | no | no |
-| Provata su macchina vera | sì | aperta su un Mac M1; i ritocchi successivi solo sul runner | mai, solo sul runner |
+| Provata su macchina vera | sì | aperta su un Mac M1; i ritocchi successivi solo sul runner | aperta su un PC vero (2026-12-30), le correzioni solo sul runner |
 
+- **Le finestre staccate su Windows non ci sono** (`canDetachPanels`): il
+  pacchetto le apre con un secondo motore nello stesso processo, lo stesso
+  guasto del Core (`core-sullo-schermo.md`). I pulsanti si nascondono.
+- Su Windows, quando l'app cade, `crash_report.cpp` scrive
+  `~/.brainiac/logs/crash-<data>-<processo>.txt`: errore e punti del codice,
+  senza memoria né nomi. I nomi delle funzioni vengono dai `.pdb` di quella
+  build.
 - I workflow `macos-build` e `windows-build` costruiscono i runner e tengono lo
   zip.
 - L'estensione è provata su GNOME Shell 46 senza schermo; sulla 50 del PC va

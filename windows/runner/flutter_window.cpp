@@ -16,6 +16,7 @@ bool FlutterWindow::OnCreate() {
 
   // Before the view is made: without Windows' bar the client area is taller.
   window_chrome_ = std::make_unique<WindowChrome>(GetHandle());
+  window_chrome_->TakeBar();
 
   RECT frame = GetClientArea();
 
@@ -30,7 +31,7 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   network_state_ = std::make_unique<NetworkState>(
       flutter_controller_->engine()->messenger(), GetHandle());
-  core_window_ = std::make_unique<CoreWindow>(
+  core_process_ = std::make_unique<CoreProcess>(
       flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   window_chrome_->Attach(flutter_controller_->engine()->messenger(),
@@ -49,7 +50,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
-  core_window_ = nullptr;
+  core_process_ = nullptr;
   network_state_ = nullptr;
   window_chrome_ = nullptr;
   if (flutter_controller_) {

@@ -24,12 +24,16 @@ class WindowChrome {
   // its own, which may not start inside a call from Dart.
   static constexpr UINT kMenuMessage = WM_APP + 0x4F;
 
-  // Takes Windows' bar away from |window|.
   explicit WindowChrome(HWND window);
   ~WindowChrome();
 
   WindowChrome(const WindowChrome&) = delete;
   WindowChrome& operator=(const WindowChrome&) = delete;
+
+  // Takes Windows' bar away: Windows asks for WM_NCCALCSIZE again. Only once
+  // the window hands its messages to Handle, or nobody answers and the bar
+  // stays.
+  void TakeBar();
 
   // The Flutter view covers the whole window: some of its points must go
   // back to the window (the top border, the square).

@@ -9,6 +9,13 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 bool get supportsPanelWindows =>
     Platform.isLinux || Platform.isMacOS || Platform.isWindows;
 
+/// Whether the person can tear a panel off into a window of its own. Not on
+/// Windows: desktop_multi_window puts a second Flutter engine in the app's
+/// process, and two engines there draw through one ANGLE renderer from two
+/// threads, which kills the app (seen on a real PC, 2026-12-30). The Core
+/// has a process of its own instead (windows/runner/core_process.h).
+bool get canDetachPanels => supportsPanelWindows && !Platform.isWindows;
+
 /// A view that can be torn off into its own OS window.
 ///
 /// Each detached window runs a **separate Flutter engine in a separate
@@ -116,6 +123,11 @@ Future<int> openPanelWindow(
   PanelWindowArgs args, {
   Offset at = const Offset(140, 140),
 }) async {
+  if (Platform.isWindows) {
+    throw UnsupportedError(
+      'su Windows le finestre separate non ci sono ancora',
+    );
+  }
   final window = await DesktopMultiWindow.createWindow(args.encode());
   await window.setFrame(at & args.panel.defaultSize);
   await window.setTitle(args.title);

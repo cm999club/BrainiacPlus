@@ -165,8 +165,8 @@ Solo su richiesta scritta dell'utente.
 - Si installa per la sola persona in `%LOCALAPPDATA%\Programs\BrainiacPlus`;
   quello nuovo si installa sopra. L'`AppId` non cambia mai. Toglierlo non
   tocca `~/.brainiac` né i progetti.
-- `try_setup.ps1` lo prova a ogni build (installa, apre, aggiorna, toglie) e
-  lascia le schermate; toglie WebView2 dalla macchina, quindi gira solo su
+- `try_setup.ps1` lo prova a ogni build (installa, apre, aspetta 90 secondi
+  sulla plancia col Core, aggiorna, toglie) e lascia le schermate; toglie WebView2 dalla macchina, quindi gira solo su
   GitHub.
 - Senza firma SmartScreen avvisa: un installer non cambia questo.
 

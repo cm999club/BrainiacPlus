@@ -47,7 +47,9 @@ bool TaskbarHidesAt(UINT edge, const RECT& monitor) {
 WindowChrome::WindowChrome(HWND window) : window_(window) {
   ::DwmSetWindowAttribute(window_, kCornerPreference, &kCornerRound,
                           sizeof(kCornerRound));
-  // Asks for WM_NCCALCSIZE again, now that somebody answers it.
+}
+
+void WindowChrome::TakeBar() {
   ::SetWindowPos(window_, nullptr, 0, 0, 0, 0,
                  SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
                      SWP_NOACTIVATE | SWP_NOOWNERZORDER);
