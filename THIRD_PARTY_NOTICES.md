@@ -14,9 +14,11 @@ Elenco generato il 18/12/2026 da `pubspec.lock` e `gateway/go.mod`.
 
 ## Marchi e loghi · Trademarks and logos
 
-I loghi in `assets/images/model_logos`, `assets/images/engine_logos` e `assets/images/language_logos` (modelli AI, servizi, linguaggi) sono marchi dei rispettivi titolari: compaiono solo per indicare il modello, il servizio o il linguaggio in uso, senza implicare affiliazione o approvazione. Fonte e data di ciascuno sono nel codice (`model_maker.dart`, `service_logo.dart`).
+I loghi in `assets/images/model_logos`, `assets/images/engine_logos`, `assets/images/language_logos` e `assets/images/stack_logos` (modelli AI, servizi, linguaggi, stack) sono marchi dei rispettivi titolari: compaiono solo per indicare il modello, il servizio o il linguaggio in uso, senza implicare affiliazione o approvazione. Fonte e data di ciascuno sono nel codice (`model_maker.dart`, `service_logo.dart`, `stack_logo.dart`).
 
 The logos in those folders are trademarks of their owners, shown only to identify the model, service or language in use; no affiliation or endorsement is implied.
+
+I disegni di `stack_logos` vengono in gran parte da [Devicon](https://github.com/devicons/devicon) 2.18.0 (MIT, Copyright (c) 2015 konpa) e da [simple-icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0 1.0). Gli altri dai repository dei loro progetti (Blood e WXT, MIT; marimo, Apache 2.0). Il testo della licenza MIT è quello riportato più sotto, col titolare di ognuno: konpa, Anomaly, Aaron per WXT, Umami Software per il segno di Umami.
 
 Le icone in `assets/images/google_apps` sono marchi di Google LLC, file originali presi dai suoi server, non modificati e **fuori dalla licenza Apache 2.0** del progetto ([NOTICE](NOTICE)). Fonte e data di ciascuna sono in `lib/core/google/google_product.dart`.
 

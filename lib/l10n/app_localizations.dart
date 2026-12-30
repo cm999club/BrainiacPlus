@@ -33982,13 +33982,13 @@ abstract class AppLocalizations {
   /// No description provided for @npRecipeLabel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, site_static{HTML, CSS e JavaScript} library_dart{Pacchetto Dart} library_python{Pacchetto Python (uv)} library_rust{Crate Rust} other_blank{Cartella vuota} creative_brand{Identità visiva} creative_video{Video} creative_photo{Fotografia} creative_docs{Documenti e presentazioni} creative_cad{Disegno tecnico} creative_custom{Scegli tu le app} other{{fallback}}}'**
+  /// **'{id, select, site_static{HTML, CSS e JavaScript} library_dart{Pacchetto Dart} library_python{Pacchetto Python (uv)} library_rust{Crate Rust} other_blank{Cartella vuota} creative_brand{Identità visiva} creative_video{Video} creative_photo{Fotografia} creative_docs{Documenti e presentazioni} creative_cad{Disegno tecnico} creative_custom{Scegli tu le app} cli_blood_mcp{Blood (server MCP)} api_blood{Blood (SQLite)} other{{fallback}}}'**
   String npRecipeLabel(String id, String fallback);
 
   /// No description provided for @npRecipeBlurb.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, mobile_flutter{Un\'unica base di codice per Android e desktop Linux.} desktop_flutter{App desktop nativa per Linux, con Material 3.} web_vite_react{Interfaccia veloce nel browser, con ricarica istantanea.} fullstack_next{Pagine, API e dati in un solo progetto React, con App Router.} api_fastapi{API tipizzate con documentazione automatica su /docs.} api_go{Un solo binario, solo la libreria standard: niente dipendenze.} api_axum{API in Rust con Axum e Tokio: tipizzata, e si prova senza porte.} cli_python{Un comando con le sue opzioni, i test e il lint già pronti.} cli_rust{Un comando con i suoi sottocomandi, la logica in una libreria.} cli_blood{Linguaggio nuovo e ancora sperimentale, fatto per gli agenti: controlli in un attimo.} site_static{Pagine semplici, senza build né dipendenze: si aprono e basta.} site_astro{Sito veloce da pagine e componenti, con il JavaScript solo dove serve.} native_cmake{C++20 con una libreria, il programma e i test già collegati.} library_dart{Una libreria Dart con l\'API pubblica, un esempio e i test.} library_python{Una libreria Python installabile, con test e lint pronti.} library_rust{Una libreria Rust senza dipendenze, con un test e un doc-test.} game_flame{Gioco 2D con il motore Flame: desktop, Android e browser.} bot_telegram{Un bot Telegram in TypeScript: il token resta nel file .env.} data_marimo{Tabelle e grafici in un notebook reattivo, con l\'analisi testata.} extension_wxt{Popup, script nelle pagine e background, per Chrome e Firefox.} other_blank{Solo README, git e le regole del progetto.} creative_brand{Logo, colori e materiali: vettoriale, foto e impaginazione.} creative_video{Scene 3D rese sul tuo computer, poi montaggio, audio ed effetti.} creative_photo{Sviluppo dei RAW e ritocco delle foto.} creative_docs{Testi, slide, PDF e tabelle.} creative_cad{Piante, pezzi e disegni quotati.} creative_custom{Le cartelle del progetto creativo: le app le scegli tu.} other{{fallback}}}'**
+  /// **'{id, select, mobile_flutter{Un\'unica base di codice per Android e desktop Linux.} desktop_flutter{App desktop nativa per Linux, con Material 3.} web_vite_react{Interfaccia veloce nel browser, con ricarica istantanea.} fullstack_next{Pagine, API e dati in un solo progetto React, con App Router.} api_fastapi{API tipizzate con documentazione automatica su /docs.} api_go{Un solo binario, solo la libreria standard: niente dipendenze.} api_axum{API in Rust con Axum e Tokio: tipizzata, e si prova senza porte.} cli_python{Un comando con le sue opzioni, i test e il lint già pronti.} cli_rust{Un comando con i suoi sottocomandi, la logica in una libreria.} cli_blood{Linguaggio nuovo e ancora sperimentale, fatto per gli agenti: controlli in un attimo.} cli_blood_mcp{Strumenti nuovi per gli agenti, Claude e BrainiacPlus compresi, in un solo programma.} api_blood{API locale con i dati in SQLite, in un linguaggio nuovo fatto per gli agenti.} site_static{Pagine semplici, senza build né dipendenze: si aprono e basta.} site_astro{Sito veloce da pagine e componenti, con il JavaScript solo dove serve.} native_cmake{C++20 con una libreria, il programma e i test già collegati.} library_dart{Una libreria Dart con l\'API pubblica, un esempio e i test.} library_python{Una libreria Python installabile, con test e lint pronti.} library_rust{Una libreria Rust senza dipendenze, con un test e un doc-test.} game_flame{Gioco 2D con il motore Flame: desktop, Android e browser.} bot_telegram{Un bot Telegram in TypeScript: il token resta nel file .env.} data_marimo{Tabelle e grafici in un notebook reattivo, con l\'analisi testata.} extension_wxt{Popup, script nelle pagine e background, per Chrome e Firefox.} other_blank{Solo README, git e le regole del progetto.} creative_brand{Logo, colori e materiali: vettoriale, foto e impaginazione.} creative_video{Scene 3D rese sul tuo computer, poi montaggio, audio ed effetti.} creative_photo{Sviluppo dei RAW e ritocco delle foto.} creative_docs{Testi, slide, PDF e tabelle.} creative_cad{Piante, pezzi e disegni quotati.} creative_custom{Le cartelle del progetto creativo: le app le scegli tu.} other{{fallback}}}'**
   String npRecipeBlurb(String id, String fallback);
 
   /// No description provided for @npiTitle.
@@ -34308,6 +34308,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sperimentale'**
   String get nppExperimental;
+
+  /// No description provided for @nppAlpha.
+  ///
+  /// In it, this message translates to:
+  /// **'Canale alfa'**
+  String get nppAlpha;
+
+  /// No description provided for @nppAlphaShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Canale alfa: non è ancora arrivato alla beta né alla 1.0.'**
+  String get nppAlphaShort;
+
+  /// No description provided for @nppAlphaNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Canale alfa: non è ancora arrivato alla beta né alla 1.0. Può cambiare a ogni versione: non usarlo per password, pagamenti o dati personali.'**
+  String get nppAlphaNote;
 
   /// No description provided for @nppInstallApt.
   ///
@@ -51706,7 +51724,7 @@ abstract class AppLocalizations {
   /// No description provided for @depUseBlood.
   ///
   /// In it, this message translates to:
-  /// **'Progetti in Blood, un linguaggio sperimentale; serve anche Clang.'**
+  /// **'Progetti in Blood, un linguaggio ancora in canale alfa; serve anche Clang.'**
   String get depUseBlood;
 
   /// No description provided for @depUseClang.

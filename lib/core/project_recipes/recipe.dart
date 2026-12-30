@@ -108,6 +108,10 @@ class Recipe {
   /// when it is the only one this computer can build: the person does.
   final bool experimental;
 
+  /// Built on something still in its alpha channel, before a first beta and
+  /// a 1.0: the wizard says so, with what not to use it for.
+  final bool alpha;
+
   /// Passed `tool/recipe_smoke.dart` (scaffold + its own verify).
   final bool verified;
 
@@ -179,6 +183,7 @@ class Recipe {
     required this.files,
     this.recommended = false,
     this.experimental = false,
+    this.alpha = false,
     this.verified = false,
     this.hidden = false,
     this.requires = const [],
@@ -221,6 +226,7 @@ const stepBinaries = <String, String>{
   'go': 'go',
   'cmake': 'cmake',
   'cargo': 'cargo',
+  'blood': 'blood',
   'curl': 'curl',
   'unzip': 'unzip',
   'git': 'git',

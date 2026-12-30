@@ -65,6 +65,33 @@ void main() {
     });
   });
 
+  test('everything in Blood is experimental, and says it is an alpha', () {
+    final blood = [
+      for (final r in recipeCatalogue)
+        if (r.kind == ProjectKind.blood) r,
+    ];
+    expect(blood.map((r) => r.id), ['api.blood', 'cli.blood', 'cli.blood-mcp']);
+    for (final r in blood) {
+      expect(r.experimental && r.alpha, isTrue, reason: r.id);
+      expect(r.recommended, isFalse, reason: r.id);
+      expect(r.pinsTool, 'blood', reason: r.id);
+      final files = planRecipe(r, slug: 'http', root: '/r', port: 5199).files;
+      expect(files.values.join(), isNot(contains('__NAME__')), reason: r.id);
+      expect(files['main.blood'], contains('namespace http_app\n'));
+    }
+  });
+
+  test('the API keeps its data out of git, and gets the port of the app', () {
+    final api = planRecipe(
+      recipeById('api.blood')!,
+      slug: 'note',
+      root: '/r',
+      port: 5199,
+    );
+    expect(api.files['.gitignore'], contains('/api.db\n'));
+    expect(recipeById('api.blood')!.run, contains('{port}'));
+  });
+
   test('a project is known by its files, on its own or as a workspace', () {
     for (final marker in ['package.blood', 'workspace.blood']) {
       final dir = Directory.systemTemp.createTempSync('blood-');

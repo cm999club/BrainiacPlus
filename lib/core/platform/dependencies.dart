@@ -206,7 +206,7 @@ const kDependencies = <Dependency>[
   Dependency(
     'blood',
     DependencyGroup.code,
-    'Progetti in Blood, un linguaggio sperimentale; serve anche Clang.',
+    'Progetti in Blood, un linguaggio ancora in canale alfa; serve anche Clang.',
     programs: ['blood'],
   ),
   Dependency(

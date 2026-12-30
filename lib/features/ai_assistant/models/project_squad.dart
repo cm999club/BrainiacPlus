@@ -69,6 +69,8 @@ const Map<String, List<String>> kSquadByRecipe = {
   'cli.python': ['python-plus', ..._library],
   'cli.rust': ['rust-plus', ..._library],
   'cli.blood': _library,
+  'cli.blood-mcp': _library,
+  'api.blood': _server,
   'library.python': ['python-plus', ..._library],
   'library.rust': ['rust-plus', ..._library],
   'native.cmake': ['cpp-plus', 'tester', 'revisore'],

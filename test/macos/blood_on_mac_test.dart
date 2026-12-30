@@ -23,7 +23,7 @@ void main() {
       });
       final r = await ToolDownloadInstaller(home: home.path).install(['blood']);
       expect(r.ok, isTrue, reason: r.message);
-      await checkBloodProject(
+      await checkBloodProjects(
         '${home.path}/.blood/bin/blood',
         environment: {'HOME': home.path},
       );

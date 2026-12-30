@@ -149,6 +149,7 @@ void main() {
     await f.architect().propose('un programma in Blood');
     expect(f.prompts.first, isNot(contains('cli.blood')));
     expect(f.prompts.last, contains('cli.blood'));
+    expect(f.prompts.last, contains('api.blood'));
   });
 
   test('prose with no proposal is unreadable', () async {

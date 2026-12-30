@@ -19,7 +19,7 @@ void main() {
         bloodOnWindows(bloodVersion),
       ]);
       expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
-      await checkBloodProject(
+      await checkBloodProjects(
         '${Platform.environment['LOCALAPPDATA']}'
         r'\Programs\Blood\bin\blood.exe',
       );

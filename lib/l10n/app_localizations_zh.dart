@@ -21580,6 +21580,8 @@ class AppLocalizationsZh extends AppLocalizations {
       'creative_docs': '文档和演示',
       'creative_cad': '技术制图',
       'creative_custom': '自选应用',
+      'cli_blood_mcp': 'Blood（MCP 服务器）',
+      'api_blood': 'Blood（SQLite）',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -21598,6 +21600,8 @@ class AppLocalizationsZh extends AppLocalizations {
       'cli_python': '带选项的命令，测试和 lint 均已就绪。',
       'cli_rust': '带子命令的命令，逻辑放在库中。',
       'cli_blood': '为智能体设计的新语言，仍属实验性：检查几乎瞬间完成。',
+      'cli_blood_mcp': '为智能体（包括 Claude 和 BrainiacPlus）提供新工具，只需一个程序。',
+      'api_blood': '本地 API，数据存于 SQLite，使用为智能体设计的新语言。',
       'site_static': '简单页面，无需构建或依赖：打开即可。',
       'site_astro': '由页面和组件构成的快速网站，仅在需要处使用 JavaScript。',
       'native_cmake': 'C++20，库、程序和测试均已连接好。',
@@ -21788,6 +21792,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nppExperimental => '实验性';
+
+  @override
+  String get nppAlpha => 'Alpha 渠道';
+
+  @override
+  String get nppAlphaShort => 'Alpha 渠道：尚未进入 beta，也没有 1.0。';
+
+  @override
+  String get nppAlphaNote =>
+      'Alpha 渠道：尚未进入 beta，也没有 1.0。每个版本都可能变化：请勿用于密码、支付或个人数据。';
 
   @override
   String get nppInstallApt => '安装（apt）';
@@ -32457,7 +32471,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get depUseCargo => 'Rust 项目和部分 MCP 服务器；还需要 C 编译器。';
 
   @override
-  String get depUseBlood => 'Blood 项目，一种实验性语言；还需要 Clang。';
+  String get depUseBlood => 'Blood 项目，该语言仍处于 alpha 渠道；还需要 Clang。';
 
   @override
   String get depUseClang => 'Blood 构建程序所用的编译器。';

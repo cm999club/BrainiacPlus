@@ -15,6 +15,8 @@ import '../../../../core/widgets/install/system_install_flow.dart';
 import '../../services/buildable_recipes.dart';
 import '../hud/hud_theme.dart';
 import 'recipe_l10n.dart';
+import '../../../../core/services/stack_logo.dart';
+import '../../../../core/widgets/stack_mark.dart';
 
 /// The tools a recipe needs, probed (with the version when it asks a
 /// minimum). Invalidated by «Ricontrolla».
@@ -50,18 +52,23 @@ final aptInstallRunningProvider = StateProvider<bool>((ref) => false);
 /// A small fact about a stack or a plan: «Consigliato», «flutter 3.50 ✓».
 class PlanTag extends StatelessWidget {
   final String text;
-  const PlanTag(this.text, {super.key});
+
+  /// For a warning; null = the quiet grey.
+  final Color? color;
+  const PlanTag(this.text, {super.key, this.color});
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.06),
+      color: (color ?? Colors.white).withValues(
+        alpha: color == null ? 0.06 : 0.14,
+      ),
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
       text,
-      style: const TextStyle(color: Colors.white70, fontSize: 11),
+      style: TextStyle(color: color ?? Colors.white70, fontSize: 11),
     ),
   );
 }
@@ -299,6 +306,8 @@ class _StackRowState extends ConsumerState<StackRow> {
                   color: selected ? HudTheme.accent : Colors.white70,
                 ),
                 const SizedBox(width: 10),
+                StackMark(recipeLogo(recipe), size: 32),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,7 +333,9 @@ class _StackRowState extends ConsumerState<StackRow> {
                         runSpacing: 4,
                         children: [
                           if (recipe.recommended) PlanTag(_t.nppRecommended),
-                          if (recipe.experimental || !recipe.verified)
+                          if (recipe.alpha)
+                            PlanTag(_t.nppAlpha, color: HudTheme.amber)
+                          else if (recipe.experimental || !recipe.verified)
                             PlanTag(_t.nppExperimental),
                           if (network) PlanTag(_t.nppDownloads),
                           for (final t in tools ?? const <ToolCheck>[])
@@ -341,6 +352,17 @@ class _StackRowState extends ConsumerState<StackRow> {
                             ),
                         ],
                       ),
+                      if (recipe.alpha) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _t.nppAlphaNote,
+                          key: ValueKey('np.alpha.${recipe.id}'),
+                          style: const TextStyle(
+                            color: HudTheme.amber,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                       if (failed) ...[
                         const SizedBox(height: 6),
                         Text(

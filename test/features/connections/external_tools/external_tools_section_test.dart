@@ -31,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/png_fonts.dart';
+import '../../../support/precache_images.dart';
 
 class _Registry extends ToolRegistryClient {
   _Registry(this.answers);
@@ -312,6 +313,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final out = Platform.environment['EXTERNAL_TOOLS_PNG'];
       if (out == null) return;
+      await precacheShownImages(tester);
       await tester.runAsync(() async {
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(_frame),

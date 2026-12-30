@@ -22649,6 +22649,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'creative_docs': 'Documenti e presentazioni',
       'creative_cad': 'Disegno tecnico',
       'creative_custom': 'Scegli tu le app',
+      'cli_blood_mcp': 'Blood (server MCP)',
+      'api_blood': 'Blood (SQLite)',
       'other': '$fallback',
     });
     return '$_temp0';
@@ -22674,6 +22676,10 @@ class AppLocalizationsIt extends AppLocalizations {
           'Un comando con i suoi sottocomandi, la logica in una libreria.',
       'cli_blood':
           'Linguaggio nuovo e ancora sperimentale, fatto per gli agenti: controlli in un attimo.',
+      'cli_blood_mcp':
+          'Strumenti nuovi per gli agenti, Claude e BrainiacPlus compresi, in un solo programma.',
+      'api_blood':
+          'API locale con i dati in SQLite, in un linguaggio nuovo fatto per gli agenti.',
       'site_static':
           'Pagine semplici, senza build né dipendenze: si aprono e basta.',
       'site_astro':
@@ -22883,6 +22889,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nppExperimental => 'Sperimentale';
+
+  @override
+  String get nppAlpha => 'Canale alfa';
+
+  @override
+  String get nppAlphaShort =>
+      'Canale alfa: non è ancora arrivato alla beta né alla 1.0.';
+
+  @override
+  String get nppAlphaNote =>
+      'Canale alfa: non è ancora arrivato alla beta né alla 1.0. Può cambiare a ogni versione: non usarlo per password, pagamenti o dati personali.';
 
   @override
   String get nppInstallApt => 'Installa (apt)';
@@ -34179,7 +34196,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get depUseBlood =>
-      'Progetti in Blood, un linguaggio sperimentale; serve anche Clang.';
+      'Progetti in Blood, un linguaggio ancora in canale alfa; serve anche Clang.';
 
   @override
   String get depUseClang =>

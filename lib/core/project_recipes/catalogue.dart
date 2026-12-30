@@ -332,6 +332,49 @@ final List<Recipe> recipeCatalogue = List.unmodifiable([
     ],
   ),
   Recipe(
+    id: 'api.blood',
+    type: AppType.api,
+    kind: ProjectKind.blood,
+    label: 'Blood (SQLite)',
+    blurb:
+        'API locale con i dati in SQLite, in un linguaggio nuovo fatto per '
+        'gli agenti.',
+    experimental: true,
+    alpha: true,
+    verified: true,
+    requires: _bloodTools,
+    pinsTool: 'blood',
+    filesFirst: true,
+    steps: const [_bloodLock],
+    files: bloodApiFiles,
+    shape: RunShape.server,
+    needsPort: true,
+    openPath: '/notes',
+    run: 'blood run -- {port}',
+    build: 'blood build',
+    test: 'blood test',
+    verify: bloodVerify,
+    agentNotes:
+        'HTTP API in Blood, a young language you do not know from training: '
+        'it is not Rust. '
+        'Read the skill «blood» before writing any, and `blood guide <topic>` '
+        '(offline) for what it does not say. '
+        'Each address is a function of the service '
+        'Notes in main.blood (@http.get, @http.post); the layer Notes.Stored '
+        'answers with sql"…" queries, where \$value is always a bound '
+        'parameter. A new table is a new sql.Migration: never edit one that '
+        'is there. Tests call the API through http.Call.Loopback with '
+        'sql.sqlite.Memory: no port, no file. The data is in api.db. Never '
+        'publish it on the internet: its TLS and cryptography are not '
+        'audited. Leave `toolchain:` in package.blood as it is. The server is '
+        'started by the app on 127.0.0.1: never run it. `$bloodVerify` is the '
+        'check; there is no formatter.',
+    suggestions: const [
+      'Aggiungi la modifica e la cancellazione di una nota, con i test',
+      'Aggiungi la ricerca nel testo delle note',
+    ],
+  ),
+  Recipe(
     id: 'cli.python',
     type: AppType.cli,
     kind: ProjectKind.python,
@@ -425,11 +468,9 @@ final List<Recipe> recipeCatalogue = List.unmodifiable([
         'Linguaggio nuovo, pensato per gli agenti: controlli in un attimo. '
         'Cambia ancora spesso.',
     experimental: true,
+    alpha: true,
     verified: true,
-    requires: const [
-      ToolReq('blood', min: '0.0.28'),
-      ToolReq('clang', min: '16'),
-    ],
+    requires: _bloodTools,
     pinsTool: 'blood',
     files: bloodCliFiles,
     shape: RunShape.oneShot,
@@ -449,6 +490,46 @@ final List<Recipe> recipeCatalogue = List.unmodifiable([
     suggestions: const [
       'Aggiungi un sottocomando che legge un file di testo e conta le parole',
       'Aggiungi l\'opzione --json per un output leggibile da altri programmi',
+    ],
+  ),
+  Recipe(
+    id: 'cli.blood-mcp',
+    type: AppType.cli,
+    kind: ProjectKind.blood,
+    label: 'Blood (server MCP)',
+    blurb:
+        'Strumenti nuovi per gli agenti, Claude e BrainiacPlus compresi, in '
+        'un solo programma.',
+    experimental: true,
+    alpha: true,
+    verified: true,
+    requires: _bloodTools,
+    pinsTool: 'blood',
+    filesFirst: true,
+    steps: const [_bloodLock],
+    files: bloodMcpFiles,
+    shape: RunShape.oneShot,
+    // It talks to an agent on its input: on its own there is nothing to see.
+    run: 'blood test',
+    build: 'blood build',
+    test: 'blood test',
+    verify: bloodVerify,
+    agentNotes:
+        'MCP server over stdio in Blood, a young language you do not know '
+        'from training: it is not Rust. '
+        'Read the skill «blood» before writing any, and `blood guide <topic>` '
+        '(offline) for what it does not say. '
+        'A tool is an mcp.Tool in catalog() and its '
+        'answer in answer(), in main.blood; the work is in plain functions '
+        'with tests. Standard output belongs to the protocol: print messages '
+        'only with std.sys.Stdio.eprintln. `blood build` makes the program, '
+        'and its full path is the command to give an MCP client '
+        '(Impostazioni → MCP in BrainiacPlus). Leave `toolchain:` in '
+        'package.blood as it is. `$bloodVerify` is the check; there is no '
+        'formatter.',
+    suggestions: const [
+      'Aggiungi uno strumento che legge un file di testo e ne dà le prime righe',
+      'Spiegami come collegare questo server a BrainiacPlus e a Claude',
     ],
   ),
   Recipe(
@@ -1692,3 +1773,16 @@ def test_summary():
   'conftest.py': '',
   'data/.gitkeep': '',
 };
+
+const _bloodTools = [
+  ToolReq('blood', min: '0.0.28'),
+  ToolReq('clang', min: '16'),
+];
+
+/// Fetches Blood's own packages, at the tag of the pinned version.
+const _bloodLock = RecipeStep(
+  ['blood', 'pkg', 'lock'],
+  cwd: StepCwd.dir,
+  network: true,
+  timeout: Duration(minutes: 5),
+);

@@ -16,6 +16,8 @@ import 'gateway_bridge_command.dart';
 import 'gateway_providers.dart';
 import '../../../core/services/trusted_tools.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import '../../../core/services/service_logo.dart';
+import '../../../core/widgets/service_mark.dart';
 
 export 'gateway_providers.dart' show gatewayHomeProvider;
 
@@ -529,13 +531,13 @@ class GatewayClientsCard extends ConsumerWidget {
               TextButton.icon(
                 key: const ValueKey('gateway.addClaudeCode'),
                 onPressed: () => _addClaudeCode(context, ref),
-                icon: const Icon(AppIcons.terminal, size: 14),
+                icon: const ServiceMark(logos: [ServiceLogo.claude], size: 18),
                 label: Text(context.l10n.gwAddCode),
               ),
               TextButton.icon(
                 key: const ValueKey('gateway.addClaudeDesktop'),
                 onPressed: () => _addClaudeDesktop(context, ref),
-                icon: const Icon(AppIcons.key, size: 14),
+                icon: const ServiceMark(logos: [ServiceLogo.claude], size: 18),
                 label: Text(context.l10n.gwAddDesktop),
               ),
             ],
@@ -601,6 +603,12 @@ class _ClientRow extends StatelessWidget {
         children: [
           Row(
             children: [
+              if (client.kind != GatewayClientKind.other)
+                const ServiceMark(
+                  logos: [ServiceLogo.claude],
+                  size: 22,
+                  gap: 8,
+                ),
               Expanded(
                 child: Text(
                   client.name,

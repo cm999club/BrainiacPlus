@@ -18,6 +18,7 @@ class LogoTile extends StatelessWidget {
     required this.label,
     required this.size,
     this.radius,
+    this.inset = 0,
   });
 
   final String asset;
@@ -25,8 +26,12 @@ class LogoTile extends StatelessWidget {
   final double size;
   final BorderRadius? radius;
 
+  /// White left around the image, for a drawing that fills its canvas.
+  final double inset;
+
   @override
   Widget build(BuildContext context) {
+    final size = this.size - inset * 2;
     final Widget image = asset.endsWith('.svg')
         // Never tinted: a trademark is not recoloured, and DwarfStar's
         // black symbol reads on the white tile in both themes. No
@@ -55,8 +60,13 @@ class LogoTile extends StatelessWidget {
     // blue mark on transparency, about 1.5:1 on the dark menu (review,
     // 2026-11-20). The other avatars are opaque and cover it.
     return ClipRRect(
-      borderRadius: radius ?? BorderRadius.circular(size * 0.22),
-      child: ColoredBox(color: Colors.white, child: image),
+      borderRadius: radius ?? BorderRadius.circular(this.size * 0.22),
+      child: ColoredBox(
+        color: Colors.white,
+        child: inset == 0
+            ? image
+            : Padding(padding: EdgeInsets.all(inset), child: image),
+      ),
     );
   }
 }

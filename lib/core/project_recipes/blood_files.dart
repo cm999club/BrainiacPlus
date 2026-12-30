@@ -12,13 +12,16 @@ import 'recipe.dart';
 /// The guide's name: `.brainiac/skills/<this>.md`, and `/<this>` in chat.
 const bloodSkillName = 'blood';
 
-/// Words that cannot name a package: the language's keywords, and the two
-/// names of its own library. Read from Blood 0.0.28, by trying them.
+/// Words that cannot name a package: the language's keywords, the two names
+/// of its own library and those of the packages below. Read from Blood 0.0.28,
+/// by trying them.
 const _bloodReserved = {
   'break', 'const', 'continue', 'else', 'ensures', 'enum', 'false', 'fn', //
   'for', 'if', 'let', 'loop', 'match', 'move', 'mut', 'namespace', 'priv',
   'region', 'return', 'self', 'struct', 'test', 'true', 'while',
   'std', 'cli',
+  // The packages the projects use.
+  'http', 'sql', 'mcp', 'schedule', 'tls', 'bsqlite', 'jsonrpc',
 };
 
 /// The package name of the project [slug] (already `[a-z][a-z0-9_]*`).
@@ -26,7 +29,22 @@ String bloodPackageName(String slug) =>
     _bloodReserved.contains(slug) ? '${slug}_app' : slug;
 
 /// A command with one subcommand and its tests.
-Map<String, String> bloodCliFiles(RecipeContext c) {
+Map<String, String> bloodCliFiles(RecipeContext c) => _bloodFiles(c, _main);
+
+/// A small API on this computer, its notes in SQLite.
+Map<String, String> bloodApiFiles(RecipeContext c) =>
+    _bloodFiles(c, _api, deps: _apiDeps, ignore: '/api.db\n/api.db-*\n');
+
+/// An MCP server over stdio with one tool.
+Map<String, String> bloodMcpFiles(RecipeContext c) =>
+    _bloodFiles(c, _mcp, deps: _mcpDeps);
+
+Map<String, String> _bloodFiles(
+  RecipeContext c,
+  String main, {
+  String deps = '',
+  String ignore = '',
+}) {
   final name = bloodPackageName(c.slug);
   return {
     'package.blood':
@@ -37,12 +55,206 @@ Map<String, String> bloodCliFiles(RecipeContext c) {
         // read this code.
         '    toolchain: "$kToolVersionMark"\n'
         '    entry: "$name.main"\n'
+        '$deps'
         '}\n',
-    'main.blood': _main.replaceAll('__NAME__', name),
+    'main.blood': main.replaceAll('__NAME__', name),
     '.gitattributes': '*.blood text eol=lf\n',
-    '.gitignore': '.blood/\n/$name\n*.exe\n*.pdb\n*.o\n*.obj\n',
+    '.gitignore': '.blood/\n/$name\n*.exe\n*.pdb\n*.o\n*.obj\n$ignore',
   };
 }
+
+/// What each package may touch, as `blood pkg add` asks for it: a package
+/// gets nothing that is not written here.
+const _apiDeps = '''
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "sql", source: .Blood, caps: [.Clock] }
+        Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
+        Grant { via: ["sql.sqlite", "bsqlite"], source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }
+    ]
+''';
+
+const _mcpDeps = '''
+    deps: [
+        Dep { name: "mcp", source: .Blood }
+        Dep { name: "mcp.stdio", source: .Blood, caps: [.Stdio] }
+    ]
+''';
+
+const _api = r'''
+namespace __NAME__
+
+@derive(std.Json, sql.Row, Eq, Show)
+pub struct Note { pub id: i64, pub text: str }
+
+/// A note before it is saved.
+@derive(std.Json)
+pub struct NoteDraft { pub text: str }
+
+@derive(Copy, std.Json, Eq, Show)
+pub struct Health { pub ok: bool }
+
+/// The database did not answer: the caller gets a 500, never the details.
+@derive(Copy) pub struct StoreError {}
+
+impl http.Status for StoreError {
+    fn status(_e: Self) -> u16 { 500 }
+}
+
+/// One function for each address of the API.
+@derive(http.Api)
+pub service Notes {
+    @http.get(path: "/health")
+    fn health() -> Health
+
+    @http.get(path: "/notes")
+    fn list() -> Vec<Note> fails { StoreError }
+
+    @http.get(path: "/notes/{id}")
+    fn get(id: i64) -> Note fails { std.NotFound, StoreError }
+
+    @http.post(path: "/notes", status: 201)
+    @http.body(note)
+    fn add(note: NoteDraft) -> Note fails { StoreError }
+}
+
+/// The notes, in SQLite.
+layer Notes.Stored: Notes needs { sql.Db } {
+    fn health() -> Health { Health { ok: true } }
+
+    fn list() -> Vec<Note> fails { StoreError } {
+        sql"SELECT id, text FROM notes ORDER BY id".query_as<Note>() catch { _ => fail StoreError {} }
+    }
+
+    fn get(id: i64) -> Note fails { std.NotFound, StoreError } {
+        let found = sql"SELECT id, text FROM notes WHERE id = $id".query_opt<Note>() catch { _ => fail StoreError {} }
+        found ?? fail std.NotFound {}
+    }
+
+    fn add(note: NoteDraft) -> Note fails { StoreError } {
+        sql"INSERT INTO notes(text) VALUES(${note.text}) RETURNING id, text".returning_one<Note>() catch { _ => fail StoreError {} }
+    }
+}
+
+/// Creates the tables. To change them later add a version, never edit one.
+fn prepare() needs { sql.Db } fails { sql.Error } {
+    let steps: Vec<sql.Migration> = [
+        sql.Migration { version: 1, name: "create_notes", up: "CREATE TABLE notes(id INTEGER PRIMARY KEY, text TEXT NOT NULL)" },
+    ]
+    let _ = sql.migrate(steps)?
+}
+
+/// `blood run -- 8080`: only this computer can reach it.
+pub fn main() -> u8 fails { std.sys.IoError, sql.Error, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let port = if args.len() > 0 { std.num.parse_u64(args[0]) ?? 0 } else { 8080 }
+        if port == 0 || port > 65535 {
+            std.sys.Stdio.eprintln("usage: __NAME__ [port]")
+            return 2
+        }
+        provide { sql.sqlite.Open("api.db", .{}), Notes.Stored, Notes.Http.App } {
+            prepare()?
+            std.sys.Stdio.eprintln("http://127.0.0.1:$port")
+            http.serve(port.to_u16())?
+        }
+    }
+    0
+}
+
+test "a note is saved and read back" {
+    provide { std.sys.Clock.Live, std.sys.Random.Live, sql.sqlite.Memory, Notes.Stored, Notes.Http.App, http.Call.Loopback } {
+        prepare()?
+        let api = Notes.Http.Client { base: "http://local" }
+        assert api.health()?.ok
+        let made = api.add(NoteDraft { text: "milk" })?
+        assert api.get(made.id)? == made
+        assert api.list()?.len() == 1
+        assert http.call(.Get, "/notes/99").status == 404
+    }
+}
+
+''';
+
+const _mcp = r'''
+namespace __NAME__
+
+// A server of tools for an agent: `blood build`, then give the program's full
+// path to the client (BrainiacPlus: Impostazioni, MCP). Standard output
+// belongs to the protocol: messages go to `eprintln`.
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct CountArgs { text: str }
+
+/// What the assistant sees: one `mcp.Tool` for each thing this server does.
+priv fn catalog() -> mcp.Catalog fails { mcp.Error } {
+    let text = mcp.Schema.parse(
+        r#"{"type":"object","properties":{"text":{"type":"string","description":"The text to count"}},"required":["text"]}"#,
+    )?
+    mcp.Catalog.new(tools: [
+        mcp.Tool.new("count_words", "Count the words and the lines of a text.", move text),
+    ])?
+}
+
+/// The answer of the tool the call names.
+priv fn answer(call: mcp.Tool.Call) -> mcp.Tool.Result {
+    match try call.decode<CountArgs>() {
+        .Ok(args) => mcp.Tool.Result.text(count(args.text)),
+        .Err(bad) => mcp.Tool.Result.error(bad.format()),
+    }
+}
+
+/// `3 words, 1 lines`.
+pub fn count(text: str) -> str {
+    let words: u64 = 0
+    for line in text.lines() {
+        for word in line.split(" ") {
+            if !word.trim().is_empty() {
+                words += 1
+            }
+        }
+    }
+    "$words words, ${text.lines().len()} lines"
+}
+
+priv fn serve() needs { std.sys.Stdio } fails { mcp.Error, mcp.stdio.Error } {
+    let session = mcp.Session.new(mcp.Session.Config.new("__NAME__", "0.1.0"), catalog()?)?
+    let runner = mcp.stdio.Runner.new()
+    while runner.next(mut session)? is .Some(event) {
+        match move event {
+            .CallTool(call) => {
+                let _ = session.reply_tool(call.id, answer(call))
+            }
+            _ => ()
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        serve() catch {
+            mcp.Error { message, .. } => { std.sys.Stdio.eprintln("__NAME__: $message"); return 1 }
+            mcp.stdio.Error { message, .. } => { std.sys.Stdio.eprintln("__NAME__: $message"); return 1 }
+        }
+    }
+    0
+}
+
+test "counts words and lines" {
+    assert count("one two\nthree") == "3 words, 2 lines"
+    assert count("") == "0 words, 0 lines"
+}
+
+test "the tools are described as MCP wants them" {
+    assert (try catalog()) is .Ok(_)
+}
+''';
 
 const _main = r'''
 namespace __NAME__
@@ -176,6 +388,8 @@ Keep the logic in functions that return values, and `main` thin.
 
 - `blood pkg add csv --dry-run`, then without it. It may print `Grant`s: add them to `package.blood`, run it again.
 - `toolchain: "X.Y.Z"` in `package.blood` fixes the compiler of this project. Never change it unless asked. To move: commit, `blood rewrite --to X.Y.Z` shows the changes, `--apply` writes them, then run the check.
+- In `package.blood`, `caps` says what a package may touch and `grants` what its own packages may: a new one gets only what it needs.
+- `sql"SELECT … WHERE id = $id"` binds `$id` as a parameter: never build a query by joining strings.
 - «toolchain X is not installed»: tell the person, do not remove the line.
 
 ## Limits to say out loud

@@ -1,6 +1,7 @@
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../hud/hud_theme.dart';
 import '../../../../core/project_recipes/project_outcome.dart';
 import '../../../../core/project_recipes/recipe.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -9,6 +10,8 @@ import '../../../../core/widgets/outcomes/outcome_card.dart';
 import '../../../../core/widgets/outcomes/outcome_words.dart';
 import 'recipe_l10n.dart';
 import 'stack_row.dart';
+import '../../../../core/services/stack_logo.dart';
+import '../../../../core/widgets/stack_mark.dart';
 
 /// What is being made, as it takes shape: the drawing in the format chosen,
 /// with the project's name on it, and what there will be at the end. Beside
@@ -129,7 +132,18 @@ class OutcomePreview extends StatelessWidget {
         ],
         // What it is built with, for who wants to know: «Altre opzioni»
         // has the others.
-        if (!outcome.creative) PlanTag(recipe.labelIn(t)),
+        if (!outcome.creative)
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (recipeLogo(recipe) case final logo?)
+                StackMark(logo, size: 24),
+              PlanTag(recipe.labelIn(t)),
+              if (recipe.alpha) PlanTag(t.nppAlpha, color: HudTheme.amber),
+            ],
+          ),
       ],
     );
   }
