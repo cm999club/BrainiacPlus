@@ -201,11 +201,17 @@ final class CoreWindow: NSObject {
   // drawn, so the desktop around her stays usable.
 
   private func setHits(_ flat: [Double]) {
-    hits = stride(from: 0, to: flat.count - flat.count % 4, by: 4).map {
-      NSRect(
-        x: flat[$0], y: flat[$0 + 1],
-        width: flat[$0 + 2] - flat[$0], height: flat[$0 + 3] - flat[$0 + 1])
+    var rects: [NSRect] = []
+    var i = 0
+    while i + 3 < flat.count {
+      let left = flat[i]
+      let top = flat[i + 1]
+      let width: Double = flat[i + 2] - left
+      let height: Double = flat[i + 3] - top
+      rects.append(NSRect(x: left, y: top, width: width, height: height))
+      i += 4
     }
+    hits = rects
     pointerMoved()
   }
 
