@@ -78,7 +78,7 @@ CraftApp? _appFromBlock(Map<String, Object?> b) {
   // Third-party text that reaches the agent's context (`apps list`): one
   // short line, no control characters.
   final line = tagline is String ? _oneLine(tagline, 80) : null;
-  return CraftApp(
+  final app = CraftApp(
     id: id,
     name: cleanName,
     labelIt:
@@ -93,6 +93,10 @@ CraftApp? _appFromBlock(Map<String, Object?> b) {
         ? flatpak
         : null,
   );
+  for (final known in craftLauncherApps) {
+    if (known.id == id) return known.withLauncherInfo(app);
+  }
+  return app;
 }
 
 final _spaceLike = RegExp(r'[\t\n\r\v\f]+');

@@ -10463,17 +10463,44 @@
       }
     }
   },
-  "cafWindowUndo": "Il permesso vale anche per gli altri agenti di questo computer. Per toglierlo: in {app}, Edit, Preferences, «{section}», spegni «Allow Agent Control».",
-  "@cafWindowUndo": {
+  "cafWindowUndo": "Per toglierlo, premi di nuovo l'occhio.",
+  "cafWindowOthers": "Il permesso vale anche per gli altri agenti di questo computer.",
+  "cafWindowOpen": "{app}: l'agente lavora nella finestra",
+  "@cafWindowOpen": {
     "placeholders": {
       "app": {
-        "type": "String"
-      },
-      "section": {
         "type": "String"
       }
     }
   },
+  "cafWindowAllowsLoose": "Con «Permetti», BrainiacPlus apre {app} e l'agente lavora nella finestra, sotto i tuoi occhi. L'agente usa questa cartella, ma {app} non lo tiene chiuso lì dentro: nella finestra può aprire e salvare anche altrove.\n{folder}",
+  "@cafWindowAllowsLoose": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "cafWindowOwn": "L'agente lavora solo in una finestra di {app} aperta da BrainiacPlus. Se {app} è già aperta, chiudila prima: altrimenti l'agente continua a lavorare senza finestra.",
+  "@cafWindowOwn": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "cafWindowTakeBack": "L'agente lavora nella finestra, sotto i tuoi occhi, con questa cartella:\n{folder}\n\nSe togli il permesso, può ancora usare l'app, ma senza mostrare la finestra.",
+  "@cafWindowTakeBack": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "cafWindowRevoke": "Togli il permesso",
   "cafWindowAllow": "Permetti",
   "cafWindowCloseFirst": "Chiudi prima {app}, poi riprova.",
   "@cafWindowCloseFirst": {
@@ -10483,7 +10510,7 @@
       }
     }
   },
-  "cafWindowFailed": "Non sono riuscito a dare il permesso in {app}: {reason}",
+  "cafWindowFailed": "Non sono riuscito a cambiare il permesso in {app}: {reason}",
   "@cafWindowFailed": {
     "placeholders": {
       "app": {

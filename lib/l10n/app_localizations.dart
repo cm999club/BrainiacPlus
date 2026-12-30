@@ -21556,8 +21556,44 @@ abstract class AppLocalizations {
   /// No description provided for @cafWindowUndo.
   ///
   /// In it, this message translates to:
-  /// **'Il permesso vale anche per gli altri agenti di questo computer. Per toglierlo: in {app}, Edit, Preferences, «{section}», spegni «Allow Agent Control».'**
-  String cafWindowUndo(String app, String section);
+  /// **'Per toglierlo, premi di nuovo l\'occhio.'**
+  String get cafWindowUndo;
+
+  /// No description provided for @cafWindowOthers.
+  ///
+  /// In it, this message translates to:
+  /// **'Il permesso vale anche per gli altri agenti di questo computer.'**
+  String get cafWindowOthers;
+
+  /// No description provided for @cafWindowOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'{app}: l\'agente lavora nella finestra'**
+  String cafWindowOpen(String app);
+
+  /// No description provided for @cafWindowAllowsLoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Con «Permetti», BrainiacPlus apre {app} e l\'agente lavora nella finestra, sotto i tuoi occhi. L\'agente usa questa cartella, ma {app} non lo tiene chiuso lì dentro: nella finestra può aprire e salvare anche altrove.\n{folder}'**
+  String cafWindowAllowsLoose(String app, String folder);
+
+  /// No description provided for @cafWindowOwn.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente lavora solo in una finestra di {app} aperta da BrainiacPlus. Se {app} è già aperta, chiudila prima: altrimenti l\'agente continua a lavorare senza finestra.'**
+  String cafWindowOwn(String app);
+
+  /// No description provided for @cafWindowTakeBack.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente lavora nella finestra, sotto i tuoi occhi, con questa cartella:\n{folder}\n\nSe togli il permesso, può ancora usare l\'app, ma senza mostrare la finestra.'**
+  String cafWindowTakeBack(String folder);
+
+  /// No description provided for @cafWindowRevoke.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli il permesso'**
+  String get cafWindowRevoke;
 
   /// No description provided for @cafWindowAllow.
   ///
@@ -21574,7 +21610,7 @@ abstract class AppLocalizations {
   /// No description provided for @cafWindowFailed.
   ///
   /// In it, this message translates to:
-  /// **'Non sono riuscito a dare il permesso in {app}: {reason}'**
+  /// **'Non sono riuscito a cambiare il permesso in {app}: {reason}'**
   String cafWindowFailed(String app, String reason);
 
   /// No description provided for @cafUseWithAgent.

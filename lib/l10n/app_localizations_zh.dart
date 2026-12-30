@@ -13142,9 +13142,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String cafWindowUndo(String app, String section) {
-    return '此权限也适用于这台电脑上的其他智能体。如需取消:在 $app 中依次打开 Edit、Preferences、“$section”,关闭“Allow Agent Control”。';
+  String get cafWindowUndo => '如需取消,请再次点击眼睛图标。';
+
+  @override
+  String get cafWindowOthers => '此权限也适用于这台电脑上的其他智能体。';
+
+  @override
+  String cafWindowOpen(String app) {
+    return '$app:智能体在窗口中工作';
   }
+
+  @override
+  String cafWindowAllowsLoose(String app, String folder) {
+    return '点击“允许”后,BrainiacPlus 会打开 $app,智能体在窗口中当着你的面工作。智能体使用此文件夹,但 $app 不会把它限制在其中:在窗口中,它也可以在其他位置打开和保存文件。\n$folder';
+  }
+
+  @override
+  String cafWindowOwn(String app) {
+    return '智能体只在由 BrainiacPlus 打开的 $app 窗口中工作。如果 $app 已经打开,请先关闭它,否则智能体会继续在没有窗口的情况下工作。';
+  }
+
+  @override
+  String cafWindowTakeBack(String folder) {
+    return '智能体在窗口中当着你的面工作,使用此文件夹:\n$folder\n\n取消权限后,它仍可使用此应用,但不显示窗口。';
+  }
+
+  @override
+  String get cafWindowRevoke => '取消权限';
 
   @override
   String get cafWindowAllow => '允许';
@@ -13156,7 +13180,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String cafWindowFailed(String app, String reason) {
-    return '无法在 $app 中授予权限:$reason';
+    return '无法在 $app 中更改权限:$reason';
   }
 
   @override

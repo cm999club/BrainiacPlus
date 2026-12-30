@@ -11,23 +11,24 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/theme/app_icons.dart';
 import 'package:brainiac_plus/core/widgets/dialogs/room_dialog.dart';
 
-/// The folder to leave to agents in the app [id], while its window is closed
-/// to them; null when there is nothing to say. Read when the page opens and
-/// again at each click on the button: the switch is in the other app.
-final craftFolderToAllowProvider = FutureProvider.autoDispose
-    .family<String?, String>((ref, id) async {
+/// Whether agents work in the window of the app [id]; null when there is
+/// nothing to say. Read when the page opens and again at each click on the
+/// button: the permission is the other app's.
+final craftWindowAccessProvider = FutureProvider.autoDispose
+    .family<CraftWindowAccess?, String>((ref, id) async {
       final servers = ref.watch(
         extendedSettingsProvider.select((s) => s.mcpServers),
       );
       if (!enabledCraftIds(servers).contains(id)) return null;
-      return craftFolderToAllow(
+      return craftWindowAccess(
         servers.firstWhere((s) => s.name == id && isCraftServer(s)),
       );
     });
 
-/// Writes the person's permission; a seam for tests.
+/// Writes the person's permission, or takes it back with a null folder; a
+/// seam for tests.
 final letAgentsUseWindowProvider =
-    Provider<Future<void> Function(McpServerConfig config, String folder)>(
+    Provider<Future<void> Function(McpServerConfig config, String? folder)>(
       (ref) => letAgentsUseWindow,
     );
 
@@ -109,17 +110,25 @@ class _CraftAgentSwitchState extends ConsumerState<CraftAgentSwitch> {
         ],
       ),
     );
-    final folder = ref.watch(craftFolderToAllowProvider(widget.app.id)).value;
-    if (folder == null) return row;
+    final access = ref.watch(craftWindowAccessProvider(widget.app.id)).value;
+    if (access == null) return row;
+    final name = widget.app.name;
     return Row(
       children: [
         Expanded(child: row),
         IconButton(
           key: ValueKey('craft-window-${widget.app.id}'),
-          onPressed: () => _explain(folder),
-          icon: const Icon(AppIcons.visibilityOff, size: 16),
-          color: Colors.amber,
-          tooltip: context.l10n.cafWindowClosed(widget.app.name),
+          onPressed: () => _explain(access),
+          icon: Icon(
+            access.allowed ? AppIcons.visibilityOn : AppIcons.visibilityOff,
+            size: 16,
+          ),
+          color: access.allowed
+              ? Colors.white.withValues(alpha: 0.75)
+              : Colors.amber,
+          tooltip: access.allowed
+              ? context.l10n.cafWindowOpen(name)
+              : context.l10n.cafWindowClosed(name),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
         ),
@@ -127,28 +136,32 @@ class _CraftAgentSwitchState extends ConsumerState<CraftAgentSwitch> {
     );
   }
 
-  /// The permission is the person's: this says what it opens, and only
-  /// «Permetti» writes it.
-  Future<void> _explain(String folder) async {
+  /// The permission is the person's: this says what it opens, and only the
+  /// button of the dialog gives it or takes it back.
+  Future<void> _explain(CraftWindowAccess access) async {
     final t = context.l10n;
     final name = widget.app.name;
+    final folder = access.folder;
     final messenger = ScaffoldMessenger.of(context);
     final yes = await roomConfirm(
       context,
-      title: t.cafWindowClosed(name),
-      icon: AppIcons.visibilityOff,
+      title: access.allowed ? t.cafWindowOpen(name) : t.cafWindowClosed(name),
+      icon: access.allowed ? AppIcons.visibilityOn : AppIcons.visibilityOff,
       body: [
-        t.cafWindowWhy,
-        t.cafWindowAllows(name, folder),
-        // The words of the app's own preferences, in English.
-        t.cafWindowUndo(
-          name,
-          widget.app.id == 'photocraft' ? 'AI Integrations' : 'AI Agents',
-        ),
+        if (access.allowed)
+          t.cafWindowTakeBack(folder)
+        else ...[
+          t.cafWindowWhy,
+          access.fenced
+              ? t.cafWindowAllows(name, folder)
+              : t.cafWindowAllowsLoose(name, folder),
+          access.ownWindow ? t.cafWindowOwn(name) : t.cafWindowOthers,
+          t.cafWindowUndo,
+        ],
       ].join('\n\n'),
       go: RoomAction(
         key: const ValueKey('craft-window-allow'),
-        label: t.cafWindowAllow,
+        label: access.allowed ? t.cafWindowRevoke : t.cafWindowAllow,
         onPressed: () {},
         tone: RoomActionTone.primary,
       ),
@@ -161,7 +174,7 @@ class _CraftAgentSwitchState extends ConsumerState<CraftAgentSwitch> {
       final servers = ref.read(extendedSettingsProvider).mcpServers;
       await ref.read(letAgentsUseWindowProvider)(
         servers.firstWhere((s) => s.name == widget.app.id && isCraftServer(s)),
-        folder,
+        access.allowed ? null : folder,
       );
     } on CraftAppOpen {
       failed = t.cafWindowCloseFirst(name);
@@ -171,6 +184,6 @@ class _CraftAgentSwitchState extends ConsumerState<CraftAgentSwitch> {
     if (failed != null) {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     }
-    if (mounted) ref.invalidate(craftFolderToAllowProvider(widget.app.id));
+    if (mounted) ref.invalidate(craftWindowAccessProvider(widget.app.id));
   }
 }

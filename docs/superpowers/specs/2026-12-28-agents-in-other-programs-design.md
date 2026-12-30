@@ -35,7 +35,7 @@ indicatori.
 |---|---|---|
 | Blender | cornice, etichetta, puntatore e riquadri sugli oggetti cambiati | script nell'addon BlenderMCP già in uso (`blender_overlay.dart`) |
 | VectorCraft | come sopra, più puntatore e riquadri sopra la sua finestra (GNOME) | `ui_inspect` + estensione GNOME (`agent_marks.js`) |
-| Altre app ArtCraft | il documento che cambia, la selezione | è l'app a lavorare nella sua finestra |
+| Altre app ArtCraft | il documento che cambia, la selezione | è l'app a lavorare nella sua finestra (§6) |
 | Browser | il puntatore | c'era già (`rules/browser.md`) |
 | Sculta e gli altri MCP | niente | non hanno una finestra da raggiungere |
 
@@ -96,3 +96,34 @@ indicatori.
   aperta: il lavoro si vede nella card.
 - macOS e Windows: solo le prove automatiche. Le app ArtCraft e l'estensione
   sono solo Linux; la card e l'indicatore di Blender non usano niente di Linux.
+
+## 6. Nella finestra aperta, app per app (2026-12-30)
+
+La persona dà il permesso con l'occhio accanto a «Usa con l'agente» e con lo
+stesso occhio lo toglie. Dove ogni app tiene il permesso è scritto in una
+tabella sola, `craft_window_doors.dart`: un'app nuova = una riga, misurata
+con una home finta.
+
+| App | Permesso | Come entra l'agente |
+|---|---|---|
+| PhotoCraft, DesignCraft, VectorCraft, WordCraft, FigCraft, TextureCraft, MaterialCraft | nelle impostazioni dell'app, col suo interruttore | l'app pubblica porta e token; la riga di comando li trova se riceve le stesse cartelle (PhotoCraft vuole porta e token) |
+| CADCraft, DeckCraft, EffectCraft, LightCraft | nelle impostazioni dell'app, più l'interruttore della suite nella copia privata del Flatpak | come sopra; solo da Flatpak, un'AppImage userebbe la copia del Launcher |
+| FilmCraft, GridCraft, SoundCraft, SolidCraft, AniCraft | `~/.brainiac/craft_windows.json` | solo in una finestra aperta da BrainiacPlus con `--control` e un segreto nell'ambiente; se l'app è già aperta si lavora senza finestra |
+| PdfCraft | nessuno | il suo server non ha modo di raggiungere la finestra |
+
+- LightCraft, FilmCraft, GridCraft, SoundCraft e SolidCraft non tengono
+  l'agente nella cartella scelta: il dialogo lo dice prima del permesso.
+- FigCraft, TextureCraft, MaterialCraft, AniCraft e SolidCraft ora hanno un
+  profilo MCP (`craftLauncherApps`): prima l'agente non poteva usarle. La
+  riga di comando di SolidCraft non parte senza il programma accanto, quindi
+  se ne estraggono due (circa 600 MB in `~/.brainiac/craft_cli`).
+- Gli altri programmi con un server MCP lavorano dove decide il loro server.
+  La card mostra l'immagine del lavoro se il server è fidato e ha uno
+  strumento che la fa senza cambiare niente (`pictureCallOf`).
+- Il puntatore sopra la finestra resta di VectorCraft e DesignCraft.
+
+Verificato su Linux con le 16 app vere, ognuna su uno schermo nascosto e con
+una home finta: permesso, apertura, collegamento alla finestra, risposta
+(`test/live/craft_window_live_check_test.dart`). Non provato: lo schermo
+GNOME vero, le AppImage delle app che qui sono Flatpak. Su macOS e Windows
+solo le prove automatiche: lì queste app non si avviano da BrainiacPlus.

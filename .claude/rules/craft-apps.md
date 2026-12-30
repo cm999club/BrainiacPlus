@@ -20,8 +20,14 @@ Launcher. Codice in `lib/features/craft_apps/`.
 - flatpak si legge solo quando serve: costa.
 - Mai `--headless` nel server MCP di un'app: con quello la persona non vede
   l'agente lavorare nella finestra aperta (utente, 2026-12-28). Chi lascia
-  entrare gli agenti è lei, nell'app o nel Launcher: noi non tocchiamo
-  quell'interruttore.
+  entrare gli agenti è lei, nell'app, nel Launcher o con l'occhio accanto a
+  «Usa con l'agente» (che toglie anche il permesso): noi non tocchiamo
+  quell'interruttore senza il suo clic.
+- Come si entra nella finestra di ogni app sta solo in
+  `craft_window_doors.dart`: una riga per app, misurata con una home finta
+  (`CRAFT_WINDOW_LIVE=<id> flutter test
+  test/live/craft_window_live_check_test.dart`, su un Xvfb). Il segreto di
+  una finestra aperta da noi va nell'ambiente, mai negli argomenti.
 - Un'app installata come **AppImage** si collega con la riga di comando che ha
   dentro (`craft_appimage_cli.dart`: una copia per versione in
   `~/.brainiac/craft_cli/<id>/`), chiusa in bubblewrap con le stesse cartelle
