@@ -117,6 +117,10 @@ String moreFailingTestsLine(int hidden) => '…and $hidden more failing tests';
 
 final _moreFailingTests = RegExp(r'^…and (\d+) more failing tests$');
 
+/// How the check of a creative project says that `exports/` is empty: the
+/// closing line of the run reads it back.
+const nothingDeliveredLine = 'exports/ has no finished file';
+
 VerifyFact classifyVerify(ToolResult result) {
   final out = result.output;
   final toolchain = RegExp(r'VERIFY \(([^)]+)\)').firstMatch(out)?.group(1);

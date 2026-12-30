@@ -13,9 +13,36 @@ import 'package:path/path.dart' as p;
 
 enum CraftAppKind { app, launcher }
 
+/// Tried on DesignCraft 0.23.0 without a window, 2026-12-29: an A4 page with a
+/// background, a picture and a title, saved and exported to PDF and PNG.
+const _designcraftHow =
+    'designcraft, from an empty page to the finished files (all of it fits in '
+    'one mcp_script; each step is execute {command, params}):\n'
+    '1. file.new {preset:"A4", facingPages:false, bleed:8.5}. Lengths are '
+    'points: A4 is 595x842.\n'
+    '2. frame.create {rect:[x0,y0,x1,y1], content:"unassigned"|"graphic"|'
+    '"text", text} gives {id}. Background first: later frames go on top.\n'
+    '3. object.color {color:"#rrggbb", ids:[id]} fills a frame.\n'
+    '4. Picture: file.place {path, frame:id}, then object.fit '
+    '{mode:"fillProportionally", ids:[id]}.\n'
+    '5. Type: selection.set {ids:[id]}, then type.char {attrs:{size:56}}, '
+    'type.align {align:"center"} and, for the colour of the letters, '
+    'object.color {color, text:true} without ids. In inspect_document a story '
+    'with overset:true does not fit its frame.\n'
+    '6. save_document {path} in assets/designcraft/, file.exportPdf {path, '
+    'bleed:true, marks:true} and file.exportPng {path, ppi:150} in exports/. '
+    'Absolute paths.\n'
+    'Other commands: list_commands {filter:"word"}, never without a filter. '
+    'If a date, a place or a contact is needed and nobody gave it, ask first: '
+    'never invent it.';
+
 /// I fatti MCP di un'app: cosa il modello può chiamare e come si avvia.
 class CraftMcpProfile {
-  const CraftMcpProfile({required this.allowedTools, this.rootsSince});
+  const CraftMcpProfile({
+    required this.allowedTools,
+    this.rootsSince,
+    this.how,
+  });
 
   /// Lista + esegui + ispeziona + apri + salva: pochi KB invece delle
   /// centinaia di schemi che ogni server espone (lightcraft da solo 168 KB).
@@ -27,6 +54,11 @@ class CraftMcpProfile {
   /// root dei progetti sono più d'una e wordcraft rifiuta il flag ripetuto.
   /// Il confine resta il sandbox (`--filesystem` per root, o bubblewrap).
   final String? rootsSince;
+
+  /// The road from an empty document to a finished file, with commands tried
+  /// on the real app: without it a local model spends its whole run looking
+  /// for them. In the project's context while the app's tools are on.
+  final String? how;
 }
 
 class CraftApp {
@@ -259,6 +291,7 @@ const List<CraftApp> craftSuite = [
     repo: 'storytold/designcraft',
     mcp: CraftMcpProfile(
       rootsSince: '0.10.0',
+      how: _designcraftHow,
       allowedTools: [
         'agent_folders',
         'list_commands',

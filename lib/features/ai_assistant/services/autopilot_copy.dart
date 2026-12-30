@@ -45,7 +45,9 @@ String noteProgressing(List<String> changed, {required bool verifyFirst}) =>
 
 String noteActing(List<String> actions) =>
     'The segment ended at its step limit. Continue the same task from '
-    'where you left off. You already did: ${actions.take(8).join(', ')}.';
+    'where you left off. You already did: ${actions.take(8).join(', ')}. '
+    'What you made in an app stays there only while it is open: save it in '
+    'the project before you go on.';
 
 String noteRefused(List<String> refusals) =>
     'These calls were refused and will be refused again in this run: '

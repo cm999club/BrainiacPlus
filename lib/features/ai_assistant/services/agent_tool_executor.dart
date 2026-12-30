@@ -13,6 +13,7 @@ import '../../../core/services/github/project_repo.dart';
 import '../../../core/services/cloud/project_env_file.dart';
 import '../../../core/services/process_runner.dart';
 import '../../../core/services/project_kind.dart';
+import '../../../core/project_recipes/app_type.dart';
 import '../../../core/services/project_manifest.dart';
 import '../../../core/services/stack_detector.dart';
 import '../../../core/platform/package_service.dart';
@@ -68,7 +69,11 @@ import 'file_checkpoint.dart';
 import 'type_api_notes.dart';
 import 'images_tool.dart';
 import 'verify_facts.dart'
-    show moreFailingTestsLine, splitTestName, testFailureLine;
+    show
+        moreFailingTestsLine,
+        nothingDeliveredLine,
+        splitTestName,
+        testFailureLine;
 import '../models/execution_policy.dart';
 import 'attached_roots.dart';
 import '../vault/vault_privacy.dart'
@@ -3138,8 +3143,10 @@ class AgentToolExecutor {
   static const _maxScriptChars = 20000;
 
   /// How much of one MCP result reaches a script (not the model): enough for
-  /// a big listing, not enough to fill the sandbox's memory.
-  static const _scriptResultChars = 200000;
+  /// a big listing, not enough to fill the sandbox's memory. It was 200,000,
+  /// and DesignCraft lists its commands in 240,527: the JSON came cut in the
+  /// middle and no script could read it.
+  static const _scriptResultChars = 2000000;
 
   /// What a script's run says back to the model: the same ceiling as an MCP
   /// result, which is the size this tool exists to stay under.
@@ -3223,6 +3230,16 @@ class AgentToolExecutor {
         ),
         mcpOutputLimit: _scriptResultChars,
       );
+      // Half a JSON is worse than none: the script would fail on a
+      // character instead of on the size.
+      if (inner.ok && inner.output.length > _scriptResultChars) {
+        return (
+          ok: false,
+          text:
+              'The result is longer than $_scriptResultChars characters: ask '
+              'for less (a filter, a page, one item).',
+        );
+      }
       return (ok: inner.ok, text: inner.output);
     });
 
@@ -3234,7 +3251,9 @@ class AgentToolExecutor {
       final shown = printed.isEmpty ? '(the script printed nothing)' : printed;
       return ToolResult(
         call: call,
-        ok: true,
+        // A script that caught the error of every call it made did nothing:
+        // its step is not a success.
+        ok: run.calls == 0 || run.failedCalls < run.calls,
         output: '${_clipped(shown, _scriptOutputChars)}\n$tally',
       );
     }
@@ -3249,7 +3268,11 @@ class AgentToolExecutor {
     return ToolResult(
       call: call,
       ok: false,
-      output: 'Script failed:\n$tail$before\n$tally',
+      // The reason on the first line: it is the one the chat shows and the
+      // autopilot compares between two segments.
+      output:
+          'Script failed: ${run.reason.isEmpty ? '' : '${run.reason}\n'}'
+          '$tail$before\n$tally',
     );
   }
 
@@ -4672,22 +4695,52 @@ class AgentToolExecutor {
     final gate =
         verifyCommandForKind(kind, projectDir) ??
         commandsForKind(kind, projectDir).build?.replaceFirst('exec ', '');
-    return _verifyGate(call, kind, gate);
+    return _verifyGate(call, kind, gate, projectDir: projectDir);
+  }
+
+  /// What a creative project has in `exports/`, for the check that has no
+  /// command to run: the finished files are the only fact there is. Empty
+  /// for every other project.
+  String _creativeDelivery(String projectDir) {
+    if (ProjectManifest.load(projectDir)?.type != AppType.creative.name) {
+      return '';
+    }
+    final names = <String>[];
+    try {
+      for (final e in Directory(
+        p.join(projectDir, 'exports'),
+      ).listSync(followLinks: false)) {
+        final name = p.basename(e.path);
+        if (e is File && !name.startsWith('.')) names.add(name);
+      }
+    } on FileSystemException {
+      // No folder: nothing finished.
+    }
+    if (names.isEmpty) {
+      return '\n$nothingDeliveredLine: what brief.md asks to deliver is not '
+          'made yet. If that is the task, go on and make it; if not, say in '
+          'the summary that it is still to do.';
+    }
+    names.sort();
+    return '\nexports/ holds: ${names.take(8).join(', ')}'
+        '${names.length > 8 ? ', …' : ''}.';
   }
 
   /// Runs [gate] (guarded) as the QA gate; null = no automated check.
   Future<ToolResult> _verifyGate(
     AgentToolCall call,
     ProjectKind kind,
-    String? gate,
-  ) async {
+    String? gate, {
+    String? projectDir,
+  }) async {
     if (gate == null) {
       return ToolResult(
         call: call,
         ok: true,
         output:
             'VERIFY (${kind.label}): no automated toolchain gate exists — '
-            'treat the work as UNVERIFIED and say so in the summary.',
+            'treat the work as UNVERIFIED and say so in the summary.'
+            '${projectDir == null ? '' : _creativeDelivery(projectDir)}',
       );
     }
     try {

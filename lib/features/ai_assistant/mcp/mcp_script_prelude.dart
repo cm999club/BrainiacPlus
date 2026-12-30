@@ -16,10 +16,11 @@
 ///
 /// The wire is one JSON object per line. Python → Dart:
 /// `{"t":"call","id":n,"name":"mcp__s__t","args":{…}}` and at last
-/// `{"t":"end","ok":bool,"out":"…","err":"…"}`. Dart → Python:
+/// `{"t":"end","ok":bool,"out":"…","err":"…","why":"…"}`, where `why` is the
+/// error in one line. Dart → Python:
 /// `{"id":n,"ok":bool,"text":"…"}`.
 const mcpScriptPrelude = r'''
-import io, json, os, resource, sys, traceback
+import io, json, linecache, os, resource, sys, traceback
 
 for _res, _val in (
     (resource.RLIMIT_CPU, 60),
@@ -48,6 +49,47 @@ class ToolError(Exception):
     """A tool call that failed or was refused; str() is the reason."""
 
 
+class ToolText(str):
+    """What a tool answered. Text, and also the JSON object it holds:
+    r["key"], r.get("key") and r.json() read it, json.loads(r) still works."""
+
+    def json(self):
+        if not hasattr(self, "_parsed"):
+            try:
+                self._parsed = json.loads(self)
+            except ValueError:
+                raise TypeError(
+                    "the tool answered text, not JSON: %r" % str(self)[:80]
+                ) from None
+        return self._parsed
+
+    def _object(self):
+        value = self.json()
+        if not isinstance(value, dict):
+            raise TypeError(
+                "the tool answered a JSON %s, not an object: use r.json()"
+                % type(value).__name__
+            )
+        return value
+
+    def get(self, key, default=None):
+        return self._object().get(key, default)
+
+    def keys(self):
+        return self._object().keys()
+
+    def values(self):
+        return self._object().values()
+
+    def items(self):
+        return self._object().items()
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            return self._object()[key]
+        return str.__getitem__(self, key)
+
+
 _next_id = 0
 
 
@@ -69,7 +111,7 @@ def call_tool(name, args=None):
     reply = json.loads(line)
     if not reply.get("ok"):
         raise ToolError(reply.get("text", ""))
-    return reply.get("text", "")
+    return ToolText(reply.get("text", ""))
 
 
 def _function(spec):
@@ -101,20 +143,55 @@ with open("/box/tools.json", encoding="utf-8") as _f:
     for _spec in json.load(_f):
         _ns[_spec["py"]] = _function(_spec)
 
-_ok, _err = True, ""
+
+def _why(error):
+    """The error in one line: what it is, not where."""
+    said = traceback.format_exception_only(type(error), error)[-1]
+    return " ".join(said.split())[:300]
+
+
+def _where(error):
+    """The traceback, with only the lines of the script itself."""
+    frames = [
+        f
+        for f in traceback.extract_tb(error.__traceback__)
+        if f.filename == "script.py"
+    ]
+    head = ["Traceback (most recent call last):\n"] if frames else []
+    return "".join(
+        head
+        + traceback.format_list(frames)
+        + traceback.format_exception_only(type(error), error)
+    )
+
+
+_ok, _err, _reason = True, "", ""
 try:
     with open("/box/script.py", encoding="utf-8") as _f:
         _code = _f.read()
+    # The traceback shows the line that failed, not only its number.
+    linecache.cache["script.py"] = (
+        len(_code),
+        None,
+        _code.splitlines(True),
+        "script.py",
+    )
     exec(compile(_code, "script.py", "exec"), _ns)
 except SystemExit as _e:
     if _e.code not in (None, 0):
         _ok, _err = False, "SystemExit(%r)" % (_e.code,)
-except BaseException:
-    _ok, _err = False, traceback.format_exc()
+except BaseException as _e:
+    _ok, _err, _reason = False, _where(_e), _why(_e)
 
 _wire_out.write(
     json.dumps(
-        {"t": "end", "ok": _ok, "out": _buf.getvalue()[:_OUT_LIMIT], "err": _err}
+        {
+            "t": "end",
+            "ok": _ok,
+            "out": _buf.getvalue()[:_OUT_LIMIT],
+            "err": _err,
+            "why": _reason,
+        }
     )
     + "\n"
 )

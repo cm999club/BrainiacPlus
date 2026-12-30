@@ -2055,7 +2055,8 @@ aggiungere altre chiamate nella stessa risposta.''';
       if (fact.kind == VerifyKind.noGate) {
         noGate =
             'non verificato: nessun controllo automatico per '
-            '${fact.toolchain ?? 'questo progetto'}';
+            '${fact.toolchain ?? 'questo progetto'}'
+            '${result.output.contains(nothingDeliveredLine) ? '; in exports/ non c\'è ancora nessun file finito' : ''}';
       }
       if (result.ok) {
         _updateGate(call, dirty);

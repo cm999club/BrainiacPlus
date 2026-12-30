@@ -210,6 +210,8 @@ class _ToolWorkCardState extends ConsumerState<ToolWorkCard> {
       OperationPhase.stopped => (LucideIcons.square, HudTheme.amber),
       OperationPhase.failed ||
       OperationPhase.refused => (LucideIcons.triangleAlert, HudTheme.amber),
+      // «43 operations · 2 failed» is not a green tick, whatever came last.
+      _ when work.failed > 0 => (LucideIcons.triangleAlert, HudTheme.amber),
       _ => (LucideIcons.check, HudTheme.ok),
     };
   }

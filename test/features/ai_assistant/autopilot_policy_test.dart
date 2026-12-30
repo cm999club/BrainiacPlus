@@ -1371,6 +1371,59 @@ void main() {
       expect(first.lastToolError, isNull);
     });
 
+    group('uno script', () {
+      const script = AgentToolCall(tool: ToolType.mcpScript, content: 'x()');
+      AgentRunResult scripts(
+        List<String> errors, {
+        bool thenOk = false,
+      }) => segment([
+        for (final e in errors)
+          [
+            failed(
+              script,
+              'Script failed: $e\nTraceback\n[mcp_script: 2 calls, 1 failed]',
+            ),
+          ],
+        if (thenOk)
+          [
+            const ToolResult(
+              call: script,
+              ok: true,
+              output: 'fatto\n[mcp_script: 1 call, 0 failed]',
+            ),
+          ],
+      ]);
+
+      test('due errori diversi non sono lo stesso errore', () {
+        final (_, first) = decideAt(
+          scripts(['ToolError: unknown argument `id`']),
+          AutopilotLedger.start(t0),
+        );
+        final (move, _) = decideAt(
+          scripts(['AttributeError: no attribute `get`']),
+          first,
+        );
+        expect(move, isA<ContinueMove>());
+      });
+
+      test('lo stesso errore due volte ferma, e si legge quale', () {
+        final (_, first) = decideAt(
+          scripts(['ToolError: no room']),
+          AutopilotLedger.start(t0),
+        );
+        final (move, _) = decideAt(scripts(['ToolError: no room']), first);
+        expect((move as AskMove).text, contains('ToolError: no room'));
+      });
+
+      test('un errore superato da uno script riuscito non si ricorda', () {
+        final (_, first) = decideAt(
+          scripts(['ToolError: no room'], thenOk: true),
+          AutopilotLedger.start(t0),
+        );
+        expect(first.lastToolError, isNull);
+      });
+    });
+
     test('il testo lungo dell\'errore si accorcia nella chat', () {
       final long = 'x' * 400;
       final (_, first) = decideAt(

@@ -19,6 +19,7 @@ class ScriptRun {
     required this.ok,
     required this.output,
     this.error = '',
+    this.reason = '',
     this.calls = 0,
     this.failedCalls = 0,
   });
@@ -32,6 +33,11 @@ class ScriptRun {
   /// Why it did not end well: the traceback, the time limit, a sandbox that
   /// would not start. Empty when [ok].
   final String error;
+
+  /// The exception in one line («AttributeError: …»), without where it
+  /// happened: what the person reads, and what tells two failures apart.
+  /// Empty when [error] is not a traceback.
+  final String reason;
 
   /// Tool calls the script made, and how many of them failed or were
   /// refused (a refused one is a failure the script saw as ToolError).
@@ -203,6 +209,7 @@ class BwrapPythonSandbox implements ScriptSandbox {
               ok: message['ok'] == true,
               output: '${message['out'] ?? ''}',
               error: '${message['err'] ?? ''}',
+              reason: '${message['why'] ?? ''}',
               calls: calls,
               failedCalls: failed,
             );
