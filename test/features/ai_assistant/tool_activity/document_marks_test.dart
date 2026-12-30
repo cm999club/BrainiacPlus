@@ -127,6 +127,8 @@ void main() {
       }),
     )!;
     expect(page.items[8]!.name, 'rectangle');
+    // Two corners, as the real app writes them: 200 wide, 150 tall.
+    expect(page.items[8]!.at, const Rect.fromLTRB(100, 100, 300, 250));
     expect(page.page, const Rect.fromLTWH(0, 0, 612, 792));
 
     final slide = documentLayoutOf(
@@ -213,6 +215,31 @@ void main() {
       expect(at.width, closeTo(328, 1));
       expect(windowViewOf(inspect(rotation: 15)), isNull);
       expect(windowViewOf('{"canvasRect": null}'), isNull);
+    });
+
+    test('DesignCraft: the frame where the real window drew it', () {
+      Map<String, Object?> inspect() => {
+        'window': [1296.0, 766.0],
+        'canvasRect': [80.0, 78.0, 944.0, 645.0],
+        'currentPage': 0,
+        'dialog': null,
+        'view': {
+          'origin': {'x': -398.28509177158475, 'y': -58.97651585145553},
+          'zoom': 0.6782360643471753,
+          'rotation': 0,
+        },
+      };
+      final at = windowViewOf(
+        jsonEncode(inspect()),
+      )!.place(const Rect.fromLTRB(120, 250, 475, 600))!;
+      expect(at.left, closeTo(431, 1.5));
+      expect(at.right, closeTo(672, 1.5));
+      expect(at.bottom, closeTo(524, 1.5));
+      expect(windowViewOf(jsonEncode(inspect()..['currentPage'] = 1)), isNull);
+      expect(
+        windowViewOf(jsonEncode(inspect()..['dialog'] = 'preferences')),
+        isNull,
+      );
     });
 
     test('only what is in sight is sent, and a secret is not', () async {

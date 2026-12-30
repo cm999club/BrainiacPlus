@@ -10460,6 +10460,57 @@
       }
     }
   },
+  "cafWindowClosed": "{app}: non vedi l'agente al lavoro",
+  "@cafWindowClosed": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "cafWindowWhy": "L'agente può usare l'app, ma lavora senza mostrare la finestra.",
+  "cafWindowAllows": "Con «Permetti», BrainiacPlus apre {app} e l'agente lavora nella finestra, sotto i tuoi occhi. Nella finestra apre e salva solo dentro questa cartella:\n{folder}",
+  "@cafWindowAllows": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "cafWindowUndo": "Il permesso vale anche per gli altri agenti di questo computer. Per toglierlo: in {app}, Edit, Preferences, «{section}», spegni «Allow Agent Control».",
+  "@cafWindowUndo": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "cafWindowAllow": "Permetti",
+  "cafWindowCloseFirst": "Chiudi prima {app}, poi riprova.",
+  "@cafWindowCloseFirst": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "cafWindowFailed": "Non sono riuscito a dare il permesso in {app}: {reason}",
+  "@cafWindowFailed": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "cafUseWithAgent": "Usa con l'agente",
   "cafStatusUnknown": "stato sconosciuto",
   "cafNotInstalled": "non installata",

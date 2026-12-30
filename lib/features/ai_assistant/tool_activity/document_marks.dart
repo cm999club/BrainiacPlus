@@ -63,10 +63,14 @@ DocumentLayout? documentLayoutOf(String text) {
   if (json is! Map) return null;
   final items = <int, DocumentItem>{};
 
-  void add(Object? entry, String boundsKey) {
+  void add(Object? entry, String boundsKey, {bool corners = false}) {
     if (entry is! Map) return;
     final id = entry['id'];
-    final at = _rect(entry[boundsKey]);
+    var at = _rect(entry[boundsKey]);
+    // DesignCraft writes the two corners, not a corner and a size.
+    if (corners && at != null) {
+      at = Rect.fromLTRB(at.left, at.top, at.width, at.height);
+    }
     if (id is! int || at == null || at.isEmpty) return;
     items[id] = (
       name: _nameOf(entry),
@@ -108,7 +112,7 @@ DocumentLayout? documentLayoutOf(String text) {
           : null;
       if (page == null) return null;
       for (final i in (spread['items'] as List?) ?? const []) {
-        add(i, 'bounds');
+        add(i, 'bounds', corners: true);
       }
       return DocumentLayout(key: '$title', page: page, items: items);
     // VectorCraft: with more artboards the picture may be of any of them.
@@ -268,8 +272,9 @@ class WindowView {
   }
 }
 
-/// Read from VectorCraft's `ui_inspect`. Null for a turned canvas, a second
-/// document window, or a program that does not say it.
+/// Read from the `ui_inspect` of VectorCraft and DesignCraft. Null for a
+/// turned canvas, a second document window, a dialog in front, or a program
+/// that does not say it (PhotoCraft does not say where its canvas is).
 WindowView? windowViewOf(String text) {
   final Object? json;
   try {
@@ -293,6 +298,28 @@ WindowView? windowViewOf(String text) {
       window: Size(w.toDouble(), h.toDouble()),
       canvas: canvas,
       center: (x: x.toDouble(), y: y.toDouble()),
+      zoom: zoom.toDouble(),
+    );
+  }
+  // DesignCraft: the point of the spread in the corner of the canvas. Only
+  // the first page, the one the marks speak of.
+  if (json case {
+    'window': [final num w, final num h],
+    'canvasRect': final List canvasRect,
+    'currentPage': 0,
+    'dialog': null,
+    'view': {
+      'origin': {'x': final num x, 'y': final num y},
+      'zoom': final num zoom,
+      'rotation': 0 || 0.0,
+    },
+  } when zoom > 0) {
+    final canvas = _rect(canvasRect);
+    if (canvas == null || canvas.isEmpty) return null;
+    return WindowView(
+      window: Size(w.toDouble(), h.toDouble()),
+      canvas: canvas,
+      center: (x: x + canvas.width / 2 / zoom, y: y + canvas.height / 2 / zoom),
       zoom: zoom.toDouble(),
     );
   }

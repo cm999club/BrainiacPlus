@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../craft_apps/craft_window_link.dart' show craftAtWindow;
 import '../../settings/providers/extended_settings_provider.dart';
 import 'mcp_registry.dart';
 
@@ -11,7 +12,7 @@ import 'mcp_registry.dart';
 /// process, and rebuilding the registry on every settings read would respawn
 /// them. It is refreshed explicitly via [mcpConnectionProvider] instead.
 final mcpRegistryProvider = Provider<McpRegistry>((ref) {
-  final registry = McpRegistry();
+  final registry = McpRegistry(place: craftAtWindow);
   ref.onDispose(registry.disposeAll);
   return registry;
 });

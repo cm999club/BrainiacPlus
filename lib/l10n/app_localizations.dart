@@ -21595,6 +21595,48 @@ abstract class AppLocalizations {
   /// **'Esiste già un server MCP «{name}» che non è della suite: toglilo in {path} e, se ti serve, aggiungilo di nuovo con un altro nome.'**
   String cafMcpClash(String name, String path);
 
+  /// No description provided for @cafWindowClosed.
+  ///
+  /// In it, this message translates to:
+  /// **'{app}: non vedi l\'agente al lavoro'**
+  String cafWindowClosed(String app);
+
+  /// No description provided for @cafWindowWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente può usare l\'app, ma lavora senza mostrare la finestra.'**
+  String get cafWindowWhy;
+
+  /// No description provided for @cafWindowAllows.
+  ///
+  /// In it, this message translates to:
+  /// **'Con «Permetti», BrainiacPlus apre {app} e l\'agente lavora nella finestra, sotto i tuoi occhi. Nella finestra apre e salva solo dentro questa cartella:\n{folder}'**
+  String cafWindowAllows(String app, String folder);
+
+  /// No description provided for @cafWindowUndo.
+  ///
+  /// In it, this message translates to:
+  /// **'Il permesso vale anche per gli altri agenti di questo computer. Per toglierlo: in {app}, Edit, Preferences, «{section}», spegni «Allow Agent Control».'**
+  String cafWindowUndo(String app, String section);
+
+  /// No description provided for @cafWindowAllow.
+  ///
+  /// In it, this message translates to:
+  /// **'Permetti'**
+  String get cafWindowAllow;
+
+  /// No description provided for @cafWindowCloseFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi prima {app}, poi riprova.'**
+  String cafWindowCloseFirst(String app);
+
+  /// No description provided for @cafWindowFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a dare il permesso in {app}: {reason}'**
+  String cafWindowFailed(String app, String reason);
+
   /// No description provided for @cafUseWithAgent.
   ///
   /// In it, this message translates to:
