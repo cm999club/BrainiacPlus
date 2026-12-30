@@ -35186,4 +35186,258 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get publishAskPush => 'Enviar';
+
+  @override
+  String get akTitle => 'Ferramentas e skills';
+
+  @override
+  String get akNoneNote =>
+      'Sem escolha usa as ferramentas do agente e os servidores MCP que você marcou como confiáveis. O WhatsApp fica fechado.';
+
+  @override
+  String get akOnlyTheseNote =>
+      'Além das ferramentas do agente, usa só o que você vê aqui.';
+
+  @override
+  String get akAddServer => 'Servidores MCP';
+
+  @override
+  String get akAddSkill => 'Skills';
+
+  @override
+  String get akPickerTitle => 'O que pode usar';
+
+  @override
+  String get akPickerSub =>
+      'Só para esta automação, e você muda quando quiser.';
+
+  @override
+  String get akDone => 'Concluir';
+
+  @override
+  String get akCancel => 'Cancelar';
+
+  @override
+  String akRemove(String name) {
+    return 'Remover $name';
+  }
+
+  @override
+  String akEditItem(String name) {
+    return 'Alterar $name';
+  }
+
+  @override
+  String get akAllTools => 'Todas as ferramentas';
+
+  @override
+  String akSomeTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '1 ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get akChooseTools => 'Escolher quais ferramentas';
+
+  @override
+  String get akModeAuto => 'Age sozinha';
+
+  @override
+  String get akModeAsk => 'Pergunta a você';
+
+  @override
+  String get akModeAutoNote =>
+      'Cada ferramenta escolhida roda sem perguntar, mesmo com você longe do computador.';
+
+  @override
+  String get akModeAskTrustedNote =>
+      'As leituras rodam sozinhas. Antes de mudar algo espera o seu sim, no Core ou no chat, por 5 minutos.';
+
+  @override
+  String get akModeAskNote =>
+      'O servidor não é confiável: cada chamada espera o seu sim, no Core ou no chat, por 5 minutos.';
+
+  @override
+  String get akUntrustedAuto =>
+      'Este servidor não é confiável. Deixe-o agir sozinho só se você o conhece.';
+
+  @override
+  String get akServerOff => 'Desligado nas configurações';
+
+  @override
+  String get akServerDown => 'Não conectado';
+
+  @override
+  String get akServerWait => 'Conectando';
+
+  @override
+  String get akServerGone => 'Não está mais nas configurações';
+
+  @override
+  String get akToolsGone => 'Algumas ferramentas escolhidas não existem mais';
+
+  @override
+  String get akTrusted => 'confiável';
+
+  @override
+  String get akNoServers =>
+      'Nenhum servidor MCP. Adicione um: é assim que uma automação fala com o seu calendário, o seu site ou outro serviço.';
+
+  @override
+  String get akOpenServers => 'Gerenciar servidores';
+
+  @override
+  String get akWaUse => 'Usar o meu WhatsApp';
+
+  @override
+  String get akWaUseNote =>
+      'Vê só as conversas que você escolher abaixo. Com o WhatsApp não usa o terminal, a web nem a memória do projeto, assim as mensagens dos outros ficam neste computador.';
+
+  @override
+  String get akWaMcpNote =>
+      'Quem lê é o motor de IA deste computador. O que ele envia a um servidor MCP escolhido sai.';
+
+  @override
+  String get akWaNotLinked =>
+      'O WhatsApp não está conectado. Conecte em Conexões e volte aqui.';
+
+  @override
+  String akWaFailed(String why) {
+    return 'Não consigo ler as conversas: $why';
+  }
+
+  @override
+  String get akWaWrite => 'Pode escrever mensagens';
+
+  @override
+  String get akWaWriteNote =>
+      'Só para estas conversas, e cada mensagem espera o seu sim. Sozinha nunca envia nada.';
+
+  @override
+  String get akWaChats => 'Quais conversas';
+
+  @override
+  String get akWaReads => 'somente leitura';
+
+  @override
+  String get akWaWrites => 'pergunta antes de escrever';
+
+  @override
+  String get akWaGroup => 'Grupo';
+
+  @override
+  String get akWaPerson => 'Pessoa';
+
+  @override
+  String akMore(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mais $count',
+      one: 'mais uma',
+    );
+    return '$names e $_temp0';
+  }
+
+  @override
+  String akSkillOf(String project) {
+    return 'Skill do projeto $project';
+  }
+
+  @override
+  String akSkillFrom(String server) {
+    return 'Do servidor $server';
+  }
+
+  @override
+  String get akSkillGone => 'Não existe mais';
+
+  @override
+  String get akNoSkills =>
+      'Nenhuma skill nos seus projetos. Uma skill é uma folha de instruções que a automação segue: crie no painel Skill de um projeto.';
+
+  @override
+  String get akSkillsNote =>
+      'A automação lê todas por inteiro antes de começar.';
+
+  @override
+  String get akSearch => 'Buscar';
+
+  @override
+  String akNothingFound(String query) {
+    return 'Nada com “$query”.';
+  }
+
+  @override
+  String get akNoChatChosen => 'Escolha pelo menos uma conversa do WhatsApp';
+
+  @override
+  String get akUnreadable =>
+      'As escolhas salvas não podem ser lidas: a automação não inicia até você refazê-las.';
+
+  @override
+  String get akStartAgain => 'Começar de novo';
+
+  @override
+  String get akAlone => 'Faz sozinha';
+
+  @override
+  String get akAsks => 'Pergunta antes';
+
+  @override
+  String get akAloneDefault =>
+      'Usa as ferramentas do agente e os servidores MCP confiáveis';
+
+  @override
+  String akAloneServer(String name) {
+    return 'Usa $name';
+  }
+
+  @override
+  String akAloneReads(String name) {
+    return 'Lê de $name';
+  }
+
+  @override
+  String akAloneWa(String chats) {
+    return 'Lê no WhatsApp $chats';
+  }
+
+  @override
+  String akAloneSkill(String name) {
+    return 'Segue a skill $name';
+  }
+
+  @override
+  String akAsksChange(String name) {
+    return 'Mudar algo com $name';
+  }
+
+  @override
+  String akAsksAny(String name) {
+    return 'Cada chamada a $name';
+  }
+
+  @override
+  String get akAsksWa => 'Cada mensagem do WhatsApp';
+
+  @override
+  String akRisk(String name) {
+    return 'Lê mensagens de outras pessoas e $name trabalha sem perguntar: uma mensagem escrita de propósito poderia fazê-lo agir. É mais seguro “Pergunta a você”.';
+  }
+
+  @override
+  String akProblem(String name, String why) {
+    return '$name: $why. Assim não inicia.';
+  }
+
+  @override
+  String akRowUses(String names) {
+    return 'Usa $names';
+  }
 }

@@ -31,6 +31,18 @@ modelli).
   `dashboard_screen.dart`. La prossima volta la calcola
   `services/cron_schedule.dart`.
 - Il lavoro di un'automazione resta sul motore locale (`motori-cloud.md`).
+- **Strumenti e skill** (utente, 2026-12-30): quello che un'automazione può
+  usare è il suo `WorkKit` (`lib/features/ai_assistant/models/work_kit.dart`, chiave `kit`
+  del `config`). Nullo = come prima; scelto = solo quello, controllato a ogni
+  chiamata. Uno che non si legge o a cui manca un pezzo ferma il compito, mai
+  un ripiego.
+- La scelta la scrive solo l'editor del computer: mai un modello di partenza,
+  lo strumento `schedule` o il telefono.
+- Con WhatsApp nella scelta il compito perde gli strumenti che porterebbero
+  fuori i messaggi (`WorkKit.besideMessages`), e ogni messaggio che scrive
+  chiede: il testo di un'automazione non è un ordine d'invio.
+- Le parole di cosa fa da sola e cosa chiede stanno in
+  `services/automation_kit_words.dart`, una copia per editor e lista.
 
 ## Sistemi
 
@@ -60,4 +72,5 @@ modelli).
 
 ## Perché
 
-- `docs/superpowers/specs/2026-11-03-automations-redesign-design.md`.
+- `docs/superpowers/specs/2026-11-03-automations-redesign-design.md`,
+  `2026-12-30-automation-kit-design.md` (strumenti e skill).

@@ -35281,4 +35281,258 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publishAskPush => 'Enviar';
+
+  @override
+  String get akTitle => 'Herramientas y skills';
+
+  @override
+  String get akNoneNote =>
+      'Sin elegir nada usa las herramientas del agente y los servidores MCP que marcaste como de confianza. WhatsApp queda cerrado.';
+
+  @override
+  String get akOnlyTheseNote =>
+      'Además de las herramientas del agente, usa solo lo que ves aquí.';
+
+  @override
+  String get akAddServer => 'Servidores MCP';
+
+  @override
+  String get akAddSkill => 'Skills';
+
+  @override
+  String get akPickerTitle => 'Qué puede usar';
+
+  @override
+  String get akPickerSub =>
+      'Solo para esta automatización, y lo cambias cuando quieras.';
+
+  @override
+  String get akDone => 'Listo';
+
+  @override
+  String get akCancel => 'Cancelar';
+
+  @override
+  String akRemove(String name) {
+    return 'Quitar $name';
+  }
+
+  @override
+  String akEditItem(String name) {
+    return 'Cambiar $name';
+  }
+
+  @override
+  String get akAllTools => 'Todas las herramientas';
+
+  @override
+  String akSomeTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count herramientas',
+      one: '1 herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get akChooseTools => 'Elegir qué herramientas';
+
+  @override
+  String get akModeAuto => 'Actúa sola';
+
+  @override
+  String get akModeAsk => 'Te pregunta';
+
+  @override
+  String get akModeAutoNote =>
+      'Cada herramienta elegida se ejecuta sin preguntarte, aunque no estés en el ordenador.';
+
+  @override
+  String get akModeAskTrustedNote =>
+      'Las lecturas van solas. Antes de cambiar algo espera tu sí, en el Core o en el chat, durante 5 minutos.';
+
+  @override
+  String get akModeAskNote =>
+      'El servidor no es de confianza: cada llamada espera tu sí, en el Core o en el chat, durante 5 minutos.';
+
+  @override
+  String get akUntrustedAuto =>
+      'Este servidor no es de confianza. Déjalo actuar solo si lo conoces.';
+
+  @override
+  String get akServerOff => 'Apagado en los ajustes';
+
+  @override
+  String get akServerDown => 'No conectado';
+
+  @override
+  String get akServerWait => 'Conectando';
+
+  @override
+  String get akServerGone => 'Ya no está en los ajustes';
+
+  @override
+  String get akToolsGone => 'Algunas herramientas elegidas ya no están';
+
+  @override
+  String get akTrusted => 'de confianza';
+
+  @override
+  String get akNoServers =>
+      'Ningún servidor MCP. Añade uno: así una automatización habla con tu calendario, tu sitio u otro servicio.';
+
+  @override
+  String get akOpenServers => 'Gestionar servidores';
+
+  @override
+  String get akWaUse => 'Usar mi WhatsApp';
+
+  @override
+  String get akWaUseNote =>
+      'Ve solo los chats que elijas abajo. Con WhatsApp no usa el terminal, la web ni la memoria del proyecto, así los mensajes de otros se quedan en este ordenador.';
+
+  @override
+  String get akWaMcpNote =>
+      'Los lee el motor de IA de este ordenador. Lo que envía a un servidor MCP elegido sí sale.';
+
+  @override
+  String get akWaNotLinked =>
+      'WhatsApp no está vinculado. Vincúlalo en Conexiones y vuelve aquí.';
+
+  @override
+  String akWaFailed(String why) {
+    return 'No puedo leer los chats: $why';
+  }
+
+  @override
+  String get akWaWrite => 'Puede escribir mensajes';
+
+  @override
+  String get akWaWriteNote =>
+      'Solo a estos chats, y cada mensaje espera tu sí. Sola nunca envía nada.';
+
+  @override
+  String get akWaChats => 'Qué chats';
+
+  @override
+  String get akWaReads => 'solo lectura';
+
+  @override
+  String get akWaWrites => 'pregunta antes de escribir';
+
+  @override
+  String get akWaGroup => 'Grupo';
+
+  @override
+  String get akWaPerson => 'Persona';
+
+  @override
+  String akMore(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count más',
+      one: 'una más',
+    );
+    return '$names y $_temp0';
+  }
+
+  @override
+  String akSkillOf(String project) {
+    return 'Skill del proyecto $project';
+  }
+
+  @override
+  String akSkillFrom(String server) {
+    return 'Del servidor $server';
+  }
+
+  @override
+  String get akSkillGone => 'Ya no está';
+
+  @override
+  String get akNoSkills =>
+      'No hay skills en tus proyectos. Una skill es una hoja de instrucciones que la automatización sigue: se crea en el panel Skill de un proyecto.';
+
+  @override
+  String get akSkillsNote =>
+      'La automatización las lee enteras antes de empezar.';
+
+  @override
+  String get akSearch => 'Buscar';
+
+  @override
+  String akNothingFound(String query) {
+    return 'Nada con «$query».';
+  }
+
+  @override
+  String get akNoChatChosen => 'Elige al menos un chat de WhatsApp';
+
+  @override
+  String get akUnreadable =>
+      'Las elecciones guardadas no se leen: la automatización no arranca hasta que las rehagas.';
+
+  @override
+  String get akStartAgain => 'Empezar de nuevo';
+
+  @override
+  String get akAlone => 'Hace sola';
+
+  @override
+  String get akAsks => 'Te pregunta antes';
+
+  @override
+  String get akAloneDefault =>
+      'Usa las herramientas del agente y los servidores MCP de confianza';
+
+  @override
+  String akAloneServer(String name) {
+    return 'Usa $name';
+  }
+
+  @override
+  String akAloneReads(String name) {
+    return 'Lee de $name';
+  }
+
+  @override
+  String akAloneWa(String chats) {
+    return 'Lee en WhatsApp $chats';
+  }
+
+  @override
+  String akAloneSkill(String name) {
+    return 'Sigue la skill $name';
+  }
+
+  @override
+  String akAsksChange(String name) {
+    return 'Cambiar algo con $name';
+  }
+
+  @override
+  String akAsksAny(String name) {
+    return 'Cada llamada a $name';
+  }
+
+  @override
+  String get akAsksWa => 'Cada mensaje de WhatsApp';
+
+  @override
+  String akRisk(String name) {
+    return 'Lee mensajes de otras personas y $name trabaja sin preguntarte: un mensaje escrito a propósito podría hacerle hacer algo. Es más seguro «Te pregunta».';
+  }
+
+  @override
+  String akProblem(String name, String why) {
+    return '$name: $why. Así no arranca.';
+  }
+
+  @override
+  String akRowUses(String names) {
+    return 'Usa $names';
+  }
 }

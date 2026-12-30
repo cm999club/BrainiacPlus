@@ -53322,6 +53322,390 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Invia'**
   String get publishAskPush;
+
+  /// No description provided for @akTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumenti e skill'**
+  String get akTitle;
+
+  /// No description provided for @akNoneNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza una scelta usa gli strumenti dell\'agente e i server MCP che hai segnato come fidati. WhatsApp resta chiuso.'**
+  String get akNoneNote;
+
+  /// No description provided for @akOnlyTheseNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Oltre agli strumenti dell\'agente usa solo quello che vedi qui.'**
+  String get akOnlyTheseNote;
+
+  /// No description provided for @akAddServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Server MCP'**
+  String get akAddServer;
+
+  /// No description provided for @akAddSkill.
+  ///
+  /// In it, this message translates to:
+  /// **'Skill'**
+  String get akAddSkill;
+
+  /// No description provided for @akPickerTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa può usare'**
+  String get akPickerTitle;
+
+  /// No description provided for @akPickerSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Vale solo per questa automazione, e lo cambi quando vuoi.'**
+  String get akPickerSub;
+
+  /// No description provided for @akDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get akDone;
+
+  /// No description provided for @akCancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get akCancel;
+
+  /// No description provided for @akRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli {name}'**
+  String akRemove(String name);
+
+  /// No description provided for @akEditItem.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia {name}'**
+  String akEditItem(String name);
+
+  /// No description provided for @akAllTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti gli strumenti'**
+  String get akAllTools;
+
+  /// No description provided for @akSomeTools.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 strumento} other{{count} strumenti}}'**
+  String akSomeTools(int count);
+
+  /// No description provided for @akChooseTools.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli quali strumenti'**
+  String get akChooseTools;
+
+  /// No description provided for @akModeAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Fa da sola'**
+  String get akModeAuto;
+
+  /// No description provided for @akModeAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti chiede'**
+  String get akModeAsk;
+
+  /// No description provided for @akModeAutoNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni strumento scelto parte senza chiederti niente, anche se non sei al computer.'**
+  String get akModeAutoNote;
+
+  /// No description provided for @akModeAskTrustedNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Le letture partono da sole. Prima di cambiare qualcosa aspetta il tuo sì, sul Core o in chat, per 5 minuti.'**
+  String get akModeAskTrustedNote;
+
+  /// No description provided for @akModeAskNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il server non è fra i fidati: ogni chiamata aspetta il tuo sì, sul Core o in chat, per 5 minuti.'**
+  String get akModeAskNote;
+
+  /// No description provided for @akUntrustedAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo server non è fra i fidati. Lascialo fare da solo solo se lo conosci.'**
+  String get akUntrustedAuto;
+
+  /// No description provided for @akServerOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento nelle impostazioni'**
+  String get akServerOff;
+
+  /// No description provided for @akServerDown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non collegato'**
+  String get akServerDown;
+
+  /// No description provided for @akServerWait.
+  ///
+  /// In it, this message translates to:
+  /// **'Si sta collegando'**
+  String get akServerWait;
+
+  /// No description provided for @akServerGone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è più nelle impostazioni'**
+  String get akServerGone;
+
+  /// No description provided for @akToolsGone.
+  ///
+  /// In it, this message translates to:
+  /// **'Alcuni strumenti scelti non ci sono più'**
+  String get akToolsGone;
+
+  /// No description provided for @akTrusted.
+  ///
+  /// In it, this message translates to:
+  /// **'fidato'**
+  String get akTrusted;
+
+  /// No description provided for @akNoServers.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun server MCP. Aggiungine uno: è così che un\'automazione parla con il tuo calendario, il tuo sito o un altro servizio.'**
+  String get akNoServers;
+
+  /// No description provided for @akOpenServers.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisci i server'**
+  String get akOpenServers;
+
+  /// No description provided for @akWaUse.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa il mio WhatsApp'**
+  String get akWaUse;
+
+  /// No description provided for @akWaUseNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Vede solo le chat che scegli qui sotto. Con WhatsApp non usa il terminale, il web e la memoria del progetto, così i messaggi degli altri restano sul computer.'**
+  String get akWaUseNote;
+
+  /// No description provided for @akWaMcpNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Le legge il motore AI di questo computer. Quello che manda a un server MCP scelto, invece, esce.'**
+  String get akWaMcpNote;
+
+  /// No description provided for @akWaNotLinked.
+  ///
+  /// In it, this message translates to:
+  /// **'WhatsApp non è collegato. Collegalo da Connessioni, poi torna qui.'**
+  String get akWaNotLinked;
+
+  /// No description provided for @akWaFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere le chat: {why}'**
+  String akWaFailed(String why);
+
+  /// No description provided for @akWaWrite.
+  ///
+  /// In it, this message translates to:
+  /// **'Può scrivere messaggi'**
+  String get akWaWrite;
+
+  /// No description provided for @akWaWriteNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo a queste chat, e ogni messaggio aspetta il tuo sì. Da sola non manda mai niente.'**
+  String get akWaWriteNote;
+
+  /// No description provided for @akWaChats.
+  ///
+  /// In it, this message translates to:
+  /// **'Quali chat'**
+  String get akWaChats;
+
+  /// No description provided for @akWaReads.
+  ///
+  /// In it, this message translates to:
+  /// **'solo lettura'**
+  String get akWaReads;
+
+  /// No description provided for @akWaWrites.
+  ///
+  /// In it, this message translates to:
+  /// **'chiede prima di scrivere'**
+  String get akWaWrites;
+
+  /// No description provided for @akWaGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Gruppo'**
+  String get akWaGroup;
+
+  /// No description provided for @akWaPerson.
+  ///
+  /// In it, this message translates to:
+  /// **'Persona'**
+  String get akWaPerson;
+
+  /// No description provided for @akMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{names} e {count, plural, =1{un\'altra} other{altre {count}}}'**
+  String akMore(String names, int count);
+
+  /// No description provided for @akSkillOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Skill del progetto {project}'**
+  String akSkillOf(String project);
+
+  /// No description provided for @akSkillFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal server {server}'**
+  String akSkillFrom(String server);
+
+  /// No description provided for @akSkillGone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è più'**
+  String get akSkillGone;
+
+  /// No description provided for @akNoSkills.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna skill nei tuoi progetti. Una skill è un foglio di istruzioni che l\'automazione segue: si crea dal pannello Skill di un progetto.'**
+  String get akNoSkills;
+
+  /// No description provided for @akSkillsNote.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'automazione le legge intere prima di cominciare.'**
+  String get akSkillsNote;
+
+  /// No description provided for @akSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca'**
+  String get akSearch;
+
+  /// No description provided for @akNothingFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente con «{query}».'**
+  String akNothingFound(String query);
+
+  /// No description provided for @akNoChatChosen.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli almeno una chat WhatsApp'**
+  String get akNoChatChosen;
+
+  /// No description provided for @akUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Le scelte salvate non si leggono: l\'automazione non parte finché non le rifai.'**
+  String get akUnreadable;
+
+  /// No description provided for @akStartAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricomincia da capo'**
+  String get akStartAgain;
+
+  /// No description provided for @akAlone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fa da sola'**
+  String get akAlone;
+
+  /// No description provided for @akAsks.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti chiede prima'**
+  String get akAsks;
+
+  /// No description provided for @akAloneDefault.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa gli strumenti dell\'agente e i server MCP fidati'**
+  String get akAloneDefault;
+
+  /// No description provided for @akAloneServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa {name}'**
+  String akAloneServer(String name);
+
+  /// No description provided for @akAloneReads.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge da {name}'**
+  String akAloneReads(String name);
+
+  /// No description provided for @akAloneWa.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge su WhatsApp {chats}'**
+  String akAloneWa(String chats);
+
+  /// No description provided for @akAloneSkill.
+  ///
+  /// In it, this message translates to:
+  /// **'Segue la skill {name}'**
+  String akAloneSkill(String name);
+
+  /// No description provided for @akAsksChange.
+  ///
+  /// In it, this message translates to:
+  /// **'Di cambiare qualcosa con {name}'**
+  String akAsksChange(String name);
+
+  /// No description provided for @akAsksAny.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni chiamata a {name}'**
+  String akAsksAny(String name);
+
+  /// No description provided for @akAsksWa.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni messaggio WhatsApp'**
+  String get akAsksWa;
+
+  /// No description provided for @akRisk.
+  ///
+  /// In it, this message translates to:
+  /// **'Legge messaggi di altre persone e {name} lavora senza chiederti: un messaggio scritto apposta potrebbe fargli fare qualcosa. È più sicuro «Ti chiede».'**
+  String akRisk(String name);
+
+  /// No description provided for @akProblem.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {why}. Così non parte.'**
+  String akProblem(String name, String why);
+
+  /// No description provided for @akRowUses.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa {names}'**
+  String akRowUses(String names);
 }
 
 class _AppLocalizationsDelegate

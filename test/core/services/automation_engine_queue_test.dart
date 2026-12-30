@@ -81,7 +81,7 @@ void main() {
   }
 
   AutomationEngine engineOn(BackgroundAgentQueue queue) => AutomationEngine(
-    dispatchToAgent: (prompt, {projectPath}) async =>
+    dispatchToAgent: (prompt, {projectPath, kit}) async =>
         queue.enqueue(prompt, projectPath: projectPath),
     blockedReasonOf: (taskId) => _guardBlockIn(queue.state, taskId),
   );
@@ -148,7 +148,7 @@ void main() {
       'compito consegnato', () async {
     final queue = queueWith();
     final engine = AutomationEngine(
-      dispatchToAgent: (prompt, {projectPath}) async =>
+      dispatchToAgent: (prompt, {projectPath, kit}) async =>
           queue.enqueue(prompt, projectPath: projectPath),
       blockedReasonOf: (_) => throw StateError('coda chiusa'),
     );

@@ -7,6 +7,7 @@ import 'package:brainiac_plus/features/ai_assistant/knowledge/knowledge_graph.da
 import 'package:brainiac_plus/features/ai_assistant/knowledge/knowledge_graph_controller.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_ref.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/work_kit.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/background_agent_queue.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/background_task_store.dart';
@@ -364,6 +365,7 @@ class FakeAgentQueue extends BackgroundAgentQueue {
     TaskOrigin origin = TaskOrigin.person,
     String? words,
     String? chatSession,
+    WorkKit? kit,
   }) {
     final id = 'bgtask:${++_n}';
     final refused = refuse != null && prompt.contains(refuse!);
@@ -376,6 +378,7 @@ class FakeAgentQueue extends BackgroundAgentQueue {
           projectPath: projectPath,
           planMode: planMode,
           origin: origin,
+          kit: kit,
           status: refused ? TaskStatus.failed : TaskStatus.queued,
           createdAt: AutomationTestBench.now,
           error: refused ? 'comando distruttivo' : null,

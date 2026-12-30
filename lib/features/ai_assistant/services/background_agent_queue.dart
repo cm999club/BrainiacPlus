@@ -1,6 +1,7 @@
 import 'outgoing_scrub.dart' show scrubSecretValues;
 import '../models/person_order.dart';
 import '../models/task_origin.dart';
+import '../models/work_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/agent_mandate.dart';
@@ -467,7 +468,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
   ///
   /// [words]: what the person wrote, when [prompt] is theirs and not a
   /// model's or a program's; [chatSession]: the conversation that hears how
-  /// it ended.
+  /// it ended. [kit]: what the person chose this job may use.
   String enqueue(
     String prompt, {
     String? projectPath,
@@ -477,6 +478,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
     TaskOrigin origin = TaskOrigin.person,
     String? words,
     String? chatSession,
+    WorkKit? kit,
   }) => _add(
     prompt,
     projectPath: projectPath,
@@ -488,6 +490,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
         ? null
         : PersonOrder(words, _now()),
     chatSession: chatSession,
+    kit: kit,
   );
 
   /// [enqueue], and [agentMandate]: how far that agent may go at most,
@@ -504,6 +507,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
     TaskOrigin origin = TaskOrigin.person,
     PersonOrder? order,
     String? chatSession,
+    WorkKit? kit,
   }) {
     // Stored scrubbed: the planner, the run and «Riprova» read this text.
     final block = guard?.call(prompt);
@@ -536,6 +540,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
               order.at,
             ),
       chatSession: chatSession,
+      kit: kit,
     );
     _update((s) => s.copyWith(tasks: [...s.tasks, task]));
     // Chi l'ha messo in coda: «Riprova» o l'ufficio («Hai affidato») sono
@@ -846,6 +851,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
       origin: task.origin,
       order: task.order,
       chatSession: task.chatSession,
+      kit: task.kit,
     );
   }
 

@@ -20,6 +20,7 @@ import '../models/ai_message.dart';
 import '../models/background_task.dart';
 import '../models/publish_ask.dart' show ConfirmPublish;
 import '../models/task_origin.dart';
+import '../models/work_kit.dart';
 import '../services/agent_tool_executor.dart' show McpConfirmation;
 import '../services/cancellation_signal.dart';
 import '../services/chat_confirmations.dart';
@@ -73,7 +74,20 @@ class BackgroundConnectors {
     required String engineUrl,
     required CancellationSignal signal,
     required List<WhatsappDelivery> ledger,
+    List<String>? unanswered,
   }) {
+    if (task.kit case final kit?) {
+      return BackgroundConnectors._forKit(
+        ref,
+        task,
+        kit,
+        cloudEngine: cloudEngine,
+        engineUrl: engineUrl,
+        signal: signal,
+        ledger: ledger,
+        unanswered: unanswered,
+      );
+    }
     if (task.origin != TaskOrigin.person) return none;
     final cards = TaskInteractions(
       ref.read(interactionBrokerProvider),
@@ -127,11 +141,66 @@ class BackgroundConnectors {
             ),
     );
   }
+
+  /// An automation with its own tools (spec 2026-12-30-automation-kit): the
+  /// chosen WhatsApp chats and the cards of the servers set to ask. Nothing
+  /// else, and no message ever goes out without a yes: an automation's text
+  /// is not an order.
+  factory BackgroundConnectors._forKit(
+    Ref ref,
+    BackgroundTask task,
+    WorkKit kit, {
+    required bool cloudEngine,
+    required String engineUrl,
+    required CancellationSignal signal,
+    required List<WhatsappDelivery> ledger,
+    required List<String>? unanswered,
+  }) {
+    final cards = TaskInteractions(
+      ref.read(interactionBrokerProvider),
+      askedBy: taskTitle(task),
+      onAsk: (r) => ref
+          .read(notificationServiceProvider)
+          .notifyAsked(r.title, job: taskTitle(task)),
+      onUnanswered: (r) => unanswered?.add(r.title),
+    );
+    signal.onCancel(cards.cancelAll);
+    String session() => '';
+    final path = task.projectPath;
+    final whatsapp = kit.whatsapp;
+    return BackgroundConnectors._(
+      whatsapp: whatsapp == null
+          ? null
+          : whatsappToolFor(
+              desk: ref.read(whatsappDeskProvider),
+              cloudEngine: cloudEngine,
+              engineUrl: engineUrl,
+              confirm: whatsappSendConfirmationVia(cards, sessionKey: session),
+              isClean: (text) => scrubOutgoing(text, projectPath: path) == text,
+              patience: kBackgroundWhatsappPatience,
+              ledger: ledger,
+              onLate: (_) =>
+                  ref.read(whatsappOutboxVersionProvider.notifier).state++,
+              sayWhyNot: true,
+              only: {for (final c in whatsapp.chats) c.id: c.name},
+              mayWrite: whatsapp.write,
+            ),
+      confirmMcpCall: mcpConfirmationVia(
+        cards,
+        projectPath: () => path,
+        sessionKey: session,
+        fallbackDialog: (_, _, _) async => false,
+        everyTime: true,
+      ),
+    );
+  }
 }
 
-/// The job in the person's words, on one line, for the cards and notices.
+/// The job in the person's words, on one line, for the cards and notices:
+/// an automation by its name.
 String taskTitle(BackgroundTask task) {
-  final flat = (task.order?.words ?? task.prompt)
+  final owner = task.kit?.owner ?? '';
+  final flat = (owner.isNotEmpty ? owner : task.order?.words ?? task.prompt)
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
   return flat.length > 90 ? '${flat.substring(0, 89)}…' : flat;

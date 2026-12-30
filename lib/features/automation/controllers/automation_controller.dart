@@ -9,6 +9,7 @@ import '../../activity/models/activity_entry.dart';
 import '../../ai_assistant/controllers/background_agents_provider.dart';
 import '../../ai_assistant/models/background_task.dart';
 import '../../ai_assistant/models/task_origin.dart';
+import '../../ai_assistant/models/work_kit.dart';
 import '../../ai_assistant/services/background_agent_queue.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../models/automation.dart';
@@ -810,9 +811,11 @@ Future<String> dispatchAutomationToAgent(
   BackgroundAgentQueue queue,
   String prompt, {
   String? projectPath,
+  WorkKit? kit,
 }) async => queue.enqueue(
   prompt,
   projectPath: projectPath,
+  kit: kit,
   origin: TaskOrigin.automation,
 );
 
@@ -825,11 +828,13 @@ final automationControllerProvider =
     StateNotifierProvider<AutomationController, AutomationState>((ref) {
       return AutomationController(
         AutomationEngine(
-          dispatchToAgent: (prompt, {projectPath}) => dispatchAutomationToAgent(
-            ref.read(backgroundAgentQueueProvider.notifier),
-            prompt,
-            projectPath: projectPath,
-          ),
+          dispatchToAgent: (prompt, {projectPath, kit}) =>
+              dispatchAutomationToAgent(
+                ref.read(backgroundAgentQueueProvider.notifier),
+                prompt,
+                projectPath: projectPath,
+                kit: kit,
+              ),
           // La coda dà un id anche al compito che il controllo di sicurezza
           // rifiuta: lo registra già fallito, col motivo, e non lo fa mai
           // partire (`startedAt` resta null). Senza questa lettura il motore

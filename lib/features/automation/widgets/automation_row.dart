@@ -20,6 +20,8 @@ import '../../settings/providers/extended_settings_provider.dart';
 import '../controllers/automation_controller.dart';
 import '../controllers/automation_view_providers.dart';
 import '../models/automation.dart';
+import '../services/automation_draft.dart';
+import '../services/automation_kit_words.dart';
 import '../services/automation_labels.dart';
 import '../services/automation_origin.dart';
 import '../services/automation_run_state.dart';
@@ -28,6 +30,7 @@ import '../services/automation_run_summary.dart'
 import 'automation_editor.dart';
 import 'automation_feedback.dart';
 import 'automation_ink.dart';
+import 'automation_kit_field.dart';
 import 'automation_phone_confirm.dart';
 import 'automation_runs_sheet.dart';
 // Solo in lettura, dal campo dell'editor: la stessa regola dice «non c'è
@@ -223,13 +226,15 @@ String _clockOf(DateTime at, DateTime now, AppLocalizations t) {
 /// [sandboxFolder] è la cartella salvata che non c'è più ([_sandboxLine]):
 /// la riga lo dice sotto la pianificazione, e la frase al suo posto.
 /// [origin] è da dove viene un'attività del telefono (`phoneOriginWords`),
-/// detto dopo la cartella come la riga lo scrive.
+/// detto dopo la cartella come la riga lo scrive; [uses] gli strumenti e le
+/// skill scelti, dopo.
 String automationRowLabel(
   Automation automation,
   AutomationRunState state, {
   required String lastLine,
   String? sandboxFolder,
   String? origin,
+  String? uses,
   AppLocalizations? l10n,
 }) {
   final t = l10n ?? italianL10n;
@@ -257,6 +262,7 @@ String automationRowLabel(
       if (part.toLowerCase() != word && part != told) _lowerFirst(part),
     if (sandboxFolder != null) _lowerFirst(_sandboxLine(sandboxFolder, t)),
     if (origin != null) _lowerFirst(origin),
+    if (uses != null) _lowerFirst(uses),
     // «in coda · affidata 4 h fa» a virgole come il resto, e il «—»
     // dell'esito che non si sa in parole: un trattino non si legge.
     for (final part in lastLine.split(' · '))
@@ -563,6 +569,19 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
       unawaited(_editor.open(context, original: _automation, duplicate: true));
 
   bool get _canRun => agentPromptOf(_automation) != null;
+
+  /// «Usa WhatsApp, Calendario», con quello che manca al posto dell'elenco
+  /// quando così non partirebbe.
+  ({String text, bool warning})? _usesOf(Automation automation) {
+    final t = context.l10n;
+    final kit = AutomationDraft.from(automation).kit;
+    if (kit == null || (kit.readable && kit.isEmpty)) return null;
+    if (!kit.readable) return (text: t.akUnreadable, warning: true);
+    final problem = watchKitProblems(ref, kit, t).entries.firstOrNull;
+    return problem == null
+        ? (text: t.akRowUses(kitNames(kit)), warning: false)
+        : (text: kitProblemLine(problem.key, problem.value, t), warning: true);
+  }
 
   /// Il prossimo passo da mostrare nell'ultimo rigo, o null.
   ///
@@ -1091,6 +1110,7 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
             known: phone.isNotEmpty,
             l10n: context.l10n,
           );
+    final uses = _usesOf(automation);
     final texts = _RowTexts(
       automation: automation,
       state: state,
@@ -1104,6 +1124,7 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
       step: step,
       sandboxFolder: sandboxFolder,
       origin: origin,
+      uses: uses,
     );
     Widget controls({required bool stacked}) => _RowControls(
       automation: automation,
@@ -1202,6 +1223,7 @@ class _AutomationRowState extends ConsumerState<AutomationRow>
         lastLine: lastLine,
         sandboxFolder: sandboxFolder,
         origin: origin,
+        uses: uses?.text,
       ),
       hint: context.l10n.rowKeys.withKeys,
       onTap: _edit,
@@ -1343,7 +1365,12 @@ class _RowTexts extends StatelessWidget {
     required this.step,
     this.sandboxFolder,
     this.origin,
+    this.uses,
   });
+
+  /// Gli strumenti e le skill scelti, «Usa WhatsApp, Calendario», e perché
+  /// così non parte; null senza una scelta.
+  final ({String text, bool warning})? uses;
 
   final Automation automation;
   final AutomationRunState state;
@@ -1435,7 +1462,24 @@ class _RowTexts extends StatelessWidget {
           ),
         if (sandboxFolder case final folder?)
           _where(folder, scaler, line, context.l10n),
-        if (origin case final words?) _from(words, scaler, line),
+        if (origin case final words?)
+          _aside(
+            'origin',
+            words,
+            kPhoneOriginLook.icon,
+            kPhoneOriginLook.tone,
+            scaler,
+            line,
+          ),
+        if (uses case final u?)
+          _aside(
+            'kit',
+            u.text,
+            u.warning ? AppIcons.triangleAlert : AppIcons.plug,
+            u.warning ? HudTheme.amber : null,
+            scaler,
+            line,
+          ),
         if (step == null)
           Row(children: [Flexible(child: _lastText)])
         else ...[
@@ -1561,30 +1605,34 @@ class _RowTexts extends StatelessWidget {
   }
 
   /// «Creata dal telefono «Pixel 8»», col telefono dell'inchiostro
-  /// ([kPhoneOriginLook]) davanti: senza tono, il glifo nel grigio delle
-  /// note, le parole come la pianificazione. Chi legge lo schermo la sente
+  /// ([kPhoneOriginLook]) davanti, o «Usa WhatsApp, Calendario» con la
+  /// spina: senza tono, il glifo nel grigio delle note, le parole come la
+  /// pianificazione. Chi legge lo schermo la sente
   /// nella frase della riga.
-  Widget _from(String words, TextScaler scaler, double line) {
+  Widget _aside(
+    String slot,
+    String words,
+    IconData icon,
+    Color? tone,
+    TextScaler scaler,
+    double line,
+  ) {
     final glyph = scaler.scale(14);
     return ExcludeSemantics(
       child: Row(
-        key: ValueKey('auto.row.${automation.id}.origin'),
+        key: ValueKey('auto.row.${automation.id}.$slot'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             // A metà del primo rigo, anche quando la frase va a capo.
             padding: EdgeInsets.only(top: math.max(0, (line - glyph) / 2)),
-            child: Icon(
-              kPhoneOriginLook.icon,
-              size: glyph,
-              color: kPhoneOriginLook.tone ?? AutomationInk.muted,
-            ),
+            child: Icon(icon, size: glyph, color: tone ?? AutomationInk.muted),
           ),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               words,
-              key: ValueKey('auto.row.${automation.id}.origin.text'),
+              key: ValueKey('auto.row.${automation.id}.$slot.text'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: _schedule,

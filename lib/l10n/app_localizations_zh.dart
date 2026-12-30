@@ -33464,4 +33464,242 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get publishAskPush => '推送';
+
+  @override
+  String get akTitle => '工具与技能';
+
+  @override
+  String get akNoneNote => '不做选择时，使用智能体自带的工具和你标记为可信的 MCP 服务器。WhatsApp 保持关闭。';
+
+  @override
+  String get akOnlyTheseNote => '除智能体自带的工具外，只使用这里列出的内容。';
+
+  @override
+  String get akAddServer => 'MCP 服务器';
+
+  @override
+  String get akAddSkill => '技能';
+
+  @override
+  String get akPickerTitle => '可以使用什么';
+
+  @override
+  String get akPickerSub => '仅对此自动化有效，可随时更改。';
+
+  @override
+  String get akDone => '完成';
+
+  @override
+  String get akCancel => '取消';
+
+  @override
+  String akRemove(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String akEditItem(String name) {
+    return '更改 $name';
+  }
+
+  @override
+  String get akAllTools => '所有工具';
+
+  @override
+  String akSomeTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get akChooseTools => '选择哪些工具';
+
+  @override
+  String get akModeAuto => '自行执行';
+
+  @override
+  String get akModeAsk => '先问你';
+
+  @override
+  String get akModeAutoNote => '所选的每个工具都会直接运行，即使你不在电脑前也不会询问。';
+
+  @override
+  String get akModeAskTrustedNote =>
+      '读取会直接进行。更改任何内容前，会在 Core 或聊天中等待你同意，最长 5 分钟。';
+
+  @override
+  String get akModeAskNote => '该服务器不受信任：每次调用都会在 Core 或聊天中等待你同意，最长 5 分钟。';
+
+  @override
+  String get akUntrustedAuto => '该服务器不受信任。仅在你了解它时才允许自行执行。';
+
+  @override
+  String get akServerOff => '已在设置中关闭';
+
+  @override
+  String get akServerDown => '未连接';
+
+  @override
+  String get akServerWait => '正在连接';
+
+  @override
+  String get akServerGone => '设置中已不存在';
+
+  @override
+  String get akToolsGone => '部分已选工具不存在了';
+
+  @override
+  String get akTrusted => '可信';
+
+  @override
+  String get akNoServers => '没有 MCP 服务器。添加一个，自动化才能与你的日历、网站或其他服务通信。';
+
+  @override
+  String get akOpenServers => '管理服务器';
+
+  @override
+  String get akWaUse => '使用我的 WhatsApp';
+
+  @override
+  String get akWaUseNote =>
+      '只能看到你在下面选择的聊天。使用 WhatsApp 时不使用终端、网页和项目记忆，他人的消息会留在本机。';
+
+  @override
+  String get akWaMcpNote => '由本机的 AI 引擎读取。但发送给所选 MCP 服务器的内容会离开本机。';
+
+  @override
+  String get akWaNotLinked => 'WhatsApp 尚未连接。请先在“连接”中连接，再回到这里。';
+
+  @override
+  String akWaFailed(String why) {
+    return '无法读取聊天：$why';
+  }
+
+  @override
+  String get akWaWrite => '可以撰写消息';
+
+  @override
+  String get akWaWriteNote => '仅限这些聊天，且每条消息都要等你同意。绝不会自行发送。';
+
+  @override
+  String get akWaChats => '哪些聊天';
+
+  @override
+  String get akWaReads => '只读';
+
+  @override
+  String get akWaWrites => '发送前会询问';
+
+  @override
+  String get akWaGroup => '群组';
+
+  @override
+  String get akWaPerson => '个人';
+
+  @override
+  String akMore(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' 等另外 $count 个',
+    );
+    return '$names$_temp0';
+  }
+
+  @override
+  String akSkillOf(String project) {
+    return '项目 $project 的技能';
+  }
+
+  @override
+  String akSkillFrom(String server) {
+    return '来自服务器 $server';
+  }
+
+  @override
+  String get akSkillGone => '已不存在';
+
+  @override
+  String get akNoSkills => '你的项目中没有技能。技能是自动化遵循的一份说明，可在项目的“技能”面板中创建。';
+
+  @override
+  String get akSkillsNote => '自动化会在开始前完整阅读它们。';
+
+  @override
+  String get akSearch => '搜索';
+
+  @override
+  String akNothingFound(String query) {
+    return '没有与“$query”匹配的内容。';
+  }
+
+  @override
+  String get akNoChatChosen => '请至少选择一个 WhatsApp 聊天';
+
+  @override
+  String get akUnreadable => '无法读取已保存的选择：重新选择之前，自动化不会启动。';
+
+  @override
+  String get akStartAgain => '重新开始';
+
+  @override
+  String get akAlone => '自行完成';
+
+  @override
+  String get akAsks => '先问你';
+
+  @override
+  String get akAloneDefault => '使用智能体的工具和可信的 MCP 服务器';
+
+  @override
+  String akAloneServer(String name) {
+    return '使用 $name';
+  }
+
+  @override
+  String akAloneReads(String name) {
+    return '从 $name 读取';
+  }
+
+  @override
+  String akAloneWa(String chats) {
+    return '在 WhatsApp 上读取 $chats';
+  }
+
+  @override
+  String akAloneSkill(String name) {
+    return '遵循技能 $name';
+  }
+
+  @override
+  String akAsksChange(String name) {
+    return '用 $name 更改内容';
+  }
+
+  @override
+  String akAsksAny(String name) {
+    return '对 $name 的每次调用';
+  }
+
+  @override
+  String get akAsksWa => '每条 WhatsApp 消息';
+
+  @override
+  String akRisk(String name) {
+    return '它会读取他人的消息，而 $name 无需询问即可工作：有人蓄意编写的消息可能会诱导它执行操作。选择“先问你”更安全。';
+  }
+
+  @override
+  String akProblem(String name, String why) {
+    return '$name：$why。这样无法运行。';
+  }
+
+  @override
+  String akRowUses(String names) {
+    return '使用 $names';
+  }
 }

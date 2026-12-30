@@ -187,7 +187,10 @@ class McpServerConfig {
   /// The server's segment of a namespaced tool name. Anything outside
   /// `[a-zA-Z0-9_-]` becomes `-`, so a server called "My Files!" cannot
   /// produce a tool name the model can't reliably reproduce.
-  String get slug {
+  String get slug => slugOf(name);
+
+  /// The slug of a server called [name], for who only kept the name.
+  static String slugOf(String name) {
     final cleaned = name.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '-');
     return cleaned.isEmpty ? 'server' : cleaned;
   }

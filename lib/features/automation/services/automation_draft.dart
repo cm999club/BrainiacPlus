@@ -1,4 +1,5 @@
 import 'package:brainiac_plus/core/l10n/l10n.dart';
+import '../../ai_assistant/models/work_kit.dart';
 import '../models/automation.dart';
 import '../models/automation_enums.dart';
 import '../models/automation_templates.dart';
@@ -28,6 +29,12 @@ class AutomationDraft {
   /// La cartella su cui l'agente deve lavorare, quando ce n'è una.
   final String? projectPath;
 
+  /// Gli strumenti e le skill scelti dalla persona, in `config[kitKey]`;
+  /// null: nessuna scelta (spec 2026-12-30-automation-kit).
+  final WorkKit? kit;
+
+  static const kitKey = 'kit';
+
   final AutomationCategory category;
   final ServiceProvider service;
   final bool isActive;
@@ -38,6 +45,7 @@ class AutomationDraft {
     this.instruction = '',
     this.schedule = '',
     this.projectPath,
+    this.kit,
     this.category = AutomationCategory.custom,
     this.service = ServiceProvider.custom,
     this.isActive = true,
@@ -50,6 +58,8 @@ class AutomationDraft {
     String? schedule,
     String? projectPath,
     bool clearProjectPath = false,
+    WorkKit? kit,
+    bool clearKit = false,
     AutomationCategory? category,
     ServiceProvider? service,
     bool? isActive,
@@ -59,6 +69,7 @@ class AutomationDraft {
     instruction: instruction ?? this.instruction,
     schedule: schedule ?? this.schedule,
     projectPath: clearProjectPath ? null : (projectPath ?? this.projectPath),
+    kit: clearKit ? null : (kit ?? this.kit),
     category: category ?? this.category,
     service: service ?? this.service,
     isActive: isActive ?? this.isActive,
@@ -77,6 +88,7 @@ class AutomationDraft {
       final String p when p.trim().isNotEmpty => p,
       _ => null,
     },
+    kit: WorkKit.fromJson(automation.config[kitKey]),
     category: automation.category,
     service: automation.service,
     isActive: automation.isActive,
@@ -166,6 +178,7 @@ class AutomationDraft {
         return t.draftNever(text);
       }
     }
+    if (kit?.whatsapp?.chats.isEmpty ?? false) return t.akNoChatChosen;
     if (name.trim().isEmpty && suggestedName.isEmpty) {
       return t.draftNeedName;
     }
@@ -253,6 +266,13 @@ class AutomationDraft {
     }
     if (projectPath == null || projectPath!.trim().isEmpty) {
       config.remove('projectPath');
+    }
+    // Solo quelli del modulo: né un modello né [extraConfig] danno permessi.
+    final chosen = kit;
+    if (chosen == null || chosen.isEmpty) {
+      config.remove(kitKey);
+    } else {
+      config[kitKey] = chosen.toJson();
     }
 
     return Automation(

@@ -25,7 +25,8 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - In background nessuno risponde: `ask` riceve «decidi tu». Le **conferme dei
   connettori** invece arrivano alla persona (utente, 2026-12-30): card in chat
   e sul Core (`TaskInteractions`, `background_connectors.dart`). Solo per i
-  lavori dati da lei (`TaskOrigin.person`), mai per automazioni e MCP.
+  lavori dati da lei (`TaskOrigin.person`) e per le automazioni a cui ha
+  scelto gli strumenti (`WorkKit`, `automazioni.md`), mai per i client MCP.
 - Un lavoro in background scrive com'è finito nella chat che l'ha dato, e se
   il messaggio ordinato non è partito è **non riuscito**, qualunque cosa dica
   il modello (`whatsapp_aftermath.dart`).
