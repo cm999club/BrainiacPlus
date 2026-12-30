@@ -61,6 +61,7 @@ void main() {
       'brainiac-plus_amd64.deb',
       'brainiac-plus-linux-x64.tar.gz',
       'brainiac-plus-macos.zip',
+      'brainiac-plus-windows-x64-setup.exe',
       'brainiac-plus-windows-x64-unsigned.zip',
     ]) {
       expect(stable, contains(file));
