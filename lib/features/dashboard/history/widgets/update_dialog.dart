@@ -1,4 +1,4 @@
-/// «Aggiorna da GitHub ↓» (spec 2026-11-10 §6.7): shows what would arrive
+/// «Aggiorna» (spec 2026-11-10 §6.7): shows what would arrive
 /// and moves only when nothing has to be rewritten.
 library;
 
@@ -60,6 +60,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
   @override
   Widget build(BuildContext context) {
     final p = _p;
+    final online = ref.watch(onlinePlaceProvider(widget.projectPath));
     final canUpdate =
         p != null &&
         !p.noUpstream &&
@@ -68,11 +69,15 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
         p.error == null &&
         !_busy;
     return AlertDialog(
-      title: Text(context.l10n.historyUpdateTitle),
+      title: Text(
+        online == null
+            ? context.l10n.historyUpdatePlain
+            : context.l10n.historyUpdateFrom(online.name),
+      ),
       content: SizedBox(
         width: 520,
         child: p == null
-            ? Text(context.l10n.historyAskingGithub)
+            ? Text(context.l10n.historyAskingServer)
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

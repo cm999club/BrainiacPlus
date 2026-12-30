@@ -3,6 +3,7 @@ import 'package:brainiac_plus/core/layout/breakpoints.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_link.dart';
 import 'package:brainiac_plus/core/widgets/service_mark.dart';
+import 'package:brainiac_plus/features/connections/git/git_providers.dart';
 import 'package:brainiac_plus/features/connections/github_app_login.dart';
 import 'package:brainiac_plus/features/connections/google/google_parts.dart';
 import 'package:brainiac_plus/features/connections/local_services/local_services_section.dart';
@@ -82,6 +83,10 @@ Future<void> _pump(
         githubAppTokenProvider.overrideWithValue(null),
         ghAuthProvider.overrideWith(
           (ref) async => const GhAuth(installed: true, activeLogin: 'octo'),
+        ),
+        gitHostStoreProvider.overrideWithValue(null),
+        gitSignerProvider.overrideWith(
+          (ref) async => const GitSigner(name: 'Ada', email: 'a@example.com'),
         ),
         whatsappHubStepProvider.overrideWith((ref) async => WhatsappStep.ready),
         seoReadyCountProvider.overrideWithValue(0),
@@ -254,11 +259,8 @@ void main() {
         reason: s.name,
       );
     }
-    expect(find.text('GitHub'), findsOneWidget);
-    expect(
-      find.text('@octo dal terminale · passa all\'app BrainiacPlus'),
-      findsOneWidget,
-    );
+    expect(find.text('Git, GitHub e GitLab'), findsOneWidget);
+    expect(find.text('Collegati: GitHub'), findsOneWidget);
     expect(find.text('collegato'), findsOneWidget);
     expect(
       find.descendant(

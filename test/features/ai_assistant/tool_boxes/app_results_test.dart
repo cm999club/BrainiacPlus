@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/services/service_logo.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_tool_call.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/tool_outcome.dart';
 import 'package:brainiac_plus/features/ai_assistant/tool_boxes/app_results.dart';
@@ -263,8 +265,39 @@ void main() {
                 'Pubblicato: esempio/rete7 (privato), branch main, 12 commit.',
               ),
             )!
-            as GitHubDone;
-    expect((born.published, born.public, born.commits), (true, false, 12));
+            as PublishDone;
+    expect(
+      (born.published, born.visibility, born.commits),
+      (true, RepoVisibility.private, 12),
+    );
     expect('${born.link}', 'https://github.com/esempio/rete7');
+    expect((born.where, born.service), ('GitHub', ServiceLogo.github));
+  });
+
+  test('online on another server: its name, its logo, its page', () {
+    PublishDone read(String output) =>
+        readAppResult(_said(ToolType.github, output))! as PublishDone;
+    final lab = read(
+      'Pubblicato su git.example.com (GitLab): studio/web/app (interno), '
+      'branch menu/nuovo, 1 commit.\n'
+      'Pagina: https://git.example.com/studio/web/app',
+    );
+    expect(
+      (lab.where, lab.service, lab.repo, lab.branch, lab.visibility),
+      (
+        'git.example.com',
+        ServiceLogo.gitlab,
+        'studio/web/app',
+        'menu/nuovo',
+        RepoVisibility.internal,
+      ),
+    );
+    expect('${lab.link}', 'https://git.example.com/studio/web/app');
+    final sent = read('Push fatto su GitLab: a/b, branch main, 3 commit.');
+    expect((sent.service, sent.published), (ServiceLogo.gitlab, false));
+    // Never a github.com page for a repository that is elsewhere.
+    expect(sent.link, isNull);
+    final git = read('Push fatto su Codeberg: a/b, branch main, 3 commit.');
+    expect((git.where, git.service), ('Codeberg', ServiceLogo.git));
   });
 }

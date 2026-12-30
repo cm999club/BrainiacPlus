@@ -1893,15 +1893,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyAheadBehindTooltip =>
-      'Commits por publicar y por descargar respecto a GitHub';
+      'Versiones por publicar y por descargar, respecto al proyecto en línea';
 
   @override
   String historyAheadBehind(String ahead, String behind) {
     return '↑$ahead por publicar · ↓$behind';
   }
-
-  @override
-  String get historyPullFromGithub => 'Actualizar desde GitHub ↓';
 
   @override
   String get historySearchHint => 'Buscar commits, archivos, autor…';
@@ -2097,9 +2094,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los commits que solo guarda esta copia no se podrán recuperar.';
 
   @override
-  String get historyOnGithub => 'EN GITHUB';
-
-  @override
   String historyFilesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2147,23 +2141,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyReadingCommit => 'Leyendo el commit…';
 
   @override
-  String get historyUpdated => 'Actualizado desde GitHub.';
-
-  @override
-  String get historyUpdateTitle => 'Actualizar desde GitHub';
-
-  @override
-  String get historyAskingGithub => 'Preguntando a GitHub qué hay de nuevo…';
+  String get historyUpdated =>
+      'Actualizado: aquí está todo lo que había en línea.';
 
   @override
   String get historyNoUpstream =>
-      'Esta rama no sigue ninguna rama en GitHub: no hay nada que descargar.';
+      'Esta rama aún no está en línea: no hay nada que descargar.';
 
   @override
   String get historyTerminalCommands => 'Comandos para la terminal';
 
   @override
-  String get historyUpToDate => 'Ya estás al día con GitHub.';
+  String get historyUpToDate => 'Ya estás al día.';
 
   @override
   String historyIncoming(int count) {
@@ -2178,7 +2167,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyThrownAwayBack =>
-      'Vuelven commits que habías descartado con «Descartar»: GitHub todavía los tiene.';
+      'Vuelven commits que habías descartado con «Descartar»: en línea siguen estando.';
 
   @override
   String get historyBringThemBack => 'Sí, recupéralos';
@@ -2358,9 +2347,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String historySavedNotPublishedWhy(String reason) {
     return 'Versión guardada. No publicada: $reason';
   }
-
-  @override
-  String get historyPublishTitle => '¿Publicar en GitHub?';
 
   @override
   String get historyNotNow => 'Ahora no';
@@ -4965,14 +4951,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ghNotInstalled => 'gh no está instalado.';
 
   @override
-  String get ghInstallApt => 'Instalar (apt)';
-
-  @override
-  String get ghNotLinked => 'GitHub no está conectado: en la terminal';
+  String get ghNotLinked =>
+      'GitHub no está conectado: accede desde Conexiones, en «GitHub», o en la terminal con';
 
   @override
   String get ghNotOnGithubProject =>
-      'El proyecto no está en GitHub: publícalo desde la tarjeta GIT.';
+      'El proyecto aún no está en línea: publícalo desde la tarjeta GIT.';
 
   @override
   String ghOnlyOnGithub(String names) {
@@ -13437,18 +13421,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ghCopyOpen => 'Copiar y abrir GitHub';
 
   @override
-  String get ghcInstallQ => '¿Instalar gh?';
-
-  @override
-  String get ghcInstallBody =>
-      'BrainiacPlus ejecuta «apt install gh». El sistema te pide la contraseña en su propio diálogo; la app no la ve.';
-
-  @override
-  String ghcInstallFailed(String error) {
-    return 'La instalación falló: $error';
-  }
-
-  @override
   String get ghcInstallCancelled => 'Instalación cancelada.';
 
   @override
@@ -13463,7 +13435,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ghcNotInstalledBody =>
-      'Sin la CLI de GitHub el agente no puede publicar ni hacer push. Se instala con apt.';
+      'Sin la CLI de GitHub el agente no puede publicar ni hacer push. BrainiacPlus la instala por ti.';
 
   @override
   String get ghcNotLinked => 'GitHub no está vinculado';
@@ -13489,9 +13461,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String ghcAccounts(String count) {
     return 'gh conoce $count cuentas; vale la activa. Para cambiarla: gh auth switch en la terminal.';
   }
-
-  @override
-  String get ghcInstallApt => 'Instalar (apt)';
 
   @override
   String get cnClientsHeading => 'CLIENTES CONECTADOS';
@@ -24346,7 +24315,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get giGithubWhat =>
-      'BrainiacPlus no habla con GitHub por sí mismo: delega en gh, la CLI oficial de GitHub. Con gh lee tus repositorios, publica un proyecto (gh repo create y git push), envía las variables del .env a Actions y abre pull requests desde la herramienta github del agente.';
+      'BrainiacPlus no habla con GitHub por sí mismo: delega en gh, la CLI oficial de GitHub. Con gh lee tus repositorios, publica un proyecto (gh repo create y git push), envía las variables del .env a Actions y, desde «Guardar versión», abre pull requests.';
 
   @override
   String get giGithubLoginH => 'Dos formas de entrar';
@@ -24383,7 +24352,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get giGitHistory =>
-      'El historial del proyecto: versiones (commits), ramas y diferencias. «Guardar» crea un commit, «Publicar» lo envía a GitHub, «Actualizar» descarga novedades solo si no hay nada que fusionar a mano.';
+      'El historial del proyecto: versiones (commits), ramas y diferencias. «Guardar» crea un commit, «Publicar» lo envía a GitHub, a GitLab o a tu servidor, «Actualizar» descarga las novedades solo si no hay nada que unir a mano.';
 
   @override
   String get giGitSafeH => 'Git con seguridad';
@@ -24451,17 +24420,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get giThreadsMerge =>
-      'Resumen y diferencias, luego «Unir» hace un merge --no-ff en la rama de partida; un conflicto se deshace. Después se quitan la copia y la rama. Sin push: una pull request solo desde la herramienta github.';
+      'Resumen y diferencias, luego «Unir» hace un merge --no-ff en la rama de partida; un conflicto se deshace. Después se quitan la copia y la rama. Nada sale solo: llega en línea cuando guardas y publicas el proyecto.';
 
   @override
-  String get wzGithubEyebrow => 'PASO 6 · GITHUB';
+  String get wzGithubEyebrow => 'PASO 6 · GITHUB Y GITLAB';
 
   @override
-  String get wzGithubTitle => 'Tus proyectos, también en GitHub';
+  String get wzGithubTitle => 'Tus proyectos, también en línea';
 
   @override
   String get wzGithubHint =>
-      'Opcional. Con GitHub conectado el agente publica tus proyectos, abre pull requests y envía los secretos del .env a Actions, siempre pidiéndote confirmación. También puedes hacerlo después, desde Conexiones.';
+      'Opcional. Con una cuenta conectada el agente publica tus proyectos y abre las solicitudes de fusión, siempre pidiéndote confirmación. Basta una de las dos, y también se puede hacer después, desde Conexiones.';
 
   @override
   String get extensionsGroupTitle => 'EXTENSIONES';
@@ -25203,14 +25172,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cnHubIntro =>
-      'Aquí conectas BrainiacPlus con todo lo demás: tu cuenta de GitHub, los asistentes de IA que usan sus herramientas y el gateway que se las sirve. Abre una tarjeta para ver los detalles.';
-
-  @override
-  String get cnSecGithub => 'GitHub';
-
-  @override
-  String get cnSecGithubSub =>
-      'Cuenta, acceso de la app, qué puede publicar el agente';
+      'Aquí conectas BrainiacPlus con todo lo demás: tus cuentas en GitHub, GitLab y otros servidores Git, los asistentes de IA que usan sus herramientas y el gateway que se las sirve. Abre una tarjeta para ver los detalles.';
 
   @override
   String get cnSecAssistants => 'Asistentes de IA';
@@ -25218,16 +25180,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cnSecAssistantsSub =>
       'Claude Code, Claude Desktop, Codex CLI, Cursor: cómo conectarlos';
-
-  @override
-  String cnGhAppOn(String login) {
-    return 'Acceso de la app activo · @$login';
-  }
-
-  @override
-  String cnGhCliOnly(String login) {
-    return '@$login desde la terminal · pasa a la app BrainiacPlus';
-  }
 
   @override
   String get cnGhNone => 'No conectado';
@@ -25292,7 +25244,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cnLinkConnSub =>
-      'GitHub, servidores MCP, asistentes de IA y gateway en un solo lugar';
+      'GitHub, GitLab, servidores MCP, asistentes de IA y gateway en un solo lugar';
 
   @override
   String get cmTitle => 'Mapa del Core';
@@ -26170,7 +26122,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ghcNotInstalledAppBody =>
-      'Para acceder hace falta la CLI de GitHub (gh): BrainiacPlus la instala con apt y luego abre el acceso, en un solo paso.';
+      'Para acceder hace falta la CLI de GitHub (gh): BrainiacPlus la instala y luego abre el acceso, en un solo paso.';
 
   @override
   String get baTeam => 'Equipo';
@@ -26347,7 +26299,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brWzGithub =>
-      'Conecta GitHub si quieres: tus proyectos siguen siendo tuyos.';
+      'Conecta GitHub o GitLab si quieres: tus proyectos siguen siendo tuyos.';
 
   @override
   String get brWzStation =>
@@ -31298,23 +31250,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nada va a internet. Puedes publicarla después.';
 
   @override
-  String get saveVWhereGithub => 'También en GitHub';
-
-  @override
-  String get saveVWhereGithubHint => 'Antes de publicar te muestro qué sale.';
-
-  @override
-  String get saveVShortNoRepo => 'El proyecto aún no está en GitHub.';
-
-  @override
-  String get saveVShortSignIn => 'Hace falta acceder a GitHub.';
-
-  @override
-  String saveVShortElsewhere(String host) {
-    return 'El proyecto está en $host, no en GitHub.';
-  }
-
-  @override
   String get saveVShortNotRepo => 'Primero hace falta un repositorio git.';
 
   @override
@@ -31347,32 +31282,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveVGiveAccess => 'Dar acceso en GitHub';
 
   @override
-  String saveVNotFound(String repo, String login) {
-    return 'GitHub no encuentra $repo con la cuenta $login: puede ser de otra cuenta o ya no existir.';
-  }
-
-  @override
   String saveVReadOnly(String login) {
     return 'La cuenta $login puede leer este repositorio, no escribir en él.';
   }
 
   @override
-  String get saveVArchived =>
-      'El repositorio está archivado: en GitHub solo se puede leer.';
-
-  @override
   String saveVElsewhereSsh(String host) {
     return 'El proyecto está en $host. Publica allí con tu clave ssh; solo allí se ve quién puede leerlo.';
   }
-
-  @override
-  String saveVElsewhere(String host) {
-    return 'El proyecto está en $host: desde aquí solo se publica en GitHub.';
-  }
-
-  @override
-  String get saveVUnreachable =>
-      'GitHub no responde. Puedes guardar en el equipo y publicar después.';
 
   @override
   String get saveVNotRepo =>
@@ -31393,14 +31310,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ninguna rama activa: abre una desde el historial.';
 
   @override
-  String saveVBranchNew(String branch) {
-    return '$branch, nueva en GitHub';
-  }
-
-  @override
-  String get saveVPr => 'Pull request';
-
-  @override
   String saveVPrUpdates(String number, String title) {
     return 'N.º $number, se actualiza sola: $title';
   }
@@ -31416,11 +31325,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String saveVPrFailed(String why) {
-    return 'Las versiones están en GitHub, la pull request no: $why';
-  }
-
-  @override
   String get saveVWaiting => 'En espera';
 
   @override
@@ -31433,23 +31337,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String saveVBehind(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'En GitHub hay $count versiones que faltan aquí: actualiza antes de publicar.',
-      one:
-          'En GitHub hay 1 versión que falta aquí: actualiza antes de publicar.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get saveVNewRepoWhy =>
-      'El proyecto aún no está en GitHub: elige el nombre y quién puede verlo.';
 
   @override
   String get saveVFindInText => 'Buscar en el texto';
@@ -31494,10 +31381,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveVFinishRepo => 'Primero termina los tres pasos en GitHub.';
 
   @override
-  String get saveVFinishGithub =>
-      'Primero completa la conexión con GitHub, o guarda solo en el equipo.';
-
-  @override
   String get saveVWhere => 'Dónde';
 
   @override
@@ -31508,10 +31391,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saveVReadersPublic => 'Cualquiera en internet.';
-
-  @override
-  String get saveVReadersUnknown =>
-      'GitHub no lo ha dicho: compruébalo antes de publicar.';
 
   @override
   String get saveVLeaves => 'Qué sale';
@@ -31531,26 +31410,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveVNewRepoTag => 'repositorio nuevo';
 
   @override
-  String saveVOpenPr(String base) {
-    return 'Abrir también una pull request hacia $base';
-  }
-
-  @override
   String saveVOpenPrHint(String base) {
     return 'Pide unir esta rama a $base. No la une por sí sola.';
   }
 
   @override
-  String get saveVSeePr => 'Abrir la pull request';
-
-  @override
   String saveVPublishedOn(String repo) {
     return 'Guardada y publicada en $repo.';
   }
-
-  @override
-  String get saveVSavedNotSent =>
-      'La versión está a salvo en el equipo, pero no llegó a GitHub.';
 
   @override
   String get saveVNotSentTitle => 'No publicada';
@@ -33964,7 +33831,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get depUseGit =>
-      'Historial de los proyectos, hilos, GitHub; en Windows trae también Bash.';
+      'Historial de los proyectos, hilos, GitHub y GitLab; en Windows trae también Bash.';
 
   @override
   String get depUseGh => 'Publicar en GitHub y abrir pull requests.';
@@ -34234,4 +34101,887 @@ class AppLocalizationsEs extends AppLocalizations {
   String barMeter(String name, int value) {
     return '$name: $value por ciento';
   }
+
+  @override
+  String get cnSecGit => 'Git, GitHub y GitLab';
+
+  @override
+  String get cnSecGitSub =>
+      'Quién firma, las claves, las cuentas y los servidores a los que van tus proyectos';
+
+  @override
+  String gitcConnected(String names) {
+    return 'Conectados: $names';
+  }
+
+  @override
+  String get gitcTileGit => 'La base: firma, claves, otros servidores';
+
+  @override
+  String get gitcTileGithub => 'Cuenta, acceso, publicación';
+
+  @override
+  String get gitcTileGitlab => 'gitlab.com y tus propios servidores';
+
+  @override
+  String get gitcGitMissing => 'Git no está instalado';
+
+  @override
+  String get gitcGitUnread => 'Configuración no leída';
+
+  @override
+  String get gitcNoSigner => 'Git no sabe quién firma';
+
+  @override
+  String gitcSignedBy(String name) {
+    return 'Firma $name';
+  }
+
+  @override
+  String gitcTokenOver(String server) {
+    return 'Token caducado: $server';
+  }
+
+  @override
+  String gitcAt(String user, String server) {
+    return '@$user en $server';
+  }
+
+  @override
+  String gitcServers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count servidores conectados',
+      one: '1 servidor conectado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcSignTitle => 'Quién firma las versiones';
+
+  @override
+  String get gitcSignHint =>
+      'El nombre y el correo que Git escribe en cada versión guardada desde este ordenador.';
+
+  @override
+  String get gitcSignName => 'Nombre';
+
+  @override
+  String get gitcSignEmail => 'Correo';
+
+  @override
+  String get gitcSignBranch => 'Primera rama de los proyectos nuevos';
+
+  @override
+  String get gitcSignNoName => 'Escribe el nombre con el que firmar.';
+
+  @override
+  String get gitcSignBadEmail =>
+      'Este correo no está completo: revisa la arroba y el dominio.';
+
+  @override
+  String get gitcSignSaved =>
+      'Guardado: vale desde la próxima versión, en todos los proyectos.';
+
+  @override
+  String gitcSignNotSaved(String error) {
+    return 'No guardado. Git dice: $error';
+  }
+
+  @override
+  String gitcSignUnread(String error) {
+    return 'No puedo leer la configuración de Git: $error';
+  }
+
+  @override
+  String gitcSignPrivate(String where) {
+    return 'Usa el privado de $where';
+  }
+
+  @override
+  String get gitcSignPrivateHint =>
+      'El correo queda escrito en las versiones que publicas. Con el privado el trabajo sigue siendo tuyo en el perfil, sin mostrar tu dirección real.';
+
+  @override
+  String get gitcSignAgent =>
+      'Cuando trabaja el agente, el autor es BrainiacPlus con el motor y el modelo usados, y tú sigues siendo quien confirma.';
+
+  @override
+  String get gitcGitMissingBody =>
+      'Git guarda la historia de los proyectos y los envía a GitHub, a GitLab o a tu servidor. BrainiacPlus lo instala por ti.';
+
+  @override
+  String get gitcInstallGit => 'Instalar Git';
+
+  @override
+  String get gitcOrTerminal => 'O desde la terminal:';
+
+  @override
+  String get gitcKeysTitle => 'Claves SSH';
+
+  @override
+  String get gitcKeysHint =>
+      'Una clave abre los servidores sin contraseña. A los servidores se les da solo la mitad pública: la privada nunca sale de este ordenador.';
+
+  @override
+  String get gitcKeysNone => 'Ninguna clave en este ordenador';
+
+  @override
+  String get gitcKeysNoneBody =>
+      'Solo hace falta para los proyectos cuya dirección empieza por git@. Con una cuenta conectada BrainiacPlus publica también sin ella.';
+
+  @override
+  String get gitcKeyMake => 'Crear la clave';
+
+  @override
+  String get gitcKeyMade => 'Clave creada. Ahora añádela a tus cuentas.';
+
+  @override
+  String get gitcKeyPassphrase =>
+      'Para protegerla con una frase secreta, créala tú desde la terminal:';
+
+  @override
+  String get gitcKeyCopy => 'Copiar la clave pública';
+
+  @override
+  String get gitcKeyCopied => 'Clave pública copiada.';
+
+  @override
+  String get gitcKeyGive => 'Añadir a';
+
+  @override
+  String get gitcKeyHalf => 'Falta la mitad privada';
+
+  @override
+  String get gitcKeyOld => 'Demasiado antigua';
+
+  @override
+  String get gitcKeyConfig => 'Solo si está en ~/.ssh/config';
+
+  @override
+  String gitcKeyAddQ(String server) {
+    return '¿Añadir la clave a $server?';
+  }
+
+  @override
+  String gitcKeyAddBody(String key, String user, String server) {
+    return 'Quien use este ordenador podrá leer y escribir en los proyectos de @$user en $server con la clave $key. Puedes quitarla cuando quieras desde la página de claves.';
+  }
+
+  @override
+  String get gitcKeyAddGo => 'Añadir';
+
+  @override
+  String gitcKeyAdded(String server) {
+    return 'Clave añadida a $server.';
+  }
+
+  @override
+  String gitcKeyAlready(String server) {
+    return '$server ya conoce esta clave.';
+  }
+
+  @override
+  String gitcKeyOnPage(String server) {
+    return 'Clave copiada: pégala en la página de $server que se ha abierto.';
+  }
+
+  @override
+  String get gitcKeyThere =>
+      'Ya hay una clave con este nombre: no la reemplazo.';
+
+  @override
+  String gitcSshNotWritten(String error) {
+    return 'No puedo escribir en la carpeta .ssh: $error';
+  }
+
+  @override
+  String get gitcNoSsh => 'En este ordenador falta el programa ssh.';
+
+  @override
+  String get gitcPlacesTitle => 'Servidores que reconoces';
+
+  @override
+  String get gitcPlacesHint =>
+      'La primera vez que se entra en un servidor por SSH hay que decir que es de verdad él. BrainiacPlus nunca lo da por bueno solo: aquí lo compruebas y decides tú.';
+
+  @override
+  String get gitcPlaceKnown => 'Reconocido';
+
+  @override
+  String get gitcPlaceNew => 'Nunca visto';
+
+  @override
+  String get gitcPlaceWrong => 'Clave distinta';
+
+  @override
+  String get gitcPlaceTry => 'Probar';
+
+  @override
+  String get gitcPlaceLook => 'Comprobar';
+
+  @override
+  String get gitcPlaceTrust => 'Es él, reconócelo';
+
+  @override
+  String get gitcPlaceReplace => 'Reemplazar la clave';
+
+  @override
+  String get gitcPlacePage => 'Comparar en el sitio';
+
+  @override
+  String gitcPlaceOfficial(String host) {
+    return 'Son las claves que $host publica en su sitio, ya verificadas por BrainiacPlus.';
+  }
+
+  @override
+  String get gitcPlaceCompare =>
+      'El servidor muestra estas huellas. Compáralas con las que da quien lo gestiona: si alguna no coincide, detente.';
+
+  @override
+  String gitcPlaceNotTheirs(String host) {
+    return 'Quien responde en la dirección de $host no tiene las claves de $host. No entres desde esta red y prueba desde otra.';
+  }
+
+  @override
+  String gitcPlaceWrongBody(String host) {
+    return 'La clave escrita aquí para $host no es la que publica el servidor. Puede haber cambiado, o alguien se ha puesto en medio: comprueba antes de reemplazarla.';
+  }
+
+  @override
+  String get gitcPlaceAdd => 'Otro servidor';
+
+  @override
+  String get gitcPlaceAddGo => 'Añadir';
+
+  @override
+  String get gitcTryIn => 'Se puede entrar.';
+
+  @override
+  String gitcTryInAs(String name) {
+    return 'Se puede entrar, como $name.';
+  }
+
+  @override
+  String get gitcTryUnknown => 'Este servidor todavía no está reconocido.';
+
+  @override
+  String get gitcTryChanged =>
+      'El servidor ha mostrado una clave distinta de la que conoces: comprueba antes de entrar.';
+
+  @override
+  String get gitcTryRefused =>
+      'El servidor responde, pero no acepta ninguna de tus claves: añade una a tu cuenta.';
+
+  @override
+  String get gitcTrySilent =>
+      'El servidor no responde por SSH: revisa la dirección, el puerto y la red.';
+
+  @override
+  String get gitcOthersTitle => 'Otros servidores Git';
+
+  @override
+  String get gitcOthersHint =>
+      'Gitea, Forgejo, Codeberg, Bitbucket o un servidor tuyo: pega la dirección y BrainiacPlus descubre solo qué hay detrás.';
+
+  @override
+  String get gitcOthersAdd => 'Conectar un servidor';
+
+  @override
+  String get gitcGitlabTitle => 'Conectar GitLab';
+
+  @override
+  String get gitcGitlabHint =>
+      'Publica los proyectos, envía versiones y abre merge requests desde aquí, siempre con tu permiso.';
+
+  @override
+  String get gitcGitlabMore => 'Otro GitLab';
+
+  @override
+  String get gitcGitlabMoreHint =>
+      'Por ejemplo el del trabajo: cada servidor tiene su cuenta, y un proyecto usa la del servidor donde está.';
+
+  @override
+  String get gitcStepWhere => 'Dónde está';
+
+  @override
+  String get gitcStepMake => 'Crea un token';
+
+  @override
+  String get gitcStepPaste => 'Pégalo aquí';
+
+  @override
+  String get gitcStepSignIn => 'Entra';
+
+  @override
+  String get gitcOwnServer => 'Un servidor tuyo';
+
+  @override
+  String get gitcAddress => 'Dirección del servidor o de un proyecto';
+
+  @override
+  String get gitcAddressHint => 'https://git.example.com';
+
+  @override
+  String get gitcAddressEmpty => 'Escribe la dirección del servidor.';
+
+  @override
+  String get gitcAddressPlain =>
+      'Esta dirección no está cifrada: el token viajaría sin protección. Hace falta una dirección https.';
+
+  @override
+  String get gitcAddressBad => 'No reconozco esta dirección.';
+
+  @override
+  String get gitcLook => 'Buscar';
+
+  @override
+  String get gitcIsGithub =>
+      'Esto es GitHub: se conecta desde su pestaña, sin copiar ningún token.';
+
+  @override
+  String get gitcOpenGithub => 'Ir a GitHub';
+
+  @override
+  String gitcFound(String kind, String server) {
+    return 'Encontrado: $kind en $server.';
+  }
+
+  @override
+  String gitcFoundOther(String server) {
+    return '$server responde. No es un GitLab ni un Gitea: BrainiacPlus envía allí las versiones, pero los proyectos nuevos los creas tú en el sitio.';
+  }
+
+  @override
+  String get gitcMakeGitlab =>
+      'La página se abre ya rellenada, con el nombre BrainiacPlus y el permiso api. Elige la caducidad, confirma y copia el token: GitLab lo muestra una sola vez.';
+
+  @override
+  String get gitcMakeGitea =>
+      'Da «Read and Write» a repository y user, y a organization si creas proyectos en organizaciones. Luego copia el token: se ve una sola vez.';
+
+  @override
+  String gitcMakeOn(String server) {
+    return 'Abrir $server';
+  }
+
+  @override
+  String get gitcToken => 'Token';
+
+  @override
+  String get gitcPassword => 'Contraseña o token';
+
+  @override
+  String get gitcUser => 'Nombre de usuario';
+
+  @override
+  String get gitcTryRepo => 'Un proyecto para probar';
+
+  @override
+  String get gitcTryRepoHint => 'grupo/proyecto';
+
+  @override
+  String get gitcConnect => 'Conectar';
+
+  @override
+  String get gitcTryConnect => 'Probar y conectar';
+
+  @override
+  String get gitcTokenEmpty => 'Pega aquí el token.';
+
+  @override
+  String get gitcTokenKept =>
+      'Se queda en este ordenador, en un archivo que solo lees tú. El agente y sus comandos no lo ven.';
+
+  @override
+  String gitcReplaces(String user, String server) {
+    return 'Ocupa el lugar de @$user en $server.';
+  }
+
+  @override
+  String get gitcOver => 'Token caducado';
+
+  @override
+  String get gitcRefused => 'Token rechazado';
+
+  @override
+  String get gitcSilent => 'No responde';
+
+  @override
+  String gitcSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'El token caduca en $days días',
+      one: 'El token caduca mañana',
+      zero: 'El token caduca hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcFactServer => 'Servidor';
+
+  @override
+  String get gitcFactCan => 'Puede';
+
+  @override
+  String get gitcCanAll =>
+      'Crear proyectos, enviar versiones, abrir solicitudes';
+
+  @override
+  String get gitcCanPush => 'Solo enviar y descargar versiones';
+
+  @override
+  String get gitcNoEnd => 'sin caducidad';
+
+  @override
+  String gitcUntil(String date) {
+    return 'hasta el $date';
+  }
+
+  @override
+  String gitcDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Quedan $days días',
+      one: 'Queda 1 día',
+      zero: 'Caduca hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gitcLimited =>
+      'Con este token BrainiacPlus envía versiones, pero no crea proyectos ni abre solicitudes. Para eso, usa un token con el permiso api.';
+
+  @override
+  String get gitcRenew => 'Renovar';
+
+  @override
+  String get gitcRenewQ => '¿Renovar el token?';
+
+  @override
+  String gitcRenewBody(String server) {
+    return '$server da uno nuevo y apaga enseguida el actual. Si lo usas también en otro programa, habrá que cambiarlo allí.';
+  }
+
+  @override
+  String get gitcRenewed => 'Token renovado.';
+
+  @override
+  String gitcRenewedUntil(String date) {
+    return 'Token renovado: vale hasta el $date.';
+  }
+
+  @override
+  String get gitcChangeToken => 'Cambiar token';
+
+  @override
+  String get gitcChanged => 'Token cambiado.';
+
+  @override
+  String get gitcProfile => 'Perfil';
+
+  @override
+  String get gitcMyTokens => 'Mis tokens';
+
+  @override
+  String get gitcForget => 'Desconectar';
+
+  @override
+  String gitcForgetQ(String server) {
+    return '¿Desconectar $server?';
+  }
+
+  @override
+  String get gitcForgetBody =>
+      'El token se borra de este ordenador. Los proyectos se quedan donde están, aquí y en el servidor.';
+
+  @override
+  String gitcForgetRevoke(String server) {
+    return 'Revócalo también en $server';
+  }
+
+  @override
+  String get gitcForgetRevokeHint =>
+      'Así nadie podrá usarlo más, ni siquiera quien tenga una copia.';
+
+  @override
+  String gitcNotRevoked(String error) {
+    return 'Desconectado aquí, pero el token sigue siendo válido en el servidor: $error';
+  }
+
+  @override
+  String get gitcRecent => 'Últimos proyectos';
+
+  @override
+  String get gitcRecentNone => 'Todavía no hay proyectos.';
+
+  @override
+  String get gitcArchived => 'archivado';
+
+  @override
+  String get gitcPrivate => 'Privado';
+
+  @override
+  String get gitcInternal => 'Interno';
+
+  @override
+  String get gitcPublic => 'Público';
+
+  @override
+  String get gitcNotSaved =>
+      'No puedo guardar la cuenta en este ordenador: revisa el espacio y los permisos de la carpeta .brainiac.';
+
+  @override
+  String gitcErrNetwork(String server) {
+    return 'No llego a $server. Revisa la dirección y la red.';
+  }
+
+  @override
+  String gitcErrCertificate(String server) {
+    return 'Este ordenador no reconoce el certificado de $server. Si el servidor es tuyo, añade antes su autoridad al sistema.';
+  }
+
+  @override
+  String get gitcErrToken =>
+      'El token no es válido: es incorrecto, ha caducado o fue revocado.';
+
+  @override
+  String get gitcErrScope =>
+      'Al token le falta un permiso: crea uno nuevo con los indicados aquí.';
+
+  @override
+  String gitcErrForbidden(String server) {
+    return '$server no se lo permite a esta cuenta.';
+  }
+
+  @override
+  String gitcErrNotFound(String server) {
+    return 'No está en $server, o esta cuenta no lo ve.';
+  }
+
+  @override
+  String get gitcErrTaken => 'Ya existe.';
+
+  @override
+  String gitcErrTooMany(String server) {
+    return '$server pide esperar: demasiadas peticiones en poco tiempo.';
+  }
+
+  @override
+  String gitcErrNotTheApi(String server) {
+    return 'En esta dirección responde otra cosa, no $server. Si la red pide iniciar sesión, hazlo y prueba de nuevo.';
+  }
+
+  @override
+  String gitcErrTemporary(String server) {
+    return '$server tiene un problema en este momento: prueba de nuevo en un rato.';
+  }
+
+  @override
+  String gitcErrOther(String server, String detail) {
+    return '$server dice: $detail';
+  }
+
+  @override
+  String get giGitlabTitle => 'GitLab en BrainiacPlus';
+
+  @override
+  String get giGitlabWhatH => 'Qué hace la conexión';
+
+  @override
+  String get giGitlabWhat =>
+      'BrainiacPlus habla con el servidor GitLab que elijas, gitlab.com o uno tuyo: ve tus proyectos, crea otros nuevos, envía versiones y abre merge requests. Cada publicación te pide confirmación.';
+
+  @override
+  String get giGitlabTokenH => 'El token';
+
+  @override
+  String get giGitlabToken =>
+      'Lo creas tú en el sitio, con la caducidad que quieras. Está en ~/.brainiac/git_hosts, en un archivo que solo lees tú, nunca en el proyecto. Desde aquí lo renuevas antes de que caduque.';
+
+  @override
+  String get giGitlabNeverH => 'Lo que nunca hace';
+
+  @override
+  String get giGitlabNever =>
+      'El token no aparece en pantalla ni llega al modelo. Los comandos del agente se ejecutan sin él: el agente publica solo con su herramienta y con tu permiso. Nunca un push forzado.';
+
+  @override
+  String get giGitlabRevokeH => 'Quitar el acceso';
+
+  @override
+  String get giGitlabRevoke =>
+      '«Desconectar» borra el token de este ordenador y, si quieres, lo revoca también en el servidor.';
+
+  @override
+  String get giLinkGitlabTokens => 'Los tokens en gitlab.com';
+
+  @override
+  String get giLinkGitlabDocs => 'Guía de GitLab sobre los tokens';
+
+  @override
+  String gitcEnded(String day) {
+    return 'caducó $day';
+  }
+
+  @override
+  String get gitcErrOver =>
+      'El token ha caducado: con uno nuevo sigues donde estabas.';
+
+  @override
+  String historyPullFrom(String service) {
+    return 'Actualizar desde $service ↓';
+  }
+
+  @override
+  String get historyPull => 'Actualizar ↓';
+
+  @override
+  String get historyOnline => 'EN LÍNEA';
+
+  @override
+  String historyUpdateFrom(String service) {
+    return 'Actualizar desde $service';
+  }
+
+  @override
+  String get historyUpdatePlain => 'Actualizar el proyecto';
+
+  @override
+  String get historyAskingServer => 'Pregunto al servidor qué hay de nuevo…';
+
+  @override
+  String historyPublishOn(String service) {
+    return '¿Publicar en $service?';
+  }
+
+  @override
+  String saveVWhereOn(String service) {
+    return 'También en $service';
+  }
+
+  @override
+  String get saveVWhereOnHint => 'Antes de publicar te muestro qué sale.';
+
+  @override
+  String saveVShortNew(String user) {
+    return 'Un repositorio nuevo, como $user.';
+  }
+
+  @override
+  String saveVShortNotYet(String service) {
+    return 'El proyecto aún no está en $service.';
+  }
+
+  @override
+  String saveVShortAccess(String service) {
+    return 'Hace falta acceder a $service.';
+  }
+
+  @override
+  String get saveVShortUnknown => 'Un servidor aún sin conectar.';
+
+  @override
+  String get saveVShortTokenOver => 'El token ya no vale.';
+
+  @override
+  String get saveVShortPlain => 'Dirección sin cifrar.';
+
+  @override
+  String saveVReading(String service) {
+    return 'Leyendo $service…';
+  }
+
+  @override
+  String saveVUnread(String service) {
+    return '$service no responde ahora.';
+  }
+
+  @override
+  String saveVOpenOn(String service) {
+    return 'Abrir en $service';
+  }
+
+  @override
+  String saveVNoSuchRepo(String service, String repo, String login) {
+    return '$service no encuentra $repo con la cuenta $login: puede ser de otra cuenta, o ya no existir.';
+  }
+
+  @override
+  String saveVReadOnlyThere(String service) {
+    return 'El repositorio está archivado: en $service solo se puede leer.';
+  }
+
+  @override
+  String saveVNotConnected(String host) {
+    return 'El proyecto está en $host, que aquí no está conectado. Conéctalo con un token y publicas desde aquí.';
+  }
+
+  @override
+  String get saveVNoServer =>
+      'La dirección del proyecto no es la de un servidor: desde aquí no se publica.';
+
+  @override
+  String saveVPlainHttp(String host) {
+    return 'La dirección del proyecto en $host empieza por http: contraseña y código viajarían sin cifrar. Cámbiala a https desde la terminal, con git remote set-url origin.';
+  }
+
+  @override
+  String saveVConnect(String service) {
+    return 'Conectar $service';
+  }
+
+  @override
+  String saveVConnectWhy(String service) {
+    return 'Conecta $service una vez, con un token que se queda en este ordenador: luego publicas siempre desde aquí.';
+  }
+
+  @override
+  String saveVTokenOver(String service) {
+    return '$service ya no acepta el token: ha caducado o se ha revocado. Con uno nuevo sigues desde aquí.';
+  }
+
+  @override
+  String saveVSilent(String service) {
+    return '$service no responde. Puedes guardar en el ordenador y publicar después.';
+  }
+
+  @override
+  String saveVBranchNewOn(String branch, String service) {
+    return '$branch, nueva en $service';
+  }
+
+  @override
+  String saveVMissing(int count, String service) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'En $service hay $count versiones que aquí faltan: actualiza antes de publicar.',
+      one:
+          'En $service hay 1 versión que aquí falta: actualiza antes de publicar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveVNewOn(String service) {
+    return 'El proyecto aún no está en $service: elige el nombre y quién puede verlo.';
+  }
+
+  @override
+  String saveVFinishOn(String service) {
+    return 'Primero completa la conexión con $service, o guarda solo en el ordenador.';
+  }
+
+  @override
+  String saveVRequestFailed(String service, String request, String why) {
+    return 'Las versiones están en $service, la $request no: $why';
+  }
+
+  @override
+  String saveVOpenRequest(String request, String base) {
+    return 'Abrir también una $request hacia $base';
+  }
+
+  @override
+  String saveVSeeRequest(String request) {
+    return 'Abrir la $request';
+  }
+
+  @override
+  String saveVReadersUntold(String service) {
+    return '$service no lo dice: compruébalo antes de publicar.';
+  }
+
+  @override
+  String saveVReadersInternal(String service) {
+    return 'Cualquiera con una cuenta en $service.';
+  }
+
+  @override
+  String saveVInternalWhy(String service) {
+    return 'Interno: lee el código cualquiera con una cuenta en $service.';
+  }
+
+  @override
+  String saveVNotArrived(String service) {
+    return 'La versión está a salvo en el ordenador, pero no ha llegado a $service.';
+  }
+
+  @override
+  String get saveVOwner => 'Dónde ponerlo';
+
+  @override
+  String saveVOwnerMine(String user) {
+    return '$user, tu espacio';
+  }
+
+  @override
+  String saveVPasteWhy(String service) {
+    return 'Crea el repositorio en $service, vacío, y pega aquí su dirección.';
+  }
+
+  @override
+  String get saveVPasteLabel => 'Dirección del repositorio';
+
+  @override
+  String saveVPasteBad(String service) {
+    return 'Esta no es la dirección de un repositorio en $service.';
+  }
+
+  @override
+  String saveVNameTaken(String service, String repo) {
+    return 'En $service ya existe $repo: elige otro nombre.';
+  }
+
+  @override
+  String saveVNotMade(String repo, String why) {
+    return 'No consigo crear $repo: $why';
+  }
+
+  @override
+  String get saveVPullRequest => 'pull request';
+
+  @override
+  String get saveVMergeRequest => 'merge request';
+
+  @override
+  String get saveVWhereOnline => 'También en línea';
+
+  @override
+  String abxInternal(String service) {
+    return 'Interno: lo ve quien tiene una cuenta en $service';
+  }
+
+  @override
+  String get ghInstallGh => 'Instalar gh';
+
+  @override
+  String envElsewhere(String service) {
+    return 'El proyecto está en $service. Desde aquí las variables se envían a las Actions de GitHub: en $service las añades en su página.';
+  }
+
+  @override
+  String envElsewhereOpen(String service) {
+    return 'Abrir las variables en $service';
+  }
+
+  @override
+  String get toolPublish => 'Publicar en línea';
+
+  @override
+  String get publishAskNew => 'nuevo';
+
+  @override
+  String get publishAskGo => 'Publicar';
+
+  @override
+  String get publishAskPush => 'Enviar';
 }

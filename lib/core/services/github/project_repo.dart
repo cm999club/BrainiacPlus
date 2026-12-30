@@ -2,19 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../git_hosts/git_remote.dart';
 import '../git/safe_git.dart';
 import '../process_runner.dart';
 import 'gh_client.dart' show isGithubRepoName;
-
-final RegExp _httpsRemote = RegExp(
-  r'^https://(?:[^@/\s]+@)?github\.com/([^/\s]+/[^/\s]+?)(?:\.git)?/?$',
-);
-final RegExp _scpRemote = RegExp(
-  r'^git@github\.com:([^/\s]+/[^/\s]+?)(?:\.git)?/?$',
-);
-final RegExp _sshRemote = RegExp(
-  r'^ssh://git@github\.com(?::\d+)?/([^/\s]+/[^/\s]+?)(?:\.git)?/?$',
-);
 
 /// `owner/name` from a GitHub remote URL, or null for any other host.
 ///
@@ -22,17 +13,16 @@ final RegExp _sshRemote = RegExp(
 /// the URL: only `o/r` comes out), `git@github.com:o/r(.git)` and
 /// `ssh://git@github.com/o/r(.git)`. The URL itself never leaves this
 /// function: callers keep, show and log only the repo name.
-String? parseGithubRepo(String remote) {
-  final r = remote.trim();
-  for (final pattern in [_httpsRemote, _scpRemote, _sshRemote]) {
-    final m = pattern.firstMatch(r);
-    if (m != null) {
-      final repo = m.group(1)!;
-      return isGithubRepoName(repo) ? repo : null;
-    }
-  }
-  return null;
-}
+String? parseGithubRepo(String remote) => _onGithub(GitRemote.tryParse(remote));
+
+String? _onGithub(GitRemote? r) =>
+    r != null &&
+        r.host == 'github.com' &&
+        r.port == null &&
+        r.encrypted &&
+        isGithubRepoName(r.path)
+    ? r.path
+    : null;
 
 /// How [readProjectRepo] runs git: `git` with an argument list, no shell.
 typedef GitRunner = Future<ProcessRunResult> Function(List<String> args);
@@ -45,6 +35,7 @@ class ProjectRepo {
     this.hasOrigin = false,
     this.host,
     this.overSsh = false,
+    this.remote,
   });
 
   /// Not a git folder, or a folder inside another repo.
@@ -68,6 +59,9 @@ class ProjectRepo {
   /// `origin` goes over ssh: a push uses the person's key, not the GitHub
   /// login of the app.
   final bool overSsh;
+
+  /// `origin` read without its secrets; null when it is a folder.
+  final GitRemote? remote;
 }
 
 /// The repo of the project at [path], asked of git with argument lists.
@@ -94,30 +88,18 @@ Future<ProjectRepo> readProjectRepo(String path, GitRunner git) async {
     }
     final origin = await git(['-C', path, 'remote', 'get-url', 'origin']);
     if (!origin.ok) return const ProjectRepo(isGitRoot: true);
-    final (:host, :ssh) = _serverOf(origin.stdout.trim());
+    final remote = GitRemote.tryParse(origin.stdout);
     return ProjectRepo(
       isGitRoot: true,
       hasOrigin: true,
-      repo: parseGithubRepo(origin.stdout),
-      host: host,
-      overSsh: ssh,
+      repo: _onGithub(remote),
+      host: remote?.host,
+      overSsh: remote?.overSsh ?? false,
+      remote: remote,
     );
   } catch (_) {
     return ProjectRepo.none;
   }
-}
-
-/// The server of a remote URL and whether it is reached over ssh. Only the
-/// host comes out: a URL may carry a password.
-({String? host, bool ssh}) _serverOf(String remote) {
-  if (remote.contains('://')) {
-    final uri = Uri.tryParse(remote);
-    final host = uri?.host ?? '';
-    return (host: host.isEmpty ? null : host, ssh: uri?.scheme == 'ssh');
-  }
-  // `git@host:path`; one letter before the colon is a Windows drive.
-  final scp = RegExp(r'^(?:[^@/\\\s]+@)?([^:/\\\s]{2,}):').firstMatch(remote);
-  return (host: scp?.group(1), ssh: scp != null);
 }
 
 /// Whether git's path [a] and the system's path [b] name the same folder.

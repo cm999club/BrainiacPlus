@@ -23,7 +23,8 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - La voce risponde alle domande, mai alle approvazioni
   (`services/spoken_choice.dart`).
 - In background nessuno risponde: `ask` riceve «decidi tu».
-- Niente push da un thread: una PR nasce solo dallo strumento `github`.
+- Niente push da un thread: un progetto va online solo da «Salva versione» o
+  dallo strumento `github`, col sì della persona.
 - Lo stato di un thread lo dice solo `threadStateOf`; i suoi file stanno in
   `project_threads/` nella cartella dati dell'app, mai in `.brainiac/`.
 
@@ -99,7 +100,7 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
 - Un box per uno strumento è un `ToolPresenter` in `kToolPresenters`
   (`widgets/chat/tool_presenter.dart`): niente rete mentre disegna, null se
   non sa leggere il risultato.
-- I box di WhatsApp, database, ricerca web, GitHub e Instagram sono in
+- I box di WhatsApp, database, ricerca web, pubblicazioni e Instagram sono in
   `tool_boxes/`: `app_results.dart` rilegge il testo che lo strumento ha
   scritto, quindi chi cambia quel testo cambia anche il suo lettore. Una
   migrazione si legge dal suo SQL (`core/supabase/sql_changes.dart`) mentre si

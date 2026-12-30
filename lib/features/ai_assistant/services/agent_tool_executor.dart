@@ -9,7 +9,6 @@ import '../../../core/services/agent_command_feed.dart';
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
 import '../../../core/services/github/gh_client.dart' show GhAuth;
 import '../../../core/services/github/gh_publisher.dart';
-import '../../../core/services/github/project_repo.dart';
 import '../../../core/services/cloud/project_env_file.dart';
 import '../../../core/services/process_runner.dart';
 import '../../../core/services/project_kind.dart';
@@ -19,9 +18,11 @@ import '../../../core/platform/package_service.dart';
 import '../../../core/services/automation_engine.dart' show AgentTaskDispatcher;
 import '../../automation/models/automation.dart';
 import '../models/package_intent.dart';
+import '../models/publish_ask.dart' show ConfirmPublish;
 import '../../../core/project_recipes/recipe.dart';
 import '../../dashboard/services/workspace_scanner.dart';
 import 'projects_tool.dart';
+import 'publish_tool.dart';
 import '../threads/project_threads_controller.dart' show ThreadRefusal;
 import '../threads/threads_tool.dart';
 import 'room_tool.dart';
@@ -46,6 +47,7 @@ import '../../../core/services/cloud/project_env_store.dart'
     show readProjectEnvSync;
 import 'gateway_secret_scrubber.dart';
 import '../../../core/gateway/gateway_token_file.dart';
+import '../../../core/git_hosts/io/git_host_store.dart';
 import '../../../core/services/env_vault/age_cli.dart' show hideAgeSecretKeys;
 import '../../../core/services/github/github_app_token.dart'
     show GithubAppTokenStore;
@@ -429,6 +431,10 @@ class AgentToolExecutor {
   /// watching (background run): a flagged command is refused, not run.
   final ConfirmRiskyCommand? confirmRiskyCommand;
 
+  /// Who says yes to a publish or a push of the `github` tool, shown fact by
+  /// fact. Null: [confirmRiskyCommand] asks with its command and words.
+  final ConfirmPublish? confirmPublish;
+
   /// Where the run says what it wrote: every file `write_file` or
   /// `edit_file` changed, every folder a `run` command ran in (it may have
   /// written there). The code map and the code graph read the project
@@ -484,6 +490,10 @@ class AgentToolExecutor {
   /// Chi è `gh` adesso, per la conferma e per `status`. Null = non si sa.
   final Future<GhAuth> Function()? ghAuth;
 
+  /// I server Git collegati (GitLab, Gitea e gli altri), per lo stesso tool.
+  /// Null = solo GitHub.
+  final GitHostsAccess? gitHosts;
+
   /// Il catalogo delle skill di questa run, riletto a ogni chiamata. Null =
   /// nessuna skill.
   final List<SkillEntry> Function()? skills;
@@ -534,6 +544,7 @@ class AgentToolExecutor {
     this.mcpServerAllowed,
     this.assessRisk,
     this.confirmRiskyCommand,
+    this.confirmPublish,
     this.askPerson,
     this.suspendOnAsk = false,
     this.policy,
@@ -547,6 +558,7 @@ class AgentToolExecutor {
     this.browserReadChars = kBrowserMaxChars,
     this.ghPublisher,
     this.ghAuth,
+    this.gitHosts,
     this.skills,
     this.loadSkill,
     this.sandbox = false,
@@ -757,7 +769,8 @@ class AgentToolExecutor {
 
   /// The secret values to hide: the Claude Desktop and Claude Code bridge
   /// tokens (the social tokens come with part B) and the BrainiacPlus GitHub
-  /// App's user token (also hidden by shape, `ghu_…`). Unreadable, missing
+  /// App's user token (also hidden by shape, `ghu_…`), the tokens of the
+  /// other Git servers (a Gitea's has no shape). Unreadable, missing
   /// or not a plain small file: none. Read through [readGatewayTokenFile]
   /// (no link, no FIFO, 4 KiB at most) and kept per (path, mtime, size), so
   /// the two calls for every tool result cost two `stat`s, not two reads.
@@ -773,6 +786,7 @@ class AgentToolExecutor {
     if (github != null && github.length >= _minGatewaySecretLength) {
       found.add(github);
     }
+    found.addAll(GitHostStore(home).secrets());
     return found;
   }
 
@@ -1088,172 +1102,40 @@ class AgentToolExecutor {
     }
   }
 
+  /// `github`: status, publish e push su GitHub e sui server Git collegati
+  /// ([PublishTool]).
+  Future<ToolResult> _github(AgentToolCall call) async {
+    final publisher = ghPublisher;
+    if (publisher == null || sandbox) {
+      return ToolResult(
+        call: call,
+        ok: false,
+        output:
+            'github is not available in this run: say what is ready to '
+            'publish and leave it to the person.',
+      );
+    }
+    final plain = confirmRiskyCommand;
+    final said =
+        await PublishTool(
+          publisher: publisher,
+          ghAuth: ghAuth,
+          hosts: gitHosts,
+        ).run(
+          call,
+          root: Directory(workspaceRoot).absolute.path,
+          readOnly: readOnly,
+          confirm:
+              confirmPublish ??
+              (plain == null ? null : (ask) => plain(ask.command, ask.reason)),
+        );
+    return ToolResult(call: call, ok: said.ok, output: said.output);
+  }
+
   /// Lavora sul telefono bersaglio: info, elenco, lettura e scrittura di
   /// file nella cartella privata dell'app. Il PC filtra i percorsi prima di
   /// mandarli (il telefono li ricontrolla): un'iniezione in una pagina web
   /// non deve poter chiedere `../` a un dispositivo.
-  /// `github`: status, publish, push (spec 2026-11-05 §4.3–4.7). Le
-  /// scritture partono solo col sì della persona, che vede account, repo,
-  /// visibilità, branch e commit in uscita.
-  Future<ToolResult> _github(AgentToolCall call) async {
-    ToolResult fail(String message) =>
-        ToolResult(call: call, ok: false, output: message);
-    final publisher = ghPublisher;
-    if (publisher == null || sandbox) {
-      return fail(
-        'github is not available in this run: say what is ready to publish '
-        'and leave it to the person.',
-      );
-    }
-    final action = call.action?.trim().toLowerCase() ?? '';
-    if (!const {'status', 'publish', 'push'}.contains(action)) {
-      return fail('github: action must be status, publish or push.');
-    }
-    final root = Directory(workspaceRoot).absolute.path;
-    GhAuth? auth;
-    try {
-      auth = await ghAuth?.call();
-    } catch (_) {
-      auth = null;
-    }
-    final login = auth?.activeLogin;
-
-    if (action == 'status') {
-      final repo = await readProjectRepo(root, publisher.git);
-      final facts = await publisher.inspect(root, first: !repo.hasOrigin);
-      final lines = <String>[
-        auth == null
-            ? 'Account: non si sa.'
-            : !auth.installed
-            ? 'gh non è installato.'
-            : login == null
-            ? 'gh non è collegato: la persona esegue `gh auth login`.'
-            : 'Account: $login.',
-        repo.repo != null
-            ? 'Repo: ${repo.repo}.'
-            : repo.hasOrigin
-            ? 'Remote origin non su GitHub.'
-            : repo.isGitRoot
-            ? 'Nessun remote origin: action "publish" per crearlo.'
-            : 'Non è la radice di un repository git.',
-        if (facts.refusal == null) ...[
-          'Branch: ${facts.branch}.',
-          repo.hasOrigin
-              ? 'Commit da pushare: ${facts.commits.length}.'
-              : 'Commit: ${facts.commits.length}.',
-        ],
-      ];
-      return ToolResult(call: call, ok: true, output: lines.join('\n'));
-    }
-
-    if (auth != null && !auth.installed) {
-      return fail('gh non è installato su questa macchina: non si pubblica.');
-    }
-    if (action == 'publish' && auth == null) {
-      return fail('Stato di gh non letto (timeout o rete): riprova più tardi.');
-    }
-    if (action == 'publish' && login == null) {
-      return fail(
-        'GitHub non è collegato: la persona esegue `gh auth login` nel '
-        'terminale. Non chiedere token né URL.',
-      );
-    }
-
-    final first = action == 'publish';
-    final facts = await publisher.inspect(root, first: first);
-    final name = (call.taskName ?? '').trim();
-    final public = call.visibility?.trim().toLowerCase() == 'public';
-    final refusal = first
-        ? await publisher.publishRefusal(root, name, facts)
-        : publisher.pushRefusal(facts);
-    if (refusal != null) return fail(refusal);
-
-    final count = facts.commits.length;
-    final commits = count == 1 ? '1 commit' : '$count commit';
-    final reason = describeOutgoing(
-      facts,
-      first: first,
-      login: login,
-      newName: name,
-      public: public,
-    );
-    final command = first
-        ? 'gh repo create $name ${public ? '--public' : '--private'} '
-              '--source . --remote origin --push'
-        : 'git push -u origin ${facts.branch}';
-
-    if (readOnly) {
-      return ToolResult(call: call, ok: true, output: 'PLAN: would $reason');
-    }
-    final confirm = confirmRiskyCommand;
-    if (confirm == null) {
-      return fail(
-        'Not done: publishing needs a person to confirm it, and nobody can '
-        'here. Say what is ready to publish instead.',
-      );
-    }
-    if (!await confirm(command, reason)) {
-      return fail(
-        'The user declined: $reason Do not retry it; say what is ready and '
-        'leave it to them.',
-      );
-    }
-    // Review of 7a8aa9c6, P3: the card waited, and gh and git push send
-    // HEAD as it is when they run. A commit made meanwhile (another run,
-    // the terminal) would leave unchecked and uncounted: read again, and go
-    // only with what the person confirmed.
-    final again = await publisher.inspect(root, first: first);
-    if (again.refusal != null ||
-        again.branch != facts.branch ||
-        again.commits.map((c) => c.sha).join(' ') !=
-            facts.commits.map((c) => c.sha).join(' ')) {
-      return fail(
-        'Il progetto è cambiato mentre la persona decideva (un commit o un '
-        'branch nuovo): non è partito niente. Rileggi lo stato e chiedi di '
-        'nuovo.',
-      );
-    }
-    if (first) {
-      final late = await publisher.publishRefusal(root, name, again);
-      if (late != null) return fail(late);
-    }
-    final ProcessRunResult result;
-    try {
-      result = first
-          ? await publisher.publish(root, name, private: !public)
-          : await publisher.push(root, facts.branch);
-    } catch (e) {
-      return fail('github $action failed: $e');
-    }
-    if (!result.ok) {
-      return fail(
-        'github $action failed (exit ${result.exitCode}): '
-        '${_firstLine(result.stderr)}',
-      );
-    }
-    final after = await readProjectRepo(root, publisher.git);
-    return ToolResult(
-      call: call,
-      ok: true,
-      output: first
-          ? 'Pubblicato: ${after.repo ?? name} (${public ? 'pubblico' : 'privato'}), '
-                'branch ${facts.branch}, $commits.'
-          : 'Push fatto: ${after.repo ?? 'origin'}, branch ${facts.branch}, '
-                '$commits.',
-    );
-  }
-
-  /// La prima riga non vuota di [text], al massimo 200 caratteri: mai
-  /// l'output intero, che può portare un URL con credenziali.
-  static String _firstLine(String text) {
-    final line = text
-        .split('\n')
-        .map((l) => l.trim())
-        .firstWhere((l) => l.isNotEmpty, orElse: () => '');
-    final clean = line.replaceAll(RegExp(r'https://[^@\s]+@'), 'https://');
-    return clean.length > 200 ? clean.substring(0, 200) : clean;
-  }
-
   Future<ToolResult> _phone(AgentToolCall call) async {
     ToolResult fail(String why) =>
         ToolResult(call: call, ok: false, output: why);

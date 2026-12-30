@@ -65,10 +65,14 @@
 /// ls-files, branch, config reads; and commit, add, stash, switch, reset,
 /// merge, init) never touch the network nor any credential. *Network*
 /// (push, fetch, pull, ls-remote) adds `protocol.https.allow` and
-/// `protocol.ssh.allow`, the ssh of the system, and exactly one credential
-/// helper: `!<gh of the system> auth git-credential` for
-/// `https://github.com` (publishing uses the user's `gh` login, which lives
-/// in `~/.config/gh` and the keyring, never in the project); a repository
+/// `protocol.ssh.allow`, the ssh of the system, and one credential helper
+/// for each server the person has connected: `!… auth git-credential` with
+/// the gh of the system for `https://github.com` (publishing uses the user's `gh`
+/// login, which lives in `~/.config/gh` and the keyring, never in the
+/// project), and for a GitLab, a Gitea or another server named by one of the
+/// repository's remotes ([GitHostStore]) a line of shell that prints the
+/// token from this process's own environment ([_hostCredentials]): never in
+/// an argument, in a file or in a URL. A repository
 /// config with `http.*`, `url.*` or a remote's `proxy`/`vcs`/
 /// `uploadpack`/`receivepack` is refused for those.
 ///
@@ -86,6 +90,8 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
+import '../../git_hosts/git_host.dart';
+import '../../git_hosts/io/git_host_store.dart';
 import '../posix_fd.dart';
 import '../process_runner.dart';
 import '../trusted_tools.dart';
@@ -655,9 +661,28 @@ const Set<String> _globalWhitelist = {
 /// One entry of `git config --list --show-scope -z`.
 typedef GitConfigEntry = ({String scope, String key, String? value});
 
+/// The keys of the person's global config [SafeGit.setGlobal] may write: who
+/// signs the versions, and the name of a new repository's first branch.
+const Set<String> kWritableGlobalKeys = {
+  'user.name',
+  'user.email',
+  'init.defaultbranch',
+};
+
+/// [path] as one word for the shell git starts helpers and ssh with (`sh` on
+/// Windows too, the one Git brings): a path there has spaces and backslashes
+/// (`C:\Program Files\GitHub CLI\gh.exe`).
+String gitShellWord(String path) =>
+    path.isNotEmpty && !_needsQuotes.hasMatch(path)
+    ? path
+    : "'${path.replaceAll("'", r"'\''")}'";
+final _needsQuotes = RegExp(r'[^A-Za-z0-9_./+-]');
+
 /// The door. [environment] is the app's (tests hand their own); [git],
 /// [gh], [gitLfs], [ssh], [trueTool], [falseTool] and [cat] are the
-/// absolute programs, found with [trustedTool] when not given.
+/// absolute programs, found with [trustedTool] when not given; [accounts]
+/// are the servers the person has connected, read again at every network
+/// call ([GitHostStore] of the environment's home when not given).
 class SafeGit {
   SafeGit({
     Map<String, String>? environment,
@@ -668,6 +693,7 @@ class SafeGit {
     String? trueTool,
     String? falseTool,
     String? cat,
+    List<GitHostAccount> Function()? accounts,
     this.listTimeout = const Duration(seconds: 10),
     this.networkProtocols = const {'https', 'ssh'},
     HostOs? os,
@@ -679,9 +705,11 @@ class SafeGit {
        _ssh = ssh,
        _true = trueTool,
        _false = falseTool,
-       _cat = cat;
+       _cat = cat,
+       _accounts = accounts;
 
   final Map<String, String> _environment;
+  final List<GitHostAccount> Function()? _accounts;
 
   /// Windows has no descriptors to hold a folder with and no links without
   /// a privilege, so there git runs in «plain mode»: the same pinned
@@ -713,6 +741,7 @@ class SafeGit {
     trueTool: _true,
     falseTool: _false,
     cat: _cat,
+    accounts: _accounts,
     listTimeout: listTimeout,
     networkProtocols: networkProtocols,
     os: _os,
@@ -796,6 +825,9 @@ class SafeGit {
           );
         }
         overrides.addAll(_dynamicOverrides(entries, kind));
+        if (kind == GitAccess.network) {
+          overrides.addAll(_hostCredentials(entries, env));
+        }
         if (_submoduleRecursingVerbs.contains(verb) &&
             await _hasGitlinks(git, layout, env, overrides)) {
           throw GitRefusal(
@@ -928,7 +960,7 @@ class SafeGit {
     'GIT_EDITOR': ':',
     'GIT_SEQUENCE_EDITOR': ':',
     'GIT_PROTOCOL_FROM_USER': '0',
-    'GIT_SSH_COMMAND': kind == GitAccess.network ? _sshPath : _falsePath,
+    'GIT_SSH_COMMAND': _sshCommand(kind),
     if (kind == GitAccess.local) 'GIT_NO_LAZY_FETCH': '1',
     if (layout != null) ...{
       'GIT_DIR': layout.gitDir,
@@ -942,7 +974,7 @@ class SafeGit {
     ('core.hooksPath', '/dev/null'),
     ('core.pager', 'cat'),
     ('core.askPass', ''),
-    ('core.sshCommand', kind == GitAccess.network ? _sshPath : _falsePath),
+    ('core.sshCommand', _sshCommand(kind)),
     ('core.attributesFile', '/dev/null'),
     ('credential.helper', ''),
     ('log.showSignature', 'false'),
@@ -969,9 +1001,129 @@ class SafeGit {
     if (kind == GitAccess.network) ...[
       for (final p in networkProtocols) ('protocol.$p.allow', 'always'),
       if (_ghPath case final gh?)
-        ('credential.https://github.com.helper', '!$gh auth git-credential'),
+        (
+          'credential.https://github.com.helper',
+          '!${gitShellWord(gh)} auth git-credential',
+        ),
     ],
   ];
+
+  String _sshCommand(GitAccess kind) =>
+      gitShellWord(kind == GitAccess.network ? _sshPath : _falsePath);
+
+  /// The person's accounts, or none when their file does not read: the push
+  /// then says it has no password.
+  List<GitHostAccount> _connected() {
+    if (_accounts case final own?) return own();
+    final home = userHomeFrom(_environment);
+    return home == null ? const [] : GitHostStore(home).read();
+  }
+
+  /// One credential helper for each connected server that one of the
+  /// repository's remotes names over https. Name and token go in [env], the
+  /// environment of this git alone; the helper only prints them.
+  List<(String, String)> _hostCredentials(
+    List<GitConfigEntry> entries,
+    Map<String, String> env,
+  ) {
+    final named = {
+      for (final e in entries)
+        if (_remoteUrl.hasMatch(e.key)) ?_httpsAuthority(e.value),
+    };
+    if (named.isEmpty) return const [];
+    final now = DateTime.now();
+    final out = <(String, String)>[];
+    for (final a in _connected()) {
+      final at = a.server.authority;
+      // GitHub's password is gh's.
+      if (at == 'github.com' || !named.contains(at) || a.expiredAt(now)) {
+        continue;
+      }
+      final n = out.length;
+      env['BRAINIAC_GIT_USER_$n'] = a.username;
+      env['BRAINIAC_GIT_TOKEN_$n'] = a.token;
+      out.add((
+        'credential.https://$at.helper',
+        r'!f() { if test "$1" = get; then '
+            r"printf 'username=%s\npassword=%s\n' "
+            '"\$BRAINIAC_GIT_USER_$n" "\$BRAINIAC_GIT_TOKEN_$n"; fi; }; f',
+      ));
+    }
+    return out;
+  }
+
+  static final _remoteUrl = RegExp(r'^remote\..+\.(?:push)?url$');
+
+  static String? _httpsAuthority(String? url) {
+    final uri = Uri.tryParse(url ?? '');
+    if (uri == null || !uri.isScheme('https') || uri.host.isEmpty) return null;
+    final host = uri.host.toLowerCase();
+    return uri.hasPort && uri.port != 443 ? '$host:${uri.port}' : host;
+  }
+
+  /// What the person's global config says of the keys the app passes on
+  /// (`user.name`, `init.defaultbranch`…), the names in lower case. Throws
+  /// [GitRefusal] when git is not there or the file does not read.
+  Future<Map<String, String>> readGlobal() async {
+    final git = gitPath;
+    if (git == null) {
+      throw const GitRefusal(
+        'git non è nelle cartelle di sistema',
+        exitCode: 127,
+      );
+    }
+    return {
+      for (final (key, value) in _globalPicks(
+        await _listConfig(git, null),
+        const {},
+      ))
+        key: value,
+    };
+  }
+
+  /// Writes one of [kWritableGlobalKeys] in the person's global config: the
+  /// only file outside a repository the app's git changes, and only on a
+  /// click of theirs. Throws [GitRefusal].
+  Future<void> setGlobal(String key, String value) async {
+    final git = gitPath;
+    if (git == null) {
+      throw const GitRefusal(
+        'git non è nelle cartelle di sistema',
+        exitCode: 127,
+      );
+    }
+    if (!kWritableGlobalKeys.contains(key)) {
+      throw GitRefusal("l'app non scrive $key");
+    }
+    if (!isCredentialWord(value)) {
+      throw GitRefusal('valore non valido per $key');
+    }
+    final env = environmentFor(null, GitAccess.local)
+      ..remove('GIT_CONFIG_GLOBAL');
+    if (_environment['GIT_CONFIG_GLOBAL'] case final own?) {
+      env['GIT_CONFIG_GLOBAL'] = own;
+    }
+    final ProcessResult r;
+    try {
+      r = await Process.run(
+        git,
+        ['--no-pager', 'config', '--global', '--replace-all', key, value],
+        environment: env,
+        includeParentEnvironment: false,
+        stderrEncoding: const Utf8Codec(allowMalformed: true),
+      ).timeout(listTimeout);
+    } on TimeoutException {
+      throw const GitRefusal('git non risponde');
+    } on ProcessException catch (e) {
+      throw GitRefusal('git non parte (${e.message})', exitCode: 127);
+    }
+    if (r.exitCode != 0) {
+      throw GitRefusal(
+        '${r.stderr}'.trim().split('\n').first,
+        exitCode: r.exitCode,
+      );
+    }
+  }
 
   /// `git config --list --show-scope --includes -z` in [layout] (only the
   /// global config without one), with the default global files: only read,
@@ -1198,7 +1350,7 @@ class SafeGit {
   }
 
   List<(String, String)> _lfsOverrides() {
-    final lfs = _lfsPath!;
+    final lfs = gitShellWord(_lfsPath!);
     return [
       ('filter.lfs.clean', '$lfs clean -- %f'),
       ('filter.lfs.smudge', '$lfs smudge -- %f'),

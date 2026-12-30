@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/git_hosts/git_host.dart' show GitHostAccount;
+import '../../../../core/git_hosts/publish_destination.dart';
 import '../../../../core/platform/system_installer.dart';
 import '../../../../core/services/cloud/project_env_file.dart';
 import '../../../../core/services/github/gh_client.dart';
@@ -20,7 +22,15 @@ import '../../../../core/services/process_runner.dart';
 import '../../../../core/services/trusted_tools.dart' show untrustedGhNote;
 
 /// How far the panel got before it could read GitHub.
-enum GithubReach { ghMissing, notLoggedIn, noRepo, failed, ready }
+enum GithubReach {
+  /// The project is on another service: `gh` has no part in it.
+  elsewhere,
+  ghMissing,
+  notLoggedIn,
+  noRepo,
+  failed,
+  ready,
+}
 
 /// What GitHub has for the project, at one level.
 class EnvGithubSnapshot {
@@ -34,9 +44,18 @@ class EnvGithubSnapshot {
     this.variables = const [],
     this.sync,
     this.error,
+    this.place = PublishPlace.github,
+    this.page,
   });
 
   final GithubReach reach;
+
+  /// The service the project is on.
+  final PublishPlace place;
+
+  /// For [GithubReach.elsewhere]: the page of [place] with the variables of
+  /// this repository, when the app knows where it is.
+  final Uri? page;
 
   /// The account `gh` acts as.
   final String? login;
@@ -94,7 +113,10 @@ abstract class EnvGithubOps {
   /// Opens the repo's page of Actions secrets, where they are deleted.
   Future<void> openSettings(String repo);
 
-  /// Installs `gh` with apt (the system asks for the password).
+  /// Opens the page where another service keeps them.
+  Future<void> openPage(Uri page);
+
+  /// Installs `gh` the way of this system (which may ask for the password).
   Future<bool> installGh();
 }
 
@@ -120,6 +142,7 @@ class ProcessEnvGithubOps implements EnvGithubOps {
     Future<void> Function(Uri url)? openUrl,
     DateTime Function()? now,
     String? Function()? ghElsewhere,
+    this.accounts,
   }) : _gh = gh ?? appGhInput,
        _ghElsewhere =
            ghElsewhere ?? (gh == null && !_underTest ? untrustedGhNote : null),
@@ -134,6 +157,9 @@ class ProcessEnvGithubOps implements EnvGithubOps {
   /// folders (review of 90b28ea0, publish-8854); null when nothing to say.
   final String? Function()? _ghElsewhere;
   final GithubEnvSyncStore store;
+
+  /// The Git servers the person connected; null for GitHub only.
+  final List<GitHostAccount> Function()? accounts;
   final Future<void> Function(Uri url) _openUrl;
   final DateTime Function() _now;
 
@@ -144,6 +170,8 @@ class ProcessEnvGithubOps implements EnvGithubOps {
     String projectPath, {
     GhEnvLevel? level,
   }) async {
+    final on = await readProjectRepo(projectPath, _git);
+    if (_elsewhere(on) case final there?) return there;
     final GhAuth auth;
     try {
       auth = await GhClient((args) => _gh(args)).auth();
@@ -160,7 +188,7 @@ class ProcessEnvGithubOps implements EnvGithubOps {
     if (login == null) {
       return const EnvGithubSnapshot(reach: GithubReach.notLoggedIn);
     }
-    final repo = (await readProjectRepo(projectPath, _git)).repo;
+    final repo = on.repo;
     if (repo == null) {
       return EnvGithubSnapshot(reach: GithubReach.noRepo, login: login);
     }
@@ -279,6 +307,26 @@ class ProcessEnvGithubOps implements EnvGithubOps {
   @override
   Future<void> openSettings(String repo) =>
       _openUrl(Uri.parse('https://github.com/$repo/settings/secrets/actions'));
+
+  @override
+  Future<void> openPage(Uri page) => _openUrl(page);
+
+  /// The project on a GitLab or another server; null on GitHub, and when it
+  /// is nowhere.
+  EnvGithubSnapshot? _elsewhere(ProjectRepo on) {
+    if (!on.hasOrigin || on.repo != null) return null;
+    final place = placeOfRemote(on.remote, accounts?.call() ?? const []);
+    final server = place.server;
+    if (server == null) return null;
+    final path = on.remote?.pathOn(server);
+    return EnvGithubSnapshot(
+      reach: GithubReach.elsewhere,
+      place: place,
+      page: path != null && isRepoPath(path)
+          ? place.variablesPage(server.at(path))
+          : null,
+    );
+  }
 
   @override
   Future<bool> installGh() async {

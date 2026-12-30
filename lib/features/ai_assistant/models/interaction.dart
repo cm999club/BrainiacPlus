@@ -6,6 +6,7 @@ library;
 
 import '../../../core/instagram/instagram_post.dart';
 import '../../../core/instagram/instagram_store.dart' show InstagramRecord;
+import 'publish_ask.dart';
 
 /// Cosa dice al modello una card saltata: non è un errore, è un «decidi tu».
 const kAskSkippedOutput =
@@ -254,6 +255,7 @@ enum InteractionSubject {
   browserTabs,
   whatsapp,
   instagram,
+  publish,
 }
 
 /// Quanto pesa dire sì: il colore della card e del pulsante.
@@ -282,6 +284,10 @@ class InteractionLook {
   /// e di una card chiusa restano le parole.
   final ({InstagramPost post, InstagramRecord? before})? instagram;
 
+  /// Cosa si manda online e dove, pezzo per pezzo. Come il post: solo finché
+  /// la card aspetta.
+  final PublishAsk? publish;
+
   const InteractionLook({
     required this.subject,
     required this.label,
@@ -289,6 +295,7 @@ class InteractionLook {
     this.note,
     this.code,
     this.instagram,
+    this.publish,
   });
 
   Map<String, dynamic> toJson() => {

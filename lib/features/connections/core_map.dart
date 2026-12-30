@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_icons.dart';
@@ -13,6 +14,7 @@ import '../../core/widgets/logo_tile.dart';
 import '../../core/widgets/page_nav.dart';
 import '../dashboard/widgets/hud/hud_theme.dart';
 import 'connections_screen.dart' show ConnectionsSection;
+import 'git/git_providers.dart' show GitTab, gitTabProvider;
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 /// The family of a node on the map: its ring and its colour.
@@ -23,12 +25,21 @@ typedef CoreMapTarget = ({ConnectionsSection section, String? assistant});
 
 /// One service around the Core, with its own logo.
 class CoreMapNode {
-  const CoreMapNode(this.label, this.asset, this.group, [this.target]);
+  const CoreMapNode(
+    this.label,
+    this.asset,
+    this.group, [
+    this.target,
+    this.gitTab,
+  ]);
 
   final String label;
   final String asset;
   final CoreMapGroup group;
   final CoreMapTarget? target;
+
+  /// Which of the three tabs a node of the Git section opens.
+  final GitTab? gitTab;
 }
 
 /// Everything that turns around BrainiacPlus (the user's request of
@@ -60,13 +71,22 @@ final List<CoreMapNode> coreMapNodes = [
     ServiceLogo.github.label,
     ServiceLogo.github.asset,
     CoreMapGroup.services,
-    (section: ConnectionsSection.github, assistant: null),
+    (section: ConnectionsSection.git, assistant: null),
+    GitTab.github,
+  ),
+  CoreMapNode(
+    ServiceLogo.gitlab.label,
+    ServiceLogo.gitlab.asset,
+    CoreMapGroup.services,
+    (section: ConnectionsSection.git, assistant: null),
+    GitTab.gitlab,
   ),
   CoreMapNode(
     ServiceLogo.git.label,
     ServiceLogo.git.asset,
     CoreMapGroup.services,
-    (section: ConnectionsSection.github, assistant: null),
+    (section: ConnectionsSection.git, assistant: null),
+    GitTab.git,
   ),
   CoreMapNode(
     ServiceLogo.docker.label,
@@ -258,16 +278,16 @@ class CoreMapPage extends StatelessWidget {
 /// slowly (still with «Rimuovi animazioni» and in tests). It fills the
 /// space it is given: the right column of Connessioni, or [CoreMapPage].
 /// [onSelect] hears a click on a node Connessioni manages.
-class CoreMapView extends StatefulWidget {
+class CoreMapView extends ConsumerStatefulWidget {
   const CoreMapView({super.key, required this.onSelect});
 
   final ValueChanged<CoreMapTarget> onSelect;
 
   @override
-  State<CoreMapView> createState() => _CoreMapViewState();
+  ConsumerState<CoreMapView> createState() => _CoreMapViewState();
 }
 
-class _CoreMapViewState extends State<CoreMapView>
+class _CoreMapViewState extends ConsumerState<CoreMapView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _spin = AnimationController(
     vsync: this,
@@ -394,7 +414,12 @@ class _CoreMapViewState extends State<CoreMapView>
                   size: node,
                   onTap: n.target == null
                       ? null
-                      : () => widget.onSelect(n.target!),
+                      : () {
+                          if (n.gitTab case final tab?) {
+                            ref.read(gitTabProvider.notifier).state = tab;
+                          }
+                          widget.onSelect(n.target!);
+                        },
                 ),
               ),
           ],

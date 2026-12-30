@@ -118,7 +118,7 @@ void main() {
 
       await tester.tap(find.text('Più tardi'));
       await tester.pumpAndSettle();
-      expect(find.text('TAPPA 6 · GITHUB'), findsOneWidget);
+      expect(find.text('TAPPA 6 · GITHUB E GITLAB'), findsOneWidget);
       // Facoltativa anche questa: la card di Connessioni, col suo logo.
       expect(find.byKey(const ValueKey('gh.card')), findsOneWidget);
       // L'accesso con l'app GitHub BrainiacPlus è la via principale; il

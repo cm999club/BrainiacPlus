@@ -133,6 +133,12 @@ const _credentialEnv = [
   '--unsetenv',
   'GITHUB_ENTERPRISE_TOKEN',
   '--unsetenv',
+  'GITLAB_TOKEN',
+  '--unsetenv',
+  'GITLAB_ACCESS_TOKEN',
+  '--unsetenv',
+  'GITEA_TOKEN',
+  '--unsetenv',
   'SUPABASE_ACCESS_TOKEN',
   '--unsetenv',
   'SSH_AUTH_SOCK',
@@ -283,6 +289,8 @@ void main() {
         '$h/.brainiac/echo',
         '--tmpfs',
         '$h/.brainiac/expenses',
+        '--tmpfs',
+        '$h/.brainiac/git_hosts',
         ..._credentialEnv,
         '--die-with-parent',
         '--chdir',
@@ -386,6 +394,7 @@ void main() {
         'google',
         'echo',
         'expenses',
+        'git_hosts',
       ]) {
         final dir = Directory('${app.path}/$name');
         expect(dir.existsSync(), isTrue, reason: name);
@@ -2055,6 +2064,7 @@ void main() {
           'google',
           'echo',
           'expenses',
+          'git_hosts',
           'whatsapp',
           'n8n',
           'mcp_oauth',

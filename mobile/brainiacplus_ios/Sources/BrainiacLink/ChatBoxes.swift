@@ -325,7 +325,13 @@ public enum BoxCopy {
             ("wind", "wind", { "Vento \($0)" }),
             ("branch", "arrow.triangle.branch", { $0 }),
             ("commits", "checkmark", { "\($0) commit" }),
-            ("visibility", "eye", { $0 == "public" ? "Pubblico: lo vedono tutti" : "Privato" }),
+            ("visibility", "eye", {
+                switch $0 {
+                case "public": return "Pubblico: lo vedono tutti"
+                case "internal": return "Interno: lo vede chi ha un account lì"
+                default: return "Privato"
+                }
+            }),
             ("reel", "video", { "Reel · \($0)" }),
             ("story", "timer", { "Storia · \($0)" }),
             ("with", "person.2", { "con \($0)" }),

@@ -56,6 +56,9 @@ import 'qwen_model.dart';
 ///   `https://brand.github.com/GitHub_Logos.zip`
 ///   (`SVG/GitHub_Invertocat_Black.svg`): the canvas squared to 98
 ///   (`viewBox="0 -1 98 98"`), paths unchanged.
+/// - [gitlab]: GitLab's tanuki in its colours, from
+///   `https://about.gitlab.com/images/press/gitlab-logo-500-rgb.svg`, taken
+///   on 2026-12-29: the canvas cropped, paths and colours unchanged.
 ///
 /// The MCP servers page (the user's request of 2026-12-08: «aggiungi icone
 /// degli mcp») shows the program's logo on a server it knows, taken on
@@ -116,6 +119,7 @@ enum ServiceLogo {
   comfyUi('ComfyUI', 'assets/images/engine_logos/comfyui.png'),
   git('Git', 'assets/images/engine_logos/git.svg'),
   github('GitHub', 'assets/images/engine_logos/github.svg'),
+  gitlab('GitLab', 'assets/images/engine_logos/gitlab.svg'),
   playwright('Playwright', 'assets/images/engine_logos/playwright.svg'),
   blender('Blender', 'assets/images/engine_logos/blender.svg'),
   mcp('Model Context Protocol', 'assets/images/engine_logos/mcp.svg'),
@@ -197,8 +201,9 @@ const imageEngineLogos = [ServiceLogo.comfyUi];
 
 /// The logos of version control: Git's where the app speaks of git
 /// (history, branches, commits), GitHub's where it speaks of GitHub (the
-/// card in «Connessioni», publishing, Actions secrets, the onboarding).
-const codeHostLogos = [ServiceLogo.git, ServiceLogo.github];
+/// card in «Connessioni», publishing, Actions secrets, the onboarding),
+/// GitLab's where a project or an account lives there.
+const codeHostLogos = [ServiceLogo.git, ServiceLogo.github, ServiceLogo.gitlab];
 
 /// The logos of Connessioni's own sections that no engine shows: WhatsApp
 /// and Instagram, in its list and on their pages.
