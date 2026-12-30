@@ -93,7 +93,7 @@ const linuxOnlySurface = <String, Set<String>>{
     'lib/core/webview/chrome_logins.dart',
     // Il Chrome di tutti i giorni aperto dal globo della chat: i nomi dei
     // binari di Linux; su un Mac nessuno risponde e la card lo dice.
-    'lib/core/browser/browser_opener.dart',
+    'lib/core/browser/everyday_link.dart',
     // Non solo Linux: i lettori della macchina su macOS (sysctl, vm_stat,
     // ps, df del sistema base, per percorso assoluto).
     'lib/core/services/macos_metrics.dart',

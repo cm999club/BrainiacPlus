@@ -35,6 +35,7 @@ import '../../connections/whatsapp/whatsapp_providers.dart'
     show whatsappDeskProvider;
 import '../services/project_plan_service.dart';
 import '../services/browser_choice_card.dart';
+import '../services/browser_connect.dart';
 import '../services/browser_handoff.dart';
 import '../services/run_inbox.dart';
 import '../services/browser_tool.dart';
@@ -288,8 +289,9 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
     attended: true,
     // Il telefono scelto nel selettore, riletto a ogni chiamata.
     phoneTarget: ref.read(agentPhoneTargetProvider),
-    // Il browser: la prima volta la card «Dove lavoro?», poi la scelta
-    // salvata fuori dal progetto. Sempre permesso (decisione della persona).
+    // Il browser: la prima volta la card «Dove lavoro?», poi il profilo di
+    // Chrome salvato fuori dal progetto. Sempre permesso (decisione della
+    // persona).
     browser: BrowserSession(
       choose: () => resolveBrowserChoice(
         broker,
@@ -298,6 +300,19 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
         onRecord: recordInChat,
       ),
       forgetChoice: () => const BrowserChoiceStore().forget(runProject),
+      reserve: () => browserReserve(const BrowserChoiceStore(), runProject),
+      // La prima volta la card «Collega il tuo Chrome»; poi, a ogni
+      // collegamento, il permesso che Chrome chiede da sé.
+      connect: (choice) => connectBrowser(
+        choice,
+        link: chromeLinkVia(
+          broker,
+          sessionKey: sessionKey,
+          onRecord: recordInChat,
+        ),
+        onPermission: (waiting) =>
+            container.read(chromePermissionProvider.notifier).state = waiting,
+      ),
       // Il clic su un controllo (pulsante, submit) chiede con una card.
       confirmClick: browserClickConfirmationVia(
         broker,

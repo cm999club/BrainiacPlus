@@ -976,6 +976,7 @@ class AgentToolExecutor {
                 'mode, so there is no result.',
           );
         }
+        browser?.fromPhone = phoneOrigin != null;
         return runBrowserTool(call, browser, maxChars: browserReadChars);
       case ToolType.done:
         return ToolResult(

@@ -13,16 +13,20 @@ import '../../../core/browser/remote_browser.dart';
 import '../../../core/browser/snapshot_nodes.dart';
 import '../../../core/browser/dedicated_chrome.dart';
 import '../../../core/browser/everyday_chrome.dart';
+import '../../../core/browser/everyday_link.dart';
 import '../../../core/webview/app_webview.dart';
 import '../../settings/services/extended_settings_storage.dart';
 import '../mcp/mcp_client.dart';
 import '../mcp/mcp_server_config.dart';
 import '../models/agent_tool_call.dart';
+import 'browser_connect.dart';
 import 'browser_handoff.dart';
 import 'browser_interaction.dart';
 import 'browser_jobs.dart';
 import 'webview_browser.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
+
+export '../../../core/browser/browser_choice.dart' show BrowserUnavailable;
 
 /// Lo strumento `browser` (spec 2026-11-18 browser integrato, fase 1): in
 /// questa fase **solo lettura** — apre un indirizzo, legge la pagina come
@@ -161,7 +165,7 @@ Future<BrowserReply> browserCallRaw(
       devtoolsPageId(listing.text);
   if (id == null) {
     return const DecodedBrowserReply(
-      text: 'Il Chrome di BrainiacPlus non ha schede aperte.',
+      text: 'Chrome non ha schede aperte.',
       isError: true,
     );
   }
@@ -192,6 +196,18 @@ class SubmitMemory {
 class BrowserSession {
   /// La scelta per questa chat o progetto (salvata, o chiesta con la card).
   final Future<BrowserChoice> Function() choose;
+
+  /// Dove lavora una run partita dal telefono: il Chrome di riserva, che dal
+  /// telefono si vede e si tocca. Null: come le altre.
+  final BrowserChoice Function()? reserve;
+
+  /// La run l'ha chiesta un telefono: davanti al computer non c'è nessuno a
+  /// dare il permesso che Chrome chiede. Lo dice l'esecutore prima di ogni
+  /// azione.
+  bool fromPhone = false;
+
+  /// Il collegamento aperto è quello di [reserve].
+  bool _onReserve = false;
 
   /// Dimentica la scelta salvata, così la prossima [choose] richiede.
   final void Function() forgetChoice;
@@ -251,6 +267,7 @@ class BrowserSession {
   BrowserSession({
     required this.choose,
     required this.forgetChoice,
+    this.reserve,
     this.connect = connectBrowser,
     this.confirmClick,
     this.confirmType,
@@ -391,11 +408,19 @@ class BrowserSession {
   }
 
   Future<BrowserBackend> backend() async {
+    final reserve = fromPhone ? this.reserve : null;
+    // Tornata al computer, la chat lascia la riserva aperta per il telefono:
+    // lì la persona ha scelto il suo Chrome.
+    if (_onReserve && reserve == null) await close();
     final ready = _backend;
     if (ready != null) return ready;
     return _opening ??= () async {
       try {
-        return _backend = await connect(await choose());
+        final opened = await connect(
+          reserve == null ? await choose() : reserve(),
+        );
+        _onReserve = reserve != null;
+        return _backend = opened;
       } finally {
         _opening = null;
       }
@@ -411,6 +436,7 @@ class BrowserSession {
   Future<void> close({bool hide = true}) async {
     final b = _backend;
     _backend = null;
+    _onReserve = false;
     _job?.cancel();
     forgetElements();
     if (b == null) return;
@@ -452,17 +478,20 @@ Future<BrowserBackendSettings> savedBrowserSettings() async {
 
 /// Il collegamento al Chrome di [choice].
 ///
-/// Il Chrome di BrainiacPlus si avvia (o si riusa) e il server del motore
-/// scelto (Playwright o Chrome DevTools) ci si collega via CDP. Al Chrome di
-/// tutti i giorni (fase 1.5) ci si collega col WebSocket che Chrome scrive
-/// in `DevToolsActivePort` quando la persona accende il debug remoto da
-/// `chrome://inspect` ([everydayChromeEndpoint]).
+/// Al Chrome della persona ci si collega col WebSocket che Chrome scrive in
+/// `DevToolsActivePort` ([EverydayLink.connect]). Col debug remoto spento
+/// chiede a [link] di accompagnarla; poi Chrome chiede il permesso, a ogni
+/// collegamento, e [onPermission] dice quando si sta aspettando.
+///
+/// Il Chrome di riserva di BrainiacPlus si avvia (o si riusa) da sé.
 Future<BrowserBackend> connectBrowser(
   BrowserChoice choice, {
   DedicatedChrome? chrome,
   String? home,
   BrowserSettingsReader? settings,
-  PortProbe? probe,
+  EverydayLink? everyday,
+  LinkEverydayChrome? link,
+  void Function(bool waiting)? onPermission,
 }) async {
   final homeDir = home ?? userHomeDir() ?? '';
   switch (choice) {
@@ -474,24 +503,32 @@ Future<BrowserBackend> connectBrowser(
         );
       }
       return WebviewBrowserBackend();
-    case EverydayChrome(:final flavor):
+    case EverydayChrome():
+      final chromeLink = everyday ?? EverydayLink(home: homeDir);
       final read = await (settings ?? savedBrowserSettings)();
       final Uri endpoint;
       try {
-        endpoint = await everydayChromeEndpoint(
-          homeDir,
-          flavor,
-          probe: probe ?? loopbackPortOpen,
-        );
+        endpoint = await _everydayEndpoint(chromeLink, choice, link);
       } on EverydayChromeUnavailable catch (e) {
-        throw BrowserUnavailable(
-          '${e.message} Oppure usa l\'azione «switch» e scegli un Chrome di '
-          'BrainiacPlus.',
-        );
+        throw BrowserUnavailable(e.message);
+      } on DedicatedChromeException catch (e) {
+        throw BrowserUnavailable(e.message);
       }
-      // La porta è del Chrome della persona: le pagine `/json/*` non
-      // rispondono in questo modo, e le schede si leggono dal motore.
-      return _spawnBrowserServer(endpoint, read, homeDir, debugEndpoint: null);
+      onPermission?.call(true);
+      try {
+        // La porta è del Chrome della persona: le pagine `/json/*` non
+        // rispondono in questo modo, e le schede si leggono dal motore.
+        final backend = await _spawnBrowserServer(
+          endpoint,
+          read,
+          homeDir,
+          debugEndpoint: null,
+        );
+        await waitChromePermission(backend);
+        return backend;
+      } finally {
+        onPermission?.call(false);
+      }
     case BrainiacChrome(:final profileId):
       final read = await (settings ?? savedBrowserSettings)();
       final launcher =
@@ -522,6 +559,63 @@ Future<BrowserBackend> connectBrowser(
         debugEndpoint: endpoint,
       );
   }
+}
+
+/// L'indirizzo del Chrome di [choice]: col debug remoto spento prima la
+/// card «Collega il tuo Chrome».
+Future<Uri> _everydayEndpoint(
+  EverydayLink chrome,
+  EverydayChrome choice,
+  LinkEverydayChrome? link,
+) async {
+  if (link != null &&
+      await chrome.state(choice.flavor) == ChromeLinkState.off) {
+    switch (await link(choice)) {
+      case ChromeLinkEnd.linked || ChromeLinkEnd.unseen:
+        break;
+      case ChromeLinkEnd.declined:
+        throw const BrowserUnavailable(
+          'La persona ha detto «Non adesso»: il suo Chrome non è collegato. '
+          'Non riprovare; vai avanti senza browser e di\' cosa non hai potuto '
+          'guardare.',
+        );
+      case ChromeLinkEnd.stopped:
+        throw const BrowserUnavailable(
+          'Il collegamento al browser è stato fermato.',
+        );
+    }
+  }
+  return chrome.connect(choice);
+}
+
+/// Aspetta il permesso che Chrome chiede alla persona: il motore si collega
+/// alla prima chiamata, quindi se ne fa una che non cambia niente. Così un
+/// «no» o nessuna risposta si dicono per quello che sono, invece di un errore
+/// della prima pagina. Se non arriva chiude il motore e lancia
+/// [BrowserUnavailable].
+Future<void> waitChromePermission(BrowserBackend backend) async {
+  final devtools = backend.backend == kBrowserBackendChromeDevtools;
+  String? why;
+  try {
+    final r = await backend.call(
+      devtools ? 'list_pages' : 'browser_tabs',
+      devtools ? const {} : const {'action': 'list'},
+    );
+    if (!r.isError) return;
+    why = r.text;
+  } on McpException catch (e) {
+    why = e.message;
+  }
+  await backend.dispose();
+  // Chrome rifiuta il WebSocket con 403 quando la persona preme «Annulla».
+  throw BrowserUnavailable(
+    RegExp(r'\b403\b').hasMatch(why)
+        ? 'Chrome ha chiesto «Vuoi consentire il debug remoto?» e la persona '
+              'ha risposto di no. Non riprovare da solo: chiedile se vuole.'
+        : 'Chrome non ha dato il permesso in tempo. Di\' alla persona di '
+              'premere «Consenti» quando Chrome chiede «Vuoi consentire il '
+              'debug remoto?», poi riprova una volta.',
+  );
 }
 
 /// Avvia il server del motore scelto in [read] collegato a [endpoint] (un
@@ -876,11 +970,7 @@ callDevtoolsData(
   if (tool == 'navigate_page' && args['type'] == 'url') {
     return raw('new_page', <String, dynamic>{'url': args['url']});
   }
-  return (
-    text: 'Il Chrome di BrainiacPlus non ha schede aperte.',
-    isError: true,
-    data: null,
-  );
+  return (text: 'Chrome non ha schede aperte.', isError: true, data: null);
 }
 
 /// Il numero della scheda selezionata nella risposta di `list_pages`
@@ -899,14 +989,6 @@ int? devtoolsPageId(String listing) {
     first ??= tab.id;
   }
   return first;
-}
-
-class BrowserUnavailable implements Exception {
-  final String message;
-  const BrowserUnavailable(this.message);
-
-  @override
-  String toString() => message;
 }
 
 final _controlChar = RegExp('[\\x00-\\x1F\\x7F]');
@@ -1079,7 +1161,7 @@ Future<ToolResult> runBrowserTool(
       ok: true,
       output:
           'Alla prossima azione del browser la persona sceglierà di nuovo '
-          'dove lavorare.',
+          'quale profilo del suo Chrome usare.',
     );
   }
   if (action == 'handoff') return _handoff(call, session, maxChars);

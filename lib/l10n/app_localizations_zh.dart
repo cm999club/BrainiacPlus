@@ -10525,14 +10525,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scNoneYet => '暂无适合本机的推荐。';
 
   @override
-  String get bsIntro => '助手用来阅读网页的浏览器。只更换引擎：窗口仍是 BrainiacPlus 的。';
+  String get bsIntro =>
+      '智能体在你自己的 Chrome 中工作，使用你在聊天地球图标中选择的个人资料。在这里连接它，并选择驱动它的引擎。';
 
   @override
   String get bsPlaywright => 'Playwright：一贯的默认选项。通过 CDP 驱动浏览器，页面以无障碍树的形式读取。';
 
   @override
-  String get bsDevtools =>
-      'Chrome DevTools：Google 的 MCP 服务器，带有 Chrome 的工具。与 BrainiacPlus 使用同一个 Chrome。';
+  String get bsDevtools => 'Chrome DevTools：Google 的 MCP 服务器，带有 Chrome 的工具。';
 
   @override
   String get bsAllowScripts => '允许在页面上运行脚本';
@@ -22633,44 +22633,118 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatBrowserOpen => '选择浏览器并打开';
-
-  @override
-  String chatBrowserBeside(String host) {
-    return '$host：把浏览器放回聊天旁边';
-  }
+  String get chatBrowserOpen => '打开你的 Chrome';
 
   @override
   String chatBrowserFailed(String reason) {
-    return '浏览器没有打开：$reason';
+    return 'Chrome 没有打开：$reason';
   }
-
-  @override
-  String get chatBrowserLabel => '浏览器';
 
   @override
   String get chatBrowserMenu => '更多浏览器选项';
 
   @override
-  String get chatBrowserImport => '从 Chrome 导入登录…';
+  String get chatBrowserChoose => '选择个人资料…';
 
   @override
-  String get chatBrowserClose => '关闭浏览器';
+  String get browserPickTitle => '要打开哪个 Chrome？';
 
   @override
-  String get chatBrowserChoose => '选择浏览器…';
+  String get browserPickSubtitleProject => '适用于此项目：智能体会使用同一个个人资料';
 
   @override
-  String get browserPickTitle => '要打开哪个浏览器？';
-
-  @override
-  String get browserPickSubtitleProject => '适用于此项目，智能体使用浏览器时也一样';
-
-  @override
-  String get browserPickSubtitleChat => '适用于自由聊天，智能体使用浏览器时也一样';
+  String get browserPickSubtitleChat => '适用于自由聊天：智能体会使用同一个个人资料';
 
   @override
   String get browserPickCancel => '取消';
+
+  @override
+  String chatBrowserOpenAs(String name) {
+    return '打开 $name';
+  }
+
+  @override
+  String get chatBrowserLink => '将智能体连接到 Chrome…';
+
+  @override
+  String get chatBrowserForget => '忘记此选择';
+
+  @override
+  String get chatBrowserForgetHint => '智能体会再次询问在哪里工作';
+
+  @override
+  String get chatBrowserAllow => '在 Chrome 中点击“允许”';
+
+  @override
+  String get chatBrowserAllowSub => 'Chrome 正在询问是否允许智能体连接：问题在 Chrome 的窗口里';
+
+  @override
+  String get browserPickNoneTitle => '这台电脑没有 Google Chrome';
+
+  @override
+  String get browserPickNoneText =>
+      'BrainiacPlus 在你自己的 Chrome 中工作。安装并打开一次，然后回到这里，就能看到你的个人资料。';
+
+  @override
+  String get browserPickNoneGet => '下载 Chrome';
+
+  @override
+  String get linkStateReady => '智能体可以使用你的 Chrome';
+
+  @override
+  String get linkStateAsleep => '智能体可以使用你的 Chrome：需要时会自动打开';
+
+  @override
+  String get linkStateOff => '智能体还不能使用你的 Chrome：只需连接一次';
+
+  @override
+  String get linkStateMissing => '这台电脑未安装 Google Chrome';
+
+  @override
+  String get linkConnect => '连接';
+
+  @override
+  String get linkTitle => '连接你的 Chrome';
+
+  @override
+  String get linkIntro => '只需操作一次。需要 Chrome 144 或更高版本。';
+
+  @override
+  String get linkStep1 => '复制地址并打开 Chrome';
+
+  @override
+  String get linkStep1Text => '出于安全考虑，Chrome 不允许其他程序打开此页面：需要你自己粘贴。';
+
+  @override
+  String get linkCopyOpen => '复制并打开 Chrome';
+
+  @override
+  String get linkCopied => '再次复制';
+
+  @override
+  String get linkStep2 => '粘贴到地址栏并按回车键';
+
+  @override
+  String get linkStep3 => '勾选此复选框（Chrome 以英文显示）';
+
+  @override
+  String get linkWaiting => '正在等待 Chrome：勾选后会自动识别';
+
+  @override
+  String get linkDone => '已连接：智能体可以使用你的 Chrome';
+
+  @override
+  String get linkAllowNote => '每次智能体连接时，Chrome 都会询问“要允许远程调试吗？”：请点击“允许”。';
+
+  @override
+  String get linkScopeNote => '智能体在你选择的个人资料中工作，但能看到 Chrome 中打开的所有标签页。';
+
+  @override
+  String get bsReserve => '备用 Chrome';
+
+  @override
+  String get bsReserveSub =>
+      '一个独立的 Chrome，仅当你从手机提出请求，或没有人正在查看聊天且你尚未选择时，由 BrainiacPlus 自行打开。它不会出现在选项中。';
 
   @override
   String get loginsTitle => '从 Chrome 导入登录';

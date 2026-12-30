@@ -368,6 +368,33 @@ class InteractionHandoff {
       : null;
 }
 
+/// Le due risposte della card «Collega il tuo Chrome».
+const kChromeLinkDone = 'Fatto, continua';
+const kChromeLinkDecline = 'Non adesso';
+
+/// L'agente aspetta che la persona accenda il debug remoto nel suo Chrome
+/// (spec 2026-12-30 browser-own-chrome). Come [InteractionHandoff]: la
+/// domanda resta una domanda, e il telefono la mostra e risponde.
+class InteractionChromeLink {
+  /// Il nome di un `ChromeFlavor`.
+  final String flavor;
+
+  /// La cartella del profilo scelto.
+  final String directory;
+
+  const InteractionChromeLink({required this.flavor, required this.directory});
+
+  Map<String, dynamic> toJson() => {'flavor': flavor, 'directory': directory};
+
+  static InteractionChromeLink? fromJson(Object? json) =>
+      json is Map && json['flavor'] is String && json['directory'] is String
+      ? InteractionChromeLink(
+          flavor: json['flavor'] as String,
+          directory: json['directory'] as String,
+        )
+      : null;
+}
+
 class InteractionRequest {
   final String id;
   final InteractionKind kind;
@@ -395,6 +422,9 @@ class InteractionRequest {
   /// Non null: la domanda passa il browser alla persona.
   final InteractionHandoff? handoff;
 
+  /// Non null: la domanda accompagna la persona a collegare il suo Chrome.
+  final InteractionChromeLink? chromeLink;
+
   const InteractionRequest({
     required this.id,
     required this.kind,
@@ -406,6 +436,7 @@ class InteractionRequest {
     this.sessionId,
     this.look,
     this.handoff,
+    this.chromeLink,
   });
 
   /// La stessa richiesta, per la chat [key] ([chatInteractionKey]).
@@ -420,6 +451,7 @@ class InteractionRequest {
     sessionId: key,
     look: look,
     handoff: handoff,
+    chromeLink: chromeLink,
   );
 
   Map<String, dynamic> toJson() => {
@@ -433,6 +465,7 @@ class InteractionRequest {
     'sessionId': ?sessionId,
     'look': ?look?.toJson(),
     'handoff': ?handoff?.toJson(),
+    'chromeLink': ?chromeLink?.toJson(),
   };
 
   static InteractionRequest? fromJson(Object? json) {
@@ -455,6 +488,7 @@ class InteractionRequest {
       sessionId: str('sessionId'),
       look: InteractionLook.fromJson(json['look']),
       handoff: InteractionHandoff.fromJson(json['handoff']),
+      chromeLink: InteractionChromeLink.fromJson(json['chromeLink']),
     );
   }
 }

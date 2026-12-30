@@ -19,6 +19,11 @@ final browserHandoffsProvider = Provider<BrowserHandoffs>(
   (_) => BrowserHandoffs(),
 );
 
+/// Vero mentre Chrome chiede alla persona «Vuoi consentire il debug remoto?»:
+/// il globo della chat lo dice, perché la domanda sta nella finestra di
+/// Chrome, che può essere dietro.
+final chromePermissionProvider = StateProvider<bool>((_) => false);
+
 /// Le richieste in attesa, per chi le disegna: prima quelle che ci sono già,
 /// poi ogni cambiamento.
 final pendingInteractionsProvider = StreamProvider<List<InteractionRequest>>((
