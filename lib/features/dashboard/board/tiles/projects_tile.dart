@@ -62,6 +62,13 @@ class _ProjectsTileState extends ConsumerState<ProjectsTile> {
       child: ProjectsView(
         config: ProjectsViewConfig.fromConfig(widget.tile.config),
         onConfig: _save,
+        // «Ultimo progetto», se è sulla plancia, invita già a creare il
+        // primo: due pulsanti grandi non direbbero di più.
+        invite: ref.watch(
+          boardControllerProvider.select(
+            (board) => board.tiles.every((t) => t.type != 'lastProject'),
+          ),
+        ),
       ),
     );
   }

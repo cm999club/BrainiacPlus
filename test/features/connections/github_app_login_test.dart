@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _loggedOut =
     'You are not logged into any GitHub hosts. To log in, run: '
@@ -25,7 +26,10 @@ const _loggedIn =
 
 void main() {
   late Directory home;
-  setUp(() => home = Directory.systemTemp.createTempSync('ghapp_login'));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    home = Directory.systemTemp.createTempSync('ghapp_login');
+  });
   tearDown(() => home.deleteSync(recursive: true));
 
   /// A device flow that hands a code and, on the first poll, [answer].

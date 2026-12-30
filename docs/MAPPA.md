@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (363 documenti)
+## Catalogo (365 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -56,7 +56,7 @@ Claude Code le carica quando legge un file della loro area; le elenca la «Mappa
 | [`.claude/rules/finestra-e-desktop.md`](../.claude/rules/finestra-e-desktop.md) | Finestra, barra dell'app, centro di controllo, estensione GNOME |
 | [`.claude/rules/flutter-ui.md`](../.claude/rules/flutter-ui.md) | Flutter 3.50 e Material |
 | [`.claude/rules/gateway.md`](../.claude/rules/gateway.md) | Gateway |
-| [`.claude/rules/github.md`](../.claude/rules/github.md) | GitHub, SafeGit e variabili |
+| [`.claude/rules/github.md`](../.claude/rules/github.md) | Git, GitHub, GitLab, SafeGit e variabili |
 | [`.claude/rules/grafi.md`](../.claude/rules/grafi.md) | Grafi |
 | [`.claude/rules/heretic.md`](../.claude/rules/heretic.md) | Heretic |
 | [`.claude/rules/immagini-web.md`](../.claude/rules/immagini-web.md) | Immagini dal web |
@@ -166,7 +166,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (144)
+## Spec (design) per area (146)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -344,7 +344,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-28 | [`kit-lens-design.md`](superpowers/specs/2026-12-28-kit-lens-design.md) | Il Kit con la Lente |
 | ● | 2026-12-28 | [`kit-panels-glass-design.md`](superpowers/specs/2026-12-28-kit-panels-glass-design.md) | Le schede del Kit in vetro |
 
-### Altro (20)
+### Altro (22)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -368,6 +368,8 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-28 | [`mac-signing-design.md`](superpowers/specs/2026-12-28-mac-signing-design.md) | App per Mac firmata e controllata da Apple |
 | ● | 2026-12-28 | [`notebooklm-google-api-design.md`](superpowers/specs/2026-12-28-notebooklm-google-api-design.md) | NotebookLM con l'API di Google (2026-12-28) |
 | ● | 2026-12-29 | [`barra-unica-design.md`](superpowers/specs/2026-12-29-barra-unica-design.md) | Una barra sola: Isola e Binario |
+| ● | 2026-12-29 | [`git-connections-design.md`](superpowers/specs/2026-12-29-git-connections-design.md) | Git, GitHub e GitLab in Connessioni |
+| ● | 2026-12-29 | [`one-core-design.md`](superpowers/specs/2026-12-29-one-core-design.md) | Un Core solo, sempre sullo schermo |
 
 ## Piani per area (73)
 

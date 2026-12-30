@@ -130,7 +130,8 @@ struct RootView: View {
                 CoreSheet(session: session, tablet: tablet)
                     .frame(maxWidth: router.compact ? .infinity : 420)
                     .padding(.horizontal, router.compact ? 10 : 4)
-                    .padding(.top, router.compact ? 8 : 96)
+                    // Con la tastiera aperta l'Isola resta scoperta: si tocca lì per chiudere.
+                    .padding(.top, router.compact ? (isTyping ? 66 : 8) : 96)
                     .padding(.bottom, foot)
                     .frame(
                         maxWidth: .infinity, maxHeight: .infinity,

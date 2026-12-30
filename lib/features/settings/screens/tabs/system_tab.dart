@@ -56,7 +56,8 @@ class SystemTab extends ConsumerWidget {
     final notifier = ref.read(extendedSettingsProvider.notifier);
     // L'avvio automatico c'è solo su Linux. Il sistema dal provider, non da
     // Platform: un test su Linux può chiedere cosa vedrebbe il Mac.
-    final linux = ref.watch(hostOsProvider) == HostOs.linux;
+    final host = ref.watch(hostOsProvider);
+    final linux = host == HostOs.linux;
     final a11y = ref.watch(accessibilityPrefsProvider);
     final l10n = context.l10n;
 
@@ -171,8 +172,11 @@ class SystemTab extends ConsumerWidget {
             ),
           ],
         ),
-        // Quello che l'app aggiunge al desktop intorno alla sua finestra:
-        // oggi l'icona nella barra di GNOME.
+      ],
+      // Quello che l'app aggiunge al desktop intorno alla sua finestra:
+      // l'icona nella barra di GNOME col suo Core, o la finestra del Core
+      // su macOS e Windows.
+      if (linux || host == HostOs.macos || host == HostOs.windows) ...[
         const SizedBox(height: SettingsSpacing.groupGap),
         const DesktopExtensionsSection(),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/bar/core_elsewhere.dart';
 import '../workspace3d/providers/room_agent_provider.dart';
 import '../connections/echo/echo_hub.dart' show echoHubSyncProvider;
 import '../connections/whatsapp/whatsapp_providers.dart'
@@ -438,11 +439,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return KeyEventResult.handled;
   }
 
-  bool get _coreFloats => ref.watch(
-    extendedSettingsProvider.select(
-      (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
-    ),
-  );
+  bool get _coreFloats =>
+      !coreElsewhere(context, ref) &&
+      ref.watch(
+        extendedSettingsProvider.select(
+          (s) => s.brainiacGuideEnabled && s.coreOverlayEnabled,
+        ),
+      );
 
   Widget _buildContent() {
     switch (_currentIndex) {

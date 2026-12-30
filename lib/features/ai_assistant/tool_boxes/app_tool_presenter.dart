@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/git_hosts/git_host.dart' show RepoVisibility;
 import '../../../core/l10n/l10n.dart';
 import '../../../core/services/service_logo.dart';
 import '../../../core/supabase/sql_changes.dart';
@@ -35,7 +36,11 @@ class AppToolPresenter extends ToolPresenter {
     final logo = switch (outcome.tool) {
       ToolType.whatsapp => ServiceLogo.whatsApp,
       ToolType.instagram => ServiceLogo.instagram,
-      ToolType.github => ServiceLogo.github,
+      // Where it went, once it went; else the tool that sends.
+      ToolType.github => switch (readAppResult(outcome)) {
+        PublishDone(:final service) => service,
+        _ => ServiceLogo.git,
+      },
       _ => null,
     };
     return logo == null ? null : ServiceMark(logos: [logo], size: size);
@@ -97,15 +102,15 @@ class AppResultBox extends StatelessWidget {
           children: [for (final h in r.hits) _HitLine(h)],
         ),
       ),
-      final GitHubDone r => ToolBoxFrame(
-        name: ServiceLogo.github.label,
-        mark: const ServiceMark(logos: [ServiceLogo.github], size: 34),
+      final PublishDone r => ToolBoxFrame(
+        name: r.where,
+        mark: ServiceMark(logos: [r.service], size: 34),
         headline: r.published ? t.abxPublished(r.repo) : t.abxPushed(r.repo),
         status: (AppIcons.check, HudTheme.ok),
         action: switch (r.link) {
           final url? => BoxLink(
             url: url,
-            tooltip: t.ggrOpenIn(ServiceLogo.github.label),
+            tooltip: t.ggrOpenIn(r.where),
             icon: AppIcons.externalLink,
           ),
           null => null,
@@ -118,11 +123,21 @@ class AppResultBox extends StatelessWidget {
             children: [
               BoxFact(AppIcons.gitBranch, r.branch),
               BoxFact(AppIcons.check, t.abxCommits(r.commits)),
-              if (r.public case final open?)
+              if (r.visibility case final readers?)
                 BoxFact(
-                  open ? AppIcons.globe : AppIcons.lock,
-                  open ? t.abxPublic : t.abxPrivate,
-                  color: open ? HudTheme.amber : null,
+                  switch (readers) {
+                    RepoVisibility.public => AppIcons.globe,
+                    RepoVisibility.internal => AppIcons.people,
+                    RepoVisibility.private => AppIcons.lock,
+                  },
+                  switch (readers) {
+                    RepoVisibility.public => t.abxPublic,
+                    RepoVisibility.internal => t.abxInternal(r.where),
+                    RepoVisibility.private => t.abxPrivate,
+                  },
+                  color: readers == RepoVisibility.public
+                      ? HudTheme.amber
+                      : null,
                 ),
             ],
           ),

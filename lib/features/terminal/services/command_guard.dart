@@ -635,6 +635,7 @@ bool _segmentPublishes(
   final args = [for (final t in raw) _bareWord(t)];
   if (head == 'git' && _gitPublishes(args, budget, reread)) return true;
   if (head == 'gh' && _ghPublishes(raw, budget, reread)) return true;
+  if (_forgeTools.contains(head) && _forgePublishes(args)) return true;
   if (const {'bash', 'sh', 'dash', 'zsh'}.contains(head)) {
     // La parola com'era, virgolette tolte una volta sola dalla shell; flag
     // raggruppati (-lc, -ec) contano come -c.
@@ -647,6 +648,39 @@ bool _segmentPublishes(
 }
 
 const _gitPushLike = {'push', 'send-pack', 'http-push'};
+
+/// I programmi da riga di comando degli altri servizi: GitLab, Gitea,
+/// Forgejo e Codeberg.
+const _forgeTools = {'glab', 'tea', 'fj', 'berg'};
+
+/// Uno di [_forgeTools] con [args]: pubblica, salvo la guida, la versione e
+/// `<cosa> list|view|…`. Un'opzione prima dell'azione si prende forse la
+/// parola dopo (`glab mr -R list create`), e allora pubblica.
+bool _forgePublishes(List<String> args) {
+  if (args.isEmpty) return false;
+  final first = args.first.toLowerCase();
+  if (const {
+    '-h',
+    '--help',
+    'help',
+    '-v',
+    '--version',
+    'version',
+    'completion',
+    'check-update',
+  }.contains(first)) {
+    return false;
+  }
+  if (first.startsWith('-') || args.length < 2) return true;
+  return !const {
+    'list',
+    'ls',
+    'view',
+    'show',
+    'status',
+    'diff',
+  }.contains(args[1].toLowerCase());
+}
 
 /// Le variabili d'ambiente che gh esegue come comandi: il browser, l'editor
 /// e il pager (revisione di 7a8aa9c6, merge-1).

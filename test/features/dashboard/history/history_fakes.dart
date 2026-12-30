@@ -5,9 +5,11 @@ import 'package:brainiac_plus/core/git_history/history_reader.dart';
 import 'package:brainiac_plus/core/git_history/save_and_update.dart';
 import 'package:brainiac_plus/core/git_history/time_travel.dart';
 import 'package:brainiac_plus/core/git_history/time_travel_state.dart';
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
 import 'package:brainiac_plus/core/services/github/github_destination.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/inference_gate.dart';
+import 'package:brainiac_plus/features/connections/git/git_providers.dart';
 import 'package:brainiac_plus/features/dashboard/history/history_explainer.dart';
 import 'package:brainiac_plus/features/dashboard/history/history_providers.dart';
 import 'package:brainiac_plus/core/services/ollama_service.dart';
@@ -15,6 +17,8 @@ import 'package:brainiac_plus/core/model_params/model_params.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/git_hosts/fake_git_host.dart';
 
 Future<ProcessRunResult> _noGit(List<String> _) async =>
     const ProcessRunResult.failed('no git in widget tests');
@@ -294,6 +298,13 @@ class ScriptedLlm extends OllamaService {
   }
 }
 
+class _Hosts extends GitHosts {
+  _Hosts(this.accounts);
+  final List<GitHostAccount> accounts;
+  @override
+  List<GitHostAccount> build() => accounts;
+}
+
 class HistoryFakes {
   HistoryFakes({FakeReader? reader, String answer = 'Fa x.\nRischio: basso'})
     : reader = reader ?? FakeReader(),
@@ -311,15 +322,28 @@ class HistoryFakes {
   bool agentBusy = false;
 
   /// Where a publish would go; a function, read again at each check.
-  GithubDestination Function() destination = () => const GithubDestination(
+  PublishDestination Function() destination = () => const PublishDestination(
     state: DestinationState.ready,
     login: 'me',
     repo: 'me/app',
     host: 'github.com',
-    isPrivate: true,
+    visibility: RepoVisibility.private,
     branch: 'main',
     defaultBranch: 'main',
   );
+
+  /// The services the project can go to: one when it has an `origin`.
+  List<PublishPlace> places = const [PublishPlace.github];
+
+  /// What each Git server answers, asked again at each check.
+  Map<PublishPlace, PublishDestination Function()> there = {};
+
+  /// The services asked, in order.
+  final asked = <PublishPlace>[];
+
+  /// The Git servers connected, and what they answer.
+  List<GitHostAccount> accounts = const [];
+  FakeGitHost server = FakeGitHost({});
 
   List<Override> get overrides => [
     historyReaderProvider.overrideWithValue(reader),
@@ -336,6 +360,15 @@ class HistoryFakes {
     historyGateProvider.overrideWithValue(gate),
     timeTravelStateProvider.overrideWith((ref, path) => trial),
     githubDestinationProvider.overrideWith((ref, path) async => destination()),
+    publishPlacesProvider.overrideWith((ref, path) async => places),
+    publishDestinationProvider.overrideWith((ref, key) async {
+      asked.add(key.$2);
+      return key.$2.isGithub
+          ? ref.watch(githubDestinationProvider(key.$1).future)
+          : there[key.$2]!();
+    }),
+    gitHostsProvider.overrideWith(() => _Hosts(accounts)),
+    gitHttpProvider.overrideWithValue(server.open),
     projectAgentBusyProvider.overrideWith((ref, path) => agentBusy),
     myEmailProvider.overrideWith((ref, path) async => 'persona@example.it'),
   ];

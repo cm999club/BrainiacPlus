@@ -23,7 +23,7 @@ import 'gateway/gateway_providers.dart'
     show gatewayBinaryPathProvider, gatewayStateProvider;
 import 'connection_parts.dart';
 import 'core_map.dart';
-import 'github_connection_card.dart';
+import 'git/git_section.dart';
 import 'echo/echo_card.dart';
 import 'dependencies/dependencies_section.dart';
 import 'external_tools/external_tools_section.dart';
@@ -44,7 +44,7 @@ import 'package:brainiac_plus/core/platform/user_home.dart';
 /// servers it takes tools from used to be two entries, «Server MCP» and
 /// «Gateway e server MCP», and the user asked why (2026-12-14).
 enum ConnectionsSection {
-  github,
+  git,
   whatsapp,
   instagram,
   google,
@@ -60,7 +60,7 @@ enum ConnectionsSection {
 /// Dove si collega BrainiacPlus al resto.
 ///
 /// Senza [section] è il pannello: una riga di stato e una scheda per parte
-/// (GitHub · WhatsApp · Instagram · Google · Server MCP · Assistenti AI), ognuna
+/// (Git, GitHub e GitLab · WhatsApp · Instagram · Google · Server MCP · Assistenti AI), ognuna
 /// apre la sua sottopagina (questa stessa schermata con [section]); negli Assistenti ogni assistente
 /// apre la sua pagina ([assistant] è il nome della ricetta). Una volta era
 /// una pagina sola, lunga e difficile da leggere (l'utente, 2026-12-13).
@@ -165,9 +165,9 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   /// open part on the right. Below it, each part is a page of its own.
   static const double _columnsFrom = 1000;
 
-  /// In two columns, the part shown on the right (GitHub to start).
+  /// In two columns, the part shown on the right (Git to start).
   ({ConnectionsSection section, String? assistant}) _pane = (
-    section: ConnectionsSection.github,
+    section: ConnectionsSection.git,
     assistant: null,
   );
 
@@ -252,7 +252,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
 
   String _titleOf(ConnectionsSection section, String? assistant) =>
       switch (section) {
-        ConnectionsSection.github => context.l10n.cnSecGithub,
+        ConnectionsSection.git => context.l10n.cnSecGit,
         ConnectionsSection.whatsapp => context.l10n.waTitle,
         ConnectionsSection.instagram => context.l10n.igTitle,
         ConnectionsSection.google => context.l10n.gglTitle,
@@ -273,7 +273,9 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     String? assistant,
     List<McpClientRecipe> recipes,
   ) => switch (section) {
-    ConnectionsSection.github => [const GithubConnectionCard()],
+    // Git, GitHub e GitLab insieme: chi firma, le chiavi, gli account e i
+    // server (spec 2026-12-29-git-connections-design).
+    ConnectionsSection.git => [const GitSection()],
     // Il tuo WhatsApp personale, dall'OpenWA tutto tuo su 127.0.0.1:2790
     // (spec 2026-12-10-whatsapp-personale).
     ConnectionsSection.whatsapp => [const WhatsappCard()],
@@ -361,7 +363,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
       // Quelle che si leggono da sole: una regola con la griglia
       // INTEGRAZIONI di Impostazioni → Strumenti (connection_parts.dart).
       for (final part in const [
-        ConnectionsSection.github,
+        ConnectionsSection.git,
         ConnectionsSection.whatsapp,
         ConnectionsSection.instagram,
         ConnectionsSection.google,

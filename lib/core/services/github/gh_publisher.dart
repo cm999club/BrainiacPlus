@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../git_hosts/git_host.dart' show RepoVisibility;
+import '../../git_hosts/publish_place.dart' show PublishPlace, isRepoPath;
 import '../env_vault/age_cli.dart' show isAgeFile;
 import '../git/safe_git.dart';
 import '../../web_images/image_credits.dart';
@@ -79,25 +81,42 @@ bool _isSecret(String name) {
 }
 
 /// What a publish or push is about to do, in the words the person
-/// confirms: account, repo (or new repo with its visibility), branch,
-/// how many commits, and notes on old or unexpected authors. One text for
-/// the agent's `github` tool and for «Salva e pubblica» in the history.
+/// confirms: service, account, repo (or new repo with its visibility),
+/// branch, how many commits, and notes on old or unexpected authors. The
+/// text of the agent's `github` tool. [visibility] of a push is who reads
+/// the repository there; null when the service has not said.
 String describeOutgoing(
   OutgoingFacts f, {
   required bool first,
   String? login,
   String? newName,
-  bool public = false,
+  RepoVisibility? visibility,
+  PublishPlace place = PublishPlace.github,
 }) {
   final count = f.commits.length;
   final commits = count == 1 ? '1 commit' : '$count commit';
   final who = login == null ? '' : ' come $login';
+  final readers = switch (visibility) {
+    RepoVisibility.public => 'PUBBLICO',
+    RepoVisibility.internal =>
+      'interno (lo legge chi ha un account su ${place.name})',
+    _ => 'privato',
+  };
   final what = first
-      ? 'Pubblica su GitHub$who: nuovo repo ${public ? 'PUBBLICO' : 'privato'} '
+      ? 'Pubblica su ${place.name}$who: nuovo repo $readers '
             '«${newName ?? ''}», branch ${f.branch}, $commits.'
-      : 'Push su GitHub$who: ${f.repo.repo ?? 'origin'}, branch '
+      : 'Push su ${place.name}$who: ${outgoingRepoName(f)}'
+            '${visibility == null ? '' : ' ($readers)'}, branch '
             '${f.branch}, $commits.';
   return [what, ...outgoingNotes(f)].join(' ');
+}
+
+/// The repository a push goes to, as the person reads it: its path, or
+/// `origin` for one that is not made like a path (the project writes it, not
+/// the person).
+String outgoingRepoName(OutgoingFacts f) {
+  final path = f.repo.repo ?? f.repo.remote?.path;
+  return path == null || !isRepoPath(path) ? 'origin' : path;
 }
 
 /// What the person should know of what leaves, beyond where it goes: old or
@@ -360,6 +379,13 @@ class GhPublisher {
       return 'Nome di repo non valido: «$name». Solo lettere, cifre, '
           '«.», «_» e «-», senza owner e senza «-» iniziale.';
     }
+    return firstPushRefusal(root, f);
+  }
+
+  /// Why [root] cannot leave this computer for the first time, on any
+  /// service, or null: the checks of [publishRefusal] but the name's.
+  Future<String?> firstPushRefusal(String root, OutgoingFacts f) async {
+    if (f.refusal != null) return f.refusal;
     if (f.repo.hasOrigin) {
       return 'Il progetto ha già un remote origin: usa action "push".';
     }
@@ -479,7 +505,7 @@ class GhPublisher {
     if (f.refusal != null) return f.refusal;
     if (!f.repo.hasOrigin) {
       return 'Il progetto non ha un remote origin: usa action "publish" per '
-          'crearlo su GitHub.';
+          'crearlo.';
     }
     if (f.commits.isEmpty) return 'Niente da pushare: è tutto su origin.';
     return null;
@@ -544,14 +570,18 @@ class GhPublisher {
     if (!isGithubRepoName(repo)) {
       throw ArgumentError.value(repo, 'repo', 'not owner/name');
     }
-    return git([
-      '-C',
-      root,
-      'remote',
-      'add',
-      'origin',
-      'https://github.com/$repo.git',
-    ]);
+    return connectTo(root, Uri.parse('https://github.com/$repo.git'));
+  }
+
+  /// `git remote add origin REMOTE`, on any service: https, with no user
+  /// and no password in it.
+  Future<ProcessRunResult> connectTo(String root, Uri remote) {
+    if (!remote.isScheme('https') ||
+        remote.host.isEmpty ||
+        remote.userInfo.isNotEmpty) {
+      throw ArgumentError.value(remote.host, 'remote', 'not a plain https URL');
+    }
+    return git(['-C', root, 'remote', 'add', 'origin', '$remote']);
   }
 
   /// Opens a pull request from [head] into [base], both branches of [repo];

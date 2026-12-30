@@ -158,3 +158,77 @@
   background-color: rgba(255, 255, 255, 0.20);
   border-color: rgba(255, 255, 255, 0.30);
 }
+
+/* Her panel and the notice that pops up (core_panel.js): night glass, the
+   button to press first in the fire of the brand. */
+.bp-core-panel {
+  spacing: 10px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 1px solid rgba(196, 170, 255, 0.45);
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(58, 38, 108, 0.97);
+  background-gradient-end: rgba(24, 12, 48, 0.97);
+  color: #f4f2fb;
+  font-size: 13px;
+}
+.bp-core-pop { padding: 12px; border-radius: 18px; }
+.bp-core-row { spacing: 8px; }
+.bp-core-heading { font-size: 17px; font-weight: 700; }
+.bp-core-list { spacing: 10px; padding-right: 6px; }
+.bp-core-section { font-size: 12px; font-weight: 700; color: #cdbbff; padding-top: 4px; }
+.bp-core-none { color: #d5cdee; padding: 12px 2px; }
+.bp-core-notice { spacing: 10px; }
+.bp-core-notice-body { spacing: 2px; }
+.bp-core-sign {
+  width: 30px; height: 30px;
+  border-radius: 10px;
+  border: 1px solid;
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.bp-core-head { font-size: 11px; color: #bfb4de; }
+.bp-core-title { font-weight: 700; }
+.bp-core-detail { color: #d5cdee; }
+.bp-core-actions { padding-top: 6px; spacing: 6px; }
+.bp-core-choices { spacing: 6px; }
+.bp-core-choice {
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #f4f2fb;
+  font-size: 12px; font-weight: 700;
+}
+.bp-core-choice:hover, .bp-core-choice:focus {
+  background-color: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.bp-core-first, .bp-core-go { background-color: #c8461a; border-color: #ff9a62; }
+.bp-core-first:hover, .bp-core-first:focus,
+.bp-core-go:hover, .bp-core-go:focus { background-color: #db5524; border-color: #ffc09a; }
+.bp-core-small {
+  width: 24px; height: 24px; padding: 0;
+  border-radius: 99px;
+  border: 1px solid transparent;
+}
+.bp-core-small:hover, .bp-core-small:focus {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.30);
+}
+.bp-core-said { color: #ffd9c2; }
+.bp-core-field {
+  spacing: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background-color: rgba(10, 5, 24, 0.75);
+}
+.bp-core-entry {
+  border: none; box-shadow: none; padding: 4px;
+  background-color: transparent; color: #f4f2fb; font-size: 13px;
+}
+.bp-core-line { padding: 8px 12px; border-radius: 14px; }
+.bp-core-you { background-color: #b23f17; }
+.bp-core-it { background-color: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.14); }
+.bp-core-from-you { padding-left: 48px; }
+.bp-core-from-it { padding-right: 32px; }

@@ -453,6 +453,27 @@ export function paintCore(cr, state, sprites, density = 1) {
     if (mix < 1)
         drawMark(cr, state.before, state, (1 - mix) * wake);
     drawMark(cr, state.mood, state, mix * wake);
+    drawUnread(cr, state.unread ?? 0, brainAlpha * wake);
+}
+
+// Closed: how many notices are there to read, on the side her marks are not.
+function drawUnread(cr, count, alpha) {
+    if (count < 1 || alpha < 0.02)
+        return;
+    const words = count > 9 ? '9+' : `${count}`;
+    const x = HEAD.x - 36;
+    const y = HEAD.y - 34;
+    cr.arc(x, y, 12, 0, 2 * Math.PI);
+    cr.setSourceRGBA(...rgb('#c8461a'), alpha);
+    cr.fillPreserve();
+    cr.setLineWidth(1.5);
+    cr.setSourceRGBA(1, 1, 1, 0.9 * alpha);
+    cr.stroke();
+    cr.selectFontFace('sans-serif', Cairo.FontSlant.NORMAL, Cairo.FontWeight.BOLD);
+    cr.setFontSize(13);
+    const box = cr.textExtents(words);
+    cr.moveTo(x - box.width / 2 - box.xBearing, y - box.height / 2 - box.yBearing);
+    cr.showText(words);
 }
 
 // The signs of the bar's buttons, 16 × 16, in one stroke weight.
@@ -491,6 +512,65 @@ export function paintGlyph(cr, name, colour) {
             cr.lineTo(14, y);
             cr.stroke();
         }
+        break;
+    case 'send':
+        cr.moveTo(8, 13.4);
+        cr.lineTo(8, 2.8);
+        cr.moveTo(3.6, 7.2);
+        cr.lineTo(8, 2.8);
+        cr.lineTo(12.4, 7.2);
+        cr.stroke();
+        break;
+    case 'tick':
+        cr.moveTo(2.8, 8.4);
+        cr.lineTo(6.4, 12);
+        cr.lineTo(13.2, 4.6);
+        cr.stroke();
+        break;
+    case 'down':
+        cr.moveTo(8, 2.4);
+        cr.lineTo(8, 10);
+        cr.moveTo(4.4, 6.6);
+        cr.lineTo(8, 10.2);
+        cr.lineTo(11.6, 6.6);
+        cr.moveTo(3, 13.6);
+        cr.lineTo(13, 13.6);
+        cr.stroke();
+        break;
+    case 'warning':
+        cr.moveTo(8, 2.2);
+        cr.lineTo(14.4, 13.4);
+        cr.lineTo(1.6, 13.4);
+        cr.closePath();
+        cr.moveTo(8, 6.4);
+        cr.lineTo(8, 9.4);
+        cr.moveTo(8, 11.5);
+        cr.lineTo(8, 11.6);
+        cr.stroke();
+        break;
+    // «Waits for you»: a question mark, as beside her head.
+    case 'hand':
+        cr.arc(8, 5.6, 3.2, Math.PI, Math.PI * 2.35);
+        cr.curveTo(8.6, 9, 8, 9, 8, 10.6);
+        cr.moveTo(8, 13.6);
+        cr.lineTo(8, 13.7);
+        cr.stroke();
+        break;
+    case 'list':
+    case 'bell':
+    case 'bellOff':
+        cr.moveTo(3, 11.4);
+        cr.curveTo(4.4, 10, 4.2, 8, 4.4, 6.4);
+        cr.curveTo(4.8, 1.4, 11.2, 1.4, 11.6, 6.4);
+        cr.curveTo(11.8, 8, 11.6, 10, 13, 11.4);
+        cr.closePath();
+        cr.moveTo(6.6, 14);
+        cr.lineTo(9.4, 14);
+        if (name === 'bellOff') {
+            cr.moveTo(2, 2);
+            cr.lineTo(14, 14);
+        }
+        cr.stroke();
         break;
     case 'close':
         cr.moveTo(3.4, 6);

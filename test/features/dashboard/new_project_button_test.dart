@@ -47,6 +47,32 @@ void main() {
     await pump(tester, large: true);
     final label = tester.widget<Text>(find.text('Nuovo progetto'));
     expect(label.style!.color, Neon.night);
-    expect(tester.getSize(find.byKey(const ValueKey('np.button'))).height, 44);
+  });
+
+  testWidgets('the large one fills its place, and says its keys only where '
+      'the name still fits', (tester) async {
+    Future<void> at(double width) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: width,
+              child: NewProjectButton(large: true, onPressed: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    final button = find.byKey(const ValueKey('np.button'));
+
+    await at(400);
+    expect(tester.getSize(button), const Size(400, 72));
+    expect(find.text('Ctrl+N'), findsOneWidget);
+
+    await at(260);
+    expect(tester.getSize(button), const Size(260, 72));
+    expect(find.text('Ctrl+N'), findsNothing);
+    expect(find.text('Nuovo progetto'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

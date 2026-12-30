@@ -7,6 +7,7 @@ import '../../connections/instagram/instagram_words.dart'
     show instagramPostText;
 import '../models/interaction.dart';
 import '../models/package_intent.dart';
+import '../models/publish_ask.dart';
 import 'browser_interaction.dart';
 import 'agent_tool_executor.dart'
     show ConfirmPackageAction, ConfirmRiskyCommand, McpConfirmation;
@@ -106,6 +107,45 @@ ConfirmRiskyCommand riskyConfirmationVia(
         label: 'Comando nel terminale',
         note: reason,
         code: command,
+      ),
+    ),
+    onRecord,
+  );
+  return _allowed(scope);
+};
+
+/// Un progetto che va online, o nuove versioni che partono: la card mostra
+/// servizio, repository, chi lo vede e quante versioni, e solo «una volta» o
+/// «no». Rosso quando il repository nuovo lo leggono tutti: da lì non si
+/// torna indietro. Senza chat sullo schermo, il dialogo dei comandi.
+ConfirmPublish publishConfirmationVia(
+  InteractionBroker broker, {
+  required String Function() sessionKey,
+  required ConfirmRiskyCommand fallbackDialog,
+  void Function(InteractionRecord record)? onRecord,
+}) => (ask) async {
+  if (broker.viewers == 0) return fallbackDialog(ask.command, ask.reason);
+  final where = placeLabel(ask.place);
+  final what = switch (ask.commits) {
+    _ when ask.first => 'pubblicare',
+    1 => 'mandare 1 commit a',
+    final n => 'mandare $n commit a',
+  };
+  final scope = await _ask(
+    broker,
+    InteractionRequest(
+      id: _approvalId(),
+      kind: InteractionKind.approval,
+      title: '$what «${ask.repo}» su $where',
+      detail: ask.reason,
+      sessionId: sessionKey(),
+      look: InteractionLook(
+        subject: InteractionSubject.publish,
+        risk: ask.opensToAll ? InteractionRisk.danger : InteractionRisk.caution,
+        label: ask.login == null ? where : '$where · ${ask.login}',
+        note: ask.reason,
+        code: ask.command,
+        publish: ask,
       ),
     ),
     onRecord,

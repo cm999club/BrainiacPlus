@@ -18,12 +18,12 @@ static const gchar kHandsMethod[] = "Do";
 // A long `type` or a `look` of a big window still answers well within this.
 static const gint kHandsTimeoutMs = 20000;
 static const gsize kMaxHandsBytes = 64 * 1024;
-static const gsize kMaxCoreBytes = 8 * 1024;
+static const gsize kMaxCoreBytes = 64 * 1024;
 
 // A status is a few kilobytes; an action a few hundred bytes. Anything
 // larger is not ours.
 static const gsize kMaxStatusBytes = 256 * 1024;
-static const gsize kMaxActionBytes = 4096;
+static const gsize kMaxActionBytes = 16 * 1024;
 
 struct _ShellPanel {
   GApplication* application;

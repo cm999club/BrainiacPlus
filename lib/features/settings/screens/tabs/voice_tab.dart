@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/widgets/bar/rail_frame.dart';
 import '../../../dashboard/widgets/hud/hud_theme.dart';
 import '../../widgets/settings_group_header.dart';
 import '../../widgets/settings_spacing.dart';
@@ -694,21 +695,25 @@ class _VoiceTabState extends ConsumerState<VoiceTab> {
           title: context.l10n.brGuideTitle,
           subtitle: context.l10n.brGuideSub,
         ),
-        SettingsSwitchRow(
-          key: const ValueKey('voice-core-overlay'),
-          padding: EdgeInsets.zero,
-          value: overlay,
-          onChanged: guide
-              ? (value) {
-                  final current = ref.read(extendedSettingsProvider);
-                  ref
-                      .read(extendedSettingsProvider.notifier)
-                      .setSettings(current.copyWith(coreOverlayEnabled: value));
-                }
-              : null,
-          title: context.l10n.brOverlayTitle,
-          subtitle: context.l10n.brOverlaySub,
-        ),
+        // With the Binario the Core never floats over a page.
+        if (!RailFrame.isShown(context))
+          SettingsSwitchRow(
+            key: const ValueKey('voice-core-overlay'),
+            padding: EdgeInsets.zero,
+            value: overlay,
+            onChanged: guide
+                ? (value) {
+                    final current = ref.read(extendedSettingsProvider);
+                    ref
+                        .read(extendedSettingsProvider.notifier)
+                        .setSettings(
+                          current.copyWith(coreOverlayEnabled: value),
+                        );
+                  }
+                : null,
+            title: context.l10n.brOverlayTitle,
+            subtitle: context.l10n.brOverlaySub,
+          ),
         const SizedBox(height: 10),
         // «piper / Voce italiana / Player audio»: anche qui il programma
         // al posto della funzione, e un po' d'inglese.

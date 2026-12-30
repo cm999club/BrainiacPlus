@@ -2,8 +2,11 @@
 // refuses, what it pins, what it passes on. Temporary repositories and fake
 // files only; the global config is a temporary file (GIT_CONFIG_GLOBAL of
 // the environment handed to SafeGit), never the machine's.
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/git_hosts/io/git_host_store.dart';
 import 'package:brainiac_plus/core/services/git/safe_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -495,6 +498,185 @@ void main() {
         expect(push.environment.containsKey('GIT_NO_LAZY_FETCH'), isFalse);
       },
     );
+
+    group('the servers the person has connected', () {
+      GitHostAccount on(String server, {DateTime? until}) => GitHostAccount(
+        kind: GitHostKind.gitlab,
+        server: GitServer.parse(server),
+        username: 'ada',
+        token: r'''glpat-$(id)`"%s'\n;x''',
+        expiresAt: until,
+      );
+
+      SafeGit withAccounts(List<GitHostAccount> all) =>
+          SafeGit(environment: env(), gh: '/sys/gh', accounts: () => all);
+
+      List<String> helpers(SafeGitCall call) => [
+        for (final (k, v) in overrides(call))
+          if (k.startsWith('credential.') && v.contains('BRAINIAC')) k,
+      ];
+
+      test('git gets the token of the remote it goes to, and only there: not '
+          'in an argument, not in an override', () async {
+        await git([
+          'remote',
+          'add',
+          'origin',
+          'https://git.example.com:8443/team/app.git',
+        ]);
+        final account = on('git.example.com:8443');
+        final call = await withAccounts([
+          on('other.example'),
+          account,
+        ]).plan(['-C', root, 'push', 'origin', 'main']);
+        expect(helpers(call), [
+          'credential.https://git.example.com:8443.helper',
+        ]);
+        expect(call.arguments.join(' '), isNot(contains('glpat')));
+        for (final (_, v) in overrides(call)) {
+          expect(v, isNot(contains('glpat')));
+        }
+
+        Future<String> ask(String host) async {
+          final p = await Process.start(
+            '/usr/bin/git',
+            ['credential', 'fill'],
+            environment: call.environment,
+            includeParentEnvironment: false,
+          );
+          p.stdin.write('protocol=https\nhost=$host\n\n');
+          await p.stdin.close();
+          await p.stderr.drain<void>();
+          return p.stdout.transform(utf8.decoder).join();
+        }
+
+        // Real git and the real shell: every odd character arrives whole.
+        final said = const LineSplitter().convert(
+          await ask('git.example.com:8443'),
+        );
+        expect(said, contains('username=ada'));
+        expect(said, contains('password=${account.token}'));
+        expect(await ask('git.example.com'), isNot(contains('password')));
+        expect(await ask('other.example'), isNot(contains('password')));
+      });
+
+      test('a push address counts too; ssh, http and GitHub do not', () async {
+        await git(['remote', 'add', 'a', 'git@git.example.com:team/app.git']);
+        await git(['remote', 'add', 'b', 'http://git.example.com/team/app']);
+        await git(['remote', 'add', 'c', 'https://github.com/ada/app.git']);
+        final all = [on('git.example.com'), on('github.com')];
+        final none = await withAccounts(all).plan(['-C', root, 'fetch', 'a']);
+        expect(helpers(none), isEmpty);
+        expect(none.environment.values, isNot(contains(all.first.token)));
+        await git([
+          'remote',
+          'set-url',
+          '--push',
+          'a',
+          'https://git.example.com/team/app.git',
+        ]);
+        final push = await withAccounts(all).plan(['-C', root, 'push', 'a']);
+        expect(helpers(push), ['credential.https://git.example.com.helper']);
+      });
+
+      test('never for a local call, nor with a token that has ended', () async {
+        await git(['remote', 'add', 'o', 'https://git.example.com/a/b.git']);
+        final live = withAccounts([on('git.example.com')]);
+        final status = await live.plan(['-C', root, 'status']);
+        expect(helpers(status), isEmpty);
+        expect(
+          status.environment.keys.where((k) => k.startsWith('BRAINIAC_')),
+          isEmpty,
+        );
+        final ended = withAccounts([
+          on('git.example.com', until: DateTime(2020)),
+        ]);
+        expect(helpers(await ended.plan(['-C', root, 'fetch'])), isEmpty);
+      });
+
+      test('they come from the person\'s own file', () async {
+        await git(['remote', 'add', 'o', 'https://git.example.com/a/b.git']);
+        GitHostStore(tmp.path).put(on('git.example.com'));
+        final call = await safe().plan(['-C', root, 'fetch', 'o']);
+        expect(helpers(call), ['credential.https://git.example.com.helper']);
+      });
+    });
+
+    test('programs in a folder with spaces reach git\'s shell whole', () async {
+      final dir = Directory('${tmp.path}/Program Files/GitHub CLI')
+        ..createSync(recursive: true);
+      final said = File('${tmp.path}/said.txt');
+      File tool(String name, String body) => File('${dir.path}/$name')
+        ..writeAsStringSync('#!/bin/sh\n$body\n')
+        ..setLastModifiedSync(DateTime.now());
+      final gh = tool('gh', 'echo "gh \$*" >> "${said.path}"; echo password=x');
+      final ssh = tool('ssh', 'echo "ssh \$*" >> "${said.path}"; exit 255');
+      await Process.run('/bin/chmod', ['755', gh.path, ssh.path]);
+      await git(['remote', 'add', 'o', 'git@git.example.com:a/b.git']);
+      final safe = SafeGit(environment: env(), gh: gh.path, ssh: ssh.path);
+      await runSafeGit(['-C', root, 'fetch', 'o'], safeGit: safe);
+      final call = await safe.plan(['-C', root, 'fetch', 'o']);
+      final p = await Process.start(
+        '/usr/bin/git',
+        ['credential', 'fill'],
+        environment: call.environment,
+        includeParentEnvironment: false,
+      );
+      p.stdin.write('protocol=https\nhost=github.com\n\n');
+      await p.stdin.close();
+      await p.exitCode;
+      await call.finish();
+      final lines = said.readAsLinesSync();
+      expect(lines.first, startsWith('ssh '));
+      expect(lines.first, contains('git@git.example.com'));
+      expect(lines.last, 'gh auth git-credential get');
+    }, testOn: '!windows');
+
+    test('the words of the shell', () {
+      expect(gitShellWord('/usr/bin/gh'), '/usr/bin/gh');
+      expect(
+        gitShellWord(r'C:\Program Files\GitHub CLI\gh.exe'),
+        r"'C:\Program Files\GitHub CLI\gh.exe'",
+      );
+      expect(gitShellWord("/a'b"), r"'/a'\''b'");
+    });
+
+    group('the person\'s global config', () {
+      test('is read and written one key at a time', () async {
+        File(globalFile).writeAsStringSync(
+          '# mine\n[user]\n\tname = Persona\n[alias]\n\tx = !evil\n',
+        );
+        final g = safe();
+        expect(await g.readGlobal(), {'user.name': 'Persona'});
+        await g.setGlobal('user.name', '-- "Ada" \\ L; #1');
+        await g.setGlobal('user.email', 'ada@example.com');
+        await g.setGlobal('init.defaultbranch', 'main');
+        expect(await g.readGlobal(), {
+          'user.name': '-- "Ada" \\ L; #1',
+          'user.email': 'ada@example.com',
+          'init.defaultbranch': 'main',
+        });
+        final text = File(globalFile).readAsStringSync();
+        expect(text, startsWith('# mine\n'));
+        expect(text, contains('x = !evil'));
+      });
+
+      test('nothing else is written, and no broken value', () async {
+        for (final (key, value) in [
+          ('core.pager', 'x'),
+          ('credential.helper', 'x'),
+          ('user.name', ''),
+          ('user.name', 'a\nb'),
+        ]) {
+          await expectLater(
+            safe().setGlobal(key, value),
+            throwsA(isA<GitRefusal>()),
+            reason: '$key=$value',
+          );
+        }
+        expect(File(globalFile).readAsStringSync(), isEmpty);
+      });
+    });
 
     test('identity and a few safe keys come from the global config; the '
         "repository's identity wins", () async {

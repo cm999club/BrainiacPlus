@@ -629,11 +629,11 @@ String _toolName(AppLocalizations t, ToolType tool) => switch (tool) {
   ToolType.computer => t.toolComputer,
   ToolType.generate => t.toolGenerate,
   ToolType.images => t.toolImages,
+  ToolType.github => t.toolPublish,
   ToolType.done => t.toolDone,
   ToolType.mcpScript => t.toolMcpScript,
   ToolType.mcpSearch => t.toolMcpSearch,
   // Nomi propri, uguali in ogni lingua.
-  ToolType.github => 'GitHub',
   ToolType.browser => 'Browser',
   ToolType.whatsapp => 'WhatsApp',
   ToolType.instagram => 'Instagram',

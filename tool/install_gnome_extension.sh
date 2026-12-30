@@ -33,7 +33,7 @@ fi
 
 mkdir -p "$DEST"
 install -m 0644 "$SRC/metadata.json" "$SRC/extension.js" "$SRC/core.js" \
-  "$SRC/core_paint.js" "$SRC/core_sight.js" "$SRC/hands.js" "$SRC/agent_marks.js" \
+  "$SRC/core_paint.js" "$SRC/core_panel.js" "$SRC/hands.js" "$SRC/agent_marks.js" \
   "$SRC/stylesheet.css" \
   "$SRC"/core-{brain,idle,greet,think,divine}.png "$ICON" "$DEST/"
 echo "Copiata in $DEST"

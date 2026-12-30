@@ -181,7 +181,7 @@ void main() {
       for (final name in {
         ...pictures,
         'core_paint.js',
-        'core_sight.js',
+        'core_panel.js',
         'core.js',
       }) {
         expect(File('$extensionDir/$name').existsSync(), isTrue, reason: name);
@@ -193,23 +193,29 @@ void main() {
         for (final n in brace.group(1)!.split(',')) 'core-$n.png',
       }, pictures);
       expect(script.contains('core_paint.js'), isTrue);
-      expect(script.contains('core_sight.js'), isTrue);
+      expect(script.contains('core_panel.js'), isTrue);
     });
 
-    test('one Core at a time: the shell looks for the main window by what '
-        'only that one has', () {
-      final sight = code('$extensionDir/core_sight.js');
-      expect(sight.contains('get_gtk_application_id()'), isTrue);
-      expect(sight.contains('get_gtk_window_object_path()!==null'), isTrue);
-      expect(core.contains('newAppSight(APP_NAME,'), isTrue);
-      // The main window is a GtkApplicationWindow, and the only one.
-      final runner = Directory('linux/runner')
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.cc'))
-          .map((f) => f.readAsStringSync())
-          .join();
-      expect('gtk_application_window_new('.allMatches(runner), hasLength(1));
+    test('one Core only: she tells the app she is there, and an extension '
+        'that does not leaves the app its own', () {
+      expect(core.contains("'${ControlAction.coreHello}'"), isTrue);
+      expect(center.contains('"${ControlAction.coreHello}"'), isFalse);
+    });
+
+    test('her panel answers nothing but a plain question: a confirmation '
+        'opens the app', () {
+      final drawn = code('$extensionDir/core_panel.js');
+      for (final action in [
+        ControlAction.coreSay,
+        ControlAction.coreRead,
+        ControlAction.coreAnswer,
+        ControlAction.coreOpenNotice,
+        ControlAction.coreNewProject,
+        ControlAction.coreNewChat,
+      ]) {
+        expect(drawn.contains("'$action'"), isTrue, reason: action);
+      }
+      expect(drawn.toLowerCase().contains('approve'), isFalse);
     });
 
     test('nothing GNOME 50 refuses', () {
@@ -251,7 +257,7 @@ void main() {
       for (final file in [
         'core.js',
         'core_paint.js',
-        'core_sight.js',
+        'core_panel.js',
         'hands.js',
         'agent_marks.js',
       ]) {

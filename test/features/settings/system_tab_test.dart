@@ -978,6 +978,20 @@ void main() {
     );
   });
 
+  for (final os in [HostOs.macos, HostOs.windows]) {
+    testWidgets('${os.name}: il Core si accende e si spegne, senza niente da '
+        'installare', (tester) async {
+      _tall(tester);
+      await pumpSeeded(tester, os: os);
+      final card = find.byKey(const ValueKey('settings.extensions.core'));
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.byType(Switch)),
+        findsOneWidget,
+      );
+    });
+  }
+
   // L'avvio automatico esiste solo su Linux: altrove il gruppo non c'è, e
   // gli altri restano nel loro ordine.
   for (final os in [HostOs.macos, HostOs.windows, HostOs.other]) {
@@ -998,6 +1012,8 @@ void main() {
           'ASPETTO',
           'ACCESSIBILITÀ',
           'NOTIFICHE',
+          // La finestra del Core: su macOS e Windows c'è, altrove no.
+          if (os != HostOs.other) 'ESTENSIONI',
           'DIAGNOSTICA',
           'GUIDA',
           'LINGUA',

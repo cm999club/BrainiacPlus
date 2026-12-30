@@ -9,6 +9,7 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/bar/core_elsewhere.dart';
 import '../../settings/providers/extended_settings_provider.dart';
 import '../widgets/hud/hud_theme.dart';
 import 'board_canvas.dart';
@@ -341,7 +342,7 @@ class _BoardGridState extends ConsumerState<BoardGrid>
     final board = ref.watch(boardControllerProvider);
     final registry = ref.watch(tileRegistryProvider);
     final edit = ref.watch(boardEditModeProvider);
-    final floats = ref.watch(coreFloatsProvider);
+    final floats = coreElsewhere(context, ref) || ref.watch(coreFloatsProvider);
     // Il widget nuovo è sulla plancia solo dal prossimo fotogramma.
     if (ref.watch(boardRevealProvider) case final id?) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

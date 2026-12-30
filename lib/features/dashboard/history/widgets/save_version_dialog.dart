@@ -1,7 +1,8 @@
-/// «Salva versione» (spec 2026-12-27-save-version): what goes in, how it is
-/// called, and whether it stays here or goes to GitHub too. A version is
-/// always saved on the computer first; what leaves is shown again and asked
-/// for, every time.
+/// «Salva versione» (specs 2026-12-27-save-version and
+/// 2026-12-29-git-connections §6): what goes in, how it is called, and
+/// whether it stays here or goes to GitHub, GitLab or another server too. A
+/// version is always saved on the computer first; what leaves is shown again
+/// and asked for, every time.
 library;
 
 import 'dart:async';
@@ -18,6 +19,9 @@ import '../../../../core/git_history/ignore_file.dart';
 import '../../../../core/git_history/save_and_update.dart';
 import '../../../../core/git_history/save_selection.dart';
 import '../../../../core/git_history/time_travel.dart';
+import '../../../../core/git_hosts/git_host.dart';
+import '../../../../core/git_hosts/git_host_api.dart';
+import '../../../../core/git_hosts/publish_destination.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/platform/primary_shortcut.dart';
 import '../../../../core/services/github/gh_client.dart';
@@ -27,6 +31,9 @@ import '../../../../core/services/github/github_destination.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../connections/git/git_host_dialog.dart';
+import '../../../connections/git/git_providers.dart';
+import '../../../connections/git/git_words.dart';
 import '../../../connections/github_app_login.dart';
 import '../../widgets/hud/hud_theme.dart';
 import '../history_explainer.dart';
@@ -34,13 +41,16 @@ import '../history_providers.dart';
 import 'history_style.dart';
 import 'save_version/change_list_view.dart';
 import 'save_version/destination_card.dart';
+import 'save_version/destination_details.dart';
+import 'save_version/destination_parts.dart' show requestWord;
 import 'save_version/file_preview_dialog.dart';
 import 'save_version/message_section.dart';
+import 'save_version/new_repository.dart';
 import 'save_version/publish_step.dart';
 import 'update_dialog.dart';
 
 /// Opens «Salva versione» on the project at [path]; with [publish] already
-/// on «Anche su GitHub».
+/// on the service it goes to.
 Future<void> showSaveVersion(
   BuildContext context,
   String path, {
@@ -51,6 +61,14 @@ Future<void> showSaveVersion(
 );
 
 enum _Step { choose, confirm, done }
+
+/// A request to open once the branch has left.
+typedef GitHostRequestDraft = ({
+  String head,
+  String base,
+  String title,
+  String body,
+});
 
 class SaveVersionDialog extends ConsumerStatefulWidget {
   const SaveVersionDialog({
@@ -80,7 +98,11 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
   _Step _step = _Step.choose;
   SaveSelection _selection = SaveSelection(const []);
   bool _stopFollowing = false;
-  late bool _github = widget.publish;
+
+  /// It goes online too: on [_place], or on the service that is there when
+  /// nobody has chosen.
+  late bool _online = widget.publish;
+  PublishPlace? _place;
   bool _busy = false;
   String? _error;
   String? _notice;
@@ -92,20 +114,27 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
   int _turn = 0;
   ({String title, String details})? _before;
 
-  bool _private = true;
-  GithubDestination? _created;
+  RepoVisibility _visibility = RepoVisibility.private;
+
+  /// The group each server's new repository goes in, when it is not the
+  /// person's own space.
+  final _owners = <PublishPlace, GitHostOwner>{};
+  final _address = TextEditingController();
+
+  /// The repository made on github.com by hand, once checked.
+  PublishDestination? _created;
   bool _checking = false;
   String? _signInNote;
 
-  /// A page of github.com was opened from here: on the way back the state
+  /// A page of the service was opened from here: on the way back the state
   /// is asked again.
   bool _wentOut = false;
 
   PublishPlan? _plan;
 
   /// The destination [_plan] was made with: what the person read is what
-  /// is used, whatever GitHub answers meanwhile.
-  GithubDestination? _planned;
+  /// is used, whatever the service answers meanwhile.
+  PublishDestination? _planned;
   bool _openPr = false;
   PublishResult? _result;
 
@@ -117,6 +146,7 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     super.initState();
     _proposal.addListener(_heard);
     _repoName.addListener(_renamed);
+    _address.addListener(_renamed);
     _life = AppLifecycleListener(onResume: _cameBack);
   }
 
@@ -127,6 +157,7 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     _title.dispose();
     _details.dispose();
     _repoName.dispose();
+    _address.dispose();
     _search.dispose();
     _scroll.dispose();
     _dirty.dispose();
@@ -264,10 +295,59 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     ref.invalidate(changedFilesProvider((_path, 'HEAD', kWorkingTree)));
   }
 
-  // GitHub.
+  // Where it goes.
 
-  GithubDestination? get _destination =>
-      ref.read(githubDestinationProvider(_path)).valueOrNull;
+  List<PublishPlace> get _places =>
+      ref.read(publishPlacesProvider(_path)).valueOrNull ?? const [];
+
+  /// The service chosen now; null for «Solo su questo computer», and while
+  /// the project's address is being read.
+  PublishPlace? _chosen(List<PublishPlace> places) {
+    if (!_online || places.isEmpty) return null;
+    final mine = _place;
+    if (mine != null) {
+      // A server just connected can say it is not what its name said.
+      final same = places.where(
+        (p) => p == mine || (p.server != null && p.server == mine.server),
+      );
+      if (same.isNotEmpty) return same.first;
+    }
+    if (places.length == 1) return places.single;
+    // Nowhere yet: where the person already has an account.
+    final connected = ref.read(gitHostsProvider);
+    final github = ref.read(ghAuthProvider).valueOrNull?.loggedIn ?? false;
+    return github
+        ? places.first
+        : places.firstWhere(
+            (p) => connected.any((a) => a.server == p.server),
+            orElse: () => places.first,
+          );
+  }
+
+  PublishDestination? get _destination {
+    final place = _chosen(_places);
+    return place == null
+        ? null
+        : ref.read(publishDestinationProvider((_path, place))).valueOrNull;
+  }
+
+  GitHostAccount? _account(PublishPlace place) => ref
+      .read(gitHostsProvider)
+      .where((a) => a.server == place.server)
+      .firstOrNull;
+
+  GitHostOwner? _owner(PublishDestination d) =>
+      _owners[d.place] ?? firstOwner(d);
+
+  NewRepositoryDraft _draft(PublishPlace? place, PublishDestination? d) =>
+      NewRepositoryDraft(
+        name: _repoName,
+        address: _address,
+        visibility: _visibility,
+        onVisibility: (v) => setState(() => _visibility = v),
+        owner: d == null ? null : _owner(d),
+        onOwner: (o) => setState(() => _owners[place!] = o),
+      );
 
   void _renamed() {
     if (!mounted) return;
@@ -275,8 +355,11 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
   }
 
   void _cameBack() {
-    if (!_wentOut || _step != _Step.choose || !_github || _busy) return;
+    if (!_wentOut || _step != _Step.choose || !_online || _busy) return;
     final d = _destination;
+    // On a server the person comes back with an address to paste: there is
+    // nothing to ask again.
+    if (d != null && !d.place.isGithub) return;
     if (d?.state == DestinationState.noRepository && !(d?.canCreate ?? true)) {
       unawaited(_checkCreated());
     } else {
@@ -287,6 +370,11 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
   void _recheck() {
     ref.invalidate(ghAuthProvider);
     ref.invalidate(githubDestinationProvider(_path));
+    for (final place in _places) {
+      if (!place.isGithub) {
+        ref.invalidate(publishDestinationProvider((_path, place)));
+      }
+    }
   }
 
   Future<void> _goOut(Uri uri) async {
@@ -328,6 +416,15 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     _recheck();
   }
 
+  Future<void> _connect(PublishPlace place) async {
+    final known = _account(place) != null;
+    final made = await showGitHostConnect(context, place, again: known);
+    if (made == null || !mounted) return;
+    setState(() => _place = PublishPlace.host(made.server, made.kind));
+    ref.invalidate(publishPlacesProvider(_path));
+    _recheck();
+  }
+
   Future<void> _connections() async {
     await Navigator.of(context).pushNamed(AppRoutes.connections);
     if (mounted) _recheck();
@@ -349,12 +446,25 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     if (mounted) _readAgain();
   }
 
-  /// Why «Anche su GitHub» cannot start now; null when it can.
-  String? _blocked(GithubDestination? d, AheadBehind? ab) {
+  /// Why publishing on [place] cannot start now; null when it can.
+  String? _blocked(
+    PublishPlace? place,
+    PublishDestination? d,
+    AheadBehind? ab,
+  ) {
     final l10n = context.l10n;
-    if (d == null) return l10n.ghReading;
+    if (place == null || d == null) {
+      return l10n.saveVReading(place?.name ?? 'origin');
+    }
     if (d.state == DestinationState.noRepository) {
-      if (!isGithubNewRepoName(_repoName.text.trim())) {
+      if (!place.isGithub && !d.canCreate) {
+        return _address.text.trim().isEmpty
+            ? l10n.saveVPasteWhy(place.name)
+            : pastedRepository(place, _address.text) == null
+            ? l10n.saveVPasteBad(place.name)
+            : null;
+      }
+      if (!isNewRepoName(place, _repoName.text.trim())) {
         return l10n.saveVRepoNameBad;
       }
       if (!d.canCreate && _created?.state != DestinationState.ready) {
@@ -362,9 +472,11 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
       }
       return null;
     }
-    if (!d.canPush) return l10n.saveVFinishGithub;
+    if (!d.canPush) return l10n.saveVFinishOn(place.name);
     if (d.branch == null) return l10n.saveVNoBranch;
-    if ((ab?.behind ?? 0) > 0) return l10n.saveVBehind(ab!.behind);
+    if ((ab?.behind ?? 0) > 0) {
+      return l10n.saveVMissing(ab!.behind, place.name);
+    }
     return null;
   }
 
@@ -406,14 +518,14 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     try {
       if (save && !await _save()) return;
       if (!mounted) return;
-      if (!_github) {
+      if (d == null) {
         roomClose<void>(context);
         messenger?.showSnackBar(
           SnackBar(content: Text(l10n.historyVersionSaved)),
         );
         return;
       }
-      await _askToPublish(d!);
+      await _askToPublish(d);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -421,15 +533,17 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
 
   /// Reads again what would leave, now that the version is saved, and shows
   /// it; or says why it cannot.
-  Future<void> _askToPublish(GithubDestination d) async {
+  Future<void> _askToPublish(PublishDestination d) async {
     final publisher = ref.read(historyPublisherProvider);
     final isNew = d.state == DestinationState.noRepository;
     final name = _repoName.text.trim();
     final made = _created?.state == DestinationState.ready ? _created : null;
     final facts = await publisher.inspect(_path, first: isNew);
-    final refusal = isNew
+    final refusal = !isNew
+        ? publisher.pushRefusal(facts)
+        : d.place.isGithub
         ? await publisher.publishRefusal(_path, name, facts)
-        : publisher.pushRefusal(facts);
+        : await publisher.firstPushRefusal(_path, facts);
     if (!mounted) return;
     setState(() {
       _planned = d;
@@ -440,19 +554,26 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
         return;
       }
       _plan = PublishPlan(
+        place: d.place,
         facts: facts,
-        repo: isNew
+        repo: !isNew
+            ? d.repo ?? facts.repo.host ?? 'origin'
+            : d.place.isGithub
             ? made?.repo ?? '${d.login}/$name'
-            : d.repo ?? facts.repo.host ?? 'origin',
-        isPrivate: isNew
-            ? made != null
-                  ? made.isPrivate
-                  : _private
-            : d.isPrivate,
+            : !d.canCreate
+            ? pastedRepository(d.place, _address.text)!
+            : '${_owner(d)!.path}/$name',
+        visibility: !isNew
+            ? d.visibility
+            : made != null
+            ? made.visibility
+            : d.canCreate
+            ? _draft(d.place, d).on(d.place)
+            : null,
         isNew: isNew,
         login: d.login,
-        prBase: d.canOpenPr ? d.defaultBranch : null,
-        prNumber: d.pr?.number,
+        requestBase: d.canOpenRequest ? d.defaultBranch : null,
+        requestNumber: d.request?.number,
       );
       _step = _Step.confirm;
     });
@@ -466,7 +587,9 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     setState(() => _busy = true);
     PublishResult result;
     try {
-      result = await _send(plan, d);
+      result = plan.place.isGithub
+          ? await _sendToGithub(plan, d)
+          : await _sendToServer(plan, d!);
     } catch (e) {
       result = PublishResult.failed(l10n.saveVUnexpected('$e'));
     }
@@ -479,7 +602,116 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     });
   }
 
-  Future<PublishResult> _send(PublishPlan plan, GithubDestination? d) async {
+  /// The request that brings the branch in, when the person ticked it.
+  GitHostRequestDraft? _requestOf(PublishPlan plan) {
+    final commits = plan.facts.commits;
+    if (!_openPr || plan.requestBase == null || commits.isEmpty) return null;
+    final first = commits.first.subject;
+    return (
+      head: plan.facts.branch,
+      base: plan.requestBase!,
+      title: first.isEmpty ? plan.facts.branch : first,
+      body: [for (final c in commits.reversed) '- ${c.subject}'].join('\n'),
+    );
+  }
+
+  /// GitLab, Gitea or a plain git server: the repository is made through its
+  /// API when there is none, then git pushes over https with the token.
+  Future<PublishResult> _sendToServer(
+    PublishPlan plan,
+    PublishDestination d,
+  ) async {
+    final l10n = context.l10n;
+    final publisher = ref.read(historyPublisherProvider);
+    final open = ref.read(gitHttpProvider);
+    final place = plan.place;
+    final account = _account(place);
+    final branch = plan.facts.branch;
+    var path = plan.repo;
+    var page = d.page;
+    // A second try after the repository was made and the push was not.
+    final connected =
+        !plan.isNew ||
+        (await publisher.inspect(_path, first: false)).repo.hasOrigin;
+    if (!connected) {
+      if (d.canCreate) {
+        final name = path.split('/').last;
+        try {
+          final GitHostRepo made =
+              _madeThere[path] ??
+              await askHost(
+                account!,
+                (api) => api.create(
+                  owner: _owner(d)!,
+                  name: name,
+                  visibility: plan.visibility!,
+                ),
+                open: open,
+              );
+          _madeThere[plan.repo] = made;
+          path = made.path;
+          page = made.page;
+        } on GitHostException catch (e) {
+          return PublishResult.failed(
+            e.problem == GitHostProblem.taken
+                ? l10n.saveVNameTaken(place.name, path)
+                : l10n.saveVNotMade(path, gitProblemWords(l10n, e, place.name)),
+          );
+        }
+      }
+      final r = await publisher.connectTo(
+        _path,
+        httpsRemote(place.server!, path),
+      );
+      if (!r.ok) {
+        return PublishResult.failed(explainPushFailure(r.stderr, place: place));
+      }
+    }
+    final r = await publisher.push(_path, branch);
+    if (!r.ok) {
+      return PublishResult.failed(explainPushFailure(r.stderr, place: place));
+    }
+    page ??= _madeThere[plan.repo]?.page;
+    var request = d.request?.page;
+    String? note;
+    final wanted = _requestOf(plan);
+    if (wanted != null) {
+      try {
+        final made = await askHost(
+          account!,
+          (api) async => api.openRequest(
+            await api.repo(path),
+            head: wanted.head,
+            base: wanted.base,
+            title: wanted.title,
+            body: wanted.body,
+          ),
+          open: open,
+        );
+        request = made.page;
+      } on GitHostException catch (e) {
+        note = l10n.saveVRequestFailed(
+          place.name,
+          requestWord(l10n, place),
+          gitProblemWords(l10n, e, place.name),
+        );
+      }
+    }
+    return PublishResult.ok(
+      url: page == null || plan.isNew ? page : place.branchPage(page, branch),
+      requestUrl: request,
+      note: note,
+    );
+  }
+
+  /// The repositories made here whose first push did not arrive: a second
+  /// try sends to them, it does not make another.
+  final _madeThere = <String, GitHostRepo>{};
+
+  Future<PublishResult> _sendToGithub(
+    PublishPlan plan,
+    PublishDestination? d,
+  ) async {
     final publisher = ref.read(historyPublisherProvider);
     final branch = plan.facts.branch;
     final byHand = _created?.state == DestinationState.ready;
@@ -498,12 +730,12 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
             plan.repo.split('/').last,
             branch,
             owner: plan.login!,
-            private: plan.isPrivate!,
+            private: plan.visibility != RepoVisibility.public,
           )
         : await publisher.publish(
             _path,
             plan.repo.split('/').last,
-            private: plan.isPrivate!,
+            private: plan.visibility != RepoVisibility.public,
           );
     if (r.ok && byHand && !connected) r = await publisher.push(_path, branch);
     if (!r.ok) return PublishResult.failed(explainPushFailure(r.stderr));
@@ -520,25 +752,30 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
         ],
       );
     }
-    Uri? pr = d?.pr == null ? null : Uri.tryParse(d!.pr!.url);
+    var request = d?.request?.page;
     String? note;
-    if (_openPr && plan.prBase != null && plan.facts.commits.isNotEmpty) {
-      final commits = plan.facts.commits;
+    final wanted = _requestOf(plan);
+    if (wanted != null) {
       final made = await publisher.openPullRequest(
         _path,
         plan.repo,
-        head: branch,
-        base: plan.prBase!,
-        title: commits.first.subject.isEmpty ? branch : commits.first.subject,
-        body: [for (final c in commits.reversed) '- ${c.subject}'].join('\n'),
+        head: wanted.head,
+        base: wanted.base,
+        title: wanted.title,
+        body: wanted.body,
       );
       if (made.url != null) {
-        pr = Uri.parse(made.url!);
+        request = Uri.parse(made.url!);
       } else if (mounted) {
-        note = context.l10n.saveVPrFailed(made.error ?? '');
+        final l10n = context.l10n;
+        note = l10n.saveVRequestFailed(
+          plan.place.name,
+          requestWord(l10n, plan.place),
+          made.error ?? '',
+        );
       }
     }
-    return PublishResult.ok(url: page, prUrl: pr, note: note);
+    return PublishResult.ok(url: page, requestUrl: request, note: note);
   }
 
   void _notNow() {
@@ -582,8 +819,21 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     };
     final ab = ref.watch(aheadBehindProvider(_path)).valueOrNull;
     final branch = ref.watch(headBranchProvider(_path)).valueOrNull;
-    // Read from the start: the state is on the card before it is chosen.
-    final destination = ref.watch(githubDestinationProvider(_path));
+    ref.watch(ghAuthProvider);
+    final accounts = ref.watch(gitHostsProvider);
+    final places =
+        ref.watch(publishPlacesProvider(_path)).valueOrNull ??
+        const <PublishPlace>[];
+    final place = _chosen(places);
+    // GitHub and the project's own service are read from the start: the
+    // state is on the card before it is chosen. A server the project could
+    // start from is asked only once it is chosen.
+    final asked = {
+      for (final p in places)
+        if (p.isGithub || p == place || places.length == 1)
+          p: ref.watch(publishDestinationProvider((_path, p))).valueOrNull,
+    };
+    final destination = asked[place];
     _selection = _selection.over(changes);
     if (!_asked && _selection.chosen.isNotEmpty) {
       _asked = true;
@@ -595,7 +845,16 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     final what = _selection.toSave(stopFollowing: _stopFollowing);
     final something = what.paths.isNotEmpty || what.unfollow.isNotEmpty;
     // Nothing to save, and versions that never left: only publishing.
-    final onlyPublish = _github && !something && (ab?.ahead ?? 0) > 0;
+    final onlyPublish =
+        _online &&
+        !something &&
+        ((ab?.ahead ?? 0) > 0 ||
+            (ab == null &&
+                ref.watch(
+                  historyPageProvider(
+                    _path,
+                  ).select((page) => page.commits.isNotEmpty),
+                )));
     final named = _title.text.trim().isNotEmpty;
     final why = _busy
         ? l10n.saveVWorking
@@ -605,8 +864,8 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
         ? l10n.historyWritingMessage
         : something && !named
         ? l10n.saveVNameMissing
-        : _github
-        ? _blocked(destination.valueOrNull, ab)
+        : _online
+        ? _blocked(place, destination, ab)
         : null;
     void start() => unawaited(_go(save: something));
 
@@ -655,31 +914,42 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
           ],
           _heading(l10n.saveVWhereTitle),
           DestinationCard(
-            github: _github,
-            onGithub: (v) => setState(() {
-              _github = v;
+            places: places,
+            chosen: place,
+            onChosen: (p) => setState(() {
+              _online = p != null;
+              _place = p ?? _place;
               _error = null;
             }),
-            destination: destination.valueOrNull,
+            destinationOf: (p) => asked[p],
+            loginOf: (p) => accounts
+                .where((a) => a.server == p.server)
+                .firstOrNull
+                ?.username,
+            draft: _draft(place, destination),
             created: _created,
             checking: _checking,
             aheadBehind: ab,
-            name: _repoName,
-            private: _private,
-            onPrivate: (v) => setState(() => _private = v),
             signInNote: _signInNote,
             enabled: !_busy,
-            onSignIn: () => unawaited(_signIn()),
-            onConnections: () => unawaited(_connections()),
-            onInstallApp: _installApp,
-            onCreateOnGithub: () => unawaited(
-              _goOut(
-                newRepositoryUrl(_repoName.text.trim(), private: _private),
+            actions: DestinationActions(
+              onSignIn: () => unawaited(_signIn()),
+              onConnections: () => unawaited(_connections()),
+              onConnect: () => unawaited(_connect(place!)),
+              onInstallApp: _installApp,
+              onCreateOnGithub: () => unawaited(
+                _goOut(
+                  newRepositoryUrl(
+                    _repoName.text.trim(),
+                    private: _visibility != RepoVisibility.public,
+                  ),
+                ),
               ),
+              onOpenServer: () => unawaited(_goOut(place!.server!.base)),
+              onCheckCreated: () => unawaited(_checkCreated()),
+              onRecheck: _recheck,
+              onUpdate: () => unawaited(_update()),
             ),
-            onCheckCreated: () => unawaited(_checkCreated()),
-            onRecheck: _recheck,
-            onUpdate: () => unawaited(_update()),
           ),
         ],
       ),
@@ -746,10 +1016,10 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
             ? l10n.saveVWorking
             : onlyPublish
             ? l10n.saveVPublishEllipsis
-            : _github
+            : _online
             ? l10n.saveVSaveThenPublish
             : l10n.historySaveVersion,
-        icon: _github ? AppIcons.chevronRight : AppIcons.check,
+        icon: _online ? AppIcons.chevronRight : AppIcons.check,
         tone: RoomActionTone.primary,
         why: why,
         onPressed: why == null ? start : null,
@@ -818,7 +1088,7 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
     return RoomDialog(
       key: const ValueKey('hist.save.confirm'),
       closeKey: const ValueKey('hist.save.close'),
-      title: l10n.historyPublishTitle,
+      title: l10n.historyPublishOn(_plan!.place.name),
       subtitle: l10n.saveVAlreadySafe,
       icon: AppIcons.gitBranch,
       size: RoomDialogSize.wide,
@@ -861,6 +1131,7 @@ class _SaveVersionDialogState extends ConsumerState<SaveVersionDialog> {
       body: [
         ResultStep(
           result: r,
+          place: _planned?.place ?? PublishPlace.github,
           repo: _plan?.repo,
           onOpen: (uri) => unawaited(_goOut(uri)),
         ),

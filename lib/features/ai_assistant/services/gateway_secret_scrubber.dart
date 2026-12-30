@@ -14,13 +14,25 @@ final RegExp _githubToken = RegExp(
   r'\b(?:gh[uorps]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})',
 );
 
+/// A GitLab token: personal (`glpat-`), OAuth (`gloas-`), deploy, runner, CI
+/// job, trigger, feed, mail, agent, workspace, SCIM, feature flags, HTTP
+/// cloning, Jira (docs.gitlab.com/security/tokens, 2026-12-29). The newer ones
+/// carry a part after a dot.
+final RegExp _gitlabToken = RegExp(
+  r'\bgl(?:pat|oas|dt|rtr?|cbt|ptt|ft|imt|'
+  r'agent|wt|soat|ffct|hcat|jsrt)-'
+  r'[A-Za-z0-9_-]{20,}(?:\.[A-Za-z0-9_-]+)*',
+);
+
 /// [text] without any gateway client token (`bpgw_` + 43 characters),
-/// without any GitHub token, and without any value of [known] (the desktop bridge token, the Meta tokens).
+/// without any GitHub or GitLab token, and without any value of [known] (the
+/// desktop bridge token, the Meta tokens, a Gitea's, which has no shape).
 /// Empty known values are ignored: replacing "" would corrupt the text.
 String scrubGatewaySecrets(String text, {Iterable<String> known = const []}) {
   var out = text
       .replaceAll(_clientToken, gatewaySecretHidden)
-      .replaceAll(_githubToken, gatewaySecretHidden);
+      .replaceAll(_githubToken, gatewaySecretHidden)
+      .replaceAll(_gitlabToken, gatewaySecretHidden);
   for (final value in known) {
     if (value.isEmpty) continue;
     out = out.replaceAll(value, gatewaySecretHidden);

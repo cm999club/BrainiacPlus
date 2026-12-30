@@ -238,6 +238,10 @@ final List<RegExp> _knownForms = [
   RegExp(r'(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}'),
   RegExp(r'(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{20,}'),
   RegExp(r'(?<![A-Za-z0-9])github_pat_[A-Za-z0-9_]{20,}'),
+  RegExp(
+    r'(?<![A-Za-z0-9])gl(?:pat|oas|dt|rtr?|cbt|ptt|ft|imt|agent|wt|soat|'
+    r'ffct|hcat|jsrt)-[A-Za-z0-9_-]{20,}(?:\.[A-Za-z0-9_-]+)*',
+  ),
   RegExp(r'(?<![A-Za-z0-9])xox[abposr]-[A-Za-z0-9-]{10,}'),
   RegExp(r'(?<![A-Za-z0-9])(?:AKIA|ASIA)[0-9A-Z]{16}'),
   RegExp(r'(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{35}'),

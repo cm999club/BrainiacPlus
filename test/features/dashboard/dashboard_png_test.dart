@@ -419,6 +419,30 @@ final List<PngScenario> _scenarios = [
     ],
     prepare: _showProjects('grid'),
   ),
+  // The first look at an empty dashboard: the invitation at its top.
+  (
+    name: 'plancia-nessuno',
+    overrides: [
+      workspaceProjectsProvider.overrideWith(
+        (ref) async => const <WorkspaceProject>[],
+      ),
+    ],
+    prepare: null,
+  ),
+  // The Projects page with none: the same invitation, on its own glass.
+  (
+    name: 'pagina-progetti-nessuno',
+    overrides: [
+      workspaceProjectsProvider.overrideWith(
+        (ref) async => const <WorkspaceProject>[],
+      ),
+    ],
+    prepare: (tester, container) async {
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .pushNamed(AppRoutes.projects);
+    },
+  ),
   // The office outside the room (workspace dialogs plan, task 7): two
   // agents wait for the person and one is at work; the chip in the header
   // names the first who waits and counts the other.

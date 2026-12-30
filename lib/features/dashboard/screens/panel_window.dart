@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/panel_windows.dart';
+import '../../companion/window/core_window_app.dart';
 import '../../terminal/terminal_screen.dart';
 import '../control_center/control_center_app.dart';
 import '../widgets/hud/hud_theme.dart';
@@ -91,6 +92,7 @@ class _PanelWindowAppState extends State<PanelWindowApp> {
     if (current.panel == DetachablePanel.control) {
       return const ControlCenterApp();
     }
+    if (current.panel == DetachablePanel.core) return const CoreWindowApp();
 
     return ProviderScope(
       child: MaterialApp(
@@ -103,6 +105,7 @@ class _PanelWindowAppState extends State<PanelWindowApp> {
           DetachablePanel.agents => const AgentRunsWindow(),
           DetachablePanel.projects => const ProjectsWindow(),
           DetachablePanel.document ||
+          DetachablePanel.core ||
           DetachablePanel.control => const SizedBox.shrink(),
         },
       ),

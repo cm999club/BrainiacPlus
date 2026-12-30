@@ -9,12 +9,15 @@ import 'dart:ui' as ui;
 
 import 'package:brainiac_plus/core/git_history/diff_model.dart';
 import 'package:brainiac_plus/core/git_history/history_reader.dart';
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/git_hosts/git_host_api.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
 import 'package:brainiac_plus/core/services/github/gh_publisher.dart';
 import 'package:brainiac_plus/core/services/github/github_destination.dart';
 import 'package:brainiac_plus/core/services/github/project_repo.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
+import 'package:brainiac_plus/features/connections/github_app_login.dart';
 import 'package:brainiac_plus/features/dashboard/history/history_providers.dart';
 import 'package:brainiac_plus/features/dashboard/history/widgets/save_version_dialog.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
@@ -26,6 +29,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../dashboard_png.dart' show loadDashboardPngFonts;
+import '../../../core/git_hosts/fake_git_host.dart';
 import 'history_fakes.dart';
 
 const _menu = '''
@@ -103,6 +107,13 @@ class _Publisher extends GhPublisher {
   ) async => null;
 
   @override
+  Future<String?> firstPushRefusal(String root, OutgoingFacts f) async => null;
+
+  @override
+  Future<ProcessRunResult> connectTo(String root, Uri remote) async =>
+      const ProcessRunResult.ok('');
+
+  @override
   Future<ProcessRunResult> push(String root, String branch) async => _answer;
 
   @override
@@ -126,32 +137,92 @@ WorkingChange _c(
   ignored: ignored,
 );
 
-GithubDestination _to(
+PublishDestination _to(
   DestinationState state, {
-  bool? isPrivate = true,
+  PublishPlace place = PublishPlace.github,
+  RepoVisibility? visibility = RepoVisibility.private,
   String branch = 'menu-del-giorno',
   bool viaApp = true,
   bool canCreate = false,
-  GhBranchPr? pr,
-}) => GithubDestination(
+  GitHostRequest? request,
+  bool overSsh = false,
+  bool noOrigin = false,
+}) => PublishDestination(
   state: state,
-  login: state == DestinationState.signedOut ? null : 'aurora-dev',
+  login:
+      state == DestinationState.signedOut || state == DestinationState.elsewhere
+      ? null
+      : 'aurora-dev',
   viaApp: viaApp,
-  repo: state == DestinationState.noRepository ? null : 'aurora-dev/trattoria',
-  host: 'github.com',
-  isPrivate: isPrivate,
+  place: place,
+  repo: state == DestinationState.noRepository || noOrigin
+      ? null
+      : place.isGithub
+      ? 'aurora-dev/trattoria'
+      : 'studio/siti/trattoria',
+  page: place.server?.at('studio/siti/trattoria'),
+  host: place.server?.base.host ?? 'github.com',
+  overSsh: overSsh,
+  // Only a service that shows the repository says who reads it.
+  visibility: switch (state) {
+    DestinationState.ready ||
+    DestinationState.readOnly ||
+    DestinationState.archived => visibility,
+    _ => null,
+  },
   branch: branch,
   defaultBranch: 'main',
   canCreate: canCreate,
-  pr: pr,
+  request: request,
+  owners: !place.isGithub && canCreate
+      ? const [
+          GitHostOwner(path: 'aurora-dev', isPerson: true),
+          GitHostOwner(path: 'studio', groupId: 3),
+          GitHostOwner(path: 'studio/siti', groupId: 4),
+        ]
+      : const [],
 );
+
+final _studio = PublishPlace.host(
+  GitServer.parse('git.studio-aurora.example'),
+  GitHostKind.gitlab,
+);
+final _gitlabCom = PublishPlace.host(GitServer.gitlabCom, GitHostKind.gitlab);
+final _codeberg = PublishPlace.host(
+  GitServer.parse('codeberg.org'),
+  GitHostKind.gitea,
+);
+final _forge = PublishPlace.host(
+  GitServer.parse('git.casa.example'),
+  GitHostKind.other,
+);
+
+GitHostAccount _account(PublishPlace p) => GitHostAccount(
+  kind: p.kind!,
+  server: p.server!,
+  username: 'aurora-dev',
+  userId: 7,
+  token: 'x',
+  scopes: const ['api'],
+);
+
+Map<String, Object?> _project(String path) => {
+  'id': 3,
+  'path_with_namespace': path,
+  'web_url': '${_studio.server!.at(path)}',
+  'visibility': 'internal',
+  'default_branch': 'main',
+  'permissions': {
+    'project_access': {'access_level': 40},
+  },
+};
 
 void main() {
   final out = Platform.environment['HISTORY_PNG'];
   late Directory home;
   late String root;
 
-  HistoryFakes fakes(GithubDestination destination, {AheadBehind? ahead}) {
+  HistoryFakes fakes(PublishDestination destination, {AheadBehind? ahead}) {
     const stats = [
       FileStat(path: 'README.md', added: 9, removed: 2),
       FileStat(path: 'lib/menu.dart', added: 6, removed: 1),
@@ -221,6 +292,11 @@ void main() {
         overrides: [
           ...f.overrides,
           historyPublisherProvider.overrideWithValue(publisher ?? _Publisher()),
+          ghAuthProvider.overrideWith(
+            (ref) async =>
+                const GhAuth(installed: true, activeLogin: 'aurora-dev'),
+          ),
+          githubOpenUrlProvider.overrideWithValue((_) async => true),
         ],
         child: RepaintBoundary(
           key: frame,
@@ -251,6 +327,9 @@ void main() {
     await t.tap(find.text('apri'));
     await t.pumpAndSettle();
     await act?.call();
+    for (final e in find.byType(Image).evaluate()) {
+      await t.runAsync(() => precacheImage((e.widget as Image).image, e));
+    }
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     await t.runAsync(() async {
@@ -390,7 +469,11 @@ void main() {
       ('10-github-privato', ready, null),
       (
         '11-github-pubblico',
-        _to(DestinationState.ready, isPrivate: false, branch: 'main'),
+        _to(
+          DestinationState.ready,
+          visibility: RepoVisibility.public,
+          branch: 'main',
+        ),
         const AheadBehind(ahead: 2, behind: 0, upstream: 'origin/main'),
       ),
       (
@@ -464,5 +547,258 @@ void main() {
         ),
       );
     }
+
+    // GitLab, Gitea and the servers of one's own.
+    HistoryFakes on(
+      PublishPlace place,
+      PublishDestination d, {
+      AheadBehind? ahead,
+      bool fresh = false,
+      bool connected = true,
+    }) =>
+        fakes(_to(DestinationState.noRepository, canCreate: true), ahead: ahead)
+          ..places = fresh
+              ? [PublishPlace.github, _studio, _gitlabCom, _codeberg, _forge]
+              : [place]
+          ..accounts = connected
+              ? [
+                  for (final p in [_studio, _codeberg, _forge]) _account(p),
+                ]
+              : const []
+          ..there = {place: () => d};
+
+    String key(PublishPlace p) => 'hist.save.where.${p.server!.label}';
+    PublishDestination made(PublishPlace p, {bool canCreate = true}) =>
+        _to(DestinationState.noRepository, place: p, canCreate: canCreate);
+
+    testWidgets(
+      'project on GitLab',
+      (t) => draw(
+        t,
+        '30-gitlab-pronto',
+        on(_studio, _to(DestinationState.ready, place: _studio)),
+        publish: true,
+      ),
+    );
+    testWidgets(
+      'project on GitLab, its merge request',
+      (t) => draw(
+        t,
+        '31-gitlab-richiesta-aperta',
+        on(
+          _studio,
+          _to(
+            DestinationState.ready,
+            place: _studio,
+            visibility: RepoVisibility.internal,
+            request: GitHostRequest(
+              number: 12,
+              page: _studio.server!.at(
+                'studio/siti/trattoria/-/merge_requests/12',
+              ),
+              title: 'Menu del giorno',
+            ),
+          ),
+          ahead: const AheadBehind(
+            ahead: 2,
+            behind: 0,
+            upstream: 'origin/menu-del-giorno',
+          ),
+        ),
+        publish: true,
+      ),
+    );
+    testWidgets(
+      'a new project: where',
+      (t) => draw(
+        t,
+        '32-dove-pubblicare',
+        on(_studio, made(_studio), fresh: true),
+        publish: true,
+        size: const Size(1280, 1240),
+      ),
+    );
+    testWidgets(
+      'a new project on a GitLab of one\'s own',
+      (t) => draw(
+        t,
+        '33-gitlab-nuovo',
+        on(_studio, made(_studio), fresh: true),
+        publish: true,
+        size: const Size(1280, 1340),
+        act: () async {
+          await tap(t, key(_studio));
+          await tap(t, 'hist.save.repoInternal');
+        },
+      ),
+    );
+    testWidgets(
+      'its groups',
+      (t) => draw(
+        t,
+        '34-gitlab-gruppi',
+        on(_studio, made(_studio), fresh: true),
+        publish: true,
+        size: const Size(1280, 1340),
+        act: () async {
+          await tap(t, key(_studio));
+          await tap(t, 'hist.save.owner');
+        },
+      ),
+    );
+    testWidgets(
+      'gitlab.com, not connected',
+      (t) => draw(
+        t,
+        '35-gitlab-da-collegare',
+        on(
+          _gitlabCom,
+          _to(DestinationState.signedOut, place: _gitlabCom, noOrigin: true),
+          fresh: true,
+        ),
+        publish: true,
+        size: const Size(1280, 1240),
+        act: () => tap(t, key(_gitlabCom)),
+      ),
+    );
+    testWidgets(
+      'connecting it, on top',
+      (t) => draw(
+        t,
+        '36-gitlab-collega-sopra',
+        on(
+          _gitlabCom,
+          _to(DestinationState.signedOut, place: _gitlabCom, noOrigin: true),
+          fresh: true,
+        ),
+        publish: true,
+        size: const Size(1280, 1000),
+        act: () async {
+          await tap(t, key(_gitlabCom));
+          await tap(t, 'hist.save.connect');
+        },
+      ),
+    );
+    testWidgets(
+      'a plain git server',
+      (t) => draw(
+        t,
+        '37-server-git-indirizzo',
+        on(_forge, made(_forge, canCreate: false), fresh: true),
+        publish: true,
+        size: const Size(1280, 1240),
+        act: () async {
+          await tap(t, key(_forge));
+          await t.enterText(
+            find.byKey(const ValueKey('hist.save.repoAddress')),
+            'git@git.casa.example:aurora/trattoria.git',
+          );
+        },
+      ),
+    );
+    for (final (name, state, place) in [
+      ('38-gitlab-token-finito', DestinationState.tokenOver, _studio),
+      ('39-gitlab-sola-lettura', DestinationState.readOnly, _studio),
+      ('40-gitlab-non-risponde', DestinationState.unreachable, _studio),
+      ('41-gitea-non-si-vede', DestinationState.notFound, _codeberg),
+      ('42-server-sconosciuto', DestinationState.elsewhere, _forge),
+      ('43-indirizzo-in-chiaro', DestinationState.notEncrypted, _forge),
+    ]) {
+      testWidgets(
+        name,
+        (t) =>
+            draw(t, name, on(place, _to(state, place: place)), publish: true),
+      );
+    }
+    testWidgets(
+      'over ssh',
+      (t) => draw(
+        t,
+        '44-gitlab-con-ssh',
+        on(
+          _studio,
+          _to(
+            DestinationState.signedOut,
+            place: _studio,
+            overSsh: true,
+            visibility: null,
+          ),
+          connected: false,
+        ),
+        publish: true,
+      ),
+    );
+    testWidgets(
+      'confirm on GitLab',
+      (t) => draw(
+        t,
+        '45-gitlab-conferma',
+        on(_studio, _to(DestinationState.ready, place: _studio)),
+        publish: true,
+        act: () async {
+          await tap(t, 'hist.save.ok');
+          await tap(t, 'hist.publish.pr');
+        },
+      ),
+    );
+    testWidgets(
+      'published on GitLab',
+      (t) => draw(
+        t,
+        '46-gitlab-pubblicata',
+        on(_studio, _to(DestinationState.ready, place: _studio))
+          ..server = FakeGitHost({
+            'GET /api/v4/projects/studio%2Fsiti%2Ftrattoria': json(
+              _project('studio/siti/trattoria'),
+            ),
+            'POST /api/v4/projects/studio%2Fsiti%2Ftrattoria/merge_requests': json({
+              'iid': 12,
+              'web_url':
+                  '${_studio.server!.at('studio/siti/trattoria/-/merge_requests/12')}',
+            }, status: 201),
+          }),
+        publish: true,
+        act: () async {
+          await tap(t, 'hist.save.ok');
+          await tap(t, 'hist.publish.pr');
+          await tap(t, 'hist.publish.confirm');
+          for (var i = 0; i < 6; i++) {
+            await t.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 5)),
+            );
+            await t.pumpAndSettle();
+          }
+        },
+      ),
+    );
+    testWidgets(
+      'refused by a protected branch',
+      (t) => draw(
+        t,
+        '47-gitlab-ramo-protetto',
+        on(_studio, _to(DestinationState.ready, place: _studio)),
+        publish: true,
+        publisher: _Publisher(
+          stderr:
+              'remote: GitLab: You are not allowed to push code to protected '
+              'branches on this project.',
+        ),
+        act: () async {
+          await tap(t, 'hist.save.ok');
+          await tap(t, 'hist.publish.confirm');
+        },
+      ),
+    );
+    testWidgets(
+      'narrow, on a new project',
+      (t) => draw(
+        t,
+        '48-finestra-stretta-gitlab',
+        on(_studio, made(_studio), fresh: true),
+        publish: true,
+        size: const Size(620, 1500),
+        act: () => tap(t, key(_studio)),
+      ),
+    );
   }, skip: out == null ? 'set HISTORY_PNG=<folder> to draw them' : null);
 }

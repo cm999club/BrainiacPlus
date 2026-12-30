@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/git_hosts/git_host.dart';
+import '../../../core/git_hosts/publish_destination.dart';
 import '../../../core/services/github/gh_client.dart';
 import '../../../core/services/github/project_repo.dart';
+import '../../connections/git/git_providers.dart';
+import '../models/publish_ask.dart' show placeLabel;
 
 /// The GITHUB block of a project run's prompt (spec 2026-11-05 §4.2): who
 /// `gh` acts as, and whether the project has a repo. A machine state, not
@@ -11,11 +15,55 @@ import '../../../core/services/github/project_repo.dart';
 /// [auth] null: not known yet (the first read is still running) — the block
 /// says nothing about the account rather than guess. Never a token, never a
 /// remote URL: only the login and `owner/name`.
+///
+/// [accounts] are the Git servers the person connected: with one, or with a
+/// project that is on another service, a second block GIT says them (spec
+/// 2026-12-29-git-connections §7). Who only has GitHub pays nothing for it.
 String githubBlock({
   required GhAuth? auth,
   required ProjectRepo? repo,
   required bool offersTool,
-}) {
+  List<GitHostAccount> accounts = const [],
+  DateTime? now,
+}) => [
+  _githubLines(auth, repo, offersTool),
+  ?_gitLines(repo, offersTool, accounts, now ?? DateTime.now()),
+].join('\n');
+
+String? _gitLines(
+  ProjectRepo? repo,
+  bool offersTool,
+  List<GitHostAccount> accounts,
+  DateTime now,
+) {
+  final place = _elsewhere(repo, accounts);
+  if (accounts.isEmpty && place?.server == null) return null;
+  final here = accounts.where((a) => a.server == place?.server).firstOrNull;
+  final path = here == null ? null : repo!.remote!.pathOn(here.server);
+  return [
+    'GIT',
+    for (final a in accounts)
+      '- ${placeLabel(PublishPlace.host(a.server, a.kind))}: account '
+          '${a.username}'
+          '${a.expiredAt(now) ? ', token scaduto (la persona lo rinnova in Connessioni → Git)' : ''}.',
+    if (place?.server != null)
+      '- Questo progetto è su ${placeLabel(place!)}'
+          '${path != null && isRepoPath(path) ? ': $path' : ''}'
+          '${here == null ? ', dove nessun account è collegato (si collega in Connessioni → Git)' : ''}.',
+    if (offersTool && accounts.isNotEmpty)
+      '- Anche qui si pubblica con lo strumento github: «server» è uno di '
+          'questi nomi. Non chiedere token né URL.',
+  ].join('\n');
+}
+
+/// Where the project is, when it is not on GitHub.
+PublishPlace? _elsewhere(ProjectRepo? repo, List<GitHostAccount> accounts) {
+  if (repo == null || !repo.hasOrigin || repo.repo != null) return null;
+  final place = placeOfRemote(repo.remote, accounts);
+  return place.isGithub ? null : place;
+}
+
+String _githubLines(GhAuth? auth, ProjectRepo? repo, bool offersTool) {
   final lines = <String>['GITHUB'];
   if (auth == null) {
     lines.add('- Account: non ancora letto.');
@@ -25,8 +73,9 @@ String githubBlock({
     );
   } else if (!auth.loggedIn) {
     lines.add(
-      '- GitHub non collegato: la persona deve eseguire `gh auth login` nel '
-      'terminale. Non chiedere token né URL con credenziali.',
+      '- GitHub non collegato: la persona accede da Connessioni → Git, o con '
+      '`gh auth login` nel terminale. Non chiedere token né URL con '
+      'credenziali.',
     );
   } else {
     lines.add('- Account: ${auth.activeLogin} (gh, attivo).');
@@ -75,5 +124,11 @@ Future<String?> Function() githubBriefVia(
     projectPath,
     container.read(projectRepoGitProvider),
   );
-  return githubBlock(auth: auth, repo: repo, offersTool: offersTool);
+  return githubBlock(
+    auth: auth,
+    repo: repo,
+    offersTool: offersTool,
+    accounts: container.read(gitHostsProvider),
+    now: container.read(gitClockProvider)(),
+  );
 };
