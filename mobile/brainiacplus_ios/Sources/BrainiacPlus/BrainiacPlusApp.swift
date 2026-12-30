@@ -10,6 +10,7 @@ struct BrainiacPlusApp: App {
     @State private var client: LinkClient
     @State private var session: SessionClient
     @State private var tablet: TabletChat
+    @State private var craft = CraftStore()
     @State private var router: Router
     @Environment(\.scenePhase) private var scenePhase
 
@@ -54,7 +55,7 @@ struct BrainiacPlusApp: App {
     }
 
     private var root: some View {
-        RootView(client: client, session: session, tablet: tablet, router: router)
+        RootView(client: client, session: session, tablet: tablet, craft: craft, router: router)
             #if DEBUG
             .modifier(Demo.Sideways())
             .task { await Demo.open(router, session) }

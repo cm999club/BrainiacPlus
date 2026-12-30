@@ -295,7 +295,7 @@ struct IsolaSheet: View {
                                 ForEach(session.projects.prefix(3), id: \.path) { row($0) }
                             }
                         }
-                        label(others.count == AppSection.allCases.count ? "Tutte le sezioni" : "Altre sezioni")
+                        label(others.count == AppSection.here.count ? "Tutte le sezioni" : "Altre sezioni")
                         tiles(others)
                     }
                     GlassDivider()
@@ -315,12 +315,12 @@ struct IsolaSheet: View {
     /// Quelle che il Binario adesso non mostra.
     private var others: [AppSection] {
         router.compact && router.project != nil
-            ? AppSection.allCases
-            : AppSection.allCases.filter { !AppSection.tabs.contains($0) }
+            ? AppSection.here
+            : AppSection.here.filter { !AppSection.tabs.contains($0) }
     }
 
     @ViewBuilder private func found(_ said: String) -> some View {
-        let sections = AppSection.allCases.filter { $0.title.localizedStandardContains(said) }
+        let sections = AppSection.here.filter { $0.title.localizedStandardContains(said) }
         let projects = session.projects.filter { project in
             [project.name, project.description ?? ""].contains { $0.localizedStandardContains(said) }
         }
@@ -400,6 +400,7 @@ struct IsolaSheet: View {
             return busy == 0 ? "Nessuno al lavoro" : "\(busy) al lavoro"
         case .automations: return "Quello che si ripete"
         case .models: return status?.engine?.model ?? "Chi risponde"
+        case .apps: return "Dentro questo iPad"
         case .machine: return status?.cpu.map { "Processore al \($0) %" } ?? "Il tuo computer"
         case .voice: return "Parla al computer"
         }

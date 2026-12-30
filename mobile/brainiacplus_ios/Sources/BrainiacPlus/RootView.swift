@@ -10,6 +10,7 @@ struct RootView: View {
     @Bindable var client: LinkClient
     @Bindable var session: SessionClient
     let tablet: TabletChat
+    let craft: CraftStore
     let router: Router
 
     @Environment(\.horizontalSizeClass) private var width
@@ -162,6 +163,7 @@ struct RootView: View {
         case .agents: AgentsView(session: session)
         case .automations: AutomationsView(session: session)
         case .models: ModelsView(session: session, tablet: tablet)
+        case .apps: CraftAppsView(store: craft)
         case .machine: MachineView(session: session)
         case .voice: VoiceView(client: client)
         }
