@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <variant>
 
 namespace {
@@ -46,18 +47,9 @@ bool Flag(const EncodableValue* args, const char* key) {
 
 }  // namespace
 
-CoreWindow::CoreWindow(flutter::BinaryMessenger* app, HWND main_window)
-    : main_window_(main_window) {
-  app_ = std::make_unique<Channel>(
-      app, kChannel, &flutter::StandardMethodCodec::GetInstance());
-  app_->SetMethodCallHandler(
-      [this](const Call& call, std::unique_ptr<Result> result) {
-        FromApp(call, std::move(result));
-      });
-}
+CoreWindow::CoreWindow(Tell tell) : tell_(std::move(tell)) {}
 
 CoreWindow::~CoreWindow() {
-  app_->SetMethodCallHandler(nullptr);
   if (core_) core_->SetMethodCallHandler(nullptr);
   core_ = nullptr;
   controller_ = nullptr;
@@ -68,32 +60,12 @@ CoreWindow::~CoreWindow() {
   }
 }
 
-// ── the app ────────────────────────────────────────────────────────────────
-
-void CoreWindow::FromApp(const Call& call, std::unique_ptr<Result> result) {
-  const std::string& method = call.method_name();
-  if (method == "panelReady") {
-    result->Success();
-    app_->InvokeMethod("panelHost", std::make_unique<EncodableValue>(true));
-  } else if (method == "core") {
-    result->Success();
-    const auto* frame =
-        call.arguments() ? std::get_if<std::string>(call.arguments()) : nullptr;
-    if (frame) Show(*frame);
-  } else if (method == "showMain") {
-    result->Success();
-    ShowMain();
-  } else {
-    result->NotImplemented();
-  }
-}
-
-void CoreWindow::Show(const std::string& frame) {
+bool CoreWindow::Show(const std::string& frame) {
   last_frame_ = frame;
   // Written by jsonEncode in the same build: no spaces.
   on_ = frame.find("\"on\":true") != std::string::npos;
-  if (on_ && !window_ && !Create()) return;
-  if (!window_) return;
+  if (on_ && !window_ && !Create()) return false;
+  if (!window_) return true;
   if (core_) {
     core_->InvokeMethod("core", std::make_unique<EncodableValue>(frame));
   }
@@ -103,11 +75,7 @@ void CoreWindow::Show(const std::string& frame) {
   } else if (!on_ && visible) {
     ShowWindow(window_, SW_HIDE);
   }
-}
-
-void CoreWindow::ShowMain() {
-  if (IsIconic(main_window_)) ShowWindow(main_window_, SW_RESTORE);
-  SetForegroundWindow(main_window_);
+  return true;
 }
 
 // ── the window ─────────────────────────────────────────────────────────────
@@ -183,9 +151,8 @@ void CoreWindow::FromCore(const Call& call, std::unique_ptr<Result> result) {
                           std::make_unique<EncodableValue>(last_frame_));
     }
   } else if (method == "panelAction") {
-    if (args) {
-      app_->InvokeMethod("panelAction", std::make_unique<EncodableValue>(*args));
-    }
+    const auto* action = args ? std::get_if<std::string>(args) : nullptr;
+    if (action) tell_({CoreMessage::kAction, *action});
   } else if (method == "coreMove") {
     Move(Number(args, "x"), Number(args, "y"));
   } else if (method == "coreDrag") {
@@ -205,7 +172,7 @@ void CoreWindow::FromCore(const Call& call, std::unique_ptr<Result> result) {
   } else if (method == "coreKeyboard") {
     Keyboard(Flag(args, "on"), Flag(args, "now"));
   } else if (method == "showMain") {
-    ShowMain();
+    tell_({CoreMessage::kShowMain, {}});
   } else {
     result->NotImplemented();
     return;
@@ -344,6 +311,10 @@ LRESULT CoreWindow::Handle(UINT message, WPARAM wparam,
   switch (message) {
     case WM_CLOSE:
       // Alt+F4 on the Core is not the end of the app, nor of her.
+      return 0;
+    case WM_ENDSESSION:
+      // Windows shuts down, or the installer needs the app's files.
+      if (wparam) PostQuitMessage(0);
       return 0;
     case WM_MOUSEACTIVATE:
       if (!keyboard_) return MA_NOACTIVATE;

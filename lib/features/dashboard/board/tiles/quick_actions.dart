@@ -182,7 +182,7 @@ void runQuickAction(BuildContext context, WidgetRef ref, QuickAction action) {
     case 'shortcuts':
       unawaited(showShortcutsHelp(context));
     case 'systemMonitor':
-      if (supportsPanelWindows) {
+      if (canDetachPanels) {
         unawaited(_openMonitorWindow(context));
       } else {
         unawaited(Navigator.of(context).pushNamed(AppRoutes.cpuDetail));

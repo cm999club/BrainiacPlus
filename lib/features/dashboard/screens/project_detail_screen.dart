@@ -2141,12 +2141,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         // Documents detach into a real, free OS window on the Linux desktop.
-        _iconAction(
-          Icons.open_in_new,
-          _t.pdOpenWindow,
-          HudTheme.accent.withValues(alpha: 0.8),
-          () => _openDocumentWindow(_selectedFile!),
-        ),
+        if (canDetachPanels)
+          _iconAction(
+            Icons.open_in_new,
+            _t.pdOpenWindow,
+            HudTheme.accent.withValues(alpha: 0.8),
+            () => _openDocumentWindow(_selectedFile!),
+          ),
         _iconAction(
           Icons.close,
           _t.pdClose,

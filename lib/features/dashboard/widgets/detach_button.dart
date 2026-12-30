@@ -33,7 +33,7 @@ class DetachButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Le finestre separate esistono solo sul desktop: sul telefono un
     // bottone che fallisce sempre è rumore, non una funzione.
-    if (!supportsPanelWindows) return const SizedBox.shrink();
+    if (!canDetachPanels) return const SizedBox.shrink();
     if (iconOnly) {
       return IconButton(
         onPressed: () => _detach(context),

@@ -436,7 +436,7 @@ class _ProjectsViewState extends ConsumerState<ProjectsView> {
                 value: () => unawaited(ProjectRootsSheet.show(context)),
                 child: Text(context.l10n.projectsRoots),
               ),
-              if (supportsPanelWindows)
+              if (canDetachPanels)
                 PopupMenuItem(
                   value: () =>
                       unawaited(detachPanel(context, DetachablePanel.projects)),

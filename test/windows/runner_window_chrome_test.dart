@@ -62,4 +62,31 @@ void main() {
       isTrue,
     );
   });
+
+  // Asked before the runner could answer, Windows kept its own bar above
+  // the app's (seen in the pictures of windows-build, 2026-12-30).
+  test('the bar is taken once the runner answers', () {
+    final window = code('windows/runner/flutter_window.cpp');
+    expect(
+      window.contains(
+        'window_chrome_=std::make_unique<WindowChrome>(GetHandle());'
+        'window_chrome_->TakeBar();',
+      ),
+      isTrue,
+    );
+    expect('SWP_FRAMECHANGED'.allMatches(source).length, 1);
+    expect(
+      source.indexOf('SWP_FRAMECHANGED'),
+      greaterThan(source.indexOf('::TakeBar(){')),
+    );
+  });
+
+  test('a crash leaves a report, from the first line of the program', () {
+    final main = code('windows/runner/main.cpp');
+    expect(main.contains('show_command){InstallCrashReport();'), isTrue);
+    expect(
+      code('windows/runner/CMakeLists.txt').contains('"crash_report.cpp"'),
+      isTrue,
+    );
+  });
 }

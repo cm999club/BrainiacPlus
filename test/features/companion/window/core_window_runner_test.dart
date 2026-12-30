@@ -13,7 +13,10 @@ void main() {
   String read(String path) => File(path).readAsStringSync();
   final sources = {
     'macOS': read('macos/Runner/CoreWindow.swift'),
-    'Windows': read('windows/runner/core_window.cpp'),
+    // The app's side and the Core's: two processes.
+    'Windows':
+        read('windows/runner/core_process.cpp') +
+        read('windows/runner/core_window.cpp'),
   };
 
   sources.forEach((system, code) {
@@ -61,12 +64,37 @@ void main() {
     final mac = read('macos/Runner/MainFlutterWindow.swift');
     expect(mac, contains('coreWindow = CoreWindow('));
     expect(mac, contains('coreWindow?.close()'));
-    expect(
-      read('windows/runner/CMakeLists.txt'),
-      contains('"core_window.cpp"'),
-    );
+    final built = read('windows/runner/CMakeLists.txt');
+    for (final file in ['core_window', 'core_process', 'core_pipe']) {
+      expect(built, contains('"$file.cpp"'));
+    }
     final win = read('windows/runner/flutter_window.cpp');
-    expect(win, contains('core_window_ = std::make_unique<CoreWindow>('));
-    expect(win, contains('core_window_ = nullptr;'));
+    expect(win, contains('core_process_ = std::make_unique<CoreProcess>('));
+    expect(win, contains('core_process_ = nullptr;'));
+  });
+
+  // Two Flutter engines in one Windows process share one ANGLE renderer and
+  // draw from two threads: the app died of it on a real PC (2026-12-30).
+  test('Windows: the app\'s process never has a second engine', () {
+    for (final file in Directory('windows/runner').listSync()) {
+      if (file is! File || !file.path.endsWith('.cpp')) continue;
+      final name = file.uri.pathSegments.last;
+      if (name == 'flutter_window.cpp' || name == 'core_window.cpp') continue;
+      expect(
+        file.readAsStringSync(),
+        isNot(contains('FlutterViewController>(')),
+        reason: name,
+      );
+    }
+    final process = read('windows/runner/core_process.cpp');
+    final child = process.indexOf('RunCoreIfAsked(');
+    expect(process.indexOf('make_unique<CoreWindow>'), greaterThan(child));
+    expect(process, contains('JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE'));
+    // Before the app's own engine.
+    final main = read('windows/runner/main.cpp');
+    expect(
+      main.indexOf('RunCoreIfAsked('),
+      lessThan(main.indexOf('FlutterWindow window(')),
+    );
   });
 }
