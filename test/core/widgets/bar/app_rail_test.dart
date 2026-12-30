@@ -7,6 +7,8 @@ import 'package:brainiac_plus/core/widgets/bar/core_panel.dart';
 import 'package:brainiac_plus/core/widgets/bar/rail_frame.dart';
 import 'package:brainiac_plus/core/window/window_chrome.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/agents/background_agents_panel.dart';
+import 'package:brainiac_plus/features/companion/companion_host.dart';
+import 'package:brainiac_plus/features/companion/core_providers.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
 import 'package:brainiac_plus/routes/app_routes.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -210,6 +212,24 @@ void main() {
   });
 
   group('what it says', () {
+    testWidgets('with the Core on the desktop there is no other one here, '
+        'only the way to call it', (tester) async {
+      await pump(
+        tester,
+        overrides: [
+          ...barOverrides(),
+          coreOutsideProvider.overrideWithValue(true),
+        ],
+      );
+      expect(find.byType(CoreBall), findsNothing);
+      final element = tester.element(find.byType(AppRail).last);
+      final container = ProviderScope.containerOf(element);
+      await tester.tap(find.text('Core').last);
+      await tester.pump();
+      expect(find.byType(CorePanel), findsNothing);
+      expect(container.read(coreCallsProvider), 1);
+    }, variant: _linux);
+
     testWidgets('agents at work are counted; the ones that wait for you come '
         'first', (tester) async {
       await pump(tester);

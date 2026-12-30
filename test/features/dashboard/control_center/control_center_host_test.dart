@@ -320,7 +320,8 @@ void main() {
       fromRunner(ControlCenterWire.panelAction, {'name': 'quit'});
       fromRunner(
         ControlCenterWire.panelAction,
-        '{"name":"quit","pad":"${'x' * 5000}"}',
+        // The runner's kMaxActionBytes: room for a long message to the Core.
+        '{"name":"quit","pad":"${'x' * 16 * 1024}"}',
       );
       await tester.pump();
 

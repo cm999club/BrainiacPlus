@@ -7,6 +7,9 @@
 /// already decided, as one small JSON object, the «frame».
 library;
 
+import 'core_notices.dart';
+import 'core_talk.dart';
+
 /// Raised when a field changes meaning: the extension hides the Core rather
 /// than draw a frame it does not understand.
 const kCompanionFrameVersion = 1;
@@ -83,6 +86,20 @@ class CompanionInputs {
   final bool justFailed;
   final CompanionCaption? caption;
 
+  /// What there is to tell, what waits first, and the last exchanges.
+  final List<CoreNotice> notices;
+  final List<CoreLine> talk;
+
+  /// The always-on ear is open.
+  final bool ear;
+
+  /// How many times the app asked for her: a new number opens her panel.
+  final int calls;
+
+  /// Where the Core's own window was left (macOS and Windows); null where the
+  /// desktop's shell remembers it by itself.
+  final Map<String, Object?>? place;
+
   const CompanionInputs({
     this.on = false,
     this.hands = false,
@@ -96,6 +113,11 @@ class CompanionInputs {
     this.justDone = false,
     this.justFailed = false,
     this.caption,
+    this.notices = const [],
+    this.talk = const [],
+    this.ear = false,
+    this.calls = 0,
+    this.place,
   });
 }
 
@@ -140,6 +162,7 @@ Map<String, Object?> companionFrameOf(
   Map<String, String> menu = const {},
   String Function(CompanionMood mood)? labelOf,
   String? agentsRoute,
+  CompanionNoticeWords Function(CoreNotice notice)? wordsOf,
 }) {
   if (!x.on) return {'v': kCompanionFrameVersion, 'on': false};
   final at = now ?? DateTime.now();
@@ -169,6 +192,48 @@ Map<String, Object?> companionFrameOf(
     'from': fresh ? caption.from.name : null,
     'hands': x.hands,
     'menu': menu,
+    'ear': x.ear,
+    'calls': x.calls,
+    'place': ?x.place,
+    'notices': [
+      for (final n in x.notices)
+        {
+          'id': n.id,
+          'kind': n.kind.name,
+          ...?wordsOf?.call(n).toJson(),
+          // Only what the Core may answer itself; the rest opens the app.
+          if (n.requestId != null) ...{
+            'request': n.requestId,
+            'options': n.options,
+          },
+        },
+    ],
+    'talk': [
+      for (final l in x.talk) {'you': l.you, 'text': l.text},
+    ],
+  };
+}
+
+/// A notice in the app's language: the head («Finito · Sito · 14:32»), the
+/// title, a line of detail and what its button says.
+class CompanionNoticeWords {
+  final String head;
+  final String title;
+  final String detail;
+  final String act;
+
+  const CompanionNoticeWords({
+    required this.head,
+    required this.title,
+    required this.detail,
+    required this.act,
+  });
+
+  Map<String, Object?> toJson() => {
+    'head': head,
+    'title': title,
+    'detail': detail,
+    'act': act,
   };
 }
 

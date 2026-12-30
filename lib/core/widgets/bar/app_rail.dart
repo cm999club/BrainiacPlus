@@ -4,6 +4,9 @@ import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../features/companion/companion_host.dart' show callCore;
+import '../../../features/companion/core_providers.dart'
+    show coreOutsideProvider;
 import '../../../features/dashboard/controllers/gpu_metrics_provider.dart';
 import '../../../features/dashboard/controllers/machine_history_provider.dart';
 import '../../../features/dashboard/controllers/system_metrics_provider.dart';
@@ -51,6 +54,7 @@ class AppRail extends ConsumerWidget {
     ref.listen(machineHistoryProvider, (_, _) {});
     final agents = ref.watch(barAgentsProvider);
     final question = ref.watch(barQuestionProvider);
+    final coreOutside = ref.watch(coreOutsideProvider);
     final short = MediaQuery.sizeOf(context).height < BarMetrics.shortWindow;
     final chrome = WindowChrome.instance;
     final t = context.l10n;
@@ -81,6 +85,8 @@ class AppRail extends ConsumerWidget {
                     short: short,
                     lights: chrome,
                     t: t,
+                    coreOutside: coreOutside,
+                    read: ref.read,
                   ),
                 ),
               ),
@@ -112,6 +118,8 @@ class AppRail extends ConsumerWidget {
     required bool short,
     required WindowChrome lights,
     required AppLocalizations t,
+    required bool coreOutside,
+    required T Function<T>(ProviderListenable<T>) read,
   }) {
     final h = short ? 54.0 : 60.0;
     final gap = SizedBox(height: short ? 2 : 6);
@@ -150,16 +158,31 @@ class AppRail extends ConsumerWidget {
               }
             },
           ),
-          SizedBox(height: short ? 4 : 12),
-          CoreBall(
-            size: short ? 80 : 88,
-            working: agents.working > 0,
-            asking: question != null || agents.waiting > 0,
-            onTap: () => open
-                ? BarPlaces.leavePanel(context)
-                : showCorePanel(context, page: page),
-          ),
-          SizedBox(height: short ? 4 : 12),
+          // The Core on the desktop is the only one (the user's rule of
+          // 2026-12-29): here there is only the way to call it.
+          if (coreOutside) ...[
+            gap,
+            _RailItem(
+              icon: AppIcons.brain,
+              label: t.barCoreName,
+              spoken: question != null ? t.barCoreQuestion : t.coreCall,
+              here: false,
+              height: h,
+              onTap: () => callCore(read),
+            ),
+            gap,
+          ] else ...[
+            SizedBox(height: short ? 4 : 12),
+            CoreBall(
+              size: short ? 80 : 88,
+              working: agents.working > 0,
+              asking: question != null || agents.waiting > 0,
+              onTap: () => open
+                  ? BarPlaces.leavePanel(context)
+                  : showCorePanel(context, page: page),
+            ),
+            SizedBox(height: short ? 4 : 12),
+          ],
           _RailItem(
             icon: AppIcons.chat,
             label: t.barChat,

@@ -3,21 +3,32 @@ paths:
   - "lib/features/companion/**"
   - "lib/features/ai_assistant/services/computer_tool.dart"
   - "linux/hands/**"
-  - "linux/gnome-extension/**/{core,core_paint,core_sight,hands}.js"
+  - "linux/gnome-extension/**/{core,core_paint,core_panel,hands}.js"
   - "linux/gnome-extension/**/core-*.png"
+  - "macos/Runner/CoreWindow.swift"
+  - "windows/runner/core_window.*"
+  - "lib/core/widgets/bar/core_elsewhere.dart"
 ---
 
 # Core sullo schermo e mani
 
 Il Core disegnato fuori dalla finestra e lo strumento con cui l'agente usa le
-app del computer. Codice in `lib/features/companion/`, `linux/hands/` e
-nell'estensione GNOME (`core.js`, `core_paint.js`, `core_sight.js`,
-`hands.js`, `agent_marks.js`).
+app del computer. Codice in `lib/features/companion/`, `linux/hands/`,
+nell'estensione GNOME (`core.js`, `core_paint.js`, `core_panel.js`,
+`hands.js`, `agent_marks.js`) e, per macOS e Windows, in
+`lib/features/companion/window/` coi due runner.
 
 ## Da non rompere
 
-- `coreOnScreen` e `computerControl` sono **spenti di serie**: li accende la
-  persona.
+- **Un Core solo** (scelta dell'utente, 2026-12-29): vive sul desktop e nessuna
+  pagina ne disegna un altro. Una pagina che lo disegnerebbe chiede prima a
+  `coreElsewhere` (`lib/core/widgets/bar/core_elsewhere.dart`); mai due, mai
+  nessuno.
+- `coreOnScreen` è acceso di serie (dal 2026-12-29); `computerControl` è
+  **spento di serie**: lo accende la persona.
+- **Un'approvazione non si dà mai dal Core**: «Vedi e decidi» apre la card
+  nell'app. Lì si risponde solo a una domanda semplice, una scelta sola
+  (`answerableHere`), e l'app ricontrolla quando la risposta arriva.
 - Lo strumento `computer` c'è solo nella chat del PC, mai in coda, nei thread o
   dal telefono.
 - Gira **senza sandbox né conferma**, per scelta dell'utente (2026-12-14): non
@@ -36,13 +47,17 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `core_sight.js`,
   `core-state` del runner) e `core.js` lo mostra. **Chiuso** è il cervello del
   logo con l'orbita, **aperto** è «lei» con lo stato in parole e i pulsanti
   (scelta dell'utente, 2026-12-26: lo stesso Core dell'app, mai più la sfera).
-- **Uno solo alla volta** (scelta dell'utente, 2026-12-27): finché la finestra
-  dell'app si vede, «lei» è lì dentro e il Core sullo schermo sfuma via; torna
-  quando la finestra è minimizzata, nella tray, su un altro spazio di lavoro o
-  coperta per più di due terzi. Lo decide `core_sight.js`, perché su Wayland
-  un'app non sa di essere coperta; la finestra principale si riconosce perché è
-  l'unica `GtkApplicationWindow` del runner. Chi è nascosto continua a leggere
-  lo stato, così al ritorno è già quello giusto.
+- **Uno solo**: il Core del desktop dice «sono qui e sono l'unico»
+  (`coreHello` → `coreAliveProvider`), e da lì nel Binario resta solo la voce
+  «Core» che lo chiama (`callCore`). Se non c'è o è spento, il Core è la sfera
+  del Binario col suo pannello. Un'estensione vecchia non saluta, e l'app
+  tiene il suo.
+- **Dice tutto lui**: `core_notices.dart` mette in fila domande, lavori finiti
+  o falliti e aggiornamenti, prima quelli che aspettano la persona. Col Core
+  fuori gli avvisi dell'app e del sistema tacciono (`coreTells` in
+  `NotificationService`); il registro delle attività li tiene lo stesso.
+- **Ci si parla**, a voce o scrivendo: `coreSay` fa la strada della voce
+  (`voiceTranscriptHandlerProvider`), quindi comandi della schermata, poi chat.
 - **Aprire e chiudere** lo decide la persona (clic, menu, freccia della barra)
   e resta in `~/.config/brainiacplus/core.json`; una frase nuova nel fumetto
   la apre da sola e, finita, la richiude.
@@ -66,9 +81,15 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `core_sight.js`,
 
 ## Sistemi
 
-- Solo Linux con GNOME e la nostra estensione. Altrove non c'è.
-- macOS, Windows e gli altri desktop Linux: resta sempre e solo quello dentro
-  l'app, che non sa niente di questo e non si nasconde mai.
+- **Linux con GNOME**: lo disegna l'estensione, coi fotogrammi dell'app.
+- **macOS e Windows**: una finestra trasparente sempre sopra, fatta dal runner
+  (`CoreWindow.swift`, `core_window.cpp`) con un motore Flutter suo
+  (`CoreWindowApp`). Stessi fotogrammi e stesse azioni; i nomi in più sono in
+  `ControlCenterWire`. Il posto lo ricorda l'app (`corePlaced`): il secondo
+  motore non scrive nelle preferenze. **Mai aperta su un Mac o un Windows
+  vero** (2026-12-29): trasparenza, clic che passano e tastiera sono da
+  provare.
+- **Altri desktop Linux, telefoni, iPad**: il Core resta nell'app, uno.
 - Provato su GNOME Shell 46 senza schermo, anche con l'app vera. La 50 rifiuta
   `affectsInputRegion` di `addTopChrome`, e un errore lì spegne l'intera
   estensione, icona compresa: ogni parametro della shell va provato sulla 50.
@@ -81,8 +102,12 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `core_sight.js`,
 - L'estensione senza app: `gjs -m linux/gnome-extension/dev/fake_app.js
   <status.json> <core.json>`; riscrivere `core.json` cambia lo stato dal vivo.
 
+- La finestra di macOS e Windows, disegnata: `CORE_WINDOW_PNG=<cartella>
+  flutter test test/features/companion/window`. Il C++ si compila anche qui
+  con mingw e gli header di `flutter precache --windows`.
+
 ## Perché
 
-- `docs/superpowers/specs/2026-12-16-core-companion-design.md`; l'aspetto
-  e la regola «uno solo»:
-  `docs/superpowers/specs/2026-12-26-core-screen-look-design.md`.
+- `docs/superpowers/specs/2026-12-16-core-companion-design.md`; l'aspetto:
+  `docs/superpowers/specs/2026-12-26-core-screen-look-design.md`; il Core
+  unico: `docs/superpowers/specs/2026-12-29-one-core-design.md`.

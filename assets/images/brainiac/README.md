@@ -19,3 +19,6 @@ servizi esterni. Capelli corti: la nuvola del rig stretta verso la testa
 (centro (0, −0,005, 1,585), raggio 0,122, fattore 0,18). Per rifarle: posa
 le ossa del rig, rendi a 600 × 900 con `film_transparent`, ritaglia
 (127, 48, 473, 866), riduci a 237 × 560, WebP qualità 90.
+- `cervello`: il logo 3D v3 senza orbita, 320 × 320 px: il Core chiuso nella
+  sua finestra su macOS e Windows (`lib/features/companion/window/`). È lo
+  stesso `core-brain.png` dell'estensione GNOME.

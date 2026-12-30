@@ -372,6 +372,8 @@ class AppIcons {
 
   /// Gli avvisi del desktop.
   static const notifications = LucideIcons.bell;
+  static const question = LucideIcons.circleHelp;
+  static const notificationsOff = LucideIcons.bellOff;
 
   /// Accendersi con il computer.
   static const power = LucideIcons.power;

@@ -81,8 +81,17 @@ Future<VoiceOutcome> routeVoice(
     sink(text);
     return const VoiceOutcome(VoiceRoute.chat, '');
   }
-  // Busy like the composer: an agent task, a reply still streaming, or an
-  // engine that cannot take a message (review P5, I3).
+  // An engine that is off is said as such: «I am still working» would have
+  // the person wait for nothing.
+  if (!read(chatTaskRunningProvider) &&
+      !read(composerGateProvider).canCompose) {
+    return const VoiceOutcome(
+      VoiceRoute.busy,
+      'Il modello AI non risponde: accendilo in Impostazioni, Motore.',
+    );
+  }
+  // Busy like the composer: an agent task, or a reply still streaming
+  // (review P5, I3).
   if (read(chatTaskRunningProvider) || !read(composerGateProvider).canSend) {
     return const VoiceOutcome(
       VoiceRoute.busy,

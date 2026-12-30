@@ -24815,11 +24815,98 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companionStateFailed => '出错了';
 
   @override
+  String get coreNoticesTitle => '通知';
+
+  @override
+  String get coreTalkTitle => '与 Core 对话';
+
+  @override
+  String get coreWaiting => '等你处理';
+
+  @override
+  String get coreNews => '未读';
+
+  @override
+  String get coreNoNotices => '没有新消息。需要什么，尽管说。';
+
+  @override
+  String get coreNoTalk => '在下面输入，或点麦克风说话。';
+
+  @override
+  String get coreReadAll => '全部标为已读';
+
+  @override
+  String get coreMarkRead => '标为已读';
+
+  @override
+  String get coreSee => '查看';
+
+  @override
+  String get coreDecide => '查看并决定';
+
+  @override
+  String coreNoticeUpdate(String version) {
+    return '新版本 $version';
+  }
+
+  @override
+  String coreNoticeKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ask': '等你处理',
+      'failed': '未成功',
+      'done': '已完成',
+      'update': '更新',
+      'other': '通知',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String coreUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读通知',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreWriteHint => '给 Core 写点什么…';
+
+  @override
+  String get coreSend => '发送';
+
+  @override
+  String get coreCreateProject => '项目';
+
+  @override
+  String get coreCreateChat => '聊天';
+
+  @override
+  String get coreEarOpen => '持续聆听';
+
+  @override
+  String get coreEarClose => '停止聆听';
+
+  @override
+  String get coreCall => '呼叫 Core';
+
+  @override
+  String get coreAgents => '智能体';
+
+  @override
+  String get coreMute => '不弹出新通知';
+
+  @override
+  String get coreUnmute => '弹出新通知';
+
+  @override
   String get coreOnScreenTitle => '屏幕上的 Core';
 
   @override
   String get coreOnScreenSubtitle =>
-      'Core 住在窗口之外，位于所有应用之上。收起时是大脑：单击展开，再单击与它说话，右键打开菜单，随意拖动。需要先启用扩展。';
+      'Core 只有一个，住在窗口之外、所有应用之上：它给你通知，你可以说话或打字与它交流。它在外面时，应用里不会再有另一个。关闭后，它会回到应用里。';
 
   @override
   String get computerControlTitle => '控制电脑（无沙箱）';
@@ -32236,6 +32323,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get barCore => 'Core：提问或创建';
+
+  @override
+  String get barCoreName => 'Core';
 
   @override
   String get barCoreQuestion => 'Core：有一个问题要问你';

@@ -30,6 +30,8 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   network_state_ = std::make_unique<NetworkState>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  core_window_ = std::make_unique<CoreWindow>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   window_chrome_->Attach(flutter_controller_->engine()->messenger(),
                          flutter_controller_->view()->GetNativeWindow());
@@ -47,6 +49,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  core_window_ = nullptr;
   network_state_ = nullptr;
   window_chrome_ = nullptr;
   if (flutter_controller_) {

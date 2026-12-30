@@ -26051,11 +26051,100 @@ class AppLocalizationsIt extends AppLocalizations {
   String get companionStateFailed => 'Qualcosa non va';
 
   @override
+  String get coreNoticesTitle => 'Avvisi';
+
+  @override
+  String get coreTalkTitle => 'Con il Core';
+
+  @override
+  String get coreWaiting => 'Aspettano te';
+
+  @override
+  String get coreNews => 'Da leggere';
+
+  @override
+  String get coreNoNotices =>
+      'Niente di nuovo. Se ti serve qualcosa, chiedi pure.';
+
+  @override
+  String get coreNoTalk => 'Scrivi qui sotto, o premi il microfono e parla.';
+
+  @override
+  String get coreReadAll => 'Segna tutto letto';
+
+  @override
+  String get coreMarkRead => 'Segna letto';
+
+  @override
+  String get coreSee => 'Vedi';
+
+  @override
+  String get coreDecide => 'Vedi e decidi';
+
+  @override
+  String coreNoticeUpdate(String version) {
+    return 'Nuova versione $version';
+  }
+
+  @override
+  String coreNoticeKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'ask': 'Aspetta te',
+      'failed': 'Non riuscito',
+      'done': 'Finito',
+      'update': 'Aggiornamento',
+      'other': 'Avviso',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String coreUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avvisi da leggere',
+      one: 'Un avviso da leggere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreWriteHint => 'Scrivi al Core…';
+
+  @override
+  String get coreSend => 'Invia';
+
+  @override
+  String get coreCreateProject => 'Progetto';
+
+  @override
+  String get coreCreateChat => 'Chat';
+
+  @override
+  String get coreEarOpen => 'Ascolta sempre';
+
+  @override
+  String get coreEarClose => 'Smetti di ascoltare';
+
+  @override
+  String get coreCall => 'Chiama il Core';
+
+  @override
+  String get coreAgents => 'Agenti';
+
+  @override
+  String get coreMute => 'Non mostrare gli avvisi nuovi';
+
+  @override
+  String get coreUnmute => 'Mostra gli avvisi nuovi';
+
+  @override
   String get coreOnScreenTitle => 'Core sullo schermo';
 
   @override
   String get coreOnScreenSubtitle =>
-      'Il Core vive fuori dalla finestra, sopra tutte le app. Chiuso è il cervello: un clic lo apre, un altro clic per parlargli, il tasto destro per il menu, trascinalo dove vuoi. Serve l\'estensione accesa.';
+      'Il Core è uno solo e vive fuori dalla finestra, sopra tutte le app: ti dà gli avvisi e ci parli, a voce o scrivendo. Finché è lì, dentro l\'app non ce n\'è un altro. Se lo spegni, torna dentro l\'app.';
 
   @override
   String get computerControlTitle => 'Controllo del PC, senza sandbox';
@@ -33937,6 +34026,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get barCore => 'Core: chiedi o crea';
+
+  @override
+  String get barCoreName => 'Core';
 
   @override
   String get barCoreQuestion => 'Core: una domanda per te';

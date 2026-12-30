@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (364 documenti)
+## Catalogo (365 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -166,7 +166,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (145)
+## Spec (design) per area (146)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -344,7 +344,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-28 | [`kit-lens-design.md`](superpowers/specs/2026-12-28-kit-lens-design.md) | Il Kit con la Lente |
 | ● | 2026-12-28 | [`kit-panels-glass-design.md`](superpowers/specs/2026-12-28-kit-panels-glass-design.md) | Le schede del Kit in vetro |
 
-### Altro (21)
+### Altro (22)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -369,6 +369,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-28 | [`notebooklm-google-api-design.md`](superpowers/specs/2026-12-28-notebooklm-google-api-design.md) | NotebookLM con l'API di Google (2026-12-28) |
 | ● | 2026-12-29 | [`barra-unica-design.md`](superpowers/specs/2026-12-29-barra-unica-design.md) | Una barra sola: Isola e Binario |
 | ● | 2026-12-29 | [`git-connections-design.md`](superpowers/specs/2026-12-29-git-connections-design.md) | Git, GitHub e GitLab in Connessioni |
+| ● | 2026-12-29 | [`one-core-design.md`](superpowers/specs/2026-12-29-one-core-design.md) | Un Core solo, sempre sullo schermo |
 
 ## Piani per area (73)
 

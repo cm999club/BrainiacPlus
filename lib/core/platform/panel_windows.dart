@@ -40,7 +40,12 @@ enum DetachablePanel {
   /// The control center the tray opens. Not opened by [openPanelWindow]:
   /// the runner owns its window (linux/runner/control_center.cc) and starts
   /// it with this panel's id. It mirrors the app over a channel of its own.
-  control('control', 'Centro di controllo', Size(452, 712));
+  control('control', 'Centro di controllo', Size(452, 712)),
+
+  /// The Core on the desktop of macOS and Windows. The runner owns its
+  /// window too (macos/Runner/CoreWindow.swift, windows/runner/
+  /// core_window.cpp); its size is kCoreWindowSize.
+  core('core', 'Core', Size(620, 460));
 
   const DetachablePanel(this.id, this.title, this.defaultSize);
 

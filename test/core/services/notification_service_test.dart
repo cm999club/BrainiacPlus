@@ -46,6 +46,22 @@ void main() {
     expect(s.android, isNotNull);
   });
 
+  test('the Core on the desktop tells it: no second notice, and the log '
+      'keeps its line', () async {
+    final system = FakeSystemNotifier();
+    final log = <ActivityEntry>[];
+    final snacks = <String>[];
+    await NotificationService(
+      system: system,
+      onActivity: log.add,
+      onSnack: (m, {bool isError = false}) => snacks.add(m),
+      coreTells: () => true,
+    ).notifyTaskFinished(task(TaskStatus.completed));
+    expect(log, hasLength(1));
+    expect(snacks, isEmpty);
+    expect(system.shown, isEmpty);
+  });
+
   test('on a Mac the start never waits for the permission: only the first '
       'notification asks', () async {
     TestWidgetsFlutterBinding.ensureInitialized();

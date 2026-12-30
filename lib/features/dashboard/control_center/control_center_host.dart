@@ -33,10 +33,20 @@ import '../machine/machine_part.dart';
 import '../widgets/machine/machine_preview.dart';
 import '../../companion/companion_host.dart'
     show
+        companionAnswer,
         companionHostedProvider,
+        companionNewChat,
         companionOpenChat,
+        companionOpenNotice,
+        companionSay,
+        companionShowApp,
         companionStop,
         companionTalk;
+import '../../companion/core_providers.dart';
+import '../../settings/providers/ambient_ear_toggle.dart';
+import '../providers/project_creation_controller.dart'
+    show newProjectWizardOpenProvider;
+import '../widgets/new_project/new_project_wizard.dart';
 import 'control_center_status.dart';
 import 'control_center_wire.dart';
 
@@ -90,12 +100,17 @@ class ControlCenterHost {
 
   /// The desktop's shell draws a panel of its own (the GNOME extension):
   /// it gets the status while it is there.
-  bool get hosted => _statusTimer != null;
+  bool get hosted => _hosted;
+  bool _hosted = false;
 
-  void start() {
+  /// [tray]: only Linux has a tray menu and a control center to feed; on
+  /// macOS and Windows the channel carries the Core's window alone.
+  void start({bool tray = true}) {
     _channel.setMethodCallHandler(_handle);
-    sendTray();
-    _trayTimer = Timer.periodic(trayEvery, (_) => sendTray());
+    if (tray) {
+      sendTray();
+      _trayTimer = Timer.periodic(trayEvery, (_) => sendTray());
+    }
     // The extension may have been there before this engine: ask.
     _send(ControlCenterWire.panelReady, null);
   }
@@ -122,19 +137,20 @@ class ControlCenterHost {
       case ControlCenterWire.action:
         _act(call.arguments);
       case ControlCenterWire.panelHost:
+        _hosted = call.arguments == true;
         _statusTimer?.cancel();
         _statusTimer = null;
         _lastStatus = null;
-        if (call.arguments == true && _readStatus != null) {
+        if (_hosted && _readStatus != null) {
           _statusTimer = Timer.periodic(statusEvery, (_) => sendStatus());
           sendStatus();
         }
         // The Core on the screen lives in the same extension.
-        _onHost?.call(call.arguments == true);
+        _onHost?.call(_hosted);
       case ControlCenterWire.panelAction:
         // From the shell, as JSON text: it crosses D-Bus, not a codec.
         final text = call.arguments;
-        if (text is! String || text.length > 4096) return;
+        if (text is! String || text.length > 16 * 1024) return;
         try {
           _act(jsonDecode(text));
         } on FormatException {
@@ -430,6 +446,44 @@ void runControlAction(Ref ref, String name, Map<Object?, Object?> args) {
       unawaited(companionStop(ref));
     case ControlAction.coreOpenChat:
       companionOpenChat(ref);
+    case ControlAction.coreHello:
+      ref.read(coreAliveProvider.notifier).state = true;
+    case ControlAction.coreSay:
+      final words = text('text');
+      if (words != null) unawaited(companionSay(ref, words));
+    case ControlAction.coreEar:
+      setAmbientEar(ref.read, on: args['on'] == true);
+    case ControlAction.coreRead:
+      final id = text('id');
+      ref
+          .read(coreSeenProvider.notifier)
+          .read(
+            id != null
+                ? [id]
+                : [
+                    for (final n in ref.read(coreNoticesProvider))
+                      if (!n.waits) n.id,
+                  ],
+          );
+    case ControlAction.coreOpenNotice:
+      final id = text('id');
+      if (id != null) companionOpenNotice(ref, id);
+    case ControlAction.coreAnswer:
+      final request = text('request');
+      final option = text('option');
+      if (request != null && option != null) {
+        companionAnswer(ref, request, option);
+      }
+    case ControlAction.coreNewProject:
+      companionShowApp();
+      final context = navigatorKey.currentContext;
+      if (context != null && !ref.read(newProjectWizardOpenProvider)) {
+        unawaited(NewProjectWizard.show(context));
+      }
+    case ControlAction.coreNewChat:
+      unawaited(companionNewChat(ref));
+    case ControlAction.corePlaced:
+      unawaited(ref.read(corePlaceProvider.notifier).save(args));
   }
 }
 
@@ -439,10 +493,19 @@ final controlCenterHostProvider = Provider<ControlCenterHost>((ref) {
     readTray: () =>
         controlTrayOf(buildControlPulse(ref), ref.read(appL10nProvider)),
     onAction: (name, args) => runControlAction(ref, name, args),
-    readStatus: () =>
-        controlStatusOf(buildControlPulse(ref), ref.read(appL10nProvider)),
+    readStatus: coreHasOwnWindow
+        ? null
+        : () => controlStatusOf(
+            buildControlPulse(ref),
+            ref.read(appL10nProvider),
+          ),
     onHost: (hosted) {
-      if (hosted) ref.read(companionHostedProvider.notifier).state++;
+      if (hosted) {
+        ref.read(companionHostedProvider.notifier).state++;
+      } else {
+        // The extension left: the app's own Core comes back.
+        ref.read(coreAliveProvider.notifier).state = false;
+      }
     },
   );
   ref.onDispose(host.dispose);
@@ -450,13 +513,16 @@ final controlCenterHostProvider = Provider<ControlCenterHost>((ref) {
 });
 
 /// Eager-init, kept alive by the shell (DashboardScreen) like
-/// linuxWindowLifecycleStartProvider. Only on Linux, where the tray and
-/// its window exist; never in a test, where its timers would outlive the
+/// linuxWindowLifecycleStartProvider. The tray and its window exist only on
+/// Linux; macOS and Windows have the Core's window on the same channel; never in a test, where its timers would outlive the
 /// widget that mounted the shell.
 final controlCenterStartProvider = Provider<void>((ref) {
-  if (!Platform.isLinux || Platform.environment['FLUTTER_TEST'] == 'true') {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return;
+  if (coreHasOwnWindow) {
+    ref.read(controlCenterHostProvider).start(tray: false);
     return;
   }
+  if (!Platform.isLinux) return;
   // The machine's history is the panel's traces: kept running even while
   // no page of the app is drawing it.
   ref.listen(machineHistoryProvider, (_, _) {});
