@@ -19,6 +19,7 @@ import '../../../core/platform/package_service.dart';
 import '../../../core/services/automation_engine.dart' show AgentTaskDispatcher;
 import '../../automation/models/automation.dart';
 import '../models/package_intent.dart';
+import '../models/person_order.dart';
 import '../models/publish_ask.dart' show ConfirmPublish;
 import '../../../core/project_recipes/recipe.dart';
 import '../../dashboard/services/workspace_scanner.dart';
@@ -1578,8 +1579,8 @@ class AgentToolExecutor {
         call: call,
         ok: false,
         output:
-            'Refused: WhatsApp is only reachable from the chat of the PC, '
-            'with a local engine and someone in front of it.',
+            'Refused: WhatsApp is only reachable from the chat of the PC or '
+            'a job the user started, with a local engine.',
       );
     }
     final action = call.action?.trim().toLowerCase() ?? '';
@@ -1598,6 +1599,7 @@ class AgentToolExecutor {
       who: call.query,
       content: call.content,
       when: call.when,
+      order: order,
     );
     return ToolResult(call: call, ok: r.ok, output: r.text);
   }
@@ -3393,6 +3395,13 @@ class AgentToolExecutor {
   /// senza segno, e partiva da sola dal cron: il pannello prometteva che
   /// dal telefono le attività non partono finché non le accende il PC.
   String? phoneOrigin;
+
+  /// Le parole con cui la persona ha chiesto la run, scritte da lei; null
+  /// quando la richiesta l'ha composta un modello o un programma, o arriva
+  /// da un telefono o a voce. Le mette chi fa partire la run, a ogni run,
+  /// come [phoneOrigin]: un messaggio che ordinano così com'è parte senza
+  /// card (spec 2026-12-30-background-connector-approvals).
+  PersonOrder? order;
 
   Future<ToolResult> _writeFile(AgentToolCall call) async {
     final (resolved, rel, refusal) = _resolveWritable(call);

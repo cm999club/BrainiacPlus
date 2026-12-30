@@ -1,3 +1,4 @@
+import 'person_order.dart';
 import 'task_origin.dart';
 import 'agent_mandate.dart';
 import 'agent_ref.dart';
@@ -212,6 +213,15 @@ class BackgroundTask {
   /// engine even in a cloud project (spec 2026-11-20-cloud-engine-keys).
   final TaskOrigin origin;
 
+  /// What the person themselves wrote to start it; null when a model or a
+  /// program composed [prompt] (spec
+  /// 2026-12-30-background-connector-approvals).
+  final PersonOrder? order;
+
+  /// The conversation (its session id, in [projectPath]) that handed the
+  /// task over and hears how it ended. Null: no chat did.
+  final String? chatSession;
+
   const BackgroundTask({
     required this.id,
     required this.prompt,
@@ -237,6 +247,8 @@ class BackgroundTask {
     this.meter,
     this.extra = const {},
     this.origin = TaskOrigin.person,
+    this.order,
+    this.chatSession,
   });
 
   /// [pendingAskJson] read as a request; null when there is none or it does
@@ -323,6 +335,8 @@ class BackgroundTask {
       meter: clearMeter ? null : (meter ?? this.meter),
       extra: extra,
       origin: origin,
+      order: order,
+      chatSession: chatSession,
     );
   }
 
@@ -352,6 +366,8 @@ class BackgroundTask {
     'pendingAsk',
     'meter',
     'origin',
+    'order',
+    'chatSession',
   };
 
   Map<String, dynamic> toJson() => {
@@ -382,6 +398,8 @@ class BackgroundTask {
     if (pendingAskJson != null) 'pendingAsk': pendingAskJson,
     if (meter != null) 'meter': meter!.toJson(),
     if (origin != TaskOrigin.person) 'origin': origin.name,
+    if (order != null) 'order': order!.toJson(),
+    'chatSession': ?chatSession,
   };
 
   factory BackgroundTask.fromJson(Map<String, dynamic> json) {
@@ -424,6 +442,10 @@ class BackgroundTask {
           : null,
       meter: AutopilotMeter.fromJson(json['meter']),
       origin: taskOriginOf(json['origin']),
+      order: PersonOrder.fromJson(json['order']),
+      chatSession: json['chatSession'] is String
+          ? json['chatSession'] as String
+          : null,
       extra: {
         for (final e in json.entries)
           if (!knownKeys.contains(e.key)) e.key: e.value,

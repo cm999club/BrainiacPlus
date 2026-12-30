@@ -22,7 +22,13 @@ ricerca (`ricerca.md`), browser (`browser.md`), parametri
   potrebbero scriverlo.
 - La voce risponde alle domande, mai alle approvazioni
   (`services/spoken_choice.dart`).
-- In background nessuno risponde: `ask` riceve «decidi tu».
+- In background nessuno risponde: `ask` riceve «decidi tu». Le **conferme dei
+  connettori** invece arrivano alla persona (utente, 2026-12-30): card in chat
+  e sul Core (`TaskInteractions`, `background_connectors.dart`). Solo per i
+  lavori dati da lei (`TaskOrigin.person`), mai per automazioni e MCP.
+- Un lavoro in background scrive com'è finito nella chat che l'ha dato, e se
+  il messaggio ordinato non è partito è **non riuscito**, qualunque cosa dica
+  il modello (`whatsapp_aftermath.dart`).
 - Niente push da un thread: un progetto va online solo da «Salva versione» o
   dallo strumento `github`, col sì della persona.
 - Lo stato di un thread lo dice solo `threadStateOf`; i suoi file stanno in

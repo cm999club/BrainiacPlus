@@ -27,7 +27,9 @@ gateway hanno le loro regole (`github.md`, `gateway.md`).
 - Le chiavi stanno in cartelle segrete di `~/.brainiac`
   (`segreti-in-uscita.md`), mai nelle impostazioni né in argv.
 - **WhatsApp non risponde mai da solo** (scelta dell'utente, 2026-12-10): un
-  messaggio parte solo se la persona lo chiede e conferma.
+  messaggio parte solo se la persona lo ordina. L'ordine scritto da lei con un
+  destinatario certo vale come conferma (scelta dell'utente, 2026-12-30);
+  in ogni altro caso c'è la card.
 - **Niente esce su Instagram senza il sì della persona** a quel contenuto
   esatto, col video davanti agli occhi.
 - Nessuno script di statistiche va nel sito della persona senza che lo chieda.
@@ -83,10 +85,15 @@ gateway hanno le loro regole (`github.md`, `gateway.md`).
   `~/.brainiac/whatsapp`, con invii programmati, bozze e registro
   (`WhatsappOutbox`).
 - Lo strumento `whatsapp` (`whatsapp_tool.dart`: `chats`, `unread`, `read`,
-  `send`, `draft`) c'è solo nella chat del PC, collegato e con un motore
-  **locale** (`whatsappToolFor`).
-- `send` passa dalla card `whatsapp:send` (`kWhatsappSendAction`), solo a una
-  persona già fra le chat, mai a un gruppo. È l'unica approvazione che un
+  `send`, `draft`) c'è nella chat del PC e nei suoi lavori in background,
+  collegato e con un motore **locale** (`whatsappToolFor`).
+- `send` va a una persona o a un gruppo già fra le chat, mai a un canale.
+  Parte da solo solo se `SendOrder` (`send_order.dart`) legge nelle parole
+  scritte dalla persona l'ordine e quel destinatario, senza errori di
+  battitura; l'interruttore è nella pagina WhatsApp (`sendsOnOrder`). Voce,
+  telefono, Core e «Riprova» passano sempre dalla card.
+- La card è `whatsapp:send` (`kWhatsappSendAction`): si decide in chat, sul
+  Core e dal telefono. È l'unica approvazione che un
   telefono con `canRunAgent` può dare, col testo visibile («Invia» o «Non
   inviare»).
 - Gli invii all'ora li manda `whatsappSchedulerProvider`, tenuto vivo dalla

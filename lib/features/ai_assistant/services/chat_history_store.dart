@@ -220,6 +220,18 @@ class JsonFileChatHistoryStore implements ReservableChatHistory {
   @override
   Future<void> clear() => _serial(_delete);
 
+  /// Adds [messages] to a conversation that exists, open or not: the chat
+  /// open on the file takes them in ([lateArrivals]). A conversation deleted
+  /// or moved meanwhile is not made again.
+  Future<void> appendIfThere(List<AiMessage> messages) async {
+    try {
+      if (!await (await _resolveFile()).exists()) return;
+    } catch (_) {
+      return;
+    }
+    await _append(messages);
+  }
+
   /// Adds the messages the file does not have yet, at the end, and tells
   /// the chat open on the file ([lateArrivals]).
   Future<void> _append(List<AiMessage> messages) => _serial(() async {

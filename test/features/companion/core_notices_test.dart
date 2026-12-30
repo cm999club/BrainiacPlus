@@ -117,7 +117,59 @@ void main() {
     );
   });
 
-  test('an approval is never answered from the Core', () {
+  InteractionRequest approval(
+    InteractionSubject subject, {
+    String? code = 'Ciao, il sito è online.',
+    InteractionRisk risk = InteractionRisk.caution,
+    String title = 'WhatsApp: inviare al gruppo Amici del forno',
+  }) => InteractionRequest(
+    id: 'ap',
+    kind: InteractionKind.approval,
+    title: title,
+    askedBy: 'manda al gruppo',
+    look: InteractionLook(
+      subject: subject,
+      label: 'x',
+      risk: risk,
+      note: 'Parte dal tuo numero.',
+      code: code,
+    ),
+  );
+
+  test('a message and a server call are decided on the Core, whole', () {
+    for (final s in [InteractionSubject.whatsapp, InteractionSubject.mcp]) {
+      final here = approvalHere(approval(s))!;
+      expect(here.text, 'Ciao, il sito è online.');
+      expect(here.askedBy, 'manda al gruppo');
+    }
+    final notice = _of(asks: [approval(InteractionSubject.whatsapp)]).single;
+    expect(notice.requestId, 'ap');
+    expect(notice.approval, isNotNull);
+    expect(notice.options, isEmpty);
+  });
+
+  test('every other approval is decided in the app', () {
+    for (final s in InteractionSubject.values) {
+      if (s == InteractionSubject.whatsapp || s == InteractionSubject.mcp) {
+        continue;
+      }
+      expect(approvalHere(approval(s)), isNull, reason: s.name);
+    }
+    const w = InteractionSubject.whatsapp;
+    expect(approvalHere(approval(w, risk: InteractionRisk.danger)), isNull);
+    expect(approvalHere(approval(w, code: null)), isNull);
+    expect(approvalHere(approval(w, code: 'a' * 1201)), isNull);
+    expect(approvalHere(approval(w, code: 'a' * 1200)), isNotNull);
+    // Text that would read differently from what leaves.
+    expect(approvalHere(approval(w, code: 'paga \u202Eoiraminirp')), isNull);
+    expect(approvalHere(approval(w, code: 'a\u200Bb')), isNull);
+    expect(approvalHere(approval(w, title: 'a \u202Eb')), isNull);
+    expect(approvalHere(approval(w, code: 'a\nb\t👩‍🍳')), isNotNull);
+    // A secret would cross to the desktop with a hole in it.
+    expect(approvalHere(approval(w), isClean: (_) => false), isNull);
+  });
+
+  test('an approval is no question', () {
     expect(answerableHere(_ask()), isTrue);
     expect(answerableHere(_ask(kind: InteractionKind.approval)), isFalse);
     expect(answerableHere(_ask(multi: true)), isFalse);

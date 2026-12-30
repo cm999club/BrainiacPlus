@@ -108,6 +108,22 @@ class WaChat {
 
   bool get isPerson => kind == 'individual';
 
+  /// By kind, or by how WhatsApp writes the address of a group.
+  bool get isGroup =>
+      kind == 'group' || (kind == 'unknown' && id.endsWith('@g.us'));
+
+  /// A person or a group: where the app may write. Never a channel, a
+  /// status or a broadcast list.
+  bool get canReceive => isPerson || isGroup;
+
+  /// The chat a saved line (a draft, a scheduled send) is for: its kind is
+  /// in its address.
+  factory WaChat.saved({required String id, required String name}) => WaChat(
+    id: id,
+    name: name,
+    kind: id.endsWith('@g.us') ? 'group' : 'individual',
+  );
+
   DateTime? get time => _epoch(timestamp);
 
   static WaChat? fromJson(Object? json) {

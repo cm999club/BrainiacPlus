@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_icons.dart';
@@ -94,7 +96,7 @@ class _IconButton extends StatelessWidget {
 
 class _WordButton extends StatelessWidget {
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool first;
   const _WordButton(this.label, this.onTap, {this.first = false});
 
@@ -130,7 +132,7 @@ class _NoticeRow extends StatelessWidget {
   final CoreFrameNotice notice;
   final String Function(String) words;
   final CoreAct onAct;
-  const _NoticeRow(this.notice, this.words, this.onAct);
+  const _NoticeRow(this.notice, this.words, this.onAct, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +144,7 @@ class _NoticeRow extends StatelessWidget {
     };
     final request = notice.request;
     final options = request == null ? const <String>[] : notice.options;
+    final approve = notice.approve;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -168,6 +171,10 @@ class _NoticeRow extends StatelessWidget {
                 style: _style(11, color: _faint),
               ),
               Text(notice.title, style: _style(13, weight: FontWeight.w700)),
+              if (approve != null) ...[
+                const SizedBox(height: 6),
+                _ApprovalText(approve),
+              ],
               if (notice.detail.isNotEmpty)
                 Text(notice.detail, style: _style(13, color: _soft)),
               const SizedBox(height: 6),
@@ -175,6 +182,7 @@ class _NoticeRow extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
+                  if (approve != null) _ApprovalButtons(approve, onAct),
                   for (final o in options)
                     _WordButton(
                       o,
@@ -183,14 +191,14 @@ class _NoticeRow extends StatelessWidget {
                         'option': o,
                       }),
                     ),
-                  // A confirmation has only this: it is given in the app.
+                  // What cannot be decided here has only this.
                   if (notice.act.isNotEmpty)
                     _WordButton(
                       notice.act,
                       () => onAct(ControlAction.coreOpenNotice, {
                         'id': notice.id,
                       }),
-                      first: notice.waits && options.isEmpty,
+                      first: notice.waits && options.isEmpty && approve == null,
                     ),
                 ],
               ),
@@ -209,16 +217,122 @@ class _NoticeRow extends StatelessWidget {
   }
 }
 
+/// What leaves, whole: long, it scrolls in its box, and the box shows there
+/// is more.
+class _ApprovalText extends StatefulWidget {
+  final CoreFrameApproval approve;
+  const _ApprovalText(this.approve);
+
+  @override
+  State<_ApprovalText> createState() => _ApprovalTextState();
+}
+
+class _ApprovalTextState extends State<_ApprovalText> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        constraints: const BoxConstraints(maxHeight: 150),
+        decoration: BoxDecoration(
+          color: const Color(0x8C0A0518),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0x33FFFFFF)),
+        ),
+        child: Scrollbar(
+          controller: _scroll,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(widget.approve.text, style: _style(13)),
+          ),
+        ),
+      ),
+      if (widget.approve.note.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(widget.approve.note, style: _style(11.5, color: _faint)),
+      ],
+    ],
+  );
+}
+
+/// Under a card that has just come, a click meant for something else must
+/// not decide.
+const kCoreArmDelay = Duration(milliseconds: 800);
+
+class _ApprovalButtons extends StatefulWidget {
+  final CoreFrameApproval approve;
+  final CoreAct onAct;
+  const _ApprovalButtons(this.approve, this.onAct);
+
+  @override
+  State<_ApprovalButtons> createState() => _ApprovalButtonsState();
+}
+
+class _ApprovalButtonsState extends State<_ApprovalButtons> {
+  bool _armed = false;
+  late final Timer _arm;
+
+  @override
+  void initState() {
+    super.initState();
+    _arm = Timer(kCoreArmDelay, () => setState(() => _armed = true));
+  }
+
+  @override
+  void dispose() {
+    _arm.cancel();
+    super.dispose();
+  }
+
+  VoidCallback? _say(bool yes) => !_armed
+      ? null
+      : () => widget.onAct(ControlAction.coreVerdict, {
+          'request': widget.approve.request,
+          'yes': yes,
+          'title': widget.approve.title,
+          'text': widget.approve.text,
+        });
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: _armed ? 1 : 0.6,
+    child: Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        _WordButton(widget.approve.yes, _say(true), first: true),
+        _WordButton(widget.approve.no, _say(false)),
+      ],
+    ),
+  );
+}
+
 /// A new notice beside the closed Core.
 class CoreNoticeCard extends StatelessWidget {
   final CoreFrameNotice notice;
   final String Function(String) words;
   final CoreAct onAct;
+
+  /// Puts an approval aside: it stays in the panel, and counted.
+  final VoidCallback? onLater;
+
   const CoreNoticeCard({
     super.key,
     required this.notice,
     required this.words,
     required this.onAct,
+    this.onLater,
   });
 
   @override
@@ -227,7 +341,16 @@ class CoreNoticeCard extends StatelessWidget {
     child: _Glass(
       radius: 18,
       padding: 12,
-      child: _NoticeRow(notice, words, onAct),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _NoticeRow(notice, words, onAct, key: ValueKey(notice.id)),
+          ),
+          if (onLater case final later?)
+            _IconButton(AppIcons.close, words('later'), later, size: 26),
+        ],
+      ),
     ),
   );
 }
@@ -558,7 +681,14 @@ class _CoreWindowPanelState extends State<CoreWindowPanel> {
             ),
             const SizedBox(height: 8),
             for (final n in some) ...[
-              _NoticeRow(n, f.word, widget.onAct),
+              // Another list, another row under the pointer: the buttons
+              // of an approval start waiting again.
+              _NoticeRow(
+                n,
+                f.word,
+                widget.onAct,
+                key: ValueKey('${n.id}/${f.notices.map((x) => x.id).join()}'),
+              ),
               const SizedBox(height: 10),
             ],
           ],

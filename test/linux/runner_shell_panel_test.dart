@@ -196,14 +196,43 @@ void main() {
       expect(script.contains('core_panel.js'), isTrue);
     });
 
+    test('an approval is never an action on the bus: the app asks the shell '
+        'itself which button was pressed', () {
+      // The action names the request and nothing else.
+      expect(
+        core.contains("_send('coreVerdict',{request:approve.request});"),
+        isTrue,
+      );
+      expect(hands.contains("if(op==='verdict')"), isTrue);
+      // Before the pause, which stops only what moves.
+      expect(
+        hands.indexOf("op==='verdict'"),
+        lessThan(hands.indexOf('this._pausedUntil)return')),
+      );
+      expect(
+        center.contains('g_strcmp0(name,"${HandsClient.verdictMethod}")==0'),
+        isTrue,
+      );
+      expect(center.contains('verdict?shell_panel_call_shell'), isTrue);
+      expect(panel.contains('"org.gnome.Shell"'), isTrue);
+      expect(
+        panel.contains('g_strcmp0(self->panel_owner,self->shell_owner)!=0'),
+        isTrue,
+      );
+      expect(
+        panel.contains('call_hands(self,self->shell_owner,request'),
+        isTrue,
+      );
+    });
+
     test('one Core only: she tells the app she is there, and an extension '
         'that does not leaves the app its own', () {
       expect(core.contains("'${ControlAction.coreHello}'"), isTrue);
       expect(center.contains('"${ControlAction.coreHello}"'), isFalse);
     });
 
-    test('her panel answers nothing but a plain question: a confirmation '
-        'opens the app', () {
+    test('her panel sends an answer only to a plain question: one to an '
+        'approval goes through the shell', () {
       final drawn = code('$extensionDir/core_panel.js');
       for (final action in [
         ControlAction.coreSay,
@@ -215,7 +244,8 @@ void main() {
       ]) {
         expect(drawn.contains("'$action'"), isTrue, reason: action);
       }
-      expect(drawn.toLowerCase().contains('approve'), isFalse);
+      expect(drawn.contains('coreVerdict'), isFalse);
+      expect(drawn.contains('decide(approve,yes)'), isTrue);
     });
 
     test('nothing GNOME 50 refuses', () {

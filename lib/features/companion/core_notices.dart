@@ -9,6 +9,7 @@ library;
 
 import '../../core/app_update/app_update.dart';
 import '../../core/services/close_reminder.dart' show RunningWorkItem;
+import '../../core/browser/compact_page.dart' show stripBidi;
 import '../ai_assistant/models/background_task.dart';
 import '../ai_assistant/models/interaction.dart';
 
@@ -23,6 +24,27 @@ enum CoreNoticeKind {
 /// What a click on a notice opens in the app.
 enum CoreNoticeTarget { chat, agents, updates }
 
+/// An approval the Core shows whole and may decide ([approvalHere]).
+class CoreApproval {
+  final InteractionSubject subject;
+
+  /// Exactly what leaves: the message, or the arguments of the call.
+  final String text;
+
+  /// Why it is asked.
+  final String note;
+
+  /// The background job that asks, in the person's words; null: the chat.
+  final String? askedBy;
+
+  const CoreApproval({
+    required this.subject,
+    required this.text,
+    this.note = '',
+    this.askedBy,
+  });
+}
+
 class CoreNotice {
   /// Of this event, not of the task: the same task that ends again is news.
   final String id;
@@ -36,9 +58,12 @@ class CoreNotice {
   final CoreNoticeTarget target;
 
   /// The question the Core may answer on the spot, and its answers. Null
-  /// when only the app can: approvals above all ([answerableHere]).
+  /// when only the app can ([answerableHere], [approvalHere]).
   final String? requestId;
   final List<String> options;
+
+  /// Set with [requestId] when what waits is an approval.
+  final CoreApproval? approval;
 
   const CoreNotice({
     required this.id,
@@ -50,6 +75,7 @@ class CoreNotice {
     this.at,
     this.requestId,
     this.options = const [],
+    this.approval,
   });
 
   bool get waits => kind == CoreNoticeKind.ask;
@@ -100,12 +126,62 @@ const kCoreNoticesMax = 12;
 /// The answers of a question the Core offers as buttons.
 const kCoreOptionsMax = 4;
 
-/// Whether the Core may answer [request] itself. A plain question with one
-/// choice, yes. An approval, never: on Linux the Core lives in the desktop's
-/// shell and its answers cross the session bus, where any program of the
-/// person's session can speak; what an approval guards must not hang on
-/// that. It opens the app on the card instead, and the click happens there.
-/// Nor a handover of the browser, nor a question drawn as a grid (it chooses
+/// The longest text the Core asks to approve: past this it is read in the
+/// app.
+const kCoreApprovalMax = 1200;
+
+/// The approval of [request] as the Core may show and decide it, or null
+/// when only the app can (spec 2026-12-30-background-connector-approvals).
+///
+/// Only the connectors whose whole effect is a text one can read there: a
+/// WhatsApp message, a call to an MCP server. A command, a package, a click
+/// in the browser, a post with its video and a publication are decided in
+/// front of the app, and so is whatever is marked dangerous.
+///
+/// What is shown must be all there is: a text too long, with characters that
+/// turn the reading order, or that [isClean] says holds a secret (it would
+/// cross to the desktop with a hole in it) goes to the app too.
+CoreApproval? approvalHere(
+  InteractionRequest request, {
+  bool Function(String text)? isClean,
+}) {
+  final look = request.look;
+  final text = look?.code ?? '';
+  if (request.kind != InteractionKind.approval ||
+      look == null ||
+      look.risk == InteractionRisk.danger ||
+      !const {
+        InteractionSubject.whatsapp,
+        InteractionSubject.mcp,
+      }.contains(look.subject) ||
+      text.trim().isEmpty ||
+      text.length > kCoreApprovalMax) {
+    return null;
+  }
+  final shown = '${request.title}\n$text';
+  if (stripBidi(shown) != shown ||
+      shown.contains(_unseen) ||
+      !(isClean?.call(shown) ?? true)) {
+    return null;
+  }
+  return CoreApproval(
+    subject: look.subject,
+    text: text,
+    note: look.note?.trim() ?? '',
+    askedBy: request.askedBy,
+  );
+}
+
+/// Characters a label does not draw, line breaks and tabs apart. The joiner
+/// of the emoji is drawn, and stays.
+final _unseen = RegExp(
+  '[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B\u2060\uFEFF]',
+);
+
+/// Whether the Core may answer the question [request] on the spot: a plain
+/// one, with one choice. An approval has its own road ([approvalHere]),
+/// because on Linux an answer crosses the session bus, where any program of
+/// the person's session can speak. Nor a handover of the browser, nor a question drawn as a grid (it chooses
 /// an account).
 bool answerableHere(InteractionRequest request) =>
     request.kind == InteractionKind.question &&
@@ -124,6 +200,7 @@ List<CoreNotice> coreNoticesOf({
   required AppUpdateState update,
   required CoreSeen seen,
   required DateTime now,
+  bool Function(String text)? isClean,
 }) {
   final waiting = <CoreNotice>[
     for (final r in asks)
@@ -133,7 +210,11 @@ List<CoreNotice> coreNoticesOf({
         title: r.title,
         detail: r.detail,
         target: CoreNoticeTarget.chat,
-        requestId: answerableHere(r) ? r.id : null,
+        requestId:
+            answerableHere(r) || approvalHere(r, isClean: isClean) != null
+            ? r.id
+            : null,
+        approval: approvalHere(r, isClean: isClean),
         options: answerableHere(r)
             ? [for (final o in r.questions.single.options) o.label]
             : const [],

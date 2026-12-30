@@ -16,6 +16,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../models/person_order.dart';
 import '../models/ai_message.dart';
 import '../models/answer_stats.dart';
 import '../services/generation_tool.dart';
@@ -423,6 +424,7 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
         sessionKey: sessionKey,
         onRecord: recordInChat,
       ),
+      isClean: (text) => scrubOutgoing(text, projectPath: runProject) == text,
     ),
     // I profili Instagram (spec 2026-12-28-instagram-publishing): solo qui e
     // solo collegati. Anche con un motore cloud: sono i post pubblici della
@@ -578,6 +580,9 @@ AgenticRunner buildAgenticRunner({
   // Obbligatorio e senza default: chi costruisce una run DECIDE se c'è un
   // umano davanti. Vedi ExecutionPolicy.forProject.
   required bool attended,
+  // Nessuno davanti, ma le conferme sono card che chiamano la persona:
+  // vedi ExecutionPolicy.forProject.
+  bool reachable = false,
   // Il revisore delle run non presidiate ([DoneReviewer]); spento da chi
   // misura la run senza (tool/agent_eval.dart, DRIVE_REVIEW=0).
   bool doneReview = true,
@@ -705,6 +710,7 @@ AgenticRunner buildAgenticRunner({
       ExecutionPolicy.forProject(
         sandbox.path,
         attended: attended,
+        reachable: reachable,
         requiredQa: requiredQa,
       );
   final subTools = subagent?.tools;
@@ -1420,12 +1426,14 @@ aiChatControllerProvider = StateNotifierProvider<AiChatController, AiChatState>(
       // campo, com'era prima.
       agentMode: () => ref.read(agentModeProvider),
       modelName: ref.read(modelNamerProvider),
-      enqueueBackground: (prompt, {required planMode}) => ref
+      enqueueBackground: (prompt, {required planMode, words}) => ref
           .read(backgroundAgentQueueProvider.notifier)
           .enqueue(
             prompt,
             projectPath: ref.read(activeProjectProvider),
             planMode: planMode,
+            words: words,
+            chatSession: ref.read(activeChatSessionIdProvider),
           ),
       onSent: (text) {
         final sessions = ref.read(
@@ -1732,9 +1740,14 @@ class AiChatController extends StateNotifier<AiChatState> {
   /// con lo stesso alias, qualunque file abbia caricato. Null = com'è.
   final String Function(String url, String model)? modelName;
 
-  /// Mette [prompt] nella coda in background e ne ritorna l'id.
-  final String Function(String prompt, {required bool planMode})?
+  /// Mette [prompt] nella coda in background e ne ritorna l'id. `words`: le
+  /// parole che la persona ha scritto per chiederlo, se le ha scritte lei.
+  final String Function(String prompt, {required bool planMode, String? words})?
   enqueueBackground;
+
+  /// L'ordine della persona per la run che sta partendo: lo prende
+  /// [_runAgent], una volta.
+  PersonOrder? _nextOrder;
 
   /// Un invio è partito con [text]: titolo e ultimo uso della sessione.
   final void Function(String text)? onSent;
@@ -2356,15 +2369,25 @@ class AiChatController extends StateNotifier<AiChatState> {
               projectPath: activeProject?.call(),
             ),
             planMode: mode.isReadOnly,
+            words: origin == ComposeOrigin.composer && task == null
+                ? text
+                : null,
           ),
           text,
         );
         return;
       }
-      return _sendAgent(
-        text,
-        phone: origin == ComposeOrigin.phone ? phoneDeviceId ?? '' : null,
-      );
+      _nextOrder = origin == ComposeOrigin.composer
+          ? PersonOrder(text, DateTime.now())
+          : null;
+      try {
+        return await _sendAgent(
+          text,
+          phone: origin == ComposeOrigin.phone ? phoneDeviceId ?? '' : null,
+        );
+      } finally {
+        _nextOrder = null;
+      }
     }
     // La pill può dire «Agent» mentre il runner non c'è: lo si dice prima
     // di rispondere, o una risposta che non ha eseguito niente sembra una
@@ -2421,6 +2444,9 @@ class AiChatController extends StateNotifier<AiChatState> {
     // Da qui in poi il compito fa anche quello che ha chiesto il telefono:
     // quello che pianifica aspetta il sì del computer.
     if (phone != null) inbox.executor.phoneOrigin ??= phone;
+    // Parole nuove a metà compito («anzi, aspetta»): l'ordine di prima non
+    // basta più da solo, e un messaggio chiede.
+    inbox.executor.order = null;
     final message = userMessage(text, midRun: true);
     inbox.box.add((id: message.id, text: text, phone: phone));
     state = state.copyWith(messages: [...state.messages, message]);
@@ -2537,6 +2563,9 @@ class AiChatController extends StateNotifier<AiChatState> {
         ),
       ],
     );
+    // Sul disco subito: com'è finito il compito torna in questa chat anche
+    // se nel frattempo se ne è aperta un'altra.
+    historyStore?.save(state.messages);
   }
 
   /// La modalità che le note senza strumenti e il prompt nominano: quella
@@ -2921,6 +2950,8 @@ class AiChatController extends StateNotifier<AiChatState> {
     // A ogni run, anche null: l'esecutore è lo stesso per tutte, e il
     // telefono di quella prima non deve passare a questa.
     runner.executor.phoneOrigin = phone;
+    runner.executor.order = _nextOrder;
+    _nextOrder = null;
     // Un segnale per tutto il compito: «Ferma» interrompe la chiamata in
     // corso, un'attesa del motore e il giro dopo.
     final signal = CancellationSignal();

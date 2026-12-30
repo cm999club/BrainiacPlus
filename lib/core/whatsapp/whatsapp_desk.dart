@@ -93,8 +93,8 @@ class WhatsappDesk {
   }
 
   /// Sends [text] to [chat] with the sending key and writes the log line.
-  /// Only to a person's chat already in the list: never a group, never a
-  /// number nobody wrote to before. Throws [OpenWaException] when it does
+  /// Only to a chat already in the list, a person or a group the person is
+  /// in: never a channel, never a number nobody wrote to before. Throws [OpenWaException] when it does
   /// not go out; the log keeps the failure too.
   Future<SentRecord> send(
     WaChat chat,
@@ -142,14 +142,24 @@ class WhatsappDesk {
     }
   }
 
+  /// Whether something already went to [chat], or waits to, since [since]:
+  /// a second message there is never sent on its own.
+  bool writtenSince(WaChat chat, DateTime since) =>
+      outbox.log().any(
+        (r) => r.ok && r.chatId == chat.id && !r.at.isBefore(since),
+      ) ||
+      outbox.scheduled().any(
+        (s) => s.chatId == chat.id && !s.confirmedAt.isBefore(since),
+      );
+
   /// The longest text the app sends in one message.
   static const maxText = 4000;
 
   /// Why [text] may not go to [chat]; null when it may.
   static String? refusalToSend(WaChat chat, String text) {
-    if (!chat.isPerson) {
-      return 'Si scrive solo a una persona, mai a un gruppo, un canale o '
-          'uno stato.';
+    if (!chat.canReceive) {
+      return 'Si scrive solo a una persona o a un gruppo, mai a un canale o '
+          'a uno stato.';
     }
     final t = text.trim();
     if (t.isEmpty) return 'Il messaggio è vuoto.';
@@ -187,7 +197,7 @@ class WhatsappDesk {
     final done = <SentRecord>[];
     for (final s in due) {
       await outbox.removeScheduled(s.id);
-      final chat = WaChat(id: s.chatId, name: s.chatName, kind: 'individual');
+      final chat = WaChat.saved(id: s.chatId, name: s.chatName);
       try {
         done.add(await send(chat, s.text, via: 'scheduled'));
       } on OpenWaException catch (e) {

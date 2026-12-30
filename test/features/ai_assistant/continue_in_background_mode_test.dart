@@ -35,7 +35,7 @@ void main() {
       AgentResponseParser(),
       agentRunner: agent.runner(),
       agentMode: () => AgentMode.agent,
-      enqueueBackground: (prompt, {required planMode}) {
+      enqueueBackground: (prompt, {required planMode, words}) {
         queued.add(prompt);
         return 'bgtask:${queued.length}';
       },

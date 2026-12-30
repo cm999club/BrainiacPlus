@@ -153,6 +153,20 @@ class NotificationService {
   static bool _alwaysNotify() => true;
   static bool _noCore() => false;
 
+  /// A background job waits for the person's yes or answer. The Core on the
+  /// desktop shows it by itself.
+  Future<void> notifyAsked(String what, {required String job}) async {
+    if (coreTells()) return;
+    try {
+      onSnack?.call('Serve il tuo sì: $what');
+      if (systemNotificationsEnabled()) {
+        await system.show(title: 'Serve il tuo sì: $what', body: job);
+      }
+    } catch (_) {
+      // Best-effort, like the rest: the card waits all the same.
+    }
+  }
+
   Future<void> notifyTaskFinished(BackgroundTask task) async {
     // Cancelled/interrupted are user-driven or already surfaced — no noise.
     final failed = task.status == TaskStatus.failed;

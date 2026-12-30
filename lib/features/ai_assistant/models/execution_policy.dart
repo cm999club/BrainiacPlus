@@ -426,9 +426,16 @@ class ExecutionPolicy {
   /// confermarle) e niente modifiche allo stato
   /// dell'app (già rifiutate dai collaboratori null: qui è la seconda
   /// serratura, con lo stesso messaggio di perimetro).
+  ///
+  /// [reachable]: nessuno davanti, ma la run ha chi chiama la persona — le
+  /// sue conferme sono card sul Core e in chat, e aspettano (spec
+  /// 2026-12-30-background-connector-approvals). Allora può pubblicare,
+  /// perché ogni pubblicazione passa da una card o dall'ordine scritto della
+  /// persona; privilegi e stato dell'app restano fuori.
   factory ExecutionPolicy.forProject(
     String projectPath, {
     required bool attended,
+    bool reachable = false,
     List<String> requiredQa = const [],
   }) => ExecutionPolicy(
     requiredQa: requiredQa,
@@ -448,13 +455,14 @@ class ExecutionPolicy {
             CapabilityClass.privilegedAction,
             CapabilityClass.publication,
           }
-        : const {
+        : {
             CapabilityClass.retrieval,
             CapabilityClass.fileMutation,
             CapabilityClass.shellExecution,
             CapabilityClass.network,
             CapabilityClass.externalTool,
             CapabilityClass.bookkeeping,
+            if (reachable) CapabilityClass.publication,
           },
   );
 
