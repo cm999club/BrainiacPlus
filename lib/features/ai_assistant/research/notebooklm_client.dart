@@ -197,7 +197,7 @@ class NotebookLmClient {
   static const maxFileBytes = 200 * 1024 * 1024;
 
   /// What the person reads when a call outlives its time.
-  static const timedOutMessage = 'NotebookLM non ha risposto in tempo';
+  static const timedOutMessage = 'Gemini Notebook non ha risposto in tempo';
 
   static const _host = 'notebook.googleapis.com';
   static const _maxPages = 20;
@@ -229,7 +229,7 @@ class NotebookLmClient {
     if (Platform.environment['FLUTTER_TEST'] == 'true') {
       throw const NlmException(
         NlmFailure.failed,
-        'NotebookLM disabilitato nei test',
+        'Gemini Notebook disabilitato nei test',
       );
     }
   }
@@ -396,7 +396,7 @@ class NotebookLmClient {
     if (type == null) {
       throw NlmException(
         NlmFailure.failed,
-        '$name: NotebookLM non legge questo tipo di file',
+        '$name: Gemini Notebook non legge questo tipo di file',
       );
     }
     if (isOffLimitsToReaders(path)) {
@@ -416,7 +416,7 @@ class NotebookLmClient {
       if (size > maxFileBytes) {
         throw NlmException(
           NlmFailure.failed,
-          '$name supera i 200 MB che NotebookLM accetta',
+          '$name supera i 200 MB che Gemini Notebook accetta',
         );
       }
       if (type.startsWith('text/')) {
@@ -494,7 +494,7 @@ class NotebookLmClient {
 
   static const _unreadable = NlmException(
     NlmFailure.failed,
-    'Risposta di NotebookLM non leggibile',
+    'Risposta di Gemini Notebook non leggibile',
   );
 
   static void _checkId(String id) {
@@ -570,7 +570,7 @@ class NotebookLmClient {
       if (token == null || token.isEmpty) {
         throw const NlmException(
           NlmFailure.notConnected,
-          'Accedi a NotebookLM con il tuo account Google',
+          'Accedi a Gemini Notebook con il tuo account Google',
         );
       }
       final ({int status, String body, int? after}) reply;
@@ -585,7 +585,7 @@ class NotebookLmClient {
       } catch (_) {
         throw const NlmException(
           NlmFailure.failed,
-          'NotebookLM non è raggiungibile: controlla la connessione',
+          'Gemini Notebook non è raggiungibile: controlla la connessione',
         );
       }
       if (reply.status == 200) return reply.body;
@@ -656,7 +656,7 @@ class NotebookLmClient {
     if (has('WORKSPACE_ACCOUNT_NOT_SUPPORTED')) {
       return const NlmException(
         NlmFailure.account,
-        'Google per ora apre NotebookLM solo agli account personali, non a '
+        'Google per ora apre Gemini Notebook solo agli account personali, non a '
         'quelli di lavoro o scuola',
       );
     }
@@ -678,7 +678,7 @@ class NotebookLmClient {
         has('authentication credential')) {
       return const NlmException(
         NlmFailure.authExpired,
-        'Accesso a NotebookLM scaduto: accedi di nuovo',
+        'Accesso a Gemini Notebook scaduto: accedi di nuovo',
       );
     }
     if (status == 404 || has('NOT_FOUND')) {
@@ -690,7 +690,7 @@ class NotebookLmClient {
     if (status == 429 || has('RESOURCE_EXHAUSTED')) {
       return const NlmException(
         NlmFailure.tooMany,
-        'Troppe richieste a NotebookLM, o limite del tuo piano raggiunto',
+        'Troppe richieste a Gemini Notebook, o limite del tuo piano raggiunto',
       );
     }
     final line = words
@@ -700,7 +700,7 @@ class NotebookLmClient {
     return NlmException(
       NlmFailure.failed,
       line.isEmpty || line.startsWith('<')
-          ? 'NotebookLM ha risposto con un errore'
+          ? 'Gemini Notebook ha risposto con un errore'
                 '${status == 0 ? '' : ' ($status)'}'
           : _clip(line, 200),
     );

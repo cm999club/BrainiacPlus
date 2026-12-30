@@ -71,6 +71,9 @@ porta nei file dello stack. Codice in `lib/core/services/brand_apply/` e
 - **Una sezione nuova** è una riga in `kitSections` (`kit_sections.dart`) con
   l'id del suo pannello, più le parole in tutte le lingue. Un servizio
   compare solo se il progetto lo usa; gli altri stanno in «Aggiungi».
+- La scheda `sources` è **Gemini Notebook** (scelta dell'utente, 2026-12-30):
+  icona di Google da `kitProduct`, spunta solo con un notebook collegato, e
+  «Notebook» dove il nome intero non sta (`kitShortName`).
 - Ogni scheda si stacca («Stacca», o trascinata fuori) e si riaggancia.
 - Del `.env` il Kit legge solo i **nomi**, mai un valore.
 - **Le schede** (scelta dell'utente, 2026-12-28) usano solo i pezzi di

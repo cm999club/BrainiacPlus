@@ -655,13 +655,13 @@ const kMcpLibrary = <McpLibraryEntry>[
   ),
   McpLibraryEntry(
     id: 'notebooklm',
-    title: 'NotebookLM',
+    title: 'Gemini Notebook',
     repo: 'jacob-bd/gemini-notebook-mcp-cli',
     stars: 6728,
     category: McpLibraryCategory.research,
     license: 'MIT',
-    it: 'I notebook di NotebookLM (oggi Gemini Notebook): fonti e domande con le citazioni, dal server ospitato da Google. L\'accesso usa il client di Connessioni → Google.',
-    en: 'NotebookLM notebooks (now Gemini Notebook): sources and questions with citations, from the server Google hosts. The login uses the client in Connections → Google.',
+    it: 'I tuoi notebook di Google (prima NotebookLM): fonti e domande con le citazioni, dal server ospitato da Google. L\'accesso usa il client di Connessioni → Google.',
+    en: 'Your Google notebooks (formerly NotebookLM): sources and questions with citations, from the server Google hosts. The login uses the client in Connections → Google.',
     // Non il programma del repository: entra coi cookie del browser e parla
     // con le pagine interne di Google. Dal 2026 c'è il server di Google, lo
     // stesso delle «Fonti del progetto».

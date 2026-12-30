@@ -123,7 +123,7 @@ void main() {
         'Ricerca',
         AppIcons.search,
         'Da dove l\'assistente prende le fonti: SearXNG locale e, se vuoi, '
-            'NotebookLM',
+            'Gemini Notebook',
         ResearchSection,
       ),
       (
@@ -172,7 +172,7 @@ void main() {
     expect(
       ricerca.subtitle,
       'Da dove l\'assistente prende le fonti: SearXNG locale e, se vuoi, '
-      'NotebookLM',
+      'Gemini Notebook',
     );
     expect(find.byType(ResearchSection), findsOneWidget);
   });
@@ -271,7 +271,11 @@ void main() {
     );
     // GitHub, WhatsApp, Instagram
     expect(find.byType(ServiceMark), findsNWidgets(3));
-    expect(tester.widget<GoogleArt>(find.byType(GoogleArt)).asset, kGoogleG);
+    final google = find.descendant(
+      of: find.byType(IntegrationsGrid),
+      matching: find.byType(GoogleArt),
+    );
+    expect(tester.widget<GoogleArt>(google).asset, kGoogleG);
   });
 
   // Il vault Obsidian stava in fondo a Generali: è uno dei posti dove

@@ -14,8 +14,10 @@ Letto il 2026-12-28 dalla documentazione e dai server.
 | NotebookLM Enterprise API | Google Cloud | progetto e licenze aziendali | no: pensata per le aziende |
 | CLI `nlm` e server MCP della comunità | terzi | cookie del browser, API interne | tolta: si rompe, e i cookie valgono tutto l'account |
 
-NotebookLM si chiama ora «Gemini Notebook». Nell'app resta il nome che la
-persona usa, col nuovo accanto; l'icona è quella di Google.
+NotebookLM si chiama ora «Gemini Notebook». Dal 2026-12-30, per scelta
+dell'utente, anche l'app usa quel nome ovunque, con l'icona di Google: la
+scheda «Fonti» del Kit è diventata «Gemini Notebook» e il suo pannello ha in
+cima il notebook e sotto le «Fonti del progetto».
 
 ## Come funziona
 

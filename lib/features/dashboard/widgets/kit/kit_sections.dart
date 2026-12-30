@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/google/google_product.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/services/cloud/cloud_errors.dart' show formatUsd;
 import '../../../../core/services/cloud/cloud_provider.dart';
@@ -73,6 +74,15 @@ const _icons = <String, IconData>{
 };
 
 IconData kitIcon(String id) => _icons[id] ?? AppIcons.palette;
+
+/// The product a tab is, when it is someone else's: its own icon stands in
+/// place of ours, with its name beside it.
+GoogleProduct? kitProduct(String id) =>
+    id == 'sources' ? GoogleProduct.notebook : null;
+
+/// What the tab says where [KitSection.name] would have to shrink too much:
+/// next to the product's icon, the word that tells it from the others.
+String? kitShortName(String id) => id == 'sources' ? 'Notebook' : null;
 
 /// The panels of the services, in the order they are offered.
 const List<String> kitServices = ['database', 'env', 'craft', 'engine'];
@@ -244,7 +254,20 @@ List<KitSection> kitSections(KitStatus s, AppLocalizations t) {
       empty: 'toChoose',
       verb: 'choose',
     ),
-    list(agent, 'sources', s.sources, t.kitPages, empty: 'none', verb: 'add'),
+    // The project's sources and the Gemini Notebook that answers from them
+    // (user's choice of 2026-12-30). Pages alone are not a linked notebook:
+    // no tick on Google's icon until there is one.
+    make(
+      agent,
+      'sources',
+      has: s.notebook != null,
+      state: [
+        t.kitState(s.notebook == null ? 'toLink' : 'linked'),
+        if (s.sources.isNotEmpty) t.kitPages(s.sources.length),
+      ].join(' · '),
+      verb: s.notebook == null ? 'link' : 'open',
+      lines: [?s.notebook, ...s.sources],
+    ),
     if (s.database case final where?)
       make(
         services,
