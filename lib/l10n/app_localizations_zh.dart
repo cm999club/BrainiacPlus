@@ -24260,6 +24260,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get skLibraryOwn => '来自 BrainiacPlus · MIT · 无需联网即可安装';
+
+  @override
+  String get skLibraryScroll => '随滚动播放的网站和页面，引擎已备好：无需下载任何库。';
+
+  @override
   String get skLibrarySource => '在 skills.sh 打开';
 
   @override
@@ -27876,6 +27882,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'part': '待制造零件',
       'phone_app': '手机应用',
       'site': '网站',
+      'scroll_site': '动画网站',
       'web_app': '网页应用',
       'account_app': '带账号和数据的应用',
       'desktop_app': '电脑程序',
@@ -27919,6 +27926,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'part': '带尺寸的图纸，可打印或委托加工。',
       'phone_app': '手机上的应用，也能在电脑上运行。',
       'site': '展示页、作品集、博客或发布页。',
+      'scroll_site': '随着滚动展开的故事。',
       'web_app': '在浏览器里使用的东西：面板或工具。',
       'account_app': '用户登录、保存并找回自己的内容。',
       'desktop_app': '有自己的窗口，离线也能用。',
@@ -27962,6 +27970,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'part': '桌面手机支架',
       'phone_app': '家常菜谱，带购物清单',
       'site': '我的甜品店，有菜单和营业时间',
+      'scroll_site': '我的咖啡烘焙坊，从豆子到杯子',
       'web_app': '给油漆工的报价计算器',
       'account_app': '网球场预订',
       'desktop_app': '事务所的发票档案',
@@ -28005,6 +28014,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'part': '零件的各个视图\n尺寸和公差\n材料和工艺',
       'phone_app': '可增删的列表\n搜索\n提醒\n浅色和深色主题',
       'site': '首屏说明你是谁\n照片画廊\n价格或菜单\n联系方式和地图',
+      'scroll_site': '随滚动变化的场景\n产品逐层展开\n恰到好处的几句话\n预订或购买按钮',
       'web_app': '可填写的表单\n实时结果\n图表\n导出 PDF',
       'account_app': '注册和登录\n个人中心\n管理面板\n邮件通知',
       'desktop_app': '可搜索的列表\n导入和导出文件\n打印\n备份',
@@ -28047,6 +28057,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'part': '告诉我需要哪些尺寸\n画出第一版\n检查能否制造',
       'phone_app': '启动应用给我看看\n设计主界面\n添加第一个功能',
       'site': '写页面文字\n给出配色和字体建议\n打开网站给我看看',
+      'scroll_site': '写出故事的各个场景\n把我的产品放进第一个场景\n打开网站给我看看',
       'web_app': '启动它给我看看\n设计主界面\n添加第一个功能',
       'account_app': '规划要保存的数据\n搭好登录\n启动它给我看看',
       'desktop_app': '启动它给我看看\n设计主窗口\n添加第一个功能',

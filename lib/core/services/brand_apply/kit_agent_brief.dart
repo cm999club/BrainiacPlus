@@ -54,6 +54,7 @@ const Map<String, _Stack> _byStack = {
   'site.astro': _Stack.astro,
   'node.astro': _Stack.astro,
   'site.static': _Stack.staticSite,
+  'site.scroll': _Stack.staticSite,
   'web.static': _Stack.staticSite,
   'extension.wxt': _Stack.wxt,
   'api.fastapi': _Stack.fastapi,

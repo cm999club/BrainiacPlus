@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/project_recipes/cinematic_scroll.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/dialogs/room_dialog.dart';
 import '../../services/project_skills_service.dart';
@@ -54,6 +55,7 @@ class _SkillLibraryDialogState extends State<SkillLibraryDialog> {
   late Set<String> _have = _read();
   String? _busy;
   bool _installed = false;
+  bool _ownFailed = false;
 
   /// Last outcome by skill id, for the line under it.
   final _outcome = <String, SkillInstallOutcome>{};
@@ -75,6 +77,16 @@ class _SkillLibraryDialogState extends State<SkillLibraryDialog> {
       _busy = null;
       _outcome[e.id] = out;
       if (out == SkillInstallOutcome.installed) _installed = true;
+      _have = _read();
+    });
+  }
+
+  /// BrainiacPlus's own skill: nothing to download, so it is there at once.
+  void _installOwn() {
+    final done = installCinematicScroll(widget.projectPath);
+    setState(() {
+      _ownFailed = !done;
+      if (done) _installed = true;
       _have = _read();
     });
   }
@@ -103,6 +115,8 @@ class _SkillLibraryDialogState extends State<SkillLibraryDialog> {
         style: const TextStyle(fontSize: 12, color: Colors.white70),
       ),
       body: [
+        _own(context),
+        const Divider(height: 17, color: Colors.white12),
         for (final (i, e) in kSkillLibrary.indexed)
           _row(context, i + 1, e, lang),
       ],
@@ -112,6 +126,76 @@ class _SkillLibraryDialogState extends State<SkillLibraryDialog> {
         onPressed: _busy != null
             ? null
             : () => roomClose<bool>(context, _installed),
+      ),
+    );
+  }
+
+  /// The one that is BrainiacPlus's, above the ranking and with no number:
+  /// it is not on skills.sh.
+  Widget _own(BuildContext context) {
+    final t = context.l10n;
+    const id = cinematicScrollSkillName;
+    return Padding(
+      key: const ValueKey('skill-library-$id'),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(
+            width: 28,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: EdgeInsets.only(top: 3),
+                child: Icon(AppIcons.sparkles, size: 15),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Cinematic scroll',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(t.skLibraryScroll, style: const TextStyle(fontSize: 12)),
+                const SizedBox(height: 2),
+                Text(
+                  t.skLibraryOwn,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.6),
+                  ),
+                ),
+                if (_ownFailed)
+                  Text(
+                    t.skLibraryWriteFailed,
+                    key: const ValueKey('skill-library-problem-$id'),
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 11.5,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (_have.contains(id))
+            Padding(
+              padding: const EdgeInsets.only(top: 10, left: 4),
+              child: Text(
+                t.skLibraryInstalled,
+                key: const ValueKey('skill-library-have-$id'),
+                style: const TextStyle(color: Colors.greenAccent, fontSize: 12),
+              ),
+            )
+          else
+            TextButton(
+              key: const ValueKey('skill-library-install-$id'),
+              onPressed: _busy != null ? null : _installOwn,
+              child: Text(t.skLibraryInstall),
+            ),
+        ],
       ),
     );
   }

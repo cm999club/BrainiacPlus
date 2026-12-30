@@ -49,7 +49,7 @@ const _WebStacks _astro = _WebStacks(
   stacks: {'node.astro'},
 );
 const _WebStacks _staticSite = _WebStacks(
-  recipes: {'site.static'},
+  recipes: {'site.static', 'site.scroll'},
   stacks: {'web.static'},
 );
 const _WebStacks _wxt = _WebStacks(recipes: {'extension.wxt'}, stacks: {});

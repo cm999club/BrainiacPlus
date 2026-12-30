@@ -79,6 +79,7 @@ const _skip = {
   'app', 'apps', 'applicazione', 'aplicacion', 'aplicativo', 'application',
   'sito', 'site', 'sitio', 'website', 'web', 'pagina', 'page', 'landing',
   'vetrina',
+  'animato', 'animata', 'animated', 'animado', 'animada', 'scroll', //
   'portfolio',
   'blog',
   'bot',

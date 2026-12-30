@@ -25477,6 +25477,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get skLibraryOwn => 'Di BrainiacPlus · MIT · si installa senza rete';
+
+  @override
+  String get skLibraryScroll =>
+      'Siti e pagine che si animano scorrendo, con il motore già pronto: nessuna libreria da scaricare.';
+
+  @override
   String get skLibrarySource => 'Apri su skills.sh';
 
   @override
@@ -29289,6 +29296,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'part': 'Pezzo da produrre',
       'phone_app': 'App per il telefono',
       'site': 'Sito',
+      'scroll_site': 'Sito animato',
       'web_app': 'Web app',
       'account_app': 'App con accesso e dati',
       'desktop_app': 'Programma per computer',
@@ -29332,6 +29340,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'part': 'Un disegno quotato, da stampare o da far fare.',
       'phone_app': 'Gira sul telefono e anche sul computer.',
       'site': 'Una vetrina, un portfolio, un blog.',
+      'scroll_site': 'Una storia che va avanti mentre scorri.',
       'web_app': 'Uno strumento da usare nel browser.',
       'account_app': 'Le persone entrano e salvano le loro cose.',
       'desktop_app': 'Una finestra tutta sua, anche senza Internet.',
@@ -29375,6 +29384,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'part': 'un supporto per il telefono da scrivania',
       'phone_app': 'le ricette di casa, con la lista della spesa',
       'site': 'la mia pasticceria, con il menù e gli orari',
+      'scroll_site': 'la mia torrefazione, dal chicco alla tazza',
       'web_app': 'un calcolatore di preventivi per imbianchini',
       'account_app': 'le prenotazioni dei campi da tennis',
       'desktop_app': 'l\'archivio delle fatture dello studio',
@@ -29440,6 +29450,8 @@ class AppLocalizationsIt extends AppLocalizations {
           'Un elenco da cui aggiungere e togliere\nRicerca\nPromemoria\nTema chiaro e scuro',
       'site':
           'Una prima schermata che dice chi sei\nGalleria di foto\nPrezzi o menù\nContatti e mappa',
+      'scroll_site':
+          'Una scena che cambia scorrendo\nIl prodotto che si apre\nPoche parole al momento giusto\nUn pulsante per prenotare o comprare',
       'web_app':
           'Un modulo da compilare\nRisultati in tempo reale\nGrafici\nEsportazione in PDF',
       'account_app':
@@ -29514,6 +29526,8 @@ class AppLocalizationsIt extends AppLocalizations {
           'Avvia l\'app e fammi vedere com\'è\nDisegna la schermata principale\nAggiungi la prima funzione',
       'site':
           'Scrivi i testi della pagina\nProponi colori e caratteri\nApri il sito e fammelo vedere',
+      'scroll_site':
+          'Scrivi le scene della storia\nMetti il mio prodotto nella prima scena\nApri il sito e fammelo vedere',
       'web_app':
           'Avviala e fammi vedere com\'è\nDisegna la schermata principale\nAggiungi la prima funzione',
       'account_app':

@@ -7,6 +7,7 @@ void main() {
     const names = {
       'un reel su come faccio il pane in casa': 'Pane in casa',
       'un sito vetrina per il mio studio di tatuaggi': 'Studio di tatuaggi',
+      'un sito animato per la mia torrefazione': 'Torrefazione',
       'Un sito per la mia pasticceria': 'Pasticceria',
       "un'app per il telefono che tiene i conti di casa": 'Conti di casa',
       'un bot Telegram che mi ricorda le bollette tre giorni prima': 'Bollette',

@@ -26,6 +26,36 @@ The icons in `assets/images/google_apps` are trademarks of Google LLC, original 
 
 Alcuni strumenti girano come programmi separati e non sono inclusi nel codice: per esempio Ollama, llama.cpp, ComfyUI, Heretic (AGPL-3.0), Sculta (GPL-3.0), Blender, n8n, OpenWA, SearXNG. Hanno le loro licenze; BrainiacPlus li avvia o li contatta soltanto.
 
+## Skill «Cinematic scroll»
+
+Il metodo della skill in `lib/core/project_recipes/cinematic_scroll.dart` (le dieci mosse e le regole di scena) è adattato da «Cinematic Scroll Websites» di MotionSites, https://github.com/Motionsites-AI/cinematic-scroll, commit `31a0f83`. Il motore dello scorrimento e la pagina di partenza sono di BrainiacPlus.
+
+The method of that skill is adapted from MotionSites' work, under this licence; the scroll engine and the starting page are BrainiacPlus's own.
+
+```
+MIT License
+
+Copyright (c) 2026 MotionSites
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## App per iPhone e iPad
 
 Nell'app: sezione «Su questo iPad» → «Licenze dei componenti» (`mobile/brainiacplus_ios/Resources/Licenze.txt`).
