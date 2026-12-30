@@ -238,7 +238,7 @@ class _DependencyRowState extends ConsumerState<_DependencyRow>
     }
 
     // Beside the words only where they keep room to be read.
-    final narrow = MediaQuery.sizeOf(context).width < 560;
+    final narrow = MediaQuery.sizeOf(context).width < 660;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
       decoration: BoxDecoration(

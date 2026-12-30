@@ -295,7 +295,7 @@ void main() {
     expect(copied, bloodOnWindows('0.0.29'), reason: 'for the newest');
   }, skip: Platform.isWindows);
 
-  for (final width in [380.0, 960.0]) {
+  for (final width in [380.0, 620.0, 960.0]) {
     testWidgets('fits at $width', (tester) async {
       if (Platform.environment['EXTERNAL_TOOLS_PNG'] != null) {
         await tester.runAsync(loadPngFonts);
