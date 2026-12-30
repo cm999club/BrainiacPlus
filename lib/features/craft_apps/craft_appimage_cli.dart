@@ -64,6 +64,10 @@ class CraftAppImageCli {
     }
     final image = File(install.path!);
     final cli = File(p.join(folder, app.cliName));
+    final programs = [
+      if (app.mcp?.cliNeedsApp ?? false) File(p.join(folder, app.id)),
+      cli,
+    ];
     final stamp = File(p.join(folder, 'from'));
     try {
       final stat = image.statSync();
@@ -72,11 +76,13 @@ class CraftAppImageCli {
       }
       final now =
           '${image.path}\n${stat.size}\n${stat.modified.millisecondsSinceEpoch}';
-      if (!cli.existsSync() ||
+      if (programs.any((f) => !f.existsSync()) ||
           !stamp.existsSync() ||
           stamp.readAsStringSync() != now) {
         Directory(folder).createSync(recursive: true);
-        await _takeOut(app, image.path, folder, cli);
+        for (final program in programs) {
+          await _takeOut(image.path, folder, program);
+        }
         stamp.writeAsStringSync(now);
       }
     } on FileSystemException catch (e) {
@@ -97,13 +103,8 @@ class CraftAppImageCli {
     );
   }
 
-  Future<void> _takeOut(
-    CraftApp app,
-    String image,
-    String folder,
-    File cli,
-  ) async {
-    final inside = 'usr/bin/${app.cliName}';
+  Future<void> _takeOut(String image, String folder, File program) async {
+    final inside = 'usr/bin/${p.basename(program.path)}';
     final work = Directory(folder).createTempSync('new-');
     try {
       final r = await _runner(image, ['--appimage-extract', inside], work.path);
@@ -114,7 +115,7 @@ class CraftAppImageCli {
         throw StateError('dentro ${p.basename(image)} non trovo $inside');
       }
       // Over the old one: a server still running keeps its own.
-      File(out).renameSync(cli.path);
+      File(out).renameSync(program.path);
     } on ProcessException catch (e) {
       throw StateError('${p.basename(image)} non parte: ${e.message}');
     } finally {

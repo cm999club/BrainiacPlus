@@ -163,12 +163,18 @@ List<String> _boxed(
     '--tmpfs', home,
     for (final dir in const ['.config', '.local/share', '.cache'])
       ...own('$home/$dir/${app.id}'),
+    if (app.mcp?.settingsDir case final dir?) ...own('$home/.config/$dir'),
     '--ro-bind-try', '$home/.config/ArtCraft', '$home/.config/ArtCraft',
     '--dir', launch.agents,
     ...own(launch.agents),
     for (final root in roots) ...own(root),
     // Una radice può essere la home intera: i segreti dell'app restano fuori.
     '--tmpfs', '$home/.brainiac',
+    if (app.mcp?.cliNeedsApp ?? false) ...[
+      '--ro-bind',
+      cli.replaceFirst(RegExp(r'-cli$'), ''),
+      cli.replaceFirst(RegExp(r'-cli$'), ''),
+    ],
     '--ro-bind', cli, cli,
     cli,
   ];

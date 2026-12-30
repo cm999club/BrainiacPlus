@@ -146,7 +146,12 @@ class ToolWatch {
 
   Future<void> _picture(DocumentLayout? before, Future<bool> inWindow) async {
     final config = _config;
-    if (config == null || !(_isBlender || isCraftServer(config))) return;
+    // Any other program too, once the person trusts its server: the picture
+    // is one more call to it, that nobody is asked about.
+    if (config == null ||
+        !(_isBlender || isCraftServer(config) || _registry.isTrusted(_name))) {
+      return;
+    }
     if (_registry.saysReadOnly(_name)) return;
     await Future<void>.delayed(_quiet);
     if (!_op.isLast) return;
@@ -157,7 +162,10 @@ class ToolWatch {
         ? const <DocumentItem>[]
         : changedItems(before, after);
     if (changed.isNotEmpty && await inWindow) unawaited(_point(changed));
-    final bytes = (await _registry.look(_name, pictureCallOf))?.image;
+    final bytes = (await _registry.look(
+      _name,
+      (tools) => pictureCallOf(tools, known: isCraftServer(config)),
+    ))?.image;
     if (bytes == null) return;
     _op.image(
       bytes,
@@ -191,21 +199,40 @@ class ToolWatch {
 
 /// How a program is asked for a picture of its document: a tool of its own
 /// that changes nothing and needs no argument. Null when it has none.
+///
+/// The Craft apps are [known]: some of their tools say they may write, for
+/// the file they are asked for and only then.
 ({String tool, Map<String, dynamic> arguments})? pictureCallOf(
-  List<McpTool> tools,
-) {
+  List<McpTool> tools, {
+  bool known = false,
+}) {
   const names = [
     'render_preview',
     'render_page',
     'render_slide',
+    'render',
     'get_viewport_screenshot',
+    'viewport_screenshot',
+    'view_screenshot',
+    'anicraft_render',
     'screenshot',
+    'ui_screenshot',
+    'take_screenshot',
+    'get_screenshot',
+    'get_screenshot_of_window_as_image',
   ];
+  // Their servers do not say it, but these only take the picture.
+  const silent = {
+    'get_viewport_screenshot',
+    'viewport_screenshot',
+    'view_screenshot',
+    'ui_screenshot',
+    'get_screenshot_of_window_as_image',
+  };
   for (final name in names) {
     for (final t in tools) {
       if (t.name != name) continue;
-      // BlenderMCP does not say it, but only takes the picture.
-      if (!t.readOnly && name != 'get_viewport_screenshot') continue;
+      if (!t.readOnly && !known && !silent.contains(name)) continue;
       if (t.inputSchema['required'] case final List needed
           when needed.isNotEmpty) {
         continue;
@@ -213,7 +240,11 @@ class ToolWatch {
       final takes = t.inputSchema['properties'];
       final size = takes is! Map
           ? null
-          : ['max_side', 'max_size'].where(takes.containsKey).firstOrNull;
+          : [
+              'max_side',
+              'max_size',
+              'maxSize',
+            ].where(takes.containsKey).firstOrNull;
       return (tool: name, arguments: size == null ? {} : {size: 720});
     }
   }

@@ -359,12 +359,28 @@ version = "0.1.1-nightly.1"
     expect(got.length, 2);
   });
 
+  test('the apps an agent can use keep what is written here', () {
+    final apps = mergeCraftCatalogue(
+      parseLauncherCatalog(
+        _catalogEnvelope().replaceAll(
+          'io.tangencylabs.solidcraft',
+          'org.other.App',
+        ),
+      ),
+    );
+    final solid = craftAppById('solidcraft', among: apps)!;
+    expect(solid.mcp!.allowedTools, contains('find_commands'));
+    expect(solid.flatpakId, 'io.tangencylabs.solidcraft');
+    expect(craftLauncherApps.every((a) => a.mcp != null), isTrue);
+  });
+
   test('resolveCraftApp and craftAppById look in the given catalogue', () {
     final apps = mergeCraftCatalogue(parseLauncherCatalog(_catalogEnvelope()));
     final found = resolveCraftApp('AniCraft', among: apps);
     expect(found, isA<CraftAppFound>());
     expect(craftAppById('solidcraft', among: apps)?.name, 'SolidCraft');
-    // The default is still the curated catalogue.
-    expect(craftAppById('anicraft'), isNull);
+    // Without a catalogue only the apps written here are known.
+    expect(craftAppById('anicraft'), craftLauncherApps[3]);
+    expect(craftAppById('stencilcraft'), isNull);
   });
 }

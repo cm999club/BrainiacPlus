@@ -42,7 +42,16 @@ class CraftMcpProfile {
     required this.allowedTools,
     this.rootsSince,
     this.how,
+    this.settingsDir,
+    this.cliNeedsApp = false,
   });
+
+  /// Whether its command line is only a door to the app's own program, and
+  /// does not start without it beside.
+  final bool cliNeedsApp;
+
+  /// The folder of the app's settings when it is not named after its id.
+  final String? settingsDir;
 
   /// Lista + esegui + ispeziona + apri + salva: pochi KB invece delle
   /// centinaia di schemi che ogni server espone (lightcraft da solo 168 KB).
@@ -142,7 +151,9 @@ class CraftApp {
     // Never from the Launcher's cache: it is not verified here, and for an
     // app written here it would change what `flatpak run` starts (and what
     // a file the agent hands over goes to).
-    flatpakId: curated ? _flatpakId : (_flatpakId ?? from._flatpakId),
+    flatpakId: curated || mcp != null
+        ? _flatpakId
+        : (_flatpakId ?? from._flatpakId),
   );
 
   String get cliName => '$id-cli';
@@ -411,6 +422,108 @@ const CraftApp craftLauncher = CraftApp(
   kind: CraftAppKind.launcher,
 );
 
+/// The apps that only the Launcher's catalogue shows, and that an agent can
+/// use too: their MCP profile, tried on their AppImages on 2026-12-30.
+const List<CraftApp> craftLauncherApps = [
+  CraftApp(
+    id: 'figcraft',
+    name: 'FigCraft',
+    labelIt: 'Design di interfacce e prototipi',
+    repo: 'storytold/figcraft',
+    curated: false,
+    mcp: CraftMcpProfile(
+      rootsSince: '0',
+      settingsDir: 'FigCraft',
+      allowedTools: [
+        'agent_folders',
+        'list_commands',
+        'run_command',
+        'inspect_document',
+        'open_file',
+        'save_file',
+        'export',
+      ],
+    ),
+  ),
+  CraftApp(
+    id: 'texturecraft',
+    name: 'TextureCraft',
+    labelIt: 'Texture painting 3D',
+    repo: 'storytold/texturecraft',
+    curated: false,
+    mcp: CraftMcpProfile(
+      rootsSince: '0',
+      allowedTools: [
+        'agent_folders',
+        'command_list',
+        'command_run',
+        'session_inspect',
+        'project_new',
+        'project_open',
+        'project_save',
+        'textures_export',
+      ],
+    ),
+  ),
+  CraftApp(
+    id: 'materialcraft',
+    name: 'MaterialCraft',
+    labelIt: 'Materiali procedurali',
+    repo: 'storytold/materialcraft',
+    curated: false,
+    mcp: CraftMcpProfile(
+      rootsSince: '0',
+      allowedTools: [
+        'agent_folders',
+        'command_list',
+        'command_run',
+        'session_inspect',
+        'graph_new',
+        'package_open',
+        'package_save',
+        'outputs_export',
+      ],
+    ),
+  ),
+  CraftApp(
+    id: 'anicraft',
+    name: 'AniCraft',
+    labelIt: 'Animazione vettoriale 2D',
+    repo: 'storytold/anicraft',
+    curated: false,
+    mcp: CraftMcpProfile(
+      rootsSince: '0',
+      allowedTools: [
+        'anicraft_commands',
+        'anicraft_run',
+        'anicraft_run_script',
+        'anicraft_document',
+        'anicraft_render',
+      ],
+    ),
+  ),
+  CraftApp(
+    id: 'solidcraft',
+    name: 'SolidCraft',
+    labelIt: 'CAD 3D parametrico',
+    repo: 'tangency-labs/solidcraft',
+    curated: false,
+    community: true,
+    flatpakId: 'io.tangencylabs.solidcraft',
+    mcp: CraftMcpProfile(
+      cliNeedsApp: true,
+      allowedTools: [
+        'find_commands',
+        'call_command',
+        'batch',
+        'inspect_design',
+        'measure',
+        'screenshot',
+      ],
+    ),
+  ),
+];
+
 /// Tutto ciò che può risultare installato: la suite e, in coda, il launcher.
 const List<CraftApp> craftCatalogue = [...craftSuite, craftLauncher];
 
@@ -420,6 +533,10 @@ const List<CraftApp> craftCatalogue = [...craftSuite, craftLauncher];
 CraftApp? craftAppById(String id, {List<CraftApp>? among}) {
   final q = id.trim().toLowerCase();
   for (final app in among ?? craftCatalogue) {
+    if (app.id == q) return app;
+  }
+  if (among != null) return null;
+  for (final app in craftLauncherApps) {
     if (app.id == q) return app;
   }
   return null;
