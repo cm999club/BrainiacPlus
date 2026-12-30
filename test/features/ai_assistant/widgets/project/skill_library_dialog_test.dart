@@ -45,6 +45,43 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('BrainiacPlus\'s own is on top and needs no network', (
+    tester,
+  ) async {
+    await open(tester, (_) async => fail('nothing to download'));
+    await tester.tap(
+      find.byKey(const ValueKey('skill-library-install-cinematic-scroll')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('skill-library-have-cinematic-scroll')),
+      findsOneWidget,
+    );
+    expect(
+      const ProjectSkillsService().list(project.path).single.name,
+      'cinematic-scroll',
+    );
+    expect(
+      File('${project.path}/.brainiac/skills/cinematic-scroll.js').existsSync(),
+      isTrue,
+    );
+  });
+
+  testWidgets('BrainiacPlus\'s own says when it could not be written', (
+    tester,
+  ) async {
+    File('${project.path}/.brainiac').writeAsStringSync('un file');
+    await open(tester, (_) async => null);
+    await tester.tap(
+      find.byKey(const ValueKey('skill-library-install-cinematic-scroll')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('skill-library-problem-cinematic-scroll')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('lists the 25; a skill already there says so', (tester) async {
     const ProjectSkillsService().save(project.path, 'tdd', 'mia');
     await open(tester, (_) async => null);

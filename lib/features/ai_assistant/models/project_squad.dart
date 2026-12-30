@@ -58,6 +58,7 @@ const Map<String, List<String>> kSquadByRecipe = {
   'web.vite-react': ['typescript-plus', 'interfaccia', 'tester'],
   'fullstack.next': ['typescript-plus', 'interfaccia', 'sicurezza', 'tester'],
   'site.static': ['testi', 'interfaccia', 'revisore'],
+  'site.scroll': ['testi', 'interfaccia', 'revisore'],
   'site.astro': ['testi', 'typescript-plus', 'interfaccia', 'revisore'],
   'extension.wxt': ['typescript-plus', 'interfaccia', 'sicurezza', 'tester'],
   'bot.telegram': ['typescript-plus', 'testi', ..._server],

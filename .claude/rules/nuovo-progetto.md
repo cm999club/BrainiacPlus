@@ -37,6 +37,11 @@ riconoscere la tecnologia di uno che c'è già. Codice in
   controller prima del primo commit; il wizard la mostra in una riga con
   «Cambia» (`team_field.dart`), mai come passo in più. `CreationRequest.team`
   null = quella di serie, vuota = nessuno.
+- **Ogni sito e ogni app web nasce con la skill «cinematic-scroll»** (scelta
+  dell'utente, 2026-12-30): `cinematic_scroll.dart` porta skill, motore e
+  pagina di partenza come testo, il controller li scrive in
+  `.brainiac/skills/` senza rete. Il corpo della skill resta sotto
+  `AgentToolExecutor.maxSkillChars`: oltre, un modello locale la legge tagliata.
 - I progetti sono **poliglotti**: niente che valga solo per Flutter.
 - Le app creative stanno dietro un pulsante per i tipi non creativi: flatpak
   si legge solo se serve.
@@ -45,7 +50,7 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 
 | Cosa | Passi |
 |---|---|
-| Una cosa da creare | un `ProjectOutcome` in `projectOutcomes`, le sue parole nelle cinque lingue (`outcome_words.dart`), un disegno (`outcome_art.dart`) il simbolo per l'iPhone (`ProjectCreation.swift`) e, se la ricetta non basta, la squadra (`kSquadByOutcome`) |
+| Una cosa da creare | un `ProjectOutcome` in `projectOutcomes`, le sue parole nelle cinque lingue (`outcome_words.dart`), un disegno (`outcome_art.dart`), il simbolo e il disegno per l'iPhone (`ProjectCreation.swift`, `ios_covers_test.dart`) e, se la ricetta non basta, la squadra (`kSquadByOutcome`) |
 | Uno stack | una `Recipe` in `catalogue.dart`, la sua squadra in `kSquadByRecipe` (`ai_assistant/models/project_squad.dart`), poi `dart run tool/recipe_smoke.dart --only <id>` |
 | Un linguaggio riconosciuto | una riga in `kindMarkers` + i suoi comandi (`project_kind.dart`) |
 | Un programma necessario | un `ToolSpec` coi pacchetti apt e la ricetta di `system_install.dart` per macOS e Windows |
@@ -55,6 +60,9 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 - Rust: `api.axum`, `cli.rust`, `library.rust`.
 - «Progetto creativo» (`AppType.creative`, `creative_recipes.dart`): solo file
   (`brief.md`, `assets/<app>/`, `exports/`), le app in `Recipe.craftApps`.
+- `site.scroll` («Sito animato») parte da una storia che scorre già:
+  `scroll.js` è lo stesso file che sta accanto alla skill, e
+  `tools/check_scroll.py` dice cosa non va negli attributi.
 - `creative.3d` e `creative.video` sono le creative con comandi: Sculta fa la
   forma, Blender tutto il resto, `node flusso3d.mjs` li guida
   (`sculta3d_files.dart`). È il flusso di tutti i progetti 3D (scelta
@@ -106,4 +114,5 @@ riconoscere la tecnologia di uno che c'è già. Codice in
   `2026-10-09-new-project-v2-design.md`,
   `2026-08-26-polyglot-projects-design.md`,
   `2026-10-18-wizard-rust-toolchains-design.md`,
-  `2026-12-24-sculta-3d-flow-design.md`.
+  `2026-12-24-sculta-3d-flow-design.md`,
+  `2026-12-30-cinematic-scroll-design.md`.

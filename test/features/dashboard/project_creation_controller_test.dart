@@ -166,6 +166,32 @@ void main() {
     expect(s.agentNote, 'In coda');
   });
 
+  group('cinematic scroll', () {
+    Future<String> make(String recipe) async {
+      final c = controller();
+      await c.start(
+        CreationRequest(
+          recipe: recipeById(recipe)!,
+          name: 'Demo App',
+          root: root.path,
+        ),
+      );
+      expect(c.state.phase, CreationPhase.done, reason: c.state.message);
+      return '${c.state.projectPath}/.brainiac/skills';
+    }
+
+    test('a site starts with the skill and its engine', () async {
+      final skills = await make('site.static');
+      expect(File('$skills/cinematic-scroll.md').existsSync(), isTrue);
+      expect(File('$skills/cinematic-scroll.js').existsSync(), isTrue);
+    });
+
+    test('what has no pages does not', () async {
+      final skills = await make('creative.docs');
+      expect(File('$skills/cinematic-scroll.md').existsSync(), isFalse);
+    });
+  });
+
   group('the team', () {
     List<String> agentsIn(String dir) => [
       for (final a in const ProjectAgentsService().list(dir)) a.id,

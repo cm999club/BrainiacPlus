@@ -132,6 +132,8 @@ class OutcomeArtPainter extends CustomPainter {
         _phoneApp(p);
       case OutcomeArt.site:
         _site(p);
+      case OutcomeArt.scrollSite:
+        _scrollSite(p);
       case OutcomeArt.webApp:
         _webApp(p);
       case OutcomeArt.account:
@@ -880,6 +882,41 @@ class OutcomeArtPainter extends CustomPainter {
         ..line(x + 4, 80, 14, h: 1.8, alpha: 0.35)
         ..grad(Rect.fromLTWH(x + 4, 65, 25, 6), radius: 1.5);
     }
+  }
+
+  /// A page taller than its window: the scene on screen lit, the one before
+  /// and the one after waiting above and below.
+  void _scrollSite(_Pen p) {
+    const r = Rect.fromLTWH(26, 22, 96, 56);
+    p
+      ..glass(const Rect.fromLTWH(34, 4, 80, 14), radius: 3)
+      ..line(40, 9.5, 30, h: 2.4, alpha: 0.35)
+      ..glass(const Rect.fromLTWH(34, 82, 80, 14), radius: 3)
+      ..line(40, 87.5, 42, h: 2.4, alpha: 0.35)
+      ..grad(r, radius: 5)
+      ..clipped(r, 5, () {
+        p
+          ..dot(const Offset(98, 40), 8, Colors.white.withValues(alpha: 0.85))
+          ..shape(const [
+            Offset(26, 66),
+            Offset(48, 50),
+            Offset(64, 62),
+            Offset(86, 46),
+            Offset(122, 68),
+            Offset(122, 78),
+            Offset(26, 78),
+          ], Neon.night.withValues(alpha: 0.55));
+      })
+      ..edge(r, radius: 5, alpha: 0.6)
+      ..line(33, 30, 34, h: 4, alpha: 0.95)
+      ..line(33, 37, 22, h: 2.4, alpha: 0.7)
+      ..fill(
+        const Rect.fromLTWH(131, 14, 3, 72),
+        Colors.white.withValues(alpha: 0.18),
+        radius: 1.5,
+      )
+      ..grad(const Rect.fromLTWH(131, 34, 3, 26), radius: 1.5)
+      ..gradDot(const Offset(132.5, 60), 4);
   }
 
   void _webApp(_Pen p) {

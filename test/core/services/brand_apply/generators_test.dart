@@ -375,6 +375,7 @@ void main() {
         'fullstack.next': ['readme', 'next.tokens', 'next.icons'],
         'site.astro': ['readme', 'astro.tokens', 'astro.icons'],
         'site.static': ['readme', 'static.tokens', 'static.icons'],
+        'site.scroll': ['readme', 'static.tokens', 'static.icons'],
         'extension.wxt': ['readme', 'wxt.icons'],
       };
       for (final entry in expected.entries) {

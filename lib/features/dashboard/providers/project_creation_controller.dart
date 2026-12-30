@@ -27,10 +27,13 @@ import '../../ai_assistant/services/agent_git_identity.dart'
 import '../../ai_assistant/services/project_agents_service.dart';
 import '../../ai_assistant/services/project_description_service.dart';
 import '../../ai_assistant/services/project_plan_service.dart';
+import '../../ai_assistant/services/skill_library.dart'
+    show installCinematicScroll;
 import '../../craft_apps/project_craft_link.dart';
 import '../../terminal/services/command_guard.dart';
 import '../controllers/projects_provider.dart';
 import 'last_creation.dart';
+import '../../../core/project_recipes/cinematic_scroll.dart';
 import '../../../core/project_recipes/postgres_addon.dart';
 import '../../../core/project_recipes/slug.dart';
 
@@ -659,6 +662,15 @@ class ProjectCreationController extends StateNotifier<CreationState> {
             'card «App creative».',
           );
         }
+      }
+      // How a page tells its story scrolling, ready for every site and web
+      // app. A refused write is a warning: «Skill → Dalla libreria» adds it.
+      if (hasCinematicScroll(recipe.type) &&
+          !installCinematicScroll(plan.targetPath)) {
+        _log(
+          'Non riesco a scrivere la skill «$cinematicScrollSkillName»: '
+          'aggiungila dal pannello «Skill», «Dalla libreria».',
+        );
       }
       // The team, before the first commit and before the first task: the
       // planner finds it already there. A refused write is a warning: the

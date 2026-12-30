@@ -25379,6 +25379,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get skLibraryOwn => 'By BrainiacPlus · MIT · installs offline';
+
+  @override
+  String get skLibraryScroll =>
+      'Sites and pages that play as you scroll, with the engine ready: no library to download.';
+
+  @override
   String get skLibrarySource => 'Open on skills.sh';
 
   @override
@@ -29178,6 +29185,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'part': 'Part to make',
       'phone_app': 'Phone app',
       'site': 'Website',
+      'scroll_site': 'Animated site',
       'web_app': 'Web app',
       'account_app': 'App with accounts and data',
       'desktop_app': 'Computer program',
@@ -29221,6 +29229,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'part': 'A dimensioned drawing, to print or to have made.',
       'phone_app': 'Runs on the phone and on the computer.',
       'site': 'A showcase, a portfolio, a blog.',
+      'scroll_site': 'A story that moves on as you scroll.',
       'web_app': 'A tool to use in the browser.',
       'account_app': 'People sign in and save their things.',
       'desktop_app': 'A window of its own, even offline.',
@@ -29264,6 +29273,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'part': 'a phone stand for the desk',
       'phone_app': 'family recipes, with the shopping list',
       'site': 'my pastry shop, with the menu and opening hours',
+      'scroll_site': 'my coffee roastery, from the bean to the cup',
       'web_app': 'a quote calculator for house painters',
       'account_app': 'bookings for the tennis courts',
       'desktop_app': 'the office\'s invoice archive',
@@ -29330,6 +29340,8 @@ class AppLocalizationsEn extends AppLocalizations {
           'A list to add to and remove from\nSearch\nReminders\nLight and dark theme',
       'site':
           'A first screen that says who you are\nPhoto gallery\nPrices or menu\nContacts and map',
+      'scroll_site':
+          'A scene that changes as you scroll\nThe product opening up\nA few words at the right moment\nA button to book or buy',
       'web_app':
           'A form to fill in\nResults in real time\nCharts\nExport to PDF',
       'account_app':
@@ -29404,6 +29416,8 @@ class AppLocalizationsEn extends AppLocalizations {
           'Run the app and show me what it looks like\nDesign the main screen\nAdd the first feature',
       'site':
           'Write the page\'s texts\nSuggest colours and fonts\nOpen the site and show me',
+      'scroll_site':
+          'Write the scenes of the story\nPut my product in the first scene\nOpen the site and show me',
       'web_app':
           'Run it and show me what it looks like\nDesign the main screen\nAdd the first feature',
       'account_app':

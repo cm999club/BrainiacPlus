@@ -105,6 +105,7 @@ public struct PhoneOutcome: Hashable, Sendable, Identifiable {
         "part": "gearshape",
         "phone-app": "apps.iphone",
         "site": "globe",
+        "scroll-site": "scroll",
         "web-app": "macwindow",
         "account-app": "person.crop.circle",
         "desktop-app": "desktopcomputer",

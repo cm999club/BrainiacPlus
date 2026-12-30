@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../services/project_kind.dart';
 import 'app_type.dart';
+import 'cinematic_scroll.dart';
 import 'creative_recipes.dart';
 import 'legacy_files.dart';
 import 'recipe.dart';
@@ -436,6 +437,37 @@ final List<Recipe> recipeCatalogue = List.unmodifiable([
     suggestions: const [
       'Aggiungi una sezione «Chi sono» e una con i contatti',
       'Rendi la pagina leggibile anche sul telefono',
+    ],
+  ),
+  Recipe(
+    id: 'site.scroll',
+    type: AppType.site,
+    kind: ProjectKind.web,
+    label: 'Sito animato in HTML',
+    blurb: 'Una storia che va avanti scorrendo, senza librerie né rete.',
+    verified: true,
+    requires: const [ToolReq('python3')],
+    files: (c) => {
+      ...cinematicSiteFiles(c),
+      'tools/check_links.py': _checkLinksPy,
+    },
+    shape: RunShape.server,
+    needsPort: true,
+    openPath: '/',
+    run: 'python3 -m http.server {port} --bind 127.0.0.1',
+    verify: 'python3 tools/check_links.py && python3 tools/check_scroll.py',
+    agentNotes:
+        'Static site that plays as the visitor scrolls: plain HTML and CSS, '
+        'no build step and no dependencies. Load the `cinematic-scroll` '
+        'skill before changing the story: it has the moves, the attributes '
+        'and the checks. The landscape in index.html is a starting point: '
+        'replace it with this project\'s own subject, scene by scene. Do not '
+        'rewrite scroll.js. `python3 tools/check_links.py` and `python3 '
+        'tools/check_scroll.py` are the checks. The server is started by the '
+        'app: never run it.',
+    suggestions: const [
+      'Scrivi le scene della storia, una riga per scena',
+      'Metti il mio prodotto al centro e fallo aprire scorrendo',
     ],
   ),
   Recipe(

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import '../../../core/project_recipes/cinematic_scroll.dart';
+import '../../../core/services/bookkeeping_io.dart';
 import 'project_skills_service.dart';
 
 /// «Libreria skill»: the most-installed agent skills on skills.sh with an
@@ -137,6 +139,22 @@ String? _yamlDescription(List<String> lines) {
     return v.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
   return null;
+}
+
+/// Writes BrainiacPlus's own «cinematic scroll» in the project at
+/// [projectPath], the skill and the engine beside it: nothing to download.
+/// False when a write was refused. The engine goes first: a skill that is
+/// there names a file that is there.
+bool installCinematicScroll(String projectPath) {
+  try {
+    final files = cinematicScrollSkillFiles.entries.toList().reversed;
+    for (final f in files) {
+      writeBookkeepingFile('$projectPath/${f.key}', f.value);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
 enum SkillInstallOutcome {
