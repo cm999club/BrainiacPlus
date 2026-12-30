@@ -259,7 +259,7 @@ class _IslandMenuState extends ConsumerState<IslandMenu> {
       () => BarPlaces.push(context, AppRoutes.usage),
       trailing: const _Saved(),
     ),
-    if (supportsPanelWindows)
+    if (canDetachPanels)
       _Spot(
         AppIcons.appWindow,
         t.barDetachMachine,

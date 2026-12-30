@@ -41,7 +41,7 @@ regola «uno solo alla volta» del 27 dicembre
 |---|---|---|
 | Linux, GNOME | estensione | GNOME Shell 46 senza schermo, con l'app vera; la 50 no |
 | macOS | finestra trasparente del runner, `CoreWindow.swift` | disegno e logica nei test; il codice Swift solo letto dal parser, mai compilato né aperto |
-| Windows | finestra trasparente del runner, `core_window.cpp` | disegno e logica nei test; il C++ compilato con mingw, mai aperto |
+| Windows | finestra trasparente del runner, `core_window.cpp`, dal 2026-12-30 in un processo suo (`core_process.cpp`) | aperta dal runner di GitHub a ogni build; su un PC vero faceva cadere l'app finché stava nel suo processo |
 | Altri desktop Linux | sfera del Binario | test |
 | Android, iPhone, iPad | quello della loro app | non toccati |
 

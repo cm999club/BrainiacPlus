@@ -390,7 +390,9 @@ class _CodeGraphScreenState extends ConsumerState<CodeGraphScreen> {
       id: 'window',
       label: _t.cgInWindow,
       icon: AppIcons.open,
-      appliesTo: (u) => _kindOf(u) == CodeUnitKind.file,
+      appliesTo: (u) =>
+          _kindOf(u) == CodeUnitKind.file &&
+          (canDetachPanels || widget.openWindow != null),
       run: _openInWindow,
     ),
     // La nota del file nel vault Obsidian (F6 spec §9.4), dove c'è.

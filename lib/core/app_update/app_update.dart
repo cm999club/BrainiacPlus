@@ -99,7 +99,7 @@ const kAndroidTesterBuild = bool.fromEnvironment('BRAINIAC_ANDROID_TESTER');
 
 /// [InstallKind] dall'eseguibile che gira ([executable], il percorso vero)
 /// e dalla home della persona. Solo su Linux ([linux]) l'app si aggiorna
-/// da sola: i pacchetti per macOS e Windows sono zip da rimettere a mano.
+/// da sola: su macOS e Windows si scarica il file nuovo dalla release.
 InstallKind installKindOf({
   required String executable,
   required String? home,

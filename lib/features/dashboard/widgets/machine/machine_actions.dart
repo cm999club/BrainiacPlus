@@ -121,7 +121,7 @@ class MachineActionsBar extends ConsumerWidget {
           );
         },
       ),
-      if (supportsPanelWindows)
+      if (canDetachPanels)
         MachineAction(
           label: l10n.machineDetach,
           icon: LucideIcons.appWindow,
