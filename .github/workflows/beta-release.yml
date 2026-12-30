@@ -180,6 +180,21 @@ jobs:
         run: |
           New-Item -ItemType Directory release | Out-Null
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath release/brainiac-plus-windows-x64-unsigned.zip
+      - name: Installer
+        shell: pwsh
+        run: tool/packaging/windows/build_setup.ps1 -Version $env:NAME -OutDir release
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+      - name: Install it, open it, update it, remove it
+        shell: pwsh
+        run: tool/packaging/windows/try_setup.ps1 -Setup release/brainiac-plus-windows-x64-setup.exe -Pictures pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-setup-pictures
+          path: pictures/
+          if-no-files-found: ignore
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows
@@ -299,9 +314,10 @@ jobs:
           set -euo pipefail
           ( cd release && sha256sum -- * > SHA256SUMS && cat SHA256SUMS )
           if [ "$STABLE" = true ]; then
-            # The site and the README point to these four: a stable has them all.
+            # The site and the README point to these: a stable has them all.
             for f in brainiac-plus_amd64.deb brainiac-plus-linux-x64.tar.gz \
-              brainiac-plus-macos.zip brainiac-plus-windows-x64-unsigned.zip; do
+              brainiac-plus-macos.zip brainiac-plus-windows-x64-setup.exe \
+              brainiac-plus-windows-x64-unsigned.zip; do
               [ -e "release/$f" ] || { echo "::error::$f is missing: no stable without it"; exit 1; }
             done
             gh release create "v$NAME" release/* --repo "$GITHUB_REPOSITORY" \
@@ -315,6 +331,10 @@ jobs:
             echo "Versione di prova, costruita da sola a ogni modifica del progetto. Può avere difetti: la versione finita è l'[ultima stabile](https://github.com/$GITHUB_REPOSITORY/releases/latest)."
             echo
             echo "Per riceverla dall'app: Impostazioni → Sistema → AGGIORNAMENTI → Beta. Su Linux si installa da lì; su Mac e Windows si scarica da questa pagina."
+            if [ -e release/brainiac-plus-windows-x64-setup.exe ]; then
+              echo
+              echo "Su Windows: apri \`brainiac-plus-windows-x64-setup.exe\`, che installa l'app con tutto ciò che le serve per aprirsi; per aggiornare, apri quello nuovo. Non è firmato: Windows può chiedere conferma."
+            fi
             if [ -e release/brainiac-plus-android-arm64.apk ]; then
               echo
               echo "Su Android: \`brainiac-plus-android-arm64.apk\` si installa una volta da qui, poi l'app si aggiorna da sola quando tocchi «Aggiorna»."

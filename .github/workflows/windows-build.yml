@@ -11,6 +11,7 @@ on:
     paths:
       - 'lib/**'
       - 'windows/**'
+      - 'tool/packaging/windows/**'
       - 'test/windows/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
@@ -44,6 +45,26 @@ jobs:
       - name: Git and .env writers in plain mode
         run: flutter test test/windows
       - run: flutter build windows --release
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = (Select-String '^version: *([\d.]+)' pubspec.yaml).Matches[0].Groups[1].Value
+          tool/packaging/windows/build_setup.ps1 -Version $version -OutDir setup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BrainiacPlus-windows-x64-setup
+          path: setup/
+          retention-days: 3
+      - name: Install it, open it, update it, remove it
+        shell: pwsh
+        run: tool/packaging/windows/try_setup.ps1 -Setup setup/brainiac-plus-windows-x64-setup.exe -Pictures pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-setup-pictures
+          path: pictures/
+          if-no-files-found: ignore
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         with:
           name: BrainiacPlus-windows-x64-unsigned

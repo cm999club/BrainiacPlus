@@ -30,7 +30,7 @@ use it on a Mac, an iPhone and an iPad too**.
 | **Linux** x64 | [`.deb`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus_amd64.deb) (Ubuntu 22.04+, Debian 12+) or [`.tar.gz`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-linux-x64.tar.gz) (other distros, then `./install.sh`) | Used every day; the reference system |
 | **macOS** (Apple Silicon) | [`.zip`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-macos.zip), signed and checked by Apple, see below | Opened on a real M1; the latest fixes only on GitHub's Macs |
 | **iPhone and iPad** (iOS / iPadOS 17+) | [Join the TestFlight beta](https://testflight.apple.com/join/eUnYjdx2), see below | Early test: we need your reports |
-| **Windows** x64 | [`.zip`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-windows-x64-unsigned.zip), unzip and run `brainiac_plus.exe` | Builds and passes its checks; not yet tried on a real PC |
+| **Windows** x64 | [`.zip`](https://github.com/cm999club/BrainiacPlus/releases/latest/download/brainiac-plus-windows-x64-unsigned.zip), unzip and run `brainiac_plus.exe`; the [betas](https://github.com/cm999club/BrainiacPlus/releases) also have an installer, `brainiac-plus-windows-x64-setup.exe`, which brings everything the app needs to open | Builds and passes its checks; not yet tried on a real PC |
 | **Android** | Not in the store yet; you can build it from source | Same app as the desktop, with the phone interface |
 
 Every file is listed in the release's `SHA256SUMS`. For local AI you also need

@@ -21,7 +21,8 @@ prepara una release. Codice in `lib/core/app_update/` (Dart puro, IO in
 ## Da non rompere
 
 - I nomi dei file di una release sono **fissi**: `brainiac-plus_amd64.deb`,
-  `brainiac-plus-linux-x64.tar.gz`, `brainiac-plus-android-arm64.apk` e
+  `brainiac-plus-linux-x64.tar.gz`, `brainiac-plus-android-arm64.apk`,
+  `brainiac-plus-windows-x64-setup.exe` e
   `SHA256SUMS`, che elenca proprio quei nomi. Con un altro nome l'aggiornamento dall'app non parte.
 - Una release segnata «pre-release» non compare in `releases/latest`: chi sta
   su Stabile non la vede.
@@ -60,7 +61,7 @@ Solo su richiesta scritta dell'utente.
    (un file per versione, «vX.Y.Z.md»), unisci.
 2. Avvia a mano `beta-release` sul main con `stable`: costruisce, firma e lascia
    una **bozza** con le note. Si ferma se la versione non è nuova, se mancano le
-   note o uno dei quattro file che il sito e il README scaricano.
+   note o uno dei file che il sito e il README scaricano.
 3. Prova i file della bozza, poi pubblicala come release normale, non
    «pre-release»: il tag nasce lì.
 
@@ -96,8 +97,8 @@ Solo su richiesta scritta dell'utente.
 - **Linux**: l'app si aggiorna da sola (`.deb` e `.tar.gz`).
 - **macOS**: firmata e controllata da Apple (sezione sotto). Si controlla dal
   pulsante e si scarica dalla pagina della release.
-- **Windows**: il pacchetto non è firmato. Come sul Mac, si scarica dalla
-  pagina della release.
+- **Windows**: installer e zip, non firmati (sezione sotto). Come sul Mac, si
+  scarica dalla pagina della release.
 - **Android**: due build della stessa app (sezione sotto).
 - **iPhone e iPad** passano da TestFlight e dall'App Store.
 
@@ -148,9 +149,31 @@ Solo su richiesta scritta dell'utente.
 - La prima stabile firmata è la 2.3.0. I nomi dei file che il sito scarica
   stanno in `src/content/brainiacplus.ts` del suo repository.
 
+## Installer di Windows (scelta dell'utente, 2026-12-30)
+
+- **Un `.exe` solo con tutto ciò che serve per aprirsi**: nessuno deve
+  installare a mano Visual C++. `tool/packaging/windows/`: `brainiac-plus.iss`
+  (Inno Setup), `build_setup.ps1`, `try_setup.ps1`.
+- Il runtime C++ di Microsoft sta nella cartella dell'app, zip compreso
+  (`windows/CMakeLists.txt`), così non chiede l'amministratore. Non si aggiorna
+  da sé: lo rinnova ogni release.
+- WebView2 (le pagine web dentro l'app) lo mette l'installer solo se manca,
+  scaricandolo da Microsoft; se non riesce lo dice e l'app si apre lo stesso.
+- I programmi facoltativi (Git, Docker, Ollama…) non stanno nell'installer: li
+  propongono il primo avvio e la pagina «Dipendenze», che valgono su ogni
+  sistema.
+- Si installa per la sola persona in `%LOCALAPPDATA%\Programs\BrainiacPlus`;
+  quello nuovo si installa sopra. L'`AppId` non cambia mai. Toglierlo non
+  tocca `~/.brainiac` né i progetti.
+- `try_setup.ps1` lo prova a ogni build (installa, apre, aggiorna, toglie) e
+  lascia le schermate; toglie WebView2 dalla macchina, quindi gira solo su
+  GitHub.
+- Senza firma SmartScreen avvisa: un installer non cambia questo.
+
 ## Prove
 
 - `test/macos/signed_app_guard_test.dart`.
+- `test/windows/setup_package_test.dart`.
 - `test/core/app_update/`, `test/features/phone/update/`,
   `test/android/tester_apk_guard_test.dart`.
 
