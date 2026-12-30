@@ -578,7 +578,7 @@ void _roundTwo() {
         agentRunner: RecordingAgent(proj).runner(),
         agentMode: () => AgentMode.agent,
         activeProject: () => proj.path,
-        enqueueBackground: (prompt, {required planMode}) {
+        enqueueBackground: (prompt, {required planMode, words}) {
           queued.add(prompt);
           return 'bgtask:1';
         },

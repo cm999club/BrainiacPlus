@@ -111,9 +111,14 @@ abstract final class ControlAction {
   /// Open in the app what a notice is about: `{id}`.
   static const coreOpenNotice = 'coreOpenNotice';
 
-  /// The answer to a plain question: `{request, option}`. An approval is
-  /// never answered from here (core_notices.dart, answerableHere).
+  /// The answer to a plain question: `{request, option}`. Never to an
+  /// approval (core_notices.dart, answerableHere).
   static const coreAnswer = 'coreAnswer';
+
+  /// A button of an approval was pressed: `{request}`. From the Core's own
+  /// window also `{yes, title, text}`; over the session bus those would
+  /// prove nothing, and the app asks the shell (companionVerdict).
+  static const coreVerdict = 'coreVerdict';
 
   /// «Progetto» and «Chat» in the Core's panel.
   static const coreNewProject = 'coreNewProject';

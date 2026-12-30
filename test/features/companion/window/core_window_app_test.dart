@@ -31,6 +31,7 @@ const _words = {
   'silence': 'Scrivi qui sotto, o premi il microfono e parla.',
   'readAll': 'Segna tutto letto',
   'read': 'Segna letto',
+  'later': 'Più tardi',
   'unread': '4 avvisi da leggere',
   'hint': 'Scrivi al Core…',
   'send': 'Invia',
@@ -41,6 +42,23 @@ const _words = {
   'unmute': 'Mostra gli avvisi nuovi',
   'ear': 'Ascolta sempre',
   'earOff': 'Smetti di ascoltare',
+};
+
+const _approval = {
+  'id': 'ask:w',
+  'kind': 'ask',
+  'head': 'Aspetta te',
+  'title': 'WhatsApp: inviare al gruppo Amici del forno',
+  'detail': '',
+  'act': "Vedi nell'app",
+  'approve': {
+    'request': 'w',
+    'title': 'WhatsApp: inviare al gruppo Amici del forno',
+    'text': 'Il sito è online',
+    'note': 'Lo chiede il lavoro in background «manda al gruppo»',
+    'yes': 'Invia',
+    'no': 'Non inviare',
+  },
 };
 
 const _notices = [
@@ -333,6 +351,46 @@ void main() {
     await tell(t, ControlCenterWire.core, jsonEncode({'v': 1, 'on': false}));
   });
 
+  testWidgets('an approval stays beside her until it is answered', (t) async {
+    await start(t);
+    List<Map<String, Object?>> pressed() =>
+        actions().where((a) => a['name'] == ControlAction.coreVerdict).toList();
+    await tell(
+      t,
+      ControlCenterWire.core,
+      _frame({
+        'notices': [_approval],
+      }),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text('Il sito è online'), findsOneWidget);
+    // Too soon: a click meant for something else.
+    await t.tap(find.text('Invia'));
+    expect(pressed(), isEmpty);
+    await t.pump(const Duration(seconds: 30));
+    await t.tap(find.text('Invia'));
+    expect(pressed().single, {
+      'name': 'coreVerdict',
+      'request': 'w',
+      'yes': true,
+      'title': _approval['title'],
+      'text': 'Il sito è online',
+    });
+    await t.tap(find.text('Non inviare'));
+    expect(pressed().last['yes'], isFalse);
+    // Put aside, it waits in the panel.
+    await t.tap(find.bySemanticsLabel('Più tardi'));
+    await t.pump();
+    expect(find.text('Il sito è online'), findsNothing);
+    await t.tap(find.byKey(const ValueKey('core.window.body')));
+    await t.pump();
+    expect(find.text('Il sito è online'), findsOneWidget);
+    await tell(t, ControlCenterWire.core, _frame({'notices': <Object?>[]}));
+    await t.pump();
+    expect(find.text('Il sito è online'), findsNothing);
+    await tell(t, ControlCenterWire.core, jsonEncode({'v': 1, 'on': false}));
+  });
+
   // CORE_WINDOW_PNG=<folder>: the window as macOS and Windows would show it.
   final out = Platform.environment['CORE_WINDOW_PNG'];
   testWidgets('pictures', skip: out == null, (t) async {
@@ -382,6 +440,18 @@ void main() {
       });
     }
 
+    await tell(t, ControlCenterWire.core, _frame({'notices': const []}));
+    await tell(
+      t,
+      ControlCenterWire.core,
+      _frame({
+        'mood': 'ask',
+        'label': 'Serve una risposta',
+        'notices': [_approval],
+      }),
+    );
+    await t.pump(const Duration(seconds: 1));
+    await shot('0-autorizzazione');
     await tell(t, ControlCenterWire.core, _frame({'notices': const []}));
     await tell(t, ControlCenterWire.core, _frame());
     await shot('1-avviso');

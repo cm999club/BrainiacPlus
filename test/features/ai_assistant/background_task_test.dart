@@ -5,6 +5,7 @@ import 'package:brainiac_plus/features/ai_assistant/models/agent_ref.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/autopilot_meter.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/person_order.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/task_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,6 +42,27 @@ void main() {
       expect(base.copyWith(status: TaskStatus.failed).isActive, isFalse);
       expect(base.copyWith(status: TaskStatus.cancelled).isActive, isFalse);
       expect(base.copyWith(status: TaskStatus.interrupted).isActive, isFalse);
+    });
+
+    test('the person\'s order and the chat it came from survive a restart', () {
+      final at = DateTime.utc(2026, 12, 30, 19);
+      final task = BackgroundTask(
+        id: 'o',
+        projectPath: null,
+        prompt: 'p',
+        planMode: false,
+        status: TaskStatus.queued,
+        createdAt: at,
+        order: PersonOrder('manda a Marco', at),
+        chatSession: 'chat-1',
+      );
+      final back = BackgroundTask.fromJson(
+        task.copyWith(status: TaskStatus.running).toJson(),
+      );
+      expect(back.order!.words, 'manda a Marco');
+      expect(back.order!.at.toUtc(), at);
+      expect(back.chatSession, 'chat-1');
+      expect(BackgroundTask.fromJson(base.toJson()).order, isNull);
     });
 
     test('JSON round-trips every field', () {

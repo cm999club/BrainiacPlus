@@ -58,6 +58,14 @@ typedef void (*ShellPanelHandsDone)(const gchar* answer, const gchar* code,
 void shell_panel_call_hands(ShellPanel* self, const gchar* request,
                             ShellPanelHandsDone done, gpointer user_data);
 
+// The same call for a `verdict`: which button of an approval the person
+// pressed on the Core. It goes only to the process that is the desktop's
+// shell (it also owns org.gnome.Shell), by its unique name: any program can
+// take the extension's name while the extension is not there. Otherwise
+// "absent".
+void shell_panel_call_shell(ShellPanel* self, const gchar* request,
+                            ShellPanelHandsDone done, gpointer user_data);
+
 // Whether the extension is there now.
 gboolean shell_panel_hosted(ShellPanel* self);
 

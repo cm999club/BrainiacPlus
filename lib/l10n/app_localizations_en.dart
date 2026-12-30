@@ -25017,7 +25017,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waLinkedBody =>
-      'BrainiacPlus never replies by itself: a message goes out only when you ask for it and confirm it.';
+      'BrainiacPlus never replies by itself: a message goes out only when you order it. If the recipient or the order is not clear, it asks you first.';
 
   @override
   String get waRowNumber => 'Number';
@@ -25094,7 +25094,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wapIntro =>
-      'Here are the drafts you asked for, the scheduled sends, who is waiting for your reply and what went out. Nothing goes out by itself: you press «Send».';
+      'Here are the drafts you asked for, the scheduled sends, who is waiting for your reply and what went out. BrainiacPlus never replies by itself: a message goes out only if you order it.';
+
+  @override
+  String get wapOnOrder => 'Send by itself when you order it';
+
+  @override
+  String get wapOnOrderNote =>
+      'If you write who to send to and what, the message goes out without asking you to confirm. If the name is not quite right, or the order is not clear, you see the box first and you decide. No automatic replies.';
 
   @override
   String get wapDrafts => 'DRAFTS';
@@ -26154,6 +26161,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coreDecide => 'See and decide';
+
+  @override
+  String get coreSeeInApp => 'See in the app';
+
+  @override
+  String get coreLater => 'Later';
+
+  @override
+  String coreAskedBy(String job) {
+    return 'Asked by the background job “$job”';
+  }
 
   @override
   String coreNoticeUpdate(String version) {

@@ -69,6 +69,8 @@ class _QueueStub extends BackgroundAgentQueue {
     List<String> requiredQa = const [],
     AgentRef? agent,
     TaskOrigin origin = TaskOrigin.person,
+    String? words,
+    String? chatSession,
   }) {
     final id = 'bgtask:${++_n}';
     state = state.copyWith(

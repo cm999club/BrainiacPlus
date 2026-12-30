@@ -55,6 +55,15 @@ void main() {
     expect(loaded[1].intent, 'action');
   });
 
+  test('the end of a job is added to a conversation that is still there, '
+      'never to one that was deleted', () async {
+    await store().appendIfThere([msg('x', 'fine')]);
+    expect(file.existsSync(), isFalse);
+    await store().save([msg('a', 'ciao')]);
+    await store().appendIfThere([msg('x', 'fine')]);
+    expect((await store().load()).map((m) => m.id), ['a', 'x']);
+  });
+
   test('a corrupt file is treated as empty, not a crash', () async {
     await file.writeAsString('{ this is not json ]');
     expect(await store().load(), isEmpty);

@@ -1,4 +1,5 @@
 import 'outgoing_scrub.dart' show scrubSecretValues;
+import '../models/person_order.dart';
 import '../models/task_origin.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -123,6 +124,12 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
   /// recorded already.
   final void Function(BackgroundTask task, List<AgentStep> steps)? onFinished;
 
+  /// What the app itself saw of a run that ended well: a line for the top
+  /// of its summary, and why it did not do what was ordered. With a
+  /// [failure] the task is failed, whatever the model says.
+  final ({String? line, String? failure}) Function(BackgroundTask task)?
+  aftermath;
+
   /// Called with the id of every task that leaves the list — dismissed, or
   /// trimmed past [maxFinished] — so what belongs to it (its undo record)
   /// can go too.
@@ -194,6 +201,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
     required BackgroundTaskStore store,
     this.onCompleted,
     this.onFinished,
+    this.aftermath,
     this.onRemoved,
     this.guard,
     DateTime Function()? now,
@@ -456,6 +464,10 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
   ///
   /// [origin]: who started the task; a program's work stays local in a
   /// cloud project.
+  ///
+  /// [words]: what the person wrote, when [prompt] is theirs and not a
+  /// model's or a program's; [chatSession]: the conversation that hears how
+  /// it ended.
   String enqueue(
     String prompt, {
     String? projectPath,
@@ -463,6 +475,8 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
     List<String> requiredQa = const [],
     AgentRef? agent,
     TaskOrigin origin = TaskOrigin.person,
+    String? words,
+    String? chatSession,
   }) => _add(
     prompt,
     projectPath: projectPath,
@@ -470,6 +484,10 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
     requiredQa: requiredQa,
     agent: agent,
     origin: origin,
+    order: words == null || origin != TaskOrigin.person
+        ? null
+        : PersonOrder(words, _now()),
+    chatSession: chatSession,
   );
 
   /// [enqueue], and [agentMandate]: how far that agent may go at most,
@@ -484,6 +502,8 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
     AgentMandate? agentMandate,
     String? retriedFrom,
     TaskOrigin origin = TaskOrigin.person,
+    PersonOrder? order,
+    String? chatSession,
   }) {
     // Stored scrubbed: the planner, the run and «Riprova» read this text.
     final block = guard?.call(prompt);
@@ -506,6 +526,16 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
       finishedAt: block == null ? null : now,
       error: block,
       origin: origin,
+      order: order == null
+          ? null
+          : PersonOrder(
+              scrubSecretValues(
+                order.words,
+                projectPath: projectPath ?? agent?.projectPath,
+              ),
+              order.at,
+            ),
+      chatSession: chatSession,
     );
     _update((s) => s.copyWith(tasks: [...s.tasks, task]));
     // Chi l'ha messo in coda: «Riprova» o l'ufficio («Hai affidato») sono
@@ -811,8 +841,11 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
       agent: task.agent,
       agentMandate: task.agentMandate,
       retriedFrom: task.id,
-      // The same work: who started it does not change with «Riprova».
+      // The same work: who started it does not change with «Riprova», nor
+      // when they asked — a message already sent for it is not sent again.
       origin: task.origin,
+      order: task.order,
+      chatSession: task.chatSession,
     );
   }
 
@@ -950,9 +983,13 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
       // solo ricominciare.
       if (question != null && from != null) _saveSuspended(task.id, from);
       final finishedAt = _now();
+      final seen = wasCancelled || cutByEngine || asking
+          ? null
+          : aftermath?.call(_find(task.id)!);
+      final failure = engineError ?? seen?.failure;
       final status = wasCancelled
           ? TaskStatus.cancelled
-          : cutByEngine
+          : cutByEngine || failure != null
           ? TaskStatus.failed
           : asking
           ? TaskStatus.needsInput
@@ -961,11 +998,13 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
       _replace(
         current.copyWith(
           status: status,
-          error: engineError,
-          completed: result.completed,
+          error: failure,
+          completed: result.completed && failure == null,
           iterations: result.iterations,
           summary: asking
               ? (result.askText ?? askedLine(question!))
+              : seen?.line != null && seen?.failure == null
+              ? '${seen!.line}\n\n${result.summary}'
               : result.summary,
           // Le domande di questo giro, o nessuna: un giro che finisce senza
           // chiedere ha usato la risposta di prima.
@@ -976,7 +1015,7 @@ class BackgroundAgentQueue extends StateNotifier<BackgroundQueueState> {
           // Il misuratore finale del driver; senza, quello visto per ultimo.
           meter: result.meter ?? current.meter,
           outcome: classifyRun(
-            error: engineError,
+            error: failure,
             // Senza l'autopilota nessuno decide il codice: una domanda lo
             // è comunque.
             stopCode: asking

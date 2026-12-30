@@ -81,6 +81,10 @@ class CompanionInputs {
   final int agentsRunning;
   final bool needsYou;
 
+  /// A card waits for a yes or a no: it wins over the chat that waits with
+  /// it.
+  final bool asked;
+
   /// An agent finished, or broke, less than [kCompanionNewsLife] ago.
   final bool justDone;
   final bool justFailed;
@@ -110,6 +114,7 @@ class CompanionInputs {
     this.chatBusy = false,
     this.agentsRunning = 0,
     this.needsYou = false,
+    this.asked = false,
     this.justDone = false,
     this.justFailed = false,
     this.caption,
@@ -139,6 +144,7 @@ CompanionMood companionMoodOf(CompanionInputs x) {
   if (x.recording || x.level >= kCompanionVoiceFloor) {
     return CompanionMood.listening;
   }
+  if (x.asked) return CompanionMood.ask;
   if (x.transcribing || x.chatBusy) return CompanionMood.thinking;
   if (x.needsYou) return CompanionMood.ask;
   // The end of a task is told even while other agents go on.
@@ -202,15 +208,49 @@ Map<String, Object?> companionFrameOf(
           'kind': n.kind.name,
           ...?wordsOf?.call(n).toJson(),
           // Only what the Core may answer itself; the rest opens the app.
-          if (n.requestId != null) ...{
+          if (n.requestId != null && n.approval == null) ...{
             'request': n.requestId,
             'options': n.options,
           },
+          // Its own key: an extension that does not know it leaves the
+          // button that opens the app.
+          if (n.requestId != null && n.approval != null)
+            'approve': {
+              'request': n.requestId,
+              ...?wordsOf?.call(n).approve?.toJson(),
+            },
         },
     ],
     'talk': [
       for (final l in x.talk) {'you': l.you, 'text': l.text},
     ],
+  };
+}
+
+/// An approval as the Core shows it. [title] and [text] are what the person
+/// says yes to: the answer comes back with them, and they must be the same
+/// (companion_host.dart, companionDecide).
+class CompanionApprovalWords {
+  final String title;
+  final String text;
+  final String note;
+  final String yes;
+  final String no;
+
+  const CompanionApprovalWords({
+    required this.title,
+    required this.text,
+    required this.note,
+    required this.yes,
+    required this.no,
+  });
+
+  Map<String, Object?> toJson() => {
+    'title': title,
+    'text': text,
+    'note': note,
+    'yes': yes,
+    'no': no,
   };
 }
 
@@ -221,12 +261,14 @@ class CompanionNoticeWords {
   final String title;
   final String detail;
   final String act;
+  final CompanionApprovalWords? approve;
 
   const CompanionNoticeWords({
     required this.head,
     required this.title,
     required this.detail,
     required this.act,
+    this.approve,
   });
 
   Map<String, Object?> toJson() => {

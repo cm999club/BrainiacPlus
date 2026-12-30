@@ -36,8 +36,12 @@ void main() {
     });
   });
 
-  test('never to a group, never empty or too long', () {
-    expect(WhatsappDesk.refusalToSend(_group, 'ciao'), isNotNull);
+  test('to a person or a group, never a channel, empty or too long', () {
+    expect(WhatsappDesk.refusalToSend(_group, 'ciao'), isNull);
+    for (final kind in ['channel', 'status', 'broadcast', 'unknown']) {
+      final c = WaChat(id: 'x@newsletter', name: 'X', kind: kind);
+      expect(WhatsappDesk.refusalToSend(c, 'ciao'), isNotNull);
+    }
     expect(WhatsappDesk.refusalToSend(_marco, '   '), isNotNull);
     expect(
       WhatsappDesk.refusalToSend(_marco, 'x' * (WhatsappDesk.maxText + 1)),
@@ -119,9 +123,39 @@ void main() {
       expect(desk.outbox.log().single.error, isNotNull);
     });
 
-    test('a group is never sent to, and nothing reaches OpenWA', () async {
+    test('a scheduled send to a group stays for the group', () async {
+      await desk.schedule(_group, 'si gioca', DateTime(2026, 12, 13, 11));
+      now = DateTime(2026, 12, 13, 11, 1);
+      expect((await desk.sendDue()).single.ok, isTrue);
+      expect((wa.requests.last.body as Map)['chatId'], _group.id);
+    });
+
+    test('writtenSince: sent or waiting, never what failed', () async {
+      final before = now;
+      expect(desk.writtenSince(_marco, before), isFalse);
+      await desk.send(_marco, 'ciao', via: 'order');
+      expect(desk.writtenSince(_marco, before), isTrue);
+      expect(desk.writtenSince(_group, before), isFalse);
+      expect(
+        desk.writtenSince(_marco, before.add(const Duration(minutes: 1))),
+        isFalse,
+      );
+      await desk.schedule(_group, 'si gioca', DateTime(2026, 12, 13, 11));
+      expect(desk.writtenSince(_group, before), isTrue);
+    });
+
+    test('sends on order unless the person turned it off', () async {
+      expect(desk.store.sendsOnOrder, isTrue);
+      await desk.store.setSendsOnOrder(false);
+      expect(desk.store.sendsOnOrder, isFalse);
+      await desk.store.setSendsOnOrder(true);
+      expect(desk.store.sendsOnOrder, isTrue);
+    });
+
+    test('a channel is never sent to, and nothing reaches OpenWA', () async {
+      const channel = WaChat(id: 'n@newsletter', name: 'N', kind: 'channel');
       await expectLater(
-        desk.send(_group, 'ciao', via: 'chat'),
+        desk.send(channel, 'ciao', via: 'chat'),
         throwsA(isA<OpenWaException>()),
       );
       expect(wa.requests, isEmpty);

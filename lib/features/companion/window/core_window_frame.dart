@@ -93,6 +93,7 @@ class CoreFrame {
                 options: [
                   if (n['options'] case final List o) ...o.whereType<String>(),
                 ],
+                approve: CoreFrameApproval.of(n['approve']),
               ),
       ],
       talk: [
@@ -118,6 +119,9 @@ class CoreFrameNotice {
   final String? request;
   final List<String> options;
 
+  /// Set only for an approval that may be decided here.
+  final CoreFrameApproval? approve;
+
   const CoreFrameNotice({
     required this.id,
     required this.kind,
@@ -127,9 +131,57 @@ class CoreFrameNotice {
     required this.act,
     this.request,
     this.options = const [],
+    this.approve,
   });
 
   bool get waits => kind == 'ask';
+}
+
+/// What the person says yes or no to, whole (see [CompanionApprovalWords]).
+class CoreFrameApproval {
+  final String request;
+  final String title;
+  final String text;
+  final String note;
+  final String yes;
+  final String no;
+
+  const CoreFrameApproval({
+    required this.request,
+    required this.title,
+    required this.text,
+    required this.note,
+    required this.yes,
+    required this.no,
+  });
+
+  /// A piece missing: nothing to decide here, the app has the card.
+  static CoreFrameApproval? of(Object? raw) {
+    if (raw is! Map) return null;
+    String? text(String k) => raw[k] is String && (raw[k] as String).isNotEmpty
+        ? raw[k] as String
+        : null;
+    final request = text('request');
+    final title = text('title');
+    final body = text('text');
+    final yes = text('yes');
+    final no = text('no');
+    if (request == null ||
+        title == null ||
+        body == null ||
+        yes == null ||
+        no == null) {
+      return null;
+    }
+    return CoreFrameApproval(
+      request: request,
+      title: title,
+      text: body,
+      note: text('note') ?? '',
+      yes: yes,
+      no: no,
+    );
+  }
 }
 
 /// How the person keeps the Core: its closed brain's centre from the corner

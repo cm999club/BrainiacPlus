@@ -887,7 +887,8 @@ export default class BrainiacPlusExtension extends Extension {
         // and moved here, decided by the app.
         this._hands = new CoreHands();
         this._core = new CoreCompanion(
-            () => this._hands?.pause(), this.path);
+            () => this._hands?.pause(), this.path,
+            verdict => this._hands?.record(verdict) ?? false);
     }
 
     disable() {

@@ -424,7 +424,12 @@ class _AgentCardState extends ConsumerState<AgentCard> {
     final text = _prompt.text.trim();
     if (text.isEmpty) return;
     final queue = ref.read(backgroundAgentQueueProvider.notifier);
-    final id = queue.enqueue(text, planMode: _plan, agent: seat.ref);
+    final id = queue.enqueue(
+      text,
+      planMode: _plan,
+      agent: seat.ref,
+      words: text,
+    );
     final task = ref
         .read(backgroundAgentQueueProvider)
         .tasks

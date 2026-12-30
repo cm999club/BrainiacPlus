@@ -8,6 +8,7 @@ import '../../../core/graph/blast_radius.dart';
 import '../../../core/graph/source_graph.dart';
 import '../../../core/graph/source_graph_scanner.dart' show sourceScanLists;
 import '../knowledge/graph_recorder.dart';
+import '../../../core/whatsapp/send_order.dart';
 import '../models/agent_mandate.dart';
 import '../models/agent_profile.dart';
 import '../models/agent_ref.dart';
@@ -562,7 +563,11 @@ class TeamOrchestrator {
           onTeamProgress: onTeamProgress,
         );
       }
-      if (resume == null && TeamPlanner.worthPlanning(task.prompt)) {
+      // A message to send is one gesture: split among three, each part said
+      // «fatto» and nobody sent it (seen on 2026-12-30).
+      if (resume == null &&
+          !SendOrder.asksToSend(task.order?.words ?? '') &&
+          TeamPlanner.worthPlanning(task.prompt)) {
         // Tasks saved before the queue scrubbed on enqueue still carry the
         // raw text: the planner reads it through the same filter.
         final plan = await planner.plan(

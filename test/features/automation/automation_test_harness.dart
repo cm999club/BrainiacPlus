@@ -362,6 +362,8 @@ class FakeAgentQueue extends BackgroundAgentQueue {
     List<String> requiredQa = const [],
     AgentRef? agent,
     TaskOrigin origin = TaskOrigin.person,
+    String? words,
+    String? chatSession,
   }) {
     final id = 'bgtask:${++_n}';
     final refused = refuse != null && prompt.contains(refuse!);

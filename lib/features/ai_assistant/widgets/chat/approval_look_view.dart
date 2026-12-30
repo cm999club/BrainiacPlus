@@ -161,16 +161,31 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
       ),
       const SizedBox(width: 10),
       Expanded(
-        child: Text(
-          _look.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.8),
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.3,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _look.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.8),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+              ),
+            ),
+            if (_r.askedBy case final job?)
+              Text(
+                context.l10n.coreAskedBy(job),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.65),
+                  fontSize: 12,
+                ),
+              ),
+          ],
         ),
       ),
       if (_look.risk != InteractionRisk.normal) _riskPill(context),

@@ -44,6 +44,14 @@ import 'ai_chat_controller.dart'
         buildAgenticRunner,
         buildOllamaChat,
         runSandboxProvider;
+import '../../../core/services/github/gh_client.dart' show ghAuthProvider;
+import '../../../core/whatsapp/send_order.dart';
+import '../../connections/git/git_providers.dart'
+    show gitClockProvider, gitHostsProvider, gitHttpProvider;
+import '../models/person_order.dart';
+import '../services/whatsapp_aftermath.dart';
+import '../services/whatsapp_tool.dart' show WhatsappDelivery;
+import 'background_connectors.dart';
 import 'background_run_log.dart';
 import 'code_map_providers.dart';
 import '../../settings/providers/decision_engine_providers.dart';
@@ -132,6 +140,8 @@ final backgroundAgentQueueProvider =
       // finisce senza un risultato (fallito, annullato), che non porta la
       // sua; mai ricalcolata dal progetto del compito.
       final workspaces = <String, String>{};
+      // I messaggi WhatsApp di ogni compito in corso, com'è finito ognuno.
+      final sent = <String, List<WhatsappDelivery>>{};
       AgentChat gated(AgentChat chat) => gateChat(
         chat,
         gate,
@@ -185,8 +195,15 @@ final backgroundAgentQueueProvider =
             if (exists) dir.delete(recursive: true).ignore();
           }).ignore();
         },
+        // Quello che l'app ha visto partire, non quello che il modello dice.
+        aftermath: (task) => whatsappAftermath(
+          sent[task.id] ?? const [],
+          ordered:
+              !task.planMode && SendOrder.asksToSend(task.order?.words ?? ''),
+        ),
         onFinished: (task, steps) {
           final root = workspaces.remove(task.id);
+          sent.remove(task.id);
           // Completed and needs-input runs were recorded, with their steps,
           // by onCompleted.
           if (task.status != TaskStatus.completed &&
@@ -205,6 +222,9 @@ final backgroundAgentQueueProvider =
                 );
           }
           ref.read(notificationServiceProvider).notifyTaskFinished(task);
+          if (taskEndLine(task) case final line?) {
+            ref.read(taskChatProvider)(task, line).ignore();
+          }
         },
         run:
             (
@@ -313,6 +333,16 @@ final backgroundAgentQueueProvider =
                   : const ProjectAgentsService().teamFor(projectPath);
               final inProject =
                   projectPath != null && !AgentRegistry.knows(projectPath);
+              // I connettori della persona e le loro conferme: card in chat e
+              // sul Core. Uno per compito, condivisi dai suoi sottoagenti.
+              final connectors = BackgroundConnectors.of(
+                ref,
+                task,
+                cloudEngine: cloudTask,
+                engineUrl: client(null).baseUrl,
+                signal: signal,
+                ledger: sent[task.id] = [],
+              );
               // One worker of this task: every subtask, and the single run,
               // is built here. [subagent] narrows it to a subagent's folders
               // and tools; the task's Plan mode is never its to change.
@@ -325,6 +355,7 @@ final backgroundAgentQueueProvider =
                 task.id,
                 _withCheckpoint(
                   checkpoint,
+                  order: task.order,
                   buildAgenticRunner(
                     runSandbox: ref.read(runSandboxProvider),
                     // Un passo creativo del piano vale anche in coda: aspetta
@@ -348,6 +379,19 @@ final backgroundAgentQueueProvider =
                     // Una run in coda non ha nessuno davanti al dialogo di
                     // polkit: niente escalation, per policy e non per caso.
                     attended: false,
+                    reachable: connectors.reachable,
+                    whatsapp: connectors.whatsapp,
+                    instagram: connectors.instagram,
+                    seo: connectors.seo,
+                    confirmMcpCall: connectors.confirmMcpCall,
+                    confirmPublish: connectors.confirmPublish,
+                    ghPublisher: connectors.ghPublisher,
+                    ghAuth: () => ref.read(ghAuthProvider.future),
+                    gitHosts: (
+                      accounts: () => ref.read(gitHostsProvider),
+                      open: ref.read(gitHttpProvider),
+                      now: ref.read(gitClockProvider),
+                    ),
                     // The goals and the review are for the task as asked;
                     // a team's slices are checked by its synthesis.
                     doneReview: persona == null && subagent == null,
@@ -567,9 +611,11 @@ AgenticRunner _withWorkspace(
 /// so one «Annulla» undoes the whole task, team subtasks included.
 AgenticRunner _withCheckpoint(
   FileCheckpoint? checkpoint,
-  AgenticRunner runner,
-) {
+  AgenticRunner runner, {
+  PersonOrder? order,
+}) {
   runner.executor.checkpoint = checkpoint;
+  runner.executor.order = order;
   return runner;
 }
 

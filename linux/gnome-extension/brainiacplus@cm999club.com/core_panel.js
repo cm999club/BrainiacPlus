@@ -5,11 +5,14 @@
 // words exchanged with the Core. Under both, a field to write to it. Every
 // word shown is the app's: this file lays out what the frame carries
 // (lib/features/companion/companion_frame.dart) and hands back what is
-// asked through `send`. A question may be answered here; what needs an
-// approval has only the button that opens it in the app, because an answer
-// that crosses the session bus must not be able to approve anything.
+// asked through `send`. A question may be answered here, and so may the
+// approvals the frame carries whole (`approve`): the answer to one of those
+// goes through `decide`, never as an action on the session bus, where any
+// program can speak (core.js). The others have only the button that opens
+// them in the app.
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
@@ -18,6 +21,11 @@ import {accentOf, paintGlyph} from './core_paint.js';
 export const PANEL_WIDTH = 360;
 export const POP_WIDTH = 300;
 const PANEL_HEIGHT = 440;
+// The tallest the text to approve gets before it scrolls.
+const APPROVE_HEIGHT = 150;
+// Under a card that has just come, a click meant for something else must not
+// decide.
+const ARM_US = 800 * 1000;
 
 const WHITE = [0.957, 0.949, 0.984, 0.94];
 const GLYPHS = {ask: 'hand', failed: 'warning', done: 'tick', update: 'down'};
@@ -105,8 +113,42 @@ function buttonRows(buttons) {
     return rows;
 }
 
+/** What the frame lets this notice decide here, or null. */
+export function approveOf(notice) {
+    const a = notice?.approve;
+    if (!a || typeof a !== 'object')
+        return null;
+    return ['request', 'title', 'text', 'yes', 'no']
+        .every(k => text(a[k]).length > 0) ? a : null;
+}
+
+// What leaves, whole: long, it scrolls in its box.
+function approveBox(approve) {
+    const words = label(approve.text, 'bp-core-approve-text');
+    const box = new St.BoxLayout({x_expand: true});
+    box.layout_manager.orientation = Clutter.Orientation.VERTICAL;
+    box.add_child(words);
+    const scroll = new St.ScrollView({
+        style_class: 'bp-core-approve', x_expand: true,
+        hscrollbar_policy: St.PolicyType.NEVER,
+        overlay_scrollbars: false,
+    });
+    scroll.set_child(box);
+    // A view that scrolls asks for no height of its own.
+    const width = POP_WIDTH - 104;
+    scroll.connect('notify::mapped', () => {
+        if (!scroll.mapped)
+            return;
+        const [, tall] = words.get_preferred_height(width);
+        scroll.height = Math.min(APPROVE_HEIGHT, Math.ceil(tall) + 18);
+    });
+    return scroll;
+}
+
 // One notice: its sign, what it is, and what can be done about it.
-function noticeRow(notice, words, send) {
+function noticeRow(notice, words, send, decide) {
+    const born = GLib.get_monotonic_time();
+    const approve = approveOf(notice);
     const kind = GLYPHS[notice.kind] ? notice.kind : 'done';
     const accent = accentOf(TONES[kind]);
     const row = new St.BoxLayout({style_class: 'bp-core-notice', x_expand: true});
@@ -122,6 +164,11 @@ function noticeRow(notice, words, send) {
     row.add_child(body);
     body.add_child(label(text(notice.head), 'bp-core-head', false));
     body.add_child(label(text(notice.title), 'bp-core-title'));
+    if (approve) {
+        body.add_child(approveBox(approve));
+        if (text(approve.note).length > 0)
+            body.add_child(label(approve.note, 'bp-core-note'));
+    }
     if (text(notice.detail).length > 0)
         body.add_child(label(text(notice.detail), 'bp-core-detail'));
 
@@ -129,6 +176,17 @@ function noticeRow(notice, words, send) {
     const request = text(notice.request);
     const options = request.length > 0
         ? list(notice.options).filter(o => text(o).length > 0) : [];
+    if (approve) {
+        for (const [word, yes, style] of [
+            [approve.yes, true, 'bp-core-choice bp-core-first'],
+            [approve.no, false, 'bp-core-choice'],
+        ]) {
+            buttons.push([word, () => {
+                if (GLib.get_monotonic_time() - born >= ARM_US)
+                    decide(approve, yes);
+            }, style]);
+        }
+    }
     for (const option of options) {
         buttons.push([option, () => send('coreAnswer', {request, option}),
             'bp-core-choice']);
@@ -136,7 +194,7 @@ function noticeRow(notice, words, send) {
     if (text(notice.act).length > 0) {
         buttons.push([notice.act,
             () => send('coreOpenNotice', {id: notice.id}),
-            options.length === 0 && notice.kind === 'ask'
+            !approve && options.length === 0 && notice.kind === 'ask'
                 ? 'bp-core-choice bp-core-first' : 'bp-core-choice']);
     }
     body.add_child(buttonRows(buttons));
@@ -158,8 +216,9 @@ function rgb(hex) {
 export class CorePanel {
     // `quiet` and `setQuiet`: whether new notices pop up, remembered by the
     // Core with its place.
-    constructor({send, quiet, setQuiet}) {
+    constructor({send, decide, quiet, setQuiet}) {
         this._send = send;
+        this._decide = decide;
         this._quiet = quiet;
         this._setQuiet = setQuiet;
         this._view = 'notices';
@@ -342,7 +401,7 @@ export class CorePanel {
                 continue;
             this._body.add_child(label(text(heading), 'bp-core-section', false));
             for (const n of some)
-                this._body.add_child(noticeRow(n, words, this._send));
+                this._body.add_child(noticeRow(n, words, this._send, this._decide));
         }
     }
 
@@ -377,11 +436,21 @@ export class CorePanel {
 }
 
 /** The card of one new notice, beside the closed Core. */
-export function popCard(notice, frame, send) {
+export function popCard(notice, frame, {send, decide, later}) {
     const card = new St.Bin({
         style_class: 'bp-core-panel bp-core-pop', reactive: true,
         width: POP_WIDTH,
     });
-    card.set_child(noticeRow(notice, wordsOf(frame), send));
+    const words = wordsOf(frame);
+    const row = noticeRow(notice, words, send, decide);
+    // One that waits for a yes stays until it is answered: this puts it
+    // aside, in the panel.
+    if (approveOf(notice)) {
+        const aside = iconButton('close', later, 'bp-core-small');
+        aside.y_align = Clutter.ActorAlign.START;
+        aside.accessible_name = text(words.later);
+        row.add_child(aside);
+    }
+    card.set_child(row);
     return card;
 }

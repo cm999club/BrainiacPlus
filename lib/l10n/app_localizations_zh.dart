@@ -23890,7 +23890,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get waLinkedBody => 'BrainiacPlus 从不自动回复：只有你要求并确认后，消息才会发出。';
+  String get waLinkedBody =>
+      'BrainiacPlus 从不自动回复：只有你下令时消息才会发出。如果收件人或指令不清楚，会先请你确认。';
 
   @override
   String get waRowNumber => '号码';
@@ -23964,7 +23965,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wapTitle => 'WhatsApp';
 
   @override
-  String get wapIntro => '这里有你要求的草稿、定时发送、等你回复的人以及已发出的消息。没有任何消息会自动发出：“发送”由你来点。';
+  String get wapIntro =>
+      '这里有你要求的草稿、定时发送、等你回复的人以及已发出的消息。BrainiacPlus 从不自动回复：只有你下令，消息才会发出。';
+
+  @override
+  String get wapOnOrder => '你下令时自动发送';
+
+  @override
+  String get wapOnOrderNote =>
+      '只要你写明发给谁、发什么，消息就会直接发出，不再请你确认。如果名字不完全对，或指令不清楚，会先显示确认框，由你决定。不会自动回复。';
 
   @override
   String get wapDrafts => '草稿';
@@ -24990,6 +24999,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coreDecide => '查看并决定';
+
+  @override
+  String get coreSeeInApp => '在应用中查看';
+
+  @override
+  String get coreLater => '稍后';
+
+  @override
+  String coreAskedBy(String job) {
+    return '后台任务“$job”提出的请求';
+  }
 
   @override
   String coreNoticeUpdate(String version) {
