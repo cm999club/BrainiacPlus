@@ -61,7 +61,7 @@ Future<Recipe> _buildable(Ref ref, PhoneProjectAsk ask) async {
     ask.recipe,
     if (ask.outcome?.recipeId == null)
       for (final r in recipesFor(ask.recipe.type))
-        if (r != ask.recipe) r,
+        if (r != ask.recipe && !r.experimental) r,
   ]);
   return ready.firstOrNull ?? ask.recipe;
 }

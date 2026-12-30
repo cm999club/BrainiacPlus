@@ -126,9 +126,9 @@ void main() {
   });
 
   group('kRulePacks', () {
-    test('25 packs, unique ids, no rule twice in a pack', () {
-      expect(kRulePacks, hasLength(25));
-      expect(kRulePacks.map((p) => p.id).toSet(), hasLength(25));
+    test('26 packs, unique ids, no rule twice in a pack', () {
+      expect(kRulePacks, hasLength(26));
+      expect(kRulePacks.map((p) => p.id).toSet(), hasLength(26));
       for (final p in kRulePacks) {
         final texts = p.rules.map((r) => normalizeRuleText(r.text)).toSet();
         expect(texts, hasLength(p.rules.length), reason: p.id);

@@ -530,12 +530,13 @@ class _StepPlanState extends ConsumerState<StepPlan>
   }
 
   /// The first stack of [type] whose tools are all there, [first] before the
-  /// others, then the recommended one; null when none can be built.
+  /// others, then the recommended one; null when none can be built. An
+  /// experimental one is the person's to pick, never the wizard's.
   Future<Recipe?> _firstBuildable(AppType type, {Recipe? first}) async {
     for (final r in [
       ?first,
       for (final r in recipesFor(type))
-        if (r != first) r,
+        if (r != first && !r.experimental) r,
     ]) {
       if (!mounted) break;
       try {

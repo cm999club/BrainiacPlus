@@ -63,6 +63,8 @@ riconoscere la tecnologia di uno che c'è già. Codice in
   del computer, e il progetto nasce con la guida `blood_files.dart` in
   `.brainiac/skills/`, anch'essa sotto `maxSkillChars`. Alzare la versione:
   spec `2026-12-30-blood-stack-design`.
+- Uno stack `experimental` lo sceglie solo la persona: wizard, telefono e
+  proposta non ci arrivano da soli (la proposta sì, se la persona lo nomina).
 - «Progetto creativo» (`AppType.creative`, `creative_recipes.dart`): solo file
   (`brief.md`, `assets/<app>/`, `exports/`), le app in `Recipe.craftApps`.
 - `site.scroll` («Sito animato») parte da una storia che scorre già:

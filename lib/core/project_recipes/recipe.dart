@@ -103,7 +103,9 @@ class Recipe {
   final bool recommended;
 
   /// Its scaffolder may turn interactive or change flags: shown with a
-  /// «Sperimentale» badge until the smoke tool has passed it.
+  /// «Sperimentale» badge until the smoke tool has passed it. A language
+  /// still changing is one too. The app never picks it by itself, not even
+  /// when it is the only one this computer can build: the person does.
   final bool experimental;
 
   /// Passed `tool/recipe_smoke.dart` (scaffold + its own verify).

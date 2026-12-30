@@ -333,7 +333,13 @@ class ProjectArchitect {
     AppType? pinned,
     CancelToken? cancel,
   }) async {
-    final offer = recipes ?? offeredRecipes;
+    // An experimental stack only for who names it.
+    final offer = [
+      for (final r in recipes ?? offeredRecipes)
+        if (!r.experimental ||
+            intent.toLowerCase().contains(r.label.toLowerCase()))
+          r,
+    ];
     try {
       final reply = await _ollama.chat(
         [
