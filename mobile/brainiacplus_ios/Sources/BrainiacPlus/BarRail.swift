@@ -291,6 +291,7 @@ struct CoreSheet: View {
             }
             .padding(14)
         }
+        .scrollDismissesKeyboard(.interactively)
         .lens(radius: 22)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Core")
