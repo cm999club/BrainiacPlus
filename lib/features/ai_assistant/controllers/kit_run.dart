@@ -4,6 +4,7 @@ import '../../../core/whatsapp/openwa_client.dart';
 import '../../../core/whatsapp/whatsapp_desk.dart';
 import '../../connections/whatsapp/whatsapp_providers.dart'
     show whatsappDeskProvider;
+import '../../settings/settings_paths.dart';
 import '../mcp/mcp_client.dart' show McpException;
 import '../mcp/mcp_providers.dart';
 import '../mcp/mcp_registry.dart';
@@ -98,7 +99,7 @@ void _checkServer(McpRegistry registry, KitServer server) {
     final why = registry.failures[server.name];
     throw KitUnavailable(
       'Il server MCP «${server.name}» non è collegato'
-      '${why == null ? '' : ' ($why)'}: controllalo in Impostazioni → MCP.',
+      '${why == null ? '' : ' ($why)'}: controllalo in $kSettingsMcpServers.',
     );
   }
   final chosen = server.tools;
