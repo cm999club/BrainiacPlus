@@ -693,7 +693,89 @@ void main() {
     );
     expect(r.ok, isFalse);
     expect(r.output, contains('chrome://inspect/#remote-debugging'));
-    expect(r.output, contains('switch'));
+  });
+
+  group('il permesso che Chrome chiede', () {
+    test('una chiamata che non cambia niente, per ogni motore', () async {
+      final pw = _FakeBackend();
+      await waitChromePermission(pw);
+      expect(pw.calls.single.$1, 'browser_tabs');
+      expect(pw.calls.single.$2, {'action': 'list'});
+      final dt = _FakeBackend()..backend = kBrowserBackendChromeDevtools;
+      await waitChromePermission(dt);
+      expect(dt.calls.single.$1, 'list_pages');
+      expect(pw.disposed + dt.disposed, 0);
+    });
+
+    test(
+      '«Annulla» (403) è un no: chiude il motore e non si riprova',
+      () async {
+        final b = _FakeBackend()
+          ..reply = (text: '### Error\nws … 403 Forbidden', isError: true);
+        await expectLater(
+          waitChromePermission(b),
+          throwsA(
+            isA<BrowserUnavailable>().having(
+              (e) => e.message,
+              'message',
+              contains('ha risposto di no'),
+            ),
+          ),
+        );
+        expect(b.disposed, 1);
+      },
+    );
+
+    test('nessuna risposta: dice di premere «Consenti»', () async {
+      final b = _FakeBackend()
+        ..throwOnCall = const McpException('tempo scaduto');
+      await expectLater(
+        waitChromePermission(b),
+        throwsA(
+          isA<BrowserUnavailable>().having(
+            (e) => e.message,
+            'message',
+            contains('«Consenti»'),
+          ),
+        ),
+      );
+      expect(b.disposed, 1);
+    });
+  });
+
+  test('dal telefono lavora nella riserva; tornata al computer la chat apre '
+      'il Chrome scelto', () async {
+    const mine = EverydayChrome(
+      flavor: ChromeFlavor.chrome,
+      directory: 'Default',
+    );
+    const spare = BrainiacChrome(profileId: 'profilo');
+    final opened = <BrowserChoice>[];
+    final backends = <_FakeBackend>[];
+    final s = BrowserSession(
+      choose: () async => mine,
+      reserve: () => spare,
+      forgetChoice: () {},
+      connect: (c) async {
+        opened.add(c);
+        backends.add(_FakeBackend());
+        return backends.last;
+      },
+    )..fromPhone = true;
+    await s.backend();
+    await s.backend();
+    expect(opened, [spare]);
+
+    s.fromPhone = false;
+    await s.backend();
+    expect(opened, [spare, mine]);
+    expect(backends.first.disposed, 1);
+
+    // Il Chrome della persona è già collegato e permesso: il telefono
+    // continua lì.
+    s.fromPhone = true;
+    await s.backend();
+    expect(opened, [spare, mine]);
   });
 
   test('Chrome DevTools sul Chrome di tutti i giorni: --wsEndpoint', () {

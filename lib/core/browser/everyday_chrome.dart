@@ -26,11 +26,18 @@ class EverydayChromeUnavailable implements Exception {
   String toString() => message;
 }
 
+/// La pagina di Chrome dove si accende il debug remoto. Chrome non la apre
+/// se gliela passa un altro programma: la persona la incolla.
+const kRemoteDebuggingPage = 'chrome://inspect/#remote-debugging';
+
+/// L'interruttore di quella pagina, che Chrome scrive solo in inglese.
+const kRemoteDebuggingSwitch =
+    'Allow remote debugging for this browser instance';
+
 /// Dove si accende il debug remoto: la frase che la persona legge.
 const kEverydayChromeHowTo =
-    'Apri chrome://inspect/#remote-debugging nel tuo Chrome e accendi '
-    '«Allow remote debugging for this browser instance» (serve Chrome 144 o '
-    'più recente), poi riprova.';
+    'Apri $kRemoteDebuggingPage nel tuo Chrome e accendi '
+    '«$kRemoteDebuggingSwitch» (serve Chrome 144 o più recente), poi riprova.';
 
 /// L'indirizzo WebSocket letto dal contenuto di un `DevToolsActivePort`,
 /// o null se il file non ha la forma attesa. Solo loopback: la porta la
@@ -91,8 +98,9 @@ Future<Uri> everydayChromeEndpoint(
   String home,
   ChromeFlavor flavor, {
   PortProbe probe = loopbackPortOpen,
+  String? platform,
 }) async {
-  final file = everydayActivePortFile(home, flavor);
+  final file = everydayActivePortFile(home, flavor, platform: platform);
   final String content;
   try {
     content = await file.readAsString();

@@ -11015,7 +11015,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bsIntro =>
-      'El navegador que el asistente usa para leer las páginas. Solo cambia el motor: la ventana sigue siendo la de BrainiacPlus.';
+      'El agente trabaja en tu Chrome, en el perfil que eliges desde el globo del chat. Aquí lo conectas y eliges el motor que lo guía.';
 
   @override
   String get bsPlaywright =>
@@ -11023,7 +11023,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bsDevtools =>
-      'Chrome DevTools: el servidor MCP de Google, con las herramientas de Chrome. El mismo Chrome de BrainiacPlus.';
+      'Chrome DevTools: el servidor MCP de Google, con las herramientas de Chrome.';
 
   @override
   String get bsAllowScripts => 'Permitir scripts en las páginas';
@@ -23776,46 +23776,130 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get chatBrowserOpen => 'Elige un navegador y ábrelo';
-
-  @override
-  String chatBrowserBeside(String host) {
-    return '$host: vuelve a poner el navegador junto al chat';
-  }
+  String get chatBrowserOpen => 'Abre tu Chrome';
 
   @override
   String chatBrowserFailed(String reason) {
-    return 'El navegador no se abrió: $reason';
+    return 'Chrome no se abrió: $reason';
   }
-
-  @override
-  String get chatBrowserLabel => 'Navegador';
 
   @override
   String get chatBrowserMenu => 'Más opciones del navegador';
 
   @override
-  String get chatBrowserImport => 'Importar inicios de sesión de Chrome…';
+  String get chatBrowserChoose => 'Elegir el perfil…';
 
   @override
-  String get chatBrowserClose => 'Cerrar el navegador';
-
-  @override
-  String get chatBrowserChoose => 'Elegir el navegador…';
-
-  @override
-  String get browserPickTitle => '¿Qué navegador abro?';
+  String get browserPickTitle => '¿Qué Chrome abro?';
 
   @override
   String get browserPickSubtitleProject =>
-      'Vale para este proyecto, también cuando el agente usa el navegador';
+      'Vale para este proyecto: el agente usará el mismo perfil';
 
   @override
   String get browserPickSubtitleChat =>
-      'Vale para el chat libre, también cuando el agente usa el navegador';
+      'Vale para el chat libre: el agente usará el mismo perfil';
 
   @override
   String get browserPickCancel => 'Cancelar';
+
+  @override
+  String chatBrowserOpenAs(String name) {
+    return 'Abrir $name';
+  }
+
+  @override
+  String get chatBrowserLink => 'Conectar el agente a Chrome…';
+
+  @override
+  String get chatBrowserForget => 'Olvidar la elección';
+
+  @override
+  String get chatBrowserForgetHint =>
+      'El agente volverá a preguntar dónde trabajar';
+
+  @override
+  String get chatBrowserAllow => 'Pulsa «Permitir» en Chrome';
+
+  @override
+  String get chatBrowserAllowSub =>
+      'Chrome pregunta si el agente puede conectarse: la pregunta está en su ventana';
+
+  @override
+  String get browserPickNoneTitle => 'Google Chrome no está';
+
+  @override
+  String get browserPickNoneText =>
+      'BrainiacPlus trabaja en tu Chrome. Instálalo y ábrelo una vez, luego vuelve aquí: encontrarás tus perfiles.';
+
+  @override
+  String get browserPickNoneGet => 'Descargar Chrome';
+
+  @override
+  String get linkStateReady => 'El agente puede usar tu Chrome';
+
+  @override
+  String get linkStateAsleep =>
+      'El agente puede usar tu Chrome: lo abre cuando hace falta';
+
+  @override
+  String get linkStateOff =>
+      'El agente aún no puede usar tu Chrome: se conecta una sola vez';
+
+  @override
+  String get linkStateMissing =>
+      'Google Chrome no está instalado en este ordenador';
+
+  @override
+  String get linkConnect => 'Conectar';
+
+  @override
+  String get linkTitle => 'Conecta tu Chrome';
+
+  @override
+  String get linkIntro =>
+      'Se hace una sola vez. Hace falta Chrome 144 o posterior.';
+
+  @override
+  String get linkStep1 => 'Copia la dirección y abre Chrome';
+
+  @override
+  String get linkStep1Text =>
+      'Por seguridad Chrome no deja que otro programa abra esta página: la pegas tú.';
+
+  @override
+  String get linkCopyOpen => 'Copiar y abrir Chrome';
+
+  @override
+  String get linkCopied => 'Copiar de nuevo';
+
+  @override
+  String get linkStep2 => 'Pégala en la barra de direcciones y pulsa Intro';
+
+  @override
+  String get linkStep3 => 'Activa esta casilla, que Chrome muestra en inglés';
+
+  @override
+  String get linkWaiting =>
+      'Esperando a Chrome: lo noto en cuanto esté activada';
+
+  @override
+  String get linkDone => 'Conectado: el agente puede usar tu Chrome';
+
+  @override
+  String get linkAllowNote =>
+      'Cada vez que el agente se conecta, Chrome pregunta «¿Permitir depuración remota?»: pulsa «Permitir».';
+
+  @override
+  String get linkScopeNote =>
+      'El agente trabaja en el perfil que elijas, pero ve todas las pestañas abiertas en Chrome.';
+
+  @override
+  String get bsReserve => 'Chrome de reserva';
+
+  @override
+  String get bsReserveSub =>
+      'Un Chrome aparte que BrainiacPlus abre por sí mismo solo cuando pides algo desde el teléfono, o si nadie tiene el chat delante y aún no has elegido. No aparece entre las opciones.';
 
   @override
   String get loginsTitle => 'Importar inicios de sesión de Chrome';

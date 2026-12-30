@@ -52,11 +52,7 @@ List<ChromeProfile> _profiles({String? picture}) => [
 ];
 
 InteractionRequest _request(List<ChromeProfile> profiles, {bool grid = true}) {
-  final rows = browserChoiceOptions(
-    profiles,
-    everydayReady: true,
-    webviewReady: true,
-  );
+  final rows = browserChoiceOptions(profiles);
   return InteractionRequest(
     id: 'browser-png',
     kind: InteractionKind.question,
@@ -67,7 +63,7 @@ InteractionRequest _request(List<ChromeProfile> profiles, {bool grid = true}) {
         header: kBrowserChoiceHeader,
         question: kBrowserChoiceQuestion,
         options: [for (final r in rows) r.option],
-        groups: grid ? browserChoiceGroups(rows) : const [],
+        groups: grid ? const [kBrowserGroupEveryday] : const [],
         allowText: false,
       ),
     ],
@@ -114,22 +110,19 @@ void main() {
   group('griglia delle opzioni', () {
     setUp(() {});
 
-    testWidgets('tre sezioni, una nota ciascuna, nomi corti', (tester) async {
+    testWidgets('una sezione con la sua nota, nomi corti', (tester) async {
       tester.view.physicalSize = const Size(1000, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await _pump(tester, _request(_profiles()));
 
       expect(find.byType(InteractionOptionGrid), findsOneWidget);
-      expect(find.text('FINESTRA DELL\'APP'), findsOneWidget);
       expect(find.text('IL TUO CHROME'), findsOneWidget);
-      expect(find.text('CHROME DI BRAINIACPLUS'), findsOneWidget);
+      expect(find.textContaining('BRAINIACPLUS'), findsNothing);
       // La nota del gruppo una volta sola, non su ogni riga.
-      expect(find.textContaining('chrome://inspect'), findsOneWidget);
+      expect(find.textContaining('Con i login'), findsOneWidget);
       // Le tessere: nomi corti, non le etichette lunghe.
       expect(find.text('Mario'), findsOneWidget);
-      expect(find.text('Mario Rossi'), findsOneWidget);
-      expect(find.text('Nuovo profilo'), findsOneWidget);
       expect(find.textContaining('(Chrome, Default)'), findsNothing);
       // Le iniziali dove non c'è l'immagine.
       expect(find.text('B'), findsWidgets);
@@ -145,17 +138,17 @@ void main() {
       final (_, future) = await _pump(tester, request);
       final q = request.questions.single;
 
-      await tester.tap(find.byKey(ValueKey('ask.option.${q.question}.2')));
+      await tester.tap(find.byKey(ValueKey('ask.option.${q.question}.1')));
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('ask.send')));
       await tester.pump();
 
       final answer = await future;
-      expect(answer!.choices[q.question], [q.options[2].label]);
-      expect(q.options[2].label, startsWith('Il tuo Chrome: studio.it'));
+      expect(answer!.choices[q.question], [q.options[1].label]);
+      expect(q.options[1].label, startsWith('Il tuo Chrome: studio.it'));
     });
 
-    testWidgets('il tasto 7 sceglie la settima tessera', (tester) async {
+    testWidgets('il tasto 3 sceglie la terza tessera', (tester) async {
       tester.view.physicalSize = const Size(1000, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -163,12 +156,12 @@ void main() {
       final (_, future) = await _pump(tester, request);
       final q = request.questions.single;
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.digit7);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('ask.send')));
       await tester.pump();
 
-      expect((await future)!.choices[q.question], [q.options[6].label]);
+      expect((await future)!.choices[q.question], [q.options[2].label]);
     });
 
     testWidgets('stretta: una colonna, niente overflow', (tester) async {

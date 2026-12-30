@@ -34,7 +34,7 @@ Map<String, Object?> interactionJson(InteractionRequest r) {
     if (r.kind == InteractionKind.question) ...{
       'questions': [for (final q in r.questions) _questionJson(q)],
       // Il passaggio del browser ha le sue due risposte: niente «Salta».
-      if (r.handoff == null) 'canSkip': true,
+      if (r.handoff == null && r.chromeLink == null) 'canSkip': true,
     } else if (!_phoneDecides(r))
       'waiting': 'computer',
   };
@@ -124,7 +124,9 @@ InteractionAnswer answerFromPhone(
       'Le approvazioni si danno sul computer.',
     );
   }
-  if (rawSkipped == true && request.handoff == null) {
+  if (rawSkipped == true &&
+      request.handoff == null &&
+      request.chromeLink == null) {
     return const InteractionAnswer(skipped: true);
   }
   final questionsByText = {for (final q in request.questions) q.question: q};

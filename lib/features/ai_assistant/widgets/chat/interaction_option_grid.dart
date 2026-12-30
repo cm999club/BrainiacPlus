@@ -22,12 +22,16 @@ class InteractionOptionGrid extends StatelessWidget {
   final bool enabled;
   final ValueChanged<String> onPick;
 
+  /// Quanto è larga almeno una tessera: chi ne ha poche le vuole intere.
+  final double tileWidth;
+
   const InteractionOptionGrid({
     super.key,
     required this.question,
     required this.picked,
     required this.enabled,
     required this.onPick,
+    this.tileWidth = minTileWidth,
   });
 
   /// Una tessera non diventa più stretta di così: sotto, una colonna in
@@ -62,7 +66,7 @@ class InteractionOptionGrid extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final columns = ((box.maxWidth + _gap) / (minTileWidth + _gap))
+        final columns = ((box.maxWidth + _gap) / (tileWidth + _gap))
             .floor()
             .clamp(1, 4);
         final width = (box.maxWidth - _gap * (columns - 1)) / columns;
@@ -231,7 +235,7 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = option.title ?? option.label;
-    final radius = BorderRadius.circular(9);
+    final radius = BorderRadius.circular(13);
     return Semantics(
       button: true,
       selected: selected,
@@ -250,15 +254,18 @@ class _OptionTile extends StatelessWidget {
             hoverColor: tone.withValues(alpha: 0.10),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+              padding: const EdgeInsets.fromLTRB(12, 13, 12, 13),
               decoration: BoxDecoration(
                 borderRadius: radius,
+                // Vetro: la luce sul bordo alto, il colore del gruppo in fondo.
                 gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, .42, 1],
                   colors: [
-                    tone.withValues(alpha: selected ? 0.30 : 0.12),
-                    Colors.white.withValues(alpha: selected ? 0.06 : 0.025),
+                    Colors.white.withValues(alpha: selected ? 0.22 : 0.15),
+                    Colors.white.withValues(alpha: 0.05),
+                    tone.withValues(alpha: selected ? 0.34 : 0.13),
                   ],
                 ),
                 border: Border.all(

@@ -1,11 +1,22 @@
 import 'dart:convert';
 
+import 'package:brainiac_plus/core/browser/chrome_profiles.dart';
+import 'package:brainiac_plus/core/browser/everyday_link.dart';
+import 'package:brainiac_plus/core/providers/chrome_link_provider.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
 import 'package:brainiac_plus/features/settings/widgets/ai/browser_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _Link extends EverydayLink {
+  final ChromeLinkState now;
+  const _Link(this.now);
+
+  @override
+  Future<ChromeLinkState> state(ChromeFlavor flavor) async => now;
+}
 
 const _switchKey = Key('browser.allowScripts');
 
@@ -14,8 +25,14 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  Future<ProviderContainer> pump(WidgetTester tester) async {
-    final container = ProviderContainer();
+  Future<ProviderContainer> pump(
+    WidgetTester tester, {
+    ChromeLinkState link = ChromeLinkState.ready,
+    bool reserve = false,
+  }) async {
+    final container = ProviderContainer(
+      overrides: [everydayLinkProvider.overrideWithValue(_Link(link))],
+    );
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -26,6 +43,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    if (reserve) {
+      final row = find.byKey(const Key('browser.reserve'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
     return container;
   }
 
@@ -130,7 +153,36 @@ void main() {
     expect(s.browserAllowScripts, isTrue);
   });
 
-  group('Chrome di BrainiacPlus', () {
+  testWidgets('dice se l\'agente può usare il Chrome della persona, con '
+      '«Collega» se manca', (tester) async {
+    await pump(tester);
+    expect(
+      find.byKey(const ValueKey('chrome.link.state.ready')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('chrome.link.start')), findsNothing);
+  });
+
+  testWidgets('da collegare: «Collega» apre la guida', (tester) async {
+    await pump(tester, link: ChromeLinkState.off);
+    await tester.tap(find.byKey(const ValueKey('chrome.link.start')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Collega il tuo Chrome'), findsOneWidget);
+    expect(find.text('chrome://inspect/#remote-debugging'), findsOneWidget);
+  });
+
+  testWidgets('il Chrome di riserva è chiuso finché non si apre', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.byKey(const Key('browser.exe.path')), findsNothing);
+    await tester.tap(find.byKey(const Key('browser.reserve')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('browser.exe.path')), findsOneWidget);
+  });
+
+  group('Chrome di riserva', () {
     Future<void> enter(WidgetTester tester, Key key, String text) async {
       final field = find.byKey(key);
       await tester.ensureVisible(field);
@@ -142,7 +194,7 @@ void main() {
     testWidgets('un percorso che non esiste: errore e niente salvato', (
       tester,
     ) async {
-      final container = await pump(tester);
+      final container = await pump(tester, reserve: true);
       await enter(tester, const Key('browser.exe.path'), '/non/esiste/chrome');
 
       expect(find.textContaining('Il file non esiste'), findsOneWidget);
@@ -154,7 +206,7 @@ void main() {
     });
 
     testWidgets('un programma eseguibile si salva', (tester) async {
-      final container = await pump(tester);
+      final container = await pump(tester, reserve: true);
       await enter(tester, const Key('browser.exe.path'), '/bin/sh');
 
       expect(find.textContaining('Il file non'), findsNothing);
@@ -168,7 +220,7 @@ void main() {
     testWidgets('Rileva dice il binario trovato o che non c\'è', (
       tester,
     ) async {
-      await pump(tester);
+      await pump(tester, reserve: true);
       final button = find.byKey(const Key('browser.exe.detect'));
       await tester.ensureVisible(button);
       await tester.tap(button);
@@ -186,7 +238,7 @@ void main() {
     testWidgets(
       'il profilo: un nome sbagliato dà errore, uno valido si salva',
       (tester) async {
-        final container = await pump(tester);
+        final container = await pump(tester, reserve: true);
         await enter(tester, const Key('browser.profile'), 'Mario Rossi!');
         expect(find.textContaining('Usa solo minuscole'), findsOneWidget);
         expect(
@@ -206,7 +258,7 @@ void main() {
     testWidgets('senza finestra e telemetria: gli switch salvano', (
       tester,
     ) async {
-      final container = await pump(tester);
+      final container = await pump(tester, reserve: true);
       final headless = find.descendant(
         of: find.byKey(const Key('browser.headless')),
         matching: find.byType(Switch),

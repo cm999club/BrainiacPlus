@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:brainiac_plus/features/ai_assistant/controllers/interaction_broker_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/interaction_broker.dart';
@@ -104,7 +105,60 @@ InteractionRequest _handoff({bool windowless = false}) => InteractionRequest(
   ),
 );
 
+const _linkCard = InteractionRequest(
+  id: 'ln-1',
+  kind: InteractionKind.question,
+  title: 'Collega il tuo Chrome',
+  questions: [
+    InteractionQuestion(
+      header: 'Browser',
+      question: 'Collega il tuo Chrome',
+      options: [
+        InteractionOption(label: kChromeLinkDone),
+        InteractionOption(label: kChromeLinkDecline),
+      ],
+      allowText: false,
+    ),
+  ],
+  chromeLink: InteractionChromeLink(flavor: 'chrome', directory: 'Profile 1'),
+);
+
 void main() {
+  group('«Collega il tuo Chrome»', () {
+    testWidgets('mostra i passi; Esc non la salta, «Non adesso» risponde', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (_, future) = await _pump(tester, _linkCard);
+      expect(find.text('chrome://inspect/#remote-debugging'), findsOneWidget);
+      expect(
+        find.text('Allow remote debugging for this browser instance'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('ask.send')), findsNothing);
+      var over = false;
+      unawaited(future.then((_) => over = true));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(over, isFalse);
+      await tester.tap(find.byKey(const ValueKey('chrome.link.decline')));
+      await tester.pump();
+      expect((await future)!.choices['Collega il tuo Chrome'], [
+        kChromeLinkDecline,
+      ]);
+    });
+
+    testWidgets('stretta non sborda', (tester) async {
+      tester.view.physicalSize = const Size(340, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, _linkCard);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('passaggio di controllo del browser', () {
     const asked = 'Tocca a te su negozio.example: accedi al tuo account';
 

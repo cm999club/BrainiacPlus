@@ -4,10 +4,13 @@ import 'dart:io';
 import 'chrome_profiles.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
-/// Dove lavora lo strumento `browser` per una chat o un progetto (spec
-/// 2026-11-18 browser integrato, §2-§3): il Chrome di tutti i giorni con un
-/// suo profilo, oppure un Chrome di BrainiacPlus con un profilo dedicato.
-/// Dal 2026-12-04 anche la finestra web di BrainiacPlus ([AppWebviewChoice]).
+/// Dove lavora lo strumento `browser` per una chat o un progetto: il Chrome
+/// di tutti i giorni, in un suo profilo. È l'unico che la persona sceglie
+/// (spec 2026-12-30 browser-own-chrome).
+///
+/// [BrainiacChrome] resta come riserva dove il Chrome della persona non può
+/// rispondere (dal telefono, o senza nessuno davanti); [AppWebviewChoice]
+/// resta per leggere le scelte salvate prima.
 sealed class BrowserChoice {
   const BrowserChoice();
 
@@ -36,23 +39,20 @@ sealed class BrowserChoice {
   }
 }
 
-/// Il Chrome di tutti i giorni si offre nella card, e una scelta salvata si
-/// usa, solo quando `connectBrowser` sa collegarlo. Dalla fase 1.5 sì: col
-/// WebSocket di `DevToolsActivePort`, dopo che la persona ha acceso il debug
-/// remoto da `chrome://inspect` (`everyday_chrome.dart`). Spegnerlo di
-/// nuovo è questa riga: le sue righe spariscono dalla card, e una scelta di
-/// tutti i giorni salvata prima non è più usabile.
-const bool kEverydayChromeReady = true;
+/// Perché il browser non si può usare: la frase torna all'agente, che la
+/// dice alla persona.
+class BrowserUnavailable implements Exception {
+  final String message;
+  const BrowserUnavailable(this.message);
 
-/// Se [choice] si può collegare adesso: i Chrome di BrainiacPlus sempre, il
-/// Chrome di tutti i giorni solo con [everydayReady].
-bool browserChoiceUsable(
-  BrowserChoice choice, {
-  bool everydayReady = kEverydayChromeReady,
-}) =>
-    choice is BrainiacChrome ||
-    choice is AppWebviewChoice ||
-    (everydayReady && choice is EverydayChrome);
+  @override
+  String toString() => message;
+}
+
+/// Se una scelta salvata vale ancora: solo il Chrome della persona (utente,
+/// 2026-12-30). La finestra e il Chrome di BrainiacPlus non si scelgono più:
+/// chi li aveva salvati sceglie di nuovo, e la risposta li sostituisce.
+bool browserChoiceUsable(BrowserChoice choice) => choice is EverydayChrome;
 
 /// La finestra web di BrainiacPlus (spec 2026-12-04 webview dell'agente):
 /// una finestra WebKitGTK dell'app, niente Chrome da avviare o collegare.

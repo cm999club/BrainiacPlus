@@ -134,23 +134,11 @@ void main() {
     });
   });
 
-  group('il Chrome di tutti i giorni', () {
-    test('il flag è acceso dalla fase 1.5', () {
-      expect(kEverydayChromeReady, isTrue);
-      expect(browserChoiceUsable(everyday), isTrue);
-    });
-
-    test('col flag spento: solo i Chrome di BrainiacPlus', () {
-      expect(browserChoiceUsable(dedicated, everydayReady: false), isTrue);
-      expect(browserChoiceUsable(everyday, everydayReady: false), isFalse);
-    });
-
-    test(
-      'con il collegamento pronto il Chrome di tutti i giorni è usabile',
-      () {
-        expect(browserChoiceUsable(everyday, everydayReady: true), isTrue);
-        expect(browserChoiceUsable(dedicated, everydayReady: true), isTrue);
-      },
-    );
+  // Utente, 2026-12-30: si sceglie solo il proprio Chrome. Le scelte di prima
+  // si leggono ancora, ma non valgono più.
+  test('vale solo il Chrome della persona', () {
+    expect(browserChoiceUsable(everyday), isTrue);
+    expect(browserChoiceUsable(dedicated), isFalse);
+    expect(browserChoiceUsable(const AppWebviewChoice()), isFalse);
   });
 }

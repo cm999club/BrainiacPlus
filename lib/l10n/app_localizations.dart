@@ -17242,7 +17242,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsIntro.
   ///
   /// In it, this message translates to:
-  /// **'Il browser che l\'assistente usa per leggere le pagine. Cambia solo il motore: la finestra resta quella di BrainiacPlus.'**
+  /// **'L\'agente lavora nel tuo Chrome, nel profilo che scegli dal globo della chat. Qui lo colleghi e scegli il motore che lo guida.'**
   String get bsIntro;
 
   /// No description provided for @bsPlaywright.
@@ -17254,7 +17254,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsDevtools.
   ///
   /// In it, this message translates to:
-  /// **'Chrome DevTools: il server MCP di Google, con gli strumenti di Chrome. Stesso Chrome di BrainiacPlus.'**
+  /// **'Chrome DevTools: il server MCP di Google, con gli strumenti di Chrome.'**
   String get bsDevtools;
 
   /// No description provided for @bsAllowScripts.
@@ -35554,26 +35554,14 @@ abstract class AppLocalizations {
   /// No description provided for @chatBrowserOpen.
   ///
   /// In it, this message translates to:
-  /// **'Scegli un browser e aprilo'**
+  /// **'Apri il tuo Chrome'**
   String get chatBrowserOpen;
-
-  /// No description provided for @chatBrowserBeside.
-  ///
-  /// In it, this message translates to:
-  /// **'{host}: rimetti il browser accanto alla chat'**
-  String chatBrowserBeside(String host);
 
   /// No description provided for @chatBrowserFailed.
   ///
   /// In it, this message translates to:
-  /// **'Il browser non si è aperto: {reason}'**
+  /// **'Chrome non si è aperto: {reason}'**
   String chatBrowserFailed(String reason);
-
-  /// No description provided for @chatBrowserLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Browser'**
-  String get chatBrowserLabel;
 
   /// No description provided for @chatBrowserMenu.
   ///
@@ -35581,40 +35569,28 @@ abstract class AppLocalizations {
   /// **'Altro del browser'**
   String get chatBrowserMenu;
 
-  /// No description provided for @chatBrowserImport.
-  ///
-  /// In it, this message translates to:
-  /// **'Importa i login da Chrome…'**
-  String get chatBrowserImport;
-
-  /// No description provided for @chatBrowserClose.
-  ///
-  /// In it, this message translates to:
-  /// **'Chiudi il browser'**
-  String get chatBrowserClose;
-
   /// No description provided for @chatBrowserChoose.
   ///
   /// In it, this message translates to:
-  /// **'Scegli il browser…'**
+  /// **'Scegli il profilo…'**
   String get chatBrowserChoose;
 
   /// No description provided for @browserPickTitle.
   ///
   /// In it, this message translates to:
-  /// **'Quale browser apro?'**
+  /// **'Quale Chrome apro?'**
   String get browserPickTitle;
 
   /// No description provided for @browserPickSubtitleProject.
   ///
   /// In it, this message translates to:
-  /// **'Vale per questo progetto, anche quando il browser lo usa l\'agente'**
+  /// **'Vale per questo progetto: l\'agente userà lo stesso profilo'**
   String get browserPickSubtitleProject;
 
   /// No description provided for @browserPickSubtitleChat.
   ///
   /// In it, this message translates to:
-  /// **'Vale per la chat libera, anche quando il browser lo usa l\'agente'**
+  /// **'Vale per la chat libera: l\'agente userà lo stesso profilo'**
   String get browserPickSubtitleChat;
 
   /// No description provided for @browserPickCancel.
@@ -35622,6 +35598,174 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Annulla'**
   String get browserPickCancel;
+
+  /// No description provided for @chatBrowserOpenAs.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri {name}'**
+  String chatBrowserOpenAs(String name);
+
+  /// No description provided for @chatBrowserLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega l\'agente a Chrome…'**
+  String get chatBrowserLink;
+
+  /// No description provided for @chatBrowserForget.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimentica la scelta'**
+  String get chatBrowserForget;
+
+  /// No description provided for @chatBrowserForgetHint.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente chiederà di nuovo dove lavorare'**
+  String get chatBrowserForgetHint;
+
+  /// No description provided for @chatBrowserAllow.
+  ///
+  /// In it, this message translates to:
+  /// **'Premi «Consenti» in Chrome'**
+  String get chatBrowserAllow;
+
+  /// No description provided for @chatBrowserAllowSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Chrome chiede se l\'agente può collegarsi: la domanda è nella sua finestra'**
+  String get chatBrowserAllowSub;
+
+  /// No description provided for @browserPickNoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Google Chrome non c\'è'**
+  String get browserPickNoneTitle;
+
+  /// No description provided for @browserPickNoneText.
+  ///
+  /// In it, this message translates to:
+  /// **'BrainiacPlus lavora nel tuo Chrome. Installalo e aprilo una volta, poi torna qui: troverai i tuoi profili.'**
+  String get browserPickNoneText;
+
+  /// No description provided for @browserPickNoneGet.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica Chrome'**
+  String get browserPickNoneGet;
+
+  /// No description provided for @linkStateReady.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente può usare il tuo Chrome'**
+  String get linkStateReady;
+
+  /// No description provided for @linkStateAsleep.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente può usare il tuo Chrome: lo apre quando serve'**
+  String get linkStateAsleep;
+
+  /// No description provided for @linkStateOff.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente non può ancora usare il tuo Chrome: si collega una volta sola'**
+  String get linkStateOff;
+
+  /// No description provided for @linkStateMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Google Chrome non è installato su questo computer'**
+  String get linkStateMissing;
+
+  /// No description provided for @linkConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega'**
+  String get linkConnect;
+
+  /// No description provided for @linkTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega il tuo Chrome'**
+  String get linkTitle;
+
+  /// No description provided for @linkIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Si fa una volta sola. Serve Chrome 144 o più recente.'**
+  String get linkIntro;
+
+  /// No description provided for @linkStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia l\'indirizzo e apri Chrome'**
+  String get linkStep1;
+
+  /// No description provided for @linkStep1Text.
+  ///
+  /// In it, this message translates to:
+  /// **'Per sicurezza Chrome non lascia aprire questa pagina a un altro programma: la incolli tu.'**
+  String get linkStep1Text;
+
+  /// No description provided for @linkCopyOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia e apri Chrome'**
+  String get linkCopyOpen;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia di nuovo'**
+  String get linkCopied;
+
+  /// No description provided for @linkStep2.
+  ///
+  /// In it, this message translates to:
+  /// **'Incollalo nella barra degli indirizzi e premi Invio'**
+  String get linkStep2;
+
+  /// No description provided for @linkStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi questa casella, che Chrome scrive in inglese'**
+  String get linkStep3;
+
+  /// No description provided for @linkWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto Chrome: appena è accesa me ne accorgo da solo'**
+  String get linkWaiting;
+
+  /// No description provided for @linkDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegato: l\'agente può usare il tuo Chrome'**
+  String get linkDone;
+
+  /// No description provided for @linkAllowNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni volta che l\'agente si collega Chrome chiede «Vuoi consentire il debug remoto?»: premi «Consenti».'**
+  String get linkAllowNote;
+
+  /// No description provided for @linkScopeNote.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agente lavora nel profilo che scegli, ma vede tutte le schede aperte in Chrome.'**
+  String get linkScopeNote;
+
+  /// No description provided for @bsReserve.
+  ///
+  /// In it, this message translates to:
+  /// **'Chrome di riserva'**
+  String get bsReserve;
+
+  /// No description provided for @bsReserveSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Un Chrome a parte che BrainiacPlus apre da sé solo quando chiedi dal telefono, o se nessuno ha la chat davanti e non hai ancora scelto. Non compare fra le scelte.'**
+  String get bsReserveSub;
 
   /// No description provided for @loginsTitle.
   ///

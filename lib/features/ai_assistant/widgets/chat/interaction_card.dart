@@ -11,6 +11,7 @@ import '../../models/interaction.dart';
 import '../../models/interaction_draft.dart';
 import 'approval_look_view.dart';
 import 'card_action_bar.dart';
+import 'chrome_link_guide.dart';
 import 'handoff_card_body.dart';
 import 'interaction_questions_form.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
@@ -47,6 +48,10 @@ class _InteractionCardState extends ConsumerState<InteractionCard> {
 
   InteractionRequest get _request => widget.request;
   bool get _isQuestion => _request.kind == InteractionKind.question;
+
+  /// La card aspetta che la persona faccia qualcosa fuori da qui.
+  bool get _waitsForHands =>
+      _request.handoff != null || _request.chromeLink != null;
   int get _count => _request.questions.length;
   bool get _stepped => _count > 1;
   bool get _onLast => _step >= _count - 1;
@@ -109,9 +114,9 @@ class _InteractionCardState extends ConsumerState<InteractionCard> {
   /// Esc salta e Invio va avanti o manda; le cifre e ← → le prende il
   /// modulo delle domande ([InteractionQuestionsForm]).
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    // Il passaggio di controllo si decide coi pulsanti: un Esc di troppo
+    // Il passaggio di controllo e il collegamento si decidono coi pulsanti: un Esc di troppo
     // direbbe «non adesso» all'agente.
-    if (event is! KeyDownEvent || !_isQuestion || _request.handoff != null) {
+    if (event is! KeyDownEvent || !_isQuestion || _waitsForHands) {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
@@ -159,6 +164,14 @@ class _InteractionCardState extends ConsumerState<InteractionCard> {
               ? Focus(
                   focusNode: _focus,
                   child: HandoffCardBody(request: _request, onAnswer: _answer),
+                )
+              : _isQuestion && _request.chromeLink != null
+              ? Focus(
+                  focusNode: _focus,
+                  child: ChromeLinkCardBody(
+                    request: _request,
+                    onAnswer: _answer,
+                  ),
                 )
               : _isQuestion
               ? _questionBody()

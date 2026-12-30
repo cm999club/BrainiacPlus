@@ -1,209 +1,147 @@
 import '../../../core/browser/browser_choice.dart';
 import '../../../core/browser/chrome_profiles.dart';
-import '../../../core/webview/app_webview.dart' show appWebviewSupported;
+import '../../../core/browser/everyday_link.dart';
 import '../models/interaction.dart';
 import 'interaction_broker.dart';
 
-/// La card «Dove lavoro?» dello strumento `browser` (spec 2026-11-18
-/// browser integrato, §3): la prima volta in una chat o in un progetto la
-/// persona sceglie fra il suo Chrome (un'opzione per profilo, quando il
-/// collegamento è pronto: vedi [kEverydayChromeReady]) e un Chrome di
-/// BrainiacPlus (uno per account Google, o nuovo). La scelta si salva fuori
-/// dal progetto e la card non ricompare.
+/// La card «Dove lavoro?» dello strumento `browser` (spec 2026-12-30
+/// browser-own-chrome): la prima volta in una chat o in un progetto la
+/// persona sceglie quale profilo del **suo** Chrome usa l'agente. I browser
+/// di BrainiacPlus non si offrono (utente, 2026-12-30). La scelta si salva
+/// fuori dal progetto e la card non ricompare.
 ///
-/// Il browser è sempre permesso, anche senza nessuno davanti (decisione
-/// della persona): se la card non la vede nessuno, o la persona la salta,
-/// la run usa il Chrome di BrainiacPlus [kBrowserFallbackChoice], senza
-/// salvarlo, così la prossima volta si richiede.
+/// Il Chrome di BrainiacPlus resta una riserva che la card non mostra
+/// ([browserReserve]): dal telefono, e quando nessuno ha la chat davanti e
+/// nessuno ha ancora scelto, il permesso che Chrome chiede sul computer non
+/// lo darebbe nessuno.
 
 const kBrowserChoiceHeader = 'Browser';
 const kBrowserChoiceQuestion = 'Dove lavoro?';
 
-/// La riga della finestra web di BrainiacPlus.
-const kBrowserWebviewLabel = 'La finestra di BrainiacPlus';
-
-/// Il profilo dedicato quando la persona non sceglie.
+/// Il profilo del Chrome di riserva.
 const kBrowserFallbackChoice = BrainiacChrome(profileId: 'profilo');
 
-/// I tre gruppi della card, nell'ordine: la finestra dell'app, il Chrome
-/// della persona, i Chrome di BrainiacPlus. Ognuno ha un colore e una nota
-/// che vale per tutte le sue tessere, così le righe non la ripetono.
-const kBrowserGroupWebview = InteractionOptionGroup(
-  id: 'webview',
-  label: 'Finestra dell\'app',
-  note: 'Niente da collegare; i login durano finché l\'app è aperta',
-  tone: InteractionTone.violet,
-  mark: InteractionMark.brainiac,
-);
 const kBrowserGroupEveryday = InteractionOptionGroup(
   id: 'everyday',
   label: 'Il tuo Chrome',
-  note: 'Login e schede già aperti; serve il debug remoto da chrome://inspect',
+  note: 'Con i login e le schede che hai già aperto',
   tone: InteractionTone.amber,
   mark: InteractionMark.chrome,
 );
-const kBrowserGroupBrainiac = InteractionOptionGroup(
-  id: 'brainiac',
-  label: 'Chrome di BrainiacPlus',
-  note: 'Un Chrome a parte gestito dall\'app; ai siti accedi una volta',
-  tone: InteractionTone.coral,
-  mark: InteractionMark.brainiacChrome,
-);
 
-/// Le righe della card, ognuna con la scelta a cui porta. Le etichette sono
-/// uniche: la risposta torna come etichetta. Il Chrome di tutti i giorni ha
-/// una riga per profilo solo con [everydayReady] (vedi
-/// [kEverydayChromeReady]): finché il collegamento non c'è, la card non lo
-/// offre. La finestra di BrainiacPlus (spec 2026-12-04) è la prima riga,
-/// dove c'è ([webviewReady], solo Linux).
+/// Una riga della scelta: come si mostra e dove porta.
+typedef BrowserChoiceRow = ({InteractionOption option, EverydayChrome choice});
+
+/// Le righe della card e di «Quale browser apro?»: una per profilo del
+/// Chrome della persona. Un Chrome installato e mai aperto non ha profili:
+/// ha una riga sua, che lo apre. Senza nessun Chrome la lista è vuota, e chi
+/// la mostra dice come averlo.
 ///
-/// Ogni riga porta anche come si disegna nella griglia (gruppo, nome corto,
-/// avatar dell'account o logo): l'etichetta resta quella lunga, per la
-/// trascrizione e per il modello.
-List<({InteractionOption option, BrowserChoice choice})> browserChoiceOptions(
+/// Le etichette sono uniche: la risposta torna come etichetta. Quella lunga
+/// resta per la trascrizione e per il telefono; sulla tessera ci sono nome
+/// corto, email e avatar.
+List<BrowserChoiceRow> browserChoiceOptions(
   List<ChromeProfile> profiles, {
-  bool everydayReady = kEverydayChromeReady,
-  bool? webviewReady,
-}) {
-  final rows = <({InteractionOption option, BrowserChoice choice})>[];
-  if (webviewReady ?? appWebviewSupported) {
-    rows.add((
+  Set<ChromeFlavor> installed = const {},
+}) => [
+  for (final p in profiles)
+    (
       option: InteractionOption(
-        label: kBrowserWebviewLabel,
-        description:
-            'Una finestra web dell\'app, niente Chrome da collegare; i login '
-            'durano finché l\'app è aperta',
-        group: kBrowserGroupWebview.id,
-        title: 'BrainiacPlus',
-        subtitle: 'Finestra web dell\'app',
-        mark: InteractionMark.brainiac,
-      ),
-      choice: const AppWebviewChoice(),
-    ));
-  }
-  if (everydayReady) {
-    for (final p in profiles) {
-      rows.add((
-        option: InteractionOption(
-          label: 'Il tuo ${p.flavor.label}: ${p.label}',
-          description:
-              'Login e schede che hai già aperto; serve il debug remoto '
-              'acceso da chrome://inspect',
-          group: kBrowserGroupEveryday.id,
-          title: p.name,
-          subtitle: p.email ?? _where(p),
-          mark: InteractionMark.chrome,
-          person: true,
-          image: p.picture,
-          tint: p.color,
-        ),
-        choice: EverydayChrome(flavor: p.flavor, directory: p.directory),
-      ));
-    }
-  }
-  // Un Chrome di BrainiacPlus per account Google: il nome e l'avatar sono
-  // quelli del primo profilo con quell'email.
-  final byEmail = <String, ChromeProfile>{};
-  for (final p in profiles) {
-    if (p.email case final email?) {
-      byEmail.putIfAbsent(email.toLowerCase(), () => p);
-    }
-  }
-  for (final MapEntry(key: email, value: p) in byEmail.entries) {
-    rows.add((
-      option: InteractionOption(
-        label: 'Chrome di BrainiacPlus: $email',
-        description: 'Un Chrome a parte; ai siti accedi una volta',
-        group: kBrowserGroupBrainiac.id,
-        subtitle: email,
-        title: p.accountName ?? p.name,
-        mark: InteractionMark.brainiacChrome,
+        label: 'Il tuo ${p.flavor.label}: ${p.label}',
+        description: 'Con i login e le schede che hai già aperto',
+        group: kBrowserGroupEveryday.id,
+        title: p.name,
+        subtitle: _under(p),
+        mark: InteractionMark.chrome,
         person: true,
         image: p.picture,
         tint: p.color,
       ),
-      choice: BrainiacChrome(profileId: BrainiacChrome.idFrom(email)),
-    ));
-  }
-  rows.add((
-    option: InteractionOption(
-      label: 'Chrome di BrainiacPlus: nuovo profilo',
-      description: 'Un Chrome a parte, senza nessun account',
-      group: kBrowserGroupBrainiac.id,
-      title: 'Nuovo profilo',
-      subtitle: 'Senza nessun account',
-      mark: InteractionMark.brainiacChrome,
+      choice: EverydayChrome(flavor: p.flavor, directory: p.directory),
     ),
-    choice: kBrowserFallbackChoice,
-  ));
-  return rows;
-}
+  if (profiles.isEmpty)
+    for (final f in installed)
+      (
+        option: InteractionOption(
+          label: 'Il tuo ${f.label}',
+          description: 'Ancora senza profili: si apre la prima volta',
+          group: kBrowserGroupEveryday.id,
+          title: f == ChromeFlavor.chrome ? 'Google Chrome' : f.label,
+          subtitle: 'Il profilo di partenza',
+          mark: InteractionMark.chrome,
+        ),
+        choice: EverydayChrome(flavor: f, directory: 'Default'),
+      ),
+];
 
-/// «Chrome, Profile 1»: quale profilo, quando ce n'è più d'uno.
-String _where(ChromeProfile p) => p.directory == 'Default'
-    ? p.flavor.label
-    : '${p.flavor.label}, ${p.directory}';
+/// Sotto il nome: l'email, o quale profilo è; Chromium si nomina sempre.
+String _under(ChromeProfile p) => switch (p.email) {
+  null when p.directory == 'Default' => p.flavor.label,
+  null => '${p.flavor.label}, ${p.directory}',
+  final email when p.flavor == ChromeFlavor.chromium => '$email · Chromium',
+  final email => email,
+};
 
-/// I gruppi che [rows] usano, nell'ordine della card.
-List<InteractionOptionGroup> browserChoiceGroups(
-  Iterable<({InteractionOption option, BrowserChoice choice})> rows,
-) {
-  final used = {for (final r in rows) r.option.group};
-  return [
-    for (final g in const [
-      kBrowserGroupWebview,
-      kBrowserGroupEveryday,
-      kBrowserGroupBrainiac,
-    ])
-      if (used.contains(g.id)) g,
-  ];
-}
+/// La domanda a tessere, la stessa per la card e per il dialogo del globo.
+InteractionQuestion browserChoiceQuestion(List<BrowserChoiceRow> rows) =>
+    InteractionQuestion(
+      header: kBrowserChoiceHeader,
+      question: kBrowserChoiceQuestion,
+      options: [for (final r in rows) r.option],
+      groups: const [kBrowserGroupEveryday],
+      allowText: false,
+    );
+
+/// Il Chrome di riserva per [projectPath]: quello di BrainiacPlus salvato
+/// prima del 2026-12-30, coi suoi accessi, o quello di base.
+BrainiacChrome browserReserve(BrowserChoiceStore store, String? projectPath) =>
+    switch (store.read(projectPath)) {
+      final BrainiacChrome mine => mine,
+      _ => kBrowserFallbackChoice,
+    };
+
+/// Senza nessun Chrome sul computer.
+const kNoChromeHere =
+    'Su questo computer non c\'è Google Chrome, e il browser lavora solo lì. '
+    'Dillo alla persona: si installa da https://www.google.com/chrome, poi si '
+    'riprova.';
 
 var _count = 0;
 
-/// La scelta per [projectPath] (null = chat libera): quella salvata, se
-/// c'è; altrimenti chiede con la card e salva la risposta.
+/// La scelta per [projectPath] (null = chat libera): quella salvata, se vale
+/// ancora; altrimenti chiede con la card e salva la risposta.
+///
+/// Lancia [BrowserUnavailable] se non c'è nessun Chrome o se la persona non
+/// sceglie: senza una scelta non si apre niente.
 Future<BrowserChoice> resolveBrowserChoice(
   InteractionBroker broker, {
   required String? projectPath,
   required String sessionKey,
   BrowserChoiceStore store = const BrowserChoiceStore(),
   ChromeProfiles profiles = const ChromeProfiles(),
+  EverydayLink link = const EverydayLink(),
   void Function(InteractionRecord record)? onRecord,
-  bool everydayReady = kEverydayChromeReady,
-  bool? webviewReady,
 }) async {
-  // Una scelta salvata che non si può collegare (il Chrome di tutti i giorni
-  // quando non è pronto) non vale: la card ricompare, e la nuova risposta la
-  // sostituisce.
-  final saved = store.read(projectPath);
-  if (saved != null &&
-      browserChoiceUsable(saved, everydayReady: everydayReady)) {
-    return saved;
-  }
-  if (broker.viewers == 0) return kBrowserFallbackChoice;
-
+  final found = profiles.list();
   final rows = browserChoiceOptions(
-    profiles.list(),
-    everydayReady: everydayReady,
-    webviewReady: webviewReady,
+    found,
+    installed: found.isEmpty ? link.installed() : const {},
   );
+  // Un profilo cancellato da Chrome non vale più: aprirlo ne creerebbe uno
+  // nuovo, vuoto, con lo stesso nome di cartella.
+  final saved = store.read(projectPath);
+  if (rows.any((r) => r.choice == saved)) return saved!;
+  if (broker.viewers == 0) return browserReserve(store, projectPath);
+  if (rows.isEmpty) throw const BrowserUnavailable(kNoChromeHere);
+
   final request = InteractionRequest(
     id: 'browser-${++_count}-${DateTime.now().millisecondsSinceEpoch}',
     kind: InteractionKind.question,
     title: kBrowserChoiceQuestion,
     detail: projectPath == null
-        ? 'Vale per la chat libera; la cambi dal pannello del browser.'
-        : 'Vale per questo progetto; la cambi dal pannello del browser.',
-    questions: [
-      InteractionQuestion(
-        header: kBrowserChoiceHeader,
-        question: kBrowserChoiceQuestion,
-        options: [for (final r in rows) r.option],
-        groups: browserChoiceGroups(rows),
-        allowText: false,
-      ),
-    ],
+        ? 'Vale per la chat libera; la cambi dal globo in alto.'
+        : 'Vale per questo progetto; la cambi dal globo in alto.',
+    questions: [browserChoiceQuestion(rows)],
     sessionId: sessionKey,
   );
   final answer = await broker.request(request);
@@ -214,7 +152,12 @@ Future<BrowserChoice> resolveBrowserChoice(
       .where((r) => r.option.label == picked)
       .map((r) => r.choice)
       .firstOrNull;
-  if (choice == null) return kBrowserFallbackChoice;
+  if (choice == null) {
+    throw const BrowserUnavailable(
+      'La persona non ha scelto dove lavorare: il browser resta chiuso. Vai '
+      'avanti senza, e di\' cosa non hai potuto guardare.',
+    );
+  }
   store.write(projectPath, choice);
   return choice;
 }

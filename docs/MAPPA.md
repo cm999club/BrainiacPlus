@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (365 documenti)
+## Catalogo (366 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -166,7 +166,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (146)
+## Spec (design) per area (147)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -211,7 +211,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-29 | [`mcp-add-dialog-design.md`](superpowers/specs/2026-12-29-mcp-add-dialog-design.md) | La finestra «Aggiungi server MCP» |
 | ● | 2026-12-29 | [`obscura-mcp-design.md`](superpowers/specs/2026-12-29-obscura-mcp-design.md) | Obscura fra i server MCP pronti |
 
-### Browser e web (14)
+### Browser e web (15)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
@@ -229,6 +229,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | ● | 2026-12-14 | [`seo-tools-design.md`](superpowers/specs/2026-12-14-seo-tools-design.md) | Strumenti SEO in BrainiacPlus (2026-12-14) |
 | ● | 2026-12-15 | [`local-services-hub-design.md`](superpowers/specs/2026-12-15-local-services-hub-design.md) | Servizi locali dentro l'app — design |
 | ● | 2026-12-27 | [`browser-handoff-design.md`](superpowers/specs/2026-12-27-browser-handoff-design.md) | Passaggio di controllo del browser (2026-12-27) |
+| ● | 2026-12-30 | [`browser-own-chrome-design.md`](superpowers/specs/2026-12-30-browser-own-chrome-design.md) | Il browser è il Chrome della persona (2026-12-30) |
 
 ### Grafi e osservabilità (10)
 

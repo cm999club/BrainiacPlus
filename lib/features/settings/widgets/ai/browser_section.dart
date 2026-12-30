@@ -5,9 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/browser/browser_backend.dart';
 import '../../../../core/browser/browser_choice.dart';
+import '../../../../core/browser/chrome_profiles.dart';
 import '../../../../core/browser/dedicated_chrome.dart';
+import '../../../../core/providers/chrome_link_provider.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../ai_assistant/widgets/chat/chrome_link_guide.dart';
 import '../../models/extended_settings.dart';
 import '../../providers/extended_settings_provider.dart';
 import '../settings_input.dart';
@@ -17,7 +20,8 @@ import '../settings_warning.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import '../settings_field_label.dart';
 
-/// «Browser»: il motore che guida il browser dello strumento `browser`.
+/// «Browser»: se l'agente può usare il Chrome della persona, e il motore che
+/// lo guida.
 /// Una scelta personale: Playwright (il default di sempre) o Chrome DevTools
 /// (il server di Google). In più, solo per Chrome DevTools, se le pagine e il
 /// modello possono far girare JavaScript. Vale alla prossima apertura del
@@ -39,6 +43,8 @@ class BrowserSection extends ConsumerWidget {
       children: [
         Text(context.l10n.bsIntro, style: SettingsText.helper),
         const SizedBox(height: 12),
+        const _MyChrome(),
+        const SizedBox(height: 16),
         // Lo stile delle altre scelte delle impostazioni («Dove gira»,
         // «Prudenza», i tetti dell'autopilota). Senza uno stile, il segmento
         // non scelto prendeva il colore del testo del tema: quasi nero nel
@@ -101,18 +107,96 @@ class BrowserSection extends ConsumerWidget {
             SettingsWarning(context.l10n.bsScriptsWarn),
           ],
         ],
-        // Sotto, il Chrome che il motore apre: un filo lo separa dalla
-        // scelta del motore, che prima continuava nei campi senza stacco.
         const SizedBox(height: 16),
         Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
-        const SizedBox(height: 16),
-        const _BrowserLaunchFields(),
+        const _Reserve(),
       ],
     );
   }
 }
 
-/// Il Chrome di BrainiacPlus: quale binario avviare, senza finestra o no, il
+/// Se l'agente può usare il Chrome della persona, con «Collega» quando manca.
+/// Guarda il browser che le scelte offrono per primo.
+class _MyChrome extends ConsumerWidget {
+  const _MyChrome();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ChromeLinkStrip(choice: ref.watch(_firstChromeProvider));
+}
+
+final _firstChromeProvider = Provider.autoDispose<EverydayChrome>((ref) {
+  final p = ref.watch(chromeProfilesProvider).list().firstOrNull;
+  return EverydayChrome(
+    flavor: p?.flavor ?? ChromeFlavor.chrome,
+    directory: p?.directory ?? 'Default',
+  );
+});
+
+/// Il Chrome di riserva, chiuso: la persona non lo sceglie, e di solito non
+/// ha niente da cambiarci.
+class _Reserve extends StatefulWidget {
+  const _Reserve();
+
+  @override
+  State<_Reserve> createState() => _ReserveState();
+}
+
+class _ReserveState extends State<_Reserve> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Semantics(
+        button: true,
+        expanded: _open,
+        child: InkWell(
+          key: const Key('browser.reserve'),
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SettingsFieldLabel(
+                        context.l10n.bsReserve,
+                        icon: AppIcons.apps,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.l10n.bsReserveSub,
+                        style: SettingsText.helper,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                AnimatedRotation(
+                  turns: _open ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 150),
+                  child: const Icon(
+                    AppIcons.chevronDown,
+                    size: 18,
+                    color: Colors.white54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      if (_open) const _BrowserLaunchFields(),
+    ],
+  );
+}
+
+/// Il Chrome di riserva di BrainiacPlus: quale binario avviare, senza finestra o no, il
 /// profilo e la telemetria. Vale alla prossima apertura del browser.
 class _BrowserLaunchFields extends ConsumerStatefulWidget {
   const _BrowserLaunchFields();
