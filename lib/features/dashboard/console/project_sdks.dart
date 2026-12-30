@@ -175,6 +175,18 @@ List<SdkNeed> sdkNeeds(
           ('Cargo.toml', rust == null ? null : '>=$rust'),
         ]),
       );
+    case ProjectKind.blood:
+      final pin = RegExp(
+        r'^\s*toolchain:\s*"(\d+\.\d+\.\d+)"',
+        multiLine: true,
+      );
+      needs.add(
+        need('blood', 'Blood', [
+          for (final f in const ['workspace.blood', 'package.blood'])
+            (f, line(f, pin)),
+        ]),
+      );
+      needs.add(const SdkNeed('clang', 'Clang', range: '>=16'));
     case ProjectKind.java:
       needs.add(const SdkNeed('java', 'Java'));
     case ProjectKind.cpp:
@@ -321,6 +333,12 @@ SdkWay? updateWay(
     if (path.contains('.cargo') && has(rustup)) {
       return const SdkCommand('rustup update stable');
     }
+  }
+  if (id == 'blood' && !sdk.missing && os != HostOs.windows) {
+    // The project names its version, and Blood keeps several side by side:
+    // the one asked for is added, the others stay.
+    final pin = sdk.need.range;
+    if (pin != null) return SdkCommand('blood toolchain install $pin');
   }
   if (id == 'uv' && path.startsWith('$home/.local/bin')) {
     return const SdkCommand('uv self update');
@@ -476,6 +494,11 @@ List<QuickCommand> quickCommands(
       add('cargo check');
       add('cargo clippy');
       add('cargo fmt');
+    case ProjectKind.blood:
+      add('blood check');
+      add('blood lint');
+      add('blood test');
+      add('blood toolchain list');
     case ProjectKind.go:
       add('go vet ./...');
       add('go mod tidy');

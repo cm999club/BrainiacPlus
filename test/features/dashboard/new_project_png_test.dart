@@ -235,6 +235,57 @@ void main() {
         );
       });
 
+      // A tool for the terminal in Blood, chosen among the technologies.
+      testWidgets('plan blood ${size.width.toInt()}', (tester) async {
+        await draw(
+          tester,
+          scene: 'plan-blood',
+          size: size,
+          prepare: (tester) async {
+            final tool = find.byKey(const ValueKey('np.outcome.terminal-tool'));
+            await tester.scrollUntilVisible(
+              tool,
+              200,
+              scrollable: find
+                  .descendant(
+                    of: find.byKey(const ValueKey('np.idea')),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            );
+            await Scrollable.ensureVisible(tester.element(tool), alignment: .5);
+            await tester.pump();
+            await tester.tap(tool);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+            await tester.enterText(
+              find.byKey(const ValueKey('np.description')),
+              'rinomina le foto con la data in cui le ho fatte',
+            );
+            // Both are built only when they come near the window.
+            Future<void> tapBelow(String key) async {
+              final it = find.byKey(ValueKey(key));
+              for (
+                var n = 0;
+                n < 40 && it.hitTestable().evaluate().isEmpty;
+                n++
+              ) {
+                await tester.dragFrom(
+                  Offset(size.width * .6, size.height * .6),
+                  const Offset(0, -100),
+                );
+                await tester.pump(const Duration(milliseconds: 100));
+              }
+              await tester.tap(it);
+              await tester.pump(const Duration(milliseconds: 400));
+            }
+
+            await tapBelow('np.options');
+            await tapBelow('np.stack.cli.blood');
+          },
+        );
+      });
+
       testWidgets('creation ${size.width.toInt()}', (tester) async {
         await draw(
           tester,

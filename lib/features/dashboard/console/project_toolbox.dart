@@ -263,6 +263,18 @@ class ProjectToolbox {
       if (v != null) return SdkStatus(need, path: path, version: v);
     }
     try {
+      if (need.id == 'blood' && need.range != null) {
+        // Blood runs a project with the version it names, when it is here.
+        final r = await _runner.run(
+          path,
+          const ['toolchain', 'list'],
+          timeout: const Duration(seconds: 20),
+          environment: _env,
+        );
+        if (r.stdout.split(RegExp(r'\s+')).contains(need.range)) {
+          return SdkStatus(need, path: path, version: need.range);
+        }
+      }
       final r = await _runner.run(
         path,
         spec.versionArgs,

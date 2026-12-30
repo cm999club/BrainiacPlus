@@ -68,6 +68,7 @@ const Map<String, List<String>> kSquadByRecipe = {
   'api.spring-boot': ['java-plus', ..._server],
   'cli.python': ['python-plus', ..._library],
   'cli.rust': ['rust-plus', ..._library],
+  'cli.blood': _library,
   'library.python': ['python-plus', ..._library],
   'library.rust': ['rust-plus', ..._library],
   'native.cmake': ['cpp-plus', 'tester', 'revisore'],

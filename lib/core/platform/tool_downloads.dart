@@ -1,6 +1,7 @@
 // Pure Dart: the tools BrainiacPlus brings to a Linux itself, from the
 // archive of who makes them, without an administrator. On a Mac and on
-// Windows Homebrew and winget have them all; on Debian and Ubuntu apt has
+// Windows Homebrew and winget have them (Blood is on neither: a Mac gets it
+// from here too); on Debian and Ubuntu apt has
 // them too old for the projects the app creates (Node, Go, Rust) or not at
 // all (uv, Bun, Flutter), and Fedora or Arch have no apt.
 
@@ -27,9 +28,11 @@ class ToolDownload {
     required this.archive,
     required this.x64,
     this.arm,
+    this.macArm,
     this.programs = const {},
     this.folder,
     this.flat = false,
+    this.links = const {},
   });
 
   final String id;
@@ -40,6 +43,9 @@ class ToolDownload {
 
   /// Null where the maker has none for ARM.
   final SetupFile? arm;
+
+  /// For a Mac with Apple silicon, where no package manager has the tool.
+  final SetupFile? macArm;
 
   /// The commands linked in `~/.local/bin`, each with its place in the
   /// unpacked folder.
@@ -52,7 +58,16 @@ class ToolDownload {
   /// The archive has its files at the top, with no folder around them.
   final bool flat;
 
-  SetupFile? fileFor({required bool arm}) => arm ? this.arm : x64;
+  /// The links the tool's own installer leaves in the home, by place, each
+  /// with what it points to: for a tool that keeps several versions side by
+  /// side and says itself which one is in use.
+  final Map<String, String> links;
+
+  SetupFile? fileFor({required bool arm, bool mac = false}) => mac
+      ? (arm ? macArm : null)
+      : arm
+      ? this.arm
+      : x64;
 
   /// Where it goes, relative to the home.
   String get place => folder ?? toolFolder(id, version);
@@ -216,6 +231,43 @@ const kToolDownloads = <String, ToolDownload>{
           '36175040350220dcb4b73624b5b056aa975b6fcb4a455f1e58ace0bcf7366082',
     ),
     programs: {'obscura': 'obscura'},
+  ),
+  // Laid out as its own installer does, so `blood toolchain` finds it and
+  // adds the next versions beside this one. Fingerprints of the four
+  // archives of the release, computed on 2026-12-30.
+  'blood': ToolDownload(
+    'blood',
+    'Blood',
+    '0.0.28',
+    archive: ToolArchive.tarGz,
+    flat: true,
+    folder: '.blood/toolchains/v0.0.28',
+    x64: SetupFile(
+      'https://github.com/anomalyco/blood/releases/download/v0.0.28/'
+      'blood-0.0.28-linux-x86_64.tar.gz',
+      bytes: 149681457,
+      sha256:
+          '6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b',
+    ),
+    arm: SetupFile(
+      'https://github.com/anomalyco/blood/releases/download/v0.0.28/'
+      'blood-0.0.28-linux-arm64.tar.gz',
+      bytes: 147749385,
+      sha256:
+          '657610f36a2c0b04148a651f2f1308f58ef304e11f2991a4b7e0ad2207db1bce',
+    ),
+    macArm: SetupFile(
+      'https://github.com/anomalyco/blood/releases/download/v0.0.28/'
+      'blood-0.0.28-macos-arm64.tar.gz',
+      bytes: 144471951,
+      sha256:
+          '67037f4b13d6e8eacfd9f320dac2a02f9f6fe393263bed06d02ba281db2d9ee1',
+    ),
+    links: {
+      '.blood/default': 'toolchains/v0.0.28',
+      '.blood/bin/blood': '../default/blood',
+      '.blood/bin/blood-dev': '../default/blood-dev',
+    },
   ),
 };
 

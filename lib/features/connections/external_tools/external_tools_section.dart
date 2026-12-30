@@ -132,7 +132,11 @@ class _ExternalToolsSectionState extends ConsumerState<ExternalToolsSection> {
                 )
               : null,
         ),
-        ...group(t.extGroupLocal, {ToolChange.npx, ToolChange.venv}),
+        ...group(t.extGroupLocal, {
+          ToolChange.npx,
+          ToolChange.venv,
+          ToolChange.toolchain,
+        }),
         ...group(t.extGroupImages, {
           ToolChange.image,
         }, note: t.extGroupImagesNote),
@@ -257,10 +261,7 @@ class _ToolRowState extends ConsumerState<_ToolRow> {
     final package = tool.source?.name;
 
     // The command for the newest, when there is one: the person runs it.
-    final command = tool.command?.replaceFirst(
-      '--version $ours',
-      '--version ${newer ? latest : ours}',
-    );
+    final command = tool.command?.replaceAll(ours, newer ? latest : ours);
 
     Widget button(String key, String label, String version, ActionWeight w) =>
         SettingsAction(
@@ -388,6 +389,8 @@ class _ToolRowState extends ConsumerState<_ToolRow> {
                           if (tool.change == ToolChange.image &&
                               moves.toOurs != null)
                             Text(t.extImageMoves, style: _quiet(11.5)),
+                          if (tool.id == 'blood' && tool.present)
+                            Text(t.extBloodProjects, style: _quiet(11.5)),
                         ],
                       ),
                     ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../services/project_kind.dart';
 import 'app_type.dart';
+import 'blood_files.dart';
 import 'cinematic_scroll.dart';
 import 'creative_recipes.dart';
 import 'legacy_files.dart';
@@ -410,6 +411,43 @@ final List<Recipe> recipeCatalogue = List.unmodifiable([
         '--quiet` is the check; `cargo fmt` fixes the formatting.',
     suggestions: const [
       'Aggiungi un sottocomando che legge un file CSV e ne stampa un riassunto',
+      'Aggiungi l\'opzione --json per un output leggibile da altri programmi',
+    ],
+  ),
+  // Blood is a pre-alpha language (2026-12): its syntax still changes, so
+  // the project is pinned to the version it was made with.
+  Recipe(
+    id: 'cli.blood',
+    type: AppType.cli,
+    kind: ProjectKind.blood,
+    label: 'Blood',
+    blurb:
+        'Linguaggio nuovo, pensato per gli agenti: controlli in un attimo. '
+        'Cambia ancora spesso.',
+    experimental: true,
+    verified: true,
+    requires: const [
+      ToolReq('blood', min: '0.0.28'),
+      ToolReq('clang', min: '16'),
+    ],
+    pinsTool: 'blood',
+    files: bloodCliFiles,
+    shape: RunShape.oneShot,
+    run: 'blood run -- greet',
+    build: 'blood build',
+    test: 'blood test',
+    verify: bloodVerify,
+    agentNotes:
+        'Command-line tool in Blood, a young language you do not know from '
+        'training: it is not Rust. Read the skill «blood» before writing any, '
+        'and `blood guide <topic>` (offline) for what it does not say. '
+        'run(args) in main.blood turns the arguments into the text to print '
+        'and fails with Usage; main only prints. Tests are `test "…" {}` '
+        'blocks beside the code. Add packages with `blood pkg add`. Leave '
+        '`toolchain:` in package.blood as it is. `$bloodVerify` is the check; '
+        'there is no formatter.',
+    suggestions: const [
+      'Aggiungi un sottocomando che legge un file di testo e conta le parole',
       'Aggiungi l\'opzione --json per un output leggibile da altri programmi',
     ],
   ),

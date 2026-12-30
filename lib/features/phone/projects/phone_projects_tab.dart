@@ -707,6 +707,7 @@ String? phoneKindLabel(String kind, AppLocalizations t) => switch (kind) {
   'asm' => 'Assembly',
   'go' => 'Go',
   'rust' => 'Rust',
+  'blood' => 'Blood',
   'web' => t.pptKindWeb,
   _ => null,
 };

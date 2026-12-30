@@ -110,6 +110,13 @@ const _kitImages = {
   KitService.whatsapp: ('OpenWA', 'rmyndharis/openwa', kOpenWaImage),
 };
 
+/// Blood's own installer for Windows, from the tag of [version].
+String bloodOnWindows(String version) =>
+    'irm https://raw.githubusercontent.com/anomalyco/blood/v$version/tools/'
+    r'install/install.ps1 -OutFile "$env:TEMP\blood-install.ps1"; '
+    r'pwsh -File "$env:TEMP\blood-install.ps1" '
+    '-Version $version';
+
 /// Every tool the app knows, as it is on this machine. Reads files, asks
 /// lychee and Ollama their version; nothing goes to the network.
 final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
@@ -150,6 +157,7 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
   final lophius = LophiusPaths(home, os: os);
   final heretic = HereticPaths(home);
   final obscuraPath = ref.watch(toolchainProbeProvider).which('obscura');
+  final bloodPath = ref.watch(toolchainProbeProvider).which('blood');
   final cargoHome = Platform.environment['CARGO_HOME'] ?? '$home/.cargo';
   final (
     lophiusNow,
@@ -159,6 +167,7 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
     cargo,
     ollamaNow,
     obscuraNow,
+    bloodNow,
   ) = await (
     machine.venvVersion(lophius.venv, 'lophius'),
     machine.venvVersion(seo.paths.crawl4aiVenv, 'crawl4ai'),
@@ -167,6 +176,7 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
     machine.read('$cargoHome/.crates.toml'),
     ref.watch(ollamaAdminProvider).version(),
     machine.saysVersion(obscuraPath, 'obscura'),
+    machine.saysVersion(bloodPath, 'blood'),
   ).wait;
 
   final unlighthouse = splitPin(kUnlighthousePackage);
@@ -266,6 +276,20 @@ final externalToolsProvider = FutureProvider.autoDispose<List<ExternalTool>>((
       kLophiusVersion,
       inUse: lophiusNow,
       present: lophiusNow != null,
+    ),
+    pinned(
+      'blood',
+      'Blood',
+      // On Windows its own command cannot add a version: the installer is
+      // run again, by hand.
+      os == HostOs.windows ? ToolChange.outside : ToolChange.toolchain,
+      const ToolSource(ToolRegistry.github, 'anomalyco/blood'),
+      kToolDownloads['blood']!.version,
+      inUse: bloodNow,
+      present: bloodPath != null,
+      command: os == HostOs.windows
+          ? bloodOnWindows(kToolDownloads['blood']!.version)
+          : null,
     ),
     ...images,
     fixed('sculta', 'Sculta', scultaPackage),
@@ -431,6 +455,7 @@ class ExternalToolsEditor {
       ToolChange.mcpServer => _server(t, version),
       ToolChange.npx => _npx(t, version),
       ToolChange.venv => _venv(t, version),
+      ToolChange.toolchain => _blood(version),
       ToolChange.image => _image(t),
       ToolChange.app || ToolChange.outside => ToolFailed(version),
     };
@@ -481,6 +506,13 @@ class ExternalToolsEditor {
         'crawl4ai==$version',
       ], after: seo.paths.crawl4aiSetup),
     );
+    return r.ok ? null : ToolFailed(r.message);
+  }
+
+  Future<ToolRefusal?> _blood(String version) async {
+    final blood = _read(toolchainProbeProvider).which('blood');
+    if (blood == null) return const ToolFailed('Blood non è installato.');
+    final r = await _read(toolMachineProvider).moveBlood(blood, version);
     return r.ok ? null : ToolFailed(r.message);
   }
 

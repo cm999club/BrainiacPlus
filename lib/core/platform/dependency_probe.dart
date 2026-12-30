@@ -101,7 +101,7 @@ class DependencyProbe {
   bool _isMacStub(String name, String path) {
     if (os != HostOs.macos || !path.startsWith('/usr/bin/')) return false;
     return switch (name) {
-      'git' || 'g++' || 'python3' =>
+      'git' || 'g++' || 'clang' || 'python3' =>
         !_exists('/Library/Developer/CommandLineTools/usr/bin/$name') &&
             !_exists('/Applications/Xcode.app'),
       'java' =>

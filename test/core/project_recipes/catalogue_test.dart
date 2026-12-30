@@ -69,7 +69,7 @@ void main() {
     test('Rust sits in the gallery without taking the recommended seat', () {
       for (final e in {
         AppType.api: ['api.fastapi', 'api.axum'],
-        AppType.cli: ['cli.python', 'cli.rust'],
+        AppType.cli: ['cli.python', 'cli.rust', 'cli.blood'],
         AppType.library: ['library.dart', 'library.rust'],
       }.entries) {
         final ids = recipesFor(e.key).map((r) => r.id).toList();

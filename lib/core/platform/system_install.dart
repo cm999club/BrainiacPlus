@@ -23,7 +23,7 @@ enum InstallVia {
   aptDocker,
 
   /// The maker's own archive, unpacked in the person's folder on Linux
-  /// (`kToolDownloads`): no administrator, no package manager.
+  /// or on a Mac (`kToolDownloads`): no administrator, no package manager.
   download,
 
   /// Ollama on Linux: its official installer, with one password.
@@ -35,36 +35,50 @@ enum InstallVia {
 
 /// How one tool is installed on one operating system.
 class InstallRecipe {
-  const InstallRecipe.apt(this.packages) : via = InstallVia.apt, url = null;
-  const InstallRecipe.brew(this.packages) : via = InstallVia.brew, url = null;
+  const InstallRecipe.apt(this.packages)
+    : via = InstallVia.apt,
+      url = null,
+      mac = false;
+  const InstallRecipe.brew(this.packages)
+    : via = InstallVia.brew,
+      url = null,
+      mac = false;
   const InstallRecipe.brewCask(this.packages)
     : via = InstallVia.brewCask,
-      url = null;
+      url = null,
+      mac = false;
   const InstallRecipe.winget(this.packages)
     : via = InstallVia.winget,
-      url = null;
+      url = null,
+      mac = false;
   const InstallRecipe.aptDocker()
     : via = InstallVia.aptDocker,
       packages = const ['docker.io', 'docker-compose-v2'],
-      url = null;
+      url = null,
+      mac = false;
 
   /// [packages] are ids of `kToolDownloads`.
-  const InstallRecipe.download(this.packages)
+  const InstallRecipe.download(this.packages, {this.mac = false})
     : via = InstallVia.download,
       url = null;
   const InstallRecipe.ollamaScript()
     : via = InstallVia.ollamaScript,
       packages = const ['ollama'],
-      url = null;
+      url = null,
+      mac = false;
   const InstallRecipe.page(String this.url)
     : via = InstallVia.page,
-      packages = const [];
+      packages = const [],
+      mac = false;
 
   final InstallVia via;
 
   /// apt names, Homebrew formulae or casks, winget ids, or ids of
   /// `kToolDownloads`.
   final List<String> packages;
+
+  /// For [InstallVia.download]: the Mac's file, not Linux's.
+  final bool mac;
 
   /// For [InstallVia.page], where the person gets it.
   final String? url;
@@ -87,7 +101,8 @@ class InstallRecipe {
     ].join(' ; '),
     InstallVia.download => [
       for (final id in packages)
-        if (kToolDownloads[id] case final d?) '${d.x64.url}\n→ ~/${d.place}',
+        if (kToolDownloads[id] case final d?)
+          '${(mac ? d.macArm ?? d.x64 : d.x64).url}\n→ ~/${d.place}',
     ].join('\n'),
     InstallVia.ollamaScript => 'curl -fsSL https://ollama.com/install.sh | sh',
     InstallVia.page => null,
@@ -318,6 +333,22 @@ const kInstallables = <String, Installable>{
       'https://github.com/h4ckf0r0day/obscura/releases',
     ),
   }),
+  // On neither Homebrew nor winget on 2026-12-30. Its Windows installer is
+  // a script to read and run by hand; no build for an Intel Mac.
+  'blood': Installable('blood', 'Blood', {
+    HostOs.linux: InstallRecipe.download(['blood']),
+    HostOs.macos: InstallRecipe.download(['blood'], mac: true),
+    HostOs.windows: InstallRecipe.page('https://github.com/anomalyco/blood'),
+  }),
+  // What Blood links its programs with, `lld` beside it.
+  'clang': Installable('clang', 'Clang', {
+    HostOs.linux: InstallRecipe.apt(['clang', 'lld']),
+    HostOs.macos: InstallRecipe.page(
+      'https://developer.apple.com/documentation/xcode/'
+      'installing-the-command-line-tools/',
+    ),
+    HostOs.windows: InstallRecipe.winget(['LLVM.LLVM']),
+  }),
 };
 
 /// The recipe of [id] on [os], or null when there is none.
@@ -345,7 +376,10 @@ InstallRecipe? combinedRecipe(Iterable<String> ids, HostOs os) {
     InstallVia.brew => InstallRecipe.brew(packages),
     InstallVia.brewCask => InstallRecipe.brewCask(packages),
     InstallVia.winget => InstallRecipe.winget(packages),
-    InstallVia.download => InstallRecipe.download(packages),
+    InstallVia.download => InstallRecipe.download(
+      packages,
+      mac: os == HostOs.macos,
+    ),
     InstallVia.aptDocker || InstallVia.ollamaScript || InstallVia.page => null,
   };
 }

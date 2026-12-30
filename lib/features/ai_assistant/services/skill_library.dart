@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import '../../../core/project_recipes/blood_files.dart';
 import '../../../core/project_recipes/cinematic_scroll.dart';
 import '../../../core/services/bookkeeping_io.dart';
 import 'project_skills_service.dart';
@@ -151,6 +152,20 @@ bool installCinematicScroll(String projectPath) {
     for (final f in files) {
       writeBookkeepingFile('$projectPath/${f.key}', f.value);
     }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Writes Blood's guide in the project at [projectPath]. False when the
+/// write was refused.
+bool installBloodSkill(String projectPath) {
+  try {
+    writeBookkeepingFile(
+      '$projectPath/.brainiac/skills/$bloodSkillName.md',
+      bloodSkill,
+    );
     return true;
   } catch (_) {
     return false;

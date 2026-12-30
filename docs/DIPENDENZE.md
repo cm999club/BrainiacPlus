@@ -67,6 +67,8 @@ persona, senza password (`lib/core/platform/tool_downloads.dart`).
 | Flutter | App per telefono e computer; porta anche Dart. | app, archivio ufficiale | app, con Homebrew (cask): flutter | a mano: https://docs.flutter.dev/get-started/install/windows |
 | Go | Progetti in Go. | app, archivio ufficiale | app, con Homebrew: go | app, con winget: GoLang.Go |
 | Rust | Progetti in Rust e alcuni server MCP; serve anche il compilatore C. | app, archivio ufficiale | app, con Homebrew: rust | app, con winget: Rustlang.Rustup |
+| Blood | Progetti in Blood, un linguaggio sperimentale; serve anche Clang. | app, archivio ufficiale | app, archivio ufficiale | a mano: https://github.com/anomalyco/blood |
+| Clang | Il compilatore con cui Blood costruisce i programmi. | app, con apt: clang, lld | a mano: https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/ | app, con winget: LLVM.LLVM |
 | Java (JDK) | Progetti in Java e le app Android. | app, con apt: openjdk-21-jdk | app, con Homebrew (cask): temurin@21 | app, con winget: EclipseAdoptium.Temurin.21.JDK |
 | Bun | Progetti web con Bun. | app, archivio ufficiale | app, con Homebrew: bun | app, con winget: Oven-sh.Bun |
 | Compilatore C/C++ | Compilare C e C++, e ciò che Rust e Python costruiscono. | app, con apt: build-essential | a mano: https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/ | app, con winget: BrechtSanders.WinLibs.POSIX.UCRT |

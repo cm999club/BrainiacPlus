@@ -58,6 +58,11 @@ riconoscere la tecnologia di uno che c'è già. Codice in
 ## Da sapere
 
 - Rust: `api.axum`, `cli.rust`, `library.rust`.
+- **Blood** (`cli.blood`, scelta dell'utente, 2026-12-30: solo sperimentale)
+  cambia a ogni versione: `Recipe.pinsTool` scrive in `package.blood` quella
+  del computer, e il progetto nasce con la guida `blood_files.dart` in
+  `.brainiac/skills/`, anch'essa sotto `maxSkillChars`. Alzare la versione:
+  spec `2026-12-30-blood-stack-design`.
 - «Progetto creativo» (`AppType.creative`, `creative_recipes.dart`): solo file
   (`brief.md`, `assets/<app>/`, `exports/`), le app in `Recipe.craftApps`.
 - `site.scroll` («Sito animato») parte da una storia che scorre già:

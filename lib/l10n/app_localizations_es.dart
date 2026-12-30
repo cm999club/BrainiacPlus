@@ -22715,6 +22715,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'cli_python': 'Un comando con sus opciones, pruebas y lint listos.',
       'cli_rust':
           'Un comando con sus subcomandos, la lógica en una biblioteca.',
+      'cli_blood':
+          'Un lenguaje nuevo y todavía experimental, hecho para los agentes: comprueba en un instante.',
       'site_static':
           'Páginas simples, sin build ni dependencias: se abren y listo.',
       'site_astro':
@@ -29413,6 +29415,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los datos pasan al formato nuevo: haz antes una copia.';
 
   @override
+  String get extBloodProjects =>
+      'Los proyectos que ya tienes se quedan en su versión.';
+
+  @override
   String outcomeLabel(String id, String fallback) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'reel': 'Reel o historia',
@@ -34209,6 +34215,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get depUseCargo =>
       'Proyectos en Rust y algunos servidores MCP; hace falta también el compilador de C.';
+
+  @override
+  String get depUseBlood =>
+      'Proyectos en Blood, un lenguaje experimental; hace falta también Clang.';
+
+  @override
+  String get depUseClang =>
+      'El compilador con el que Blood construye los programas.';
 
   @override
   String get depUseJava => 'Proyectos en Java y las aplicaciones Android.';

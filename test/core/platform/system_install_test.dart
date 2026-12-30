@@ -44,6 +44,8 @@ void main() {
           HostOs.macos => {
             InstallVia.brew,
             InstallVia.brewCask,
+            // Only what Homebrew does not have.
+            if (item.id == 'blood') InstallVia.download,
             InstallVia.page,
           },
           _ => {InstallVia.winget, InstallVia.page},

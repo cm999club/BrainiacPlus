@@ -89,6 +89,14 @@ class ToolSpec {
     ToolSpec('docker', 'docker', 'https://docs.docker.com/engine/install/'),
     // apt's Rust is older than what the recipes ask (1.75 on Ubuntu 24.04).
     ToolSpec('cargo', 'cargo', 'Installa Rust: https://rustup.rs'),
+    ToolSpec('blood', 'blood', 'Installa Blood: https://blood-lang.org'),
+    // What Blood links its programs with: 16 or newer.
+    ToolSpec(
+      'clang',
+      'clang',
+      'sudo apt install clang lld',
+      aptPackages: ['clang', 'lld'],
+    ),
     ToolSpec(
       'java',
       'java',
@@ -287,6 +295,7 @@ String? requiredToolFor(ProjectKind kind) => switch (kind) {
   ProjectKind.python => 'python3',
   ProjectKind.go => 'go',
   ProjectKind.rust => 'cargo',
+  ProjectKind.blood => 'blood',
   ProjectKind.cpp => 'cmake',
   ProjectKind.java => 'java',
   ProjectKind.asm => 'nasm',

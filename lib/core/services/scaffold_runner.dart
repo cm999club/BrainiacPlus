@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 import '../platform/host_os_kind.dart';
 import '../project_recipes/plan_recipe.dart';
+import '../project_recipes/recipe.dart' show kToolVersionMark;
 import 'tool_env.dart';
 
 /// Turned on for every scaffold step: no usage pings from the generators,
@@ -161,8 +164,10 @@ class ScaffoldRunner {
       );
     }
     // A step that reads the recipe's files (`cargo fetch`) needs them there.
+    final (:version, :problem) = await _pinnedVersion(plan, cancel);
+    if (problem != null) return problem;
     if (plan.recipe.filesFirst) {
-      final failed = _writeFiles(plan);
+      final failed = _writeFiles(plan, version);
       if (failed != null) return failed;
     }
     for (var i = 0; i < plan.steps.length; i++) {
@@ -197,7 +202,7 @@ class ScaffoldRunner {
     final pruned = _removeLeftovers(plan);
     if (pruned != null) return pruned;
     if (!plan.recipe.filesFirst) {
-      final failed = _writeFiles(plan);
+      final failed = _writeFiles(plan, version);
       if (failed != null) return failed;
     }
     return const ScaffoldOutcome.ok();
@@ -218,15 +223,53 @@ class ScaffoldRunner {
     return null;
   }
 
+  /// The version of [Recipe.pinsTool] on this computer, asked of the tool
+  /// itself; a [problem] when it does not say one, because a project with no
+  /// version would stop working at the next.
+  Future<({String version, ScaffoldOutcome? problem})> _pinnedVersion(
+    RecipePlan plan,
+    ScaffoldCancel? cancel,
+  ) async {
+    final tool = plan.recipe.pinsTool;
+    if (tool == null) return (version: '', problem: null);
+    final said = StringBuffer();
+    final asked = await _runStep(
+      -1,
+      PlannedStep(
+        [tool, '--version'],
+        p.dirname(plan.targetPath),
+        const Duration(minutes: 1),
+        false,
+      ),
+      (_, line) => said.writeln(line),
+      cancel,
+    );
+    if (!asked.ok) return (version: '', problem: asked);
+    final v = RegExp(r'\d+\.\d+\.\d+').firstMatch('$said')?.group(0);
+    return v == null
+        ? (
+            version: '',
+            problem: ScaffoldOutcome._(
+              false,
+              'Non riesco a leggere la versione di $tool.',
+            ),
+          )
+        : (version: v, problem: null);
+  }
+
   /// Writes the recipe's files into the project folder. Null when done,
   /// else the outcome to return.
-  ScaffoldOutcome? _writeFiles(RecipePlan plan) {
+  ScaffoldOutcome? _writeFiles(RecipePlan plan, String version) {
     try {
       Directory(plan.targetPath).createSync(recursive: true);
       for (final e in plan.files.entries) {
         File('${plan.targetPath}/${e.key}')
           ..createSync(recursive: true)
-          ..writeAsStringSync(e.value);
+          ..writeAsStringSync(
+            plan.recipe.pinsTool == null
+                ? e.value
+                : e.value.replaceAll(kToolVersionMark, version),
+          );
       }
     } on FileSystemException catch (e) {
       return ScaffoldOutcome._(false, 'Non riesco a scrivere i file: $e');

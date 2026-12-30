@@ -310,6 +310,7 @@ class RunSandbox {
     '.flutter-devtools',
     '.cargo',
     '.rustup',
+    '.blood',
     '.npm',
     '.yarn',
     '.pnpm-store',

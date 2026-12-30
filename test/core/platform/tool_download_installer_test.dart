@@ -53,9 +53,11 @@ void main() {
     bool arm = false,
     int freeKb = 1 << 40,
     bool flat = false,
+    bool mac = false,
   }) => ToolDownloadInstaller(
     home: home,
     arm: arm,
+    mac: mac,
     fetch: (file, path, {onProgress, cancel}) async {
       asked.add(file.url);
       onProgress?.call(1, 2);
@@ -73,7 +75,7 @@ void main() {
           cancel,
           timeout,
         }) async {
-          if (exe == '/usr/bin/df') {
+          if (exe == (mac ? '/bin/df' : '/usr/bin/df')) {
             return (exitCode: 0, tail: 'head\n/dev/x 1 1 $freeKb 1% /');
           }
           return runSetupProcess(exe, args, environment: environment);
@@ -142,6 +144,61 @@ void main() {
     expect(Link('$home/.local/bin/obscura-worker').existsSync(), isFalse);
   });
 
+  group('a language that keeps its versions side by side', () {
+    const files = {'blood': '#!/bin/sh\necho blood', 'blood-dev': ''};
+    final version = kToolDownloads['blood']!.version;
+    String target(String link) => Link('$home/.blood/$link').targetSync();
+
+    test('is laid out as its own installer does', () async {
+      final r = await installer(files, flat: true).install(['blood']);
+      expect(r.ok, isTrue, reason: r.message);
+      expect(target('default'), 'toolchains/v$version');
+      expect(Process.runSync('$home/.blood/bin/blood', []).stdout, 'blood\n');
+      expect(target('bin/blood-dev'), '../default/blood-dev');
+      final mode = Directory(
+        '$home/.blood/toolchains/v$version',
+      ).statSync().mode;
+      expect(mode & 0x12, 0, reason: 'nobody else may write in it');
+    });
+
+    test('an older one stays beside it, a newer one stays in use', () async {
+      final old = Directory('$home/.blood/toolchains/v0.0.1')
+        ..createSync(recursive: true);
+      final link = Link('$home/.blood/default')
+        ..createSync('toolchains/v0.0.1');
+      expect(
+        (await installer(files, flat: true).install(['blood'])).ok,
+        isTrue,
+      );
+      expect(old.existsSync(), isTrue);
+      expect(target('default'), 'toolchains/v$version');
+
+      // Ours is here already: nothing to download.
+      asked.clear();
+      link
+        ..deleteSync()
+        ..createSync('toolchains/v999.0.0');
+      final again = await installer(files, flat: true).install(['blood']);
+      expect(again.ok, isTrue, reason: again.message);
+      expect(asked, isEmpty);
+      expect(target('default'), 'toolchains/v999.0.0');
+    });
+
+    test('a Mac has its own archive, one with Intel has none', () async {
+      final intel = await installer(files, mac: true).install(['blood']);
+      expect(intel.message, contains('questo processore'));
+      expect(asked, isEmpty);
+      final r = await installer(
+        files,
+        flat: true,
+        mac: true,
+        arm: true,
+      ).install(['blood']);
+      expect(r.ok, isTrue, reason: r.message);
+      expect(asked.single, contains('macos-arm64'));
+    });
+  });
+
   test('a Flutter folder of the person stays', () async {
     Directory('$home/flutter').createSync();
     final r = await installer(const {}).install(['flutter']);
@@ -192,7 +249,7 @@ void main() {
 
   test('every download is https, with a fingerprint and a size', () {
     for (final t in kToolDownloads.values) {
-      for (final SetupFile f in [t.x64, ?t.arm]) {
+      for (final SetupFile f in [t.x64, ?t.arm, ?t.macArm]) {
         expect(f.url, startsWith('https://'), reason: t.id);
         expect(f.sha256, matches(RegExp(r'^[0-9a-f]{64}$')), reason: t.id);
         expect(f.bytes, greaterThan(0), reason: t.id);

@@ -17,6 +17,7 @@ enum ServiceKind {
   java,
   go,
   rust,
+  blood,
   docker,
   site,
   other;
@@ -38,6 +39,7 @@ enum ServiceKind {
       ProjectKind.java => java,
       ProjectKind.go => go,
       ProjectKind.rust => rust,
+      ProjectKind.blood => blood,
       ProjectKind.web => site,
       _ => other,
     },

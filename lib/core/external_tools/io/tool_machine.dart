@@ -114,6 +114,36 @@ class ToolMachine {
     }
   }
 
+  /// Brings Blood's compiler [version] beside the ones [blood] has and makes
+  /// it the one in use where a project does not name its own. Judged by what
+  /// [blood] answers after: one installed elsewhere does not follow.
+  Future<ToolOutcome> moveBlood(String blood, String version) async {
+    if (!isToolVersion(version)) {
+      return (ok: false, message: 'Versione non valida: $version');
+    }
+    try {
+      for (final verb in const ['install', 'default']) {
+        final r = await _runner.run(blood, [
+          'toolchain',
+          verb,
+          version,
+        ], timeout: const Duration(minutes: 30));
+        if (!r.ok) return (ok: false, message: _tail(r.combined));
+      }
+    } on Object catch (e) {
+      return (ok: false, message: '$e');
+    }
+    final now = await saysVersion(blood, 'blood');
+    return now == version
+        ? (ok: true, message: '')
+        : (
+            ok: false,
+            message:
+                'La $version è installata, ma $blood è ancora la '
+                '${now ?? '?'}: non è quello di ~/.blood.',
+          );
+  }
+
   /// Puts [image] where [from] is in the compose file [path], only if its
   /// first line is [header] (a file of the person's stays as it is), and
   /// starts it with [docker]. If Docker refuses, the old file comes back.

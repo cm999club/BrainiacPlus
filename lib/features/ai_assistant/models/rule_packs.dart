@@ -291,6 +291,28 @@ const List<RulePack> kRulePacks = [
       ),
     ],
   ),
+  RulePack(
+    id: 'blood',
+    name: 'Blood',
+    summary: 'blood check, lint e test; versione ferma',
+    category: RulePackCategory.stack,
+    mark: 'Bl',
+    color: 0xFFB91C1C,
+    kinds: {ProjectKind.blood},
+    rules: [
+      PackRule(
+        _code,
+        'Leggi la skill «blood» prima di scrivere: non è Rust.',
+        must: true,
+      ),
+      PackRule(_code, 'blood check e blood lint senza avvisi.', must: true),
+      PackRule(_tests, 'blood test verde prima di dire fatto.', must: true),
+      PackRule(
+        _code,
+        'Non cambiare «toolchain» in package.blood senza chiedere.',
+      ),
+    ],
+  ),
   // ── Qualità ────────────────────────────────────────────────────────────
   RulePack(
     id: 'tests-first',

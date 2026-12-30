@@ -133,6 +133,12 @@ class Recipe {
   /// Path the browser opens on a server («/docs»).
   final String? openPath;
 
+  /// The tool whose version, as it is on this computer, is written in the
+  /// files in place of [kToolVersionMark]: for a language that changes from
+  /// one version to the next, so the project stays with the one it was made
+  /// with. A tool of [requires]; null for the others.
+  final String? pinsTool;
+
   /// `flutter run` device targets this recipe supports.
   final List<String> targets;
 
@@ -180,6 +186,7 @@ class Recipe {
     this.shape = RunShape.none,
     this.needsPort = false,
     this.openPath,
+    this.pinsTool,
     this.targets = const [],
     this.run,
     this.build,
@@ -194,6 +201,9 @@ class Recipe {
 
   bool get usesNetwork => steps.any((s) => s.network);
 }
+
+/// Where a recipe's files want the version of [Recipe.pinsTool].
+const kToolVersionMark = '__TOOL_VERSION__';
 
 /// Binary → the tool that provides it. A step's argv[0] must map to a tool
 /// the recipe declares in [Recipe.requires] (git is the wizard's own).

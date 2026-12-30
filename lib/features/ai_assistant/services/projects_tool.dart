@@ -80,6 +80,7 @@ ProjectKind? kindFromWord(String? word) {
     'python' || 'py' => ProjectKind.python,
     'go' || 'golang' => ProjectKind.go,
     'rust' => ProjectKind.rust,
+    'blood' => ProjectKind.blood,
     'c' || 'c++' || 'cpp' || 'c/c++' => ProjectKind.cpp,
     'java' => ProjectKind.java,
     'asm' || 'assembly' || 'nasm' => ProjectKind.asm,
@@ -119,7 +120,12 @@ ProjectKind? kindFromWord(String? word) {
     return (recipe: r, error: null);
   }
   final kind = kindFromWord(toolchain);
-  final legacy = kind == null ? null : recipeById('legacy.${kind.name}');
+  final legacy = switch (kind) {
+    null => null,
+    // One recipe only, so no bare skeleton beside it.
+    ProjectKind.blood => recipeById('cli.blood'),
+    _ => recipeById('legacy.${kind.name}'),
+  };
   if (legacy == null) {
     return (
       recipe: null,

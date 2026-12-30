@@ -21597,6 +21597,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'api_axum': '使用 Axum 和 Tokio 的 Rust API：带类型，无需端口即可测试。',
       'cli_python': '带选项的命令，测试和 lint 均已就绪。',
       'cli_rust': '带子命令的命令，逻辑放在库中。',
+      'cli_blood': '为智能体设计的新语言，仍属实验性：检查几乎瞬间完成。',
       'site_static': '简单页面，无需构建或依赖：打开即可。',
       'site_astro': '由页面和组件构成的快速网站，仅在需要处使用 JavaScript。',
       'native_cmake': 'C++20，库、程序和测试均已连接好。',
@@ -27951,6 +27952,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get extImageMoves => '数据将转换为新格式：请先备份。';
 
   @override
+  String get extBloodProjects => '已有的项目会保留各自的版本。';
+
+  @override
   String outcomeLabel(String id, String fallback) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'reel': '短视频或快拍',
@@ -32451,6 +32455,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get depUseCargo => 'Rust 项目和部分 MCP 服务器；还需要 C 编译器。';
+
+  @override
+  String get depUseBlood => 'Blood 项目，一种实验性语言；还需要 Clang。';
+
+  @override
+  String get depUseClang => 'Blood 构建程序所用的编译器。';
 
   @override
   String get depUseJava => 'Java 项目和 Android 应用。';

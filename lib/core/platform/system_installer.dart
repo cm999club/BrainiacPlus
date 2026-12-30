@@ -62,7 +62,7 @@ class SystemInstaller {
   /// is a page.
   final Future<PackageActionResult> Function()? ollama;
 
-  /// What the app brings to a Linux itself (`kToolDownloads`).
+  /// What the app brings itself, to a Linux or a Mac (`kToolDownloads`).
   final ToolDownloadInstaller downloads;
 
   /// A download of Docker Desktop or of a toolchain takes minutes.
@@ -120,10 +120,12 @@ class SystemInstaller {
       case InstallVia.ollamaScript:
         return os == HostOs.linux ? null : 'Si usa solo su Linux.';
       case InstallVia.download:
-        if (os != HostOs.linux) return 'Si usa solo su Linux.';
+        final mac = os == HostOs.macos;
+        if (os != HostOs.linux && !mac) return 'Si usa solo su Linux.';
         for (final id in recipe.packages) {
           final tool = toolDownloadFor(id);
-          if (tool?.fileFor(arm: downloads.arm) == null) {
+          if (mac && tool?.macArm == null) return 'Si usa solo su Linux.';
+          if (tool?.fileFor(arm: downloads.arm, mac: mac) == null) {
             return '${tool?.name ?? id} non c\'è per questo processore.';
           }
         }

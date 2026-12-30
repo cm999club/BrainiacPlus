@@ -23,6 +23,7 @@ const _version = {
   'flutter': ['flutter/bin/dart', '--version'],
   'blender': ['.local/bin/blender', '--version'],
   'obscura': ['.local/bin/obscura', '--version'],
+  'blood': ['.blood/bin/blood', '--version'],
 };
 
 void main() {
@@ -34,7 +35,11 @@ void main() {
   for (final id in ids) {
     test('$id installs and starts', () async {
       final home = await Directory.systemTemp.createTemp('tools-$id-');
-      addTearDown(() => home.delete(recursive: true));
+      addTearDown(() async {
+        // Blood's library comes in folders nobody may write in.
+        await Process.run('chmod', ['-R', 'u+w', home.path]);
+        await home.delete(recursive: true);
+      });
       final steps = <double?>[];
       final installer = ToolDownloadInstaller(home: home.path);
       final result = await installer.install([id], onProgress: steps.add);
@@ -55,7 +60,10 @@ void main() {
       final tool = kToolDownloads[id]!;
       if (id != 'cargo' && id != 'flutter') {
         expect(text, contains(tool.version));
-        expect(installer.versionHere(id), tool.version);
+        // Blood keeps its versions itself, outside the app's folder.
+        if (id != 'blood') {
+          expect(installer.versionHere(id), tool.version);
+        }
       }
       if (id == 'node') {
         final npm = await Process.run('${home.path}/.local/bin/npm', [
