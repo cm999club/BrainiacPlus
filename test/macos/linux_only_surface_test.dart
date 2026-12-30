@@ -185,6 +185,9 @@ const linuxOnlySurface = <String, Set<String>>{
   'flatpak': {
     // Dove un'app ArtCraft in Flatpak scrive la sua porta per gli agenti.
     'lib/features/craft_apps/craft_window_link.dart',
+    // Dove ogni app ArtCraft tiene il permesso per gli agenti: le app si
+    // avviano da qui solo su Linux, altrove il server resta com'è.
+    'lib/features/craft_apps/craft_window_doors.dart',
     // Il comando del progetto 3D cerca Blender: ha i rami dei tre sistemi.
     'lib/core/project_recipes/sculta3d_files.dart',
     // Le traduzioni generate da gen-l10n: solo testo.
