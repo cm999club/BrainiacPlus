@@ -9,6 +9,7 @@ import '../tool_activity/tool_activity.dart';
 import 'agent_turn.dart' show toolArgsOf;
 import 'agentic_runner.dart' show AgentStep;
 import 'tool_result_format.dart';
+import 'verify_facts.dart';
 
 /// Folds one step into the live activity: updates the file sets, command
 /// count, phase (from the last tool), verify-pending flag, current file and
@@ -140,6 +141,11 @@ AiMessage agentStepMessage(AgentStep step) {
       // Plan mode simulates verify — don't claim the toolchain passed.
       if (r.output.startsWith('PLAN:')) {
         buf.writeln('\n📋 **QA Gate — skipped (plan mode)**\n${r.output}');
+        continue;
+      }
+      // Nothing was checked: «passed» would be a judgement nobody gave.
+      if (classifyVerify(r).kind == VerifyKind.noGate) {
+        buf.writeln('\n📋 **QA Gate — no automatic check**\n${r.output}');
         continue;
       }
       final shield = r.ok ? '🛡️' : '⛔';

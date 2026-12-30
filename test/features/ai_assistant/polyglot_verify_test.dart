@@ -2,7 +2,11 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_tool_call.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/agent_step_feed.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agent_tool_executor.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/tool_result_format.dart';
+import 'package:brainiac_plus/features/ai_assistant/services/verify_facts.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +15,38 @@ void main() {
   late Directory ws;
   setUp(() => ws = Directory.systemTemp.createTempSync('polyglot'));
   tearDown(() => ws.deleteSync(recursive: true));
+
+  test(
+    'a creative project says what exports/ holds, and never «passed»',
+    () async {
+      Directory('${ws.path}/.brainiac').createSync();
+      File('${ws.path}/.brainiac/project.json').writeAsStringSync(
+        '{"schema": 1, "type": "creative", "recipe": "creative.brand", '
+        '"kind": "generic", "shape": "none"}',
+      );
+      Directory('${ws.path}/exports').createSync();
+      File('${ws.path}/exports/.gitkeep').createSync();
+      final executor = AgentToolExecutor(
+        workspaceRoot: ws.path,
+        runCommand: (_) async => const ProcessRunResult.ok('ok'),
+        lockedFiles: const {},
+      );
+      const call = AgentToolCall(tool: ToolType.verify);
+      final empty = await executor.verify(call);
+      expect(empty.output, contains(nothingDeliveredLine));
+      expect(classifyVerify(empty).kind, VerifyKind.noGate);
+      final said = agentStepMessage(
+        AgentStep(assistantText: '', results: [empty]),
+      ).content;
+      expect(said, isNot(contains('passed')));
+      expect(splitToolResults(said).$2.single.tool, ToolType.verify);
+
+      File('${ws.path}/exports/poster.pdf').createSync();
+      final made = await executor.verify(call);
+      expect(made.output, contains('exports/ holds: poster.pdf.'));
+      expect(made.output, isNot(contains(nothingDeliveredLine)));
+    },
+  );
 
   group('verify routes to the project kind toolchain', () {
     Future<(String?, ToolResult)> verifyIn(

@@ -284,6 +284,22 @@ void main() {
       ),
     );
     testWidgets(
+      'finito con errori',
+      (t) => shoot(
+        t,
+        '11-finito-con-errori',
+        vector([
+          _draw('file.new', {'width': 800, 'height': 500}),
+          _draw('shape.star', {
+            'cx': 160,
+            'cy': 110,
+          }, phase: OperationPhase.failed),
+          _draw('paint.setFill', {'color': '#fb923c'}),
+        ]),
+        live: false,
+      ),
+    );
+    testWidgets(
       'fermato',
       (t) => shoot(
         t,

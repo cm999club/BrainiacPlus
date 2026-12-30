@@ -5,6 +5,7 @@ import 'package:brainiac_plus/features/ai_assistant/tool_activity/tool_activity.
 import 'package:brainiac_plus/features/ai_assistant/tool_activity/tool_work_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -50,6 +51,28 @@ void main() {
     await t.pump();
     expect(find.text('first'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a failure among the calls is not a green tick', (t) async {
+    final calls = [
+      for (var i = 0; i < 2; i++) AgentToolCall(tool: ToolType.mcp),
+    ];
+    (await begin('first', call: calls[0])).finished(ok: false);
+    (await begin('second', call: calls[1])).finished(ok: true);
+    feed
+      ..bind('m', calls)
+      ..closeRun(scope.id);
+    await show(
+      t,
+      ToolWorkCards.finished(
+        messageIds: const ['m'],
+        saved: const [],
+        feed: feed,
+      ),
+    );
+    await t.pump();
+    expect(find.byIcon(LucideIcons.triangleAlert), findsOneWidget);
+    expect(find.byIcon(LucideIcons.check), findsNothing);
   });
 
   testWidgets('finished it is one line that opens', (t) async {

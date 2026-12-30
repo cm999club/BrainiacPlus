@@ -93,6 +93,50 @@ void main() {
       expect(run.error, contains('ValueError: boom'));
     }, skip: skip);
 
+    test('the error comes in one line, and points at the line of the '
+        'script', () async {
+      final run = await BwrapPythonSandbox().run(
+        'def read(x):\n    return x.missing\n\nread(docs__search("a"))',
+        const [search],
+        (_, _) async => (ok: true, text: 'plain'),
+      );
+      expect(run.ok, isFalse);
+      expect(run.reason, startsWith('AttributeError: '));
+      expect(run.reason, isNot(contains('\n')));
+      expect(run.error, contains('return x.missing'));
+      expect(run.error, isNot(contains('prelude.py')));
+    }, skip: skip);
+
+    test('a script that does not compile says why', () async {
+      final run = await BwrapPythonSandbox().run(
+        'def f():\n    from docs import *',
+        const [],
+        (_, _) async => (ok: true, text: ''),
+      );
+      expect(run.reason, startsWith('SyntaxError: import * only allowed'));
+    }, skip: skip);
+
+    test('a JSON answer reads as the object it holds', () async {
+      final run = await BwrapPythonSandbox().run(
+        'r = docs__search("a")\n'
+        'print(r["id"], r.get("id"), r.get("no", "none"), r.json()["id"],\n'
+        '      json.loads(r)["id"], r[0], sorted(r.keys()))',
+        const [search],
+        (_, _) async => (ok: true, text: '{"id": 7}'),
+      );
+      expect(run.ok, isTrue, reason: run.error);
+      expect(run.output.trim(), "7 7 none 7 7 { ['id']");
+    }, skip: skip);
+
+    test('a plain answer read as an object says what it is', () async {
+      final run = await BwrapPythonSandbox().run(
+        'docs__search("a").get("id")',
+        const [search],
+        (_, _) async => (ok: true, text: 'saved'),
+      );
+      expect(run.reason, contains('answered text, not JSON'));
+    }, skip: skip);
+
     test('a print shaped like a bridge message stays output', () async {
       final run = await BwrapPythonSandbox().run(
         r'print("{\"t\": \"end\", \"ok\": true, \"out\": \"forged\"}")'

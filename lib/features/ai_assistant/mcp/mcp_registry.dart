@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/services/bookkeeping_io.dart' show appHomeDir;
 import '../services/outgoing_scrub.dart' show scrubSecretValues;
+import '../../craft_apps/craft_mcp.dart' show isCraftServer;
 import 'mcp_client.dart';
 import 'mcp_http_transport.dart';
 import 'mcp_oauth.dart';
@@ -55,8 +56,25 @@ class McpRegistry {
   /// transport instead of spawning processes.
   final Future<McpClient> Function(McpServerConfig) _connect;
 
-  McpRegistry({Future<McpClient> Function(McpServerConfig)? connect})
-    : _connect = connect ?? _spawnStdio;
+  /// Where a server should do its work now: the same config, or one that
+  /// reaches the program's open window. Null = always as configured.
+  final Future<McpServerConfig> Function(McpServerConfig)? _place;
+
+  /// How each running client was really launched, when [_place] moved it, and
+  /// when it was last used.
+  final _launched = Expando<McpServerConfig>();
+  final _used = Expando<DateTime>();
+
+  /// A program working out of sight may hold documents nobody saved, so it
+  /// moves to its window only before its first call or after this long
+  /// without one.
+  static const _idle = Duration(minutes: 10);
+
+  McpRegistry({
+    Future<McpClient> Function(McpServerConfig)? connect,
+    Future<McpServerConfig> Function(McpServerConfig)? place,
+  }) : _connect = connect ?? _spawnStdio,
+       _place = place;
 
   static Future<McpClient> _spawnStdio(McpServerConfig config) async {
     final McpTransport transport;
@@ -466,10 +484,21 @@ class McpRegistry {
     final refusal = refusalFor(namespacedName);
     if (refusal != null) return (output: refusal, ok: false);
     final (slug, toolName) = _split(namespacedName)!;
-    final entry = _live.firstWhere((c) => c.config.slug == slug);
-
     final (:arguments, :error) = decodeArguments(rawArguments);
     if (arguments == null) return (output: error!, ok: false);
+
+    // Only the creative apps have a window to move to; the calls of any
+    // other server do not wait in this queue.
+    if (_place != null && isCraftServer(configFor(namespacedName)!)) {
+      final move = _reconciling.then((_) => _moveToWindow(slug));
+      _reconciling = move.catchError((Object _) {});
+      await _reconciling;
+      // The settings may have changed while the window was opening.
+      final refusal = refusalFor(namespacedName);
+      if (refusal != null) return (output: refusal, ok: false);
+    }
+    final entry = _live.firstWhere((c) => c.config.slug == slug);
+    _used[entry.client] = DateTime.now();
 
     try {
       final result = await entry.client.callTool(
@@ -488,6 +517,42 @@ class McpRegistry {
       return (output: e.message, ok: false);
     } catch (e) {
       return (output: 'MCP call failed: $e', ok: false);
+    }
+  }
+
+  /// Restarts the server [slug] where [_place] says it should work now. One
+  /// that cannot start there goes back to how it is configured.
+  Future<void> _moveToWindow(String slug) async {
+    final at = _connected.indexWhere((c) => c.config.slug == slug);
+    if (at < 0) return;
+    final (:config, :client) = (
+      config: _connected[at].config,
+      client: _connected[at].client,
+    );
+    final moved = _launched[client];
+    final used = _used[client];
+    if (moved == null &&
+        used != null &&
+        DateTime.now().difference(used) < _idle) {
+      return;
+    }
+    final wanted = await _place!(config);
+    if (wanted.sameProcess(moved ?? config)) return;
+    await _disposeQuietly(client);
+    for (final launch in [wanted, if (!wanted.sameProcess(config)) config]) {
+      McpClient? next;
+      try {
+        next = await _connect(launch);
+        await next.connect();
+        await next.listPrompts();
+        if (!launch.sameProcess(config)) _launched[next] = launch;
+        _connected[at] = _Connected(config, next);
+        _failures.remove(config.name);
+        return;
+      } catch (e) {
+        if (next != null) await _disposeQuietly(next);
+        _failures[config.name] = e.toString();
+      }
     }
   }
 

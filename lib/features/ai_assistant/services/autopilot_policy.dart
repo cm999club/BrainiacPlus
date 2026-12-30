@@ -95,6 +95,7 @@ class SegmentFacts {
     var turnedGreen = false;
     final refusals = <String>[];
     String? toolError;
+    String? failedTarget;
     for (final step in r.steps) {
       for (final result in step.results) {
         final call = result.call;
@@ -105,7 +106,12 @@ class SegmentFacts {
           } else if (call.tool != ToolType.run &&
               call.tool != ToolType.verify) {
             toolError = '${call.tool.name}: ${result.output.split('\n').first}';
+            failedTarget = _targetOf(call);
           }
+        } else if (toolError != null && _targetOf(call) == failedTarget) {
+          // La stessa cosa poi è riuscita: quell'errore è superato, e il
+          // segmento non si è chiuso lì.
+          toolError = null;
         }
         switch (call.tool) {
           // Una scrittura che non ha cambiato niente non è un progresso.
@@ -178,6 +184,16 @@ class SegmentFacts {
     );
   }
 }
+
+/// Cosa stava provando una chiamata: lo strumento e, dove ne ha, il nome MCP,
+/// l'azione e il file. Per uno script è lo strumento e basta: il codice
+/// cambia a ogni tentativo.
+String _targetOf(AgentToolCall call) => [
+  call.tool.name,
+  call.mcpTool ?? '',
+  call.action ?? '',
+  call.path ?? '',
+].join('|');
 
 /// Le chiamate riuscite di un `mcp_script`, dal conto che l'esecutore
 /// mette in fondo all'output («[mcp_script: N calls, M failed]»). Zero se

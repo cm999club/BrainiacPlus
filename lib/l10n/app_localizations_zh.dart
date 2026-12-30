@@ -13129,6 +13129,37 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String cafWindowClosed(String app) {
+    return '$app:看不到智能体的操作';
+  }
+
+  @override
+  String get cafWindowWhy => '智能体可以使用此应用,但工作时不显示窗口。';
+
+  @override
+  String cafWindowAllows(String app, String folder) {
+    return '点击“允许”后,BrainiacPlus 会打开 $app,智能体在窗口中当着你的面工作。在窗口中,它只在此文件夹内打开和保存文件:\n$folder';
+  }
+
+  @override
+  String cafWindowUndo(String app, String section) {
+    return '此权限也适用于这台电脑上的其他智能体。如需取消:在 $app 中依次打开 Edit、Preferences、“$section”,关闭“Allow Agent Control”。';
+  }
+
+  @override
+  String get cafWindowAllow => '允许';
+
+  @override
+  String cafWindowCloseFirst(String app) {
+    return '请先关闭 $app,然后重试。';
+  }
+
+  @override
+  String cafWindowFailed(String app, String reason) {
+    return '无法在 $app 中授予权限:$reason';
+  }
+
+  @override
   String get cafUseWithAgent => '与智能体一起使用';
 
   @override

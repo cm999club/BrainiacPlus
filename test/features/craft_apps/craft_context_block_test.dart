@@ -69,6 +69,26 @@ void main() {
       expect(block, contains('Attenzione: le app non vedono questa cartella'));
     });
 
+    test('an app that is on brings the road to a finished file', () {
+      String of({required bool on, String at = project}) => craftContextBlock(
+        at,
+        link: const ProjectCraftLink(apps: ['designcraft']),
+        installed: const {
+          'designcraft': CraftInstall(version: '0.23.0', installation: 'user'),
+        },
+        agentServers: {if (on) 'designcraft'},
+        roots: const ['/home/u/sviluppo'],
+      );
+      expect(of(on: true), contains('file.exportPdf'));
+      expect(of(on: true).length, lessThan(2200));
+      expect(of(on: false), isNot(contains('file.exportPdf')));
+      // Where the app can not see the folder, a saved file is lost.
+      expect(
+        of(on: true, at: '/opt/altrove/sito'),
+        isNot(contains('file.exportPdf')),
+      );
+    });
+
     test('no known roots yet: no warning', () {
       final block = craftContextBlock(
         '/opt/altrove/sito',

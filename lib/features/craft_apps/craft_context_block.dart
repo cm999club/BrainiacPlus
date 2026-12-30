@@ -7,7 +7,9 @@ import '../settings/settings_paths.dart';
 import 'craft_suite.dart';
 import 'project_craft_link.dart';
 
-/// Il tetto del blocco: dodici app collegate non mangiano il prompt.
+/// Il tetto del blocco: dodici app collegate non mangiano il prompt. Le
+/// istruzioni di un'app ([CraftMcpProfile.how]) vengono dopo, fuori dal
+/// tetto: ci sono solo per le app con gli strumenti accesi.
 const int kCraftContextMaxChars = 600;
 
 const String _header = 'CRAFT APPS (linked to this project):';
@@ -63,7 +65,14 @@ String craftContextBlock(
     kept = kept.sublist(0, kept.length - 1);
     text = compose(kept, cut: true);
   }
-  return text;
+  if (!known || unseen) return text;
+  return [
+    text,
+    for (final app in apps)
+      if (app.mcp?.how case final how?
+          when _toolsState(app, installed, agentServers) == 'attivi')
+        how,
+  ].join('\n');
 }
 
 String _installState(CraftInstall? install) =>

@@ -16,11 +16,17 @@ import 'fake_mcp_transport.dart';
 /// it is handed, in order, and ends with [printed] — or with [error]. What
 /// the bridge answered is kept, so a test sees what a real script would.
 class _ScriptedSandbox implements ScriptSandbox {
-  _ScriptedSandbox({this.calls = const [], this.printed = 'done', this.error});
+  _ScriptedSandbox({
+    this.calls = const [],
+    this.printed = 'done',
+    this.error,
+    this.reason = '',
+  });
 
   final List<(String, Map<String, dynamic>)> calls;
   final String printed;
   final String? error;
+  final String reason;
 
   final answers = <({bool ok, String text})>[];
   List<ScriptFunction>? functions;
@@ -41,6 +47,7 @@ class _ScriptedSandbox implements ScriptSandbox {
       ok: error == null,
       output: printed,
       error: error ?? '',
+      reason: reason,
       calls: answers.length,
       failedCalls: answers.where((a) => !a.ok).length,
     );
@@ -204,6 +211,54 @@ void main() {
       expect(result.output, startsWith('Script failed:'));
       expect(result.output, contains("KeyError: 'items'"));
       expect(result.output, contains('Printed before the failure:\nhalf'));
+    });
+
+    test('the reason is on the first line of a failed script', () async {
+      final result = await executorFor(
+        await registryWith(),
+        _ScriptedSandbox(
+          error: 'Traceback …\nToolError: no such command',
+          reason: 'ToolError: no such command',
+        ),
+      ).execute(_script);
+      expect(
+        result.output.split('\n').first,
+        'Script failed: ToolError: no such command',
+      );
+    });
+
+    test('a listing as long as DesignCraft\'s is not cut on its way to the '
+        'script', () async {
+      final big = 'x' * 240527;
+      final sandbox = _ScriptedSandbox(calls: [('mcp__files__read', const {})]);
+      await executorFor(
+        await registryWith(reply: big),
+        sandbox,
+      ).execute(_script);
+      expect(sandbox.answers.single, (ok: true, text: big));
+    });
+
+    test('a result past the limit is a failure that says so, never half a '
+        'JSON', () async {
+      final sandbox = _ScriptedSandbox(calls: [('mcp__files__read', const {})]);
+      await executorFor(
+        await registryWith(reply: 'x' * 2000001),
+        sandbox,
+      ).execute(_script);
+      expect(sandbox.answers.single.ok, isFalse);
+      expect(sandbox.answers.single.text, contains('ask for less'));
+    });
+
+    test('a script whose every call failed is not a success', () async {
+      final result = await executorFor(
+        await registryWith(allowed: ['list_dir']),
+        _ScriptedSandbox(
+          calls: [('mcp__files__read', const {})],
+          printed: 'ERROR: caught',
+        ),
+      ).execute(_script);
+      expect(result.ok, isFalse);
+      expect(result.output, startsWith('ERROR: caught'));
     });
 
     test('an empty script is refused before the sandbox starts', () async {

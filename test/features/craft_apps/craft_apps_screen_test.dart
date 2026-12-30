@@ -7,6 +7,8 @@ import 'package:brainiac_plus/features/craft_apps/craft_apps_screen.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_colors.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_mcp.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_suite.dart';
+import 'package:brainiac_plus/features/craft_apps/craft_window_link.dart';
+import 'package:brainiac_plus/features/craft_apps/widgets/craft_agent_switch.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_suite_provider.dart';
 import 'package:brainiac_plus/features/craft_apps/craft_suite_service.dart';
 import 'package:brainiac_plus/features/craft_apps/widgets/craft_app_card.dart';
@@ -446,6 +448,50 @@ void main() {
         ProviderScope.containerOf(
           tester.element(find.byType(CraftAppsScreen)),
         ).read(extendedSettingsProvider).mcpServers;
+
+    testWidgets('an app whose window is closed to agents asks the person, '
+        'and writes only on «Permetti»', (tester) async {
+      String? folder = '/work/projects';
+      final written = <(String, String)>[];
+      Object? refusal = const CraftAppOpen();
+      await pump(
+        tester,
+        _FakeCraftService(installs: _photo),
+        overrides: [
+          craftFolderToAllowProvider.overrideWith((ref, id) async => folder),
+          letAgentsUseWindowProvider.overrideWithValue((server, at) async {
+            if (refusal != null) throw refusal;
+            written.add((server.name, at));
+            folder = null;
+          }),
+        ],
+      );
+      await tester.tap(agentSwitch('photocraft'));
+      await tester.pumpAndSettle();
+      final hint = find.byKey(const ValueKey('craft-window-photocraft'));
+      Future<void> answer(Finder button) async {
+        await tester.tap(hint);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('/work/projects'), findsOneWidget);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      final allow = find.byKey(const ValueKey('craft-window-allow'));
+      await answer(find.byKey(const ValueKey('craft-window-keep')));
+      expect(find.byType(SnackBar), findsNothing);
+      await answer(allow);
+      expect(
+        find.text('Chiudi prima PhotoCraft, poi riprova.'),
+        findsOneWidget,
+      );
+      expect(written, isEmpty);
+
+      refusal = null;
+      await answer(allow);
+      expect(written, [('photocraft', '/work/projects')]);
+      expect(hint, findsNothing);
+    });
 
     testWidgets('«Usa con l\'agente» solo sulle app installate: acceso '
         'aggiunge il server della suite, spento lo toglie', (tester) async {

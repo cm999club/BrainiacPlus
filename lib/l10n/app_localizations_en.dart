@@ -13752,6 +13752,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String cafWindowClosed(String app) {
+    return '$app: you can\'t see the agent at work';
+  }
+
+  @override
+  String get cafWindowWhy =>
+      'The agent can use the app, but it works without showing the window.';
+
+  @override
+  String cafWindowAllows(String app, String folder) {
+    return 'With “Allow”, BrainiacPlus opens $app and the agent works in the window, in front of you. In the window it opens and saves only inside this folder:\n$folder';
+  }
+
+  @override
+  String cafWindowUndo(String app, String section) {
+    return 'The permission also covers the other agents on this computer. To remove it: in $app, Edit, Preferences, “$section”, turn off “Allow Agent Control”.';
+  }
+
+  @override
+  String get cafWindowAllow => 'Allow';
+
+  @override
+  String cafWindowCloseFirst(String app) {
+    return 'Close $app first, then try again.';
+  }
+
+  @override
+  String cafWindowFailed(String app, String reason) {
+    return 'I could not give the permission in $app: $reason';
+  }
+
+  @override
   String get cafUseWithAgent => 'Use with the agent';
 
   @override
