@@ -185,8 +185,8 @@ const _mcp = r'''
 namespace __NAME__
 
 // A server of tools for an agent: `blood build`, then give the program's full
-// path to the client (BrainiacPlus: Impostazioni, MCP). Standard output
-// belongs to the protocol: messages go to `eprintln`.
+// path to the client (BrainiacPlus: Impostazioni, Strumenti, Server MCP).
+// Standard output belongs to the protocol: messages go to `eprintln`.
 
 @derive(std.Json)
 @std.Json(deny_unknown_fields)

@@ -524,8 +524,8 @@ final List<Recipe> recipeCatalogue = List.unmodifiable([
         'with tests. Standard output belongs to the protocol: print messages '
         'only with std.sys.Stdio.eprintln. `blood build` makes the program, '
         'and its full path is the command to give an MCP client '
-        '(Impostazioni → MCP in BrainiacPlus). Leave `toolchain:` in '
-        'package.blood as it is. `$bloodVerify` is the check; there is no '
+        '(in BrainiacPlus: Impostazioni → Strumenti → Server MCP). Leave '
+        '`toolchain:` in package.blood as it is. `$bloodVerify` is the check; there is no '
         'formatter.',
     suggestions: const [
       'Aggiungi uno strumento che legge un file di testo e ne dà le prime righe',
