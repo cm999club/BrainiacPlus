@@ -441,7 +441,7 @@ class ResearchPipeline {
     final nb = notebook;
     if (r.useNotebook && nb != null) {
       run.check();
-      run.report(ResearchStage.notebook, message: 'NotebookLM');
+      run.report(ResearchStage.notebook, message: 'Gemini Notebook');
       final began = _now();
       try {
         final answered = await nb.gather(
@@ -456,7 +456,7 @@ class ResearchPipeline {
       } on AgentRunCancelled {
         rethrow;
       } catch (e) {
-        run.warnings.add('NotebookLM non disponibile: $e');
+        run.warnings.add('Gemini Notebook non disponibile: $e');
       } finally {
         run.notebookTime += _now().difference(began);
       }

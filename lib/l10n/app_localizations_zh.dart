@@ -3940,7 +3940,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcCantOpenLink => '无法打开链接';
 
   @override
-  String get srcCantSaveLink => '无法保存与 NotebookLM 的关联';
+  String get srcCantSaveLink => '无法保存与 Gemini Notebook 的关联';
 
   @override
   String get srcNothingToSend => '没有可发送的来源';
@@ -3955,14 +3955,14 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已向 NotebookLM 发送 $count 个来源',
+      other: '已向 Gemini Notebook 发送 $count 个来源',
     );
     return '$_temp0';
   }
 
   @override
   String srcNotAnswering(String error) {
-    return 'NotebookLM 无响应：$error';
+    return 'Gemini Notebook 无响应：$error';
   }
 
   @override
@@ -4017,7 +4017,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcTitle => '项目来源';
 
   @override
-  String get srcHint => '提案引用的来源以及手动添加的来源。保存在 .brainiac/sources.json。';
+  String get srcHint => '提案引用的网页以及手动添加的网页。保存在项目的 .brainiac/sources.json 中。';
 
   @override
   String get srcNone => '暂无来源。';
@@ -4026,7 +4026,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcAddUrl => '添加 URL';
 
   @override
-  String get srcLinkNotebook => '关联 NotebookLM';
+  String get srcLinkNotebook => '关联 Gemini Notebook';
 
   @override
   String get srcSendToNotebook => '发送来源';
@@ -4058,7 +4058,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcLink => '关联';
 
   @override
-  String get srcNbWhat => '只根据你的来源作答，并注明出处。Google 现在称它为 Gemini Notebook。';
+  String get srcNbWhat => '只根据你提供的来源作答，并注明出处。原名 NotebookLM。';
+
+  @override
+  String get srcCanAsk => '提问并阅读回答，旁边标有来源编号';
+
+  @override
+  String get srcCanSend => '一键把下方的网页发送给它';
+
+  @override
+  String get srcCanFiles => '从电脑添加 PDF、文档、图片和音频';
 
   @override
   String srcNbSources(int count) {
@@ -4120,7 +4129,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcAddFile => '添加文件';
 
   @override
-  String get srcPickFiles => '选择要发送到 NotebookLM 的文件';
+  String get srcPickFiles => '选择要发送到 Gemini Notebook 的文件';
 
   @override
   String srcFileSending(String name, int n, int total) {
@@ -4132,7 +4141,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已向 NotebookLM 发送 $count 个文件',
+      other: '已向 Gemini Notebook 发送 $count 个文件',
     );
     return '$_temp0';
   }
@@ -4177,13 +4186,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcStepSignInWhy =>
-      '目前 Google 仅支持个人账号。如果你从未使用过 NotebookLM，请先在浏览器中打开一次。登录后，聊天也可以使用你的笔记本，每次都会请你确认。';
+      '目前 Google 仅支持个人账号。如果你从未使用过 Gemini Notebook，请先在浏览器中打开一次。登录后，聊天也可以使用你的笔记本，每次都会请你确认。';
 
   @override
-  String get srcSignInAgainTitle => '重新登录 NotebookLM';
+  String get srcSignInAgainTitle => '重新登录 Gemini Notebook';
 
   @override
-  String get srcOpenNotebookSite => '打开 NotebookLM';
+  String get srcOpenNotebookSite => '打开 Gemini Notebook';
 
   @override
   String get srcChoose => '此项目使用哪个笔记本？';
@@ -5362,7 +5371,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resFocusHint => '需要重点关注什么？（可选）';
 
   @override
-  String get resUseNlm => '使用 NotebookLM';
+  String get resUseNlm => '使用 Gemini Notebook';
 
   @override
   String get resNlmHint => '也会向项目笔记本和共享资料库提问。问题会发送到 Google。';
@@ -7287,7 +7296,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tlResearch => '研究';
 
   @override
-  String get tlResearchSub => '助手获取来源的地方：本地 SearXNG，以及可选的 NotebookLM';
+  String get tlResearchSub => '助手获取来源的地方：本地 SearXNG，以及可选的 Gemini Notebook';
 
   @override
   String get tlGroupIntegrations => '集成';
@@ -9806,10 +9815,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rsNotAnswering => '无响应';
 
   @override
-  String get rsCheckNlm => '检查 NotebookLM';
+  String get rsCheckNlm => '检查 Gemini Notebook';
 
   @override
-  String get rsRecheckNlm => '重新检查 NotebookLM';
+  String get rsRecheckNlm => '重新检查 Gemini Notebook';
 
   @override
   String get rsNlmManual => '不会自动运行：检查会查询你的 Google 账户（只读）。';
@@ -9821,7 +9830,7 @@ class AppLocalizationsZh extends AppLocalizations {
       locale: localeName,
       other: '已选择 $count 个共享资料库',
     );
-    return '$_temp0：检查 NotebookLM 即可查看。';
+    return '$_temp0：检查 Gemini Notebook 即可查看。';
   }
 
   @override
@@ -9837,7 +9846,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rsGone => '已不在账户中';
 
   @override
-  String get rsLibrariesOnly => '资料库仅在关联了 NotebookLM 的项目中查询';
+  String get rsLibrariesOnly => '资料库仅在关联了 Gemini Notebook 的项目中查询';
 
   @override
   String get rrVlmNote =>
@@ -17202,7 +17211,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'memory': '记忆',
       'skills': '技能',
       'subagents': '子代理',
-      'sources': '来源',
+      'sources': 'GEMINI NOTEBOOK',
       'emulator': '模拟器',
       'plan': '计划',
       'brand': '品牌',
@@ -17805,10 +17814,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdSubagentsHint => '专业代理团队';
 
   @override
-  String get pdSources => '项目来源';
+  String get pdSources => 'Gemini Notebook';
 
   @override
-  String get pdSourcesHint => '用于研究的文档和网站';
+  String get pdSourcesHint => '根据项目来源回答问题';
 
   @override
   String get pdEmulator => 'Android 模拟器';
@@ -19012,7 +19021,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'skills': '技能',
       'memory': '记忆',
       'subagents': '团队',
-      'sources': '来源',
+      'sources': 'Gemini Notebook',
       'database': '数据库',
       'env': '变量',
       'craft': '创意应用',
@@ -19034,7 +19043,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'skills': '现成的说明，智能体在需要时遵循。',
       'memory': '智能体在不同对话之间记住的内容。',
       'subagents': '在后台工作的专家。没有专家时由通用智能体工作。',
-      'sources': '智能体获取信息的网页。',
+      'sources': 'Google 的笔记本，只根据项目来源作答，并注明出处。',
       'database': '使用 Supabase 管理项目的表、登录和文件。',
       'env': '项目从 .env 文件读取的键和值。',
       'craft': '智能体在此可用的绘图、照片、视频和 3D 应用。',
@@ -19061,6 +19070,8 @@ class AppLocalizationsZh extends AppLocalizations {
       'broken': '文件无法读取',
       'local': '在这台电脑上',
       'cloud': '在云端',
+      'toLink': '待关联',
+      'linked': '已关联',
       'other': '$state',
     });
     return '$_temp0';
@@ -19075,6 +19086,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'choose': '选择',
       'open': '打开',
       'check': '检查',
+      'link': '关联',
       'other': '$verb',
     });
     return '$_temp0';
@@ -26223,7 +26235,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Android、Flutter、Firebase 和 Google Cloud 的文档。无需登录。';
 
   @override
-  String get gglSvcNotebook => 'NotebookLM：根据你的来源作答，并注明出处。目前仅支持个人账号。';
+  String get gglSvcNotebook => 'Gemini Notebook：根据你的来源作答，并注明出处。目前仅支持个人账号。';
 
   @override
   String get gglSvcEnableApi => '启用 API';

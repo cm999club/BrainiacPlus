@@ -11,6 +11,7 @@ import '../../../core/services/project_kind.dart';
 import '../../../core/services/project_manifest.dart';
 import '../../../core/supabase/io/supabase_cloud_store.dart';
 import '../../../core/supabase/supabase_local.dart' show supabaseConfigNames;
+import '../../ai_assistant/research/project_research_link.dart';
 import '../../ai_assistant/research/project_sources_service.dart';
 import '../../ai_assistant/services/project_agents_service.dart';
 import '../../ai_assistant/services/project_description_service.dart';
@@ -62,6 +63,9 @@ class KitStatus {
   final List<String> agents;
   final List<String> sources;
 
+  /// The title of the Gemini Notebook linked to the project; null without.
+  final String? notebook;
+
   /// The services the project uses. Of the `.env` only the names: a value
   /// never gets here.
   final KitDatabase? database;
@@ -97,6 +101,7 @@ class KitStatus {
     this.notes = const [],
     this.agents = const [],
     this.sources = const [],
+    this.notebook,
     this.database,
     this.envNames = const [],
     this.craftApps = const [],
@@ -172,6 +177,15 @@ class KitSources {
     for (final s in const ProjectSourcesService().list(projectPath))
       s.title.trim().isEmpty ? s.url : s.title.trim(),
   ];
+
+  /// The notebook the project is linked to, as its file says: Google is not
+  /// asked.
+  String? notebook(String projectPath) {
+    final link = const ProjectResearchLinkService().read(projectPath);
+    if (link == null) return null;
+    final title = link.notebookTitle.trim();
+    return title.isEmpty ? link.notebookId : title;
+  }
 
   /// A cloud project chosen by the person wins over the files of a local one.
   KitDatabase? database(String projectPath) {
@@ -256,6 +270,7 @@ final kitStatusProvider = FutureProvider.autoDispose.family<KitStatus, String>((
     notes: sources.notes(path),
     agents: sources.agents(path),
     sources: sources.sources(path),
+    notebook: sources.notebook(path),
     database: sources.database(path),
     envNames: sources.envNames(path),
     craftApps: [

@@ -6436,7 +6436,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcCantSaveLink.
   ///
   /// In it, this message translates to:
-  /// **'Non riesco a salvare il collegamento a NotebookLM'**
+  /// **'Non riesco a salvare il collegamento a Gemini Notebook'**
   String get srcCantSaveLink;
 
   /// No description provided for @srcNothingToSend.
@@ -6454,13 +6454,13 @@ abstract class AppLocalizations {
   /// No description provided for @srcSent.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{1 fonte inviata a NotebookLM} other{{count} fonti inviate a NotebookLM}}'**
+  /// **'{count, plural, =1{1 fonte inviata a Gemini Notebook} other{{count} fonti inviate a Gemini Notebook}}'**
   String srcSent(int count);
 
   /// No description provided for @srcNotAnswering.
   ///
   /// In it, this message translates to:
-  /// **'NotebookLM non risponde: {error}'**
+  /// **'Gemini Notebook non risponde: {error}'**
   String srcNotAnswering(String error);
 
   /// No description provided for @srcSkippedLocal.
@@ -6508,7 +6508,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcHint.
   ///
   /// In it, this message translates to:
-  /// **'Le fonti citate dalle proposte e quelle aggiunte a mano. Salvate in .brainiac/sources.json.'**
+  /// **'Le pagine citate dalle proposte e quelle aggiunte a mano. Restano nel progetto, in .brainiac/sources.json.'**
   String get srcHint;
 
   /// No description provided for @srcNone.
@@ -6526,7 +6526,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcLinkNotebook.
   ///
   /// In it, this message translates to:
-  /// **'Collega NotebookLM'**
+  /// **'Collega Gemini Notebook'**
   String get srcLinkNotebook;
 
   /// No description provided for @srcSendToNotebook.
@@ -6586,8 +6586,26 @@ abstract class AppLocalizations {
   /// No description provided for @srcNbWhat.
   ///
   /// In it, this message translates to:
-  /// **'Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.'**
+  /// **'Risponde solo dalle fonti che gli dai e dice da quale. Prima si chiamava NotebookLM.'**
   String get srcNbWhat;
+
+  /// No description provided for @srcCanAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi e leggi la risposta, col numero della fonte accanto'**
+  String get srcCanAsk;
+
+  /// No description provided for @srcCanSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli mandi le pagine qui sotto con un clic'**
+  String get srcCanSend;
+
+  /// No description provided for @srcCanFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi PDF, documenti, immagini e audio dal computer'**
+  String get srcCanFiles;
 
   /// No description provided for @srcNbSources.
   ///
@@ -6664,7 +6682,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcPickFiles.
   ///
   /// In it, this message translates to:
-  /// **'Scegli i file per NotebookLM'**
+  /// **'Scegli i file per Gemini Notebook'**
   String get srcPickFiles;
 
   /// No description provided for @srcFileSending.
@@ -6676,7 +6694,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcFilesSent.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{1 file inviato a NotebookLM} other{{count} file inviati a NotebookLM}}'**
+  /// **'{count, plural, =1{1 file inviato a Gemini Notebook} other{{count} file inviati a Gemini Notebook}}'**
   String srcFilesSent(int count);
 
   /// No description provided for @srcSending.
@@ -6730,19 +6748,19 @@ abstract class AppLocalizations {
   /// No description provided for @srcStepSignInWhy.
   ///
   /// In it, this message translates to:
-  /// **'Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l\'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.'**
+  /// **'Per ora Google accetta solo account personali. Se non hai mai usato Gemini Notebook, aprilo prima una volta nel browser. Dopo l\'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.'**
   String get srcStepSignInWhy;
 
   /// No description provided for @srcSignInAgainTitle.
   ///
   /// In it, this message translates to:
-  /// **'Accedi di nuovo a NotebookLM'**
+  /// **'Accedi di nuovo a Gemini Notebook'**
   String get srcSignInAgainTitle;
 
   /// No description provided for @srcOpenNotebookSite.
   ///
   /// In it, this message translates to:
-  /// **'Apri NotebookLM'**
+  /// **'Apri Gemini Notebook'**
   String get srcOpenNotebookSite;
 
   /// No description provided for @srcChoose.
@@ -8824,7 +8842,7 @@ abstract class AppLocalizations {
   /// No description provided for @resUseNlm.
   ///
   /// In it, this message translates to:
-  /// **'Usa NotebookLM'**
+  /// **'Usa Gemini Notebook'**
   String get resUseNlm;
 
   /// No description provided for @resNlmHint.
@@ -11836,7 +11854,7 @@ abstract class AppLocalizations {
   /// No description provided for @tlResearchSub.
   ///
   /// In it, this message translates to:
-  /// **'Da dove l\'assistente prende le fonti: SearXNG locale e, se vuoi, NotebookLM'**
+  /// **'Da dove l\'assistente prende le fonti: SearXNG locale e, se vuoi, Gemini Notebook'**
   String get tlResearchSub;
 
   /// No description provided for @tlGroupIntegrations.
@@ -16168,13 +16186,13 @@ abstract class AppLocalizations {
   /// No description provided for @rsCheckNlm.
   ///
   /// In it, this message translates to:
-  /// **'Controlla NotebookLM'**
+  /// **'Controlla Gemini Notebook'**
   String get rsCheckNlm;
 
   /// No description provided for @rsRecheckNlm.
   ///
   /// In it, this message translates to:
-  /// **'Ricontrolla NotebookLM'**
+  /// **'Ricontrolla Gemini Notebook'**
   String get rsRecheckNlm;
 
   /// No description provided for @rsNlmManual.
@@ -16186,7 +16204,7 @@ abstract class AppLocalizations {
   /// No description provided for @rsChosenLibraries.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{1 biblioteca condivisa scelta} other{{count} biblioteche condivise scelte}}: controlla NotebookLM per vederle.'**
+  /// **'{count, plural, =1{1 biblioteca condivisa scelta} other{{count} biblioteche condivise scelte}}: controlla Gemini Notebook per vederle.'**
   String rsChosenLibraries(int count);
 
   /// No description provided for @rsOptional.
@@ -16216,7 +16234,7 @@ abstract class AppLocalizations {
   /// No description provided for @rsLibrariesOnly.
   ///
   /// In it, this message translates to:
-  /// **'Le biblioteche sono interrogate solo nei progetti collegati a NotebookLM'**
+  /// **'Le biblioteche sono interrogate solo nei progetti collegati a Gemini Notebook'**
   String get rsLibrariesOnly;
 
   /// No description provided for @rrVlmNote.
@@ -27484,7 +27502,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
+  /// **'{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{GEMINI NOTEBOOK} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D\'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}'**
   String pdPanel(String id);
 
   /// No description provided for @pdPanelName.
@@ -28510,13 +28528,13 @@ abstract class AppLocalizations {
   /// No description provided for @pdSources.
   ///
   /// In it, this message translates to:
-  /// **'Fonti del progetto'**
+  /// **'Gemini Notebook'**
   String get pdSources;
 
   /// No description provided for @pdSourcesHint.
   ///
   /// In it, this message translates to:
-  /// **'Documenti e siti per la ricerca'**
+  /// **'Domande con risposta dalle fonti del progetto'**
   String get pdSourcesHint;
 
   /// No description provided for @pdEmulator.
@@ -30382,25 +30400,25 @@ abstract class AppLocalizations {
   /// No description provided for @kitPanel.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Fonti} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}'**
+  /// **'{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Gemini Notebook} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}'**
   String kitPanel(String id);
 
   /// No description provided for @kitWhat.
   ///
   /// In it, this message translates to:
-  /// **'{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Le pagine web da cui l’agente prende le informazioni.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}'**
+  /// **'{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Il quaderno di Google che risponde solo dalle fonti del progetto e dice da quale.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}'**
   String kitWhat(String id);
 
   /// No description provided for @kitState.
   ///
   /// In it, this message translates to:
-  /// **'{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} other{{state}}}'**
+  /// **'{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} toLink{Da collegare} linked{Collegato} other{{state}}}'**
   String kitState(String state);
 
   /// No description provided for @kitVerb.
   ///
   /// In it, this message translates to:
-  /// **'{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} other{{verb}}}'**
+  /// **'{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} link{Collega} other{{verb}}}'**
   String kitVerb(String verb);
 
   /// No description provided for @kitGroup.
@@ -41860,7 +41878,7 @@ abstract class AppLocalizations {
   /// No description provided for @gglSvcNotebook.
   ///
   /// In it, this message translates to:
-  /// **'NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.'**
+  /// **'Gemini Notebook: risponde dalle tue fonti e dice da quale. Per ora solo account personali.'**
   String get gglSvcNotebook;
 
   /// No description provided for @gglSvcEnableApi.

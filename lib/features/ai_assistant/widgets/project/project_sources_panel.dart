@@ -4,13 +4,16 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/glass/glass_kit.dart';
+import '../../../../core/widgets/heading_semantics.dart';
 import '../../research/project_research_link.dart';
 import '../../research/project_sources_service.dart';
 import '../../research/web_fetch.dart';
+import 'notebook_access.dart' show NotebookMark;
 import 'panel_chrome.dart';
 import 'project_notebook_section.dart';
 
-/// The project's web sources: the ones proposals cite and the ones added by
+/// Gemini Notebook in the project, and under it what it answers from: the
+/// project's web sources. They work without Google too. The sources are the ones proposals cite and the ones added by
 /// hand, kept in `.brainiac/sources.json`. Frame-less: lives inside a docked
 /// or floating panel that supplies the title bar.
 class ProjectSourcesPanel extends StatefulWidget {
@@ -29,6 +32,9 @@ class ProjectSourcesPanel extends StatefulWidget {
   /// The project's link to a NotebookLM notebook (`.brainiac/research.json`).
   final ProjectResearchLinkService links;
 
+  /// The link or the list changed on disk: whoever shows them reads again.
+  final VoidCallback? onChanged;
+
   const ProjectSourcesPanel({
     super.key,
     required this.projectPath,
@@ -36,6 +42,7 @@ class ProjectSourcesPanel extends StatefulWidget {
     this.fetchTitle,
     this.openUrl,
     this.links = const ProjectResearchLinkService(),
+    this.onChanged,
   });
 
   @override
@@ -44,6 +51,9 @@ class ProjectSourcesPanel extends StatefulWidget {
 
 class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
   late List<ProjectSource> _sources;
+  late bool _linked = _readLinked();
+
+  bool _readLinked() => widget.links.read(widget.projectPath) != null;
   final _address = TextEditingController();
   final _search = TextEditingController();
   bool _invalid = false;
@@ -74,6 +84,7 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
   /// Re-reads the file: what the panel shows is what is on disk, also when
   /// a write failed or an agent run added sources meanwhile.
   void _reload() {
+    widget.onChanged?.call();
     if (!mounted) return;
     setState(() => _sources = widget.service.list(widget.projectPath));
   }
@@ -184,9 +195,17 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
         top: [
           ProjectPanelHeader(
             icon: AppIcons.sources,
-            title: t.srcTitle,
-            hint: t.srcHint,
-            trailing: _sources.isEmpty ? null : GlassPill('${_sources.length}'),
+            art: const NotebookMark(size: 46),
+            title: 'Gemini Notebook',
+            hint: t.srcNbWhat,
+            trailing: _linked
+                ? GlassPill(
+                    t.kitState('linked'),
+                    key: const Key('nlm-linked'),
+                    icon: AppIcons.check,
+                    color: GlassInk.done,
+                  )
+                : null,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -195,10 +214,15 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
               service: widget.service,
               links: widget.links,
               openAddress: _openAddress,
+              onLinked: () {
+                setState(() => _linked = _readLinked());
+                widget.onChanged?.call();
+              },
             ),
           ),
         ],
         content: [
+          _listTitle(t),
           if (_sources.isEmpty)
             GlassEmpty(
               icon: AppIcons.sources,
@@ -254,6 +278,41 @@ class _ProjectSourcesPanelState extends State<ProjectSourcesPanel> {
       ),
     );
   }
+
+  Widget _listTitle(AppLocalizations t) => Padding(
+    padding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: HeadingSemantics(
+                level: 3,
+                child: Text(
+                  t.srcTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+            if (_sources.isNotEmpty) ...[
+              const SizedBox(width: 9),
+              GlassPill('${_sources.length}'),
+            ],
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          t.srcHint,
+          style: TextStyle(color: GlassInk.soft, fontSize: 12, height: 1.4),
+        ),
+      ],
+    ),
+  );
 
   Widget _row(ProjectSource source) {
     final host = Uri.tryParse(source.url)?.host ?? '';

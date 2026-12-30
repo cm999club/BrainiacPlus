@@ -65,12 +65,12 @@ class NotebookLmResearch implements NotebookResearch {
     checkpoint();
     final link = links.read(projectPath);
     if (link == null) {
-      onStatus?.call('Progetto non collegato a NotebookLM');
+      onStatus?.call('Progetto non collegato a Gemini Notebook');
       return const [];
     }
 
     if (pages.isNotEmpty) {
-      onStatus?.call('NotebookLM: aggiungo le pagine lette');
+      onStatus?.call('Gemini Notebook: aggiungo le pagine lette');
       try {
         final sent = await client.addUrls(
           link.notebookId,
@@ -78,7 +78,7 @@ class NotebookLmResearch implements NotebookResearch {
           signal: signal,
         );
         if (sent.added > 0) {
-          onStatus?.call('NotebookLM: legge le pagine nuove');
+          onStatus?.call('Gemini Notebook: legge le pagine nuove');
           await client.settle(
             link.notebookId,
             most: readingAllowance,
@@ -87,7 +87,7 @@ class NotebookLmResearch implements NotebookResearch {
         }
       } on NlmException catch (e) {
         if (e.failure.endsEverything) rethrow;
-        onStatus?.call('NotebookLM: pagine non aggiunte (${e.message})');
+        onStatus?.call('Gemini Notebook: pagine non aggiunte (${e.message})');
       }
     }
     checkpoint();
@@ -127,12 +127,12 @@ class NotebookLmResearch implements NotebookResearch {
         if (_now().isAfter(deadline)) {
           late = true;
           onStatus?.call(
-            'NotebookLM: tempo esaurito, uso le risposte già avute',
+            'Gemini Notebook: tempo esaurito, uso le risposte già avute',
           );
           break;
         }
         done++;
-        onStatus?.call('NotebookLM $done/$total');
+        onStatus?.call('Gemini Notebook $done/$total');
         try {
           final answer = await client.query(nb.id, question, signal: signal);
           notes.add(_note(nb, answer, isProject: nb.id == link.notebookId));
@@ -167,7 +167,7 @@ class NotebookLmResearch implements NotebookResearch {
         : cited.title;
     final name = nb.title.trim().isNotEmpty
         ? nb.title.trim()
-        : (isProject ? 'NotebookLM' : 'Biblioteca condivisa');
+        : (isProject ? 'Gemini Notebook' : 'Biblioteca condivisa');
 
     // A [1] of NotebookLM's would be read as the research's [n].
     final text = _withoutCitationMarkers(answer.answer, {

@@ -31,8 +31,8 @@ enum GoogleRemoteService {
     // Una domanda su molte fonti può superare il minuto.
     timeoutSeconds: 150,
     hint:
-        'È il NotebookLM della persona. Il notebook collegato al progetto, '
-        'se c\'è, sta in .brainiac/research.json: notebookId «X» qui è '
+        'È il Gemini Notebook della persona (prima NotebookLM). Il notebook '
+        'collegato al progetto, se c\'è, sta in .brainiac/research.json: notebookId «X» qui è '
         '«notebooks/X». Riporta le fonti che la risposta cita.',
   ),
 

@@ -8,6 +8,9 @@ import 'package:brainiac_plus/core/widgets/project_logo.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_plan_service.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_identity_provider.dart';
+import 'package:brainiac_plus/core/theme/app_icons.dart';
+import 'package:brainiac_plus/features/ai_assistant/research/project_research_link.dart';
+import 'package:brainiac_plus/features/connections/google/google_parts.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_kit_provider.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/kit/kit_lens.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/project_kit_card.dart';
@@ -357,6 +360,57 @@ void main() {
         await tap(tester, primary);
         expect(opened, [id]);
       }
+    });
+
+    testWidgets('the sources are Gemini Notebook, with its own icon: no tick '
+        'before a notebook is linked, the pages all the same', (tester) async {
+      write(
+        '.brainiac/sources.json',
+        '[{"id":"a","url":"https://a.example.org",'
+            '"title":"Orari","provider":"manual","excerpt":"","usedBy":[],'
+            '"addedAt":"2026-12-30T00:00:00.000Z"}]',
+      );
+      await pump(tester, width: 600);
+      await tap(tester, groupTab('agent'));
+      await tap(tester, tab('sources'));
+      Finder inTab(Finder f) =>
+          find.descendant(of: tab('sources'), matching: f);
+      expect(inTab(find.byType(GoogleArt)), findsOneWidget);
+      expect(inTab(find.text('Gemini Notebook')), findsOneWidget);
+      expect(inTab(find.byIcon(AppIcons.check)), findsNothing);
+      expect(find.text('Orari'), findsOneWidget);
+      expect(find.textContaining('Da collegare · 1 pagina'), findsOneWidget);
+      expect(
+        find.descendant(of: primary, matching: find.text('Collega')),
+        findsOneWidget,
+      );
+
+      const ProjectResearchLinkService().save(
+        dir.path,
+        const ResearchLink(notebookId: 'nb-a', notebookTitle: 'Corsi'),
+      );
+      ProviderScope.containerOf(
+        tester.element(find.byType(ProjectKitCard)),
+      ).invalidate(kitStatusProvider(dir.path));
+      await tester.pump();
+      await tester.pump();
+      expect(inTab(find.byIcon(AppIcons.check)), findsOneWidget);
+      expect(find.text('Corsi'), findsOneWidget);
+      expect(find.textContaining('Collegato · 1 pagina'), findsOneWidget);
+    });
+
+    testWidgets('a narrow Kit writes «Notebook» on the tab and says it whole '
+        'to a screen reader', (tester) async {
+      await pump(tester, width: 340);
+      await tap(tester, groupTab('agent'));
+      expect(
+        find.descendant(of: tab('sources'), matching: find.text('Notebook')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('^Gemini Notebook: ')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a group comes back on the tab it was left on', (tester) async {

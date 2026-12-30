@@ -16,6 +16,9 @@ class TiledPanelSpec {
   final IconData? icon;
   final Color? iconColor;
 
+  /// Drawn in place of [icon] when given: a product's own logo.
+  final Widget? leading;
+
   /// Title-bar actions, right of the title.
   final List<Widget> actions;
 
@@ -29,6 +32,7 @@ class TiledPanelSpec {
     this.title,
     this.icon,
     this.iconColor,
+    this.leading,
     this.actions = const [],
     this.onClose,
     this.closeLabel = '',
@@ -392,12 +396,14 @@ class _PanelFrameState extends State<_PanelFrame> {
         child: Row(
           children: [
             if (spec.icon != null) ...[
-              Icon(
-                spec.icon,
-                size: 14,
-                color:
-                    spec.iconColor ?? HudTheme.accent.withValues(alpha: 0.85),
-              ),
+              spec.leading ??
+                  Icon(
+                    spec.icon,
+                    size: 14,
+                    color:
+                        spec.iconColor ??
+                        HudTheme.accent.withValues(alpha: 0.85),
+                  ),
               const SizedBox(width: 8),
             ],
             Expanded(

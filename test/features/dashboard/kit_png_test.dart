@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/find_tooltip.dart';
 import '../../support/git_runner_fakes.dart';
+import '../../support/precache_images.dart';
 import 'dashboard_png.dart' show loadDashboardPngFonts;
 
 class _NoTools extends ToolchainProbe {
@@ -239,7 +240,10 @@ void main() {
       name: 'Palestra Pro',
       primary: BrandColor('#F4634E'),
     );
-    KitStatus going({List<String> stale = const []}) => KitStatus(
+    KitStatus going({
+      List<String> stale = const [],
+      String? notebook = 'Palestra Pro',
+    }) => KitStatus(
       identity: brand.copyWith(applied: {'readme': 'x'}),
       staleGenerators: stale,
       description:
@@ -252,7 +256,8 @@ void main() {
       rules: const ['Rispondi breve', 'Usa Riverpod', 'Un test per funzione'],
       skills: const ['Interfacce', 'Revisione del codice'],
       notes: const ['I corsi durano 50 minuti'],
-      sources: const ['Documentazione di Flutter'],
+      sources: const ['Documentazione di Flutter', 'Orari dei corsi'],
+      notebook: notebook,
       database: KitDatabase.local,
       envNames: const ['SUPABASE_URL', 'SUPABASE_KEY', 'STRIPE_KEY'],
       craftApps: const ['PhotoCraft'],
@@ -314,6 +319,7 @@ void main() {
         await t.pump();
       }
       // The logo of a service is a file: it lands outside fake time.
+      await precacheShownImages(t);
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 60)),
       );
@@ -338,6 +344,13 @@ void main() {
     await kit('brand-da-riapplicare', going(stale: const ['readme']));
     await kit('agente', going(), group: 'agent');
     await kit('agente-squadra', going(), group: 'agent', tap: 'subagents');
+    for (final (name, status) in [
+      ('nuovo', const KitStatus()),
+      ('da-collegare', going(notebook: null)),
+      ('collegato', going()),
+    ]) {
+      await kit('notebook-$name', status, group: 'agent', tap: 'sources');
+    }
     await kit('servizi', going(), group: 'services');
     await kit('servizi-motore', going(), group: 'services', tap: 'engine');
     await kit('servizi-vuoti', const KitStatus(), group: 'services');
@@ -346,6 +359,13 @@ void main() {
     const narrow = Size(330, 310);
     await kit('stretto', going(), size: narrow);
     await kit('stretto-agente', going(), size: narrow, group: 'agent');
+    await kit(
+      'stretto-notebook',
+      going(),
+      size: narrow,
+      group: 'agent',
+      tap: 'sources',
+    );
     await kit('basso', going(), size: const Size(560, 150));
     await kit('alto', going(), size: const Size(420, 420), tap: 'plan');
     for (final l in ['en', 'es', 'pt', 'zh']) {
