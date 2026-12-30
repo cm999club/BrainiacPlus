@@ -115,6 +115,8 @@ private struct TabletModelCard: View {
 struct TabletChatView: View {
     let chat: TabletChat
     let model: TabletModel
+    /// Il progetto dell'iPad in cui lavora; senza, conversa soltanto.
+    var project: TabletProject?
 
     @State private var draft = ""
 
@@ -123,10 +125,16 @@ struct TabletChatView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if chat.messages.isEmpty {
-                        EmptyChat(text: TabletCopy.empty)
+                        EmptyChat(text: project == nil ? TabletCopy.empty : TabletCopy.emptyWork)
                     }
                     ForEach(chat.messages) { message in
-                        MessageBubble(message: message, speaker: model.title).id(message.id)
+                        VStack(alignment: .leading, spacing: 8) {
+                            if let steps = chat.steps[message.id] { TabletSteps(steps: steps) }
+                            if !message.content.isEmpty || chat.running {
+                                MessageBubble(message: message, speaker: model.title)
+                            }
+                        }
+                        .id(message.id)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -140,12 +148,17 @@ struct TabletChatView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { composer.overNight() }
-        .isola(model.title, subtitle: "Risponde su questo iPad", actions: [action], extra: {
+        .isola(project?.name ?? model.title, subtitle: subtitle, actions: [action], extra: {
             ModelMark(model: model.title, size: 34)
         })
         .background { CosmicBackdrop() }
-        .onAppear { chat.open(model) }
+        .onAppear { chat.open(model, in: project) }
         .onDisappear { chat.close() }
+    }
+
+    /// Nell'Isola: chi risponde e dove; in un progetto il titolo è il suo.
+    private var subtitle: String {
+        project == nil ? "Risponde su questo iPad" : "\(model.title), su questo iPad"
     }
 
     private var action: PageAction {

@@ -98,7 +98,7 @@ struct Binario: View {
             core.padding(.vertical, 6)
             ForEach(items.dropFirst(2)) { slot($0) }
             Spacer(minLength: 8)
-            if Router.hasTabletBrain { brains }
+            if Router.hasTabletBrain && !router.answersHere { brains }
         }
         .padding(6)
         .frame(width: 76)

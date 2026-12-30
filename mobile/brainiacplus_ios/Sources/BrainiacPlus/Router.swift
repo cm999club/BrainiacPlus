@@ -62,6 +62,12 @@ enum Route: Hashable {
     case chats(PhoneProjectItem?)
     case chat(OpenedChat)
     case tabletChat(TabletModel)
+    case newTabletProject
+    case tabletProject(TabletProject)
+    case tabletFolder(TabletProject, dir: String)
+    case tabletFile(TabletProject, path: String)
+    /// La chat di un progetto dell'iPad.
+    case tabletWork(TabletProject, TabletModel)
     case newAutomation
     case link
     case licences
@@ -114,6 +120,15 @@ final class Router {
     /// una finestra stretta.
     private(set) var compact = false
     private(set) var panel: BarPanel?
+
+    /// Nelle pagine dei progetti dell'iPad e nella chat col suo modello chi
+    /// risponde è già deciso: lo scambio nel Binario direbbe altro.
+    var answersHere: Bool {
+        switch paths[section]?.last {
+        case .tabletChat, .tabletProject, .tabletFolder, .tabletFile, .tabletWork: return true
+        default: return false
+        }
+    }
 
     private static let brainKey = "brainiacplus.brain"
 
