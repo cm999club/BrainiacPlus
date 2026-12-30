@@ -292,7 +292,7 @@ void main() {
       t,
       '09-menu-globo',
       globe(home),
-      size: const Size(620, 330),
+      size: const Size(620, 460),
       act: () => t.tap(find.byKey(const ValueKey('chat.browser.menu'))),
     );
   });
