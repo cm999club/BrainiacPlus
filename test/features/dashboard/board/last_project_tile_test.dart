@@ -27,6 +27,9 @@ import 'package:brainiac_plus/features/dashboard/screens/code_graph_screen.dart'
 import 'package:brainiac_plus/features/dashboard/services/project_runner.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/hud/hud_theme.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/hud/project_roots_sheet.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsAction, SemanticsData;
 import 'package:flutter/services.dart';
@@ -742,14 +745,67 @@ void main() {
     await _drain(tester, container);
   });
 
-  testWidgets('no projects: points to Ctrl+N', (tester) async {
+  testWidgets('no projects: one large button, the keys, and what comes '
+      'after', (tester) async {
     final container = await _pumpTile(tester, projects: const []);
 
-    expect(
-      find.text('Nessun progetto ancora: creane uno (Ctrl+N)'),
-      findsOneWidget,
+    expect(find.text('Per cominciare'), findsOneWidget);
+    expect(find.text('Crea il tuo primo progetto'), findsOneWidget);
+    final button = tester.widget<NewProjectButton>(
+      find.byType(NewProjectButton),
     );
-    expect(find.text('Nuovo progetto'), findsOneWidget);
+    expect(button.large, isTrue);
+    expect(find.text('Ctrl+N'), findsOneWidget);
+    expect(find.textContaining('Trovi tutto nella cartella'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _drain(tester, container);
+  });
+
+  testWidgets('no projects, a narrow widget: the button whole, the steps only '
+      'where they fit', (tester) async {
+    final container = await _pumpTile(
+      tester,
+      projects: const [],
+      box: const Size(330, 304),
+    );
+
+    final tile = tester.getRect(find.byType(TileFrame));
+    final folder = tester.getRect(
+      find.byKey(const ValueKey('firstProject.folder')),
+    );
+    expect(tile.contains(folder.bottomRight), isTrue);
+    expect(find.textContaining('Trovi tutto nella cartella'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await _drain(tester, container);
+  });
+
+  testWidgets('no projects, but some in another folder: the way to choose it', (
+    tester,
+  ) async {
+    final container = await _pumpTile(tester, projects: const []);
+
+    await tester.tap(find.byKey(const ValueKey('firstProject.folder')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ProjectRootsSheet), findsOneWidget);
+
+    await _drain(tester, container);
+  });
+
+  testWidgets('the first project is being made: how far it is, no second '
+      'button', (tester) async {
+    final container = await _pumpTile(
+      tester,
+      projects: const [],
+      overrides: [
+        projectCreationProvider.overrideWith((ref) => MakingProject()),
+      ],
+    );
+
+    expect(find.byKey(const ValueKey('np.ghost')), findsOneWidget);
+    expect(find.byType(NewProjectButton), findsNothing);
 
     await _drain(tester, container);
   });

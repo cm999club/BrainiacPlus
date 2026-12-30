@@ -3,6 +3,7 @@
 // settings controller that never reads shared_preferences.
 import 'package:brainiac_plus/core/services/gpu_metrics_service.dart';
 import 'package:brainiac_plus/core/services/project_kind.dart';
+import 'package:brainiac_plus/core/services/toolchain_probe.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/ambient_listening_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/background_agents_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/knowledge/agent_runs_provider.dart';
@@ -29,6 +30,7 @@ import 'package:brainiac_plus/features/dashboard/controllers/system_metrics_prov
 import 'package:brainiac_plus/features/dashboard/controllers/window_bus_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_can_run_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/last_project.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
 import 'package:brainiac_plus/features/dashboard/providers/project_identity_provider.dart';
 import 'package:brainiac_plus/features/dashboard/providers/recent_projects.dart';
 import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart';
@@ -368,3 +370,18 @@ List<Override> dashboardShellOverrides({
   agentsPublisherProvider.overrideWith((ref) {}),
   craftMcpRootsSyncProvider.overrideWith((ref) {}),
 ];
+
+/// A project being made, at its second step of three.
+class MakingProject extends ProjectCreationController {
+  MakingProject() : super(probe: ToolchainProbe(env: const {})) {
+    state = const CreationState(
+      phase: CreationPhase.running,
+      projectName: 'reel_pane',
+      stages: [
+        CreationStage('Controllo', StageState.done),
+        CreationStage('Cartella', StageState.running),
+        CreationStage('File'),
+      ],
+    );
+  }
+}

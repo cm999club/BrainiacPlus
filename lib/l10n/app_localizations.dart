@@ -44593,6 +44593,36 @@ abstract class AppLocalizations {
   /// **'Cosa vuoi creare? Scegli da dove partire.'**
   String get projectsStartWith;
 
+  /// No description provided for @firstProjectStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Per cominciare'**
+  String get firstProjectStart;
+
+  /// No description provided for @firstProjectTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea il tuo primo progetto'**
+  String get firstProjectTitle;
+
+  /// No description provided for @firstProjectStep3.
+  ///
+  /// In it, this message translates to:
+  /// **'Trovi tutto nella cartella del progetto e continui in chat.'**
+  String get firstProjectStep3;
+
+  /// No description provided for @firstProjectHave.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai già dei progetti qui?'**
+  String get firstProjectHave;
+
+  /// No description provided for @firstProjectFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli la cartella'**
+  String get firstProjectFolder;
+
   /// No description provided for @pnpNoMatch.
   ///
   /// In it, this message translates to:

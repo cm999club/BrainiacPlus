@@ -29601,6 +29601,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'O que você quer criar? Escolha por onde começar.';
 
   @override
+  String get firstProjectStart => 'Para começar';
+
+  @override
+  String get firstProjectTitle => 'Crie seu primeiro projeto';
+
+  @override
+  String get firstProjectStep3 =>
+      'Tudo fica na pasta do projeto, e você continua no chat.';
+
+  @override
+  String get firstProjectHave => 'Já tem projetos aqui?';
+
+  @override
+  String get firstProjectFolder => 'Escolha a pasta';
+
+  @override
   String get pnpNoMatch =>
       'Com estas palavras não sei por qual cartão começar: escolha um abaixo ou parta de uma ideia livre.';
 
