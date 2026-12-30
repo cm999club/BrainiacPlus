@@ -525,6 +525,7 @@ class TeamOrchestrator {
 
   /// [resumeNote]: the note of the first resumed segment — the person's
   /// answer to «Serve te» («Rispondi e riprendi»). Null: the runner's own.
+  /// [brief]: the skills chosen for an automation, after its instruction.
   ///
   /// A task with an agent ([BackgroundTask.agent]) never goes to the
   /// planner, and its runner is that agent's, read now — fresh, on a
@@ -539,8 +540,10 @@ class TeamOrchestrator {
     required void Function(List<TeamSubtaskState>) onTeamProgress,
     SuspendedRun? resume,
     String? resumeNote,
+    String? brief,
   }) async {
     final agent = task.agent;
+    final goal = brief == null ? task.prompt : '${task.prompt}\n\n$brief';
     final AgenticRunner runner;
     if (agent != null) {
       // Before the planner, and whatever [resume] says: a task handed to an
@@ -565,7 +568,10 @@ class TeamOrchestrator {
       }
       // A message to send is one gesture: split among three, each part said
       // «fatto» and nobody sent it (seen on 2026-12-30).
+      // An automation with its own tools is one run too: its skills and its
+      // permissions are for the whole of it.
       if (resume == null &&
+          task.kit == null &&
           !SendOrder.asksToSend(task.order?.words ?? '') &&
           TeamPlanner.worthPlanning(task.prompt)) {
         // Tasks saved before the queue scrubbed on enqueue still carry the
@@ -591,7 +597,7 @@ class TeamOrchestrator {
     final probeEngine = probe;
     if (limits == null || !limits.enabled || probeEngine == null) {
       return runner.run(
-        task.prompt,
+        goal,
         onStep: onStep,
         shouldContinue: shouldContinue,
         signal: signal,
@@ -606,7 +612,7 @@ class TeamOrchestrator {
     final outcome =
         await AutopilotDriver(
           runSegment: ({resume, note, maxSteps}) => runner.run(
-            task.prompt,
+            goal,
             onStep: onStep,
             shouldContinue: shouldContinue,
             signal: signal,

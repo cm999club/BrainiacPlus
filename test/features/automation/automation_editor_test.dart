@@ -243,6 +243,9 @@ Future<List<String>> _tabs(
   return order;
 }
 
+/// I tre pulsanti di «Strumenti e skill», senza niente di scelto.
+const _kitButtons = ['kit.add.servers', 'kit.add.whatsapp', 'kit.add.skills'];
+
 /// I chip di «Quando», nell'ordine in cui stanno a schermo.
 final _scheduleChips = [
   for (final p in SchedulePreset.values) 'schedule.${p.name}',
@@ -3428,10 +3431,11 @@ void main() {
       expect(_focusedKey(), 'instruction');
 
       final templates = _templateKeys();
-      expect(await _tabs(tester, 14 + templates.length), [
+      expect(await _tabs(tester, 17 + templates.length), [
         ..._scheduleChips,
         'schedule.time',
         'project',
+        ..._kitButtons,
         'name',
         'notes',
         'cancel',
@@ -3451,11 +3455,12 @@ void main() {
       expect(_focusedKey(), 'schedule.text');
 
       final templates = _templateKeys();
-      expect(await _tabs(tester, 16 + templates.length), [
+      expect(await _tabs(tester, 19 + templates.length), [
         'schedule.phrase.0',
         'schedule.phrase.1',
         'schedule.phrase.2',
         'project',
+        ..._kitButtons,
         'name',
         'notes',
         // Il primario spento non prende il fuoco.
@@ -3475,10 +3480,11 @@ void main() {
       await _open(tester, original: a);
       expect(_focusedKey(), 'instruction');
 
-      expect(await _tabs(tester, 15), [
+      expect(await _tabs(tester, 18), [
         ..._scheduleChips,
         'schedule.time',
         'project',
+        ..._kitButtons,
         'name',
         'notes',
         'active',
@@ -3517,7 +3523,7 @@ void main() {
         tester.getRect(_key('auto.editor.project')).bottom,
         lessThanOrEqualTo(view.bottom - 24),
       );
-      expect((await _tabs(tester, 2)).last, 'notes');
+      expect((await _tabs(tester, 5)).last, 'notes');
       expect(
         tester.getRect(_key('auto.editor.notes')).bottom,
         lessThanOrEqualTo(view.bottom - 24),
@@ -3526,7 +3532,7 @@ void main() {
 
       final back = await _tabs(
         tester,
-        SchedulePreset.values.length + 3,
+        SchedulePreset.values.length + 6,
         back: true,
       );
       expect(back.last, 'instruction');

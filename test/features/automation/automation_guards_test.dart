@@ -124,7 +124,19 @@ const _imports = <String, Set<String>>{
     'automation_ink.dart',
     'automation_feedback.dart',
     'automation_phone_confirm.dart',
+    'automation_kit_field.dart',
     'project_field.dart',
+    'schedule_field.dart',
+  },
+  // «Strumenti e skill»: le righe di quello che è stato scelto, e la scelta.
+  'automation_kit_field.dart': {
+    'automation_ink.dart',
+    'automation_kit_picker.dart',
+    'project_field.dart',
+  },
+  'automation_kit_picker.dart': {
+    'automation_ink.dart',
+    'automation_feedback.dart',
     'schedule_field.dart',
   },
   'automation_runs_sheet.dart': {
@@ -137,6 +149,7 @@ const _imports = <String, Set<String>>{
     'automation_ink.dart',
     'automation_editor.dart',
     'automation_feedback.dart',
+    'automation_kit_field.dart',
     'automation_phone_confirm.dart',
     'automation_runs_sheet.dart',
     'project_field.dart',
@@ -578,12 +591,14 @@ const _glyphHomes = <String, _Glyph>{
   }),
   // Un difetto dell'automazione o un avviso, e il rifiuto del controllo di
   // sicurezza (`RunTone.attention`), ambra: la piastrella da sistemare, il
-  // motivo della riga, gli avvisi dei campi e del piede dell'editor, e una
-  // bloccata nello storico.
+  // motivo della riga, gli avvisi dei campi e del piede dell'editor, uno
+  // strumento scelto che manca, e una bloccata nello storico.
   'triangleAlert': _Glyph(AppIcons.triangleAlert, 'un difetto o un avviso', {
     'automation_ink.dart',
     'automation_editor.dart',
     'automation_row.dart',
+    'automation_kit_field.dart',
+    'automation_kit_picker.dart',
     'project_field.dart',
     'automation_runs_sheet.dart',
   }),

@@ -12,6 +12,7 @@ class TaskInteractions extends InteractionBroker {
     this._to, {
     required this.askedBy,
     this.onAsk,
+    this.onUnanswered,
     this.patience = const Duration(minutes: 5),
   });
 
@@ -20,6 +21,9 @@ class TaskInteractions extends InteractionBroker {
   /// What the job is about, in the person's words.
   final String askedBy;
   final void Function(InteractionRequest request)? onAsk;
+
+  /// A card nobody answered in time.
+  final void Function(InteractionRequest request)? onUnanswered;
 
   /// How long a card holds the queue before it counts as unanswered. Not
   /// for WhatsApp: its tool lets the run go and keeps the card.
@@ -47,6 +51,7 @@ class TaskInteractions extends InteractionBroker {
       patience,
       onTimeout: () {
         _to.cancel(asked.id);
+        onUnanswered?.call(asked);
         return null;
       },
     );

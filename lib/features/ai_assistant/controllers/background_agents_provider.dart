@@ -53,6 +53,7 @@ import '../services/whatsapp_aftermath.dart';
 import '../services/whatsapp_tool.dart' show WhatsappDelivery;
 import 'background_connectors.dart';
 import 'background_run_log.dart';
+import 'kit_run.dart';
 import 'code_map_providers.dart';
 import '../../settings/providers/decision_engine_providers.dart';
 
@@ -142,6 +143,8 @@ final backgroundAgentQueueProvider =
       final workspaces = <String, String>{};
       // I messaggi WhatsApp di ogni compito in corso, com'è finito ognuno.
       final sent = <String, List<WhatsappDelivery>>{};
+      // Le conferme di un'automazione rimaste senza risposta.
+      final unanswered = <String, List<String>>{};
       AgentChat gated(AgentChat chat) => gateChat(
         chat,
         gate,
@@ -196,14 +199,22 @@ final backgroundAgentQueueProvider =
           }).ignore();
         },
         // Quello che l'app ha visto partire, non quello che il modello dice.
-        aftermath: (task) => whatsappAftermath(
-          sent[task.id] ?? const [],
-          ordered:
-              !task.planMode && SendOrder.asksToSend(task.order?.words ?? ''),
-        ),
+        aftermath: (task) {
+          final seen = whatsappAftermath(
+            sent[task.id] ?? const [],
+            ordered:
+                !task.planMode && SendOrder.asksToSend(task.order?.words ?? ''),
+          );
+          return (
+            line: seen.line,
+            failure:
+                seen.failure ?? unansweredLine(unanswered[task.id] ?? const []),
+          );
+        },
         onFinished: (task, steps) {
           final root = workspaces.remove(task.id);
           sent.remove(task.id);
+          unanswered.remove(task.id);
           // Completed and needs-input runs were recorded, with their steps,
           // by onCompleted.
           if (task.status != TaskStatus.completed &&
@@ -278,6 +289,12 @@ final backgroundAgentQueueProvider =
                   'Local LLM server not available — start Ollama/DS4 and retry.',
                 );
               }
+              // Un'automazione coi suoi strumenti parte solo se ci sono
+              // tutti; altrimenti dice quale manca.
+              final kit = task.kit;
+              final brief = kit == null
+                  ? null
+                  : await prepareKit(ref, kit, engineUrl: client(null).baseUrl);
               waits.reset();
               // Undo record for this task. «Riprova» creates a new task with
               // its own id, so each attempt has its own record and its own
@@ -342,6 +359,7 @@ final backgroundAgentQueueProvider =
                 engineUrl: client(null).baseUrl,
                 signal: signal,
                 ledger: sent[task.id] = [],
+                unanswered: unanswered[task.id] = [],
               );
               // One worker of this task: every subtask, and the single run,
               // is built here. [subagent] narrows it to a subagent's folders
@@ -368,6 +386,7 @@ final backgroundAgentQueueProvider =
                     modelParams: source,
                     modelName: ref.read(modelNamerProvider),
                     subagent: subagent,
+                    kit: task.kit,
                     projectPath: task.projectPath,
                     planMode: task.planMode,
                     requiredQa: task.requiredQa,
@@ -519,6 +538,7 @@ final backgroundAgentQueueProvider =
                   // «Rispondi e riprendi»: la risposta della persona, nota
                   // del primo segmento ripreso.
                   resumeNote: queue.takeResumeNote(task.id),
+                  brief: brief,
                 ),
               );
             },

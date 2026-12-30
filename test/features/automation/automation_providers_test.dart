@@ -9,6 +9,7 @@ import 'package:brainiac_plus/features/activity/models/activity_entry.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/background_agents_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/agent_ref.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/background_task.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/work_kit.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agentic_runner.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/background_agent_queue.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/background_task_store.dart';
@@ -71,6 +72,7 @@ class _QueueStub extends BackgroundAgentQueue {
     TaskOrigin origin = TaskOrigin.person,
     String? words,
     String? chatSession,
+    WorkKit? kit,
   }) {
     final id = 'bgtask:${++_n}';
     state = state.copyWith(
@@ -82,6 +84,7 @@ class _QueueStub extends BackgroundAgentQueue {
           projectPath: projectPath,
           planMode: planMode,
           origin: origin,
+          kit: kit,
           status: TaskStatus.queued,
           createdAt: DateTime(2026, 11, 3, 8),
         ),

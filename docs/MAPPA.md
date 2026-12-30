@@ -20,7 +20,7 @@ del codice nominino ogni file della loro cartella.
 
 <!-- BEGIN catalogo: generato da tool/docs_map.dart, non modificare a mano -->
 
-## Catalogo (368 documenti)
+## Catalogo (369 documenti)
 
 ### Istruzioni e indici (9)
 
@@ -166,7 +166,7 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 | [`docs/testing/TEST_GUIDE.md`](testing/TEST_GUIDE.md) | BrainiacPlus — Guida di test & catalogo verifiche |
 | [`docs/ui-commands.md`](ui-commands.md) | Guidare l'interfaccia dal di fuori |
 
-## Spec (design) per area (149)
+## Spec (design) per area (150)
 
 ● = citato in `.claude/` o in `docs/README.md` (riferimento vivo); senza pallino = storico: dice perché il codice è così, non com'è oggi.
 
@@ -246,11 +246,12 @@ Le istruzioni dei domain agent e l'organigramma dei reparti; `UpdateRecords/` è
 |  | 2026-10-18 | [`graph-f6-obsidian-vault-design.md`](superpowers/specs/2026-10-18-graph-f6-obsidian-vault-design.md) | F6 — La memoria diventa un vault Obsidian |
 | ● | 2026-10-20 | [`live-telemetry-design.md`](superpowers/specs/2026-10-20-live-telemetry-design.md) | Telemetria dal vivo — tok/s, card del compito e ragionamento sopra la barra |
 
-### Automazioni (1)
+### Automazioni (2)
 
 | | Data | Documento | Titolo |
 |---|---|---|---|
 | ● | 2026-11-03 | [`automations-redesign-design.md`](superpowers/specs/2026-11-03-automations-redesign-design.md) | Automazioni — redesign |
+| ● | 2026-12-30 | [`automation-kit-design.md`](superpowers/specs/2026-12-30-automation-kit-design.md) | Strumenti e skill di un'automazione |
 
 ### Motori AI e modelli (23)
 

@@ -1,5 +1,6 @@
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import '../../../core/services/automation_engine.dart' show agentPromptOf;
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/contrast.dart';
+import '../../ai_assistant/models/work_kit.dart';
 import '../../ai_assistant/widgets/project/panel_chrome.dart';
 import '../../dashboard/controllers/projects_provider.dart';
 import '../../dashboard/widgets/hud/hud_theme.dart';
@@ -21,18 +23,21 @@ import '../../settings/providers/extended_settings_provider.dart';
 import '../../settings/widgets/settings_switch_row.dart';
 import '../../settings/widgets/settings_text.dart';
 import '../controllers/automation_controller.dart';
+import '../controllers/automation_kit_options.dart';
 import '../controllers/automation_view_providers.dart';
 import '../models/automation.dart';
 import '../models/automation_enums.dart';
 import '../models/automation_templates.dart';
 import '../services/automation_draft.dart';
 import '../services/automation_gate.dart';
+import '../services/automation_kit_words.dart';
 import '../services/automation_labels.dart'
     show explainDatabaseError, isDatabaseError;
 import '../services/automation_run_state.dart';
 import '../services/cron_schedule.dart';
 import 'automation_feedback.dart';
 import 'automation_ink.dart';
+import 'automation_kit_field.dart';
 import 'automation_phone_confirm.dart';
 import 'project_field.dart';
 import 'schedule_field.dart';
@@ -486,6 +491,7 @@ typedef _Snapshot = ({
   SchedulePreset preset,
   String scheduleText,
   String? project,
+  String kit,
   bool active,
 });
 
@@ -496,6 +502,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
   late final _notes = TextEditingController(text: _start.description);
   late ScheduleChoice _schedule = ScheduleChoice.fromSchedule(_start.schedule);
   late String? _project = _start.projectPath;
+  late WorkKit? _kit = _start.kit;
   late bool _active = _start.isActive;
   late AutomationCategory _category = _start.category;
 
@@ -654,6 +661,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
       _ => '',
     },
     project: _project,
+    kit: jsonEncode(_kit),
     active: _active,
   );
 
@@ -666,6 +674,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
     instruction: _instruction.text,
     schedule: _schedule.schedule ?? '',
     projectPath: _project,
+    kit: _kit,
     category: _category,
     service: _start.service,
     isActive: _active,
@@ -1748,6 +1757,22 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
           ),
         ),
         _tabStop(
+          4.5,
+          _section(
+            context.l10n.akTitle,
+            AutomationKitField(
+              key: const ValueKey('auto.editor.kit'),
+              kit: _kit,
+              reduceMotion: reduce,
+              onChanged: (kit) => setState(() {
+                _kit = kit;
+                _touched = true;
+                _saveError = null;
+              }),
+            ),
+          ),
+        ),
+        _tabStop(
           5,
           _section(
             field: true,
@@ -2125,6 +2150,7 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
                   )
                 : null,
           ),
+          ..._kitFacts(),
           const SizedBox(height: 2),
           Divider(height: 1, thickness: 1, color: _hairline),
           const SizedBox(height: 12),
@@ -2139,6 +2165,56 @@ class _AutomationEditorState extends ConsumerState<AutomationEditor> {
         ],
       ),
     );
+  }
+
+  /// Cosa farà da sola e cosa ti chiederà, con quello che la fermerebbe e
+  /// il rischio di farla leggere e agire senza di te. Senza una scelta
+  /// niente: lo dice già la nota della sezione.
+  List<Widget> _kitFacts() {
+    final t = context.l10n;
+    final kit = _kit;
+    if (kit == null) return const [];
+    final options = kit.servers.isEmpty
+        ? const <KitServerOption>[]
+        : ref.watch(kitServerOptionsProvider);
+    final duties = kitDuties(
+      kit,
+      (name) => options.any((o) => o.name == name && o.trusted),
+      t,
+    );
+    final risks = kitRisks(kit);
+    final warnings = [
+      if (!kit.readable) t.akUnreadable,
+      for (final MapEntry(key: name, value: why) in watchKitProblems(
+        ref,
+        kit,
+        t,
+      ).entries)
+        kitProblemLine(name, why, t),
+      if (risks.isNotEmpty) t.akRisk(risks.join(', ')),
+    ];
+    return [
+      if (duties.alone.isNotEmpty)
+        _fact(
+          t.akAlone,
+          duties.alone.join('\n'),
+          key: const ValueKey('auto.editor.summary.alone'),
+        ),
+      if (duties.asks.isNotEmpty)
+        _fact(
+          t.akAsks,
+          duties.asks.join('\n'),
+          key: const ValueKey('auto.editor.summary.asks'),
+        ),
+      for (final (i, text) in warnings.indexed)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _summaryWarning(
+            text,
+            key: ValueKey('auto.editor.summary.kitNote.$i'),
+          ),
+        ),
+    ];
   }
 
   /// Un fatto del riepilogo: l'etichetta, il valore, e sotto un dettaglio

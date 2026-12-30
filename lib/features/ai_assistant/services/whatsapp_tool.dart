@@ -37,7 +37,8 @@ typedef ParseWhatsappWhen = DateTime? Function(String when);
 /// 2026-12-10-whatsapp-personale-design, F1–F3, and
 /// 2026-12-30-background-connector-approvals). The chat of the PC builds
 /// one, and a background job the person started; only with a local engine:
-/// never automations, the gateway's MCP, or a cloud engine.
+/// never the gateway's MCP, or a cloud engine; an automation only for the
+/// chats the person chose for it, and every message it writes asks.
 ///
 /// - `chats`, `unread`, `read`: reading, with the reading key.
 /// - `send`: only what the person asked for, only to a chat already in the
@@ -59,6 +60,8 @@ class WhatsappToolHost {
     this.ledger,
     this.isClean,
     this.unavailable,
+    this.only,
+    this.mayWrite = true,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -83,6 +86,30 @@ class WhatsappToolHost {
   /// Why WhatsApp cannot be used here, said instead of doing anything; null
   /// when it can.
   final String? unavailable;
+
+  /// The chats an automation was given, id to name: no other one is listed,
+  /// read or written to. Null: every chat, as in the chat of the PC.
+  final Map<String, String>? only;
+
+  /// False: this run only reads; it sends nothing and leaves no drafts.
+  final bool mayWrite;
+
+  static const readOnlyHere =
+      'Refused: questa automazione può solo leggere WhatsApp, per scelta della '
+      'persona. Non riprovare.';
+
+  /// The chats this run sees. A chosen one that is far down the list is
+  /// there all the same.
+  Future<List<WaChat>> _chats(int limit) async {
+    final all = await desk.chats(limit: limit);
+    final chosen = only;
+    if (chosen == null) return all;
+    return [
+      for (final MapEntry(key: id, value: name) in chosen.entries)
+        all.where((c) => c.id == id).firstOrNull ??
+            WaChat.saved(id: id, name: name),
+    ];
+  }
 
   final DateTime Function() _now;
 
@@ -131,13 +158,18 @@ class WhatsappToolHost {
       if (a == 'send') _write(WhatsappOutcome.failed, who, content, cannot);
       return (ok: false, text: cannot);
     }
+    if (!mayWrite && !readActions.contains(a)) {
+      return (ok: false, text: readOnlyHere);
+    }
     try {
       switch (a) {
         case 'chats':
         case 'unread':
-          final all = await desk.chats(limit: 100);
+          final all = await _chats(only == null ? 100 : 200);
           final list = a == 'unread'
-              ? all.where((c) => c.unread > 0 && c.isPerson).toList()
+              ? all
+                    .where((c) => c.unread > 0 && (c.isPerson || only != null))
+                    .toList()
               : all;
           final shown = list.take((limit ?? 25).clamp(1, 100)).toList();
           if (shown.isEmpty) {
@@ -205,7 +237,7 @@ class WhatsappToolHost {
     }
 
     if (!desk.canSend) return no(WhatsappDesk.notLinked);
-    final all = await desk.chats(limit: 200);
+    final all = await _chats(200);
     final chat = _pick(all, who);
     if (chat.error != null) return no(chat.error!);
     final c = chat.chat!;
@@ -399,7 +431,7 @@ class WhatsappToolHost {
   /// The one chat [who] names, or the reason there is not exactly one.
   Future<({WaChat? chat, String? near, String? error})> _one(
     String? who,
-  ) async => _pick(await desk.chats(limit: 200), who);
+  ) async => _pick(await _chats(200), who);
 
   /// [near] is [who] as written when no chat has that name and one is a slip
   /// of the fingers away.
@@ -501,6 +533,8 @@ WhatsappToolHost? whatsappToolFor({
   void Function(WhatsappDelivery delivery)? onLate,
   List<WhatsappDelivery>? ledger,
   bool sayWhyNot = false,
+  Map<String, String>? only,
+  bool mayWrite = true,
 }) {
   final why = cloudEngine || !isLocalEngineUrl(engineUrl)
       ? kWhatsappNeedsLocalEngine
@@ -517,6 +551,8 @@ WhatsappToolHost? whatsappToolFor({
     onLate: onLate,
     ledger: ledger,
     unavailable: why,
+    only: only,
+    mayWrite: mayWrite,
   );
 }
 

@@ -86,7 +86,9 @@ gateway hanno le loro regole (`github.md`, `gateway.md`).
   (`WhatsappOutbox`).
 - Lo strumento `whatsapp` (`whatsapp_tool.dart`: `chats`, `unread`, `read`,
   `send`, `draft`) c'è nella chat del PC e nei suoi lavori in background,
-  collegato e con un motore **locale** (`whatsappToolFor`).
+  collegato e con un motore **locale** (`whatsappToolFor`). Un'automazione ce
+  l'ha solo per le chat che la persona le ha scelto, e ogni messaggio chiede
+  (`automazioni.md`).
 - `send` va a una persona o a un gruppo già fra le chat, mai a un canale.
   Parte da solo solo se `SendOrder` (`send_order.dart`) legge nelle parole
   scritte dalla persona l'ordine e quel destinatario, senza errori di

@@ -20,6 +20,7 @@ import '../../../core/services/automation_engine.dart' show AgentTaskDispatcher;
 import '../../automation/models/automation.dart';
 import '../models/package_intent.dart';
 import '../models/person_order.dart';
+import '../models/work_kit.dart';
 import '../models/publish_ask.dart' show ConfirmPublish;
 import '../../../core/project_recipes/recipe.dart';
 import '../../dashboard/services/workspace_scanner.dart';
@@ -429,6 +430,11 @@ class AgentToolExecutor {
   /// sent. Null: every server.
   final bool Function(String server)? mcpServerAllowed;
 
+  /// What the person let this automation use (spec
+  /// 2026-12-30-automation-kit): checked at every MCP call, whatever the
+  /// model was shown. Null: no choice, the trust rule alone.
+  final WorkKit? kit;
+
   /// Second opinion on `run` commands (the local decision engine). Null =
   /// no check, exactly the behavior before it existed.
   final RiskyCommandCheck? assessRisk;
@@ -548,6 +554,7 @@ class AgentToolExecutor {
     this.craftTools,
     this.craftServerTools,
     this.mcpServerAllowed,
+    this.kit,
     this.assessRisk,
     this.confirmRiskyCommand,
     this.confirmPublish,
@@ -1035,6 +1042,12 @@ class AgentToolExecutor {
           'può usare.',
         );
       }
+      if (kit?.allowsServer(server) == false) {
+        return fail(
+          'Refused: ${entry.name} viene da un server che questa automazione '
+          'non può usare.',
+        );
+      }
       if (mcpServerAllowed?.call(server) == false) {
         return fail(
           'Refused: l\'app $server non è collegata al progetto. '
@@ -1056,9 +1069,10 @@ class AgentToolExecutor {
       // Arguments the model wrote go to the server: an untrusted one gets
       // them only with the person's yes, as a tool call would (without
       // arguments nothing of the run leaves).
+      final registry = mcpRegistry;
       final trusted =
-          mcpRegistry?.isTrusted(mcpToolName(server, entry.prompt!.name)) ??
-          false;
+          registry != null &&
+          _runsAlone(registry, mcpToolName(server, entry.prompt!.name));
       if (args.isNotEmpty && !trusted) {
         final confirm = confirmMcpCall;
         if (confirm == null) {
@@ -2531,12 +2545,31 @@ class AgentToolExecutor {
 
   /// Why the MCP tool [name] is out of this run's scope; null when it is in.
   String? _outOfScope(String name) {
+    final chosen = kit;
+    if (chosen != null && chosen.limitsServers) {
+      final parts = McpRegistry.splitToolName(name);
+      return parts != null && chosen.allowsTool(parts.$1, parts.$2)
+          ? null
+          : 'Refused: «$name» non è fra gli strumenti che la persona ha '
+                'scelto per questa automazione. Usa quelli che vedi.';
+    }
     final allowed = mcpServerAllowed;
     if (allowed == null) return null;
     final server = McpRegistry.splitToolName(name)?.$1;
     if (server == null || allowed(server)) return null;
     return 'Refused: $server non è collegata a questo progetto: collegala '
         'con apps link, o caricala per questa run con apps tools.';
+  }
+
+  /// Whether a call to [name] runs with nobody asked: by the person's choice
+  /// for this automation when there is one, by the server's trust otherwise.
+  bool _runsAlone(McpRegistry registry, String name) {
+    final slug = McpRegistry.splitToolName(name)?.$1;
+    return switch (slug == null ? null : kit?.modeOf(slug)) {
+      KitServerMode.auto => true,
+      KitServerMode.ask => registry.isReadOnly(name),
+      null => registry.isTrusted(name),
+    };
   }
 
   /// L'app della suite che [name] indica, o il passo fallito che lo dice.
@@ -2988,8 +3021,9 @@ class AgentToolExecutor {
     // Trust gate. A trusted server runs straight through; an untrusted one
     // needs a human, and whether there IS a human is what [confirmMcpCall]
     // encodes — null means an unattended run, where asking would block
-    // forever, so the honest answer is to refuse and say why.
-    final trusted = registry.isTrusted(name);
+    // forever, so the honest answer is to refuse and say why. An
+    // automation's own choice comes before the server's trust ([kit]).
+    final trusted = _runsAlone(registry, name);
     final confirm = confirmMcpCall;
     final watch = trusted || confirm != null
         ? ToolWatch.open(registry, call, name, asks: !trusted)

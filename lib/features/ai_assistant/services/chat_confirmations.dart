@@ -50,35 +50,44 @@ McpConfirmation mcpConfirmationVia(
   required McpConfirmation fallbackDialog,
   ProjectApprovals approvals = const ProjectApprovals(),
   void Function(InteractionRecord record)? onRecord,
+  // An automation set to ask: every call has its card, whatever was said
+  // before for the project.
+  bool everyTime = false,
 }) => (server, tool, arguments) async {
   if (broker.viewers == 0) return fallbackDialog(server, tool, arguments);
   final project = projectPath();
   final kind = 'mcp:$server';
-  if (project != null && approvals.read(project).contains(kind)) return true;
+  if (!everyTime && project != null && approvals.read(project).contains(kind)) {
+    return true;
+  }
   final short = tool.contains('__') ? tool.split('__').last : tool;
   final scope = await _ask(
     broker,
     InteractionRequest(
       id: _approvalId(),
       kind: InteractionKind.approval,
-      title: 'usare «$short» di $server (server non fidato)',
+      title: everyTime
+          ? 'usare «$short» di $server'
+          : 'usare «$short» di $server (server non fidato)',
       // Gli argomenti come sono: chi approva vede cosa esce (spec MCP).
       detail: arguments,
-      offerAlways: project != null,
+      offerAlways: project != null && !everyTime,
       actionKind: kind,
       sessionId: sessionKey(),
       look: InteractionLook(
         subject: InteractionSubject.mcp,
         label: 'Server MCP · $server',
-        note:
-            'Il server non è fra quelli fidati: questi sono i dati che gli '
-            'arrivano.',
+        note: everyTime
+            ? 'Hai scelto di approvare tu quello che fa questo server: questi '
+                  'sono i dati che gli arrivano.'
+            : 'Il server non è fra quelli fidati: questi sono i dati che gli '
+                  'arrivano.',
         code: arguments,
       ),
     ),
     onRecord,
   );
-  if (scope == ApprovalScope.project && project != null) {
+  if (!everyTime && scope == ApprovalScope.project && project != null) {
     approvals.allow(project, kind);
   }
   return _allowed(scope);

@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../models/person_order.dart';
+import '../models/work_kit.dart';
 import '../models/ai_message.dart';
 import '../models/answer_stats.dart';
 import '../services/generation_tool.dart';
@@ -544,6 +545,30 @@ Map<String, List<String>> craftToolNamesIn(List<Map<String, dynamic>> schemas) {
   return out;
 }
 
+/// The MCP tools a run shows its model: every connected server's, or only
+/// the chosen ones of [kit], those of an on-demand server included when the
+/// person picked them one by one.
+List<Map<String, dynamic>>? _mcpSchemasOf(McpRegistry? registry, WorkKit? kit) {
+  if (registry == null || kit == null || !kit.limitsServers) {
+    return registry?.toolSchemas;
+  }
+  bool chosen(Map<String, dynamic> s, {bool byHand = false}) {
+    final parts = McpRegistry.splitToolName(
+      '${(s['function'] as Map)['name']}',
+    );
+    return parts != null &&
+        kit.allowsTool(parts.$1, parts.$2) &&
+        (!byHand || kit.serverBySlug(parts.$1)?.tools != null);
+  }
+
+  return [
+    for (final s in registry.toolSchemas)
+      if (chosen(s)) s,
+    for (final s in registry.onDemandSchemas)
+      if (chosen(s, byHand: true)) s,
+  ];
+}
+
 /// Builds an [AgenticRunner] scoped to [projectPath] (or the isolated sandbox
 /// when null). Shared by the inline chat runner and the background-agent queue,
 /// so both drive the model through identical tools, prompts, and safety scoping.
@@ -672,6 +697,9 @@ AgenticRunner buildAgenticRunner({
   GhPublisher? ghPublisher,
   Future<GhAuth> Function()? ghAuth,
   GitHostsAccess? gitHosts,
+  // Quello che la persona ha scelto per un'automazione (spec
+  // 2026-12-30-automation-kit): stringe server MCP e strumenti di casa.
+  WorkKit? kit,
 }) {
   final shell = ShellService();
   // Scope to the selected project, else an isolated sandbox where test apps
@@ -700,7 +728,12 @@ AgenticRunner buildAgenticRunner({
   // rilegge a ogni esecuzione nuova (projectContextOf): il runner della chat
   // vive per molte esecuzioni, e le regole accettate nel frattempo devono
   // arrivare alla prossima.
-  final prompts = mcpRegistry?.prompts ?? const [];
+  final prompts = [
+    for (final p
+        in mcpRegistry?.prompts ??
+            const <({String server, McpPrompt prompt})>[])
+      if (kit?.allowsServer(p.server) ?? true) p,
+  ];
   final context = active == null ? null : _projectContextFor(active, prompts);
   // The run's mandate: the declared perimeter, which matches the sandbox the
   // executor already works in — narrowed, for a subagent, to its folders and
@@ -713,7 +746,12 @@ AgenticRunner buildAgenticRunner({
         reachable: reachable,
         requiredQa: requiredQa,
       );
-  final subTools = subagent?.tools;
+  // A task has a subagent or a kit, never both; both would only narrow.
+  final kitTools = kit?.builtInTools;
+  final subTools = switch ((subagent?.tools, kitTools)) {
+    (final own?, final chosen?) => own.intersection(chosen),
+    (final own, final chosen) => own ?? chosen,
+  };
   final builtInTools = AgentToolSchemas.forRun(
     mapFeatures,
     sandbox: workspace.sandbox,
@@ -734,7 +772,7 @@ AgenticRunner buildAgenticRunner({
   // code_map only with its switch, never in the sandbox (D16). A subagent
   // sees only its tools, and the MCP ones only when it names `mcp`.
   final mcpTools = subTools == null || subTools.contains(ToolType.mcp)
-      ? mcpRegistry?.toolSchemas
+      ? _mcpSchemasOf(mcpRegistry, kit)
       : null;
   // mcp_script (spec 2026-11-03): with its switch, MCP tools to call and a
   // sandbox on this machine — otherwise neither offered nor runnable.
@@ -743,8 +781,11 @@ AgenticRunner buildAgenticRunner({
   // in the same run; none without a project. Other MCP servers untouched.
   final craftScope = CraftToolScope(
     linked: () => active == null
-        ? const <String>{}
-        : const ProjectCraftLinkStore().read(active).apps.toSet(),
+        ? {...?kit?.servers.map((s) => s.slug)}
+        : {
+            ...const ProjectCraftLinkStore().read(active).apps,
+            ...?kit?.servers.map((s) => s.slug),
+          },
   );
   final scriptFunctions = mcpTools == null
       ? const <ScriptFunction>[]
@@ -761,7 +802,15 @@ AgenticRunner buildAgenticRunner({
   // life of this runner.
   final onDemand = mcpTools == null
       ? const <String, int>{}
-      : mcpRegistry?.onDemandToolCounts ?? const <String, int>{};
+      : {
+          // A server whose tools were picked by hand shows them at once.
+          for (final MapEntry(:key, :value)
+              in (mcpRegistry?.onDemandToolCounts ?? const {}).entries)
+            if (kit == null ||
+                !kit.limitsServers ||
+                kit.servers.any((s) => s.name == key && s.tools == null))
+              key: value,
+        };
   final loadout = onDemand.isEmpty ? null : McpToolLoadout();
   AgentChat chatWith(ModelParams Function() params) =>
       (wrapChat ?? (chat) => chat)(
@@ -876,12 +925,13 @@ AgenticRunner buildAgenticRunner({
       // changes is that a write outside it, or into .git/.env/build, is now
       // refused by a rule instead of by whoever is watching.
       attachedRoots: attachedRoots,
-      policy: subagent == null
+      policy: subagent == null && kitTools == null
           ? mandate
           : mandate.narrowedTo(
-              writePaths: subagent.writePathsIn(sandbox.path),
+              writePaths: subagent?.writePathsIn(sandbox.path),
               tools: subTools,
             ),
+      kit: kit,
       mcpRegistry: mcpRegistry,
       // Only the interactive path passes this. A background run leaves it
       // null, which is what makes untrusted MCP calls refuse instead of
@@ -939,7 +989,12 @@ AgenticRunner buildAgenticRunner({
           ? null
           : () => buildSkillCatalog(
               project: const ProjectSkillsService().list(active),
-              prompts: mcpRegistry?.prompts ?? const [],
+              prompts: [
+                for (final p
+                    in mcpRegistry?.prompts ??
+                        const <({String server, McpPrompt prompt})>[])
+                  if (kit?.allowsServer(p.server) ?? true) p,
+              ],
               linkedCraftApps: {...craftScope.linked(), ...craftScope.loaded},
             ),
       loadSkill: mcpRegistry == null

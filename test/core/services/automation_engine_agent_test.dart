@@ -56,7 +56,7 @@ void main() {
       String? seenPrompt;
       String? seenProject;
       final engine = AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async {
+        dispatchToAgent: (prompt, {projectPath, kit}) async {
           seenPrompt = prompt;
           seenProject = projectPath;
           return 'bgtask:123';
@@ -82,7 +82,7 @@ void main() {
     test('il prompt vince sul mode: un\'automazione api non finisce nello '
         'stub non implementato', () async {
       final engine = AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async => 'bgtask:9',
+        dispatchToAgent: (prompt, {projectPath, kit}) async => 'bgtask:9',
       );
       final log = await engine.execute(
         _auto(config: {'prompt': 'fai qualcosa'}, mode: AutomationMode.api),
@@ -103,7 +103,7 @@ void main() {
 
       String? seenPrompt;
       final engine = AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async {
+        dispatchToAgent: (prompt, {projectPath, kit}) async {
           seenPrompt = prompt;
           return 'bgtask:77';
         },
@@ -141,7 +141,7 @@ void main() {
     test('senza prompt il comportamento di prima resta intatto, con un '
         'messaggio che indica la via', () async {
       final log = await AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async =>
+        dispatchToAgent: (prompt, {projectPath, kit}) async =>
             fail('non deve essere chiamato senza prompt'),
       ).execute(_auto());
       expect(log.status, AutomationStatus.failed);
@@ -154,7 +154,7 @@ void main() {
       // Prima `execute` lanciava fuori dal try: il controller contava un
       // fallimento e lo storico restava vuoto.
       final log = await AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async =>
+        dispatchToAgent: (prompt, {projectPath, kit}) async =>
             fail('non deve essere chiamato senza prompt'),
       ).execute(_auto(mode: _unsupportedHere));
 
@@ -172,7 +172,7 @@ void main() {
         'del controllo', () async {
       final asked = <String>[];
       final engine = AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async => 'bgtask:5',
+        dispatchToAgent: (prompt, {projectPath, kit}) async => 'bgtask:5',
         blockedReasonOf: (taskId) {
           asked.add(taskId);
           return 'comando distruttivo';
@@ -202,7 +202,7 @@ void main() {
       'un compito che il controllo lascia passare resta una consegna',
       () async {
         final engine = AutomationEngine(
-          dispatchToAgent: (prompt, {projectPath}) async => 'bgtask:6',
+          dispatchToAgent: (prompt, {projectPath, kit}) async => 'bgtask:6',
           blockedReasonOf: (_) => null,
         );
 
@@ -217,7 +217,7 @@ void main() {
     test('il motivo del controllo resta intero dopo i due punti; vuoto, la '
         'frase dice comunque cosa è successo', () async {
       Future<AutomationLog> blockedWith(String reason) => AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async => 'bgtask:7',
+        dispatchToAgent: (prompt, {projectPath, kit}) async => 'bgtask:7',
         blockedReasonOf: (_) => reason,
       ).execute(_auto(config: {'prompt': 'x'}));
 
@@ -234,7 +234,7 @@ void main() {
     test('la domanda arriva solo dopo una consegna vera', () async {
       var asked = false;
       final log = await AutomationEngine(
-        dispatchToAgent: (prompt, {projectPath}) async =>
+        dispatchToAgent: (prompt, {projectPath, kit}) async =>
             throw StateError('coda chiusa'),
         blockedReasonOf: (_) {
           asked = true;
@@ -254,7 +254,7 @@ void main() {
       'la consegna dice a chi è andata, con il compito da seguire',
       () async {
         final log = await AutomationEngine(
-          dispatchToAgent: (prompt, {projectPath}) async => 'bgtask:123',
+          dispatchToAgent: (prompt, {projectPath, kit}) async => 'bgtask:123',
         ).execute(_auto(config: {'prompt': 'x'}));
 
         expect(log.steps, [
@@ -281,7 +281,7 @@ void main() {
           _auto(mode: _unsupportedHere),
         ),
         'coda che lancia': AutomationEngine(
-          dispatchToAgent: (prompt, {projectPath}) async =>
+          dispatchToAgent: (prompt, {projectPath, kit}) async =>
               throw Exception('disco pieno'),
         ).execute(_auto(config: {'prompt': 'x'})),
       };

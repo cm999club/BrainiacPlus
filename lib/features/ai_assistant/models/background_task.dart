@@ -1,5 +1,6 @@
 import 'person_order.dart';
 import 'task_origin.dart';
+import 'work_kit.dart';
 import 'agent_mandate.dart';
 import 'agent_ref.dart';
 import 'autopilot_meter.dart';
@@ -222,6 +223,10 @@ class BackgroundTask {
   /// task over and hears how it ended. Null: no chat did.
   final String? chatSession;
 
+  /// What the person lets this job use, as it was when the run started
+  /// (spec 2026-12-30-automation-kit). Null: no choice was made.
+  final WorkKit? kit;
+
   const BackgroundTask({
     required this.id,
     required this.prompt,
@@ -249,6 +254,7 @@ class BackgroundTask {
     this.origin = TaskOrigin.person,
     this.order,
     this.chatSession,
+    this.kit,
   });
 
   /// [pendingAskJson] read as a request; null when there is none or it does
@@ -337,6 +343,7 @@ class BackgroundTask {
       origin: origin,
       order: order,
       chatSession: chatSession,
+      kit: kit,
     );
   }
 
@@ -368,6 +375,7 @@ class BackgroundTask {
     'origin',
     'order',
     'chatSession',
+    'kit',
   };
 
   Map<String, dynamic> toJson() => {
@@ -400,6 +408,7 @@ class BackgroundTask {
     if (origin != TaskOrigin.person) 'origin': origin.name,
     if (order != null) 'order': order!.toJson(),
     'chatSession': ?chatSession,
+    'kit': ?kit?.toJson(),
   };
 
   factory BackgroundTask.fromJson(Map<String, dynamic> json) {
@@ -446,6 +455,7 @@ class BackgroundTask {
       chatSession: json['chatSession'] is String
           ? json['chatSession'] as String
           : null,
+      kit: WorkKit.fromJson(json['kit']),
       extra: {
         for (final e in json.entries)
           if (!knownKeys.contains(e.key)) e.key: e.value,

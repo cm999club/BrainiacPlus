@@ -1,6 +1,8 @@
 import '../utils/platform_helper.dart';
+import '../../features/ai_assistant/models/work_kit.dart';
 import '../../features/automation/models/automation.dart';
 import '../../features/automation/models/automation_enums.dart';
+import '../../features/automation/services/automation_draft.dart';
 import '../../features/automation/services/automation_labels.dart'
     show isDatabaseError, withoutExceptionNames;
 import 'browser_actions_service.dart';
@@ -9,6 +11,10 @@ import 'browser_actions_service.dart';
 /// so the engine stays independent of the AI feature.
 typedef AgentTaskDispatcher =
     Future<String> Function(String prompt, {String? projectPath});
+
+/// The same for an automation, with what the person lets it use.
+typedef AutomationDispatcher =
+    Future<String> Function(String prompt, {String? projectPath, WorkKit? kit});
 
 /// Perché il controllo di sicurezza ha rifiutato il compito `taskId`, o null
 /// se non l'ha rifiutato. Iniettato come il dispatcher.
@@ -67,7 +73,7 @@ const _missingInstruction =
 /// useful right now: everything the assistant can do by hand, it can do on a
 /// cron.
 class AutomationEngine {
-  final AgentTaskDispatcher? _dispatchToAgent;
+  final AutomationDispatcher? _dispatchToAgent;
 
   /// Perché il controllo di sicurezza ha rifiutato il compito appena
   /// consegnato, o null se non l'ha rifiutato (o non si sa).
@@ -79,7 +85,7 @@ class AutomationEngine {
   final AgentTaskBlockLookup? _blockedReasonOf;
 
   AutomationEngine({
-    AgentTaskDispatcher? dispatchToAgent,
+    AutomationDispatcher? dispatchToAgent,
     AgentTaskBlockLookup? blockedReasonOf,
   }) : _dispatchToAgent = dispatchToAgent,
        _blockedReasonOf = blockedReasonOf;
@@ -115,6 +121,9 @@ class AutomationEngine {
         final taskId = await dispatch(
           prompt,
           projectPath: automation.config['projectPath'] as String?,
+          kit: WorkKit.fromJson(
+            automation.config[AutomationDraft.kitKey],
+          )?.copyWith(owner: automation.name),
         );
         log = log.copyWith(result: {'agentTaskId': taskId, 'prompt': prompt});
 
