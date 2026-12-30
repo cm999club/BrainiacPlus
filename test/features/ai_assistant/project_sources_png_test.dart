@@ -241,6 +241,11 @@ void main() {
       ),
     );
 
+    testWidgets('5 linked', (t) async {
+      link();
+      await shoot(t, '5-collegato');
+    });
+
     for (final light in [false, true]) {
       testWidgets('5 sent, light: $light', (t) async {
         link();

@@ -314,7 +314,11 @@ class _ResearchSectionState extends ConsumerState<ResearchSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SettingsFieldLabel('NotebookLM', icon: AppIcons.bookOpen),
+        const SettingsFieldLabel(
+          'Gemini Notebook',
+          icon: AppIcons.bookOpen,
+          art: NotebookMark(size: 20),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,

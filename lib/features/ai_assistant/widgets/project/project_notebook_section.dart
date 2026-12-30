@@ -48,9 +48,13 @@ class ProjectNotebookSection extends ConsumerStatefulWidget {
     required this.service,
     required this.links,
     required this.openAddress,
+    this.onLinked,
   });
 
   final String projectPath;
+
+  /// The project was linked to a notebook, or the link taken away.
+  final VoidCallback? onLinked;
   final ProjectSourcesService service;
   final ProjectResearchLinkService links;
 
@@ -105,6 +109,7 @@ class _ProjectNotebookSectionState
         );
       }
     });
+    widget.onLinked?.call();
   }
 
   void _unlink() {
@@ -114,6 +119,7 @@ class _ProjectNotebookSectionState
       _forget();
       _link = widget.links.read(widget.projectPath);
     });
+    widget.onLinked?.call();
   }
 
   void _forget() {
@@ -328,20 +334,58 @@ class _ProjectNotebookSectionState
     height: 1.4,
   );
 
-  Widget _unlinked() => GlassTile(
-    leading: const NotebookMark(),
-    title: 'NotebookLM',
-    subtitle: context.l10n.srcNbWhat,
-    body: Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: GlassButton(
-        key: const Key('nlm-link'),
-        label: context.l10n.srcLink,
-        icon: AppIcons.plug,
-        onPressed: _linkNotebook,
+  /// What it does here, then the way in. The name and the sign are the
+  /// panel's own, right above.
+  Widget _unlinked() {
+    final t = context.l10n;
+    return GlassSection(
+      tone: KitTone.going,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (icon, words) in [
+            (AppIcons.chat, t.srcCanAsk),
+            (AppIcons.upload, t.srcCanSend),
+            (AppIcons.filePlus, t.srcCanFiles),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(icon, size: 16, color: GlassInk.going),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Text(
+                      words,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 5),
+          GlassButton(
+            key: const Key('nlm-link'),
+            label: t.srcLinkNotebook,
+            icon: AppIcons.plug,
+            primary: true,
+            onPressed: _linkNotebook,
+          ),
+          const SizedBox(height: 10),
+          Text(t.srcPrivacy, style: _quiet),
+        ],
       ),
-    ),
-  );
+    );
+  }
 
   Widget _linked(ResearchLink link) {
     final t = context.l10n;
@@ -351,7 +395,6 @@ class _ProjectNotebookSectionState
         ? null
         : notebookFix(context, ref, problem.failure, signIn: _signInAgain);
     return GlassTile(
-      leading: const NotebookMark(),
       titleWidget: Text(
         _nameOf(link),
         maxLines: 2,
@@ -366,7 +409,7 @@ class _ProjectNotebookSectionState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            ['NotebookLM', ?_heldWords(t)].join(' · '),
+            ['Gemini Notebook', ?_heldWords(t)].join(' · '),
             key: const Key('nlm-held'),
             style: _quiet,
           ),
@@ -379,6 +422,7 @@ class _ProjectNotebookSectionState
                 key: const Key('nlm-ask'),
                 label: t.srcAsk,
                 icon: AppIcons.chat,
+                primary: true,
                 onPressed: () => _ask(link),
               ),
               GlassButton(

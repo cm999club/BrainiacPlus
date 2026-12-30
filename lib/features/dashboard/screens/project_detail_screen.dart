@@ -126,6 +126,8 @@ import '../widgets/first_steps_card.dart';
 import '../widgets/project_files_panel.dart';
 import '../widgets/rename_project_dialog.dart';
 import '../widgets/kit/kit_lens.dart';
+import '../widgets/kit/kit_sections.dart' show kitProduct;
+import '../../connections/google/google_parts.dart' show GoogleArt;
 import '../widgets/project_kit_card.dart';
 import '../widgets/adopt_stack_card.dart';
 import '../services/project_runner.dart';
@@ -515,6 +517,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     }) => PanelGalleryEntry(
       id: id,
       icon: icon,
+      art: kitProduct(id) == null ? null : (size) => _productMark(id, size)!,
       label: label,
       hint: hint,
       color: color,
@@ -1723,6 +1726,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               p.id: TiledPanelSpec(
                 title: title,
                 icon: icon,
+                leading: _productMark(p.id, 19),
                 iconColor: switch (_customPanel(p.id)) {
                   final c? => Color(c.color),
                   null => null,
@@ -2683,7 +2687,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       _title(_pSources),
       AppIcons.sources,
       const Size(560, 640),
-      () => ProjectSourcesPanel(projectPath: project.path),
+      () => ProjectSourcesPanel(
+        projectPath: project.path,
+        onChanged: _kitChanged,
+      ),
     ),
     _pEmulator: (
       _title(_pEmulator),
@@ -2759,6 +2766,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     openWithSystem(path);
   }
 
+  /// The product's own icon for panel [id], null where ours stays.
+  static Widget? _productMark(String id, double size) =>
+      switch (kitProduct(id)) {
+        final product? => GoogleArt.product(product, size: size),
+        null => null,
+      };
+
   List<Widget> _floatingPanels() {
     final specs = _panelSpecs();
     final bounds = _floatSize;
@@ -2787,6 +2801,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           key: ValueKey('floating-$id'),
           title: title,
           icon: icon,
+          leading: _productMark(id, 19),
           initialOffset: offset,
           initialSize: size,
           onGeometryChanged: (o, s) =>

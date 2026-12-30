@@ -551,8 +551,8 @@ const kMcpJobs = <McpJob>[
   ),
   McpJob(
     id: 'notebooklm',
-    it: 'NotebookLM',
-    en: 'NotebookLM',
+    it: 'Gemini Notebook',
+    en: 'Gemini Notebook',
     pick: 'notebooklm',
     whyIt: 'Il server di Google, lo stesso delle «Fonti del progetto».',
     whyEn: 'Google\'s own server, the one the project sources use.',

@@ -234,7 +234,7 @@ void main() {
         final c = container();
         await openDialog(t, c);
 
-        expect(find.text('Usa NotebookLM'), findsOneWidget);
+        expect(find.text('Usa Gemini Notebook'), findsOneWidget);
         expect(
           find.text('Aggiungi al notebook le pagine utili trovate'),
           findsOneWidget,
@@ -485,7 +485,7 @@ void main() {
     await t.pump();
     expect(find.text('Proposta pronta: 1 fonte'), findsOneWidget);
     expect(
-      find.text('NotebookLM non disponibile: Bad state: offline'),
+      find.text('Gemini Notebook non disponibile: Bad state: offline'),
       findsOneWidget,
     );
   });

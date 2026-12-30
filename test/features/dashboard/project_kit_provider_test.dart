@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:brainiac_plus/core/services/project_kind.dart';
 import 'package:brainiac_plus/core/services/project_manifest.dart';
+import 'package:brainiac_plus/features/ai_assistant/research/project_research_link.dart';
 import 'package:brainiac_plus/features/ai_assistant/research/project_sources_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_identity_service.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/project_plan_service.dart';
@@ -217,6 +218,21 @@ void main() {
         expect(s.sources, ['Flutter']);
       },
     );
+
+    test('the notebook the project is linked to, by its title', () async {
+      expect((await status(container())).notebook, isNull);
+      const links = ProjectResearchLinkService();
+      links.save(
+        dir.path,
+        const ResearchLink(notebookId: 'nb-a', notebookTitle: 'Corsi'),
+      );
+      expect((await status(container())).notebook, 'Corsi');
+      links.save(
+        dir.path,
+        const ResearchLink(notebookId: 'nb-a', notebookTitle: ''),
+      );
+      expect((await status(container())).notebook, 'nb-a');
+    });
 
     test('Supabase by its files, the apps by the link, the .env by its '
         'names alone', () async {

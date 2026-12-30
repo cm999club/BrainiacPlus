@@ -173,7 +173,7 @@ void main() {
 
       expect(client.listCalls, 0);
       expect(find.text('non controllato'), findsOneWidget);
-      expect(find.text('Controlla NotebookLM'), findsOneWidget);
+      expect(find.text('Controlla Gemini Notebook'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing);
     });
 
@@ -239,7 +239,7 @@ void main() {
       final client = _FakeClient(
         error: const NlmException(
           NlmFailure.notConnected,
-          'Accedi a NotebookLM con il tuo account Google',
+          'Accedi a Gemini Notebook con il tuo account Google',
         ),
       );
       final container = await pump(t, client: client);
@@ -329,13 +329,13 @@ void main() {
         client: _FakeClient(
           error: const NlmException(
             NlmFailure.authExpired,
-            'Accesso a NotebookLM scaduto: accedi di nuovo',
+            'Accesso a Gemini Notebook scaduto: accedi di nuovo',
           ),
         ),
       );
 
       expect(
-        find.text('Accesso a NotebookLM scaduto: accedi di nuovo'),
+        find.text('Accesso a Gemini Notebook scaduto: accedi di nuovo'),
         findsOneWidget,
       );
       expect(find.byType(CheckboxListTile), findsNothing);
@@ -347,7 +347,7 @@ void main() {
         client: _FakeClient(
           error: const NlmException(
             NlmFailure.notConnected,
-            'Accedi a NotebookLM con il tuo account Google',
+            'Accedi a Gemini Notebook con il tuo account Google',
           ),
         ),
       );
@@ -362,12 +362,15 @@ void main() {
         client: _FakeClient(
           error: const NlmException(
             NlmFailure.failed,
-            'NotebookLM non ha risposto in tempo',
+            'Gemini Notebook non ha risposto in tempo',
           ),
         ),
       );
 
-      expect(find.text('NotebookLM non ha risposto in tempo'), findsOneWidget);
+      expect(
+        find.text('Gemini Notebook non ha risposto in tempo'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('ready: the count, the notebooks, and the note about the '
@@ -381,7 +384,7 @@ void main() {
       expect(
         find.text(
           'Le biblioteche sono interrogate solo nei progetti collegati a '
-          'NotebookLM',
+          'Gemini Notebook',
         ),
         findsOneWidget,
       );

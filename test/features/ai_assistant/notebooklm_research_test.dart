@@ -134,7 +134,7 @@ void main() {
 
       expect(notes, isEmpty);
       expect(client.calls, isEmpty);
-      expect(statuses, contains('Progetto non collegato a NotebookLM'));
+      expect(statuses, contains('Progetto non collegato a Gemini Notebook'));
     },
   );
 
@@ -195,7 +195,7 @@ void main() {
         link();
         client.addError = const NlmException(
           NlmFailure.failed,
-          'NotebookLM non ha risposto in tempo',
+          'Gemini Notebook non ha risposto in tempo',
         );
 
         final notes = await gather(research(), pages: ['https://a.dev/g']);
@@ -403,7 +403,7 @@ void main() {
       link();
       client.queryErrors[_projectNb] = const NlmException(
         NlmFailure.authExpired,
-        'Accesso a NotebookLM scaduto: accedi di nuovo',
+        'Accesso a Gemini Notebook scaduto: accedi di nuovo',
       );
 
       await expectLater(
@@ -442,7 +442,7 @@ void main() {
       link();
       client.queryErrors[_projectNb] = const NlmException(
         NlmFailure.failed,
-        'NotebookLM non ha risposto in tempo',
+        'Gemini Notebook non ha risposto in tempo',
       );
 
       await expectLater(
@@ -451,7 +451,7 @@ void main() {
           isA<NlmException>().having(
             (e) => e.message,
             'message',
-            'NotebookLM non ha risposto in tempo',
+            'Gemini Notebook non ha risposto in tempo',
           ),
         ),
       );
@@ -559,6 +559,9 @@ void main() {
 
     await gather(research(shared: [_libA]), questions: ['Q1', 'Q2']);
 
-    expect(statuses, containsAll(['NotebookLM 1/4', 'NotebookLM 4/4']));
+    expect(
+      statuses,
+      containsAll(['Gemini Notebook 1/4', 'Gemini Notebook 4/4']),
+    );
   });
 }

@@ -11,6 +11,9 @@ import '../widgets/hud/hud_theme.dart';
 class PanelGalleryEntry {
   final String id;
   final IconData icon;
+
+  /// Instead of [icon]: the official sign of the product the panel is.
+  final Widget Function(double size)? art;
   final String label;
   final String hint;
   final Color color;
@@ -32,6 +35,7 @@ class PanelGalleryEntry {
   const PanelGalleryEntry({
     required this.id,
     required this.icon,
+    this.art,
     required this.label,
     required this.hint,
     required this.color,
@@ -355,15 +359,16 @@ class _EntryCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: c.withValues(alpha: 0.18),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(entry.icon, size: 16, color: c),
-                    ),
+                    entry.art?.call(30) ??
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: c.withValues(alpha: 0.18),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(entry.icon, size: 16, color: c),
+                        ),
                     const Spacer(),
                     if (entry.open)
                       Tooltip(

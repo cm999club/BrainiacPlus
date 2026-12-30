@@ -14,6 +14,9 @@ import '../hud/hud_theme.dart';
 class FloatingPanel extends StatefulWidget {
   final String title;
   final IconData icon;
+
+  /// Drawn in place of [icon] when given: a product's own logo.
+  final Widget? leading;
   final Widget child;
   final Offset initialOffset;
   final Size initialSize;
@@ -44,6 +47,7 @@ class FloatingPanel extends StatefulWidget {
     super.key,
     required this.title,
     required this.icon,
+    this.leading,
     required this.child,
     required this.onDock,
     this.onClose,
@@ -175,11 +179,12 @@ class _FloatingPanelState extends State<FloatingPanel> {
           color: HudTheme.panel.withValues(alpha: 0.9),
           child: Row(
             children: [
-              Icon(
-                widget.icon,
-                size: 14,
-                color: HudTheme.accent.withValues(alpha: 0.85),
-              ),
+              widget.leading ??
+                  Icon(
+                    widget.icon,
+                    size: 14,
+                    color: HudTheme.accent.withValues(alpha: 0.85),
+                  ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
