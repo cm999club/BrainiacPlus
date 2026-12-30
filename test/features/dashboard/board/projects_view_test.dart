@@ -31,6 +31,10 @@ import 'package:brainiac_plus/features/dashboard/services/workspace_scanner.dart
 import 'package:brainiac_plus/features/dashboard/widgets/hud/projects_panel.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_button.dart';
 import 'package:brainiac_plus/features/dashboard/widgets/new_project/new_project_wizard.dart';
+import 'package:brainiac_plus/features/dashboard/board/tiles/projects/projects_view_config.dart';
+import 'package:brainiac_plus/features/dashboard/board/tiles/projects/projects_view.dart';
+import 'package:brainiac_plus/features/dashboard/providers/project_creation_controller.dart';
+import 'package:brainiac_plus/features/dashboard/widgets/new_project/first_project_invite.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -764,7 +768,11 @@ void main() {
     await _pump(tester, _Runner(), projects: const []);
 
     expect(find.text('Cosa vuoi creare? Scegli da dove partire.'), findsOne);
-    expect(find.byType(NewProjectButton), findsOneWidget);
+    // «Ultimo progetto» is on this board and invites already: one large
+    // button, not two. And nothing to search or sort.
+    expect(find.byType(FirstProjectInvite), findsNothing);
+    expect(find.byType(NewProjectButton), findsNothing);
+    expect(find.byType(TextField), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('projects.start.reel')));
     await tester.pump();
@@ -775,6 +783,82 @@ void main() {
     );
     expect(wizard.outcome?.id, 'reel');
   });
+
+  testWidgets('with no project and no «Ultimo progetto» on the board, the '
+      'invite is here', (tester) async {
+    await _pump(tester, _Runner(), projects: const []);
+    _container(
+      tester,
+    ).read(boardControllerProvider.notifier).remove('lastProject');
+    await _settle(tester);
+
+    expect(find.byType(FirstProjectInvite), findsOneWidget);
+    expect(find.byType(NewProjectButton), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('while the first project is made, one row says so and no '
+      'button asks for another', (tester) async {
+    await _pump(
+      tester,
+      _Runner(),
+      projects: const [],
+      child: ProjectsView(
+        config: ProjectsViewConfig.defaults,
+        onConfig: (_) {},
+      ),
+      more: [projectCreationProvider.overrideWith((ref) => MakingProject())],
+    );
+
+    expect(find.byKey(const ValueKey('np.ghost')), findsOneWidget);
+    expect(find.byType(NewProjectButton), findsNothing);
+    expect(find.byKey(const ValueKey('projects.start.reel')), findsOneWidget);
+    await _drain(tester);
+  });
+
+  testWidgets('the detached window, where nothing is created, keeps only the '
+      'words', (tester) async {
+    await _pump(
+      tester,
+      _Runner(),
+      projects: const [],
+      child: ProjectsView(
+        config: ProjectsViewConfig.defaults,
+        onConfig: (_) {},
+        detachable: false,
+      ),
+    );
+
+    expect(
+      find.text('Nessun progetto ancora: creane uno (Ctrl+N)'),
+      findsOneWidget,
+    );
+    expect(findTooltip('Rileggi le cartelle dei progetti'), findsOneWidget);
+    expect(find.byType(FirstProjectInvite), findsNothing);
+    expect(find.byKey(const ValueKey('projects.start.reel')), findsNothing);
+  });
+
+  for (final (width, rows) in [(1400.0, 1), (600.0, 2), (330.0, 3)]) {
+    testWidgets('the six things to start from fill the place at $width: '
+        '$rows ${rows == 1 ? 'row' : 'rows'}', (tester) async {
+      await _pump(tester, _Runner(), projects: const [], width: width);
+
+      final cards = [
+        for (final id in [
+          'reel',
+          'post',
+          'logo',
+          'site',
+          'telegram-bot',
+          'free',
+        ])
+          tester.getRect(find.byKey(ValueKey('projects.start.$id'))),
+      ];
+      expect({for (final c in cards) c.top}, hasLength(rows));
+      expect({for (final c in cards) c.width}, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a project of files shows what it makes, and its last picture', (
     tester,

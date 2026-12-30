@@ -214,6 +214,7 @@ class _TopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final branch = ref.watch(headBranchProvider(projectPath)).valueOrNull;
     final ab = ref.watch(aheadBehindProvider(projectPath)).valueOrNull;
+    final online = ref.watch(onlinePlaceProvider(projectPath));
     final t = context.l10n;
     return IslandBar(
       title: projectName,
@@ -241,7 +242,9 @@ class _TopBar extends ConsumerWidget {
           key: const ValueKey('hist.update.open'),
           onPressed: () => showUpdate(context, projectPath),
           icon: const Icon(AppIcons.download, size: 16),
-          label: Text(t.historyPullFromGithub),
+          label: Text(
+            online == null ? t.historyPull : t.historyPullFrom(online.name),
+          ),
         ),
       ],
     );

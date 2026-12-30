@@ -123,6 +123,32 @@ void main() {
     }
   });
 
+  test('the tools of GitLab and of the Gitea family: writes, not reads', () {
+    for (final c in [
+      'glab repo create sito --private',
+      'glab mr create --fill',
+      'glab api projects -X POST',
+      'glab mr -R list create',
+      'bash -c "tea repos create --name sito"',
+      'tea pulls create',
+      'fj repo create sito',
+      'glab un-alias',
+    ]) {
+      expect(publishesOutward(c), isTrue, reason: c);
+    }
+    for (final c in [
+      'glab',
+      'glab --help',
+      'glab mr list',
+      'glab mr view 12',
+      'glab auth status',
+      'tea pulls ls',
+      'echo glab mr create',
+    ]) {
+      expect(publishesOutward(c), isFalse, reason: c);
+    }
+  });
+
   test('text that only names a push is not one', () {
     for (final c in [
       'echo git push',

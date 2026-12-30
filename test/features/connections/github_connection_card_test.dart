@@ -1,25 +1,48 @@
 import 'dart:async';
 
+import 'package:brainiac_plus/core/platform/host_os.dart';
 import 'package:brainiac_plus/core/platform/package_service.dart';
+import 'package:brainiac_plus/core/platform/system_installer.dart';
 import 'package:brainiac_plus/core/services/github/gh_client.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
 import 'package:brainiac_plus/core/services/github/github_app.dart';
 import 'package:brainiac_plus/core/services/service_logo.dart';
+import 'package:brainiac_plus/core/widgets/install/system_install_flow.dart';
 import 'package:brainiac_plus/core/widgets/service_mark.dart';
 import 'package:brainiac_plus/features/connections/github_app_login.dart';
 import 'package:brainiac_plus/features/connections/github_connection_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Runs implements ProcessRunner {
+  _Runs(this.answer);
+  final Future<ProcessRunResult> Function(String command) answer;
+
+  @override
+  Future<ProcessRunResult> run(
+    String executable,
+    List<String> args, {
+    Duration? timeout,
+    Map<String, String>? environment,
+  }) => answer('$executable ${args.join(' ')}');
+}
 
 void main() {
-  /// The card over a fake gh that answers with [statuses] in turn (the
-  /// last one sticks): a status text, null for exit 127, or a whole
-  /// [ProcessRunResult].
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  /// The card over a fake gh that answers `auth status` with [statuses] in
+  /// turn (the last one sticks): a status text, null for exit 127, or a
+  /// whole [ProcessRunResult]. The calls given back are those alone: the
+  /// last projects are asked apart.
   Future<List<List<String>>> pump(
     WidgetTester tester,
     List<Object?> statuses, {
     Future<PackageActionResult> Function()? install,
+    HostOs os = HostOs.linux,
+    List<String>? commands,
+    String repos = '[]',
     Future<bool> Function(Uri)? openUrl,
     String? clientId,
   }) async {
@@ -30,6 +53,7 @@ void main() {
         overrides: [
           ghClientProvider.overrideWithValue(
             GhClient((args) async {
+              if (args.first == 'api') return ProcessRunResult.ok(repos);
               calls.add(args);
               final s = statuses[i < statuses.length ? i : statuses.length - 1];
               i++;
@@ -39,8 +63,27 @@ void main() {
                   : ProcessRunResult.ok(s as String);
             }),
           ),
+          hostOsProvider.overrideWithValue(os),
           if (install != null)
-            githubInstallerProvider.overrideWithValue(install),
+            systemInstallerProvider.overrideWithValue(
+              SystemInstaller(
+                os: os,
+                environment: const {
+                  'LOCALAPPDATA': r'C:\Users\ada\AppData\Local',
+                },
+                isFile: (_) => true,
+                runner: _Runs((command) async {
+                  commands?.add(command);
+                  return (await install()).ok
+                      ? const ProcessRunResult.ok('')
+                      : const ProcessRunResult.failed('no', exitCode: 1);
+                }),
+                apt: (names) {
+                  commands?.add('apt ${names.join(' ')}');
+                  return install();
+                },
+              ),
+            ),
           if (openUrl != null) githubOpenUrlProvider.overrideWithValue(openUrl),
           if (clientId != null)
             githubAppClientIdProvider.overrideWithValue(clientId),
@@ -257,6 +300,9 @@ void main() {
         overrides: [
           ghClientProvider.overrideWithValue(
             GhClient((args) {
+              if (args.first == 'api') {
+                return Future.value(const ProcessRunResult.ok('[]'));
+              }
               calls.add(args);
               return calls.length == 1
                   ? Future.value(const ProcessRunResult.ok(one))
@@ -306,6 +352,9 @@ void main() {
         overrides: [
           ghClientProvider.overrideWithValue(
             GhClient((args) {
+              if (args.first == 'api') {
+                return Future.value(const ProcessRunResult.ok('[]'));
+              }
               n++;
               return switch (n) {
                 1 => Future.value(const ProcessRunResult.ok(one)),
@@ -379,7 +428,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('gh.install-signin')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('gh.install-confirm')));
+    await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));
     await tester.pumpAndSettle();
     expect(installs, 1);
     expect(find.text('GitHub non è collegato'), findsOneWidget);
@@ -408,11 +457,65 @@ void main() {
     expect(find.text('sudo apt install gh'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('gh.install')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('gh.install-confirm')));
+    await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));
     await tester.pumpAndSettle();
     expect(installs, 1);
     expect(find.text('GitHub non è collegato'), findsOneWidget);
     expect(calls, hasLength(2));
+  });
+
+  for (final (os, command, what) in [
+    (HostOs.macos, 'brew install gh', 'install gh'),
+    (HostOs.windows, 'winget install --id GitHub.cli -e', 'GitHub.cli'),
+  ]) {
+    testWidgets('${os.name}: shows and runs its own command, never apt', (
+      tester,
+    ) async {
+      final commands = <String>[];
+      await pump(
+        tester,
+        [null, out],
+        os: os,
+        commands: commands,
+        install: () async => const PackageActionResult(ok: true, message: 'ok'),
+      );
+      await tester.tap(find.byKey(const ValueKey('gh.other')));
+      await tester.pumpAndSettle();
+      expect(find.text(command), findsOneWidget);
+      expect(find.textContaining('apt'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('gh.install-signin')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));
+      await tester.pumpAndSettle();
+      expect(commands.single, contains(command.split(' ').first));
+      expect(commands.single, contains(what));
+    });
+  }
+
+  testWidgets('the last projects open on GitHub', (tester) async {
+    final opened = <Uri>[];
+    await pump(
+      tester,
+      [one],
+      openUrl: (u) async {
+        opened.add(u);
+        return true;
+      },
+      repos:
+          '[{"full_name":"cm999club/diario","html_url":'
+          '"https://github.com/cm999club/diario","private":true,'
+          '"default_branch":"main","pushed_at":"2026-12-28T10:00:00Z",'
+          '"permissions":{"push":true}}]',
+    );
+    expect(find.text('Ultimi progetti'), findsOneWidget);
+    await tester.tap(find.text('cm999club/diario'));
+    expect(opened, [Uri.parse('https://github.com/cm999club/diario')]);
+  });
+
+  testWidgets('no projects there yet: it says so', (tester) async {
+    await pump(tester, [one]);
+    expect(find.text('Ultimi progetti'), findsOneWidget);
+    expect(find.text('Ancora nessun progetto.'), findsOneWidget);
   });
 
   testWidgets('a cancelled install says so, and no login starts', (
@@ -426,7 +529,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('gh.install-signin')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('gh.install-confirm')));
+    await tester.tap(find.byKey(const ValueKey('sys-install.confirm')));
     await tester.pumpAndSettle();
     expect(find.text('Installazione annullata.'), findsOneWidget);
     expect(

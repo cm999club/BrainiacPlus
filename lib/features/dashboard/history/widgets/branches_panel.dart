@@ -255,7 +255,7 @@ class BranchesPanel extends ConsumerWidget {
                     ),
                 ],
                 if (remote.isNotEmpty) ...[
-                  header(context.l10n.historyOnGithub),
+                  header(context.l10n.historyOnline),
                   for (final b in remote) _Row(branch: b, actions: const []),
                 ],
               ],

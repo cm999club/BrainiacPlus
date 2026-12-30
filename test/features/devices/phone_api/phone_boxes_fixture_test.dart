@@ -48,6 +48,8 @@ void main() {
     }
     final kept = fixture['boxes']! as Map;
     expect(kept.keys, now.keys);
+    // Il titolo atteso si scrive a mano: il test Swift li confronta tutti.
+    expect((fixture['headlines']! as Map).keys.toSet(), now.keys.toSet());
     for (final name in now.keys) {
       expect(_still(name, kept[name]), _still(name, now[name]), reason: name);
     }

@@ -48,7 +48,8 @@ const kDependencies = <Dependency>[
   Dependency(
     'git',
     DependencyGroup.base,
-    'Cronologia dei progetti, thread, GitHub; su Windows porta anche Bash.',
+    'Cronologia dei progetti, thread, GitHub e GitLab; su Windows porta anche '
+        'Bash.',
     programs: ['git'],
     basic: true,
   ),

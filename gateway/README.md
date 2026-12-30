@@ -55,6 +55,8 @@ Claude Code ──stdio──► bridge ──HTTP + Bearer bpgw_…──► ed
   (flag `--write`, `--unix`, `--scope`, `--min-abi`).
 - `main_test.go` — prove del processo intero (uscite, porta occupata,
   `shutdown`, MCP dietro il token).
+- `rcvbuf_unix_test.go`, `rcvbuf_windows_test.go` — il buffer di lettura piccolo
+  del client di prova, messo prima del connect.
 
 ### `internal/core/` — il canale col cuore Dart
 - `rpc.go` — JSON-RPC 2.0, una riga per messaggio, 16 MiB al massimo,

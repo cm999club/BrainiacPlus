@@ -6,7 +6,6 @@ import 'google/google_parts.dart' show GoogleArt;
 
 import '../../core/l10n/l10n.dart';
 import '../../core/local_services/local_services.dart' show kLocalServices;
-import '../../core/services/github/gh_client.dart';
 import '../../core/services/service_logo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/whatsapp/whatsapp_link.dart' show WhatsappStep;
@@ -14,7 +13,7 @@ import '../../core/widgets/service_mark.dart';
 import '../dashboard/widgets/hud/hud_theme.dart';
 import 'connections_screen.dart' show ConnectionsSection;
 import 'echo/echo_hub.dart' show echoHubProvider;
-import 'github_app_login.dart' show githubAppTokenProvider;
+import 'git/git_status.dart' show gitSectionStatus;
 import 'dependencies/dependencies_providers.dart';
 import 'external_tools/external_tools_providers.dart'
     show externalToolNewsCountProvider;
@@ -42,10 +41,13 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
   // colours vanish on it.
   final light = Theme.of(context).brightness == Brightness.light;
   return switch (s) {
-    ConnectionsSection.github => (
-      mark: ServiceMark(logos: const [ServiceLogo.github], size: 30 * scale),
-      title: l10n.cnSecGithub,
-      subtitle: l10n.cnSecGithubSub,
+    ConnectionsSection.git => (
+      mark: ServiceMark(
+        logos: const [ServiceLogo.git, ServiceLogo.github, ServiceLogo.gitlab],
+        size: 24 * scale,
+      ),
+      title: l10n.cnSecGit,
+      subtitle: l10n.cnSecGitSub,
     ),
     ConnectionsSection.whatsapp => (
       mark: ServiceMark(logos: const [ServiceLogo.whatsApp], size: 28 * scale),
@@ -124,24 +126,15 @@ import 'whatsapp/whatsapp_providers.dart' show whatsappHubStepProvider;
 Color get _quiet => Colors.white.withValues(alpha: 0.5);
 
 /// Lo stato di una parte che si legge da sola, senza la pagina di
-/// Connessioni intorno: GitHub, WhatsApp, Instagram, Google, Echo, SEO e
+/// Connessioni intorno: Git, WhatsApp, Instagram, Google, Echo, SEO e
 /// Servizi locali. Per le
 /// altre due (Server MCP e Assistenti, che hanno bisogno del binario e
 /// delle ricette della pagina) `null`.
 (String, Color)? connectionPartStatus(WidgetRef ref, ConnectionsSection s) {
   final l10n = ref.context.l10n;
   switch (s) {
-    case ConnectionsSection.github:
-      // L'accesso dell'app prima, poi il gh di sistema.
-      final appToken = ref.watch(githubAppTokenProvider);
-      final gh = ref.watch(ghAuthProvider).valueOrNull;
-      return appToken != null
-          ? (l10n.cnGhAppOn(appToken.login), HudTheme.ok)
-          : gh?.activeLogin != null
-          ? (l10n.cnGhCliOnly(gh!.activeLogin!), HudTheme.amber)
-          : gh == null
-          ? (l10n.cnChecking, Colors.white.withValues(alpha: 0.4))
-          : (l10n.cnGhNone, HudTheme.amber);
+    case ConnectionsSection.git:
+      return gitSectionStatus(ref);
     case ConnectionsSection.whatsapp:
       // Collegato solo quando OpenWA dice che la sessione è pronta.
       return switch (ref.watch(whatsappHubStepProvider).valueOrNull) {

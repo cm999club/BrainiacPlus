@@ -7,12 +7,15 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/git_hosts/publish_destination.dart';
 import 'package:brainiac_plus/core/instagram/instagram_post.dart';
 import 'package:brainiac_plus/core/instagram/instagram_store.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/features/ai_assistant/controllers/interaction_broker_provider.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/publish_ask.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/interaction_broker.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/approval_look_view.dart';
 import 'package:brainiac_plus/features/ai_assistant/widgets/chat/interaction_card.dart';
@@ -113,6 +116,39 @@ final _instagram = InteractionRequest(
         kind: InstagramPostKind.reel,
         fileName: 'reel.mp4',
       ),
+    ),
+  ),
+);
+
+const _publishWords =
+    'Pubblica su git.example.com come ada: nuovo repo PUBBLICO «web/app», '
+    'branch main, 12 commit. Autore o committer inattesi in: 4f2a91c.';
+
+final _publish = InteractionRequest(
+  id: 'ap-pub',
+  kind: InteractionKind.approval,
+  title: 'pubblicare «web/app» su git.example.com (GitLab)',
+  detail: _publishWords,
+  look: InteractionLook(
+    subject: InteractionSubject.publish,
+    risk: InteractionRisk.danger,
+    label: 'git.example.com (GitLab) · ada',
+    note: _publishWords,
+    code: 'git push -u origin main',
+    publish: PublishAsk(
+      place: PublishPlace.host(
+        GitServer.parse('git.example.com'),
+        GitHostKind.gitlab,
+      ),
+      login: 'ada',
+      repo: 'web/app',
+      branch: 'main',
+      commits: 12,
+      first: true,
+      visibility: RepoVisibility.public,
+      notes: const ['Autore o committer inattesi in: 4f2a91c.'],
+      command: 'git push -u origin main',
+      reason: _publishWords,
     ),
   ),
 );
@@ -293,11 +329,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('una pubblicazione: ogni fatto al suo posto, il comando sotto', (
+    tester,
+  ) async {
+    final answer = await _pump(tester, [_publish]);
+    for (final said in [
+      'Posso pubblicare «web/app» su git.example.com (GitLab)?',
+      'web/app',
+      'nuovo',
+      'Pubblico: lo vedono tutti',
+      'main',
+      '12 commit',
+      'Autore o committer inattesi in: 4f2a91c.',
+      'git push -u origin main',
+      'Pericoloso',
+    ]) {
+      expect(find.text(said), findsOneWidget, reason: said);
+    }
+    // Drawn one by one, not said again below.
+    expect(find.text(_publishWords), findsNothing);
+    await tester.tap(find.text('Pubblica'));
+    expect((await answer)!.approval, ApprovalScope.once);
+  });
+
+  testWidgets('una pubblicazione riletta dal disco dice le parole', (
+    tester,
+  ) async {
+    await _pump(tester, [InteractionRequest.fromJson(_publish.toJson())!]);
+    expect(find.text(_publishWords), findsOneWidget);
+    expect(find.byKey(const ValueKey('approval.terminal')), findsOneWidget);
+  });
+
   testWidgets('stretta: niente overflow', (tester) async {
     tester.view.physicalSize = const Size(380, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await _pump(tester, [_command, _mcp, _whatsapp, _type, _instagram]);
+    await _pump(tester, [
+      _command,
+      _mcp,
+      _whatsapp,
+      _type,
+      _instagram,
+      _publish,
+    ]);
     expect(tester.takeException(), isNull);
   });
 
@@ -310,7 +384,7 @@ void main() {
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         const frame = ValueKey('frame');
-        final all = [_command, _mcp, _whatsapp, _type, _instagram];
+        final all = [_command, _mcp, _whatsapp, _type, _instagram, _publish];
         // A picture an earlier test began to load would never arrive here.
         PaintingBinding.instance.imageCache
           ..clear()

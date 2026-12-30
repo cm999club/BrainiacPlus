@@ -2,7 +2,6 @@
 // §4.4 e §6.1): il progetto su cui eri, col suo logo e il suo nome in grande,
 // dove eri rimasto e un gesto per tornarci. La luce si accende solo quando un
 // agente lavora lì, o ha finito dopo l'ultima occhiata.
-import 'package:brainiac_plus/core/platform/primary_shortcut.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'dart:async';
 
@@ -25,7 +24,7 @@ import '../../services/project_words.dart';
 import '../../services/workspace_scanner.dart';
 import '../../widgets/hud/hud_theme.dart';
 import '../../widgets/hud/projects_panel.dart' show rescanProjects;
-import '../../widgets/new_project/new_project_button.dart';
+import '../../widgets/new_project/first_project_invite.dart';
 import '../../widgets/project_face.dart';
 import '../tile_frame.dart';
 import 'project_actions.dart';
@@ -143,7 +142,22 @@ class _LastProjectTileState extends ConsumerState<LastProjectTile> {
             : Text(context.l10n.projectsLoading, style: _body),
       );
     }
-    if (projects.requireValue.isEmpty) return _calm(const _NoProjects());
+    if (projects.requireValue.isEmpty) {
+      return TileFrame(
+        title: context.l10n.firstProjectStart,
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FirstProjectInvite(room: box.maxHeight),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     if (last == null) {
       return _calm(
         _NothingYet(
@@ -578,24 +592,6 @@ class _NothingYet extends StatelessWidget {
             onPick: onPick,
           ),
         ],
-      ],
-    );
-  }
-}
-
-/// Nessun progetto nelle cartelle: la porta è crearne uno.
-class _NoProjects extends StatelessWidget {
-  const _NoProjects();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(context.l10n.projectsNoneYet.withKeys, style: _body),
-        const SizedBox(height: 12),
-        const NewProjectButton(large: true),
       ],
     );
   }
