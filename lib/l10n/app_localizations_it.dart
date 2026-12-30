@@ -4089,7 +4089,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get srcCantSaveLink =>
-      'Non riesco a salvare il collegamento a NotebookLM';
+      'Non riesco a salvare il collegamento a Gemini Notebook';
 
   @override
   String get srcNothingToSend => 'Nessuna fonte da inviare';
@@ -4104,15 +4104,15 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count fonti inviate a NotebookLM',
-      one: '1 fonte inviata a NotebookLM',
+      other: '$count fonti inviate a Gemini Notebook',
+      one: '1 fonte inviata a Gemini Notebook',
     );
     return '$_temp0';
   }
 
   @override
   String srcNotAnswering(String error) {
-    return 'NotebookLM non risponde: $error';
+    return 'Gemini Notebook non risponde: $error';
   }
 
   @override
@@ -4172,7 +4172,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get srcHint =>
-      'Le fonti citate dalle proposte e quelle aggiunte a mano. Salvate in .brainiac/sources.json.';
+      'Le pagine citate dalle proposte e quelle aggiunte a mano. Restano nel progetto, in .brainiac/sources.json.';
 
   @override
   String get srcNone => 'Nessuna fonte ancora.';
@@ -4181,7 +4181,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get srcAddUrl => 'Aggiungi URL';
 
   @override
-  String get srcLinkNotebook => 'Collega NotebookLM';
+  String get srcLinkNotebook => 'Collega Gemini Notebook';
 
   @override
   String get srcSendToNotebook => 'Invia le fonti';
@@ -4215,7 +4215,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get srcNbWhat =>
-      'Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.';
+      'Risponde solo dalle fonti che gli dai e dice da quale. Prima si chiamava NotebookLM.';
+
+  @override
+  String get srcCanAsk =>
+      'Chiedi e leggi la risposta, col numero della fonte accanto';
+
+  @override
+  String get srcCanSend => 'Gli mandi le pagine qui sotto con un clic';
+
+  @override
+  String get srcCanFiles =>
+      'Aggiungi PDF, documenti, immagini e audio dal computer';
 
   @override
   String srcNbSources(int count) {
@@ -4281,7 +4292,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get srcAddFile => 'Aggiungi file';
 
   @override
-  String get srcPickFiles => 'Scegli i file per NotebookLM';
+  String get srcPickFiles => 'Scegli i file per Gemini Notebook';
 
   @override
   String srcFileSending(String name, int n, int total) {
@@ -4293,8 +4304,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count file inviati a NotebookLM',
-      one: '1 file inviato a NotebookLM',
+      other: '$count file inviati a Gemini Notebook',
+      one: '1 file inviato a Gemini Notebook',
     );
     return '$_temp0';
   }
@@ -4343,13 +4354,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get srcStepSignInWhy =>
-      'Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l\'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.';
+      'Per ora Google accetta solo account personali. Se non hai mai usato Gemini Notebook, aprilo prima una volta nel browser. Dopo l\'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.';
 
   @override
-  String get srcSignInAgainTitle => 'Accedi di nuovo a NotebookLM';
+  String get srcSignInAgainTitle => 'Accedi di nuovo a Gemini Notebook';
 
   @override
-  String get srcOpenNotebookSite => 'Apri NotebookLM';
+  String get srcOpenNotebookSite => 'Apri Gemini Notebook';
 
   @override
   String get srcChoose => 'Quale notebook usa questo progetto?';
@@ -5600,7 +5611,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get resFocusHint => 'Su cosa concentrarmi? (facoltativo)';
 
   @override
-  String get resUseNlm => 'Usa NotebookLM';
+  String get resUseNlm => 'Usa Gemini Notebook';
 
   @override
   String get resNlmHint =>
@@ -7613,7 +7624,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tlResearchSub =>
-      'Da dove l\'assistente prende le fonti: SearXNG locale e, se vuoi, NotebookLM';
+      'Da dove l\'assistente prende le fonti: SearXNG locale e, se vuoi, Gemini Notebook';
 
   @override
   String get tlGroupIntegrations => 'INTEGRAZIONI';
@@ -10268,10 +10279,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rsNotAnswering => 'non risponde';
 
   @override
-  String get rsCheckNlm => 'Controlla NotebookLM';
+  String get rsCheckNlm => 'Controlla Gemini Notebook';
 
   @override
-  String get rsRecheckNlm => 'Ricontrolla NotebookLM';
+  String get rsRecheckNlm => 'Ricontrolla Gemini Notebook';
 
   @override
   String get rsNlmManual =>
@@ -10285,7 +10296,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$count biblioteche condivise scelte',
       one: '1 biblioteca condivisa scelta',
     );
-    return '$_temp0: controlla NotebookLM per vederle.';
+    return '$_temp0: controlla Gemini Notebook per vederle.';
   }
 
   @override
@@ -10303,7 +10314,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rsLibrariesOnly =>
-      'Le biblioteche sono interrogate solo nei progetti collegati a NotebookLM';
+      'Le biblioteche sono interrogate solo nei progetti collegati a Gemini Notebook';
 
   @override
   String get rrVlmNote =>
@@ -17996,7 +18007,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'memory': 'MEMORIA',
       'skills': 'SKILL',
       'subagents': 'SOTTOAGENTI',
-      'sources': 'FONTI',
+      'sources': 'GEMINI NOTEBOOK',
       'emulator': 'EMULATORE',
       'plan': 'PIANO',
       'brand': 'BRAND',
@@ -18639,10 +18650,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pdSubagentsHint => 'Il team di agenti specializzati';
 
   @override
-  String get pdSources => 'Fonti del progetto';
+  String get pdSources => 'Gemini Notebook';
 
   @override
-  String get pdSourcesHint => 'Documenti e siti per la ricerca';
+  String get pdSourcesHint => 'Domande con risposta dalle fonti del progetto';
 
   @override
   String get pdEmulator => 'Emulatore Android';
@@ -19899,7 +19910,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'skills': 'Skill',
       'memory': 'Memoria',
       'subagents': 'Squadra',
-      'sources': 'Fonti',
+      'sources': 'Gemini Notebook',
       'database': 'Database',
       'env': 'Variabili',
       'craft': 'App creative',
@@ -19924,7 +19935,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'memory': 'Quello che l’agente ricorda da una chat all’altra.',
       'subagents':
           'Gli specialisti che lavorano in background. Senza, lavora un agente generico.',
-      'sources': 'Le pagine web da cui l’agente prende le informazioni.',
+      'sources':
+          'Il quaderno di Google che risponde solo dalle fonti del progetto e dice da quale.',
       'database': 'Tabelle, accessi e file del progetto con Supabase.',
       'env': 'Chiavi e valori che il progetto legge dal suo file .env.',
       'craft':
@@ -19953,6 +19965,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'broken': 'File illeggibile',
       'local': 'Su questo computer',
       'cloud': 'Nel cloud',
+      'toLink': 'Da collegare',
+      'linked': 'Collegato',
       'other': '$state',
     });
     return '$_temp0';
@@ -19967,6 +19981,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'choose': 'Scegli',
       'open': 'Apri',
       'check': 'Controlla',
+      'link': 'Collega',
       'other': '$verb',
     });
     return '$_temp0';
@@ -27520,7 +27535,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gglSvcNotebook =>
-      'NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.';
+      'Gemini Notebook: risponde dalle tue fonti e dice da quale. Per ora solo account personali.';
 
   @override
   String get gglSvcEnableApi => 'Abilita l\'API';

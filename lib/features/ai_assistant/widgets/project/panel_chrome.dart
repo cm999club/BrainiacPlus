@@ -14,6 +14,9 @@ import '../../../../core/widgets/heading_semantics.dart';
 /// (a research button, a «da pubspec.yaml» badge).
 class ProjectPanelHeader extends StatelessWidget {
   final IconData icon;
+
+  /// Instead of [icon] on the glass: a product's own sign, as it is.
+  final Widget? art;
   final String title;
 
   /// The line under the title: what the panel is for and the file it writes.
@@ -29,6 +32,7 @@ class ProjectPanelHeader extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
+    this.art,
     this.hint,
     this.trailing,
   });
@@ -107,15 +111,16 @@ class ProjectPanelHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                KitGlass(
-                  radius: 23,
-                  lit: true,
-                  tone: KitTone.going,
-                  child: SizedBox.square(
-                    dimension: 46,
-                    child: Icon(icon, size: 21, color: Colors.white),
-                  ),
-                ),
+                art ??
+                    KitGlass(
+                      radius: 23,
+                      lit: true,
+                      tone: KitTone.going,
+                      child: SizedBox.square(
+                        dimension: 46,
+                        child: Icon(icon, size: 21, color: Colors.white),
+                      ),
+                    ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

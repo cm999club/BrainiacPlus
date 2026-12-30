@@ -10,6 +10,7 @@ import '../../../../core/widgets/cosmic/cosmic_backdrop.dart' show cosmicMotion;
 import '../../../../core/widgets/service_mark.dart';
 import '../../../../core/services/service_logo.dart';
 import '../../providers/project_kit_provider.dart';
+import '../../../connections/google/google_parts.dart' show GoogleArt;
 import '../hud/hud_theme.dart';
 import 'kit_brand.dart';
 import '../../../../core/widgets/glass/glass_paint.dart';
@@ -191,7 +192,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
             value: id,
             child: Row(
               children: [
-                Icon(kitIcon(id), size: 16),
+                _Sign(id, size: 16),
                 const SizedBox(width: 10),
                 Text(context.l10n.kitPanel(id)),
               ],
@@ -508,12 +509,15 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
           for (final s in tabs)
             SizedBox(
               width: cell,
-              child: _tab(t, all, s, s.id == chosen.id, low),
+              child: _tab(t, all, s, s.id == chosen.id, low, cell),
             ),
         ],
       ),
     );
   }
+
+  /// A tab narrower than this writes the short name of a section.
+  static const double _wholeName = 92;
 
   Widget _tab(
     AppLocalizations t,
@@ -521,16 +525,21 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
     KitSection s,
     bool on,
     bool low,
+    double cell,
   ) {
     final known = widget.status != null;
     final out = widget.detached.contains(s.id);
     final name = s.name(t);
+    final written = cell < _wholeName ? kitShortName(s.id) ?? name : name;
     final state = [
       if (known && s.state.isNotEmpty) s.state,
       if (out) t.kitDetachedShort,
     ].join(' · ');
     final face = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
+      // A long name keeps clear of the lens's edge.
+      padding: EdgeInsets.symmetric(
+        horizontal: kitProduct(s.id) == null ? 3 : cell * .09,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -545,7 +554,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
                   duration: cosmicMotion(context)
                       ? const Duration(milliseconds: 200)
                       : Duration.zero,
-                  child: Icon(s.icon, size: 19, color: Colors.white),
+                  child: _Sign(s.id, size: 19),
                 ),
                 if (known && s.id != kitAddId)
                   Positioned(right: 0, top: 0, child: _Mark(s.mood, out: out)),
@@ -556,7 +565,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              name,
+              written,
               maxLines: 1,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: on ? 1 : 0.86),
@@ -606,7 +615,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
     return Draggable<String>(
       data: 'kit:${s.id}',
       dragAnchorStrategy: pointerDragAnchorStrategy,
-      feedback: _DragFace(icon: s.icon, name: name),
+      feedback: _DragFace(id: s.id, name: name),
       childWhenDragging: Opacity(opacity: 0.35, child: tab),
       onDragUpdate: (d) => _dragAt = d.globalPosition,
       onDragEnd: (_) {
@@ -812,7 +821,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
         ),
       );
     }
-    if (s.mood == KitMood.todo) {
+    if (s.mood == KitMood.todo && s.lines.isEmpty) {
       return say(
         t.kitWhat(s.id),
         key: s.id == 'identity' ? const ValueKey('kit-empty') : null,
@@ -849,6 +858,10 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
                       ? const Color(0xFF7FF0AE)
                       : Colors.white.withValues(alpha: 0.6),
                 ),
+                const SizedBox(width: 8),
+              ],
+              if (s.id == 'sources' && i == 0 && status.notebook != null) ...[
+                const _Sign('sources', size: 14),
                 const SizedBox(width: 8),
               ],
               if (engine != null && i == 0)
@@ -889,7 +902,7 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(kitIcon(id), size: 14, color: Colors.white),
+                _Sign(id, size: 14),
                 const SizedBox(width: 7),
                 Flexible(
                   child: Text(
@@ -981,6 +994,21 @@ class _KitLensState extends State<KitLens> with SingleTickerProviderStateMixin {
   }
 }
 
+/// The sign of a tab: our icon, or the official one of the product it is
+/// ([kitProduct]), on the white tile Google's icons are made for.
+class _Sign extends StatelessWidget {
+  const _Sign(this.id, {required this.size});
+
+  final String id;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => switch (kitProduct(id)) {
+    final product? => GoogleArt.product(product, size: size + 2),
+    null => Icon(kitIcon(id), size: size, color: Colors.white),
+  };
+}
+
 /// The mark on a tab: what is missing, going on, done or wrong; or that the
 /// section is out of the Kit.
 class _Mark extends StatelessWidget {
@@ -1014,9 +1042,9 @@ class _Mark extends StatelessWidget {
 
 /// What follows the pointer while a tab is dragged out.
 class _DragFace extends StatelessWidget {
-  const _DragFace({required this.icon, required this.name});
+  const _DragFace({required this.id, required this.name});
 
-  final IconData icon;
+  final String id;
   final String name;
 
   @override
@@ -1036,7 +1064,7 @@ class _DragFace extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: Colors.white),
+              _Sign(id, size: 18),
               const SizedBox(width: 8),
               Text(
                 name,

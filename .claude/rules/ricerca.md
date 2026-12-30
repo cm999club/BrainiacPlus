@@ -34,11 +34,16 @@ dell'agente. Codice in `lib/features/ai_assistant/research/`.
 - **SearXNG**: container di `~/ai/compose/search.yml`, porta 8888. Spento, la
   ricerca ripiega su DuckDuckGo. Se il file manca lo scrive il kit di «Servizi
   locali» (`connessioni.md`), su ogni sistema con Docker.
-- **NotebookLM** (oggi «Gemini Notebook»): l'API di Google su
+- **Gemini Notebook** (prima NotebookLM): l'API di Google su
   `notebook.googleapis.com`, con l'accesso OAuth della persona, lo stesso del
   server MCP in «Connessioni → Google» (`GoogleRemoteService.notebook`). Dal
   2026-12-28, per scelta dell'utente, al posto della CLI `nlm`, che usava i
   cookie del browser: non rimetterla.
+  - Nella UI si chiama sempre «Gemini Notebook», con l'icona ufficiale
+    (`NotebookMark`) accanto al nome; «prima si chiamava NotebookLM» si dice
+    una volta, nel suo pannello (scelta dell'utente, 2026-12-30). È anche la
+    scheda del Kit e il titolo del pannello delle fonti, che funzionano pure
+    senza Google.
   - Notebook, fonti e file passano da REST; le domande dallo strumento MCP
     `ask_notebook`, perché il riferimento REST non le elenca.
   - Aprire il pannello non chiama Google: si legge, si invia e si chiede solo

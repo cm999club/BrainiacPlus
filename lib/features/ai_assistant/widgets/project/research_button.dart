@@ -9,6 +9,7 @@ import '../../research/context_field.dart';
 import '../../research/project_research_link.dart';
 import '../../research/research_controller.dart';
 import '../../research/research_pipeline.dart';
+import 'notebook_access.dart' show NotebookMark;
 
 /// What the button says while another research holds the model.
 
@@ -306,6 +307,7 @@ class _ResearchDialogState extends State<_ResearchDialog> {
                 key: const Key('research-use-notebook'),
                 value: _useNotebook,
                 onChanged: (v) => setState(() => _useNotebook = v ?? false),
+                secondary: const NotebookMark(size: 24),
                 title: Text(context.l10n.resUseNlm),
                 subtitle: Text(
                   context.l10n.resNlmHint,

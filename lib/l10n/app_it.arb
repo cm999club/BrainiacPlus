@@ -3046,7 +3046,7 @@
   "envAdd": "Aggiungi",
   "envChange": "Cambia",
   "srcCantOpenLink": "Non riesco ad aprire il link",
-  "srcCantSaveLink": "Non riesco a salvare il collegamento a NotebookLM",
+  "srcCantSaveLink": "Non riesco a salvare il collegamento a Gemini Notebook",
   "srcNothingToSend": "Nessuna fonte da inviare",
   "srcNothingToSendWhy": "Nessuna fonte da inviare: {why}",
   "@srcNothingToSendWhy": {
@@ -3056,7 +3056,7 @@
       }
     }
   },
-  "srcSent": "{count, plural, =1{1 fonte inviata a NotebookLM} other{{count} fonti inviate a NotebookLM}}",
+  "srcSent": "{count, plural, =1{1 fonte inviata a Gemini Notebook} other{{count} fonti inviate a Gemini Notebook}}",
   "@srcSent": {
     "placeholders": {
       "count": {
@@ -3064,7 +3064,7 @@
       }
     }
   },
-  "srcNotAnswering": "NotebookLM non risponde: {error}",
+  "srcNotAnswering": "Gemini Notebook non risponde: {error}",
   "@srcNotAnswering": {
     "placeholders": {
       "error": {
@@ -3114,10 +3114,10 @@
     }
   },
   "srcTitle": "Fonti del progetto",
-  "srcHint": "Le fonti citate dalle proposte e quelle aggiunte a mano. Salvate in .brainiac/sources.json.",
+  "srcHint": "Le pagine citate dalle proposte e quelle aggiunte a mano. Restano nel progetto, in .brainiac/sources.json.",
   "srcNone": "Nessuna fonte ancora.",
   "srcAddUrl": "Aggiungi URL",
-  "srcLinkNotebook": "Collega NotebookLM",
+  "srcLinkNotebook": "Collega Gemini Notebook",
   "srcSendToNotebook": "Invia le fonti",
   "srcUnlink": "Scollega",
   "srcOpenInBrowser": "Apri nel browser",
@@ -3134,7 +3134,10 @@
     }
   },
   "srcLink": "Collega",
-  "srcNbWhat": "Risponde solo dalle tue fonti e dice da quale. Oggi Google lo chiama Gemini Notebook.",
+  "srcNbWhat": "Risponde solo dalle fonti che gli dai e dice da quale. Prima si chiamava NotebookLM.",
+  "srcCanAsk": "Chiedi e leggi la risposta, col numero della fonte accanto",
+  "srcCanSend": "Gli mandi le pagine qui sotto con un clic",
+  "srcCanFiles": "Aggiungi PDF, documenti, immagini e audio dal computer",
   "srcNbSources": "{count, plural, =1{1 fonte} other{{count} fonti}}",
   "@srcNbSources": {
     "placeholders": {
@@ -3175,7 +3178,7 @@
   "srcAskSources": "Fonti della risposta",
   "srcAskCopy": "Copia la risposta",
   "srcAddFile": "Aggiungi file",
-  "srcPickFiles": "Scegli i file per NotebookLM",
+  "srcPickFiles": "Scegli i file per Gemini Notebook",
   "srcFileSending": "Invio {name} ({n} di {total})",
   "@srcFileSending": {
     "placeholders": {
@@ -3190,7 +3193,7 @@
       }
     }
   },
-  "srcFilesSent": "{count, plural, =1{1 file inviato a NotebookLM} other{{count} file inviati a NotebookLM}}",
+  "srcFilesSent": "{count, plural, =1{1 file inviato a Gemini Notebook} other{{count} file inviati a Gemini Notebook}}",
   "@srcFilesSent": {
     "placeholders": {
       "count": {
@@ -3220,9 +3223,9 @@
   "srcStepApi": "1. Abilita l'API di Gemini Notebook",
   "srcStepApiWhy": "Si apre la console di Google Cloud: scegli il tuo progetto e premi «Abilita». Basta una volta.",
   "srcStepSignIn": "2. Accedi con il tuo account",
-  "srcStepSignInWhy": "Per ora Google accetta solo account personali. Se non hai mai usato NotebookLM, aprilo prima una volta nel browser. Dopo l'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.",
-  "srcSignInAgainTitle": "Accedi di nuovo a NotebookLM",
-  "srcOpenNotebookSite": "Apri NotebookLM",
+  "srcStepSignInWhy": "Per ora Google accetta solo account personali. Se non hai mai usato Gemini Notebook, aprilo prima una volta nel browser. Dopo l'accesso anche la chat può usare i tuoi notebook, e chiede conferma ogni volta.",
+  "srcSignInAgainTitle": "Accedi di nuovo a Gemini Notebook",
+  "srcOpenNotebookSite": "Apri Gemini Notebook",
   "srcChoose": "Quale notebook usa questo progetto?",
   "srcFind": "Cerca fra i notebook",
   "agentsBadName": "Nome non valido: servono lettere o numeri",
@@ -3903,7 +3906,7 @@
   },
   "resIntro": "Cerco sul web, leggo le fonti e ti propongo una versione migliorata, con le fonti citate. Niente cambia finché non accetti.",
   "resFocusHint": "Su cosa concentrarmi? (facoltativo)",
-  "resUseNlm": "Usa NotebookLM",
+  "resUseNlm": "Usa Gemini Notebook",
   "resNlmHint": "Fa le domande anche al notebook del progetto e alle biblioteche condivise. Le domande vanno a Google.",
   "resFeed": "Aggiungi al notebook le pagine utili trovate",
   "resStop": "Ferma la ricerca",
@@ -5617,7 +5620,7 @@
   "tlBrowser": "Browser",
   "tlBrowserSub": "Il browser che l'assistente usa per leggere le pagine: Playwright o Chrome DevTools",
   "tlResearch": "Ricerca",
-  "tlResearchSub": "Da dove l'assistente prende le fonti: SearXNG locale e, se vuoi, NotebookLM",
+  "tlResearchSub": "Da dove l'assistente prende le fonti: SearXNG locale e, se vuoi, Gemini Notebook",
   "tlGroupIntegrations": "INTEGRAZIONI",
   "tlGroupIntegrationsDesc": "I servizi collegati a BrainiacPlus, col loro stato, e i server MCP.",
   "tlGroupProjects": "PROGETTI E MEMORIA",
@@ -7381,10 +7384,10 @@
   "rsNlmMissing": "da collegare",
   "rsAuthExpired": "accesso scaduto",
   "rsNotAnswering": "non risponde",
-  "rsCheckNlm": "Controlla NotebookLM",
-  "rsRecheckNlm": "Ricontrolla NotebookLM",
+  "rsCheckNlm": "Controlla Gemini Notebook",
+  "rsRecheckNlm": "Ricontrolla Gemini Notebook",
   "rsNlmManual": "Non parte da solo: controllare interroga il tuo account Google (sola lettura).",
-  "rsChosenLibraries": "{count, plural, =1{1 biblioteca condivisa scelta} other{{count} biblioteche condivise scelte}}: controlla NotebookLM per vederle.",
+  "rsChosenLibraries": "{count, plural, =1{1 biblioteca condivisa scelta} other{{count} biblioteche condivise scelte}}: controlla Gemini Notebook per vederle.",
   "@rsChosenLibraries": {
     "placeholders": {
       "count": {
@@ -7396,7 +7399,7 @@
   "rsNoNotebooks": "Nessun notebook nell'account.",
   "rsLibrary": "Biblioteca condivisa",
   "rsGone": "non più nell'account",
-  "rsLibrariesOnly": "Le biblioteche sono interrogate solo nei progetti collegati a NotebookLM",
+  "rsLibrariesOnly": "Le biblioteche sono interrogate solo nei progetti collegati a Gemini Notebook",
   "rrVlmNote": "Il suo encoder è un modello che vede (Qwen-VL): in ComfyUI può scrivere un prompt da una foto. Per la chat usa il lettore di «Leggere le immagini».",
   "rrCantRead": "Non riesco a leggere la cartella dei modelli.",
   "rrReading": "Leggo la cartella dei modelli…",
@@ -13732,7 +13735,7 @@
   },
   "npAnyFile": "Qualsiasi file, fino a 64 GB. Se la rete cade, riprende da dove era arrivato.",
   "npAgenda": "«Che c'è in agenda domani?»",
-  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{FONTI} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
+  "pdPanel": "{id, select, files{I TUOI FILE} sourcemap{MAPPA DEL CODICE} git{GIT} agents{AGENTI} agentrun{AGENTE AL LAVORO} craft{APP CREATIVE} kit{KIT} description{DESCRIZIONE} identity{BRAND} settings{IMPOSTAZIONI} rules{REGOLE} memory{MEMORIA} skills{SKILL} subagents{SOTTOAGENTI} sources{GEMINI NOTEBOOK} emulator{EMULATORE} plan{PIANO} brand{BRAND} database{DATABASE} env{VARIABILI D'AMBIENTE} engine{MOTORE AI} threads{THREAD} chats{CONVERSAZIONI} other{SANDBOX DEI COMANDI}}",
   "@pdPanel": {
     "placeholders": {
       "id": {
@@ -14022,8 +14025,8 @@
   "pdSkillsHint": "Procedure riusabili dal progetto",
   "pdSubagents": "Sottoagenti del progetto",
   "pdSubagentsHint": "Il team di agenti specializzati",
-  "pdSources": "Fonti del progetto",
-  "pdSourcesHint": "Documenti e siti per la ricerca",
+  "pdSources": "Gemini Notebook",
+  "pdSourcesHint": "Domande con risposta dalle fonti del progetto",
   "pdEmulator": "Emulatore Android",
   "pdEmulatorHint": "Prova l'app su uno schermo Android virtuale",
   "pdOpenTabsCaps": "SCHEDE APERTE",
@@ -14970,7 +14973,7 @@
   "kitUnreadable": "identity.json illeggibile",
   "kitApplying": "Applicazione in corso…",
   "kitReapply": "Riapplica",
-  "kitPanel": "{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Fonti} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}",
+  "kitPanel": "{id, select, identity{Brand} description{Descrizione} plan{Piano} settings{Avvio} rules{Regole} skills{Skill} memory{Memoria} subagents{Squadra} sources{Gemini Notebook} database{Database} env{Variabili} craft{App creative} engine{Motore AI} add{Aggiungi} other{{id}}}",
   "@kitPanel": {
     "placeholders": {
       "id": {
@@ -14978,7 +14981,7 @@
       }
     }
   },
-  "kitWhat": "{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Le pagine web da cui l’agente prende le informazioni.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}",
+  "kitWhat": "{id, select, identity{Nome, colori e logo. L’agente li usa in ogni schermata che crea.} description{Due righe su cosa fa il progetto. È la prima cosa che l’agente legge.} plan{I passi del lavoro. L’agente li spunta man mano che li finisce.} settings{Il comando che avvia il progetto, e la porta.} rules{Come vuoi che l’agente lavori in questo progetto.} skills{Istruzioni pronte che l’agente segue quando servono.} memory{Quello che l’agente ricorda da una chat all’altra.} subagents{Gli specialisti che lavorano in background. Senza, lavora un agente generico.} sources{Il quaderno di Google che risponde solo dalle fonti del progetto e dice da quale.} database{Tabelle, accessi e file del progetto con Supabase.} env{Chiavi e valori che il progetto legge dal suo file .env.} craft{Le app per disegno, foto, video e 3D che l’agente può usare qui.} engine{Un modello nel cloud solo per questo progetto, con la tua chiave.} add{I servizi che questo progetto non usa ancora.} other{{id}}}",
   "@kitWhat": {
     "placeholders": {
       "id": {
@@ -14986,7 +14989,7 @@
       }
     }
   },
-  "kitState": "{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} other{{state}}}",
+  "kitState": "{state, select, toCreate{Da creare} toWrite{Da scrivere} none{Nessuna} empty{Vuota} toChoose{Da scegliere} applied{Applicato} saved{Salvato} written{Scritta} ready{Pronto} stale{Da riapplicare} broken{File illeggibile} local{Su questo computer} cloud{Nel cloud} toLink{Da collegare} linked{Collegato} other{{state}}}",
   "@kitState": {
     "placeholders": {
       "state": {
@@ -14994,7 +14997,7 @@
       }
     }
   },
-  "kitVerb": "{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} other{{verb}}}",
+  "kitVerb": "{verb, select, create{Crea} write{Scrivi} add{Aggiungi} choose{Scegli} open{Apri} check{Controlla} link{Collega} other{{verb}}}",
   "@kitVerb": {
     "placeholders": {
       "verb": {
@@ -18869,7 +18872,7 @@
   "gglSvcCloudRun": "Pubblica e controlla i tuoi servizi online.",
   "gglSvcCloudStorage": "Legge, scrive e cancella i file nei tuoi bucket.",
   "gglSvcDevDocs": "La documentazione di Android, Flutter, Firebase e Google Cloud. Non serve l'accesso.",
-  "gglSvcNotebook": "NotebookLM: risponde dalle tue fonti e dice da quale. Per ora solo account personali.",
+  "gglSvcNotebook": "Gemini Notebook: risponde dalle tue fonti e dice da quale. Per ora solo account personali.",
   "gglSvcEnableApi": "Abilita l'API",
   "gglSvcConnect": "Collega",
   "gglSvcSignIn": "Accedi",

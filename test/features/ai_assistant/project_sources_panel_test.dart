@@ -118,6 +118,9 @@ void main() {
   testWidgets('Aggiungi URL fetches the title and stores a manual source', (
     t,
   ) async {
+    t.view.physicalSize = const Size(1000, 1200);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     seed();
     await t.pumpWidget(host());
 
@@ -308,8 +311,10 @@ void main() {
     late ProviderContainer app;
     late List<String> picked;
     final opened = <Uri>[];
+    var changes = 0;
 
     setUp(() {
+      changes = 0;
       SharedPreferences.setMockInitialValues({});
       google = FakeNotebook()
         ..notebooks.addAll({
@@ -369,6 +374,7 @@ void main() {
                   width: 480,
                   child: ProjectSourcesPanel(
                     projectPath: dir.path,
+                    onChanged: () => changes++,
                     fetchTitle: (_) async => 'Fetched title',
                     openUrl: (u) async {
                       opened.add(u);
@@ -398,6 +404,21 @@ void main() {
       expect(find.byKey(const Key('nlm-link')), findsOneWidget);
       expect(find.byKey(const Key('nlm-send')), findsNothing);
       expect(google.calls, isEmpty);
+    });
+
+    testWidgets('linking and unlinking say so on the panel and to the page', (
+      t,
+    ) async {
+      await open(t);
+      expect(find.byKey(const Key('nlm-linked')), findsNothing);
+      await tap(t, 'nlm-link');
+      await tap(t, 'nlm-notebook-nb-a');
+      await tap(t, 'nlm-link-confirm');
+      expect(find.byKey(const Key('nlm-linked')), findsOneWidget);
+      expect(changes, 1);
+      await tap(t, 'nlm-unlink');
+      expect(find.byKey(const Key('nlm-linked')), findsNothing);
+      expect(changes, 2);
     });
 
     group('the link', () {
@@ -444,9 +465,17 @@ void main() {
       });
 
       testWidgets('it says what goes to Google', (t) async {
+        final says = find.textContaining('Il codice del progetto no.');
         await open(t);
+        expect(says, findsOne, reason: 'before any click');
         await tap(t, 'nlm-link');
-        expect(find.textContaining('Il codice del progetto no.'), findsOne);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('nlm-link-dialog')),
+            matching: says,
+          ),
+          findsOne,
+        );
       });
 
       testWidgets('a new notebook is the default, named after the folder', (
@@ -596,7 +625,7 @@ void main() {
         await tap(t, 'nlm-refresh');
         expect(
           words(t, 'nlm-held'),
-          'NotebookLM · 3 fonti, 1 in lettura, 1 non letta',
+          'Gemini Notebook · 3 fonti, 1 in lettura, 1 non letta',
         );
       });
 
@@ -617,9 +646,9 @@ void main() {
         ]);
         expect(
           words(t, 'nlm-done'),
-          '2 fonti inviate a NotebookLM, 2 saltate (indirizzi locali)',
+          '2 fonti inviate a Gemini Notebook, 2 saltate (indirizzi locali)',
         );
-        expect(words(t, 'nlm-held'), 'NotebookLM · 2 fonti');
+        expect(words(t, 'nlm-held'), 'Gemini Notebook · 2 fonti');
 
         await tap(t, 'nlm-send');
         expect(
@@ -639,7 +668,7 @@ void main() {
         expect(google.sources['nb-a'], hasLength(1));
         expect(
           words(t, 'nlm-done'),
-          '1 fonte inviata a NotebookLM, 2 saltate (locali o del notebook)',
+          '1 fonte inviata a Gemini Notebook, 2 saltate (locali o del notebook)',
         );
       });
 
@@ -705,7 +734,7 @@ void main() {
         ]);
         expect(
           words(t, 'nlm-done'),
-          '2 file inviati a NotebookLM, Google non ne ha presa 1',
+          '2 file inviati a Gemini Notebook, Google non ne ha presa 1',
         );
         expect(find.textContaining('gioco.exe'), findsOneWidget);
       });

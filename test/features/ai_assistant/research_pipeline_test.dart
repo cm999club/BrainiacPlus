@@ -84,7 +84,7 @@ class _FakeNotebook implements NotebookResearch {
     gotPath = projectPath;
     gotQuestions = questions;
     gotPages = pages;
-    onStatus?.call('NotebookLM 1/1');
+    onStatus?.call('Gemini Notebook 1/1');
     advance?.call(spends);
     if (error != null) throw error!;
     return notes;
@@ -1273,7 +1273,7 @@ void main() {
         // Only the page that was useful, for the notebook to keep.
         expect(nb.gotPages, ['https://riverpod.dev/docs']);
         expect(nb.gotQuestions, ['Quale state management?']);
-        expect(messages, contains('NotebookLM 1/1'));
+        expect(messages, contains('Gemini Notebook 1/1'));
         expect(stages, [
           ResearchStage.questions,
           ResearchStage.searching,
@@ -1308,7 +1308,7 @@ void main() {
       final out = await pipeline(notebook: nb).run(rules(useNotebook: true));
       expect(out.kind, ResearchOutcomeKind.proposed);
       expect(out.warnings, hasLength(1));
-      expect(out.warnings.single, contains('NotebookLM'));
+      expect(out.warnings.single, contains('Gemini Notebook'));
       expect(out.warnings.single, contains('sessione scaduta'));
     });
 
