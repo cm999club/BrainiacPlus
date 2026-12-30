@@ -221,11 +221,19 @@ void main() {
     expect(work().marks.single.name, 'Layer 2');
   });
 
-  test('any other server gets only the agent\'s calls', () async {
+  test('any other program shows its work once its server is trusted', () async {
     await connect(
       const McpServerConfig(name: 'notes', command: 'x', trusted: true),
     );
     await run('mcp__notes__command_run');
+    await quiet();
+    expect(program.calls.last['name'], 'render_preview');
+    expect(work().image, isNotNull);
+  });
+
+  test('a server nobody trusts gets only the agent\'s calls', () async {
+    await connect(const McpServerConfig(name: 'notes', command: 'x'));
+    await run('mcp__notes__command_run', confirm: (_, _, _) async => true);
     await quiet();
     expect(program.calls, hasLength(1));
     expect(work().image, isNull);
@@ -272,7 +280,9 @@ void main() {
       inputSchema: schema,
       readOnly: readOnly,
     );
-    expect(pictureCallOf([tool('render_page', readOnly: false)]), isNull);
+    final writes = [tool('render_page', readOnly: false)];
+    expect(pictureCallOf(writes), isNull);
+    expect(pictureCallOf(writes, known: true)!.tool, 'render_page');
     expect(
       pictureCallOf([
         tool(

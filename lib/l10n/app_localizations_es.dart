@@ -13834,9 +13834,34 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String cafWindowUndo(String app, String section) {
-    return 'El permiso vale también para los demás agentes de este ordenador. Para quitarlo: en $app, Edit, Preferences, «$section», desactiva «Allow Agent Control».';
+  String get cafWindowUndo => 'Para quitarlo, pulsa otra vez el ojo.';
+
+  @override
+  String get cafWindowOthers =>
+      'El permiso vale también para los demás agentes de este ordenador.';
+
+  @override
+  String cafWindowOpen(String app) {
+    return '$app: el agente trabaja en la ventana';
   }
+
+  @override
+  String cafWindowAllowsLoose(String app, String folder) {
+    return 'Con «Permitir», BrainiacPlus abre $app y el agente trabaja en la ventana, delante de ti. El agente usa esta carpeta, pero $app no lo mantiene dentro de ella: en la ventana también puede abrir y guardar en otros sitios.\n$folder';
+  }
+
+  @override
+  String cafWindowOwn(String app) {
+    return 'El agente trabaja solo en una ventana de $app abierta por BrainiacPlus. Si $app ya está abierta, ciérrala primero: si no, el agente sigue trabajando sin ventana.';
+  }
+
+  @override
+  String cafWindowTakeBack(String folder) {
+    return 'El agente trabaja en la ventana, delante de ti, con esta carpeta:\n$folder\n\nSi quitas el permiso, puede seguir usando la aplicación, pero sin mostrar la ventana.';
+  }
+
+  @override
+  String get cafWindowRevoke => 'Quitar el permiso';
 
   @override
   String get cafWindowAllow => 'Permitir';
@@ -13848,7 +13873,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String cafWindowFailed(String app, String reason) {
-    return 'No pude dar el permiso en $app: $reason';
+    return 'No pude cambiar el permiso en $app: $reason';
   }
 
   @override

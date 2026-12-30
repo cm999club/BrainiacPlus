@@ -452,17 +452,22 @@ void main() {
     testWidgets('an app whose window is closed to agents asks the person, '
         'and writes only on «Permetti»', (tester) async {
       String? folder = '/work/projects';
-      final written = <(String, String)>[];
+      final written = <(String, String?)>[];
       Object? refusal = const CraftAppOpen();
       await pump(
         tester,
         _FakeCraftService(installs: _photo),
         overrides: [
-          craftFolderToAllowProvider.overrideWith((ref, id) async => folder),
+          craftWindowAccessProvider.overrideWith(
+            (ref, id) async => CraftWindowAccess(
+              folder: '/work/projects',
+              allowed: folder == null,
+            ),
+          ),
           letAgentsUseWindowProvider.overrideWithValue((server, at) async {
             if (refusal != null) throw refusal;
             written.add((server.name, at));
-            folder = null;
+            folder = at == null ? '/work/projects' : null;
           }),
         ],
       );
@@ -490,7 +495,11 @@ void main() {
       refusal = null;
       await answer(allow);
       expect(written, [('photocraft', '/work/projects')]);
-      expect(hint, findsNothing);
+
+      // The eye is open now, and closes with the same button.
+      expect(find.textContaining('non vedi'), findsNothing);
+      await answer(allow);
+      expect(written.last, ('photocraft', null));
     });
 
     testWidgets('«Usa con l\'agente» solo sulle app installate: acceso '
