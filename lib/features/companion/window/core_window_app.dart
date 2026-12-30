@@ -59,6 +59,9 @@ class _CoreWindowAppState extends State<CoreWindowApp> {
   String? _pop;
   bool _popHover = false;
 
+  /// Approvals the person put aside: in the panel, not beside her.
+  final _later = <String>{};
+
   Timer? _tick;
   Duration _pace = Duration.zero;
   Timer? _popTimer;
@@ -190,12 +193,27 @@ class _CoreWindowAppState extends State<CoreWindowApp> {
     final told = _told;
     _told = ids;
     if (_pop != null && !ids.contains(_pop)) _dropPop();
+    _later.retainAll(ids);
+    // One that must be answered stays beside her until it is, whenever it
+    // came: a job is waiting for it.
+    final must = frame.notices
+        .where((n) => n.approve != null && !_later.contains(n.id))
+        .firstOrNull;
+    if (must != null) {
+      if (_open) {
+        if (told?.contains(must.id) != true) _view = CorePanelView.notices;
+      } else if (_pop != must.id) {
+        _dropPop();
+        _pop = must.id;
+      }
+      return;
+    }
     if (told == null || _open) return;
     final fresh = frame.notices.where((n) => !told.contains(n.id)).toList();
     final next =
         fresh.where((n) => n.waits).firstOrNull ??
         (_quiet ? null : fresh.firstOrNull);
-    if (next == null) return;
+    if (next == null || _later.contains(next.id)) return;
     _dropPop();
     _pop = next.id;
     _popTimer = Timer.periodic(kCorePopLife, (_) {
@@ -222,6 +240,8 @@ class _CoreWindowAppState extends State<CoreWindowApp> {
       _dropPop();
     } else {
       _field.unfocus();
+      final frame = _frame;
+      if (frame != null) _tell(frame);
     }
     _keyboard();
     _save();
@@ -430,7 +450,18 @@ class _CoreWindowAppState extends State<CoreWindowApp> {
         : _open
         ? null
         : pop != null
-        ? CoreNoticeCard(notice: pop, words: frame.word, onAct: _do)
+        ? CoreNoticeCard(
+            notice: pop,
+            words: frame.word,
+            onAct: _do,
+            onLater: pop.approve == null
+                ? null
+                : () => setState(() {
+                    _later.add(pop.id);
+                    _dropPop();
+                    _tell(frame);
+                  }),
+          )
         : caption != null
         ? CoreCaption(
             text: caption,

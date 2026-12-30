@@ -25071,7 +25071,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get waLinkedBody =>
-      'O BrainiacPlus nunca responde sozinho: uma mensagem só sai quando você pede e confirma.';
+      'O BrainiacPlus nunca responde sozinho: uma mensagem só sai quando você manda. Se o destinatário ou a ordem não estiverem claros, ele pede sua confirmação antes.';
 
   @override
   String get waRowNumber => 'Número';
@@ -25148,7 +25148,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wapIntro =>
-      'Aqui estão os rascunhos que você pediu, os envios agendados, quem espera sua resposta e o que saiu. Nada sai sozinho: «Enviar» é você quem toca.';
+      'Aqui estão os rascunhos que você pediu, os envios agendados, quem espera sua resposta e o que saiu. O BrainiacPlus nunca responde sozinho: uma mensagem só sai se você mandar.';
+
+  @override
+  String get wapOnOrder => 'Enviar sozinho quando você mandar';
+
+  @override
+  String get wapOnOrderNote =>
+      'Se você escrever para quem e o que mandar, a mensagem sai sem pedir confirmação. Se o nome não estiver certo, ou a ordem não for clara, você vê antes a caixa e decide. Nenhuma resposta automática.';
 
   @override
   String get wapDrafts => 'RASCUNHOS';
@@ -26213,6 +26220,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get coreDecide => 'Ver e decidir';
+
+  @override
+  String get coreSeeInApp => 'Ver no app';
+
+  @override
+  String get coreLater => 'Mais tarde';
+
+  @override
+  String coreAskedBy(String job) {
+    return 'Pedido pelo trabalho em segundo plano “$job”';
+  }
 
   @override
   String coreNoticeUpdate(String version) {

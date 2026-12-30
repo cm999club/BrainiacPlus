@@ -79,6 +79,10 @@ const _whatsapp = InteractionRequest(
   ),
 );
 
+final _byTask = _whatsapp.byTask(
+  'manda al gruppo Amici del forno che il sito è online',
+);
+
 const _type = InteractionRequest(
   id: 'ap-type',
   kind: InteractionKind.approval,
@@ -384,7 +388,15 @@ void main() {
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         const frame = ValueKey('frame');
-        final all = [_command, _mcp, _whatsapp, _type, _instagram, _publish];
+        final all = [
+          _command,
+          _mcp,
+          _whatsapp,
+          _byTask,
+          _type,
+          _instagram,
+          _publish,
+        ];
         // A picture an earlier test began to load would never arrive here.
         PaintingBinding.instance.imageCache
           ..clear()

@@ -61,6 +61,28 @@ class WhatsappStore {
     root: dir,
   );
 
+  static const askAlwaysFile = 'ask-always';
+
+  /// Whether a message the person orders in plain words, to a chat they name
+  /// whole, goes out without a card (the user's choice, 2026-12-30). On
+  /// unless they turned it off on the WhatsApp page. A file that cannot be
+  /// read counts as off: the card is the careful side.
+  bool get sendsOnOrder =>
+      FileSystemEntity.typeSync(
+        '${dir.path}/$askAlwaysFile',
+        followLinks: false,
+      ) ==
+      FileSystemEntityType.notFound;
+
+  Future<void> setSendsOnOrder(bool on) async {
+    if (!on) {
+      await writeGatewayTokenFile(askAlwaysFile, 'ask\n', root: dir);
+      return;
+    }
+    final f = File('${dir.path}/$askAlwaysFile');
+    if (f.existsSync()) await f.delete();
+  }
+
   /// Every key value to hide from a model, an MCP client or an exporter.
   List<String> knownSecrets() => [
     for (final f in keyFiles)

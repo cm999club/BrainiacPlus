@@ -55,7 +55,7 @@ class _WhatsappPageState extends ConsumerState<WhatsappPage> {
     String? note;
     try {
       await desk.send(
-        WaChat(id: d.chatId, name: d.chatName, kind: 'individual'),
+        WaChat.saved(id: d.chatId, name: d.chatName),
         d.text,
         via: 'draft',
       );
@@ -165,6 +165,37 @@ class _WhatsappPageState extends ConsumerState<WhatsappPage> {
                   style: const TextStyle(color: HudTheme.ok, fontSize: 12.5),
                 ),
               ],
+              const SizedBox(height: 14),
+              Material(
+                color: Colors.white.withValues(alpha: 0.05),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                ),
+                child: SwitchListTile(
+                  key: const ValueKey('wap.onOrder'),
+                  value: ref.read(whatsappDeskProvider).store.sendsOnOrder,
+                  onChanged: (on) async {
+                    await ref
+                        .read(whatsappDeskProvider)
+                        .store
+                        .setSendsOnOrder(on);
+                    _changed();
+                  },
+                  title: Text(
+                    t.wapOnOrder,
+                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                  ),
+                  subtitle: Text(
+                    t.wapOnOrderNote,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ),
               _heading(t.wapDrafts),
               if (drafts.isEmpty) _empty(t.wapNoDrafts),
               for (final d in drafts)

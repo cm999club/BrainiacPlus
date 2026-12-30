@@ -189,6 +189,16 @@
 .bp-core-head { font-size: 11px; color: #bfb4de; }
 .bp-core-title { font-weight: 700; }
 .bp-core-detail { color: #d5cdee; }
+/* What the person says yes to, whole. */
+.bp-core-approve {
+  margin-top: 6px;
+  padding: 8px 6px 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background-color: rgba(10, 5, 24, 0.55);
+}
+.bp-core-approve-text { color: #f4f2fb; padding-right: 6px; }
+.bp-core-note { font-size: 11px; color: #bfb4de; padding-top: 6px; }
 .bp-core-actions { padding-top: 6px; spacing: 6px; }
 .bp-core-choices { spacing: 6px; }
 .bp-core-choice {

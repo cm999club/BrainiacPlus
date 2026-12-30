@@ -152,6 +152,9 @@ CompanionInputs readCompanionInputs(Ref ref) {
     chatBusy: chat.isLoading,
     agentsRunning: tasks.where((t) => t.status == TaskStatus.running).length,
     needsYou: tasks.any((t) => t.status == TaskStatus.needsInput),
+    asked: ref
+        .read(coreNoticesProvider)
+        .any((n) => n.target == CoreNoticeTarget.chat && n.waits),
     justDone: tasks.any(
       (t) =>
           t.status == TaskStatus.completed &&
@@ -189,6 +192,7 @@ bool callCore(T Function<T>(ProviderListenable<T>) read) {
 CompanionNoticeWords companionNoticeWords(AppLocalizations t, CoreNotice n) {
   final at = n.at;
   final project = n.projectPath;
+  final approval = n.approval;
   return CompanionNoticeWords(
     head: [
       t.coreNoticeKind(n.kind.name),
@@ -200,10 +204,31 @@ CompanionNoticeWords companionNoticeWords(AppLocalizations t, CoreNotice n) {
     title: n.kind == CoreNoticeKind.update
         ? t.coreNoticeUpdate(n.detail ?? '')
         : _outside(n.title),
-    detail: n.kind == CoreNoticeKind.update
+    detail: n.kind == CoreNoticeKind.update || approval != null
         ? ''
         : _outside(companionCaptionText(n.detail ?? '')),
-    act: n.waits ? t.coreDecide : t.coreSee,
+    act: approval != null
+        ? t.coreSeeInApp
+        : n.waits
+        ? t.coreDecide
+        : t.coreSee,
+    approve: approval == null
+        ? null
+        : CompanionApprovalWords(
+            title: n.title,
+            text: approval.text,
+            note: [
+              if (approval.askedBy case final job?)
+                t.coreAskedBy(_outside(job)),
+              if (approval.note.isNotEmpty) _outside(approval.note),
+            ].join('\n'),
+            yes: approval.subject == InteractionSubject.whatsapp
+                ? t.pqWaSend
+                : t.interactionAllowOnce,
+            no: approval.subject == InteractionSubject.whatsapp
+                ? t.pqWaDeny
+                : t.interactionDeny,
+          ),
   );
 }
 
@@ -235,6 +260,7 @@ Map<String, String> companionWords(AppLocalizations t, int unread) => {
   'silence': t.coreNoTalk,
   'readAll': t.coreReadAll,
   'read': t.coreMarkRead,
+  'later': t.coreLater,
   'unread': unread == 0 ? '' : t.coreUnread(unread),
   'hint': t.coreWriteHint,
   'send': t.coreSend,
@@ -445,6 +471,79 @@ void companionAnswer(Ref ref, String request, String option) {
       ),
     );
     return;
+  }
+}
+
+/// A click on one of the two buttons of an approval, with the words the
+/// person had in front of them.
+class CoreVerdict {
+  final String request;
+  final bool yes;
+  final String title;
+  final String text;
+
+  const CoreVerdict({
+    required this.request,
+    required this.yes,
+    required this.title,
+    required this.text,
+  });
+
+  static CoreVerdict? of(Map<Object?, Object?> j) =>
+      j['request'] is String &&
+          j['yes'] is bool &&
+          j['title'] is String &&
+          j['text'] is String
+      ? CoreVerdict(
+          request: j['request']! as String,
+          yes: j['yes']! as bool,
+          title: j['title']! as String,
+          text: j['text']! as String,
+        )
+      : null;
+}
+
+/// Decide an approval from the Core. A yes counts only for what was read:
+/// the title and the text the person had in front of them are compared with
+/// what waits now.
+void companionDecide(Ref ref, CoreVerdict verdict) {
+  final broker = ref.read(interactionBrokerProvider);
+  for (final r in broker.pending) {
+    if (r.id != verdict.request) continue;
+    final here = approvalHere(
+      r,
+      isClean: (text) => scrubSecretValues(text) == text,
+    );
+    if (here == null) return;
+    if (verdict.yes &&
+        (verdict.title != r.title || verdict.text != here.text)) {
+      return;
+    }
+    broker.answer(
+      r.id,
+      InteractionAnswer(
+        approval: verdict.yes ? ApprovalScope.once : ApprovalScope.never,
+      ),
+    );
+    return;
+  }
+}
+
+/// «A button was pressed» on [args]. From the Core's own window (macOS and
+/// Windows) it comes with the answer: the channel is inside the app. On
+/// Linux it came over the session bus, where anyone can speak, so it is only
+/// a nudge: the app goes and asks the desktop's shell what was pressed.
+Future<void> companionVerdict(Ref ref, Map<Object?, Object?> args) async {
+  if (coreHasOwnWindow) {
+    if (CoreVerdict.of(args) case final v?) companionDecide(ref, v);
+    return;
+  }
+  final request = args['request'];
+  if (request is! String || request.isEmpty) return;
+  final told = await ref.read(coreVerdictReaderProvider)(request);
+  final verdict = told == null ? null : CoreVerdict.of(told);
+  if (verdict != null && verdict.request == request) {
+    companionDecide(ref, verdict);
   }
 }
 

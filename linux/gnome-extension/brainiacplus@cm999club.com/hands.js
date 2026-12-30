@@ -44,6 +44,12 @@ const HANDS_XML = `
 const PAUSE_US = 10 * 1000 * 1000;
 const MAX_TYPE = 4000;
 
+// A button pressed on the Core this soon after the hands moved something was
+// pressed by them, not by the person: an agent does not approve itself.
+const OWN_TOUCH_US = 1500 * 1000;
+// A verdict nobody comes to ask for is forgotten.
+const VERDICT_US = 30 * 1000 * 1000;
+
 const MODIFIERS = {
     ctrl: Clutter.KEY_Control_L,
     control: Clutter.KEY_Control_L,
@@ -98,6 +104,8 @@ export class CoreHands {
     constructor() {
         this._owner = null;
         this._pausedUntil = 0;
+        this._touchedAt = -OWN_TOUCH_US;
+        this._verdicts = new Map();
         this._marks = new AgentMarks();
         const seat = Clutter.get_default_backend().get_default_seat();
         this._pointer = seat.create_virtual_device(
@@ -124,6 +132,25 @@ export class CoreHands {
         this._marks.hide();
     }
 
+    // Which button of an approval was pressed on the Core. It waits here for
+    // the app to ask: an action on the bus could come from anybody, an
+    // answer of this method only from the shell.
+    record(verdict) {
+        if (now() - this._touchedAt < OWN_TOUCH_US)
+            return false;
+        this._verdicts.set(verdict.request, {...verdict, at: now()});
+        return true;
+    }
+
+    _verdict(request) {
+        const verdict = this._verdicts.get(request);
+        this._verdicts.delete(request);
+        if (!verdict || now() - verdict.at > VERDICT_US)
+            return {error: 'Nothing was pressed.'};
+        const {at: _at, ...said} = verdict;
+        return said;
+    }
+
     DoAsync([request], invocation) {
         if (!this._owner || invocation.get_sender() !== this._owner) {
             invocation.return_dbus_error(
@@ -148,8 +175,13 @@ export class CoreHands {
             this.pause();
             return {ok: true};
         }
+        // Asked also while the hands are stopped: it moves nothing.
+        if (op === 'verdict')
+            return this._verdict(`${req.request ?? ''}`);
         if (now() < this._pausedUntil)
             return {error: 'Stopped by the user (Super+Esc): wait and ask again.'};
+        if (['move', 'click', 'type', 'key', 'scroll'].includes(op))
+            this._touchedAt = now();
         switch (op) {
         case 'screen':
             return this._screen();

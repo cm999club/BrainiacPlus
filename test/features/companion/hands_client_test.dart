@@ -15,9 +15,14 @@ void main() {
     reply = (_) => jsonEncode({'ok': true});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-          expect(call.method, HandsClient.method);
           final req = (jsonDecode(call.arguments as String) as Map)
               .cast<String, Object?>();
+          expect(
+            call.method,
+            req['op'] == 'verdict'
+                ? HandsClient.verdictMethod
+                : HandsClient.method,
+          );
           asked.add(req);
           return reply!(req);
         });
@@ -54,6 +59,18 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('what was pressed on the Core is told also after «Ferma»', () async {
+    reply = (r) => r['op'] == 'verdict'
+        ? jsonEncode({'request': r['request'], 'yes': true})
+        : jsonEncode({'ok': true});
+    final hands = HandsClient(channel: channel)..pause();
+    expect(await hands.verdict('w'), {'request': 'w', 'yes': true});
+    reply = (_) => jsonEncode({'error': 'Nothing was pressed.'});
+    expect(await hands.verdict('w'), isNull);
+    reply = (_) => throw PlatformException(code: 'absent');
+    expect(await hands.verdict('w'), isNull);
   });
 
   test('after pause it refuses for a while, then works again', () async {

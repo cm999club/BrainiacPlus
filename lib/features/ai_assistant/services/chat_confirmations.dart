@@ -407,13 +407,13 @@ String _upTo(String s, int n) {
 
 /// A WhatsApp message the person asked to send: the card shows who gets it
 /// and the exact text, and only «una volta» or «no». Nobody in front of a
-/// chat: it does not go out, because nobody can say yes.
+/// chat: null, and it does not go out, because nobody can say yes.
 ConfirmWhatsappSend whatsappSendConfirmationVia(
   InteractionBroker broker, {
   required String Function() sessionKey,
   void Function(InteractionRecord record)? onRecord,
-}) => (WaChat chat, String text, DateTime? at) async {
-  if (broker.viewers == 0) return false;
+}) => (WaChat chat, String text, DateTime? at, {String? note}) async {
+  if (broker.viewers == 0) return null;
   String two(int n) => n.toString().padLeft(2, '0');
   final who = chat.name.isEmpty ? (chat.phone ?? chat.id) : chat.name;
   final number = chat.phone == null ? '' : ' (+${chat.phone})';
@@ -421,25 +421,27 @@ ConfirmWhatsappSend whatsappSendConfirmationVia(
       ? ''
       : ' il ${two(at.day)}/${two(at.month)}/${at.year} alle '
             '${two(at.hour)}:${two(at.minute)}';
+  final said = note == null ? _whatsappNote : '$note $_whatsappNote';
   final scope = await _ask(
     broker,
     InteractionRequest(
       id: _approvalId(),
       kind: InteractionKind.approval,
-      title: 'WhatsApp: inviare a $who$number$when',
-      detail: '$text\n\n$_whatsappNote',
+      title:
+          'WhatsApp: inviare ${chat.isGroup ? 'al gruppo' : 'a'} $who$number$when',
+      detail: '$text\n\n$said',
       actionKind: kWhatsappSendAction,
       sessionId: sessionKey(),
       look: InteractionLook(
         subject: InteractionSubject.whatsapp,
         label: 'WhatsApp · $who',
-        note: _whatsappNote,
+        note: said,
         code: text,
       ),
     ),
     onRecord,
   );
-  return _allowed(scope);
+  return scope == null ? null : _allowed(scope);
 };
 
 /// A reel or a story the person asked to publish: the card shows the very

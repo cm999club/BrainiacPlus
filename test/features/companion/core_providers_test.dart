@@ -8,6 +8,7 @@ import 'package:brainiac_plus/features/companion/companion_frame.dart';
 import 'package:brainiac_plus/features/companion/companion_host.dart';
 import 'package:brainiac_plus/features/companion/core_notices.dart';
 import 'package:brainiac_plus/features/companion/core_providers.dart';
+import 'package:brainiac_plus/features/companion/hands/hands_client.dart';
 import 'package:brainiac_plus/features/settings/models/extended_settings.dart';
 import 'package:brainiac_plus/features/settings/providers/extended_settings_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _answer = Provider<void Function(String, String)>(
   (ref) =>
       (request, option) => companionAnswer(ref, request, option),
+);
+
+final _verdict = Provider<Future<void> Function(Map<Object?, Object?>)>(
+  (ref) =>
+      (args) => companionVerdict(ref, args),
+);
+
+const _send = InteractionRequest(
+  id: 'w',
+  kind: InteractionKind.approval,
+  title: 'WhatsApp: inviare al gruppo Amici',
+  look: InteractionLook(
+    subject: InteractionSubject.whatsapp,
+    label: 'WhatsApp · Amici',
+    code: 'Il sito è online',
+  ),
 );
 
 InteractionRequest _request(String id, InteractionKind kind) =>
@@ -86,6 +103,126 @@ void main() {
       'Quale?': ['Blu'],
     });
     expect(broker.pending.single.id, 'a');
+  });
+
+  group('an approval from the Core', () {
+    late Map<String, Object?>? pressed;
+    late ProviderContainer c;
+    late List<InteractionAnswer?> got;
+    setUp(() {
+      got = [];
+      pressed = {
+        'request': 'w',
+        'yes': true,
+        'title': _send.title,
+        'text': _send.look!.code,
+      };
+      c = ProviderContainer(
+        overrides: [
+          coreVerdictReaderProvider.overrideWithValue((_) async => pressed),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.read(interactionBrokerProvider).request(_send).then(got.add);
+    });
+    Future<void> press([Map<Object?, Object?> args = const {'request': 'w'}]) =>
+        c.read(_verdict)(args).then((_) => Future<void>.delayed(Duration.zero));
+
+    test('yes, for the words the shell says were on the screen', () async {
+      await press();
+      expect(got.single!.approval, ApprovalScope.once);
+    });
+
+    test('no', () async {
+      pressed!['yes'] = false;
+      await press();
+      expect(got.single!.approval, ApprovalScope.never);
+    });
+
+    test('what comes on the bus proves nothing by itself', () async {
+      final claim = {...pressed!};
+      pressed = null;
+      await press(claim);
+      expect(got, isEmpty);
+    });
+
+    test('a yes to other words is no yes', () async {
+      pressed!['text'] = 'Il sito è chiuso';
+      await press();
+      pressed!
+        ..['text'] = _send.look!.code
+        ..['title'] = 'WhatsApp: inviare a Marco';
+      await press();
+      pressed!
+        ..['title'] = _send.title
+        ..['request'] = 'altro';
+      await press();
+      expect(got, isEmpty);
+    });
+
+    test('a command waits in the app whatever the Core says', () async {
+      const command = InteractionRequest(
+        id: 'w2',
+        kind: InteractionKind.approval,
+        title: 'eseguire',
+        look: InteractionLook(
+          subject: InteractionSubject.command,
+          label: 'Terminale',
+          code: 'ls',
+        ),
+      );
+      InteractionAnswer? answer;
+      c
+          .read(interactionBrokerProvider)
+          .request(command)
+          .then((a) => answer = a)
+          .ignore();
+      pressed = {
+        'request': 'w2',
+        'yes': true,
+        'title': 'eseguire',
+        'text': 'ls',
+      };
+      await press({'request': 'w2'});
+      expect(answer, isNull);
+    });
+
+    test('crosses whole, in a key of its own', () {
+      final t = lookupAppLocalizations(const Locale('it'));
+      final notice = CoreNotice(
+        id: 'ask:w',
+        kind: CoreNoticeKind.ask,
+        title: _send.title,
+        target: CoreNoticeTarget.chat,
+        requestId: 'w',
+        approval: CoreApproval(
+          subject: InteractionSubject.whatsapp,
+          text: 'riga\n\n*due* ${'a' * 400}',
+          note: 'Parte dal tuo numero.',
+          askedBy: 'manda al gruppo',
+        ),
+      );
+      final frame = companionFrameOf(
+        CompanionInputs(
+          on: true,
+          asked: true,
+          chatBusy: true,
+          notices: [notice],
+        ),
+        wordsOf: (n) => companionNoticeWords(t, n),
+      );
+      expect(frame['mood'], 'ask');
+      final sent = (frame['notices']! as List).single as Map;
+      expect(sent.containsKey('request'), isFalse);
+      expect(sent['act'], "Vedi nell'app");
+      expect(sent['detail'], '');
+      final approve = sent['approve'] as Map;
+      expect(approve['request'], 'w');
+      expect(approve['text'], notice.approval!.text);
+      expect(approve['yes'], 'Invia');
+      expect(approve['no'], 'Non inviare');
+      expect(approve['note'], contains('manda al gruppo'));
+    });
   });
 
   test('a notice crosses in the app language and without secrets', () {

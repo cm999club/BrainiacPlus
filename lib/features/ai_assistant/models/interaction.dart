@@ -425,6 +425,11 @@ class InteractionRequest {
   /// Non null: la domanda accompagna la persona a collegare il suo Chrome.
   final InteractionChromeLink? chromeLink;
 
+  /// Il lavoro in background che chiede, con le parole con cui è nato; null
+  /// quando chiede la chat. Senza [sessionId]: la card si vede in ogni chat e
+  /// sul Core (spec 2026-12-30-background-connector-approvals).
+  final String? askedBy;
+
   const InteractionRequest({
     required this.id,
     required this.kind,
@@ -437,6 +442,7 @@ class InteractionRequest {
     this.look,
     this.handoff,
     this.chromeLink,
+    this.askedBy,
   });
 
   /// La stessa richiesta, per la chat [key] ([chatInteractionKey]).
@@ -452,6 +458,23 @@ class InteractionRequest {
     look: look,
     handoff: handoff,
     chromeLink: chromeLink,
+    askedBy: askedBy,
+  );
+
+  /// La stessa richiesta, fatta dal lavoro in background [task]: di nessuna
+  /// chat, quindi di tutte.
+  InteractionRequest byTask(String task) => InteractionRequest(
+    id: id,
+    kind: kind,
+    title: title,
+    detail: detail,
+    questions: questions,
+    offerAlways: offerAlways,
+    actionKind: actionKind,
+    look: look,
+    handoff: handoff,
+    chromeLink: chromeLink,
+    askedBy: task,
   );
 
   Map<String, dynamic> toJson() => {
@@ -466,6 +489,7 @@ class InteractionRequest {
     'look': ?look?.toJson(),
     'handoff': ?handoff?.toJson(),
     'chromeLink': ?chromeLink?.toJson(),
+    'askedBy': ?askedBy,
   };
 
   static InteractionRequest? fromJson(Object? json) {
@@ -489,6 +513,7 @@ class InteractionRequest {
       look: InteractionLook.fromJson(json['look']),
       handoff: InteractionHandoff.fromJson(json['handoff']),
       chromeLink: InteractionChromeLink.fromJson(json['chromeLink']),
+      askedBy: str('askedBy'),
     );
   }
 }

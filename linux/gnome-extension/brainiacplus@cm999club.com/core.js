@@ -35,7 +35,9 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {
     CANVAS, HEAD, Sprites, accentOf, moodOf, paintCore, paintGlyph,
 } from './core_paint.js';
-import {CorePanel, PANEL_WIDTH, POP_WIDTH, noticesOf, popCard} from './core_panel.js';
+import {
+    CorePanel, PANEL_WIDTH, POP_WIDTH, approveOf, noticesOf, popCard,
+} from './core_panel.js';
 
 const APP_NAME = 'com.cm999club.brainiac_plus';
 const APP_PATH = '/com/cm999club/brainiac_plus';
@@ -86,8 +88,11 @@ function configFile() {
 }
 
 export class CoreCompanion {
-    constructor(onStop, dir) {
+    // `onVerdict`: keep the button the person pressed on an approval until
+    // the app asks for it (hands.js). False: it was not a hand that pressed.
+    constructor(onStop, dir, onVerdict) {
         this._onStop = onStop;
+        this._onVerdict = onVerdict;
         this._sprites = new Sprites(dir);
         this._frame = null;
         this._group = null;
@@ -139,6 +144,7 @@ export class CoreCompanion {
         this._quiet = false;
         this._panel = new CorePanel({
             send: (name, args) => this._ask(name, args),
+            decide: (approve, yes) => this._decide(approve, yes),
             quiet: () => this._quiet,
             setQuiet: quiet => {
                 this._quiet = quiet;
@@ -147,6 +153,8 @@ export class CoreCompanion {
         });
         // The notices already told: only a new one pops up.
         this._told = null;
+        // Approvals put aside: in the panel, not beside her.
+        this._later = new Set();
         this._pop = null;
         this._popId = 0;
 
@@ -320,6 +328,17 @@ export class CoreCompanion {
             this._dropPop();
     }
 
+    // The answer to an approval never travels as an action: that says only
+    // that a button was pressed, and the app comes to ask which.
+    _decide(approve, yes) {
+        if (!this._onVerdict({
+            request: approve.request, yes,
+            title: approve.title, text: approve.text,
+        }))
+            return;
+        this._send('coreVerdict', {request: approve.request});
+    }
+
     _stop() {
         this._onStop();
         this._send('coreStop');
@@ -463,6 +482,26 @@ export class CoreCompanion {
     // asked for quiet: what waits for them shows all the same.
     _tell(notices, frame) {
         const ids = new Set(notices.map(n => n.id));
+        for (const id of this._later) {
+            if (!ids.has(id))
+                this._later.delete(id);
+        }
+        // One that must be answered stays beside her until it is, whenever
+        // it came: a job is waiting for it.
+        const must = notices.find(n =>
+            approveOf(n) && !this._later.has(n.id));
+        if (must) {
+            const isNew = !this._told?.has(must.id);
+            this._told = ids;
+            if (this._open) {
+                if (isNew)
+                    this._panel.show('notices');
+            } else if (this._pop?.notice !== must.id) {
+                this._dropPop();
+                this._showPop(must, frame);
+            }
+            return;
+        }
         const fresh = this._told === null
             ? [] : notices.filter(n => !this._told.has(n.id));
         this._told = ids;
@@ -470,13 +509,10 @@ export class CoreCompanion {
             this._dropPop();
         const next = fresh.find(n => n.kind === 'ask') ??
             (this._quiet ? undefined : fresh[0]);
-        if (!next || this._open)
+        if (!next || this._open || this._later.has(next.id))
             return;
         this._dropPop();
-        this._pop = popCard(next, frame, (name, args) => this._ask(name, args));
-        this._pop.notice = next.id;
-        Main.layoutManager.addTopChrome(this._pop);
-        this._pop.track_hover = true;
+        this._showPop(next, frame);
         this._popId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, POP_MS, () => {
             if (this._pop?.hover)
                 return GLib.SOURCE_CONTINUE;
@@ -484,6 +520,29 @@ export class CoreCompanion {
             this._dropPop();
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    _showPop(notice, frame) {
+        this._pop = popCard(notice, frame, {
+            send: (name, args) => this._ask(name, args),
+            decide: (approve, yes) => this._decide(approve, yes),
+            later: () => {
+                this._later.add(notice.id);
+                this._dropPop();
+                this._tellAgain();
+            },
+        });
+        this._pop.notice = notice.id;
+        Main.layoutManager.addTopChrome(this._pop);
+        this._pop.track_hover = true;
+    }
+
+    // Something in front of an approval went away: it may have to come back.
+    _tellAgain() {
+        if (!this._frame)
+            return;
+        this._tell(noticesOf(this._frame), this._frame);
+        this._layout();
     }
 
     _dropPop() {
@@ -514,6 +573,8 @@ export class CoreCompanion {
             this._panel.letGo();
         this._stopLinger();
         this._save();
+        if (!open)
+            this._tellAgain();
         if (this._frame)
             this._fillBar(this._frame, text(this._frame.mood));
         this._buildMenu(this._frame?.menu);

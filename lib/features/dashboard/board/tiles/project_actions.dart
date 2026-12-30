@@ -184,7 +184,7 @@ abstract final class ProjectActions {
     if (text.isEmpty) return null;
     return ref
         .read(backgroundAgentQueueProvider.notifier)
-        .enqueue(text, projectPath: p.path);
+        .enqueue(text, projectPath: p.path, words: text);
   }
 
   /// The project folder in the file manager.

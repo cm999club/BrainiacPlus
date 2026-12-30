@@ -37738,7 +37738,7 @@ abstract class AppLocalizations {
   /// No description provided for @waLinkedBody.
   ///
   /// In it, this message translates to:
-  /// **'BrainiacPlus non risponde mai da solo: un messaggio parte solo quando lo chiedi tu e lo confermi.'**
+  /// **'BrainiacPlus non risponde mai da solo: un messaggio parte solo quando lo ordini tu. Se il destinatario o l\'ordine non sono chiari, ti chiede prima conferma.'**
   String get waLinkedBody;
 
   /// No description provided for @waRowNumber.
@@ -37876,8 +37876,20 @@ abstract class AppLocalizations {
   /// No description provided for @wapIntro.
   ///
   /// In it, this message translates to:
-  /// **'Qui trovi le bozze che hai chiesto, gli invii programmati, chi aspetta una tua risposta e cosa è partito. Niente parte da solo: «Invia» lo premi tu.'**
+  /// **'Qui trovi le bozze che hai chiesto, gli invii programmati, chi aspetta una tua risposta e cosa è partito. BrainiacPlus non risponde mai da solo: un messaggio parte solo se lo ordini tu.'**
   String get wapIntro;
+
+  /// No description provided for @wapOnOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia da solo quando lo ordini tu'**
+  String get wapOnOrder;
+
+  /// No description provided for @wapOnOrderNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Se scrivi a chi e cosa mandare, il messaggio parte senza chiederti conferma. Se il nome non è quello giusto, o l\'ordine non è chiaro, vedi prima il box e decidi tu. Nessuna risposta automatica.'**
+  String get wapOnOrderNote;
 
   /// No description provided for @wapDrafts.
   ///
@@ -39684,6 +39696,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Vedi e decidi'**
   String get coreDecide;
+
+  /// No description provided for @coreSeeInApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi nell\'app'**
+  String get coreSeeInApp;
+
+  /// No description provided for @coreLater.
+  ///
+  /// In it, this message translates to:
+  /// **'Più tardi'**
+  String get coreLater;
+
+  /// No description provided for @coreAskedBy.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo chiede il lavoro in background «{job}»'**
+  String coreAskedBy(String job);
 
   /// No description provided for @coreNoticeUpdate.
   ///

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/providers/app_update_provider.dart';
 import '../ai_assistant/controllers/background_agents_provider.dart';
 import '../ai_assistant/controllers/interaction_broker_provider.dart';
+import '../ai_assistant/services/outgoing_scrub.dart' show scrubSecretValues;
 import '../settings/providers/extended_settings_provider.dart';
 import 'core_notices.dart';
 import 'window/core_window_frame.dart';
@@ -124,5 +125,6 @@ final coreNoticesProvider = Provider<List<CoreNotice>>(
     update: ref.watch(appUpdateStateProvider),
     seen: ref.watch(coreSeenProvider),
     now: DateTime.now(),
+    isClean: (text) => scrubSecretValues(text) == text,
   ),
 );

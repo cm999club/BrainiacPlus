@@ -34,6 +34,7 @@ import '../widgets/machine/machine_preview.dart';
 import '../../companion/companion_host.dart'
     show
         companionAnswer,
+        companionVerdict,
         companionHostedProvider,
         companionNewChat,
         companionOpenChat,
@@ -474,6 +475,8 @@ void runControlAction(Ref ref, String name, Map<Object?, Object?> args) {
       if (request != null && option != null) {
         companionAnswer(ref, request, option);
       }
+    case ControlAction.coreVerdict:
+      unawaited(companionVerdict(ref, args));
     case ControlAction.coreNewProject:
       companionShowApp();
       final context = navigatorKey.currentContext;

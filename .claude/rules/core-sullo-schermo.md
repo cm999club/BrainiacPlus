@@ -26,9 +26,15 @@ nell'estensione GNOME (`core.js`, `core_paint.js`, `core_panel.js`,
   nessuno.
 - `coreOnScreen` è acceso di serie (dal 2026-12-29); `computerControl` è
   **spento di serie**: lo accende la persona.
-- **Un'approvazione non si dà mai dal Core**: «Vedi e decidi» apre la card
-  nell'app. Lì si risponde solo a una domanda semplice, una scelta sola
-  (`answerableHere`), e l'app ricontrolla quando la risposta arriva.
+- **Dal Core si approvano solo un messaggio WhatsApp e una chiamata MCP**
+  (scelta dell'utente, 2026-12-30: il box deve apparire lì anche ad app
+  nascosta), e solo se il testo si vede intero (`approvalHere`). Tutto il
+  resto, comandi, pacchetti, browser, Instagram, pubblicazioni, apre la card
+  nell'app. Una domanda si risponde lì se è una sola (`answerableHere`).
+- Su Linux il sì **non viaggia mai come azione sul bus**: `coreVerdict` dice
+  solo che un pulsante è stato premuto, l'app chiede quale alla shell di GNOME
+  (`shell_panel_call_shell`) e confronta titolo e testo (`companionDecide`).
+  Un clic fatto dalle mani dell'agente non conta (`hands.js`, `record`).
 - Lo strumento `computer` c'è solo nella chat del PC, mai in coda, nei thread o
   dal telefono.
 - Gira **senza sandbox né conferma**, per scelta dell'utente (2026-12-14): non

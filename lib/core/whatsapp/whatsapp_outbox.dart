@@ -114,7 +114,8 @@ class WhatsappDraft {
 }
 
 /// One line of the send log: what went out, when, to whom, and how it was
-/// asked (`chat`, `scheduled`, `draft`, `phone`).
+/// asked (`chat`: a yes on the card; `order`: the person's own words;
+/// `scheduled`, `draft`, `phone`).
 class SentRecord {
   const SentRecord({
     required this.at,

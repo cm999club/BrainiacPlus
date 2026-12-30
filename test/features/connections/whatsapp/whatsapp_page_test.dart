@@ -1,14 +1,19 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:brainiac_plus/core/theme/app_theme.dart';
 import 'package:brainiac_plus/core/whatsapp/openwa_client.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_desk.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_outbox.dart';
 import 'package:brainiac_plus/core/whatsapp/whatsapp_store.dart';
 import 'package:brainiac_plus/features/connections/whatsapp/whatsapp_page.dart';
 import 'package:brainiac_plus/features/connections/whatsapp/whatsapp_providers.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../support/png_fonts.dart';
 
 void main() {
   late Directory home;
@@ -32,7 +37,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [whatsappDeskProvider.overrideWithValue(desk)],
-        child: const MaterialApp(home: WhatsappPage()),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.darkTheme,
+          home: const WhatsappPage(),
+        ),
       ),
     );
     await tester.runAsync(
@@ -84,5 +93,36 @@ void main() {
     await pump(tester);
     expect(find.textContaining(WhatsappDesk.notLinked), findsOneWidget);
     expect(find.textContaining('Nessuna bozza'), findsOneWidget);
+  });
+
+  testWidgets('sending by itself on an order is on, and can be turned off', (
+    tester,
+  ) async {
+    await pump(tester);
+    final row = find.byKey(const ValueKey('wap.onOrder'));
+    expect(tester.widget<SwitchListTile>(row).value, isTrue);
+    await tester.runAsync(() async {
+      await tester.tap(row);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    expect(tester.widget<SwitchListTile>(row).value, isFalse);
+    expect(desk.store.sendsOnOrder, isFalse);
+  });
+
+  // WHATSAPP_PNG=<folder>: the page with its switch.
+  final out = Platform.environment['WHATSAPP_PNG'];
+  testWidgets('picture', skip: out == null, (tester) async {
+    await tester.runAsync(loadPngFonts);
+    await pump(tester);
+    final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+    await tester.runAsync(() async {
+      final image = await layer.toImage(
+        const Offset(0, 0) & const Size(900, 700),
+      );
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$out/14-pagina.png').writeAsBytesSync(png!.buffer.asUint8List());
+      image.dispose();
+    });
   });
 }

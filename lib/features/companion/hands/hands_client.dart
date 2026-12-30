@@ -42,6 +42,11 @@ class HandsClient implements Hands {
   /// The runner's one method: `do`, JSON text in and out.
   static const method = 'do';
 
+  /// Which button of an approval was pressed on the Core. The runner carries
+  /// it only to the desktop's shell itself: whoever else holds the
+  /// extension's name gets nothing (linux/runner/shell_panel.cc).
+  static const verdictMethod = 'verdict';
+
   final MethodChannel _channel;
   final DateTime Function() _now;
   DateTime? _pausedUntil;
@@ -103,6 +108,23 @@ class HandsClient implements Hands {
     return answer;
   }
 
+  /// What the person pressed for [request], once; null when nothing was.
+  /// Works also while the hands are stopped: it moves nothing.
+  Future<Map<String, Object?>?> verdict(String request) async {
+    try {
+      final raw = await _channel.invokeMethod<String>(
+        verdictMethod,
+        jsonEncode({'op': 'verdict', 'request': request}),
+      );
+      final decoded = raw == null ? null : jsonDecode(raw);
+      return decoded is Map && decoded['error'] == null
+          ? decoded.cast<String, Object?>()
+          : null;
+    } on Exception {
+      return null;
+    }
+  }
+
   static String _why(String code, String? message) => switch (code) {
     'absent' =>
       'The BrainiacPlus GNOME extension is not running: the user installs '
@@ -110,5 +132,11 @@ class HandsClient implements Hands {
     _ => message ?? code,
   };
 }
+
+/// Asks the desktop what was pressed on the Core ([HandsClient.verdict]).
+final coreVerdictReaderProvider =
+    Provider<Future<Map<String, Object?>?> Function(String request)>(
+      (ref) => HandsClient().verdict,
+    );
 
 final handsClientProvider = Provider<Hands>((ref) => HandsClient());

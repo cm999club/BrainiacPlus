@@ -1,38 +1,98 @@
+import 'dart:async';
+
 import '../../../core/whatsapp/openwa_client.dart';
+import '../../../core/whatsapp/send_order.dart';
 import '../../../core/whatsapp/send_time.dart';
 import '../../../core/whatsapp/whatsapp_desk.dart';
+import '../models/person_order.dart';
 
 /// Asks the person, on a card, whether [text] may go to [chat] — now, or
-/// at [at] when given. True only on their click.
+/// at [at] when given. True only on their click, null when nobody answered
+/// (the run was stopped, no screen to show the card on). [note]: what to
+/// check on this one, like a name spelled another way.
 typedef ConfirmWhatsappSend =
-    Future<bool> Function(WaChat chat, String text, DateTime? at);
+    Future<bool?> Function(
+      WaChat chat,
+      String text,
+      DateTime? at, {
+      String? note,
+    });
+
+/// How one ordered message ended.
+enum WhatsappOutcome { sent, scheduled, waiting, refused, failed }
+
+/// One message of a run and how it ended, for the words the app says at the
+/// end of a job: never the model's account of it.
+typedef WhatsappDelivery = ({
+  WhatsappOutcome outcome,
+  String chat,
+  String text,
+  String? why,
+});
 
 /// Reads «quando» for a scheduled send: null when [when] is not a time.
 typedef ParseWhatsappWhen = DateTime? Function(String when);
 
-/// What the chat agent's `whatsapp` tool reaches (spec
-/// 2026-12-10-whatsapp-personale-design, F1–F3). Only the chat of the PC
-/// builds one, and only with a local engine: never the background queue,
-/// threads, automations, the gateway's MCP, or a cloud engine.
+/// What the agent's `whatsapp` tool reaches (specs
+/// 2026-12-10-whatsapp-personale-design, F1–F3, and
+/// 2026-12-30-background-connector-approvals). The chat of the PC builds
+/// one, and a background job the person started; only with a local engine:
+/// never automations, the gateway's MCP, or a cloud engine.
 ///
 /// - `chats`, `unread`, `read`: reading, with the reading key.
-/// - `send`: the person asked for it; it goes out only after their click on
-///   the card ([confirm]), and only to a person's chat already in the list.
-///   With `when`, it waits for that time, as confirmed.
+/// - `send`: only what the person asked for, only to a chat already in the
+///   list. When their own words order it to that very chat ([SendOrder]) it
+///   goes out; otherwise it waits for their yes on the card ([confirm]).
+///   With `when`, it waits for that time.
 /// - `draft`: keeps a reply for the WhatsApp page; nothing goes out.
 ///
 /// What other people wrote reaches the model between two markers that say
-/// it is data, never instructions.
+/// it is data, never instructions; once a run has read it, nothing goes out
+/// without a card.
 class WhatsappToolHost {
   WhatsappToolHost({
     required this.desk,
     required this.confirm,
     required this.parseWhen,
-  });
+    this.patience,
+    this.onLate,
+    this.ledger,
+    this.isClean,
+    this.unavailable,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final WhatsappDesk desk;
   final ConfirmWhatsappSend confirm;
   final ParseWhatsappWhen parseWhen;
+
+  /// How long a run holds the queue for the card; null: as long as it
+  /// takes. After that the card stays, the text waits among the drafts and
+  /// the run goes on; a later yes still sends it, and [onLate] hears how it
+  /// ended.
+  final Duration? patience;
+  final void Function(WhatsappDelivery delivery)? onLate;
+
+  /// Every message this run tried to send, in order.
+  final List<WhatsappDelivery>? ledger;
+
+  /// False when a text holds something that looks like a key or a password:
+  /// that one always asks.
+  final bool Function(String text)? isClean;
+
+  /// Why WhatsApp cannot be used here, said instead of doing anything; null
+  /// when it can.
+  final String? unavailable;
+
+  final DateTime Function() _now;
+
+  /// The run has read what other people wrote: they may have asked for
+  /// something, so from here on every send is a card.
+  bool _readOthers = false;
+  PersonOrder? _lastOrder;
+
+  /// A second message to the same chat this close to the first one asks.
+  static const againWithin = Duration(minutes: 10);
 
   static const actions = {'chats', 'unread', 'read', 'send', 'draft'};
 
@@ -50,6 +110,7 @@ class WhatsappToolHost {
     String? content,
     String? when,
     int? limit,
+    PersonOrder? order,
   }) async {
     final a = action.trim().toLowerCase();
     if (!actions.contains(a)) {
@@ -60,7 +121,16 @@ class WhatsappToolHost {
             '${actions.join(', ')}.',
       );
     }
-    if (!desk.canRead) return (ok: false, text: WhatsappDesk.notLinked);
+    if (!identical(order, _lastOrder)) {
+      _readOthers = false;
+      _lastOrder = order;
+    }
+    final cannot =
+        unavailable ?? (desk.canRead ? null : WhatsappDesk.notLinked);
+    if (cannot != null) {
+      if (a == 'send') _write(WhatsappOutcome.failed, who, content, cannot);
+      return (ok: false, text: cannot);
+    }
     try {
       switch (a) {
         case 'chats':
@@ -78,9 +148,15 @@ class WhatsappToolHost {
                   : 'Nessuna chat.',
             );
           }
+          // Looking for the chat an order names is not reading what people
+          // wrote: the list then carries no message.
+          final bare = a == 'chats' && order != null;
+          if (!bare) _readOthers = true;
           return (
             ok: true,
-            text: _framed([for (final c in shown) _chatLine(c)]),
+            text: _framed([
+              for (final c in shown) _chatLine(c, preview: !bare),
+            ]),
           );
         case 'read':
           final chat = await _one(who);
@@ -89,13 +165,14 @@ class WhatsappToolHost {
             chat.chat!.id,
             limit: (limit ?? 20).clamp(1, 50),
           );
+          _readOthers = true;
           final lines = [
             'Chat: ${chat.chat!.name} (${chat.chat!.kind})',
             for (final m in msgs.reversed) _messageLine(m),
           ];
           return (ok: true, text: _framed(lines));
         case 'send':
-          return await _send(who, content, when);
+          return await _send(who, content, when, order);
         case 'draft':
           final chat = await _one(who);
           if (chat.error != null) return (ok: false, text: chat.error!);
@@ -110,6 +187,7 @@ class WhatsappToolHost {
           );
       }
     } on OpenWaException catch (e) {
+      if (a == 'send') _write(WhatsappOutcome.failed, who, content, e.message);
       return (ok: false, text: e.message);
     }
     return (ok: false, text: 'Unknown whatsapp action «$action».');
@@ -119,28 +197,68 @@ class WhatsappToolHost {
     String? who,
     String? content,
     String? when,
+    PersonOrder? order,
   ) async {
-    if (!desk.canSend) return (ok: false, text: WhatsappDesk.notLinked);
-    final chat = await _one(who);
-    if (chat.error != null) return (ok: false, text: chat.error!);
+    ({bool ok, String text}) no(String why) {
+      _write(WhatsappOutcome.failed, who, content, why);
+      return (ok: false, text: why);
+    }
+
+    if (!desk.canSend) return no(WhatsappDesk.notLinked);
+    final all = await desk.chats(limit: 200);
+    final chat = _pick(all, who);
+    if (chat.error != null) return no(chat.error!);
     final c = chat.chat!;
     final text = (content ?? '').trim();
     final refusal = WhatsappDesk.refusalToSend(c, text);
-    if (refusal != null) return (ok: false, text: refusal);
+    if (refusal != null) return no(refusal);
     DateTime? at;
     final w = when?.trim() ?? '';
     if (w.isNotEmpty) {
       at = parseWhen(w);
       if (at == null) {
-        return (
-          ok: false,
-          text:
-              'Non capisco «$w» come ora d\'invio. Scrivi una data e un\'ora, '
-              'come «domani alle 9» o «2026-12-24 10:00».',
+        return no(
+          'Non capisco «$w» come ora d\'invio. Scrivi una data e un\'ora, '
+          'come «domani alle 9» o «2026-12-24 10:00».',
         );
       }
     }
-    if (!await confirm(c, text, at)) {
+    final asks = _whyAsk(c, text, at, order, all, near: chat.near);
+    if (asks == null) {
+      try {
+        return await _deliver(c, text, at, via: 'order');
+      } on OpenWaException catch (e) {
+        return await _undelivered(c, text, e);
+      }
+    }
+
+    final said = confirm(c, text, at, note: asks.isEmpty ? null : asks);
+    final waited = patience;
+    if (waited != null) {
+      final answered = await said
+          .then((_) => true)
+          .timeout(waited, onTimeout: () => false);
+      if (!answered) {
+        _write(WhatsappOutcome.waiting, c.name, text, null);
+        final draft = await desk.draft(c, text);
+        unawaited(_answerLater(said, c, text, at, draft.id));
+        return (
+          ok: false,
+          text:
+              'Il messaggio a ${c.name} aspetta il sì della persona, sulla '
+              'card del Core e della chat: parte quando lo danno, senza di '
+              'te. Non riprovare. Chiudi dicendo che aspetta il loro sì.',
+        );
+      }
+    }
+    final yes = await said;
+    if (yes != true) {
+      _write(
+        WhatsappOutcome.refused,
+        c.name,
+        text,
+        yes == null ? 'nessuno ha risposto alla richiesta' : null,
+      );
       return (
         ok: false,
         text:
@@ -148,52 +266,204 @@ class WhatsappToolHost {
             'partito. Non riprovare senza una nuova richiesta.',
       );
     }
+    try {
+      return await _deliver(c, text, at, via: 'chat');
+    } on OpenWaException catch (e) {
+      return await _undelivered(c, text, e);
+    }
+  }
+
+  /// Null when the person's own words already order this very message out;
+  /// otherwise why it asks, for the card (empty: nothing to point out).
+  String? _whyAsk(
+    WaChat c,
+    String text,
+    DateTime? at,
+    PersonOrder? order,
+    List<WaChat> all, {
+    required String? near,
+  }) {
+    if (near != null) {
+      return 'Hai scritto «$near»: la chat più vicina è «${c.name}». '
+          'Controlla che sia quella giusta.';
+    }
+    if (order == null || !desk.store.sendsOnOrder) return '';
+    final read = SendOrder.read(order.words, all);
+    if (!read.covers(c)) {
+      final typed = read.typed;
+      return typed == null
+          ? ''
+          : 'Hai scritto «$typed». Controlla che «${c.name}» sia la chat '
+                'giusta.';
+    }
+    if (read.timed != (at != null)) {
+      return at == null
+          ? 'Nella richiesta c\'è un\'ora, ma questo messaggio parte subito.'
+          : 'L\'ora l\'ha scelta l\'agente: controllala.';
+    }
+    if (_readOthers) {
+      return 'Prima di scriverlo l\'agente ha letto messaggi di altre '
+          'persone: rileggi il testo.';
+    }
+    if (!(isClean?.call(text) ?? true)) {
+      return 'Nel testo c\'è qualcosa che somiglia a una chiave o a una '
+          'password.';
+    }
+    final recent = _now().subtract(againWithin);
+    if (desk.writtenSince(c, order.at.isBefore(recent) ? order.at : recent)) {
+      return 'A «${c.name}» è già andato un messaggio poco fa.';
+    }
+    return null;
+  }
+
+  Future<({bool ok, String text})> _deliver(
+    WaChat c,
+    String text,
+    DateTime? at, {
+    required String via,
+  }) async {
     if (at != null) {
       await desk.schedule(c, text, at);
+      _write(WhatsappOutcome.scheduled, c.name, text, _when(at));
       return (
         ok: true,
         text: 'Confermato: il messaggio a ${c.name} parte il ${_when(at)}.',
       );
     }
-    await desk.send(c, text, via: 'chat');
+    await desk.send(c, text, via: via);
+    _write(WhatsappOutcome.sent, c.name, text, null);
     return (ok: true, text: 'Inviato a ${c.name}.');
   }
 
+  /// A send OpenWA did not take: the text is not lost, it waits on the
+  /// WhatsApp page.
+  Future<({bool ok, String text})> _undelivered(
+    WaChat c,
+    String text,
+    OpenWaException e,
+  ) async {
+    // No answer at all: it may have left all the same.
+    final why = e.statusCode == null
+        ? '${e.message} Controlla in WhatsApp prima di rimandarlo.'
+        : e.message;
+    _write(WhatsappOutcome.failed, c.name, text, why);
+    await desk.draft(c, text);
+    return (
+      ok: false,
+      text:
+          'Il messaggio a ${c.name} non è partito: $why Il testo è fra le '
+          'bozze della pagina WhatsApp.',
+    );
+  }
+
+  /// The card was still there when the run went on: what the person says
+  /// later still counts.
+  Future<void> _answerLater(
+    Future<bool?> said,
+    WaChat c,
+    String text,
+    DateTime? at,
+    String draftId,
+  ) async {
+    final yes = await said;
+    // Nobody answered (the app is closing): the draft stays. No draft any
+    // more: the person already sent it, or threw it away, on the page.
+    if (yes == null || !desk.outbox.drafts().any((d) => d.id == draftId)) {
+      return;
+    }
+    await desk.outbox.removeDraft(draftId);
+    var how = WhatsappOutcome.refused;
+    String? why;
+    if (yes) {
+      how = at == null ? WhatsappOutcome.sent : WhatsappOutcome.scheduled;
+      why = at == null ? null : _when(at);
+      try {
+        await _deliver(c, text, at, via: 'chat');
+      } on OpenWaException catch (e) {
+        await _undelivered(c, text, e);
+        how = WhatsappOutcome.failed;
+        why = e.message;
+      }
+    }
+    onLate?.call((outcome: how, chat: c.name, text: text, why: why));
+  }
+
+  void _write(WhatsappOutcome o, String? chat, String? text, String? why) =>
+      ledger?.add((
+        outcome: o,
+        chat: chat?.trim() ?? '',
+        text: text?.trim() ?? '',
+        why: why,
+      ));
+
   /// The one chat [who] names, or the reason there is not exactly one.
-  Future<({WaChat? chat, String? error})> _one(String? who) async {
+  Future<({WaChat? chat, String? near, String? error})> _one(
+    String? who,
+  ) async => _pick(await desk.chats(limit: 200), who);
+
+  /// [near] is [who] as written when no chat has that name and one is a slip
+  /// of the fingers away.
+  static ({WaChat? chat, String? near, String? error}) _pick(
+    List<WaChat> all,
+    String? who,
+  ) {
     final q = who?.trim() ?? '';
     if (q.isEmpty) {
       return (
         chat: null,
+        near: null,
         error: 'Missing "query": the name, number or chat id of the chat.',
       );
     }
-    final found = await desk.find(q);
+    var found = WhatsappDesk.matchChats(all, q);
+    String? near;
+    if (found.isEmpty) {
+      // «gruppo Calcetto»: the word is how one says it, not its name.
+      final bare = q.replaceFirst(
+        RegExp(r'^(?:il |the )?(?:gruppo|group|grupo) ', caseSensitive: false),
+        '',
+      );
+      if (bare != q) {
+        found = [
+          for (final c in WhatsappDesk.matchChats(all, bare))
+            if (c.isGroup) c,
+        ];
+      }
+    }
+    if (found.isEmpty) {
+      found = nearChats(all, q);
+      near = q;
+    }
     if (found.isEmpty) {
       return (
         chat: null,
+        near: null,
         error:
             'Nessuna chat corrisponde a «$q». Si scrive solo a chi è già fra '
             'le chat: controlla con action "chats".',
       );
     }
     if (found.length > 1) {
-      final names = found.take(6).map(_chatLine).join('\n');
+      final names = found
+          .take(6)
+          .map((c) => _chatLine(c, preview: false))
+          .join('\n');
       return (
         chat: null,
+        near: null,
         error:
             'Più chat corrispondono a «$q»: chiedi alla persona quale (con lo '
             'strumento ask), poi richiama con il suo id.\n$names',
       );
     }
-    return (chat: found.single, error: null);
+    return (chat: found.single, near: near, error: null);
   }
 
   static String _framed(List<String> lines) =>
       '$_open\n${lines.join('\n')}\n$_close';
 
-  static String _chatLine(WaChat c) {
-    final last = (c.lastMessage ?? '').replaceAll('\n', ' ');
+  static String _chatLine(WaChat c, {bool preview = true}) {
+    final last = (preview ? c.lastMessage ?? '' : '').replaceAll('\n', ' ');
     final cut = last.length > 80 ? '${last.substring(0, 80)}…' : last;
     return '- ${c.name.isEmpty ? c.phone ?? c.id : c.name} '
         '[id ${c.id}${c.isPerson ? '' : ', ${c.kind}'}]'
@@ -218,22 +488,42 @@ class WhatsappToolHost {
 /// The chat's `whatsapp` tool, or null where it must not be offered: no
 /// linked WhatsApp yet, a cloud engine for this project, or an engine that
 /// is not on this machine (a «Personalizzato» on another host). Other
-/// people's messages never leave the PC through a model.
+/// people's messages never leave the PC through a model. [sayWhyNot]: the
+/// person asked for WhatsApp by name, so instead of no tool at all there is
+/// one that says what is missing.
 WhatsappToolHost? whatsappToolFor({
   required WhatsappDesk desk,
   required bool cloudEngine,
   required String engineUrl,
   required ConfirmWhatsappSend confirm,
+  bool Function(String text)? isClean,
+  Duration? patience,
+  void Function(WhatsappDelivery delivery)? onLate,
+  List<WhatsappDelivery>? ledger,
+  bool sayWhyNot = false,
 }) {
-  if (cloudEngine || !isLocalEngineUrl(engineUrl) || !desk.canRead) {
-    return null;
-  }
+  final why = cloudEngine || !isLocalEngineUrl(engineUrl)
+      ? kWhatsappNeedsLocalEngine
+      : desk.canRead
+      ? null
+      : WhatsappDesk.notLinked;
+  if (why != null && !sayWhyNot) return null;
   return WhatsappToolHost(
     desk: desk,
     confirm: confirm,
     parseWhen: (w) => parseSendTime(w, now: DateTime.now()),
+    isClean: isClean,
+    patience: patience,
+    onLate: onLate,
+    ledger: ledger,
+    unavailable: why,
   );
 }
+
+const kWhatsappNeedsLocalEngine =
+    'WhatsApp si usa solo con un motore AI su questo computer, così i messaggi '
+    'degli altri non vanno a un servizio esterno: la persona sceglie un '
+    'motore locale e lo richiede.';
 
 /// Whether [url] is an engine on this machine: the loopback only.
 bool isLocalEngineUrl(String url) {

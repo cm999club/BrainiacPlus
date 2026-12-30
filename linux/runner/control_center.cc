@@ -353,20 +353,24 @@ static void hands_done_cb(const gchar* answer, const gchar* code,
 }
 
 // `do`, with one JSON request as text: carried to the extension as it is,
-// with the app's own bus connection, and its answer carried back.
+// with the app's own bus connection, and its answer carried back. `verdict`
+// the same, but only to the desktop's shell itself.
 static void hands_call_cb(FlMethodChannel* channel, FlMethodCall* method_call,
                           gpointer user_data) {
   ControlCenter* self = static_cast<ControlCenter*>(user_data);
   FlValue* args = fl_method_call_get_args(method_call);
-  if (g_strcmp0(fl_method_call_get_name(method_call), "do") != 0 ||
+  const gchar* name = fl_method_call_get_name(method_call);
+  const gboolean verdict = g_strcmp0(name, "verdict") == 0;
+  if ((!verdict && g_strcmp0(name, "do") != 0) ||
       args == nullptr || fl_value_get_type(args) != FL_VALUE_TYPE_STRING) {
     g_autoptr(FlMethodResponse) response =
         FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
     fl_method_call_respond(method_call, response, nullptr);
     return;
   }
-  shell_panel_call_hands(self->shell_panel, fl_value_get_string(args),
-                         hands_done_cb, g_object_ref(method_call));
+  (verdict ? shell_panel_call_shell : shell_panel_call_hands)(
+      self->shell_panel, fl_value_get_string(args), hands_done_cb,
+      g_object_ref(method_call));
 }
 
 ControlCenter* control_center_new(GtkApplication* application,
