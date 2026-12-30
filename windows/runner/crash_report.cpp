@@ -93,8 +93,10 @@ LONG WINAPI Report(EXCEPTION_POINTERS* error) {
        GetCurrentThreadId());
   if (record->ExceptionCode == EXCEPTION_ACCESS_VIOLATION &&
       record->NumberParameters >= 2) {
+    // 0 reads, 1 writes, 8 runs.
+    const ULONG_PTR what = record->ExceptionInformation[0];
     Line(file, "%s 0x%llx\r\n",
-         record->ExceptionInformation[0] ? "writing" : "reading",
+         what == 0 ? "reading" : what == 1 ? "writing" : "running",
          static_cast<unsigned long long>(record->ExceptionInformation[1]));
   }
 #if defined(_M_X64) || defined(__x86_64__)

@@ -63,14 +63,16 @@ foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
 # process. So: it stays open, and the Core is a process of its own.
 Add-Type -Namespace Try -Name Win -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string type, string title);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
 [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
 [DllImport("kernel32.dll")] public static extern IntPtr CreateRemoteThread(IntPtr process, IntPtr security, UIntPtr stack, IntPtr start, IntPtr argument, uint flags, IntPtr id);
 '@
 function Core-Process($seconds, $not = 0) {
   foreach ($i in 1..$seconds) {
     $id = [uint32]0
-    [void][Try.Win]::GetWindowThreadProcessId([Try.Win]::FindWindow('BRAINIACPLUS_CORE_WINDOW', [NullString]::Value), [ref]$id)
-    if ($id -and $id -ne $not) { return [int]$id }
+    $window = [Try.Win]::FindWindow('BRAINIACPLUS_CORE_WINDOW', [NullString]::Value)
+    [void][Try.Win]::GetWindowThreadProcessId($window, [ref]$id)
+    if ($id -and $id -ne $not -and [Try.Win]::IsWindowVisible($window)) { return [int]$id }
     Start-Sleep 1
   }
 }
@@ -100,6 +102,7 @@ Assert ($report.Count -eq 1 -and (Get-Content $report -Raw) -match '0xc0000005')
 Assert ((Get-Content $report -Raw) -notmatch [regex]::Escape($env:USERNAME)) 'without the person''s name'
 Assert (-not $p.HasExited) 'the app outlives the Core'
 Assert $again "the Core comes back ($again)"
+Start-Sleep 3
 Picture 'core-again'
 
 $p.Kill(); $p.WaitForExit()
