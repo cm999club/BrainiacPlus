@@ -41,8 +41,8 @@ void main() {
     // (grep lines, NOME: valore, stray quotes, doubled names): a binary of
     // level 4, built before it, is stale. So did cks-2, cks-3 and cks-4
     // (2026-11-29): a level-6 binary is stale too.
-    test('the level is 9, and 6 is stale', () async {
-      expect(kMcpScrubLevel, 9);
+    test('the level is 10, and 6 is stale', () async {
+      expect(kMcpScrubLevel, 10);
       final bin = fake('six', marker: 'brainiac-mcp scrub=6');
       expect(await mcpBinaryIsCurrent(bin), isFalse);
     });

@@ -1,4 +1,4 @@
-/// «Salva versione» and «Aggiorna da GitHub» (spec 2026-11-10 §2.6, §6.7):
+/// «Salva versione» and «Aggiorna» (spec 2026-11-10 §2.6, §6.7):
 /// they take the place of the old «Sincronizza». Saving commits only the
 /// files the person ticked; updating downloads only when nothing has to be
 /// rewritten (`merge --ff-only`), never a rebase, never a merge commit.
@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../git_hosts/publish_place.dart' show PublishPlace;
 import '../services/github/gh_publisher.dart' show secretsAmong;
 import '../services/github/project_repo.dart' show GitRunner;
 import 'git_dir.dart';
@@ -17,57 +18,104 @@ import 'history_reader.dart';
 import 'time_travel.dart';
 
 const String kDivergedText =
-    "Qui e su GitHub ci sono commit diversi: unirli è un'operazione che "
+    "Qui e online ci sono versioni diverse: unirle è un'operazione che "
     'questa pagina non fa.';
 
-const String kPushBehindText =
-    'GitHub ha commit che qui non ci sono: prima «Aggiorna da GitHub».';
+/// The service has versions this computer does not.
+String pushBehindText(PublishPlace place) =>
+    '${place.name} ha versioni che qui non ci sono: prima «Aggiorna da '
+    '${place.name}».';
 
-/// What a failed `git push` means, in words; never a hint to force it.
-String explainPushFailure(String stderr) {
+/// What a failed `git push` to [place] means, in words; never a hint to
+/// force it.
+String explainPushFailure(
+  String stderr, {
+  PublishPlace place = PublishPlace.github,
+}) {
   final low = stderr.toLowerCase();
+  final name = place.name;
   if (low.contains('without `workflows` permission') ||
       low.contains('without `workflow` scope')) {
     return 'GitHub non accetta modifiche ai file di `.github/workflows` da '
         'questo accesso: gli manca il permesso «Workflows». La versione '
         'resta salvata sul computer.';
   }
-  if (low.contains('gh013') || low.contains('push protection')) {
-    return 'GitHub ha trovato una chiave o una password in quello che parte '
+  if (low.contains('gh013') ||
+      low.contains('push protection') ||
+      low.contains('push blocked')) {
+    return '$name ha trovato una chiave o una password in quello che parte '
         'e ha fermato tutto. Toglila dalle versioni prima di pubblicare.';
   }
   if (low.contains('gh006') || low.contains('protected branch')) {
-    return 'Questo ramo su GitHub è protetto: pubblica su un ramo nuovo e '
-        'apri una pull request.';
+    return 'Questo ramo su $name è protetto: pubblica su un ramo nuovo e '
+        'apri una ${place.requestName}.';
+  }
+  if (low.contains('archived')) {
+    return 'Il repository su $name è archiviato: si legge soltanto. '
+        'Riaprilo lì, poi pubblica.';
+  }
+  if (low.contains('host key verification failed')) {
+    return 'Questo computer non riconosce ancora il server ssh di $name: '
+        'controllalo in Connessioni, sotto «Server che riconosci», e riprova.';
+  }
+  if (low.contains('permission denied (')) {
+    return '$name non accetta nessuna delle chiavi ssh di questo computer: '
+        'aggiungine una al tuo account da Connessioni, sotto «Chiavi SSH».';
   }
   if (low.contains('repository not found') ||
+      RegExp(r"repository '[^']*' not found").hasMatch(low) ||
+      low.contains('could not be found') ||
       low.contains('error: 403') ||
+      low.contains('not allowed to push') ||
       low.contains('permission to ') ||
       low.contains('permission denied')) {
-    return 'GitHub non fa scrivere questo accesso nel repository: controlla '
-        "l'account e che l'app BrainiacPlus sia accesa su quel repository.";
+    return place.isGithub
+        ? 'GitHub non fa scrivere questo accesso nel repository: controlla '
+              "l'account e che l'app BrainiacPlus sia accesa su quel "
+              'repository.'
+        : '$name non fa scrivere questo account nel repository: controlla '
+              'il tuo ruolo lì e i permessi del token.';
   }
   if (low.contains('could not read username') ||
+      low.contains('could not read password') ||
       low.contains('authentication failed') ||
       low.contains('error: 401')) {
-    return 'GitHub non ti riconosce: accedi di nuovo e riprova.';
+    return place.isGithub
+        ? 'GitHub non ti riconosce: accedi di nuovo e riprova.'
+        : '$name non accetta il token: mettine uno nuovo e riprova.';
   }
   if (low.contains('could not resolve host') ||
       low.contains('failed to connect') ||
+      low.contains("couldn't connect to server") ||
+      low.contains('connection refused') ||
+      low.contains('connection timed out') ||
       low.trim() == 'timeout') {
-    return 'GitHub non risponde: controlla la rete e riprova. La versione '
+    return '$name non risponde: controlla la rete e riprova. La versione '
         'resta salvata sul computer.';
+  }
+  if (low.contains('certificate')) {
+    return 'Questo computer non riconosce il certificato di $name. Se il '
+        'server è tuo, aggiungi prima la sua autorità al sistema.';
   }
   if (stderr.contains('non-fast-forward') ||
       stderr.contains('fetch first') ||
       stderr.contains('[rejected]')) {
-    return kPushBehindText;
+    return pushBehindText(place);
   }
-  final line = stderr
-      .split('\n')
-      .map((l) => l.trim())
-      .firstWhere((l) => l.isNotEmpty, orElse: () => '');
-  return 'Push non riuscito: $line';
+  return 'Push non riuscito: ${_serverSaid(stderr)}';
+}
+
+/// The line that says most: what the server answered, without the frame
+/// some draw around it (`remote: ======`), else git's first line.
+String _serverSaid(String stderr) {
+  final lines = [
+    for (final l in stderr.split('\n'))
+      l.trim().replaceFirst(RegExp(r'^remote:\s*'), ''),
+  ].where((l) => l.contains(RegExp(r'[A-Za-z]')));
+  return lines.firstWhere(
+    (l) => l.startsWith(RegExp(r'(?:GitLab|Gitea|Forgejo|ERROR|error):')),
+    orElse: () => lines.firstOrNull ?? '',
+  );
 }
 
 class UpdatePreview {
@@ -80,7 +128,7 @@ class UpdatePreview {
     this.error,
   });
 
-  /// The branch follows nothing on GitHub.
+  /// The branch follows nothing online.
   final bool noUpstream;
 
   /// Nothing to download.
@@ -305,7 +353,7 @@ class SaveAndUpdate {
   static String _gitSays(String err) =>
       'git dice: ${err.trim().replaceAll(_literalMagic, '')}';
 
-  /// Fetches, then says what «Aggiorna da GitHub» would bring. Nothing is
+  /// Fetches, then says what «Aggiorna» would bring. Nothing is
   /// fetched when [root] is not the root of its own repository: the
   /// answer's [UpdatePreview.error] is [kNotRepoRoot].
   Future<UpdatePreview> previewUpdate(String root) async {
@@ -324,7 +372,7 @@ class SaveAndUpdate {
     final fetched = await _run(network, root, ['fetch', '--quiet']);
     if (!fetched.ok) {
       return UpdatePreview(
-        error: 'Non riesco a leggere GitHub: ${fetched.err.trim()}',
+        error: 'Non riesco a leggere il progetto online: ${fetched.err.trim()}',
       );
     }
     final ab = await _reader.aheadBehind(root);
@@ -362,9 +410,7 @@ class SaveAndUpdate {
     if (gitDirAt(root) == null) return const TravelRefused(kNotRepoRoot);
     final ab = await _reader.aheadBehind(root);
     if (ab == null) {
-      return const TravelRefused(
-        'Questo ramo non segue nessun ramo su GitHub.',
-      );
+      return const TravelRefused('Questo ramo non è ancora online.');
     }
     if (ab.ahead > 0 && ab.behind > 0) {
       return const TravelRefused(kDivergedText);

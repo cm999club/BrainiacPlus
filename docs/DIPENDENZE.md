@@ -22,7 +22,7 @@ persona, senza password (`lib/core/platform/tool_downloads.dart`).
 
 | Programma | A cosa serve | Linux | macOS | Windows |
 |---|---|---|---|---|
-| **Git** | Cronologia dei progetti, thread, GitHub; su Windows porta anche Bash. | app, con apt: git | app, con Homebrew: git | app, con winget: Git.Git |
+| **Git** | Cronologia dei progetti, thread, GitHub e GitLab; su Windows porta anche Bash. | app, con apt: git | app, con Homebrew: git | app, con winget: Git.Git |
 | GitHub CLI | Pubblicare su GitHub e aprire le pull request. | app, con apt: gh | app, con Homebrew: gh | app, con winget: GitHub.cli |
 | **curl** | Scaricamenti dei progetti nuovi e delle verifiche. | app, con apt: curl | non serve | non serve |
 | unzip | Aprire gli archivi, anche quelli di Flutter. | app, con apt: unzip | non serve | non serve |

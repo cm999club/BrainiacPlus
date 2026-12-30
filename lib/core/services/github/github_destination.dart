@@ -1,107 +1,25 @@
-/// Where «Anche su GitHub» would send a project, read before anyone
-/// publishes (spec 2026-12-27-save-version §3): the account, the repository,
-/// whether others can read it, the branch and its pull request; and when it
-/// cannot go, the one thing that is missing.
+/// Where a publish on GitHub would send a project, asked of GitHub itself
+/// ([PublishDestination]). The other services: `readHostDestination`.
 library;
 
+import '../../git_hosts/git_host.dart';
+import '../../git_hosts/git_host_api.dart';
+import '../../git_hosts/publish_destination.dart';
 import 'gh_client.dart';
 import 'project_repo.dart';
 
-enum DestinationState {
-  /// It can go.
-  ready,
+export '../../git_hosts/publish_destination.dart'
+    show DestinationState, PublishDestination, PublishPlace, suggestedRepoName;
 
-  /// The project is not a git repository of its own.
-  notARepository,
-
-  /// `gh`, which the app talks to GitHub with, is not on this computer.
-  ghMissing,
-  signedOut,
-
-  /// Signed in, and the project has no `origin` yet.
-  noRepository,
-
-  /// `origin` is on another service.
-  elsewhere,
-
-  /// The GitHub App is not on for this repository.
-  appNotAllowed,
-
-  /// GitHub does not show this repository to this account.
-  notFound,
-
-  /// It can be read, not written.
-  readOnly,
-  archived,
-
-  /// GitHub did not answer: nothing is known, nothing is assumed.
-  unreachable,
-}
-
-class GithubDestination {
-  const GithubDestination({
-    required this.state,
-    this.login,
-    this.viaApp = false,
-    this.repo,
-    this.host,
-    this.overSsh = false,
-    this.isPrivate,
-    this.branch,
-    this.defaultBranch,
-    this.pr,
-    this.installationId,
-    this.canCreate = false,
-  });
-
-  final DestinationState state;
-
-  /// The account that publishes; null when nobody is signed in.
-  final String? login;
-
-  /// Through the GitHub App «BrainiacPlus», not `gh`'s own login.
-  final bool viaApp;
-  final String? repo;
-  final String? host;
-  final bool overSsh;
-
-  /// Null when GitHub has not said: shown as unknown, never as private.
-  final bool? isPrivate;
-  final String? branch;
-  final String? defaultBranch;
-
-  /// The open pull request a push to [branch] updates.
-  final GhBranchPr? pr;
-
-  /// The app's installation on the owner's account, when there is one: its
-  /// page is where a repository is added.
-  final int? installationId;
-
-  /// Whether this login may create the repository by itself; when not, the
-  /// person creates it on github.com.
-  final bool canCreate;
-
-  /// Whether a push has a chance. Over ssh it goes with the person's key,
-  /// so what the app's login may do does not decide.
-  bool get canPush =>
-      state == DestinationState.ready ||
-      (overSsh &&
-          state != DestinationState.archived &&
-          state != DestinationState.notARepository &&
-          state != DestinationState.noRepository);
-
-  /// On a branch that is not the main one, with no pull request yet.
-  bool get canOpenPr =>
-      state == DestinationState.ready &&
-      pr == null &&
-      branch != null &&
-      (defaultBranch ?? '').isNotEmpty &&
-      branch != defaultBranch;
-}
+RepoVisibility? _whoReads(GhRepoFacts? facts) => switch (facts?.isPrivate) {
+  null => null,
+  true => RepoVisibility.private,
+  false => RepoVisibility.public,
+};
 
 /// Reads the destination of [root]. Never throws: what GitHub does not say
 /// comes back as a state.
-Future<GithubDestination> readGithubDestination(
+Future<PublishDestination> readGithubDestination(
   String root, {
   required GitRunner git,
   required GhClient gh,
@@ -110,7 +28,7 @@ Future<GithubDestination> readGithubDestination(
 }) async {
   final project = await readProjectRepo(root, git);
   if (!project.isGitRoot) {
-    return const GithubDestination(state: DestinationState.notARepository);
+    return const PublishDestination(state: DestinationState.notARepository);
   }
   String? branch;
   try {
@@ -121,29 +39,33 @@ Future<GithubDestination> readGithubDestination(
   }
 
   GhAuth? who;
-  GithubDestination at(
+  PublishDestination at(
     DestinationState state, {
     GhRepoFacts? facts,
-    GhBranchPr? pr,
+    GitHostRequest? request,
     GhInstallation? installation,
     bool canCreate = false,
-  }) => GithubDestination(
+  }) => PublishDestination(
     state: state,
     login: who?.activeLogin,
     viaApp: viaApp,
     repo: facts?.repo ?? project.repo,
     host: project.host,
     overSsh: project.overSsh,
-    isPrivate: facts?.isPrivate,
+    visibility: _whoReads(facts),
     branch: branch,
     defaultBranch: facts?.defaultBranch,
-    pr: pr,
+    request: request,
     installationId: installation?.id,
     canCreate: canCreate,
   );
 
   if (project.hasOrigin && project.repo == null) {
-    return at(DestinationState.elsewhere);
+    return at(
+      project.remote?.encrypted ?? true
+          ? DestinationState.elsewhere
+          : DestinationState.notEncrypted,
+    );
   }
   try {
     who = await auth();
@@ -171,15 +93,22 @@ Future<GithubDestination> readGithubDestination(
     if (state != DestinationState.ready) {
       return at(state, facts: facts, installation: here);
     }
-    GhBranchPr? pr;
+    GitHostRequest? request;
     if (branch != null && branch != facts!.defaultBranch) {
       try {
-        pr = await gh.openPrOf(facts.repo, branch);
+        final pr = await gh.openPrOf(facts.repo, branch);
+        request = pr == null
+            ? null
+            : GitHostRequest(
+                number: pr.number,
+                page: Uri.parse(pr.url),
+                title: pr.title,
+              );
       } on GhCallFailed {
-        pr = null;
+        request = null;
       }
     }
-    return at(DestinationState.ready, facts: facts, pr: pr);
+    return at(DestinationState.ready, facts: facts, request: request);
   } on GhCallFailed catch (e) {
     return at(
       e.unauthorized
@@ -238,23 +167,23 @@ _reach(
 /// Whether the repository the person has just made on github.com can take
 /// this project: [DestinationState.ready] with what GitHub says of it, or
 /// what is still missing.
-Future<GithubDestination> checkCreatedRepository(
+Future<PublishDestination> checkCreatedRepository(
   String repo, {
   required GhClient gh,
   required bool viaApp,
   String? login,
   String? branch,
 }) async {
-  GithubDestination at(
+  PublishDestination at(
     DestinationState state, [
     GhRepoFacts? facts,
     GhInstallation? here,
-  ]) => GithubDestination(
+  ]) => PublishDestination(
     state: state,
     login: login,
     viaApp: viaApp,
     repo: facts?.repo ?? repo,
-    isPrivate: facts?.isPrivate,
+    visibility: _whoReads(facts),
     branch: branch,
     installationId: here?.id,
   );
@@ -269,23 +198,4 @@ Future<GithubDestination> checkCreatedRepository(
   } catch (_) {
     return at(DestinationState.unreachable);
   }
-}
-
-/// A repository name GitHub accepts, made from the project's folder name:
-/// `Menù del Giorno` becomes `menu-del-giorno`. Never empty.
-String suggestedRepoName(String folder) {
-  const from = 'àáâãäåèéêëìíîïòóôõöùúûüçñ';
-  const to = 'aaaaaaeeeeiiiiooooouuuucn';
-  final out = StringBuffer();
-  for (final c in folder.trim().toLowerCase().split('')) {
-    final i = from.indexOf(c);
-    out.write(i < 0 ? c : to[i]);
-  }
-  var name = out
-      .toString()
-      .replaceAll(RegExp(r'[^a-z0-9._-]+'), '-')
-      .replaceAll(RegExp(r'-{2,}'), '-')
-      .replaceAll(RegExp(r'^[-.]+|[-.]+$'), '');
-  if (name.length > 100) name = name.substring(0, 100);
-  return name.isEmpty ? 'progetto' : name;
 }

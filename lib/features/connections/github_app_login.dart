@@ -11,7 +11,9 @@ import '../../core/services/github/github_app.dart';
 import '../../core/services/github/github_app_token.dart';
 import '../../core/services/github/github_device_flow.dart';
 import '../../core/theme/app_icons.dart';
-import '../dashboard/widgets/hud/hud_theme.dart';
+import '../../core/widgets/dialogs/room_dialog.dart';
+import '../../core/widgets/glass/glass_kit.dart';
+import 'git/git_parts.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
@@ -50,9 +52,8 @@ Future<String?> runGithubAppLogin(BuildContext context, WidgetRef ref) async {
   final clientId = ref.read(githubAppClientIdProvider);
   final home = ref.read(githubAppHomeProvider);
   if (home == null) return context.l10n.ghHomeMissing;
-  final note = await showDialog<String>(
-    context: context,
-    barrierDismissible: false,
+  final note = await showRoomDialog<String>(
+    context,
     builder: (_) => GithubDeviceFlowDialog(
       flow: ref.read(githubDeviceFlowProvider)(clientId),
       store: GithubAppTokenStore(home),
@@ -63,8 +64,6 @@ Future<String?> runGithubAppLogin(BuildContext context, WidgetRef ref) async {
   ref.invalidate(ghAuthProvider);
   return note;
 }
-
-const _muted = TextStyle(color: Color(0x99FFFFFF), fontSize: 12, height: 1.4);
 
 /// The «Accedi con BrainiacPlus» part of the GitHub card (spec
 /// 2026-11-24-github-app-design): the person logs in with the GitHub App
@@ -106,49 +105,41 @@ class _GithubAppLoginSectionState extends ConsumerState<GithubAppLoginSection> {
     final token = ref.watch(githubAppTokenProvider);
     final expired = token != null && token.expiredAt(DateTime.now());
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        GitHint(
+          token == null
+              ? context.l10n.ghAppIntro
+              : expired
+              ? context.l10n.ghAppExpired(token.login)
+              : context.l10n.ghAppActive(token.login),
+          key: token == null ? null : const ValueKey('ghapp.status'),
+          top: 14,
+        ),
         const SizedBox(height: 10),
-        if (token == null)
-          Text(context.l10n.ghAppIntro, style: _muted)
-        else
-          Text(
-            expired
-                ? context.l10n.ghAppExpired(token.login)
-                : context.l10n.ghAppActive(token.login),
-            key: const ValueKey('ghapp.status'),
-            style: _muted,
-          ),
-        const SizedBox(height: 6),
         Wrap(
-          spacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             if (token == null || expired)
-              TextButton.icon(
+              GlassButton(
                 key: const ValueKey('ghapp.login'),
                 onPressed: _login,
-                icon: const Icon(AppIcons.gitBranch, size: 14),
-                label: Text(context.l10n.ghSignIn),
+                icon: AppIcons.gitBranch,
+                label: context.l10n.ghSignIn,
+                primary: true,
               ),
             if (token != null)
               TextButton.icon(
                 key: const ValueKey('ghapp.logout'),
                 onPressed: _logout,
-                icon: const Icon(AppIcons.close, size: 14),
+                icon: const Icon(AppIcons.unlink, size: 15),
                 label: Text(context.l10n.ghSignOut),
               ),
           ],
         ),
-        if (_note != null)
-          Text(
-            _note!,
-            key: const ValueKey('ghapp.note'),
-            style: const TextStyle(
-              color: HudTheme.amber,
-              fontSize: 12,
-              height: 1.4,
-            ),
-          ),
+        if (_note case final note?)
+          GitSaid(note, key: const ValueKey('ghapp.note')),
       ],
     );
   }
@@ -238,73 +229,73 @@ class _GithubDeviceFlowDialogState extends State<GithubDeviceFlowDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     final code = _code;
-    return AlertDialog(
-      title: Text(context.l10n.ghSignIn),
-      content: SizedBox(
-        width: 380,
-        child: _error != null
-            ? Text(_error!, key: const ValueKey('ghapp.error'))
-            : code == null
-            ? Row(
-                children: [
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  SizedBox(width: 10),
-                  Text(context.l10n.ghAskingCode),
-                ],
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l10n.ghPasteCode),
-                  const SizedBox(height: 14),
-                  SelectableText(
-                    code.userCode,
-                    key: const ValueKey('ghapp.code'),
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 4,
-                      fontFamily: 'monospace',
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(code.verificationUri),
-                ],
+    return RoomDialog(
+      title: t.ghSignIn,
+      icon: AppIcons.gitBranch,
+      size: RoomDialogSize.regular,
+      body: [
+        if (_error case final error?)
+          Text(error, key: const ValueKey('ghapp.error'))
+        else if (code == null)
+          Row(
+            children: [
+              const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
-      ),
-      actions: [
-        TextButton(
-          key: const ValueKey('ghapp.cancel'),
-          onPressed: () => _finish(null),
-          child: Text(
-            _error != null
-                ? context.l10n.commonClose
-                : context.l10n.commonCancel,
+              const SizedBox(width: 10),
+              Expanded(child: Text(t.ghAskingCode)),
+            ],
+          )
+        else ...[
+          Text(t.ghPasteCode),
+          const SizedBox(height: 14),
+          Center(
+            child: SelectableText(
+              code.userCode,
+              key: const ValueKey('ghapp.code'),
+              style: const TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 4,
+                fontFamily: 'monospace',
+              ),
+            ),
           ),
-        ),
-        if (code != null) ...[
-          TextButton(
-            key: const ValueKey('ghapp.copy'),
-            onPressed: () =>
-                Clipboard.setData(ClipboardData(text: code.userCode)),
-            child: Text(context.l10n.ghCopyCode),
-          ),
-          FilledButton(
-            key: const ValueKey('ghapp.open'),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: code.userCode));
-              await widget.openUrl(Uri.parse(code.verificationUri));
-            },
-            child: Text(context.l10n.ghCopyOpen),
-          ),
+          const SizedBox(height: 8),
+          Center(child: Text(code.verificationUri)),
         ],
       ],
+      cancel: RoomAction(
+        key: const ValueKey('ghapp.cancel'),
+        label: _error != null ? t.commonClose : t.commonCancel,
+        onPressed: () => _finish(null),
+      ),
+      leading: [
+        if (code != null)
+          RoomAction(
+            key: const ValueKey('ghapp.copy'),
+            label: t.ghCopyCode,
+            icon: AppIcons.copy,
+            onPressed: () =>
+                Clipboard.setData(ClipboardData(text: code.userCode)),
+          ),
+      ],
+      primary: code == null
+          ? null
+          : RoomAction(
+              key: const ValueKey('ghapp.open'),
+              label: t.ghCopyOpen,
+              icon: AppIcons.externalLink,
+              tone: RoomActionTone.primary,
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: code.userCode));
+                await widget.openUrl(Uri.parse(code.verificationUri));
+              },
+            ),
     );
   }
 }

@@ -120,6 +120,8 @@ func TestSecretMarksCoverEveryRule(t *testing.T) {
 		leakyToken(),
 		"ghp_" + strings.Repeat("a", 36),
 		"github_pat_" + strings.Repeat("a", 60),
+		"glpat-" + strings.Repeat("a", 20),
+		"glpat-" + strings.Repeat("a", 32) + ".01." + strings.Repeat("b", 9),
 		"age-secret-key-1" + strings.Repeat("q", 58),
 		pemKey(),
 	}
@@ -131,7 +133,7 @@ func TestSecretMarksCoverEveryRule(t *testing.T) {
 			t.Fatalf("sample without a mark: %.30q", s)
 		}
 	}
-	for _, re := range []*regexp.Regexp{clientTokenRE, githubTokenRE, ageKeyRE} {
+	for _, re := range []*regexp.Regexp{clientTokenRE, githubTokenRE, gitlabTokenRE, ageKeyRE} {
 		// Il prefisso letterale di ogni regola ha un byte di secretMarks.
 		prefix, _ := re.LiteralPrefix()
 		src := re.String()

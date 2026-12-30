@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/git_hosts/git_host.dart';
+import '../../core/git_hosts/gitlab_api.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/services/github/github_app.dart';
 import '../../core/services/service_logo.dart';
@@ -14,7 +16,7 @@ import '../../core/widgets/info_button.dart';
 /// The texts state what the code does (spec 2026-11-05-github-link,
 /// 2026-11-24-github-app, 2026-11-23-env-github, 2026-11-10-project-history,
 /// 2026-12-02-project-threads); a change there changes them here.
-enum GitInfoTopic { github, git, envOnGithub, threads }
+enum GitInfoTopic { github, gitlab, git, envOnGithub, threads }
 
 class GitInfoButton extends StatelessWidget {
   const GitInfoButton(this.topic, {super.key, this.size = 16, this.openUrl});
@@ -67,6 +69,44 @@ class GitInfoButton extends StatelessWidget {
           InfoLink(
             label: t.giLinkGhManual,
             url: Uri.parse('https://cli.github.com/manual/'),
+          ),
+        ],
+      ),
+      GitInfoTopic.gitlab => (
+        t.giGitlabTitle,
+        const [ServiceLogo.gitlab],
+        [
+          InfoSection(
+            icon: AppIcons.plug,
+            heading: t.giGitlabWhatH,
+            body: t.giGitlabWhat,
+          ),
+          InfoSection(
+            icon: AppIcons.key,
+            heading: t.giGitlabTokenH,
+            body: t.giGitlabToken,
+          ),
+          InfoSection(
+            icon: AppIcons.shieldCheck,
+            heading: t.giGitlabNeverH,
+            body: t.giGitlabNever,
+          ),
+          InfoSection(
+            icon: AppIcons.close,
+            heading: t.giGitlabRevokeH,
+            body: t.giGitlabRevoke,
+          ),
+        ],
+        [
+          InfoLink(
+            label: t.giLinkGitlabTokens,
+            url: GitlabApi.tokensPage(GitServer.gitlabCom),
+          ),
+          InfoLink(
+            label: t.giLinkGitlabDocs,
+            url: Uri.parse(
+              'https://docs.gitlab.com/user/profile/personal_access_tokens/',
+            ),
           ),
         ],
       ),

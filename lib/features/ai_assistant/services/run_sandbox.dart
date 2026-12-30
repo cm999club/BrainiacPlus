@@ -151,7 +151,7 @@ class RunSandboxRefusal implements Exception {
 ///   root) si segue, e si copre il bersaglio se è un socket; un link al
 ///   posto di tmux, screen o di `SSH_AUTH_SOCK` si salta. Ogni salto il log
 ///   lo dice una volta. Sono tolte `GH_TOKEN`, `GITHUB_TOKEN`, le due
-///   varianti Enterprise, `GH_CONFIG_DIR`, `GIT_ASKPASS`, `SSH_ASKPASS`,
+///   varianti Enterprise, `GITLAB_TOKEN`, `GITLAB_ACCESS_TOKEN`, `GITEA_TOKEN`, `GH_CONFIG_DIR`, `GIT_ASKPASS`, `SSH_ASKPASS`,
 ///   `SSH_AUTH_SOCK` e `DBUS_SESSION_BUS_ADDRESS`; git non chiede niente
 ///   (`GIT_TERMINAL_PROMPT=0`, `SSH_ASKPASS_REQUIRE=never`,
 ///   `credential.helper` e `core.askPass` vuoti). `sudo` e l'elevazione dei
@@ -672,6 +672,7 @@ class RunSandbox {
     'google',
     'echo',
     'expenses',
+    'git_hosts',
   ];
 
   /// Ciò che bubblewrap scrive quando questa macchina rifiuta i namespace
@@ -1272,6 +1273,13 @@ class RunSandbox {
     '$home/.config/gh',
     '$xdgConfigHome/gh',
     if (ghConfigDir.startsWith('/')) ghConfigDir,
+    // Gli accessi di `glab` (GitLab) e di `tea` (Gitea): token in chiaro.
+    '$home/.config/glab-cli',
+    '$xdgConfigHome/glab-cli',
+    if ((_environment['GLAB_CONFIG_DIR'] ?? '').startsWith('/'))
+      _environment['GLAB_CONFIG_DIR']!,
+    '$home/.config/tea',
+    '$xdgConfigHome/tea',
     // L'accesso all'account Supabase della persona: con quello un comando
     // cambierebbe il database in produzione senza passare dalla conferma.
     '$home/.supabase',
@@ -1585,6 +1593,9 @@ class RunSandbox {
       'GITHUB_TOKEN',
       'GH_ENTERPRISE_TOKEN',
       'GITHUB_ENTERPRISE_TOKEN',
+      'GITLAB_TOKEN',
+      'GITLAB_ACCESS_TOKEN',
+      'GITEA_TOKEN',
       'SUPABASE_ACCESS_TOKEN',
       'SSH_AUTH_SOCK',
       'GIT_ASKPASS',

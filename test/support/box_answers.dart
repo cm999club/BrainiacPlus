@@ -274,6 +274,23 @@ final Map<String, BoxTurn> kBoxTurns = {
     ),
     'Fatto: tre commit su `main`.',
   ),
+  'gitlab': _turn(
+    'Pubblica il progetto sul GitLab dello studio',
+    const ToolResult(
+      call: AgentToolCall(
+        tool: ToolType.github,
+        action: 'publish',
+        taskName: 'web/rete7',
+        server: 'git.example.com (GitLab)',
+      ),
+      ok: true,
+      output:
+          'Pubblicato su git.example.com (GitLab): web/rete7 (interno), '
+          'branch main, 12 commit.\n'
+          'Pagina: https://git.example.com/web/rete7',
+    ),
+    'È online: lo vede chi ha un account su quel server.',
+  ),
 };
 
 /// [turn] as the chat saves it.

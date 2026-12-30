@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -558,13 +559,12 @@ func TestRunningGatewayCutsPipeliningTokenlessClients(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			c, err := net.Dial("tcp", h)
+			c, err := dialSmallWindow(h)
 			if err != nil {
 				t.Errorf("%s: %v", name, err)
 				return
 			}
 			defer c.Close()
-			_ = c.(*net.TCPConn).SetReadBuffer(4096)
 			client := c.LocalAddr().(*net.TCPAddr).Port
 			// Una lettura di /proc/net/tcp può saltare una riga mentre la
 			// tabella cambia: «non c'è» vale solo due volte di fila.
@@ -587,6 +587,24 @@ func TestRunningGatewayCutsPipeliningTokenlessClients(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+}
+
+// dialSmallWindow apre una connessione col buffer di lettura piccolo già prima
+// del connect. Rimpicciolirlo dopo (SetReadBuffer) ritira una finestra già
+// promessa: il gateway ha in volo più di quanto il client ora accetta, il
+// kernel del client scarta come fuori finestra i suoi pacchetti, conferme
+// comprese, e il client ritrasmette a vuoto. Il gateway allora ha letto e
+// risposto a tutto e aspetta, niente è fermo in scrittura e niente è da
+// tagliare: circa una connessione su 350, misurato su Linux 6.18.
+func dialSmallWindow(addr string) (net.Conn, error) {
+	d := net.Dialer{Control: func(_, _ string, rc syscall.RawConn) error {
+		var set error
+		if err := rc.Control(func(fd uintptr) { set = setRcvBuf(fd, 4096) }); err != nil {
+			return err
+		}
+		return set
+	}}
+	return d.Dial("tcp", addr)
 }
 
 // cutFill è quanto può durare, al più, la fase in cui il gateway risponde e i

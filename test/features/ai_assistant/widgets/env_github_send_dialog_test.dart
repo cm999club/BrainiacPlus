@@ -80,6 +80,8 @@ class _Ops implements EnvGithubOps {
 
   @override
   Future<void> openSettings(String repo) async {}
+  @override
+  Future<void> openPage(Uri page) async {}
 
   @override
   Future<bool> installGh() async => false;

@@ -19,10 +19,13 @@ import '../../../core/services/git/safe_git.dart';
 import '../../../core/services/github/gh_client.dart';
 import '../../../core/services/github/gh_process.dart';
 import '../../../core/services/github/gh_publisher.dart';
+import '../../../core/git_hosts/publish_destination.dart';
 import '../../../core/services/github/github_destination.dart';
 import '../../../core/services/github/project_repo.dart';
 import '../../../core/services/process_runner.dart';
 import '../../ai_assistant/services/inference_gate.dart';
+import '../../connections/git/git_providers.dart'
+    show gitClockProvider, gitHostsProvider, gitHttpProvider;
 import '../../connections/github_app_login.dart' show githubAppTokenProvider;
 import '../../settings/providers/llm_client_provider.dart';
 import '../../settings/providers/model_params_provider.dart';
@@ -373,6 +376,7 @@ void refreshHistory(WidgetRef ref, String path) {
   ref.invalidate(workingChangesProvider(path));
   ref.invalidate(appStashesProvider(path));
   ref.invalidate(branchesProvider(path));
+  ref.invalidate(publishPlacesProvider(path));
 }
 
 /// The GPU gate «In breve» looks at before starting by itself.
@@ -380,11 +384,75 @@ final historyGateProvider = Provider<InferenceGate>(
   (ref) => ref.watch(inferenceGateProvider),
 );
 
-/// Where a publish of the project at a path would go, asked of GitHub each
-/// time the dialog opens. Read again after a login, and whenever someone
+/// Where the project at a path can be published: the service its `origin` is
+/// on, or every service it could start from. Read again when a server is
+/// connected, and whenever someone invalidates it.
+final publishPlacesProvider = FutureProvider.autoDispose
+    .family<List<PublishPlace>, String>((ref, path) async {
+      final accounts = ref.watch(gitHostsProvider);
+      final project = await readProjectRepo(
+        path,
+        ref.watch(historyGitProvider),
+      );
+      if (!project.isGitRoot) return const [PublishPlace.github];
+      return project.hasOrigin
+          ? [placeOfRemote(project.remote, accounts)]
+          : placesForNew(accounts);
+    });
+
+/// The service the project at a path is on; null while it is on none, or
+/// not known yet.
+final onlinePlaceProvider = Provider.autoDispose.family<PublishPlace?, String>((
+  ref,
+  path,
+) {
+  final places = ref.watch(publishPlacesProvider(path)).valueOrNull;
+  return places?.length == 1 && places!.single != PublishPlace.unknown
+      ? places.single
+      : null;
+});
+
+/// Where a publish of the project at a path would go on a service, asked of
+/// the service itself. Read again after a login, and whenever someone
 /// invalidates it.
+final publishDestinationProvider = FutureProvider.autoDispose
+    .family<PublishDestination, (String, PublishPlace)>((ref, key) async {
+      final (path, place) = key;
+      if (place.isGithub) {
+        return ref.watch(githubDestinationProvider(path).future);
+      }
+      final git = ref.watch(historyGitProvider);
+      final accounts = ref.watch(gitHostsProvider);
+      final open = ref.watch(gitHttpProvider);
+      final now = ref.watch(gitClockProvider)();
+      final project = await readProjectRepo(path, git);
+      if (place.server == null) {
+        return PublishDestination(
+          state: DestinationState.elsewhere,
+          place: place,
+        );
+      }
+      String? branch;
+      try {
+        final r = await git(['-C', path, 'branch', '--show-current']);
+        final said = r.stdout.trim();
+        branch = r.ok && said.isNotEmpty ? said : null;
+      } catch (_) {
+        branch = null;
+      }
+      return readHostDestination(
+        place,
+        origin: project.remote,
+        branch: branch,
+        account: accounts.where((a) => a.server == place.server).firstOrNull,
+        now: now,
+        open: open,
+      );
+    });
+
+/// The same on GitHub, which the app reaches through `gh`.
 final githubDestinationProvider = FutureProvider.autoDispose
-    .family<GithubDestination, String>((ref, path) {
+    .family<PublishDestination, String>((ref, path) {
       final token = ref.watch(githubAppTokenProvider);
       return readGithubDestination(
         path,

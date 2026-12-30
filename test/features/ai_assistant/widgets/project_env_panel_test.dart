@@ -134,6 +134,8 @@ class _Github implements EnvGithubOps {
 
   @override
   Future<void> openSettings(String repo) async {}
+  @override
+  Future<void> openPage(Uri page) async {}
 
   @override
   Future<bool> installGh() async => false;
@@ -993,7 +995,7 @@ void main() {
   testWidgets('a project without GitHub says so', (tester) async {
     await pump(tester);
     expect(
-      find.text('Il progetto non è su GitHub: pubblicalo dalla card GIT.'),
+      find.text('Il progetto non è ancora online: pubblicalo dalla card GIT.'),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('env-gh-badge-PORT')), findsNothing);
