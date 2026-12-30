@@ -84,6 +84,9 @@ import '../services/run_sandbox.dart';
 import '../../../core/services/agent_sandbox_store.dart';
 import '../services/agent_tool_executor.dart';
 import '../services/github_context.dart';
+import '../services/publish_tool.dart' show GitHostsAccess;
+import '../../connections/git/git_providers.dart'
+    show gitClockProvider, gitHostsProvider, gitHttpProvider;
 import '../../devices/providers/device_link_providers.dart'
     show agentPhoneTargetProvider;
 import '../services/agent_step_feed.dart';
@@ -159,6 +162,7 @@ import '../knowledge/knowledge_graph_controller.dart';
 import '../observability/metrics_providers.dart';
 import '../widgets/risky_command_dialog.dart';
 import '../models/interaction.dart';
+import '../models/publish_ask.dart' show ConfirmPublish;
 import '../services/chat_confirmations.dart';
 import '../services/chat_interactions.dart';
 import 'interaction_broker_provider.dart';
@@ -327,6 +331,11 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
         : githubBriefVia(container, runProject, offersTool: true),
     ghPublisher: GhPublisher.system(),
     ghAuth: () => container.read(ghAuthProvider.future),
+    gitHosts: (
+      accounts: () => container.read(gitHostsProvider),
+      open: container.read(gitHttpProvider),
+      now: container.read(gitClockProvider),
+    ),
     // Pacchetti: la conferma mostra intent.describe, l'attore è il
     // PackageService vero (pkexec, esiti misurati, 126 = annullato).
     confirmPackage: packageConfirmationVia(
@@ -340,6 +349,12 @@ final agentRunnerProvider = Provider<AgenticRunner>((ref) {
     // Soglia dalle impostazioni, e ogni giudizio finisce nel suo registro.
     assessRisk: ref.watch(riskCheckProvider(false)),
     confirmRiskyCommand: riskyConfirmationVia(
+      broker,
+      sessionKey: sessionKey,
+      fallbackDialog: confirmRiskyCommandDialog,
+      onRecord: recordInChat,
+    ),
+    confirmPublish: publishConfirmationVia(
       broker,
       sessionKey: sessionKey,
       fallbackDialog: confirmRiskyCommandDialog,
@@ -583,6 +598,7 @@ AgenticRunner buildAgenticRunner({
   CraftLinker? linkCraftApp,
   RiskyCommandCheck? assessRisk,
   ConfirmRiskyCommand? confirmRiskyCommand,
+  ConfirmPublish? confirmPublish,
   // Chi risponde alle domande di `ask`: solo la chat. Null = «decidi tu».
   AskPerson? askPerson,
   // Un compito dell'ufficio (O2): senza [askPerson], `ask` ferma il
@@ -635,6 +651,7 @@ AgenticRunner buildAgenticRunner({
   // lo strumento non viene offerto.
   GhPublisher? ghPublisher,
   Future<GhAuth> Function()? ghAuth,
+  GitHostsAccess? gitHosts,
 }) {
   final shell = ShellService();
   // Scope to the selected project, else an isolated sandbox where test apps
@@ -892,6 +909,7 @@ AgenticRunner buildAgenticRunner({
       ),
       ghPublisher: active == null ? null : ghPublisher,
       ghAuth: ghAuth,
+      gitHosts: gitHosts,
       // The skills of the project, read at every call (a skill saved
       // mid-conversation counts from the next step); Craft prompts for the
       // linked apps and the ones `apps tools` loaded in this run, like their
@@ -909,6 +927,7 @@ AgenticRunner buildAgenticRunner({
                 mcpRegistry.getPrompt(entry.server!, entry.prompt!.name, args),
       assessRisk: assessRisk,
       confirmRiskyCommand: confirmRiskyCommand,
+      confirmPublish: confirmPublish,
       askPerson: askPerson,
       suspendOnAsk: suspendOnAsk,
       // Commands run relative to the sandbox and are hard-capped so a

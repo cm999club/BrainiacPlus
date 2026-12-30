@@ -16,7 +16,7 @@ import 'package:path/path.dart' as p;
 
 import '../../model_params/model_profile.dart' show ParamLimits;
 import 'cloud_provider.dart';
-import '../trusted_tools.dart';
+import '../private_file.dart' show narrowToOwnerSync;
 import 'package:brainiac_plus/core/platform/user_home.dart';
 
 /// One project's cloud engine.
@@ -217,7 +217,7 @@ class CloudEngineStore {
         flush: true,
       );
       // The chmod of the system folders (review of 7a8aa9c6, merge-5).
-      if (!trustedChmodSync(tmp.path, '600')) {
+      if (!narrowToOwnerSync(tmp.path, '600')) {
         tmp.deleteSync();
         return false;
       }

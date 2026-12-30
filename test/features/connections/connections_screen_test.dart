@@ -221,11 +221,11 @@ void main() {
       ConnectionsSection? section,
       String? assistant,
     }) async {
-      // «Server MCP» is a long page (gateway, servers, clients): tall
-      // enough that the lazy list builds all of it.
+      // The panel, and «Server MCP» more (gateway, servers, clients), are
+      // long pages: tall enough that the lazy list builds all of it.
       tester.view.physicalSize = Size(
         900,
-        section == ConnectionsSection.mcpServers ? 4000 : 1400,
+        section == ConnectionsSection.mcpServers ? 4000 : 1600,
       );
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -295,7 +295,7 @@ void main() {
     ) async {
       await pump(tester);
 
-      expect(find.byKey(const ValueKey('connections.hub.github')), findsOne);
+      expect(find.byKey(const ValueKey('connections.hub.git')), findsOne);
       expect(
         find.byKey(const ValueKey('connections.hub.assistants')),
         findsOne,
@@ -333,8 +333,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('connections.menu')), findsOne);
-      // GitHub to start, on the right.
-      expect(find.byKey(const ValueKey('connections.pane.github.')), findsOne);
+      // Git to start, on the right.
+      expect(find.byKey(const ValueKey('connections.pane.git.')), findsOne);
 
       // The menu is longer than the window: it scrolls.
       final cursor = find.byKey(

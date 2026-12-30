@@ -102,6 +102,10 @@ class _CompactGitCardState extends ConsumerState<CompactGitCard> {
     final changes =
         ref.watch(workingChangesProvider(_path)).valueOrNull ?? const [];
     final ab = ref.watch(aheadBehindProvider(_path)).valueOrNull;
+    final online = ref.watch(onlinePlaceProvider(_path));
+    // A branch that was never sent has nothing to compare with: what counts
+    // is that it has versions.
+    final waiting = ab == null ? page.commits.isNotEmpty : ab.ahead > 0;
     final now = DateTime.now();
     final n = changes.length;
 
@@ -184,7 +188,7 @@ class _CompactGitCardState extends ConsumerState<CompactGitCard> {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (ab != null) ...[
+              if (ab != null)
                 Text(
                   context.l10n.historyAheadBehind(
                     '${ab.ahead}',
@@ -192,20 +196,24 @@ class _CompactGitCardState extends ConsumerState<CompactGitCard> {
                   ),
                   style: TextStyle(color: kTextDim, fontSize: 12),
                 ),
-                // Saved, and never left: there is no «Salva…» to pass by.
-                if (n == 0 && ab.ahead > 0 && trial == null)
-                  TextButton(
-                    key: const ValueKey('hist.card.publish'),
-                    onPressed: () =>
-                        showSaveVersion(context, _path, publish: true),
-                    child: Text(context.l10n.saveVPublishEllipsis),
-                  ),
+              // Saved, and never left: there is no «Salva…» to pass by.
+              if (n == 0 && waiting && trial == null)
+                TextButton(
+                  key: const ValueKey('hist.card.publish'),
+                  onPressed: () =>
+                      showSaveVersion(context, _path, publish: true),
+                  child: Text(context.l10n.saveVPublishEllipsis),
+                ),
+              if (ab != null)
                 TextButton(
                   key: const ValueKey('hist.update.open'),
                   onPressed: () => showUpdate(context, _path),
-                  child: Text(context.l10n.historyPullFromGithub),
+                  child: Text(
+                    online == null
+                        ? context.l10n.historyPull
+                        : context.l10n.historyPullFrom(online.name),
+                  ),
                 ),
-              ],
               OutlinedButton.icon(
                 key: const ValueKey('hist.card.open'),
                 onPressed: _open,

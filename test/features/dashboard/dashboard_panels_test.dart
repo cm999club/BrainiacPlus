@@ -94,7 +94,10 @@ void main() {
           agentRunsProvider.overrideWithValue(const []),
           workspaceProjectsProvider.overrideWith((ref) async => const []),
         ],
-        child: const MaterialApp(home: Scaffold(body: ProjectsPanel())),
+        // Its real place scrolls (the detached window's list).
+        child: const MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: ProjectsPanel())),
+        ),
       ),
     );
     await tester.pumpAndSettle();

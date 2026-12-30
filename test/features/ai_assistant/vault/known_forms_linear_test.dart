@@ -53,6 +53,16 @@ final List<HostileForm> forms = [
     },
   ),
   (
+    name: 'GitLab',
+    sample: 'glpat-${'A1b2C3d4E5' * 3}.01.0a1b2c3d4',
+    texts: {
+      'glpat- glued': repeated('glpat-'),
+      'one short': repeated('.glpat-${'a' * 19}'),
+      'dots': (size) => 'glpat-${'a' * 20}${'.' * size}',
+      'parts': (size) => 'glpat-${'a' * 20}${'.a' * (size ~/ 2)}!',
+    },
+  ),
+  (
     name: 'sbp_',
     sample: 'sbp_${'a1b2c3d4e5' * 4}',
     texts: {

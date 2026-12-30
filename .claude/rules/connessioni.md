@@ -16,8 +16,8 @@ paths:
 
 Ciò che l'app collega dalla pagina «Connessioni»: servizi locali, WhatsApp,
 n8n, SEO, Google, Echo, Instagram, 3D. Codice in `lib/core/<servizio>/` (Dart puro)
-e `lib/features/connections/<servizio>/`. GitHub e client del gateway hanno le
-loro regole (`github.md`, `gateway.md`).
+e `lib/features/connections/<servizio>/`. Git, GitHub, GitLab e i client del
+gateway hanno le loro regole (`github.md`, `gateway.md`).
 
 ## Da non rompere
 

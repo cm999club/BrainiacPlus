@@ -1,45 +1,50 @@
-/// The second and third step of «Anche su GitHub»: what is about to leave,
+/// The second and third step of publishing with «Salva versione»: what is about to leave,
 /// with a yes that is asked every time, and how it went (spec
 /// 2026-12-27-save-version §4).
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../core/git_hosts/git_host.dart';
+import '../../../../../core/git_hosts/publish_destination.dart';
 import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/services/github/gh_publisher.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../widgets/hud/hud_theme.dart';
 import '../history_style.dart';
-import 'destination_card.dart';
+import 'destination_parts.dart';
 
 /// Everything a publish needs, fixed before the person says yes: what they
 /// read is what happens.
 class PublishPlan {
   const PublishPlan({
+    required this.place,
     required this.facts,
     required this.repo,
-    required this.isPrivate,
+    required this.visibility,
     required this.isNew,
     this.login,
-    this.prBase,
-    this.prNumber,
+    this.requestBase,
+    this.requestNumber,
   });
+
+  final PublishPlace place;
 
   final OutgoingFacts facts;
 
-  /// `owner/name`, or the server when it is not GitHub.
+  /// `owner/name`, or the server when nobody can say more.
   final String repo;
-  final bool? isPrivate;
+  final RepoVisibility? visibility;
 
   /// The repository is made, or connected, by this publish.
   final bool isNew;
   final String? login;
 
-  /// The branch a pull request can go to; null when there is none to open.
-  final String? prBase;
+  /// The branch a request can go to; null when there is none to open.
+  final String? requestBase;
 
-  /// The pull request this publish updates.
-  final int? prNumber;
+  /// The open request this publish updates.
+  final int? requestNumber;
 }
 
 const int _kShown = 6;
@@ -70,12 +75,13 @@ class PublishStep extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              PlaceMark(plan.place, size: 16),
               Text(
                 plan.repo,
                 key: const ValueKey('hist.publish.repo'),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              VisibilityBadge(plan.isPrivate),
+              VisibilityBadge(plan.visibility),
               if (plan.isNew)
                 Text(
                   l10n.saveVNewRepoTag,
@@ -86,16 +92,22 @@ class PublishStep extends StatelessWidget {
         ),
         FactRow(
           l10n.saveVWhoReads,
-          Text(switch (plan.isPrivate) {
-            true => l10n.saveVReadersPrivate,
-            false => l10n.saveVReadersPublic,
-            null => l10n.saveVReadersUnknown,
+          Text(switch (plan.visibility) {
+            RepoVisibility.private => l10n.saveVReadersPrivate,
+            RepoVisibility.internal => l10n.saveVReadersInternal(
+              plan.place.name,
+            ),
+            RepoVisibility.public => l10n.saveVReadersPublic,
+            null => l10n.saveVReadersUntold(plan.place.name),
           }),
         ),
         FactRow(l10n.saveVBranch, Text(f.branch)),
         if (plan.login != null) FactRow(l10n.ghcRowAccount, Text(plan.login!)),
-        if (plan.prNumber != null)
-          FactRow(l10n.saveVPr, Text(l10n.saveVPrUpdated('${plan.prNumber}'))),
+        if (plan.requestNumber != null)
+          FactRow(
+            requestLabel(l10n, plan.place),
+            Text(l10n.saveVPrUpdated('${plan.requestNumber}')),
+          ),
         FactRow(
           l10n.saveVLeaves,
           Column(
@@ -172,7 +184,7 @@ class PublishStep extends StatelessWidget {
               ],
             ),
           ),
-        if (plan.prBase != null)
+        if (plan.requestBase != null)
           CheckboxListTile(
             key: const ValueKey('hist.publish.pr'),
             contentPadding: EdgeInsets.zero,
@@ -181,11 +193,14 @@ class PublishStep extends StatelessWidget {
             value: openPr,
             onChanged: onOpenPr == null ? null : (v) => onOpenPr!(v == true),
             title: Text(
-              l10n.saveVOpenPr(plan.prBase!),
+              l10n.saveVOpenRequest(
+                requestWord(l10n, plan.place),
+                plan.requestBase!,
+              ),
               style: const TextStyle(color: kText, fontSize: 13.5),
             ),
             subtitle: Text(
-              l10n.saveVOpenPrHint(plan.prBase!),
+              l10n.saveVOpenPrHint(plan.requestBase!),
               style: TextStyle(color: kTextDim, fontSize: 12.5),
             ),
           ),
@@ -196,15 +211,18 @@ class PublishStep extends StatelessWidget {
 
 /// How the publish went.
 class PublishResult {
-  const PublishResult.ok({required this.url, this.prUrl, this.note})
+  const PublishResult.ok({required this.url, this.requestUrl, this.note})
     : ok = true;
 
   /// The version is saved; why it did not leave.
-  const PublishResult.failed(this.note) : ok = false, url = null, prUrl = null;
+  const PublishResult.failed(this.note)
+    : ok = false,
+      url = null,
+      requestUrl = null;
 
   final bool ok;
   final Uri? url;
-  final Uri? prUrl;
+  final Uri? requestUrl;
   final String? note;
 }
 
@@ -213,9 +231,11 @@ class ResultStep extends StatelessWidget {
     super.key,
     required this.result,
     required this.onOpen,
+    this.place = PublishPlace.github,
     this.repo,
   });
   final PublishResult result;
+  final PublishPlace place;
   final String? repo;
   final ValueChanged<Uri> onOpen;
 
@@ -238,7 +258,7 @@ class ResultStep extends StatelessWidget {
                 ? repo == null
                       ? l10n.historySavedAndPublished
                       : l10n.saveVPublishedOn(repo!)
-                : l10n.saveVSavedNotSent,
+                : l10n.saveVNotArrived(place.name),
             key: ValueKey(r.ok ? 'hist.publish.ok' : 'hist.publish.failed'),
             textAlign: TextAlign.center,
             style: const TextStyle(
@@ -276,18 +296,18 @@ class ResultStep extends StatelessWidget {
                   ),
                   onPressed: () => onOpen(r.url!),
                   icon: const Icon(AppIcons.externalLink, size: 14),
-                  label: Text(l10n.ghOpenOnGithub),
+                  label: Text(l10n.saveVOpenOn(place.name)),
                 ),
-                if (r.prUrl != null)
+                if (r.requestUrl != null)
                   OutlinedButton.icon(
                     key: const ValueKey('hist.publish.openPr'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
                       side: const BorderSide(color: HudTheme.violetSoft),
                     ),
-                    onPressed: () => onOpen(r.prUrl!),
+                    onPressed: () => onOpen(r.requestUrl!),
                     icon: const Icon(AppIcons.gitBranch, size: 14),
-                    label: Text(l10n.saveVSeePr),
+                    label: Text(l10n.saveVSeeRequest(requestWord(l10n, place))),
                   ),
               ],
             ),

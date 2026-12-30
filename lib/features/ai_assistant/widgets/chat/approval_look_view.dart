@@ -12,6 +12,7 @@ import '../../models/interaction.dart';
 import 'package:brainiac_plus/core/l10n/l10n.dart';
 
 import 'card_action_bar.dart';
+import 'publish_ask_view.dart';
 
 /// Un'approvazione col suo aspetto ([InteractionLook]): in testa l'icona di
 /// cosa si approva, la riga «di cosa» e il livello di rischio; sotto il
@@ -73,6 +74,10 @@ class ApprovalLookView extends StatefulWidget {
       logos: const [ServiceLogo.instagram],
       size: size + 2,
     ),
+    InteractionSubject.publish => ServiceMark(
+      logos: const [ServiceLogo.git],
+      size: size + 2,
+    ),
   };
 
   static Color riskColor(InteractionRisk risk) => switch (risk) {
@@ -114,7 +119,9 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
           const SizedBox(height: 10),
           content,
         ],
-        if (_look.note case final note? when note.trim().isNotEmpty) ...[
+        // Of a publish the facts are already drawn, one by one.
+        if (_look.note case final note?
+            when _look.publish == null && note.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
           Text(
             note.trim(),
@@ -170,7 +177,10 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     ],
   );
 
-  Widget _subjectIcon() => ApprovalLookView.subjectIcon(_look.subject, _tone);
+  Widget _subjectIcon() => switch (_look.publish) {
+    final ask? => ServiceMark(logos: [publishLogo(ask)], size: 20),
+    null => ApprovalLookView.subjectIcon(_look.subject, _tone),
+  };
 
   Widget _riskPill(BuildContext context) {
     final danger = _look.risk == InteractionRisk.danger;
@@ -210,10 +220,12 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     if (_look.instagram case (:final post, :final before)?) {
       return InstagramAskedPost(post: post, before: before, still: 150);
     }
+    if (_look.publish case final ask?) return PublishAskView(ask);
     final code = _look.code;
     if (code == null || code.isEmpty) return null;
     return switch (_look.subject) {
-      InteractionSubject.command => _terminal(code),
+      InteractionSubject.command ||
+      InteractionSubject.publish => _terminal(code),
       InteractionSubject.mcp => _arguments(code),
       InteractionSubject.whatsapp => _bubble(code),
       InteractionSubject.package => _chip(code),
@@ -388,9 +400,13 @@ class _ApprovalLookViewState extends State<ApprovalLookView> {
     offerAlways: _r.offerAlways,
     onAnswer: widget.onAnswer,
     // What the click does, and that it does it now.
-    once: _look.subject == InteractionSubject.instagram
-        ? context.l10n.igConfirmGo
-        : null,
+    once: switch (_look.subject) {
+      InteractionSubject.instagram => context.l10n.igConfirmGo,
+      InteractionSubject.publish when _look.publish?.first ?? true =>
+        context.l10n.publishAskGo,
+      InteractionSubject.publish => context.l10n.publishAskPush,
+      _ => null,
+    },
   );
 }
 

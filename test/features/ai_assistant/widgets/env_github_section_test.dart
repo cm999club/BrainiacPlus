@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/git_hosts/publish_destination.dart';
 import 'package:brainiac_plus/core/widgets/glass/glass_kit.dart';
 import 'package:brainiac_plus/core/services/cloud/project_env_file.dart';
 import 'package:brainiac_plus/core/services/github/gh_secrets.dart';
@@ -104,7 +106,31 @@ void main() {
     expect(find.byKey(const ValueKey('env-gh-install')), findsOneWidget);
   });
 
-  testWidgets('gh mancante: Installa (apt)', (tester) async {
+  testWidgets('su un altro servizio: lo dice, col suo logo e la sua pagina', (
+    tester,
+  ) async {
+    final place = PublishPlace.host(GitServer.gitlabCom, GitHostKind.gitlab);
+    final taps = await pump(
+      tester,
+      EnvGithubSnapshot(
+        reach: GithubReach.elsewhere,
+        place: place,
+        page: Uri.parse('https://gitlab.com/a/b/-/settings/ci_cd'),
+      ),
+    );
+    expect(find.text('GITLAB'), findsOneWidget);
+    expect(find.textContaining('Il progetto è su GitLab.'), findsOneWidget);
+    expect(find.textContaining('gh '), findsNothing);
+    await tester.tap(find.text('Apri le variabili su GitLab'));
+    expect(taps, ['open']);
+    await pump(
+      tester,
+      EnvGithubSnapshot(reach: GithubReach.elsewhere, place: place),
+    );
+    expect(find.byKey(const ValueKey('env-gh-elsewhere')), findsNothing);
+  });
+
+  testWidgets('gh mancante: un clic lo installa', (tester) async {
     final taps = await pump(
       tester,
       const EnvGithubSnapshot(reach: GithubReach.ghMissing),
@@ -116,7 +142,10 @@ void main() {
 
   testWidgets('non collegato, senza repo, errore', (tester) async {
     await pump(tester, const EnvGithubSnapshot(reach: GithubReach.notLoggedIn));
-    expect(find.text('GitHub non è collegato: nel terminale'), findsOneWidget);
+    expect(
+      find.textContaining('GitHub non è collegato: accedi da'),
+      findsOneWidget,
+    );
     expect(find.text('gh auth login'), findsOneWidget);
 
     await pump(
@@ -124,7 +153,7 @@ void main() {
       const EnvGithubSnapshot(reach: GithubReach.noRepo, login: 'cm999club'),
     );
     expect(
-      find.text('Il progetto non è su GitHub: pubblicalo dalla card GIT.'),
+      find.text('Il progetto non è ancora online: pubblicalo dalla card GIT.'),
       findsOneWidget,
     );
 

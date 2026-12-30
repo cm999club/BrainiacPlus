@@ -186,6 +186,12 @@ var clientTokenRE = regexp.MustCompile(`bpgw_[A-Za-z0-9_-]{43}`)
 // 36 o più caratteri, o `github_pat_` e 60 o più. `\b` davanti, come in Dart.
 var githubTokenRE = regexp.MustCompile(`\b(?:gh[uorps]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})`)
 
+// gitlabTokenRE è un token di GitLab, con la stessa forma che nasconde il
+// cuore Dart (`_gitlabToken` in gateway_secret_scrubber.dart): `glpat-` e gli
+// altri prefissi `gl…-` di docs.gitlab.com/security/tokens, 20 o più caratteri
+// e, nei più nuovi, una parte dopo il punto.
+var gitlabTokenRE = regexp.MustCompile(`\bgl(?:pat|oas|dt|rtr?|cbt|ptt|ft|imt|agent|wt|soat|ffct|hcat|jsrt)-[A-Za-z0-9_-]{20,}(?:\.[A-Za-z0-9_-]+)*`)
+
 // ageKeyRE è una chiave segreta age (`AGE-SECRET-KEY-1` e 58 caratteri
 // Bech32), in qualunque maiuscola/minuscola, come fa il cuore Dart.
 var ageKeyRE = regexp.MustCompile(`(?i)AGE-SECRET-KEY-1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{58}`)
@@ -501,7 +507,7 @@ func redactPEM(raw []byte) []byte {
 }
 
 // secretMarks: ogni forma che il secondo strato nasconde contiene almeno uno
-// di questi byte (`bpgw_`, `ghp_`…, `github_pat_`, `AGE-SECRET-KEY-1`,
+// di questi byte (`bpgw_`, `ghp_`…, `github_pat_`, `glpat-`…, `AGE-SECRET-KEY-1`,
 // `-----BEGIN `). Un testo che non ne ha, come il base64 standard di
 // un'immagine (A-Z a-z 0-9 + / =), non può contenerne nessuna e non si scorre
 // con le regole: uno screenshot da qualche MB non paga centinaia di ms.
@@ -515,6 +521,7 @@ func scrubString(s string) string {
 	}
 	s = clientTokenRE.ReplaceAllString(s, redactedToken)
 	s = githubTokenRE.ReplaceAllString(s, redactedToken)
+	s = gitlabTokenRE.ReplaceAllString(s, redactedToken)
 	s = ageKeyRE.ReplaceAllString(s, redactedAgeKey)
 	return string(redactPEM([]byte(s)))
 }

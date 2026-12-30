@@ -34,6 +34,8 @@ const Set<String> kWindowsTrustedNames = {
   'git',
   'git-lfs',
   'ssh',
+  'ssh-keygen',
+  'ssh-keyscan',
   'gh',
   'age',
   'age-keygen',

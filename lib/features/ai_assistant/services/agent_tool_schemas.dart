@@ -710,23 +710,30 @@ class AgentToolSchemas {
     // Breve anche questo: è prefill a ogni chiamata della chat.
     _tool(
       'github',
-      'GitHub through the machine\'s logged-in gh (see GITHUB in the '
-          'context). status = account, repo, branch, commits to push. '
-          'publish = create the repo under the user\'s account and push '
-          '(name, no owner; private unless the user asked for public). '
-          'push = push the current branch to origin. publish and push ask '
-          'the user first; never ask for a token or a repo URL.',
+      'Puts the project online: GitHub, or a GitLab or other Git server '
+          'the user connected (see GITHUB and GIT in the context). status = '
+          'accounts, repo, branch, commits to push. publish = create the '
+          'repo under the user\'s account and push (private unless the user '
+          'asked for public). push = push the current branch to origin, '
+          'wherever it is. publish and push ask the user first; never ask '
+          'for a token or a repo URL.',
       {
         'action': {
           'type': 'string',
           'enum': ['status', 'publish', 'push'],
           'description': 'status | publish | push',
         },
-        'name': _string('publish: the new repo name, e.g. "ferrostudio-roma".'),
+        'name': _string(
+          'publish: the new repo name, e.g. "ferrostudio-roma"; not on '
+          'GitHub also "group/name".',
+        ),
+        'server': _string('publish: a service of GIT; empty = GitHub.'),
         'visibility': {
           'type': 'string',
-          'enum': ['private', 'public'],
-          'description': 'publish: private (default) or public.',
+          'enum': ['private', 'internal', 'public'],
+          'description':
+              'publish: private (default) or public; internal only on a '
+              'company\'s GitLab.',
         },
       },
       required: ['action'],

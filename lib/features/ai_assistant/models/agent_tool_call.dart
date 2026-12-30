@@ -223,8 +223,12 @@ class AgentToolCall {
   /// the shape belongs to the MCP server's own schema, not to this model.
   final String? mcpArguments;
 
-  /// github publish: «private» (il default) o «public».
+  /// github publish: «private» (il default), «public», o «internal» sul
+  /// GitLab di un'azienda.
   final String? visibility;
+
+  /// github publish: su quale servizio collegato; vuoto = GitHub.
+  final String? server;
 
   /// ask: le domande come JSON grezzo (`questions`, o la forma breve
   /// `question` + `options`), lette da `parseAskQuestions`.
@@ -286,6 +290,7 @@ class AgentToolCall {
     this.mcpArguments,
     this.askJson,
     this.visibility,
+    this.server,
     this.skillName,
     this.skillArgsJson,
     this.ref,

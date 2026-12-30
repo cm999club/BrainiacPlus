@@ -14,6 +14,7 @@ import '../../../../core/services/service_logo.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/glass/glass_kit.dart';
 import '../../../../core/widgets/service_mark.dart';
+import '../../../connections/git/git_words.dart' show gitKindLogo;
 import '../../../connections/git_github_info.dart';
 import 'env_github_ops.dart';
 
@@ -126,7 +127,15 @@ class EnvGithubSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const ServiceMark(logos: [ServiceLogo.github], size: 16, gap: 8),
+              ServiceMark(
+                logos: [
+                  s?.place.kind == null
+                      ? ServiceLogo.github
+                      : gitKindLogo(s!.place.kind!),
+                ],
+                size: 16,
+                gap: 8,
+              ),
               Flexible(
                 child: Text(
                   _titleOf(s, t),
@@ -149,7 +158,8 @@ class EnvGithubSection extends StatelessWidget {
   }
 
   String _titleOf(EnvGithubSnapshot? s, AppLocalizations t) {
-    if (s == null || s.repo == null) return 'GITHUB';
+    if (s == null) return 'GITHUB';
+    if (s.repo == null) return s.place.name.toUpperCase();
     return [
       'GITHUB',
       s.repo!,
@@ -162,12 +172,25 @@ class EnvGithubSection extends StatelessWidget {
 
   List<Widget> _body(EnvGithubSnapshot s, AppLocalizations t) {
     switch (s.reach) {
+      case GithubReach.elsewhere:
+        return [
+          Text(t.envElsewhere(s.place.name), style: _small),
+          if (s.page != null) ...[
+            const SizedBox(height: 12),
+            GlassButton(
+              key: const ValueKey('env-gh-elsewhere'),
+              label: t.envElsewhereOpen(s.place.name),
+              icon: AppIcons.externalLink,
+              onPressed: onOpen,
+            ),
+          ],
+        ];
       case GithubReach.ghMissing:
         return [
           Text(s.error ?? t.ghNotInstalled, style: _small),
           GlassButton(
             key: const ValueKey('env-gh-install'),
-            label: t.ghInstallApt,
+            label: t.ghInstallGh,
             icon: AppIcons.download,
             onPressed: onInstall,
           ),

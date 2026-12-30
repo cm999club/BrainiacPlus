@@ -95,7 +95,7 @@ void main() {
         ),
       );
       final p = await sau.previewUpdate(root);
-      expect(p.error, 'Non riesco a leggere GitHub: timeout');
+      expect(p.error, 'Non riesco a leggere il progetto online: timeout');
     });
   });
 }

@@ -4,6 +4,8 @@ import 'package:brainiac_plus/core/git_history/branch_ops.dart';
 import 'package:brainiac_plus/core/git_history/history_reader.dart';
 import 'package:brainiac_plus/core/git_history/save_and_update.dart';
 import 'package:brainiac_plus/core/git_history/time_travel.dart';
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/git_hosts/publish_destination.dart';
 import 'package:brainiac_plus/core/services/git/safe_git.dart';
 import 'package:brainiac_plus/core/services/github/gh_publisher.dart';
 import 'package:brainiac_plus/core/services/github/project_repo.dart';
@@ -491,7 +493,7 @@ void main() {
         explainPushFailure(
           ' ! [rejected]        main -> main (non-fast-forward)\n',
         ),
-        kPushBehindText,
+        pushBehindText(PublishPlace.github),
       );
       expect(explainPushFailure('fatal: other'), contains('fatal: other'));
       expect(
@@ -511,6 +513,116 @@ void main() {
         contains('«Workflows»'),
       );
       expect(explainPushFailure('timeout'), contains('non risponde'));
+    });
+  });
+
+  group('what a Git server says of a push, in words', () {
+    final gitlab = PublishPlace.host(
+      GitServer.parse('git.example.com'),
+      GitHostKind.gitlab,
+    );
+    final gitea = PublishPlace.host(
+      GitServer.parse('git.example.com'),
+      GitHostKind.gitea,
+    );
+    // Word for word from GitLab 19.7 and Gitea 29.
+    for (final (what, place, stderr, words) in [
+      (
+        'a protected branch (GitLab)',
+        gitlab,
+        'remote: GitLab: You are not allowed to push code to protected '
+            'branches on this project.\n'
+            ' ! [remote rejected] main -> main (pre-receive hook declined)',
+        ['protetto', 'merge request'],
+      ),
+      (
+        'a protected branch (Gitea)',
+        gitea,
+        'remote: \nremote: error:        \nremote: error: Not allowed to '
+            'push to protected branch main        \n'
+            ' ! [remote rejected] main -> main (pre-receive hook declined)',
+        ['protetto', 'pull request'],
+      ),
+      (
+        'a token taken back (GitLab)',
+        gitlab,
+        'remote: HTTP Basic: Access denied. If a password was provided for '
+            'Git authentication, the password was incorrect\n'
+            "fatal: Authentication failed for 'https://git.example.com/a/b/'",
+        ['non accetta il token'],
+      ),
+      (
+        'a token taken back (Gitea)',
+        gitea,
+        'remote: Failed to authenticate user\n'
+            "fatal: Authentication failed for 'https://git.example.com/a/b/'",
+        ['non accetta il token'],
+      ),
+      (
+        'an archived project (GitLab)',
+        gitlab,
+        "remote: You can't push code to an archived project.\n"
+            "fatal: unable to access 'https://git.example.com/a/b.git/': The "
+            'requested URL returned error: 403',
+        ['archiviato'],
+      ),
+      (
+        'an archived repository (Gitea)',
+        gitea,
+        'remote: This repo is archived. You can view files and clone it, but '
+            'cannot push or open issues/pull-requests.\n'
+            "fatal: unable to access 'https://git.example.com/a/b.git/': The "
+            'requested URL returned error: 403',
+        ['archiviato'],
+      ),
+      (
+        'no right to write',
+        gitlab,
+        'remote: You are not allowed to push code to this project.\n'
+            "fatal: unable to access 'https://git.example.com/a/b.git/': The "
+            'requested URL returned error: 403',
+        ['ruolo'],
+      ),
+      (
+        'a key nobody knows there',
+        gitlab,
+        'git@git.example.com: Permission denied (publickey).',
+        ['Chiavi SSH'],
+      ),
+      (
+        'a server never met over ssh',
+        gitlab,
+        'Host key verification failed.',
+        ['Server che riconosci'],
+      ),
+      (
+        'a certificate of a company',
+        gitlab,
+        "fatal: unable to access 'https://git.example.com/a/b/': SSL "
+            'certificate problem: self-signed certificate in chain',
+        ['certificato'],
+      ),
+    ]) {
+      test(what, () {
+        final said = explainPushFailure(stderr, place: place);
+        for (final w in words) {
+          expect(said, contains(w));
+        }
+        expect(said, contains('git.example.com'));
+        expect(said, isNot(contains('GitHub')));
+        expect(said, isNot(contains('--force')));
+      });
+    }
+
+    test('an answer nobody foresaw: the server\'s own line, not the frame', () {
+      expect(
+        explainPushFailure(
+          'remote: \nremote: ====================\nremote: \n'
+          'remote: ERROR: The project is being moved.\nremote: \n',
+          place: gitlab,
+        ),
+        endsWith('ERROR: The project is being moved.'),
+      );
     });
   });
 
@@ -534,7 +646,12 @@ void main() {
       'né modello: escono così.',
     );
     expect(
-      describeOutgoing(facts, first: true, newName: 'app', public: true),
+      describeOutgoing(
+        facts,
+        first: true,
+        newName: 'app',
+        visibility: RepoVisibility.public,
+      ),
       startsWith('Pubblica su GitHub: nuovo repo PUBBLICO «app», branch main'),
     );
   });

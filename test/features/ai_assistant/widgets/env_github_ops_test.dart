@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
 import 'package:brainiac_plus/core/services/github/gh_secrets.dart';
 import 'package:brainiac_plus/core/services/github/github_env_sync_store.dart';
 import 'package:brainiac_plus/core/services/process_runner.dart';
@@ -119,7 +120,9 @@ void main() {
       _Gh(ready),
       origin: 'https://gitlab.com/o/r.git',
     ).read(project.path);
-    expect(gitlab.reach, GithubReach.noRepo);
+    // On another service gh is not even asked: its page is offered instead.
+    expect(gitlab.reach, GithubReach.elsewhere);
+    expect(gitlab.place.name, 'GitLab');
 
     final failing = _Gh({
       ...ready,
@@ -262,6 +265,38 @@ void main() {
     });
     expect(await ops(gh).environments('o/r'), ['production']);
     expect(await ops(_Gh({})).environments('o/r'), isEmpty);
+  });
+
+  test('the variables of a project elsewhere: whose page, and where', () async {
+    Future<EnvGithubSnapshot> at(
+      String origin, [
+      List<GitHostAccount> accounts = const [],
+    ]) => ProcessEnvGithubOps(
+      gh: _Gh(const {}).call,
+      git: git(origin: origin),
+      store: store,
+      accounts: () => accounts,
+    ).read(project.path);
+
+    expect(
+      '${(await at('git@gitlab.com:studio/web/app.git')).page}',
+      'https://gitlab.com/studio/web/app/-/settings/ci_cd'
+          '#js-cicd-variables-settings',
+    );
+    final own = GitHostAccount(
+      kind: GitHostKind.gitea,
+      server: GitServer.parse('git.example.com'),
+      username: 'ada',
+      token: 'made-up-token',
+    );
+    expect(
+      '${(await at('https://x:y@git.example.com/a/b', [own])).page}',
+      'https://git.example.com/a/b/settings/actions/secrets',
+    );
+    // Nobody knows what this server is: its name, and no invented page.
+    final unknown = await at('https://git.example.com/a/b');
+    expect(unknown.reach, GithubReach.elsewhere);
+    expect(unknown.page, isNull);
   });
 
   test('openSettings opens the secrets page of the repo', () async {

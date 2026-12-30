@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../git_hosts/git_host.dart' show RepoVisibility;
+import '../../git_hosts/git_host_api.dart' show GitHostRepo;
 import '../process_runner.dart';
 import 'gh_process.dart';
 
@@ -607,6 +609,59 @@ class GhClient {
     }
     return false;
   }
+
+  /// The repositories the person touched last, newest first: with the app's
+  /// token, only those where the app is installed.
+  Future<List<GitHostRepo>> recentRepos({int limit = 4}) async {
+    final json = await _json([
+      'api',
+      'user/repos?sort=pushed&direction=desc&per_page=$limit',
+    ]);
+    if (json is! List) throw GhCallFailed('gh: unexpected answer');
+    final out = <GitHostRepo>[];
+    for (final e in json) {
+      if (e is! Map) continue;
+      final path = e['full_name'];
+      final page = e['html_url'];
+      if (path is! String || !isGithubRepoName(path)) continue;
+      if (page is! String || !isGithubWebUrl(page)) continue;
+      final pushed = e['pushed_at'];
+      final branch = e['default_branch'];
+      out.add(
+        GitHostRepo(
+          path: path,
+          page: Uri.parse(page),
+          visibility: switch (e['visibility']) {
+            'public' => RepoVisibility.public,
+            'internal' => RepoVisibility.internal,
+            // Not said: the careful reading.
+            _ =>
+              e['private'] == false
+                  ? RepoVisibility.public
+                  : RepoVisibility.private,
+          },
+          defaultBranch: branch is String ? branch : null,
+          archived: e['archived'] == true,
+          lastActivity: pushed is String ? DateTime.tryParse(pushed) : null,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// The address GitHub signs with for who keeps theirs private
+  /// (`ID+login@users.noreply.github.com`); null when it does not say who is
+  /// asking.
+  Future<String?> privateEmail() async {
+    final json = await _json(const ['api', 'user']);
+    final id = json is Map ? json['id'] : null;
+    final login = json is Map ? json['login'] : null;
+    return id is int && login is String && _login.hasMatch(login)
+        ? '$id+$login@users.noreply.github.com'
+        : null;
+  }
+
+  static final _login = RegExp(r'^[A-Za-z0-9][A-Za-z0-9-]*$');
 
   /// The open pull request that [branch] of [repo] already feeds, or null.
   Future<GhBranchPr?> openPrOf(String repo, String branch) async {

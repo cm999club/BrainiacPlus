@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:brainiac_plus/core/git_hosts/git_host.dart';
+import 'package:brainiac_plus/core/git_hosts/publish_destination.dart';
 import 'package:brainiac_plus/core/instagram/instagram_post.dart';
 import 'package:brainiac_plus/core/instagram/instagram_store.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/interaction.dart';
 import 'package:brainiac_plus/features/ai_assistant/models/package_intent.dart';
+import 'package:brainiac_plus/features/ai_assistant/models/publish_ask.dart';
 import 'package:brainiac_plus/features/ai_assistant/services/agent_tool_executor.dart'
     show McpConfirmation;
 import 'package:brainiac_plus/features/ai_assistant/services/browser_interaction.dart';
@@ -177,6 +180,100 @@ void main() {
       );
       expect(await f, isTrue);
       expect(fallback, 0);
+    });
+  });
+
+  group('a publish', () {
+    PublishAsk ask({
+      bool first = true,
+      int commits = 3,
+      RepoVisibility visibility = RepoVisibility.private,
+    }) => PublishAsk(
+      place: PublishPlace.host(
+        GitServer.parse('git.example.com'),
+        GitHostKind.gitlab,
+      ),
+      login: 'ada',
+      repo: 'web/app',
+      branch: 'main',
+      commits: commits,
+      first: first,
+      visibility: visibility,
+      command: 'git push -u origin main',
+      reason: 'Tutto quello che parte, a parole.',
+    );
+
+    Future<bool> fallback(String command, String why) async {
+      dialogs++;
+      return command == 'git push -u origin main';
+    }
+
+    Future<InteractionRequest> cardFor(PublishAsk a, ApprovalScope say) async {
+      final f = publishConfirmationVia(
+        broker,
+        sessionKey: () => 'p::s',
+        fallbackDialog: fallback,
+        onRecord: records.add,
+      )(a);
+      await Future<void>.delayed(Duration.zero);
+      final card = broker.pending.single;
+      broker.answer(card.id, InteractionAnswer(approval: say));
+      expect(await f, say == ApprovalScope.once);
+      return card;
+    }
+
+    test('says what goes where, once or no, the words kept', () async {
+      final card = await cardFor(ask(), ApprovalScope.once);
+      expect(card.title, 'pubblicare «web/app» su git.example.com (GitLab)');
+      expect(card.detail, 'Tutto quello che parte, a parole.');
+      expect(card.offerAlways, isFalse);
+      expect(card.look!.risk, InteractionRisk.caution);
+      expect(card.look!.publish!.repo, 'web/app');
+      expect(records.single.request.id, card.id);
+      expect(dialogs, 0);
+      // Of a card already answered the words stay, not the pieces.
+      final back = InteractionRequest.fromJson(card.toJson())!.look!;
+      expect(
+        (back.subject, back.note, back.code, back.publish),
+        (
+          InteractionSubject.publish,
+          card.detail,
+          'git push -u origin main',
+          null,
+        ),
+      );
+    });
+
+    test('new versions are counted; a no is a no', () async {
+      final many = await cardFor(ask(first: false), ApprovalScope.never);
+      expect(many.title, startsWith('mandare 3 commit a «web/app» su '));
+      final one = await cardFor(
+        ask(first: false, commits: 1),
+        ApprovalScope.never,
+      );
+      expect(one.title, startsWith('mandare 1 commit a «web/app» su '));
+    });
+
+    test('red only where a new repository opens to everybody', () async {
+      const all = RepoVisibility.public;
+      final fresh = await cardFor(ask(visibility: all), ApprovalScope.never);
+      expect(fresh.look!.risk, InteractionRisk.danger);
+      final known = await cardFor(
+        ask(first: false, visibility: all),
+        ApprovalScope.never,
+      );
+      expect(known.look!.risk, InteractionRisk.caution);
+    });
+
+    test('no chat on screen: the plain dialog, with the command', () async {
+      broker.removeViewer();
+      final said = await publishConfirmationVia(
+        broker,
+        sessionKey: () => 'p::s',
+        fallbackDialog: fallback,
+      )(ask());
+      expect((said, dialogs), (true, 1));
+      expect(broker.pending, isEmpty);
     });
   });
 

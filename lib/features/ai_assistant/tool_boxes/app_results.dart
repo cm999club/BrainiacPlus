@@ -5,6 +5,8 @@ library;
 
 import 'dart:convert';
 
+import '../../../core/git_hosts/git_host.dart' show RepoVisibility;
+import '../../../core/services/service_logo.dart';
 import '../../../core/supabase/sql_changes.dart';
 import '../models/agent_tool_call.dart';
 import '../models/tool_outcome.dart';
@@ -469,41 +471,78 @@ Uri? webLink(String raw) {
   return u.host.contains('.') && u.userInfo.isEmpty ? u : null;
 }
 
-class GitHubDone extends AppResult {
-  const GitHubDone({
+/// A project put online by the tool `github`, on GitHub or on a Git server
+/// of the person's.
+class PublishDone extends AppResult {
+  const PublishDone({
     required this.repo,
     required this.branch,
     required this.commits,
+    this.service = ServiceLogo.github,
+    String? where,
     this.published = false,
-    this.public,
-  });
+    this.visibility,
+    this.page,
+  }) : _where = where;
+
+  /// The logo of who has it.
+  final ServiceLogo service;
+
+  /// The server, when it is not GitHub: its name or its address.
+  final String? _where;
+  String get where => _where ?? service.label;
+
   final String repo;
   final String branch;
   final int commits;
 
   /// The repository was born now; otherwise commits were sent to it.
   final bool published;
-  final bool? public;
 
-  Uri? get link => RegExp(r'^[\w.-]+/[\w.-]+$').hasMatch(repo)
-      ? Uri.https('github.com', '/$repo')
-      : null;
+  /// Null when it was not said.
+  final RepoVisibility? visibility;
+
+  /// Its page, as the server gave it; GitHub's is made from [repo].
+  final Uri? page;
+
+  Uri? get link =>
+      page ??
+      (service == ServiceLogo.github &&
+              RegExp(r'^[\w.-]+/[\w.-]+$').hasMatch(repo)
+          ? Uri.https('github.com', '/$repo')
+          : null);
 }
 
-final _github = RegExp(
-  r'^(Pubblicato|Push fatto): (\S+?)(?: \((pubblico|privato)\))?, '
-  r'branch (.+), (\d+) commit\.$',
+/// The line `services/publish_tool.dart` answers with, and the page under
+/// it. GitHub is the one without «su …».
+final _online = RegExp(
+  r'^(Pubblicato|Push fatto)(?: su (\S+)( \(GitLab\))?)?: '
+  r'(\S+?)(?: \((pubblico|privato|interno)\))?, '
+  r'branch (.+), (\d+) commit\.(?:\nPagina: (https://\S+))?$',
 );
 
-AppResult? _gitHub(ToolOutcome o) {
-  final m = _github.firstMatch(o.output.trim());
+AppResult? _published(ToolOutcome o) {
+  final m = _online.firstMatch(o.output.trim());
   if (m == null) return null;
-  return GitHubDone(
-    repo: m[2]!,
-    branch: m[4]!,
-    commits: int.parse(m[5]!),
+  final where = m[2];
+  return PublishDone(
+    service: where == null
+        ? ServiceLogo.github
+        : m[3] != null || where == ServiceLogo.gitlab.label
+        ? ServiceLogo.gitlab
+        : ServiceLogo.git,
+    where: where,
+    repo: m[4]!,
+    branch: m[6]!,
+    commits: int.parse(m[7]!),
     published: m[1] == 'Pubblicato',
-    public: m[3] == null ? null : m[3] == 'pubblico',
+    visibility: switch (m[5]) {
+      'pubblico' => RepoVisibility.public,
+      'interno' => RepoVisibility.internal,
+      'privato' => RepoVisibility.private,
+      _ => null,
+    },
+    page: m[8] == null ? null : Uri.tryParse(m[8]!),
   );
 }
 
@@ -514,7 +553,7 @@ AppResult? readAppResult(ToolOutcome outcome) {
     ToolType.whatsapp => _whatsapp(outcome),
     ToolType.instagram => _instagram(outcome),
     ToolType.search => _web(outcome),
-    ToolType.github => _gitHub(outcome),
+    ToolType.github => _published(outcome),
     _ when isDatabaseOutcome(outcome) => _database(outcome),
     _ => null,
   };

@@ -30,19 +30,19 @@ comandi c'è `run-sandbox.md`.
 
 | Filtro | Nasconde | Si usa per |
 |---|---|---|
-| `scrubSecretValues` | i segreti veri: token del gateway, chiave age, forme note (`sk-…`, `AIza…`, `ghp_…`, `sbp_…`, `EAA…` di Meta, JWT, chiave privata PEM) e, con un progetto, i valori del suo `.env` che sembrano una chiave | testo della persona, prompt di sistema, regole e contesto del progetto, contesto della run, nota di ripresa, coda |
+| `scrubSecretValues` | i segreti veri: token del gateway, chiave age, forme note (`sk-…`, `AIza…`, `ghp_…`, `glpat-…`, `sbp_…`, `EAA…` di Meta, JWT, chiave privata PEM) e, con un progetto, i valori del suo `.env` che sembrano una chiave | testo della persona, prompt di sistema, regole e contesto del progetto, contesto della run, nota di ripresa, coda |
 | `scrubOutgoing` | lo stesso, più le righe `NOME=valore` e i valori del `.env` da 8 caratteri | risultati degli strumenti, allegati, risposte e risorse MCP (titoli delle chat compresi), ciò che una run registra o esporta, ricerca (anche la query di riserva), NotebookLM, export Obsidian |
 
 - `OllamaService` ne esegue uno ultimo su ogni messaggio prima dell'invio, ponte
   cloud compreso.
-- Il fronte Go oscura `bpgw_`, i token di GitHub, `AGE-SECRET-KEY` e le chiavi
-  PEM in risultati, risorse ed errori.
+- Il fronte Go oscura `bpgw_`, i token di GitHub e GitLab, `AGE-SECRET-KEY` e
+  le chiavi PEM in risultati, risorse ed errori.
 
 ## Cartelle segrete di `~/.brainiac`
 
 | Controllo | Cartelle |
 |---|---|
-| `isGatewaySecretPath` | `gateway`, `social`, `github`, `mcp_oauth`, `whatsapp`, `n8n`, `google`, `echo`, `expenses` |
+| `isGatewaySecretPath` | `gateway`, `social`, `github`, `git_hosts`, `mcp_oauth`, `whatsapp`, `n8n`, `google`, `echo`, `expenses` |
 | `isEnvVaultPath` | `env_vault` |
 | `isDeviceLinkPath` | `device_link` |
 

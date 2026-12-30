@@ -18,8 +18,8 @@ puro; UI in `features/dashboard/history/`.
   `time_travel_guard.dart`, dentro `AgentToolExecutor`.
 - Gli stash dell'app hanno messaggio `brainiac:` e si toccano solo per sha,
   mai per posizione: quelli della persona non si confondono.
-- Aggiornare è solo fast-forward; pubblicare chiede la stessa conferma dello
-  strumento GitHub. Un «Sincronizza» unico è stato tolto apposta.
+- Aggiornare è solo fast-forward; pubblicare, su GitHub, GitLab o un altro
+  server, chiede la stessa conferma dello strumento dell'agente. Un «Sincronizza» unico è stato tolto apposta.
 - «Salva versione» salva sempre prima sul computer; pubblicare è un secondo
   passo che mostra che cosa parte, dove e chi lo vede, e chiede ogni volta.
 - Un file che `.gitignore` copre resta fuori anche se git lo segue (utente,

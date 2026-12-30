@@ -46,8 +46,11 @@ library;
 ///   `sb_secret_…` di un progetto; 2026-12-26);
 /// - 9 = come l'8, più le chiavi di Meta per forma (`EAA…`, `IGAA…`, `IGQ…`)
 ///   e la chiave di Instagram dell'app (`~/.brainiac/social`) fra i valori
-///   noti (2026-12-28).
-const int kMcpScrubLevel = 9;
+///   noti (2026-12-28);
+/// - 10 = come il 9, più i token di GitLab per forma (`glpat-…`, `gloas-…` e
+///   gli altri `gl…-`) e quelli dei server Git collegati
+///   (`~/.brainiac/git_hosts`) fra i valori noti (2026-12-29).
+const int kMcpScrubLevel = 10;
 
 /// Il marcatore che il binario porta nei suoi byte e che `--version`
 /// stampa. La pagina Connessioni lo cerca nel file senza eseguirlo
